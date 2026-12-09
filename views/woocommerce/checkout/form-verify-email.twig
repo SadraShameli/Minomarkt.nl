@@ -1,0 +1,25 @@
+<form method="post" action="{{ verify_url|esc_url }}" class="mino-verify-email">
+    {{ nonceField|raw }}
+
+    {% if failed_submission %}
+        {{ include('woocommerce/notices/notice.twig', {
+            type: 'error',
+            iconName: 'cross',
+            messages: [__('We konden dit e-mailadres niet bevestigen. Controleer het adres en probeer het opnieuw.', 'minomarkt')],
+        }) }}
+    {% endif %}
+
+    <p class="mino-verify-email__intro">
+        {{ __('Vul het e-mailadres in waarmee je hebt besteld om verder te gaan met betalen. Heb je een account?', 'minomarkt') }}
+        <a href="{{ loginUrl|esc_url }}">{{ __('Log dan in', 'minomarkt') }}</a>.
+    </p>
+
+    <div class="mino-verify-email__field">
+        <label class="mino-verify-email__label" for="mino-verify-email-address">{{ __('E-mailadres', 'minomarkt') }}</label>
+        <input class="mino-verify-email__input" type="email" name="email" id="mino-verify-email-address" autocomplete="email" required>
+    </div>
+
+    <button type="submit" class="btn btn--primary mino-verify-email__submit" name="verify" value="1">
+        {{ __('Bevestigen', 'minomarkt') }}
+    </button>
+</form>

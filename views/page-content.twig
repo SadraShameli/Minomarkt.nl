@@ -1,0 +1,15 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <section class="mino-breadcrumbs__wrapper">
+        {{ include('components/breadcrumbs.twig', {
+            hasContainer: true,
+            spacingTop: true,
+            spacingBottom: false,
+        }) }}
+    </section>
+
+    <div class="container mb-5">
+        {{ post.content }}
+    </div>
+{% endblock %}

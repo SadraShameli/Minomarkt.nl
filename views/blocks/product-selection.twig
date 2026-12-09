@@ -1,0 +1,18 @@
+<section {{ cs('mino-product-overview', block_layout(blockLayout)) }}>
+    <div class="container">
+        {{ include('components/section-header.twig', {title: fields.title, description: fields.description, button: fields.button}, with_context: false) }}
+        <div class="swiper" data-mino-product-selection data-mino-compact="{{ compactProducts ? '1' : '0' }}" role="region" aria-label="{{ fields.title|e('html_attr') }}">
+            <div class="swiper-wrapper">
+                {% for card in productCards %}
+                    <div {{ cs('swiper-slide', 'd-grid', 'h-auto') }}>
+                        {{ include('components/cards/product-card.twig', card|merge({compact: compactProducts}), with_context: false) }}
+                    </div>
+                {% endfor %}
+            </div>
+            {{ include('components/slider-navigation.twig', {
+                previousLabel: __('Vorige producten', 'minomarkt'),
+                nextLabel: __('Volgende producten', 'minomarkt'),
+            }, with_context: false) }}
+        </div>
+    </div>
+</section>

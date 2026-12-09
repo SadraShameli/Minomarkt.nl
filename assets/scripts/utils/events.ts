@@ -1,0 +1,66 @@
+import type { CartResponse, MinoToastType } from '~/scripts/types';
+
+export interface MinoEventMap {
+    'mino:cart:synchronized': CartResponse;
+    'mino:cart:updated': {
+        count: number;
+        totalHtml: string;
+    };
+    'mino:cart:added': {
+        productId: number;
+        variationId: number;
+        quantity: number;
+        name: string;
+        unitPrice: number;
+    };
+    'mino:cart:removed': {
+        productId: number;
+        variationId: number;
+    };
+    'mino:wishlist:updated': {
+        ids: number[];
+    };
+    'mino:wishlist:added': {
+        productId: number;
+    };
+    'mino:wishlist:removed': {
+        productId: number;
+    };
+    'mino:toast': {
+        type: MinoToastType;
+        message: string;
+        link?: string;
+    };
+    'mino:product-options:change': {
+        total: number;
+        basePrice: number;
+        delta: number;
+    };
+    'mino:qty:change': {
+        value: number;
+        key: string | null;
+        productId: number | null;
+    };
+    'mino:search:opening': {
+        panel: HTMLElement;
+        waitFor: (ready: Promise<void>) => void;
+    };
+}
+
+export function emit<K extends keyof MinoEventMap>(
+    name: K,
+    detail: MinoEventMap[K],
+): void {
+    document.dispatchEvent(new CustomEvent(name, { detail }));
+}
+
+export function on<K extends keyof MinoEventMap>(
+    name: K,
+    handler: (detail: MinoEventMap[K]) => void,
+): () => void {
+    const listener = (event: Event): void => {
+        handler((event as CustomEvent<MinoEventMap[K]>).detail);
+    };
+    document.addEventListener(name, listener);
+    return () => document.removeEventListener(name, listener);
+}

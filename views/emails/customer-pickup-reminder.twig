@@ -1,0 +1,9 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Hi %s,', 'minomarkt')|format(first_name) }}</p>
+    <p>{{ __('Een korte herinnering aan je afhaalmoment van vandaag. We laten het je weten zodra je bestelling klaarstaat.', 'minomarkt') }}</p>
+
+    {{ order_details|raw }}
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+    {% endblock %}
+{% endembed %}

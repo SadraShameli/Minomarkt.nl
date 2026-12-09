@@ -1,0 +1,48 @@
+.mino-slider-navigation {
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    justify-content: flex-end;
+    margin-top: 24px;
+
+    .swiper:not(.swiper-initialized) & {
+        visibility: hidden;
+    }
+
+    &__button {
+        align-items: center;
+        background: none;
+        border: 0;
+        border-radius: 50%;
+        color: var(--color-primary-500);
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        padding: 0;
+        transition: color 0.15s ease;
+
+        &:hover:not(:disabled) {
+            color: var(--color-primary-600);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            cursor: default;
+            opacity: 0.35;
+        }
+
+        &.swiper-button-lock {
+            display: none;
+        }
+
+        svg {
+            height: 32px;
+            width: 32px;
+        }
+    }
+}

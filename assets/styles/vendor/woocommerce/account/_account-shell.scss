@@ -1,0 +1,18 @@
+body.logged-in .mino-account-shell {
+    align-items: flex-start;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+
+    @include media-breakpoint-up(lg) {
+        grid-template-columns: 240px 1fr;
+    }
+
+    &__sidebar {
+        min-width: 0;
+    }
+
+    &__content {
+        min-width: 0;
+    }
+}

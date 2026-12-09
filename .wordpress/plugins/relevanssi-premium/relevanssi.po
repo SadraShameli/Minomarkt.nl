@@ -1,0 +1,6884 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Relevanssi Premium\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-15 10:05+0300\n"
+"PO-Revision-Date: \n"
+"Last-Translator: Mikko Saari <mikko@mikkosaari.fi>\n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-KeywordsList: "
+"_e;__;esc_attr__;esc_attr_e;esc_html__;_n;esc_html_e;esc_html_x;esc_attr_x;_x;__ngettext;__ngettext_noop;_n_noop;_nx;_nx_noop;_ex;_c;_nc\n"
+"X-Poedit-Basepath: .\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPath-1: premium\n"
+"X-Poedit-SearchPath-2: lib\n"
+"X-Poedit-SearchPathExcluded-0: src\n"
+"X-Poedit-SearchPathExcluded-1: release\n"
+"X-Poedit-SearchPathExcluded-2: build\n"
+"X-Poedit-SearchPathExcluded-3: node_modules\n"
+"X-Poedit-SearchPathExcluded-4: coverage\n"
+"X-Poedit-SearchPathExcluded-5: vendor\n"
+
+#: lib/admin-ajax.php:36 lib/admin-ajax.php:190
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: lib/admin-ajax.php:115
+#, php-format
+msgid "Indexed %1$d post (total %2$d), processed %3$d / %4$d."
+msgstr ""
+
+#: lib/admin-ajax.php:253
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:70
+#: lib/tabs/indexing-tab.php:510
+msgid "Results"
+msgstr ""
+
+#: lib/admin-ajax.php:258
+#, php-format
+msgid "Found a total of %1$d posts, showing posts %2$d–%3$s."
+msgstr ""
+
+#: lib/admin-ajax.php:264
+msgid "Previous page"
+msgstr ""
+
+#: lib/admin-ajax.php:267
+msgid "Next page"
+msgstr ""
+
+#: lib/admin-ajax.php:274
+msgid "Score:"
+msgstr ""
+
+#: lib/admin-ajax.php:300
+msgid "Edit"
+msgstr ""
+
+#: lib/admin-ajax.php:362
+msgid "Advanced Query Details"
+msgstr ""
+
+#: lib/admin-ajax.php:364
+msgid "Query variables"
+msgstr ""
+
+#: lib/admin-ajax.php:438
+msgid "Filters"
+msgstr ""
+
+#: lib/admin-ajax.php:440
+msgid "show"
+msgstr ""
+
+#: lib/admin-ajax.php:441
+msgid "hide"
+msgstr ""
+
+#: lib/common.php:149
+msgid "Missing"
+msgstr ""
+
+#: lib/common.php:1174
+#, php-format
+msgid "%d Most Common Words in the Index"
+msgstr ""
+
+#: lib/common.php:1178
+msgid ""
+"These words appear most frequently across your current database index. When "
+"a word appears in almost every post, it does not help filter search results "
+"effectively. Review these top candidates and add them as exclusions to "
+"optimize performance. Words added here are instantly dropped from the index "
+"without requiring a full reindexing."
+msgstr ""
+
+#: lib/common.php:1193
+#, php-format
+msgid "appears %d time"
+msgstr ""
+
+#: lib/common.php:1202
+#, php-format
+msgid "Add \"%s\" to global stopwords"
+msgstr ""
+
+#: lib/common.php:1205
+msgid "Add to Stopwords"
+msgstr ""
+
+#: lib/common.php:1212
+#, php-format
+msgid "Add \"%s\" to content body stopwords only"
+msgstr ""
+
+#: lib/common.php:1215
+msgid "Add to Content-Only"
+msgstr ""
+
+#: lib/common.php:1224
+msgid "The index is currently empty or contains no words."
+msgstr ""
+
+#: lib/common.php:1548
+#, php-format
+msgid "Nothing found for ID %d."
+msgstr ""
+
+#: lib/common.php:1555
+msgid "Possible reasons this post is not indexed"
+msgstr ""
+
+#: lib/common.php:1559
+msgid "The title"
+msgstr ""
+
+#: lib/common.php:1563
+msgid "The content"
+msgstr ""
+
+#: lib/common.php:1567 lib/tabs/indexing-tab.php:88
+msgid "Comments"
+msgstr ""
+
+#: lib/common.php:1571
+msgid "Tags"
+msgstr ""
+
+#: lib/common.php:1575
+msgid "Categories"
+msgstr ""
+
+#: lib/common.php:1579
+msgid "Other taxonomies"
+msgstr ""
+
+#: lib/common.php:1583
+msgid "Links"
+msgstr ""
+
+#: lib/common.php:1587
+msgid "Authors"
+msgstr ""
+
+#: lib/common.php:1591
+msgid "Excerpt"
+msgstr ""
+
+#: lib/common.php:1595 lib/tabs/indexing-tab.php:168
+msgid "Custom fields"
+msgstr ""
+
+#: lib/common.php:1599
+msgid "MySQL content"
+msgstr ""
+
+#: lib/compatibility/acf.php:134
+msgid "Exclude from Relevanssi index"
+msgstr ""
+
+#: lib/compatibility/acf.php:135
+msgid ""
+"If this setting is enabled, Relevanssi will not index the value of this "
+"field for posts."
+msgstr ""
+
+#: lib/compatibility/aioseo.php:88
+msgid "Use All-in-One SEO noindex"
+msgstr ""
+
+#: lib/compatibility/aioseo.php:93
+msgid "Use All-in-One SEO noindex."
+msgstr ""
+
+#: lib/compatibility/aioseo.php:95
+msgid ""
+"If checked, Relevanssi will not index posts marked as \"No index\" in All-in-"
+"One SEO settings."
+msgstr ""
+
+#: lib/compatibility/rankmath.php:80
+msgid "Use Rank Math SEO noindex"
+msgstr ""
+
+#: lib/compatibility/rankmath.php:85
+msgid "Use Rank Math SEO noindex."
+msgstr ""
+
+#: lib/compatibility/rankmath.php:87
+msgid ""
+"If checked, Relevanssi will not index posts marked as \"No index\" in Rank "
+"Math SEO settings."
+msgstr ""
+
+#: lib/compatibility/seoframework.php:76
+msgid "Use SEO Framework local search exclude"
+msgstr ""
+
+#: lib/compatibility/seoframework.php:81
+msgid "Use SEO Framework local search exclude."
+msgstr ""
+
+#: lib/compatibility/seoframework.php:83
+msgid ""
+"If checked, Relevanssi will not index posts marked as \"Exclude this page "
+"from all search queries on this site\" in SEO Framework settings."
+msgstr ""
+
+#: lib/compatibility/seopress.php:82
+msgid "Use SEOPress noindex"
+msgstr ""
+
+#: lib/compatibility/seopress.php:87
+msgid "Use SEOPress noindex."
+msgstr ""
+
+#: lib/compatibility/seopress.php:89
+msgid ""
+"If checked, Relevanssi will not index posts marked as \"No index\" in "
+"SEOPress settings."
+msgstr ""
+
+#: lib/compatibility/yoast-seo.php:82
+msgid "Use Yoast SEO noindex"
+msgstr ""
+
+#: lib/compatibility/yoast-seo.php:87
+msgid "Use Yoast SEO noindex."
+msgstr ""
+
+#: lib/compatibility/yoast-seo.php:89
+msgid ""
+"If checked, Relevanssi will not index posts marked as \"No index\" in Yoast "
+"SEO settings."
+msgstr ""
+
+#: lib/contextual-help.php:24
+#, php-format
+msgid ""
+"To adjust the post order, you can use the %1$s query parameter. With %1$s, "
+"you can use multiple layers of different sorting methods. See <a "
+"href='%2$s'>WordPress Codex</a> for more details on using arrays for orderby."
+msgstr ""
+
+#: lib/contextual-help.php:26
+#, php-format
+msgid "In order to adjust the throttle limit, you can use the %s filter hook."
+msgstr ""
+
+#: lib/contextual-help.php:31 lib/interface.php:198
+msgid "Searching"
+msgstr ""
+
+#: lib/contextual-help.php:34
+msgid ""
+"Inside-word matching is disabled by default, because it increases garbage "
+"results that don't really match the search term. If you want to enable it, "
+"add the following function to your theme functions.php:"
+msgstr ""
+
+#: lib/contextual-help.php:41
+msgid ""
+"It's not usually necessary to adjust the limit from 500, but in some cases "
+"performance gains can be achieved by setting a lower limit. We don't suggest "
+"going under 200, as low values will make the results worse."
+msgstr ""
+
+#: lib/contextual-help.php:47
+#, php-format
+msgid "For all the possible options, see the Codex documentation for %s."
+msgstr ""
+
+#: lib/contextual-help.php:52
+msgid "Restrictions"
+msgstr ""
+
+#: lib/contextual-help.php:54
+msgid ""
+"If you want the general search to target all posts, but have a single search "
+"form target only certain posts, you can add a hidden input variable to the "
+"search form."
+msgstr ""
+
+#: lib/contextual-help.php:55
+msgid ""
+"For example in order to restrict the search to categories 10, 14 and 17, you "
+"could add this to the search form:"
+msgstr ""
+
+#: lib/contextual-help.php:57
+msgid ""
+"To restrict the search to posts tagged with alfa AND beta, you could add "
+"this to the search form:"
+msgstr ""
+
+#: lib/contextual-help.php:64
+#, php-format
+msgid ""
+"For more exclusion options, see the Codex documentation for %s. For example, "
+"to exclude tag ID 10, use"
+msgstr ""
+
+#: lib/contextual-help.php:66
+#, php-format
+msgid ""
+"To exclude posts from the index and not just from the search, you can use "
+"the %s filter hook. This would not index posts that have a certain taxonomy "
+"term:"
+msgstr ""
+
+#: lib/contextual-help.php:68 lib/contextual-help.php:150
+#, php-format
+msgid ""
+"For more examples, see <a href='%s'>the related knowledge base posts</a>."
+msgstr ""
+
+#: lib/contextual-help.php:73
+msgid "Exclusions"
+msgstr ""
+
+#: lib/contextual-help.php:92
+#, php-format
+msgid ""
+"By default, the User searches page shows 20 most common keywords. In order "
+"to see more, you can adjust the value with the %s filter hook, like this:"
+msgstr ""
+
+#: lib/contextual-help.php:94
+#, php-format
+msgid ""
+"The complete logs are stored in the %s database table, where you can access "
+"them if you need more information than what the User searches page provides."
+msgstr ""
+
+#: lib/contextual-help.php:99
+msgid "Logs"
+msgstr ""
+
+#: lib/contextual-help.php:109
+#, php-format
+msgid ""
+"Custom snippets require that the search results template uses %s to print "
+"out the excerpts."
+msgstr ""
+
+#: lib/contextual-help.php:111
+#, php-format
+msgid ""
+"If you want more control over what content Relevanssi uses to create the "
+"excerpts, you can use the %1$s and %2$s filter hooks to adjust the content."
+msgstr ""
+
+#: lib/contextual-help.php:113
+#, php-format
+msgid ""
+"Some shortcode do not work well with Relevanssi excerpt-generation. "
+"Relevanssi disables some shortcodes automatically to prevent problems. This "
+"can be adjusted with the %s filter hook."
+msgstr ""
+
+#: lib/contextual-help.php:115
+#, php-format
+msgid ""
+"If you want Relevanssi to build excerpts faster and don't mind that they may "
+"be less than perfect in quality, add a filter that returns true on hook %s."
+msgstr ""
+
+#: lib/contextual-help.php:120 lib/tabs/indexing-tab.php:110
+msgid "Excerpts"
+msgstr ""
+
+#: lib/contextual-help.php:122
+msgid ""
+"Building custom excerpts can be slow. If you are not actually using the "
+"excerpts, make sure you disable the option."
+msgstr ""
+
+#: lib/contextual-help.php:124
+msgid ""
+"Generally, Relevanssi generates the excerpts from post content. If you want "
+"to include custom field content in the excerpt-building, this can be done "
+"with a simple setting from the excerpt settings."
+msgstr ""
+
+#: lib/contextual-help.php:134
+#, php-format
+msgid ""
+"In order to see title highlights from Relevanssi, replace %1$s in the search "
+"results template with %2$s. It does the same thing, but supports Relevanssi "
+"title highlights."
+msgstr ""
+
+#: lib/contextual-help.php:139
+msgid "Highlights"
+msgstr ""
+
+#: lib/contextual-help.php:141
+msgid ""
+"Title highlights don't appear automatically, because that led to problems "
+"with highlights appearing in wrong places and messing up navigation menus, "
+"for example."
+msgstr ""
+
+#: lib/contextual-help.php:148
+#, php-format
+msgid ""
+"For more fine-tuned changes, you can use %1$s filter hook to adjust what is "
+"replaced with what, and %2$s filter hook to completely override the default "
+"punctuation control."
+msgstr ""
+
+#: lib/contextual-help.php:155
+msgid "Punctuation"
+msgstr ""
+
+#: lib/contextual-help.php:157
+msgid ""
+"Relevanssi removes punctuation. Some punctuation is removed, some replaced "
+"with spaces. Advanced indexing settings include some of the more common "
+"settings people want to change."
+msgstr ""
+
+#: lib/contextual-help.php:165
+#, php-format
+msgid ""
+"If you have content that you don't want indexed, you can wrap that content "
+"in a %s shortcode."
+msgstr ""
+
+#: lib/contextual-help.php:167
+#, php-format
+msgid ""
+"If you need a search form on some page on your site, you can use the %s "
+"shortcode to print out a basic search form."
+msgstr ""
+
+#: lib/contextual-help.php:169
+#, php-format
+msgid ""
+"If you need to add query variables to the search form, the shortcode takes "
+"parameters, which are then printed out as hidden input fields. To get a "
+"search form with a post type restriction, you can use %1$s. To restrict the "
+"search to categories 10, 14 and 17, you can use %2$s and so on."
+msgstr ""
+
+#: lib/contextual-help.php:171
+#, php-format
+msgid ""
+"You can use the %1$s parameter to add a taxonomy dropdown to the search "
+"form. Just use the name of the taxonomy, like %2$s. This works best with "
+"hierarchical taxonomies like categories with relatively few options "
+"available."
+msgstr ""
+
+#: lib/contextual-help.php:176
+msgid "Helpful shortcodes"
+msgstr ""
+
+#: lib/contextual-help.php:187
+#, php-format
+msgid ""
+"For more details how to fix that issue, see <a href='%s'>WooCommerce tips in "
+"Relevanssi user manual</a>."
+msgstr ""
+
+#: lib/contextual-help.php:192 lib/tabs/help-tab.php:381
+msgid "WooCommerce"
+msgstr ""
+
+#: lib/contextual-help.php:194
+msgid ""
+"If your SKUs include hyphens or other punctuation, do note that Relevanssi "
+"replaces most punctuation with spaces. That's going to cause issues with SKU "
+"searches."
+msgstr ""
+
+#: lib/contextual-help.php:196
+msgid ""
+"If you don't want to index products that are out of stock, excluded from the "
+"catalog or excluded from the search, there's a product visibility filtering "
+"method that is described in the user manual (see link above)."
+msgstr ""
+
+#: lib/contextual-help.php:202
+#, php-format
+msgid ""
+"To adjust the amount of the exact match bonus, you can use the %s filter "
+"hook. It works like this:"
+msgstr ""
+
+#: lib/contextual-help.php:204
+#, php-format
+msgid "The default values are %1$s for titles and %2$s for content."
+msgstr ""
+
+#: lib/contextual-help.php:209
+msgid "Exact match bonus"
+msgstr ""
+
+#: lib/contextual-help.php:220 premium/contextual-help.php:97
+msgid "For more information:"
+msgstr ""
+
+#: lib/contextual-help.php:221 premium/contextual-help.php:101
+msgid "Plugin knowledge base"
+msgstr ""
+
+#: lib/contextual-help.php:222 premium/contextual-help.php:99
+msgid "WordPress.org forum"
+msgstr ""
+
+#: lib/debug.php:122
+msgid "Post not found"
+msgstr ""
+
+#: lib/indexing.php:31
+msgid "Relevanssi image attachment filter"
+msgstr ""
+
+#: lib/indexing.php:488 premium/common.php:641
+msgid "Relevanssi index exclude"
+msgstr ""
+
+#: lib/indexing.php:517
+msgid "Blocked by a filter function"
+msgstr ""
+
+#: lib/init.php:113
+msgid ""
+"You do not have an index! Remember to build the index (click the \"Build the "
+"index\" button), otherwise searching won't work."
+msgstr ""
+
+#: lib/init.php:125
+msgid ""
+"Multibyte string functions are not available. Relevanssi may not work well "
+"without them. Please install (or ask your host to install) the mbstring "
+"extension."
+msgstr ""
+
+#: lib/init.php:208 lib/init.php:209 lib/user-searches.php:18
+msgid "User searches"
+msgstr ""
+
+#: lib/init.php:220 lib/init.php:221 lib/tabs/searching-tab.php:170
+msgid "Admin search"
+msgstr ""
+
+#: lib/init.php:455
+msgid "Settings"
+msgstr ""
+
+#: lib/init.php:458
+msgid "Go Premium!"
+msgstr ""
+
+#: lib/interface.php:18
+msgid "Relevanssi Search Options"
+msgstr ""
+
+#: lib/interface.php:20
+msgid "Relevanssi Premium Search Options"
+msgstr ""
+
+#: lib/interface.php:108
+msgid "Admin Search"
+msgstr ""
+
+#: lib/interface.php:137
+msgid "Logs clear!"
+msgstr ""
+
+#: lib/interface.php:139
+msgid "Clearing the logs failed."
+msgstr ""
+
+#: lib/interface.php:177
+msgid "Overview"
+msgstr ""
+
+#: lib/interface.php:184 lib/tabs/help-tab.php:379
+msgid "Indexing"
+msgstr ""
+
+#: lib/interface.php:191
+msgid "Attachments"
+msgstr ""
+
+#: lib/interface.php:205
+msgid "Display & UI"
+msgstr ""
+
+#: lib/interface.php:212
+msgid "Admin & Dev"
+msgstr ""
+
+#: lib/interface.php:219 lib/tabs/overview-tab.php:394
+msgid "Debugging"
+msgstr ""
+
+#: lib/interface.php:226
+msgid "Help"
+msgstr ""
+
+#: lib/interface.php:274 premium/network-options.php:75
+msgid "Save the options"
+msgstr ""
+
+#: lib/interface.php:340
+msgid "Click OK to copy Relevanssi options to all subsites"
+msgstr ""
+
+#: lib/interface.php:341
+msgid "Are you sure you want to remove all stopwords?"
+msgstr ""
+
+#: lib/interface.php:342
+msgid "Are you sure you want to delete the query?"
+msgstr ""
+
+#: lib/interface.php:343
+msgid "Wiping out the index..."
+msgstr ""
+
+#: lib/interface.php:344
+msgid "Done."
+msgstr ""
+
+#: lib/interface.php:345
+msgid "Indexing users..."
+msgstr ""
+
+#: lib/interface.php:346
+msgid "Indexing the following taxonomies:"
+msgstr ""
+
+#: lib/interface.php:347
+msgid "Indexing attachments..."
+msgstr ""
+
+#: lib/interface.php:348
+msgid "Counting posts..."
+msgstr ""
+
+#: lib/interface.php:349
+msgid "Counting taxonomy terms..."
+msgstr ""
+
+#: lib/interface.php:350
+msgid "Counting users..."
+msgstr ""
+
+#: lib/interface.php:351
+msgid "Counting attachments..."
+msgstr ""
+
+#: lib/interface.php:352
+msgid "posts found."
+msgstr ""
+
+#: lib/interface.php:353
+msgid "taxonomy terms found."
+msgstr ""
+
+#: lib/interface.php:354
+msgid "users found."
+msgstr ""
+
+#: lib/interface.php:355
+msgid "attachments found."
+msgstr ""
+
+#: lib/interface.php:356
+msgid "Taxonomy term indexing is disabled."
+msgstr ""
+
+#: lib/interface.php:357
+msgid "User indexing is disabled."
+msgstr ""
+
+#: lib/interface.php:358
+msgid "Indexing complete."
+msgstr ""
+
+#: lib/interface.php:359
+msgid "posts excluded."
+msgstr ""
+
+#: lib/interface.php:360
+msgid "Settings have changed, please save the options before indexing."
+msgstr ""
+
+#: lib/interface.php:361
+msgid "Reload the page to refresh the state of the index."
+msgstr ""
+
+#: lib/interface.php:362
+msgid "Are you sure you want to delete all attachment content from the index?"
+msgstr ""
+
+#: lib/interface.php:363
+msgid "Relevanssi attachment data wiped clean."
+msgstr ""
+
+#: lib/interface.php:364
+msgid "There were problems wiping the Relevanssi attachment data clean."
+msgstr ""
+
+#: lib/interface.php:365
+msgid "Relevanssi attachment server errors wiped."
+msgstr ""
+
+#: lib/interface.php:366
+msgid "There were problems wiping the Relevanssi attachment server errors."
+msgstr ""
+
+#: lib/interface.php:367
+msgid "hour"
+msgstr ""
+
+#: lib/interface.php:368
+msgid "hours"
+msgstr ""
+
+#: lib/interface.php:369
+msgid "about"
+msgstr ""
+
+#: lib/interface.php:370
+msgid "about an hour"
+msgstr ""
+
+#: lib/interface.php:371
+msgid "about an hour and a half"
+msgstr ""
+
+#: lib/interface.php:372
+msgid "minute"
+msgstr ""
+
+#: lib/interface.php:373
+msgid "minutes"
+msgstr ""
+
+#: lib/interface.php:374
+msgid "less than a minute"
+msgstr ""
+
+#: lib/interface.php:375
+msgid "we're done!"
+msgstr ""
+
+#: lib/interface.php:437
+msgid "Post Tags"
+msgstr ""
+
+#: lib/interface.php:447
+msgid "Post Categories"
+msgstr ""
+
+#: lib/log.php:209
+msgid "Logged searches"
+msgstr ""
+
+#: lib/log.php:212
+msgid "Time"
+msgstr ""
+
+#: lib/log.php:216 lib/user-searches.php:432 lib/user-searches.php:446
+#: premium/click-tracking.php:676
+msgid "Query"
+msgstr ""
+
+#: lib/log.php:220
+msgid "Hits found"
+msgstr ""
+
+#: lib/log.php:224
+msgid "IP address"
+msgstr ""
+
+#: lib/log.php:228
+msgid "Session ID"
+msgstr ""
+
+#: lib/log.php:314
+msgid "No search keywords logged."
+msgstr ""
+
+#: lib/log.php:419
+#, php-format
+msgid "The query '%s' deleted from the log."
+msgstr ""
+
+#: lib/log.php:431
+#, php-format
+msgid "Couldn't remove the query '%s' from the log."
+msgstr ""
+
+#: lib/privacy.php:34
+msgid "What personal data we collect and why we collect it"
+msgstr ""
+
+#: lib/privacy.php:36
+msgid "IP address for searches"
+msgstr ""
+
+#: lib/privacy.php:37
+msgid ""
+"All searches performed using the internal site search are logged in the "
+"database, including the following information: the search query, the number "
+"of hits found, user ID for users who are logged in, date and time and the IP "
+"address. The IP address is stored for security and auditing purposes."
+msgstr ""
+
+#: lib/privacy.php:39
+msgid ""
+"All searches performed using the internal site search are logged in the "
+"database, including the following information: the search query, the number "
+"of hits found, user ID for users who are logged in and date and time."
+msgstr ""
+
+#: lib/privacy.php:42
+msgid "How long we retain your data"
+msgstr ""
+
+#: lib/privacy.php:45
+#, php-format
+msgid ""
+"The search logs are stored for %d days before they are automatically removed."
+msgstr ""
+
+#: lib/privacy.php:47
+msgid "The search logs are stored indefinitely."
+msgstr ""
+
+#: lib/privacy.php:64 lib/privacy.php:81
+msgid "Relevanssi Search Logs"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:30
+msgid "Attachment Status & Processing"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:35
+msgid "Document has read attachment content"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:40
+msgid "Document has a reading error"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:42
+msgid "Show errors"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:46
+msgid "Attachment reading errors"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:53
+msgid "Read attachments"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:56
+msgid "Read all unread attachments"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:60
+#, php-format
+msgid ""
+"Clicking the button will read the contents of all unread attachment files "
+"and store the contents to the %s custom field. Files with timeout or "
+"connection errors will be re-attempted."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:66
+#: lib/tabs/indexing-tab.php:509 premium/pdf-upload.php:754
+msgid "Time elapsed"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:67
+#: lib/tabs/indexing-tab.php:509 premium/pdf-upload.php:755
+msgid "Time remaining"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:67
+#: lib/tabs/indexing-tab.php:509 premium/pdf-upload.php:755
+msgid "calculating..."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:75
+msgid "Reset data"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:77
+msgid "Reset all attachment data from posts"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:79
+#, php-format
+msgid ""
+"Removes all %1$s and %2$s custom fields from all posts. Use this to clean up "
+"before a fresh read; clicking the read button doesn't wipe the slate clean "
+"automatically."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:83
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:85
+msgid "Clear server errors"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-attachment-manager.php:86
+msgid ""
+"Clears all 'Server did not respond' errors from posts to reattempt reading "
+"files."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-body-stopwords-manager.php:30
+msgid "Requires Relevanssi Premium..."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-body-stopwords-manager.php:31
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:33
+#: premium/body-stopwords.php:312
+msgid "Add"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-body-stopwords-manager.php:34
+msgid ""
+"Content stopwords are an advanced premium feature. They allow you to exclude "
+"words only from the post body text, while keeping them fully searchable if "
+"they appear inside post titles, categories, custom fields, or tags. To "
+"unlock this feature, upgrade to Relevanssi Premium."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-callback.php:36
+msgid "Error: Defined settings callback parameter is missing or non-callable."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-color.php:24
+msgid "Search Match Preview"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-custom-fields-list.php:23
+msgid "Show indexed custom fields"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-media-upload.php:45
+msgid "Select image"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-media-upload.php:48
+msgid ""
+"If a post doesn't have a featured image, this image will be used instead."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-media-upload.php:49
+msgid "Check this post to remove the default thumbnail."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-post-types-table.php:38
+msgid "Post types to index"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-post-types-table.php:43
+msgid "Type"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-post-types-table.php:44
+#: lib/settings/fields/class-relevanssi-setting-field-standalone-taxonomies.php:51
+#: lib/settings/fields/class-relevanssi-setting-field-taxonomies-table.php:38
+msgid "Index"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-post-types-table.php:70
+msgid "Notice: This post type is registered as non-public."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-post-types-table.php:78
+#, php-format
+msgid "Index post type %s"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:64
+msgid "Redirect empty searches"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:65
+msgid "Target URL to route users to when a query yields zero hits."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:74
+msgid "Redirect searches without terms"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:75
+msgid ""
+"Target URL to route users to when an empty string search form is submitted."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:85
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:146
+msgid "Query String keyword"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:86
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:158
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:159
+msgid "Partial match"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:87
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:163
+msgid "Target Redirect URL"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:88
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:168
+#: lib/user-searches.php:433
+msgid "Hits"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:112
+msgid "Add New Redirect Rule"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:118
+msgid "Bulk Add via CSV"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:121
+msgid "CSV Redirect Data"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:124
+msgid ""
+"Format: query;url;partial matching flag [1|0]. Separate each rule with a "
+"line break."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:148
+msgid "Query string"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:152
+msgid "Copy"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:153
+msgid "Remove"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-redirects.php:164
+msgid "Target URL"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-keywords.php:31
+msgid "Title"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-keywords.php:44
+msgid "Related Posts Keyword Sources and Restrictions"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-keywords.php:75
+msgid "Restrict to taxonomy "
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-keywords.php:88
+msgid ""
+"These taxonomies are missing here, because Relevanssi isn't set to index "
+"them:"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-keywords.php:94
+msgid ""
+"The sources Relevanssi uses for related post keywords. Keywords from these "
+"sources are then used to search the Relevanssi index to find related posts. "
+"Make sure you choose something, otherwise you won't see results or will see "
+"random results. In addition of these sources, you can also define your own "
+"keywords for each post from the post edit screen."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-keywords.php:98
+msgid ""
+"If you choose to restrict to the taxonomy, those keywords will only match in "
+"the same category. For example restricted category search terms will only "
+"match to category, not to post content. This may lead to better precision, "
+"depending on how the taxonomy terms are used."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-post-types.php:31
+msgid "Related Posts Post Types"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-post-types.php:38
+msgid "Matching post type"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-post-types.php:39
+msgid "Uncheck this option to choose other post types."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-related-post-types.php:66
+msgid ""
+"The post types to use for related posts. Matching post type means that for "
+"each post type, only posts from the same post type are used for related "
+"posts."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-standalone-taxonomies.php:42
+msgid "Index standalone archive terms"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-standalone-taxonomies.php:49
+#: lib/settings/fields/class-relevanssi-setting-field-taxonomies-table.php:37
+#: premium/interface.php:549 premium/interface.php:618
+msgid "Taxonomy"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-standalone-taxonomies.php:50
+msgid "Public?"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-standalone-taxonomies.php:63
+msgid "yes"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-standalone-taxonomies.php:63
+msgid "no"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:31
+msgid "Enter words separated by commas (e.g. and, the, with)..."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:32
+msgid "Add a comma-separated list of stopwords here."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:35
+msgid ""
+"Exclusions are automatically and immediately removed from the search index."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:37
+msgid "Active Database Stopwords"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:38
+msgid ""
+"Click any term below to remove it from the stopwords. Reindexing is required "
+"to restore deleted words back to search results."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:45
+msgid "Click to remove this stopword"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:50
+msgid "No custom stopwords defined yet."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:56
+msgid "Restore Defaults"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:61
+msgid "Copy List"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:67
+msgid "Clear All"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:67
+msgid ""
+"Are you sure you want to permanently clear all stopwords from your database?"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-stopwords-manager.php:89
+#: premium/body-stopwords.php:367
+msgid "Copied!"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-synonyms.php:50
+msgid ""
+"You are using Polylang and are in \"Show all languages\" mode. Please select "
+"a specific language from the admin toolbar before adjusting your synonym "
+"settings."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-synonyms.php:74
+msgid "Synonyms Locked:"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-synonyms.php:75
+msgid "Synonyms are inactive when the searching operator is set to AND."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-synonyms.php:79
+msgid ""
+"Enable 'Synonym Indexing' on the Indexing tab and rebuild your index to make "
+"synonyms work with AND searches."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-synonyms.php:83
+msgid ""
+"Relevanssi Premium allows you to index synonyms, which makes text expansions "
+"fully functional during restrictive AND queries."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-synonyms.php:91
+msgid ""
+"Add synonym rules below (one per line) to expand keyword matching in "
+"searches."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-taxonomies-table.php:32
+msgid "Taxonomies to index"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-taxonomies-table.php:62
+msgid "Private taxonomy. Content will be searchable within its assigned posts."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-taxonomies-table.php:70
+#, php-format
+msgid "Index taxonomy %s"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-upsell.php:26
+msgid "This feature"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-upsell.php:36
+#, php-format
+msgid "The %1$s suite requires %2$sRelevanssi Premium%3$s."
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-upsell.php:46
+#: lib/tabs/attachments-tab.php:54
+msgid "What you unlock with Premium:"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-upsell.php:60
+msgid "Upgrade to Premium and unlock these features →"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-weights-table.php:26
+msgid "Weight score multipliers"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-weights-table.php:31
+msgid "Page Element"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-weights-table.php:32
+#: premium/interface.php:482 premium/interface.php:550
+#: premium/interface.php:619
+msgid "Weight"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-weights-table.php:39
+msgid "Main Body Content"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-weights-table.php:49
+msgid "Titles"
+msgstr ""
+
+#: lib/settings/fields/class-relevanssi-setting-field-weights-table.php:59
+msgid "User Comments"
+msgstr ""
+
+#: lib/settings/infrastructure/class-relevanssi-abstract-setting-field.php:112
+msgid "Advanced option. Modify only if you know what you are doing."
+msgstr ""
+
+#: lib/settings/infrastructure/class-relevanssi-abstract-setting-field.php:113
+msgid "Advanced"
+msgstr ""
+
+#: lib/shortcodes.php:164
+msgid "None"
+msgstr ""
+
+#: lib/stopwords.php:42
+msgid "Added stopwords from the database."
+msgstr ""
+
+#: lib/stopwords.php:57
+#, php-format
+msgid "The stopword file for the language '%s' doesn't exist."
+msgstr ""
+
+#: lib/stopwords.php:73
+msgid "Couldn't read the stopwords from the file."
+msgstr ""
+
+#: lib/stopwords.php:83
+msgid "Added stopwords from the stopword file."
+msgstr ""
+
+#: lib/stopwords.php:142
+#, php-format
+msgid "Successfully added %1$d/%2$d terms to stopwords!"
+msgstr ""
+
+#: lib/stopwords.php:161
+#, php-format
+msgid "Term '%s' added to stopwords!"
+msgstr ""
+
+#: lib/stopwords.php:170
+#, php-format
+msgid "Couldn't add term '%s' to stopwords!"
+msgstr ""
+
+#: lib/stopwords.php:324
+msgid "All stopwords removed! Remember to re-index."
+msgstr ""
+
+#: lib/stopwords.php:332
+msgid "There was a problem, and stopwords couldn't be removed."
+msgstr ""
+
+#: lib/stopwords.php:369
+#, php-format
+msgid "Term '%s' removed from stopwords! Re-index to get it back to index."
+msgstr ""
+
+#: lib/stopwords.php:382
+#, php-format
+msgid "Couldn't remove term '%s' from stopwords!"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:55
+msgid "Block keywords"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:56
+msgid ""
+"Enter keywords, one per line. If a search query contains any of these "
+"keywords, it will be blocked automatically."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:58
+msgid "Advanced Spam Blocking"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:60
+msgid "Keyword blocking: Prevent specific spam terms from running queries."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:61
+msgid ""
+"Regular expressions: Filter out complex patterns or malicious search scripts."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:62
+msgid ""
+"Character limits: Drop exceptionally long searches that can slow down your "
+"server."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:63
+msgid ""
+"Character set blocking: Block spam containing foreign alphabets (like "
+"Chinese or Cyrillic) or emojis."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:64
+msgid ""
+"Bot blocking: Stop automated crawlers from inflating search traffic numbers."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:67
+msgid "Spam Blocking:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:68
+msgid ""
+"Adding common spam domain extensions (e.g., <code>.shop</code>, "
+"<code>.online</code>, <code>.cn</code>) is an easy way to stop automated "
+"bots. <strong>Note:</strong> Blocked searches are stopped instantly and will "
+"not appear in your search logs."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:72
+msgid "Block by regular expression"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:74
+#, php-format
+msgid ""
+"Enter regular expressions for advanced text matching. Your patterns will "
+"automatically use the %1$s delimiters."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:77
+msgid "Regex Matching:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:80
+#, php-format
+msgid ""
+"Allows you to use regular expressions to block complex spam patterns. "
+"Expressions use case-insensitive Unicode matching (%1$s/.../iu%2$s)."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:88
+msgid "Maximum character limit"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:89
+msgid ""
+"Searches longer than this limit will be blocked automatically. Set to 0 to "
+"disable this limit."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:91
+msgid "characters"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:97
+msgid "Block Chinese queries"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:98
+msgid "Block search queries containing Chinese characters."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:104
+msgid "Block Cyrillic queries"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:105
+msgid "Block search queries containing Cyrillic characters."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:111
+msgid "Block emoji queries"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:112
+msgid "Block search queries containing emojis."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:118
+msgid "Block bot queries"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:119
+msgid "Block search requests coming from automated crawlers and bots."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:122
+msgid "Bot Block List:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:125
+#, php-format
+msgid "You can add custom bots to this list using the %1$s filter."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:140
+msgid ""
+"Over time, huge log tables can slow down your search performance. We "
+"recommend setting up automatic log trimming below."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:147
+msgid "Enable query logging"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:148
+msgid "Record the search terms entered by your site visitors."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:151
+msgid "Search Logging:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:154
+#, php-format
+msgid ""
+"Saves user search terms so you can view popularity reports under 'User "
+"searches' in your WordPress menu. This data is stored in the %s table."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:160
+msgid "Log user IP addresses"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:161
+msgid "Save the user's IP address alongside their search queries."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:164
+msgid "IP Address Logging:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:165
+msgid ""
+"Saves IP data with search logs. Note: Logging IP addresses may violate local "
+"privacy regulations or require GDPR compliance steps in the EU."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:169
+msgid "Exclude users from logs"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:172
+msgid "Exclude Users:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:173
+msgid ""
+"Enter a comma-separated list of numeric user IDs or usernames to stop their "
+"searches from being logged."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:178
+msgid "Automatically delete old logs"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:181 lib/tabs/admin-dev-tab.php:243
+#: premium/interface.php:218
+msgid "days"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:184
+#, php-format
+msgid "Set to %d to keep search logs forever."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:185
+msgid "Log Trimming:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:186
+msgid ""
+"Keeps your database fast and lightweight by automatically deleting search "
+"records older than the specified number of days."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:190
+msgid "Hide Relevanssi branding"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:193
+#, php-format
+msgid ""
+"Hide the Relevanssi logo and welcome headers on the '%s' dashboard page."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:194
+msgid "User Searches"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:198
+msgid "Hide Branding:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:200
+msgid ""
+"Removes plugin logos and promotional branding from the search history screen "
+"for a cleaner interface."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:208
+msgid "Export logs"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:210
+msgid "Export logs to CSV"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:213
+msgid "Click to download your entire search history as a standard CSV file."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:214
+msgid "Log Export:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:215
+msgid ""
+"Downloads your logged search queries into a CSV file that you can easily "
+"view and sort in Excel or Google Sheets."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:224 premium/click-tracking.php:753
+msgid "Enable click tracking"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:225
+msgid "Track which links visitors click on your search results pages."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:226
+msgid "Search Result Click Analytics"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:228
+msgid ""
+"Click tracking: Monitor which results are clicked most often to find your "
+"most popular content."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:229
+msgid ""
+"Log trimming: Automatically clear out old click records to save database "
+"space."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:230
+msgid ""
+"Log exporting: Export click interaction statistics directly to a CSV file."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:234
+msgid "Click Tracking:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:235
+msgid ""
+"Measures user engagement by tracking where visitors click. This helps you "
+"discover if your search results are relevant and helpful."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:240
+msgid "Automatically delete click logs"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:247
+#, php-format
+msgid ""
+"Set to %d to keep click logs forever. Click records are small and can "
+"usually be kept longer than search text queries."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:249
+msgid "Click Log Trimming:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:250
+msgid ""
+"Sets how many days of search click data to keep before automatically "
+"deleting old entries."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:255 premium/click-tracking.php:786
+msgid "Export click logs"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:257
+msgid "Export click tracking logs to CSV"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:260
+msgid "Click to download your visitor click history as a CSV file."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:261
+msgid "Click Log Export:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:262
+msgid ""
+"Downloads your user interaction history into a spreadsheet-compatible file."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:272
+msgid "Export settings"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:276
+msgid "Import/Export"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:278
+msgid ""
+"Configuration export: Package your entire setup into a simple text code for "
+"backups."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:279
+msgid ""
+"Configuration import: Paste a saved settings code to instantly copy your "
+"setup to another site."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:281
+msgid ""
+"Copy the text from this field to back up your setup. Paste a configuration "
+"code here to restore or import settings."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:283
+msgid "Export/Import Settings:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:284
+msgid ""
+"Easily duplicate your configuration settings when moving between local "
+"development, staging environments, or live production sites."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:288
+msgid "Import settings"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:292
+msgid "Import Warning:"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:293
+msgid ""
+"Make sure this settings code comes from a compatible version of Relevanssi "
+"to avoid unexpected layout errors."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:300
+msgid "Admin & Dev Settings"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:301
+msgid ""
+"Maintenance utilities, query logs, spam protection, and migration tools."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:310
+msgid "Global Settings"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:312
+msgid ""
+"Manage general plugin visibility, updates, and global configuration values."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:319
+msgid "Global Controls Guide"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:331
+msgid "Spam Blocking"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:337
+#, php-format
+msgid ""
+"Block search spam and malicious bot queries before they impact server "
+"performance. %1$sKnowledge Base article →%2$s"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:342
+msgid ""
+"Protect database performance by keeping automated bot queries out of your "
+"search logs."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:352
+msgid "Spam Protection"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:353
+msgid ""
+"Block malicious search patterns and bot tracking from executing database "
+"queries."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:365
+msgid "User Query Logging"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:367
+msgid "Record and analyze search terms entered by your site visitors."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:374
+msgid "Logging Controls"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:375
+msgid "Manage how user searches are saved to the database."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:386
+msgid "Log Maintenance"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:392
+msgid "Maintenance Options"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:403
+msgid "Click Tracking"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:407
+msgid ""
+"Track which specific posts are clicked from search results. Click data is "
+"also displayed on individual post editing screens."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:409
+msgid ""
+"See exactly what content your users find interesting by tracking search "
+"result clicks."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:419
+msgid "Click Analytics"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:420
+msgid "Analyze search result link engagement statistics over time."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:432
+msgid "Import / Export Settings"
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:436
+msgid ""
+"Your current configuration is shown below as text. Copy it to create a "
+"backup or migrate settings to another site."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:438
+msgid ""
+"Copy this text block to back up your setup or deploy it across other "
+"environments."
+msgstr ""
+
+#: lib/tabs/admin-dev-tab.php:448
+msgid "Configuration Engine"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:29 lib/tabs/attachments-tab.php:187
+msgid "Attachment Settings"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:36
+msgid "Search Inside Files"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:38
+msgid ""
+"Allow your visitors to search for text inside files (like PDFs and text "
+"documents) uploaded to your Media Library, instead of just matching post "
+"titles."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:46
+#, php-format
+msgid "Searching inside file attachments requires %1$sRelevanssi Premium%2$s."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:57
+msgid "Read Text Inside Files:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:57
+msgid ""
+"Automatically scans and indexes content inside PDF, Word, Excel, and text "
+"documents."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:58 lib/tabs/attachments-tab.php:158
+msgid "Automatic Scanning:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:58
+msgid ""
+"Instantly reads new file uploads the moment they are added to your media "
+"library."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:59
+msgid "Link Directly to Files:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:62
+msgid ""
+"Skips empty WordPress attachment landing pages and opens the actual document "
+"file when clicked in search results."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:65
+msgid "Works on Private Sites:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:65
+msgid ""
+"Safely reads documents even on local development environments, private "
+"intranets, or password-protected sites."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:73
+msgid "Upgrade to Premium and index your media library documents →"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:125
+#, php-format
+msgid ""
+"You are not indexing the %s content type under your Core Content settings, "
+"so these layout adjustments currently have no effect."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:132
+#, php-format
+msgid ""
+"You are not indexing the %s content type and have not connected files to "
+"parent posts. Your files will not appear in search results."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:139
+msgid "Processing server location"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:143
+msgid "United States"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:144
+msgid "European Union"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:146
+msgid ""
+"Privacy: Choose the European Union if your website must comply with local "
+"privacy laws (GDPR)."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:147
+msgid "Processing Server:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:148
+msgid ""
+"Selects the server used to extract text from your files. Both options are "
+"completely secure and delete your files immediately after processing."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:152
+msgid "Automation"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:153
+msgid "Read new files automatically"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:154
+msgid ""
+"Scans and extracts text from files automatically as soon as they are "
+"uploaded to your Media Library."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:157
+msgid ""
+"Tip: Uncheck this temporarily if you are bulk-importing a large number of "
+"files to avoid server performance drops."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:159
+msgid ""
+"Keeps your search index up to date automatically. Uploading very large "
+"documents might cause a brief delay during the upload process."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:163
+msgid "File Access Method"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:164
+msgid "Upload files for reading"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:165
+msgid ""
+"Enable this if external servers cannot access your files (e.g., your site is "
+"on a private intranet, password-protected, or hosted on a local computer)."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:168
+msgid ""
+"Note: This sends the file data directly to our extraction tool instead of "
+"passing a public download URL."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:169
+msgid "File Access:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:170
+msgid ""
+"By default, Relevanssi sends a public file link to the text extractor. Turn "
+"this on if your site blocks outside web traffic to upload files directly "
+"instead."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:174
+msgid "Frontend Link Destination"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:175
+msgid "Link search results directly to files"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:176
+msgid ""
+"Make search results open the actual document file instead of landing on an "
+"empty default WordPress attachment page."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:180
+msgid ""
+"SEO Tip: Direct linking prevents search engines like Google from indexing "
+"empty placeholder layout pages for your files."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:181
+msgid "Frontend Links:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:182
+msgid ""
+"Determines where visitors are sent when they click a document or file in the "
+"search results."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:205
+msgid "How it works"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:207
+#, php-format
+msgid ""
+"When a file is scanned, text is extracted and saved into a hidden custom "
+"field named %s."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:209
+#, php-format
+msgid ""
+"To ensure your media files are searchable, you must also make sure the %s "
+"content type is checked on your indexing settings tab."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:213
+msgid "Processing Limitations:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:216
+msgid "File Size Limits:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:217
+msgid ""
+"Maximum file size is 256 MB. Files larger than this limit cannot be "
+"processed."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:220
+msgid "Supported Formats:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:221
+msgid ""
+"PDFs with selectable text layers, Word documents (DOC/DOCX), OpenDocument "
+"Format (ODF), Rich Text Format (RTF), and Electronic Publication format "
+"(EPUB) files."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:224
+msgid "Incompatible Content:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:225
+msgid ""
+"Scanned images/PDFs (unless they already contain selectable text layers) and "
+"compressed archives (like ZIP files)."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:232
+msgid "Privacy Notice:"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:233
+msgid ""
+"Do not index files containing highly confidential or sensitive personal "
+"data. You can exclude individual media files directly from their media edit "
+"screens."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:242
+msgid "Configuration Options"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:249
+msgid "Settings Overview"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:256
+msgid "Troubleshooting License Keys"
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:258
+msgid ""
+"Seeing 'Key is not valid' after buying Premium? New keys can take up to an "
+"hour to completely synchronize across servers. Please check back shortly."
+msgstr ""
+
+#: lib/tabs/attachments-tab.php:259
+msgid ""
+"Seeing 'Key 0 is not valid'? If you are running a WordPress multisite "
+"network, you must register your primary license key inside your Network "
+"Settings page instead."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:42 lib/tabs/debugging-tab.php:76
+msgid "Item ID"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:44
+msgid "Enter the numeric ID of the item you want to test."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:46
+msgid "Content Inspection:"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:47
+msgid ""
+"This is the raw text Relevanssi has indexed from your content. Tags, "
+"shortcodes and layouts are stripped off, and all individual words are listed "
+"in alphabetical order."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:54
+msgid "Content Type"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:57
+msgid "Post or Page"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:58
+msgid "Category or Tag (Taxonomy)"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:59 lib/tabs/indexing-tab.php:525
+msgid "User Profile"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:67
+msgid "Analyze Content"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:78
+msgid "Enter the numeric ID to check its saved database terms."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:80
+msgid "Database View:"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:81
+msgid ""
+"Look inside the wp_posts table to see how the post content appears there. "
+"This can be useful when debugging why Relevanssi indexes a post in a "
+"particular way, and to figure out how to eliminate shortcode content from "
+"pages."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:86
+msgid "Examine Database Entry"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:96
+msgid ""
+"Note: Enabling this option runs diagnostics in the background. It will not "
+"display any text on your live website layout."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:103
+msgid "Enable background debugging logs"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:104
+msgid "Log search and indexing operations to help locate hidden issues."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:108
+msgid "Diagnostic Logs:"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:109
+msgid ""
+"Saves behind the scenes data logs. Useful for troubleshooting issues without "
+"disrupting site visitors. Our support team might ask you to turn on this "
+"setting, and it's a good idea to enable this before asking for help with a "
+"question related to your site search or indexing."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:115
+msgid "Debugging & Diagnostics"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:116
+msgid ""
+"Tools to help you see how your content is indexed and troubleshoot ranking "
+"or visibility issues."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:121
+msgid "Quick Guide: How to Find Content IDs"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:124
+msgid ""
+"The diagnostic tools below require a specific identification number (ID) to "
+"inspect your content. Here is how to find it natively:"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:128
+msgid "For Posts, Pages, or Products:"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:130
+msgid "Go to your content list (e.g., Posts > All Posts)."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:131
+msgid "Hover your mouse over the title of the item you want to inspect."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:132
+msgid ""
+"Look at the status bar at the bottom left of your web browser. The number "
+"following \"post=\" inside the URL is your ID (for example, if the URL ends "
+"in post=123, the ID is 123)."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:136
+msgid ""
+"💡 Tip: You do not need to look up IDs manually. This exact analysis engine "
+"is available directly inside your editor sidebar when editing any post, "
+"page, or category term. Click the \"How Relevanssi sees this post\" button."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:143
+#, php-format
+msgid ""
+"Skip manual ID lookups! %1$sRelevanssi Premium%2$s embeds this content "
+"analysis tool directly inside your WordPress editor sidebar for real-time "
+"debugging."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:149
+#, php-format
+msgid "%1$sUpgrade to Relevanssi Premium →%2$s"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:156
+msgid "For Categories, Tags, or Users:"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:158
+msgid "Navigate to Categories, Tags, or Users in your dashboard."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:159
+msgid "Hover your mouse over the name of the specific row item."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:160
+msgid ""
+"Look at the link layout inside your browser status bar. For categories and "
+"tags, use the number after \"tag_ID=\". For users, use the number after "
+"\"user_id=\"."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:172
+msgid "Inspect how Relevanssi reads your content"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:173
+msgid ""
+"If certain items are not being indexed correctly, enter their numeric ID "
+"below to view the plain text format Relevanssi generates from them."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:177
+msgid ""
+"You can also inspect categories, tags, or user profiles by switching the "
+"Content Type dropdown."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:181
+#, php-format
+msgid ""
+"In Relevanssi Premium, this diagnostic view is built right into your regular "
+"post editing pages. %1$sLearn more about Relevanssi Premium%2$s."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:194
+msgid "Inspection Help"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:205
+msgid "Check how the post content appears in the wp_posts database"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:206
+msgid ""
+"This tool shows you exactly how the post content for a post is stored in the "
+"WordPress wp_posts database table."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:217
+msgid "Database Help"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:228
+msgid "Advanced Debugging Mode"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:234
+msgid "Configuration Help"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:246
+msgid "Database Indexing Query"
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:247
+msgid ""
+"This is the technical SQL database query Relevanssi executes to find posts "
+"that need indexing."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:259
+msgid ""
+"This server configuration tracks the maximum size of data packets sent to "
+"your database. If this number is very low (e.g., under 16M), indexing "
+"exceptionally large posts or items with complex metadata could fail."
+msgstr ""
+
+#: lib/tabs/debugging-tab.php:260
+msgid "Raw Query Text:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:35
+msgid "Voice search"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:36
+msgid "Enable voice search"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:39
+#, php-format
+msgid ""
+"The WebSpeech API only works on supported browsers. On unsupported browsers "
+"like Firefox, this feature will not appear. <a href=\"%1$s\" "
+"target=\"_blank\" rel=\"noopener noreferrer\">Read Documentation</a>."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:40
+msgid "Voice Search Recognition"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:42
+msgid "Voice Search:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:43
+msgid ""
+"Enable this option to allow users to search your content using voice input."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:49
+msgid "Voice search autosubmit"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:50
+msgid "Automatically submit search when user stops talking"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:53
+msgid "Voice Search Autosubmit:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:54
+msgid ""
+"Automatically triggers the search query as soon as the user finishes "
+"speaking."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:60
+msgid "Voice search CSS"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:61
+msgid "Include default voice search styles"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:63
+msgid ""
+"If your theme styles conflict with this setting, disable it and add custom "
+"styles to your stylesheet."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:65
+msgid "Voice Search CSS:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:68
+#, php-format
+msgid ""
+"When enabled, Relevanssi loads default styles for the Voice Search "
+"interface. If it conflicts with your theme, disable this option and provide "
+"your own styles. See the %1$sVoice Search Documentation%2$s for guidance."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:89
+#, php-format
+msgid ""
+"You are using the Divi theme. To display custom search excerpts with Divi, "
+"template modifications are required. %1$sSee instructions here%2$s."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:98
+msgid "If you need PDF excerpts you must enable this setting!"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:104
+msgid "Custom excerpts/snippets"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:105
+msgid "Generate context-rich search result snippets"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:107
+msgid ""
+"Enable this to overwrite your theme's default post excerpts on search "
+"results pages."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:109 lib/tabs/indexing-tab.php:114
+msgid "Custom Excerpts:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:110
+msgid ""
+"Generates context-rich snippets that display search keywords in the context "
+"they were found. Requires your theme template files to display results using "
+"the_excerpt()."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:116
+msgid "Number of excerpt snippets"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:117
+msgid ""
+"The maximum number of excerpt snippets Relevanssi will create for each post."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:120
+msgid "Snippet Limits:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:121
+msgid ""
+"Controls the upper limit of distinct matching text segments extracted and "
+"concatenated into a single search result snippet."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:126
+msgid "Snippet length"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:127
+msgid "Maximum length of the generated snippet"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:134
+msgid "Snippet Length:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:135
+msgid "Controls snippet length using the measurement unit selected below."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:139
+msgid "Length calculation metric"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:142
+msgid "Words"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:143
+msgid "Characters"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:146
+msgid "Length Metric:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:147
+msgid ""
+"Choose whether snippet length counts total words or individual characters. "
+"Word counts generally offer better performance."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:151
+msgid "Allowable tags in excerpts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:155
+msgid "Preserved HTML Tags:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:156
+msgid ""
+"Specify HTML elements to preserve inside search snippets. Example format: "
+"<code>&lt;p&gt;&lt;a&gt;&lt;strong&gt;</code>."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:160
+msgid "Use custom field content for building excerpts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:161
+msgid "Include custom field data in search result snippets"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:162
+msgid "PDF content is stored in custom fields"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:167
+msgid "Custom Field Snippets:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:168
+msgid ""
+"Allows the snippet engine to extract context matches out of custom fields "
+"and attachment document texts (like PDFs)."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:172
+msgid "Specific custom field excerpts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:173
+msgid "Link excerpt segments explicitly to their custom field meta keys"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:177
+msgid "Specific Snippets:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:178
+msgid ""
+"Requires more processing time, but allows your theme templates to identify "
+"and output exactly which custom fields triggered the match."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:185
+msgid "Indexed fields index logs"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:207
+msgid "Highlight style"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:210
+msgid "No highlighting"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:211
+msgid "HTML mark tag (<mark>)"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:212
+msgid "Emphasis tag (<em>)"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:213
+msgid "Strong bold tag (<strong>)"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:214
+msgid "Text color"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:215
+msgid "Background color"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:216
+msgid "Custom CSS Style"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:217
+msgid "Custom CSS Class"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:220
+msgid "Highlighting Method:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:221
+msgid ""
+"Choose how user search terms are highlighted within the search results "
+"snippets."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:225
+msgid "Highlight text color"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:228
+msgid "Example Highlighting Text"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:230
+msgid "Text Color:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:231
+msgid ""
+"Sets the text color for highlighted search terms. Only works if \"Text "
+"color\" is chosen above."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:235
+msgid "Highlight background color"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:238
+msgid "Example Highlighting Background"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:240
+msgid "Background Color:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:241
+msgid ""
+"Sets the background color for highlighted search terms. Only works if "
+"\"Background color\" is selected."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:245
+msgid "Custom CSS styling"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:248
+msgid "Custom CSS:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:249
+msgid ""
+"Enter inline CSS rules to style the highlighted terms (for example: font-"
+"weight: bold;)."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:253
+msgid "Custom CSS class name"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:256
+msgid "Custom Class:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:257
+msgid ""
+"Adds a custom class name to the highlighted terms so you can style them in "
+"your theme's stylesheet."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:268
+msgid "Highlight terms in titles"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:269
+msgid "Highlight matching keywords directly inside post and page titles."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:272
+msgid "Title Highlighting:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:273
+msgid ""
+"Note: This requires theme code changes. You must replace standard "
+"the_title() calls with relevanssi_the_title() in your search templates."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:277
+msgid "Keep highlights active on the full page"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:278
+msgid ""
+"Keep search terms highlighted even after a user clicks through to read the "
+"full post."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:281
+msgid "Single Post Highlighting:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:282
+msgid ""
+"Adds a temporary parameter to search result links so terms stay highlighted "
+"when visitors view the full article."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:286
+msgid "Highlight terms in comments"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:287
+msgid "Highlight matching keywords within the user comments section."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:290
+msgid "Comment Highlighting:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:291
+msgid ""
+"Extends highlighting to the comments section, using the same style rules "
+"selected for post content."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:295
+msgid "Highlight whole words"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:296
+msgid ""
+"Highlight the entire word even if the search query only matches a part of it."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:299
+msgid "Whole Word Highlighting:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:300
+msgid ""
+"For example, if someone searches for \"cat\" and matches \"catastrophe\", "
+"this highlights the entire word \"catastrophe\" instead of just the \"cat\" "
+"part."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:304
+msgid "Show search score breakdown"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:305
+msgid ""
+"Display a breakdown of how many times terms matched next to each search "
+"result."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:308
+msgid "Search Score Breakdown:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:309
+msgid ""
+"Displays a text summary showing exactly how many keyword matches occurred in "
+"the title, body, tags, or categories."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:313
+msgid "Score breakdown template"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:314
+msgid ""
+"Customize the breakdown text format. Only works if \"Show search score "
+"breakdown\" is enabled above."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:317
+msgid "Breakdown Template Tags:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:318
+msgid ""
+"Use these tags to customize the output: %body%, %title%, %categories%, "
+"%tags%, %total%, %score%, %terms%."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:354
+msgid "Enable related posts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:355
+msgid "Turn on the related posts feature across your site."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:358
+msgid "Related Posts:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:359
+msgid ""
+"Uses Relevanssi's search logic to automatically find and recommend relevant "
+"articles to your readers."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:360 lib/tabs/overview-tab.php:296
+#: premium/post-metabox.php:402 premium/templates/relevanssi-related.php:25
+msgid "Related Posts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:362
+msgid ""
+"Keep readers on your site longer with smart, automated content suggestions."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:363
+msgid ""
+"Display them automatically at the end of posts, or manually place them "
+"anywhere using a shortcode."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:368
+msgid "Automatic injection"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:369
+msgid "Select where related posts should automatically appear."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:373
+msgid "Automatic Display:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:376
+#, php-format
+msgid ""
+"Automatically appends related items to the end of %1$s. To place them "
+"manually instead, uncheck these boxes and use the shortcode %4$s or template "
+"function %3$s."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:386
+msgid "Matching criteria"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:392
+msgid "How Posts Match:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:393
+msgid ""
+"Choose where Relevanssi looks to find related terms (like titles or tags). "
+"Enforcing a taxonomy restriction means recommended posts must share that "
+"same category or tag."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:398
+msgid "Number of posts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:399
+msgid "Maximum number of related items to display."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:404
+msgid "Display Limit:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:405
+msgid ""
+"Set the total number of recommended posts you want to show in the related "
+"posts section."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:410
+msgid "Age limit"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:411
+msgid "Restrict results to posts published within this timeframe."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:415
+msgid "months"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:417
+msgid "Age Filter:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:418
+msgid ""
+"Prevents older content from appearing. Set this to 0 to allow posts of any "
+"age to be recommended."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:423
+msgid "Allowed post types"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:429
+msgid "Content Pool:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:430
+msgid ""
+"Choose which content types can be recommended. Selecting \"Matching post "
+"type\" ensures a post only suggests items of its same type (e.g., articles "
+"only suggest other articles)."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:435
+msgid "Fallback behavior"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:436
+msgid "What to do if no matching related posts are found."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:439
+msgid "Show nothing (hide the section)"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:440
+msgid "Display random posts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:441
+msgid "Display random posts from the same category"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:444
+msgid "No Matches Found:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:445
+msgid ""
+"If Relevanssi can't find any contextual matches for a post, use this to "
+"decide whether to hide the section or fill it with generic content."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:450
+msgid "Backfill behavior"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:451
+msgid "What to do if the number of matches is lower than your requested limit."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:454
+msgid "Show fewer posts (do not backfill)"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:455
+msgid "Fill remaining slots with random posts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:456
+msgid "Fill remaining slots with category matches"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:459
+msgid "Filling Empty Slots:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:460
+msgid ""
+"If you requested 5 posts but Relevanssi only finds 2 relevant matches, this "
+"setting fills the remaining 3 slots so your site layout stays uniform."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:482
+msgid "Display titles"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:483
+msgid "Show post titles in the related posts section."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:486
+msgid "Post Titles:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:487
+msgid "Displays the title of each recommended post in the list."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:491
+msgid "Display thumbnails"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:492
+msgid "Show thumbnails for recommended posts."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:495
+msgid "Thumbnails:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:496
+msgid ""
+"Shows the thumbnail for each related item. If turned off, fallback images "
+"are skipped too."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:500
+msgid "Fallback image"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:506
+msgid "Fallback Image:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:507
+msgid ""
+"Choose a backup image to use if a recommended post doesn't have its own "
+"featured image."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:511
+msgid "Display excerpts"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:512
+msgid "Show a short text summary under each related post."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:515
+msgid "Post Excerpts:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:518
+#, php-format
+msgid ""
+"Displays the post excerpt, falling back automatically to the main post text. "
+"The default length is 50 characters, which you can adjust using the %s "
+"filter."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:524
+msgid "Minimum item width"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:525
+msgid "Set the minimum width for each related post card."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:529
+msgid "px"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:531
+msgid "Layout Width:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:532
+msgid ""
+"Controls how many columns fit on a single row. Related posts will drop "
+"cleanly onto a new line if the screen size gets too small."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:543
+msgid "Cache for administrators"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:544
+msgid ""
+"Keep related posts cached even when you are logged in as an administrator."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:547
+msgid "Admin Caching:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:548
+msgid ""
+"Turn this off while you are configuring your related posts so you can see "
+"your layout and style changes instantly."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:552
+msgid "Clear related posts cache"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:553
+msgid "Instantly wipe all stored related posts and regenerate them."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:556
+msgid "Clear Cache:"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:557
+msgid ""
+"Check this box and click save to instantly clear the cached related posts "
+"across your entire site."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:566
+msgid "Display & UI Settings"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:576 lib/tabs/display-ui-tab.php:583
+#: lib/tabs/overview-tab.php:284
+msgid "Voice Search"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:595
+msgid "Snippets & Excerpts Generation"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:597
+msgid "Configure how Relevanssi creates dynamic contextual results highlights."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:604
+msgid "Excerpts Controls Guide"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:615
+msgid "Search Term Highlighting"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:617
+msgid "Customize styling mechanics targeting keywords matched inside excerpts."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:624
+msgid "Styling Context Guide"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:635
+msgid "Highlight Locations & Score Breakdown"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:637
+msgid "Configure location scopes and search score statistics templates."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:644
+msgid "Highlight Locations Guide"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:655
+msgid "Related Posts - Selection Criteria"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:659
+msgid ""
+"Relevanssi Related Posts feature shows related posts on posts pages, based "
+"on keywords like post title, tags and categories. This feature uses the "
+"Relevanssi index to find the best-matching related posts. All results are "
+"cached, so your site performance won't suffer."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:662
+#, php-format
+msgid ""
+"A pro tip: you can regenerate related posts for all posts with the WP CLI "
+"command %s."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:672
+msgid "Related Matching Logic Guide"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:685
+msgid "Related Posts - Layout & Styling"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:687
+msgid ""
+"When you add the related posts to your site, Relevanssi will use a template "
+"to print out the results. These settings control how that template displays "
+"the posts. If you need to modify the related posts in a way these settings "
+"do not allow, you can always create your own template."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:691
+#, php-format
+msgid ""
+"To create your own template, it's best if you begin with the default "
+"Relevanssi template, which can be found in the file %1$s. Copy the template "
+"in the %2$s folder in your theme and make the necessary changes. Relevanssi "
+"will then use your template file to display the related posts."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:699
+msgid "Layout & Styles Help"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:710
+msgid "Related Posts - Caching"
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:712
+msgid ""
+"The related posts are cached using WordPress transients. The related posts "
+"for each post are stored in a transient that is stored for two weeks. The "
+"cache for each post is flushed whenever the post is saved. When a post is "
+"made non-public (returned to draft, trashed), Relevanssi automatically "
+"flushes all related post caches where that post appears."
+msgstr ""
+
+#: lib/tabs/display-ui-tab.php:719
+msgid "Transients Lifecycle Help"
+msgstr ""
+
+#: lib/tabs/help-tab.php:36
+msgid "Help & Support"
+msgstr ""
+
+#: lib/tabs/help-tab.php:37
+msgid ""
+"Comprehensive technical reference logs, quick resource links, and developer "
+"assistance ticketing."
+msgstr ""
+
+#: lib/tabs/help-tab.php:45
+msgid "User Manual"
+msgstr ""
+
+#: lib/tabs/help-tab.php:47
+msgid ""
+"Step-by-step instructions for installation sequences, shortcode expansion, "
+"and weight customization rules."
+msgstr ""
+
+#: lib/tabs/help-tab.php:50
+msgid "Open Manual"
+msgstr ""
+
+#: lib/tabs/help-tab.php:56
+msgid "Knowledge Base"
+msgstr ""
+
+#: lib/tabs/help-tab.php:58
+msgid ""
+"Detailed articles covering advanced developer features, plugin "
+"compatibility, and specific page builder setups."
+msgstr ""
+
+#: lib/tabs/help-tab.php:61
+msgid "Browse Articles"
+msgstr ""
+
+#: lib/tabs/help-tab.php:67
+msgid "Release Notes"
+msgstr ""
+
+#: lib/tabs/help-tab.php:69
+msgid "Find the release notes for all versions of Relevanssi here."
+msgstr ""
+
+#: lib/tabs/help-tab.php:72
+msgid "View Changelogs"
+msgstr ""
+
+#: lib/tabs/help-tab.php:78
+msgid "Premium Account"
+msgstr ""
+
+#: lib/tabs/help-tab.php:80
+msgid "Find your API authorization license key and transaction history here."
+msgstr ""
+
+#: lib/tabs/help-tab.php:83
+msgid "Manage Account"
+msgstr ""
+
+#: lib/tabs/help-tab.php:97
+msgid "Frequently Asked Questions"
+msgstr ""
+
+#: lib/tabs/help-tab.php:98
+msgid ""
+"TOP 10 Support questions – please check them out, before submitting a new "
+"ticket."
+msgstr ""
+
+#: lib/tabs/help-tab.php:109
+msgid "Relevanssi is active, but it isn't working"
+msgstr ""
+
+#: lib/tabs/help-tab.php:117
+#, php-format
+msgid ""
+"The most common reason for this that you have a %1$s call inside your "
+"theme’s search results template script (usually search.php), which confuses "
+"Relevanssi. Try removing that function call from your template to let the "
+"plugin take control."
+msgstr ""
+
+#: lib/tabs/help-tab.php:128
+msgid "I get the error “Key xxxxxx is not valid” when indexing attachments"
+msgstr ""
+
+#: lib/tabs/help-tab.php:132
+msgid ""
+"Our servers synchronize license keys once per hour. Please wait up to 60 "
+"minutes and try indexing again. In most cases the error resolves "
+"automatically within that time."
+msgstr ""
+
+#: lib/tabs/help-tab.php:139
+msgid "I get an activation error when trying to activate Relevanssi Premium"
+msgstr ""
+
+#: lib/tabs/help-tab.php:143
+msgid ""
+"This usually happens when the free version of Relevanssi is still active. "
+"Please deactivate the free version first, then activate the Premium version. "
+"After successful activation you can safely uninstall the free version."
+msgstr ""
+
+#: lib/tabs/help-tab.php:150
+msgid "Do you offer a free trial version?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:154
+msgid ""
+"We do not offer a trial version of Relevanssi Premium. However, we provide a "
+"30-day money-back guarantee. You can purchase the plugin, test it thoroughly "
+"for a full month, and request a refund if it doesn’t meet your expectations."
+msgstr ""
+
+#: lib/tabs/help-tab.php:161
+msgid "What happens if I don't renew my annual license?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:165
+msgid ""
+"Your existing installation will continue to work with the last version you "
+"downloaded. However, you will no longer receive updates, new features, or "
+"priority support after the license expires."
+msgstr ""
+
+#: lib/tabs/help-tab.php:179
+msgid "Do you offer refunds?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:183
+msgid ""
+"Yes. We offer a 30-day money-back guarantee. If you are not satisfied with "
+"Relevanssi Premium, you can request a full refund within 30 days of "
+"purchase. No questions asked."
+msgstr ""
+
+#: lib/tabs/help-tab.php:190
+msgid "My searches are very slow. What can I do?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:198
+#, php-format
+msgid ""
+"Slow search performance is often caused by large databases or server "
+"configuration. Please follow our detailed %1$sdebugging guide%2$s which "
+"includes index optimization, server settings, and common performance "
+"bottlenecks."
+msgstr ""
+
+#: lib/tabs/help-tab.php:210
+msgid "Having problems with searching in general?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:218
+#, php-format
+msgid ""
+"Please go through our %1$scomprehensive troubleshooting checklist%2$s first. "
+"It covers the most common issues such as indexing problems, permission "
+"errors, theme conflicts, and caching issues."
+msgstr ""
+
+#: lib/tabs/help-tab.php:230
+msgid "Can I transfer my license to another person or website?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:235
+#, php-format
+msgid ""
+"License transfers are possible but require our prior written approval. "
+"Please contact %1$s with your license key and the new owner’s details. We "
+"will handle the transfer manually."
+msgstr ""
+
+#: lib/tabs/help-tab.php:242
+msgid "Where can I get help if I have a problem?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:246
+msgid ""
+"Active license holders have access to our priority support form. We aim to "
+"respond within 48 business hours."
+msgstr ""
+
+#: lib/tabs/help-tab.php:263
+msgid "Priority Developer Support"
+msgstr ""
+
+#: lib/tabs/help-tab.php:265
+msgid ""
+"Get direct, private assistance from the plugin developers to troubleshoot "
+"indexing bottlenecks, custom filter hooks, and complex query behaviors."
+msgstr ""
+
+#: lib/tabs/help-tab.php:273
+#, php-format
+msgid "In-dashboard support ticketing requires %1$sRelevanssi Premium%2$s."
+msgstr ""
+
+#: lib/tabs/help-tab.php:281
+msgid "What you unlock with Premium support:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:284
+msgid "Developer Access:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:284
+msgid ""
+"Open private help tickets right from inside your WordPress administration "
+"panel."
+msgstr ""
+
+#: lib/tabs/help-tab.php:285
+msgid "Priority Response Queue:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:285
+msgid ""
+"Receive quick help directly from core plugin maintainers within 24–48 hours."
+msgstr ""
+
+#: lib/tabs/help-tab.php:286
+msgid "Support in Several Languages:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:286
+msgid "Submit your help desk inquiries in English, German, or Finnish."
+msgstr ""
+
+#: lib/tabs/help-tab.php:294
+msgid "Upgrade to Premium for dedicated support →"
+msgstr ""
+
+#: lib/tabs/help-tab.php:302
+msgid "License Required"
+msgstr ""
+
+#: lib/tabs/help-tab.php:317
+msgid "Open a Support Ticket"
+msgstr ""
+
+#: lib/tabs/help-tab.php:319
+msgid ""
+"Fill out the form configurations details below. Your technical details will "
+"be automatically sent with your support request."
+msgstr ""
+
+#: lib/tabs/help-tab.php:330
+msgid "Your name"
+msgstr ""
+
+#: lib/tabs/help-tab.php:338
+msgid "Use account name"
+msgstr ""
+
+#: lib/tabs/help-tab.php:349
+msgid "Your email address"
+msgstr ""
+
+#: lib/tabs/help-tab.php:356
+msgid "Use account email"
+msgstr ""
+
+#: lib/tabs/help-tab.php:365
+msgid "Category & Type"
+msgstr ""
+
+#: lib/tabs/help-tab.php:370
+msgid "Select request type..."
+msgstr ""
+
+#: lib/tabs/help-tab.php:371
+msgid "Technical Support"
+msgstr ""
+
+#: lib/tabs/help-tab.php:372
+msgid "Bug Report"
+msgstr ""
+
+#: lib/tabs/help-tab.php:373
+msgid "License / Account Issue"
+msgstr ""
+
+#: lib/tabs/help-tab.php:374 lib/tabs/help-tab.php:387
+msgid "Other"
+msgstr ""
+
+#: lib/tabs/help-tab.php:378
+msgid "Select problem category..."
+msgstr ""
+
+#: lib/tabs/help-tab.php:380
+msgid "Search Results"
+msgstr ""
+
+#: lib/tabs/help-tab.php:382
+msgid "PDF Indexing"
+msgstr ""
+
+#: lib/tabs/help-tab.php:383
+msgid "Multisite"
+msgstr ""
+
+#: lib/tabs/help-tab.php:384
+msgid "Performance"
+msgstr ""
+
+#: lib/tabs/help-tab.php:385
+msgid "Plugin Compatibility"
+msgstr ""
+
+#: lib/tabs/help-tab.php:386
+msgid "Theme Compatibility"
+msgstr ""
+
+#: lib/tabs/help-tab.php:397
+msgid "Subject"
+msgstr ""
+
+#: lib/tabs/help-tab.php:411
+msgid "Your Message"
+msgstr ""
+
+#: lib/tabs/help-tab.php:419
+msgid ""
+"Please describe your issue in as much detail as possible. Include the steps "
+"that led to the problem, what you expected to happen, and what happened "
+"instead. The more details you provide, the faster we can help."
+msgstr ""
+
+#: lib/tabs/help-tab.php:427
+msgid "Send Message"
+msgstr ""
+
+#: lib/tabs/help-tab.php:439
+msgid "Support Information"
+msgstr ""
+
+#: lib/tabs/help-tab.php:444
+#, php-format
+msgid ""
+"If you do not receive a reply within 48 hours, please reach out via %1$sthe "
+"web platform fallback form%2$s or email us directly at %3$s."
+msgstr ""
+
+#: lib/tabs/help-tab.php:455
+msgid "What information is sent?"
+msgstr ""
+
+#: lib/tabs/help-tab.php:458
+msgid ""
+"To help us solve your problem faster, this form automatically includes a few "
+"basic technical details about your website:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:462
+msgid "Software Versions:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:462
+msgid ""
+"The version numbers for WordPress, PHP, your database server, and Relevanssi."
+msgstr ""
+
+#: lib/tabs/help-tab.php:463
+msgid "Server Settings:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:463
+msgid ""
+"Your site's memory limits and time thresholds (low limits could cause "
+"indexing issues)."
+msgstr ""
+
+#: lib/tabs/help-tab.php:464
+msgid "Your Theme:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:464
+msgid "The name and version number of your active WordPress design theme."
+msgstr ""
+
+#: lib/tabs/help-tab.php:465
+msgid "Active Plugins:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:465
+msgid ""
+"A list of other plugins (and version numbers) active on your site, which "
+"helps us check for compatibility issues."
+msgstr ""
+
+#: lib/tabs/help-tab.php:466
+msgid "Search Query:"
+msgstr ""
+
+#: lib/tabs/help-tab.php:466
+msgid "The SQL search query Relevanssi currently uses to look up your content."
+msgstr ""
+
+#: lib/tabs/help-tab.php:472
+msgid ""
+"Note: Expect slightly delayed response intervals across peak holiday "
+"operational cycles (June/July)."
+msgstr ""
+
+#: lib/tabs/help-tab.php:534
+msgid ""
+"Error: The email address provided is malformed. Please verify for typos and "
+"try again."
+msgstr ""
+
+#: lib/tabs/help-tab.php:651
+msgid "Email sent successfully!"
+msgstr ""
+
+#: lib/tabs/help-tab.php:657
+msgid "Email dispatch failed. Please check your system mail setup parameters."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:57
+msgid "Post types"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:61
+msgid ""
+"Private or hidden post types can be indexed safely; they simply will not "
+"appear in standard public search results."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:62
+msgid "Post Types:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:63
+msgid ""
+"Select the content types you want to include in search results. Choosing "
+"only the necessary post types keeps your database compact and fast."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:67
+msgid "Index image files"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:68
+msgid "Include image attachments in search results."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:72
+msgid "Image Files:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:73
+msgid ""
+"When enabled, Relevanssi indexes image metadata (like titles and alt text). "
+"If turned off, only text documents are searched."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:77
+msgid "Taxonomy terms (Index inside posts)"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:81
+msgid ""
+"Note: This lets visitors find posts by searching for their category or tag "
+"names. If you want the actual category landing pages to show up as separate "
+"search results, use the Specialized Indexing section below."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:82
+msgid ""
+"This lets visitors find posts by searching for their category or tag names. "
+"If you want the actual category landing pages to show up as separate search "
+"results, you will need Relevanssi Premium."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:83
+msgid "Taxonomy Matching:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:84
+msgid ""
+"Checking boxes here adds category and tag terms directly to your posts' "
+"search data. For example, searching for \"Recipes\" will display posts filed "
+"under Recipes, but it won't list the actual Recipes category page."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:92
+msgid "Do not index comments"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:93
+msgid "Index regular comments"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:94
+msgid "Index comments, trackbacks, and pingbacks"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:96
+msgid "User Comments:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:97
+msgid ""
+"Choose whether text inside user comments should help visitors discover "
+"matching posts."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:101
+msgid "Author display names"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:102
+msgid "Allow visitors to find posts by searching for the author's name."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:105
+msgid "Author Search:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:106
+msgid ""
+"Matches search queries against author display names so visitors can find "
+"posts by specific writers."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:111
+msgid "Index text from manual excerpts."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:115
+msgid ""
+"When enabled, Relevanssi searches manual post excerpts in addition to the "
+"main post content."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:136
+msgid "Do not index custom fields"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:137
+msgid "Index all custom fields"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:138
+msgid "Index visible custom fields only"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:139
+msgid "Index specific custom fields below"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:150
+msgid ""
+"✓ WooCommerce SKUs are successfully registered in your custom fields list."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:157
+#, php-format
+msgid ""
+"To make WooCommerce SKUs searchable, set the dropdown below to \"%1$s\" and "
+"add %2$s to the text list."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:172
+msgid ""
+"Warning: Choosing \"Index all\" when using Advanced Custom Fields (ACF) can "
+"accidentally include internal technical data in your search result snippets."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:173
+msgid "Custom Fields:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:176
+#, php-format
+msgid ""
+"\"%1$s\" searches everything. \"%2$s\" skips hidden system data. \"%3$s\" "
+"lets you manually type keys."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:184
+msgid "Custom fields to index"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:187
+msgid ""
+"Separate multiple keys with commas. For nested fields like ACF repeaters, "
+"use the fieldname_%_subfieldname format."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:195
+msgid "Detected custom fields"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:197
+msgid "Custom Fields List:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:198
+msgid "Displays a list of custom field keys found in your database content."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:203
+msgid "Configuration Error:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:203
+msgid ""
+"You selected \"Index specific custom fields below\" but left the custom "
+"fields text box empty. Please enter at least one field key before saving."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:266
+msgid "Additional Profiles & Objects"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:267
+msgid ""
+"Configure indexing rules for users, synonyms, and specialized file "
+"attachments."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:276
+msgid "Specialized Indexing"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:277
+msgid "Advanced User, Category, and File Search"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:279
+msgid ""
+"PDF & Document Text Scanning: Extract and search text content directly "
+"inside attached PDFs, Word documents, and text uploads."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:280
+msgid ""
+"Taxonomy terms (Index inside posts): Let visitors find the actual category, "
+"tag, or portfolio landing pages in their search results, rather than just "
+"the individual posts inside them."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:281
+msgid ""
+"User Profile Search: Include biographical descriptions, custom metadata, and "
+"user details in your search index."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:282
+msgid ""
+"Multisite Network Support: Search across multiple sub-sites within a "
+"WordPress multisite network at the same time."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:285
+msgid "Premium Features:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:286
+msgid ""
+"Unlock file scanning and user searches to let visitors find content beyond "
+"standard posts and pages."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:295
+msgid "Core Stopwords List"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:297
+msgid "Stopword Exclusions:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:298
+msgid ""
+"Stopwords are extremely common words (like \"the\", \"a\", \"of\") that add "
+"no unique value to searches. Filtering them out saves database space and "
+"increases search speed."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:305 lib/tabs/indexing-tab.php:314
+msgid "Content-Only Stopwords"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:307 lib/tabs/indexing-tab.php:320
+msgid "Content-Only Rules:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:308
+msgid ""
+"Allows you to exclude words from the post body while still indexing them if "
+"they appear in post titles, tags, or categories."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:315
+msgid "Advanced Post Body Stopword Filtering"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:317
+msgid ""
+"Targeted Exclusions: Ignore common words in the post body but keep them "
+"searchable if they appear in titles, tags, or custom fields."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:321
+msgid ""
+"Unlock content filters to remove common words from the post body while "
+"keeping them searchable in titles and tags."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:341
+msgid "Expand shortcodes"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:342
+msgid "Execute shortcodes during indexing to capture their text outputs."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:345
+msgid ""
+"Turn this off immediately if the index build process freezes, times out, or "
+"runs out of server memory."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:346
+msgid "Shortcode Execution:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:347
+msgid ""
+"Choose whether Relevanssi runs shortcodes and page builders to index the "
+"text content they generate inside your pages."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:351
+msgid "Disable these shortcodes"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:352
+msgid ""
+"Enter a comma-separated list of shortcode tags (without brackets). These "
+"will be ignored during indexing."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:355
+msgid "Shortcode Exclusion:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:356
+msgid ""
+"Enter a comma-separated list of shortcodes to skip. This is useful if a "
+"specific shortcode breaks your indexing process."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:361
+msgid "Minimum word length"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:367
+msgid ""
+"Caution: Setting this higher than 3 will completely drop short, important "
+"terms from your search index."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:368
+msgid "Minimum Length:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:369
+msgid ""
+"Words shorter than this are ignored to keep the search tables compact and "
+"fast."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:373
+msgid "Legacy Exclusions (Deprecated)"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:374
+msgid ""
+"These options are outdated and will be removed entirely in a future version."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:379 lib/tabs/searching-tab.php:267
+msgid "Category restriction"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:384
+msgid ""
+"Deprecated: Please use standard theme query parameters or tax_query filters "
+"instead."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:389 lib/tabs/searching-tab.php:278
+msgid "Category exclusion"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:394
+msgid ""
+"Deprecated: Use theme search parameters to exclude specific category IDs "
+"dynamically."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:399
+msgid "Post exclusion"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:404
+msgid ""
+"Deprecated: Target individual item exclusion rules during your search "
+"parsing loops."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:409
+msgid "Translation updates"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:410
+msgid "Configure translation updates and language options."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:415
+msgid "Automatic dictionary sync"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:416
+msgid "Download language translation dictionaries automatically."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:422
+msgid "Punctuation control"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:423
+msgid ""
+"Define how punctuation marks are parsed. Any changes here require rebuilding "
+"the index before results show up accurately."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:427
+msgid "Hyphens and dashes"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:431
+msgid "Keep hyphens intact"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:432
+msgid "Replace hyphens with spaces"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:433
+msgid "Remove hyphens entirely"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:435
+msgid "Hyphen Rules:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:436
+msgid ""
+"Replacing hyphens with spaces splits compound words (like \"e-commerce\" "
+"into \"e\" and \"commerce\"), which generally reflects user search styles "
+"best."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:440
+msgid "Apostrophes and quotes"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:444
+msgid "Replace quotes with spaces"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:445
+msgid "Remove quotes entirely"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:447
+msgid "Quote Settings:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:448
+msgid ""
+"Controls whether quotes break words into separate terms or are removed "
+"entirely."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:452
+msgid "Ampersands"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:456
+msgid "Keep symbols intact"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:457 lib/tabs/indexing-tab.php:470
+msgid "Replace with spaces"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:458
+msgid "Remove symbols entirely"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:460
+msgid "Ampersand Symbols:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:461
+msgid ""
+"Keep the symbol if your content contains names that rely on them, like "
+"\"AT&T\" or \"R&B\"."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:465
+msgid "Decimal separators"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:469
+msgid "Keep decimal separators intact"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:471
+msgid "Remove decimal separators entirely"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:473
+msgid "Decimal Points:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:474
+msgid ""
+"Keep decimals if your visitors search for specific numbers, like prices "
+"($9.99) or version tags (v2.4)."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:481
+msgid "Indexing Settings"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:488
+msgid ""
+"Warning: No content types have been chosen for indexing. Please select at "
+"least one post type below."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:501
+msgid "Index Actions"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:503 lib/tabs/indexing-tab.php:564
+msgid "Build the index"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:504 lib/tabs/indexing-tab.php:566
+msgid "Index unindexed posts"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:511
+msgid ""
+"Indexing usually responds immediately. If progress stalls for more than a "
+"couple of minutes, it may be stuck. Check your advanced server options or "
+"decrease word limits."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:515
+msgid "Index Status"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:519
+msgid "Document"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:536
+msgid "Taxonomy Archive"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:547
+msgid "Indexed Word"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:551
+msgid "is the lowest post ID indexed."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:554
+#, php-format
+msgid "Need updated database statistics? %1$sUpdate counts%2$s"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:562
+msgid "Index Management"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:564
+#, php-format
+msgid ""
+"%s safely wipes out your existing index and runs a clean search database "
+"build based on your saved rules below."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:566
+#, php-format
+msgid ""
+"If an indexing task gets interrupted or drops out, use %s to resume indexing "
+"content missing from the index."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:570
+msgid ""
+"Note: Continuing an index build does not scan taxonomy archive terms or user "
+"entries."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:581
+msgid "Core Content"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:582
+msgid ""
+"Any structural changes made here will apply only after you rebuild the index."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:588
+msgid "Core Fields Guide"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:589
+msgid ""
+"Specify exactly which basic fields Relevanssi should read when scanning your "
+"WordPress data."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:600
+msgid "Custom Fields"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:606
+msgid "Custom Fields Support"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:607
+msgid ""
+"Custom fields store additional item metadata. If you use page builders, "
+"Advanced Custom Fields (ACF), or WooCommerce store data setups, register "
+"your specific custom field keys here to make them searchable."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:618 lib/tabs/indexing-tab.php:625
+msgid "Special Indexing"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:626
+msgid "Expand your search beyond typical posts and pages."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:638
+msgid "Stopwords Exclusions"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:644
+msgid "Stopwords"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:645
+msgid ""
+"You are using Polylang and are in \"Show all languages\" mode. Please select "
+"a language before adjusting the stopword settings."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:662
+msgid "Stopwords Guide"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:663
+msgid ""
+"Manage phrases and words that should be ignored by the engine to keep your "
+"searches focused and quick."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:665
+msgid "Core Stopwords:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:665
+msgid ""
+"Wipes general terms entirely across all parts of your indexed post entries."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:666
+msgid "Content-Only:"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:666
+msgid "Only ignores words if they occur strictly within the post content."
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:675
+msgid "Advanced Indexing Options"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:686
+msgid "Advanced Tuning"
+msgstr ""
+
+#: lib/tabs/indexing-tab.php:687
+msgid ""
+"Configure complex character set configurations, punctuation filters, and "
+"custom string rules."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:67
+msgid "Welcome to Relevanssi!"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:68
+msgid "Get an overview of your search index and quick links."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:93
+msgid "License Authentication"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:96
+msgid "wp-config defined"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:98
+msgid "Saved"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:100
+msgid "Not Configured"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:106
+msgid ""
+"Your license key is managed externally via your site configuration file "
+"constant definition."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:112
+msgid ""
+"Your API key is saved locally. We check for authentication during background "
+"update routines and PDF extraction tasks."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:116
+msgid "Relevanssi API key"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:121
+msgid "Remove License Key"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:125
+msgid "To remove the key, check the box above and save changes."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:130
+msgid ""
+"Enter your API key below to enable automated updates, PDF indexing, and "
+"premium support."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:137
+msgid ""
+"Enter your token and save changes to update the local instance configuration."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:145
+msgid "License Verification"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:147
+msgid ""
+"An active API key lets you use PDF indexing, automatic update services, and "
+"premium support."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:150
+msgid "Access Account Profile"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:164
+msgid "Unlock Professional Search Power"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:166
+msgid "Using Standard Edition"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:170
+msgid ""
+"You are currently running Relevanssi Standard. Upgrading to a premium "
+"license unlocks a deep-scanning engine that lets visitors search inside "
+"files, user profiles, and complex custom plugin settings seamlessly."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:173
+msgid "What is included in the Premium Edition Upgrade:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:175
+msgid "PDF &amp; Document Reading:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:175
+msgid ""
+"Extract and index raw text hidden inside your attached media assets "
+"including PDFs, Word docs, and text files."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:176
+msgid "Multi-site Network Queries:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:176
+msgid ""
+"Execute cross-site queries concurrently using unified background indexing "
+"data tables across your network."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:177
+msgid "Algorithmic Relevance Tuning:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:177
+msgid ""
+"Fine-tune scoring weights separately by individual post types, custom "
+"taxonomies, and post publication dates."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:178
+msgid "Advanced Query Operators:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:178
+msgid ""
+"Unlock true Boolean \"NOT\" exclusion logic operations and automatic \"AND-"
+"to-OR\" fallback operator shifting."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:179
+msgid "Terminal Engine Management:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:179
+msgid ""
+"Full WP-CLI execution support to build indexes, flush query logs, and run "
+"diagnostics without dashboard timeout bottlenecks."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:180
+msgid "Profile & Taxonomy Discovery:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:180
+msgid ""
+"Extend search paths to read and index user biographical profile nodes and "
+"stand-alone taxonomy archive landing pages."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:181
+msgid "Keyword English Stemming:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:181
+msgid ""
+"Automatically break down words to their base linguistic roots so searches "
+"for variations return exact core contextual matches."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:182
+msgid "Priority Developer Support:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:182
+msgid ""
+"Gain direct access to our premium ticketing infrastructure to resolve system "
+"conflicts and custom implementation code blocks quickly."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:187
+msgid "Upgrade to Premium and unlock these advanced options →"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:195
+msgid "Get 20% Off Today"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:199
+#, php-format
+msgid ""
+"Use coupon code %1$s at checkout for a 20%% initialization discount. Valid "
+"through the end of %2$s."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:203
+msgid "Upgrade License Now"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:214
+msgid "Search Index Status"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:218
+msgid "Index Pending:"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:218
+msgid ""
+"Your search index has not been built yet. Relevanssi cannot route search "
+"queries accurately until initialization is complete."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:223
+msgid "Indexed Documents"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:227
+msgid "Unique Search Terms"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:232
+msgid "User Profiles"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:237
+msgid "Taxonomy Terms"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:243
+msgid "Engine Parameters Status"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:246
+msgid "Database Tables"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:249
+msgid "Operational"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:253
+msgid "Tables Missing"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:258
+msgid "Search Query Logging"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:261
+msgid "Recording"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:265
+msgid "Inactive"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:270
+msgid "\"Did you mean?\" Search"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:273 lib/tabs/overview-tab.php:287
+#: lib/tabs/overview-tab.php:299
+msgid "Enabled"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:277 lib/tabs/overview-tab.php:291
+#: lib/tabs/overview-tab.php:303
+msgid "Disabled"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:310
+msgid "Relevanssi Tier"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:312
+msgid "Premium"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:312
+msgid "Standard"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:322
+msgid "Build Search Index"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:322
+msgid "Manage Indexing"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:325
+msgid "Update Counts"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:332
+#, php-format
+msgid "Lowest post ID indexed: %d"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:339
+msgid "Quick Links"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:341
+msgid ""
+"Navigate through core functional areas to tune your search configurations."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:349
+#, php-format
+msgid "The \"What\": %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:349
+msgid "Indexing Options"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:350
+msgid ""
+"Control your data footprint. Define precisely which post types, taxonomies, "
+"terms, and custom fields are included in the search index."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:358
+#, php-format
+msgid "The \"How\": %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:358 lib/tabs/searching-tab.php:412
+msgid "Search Behavior"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:359
+msgid ""
+"Adjust search logic. Fine-tune keyword weights allocation rules, fallback "
+"operators, keyword matching methods, and synonyms."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:367
+#, php-format
+msgid "Media Content: %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:367
+msgid "Attachments Parsing"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:368
+msgid ""
+"Read text content from attachments including PDFs, Word documents and other "
+"Media Library documents."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:376
+#, php-format
+msgid "User Experience: %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:376
+msgid "Display & UI Layouts"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:377
+msgid ""
+"Everything your visitor interacts with. Enable Voice Search, customize "
+"excerpts, related posts, and snippet match highlights."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:385
+#, php-format
+msgid "Maintenance: %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:385
+msgid "Admin & Developer Utilities"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:386
+msgid ""
+"System configurations space. Track user search metrics logs, protect your "
+"site with spam blocking, and import or export options."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:394
+#, php-format
+msgid "Diagnostics: %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:395
+msgid ""
+"Inspect background operations. Run search parameter check routines, review "
+"database structure anomalies directly, and flush caches."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:403
+#, php-format
+msgid "Get Help: %1$s%2$s%3$s"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:403
+msgid "Premium Help Desk"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:404
+msgid "Direct support form for active premium license holders."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:416
+msgid "Live Ajax Search Integration"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:420
+#, php-format
+msgid ""
+"Provide interactive instant results using the official companion plugin. "
+"%1$sGet Relevanssi Live Ajax Search from the plugin repository%2$s."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:423
+msgid "Get Live Search Plugin"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:427
+msgid "Privacy, Security & GDPR Governance"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:431
+#, php-format
+msgid ""
+"Review our %1$sGDPR Compliance guide%2$s to learn how using Relevanssi "
+"affects your site. Relevanssi interfaces with native WordPress %3$sPrivacy "
+"Policy Tools%2$s to honor personal profile export and erase actions."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:442
+msgid "Documentation Links"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:443
+msgid ""
+"If you are having issues with Relevanssi, please consult the knowledge base "
+"to see if your problem has been solved before. Otherwise send us a support "
+"message in the Help tab!"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:448
+#, php-format
+msgid "&rarr; Read our deep %1$sKnowledge Base manual%2$s."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:454
+#, php-format
+msgid "&rarr; Read our %1$sUser Manual%2$s."
+msgstr ""
+
+#: lib/tabs/overview-tab.php:461
+msgid "Leave a review"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:462
+msgid ""
+"If you had a positive experience with Relevanssi Premium, don't forget to "
+"leave a 5 star review!"
+msgstr ""
+
+#: lib/tabs/overview-tab.php:466
+#, php-format
+msgid "%1$sSubmit a five-star review on WordPress.org &rarr;%2$s"
+msgstr ""
+
+#: lib/tabs/search-page.php:21
+msgid "Admin Search Tool"
+msgstr ""
+
+#: lib/tabs/search-page.php:27
+msgid "Search terms"
+msgstr ""
+
+#: lib/tabs/search-page.php:35 premium/interface.php:481
+msgid "Post type"
+msgstr ""
+
+#: lib/tabs/search-page.php:39
+msgid "Any"
+msgstr ""
+
+#: lib/tabs/search-page.php:58
+msgid "Users"
+msgstr ""
+
+#: lib/tabs/search-page.php:67
+msgid "Posts per page"
+msgstr ""
+
+#: lib/tabs/search-page.php:71 premium/common.php:1403
+msgid "All"
+msgstr ""
+
+#: lib/tabs/search-page.php:80
+msgid "Search parameters"
+msgstr ""
+
+#: lib/tabs/search-page.php:85
+#, php-format
+msgid ""
+"Use query parameter formatting here, the same that would appear on search "
+"page results URL. For example %s."
+msgstr ""
+
+#: lib/tabs/search-page.php:91
+msgid "Search"
+msgstr ""
+
+#: lib/tabs/search-page.php:103
+msgid "About Admin Search"
+msgstr ""
+
+#: lib/tabs/search-page.php:104
+msgid ""
+"You can use this search to perform Relevanssi searches without any "
+"restrictions from WordPress. You can search all post types here."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:86
+msgid "Default operator"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:90
+msgid "AND"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:91
+msgid "OR"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:93
+msgid "Search Matching Behavior:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:94
+msgid ""
+"Choose how multiple search words are matched. <code>AND</code> means every "
+"typed word must be present in a post to show it. <code>OR</code> means "
+"showing any post that matches at least one of the typed words."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:98
+msgid "Fallback to OR"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:99
+msgid "Disable the OR fallback."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:103
+msgid "Fallback to OR Matching:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:104
+msgid ""
+"If a strict all-words (AND) search fails to find anything, Relevanssi will "
+"automatically search again matching any single word (OR) so your visitors do "
+"not see an empty results page. Check this box to turn off this automatic "
+"backup search."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:108
+msgid "Default order for search results"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:112
+msgid "Relevance"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:113
+msgid "Post date"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:115
+msgid "Sort Order:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:117
+#, php-format
+msgid ""
+"Sorting by \"Relevance\" ensures the best matching posts appear at the top "
+"of the list. If you need to override this or use custom sort rules (like "
+"sorting by relevance first, then by title), you can use the %s query "
+"parameter."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:121
+msgid "Keyword matching"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:125
+msgid "Whole words only"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:126
+msgid "Partial words"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:128
+msgid "Word Matching Type:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:129
+msgid ""
+"\"Whole words\" means the search term must match the exact word. \"Partial "
+"words\" matches words that begin or end with the search term (for example, "
+"searching for \"cat\" will also display \"catapult\" or \"bobcat\")."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:133
+msgid "Boost exact matches"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:134
+msgid "Give a ranking boost to exact phrase matches."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:137
+msgid "Phrase Boosting:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:139
+#, php-format
+msgid ""
+"When checked, posts where the exact search words appear together in order as "
+"a complete phrase will rank higher. To adjust the strength of this boost, "
+"you can use the %s code filter."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:147
+#, php-format
+msgid ""
+"You can override this setting dynamically using the %s parameter in your "
+"search URLs."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:151
+msgid ""
+"If you want date-based results with relevance, see the recent post bonus "
+"settings inside the Weights panel."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:155
+msgid "Partial words if no hits for whole words"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:158
+msgid ""
+"This option is outdated and will be removed in future versions. Please "
+"switch to either \"Partial words\" or \"Whole words only\"."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:171
+msgid "Use Relevanssi for searches inside the WordPress dashboard."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:174
+msgid "Dashboard Search:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:175
+msgid ""
+"When checked, Relevanssi will manage search requests within your WordPress "
+"admin dashboard. Note: This doesn't work everywhere (such as the Media "
+"Library or Pages) due to core WordPress restrictions."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:180
+#, php-format
+msgid "Respect %s"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:182
+#, php-format
+msgid "Respect the %s flag for custom post types."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:185
+msgid "Exclude Parameter:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:186
+msgid ""
+"When checked, Relevanssi will hide any custom post types that have "
+"explicitly been set to hide from public search results."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:190
+msgid "Ignore theme post type settings"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:191
+msgid "Ignore search restrictions set by third-party themes or plugins."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:194
+msgid "Theme Restrictions:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:196
+#, php-format
+msgid ""
+"When checked, Relevanssi ignores default restrictions set by your theme or "
+"templates. All indexed content types are included in search results. To "
+"limit specific search queries manually, use the %1$s or %2$s parameters."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:200
+msgid "Throttle searches"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:201
+msgid "Limit the searches on large websites to protect performance."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:204
+msgid "Search Throttling:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:205
+msgid ""
+"Limits the search engine to checking a maximum of 500 items per search term. "
+"This prevents server slowdowns on massive sites, but might skip older or "
+"lower-ranked pages during very broad searches."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:218
+msgid ""
+"You should probably uncheck this option. You have instructed Relevanssi to "
+"index the following hidden content types, but this setting is currently "
+"blocking them from appearing:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:226
+msgid ""
+"Your database is small enough that you do not need to enable search "
+"throttling."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:233
+msgid ""
+"You have search ordering set to post date while user or category indexing is "
+"active. If you enable throttling under these conditions, users and category "
+"terms will be excluded from results. To fix this, either disable throttling "
+"or set your default sort order to Relevance."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:240
+msgid "WPML Language Matching"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:241
+msgid "Limit search results to the current active language."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:244
+msgid "WPML Integration:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:245
+msgid ""
+"Enabling this option restricts search results only to the language your "
+"visitor is currently browsing. Disabling it displays matching content from "
+"all languages combined."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:252
+msgid "Polylang Language Matching"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:253
+msgid "Show search results from all languages."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:256
+msgid "Polylang Integration:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:257
+msgid ""
+"By default, Polylang limits searches to the user's current language. "
+"Checking this box lifts that restriction and allows cross-language results."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:270
+msgid "Include Categories:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:271
+msgid ""
+"Limits all searches across your site to the selected categories. To restrict "
+"results dynamically on specific pages, see the Help section."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:281
+msgid "Exclude Categories:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:282
+msgid ""
+"Posts assigned to these checked categories will be hidden from search "
+"results. To remove them from the database entirely, see the Help section."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:288
+msgid "Exclude specific IDs"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:289
+msgid "example: 2,3,5,8"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:290
+msgid "2,3,5,8"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:293
+msgid "Hide Specific Pages:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:294
+msgid ""
+"Enter a list of post or page IDs separated by commas to stop them from "
+"appearing in your public search results."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:299
+msgid ""
+"With Relevanssi Premium, it is easier to use the exclusion checkbox directly "
+"inside the post editor page. That completely drops the post from the index "
+"and works cleanly across multi-site networks."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:307
+msgid "Internal links boost"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:310
+msgid "Internal Link Boost:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:311
+msgid ""
+"Boosts the search score of posts when search terms are found inside the text "
+"of internal links pointing to them."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:316
+msgid "Basic scores"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:319
+msgid "Adjust Weights:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:320
+msgid ""
+"Control how much value Relevanssi assigns to different parts of your pages. "
+"Changing these multipliers alters how high posts rank based on where "
+"keywords are found."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:330
+msgid "Advanced Weighting"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:331
+msgid "Smart Relevance & Timing Multipliers"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:333
+msgid ""
+"Recency Scoring Bonus: Boost newer posts automatically so fresh content "
+"outranks old, stale pages."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:334
+msgid ""
+"Internal Link Multiplier: Reward pages that your other articles frequently "
+"link to using matching keywords."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:335
+msgid ""
+"Taxonomy & Profile Weighting: Fine-tune search importance for standalone "
+"categories, tags, and user profiles."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:338
+msgid "Premium Weights:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:339
+msgid ""
+"Unlock timing control and internal link value distribution to make your "
+"search results noticeably smarter and more relevant."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:347
+msgid "Redirect Rules"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:348 lib/tabs/searching-tab.php:369
+msgid "Don't forget to save the options when you are done!"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:350
+msgid "Search Term Redirects"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:352
+msgid ""
+"Direct Matching: Skip standard results pages completely and forward users "
+"straight to a specific link when they search for certain words."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:353
+msgid ""
+"Partial Word Matches: Redirect users even if their search query only "
+"contains a part of your keyword rule."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:354
+msgid ""
+"Empty Search Routing: Send visitors to a custom destination (like a contact "
+"form or help center) if their search yields zero results."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:355
+msgid ""
+"Blank Search Fallback: Redirect users who click search without typing "
+"anything."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:356
+msgid ""
+"Bulk Import: Save time by importing a list of search redirects from a CSV "
+"file."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:358
+msgid "Search Redirects:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:359
+msgid ""
+"Forward specific search queries directly to custom landing pages. For "
+"example, sending searches for \"help\" straight to your contact page. <br/"
+"><br/><strong>Partial Matching:</strong> If turned on, the redirect triggers "
+"if the keyword phrase appears anywhere inside the search query. Use partial "
+"settings carefully to avoid accidental redirect loops."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:367
+msgid "Search Synonyms"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:368
+msgid "people = person"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:371
+msgid "Synonyms & Variations:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:374
+#, php-format
+msgid ""
+"Format entries as %1$sword = synonym%2$s (one rule per line). For example, "
+"%3$sdog = hound%4$s means searching for \"dog\" will also automatically find "
+"posts containing \"hound\". These rules are one-way; to make the "
+"relationship work both ways, add a second line reversing the words "
+"(%1$shound = dog%2$s). Synonyms can contain multiple words, but the main "
+"search term must be a single word."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:388
+msgid "Search all subsites"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:389
+msgid "Automatically include all network subsites in search results."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:392
+msgid "Network Scope:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:393
+msgid ""
+"If checked, multisite searches will include all subsites. Warning: if you "
+"have dozens of sites in your network, searches may become slow. This can be "
+"overridden directly from the search form."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:397
+msgid "Target Specific Subsites"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:401
+msgid "Target Subsite IDs:"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:402
+msgid ""
+"Enter a comma-separated list of subsite IDs. This can be overridden directly "
+"from the search form."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:413
+msgid ""
+"Configure how the search engine reads queries, handles empty results, and "
+"sorts your matching content."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:421
+msgid "Basic Settings"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:427
+msgid "Matching Behavior"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:428
+msgid ""
+"Adjust primary configuration rules governing phrase boosts, order sorting, "
+"and partial keyword configurations."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:439
+msgid "Search Scope & Performance"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:445
+msgid "Scope & Performance"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:446
+msgid ""
+"Manage where the search runs (like the admin dashboard) and configure safety "
+"limits like throttling to protect server speeds."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:457
+msgid "Exclusion Rules & Filters"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:463
+msgid "Exclusions Processing"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:464
+msgid ""
+"Block specific content pools, page IDs, or entire post categories from "
+"showing up on frontend search returns."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:475
+msgid "Weight Multipliers"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:481
+msgid "Weight Settings"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:482
+msgid ""
+"All values are multipliers. To add search importance to an element, use "
+"numbers higher than 1. To lower importance, use numbers below 1."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:487
+msgid "Developer Tips"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:488
+msgid ""
+"You can safely hook into Relevanssi filters to refine scoring metrics. "
+"Custom filters on relevanssi_match or relevanssi_results offer a reliable "
+"entry point for adjusting the weights."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:496
+msgid "Redirects"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:502
+#, php-format
+msgid ""
+"Set up search word triggers to automatically forward visitors directly to "
+"specific pages before standard search rules run. %1$sRead documentation "
+"guide →%2$s"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:507
+msgid ""
+"Automatically intercept specific search terms to bypass standard results "
+"pages entirely, sending visitors straight to designated help articles or "
+"landing pages."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:517
+msgid "Redirections"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:518
+msgid ""
+"Configure targeted search rules to forward matched intent phrases directly "
+"to specific system paths."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:530
+msgid "Synonyms"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:536
+msgid "Synonyms Engine"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:537
+msgid ""
+"Connect word variations, spelling typos, and language abbreviations to your "
+"main content keywords."
+msgstr ""
+
+#: lib/tabs/searching-tab.php:551
+msgid "Multisite Network Reach Settings"
+msgstr ""
+
+#: lib/tabs/searching-tab.php:557
+msgid "Network Visibility"
+msgstr ""
+
+#: lib/user-searches.php:20
+msgid "Relevanssi User Searches"
+msgstr ""
+
+#: lib/user-searches.php:44
+msgid "Enable query logging to see stats here."
+msgstr ""
+
+#: lib/user-searches.php:101
+msgid "Log Filter Settings"
+msgstr ""
+
+#: lib/user-searches.php:108
+msgid "Date Range Selection"
+msgstr ""
+
+#: lib/user-searches.php:111
+msgid "From:"
+msgstr ""
+
+#: lib/user-searches.php:113
+msgid "To:"
+msgstr ""
+
+#: lib/user-searches.php:115
+msgid "Filter"
+msgstr ""
+
+#: lib/user-searches.php:121
+msgid "Filter by Source"
+msgstr ""
+
+#: lib/user-searches.php:130
+msgid "Quick Presets"
+msgstr ""
+
+#: lib/user-searches.php:132
+msgid "Year so far"
+msgstr ""
+
+#: lib/user-searches.php:133
+msgid "This month"
+msgstr ""
+
+#: lib/user-searches.php:134
+msgid "Last month"
+msgstr ""
+
+#: lib/user-searches.php:135
+msgid "30 days"
+msgstr ""
+
+#: lib/user-searches.php:136
+msgid "This week"
+msgstr ""
+
+#: lib/user-searches.php:137
+msgid "Last week"
+msgstr ""
+
+#: lib/user-searches.php:138
+msgid "7 days"
+msgstr ""
+
+#: lib/user-searches.php:139
+msgid "All history"
+msgstr ""
+
+#: lib/user-searches.php:147
+msgid "Search Traffic Frequency"
+msgstr ""
+
+#: lib/user-searches.php:153 premium/click-tracking.php:512
+msgid "# of Searches"
+msgstr ""
+
+#: lib/user-searches.php:166
+msgid "Successful searches"
+msgstr ""
+
+#: lib/user-searches.php:167
+msgid "\"Hits\" is the average hits this search query has found."
+msgstr ""
+
+#: lib/user-searches.php:170
+msgid "In order to see the clicks, you need Relevanssi Premium."
+msgstr ""
+
+#: lib/user-searches.php:172
+msgid ""
+"In order to see the clicks, you need to enable click tracking. Click "
+"tracking is not currently enabled, and you're not collecting new clicks."
+msgstr ""
+
+#: lib/user-searches.php:178
+msgid "Unsuccessful searches"
+msgstr ""
+
+#: lib/user-searches.php:179
+msgid "These queries have found no results."
+msgstr ""
+
+#: lib/user-searches.php:187
+msgid "Performance Metrics"
+msgstr ""
+
+#: lib/user-searches.php:190
+msgid "Total searches"
+msgstr ""
+
+#: lib/user-searches.php:194
+msgid "Searches that found nothing"
+msgstr ""
+
+#: lib/user-searches.php:207
+msgid "Reset Logs"
+msgstr ""
+
+#: lib/user-searches.php:214
+msgid ""
+"To reset the logs, type \"reset\" into the box here and click the Reset "
+"button"
+msgstr ""
+
+#: lib/user-searches.php:221
+msgid ""
+"To reset the logs, type \"reset\" into the box here and click the Reset "
+"button. This will reset both the search log and the click tracking log."
+msgstr ""
+
+#: lib/user-searches.php:231
+msgid "Reset"
+msgstr ""
+
+#: lib/user-searches.php:434
+msgid "Clicks"
+msgstr ""
+
+#: lib/user-searches.php:498
+msgid "No logged queries detected for this timeframe."
+msgstr ""
+
+#: lib/utils.php:544 premium/common.php:254
+msgid "The requested post does not exist."
+msgstr ""
+
+#: lib/utils.php:1498
+msgid "There is no excerpt because this is a protected post."
+msgstr ""
+
+#: premium/admin-ajax.php:189
+msgid "Indexing complete!"
+msgstr ""
+
+#: premium/admin-ajax.php:205
+#, php-format
+msgid "Successfully indexed attachment id %d."
+msgstr ""
+
+#: premium/admin-ajax.php:208
+#, php-format
+msgid "Failed to index attachment id %1$d: %2$s"
+msgstr ""
+
+#: premium/admin-ajax.php:293
+msgid "Attachment ID"
+msgstr ""
+
+#: premium/admin-ajax.php:358 premium/admin-ajax.php:362
+#, php-format
+msgid "%1$d taxonomy term, total %2$d / %3$d."
+msgstr ""
+
+#: premium/admin-ajax.php:397
+msgid "disabled."
+msgstr ""
+
+#: premium/admin-ajax.php:405
+#, php-format
+msgid "%1$d post type archive indexed."
+msgstr ""
+
+#: premium/admin-ajax.php:462
+#, php-format
+msgid "Indexed %1$d user (total %2$d), processed %3$d / %4$d."
+msgstr ""
+
+#: premium/body-stopwords.php:42
+#, php-format
+msgid "Successfully added %1$d/%2$d terms to content stopwords!"
+msgstr ""
+
+#: premium/body-stopwords.php:53
+#, php-format
+msgid "Term '%s' added to content stopwords!"
+msgstr ""
+
+#: premium/body-stopwords.php:56
+#, php-format
+msgid "Couldn't add term '%s' to content stopwords!"
+msgstr ""
+
+#: premium/body-stopwords.php:193
+msgid "All content stopwords removed! Remember to re-index."
+msgstr ""
+
+#: premium/body-stopwords.php:198
+msgid "There was a problem, and content stopwords couldn't be removed."
+msgstr ""
+
+#: premium/body-stopwords.php:251
+#, php-format
+msgid ""
+"Term '%s' removed from content stopwords! Re-index to get it back to index."
+msgstr ""
+
+#: premium/body-stopwords.php:266
+#, php-format
+msgid "Couldn't remove term '%s' from content stopwords!"
+msgstr ""
+
+#: premium/body-stopwords.php:310
+msgid "Enter content-only words separated by commas..."
+msgstr ""
+
+#: premium/body-stopwords.php:311
+msgid "Add a comma-separated list of content-only stopwords here."
+msgstr ""
+
+#: premium/body-stopwords.php:315
+msgid ""
+"Content-only stopwords are excluded only from the main text body of your "
+"posts. They remain completely searchable if they appear inside your post "
+"titles, tags, custom fields, or categories."
+msgstr ""
+
+#: premium/body-stopwords.php:319
+msgid "Active Content-Only Stopwords"
+msgstr ""
+
+#: premium/body-stopwords.php:320
+msgid ""
+"Click any term below to remove it from content body exclusions. A full "
+"database reindex is required to make these words searchable inside post "
+"bodies again."
+msgstr ""
+
+#: premium/body-stopwords.php:327
+msgid "Click to remove this content stopword"
+msgstr ""
+
+#: premium/body-stopwords.php:332
+msgid "No content-only stopwords defined yet."
+msgstr ""
+
+#: premium/body-stopwords.php:341
+msgid "Copy Content List"
+msgstr ""
+
+#: premium/body-stopwords.php:347
+msgid "Clear All Content Stopwords"
+msgstr ""
+
+#: premium/body-stopwords.php:347
+msgid ""
+"Are you sure you want to permanently clear all content body stopwords from "
+"your database?"
+msgstr ""
+
+#: premium/class-relevanssi-wp-cli-command.php:514
+msgid "all keywords"
+msgstr ""
+
+#: premium/class-relevanssi-wp-cli-command.php:533
+msgid "Pinned posts"
+msgstr ""
+
+#: premium/class-relevanssi-wp-cli-command.php:542
+msgid "Unpinned posts"
+msgstr ""
+
+#: premium/class-relevanssi-wp-cli-command.php:550
+msgid "No pinned posts found."
+msgstr ""
+
+#: premium/click-tracking.php:97 premium/click-tracking.php:103
+msgid "Invalid click tracking value format."
+msgstr ""
+
+#: premium/click-tracking.php:413
+#, php-format
+msgid "The query '%s' deleted from the click tracking log."
+msgstr ""
+
+#: premium/click-tracking.php:425
+#, php-format
+msgid "Couldn't remove the query '%s' from the click tracking log."
+msgstr ""
+
+#: premium/click-tracking.php:447 premium/click-tracking.php:611
+msgid "Back to the User Searches page"
+msgstr ""
+
+#: premium/click-tracking.php:453 premium/click-tracking.php:617
+#, php-format
+msgid "Search insights for %s"
+msgstr ""
+
+#: premium/click-tracking.php:513 premium/click-tracking.php:665
+msgid "# of Clicks"
+msgstr ""
+
+#: premium/click-tracking.php:519
+msgid "Posts found with this search term"
+msgstr ""
+
+#: premium/click-tracking.php:524
+msgid "Post"
+msgstr ""
+
+#: premium/click-tracking.php:525 premium/click-tracking.php:677
+msgid "Times clicked"
+msgstr ""
+
+#: premium/click-tracking.php:526 premium/click-tracking.php:678
+msgid "Avg rank"
+msgstr ""
+
+#: premium/click-tracking.php:527 premium/click-tracking.php:679
+msgid "Avg page"
+msgstr ""
+
+#: premium/click-tracking.php:541 premium/click-tracking.php:625
+msgid "View post"
+msgstr ""
+
+#: premium/click-tracking.php:542 premium/click-tracking.php:626
+msgid "Edit post"
+msgstr ""
+
+#: premium/click-tracking.php:554
+msgid "Remove this query from the click log"
+msgstr ""
+
+#: premium/click-tracking.php:560 premium/click-tracking.php:573
+msgid "Delete"
+msgstr ""
+
+#: premium/click-tracking.php:567
+msgid "Remove this query from the search log"
+msgstr ""
+
+#: premium/click-tracking.php:671
+msgid "Search queries for this post"
+msgstr ""
+
+#: premium/click-tracking.php:744
+msgid "Click tracking"
+msgstr ""
+
+#: premium/click-tracking.php:746
+msgid ""
+"Enabling this option will add click tracking information to the post URLs on "
+"Relevanssi search results pages, allowing to you see stats on which posts "
+"are clicked and what their rankings are. You can find the stats on "
+"individual post edit pages in the Relevanssi sidebar, or from the User "
+"searches page by clicking the search term."
+msgstr ""
+
+#: premium/click-tracking.php:748
+msgid ""
+"Click tracking stores post ID, the search query and ranking information for "
+"the post. No personal information about the user doing the search are stored."
+msgstr ""
+
+#: premium/click-tracking.php:763
+msgid "Enable click tracking on Relevanssi search results pages."
+msgstr ""
+
+#: premium/click-tracking.php:770
+msgid "Trim logs"
+msgstr ""
+
+#: premium/click-tracking.php:774
+msgid "How many days of click tracking logs to keep in the database."
+msgstr ""
+
+#: premium/click-tracking.php:778
+#, php-format
+msgid ""
+"Set to %d for no trimming. The click tracking logs will be smaller than the "
+"search logs, so this value can be bigger than the value for regular logs."
+msgstr ""
+
+#: premium/click-tracking.php:789
+msgid "Export the click tracking log as a CSV file"
+msgstr ""
+
+#: premium/click-tracking.php:790
+msgid "Push the button to export the click tracking log as a CSV file."
+msgstr ""
+
+#: premium/click-tracking.php:829
+msgid "Total clicks"
+msgstr ""
+
+#: premium/click-tracking.php:836
+#, php-format
+msgid "%s %% of all queries"
+msgstr ""
+
+#: premium/click-tracking.php:841
+msgid "Click tracking insights"
+msgstr ""
+
+#: premium/click-tracking.php:872
+msgid "These posts got the most clicks. This is content users like!"
+msgstr ""
+
+#: premium/click-tracking.php:901
+msgid ""
+"These posts got clicks from a low ranking. Should they be boosted higher?"
+msgstr ""
+
+#: premium/click-tracking.php:932
+#, php-format
+msgid "%1$s posts"
+msgstr ""
+
+#: premium/click-tracking.php:937
+msgid ""
+"You have search queries that generate clicks to many posts. Perhaps more "
+"focus would be good?"
+msgstr ""
+
+#: premium/click-tracking.php:945
+msgid "Sorry, no clicks recorded for this period!"
+msgstr ""
+
+#: premium/click-tracking.php:1043
+msgid "No search clicks logged."
+msgstr ""
+
+#: premium/common.php:561
+msgid ""
+"Your site is not public. By default, Relevanssi does not search private "
+"sites. If you want to be able to search on this site, either make it public "
+"or add a filter function that returns true on "
+"'relevanssi_multisite_public_status' filter hook."
+msgstr ""
+
+#: premium/common.php:1190
+msgid "Must have"
+msgstr ""
+
+#: premium/common.php:1402
+msgid "Source"
+msgstr ""
+
+#: premium/common.php:1434
+msgid "Search by voice"
+msgstr ""
+
+#: premium/common.php:1435
+msgid "Microphone access denied."
+msgstr ""
+
+#: premium/contextual-help.php:23
+msgid "Boolean operators"
+msgstr ""
+
+#: premium/contextual-help.php:25
+msgid ""
+"Relevanssi Premium offers limited support for Boolean logic. In addition of "
+"setting the default operator from Relevanssi settings, you can use AND and "
+"NOT operators in searches."
+msgstr ""
+
+#: premium/contextual-help.php:26
+msgid "To use the NOT operator, prefix the search term with a minus sign:"
+msgstr ""
+
+#: premium/contextual-help.php:27
+msgid "cats -dogs"
+msgstr ""
+
+#: premium/contextual-help.php:28
+msgid ""
+"This would only show posts that have the word 'cats' but not the word 'dogs'."
+msgstr ""
+
+#: premium/contextual-help.php:29
+msgid ""
+"To use the AND operator, set the default operator to OR and prefix the "
+"search term with a plus sign:"
+msgstr ""
+
+#: premium/contextual-help.php:30
+msgid "+cats dogs mice"
+msgstr ""
+
+#: premium/contextual-help.php:31
+msgid ""
+"This would show posts that have the word 'cats' and either 'dogs' or 'mice' "
+"or both, and would prioritize posts that have all three."
+msgstr ""
+
+#: premium/contextual-help.php:37
+#, php-format
+msgid ""
+"Permalinks to user profiles may not always work on search results templates. "
+"%1$s should work, but if it doesn't, you can replace it with %2$s."
+msgstr ""
+
+#: premium/contextual-help.php:39
+#, php-format
+msgid ""
+"To control which user meta fields are indexed, you can use the %s option. It "
+"should have a comma-separated list of user meta fields. It can be set like "
+"this (you only need to run this code once):"
+msgstr ""
+
+#: premium/contextual-help.php:41
+#, php-format
+msgid ""
+"For more details on user profiles and search results templates, see %1$sthis "
+"knowledge base entry%2$s."
+msgstr ""
+
+#: premium/contextual-help.php:46
+msgid "User profiles"
+msgstr ""
+
+#: premium/contextual-help.php:58 premium/interface.php:276
+msgid "Internal links"
+msgstr ""
+
+#: premium/contextual-help.php:60
+msgid ""
+"This option sets how Relevanssi handles internal links that point to your "
+"own site."
+msgstr ""
+
+#: premium/contextual-help.php:61
+msgid ""
+"If you choose 'No special processing', Relevanssi doesn’t care about links "
+"and indexes the link anchor (the text of the link) like it is any other text."
+msgstr ""
+
+#: premium/contextual-help.php:62
+msgid ""
+"If you choose 'Index internal links for target documents only', then the "
+"link is indexed like the link anchor text were the part of the link target, "
+"not the post where the link is."
+msgstr ""
+
+#: premium/contextual-help.php:63
+msgid ""
+"If you choose 'Index internal links for target and source', the link anchor "
+"text will count for both posts."
+msgstr ""
+
+#: premium/contextual-help.php:70
+msgid "Stemming"
+msgstr ""
+
+#: premium/contextual-help.php:72
+msgid ""
+"By default Relevanssi doesn't understand anything about singular word forms, "
+"plurals or anything else. You can, however, add a stemmer that will stem all "
+"the words to their basic form, making all different forms equal in searching."
+msgstr ""
+
+#: premium/contextual-help.php:73
+msgid ""
+"To enable the English-language stemmer, add this to the theme functions.php:"
+msgstr ""
+
+#: premium/contextual-help.php:75
+msgid "After you add the code, rebuild the index to get correct results."
+msgstr ""
+
+#: premium/contextual-help.php:81
+#, php-format
+msgid ""
+"If you have WP CLI installed, Relevanssi Premium has some helpful commands. "
+"Use %s to get a list of available commands."
+msgstr ""
+
+#: premium/contextual-help.php:83
+#, php-format
+msgid "You can also see %1$sthe user manual page%2$s."
+msgstr ""
+
+#: premium/contextual-help.php:88
+msgid "WP CLI"
+msgstr ""
+
+#: premium/contextual-help.php:98
+msgid "Plugin support page"
+msgstr ""
+
+#: premium/indexing.php:1147
+#, php-format
+msgid "Indexed %d taxonomy terms."
+msgstr ""
+
+#: premium/indexing.php:1149
+msgid "No taxonomies to index."
+msgstr ""
+
+#: premium/interface.php:60 premium/interface.php:78
+msgid "API Key"
+msgstr ""
+
+#: premium/interface.php:62
+msgid "Remove the active API key from this site."
+msgstr ""
+
+#: premium/interface.php:63
+msgid "Don't forget to save after checking the box"
+msgstr ""
+
+#: premium/interface.php:66
+msgid "Status: Your Premium API key is validated and active."
+msgstr ""
+
+#: premium/interface.php:69
+msgid "License Verification:"
+msgstr ""
+
+#: premium/interface.php:70
+msgid ""
+"A valid API key is required to receive automatic plugin updates and read "
+"text layers inside PDF documents."
+msgstr ""
+
+#: premium/interface.php:80
+msgid "Enter your Relevanssi Premium API key..."
+msgstr ""
+
+#: premium/interface.php:81
+msgid "Enter your license key to authorize automatic updates."
+msgstr ""
+
+#: premium/interface.php:83
+msgid "Premium Activation:"
+msgstr ""
+
+#: premium/interface.php:85
+#, php-format
+msgid ""
+"You can find your API key inside your personal %1$sRelevanssi.com "
+"account%2$s profile."
+msgstr ""
+
+#: premium/interface.php:109
+msgid "Disable outside connections"
+msgstr ""
+
+#: premium/interface.php:111
+msgid "Block update checks and remote file scanning dependencies."
+msgstr ""
+
+#: premium/interface.php:113
+msgid "Disable Outside Connections:"
+msgstr ""
+
+#: premium/interface.php:114
+msgid ""
+"Checking this box completely blocks Relevanssi from connecting to external "
+"servers. This prevents update checks from Relevanssi.com, stops remote file "
+"scanning (using local file tools is still allowed), and halts translation "
+"syncs. <strong>Only enable this if you are a developer managing updates "
+"manually.</strong>"
+msgstr ""
+
+#: premium/interface.php:135
+msgid "Update translations"
+msgstr ""
+
+#: premium/interface.php:137
+msgid "Check for plugin translation updates automatically."
+msgstr ""
+
+#: premium/interface.php:139
+msgid "Translation Updates:"
+msgstr ""
+
+#: premium/interface.php:142
+msgid ""
+"When enabled, Relevanssi automatically downloads language updates. Currently "
+"available languages include: "
+msgstr ""
+
+#: premium/interface.php:162
+msgid "Hide Relevanssi meta boxes"
+msgstr ""
+
+#: premium/interface.php:164
+msgid "Hide Relevanssi options on post edit and quick edit screens."
+msgstr ""
+
+#: premium/interface.php:166
+msgid "Hide Editor Options:"
+msgstr ""
+
+#: premium/interface.php:167
+msgid ""
+"Enabling this hides the Relevanssi settings panel and indexing options from "
+"your post editing and quick edit windows."
+msgstr ""
+
+#: premium/interface.php:171
+msgid "Keep visible for administrators"
+msgstr ""
+
+#: premium/interface.php:173
+msgid "Always show Relevanssi options to admins, even if hidden above."
+msgstr ""
+
+#: premium/interface.php:175
+msgid "Admin Overrides:"
+msgstr ""
+
+#: premium/interface.php:177
+#, php-format
+msgid ""
+"If options are hidden above, checking this ensures site admins can still see "
+"and edit them. By default, admins are users with the %1$s capability, which "
+"you can customize using the %2$s filter hook."
+msgstr ""
+
+#: premium/interface.php:207
+msgid "Recent posts bonus weight"
+msgstr ""
+
+#: premium/interface.php:210
+msgid "Recency Multiplier:"
+msgstr ""
+
+#: premium/interface.php:211
+msgid ""
+"The multiplier used to increase the search score for newly published "
+"articles."
+msgstr ""
+
+#: premium/interface.php:216
+msgid "Recent posts time limit"
+msgstr ""
+
+#: premium/interface.php:221
+msgid "Recency Timeframe:"
+msgstr ""
+
+#: premium/interface.php:222
+msgid ""
+"Articles published within this number of days will receive the score "
+"multiplier defined above."
+msgstr ""
+
+#: premium/interface.php:242
+msgid "Thousands separator"
+msgstr ""
+
+#: premium/interface.php:262
+msgid "MySQL columns"
+msgstr ""
+
+#: premium/interface.php:268
+#, php-format
+msgid "Available columns: %s"
+msgstr ""
+
+#: premium/interface.php:280
+msgid "No special processing for internal links"
+msgstr ""
+
+#: premium/interface.php:281
+msgid "Index internal links for target documents only"
+msgstr ""
+
+#: premium/interface.php:282
+msgid "Index internal links for both target and source"
+msgstr ""
+
+#: premium/interface.php:290
+msgid "Index post type archives"
+msgstr ""
+
+#: premium/interface.php:291
+msgid "Include custom post type archive landing pages in search results."
+msgstr ""
+
+#: premium/interface.php:307
+msgid "Thousands separator:"
+msgstr ""
+
+#: premium/interface.php:311
+#, php-format
+msgid ""
+"Keeps numbers connected so they aren't split into separate words. This is "
+"highly recommended if your region formats large numbers with spaces or "
+"punctuation. For example: %1$s,%2$s or %1$s.%2$s or a space (%1$s %2$s)."
+msgstr ""
+
+#: premium/interface.php:318
+msgid "MySQL columns:"
+msgstr ""
+
+#: premium/interface.php:318
+msgid ""
+"Enter custom columns from your wp_posts table to search and index their "
+"contents alongside normal article texts."
+msgstr ""
+
+#: premium/interface.php:320
+msgid "Internal links:"
+msgstr ""
+
+#: premium/interface.php:320
+msgid ""
+"Choose whether anchor link texts inside your content should apply value to "
+"the target page, the source page, or both."
+msgstr ""
+
+#: premium/interface.php:322
+msgid "Post type archives:"
+msgstr ""
+
+#: premium/interface.php:322
+msgid ""
+"Indexes titles and introductory text summaries for custom post type archive "
+"loops."
+msgstr ""
+
+#: premium/interface.php:339
+msgid "Index user profiles"
+msgstr ""
+
+#: premium/interface.php:340
+msgid "Include user bios, names, and profile fields in the index."
+msgstr ""
+
+#: premium/interface.php:343
+msgid ""
+"User profiles are treated as posts in search results. Your theme templates "
+"may need the_permalink() adjustments to link to author pages correctly."
+msgstr ""
+
+#: premium/interface.php:344
+msgid "User Profiles:"
+msgstr ""
+
+#: premium/interface.php:345
+msgid ""
+"Indexes first names, last names, nicknames, public display names, and "
+"biographical summaries."
+msgstr ""
+
+#: premium/interface.php:350
+msgid "Index subscribers"
+msgstr ""
+
+#: premium/interface.php:351
+msgid "Include subscriber role profiles in the search index."
+msgstr ""
+
+#: premium/interface.php:358
+msgid "Extra user fields"
+msgstr ""
+
+#: premium/interface.php:366
+msgid "Index synonyms"
+msgstr ""
+
+#: premium/interface.php:367
+msgid ""
+"Index synonym replacements directly to allow word grouping rules inside AND "
+"searches."
+msgstr ""
+
+#: premium/interface.php:370
+msgid "Synonyms Indexing:"
+msgstr ""
+
+#: premium/interface.php:371
+msgid ""
+"Allows synonyms to work in strict \"all-words\" (AND) searches. For example, "
+"if \"dog = hound\" is configured, both words are indexed together. Note: "
+"Large lists can noticeably slow down indexing."
+msgstr ""
+
+#: premium/interface.php:376
+msgid "Link files to parent posts"
+msgstr ""
+
+#: premium/interface.php:377
+msgid ""
+"Assign text inside files directly to the post or page they are attached to."
+msgstr ""
+
+#: premium/interface.php:380
+msgid "Parent Page Connections:"
+msgstr ""
+
+#: premium/interface.php:381
+msgid ""
+"When enabled, matching text inside an uploaded document points visitors "
+"directly to the article or page where the file is hosted."
+msgstr ""
+
+#: premium/interface.php:386
+msgid "Taxonomy archive pages (Index as separate results)"
+msgstr ""
+
+#: premium/interface.php:388
+msgid ""
+"This indexes actual taxonomy landing pages as standalone search results. To "
+"index terms as part of the post data instead, use the main Taxonomies table "
+"on this tab."
+msgstr ""
+
+#: premium/interface.php:389
+msgid "Taxonomy Archives:"
+msgstr ""
+
+#: premium/interface.php:390
+msgid ""
+"Enable this to include category and tag index pages in search results. "
+"Searching for a category name will return the actual category listing page."
+msgstr ""
+
+#: premium/interface.php:405
+msgid "Automatic \"Did you mean?\" search"
+msgstr ""
+
+#: premium/interface.php:406
+msgid ""
+"Automatically run alternative spellcheck suggestions when searches return "
+"zero hits."
+msgstr ""
+
+#: premium/interface.php:409
+msgid "Spelling Suggestions:"
+msgstr ""
+
+#: premium/interface.php:410
+msgid ""
+"If checked, Relevanssi will run a background search for corrected terms when "
+"a user query returns no matches, preventing dead-end results pages."
+msgstr ""
+
+#: premium/interface.php:425
+msgid "Post type weights"
+msgstr ""
+
+#: premium/interface.php:428
+msgid "Post Type Weighting:"
+msgstr ""
+
+#: premium/interface.php:429
+msgid ""
+"Adjust importance weights across entire content pools (e.g., making products "
+"always rank higher than blog entries)."
+msgstr ""
+
+#: premium/interface.php:433
+msgid "Taxonomy weights"
+msgstr ""
+
+#: premium/interface.php:436
+msgid "Taxonomy Weighting:"
+msgstr ""
+
+#: premium/interface.php:437
+msgid ""
+"Applies relevance adjustments to articles tagged with specific category or "
+"taxonomy terms."
+msgstr ""
+
+#: premium/interface.php:442
+msgid "Taxonomy term weights"
+msgstr ""
+
+#: premium/interface.php:445
+msgid "Term Weighting:"
+msgstr ""
+
+#: premium/interface.php:446
+msgid ""
+"Applies weights directly to independent category or tag result pages. The "
+"items filed inside them remain unaffected."
+msgstr ""
+
+#: premium/interface.php:477 premium/interface.php:545
+#: premium/interface.php:614
+msgid "Weights"
+msgstr ""
+
+#: premium/interface.php:779
+msgid "Options updated!"
+msgstr ""
+
+#: premium/interface.php:1047
+msgid "Option successfully reset!"
+msgstr ""
+
+#: premium/interface.php:1052
+msgid ""
+"Couldn't reset the option, or it was already empty. Reload the page to try "
+"again."
+msgstr ""
+
+#: premium/interface.php:1063
+#, php-format
+msgid ""
+"The %1$s option does not exist. It will be regenerated automatically when a "
+"user searches for something."
+msgstr ""
+
+#: premium/interface.php:1070
+#, php-format
+msgid ""
+"The %1$s option contains %2$d words and the current cache expires on %3$s."
+msgstr ""
+
+#: premium/interface.php:1078
+#, php-format
+msgid "The %1$s option is currently empty."
+msgstr ""
+
+#: premium/interface.php:1088
+msgid "Reset Cache Option"
+msgstr ""
+
+#: premium/interface.php:1092
+msgid "Cache Maintenance:"
+msgstr ""
+
+#: premium/interface.php:1093
+msgid ""
+"Relevanssi keeps a long-time cache for \"Did you mean?\" suggestions. If you "
+"are having problems or want recent changes to be reflected in the cache, you "
+"can flush the cache here. Relevanssi will then regenerate the cache when the "
+"suggestions are needed the next time."
+msgstr ""
+
+#: premium/interface.php:1101
+msgid "Reset the relevanssi_words option"
+msgstr ""
+
+#: premium/interface.php:1107
+#, php-format
+msgid ""
+"If you are experiencing issues or inaccuracies with the \"Did you mean?\" "
+"suggestions feature, clearing the %1$s cache forces Relevanssi to regenerate "
+"it with fresh content."
+msgstr ""
+
+#: premium/interface.php:1116
+msgid "Current Status:"
+msgstr ""
+
+#: premium/interface.php:1125
+msgid "Cache Help"
+msgstr ""
+
+#: premium/interface.php:1173
+#, php-format
+msgid ""
+"The API key is not set. Please enter your API key in the %1$sthe Relevanssi "
+"settings%2$s. If you don't have one, %3$syou can buy a new license here%2$s."
+msgstr ""
+
+#: premium/interface.php:1181
+#, php-format
+msgid ""
+"Your API key is set, but it looks like you don't have a valid license. "
+"%1$sYou can buy a new license here%2$s."
+msgstr ""
+
+#: premium/interface.php:1202 premium/interface.php:1225
+#: premium/interface.php:1322
+msgid "Pinned keywords"
+msgstr ""
+
+#: premium/interface.php:1203 premium/interface.php:1229
+#: premium/interface.php:1331
+msgid "Excluded keywords"
+msgstr ""
+
+#: premium/interface.php:1204
+msgid "Pin for all searches"
+msgstr ""
+
+#: premium/interface.php:1205
+msgid "Exclude post"
+msgstr ""
+
+#: premium/interface.php:1206
+msgid "Ignore post content"
+msgstr ""
+
+#: premium/interface.php:1233
+msgid "Pinned for all searches"
+msgstr ""
+
+#: premium/interface.php:1237
+msgid "Excluded from search"
+msgstr ""
+
+#: premium/interface.php:1241
+msgid "Post content ignored"
+msgstr ""
+
+#: premium/interface.php:1318
+msgid "Relevanssi pinning"
+msgstr ""
+
+#: premium/interface.php:1344 premium/post-metabox.php:111
+msgid "Pin this post for all searches it appears in."
+msgstr ""
+
+#: premium/interface.php:1352 premium/post-metabox.php:124
+msgid "Exclude this post or page from the index."
+msgstr ""
+
+#: premium/interface.php:1360 premium/post-metabox.php:129
+msgid "Ignore post content in the indexing."
+msgstr ""
+
+#: premium/network-options.php:47
+msgid "Relevanssi network options"
+msgstr ""
+
+#: premium/network-options.php:78
+msgid "Copy options from one site to other sites"
+msgstr ""
+
+#: premium/network-options.php:79
+msgid ""
+"Choose a blog and copy all the options from that blog to all other blogs "
+"that have active Relevanssi Premium. Be careful! There's no way to undo the "
+"procedure!"
+msgstr ""
+
+#: premium/network-options.php:86
+msgid "Copy options"
+msgstr ""
+
+#: premium/network-options.php:104
+msgid "Copy options to all other subsites"
+msgstr ""
+
+#: premium/network-options.php:154
+#, php-format
+msgid "Copying options from blog %s"
+msgstr ""
+
+#: premium/network-options.php:170
+#, php-format
+msgid "Processing blog %s:"
+msgstr ""
+
+#: premium/network-options.php:172
+msgid "Relevanssi is not active in this blog."
+msgstr ""
+
+#: premium/network-options.php:183
+msgid "Options updated."
+msgstr ""
+
+#: premium/pdf-upload.php:22
+msgid "Post excluded from the index by the user."
+msgstr ""
+
+#: premium/pdf-upload.php:23
+msgid ""
+"Relevanssi is in privacy mode and not allowed to contact "
+"Relevanssiservices.com."
+msgstr ""
+
+#: premium/pdf-upload.php:24
+msgid "Attachment MIME type blocked."
+msgstr ""
+
+#: premium/pdf-upload.php:25
+msgid "Attachment file size is too large."
+msgstr ""
+
+#: premium/pdf-upload.php:26
+msgid "Attachment reading in process, please try again later."
+msgstr ""
+
+#: premium/pdf-upload.php:27
+msgid "Server did not respond."
+msgstr ""
+
+#: premium/pdf-upload.php:214
+msgid "Relevanssi attachment controls"
+msgstr ""
+
+#: premium/pdf-upload.php:254
+msgid "Reread the attachment content"
+msgstr ""
+
+#: premium/pdf-upload.php:254
+msgid "Read the attachment content"
+msgstr ""
+
+#: premium/pdf-upload.php:257
+msgid "Indexer will fetch the file from your server."
+msgstr ""
+
+#: premium/pdf-upload.php:260
+msgid "The file will be uploaded to the indexer."
+msgstr ""
+
+#: premium/pdf-upload.php:270
+msgid "No API key set. API key is required for attachment indexing."
+msgstr ""
+
+#: premium/pdf-upload.php:283
+msgid ""
+"The attachment content has been modified and won't be reread from the file "
+"when doing a general rereading. If you want to reread the attachment "
+"contents from the file, you can force rereading here."
+msgstr ""
+
+#: premium/pdf-upload.php:288
+msgid "Attachment content"
+msgstr ""
+
+#: premium/pdf-upload.php:300
+msgid ""
+"Relevanssi is currently in process of reading the file contents, please "
+"return here later."
+msgstr ""
+
+#: premium/pdf-upload.php:303
+msgid "Attachment error message"
+msgstr ""
+
+#: premium/pdf-upload.php:314
+msgid "No attachment content found for this post at the moment."
+msgstr ""
+
+#: premium/pdf-upload.php:594
+msgid "Could not save the file content to the custom field."
+msgstr ""
+
+#: premium/pdf-upload.php:733
+msgid "Server error"
+msgstr ""
+
+#: premium/pinning.php:287
+msgid "Pinned"
+msgstr ""
+
+#: premium/pinning.php:303
+#, php-format
+msgid "Pin for '%s'"
+msgstr ""
+
+#: premium/pinning.php:315
+#, php-format
+msgid "Unpin for '%s'"
+msgstr ""
+
+#: premium/post-metabox.php:43
+msgid "Relevanssi"
+msgstr ""
+
+#: premium/post-metabox.php:89
+msgid "How Relevanssi sees this post"
+msgstr ""
+
+#: premium/post-metabox.php:93
+msgid "Pin this post"
+msgstr ""
+
+#: premium/post-metabox.php:95
+msgid ""
+"A comma-separated list of single word keywords or multi-word phrases. If any "
+"of these keywords are present in the search query, this post will be moved "
+"on top of the search results."
+msgstr ""
+
+#: premium/post-metabox.php:96
+msgid "Pinned keywords for this post"
+msgstr ""
+
+#: premium/post-metabox.php:99
+msgid ""
+"You can add weights to pinned keywords like this: 'keyword (100)'. The post "
+"with the highest weight will be sorted first if there are multiple posts "
+"pinned to the same keyword."
+msgstr ""
+
+#: premium/post-metabox.php:104
+msgid ""
+"NOTE: You have set the post content weight to 0. This means that keywords "
+"that don't appear elsewhere in the post won't work, because they are indexed "
+"as part of the post content. If you set the post content weight to any "
+"positive value, the pinned keywords will work again."
+msgstr ""
+
+#: premium/post-metabox.php:116
+msgid "Exclude this post"
+msgstr ""
+
+#: premium/post-metabox.php:118
+msgid ""
+"A comma-separated list of single word keywords or multi-word phrases. If any "
+"of these keywords are present in the search query, this post will be removed "
+"from the search results."
+msgstr ""
+
+#: premium/post-metabox.php:119
+msgid "Excluded keywords for this post"
+msgstr ""
+
+#: premium/post-metabox.php:406
+msgid "Don't append the related posts to this page."
+msgstr ""
+
+#: premium/post-metabox.php:409
+msgid "Don't show this as a related post for any post."
+msgstr ""
+
+#: premium/post-metabox.php:411
+msgid "Related Posts keywords"
+msgstr ""
+
+#: premium/post-metabox.php:412
+msgid ""
+"A comma-separated list of keywords to use for the Related Posts feature. "
+"Anything entered here will be used when searching for related posts. Using "
+"phrases with quotes is allowed, but will restrict the related posts to posts "
+"including that phrase."
+msgstr ""
+
+#: premium/post-metabox.php:413
+msgid "Related posts keywords for this post"
+msgstr ""
+
+#: premium/post-metabox.php:416
+msgid ""
+"A comma-separated list of post IDs to use as related posts for this post"
+msgstr ""
+
+#: premium/post-metabox.php:419
+msgid ""
+"These are the related posts Relevanssi currently will show for this post:"
+msgstr ""
+
+#: premium/post-metabox.php:428
+msgid "These posts are excluded from related posts for this post"
+msgstr ""
+
+#: premium/post-metabox.php:437
+msgid "Insights"
+msgstr ""
+
+#: premium/post-metabox.php:439
+msgid "The most common search terms for this post"
+msgstr ""
+
+#: premium/post-metabox.php:446
+msgid "Low-ranking search terms for this post"
+msgstr ""
+
+#: premium/post-metabox.php:576
+msgid "not this"
+msgstr ""
+
+#: premium/post-metabox.php:610
+msgid "use this"
+msgstr ""
+
+#: premium/post-metabox.php:620
+msgid "Nothing excluded."
+msgstr ""

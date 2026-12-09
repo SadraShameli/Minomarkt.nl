@@ -1,0 +1,53 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <article class="mino-article" id="post-{{ post.ID }}">
+        <section class="mino-breadcrumbs__wrapper">
+            {{ include('components/breadcrumbs.twig', {
+                hasContainer: true,
+                spacingTop: true,
+                spacingBottom: false,
+            }) }}
+        </section>
+
+        <div {{ cs('container', 'block-spacing--top') }}>
+            <div {{ cs('row', 'justify-content-center') }}>
+                <div {{ cs('col-12', 'col-lg-8') }}>
+                    <header class="mino-article__header">
+                        <h1 class="mino-article__title">{{ post.title|e }}</h1>
+                        <p class="mino-article__meta">
+                            <time datetime="{{ article.publishedIso|e('html_attr') }}">{{ article.published|e }}</time>
+                            {% if article.isUpdated %}
+                                · {{ __('Bijgewerkt op', 'minomarkt') }} <time datetime="{{ article.modifiedIso|e('html_attr') }}">{{ article.modified|e }}</time>
+                            {% endif %}
+                            · {{ article.readingTime|e }}
+                        </p>
+                    </header>
+
+                    {% if post.thumbnail %}
+                        <img class="mino-article__image" src="{{ post.thumbnail.src('large')|esc_url }}" srcset="{{ post.thumbnail.srcset('large')|e('html_attr') }}" sizes="(min-width: 992px) 66vw, 100vw" width="{{ post.thumbnail.width }}" height="{{ post.thumbnail.height }}" alt="{{ (post.thumbnail.alt ?: post.title)|e('html_attr') }}" fetchpriority="high"/>
+                    {% endif %}
+
+                    <div class="mino-article__content">
+                        {{ post.content }}
+                    </div>
+
+                    <aside class="mino-article__cta">
+                        <h2 class="mino-article__cta-title">{{ article.cta.title|e }}</h2>
+                        <p class="mino-article__cta-text">{{ article.cta.text|e }}</p>
+                        <div {{ cs('d-flex', 'flex-wrap', 'gap-3') }}>
+                            {{ include('components/button.twig', {url: article.cta.menuUrl, title: __('Bekijk het menu', 'minomarkt'), type: 'primary', iconAfter: 'arrow-right'}, with_context: false) }}
+                            {% if article.cta.hubUrl %}
+                                {{ include('components/button.twig', {url: article.cta.hubUrl, title: __('Afhalen in jouw buurt', 'minomarkt'), type: 'link'}, with_context: false) }}
+                            {% endif %}
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+
+        {% if article.related.cards %}
+            {{ include('blocks/latest-articles.twig', article.related) }}
+        {% endif %}
+    </article>
+{% endblock %}

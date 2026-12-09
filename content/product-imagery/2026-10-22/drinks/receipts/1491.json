@@ -1,0 +1,30 @@
+{
+  "productId": 1491,
+  "name": "Sprite 330 ml",
+  "menuOrder": 106,
+  "file": "1491-sprite-330-ml.png",
+  "recipeFingerprint": "4d774d0312949ae2298f1217ec74092726e185876efc74d04df6730dd94fa3c9",
+  "sourceIdentityImage": "source-images/1491-sprite-330-ml.png",
+  "sourceIdentitySha256": "43fac3f095ba1755db8912354b64d8dce9c0e8a4dfcb82402c61048522cf2404",
+  "packagingIdentity": "Green slim SPRITE ZERO SUGAR LEMON-LIME 330 ml can, BLACK Sprite lettering and source yellow LEMON-LIME line. Keep the actual Zero Sugar package.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Sprite 330 ml\nPackaging identity: Green slim SPRITE ZERO SUGAR LEMON-LIME 330 ml can, BLACK Sprite lettering and source yellow LEMON-LIME line. Keep the actual Zero Sugar package.\nCurrent Dutch description, retained as source metadata: Verfrissende Sprite met heldere citroen-limoensmaak in een 330 ml blikje. Ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "referenceImages": [
+    "source-images/1491-sprite-330-ml.png",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "f8fd069a566c9a68a8640228c779158a31290c87dbc96d677d60a34c4e0920fc",
+  "fileSizeBytes": 1931181,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-92e82ab5-9e61-46b0-85fa-a7e740624e25.png",
+  "byteIdenticalToGeneratedSource": true,
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceDescriptionConflict": "Source package is Zero Sugar; generic product name and description do not specify that variant.",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/sprite-330ml.png",
+  "referenceImageSha256": {
+    "source-images/1491-sprite-330-ml.png": "43fac3f095ba1755db8912354b64d8dce9c0e8a4dfcb82402c61048522cf2404",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  },
+  "generationMethod": "built-in image_gen",
+  "visualInspection": "Green Sprite Zero Sugar Lemon-Lime can with black source logo and yellow flavour line. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+}

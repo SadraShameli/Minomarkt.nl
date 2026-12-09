@@ -1,0 +1,47 @@
+[
+    {
+        "title": "Nieuwsbrief",
+        "description": "",
+        "labelPlacement": "top_label",
+        "descriptionPlacement": "below",
+        "enableHoneypot": true,
+        "button": {
+            "type": "text",
+            "text": "Aanmelden",
+            "imageUrl": ""
+        },
+        "fields": [
+            {
+                "type": "email",
+                "id": 1,
+                "label": "E-mailadres",
+                "isRequired": true,
+                "placeholder": "Je e-mailadres",
+                "labelPlacement": "hidden_label",
+                "autocompleteAttribute": "email",
+                "enableAutocomplete": true,
+                "visibility": "visible",
+                "formId": 3,
+                "pageNumber": 1,
+                "fields": "",
+                "cssClass": "",
+                "errorMessage": "Vul een geldig e-mailadres in."
+            }
+        ],
+        "is_active": "1",
+        "markupVersion": 2,
+        "nextFieldId": 2,
+        "date_created": "2026-09-25 16:38:20",
+        "is_trash": "0",
+        "notifications": [],
+        "confirmations": {
+            "5f0000000000a": {
+                "id": "5f0000000000a",
+                "name": "Standaardbevestiging",
+                "isDefault": true,
+                "type": "message",
+                "message": "Bedankt. Je aanmelding is ontvangen."
+            }
+        }
+    }
+]

@@ -1,0 +1,282 @@
+{
+  "generatedAtUtc": "2026-10-22T16:47:03.189500+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "productionRecipeSnapshotSha256": "f304d174fdf22150dd32beb31f9fab28d5191852d9ae62e35554abdb7c212447",
+  "recipeFetchedAtUtc": "2026-10-22T16:39:11+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1700-kippenbout-schotel-demo.png",
+  "visualReferenceSha256": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a",
+  "categoryMasters": {
+    "foilTray": "1417-kapsalon-doner-klein.png",
+    "paperBox": "1465-doner-box.png"
+  },
+  "newImageCount": 8,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1417,
+      "name": "Kapsalon kipdöner",
+      "menuOrder": 51,
+      "file": "1417-kapsalon-doner-klein.png",
+      "recipeFingerprint": "5026bf9f2689b1e13fa46c906415302a12d3ab41c17eba32ecf3fbe734ee817e",
+      "effectiveRecipeFingerprint": "ca5f2831ae8355e610896ab7753818abbf7a53a7f322d52773681d86eb7444ad",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+      "fileSizeBytes": 2521055,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-9bca977f-b4b7-481e-8cf8-0e35027a50a4.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Chicken-doner shavings, fries, melted Gouda and fresh salad visible in foil tray; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "../1700-kippenbout-schotel-demo.png",
+        "references/production-kipdoner.jpg"
+      ],
+      "referenceImageSha256": {
+        "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a",
+        "references/production-kipdoner.jpg": "854d840eeb8a68df670f9474ada5e4afd08f8f8a1f242b2e8edc60c47fabe423"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1448,
+      "name": "Kapsalon kalfsdöner",
+      "menuOrder": 52,
+      "file": "1448-kapsalon-kalfsdoner-klein.png",
+      "recipeFingerprint": "d0a0799ca38b0b204f067b94d31c16f64fcd2efdf9eb866cdce1f031139e07ec",
+      "effectiveRecipeFingerprint": "28c4f2c272d2037ef7259924d99bbf196b97deba8aa23c25684e6be765f7b2f1",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "d9866e0deb1c3a351e84621fc0ff5e0d17d149a5f83227aa8cb02ee54addb785",
+      "fileSizeBytes": 2415639,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-38dbeb79-c1b9-4161-b919-6306931b9484.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Darker cooked veal-doner shavings, fries, melted Gouda and same fresh salad; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1460,
+      "name": "Kapsalon lamsshoarma",
+      "menuOrder": 53,
+      "file": "1460-kapsalon-lamsshoarma.png",
+      "recipeFingerprint": "123282330e923e182dfef2c2b2ef9e86396f9f76ccec71537598d244cfc16246",
+      "effectiveRecipeFingerprint": "790856d3bfe4b7483cda25c1b0ea69c850ddc4bbdb7f7c75708918f115ea7085",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c5e176881d782cf40da7ccc6126b1b3929fe8e12a08f3689e68cd558a4004ad7",
+      "fileSizeBytes": 2438129,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-5f8b017a-6591-487c-b893-ea7552a47e70.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Browned lamb-shoarma strips, fries, melted Gouda and same fresh salad; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1482,
+      "name": "Kapsalon kipfilet",
+      "menuOrder": 54,
+      "file": "1482-kapsalon-kipfilet-klein.png",
+      "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+      "effectiveRecipeFingerprint": "8a487762f0a6757a7070560a16614ed046935eaae836bdb5ad67b3b0674acf93",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5886369e1b56ac1e5ba00c3894879d59335a247c65d40fd9201a222179fe8753",
+      "fileSizeBytes": 2436745,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c5b1f57e-1cf7-441c-8c51-219d05559260.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Chicken-breast chunks, mushroom, corn, black olive, bell pepper, onion, melted cheddar and mozzarella, fries and salad visible; no doner or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1568,
+      "name": "Kapsalon pizza topping",
+      "menuOrder": 55,
+      "file": "1568-kapsalon-pizza-topping.png",
+      "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+      "effectiveRecipeFingerprint": "0d35466c48b366c90d9cad5405145a470e141062083a0e25fc93a387c408fe38",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "73959e1d23103849ac51bcadafbfecf21818667e56841562ddc5f0c6de738923",
+      "fileSizeBytes": 2396271,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-da09dd30-2814-4321-8698-97854886cdbc.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Large half-circle salami and smaller solid round pepperoni distinct; turkey ham and veal bacon, onion and bell pepper, cheddar and mozzarella, fries and salad visible; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1424,
+      "name": "Kapsalon falafel",
+      "menuOrder": 56,
+      "file": "1424-kapsalon-falafel.png",
+      "recipeFingerprint": "5cfb36123df0c976ea774548d8c24848a325c4fc74d0ddd3e74e3553a01ef7da",
+      "effectiveRecipeFingerprint": "873093f4a905261e24052ecce4b240548e13fc3b47687b8faf4694a4910b58d1",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "514ac32644600d1425b588711151c70819ba4650220978fb27a77dd2917c7788",
+      "fileSizeBytes": 2405171,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-23377e11-62cb-4f76-9d43-a7110fcd5421.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Crisp coarse falafel balls with melted Gouda, fries and salad; no meat or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1465,
+      "name": "Kipdöner box",
+      "menuOrder": 57,
+      "file": "1465-doner-box.png",
+      "recipeFingerprint": "6fc9be62f964cf68ce34fff670bdeb74f6d7909826e6a0b81ab81256cc95f351",
+      "effectiveRecipeFingerprint": "85103c2576786bcd729b732a45ff138a83ea92a28f7969f5e78398a653891e3f",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88",
+      "fileSizeBytes": 2178898,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-b26dc9f7-d818-4759-bf0f-03d74d32262c.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Chicken-doner shavings, fries and fresh salad in open plain white paper cup; no cheese or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "../1700-kippenbout-schotel-demo.png",
+        "references/production-doner-box.jpg"
+      ],
+      "referenceImageSha256": {
+        "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a",
+        "references/production-doner-box.jpg": "72c713582d2cf5f49a5ccf60af63edea7170e22252bc6042f4fb6fd0cd60b346"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Plain open white paperboard doner cup, based on current production box presentation",
+        "optionSelection": {
+          "size": "Single box, no size option",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    },
+    {
+      "productId": 1529,
+      "name": "Kalfsdöner box",
+      "menuOrder": 58,
+      "file": "1529-kalfsdoner-box.png",
+      "recipeFingerprint": "8e42301a4e129e0780f6c65191f9dedebc385ee9beecc8ac1712d42efbbf9780",
+      "effectiveRecipeFingerprint": "e90d06f46b09ce38bb5705dc2f16e9b3265b1c4c92f4b45f078f3f2fd1734f86",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "98ddf040a04f7400507da57156fa51eeba505c6b558211fd69deef79fa9238b4",
+      "fileSizeBytes": 2168537,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-53cc284c-81f1-4d27-baf9-5ee68cc7ff68.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Darker veal-doner shavings, fries and same fresh salad in same open white paper cup; no cheese or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1465-doner-box.png"
+      ],
+      "referenceImageSha256": {
+        "1465-doner-box.png": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Plain open white paperboard doner cup, based on current production box presentation",
+        "optionSelection": {
+          "size": "Single box, no size option",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      }
+    }
+  ],
+  "currentProductionPresentationReferences": [
+    {
+      "file": "references/production-kipdoner.jpg",
+      "sourceUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Kapsalon-Doner-Klein.jpg",
+      "sha256": "854d840eeb8a68df670f9474ada5e4afd08f8f8a1f242b2e8edc60c47fabe423"
+    },
+    {
+      "file": "references/production-doner-box.jpg",
+      "sourceUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/donerbox.jpg",
+      "sha256": "72c713582d2cf5f49a5ccf60af63edea7170e22252bc6042f4fb6fd0cd60b346"
+    },
+    {
+      "file": "references/production-falafel.jpg",
+      "sourceUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Kapsalon-scaled.jpg",
+      "sha256": "be3ab62190b4d343bd145549b9504d5c37a1e4023f9f0c536585527269f78cc7"
+    }
+  ]
+}

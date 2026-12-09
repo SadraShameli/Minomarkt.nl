@@ -1,0 +1,8 @@
+{{ include('components/button.twig', {
+    tag: 'button',
+    title: '',
+    iconBefore: 'magnifying-glass',
+    type: 'transparent-black',
+    class: 'site-header__search-button',
+    extra: 'aria-label="' ~ __('Zoeken', 'minomarkt')|e('html_attr') ~ '" aria-controls="site-search" aria-expanded="false" data-mino-search-toggle data-mino-search-prefetch="mino-header-search-input"',
+}, with_context: false) }}

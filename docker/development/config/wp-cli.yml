@@ -1,0 +1,2 @@
+require:
+  - /var/www/html/wp-content/themes/minomarkt/docker/development/config/suppress-deprecated.php

@@ -1,0 +1,34 @@
+{
+  "productId": 1488,
+  "name": "Patat oorlog",
+  "menuOrder": 90,
+  "outputFilename": "1488-patat-oorlog.png",
+  "recipeFingerprint": "d0c5f628e5b818fde37a6076f07d7fac85fb9d997f0c245edf0ee9858227bff2",
+  "effectiveRecipeFingerprint": "00e3cc16a08eaf647239ea5a408af42e991d661b2e5d6a3959678f867224f614",
+  "referenceImages": [
+    "1479-patat.png"
+  ],
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true
+  },
+  "expectedPieceCount": null,
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the same plate, background, fries portion scale, camera and lighting; change only the exact target topping or potato shape.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat oorlog\nTarget recipe and visual interpretation: Golden thick-cut Belgian fries topped with creamy white MAYONNAISE, thick warm tan PEANUT SAUCE (pindasaus) and finely chopped RAW white ONION. The peanut sauce is a cohesive rich tawny sauce, no whole peanut garnish. Keep mayonnaise, peanut sauce and onion distinct and visible. No currysaus, ketchup, meat, cheese, herbs or extra sauce.\nExact current Dutch ingredient terms: Ui, Mayonaise, Pindasaus\nExact current Dutch description: Volle patat oorlog met romige mayonaise, kruidige pindasaus en gesnipperde ui. Een complete maaltijd in één bakje, vers bereid in onze keuken.",
+  "file": "1488-patat-oorlog.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "cd77da18e05e0218123df11d9683a7e7160fff3424164256f0833c7a8128b97d",
+  "fileSizeBytes": 2234588,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-3533066f-8e89-476e-baeb-08e4ee0d93ae.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:56:40.603400+00:00",
+  "referenceImageHashes": [
+    {
+      "file": "1479-patat.png",
+      "sha256": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06"
+    }
+  ],
+  "visuallyInspected": true,
+  "visualInspection": "Same thick-cut fries master portion with distinct white mayonnaise, cohesive warm-tan peanut sauce and chopped raw white onion. No currysaus, ketchup, whole peanut garnish, meat or cheese. Plate/backdrop/light preserved."
+}

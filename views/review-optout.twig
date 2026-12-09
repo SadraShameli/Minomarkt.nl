@@ -1,0 +1,31 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div {{ cs('container', 'block-spacing--top', 'block-spacing--bottom') }}>
+        <div class="row">
+            <div class="col-12">
+                {% if state == 'confirm' %}
+                    <h1 class="mb-4">{{ __('Afmelden voor beoordelingsverzoeken', 'minomarkt') }}</h1>
+                    <p class="mb-4">{{ __('Wil je geen beoordelingsverzoeken meer van ons ontvangen? Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt') }}</p>
+                    <form method="post" action="{{ formAction|e('html_attr') }}" class="mb-4">
+                        <button type="submit" class="btn btn--primary">{{ __('Afmelden', 'minomarkt') }}</button>
+                    </form>
+                {% elseif state == 'done' %}
+                    <h1 class="mb-4">{{ __('Je bent afgemeld', 'minomarkt') }}</h1>
+                    <p class="mb-4">{{ __('We sturen je geen beoordelingsverzoeken meer. Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt') }}</p>
+                {% else %}
+                    <h1 class="mb-4">{{ __('Afmelden niet gelukt', 'minomarkt') }}</h1>
+                    <p class="mb-4">{{ __('Deze afmeldlink werkt niet. Neem contact met ons op, dan melden we je voor je af.', 'minomarkt') }}</p>
+                {% endif %}
+
+                {% if state != 'confirm' %}
+                    {{ include('components/button.twig', {
+                        url: site.url,
+                        title: __('Terug naar de homepagina', 'minomarkt'),
+                        type: 'primary',
+                    }) }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

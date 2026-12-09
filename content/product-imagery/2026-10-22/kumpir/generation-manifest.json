@@ -1,0 +1,152 @@
+{
+  "generatedAtUtc": "2026-10-22T16:46:17.559620+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T16:38:40+00:00",
+  "promptSet": "generation-briefs.json",
+  "recipeInterpretations": "recipe-interpretations.json",
+  "styleGuide": "../style-guide.md",
+  "photographicSetupReference": "../1700-kippenbout-schotel-demo.png",
+  "categoryMaster": "1730-kumpir-king-doner-kebab.png",
+  "salamiShapeReference": "../classic-pizzas/1532-pizza-dubbele-salami.png",
+  "newImageCount": 4,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "productionStatusCounts": {
+    "publish": 4
+  },
+  "products": [
+    {
+      "productId": 1730,
+      "name": "Kumpir King Döner Kebab",
+      "menuOrder": 59,
+      "file": "1730-kumpir-king-doner-kebab.png",
+      "recipeFingerprint": "fbd952b85072d8a6daf02258d9fefa25aa789334e09fc4b6903b7ea227488f99",
+      "effectiveRecipeFingerprint": "e81afff82e12c089ab43d5f18b0fa84a5c9e9351d47d2439cc89f7d282962c4c",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c494762dc232e462767a9a0decacaa4d0cd166b5ece28b2dd877566b80132b08",
+      "fileSizeBytes": 2655800,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-3ddf04b7-e197-4ba6-826b-009bfad80627.png",
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImages": [
+        "../1700-kippenbout-schotel-demo.png"
+      ],
+      "selectedOption": "Geen saus",
+      "saladInterpretation": {
+        "authority": "parent interpretation using the owner's known restaurant salad mix",
+        "productionTerm": "Salade / diverse salade",
+        "productionEnumeratesComponents": false,
+        "separateKumpirConfirmationFromOwner": false,
+        "saladComponents": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+      },
+      "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed."
+    },
+    {
+      "productId": 1731,
+      "name": "Kumpir Full of Chicken",
+      "menuOrder": 60,
+      "file": "1731-kumpir-full-of-chicken.png",
+      "recipeFingerprint": "9b9d17ab63bad9861351b1774af9908ed5d205b307c34c5ce0a2dec3745beb81",
+      "effectiveRecipeFingerprint": "943c076af445207b04f00a1ffe3f9ae02ffb71916e4b2468ca7c9888c29bd45c",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5b6d62400ea013e2210fc931bb9b9a6a02392a6c4673ff473ebac8fa522ca772",
+      "fileSizeBytes": 2560830,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-469d9d20-ed63-4add-a99a-9cea14271602.png",
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImages": [
+        "1730-kumpir-king-doner-kebab.png"
+      ],
+      "selectedOption": "Geen saus",
+      "saladInterpretation": {
+        "authority": "parent interpretation using the owner's known restaurant salad mix",
+        "productionTerm": "Salade / diverse salade",
+        "productionEnumeratesComponents": false,
+        "separateKumpirConfirmationFromOwner": false,
+        "saladComponents": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+      },
+      "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed."
+    },
+    {
+      "productId": 1732,
+      "name": "Kumpir Pizza Topping",
+      "menuOrder": 61,
+      "file": "1732-kumpir-pizza-topping.png",
+      "recipeFingerprint": "987ea97ecede5c026335abc6d9abe0d36a9191bfdc6720bf9736e5d4dbd594f7",
+      "effectiveRecipeFingerprint": "5bb6ae9785dc986d04bedfebdd1ba8d0009d12193529b11c4fe1ffff0bdf0f7b",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "cd107787a124822100caa019a2cacd21275318df7983330d8d6cfa7439b90c01",
+      "fileSizeBytes": 2625369,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-758f3901-8af2-4758-bce7-48da867f85a1.png",
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImages": [
+        "1730-kumpir-king-doner-kebab.png",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png"
+      ],
+      "selectedOption": "Geen saus",
+      "saladInterpretation": {
+        "authority": "parent interpretation using the owner's known restaurant salad mix",
+        "productionTerm": "Salade / diverse salade",
+        "productionEnumeratesComponents": false,
+        "separateKumpirConfirmationFromOwner": false,
+        "saladComponents": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+      },
+      "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed. Large half-circle salami, distinct small opaque red pepperoni rounds and veal bacon all visible."
+    },
+    {
+      "productId": 1733,
+      "name": "Kumpir Vegetarisch",
+      "menuOrder": 62,
+      "file": "1733-kumpir-vegetarisch.png",
+      "recipeFingerprint": "2bbd8e4adde5b7919b721c47b7e35975b7f26a43984a52d1acc1bb31eae91acc",
+      "effectiveRecipeFingerprint": "ea5475d7f9bd573736c1099a99144657596fddbfbaae3e443b13600eb4eb7ae2",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "0083c5499771105723342fd12c8f8baa5d587847600fa055f8eff416540ff6c9",
+      "fileSizeBytes": 2622074,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-ac4e5503-55e1-48d0-8e10-9482aab8207d.png",
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImages": [
+        "1730-kumpir-king-doner-kebab.png"
+      ],
+      "selectedOption": "Geen saus",
+      "saladInterpretation": {
+        "authority": "parent interpretation using the owner's known restaurant salad mix",
+        "productionTerm": "Salade / diverse salade",
+        "productionEnumeratesComponents": false,
+        "separateKumpirConfirmationFromOwner": false,
+        "saladComponents": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+      },
+      "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed. All meat removed, mushrooms, corn, olives, onion and bell pepper visibly present."
+    }
+  ]
+}

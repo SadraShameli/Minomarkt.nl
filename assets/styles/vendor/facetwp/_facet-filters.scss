@@ -1,0 +1,97 @@
+.facet-filters-desktop {
+    margin-bottom: 48px;
+
+    @include media-breakpoint-down(lg) {
+        display: none;
+    }
+}
+
+.facet-filters {
+    .nav-tabs {
+        --bs-nav-link-padding-x: 20px;
+        --bs-nav-link-padding-y: 20px;
+        --bs-nav-tabs-border-width: 1px;
+        --bs-nav-tabs-border-color: var(--color-primary-200);
+        --bs-nav-tabs-link-active-border-color: var(--color-primary-200);
+        --bs-nav-tabs-link-hover-border-color: transparent;
+        --bs-nav-tabs-border-radius: var(--radius-sm);
+        --bs-nav-tabs-link-active-color: var(--color-dark-450);
+        --bs-nav-tabs-link-active-bg: var(--color-primary-200);
+        --bs-nav-link-color: var(--color-dark-450);
+        --bs-nav-link-hover-color: var(--color-primary-600);
+        --bs-nav-link-disabled-color: var(--color-dark-450);
+
+        display: flex;
+        gap: 8px;
+    }
+
+    .nav-link {
+        --bs-nav-link-font-size: 18px;
+        --bs-nav-link-font-weight: 400;
+
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        line-height: 1.5;
+
+        &--label {
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.6;
+            padding-right: 24px;
+        }
+
+        &--delete {
+            --bs-nav-link-disabled-color: var(--color-primary-500);
+
+            cursor: pointer;
+            font-size: 16px;
+            gap: 8px;
+            line-height: 1.7;
+            padding-left: 24px;
+
+            &:is(:hover, :focus-visible) {
+                --bs-nav-link-disabled-color: var(--color-primary-700);
+            }
+        }
+
+        &__num {
+            --nav-link-num-color: var(--color-white);
+            --nav-link-num-bg-color: var(--color-primary-600);
+
+            align-items: center;
+            background-color: var(--nav-link-num-bg-color);
+            border-radius: 50%;
+            color: var(--nav-link-num-color);
+            display: flex;
+            font-size: 12px;
+            font-weight: 500;
+            height: 18px;
+            justify-content: center;
+            line-height: 1;
+            padding-bottom: 1px;
+            width: 18px;
+
+            &:empty {
+                display: none;
+            }
+        }
+
+        &__back {
+            display: inline-block;
+            height: 15px;
+            width: 15px;
+
+            svg {
+                display: block;
+                height: 100%;
+                width: 100%;
+            }
+        }
+    }
+
+    .tab-content {
+        background-color: var(--color-primary-200);
+        padding: 32px 24px;
+    }
+}

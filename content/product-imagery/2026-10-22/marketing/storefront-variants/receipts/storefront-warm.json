@@ -1,0 +1,21 @@
+{
+  "key": "storefront-warm",
+  "name": "Warm welcoming storefront",
+  "file": "02-warm-welcoming.png",
+  "prompt": "Use case: precise-object-edit,architectural photo retouch. Improve THIS REAL Mino Markt storefront photograph for the website. It must remain the same actual shop,not a fictional redesigned restaurant. Protect the real Mino Markt black/yellow sign and its existing Persian lettering,red Halal Vlees fascia,door/window geometry,red lower window panels,brick facade,colours,cameras and fixed signs. Copy existing sign lettering faithfully rather than redesigning or translating it. Correct the vertical perspective gently and improve exposure,white balance,detail and dynamic range for a polished real photograph. Reframe tighter on the Mino Markt business so the neighbouring shoe shop,woman's fashion poster and 'Focus on the good' window are excluded. Crop unnecessary upper building and excess pavement to keep a natural LANDSCAPE16:9 hero composition,requested1920x1080. Don't invent new storefront architecture or expand the shop. RETOUCH AWAY ONLY temporary visual clutter immediately in front of Mino: freestanding advertising sandwich boards,the tall fries advertisement stand,blue plastic crates and stacked outdoor egg trays. Reconstruct the true underlying pavement/window areas naturally;keep the actual entrance open/accessible and the existing red lower-shop graphics intact. Retain natural window reflections and believable details of the existing interior;don't invent new counter layout,new equipment or new products. No people,new furniture,pottedplants,new signs,awnings,neonlogos,foodprops,watermark or added words. Keep actual store identity and natural photographic realism,not HDR/CGI/architectural rendering.\\nLighting:a restrained WARM LATE-AFTERNOON treatment with soft golden light on the real brick facade,warm inviting existing interior illumination visible through actual windows,clear readable Mino sign and natural soft shadows. Still credible daylight,not nighttime,not orange filter,no artificial glow or invented lights. Refined restaurant/store editorial photograph.",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-c4392911-8b0f-41a1-88a5-8498453d3cae.png",
+  "width": 1672,
+  "height": 941,
+  "sha256": "aee9bf980ad2fcfb3a9401322233160927a5a97a82b1aebe45bdfb4e13fd8cd8",
+  "fileSizeBytes": 2784018,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "references/storefront-original.jpg"
+  ],
+  "referenceImageSha256": {
+    "references/storefront-original.jpg": "cfe64fe41dfd1d941f30928177cf0bbd4051eaf7786690c5abaa4a77d2d626ad"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "Brighter tighter Mino Markt storefront,neighbour shoe/fashion window excluded,pavement advertising boards/crates removed,store name and main red/yellow/black identity readable. Generative retouch reconstructs obscured interior/window artwork and some signage details;not an exact documentary photograph.",
+  "retouchLimitation": "Inferred interior/window graphics and small lettering differ from source. Review against real storefront before using as documentary photography."
+}

@@ -1,0 +1,33 @@
+.mino-rating {
+    align-items: center;
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 2px;
+    vertical-align: middle;
+
+    &__star {
+        color: var(--color-dark-300);
+        display: inline-flex;
+        height: 20px;
+        width: 20px;
+
+        svg {
+            display: block;
+            height: 100%;
+            width: 100%;
+        }
+
+        &--filled {
+            color: var(--color-primary-500);
+        }
+    }
+
+    &--sm {
+        gap: 1px;
+
+        .mino-rating__star {
+            height: 16px;
+            width: 16px;
+        }
+    }
+}

@@ -1,0 +1,45 @@
+{% if loyalty.programEnabled %}
+    <div {{ cs('mino-loyalty-summary', not loyalty.isMember ? 'mino-loyalty-summary--guest') }} data-mino-loyalty-summary tabindex="-1" aria-live="polite" aria-atomic="true">
+        {% if loyalty.isMember %}
+            {% if loyalty.earnPoints > 0 %}
+                <p class="mino-loyalty-summary__earn">
+                    {{ _n('Met deze bestelling spaar je %1$d Mino Punt (%2$s).', 'Met deze bestelling spaar je %1$d Mino Punten (%2$s).', loyalty.earnPoints, 'minomarkt')|format(loyalty.earnPoints, loyalty.earnValueHtml)|raw }}
+                </p>
+            {% endif %}
+
+            {% if loyalty.pointsToReward > 0 and loyalty.rewardValueHtml %}
+                <div class="mino-loyalty-summary__progress" role="progressbar" aria-label="{{ __('Voortgang naar je Mino Punten-korting', 'minomarkt')|esc_attr }}" aria-valuemin="0" aria-valuemax="{{ loyalty.rewardPoints }}" aria-valuenow="{{ loyalty.balance }}" aria-valuetext="{{ __('%1$d van %2$d punten', 'minomarkt')|format(loyalty.balance, loyalty.rewardPoints)|esc_attr }}" style="--mino-loyalty-progress: {{ loyalty.progressPercent }}%">
+                    <span class="mino-loyalty-summary__progress-bar"></span>
+                </div>
+                <p class="mino-loyalty-summary__progress-label">
+                    {{ _n('Nog %1$d punt tot %2$s korting', 'Nog %1$d punten tot %2$s korting', loyalty.pointsToReward, 'minomarkt')|format(loyalty.pointsToReward, loyalty.rewardValueHtml)|raw }}
+                </p>
+            {% endif %}
+
+            {% if loyalty.canRedeem and not loyalty.redeemApplied %}
+                <div class="mino-loyalty-summary__redeem">
+                    <p class="mino-loyalty-summary__redeem-text">
+                        {{ _n('Je hebt %1$d Mino Punt. Wissel het in voor %2$s korting.', 'Je hebt %1$d Mino Punten. Wissel ze in voor %2$s korting.', loyalty.balance, 'minomarkt')|format(loyalty.balance, loyalty.redeemValueHtml)|raw }}
+                    </p>
+                    {{ include('components/button.twig', {
+                        tag: 'button',
+                        button_type: 'button',
+                        title: __('Punten inwisselen', 'minomarkt'),
+                        type: 'secondary',
+                        size: 'sm',
+                        extra: 'data-mino-loyalty-apply="' ~ loyalty.redeemCode|esc_attr ~ '"',
+                    }) }}
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="mino-loyalty-summary__earn">
+                {% if loyalty.earnPoints > 0 %}
+                    {{ _n('Met een account spaar je %1$d Mino Punt (%2$s) met deze bestelling.', 'Met een account spaar je %1$d Mino Punten (%2$s) met deze bestelling.', loyalty.earnPoints, 'minomarkt')|format(loyalty.earnPoints, loyalty.earnValueHtml)|raw }}
+                {% else %}
+                    {{ __('Met een account spaar je Mino Punten bij elke bestelling.', 'minomarkt') }}
+                {% endif %}
+            </p>
+            <a class="mino-loyalty-summary__link" href="{{ loyalty.accountUrl|esc_url }}">{{ __('Inloggen of account aanmaken', 'minomarkt') }}</a>
+        {% endif %}
+    </div>
+{% endif %}

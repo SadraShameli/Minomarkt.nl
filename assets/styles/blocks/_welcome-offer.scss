@@ -1,0 +1,95 @@
+.mino-welcome-offer {
+    &__title {
+        @extend %overview-title;
+    }
+
+    &__description {
+        @extend %section-lead;
+    }
+
+    &__benefits {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 24px 0 0;
+    }
+
+    &__benefit {
+        align-items: flex-start;
+        color: var(--color-dark-500);
+        display: flex;
+        font-size: 18px;
+        gap: 12px;
+        line-height: 150%;
+    }
+
+    &__benefit-icon {
+        color: var(--color-primary-500);
+        display: flex;
+        flex-shrink: 0;
+        margin-top: 3px;
+    }
+
+    &__card {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-2xl);
+        padding: 32px 24px;
+        text-align: center;
+
+        @include media-breakpoint-up(lg) {
+            padding: 40px;
+        }
+    }
+
+    &__discount {
+        color: var(--color-primary-700);
+        font-size: 44px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        line-height: 100%;
+        margin: 0 0 12px;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 56px;
+        }
+    }
+
+    &__applied {
+        color: var(--color-dark-500);
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 8px;
+    }
+
+    &__code {
+        color: var(--color-dark-450);
+        font-size: 15px;
+        margin: 0 0 24px;
+    }
+
+    &__code-value {
+        border: 2px dashed var(--color-primary-500);
+        border-radius: var(--radius-sm);
+        color: var(--color-dark-500);
+        display: inline-block;
+        letter-spacing: 1px;
+        margin-left: 6px;
+        padding: 2px 10px;
+    }
+
+    &__action {
+        display: flex;
+        justify-content: center;
+    }
+
+    &__conditions {
+        color: var(--color-dark-450);
+        font-size: 13px;
+        line-height: 150%;
+        margin: 24px 0 0;
+    }
+
+    &__condition {
+        margin-bottom: 4px;
+    }
+}

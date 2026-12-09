@@ -1,0 +1,12 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Hi %s,', 'minomarkt')|format(user_login) }}</p>
+    <p>{{ __('Bedankt voor het aanmaken van een account op %s.', 'minomarkt')|format(blogname) }}</p>
+    <p>{{ __('Gebruikersnaam: %s', 'minomarkt')|format(user_login) }}</p>
+    {% if set_password_url %}
+        <p><a href="{{ set_password_url }}">{{ __('Stel je wachtwoord in', 'minomarkt') }}</a></p>
+    {% endif %}
+    <p><a href="{{ myaccount_url }}">{{ __('Mijn account bekijken', 'minomarkt') }}</a></p>
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+    {% endblock %}
+{% endembed %}

@@ -1,0 +1,28 @@
+<section {{ cs('mino-slider-logo', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="swiper">
+                    <div class="swiper-wrapper">
+                        {% for item in fields.items %}
+                            <div class="swiper-slide">
+                                <a class="mino-slider-logo__item" href="{{ item.link.url }}" title="{{ item.link.title }}" target="{{ item.link.target }}">
+                                    <div class="mino-slider-logo__image-wrapper">
+                                        {% set imageObj = get_image(item.image) %}
+                                        {% if imageObj %}
+                                            <img class="mino-slider-logo__image" src="{{ imageObj.src }}" alt="{{ imageObj.alt }}" loading="lazy"/>
+                                        {% endif %}
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if show_nav_buttons %}
+                        {{ include('components/slider-navigation.twig', {}, with_context: false) }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @param string $name
+ * @param mixed $value
+ * @return mixed
+ */
+function acf_get_setting(string $name, mixed $value = null): mixed
+{
+}

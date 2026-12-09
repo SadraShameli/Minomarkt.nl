@@ -1,0 +1,11 @@
+{% if groups is iterable and groups|length > 0 %}
+    <div class="mino-product-options" data-mino-product-options data-mino-product-id="{{ productId }}" data-mino-base-price="{{ basePrice }}">
+        {% for group in groups %}
+            {{ include('components/product-options/group.twig', {
+                group: group,
+                productId: productId,
+                scope: scope|default(''),
+            }) }}
+        {% endfor %}
+    </div>
+{% endif %}

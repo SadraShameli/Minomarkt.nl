@@ -1,0 +1,25 @@
+{
+  "productId": 1590,
+  "name": "Calzone Mix Special",
+  "file": "1590-calzone-mix-special.png",
+  "recipeFingerprint": "eae994dc040d4025336d96e6c8d945fd2170cf56af2d44ddc7383a9cc233f520",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "c6777d50cce63f3711d30b6b469b545e54c36307d5bc6c70b34440ba89edb9fd",
+  "fileSizeBytes": 2447266,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-36ad7051-de7f-42ae-8221-d745c9d9be23.png",
+  "byteIdenticalToGeneratedSource": true,
+  "revision": 2,
+  "userImageToppingOverride": [
+    "Wit sesamzaad",
+    "Zwart sesamzaad",
+    "Peterselie"
+  ],
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "revisions/1590-calzone-mix-special-v1-before-sesame-parsley.png",
+      "sha256": "c887d25969d88434915262cdef7eea82c8abcafc142a1e3ed5e3698f1d8e94ac"
+    }
+  ]
+}

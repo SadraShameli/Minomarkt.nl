@@ -1,0 +1,24 @@
+.mino-tv-item-name {
+    white-space: nowrap;
+
+    &__badge {
+        display: inline-flex;
+        height: 0.86em;
+        margin-left: 0.36em;
+        vertical-align: -0.07em;
+        width: 0.86em;
+
+        &--vegetarian {
+            color: var(--color-tv-veg);
+        }
+
+        &--spicy {
+            color: var(--color-tv-accent);
+        }
+    }
+
+    &__icon {
+        height: 100%;
+        width: 100%;
+    }
+}

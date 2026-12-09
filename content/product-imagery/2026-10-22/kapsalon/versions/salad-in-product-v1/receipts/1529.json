@@ -1,0 +1,30 @@
+{
+  "productId": 1529,
+  "name": "Kalfsdöner box",
+  "menuOrder": 58,
+  "file": "1529-kalfsdoner-box.png",
+  "recipeFingerprint": "8e42301a4e129e0780f6c65191f9dedebc385ee9beecc8ac1712d42efbbf9780",
+  "effectiveRecipeFingerprint": "e90d06f46b09ce38bb5705dc2f16e9b3265b1c4c92f4b45f078f3f2fd1734f86",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "98ddf040a04f7400507da57156fa51eeba505c6b558211fd69deef79fa9238b4",
+  "fileSizeBytes": 2168537,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-53cc284c-81f1-4d27-baf9-5ee68cc7ff68.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Darker veal-doner shavings, fries and same fresh salad in same open white paper cup; no cheese or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "1465-doner-box.png"
+  ],
+  "referenceImageSha256": {
+    "1465-doner-box.png": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Plain open white paperboard doner cup, based on current production box presentation",
+    "optionSelection": {
+      "size": "Single box, no size option",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

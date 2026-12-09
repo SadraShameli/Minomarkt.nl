@@ -1,0 +1,20 @@
+<div class="mino-coupon" data-mino-coupon>
+    <ul class="mino-coupon__applied list-unstyled" data-mino-coupon-list {% if coupons|length == 0 %} hidden {% endif %}>
+        {% for coupon in coupons %}
+            {{ include('components/coupon-tag.twig', {coupon: coupon}) }}
+        {% endfor %}
+    </ul>
+
+    <div class="mino-coupon__input-row">
+        <input type="text" class="mino-coupon__input" data-mino-coupon-input placeholder="{{ __('Kortingscode', 'minomarkt') }}" aria-label="{{ __('Kortingscode', 'minomarkt') }}" aria-describedby="mino-coupon-error" autocomplete="off" spellcheck="false">
+        {{ include('components/button.twig', {
+            tag: 'button',
+            button_type: 'button',
+            title: __('Toepassen', 'minomarkt'),
+            type: 'primary',
+            extra: 'data-mino-coupon-apply',
+        }) }}
+    </div>
+
+    <p id="mino-coupon-error" class="mino-coupon__error" role="alert" data-mino-coupon-error hidden></p>
+</div>

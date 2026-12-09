@@ -1,0 +1,53 @@
+{
+  "recordedAtUtc": "2026-10-22T16:03:14.556616+00:00",
+  "authority": "Explicit user answer relayed by parent agent",
+  "sharedBase": {
+    "productId": 1518,
+    "ingredients": [
+      {
+        "id": 142,
+        "name": "Tomatensaus",
+        "slug": "tomatensaus",
+        "parent": 222
+      },
+      {
+        "id": 235,
+        "name": "Rundergehakt",
+        "slug": "rundergehakt",
+        "parent": 95
+      },
+      {
+        "id": 62,
+        "name": "Paprika",
+        "slug": "paprika",
+        "parent": 93
+      },
+      {
+        "id": 71,
+        "name": "Ui",
+        "slug": "ui",
+        "parent": 93
+      },
+      {
+        "id": 243,
+        "name": "Peterselie",
+        "slug": "peterselie",
+        "parent": 145
+      }
+    ],
+    "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+  },
+  "appliesToProductIds": [
+    1411,
+    1528,
+    1392,
+    1498
+  ],
+  "decision": "Use the plain Turkse pizza minced-beef lahmacun base for each of the four named extra-meat variants.",
+  "pending": [
+    {
+      "productId": 1406,
+      "question": "Does vega include aubergine, listed in description but absent from ingredient terms?"
+    }
+  ]
+}

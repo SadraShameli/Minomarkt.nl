@@ -1,0 +1,10 @@
+{% if labels %}
+    <ul {{ cs('mino-product-labels', compact|default(false) ? 'mino-product-labels--compact', class|default('')) }}>
+        {% for label in labels %}
+            <li {{ cs('mino-product-labels__badge', 'mino-product-labels__badge--' ~ label.value) }}>
+                <span class="mino-product-labels__icon" aria-hidden="true">{{ fetch_svg(label.icon) }}</span>
+                {{ label.label }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

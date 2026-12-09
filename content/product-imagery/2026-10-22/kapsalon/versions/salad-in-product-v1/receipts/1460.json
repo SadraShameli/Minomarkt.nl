@@ -1,0 +1,30 @@
+{
+  "productId": 1460,
+  "name": "Kapsalon lamsshoarma",
+  "menuOrder": 53,
+  "file": "1460-kapsalon-lamsshoarma.png",
+  "recipeFingerprint": "123282330e923e182dfef2c2b2ef9e86396f9f76ccec71537598d244cfc16246",
+  "effectiveRecipeFingerprint": "790856d3bfe4b7483cda25c1b0ea69c850ddc4bbdb7f7c75708918f115ea7085",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "c5e176881d782cf40da7ccc6126b1b3929fe8e12a08f3689e68cd558a4004ad7",
+  "fileSizeBytes": 2438129,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-5f8b017a-6591-487c-b893-ea7552a47e70.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Browned lamb-shoarma strips, fries, melted Gouda and same fresh salad; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "1417-kapsalon-doner-klein.png"
+  ],
+  "referenceImageSha256": {
+    "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+$kit-font-family: 'Mino TV Sans';
+$kit-font-files: (
+    400: 'GeneralSans-Regular',
+    500: 'GeneralSans-Medium',
+    600: 'GeneralSans-Semibold',
+    700: 'GeneralSans-Bold',
+);
+
+@function scaled($size) {
+    @return calc(#{$size} * var(--mino-tv-kit-scale, 1));
+}
+
+@function fit($size) {
+    @return calc(
+        #{$size} * var(--mino-tv-kit-fit, 1) * var(--mino-tv-kit-scale, 1)
+    );
+}
+
+@function fitted($property, $fallback) {
+    @return calc(var(#{$property}, #{$fallback}) * var(--mino-tv-kit-fit, 1));
+}
+
+@mixin kit-tokens {
+    --color-tv-accent: var(--color-primary-500);
+    --color-tv-heading: var(--color-primary-700);
+    --color-tv-ink: var(--color-primary-950);
+    --color-tv-inverse: var(--color-primary-950);
+    --color-tv-inverse-raised: var(--color-primary-900);
+    --color-tv-label: var(--color-primary-700);
+    --color-tv-line: var(--color-primary-200);
+    --color-tv-line-strong: var(--color-primary-300);
+    --color-tv-muted: var(--color-primary-800);
+    --color-tv-price: var(--color-primary-700);
+    --color-tv-raised: var(--color-white);
+    --color-tv-surface: var(--color-primary-50);
+    --color-tv-tint: var(--color-primary-100);
+    --color-tv-veg: var(--color-system-success-900);
+}
+
+@mixin inverse-tokens {
+    --color-tv-heading: var(--color-primary-300);
+    --color-tv-ink: var(--color-white);
+    --color-tv-label: var(--color-primary-300);
+    --color-tv-line: color-mix(in srgb, var(--color-white) 20%, transparent);
+    --color-tv-muted: var(--color-primary-200);
+    --color-tv-price: var(--color-primary-300);
+}
+
+@mixin inverse($surface: var(--color-tv-inverse)) {
+    @include inverse-tokens;
+
+    background: $surface;
+    color: var(--color-tv-ink);
+}
+
+@mixin divided-columns($gap) {
+    display: grid;
+    gap: 0 $gap;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+}

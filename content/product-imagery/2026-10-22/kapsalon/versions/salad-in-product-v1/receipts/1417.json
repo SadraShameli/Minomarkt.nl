@@ -1,0 +1,32 @@
+{
+  "productId": 1417,
+  "name": "Kapsalon kipdöner",
+  "menuOrder": 51,
+  "file": "1417-kapsalon-doner-klein.png",
+  "recipeFingerprint": "5026bf9f2689b1e13fa46c906415302a12d3ab41c17eba32ecf3fbe734ee817e",
+  "effectiveRecipeFingerprint": "ca5f2831ae8355e610896ab7753818abbf7a53a7f322d52773681d86eb7444ad",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+  "fileSizeBytes": 2521055,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-9bca977f-b4b7-481e-8cf8-0e35027a50a4.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Chicken-doner shavings, fries, melted Gouda and fresh salad visible in foil tray; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "../1700-kippenbout-schotel-demo.png",
+    "references/production-kipdoner.jpg"
+  ],
+  "referenceImageSha256": {
+    "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a",
+    "references/production-kipdoner.jpg": "854d840eeb8a68df670f9474ada5e4afd08f8f8a1f242b2e8edc60c47fabe423"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

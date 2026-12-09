@@ -1,0 +1,72 @@
+.mino-header-search {
+    left: 0;
+    opacity: 1;
+    pointer-events: none;
+    position: absolute;
+    top: 100%;
+    transform: translateY(0);
+    transition:
+        opacity 200ms ease,
+        transform 200ms ease,
+        display 200ms allow-discrete;
+    width: 100%;
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    &[hidden] {
+        display: none;
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    &__card {
+        @extend %floating-panel;
+
+        align-items: center;
+        column-gap: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        margin: 8px 0 0 auto;
+        overflow: hidden;
+        padding: $header-search-card-padding;
+        pointer-events: auto;
+        position: relative;
+        width: min(420px, 100%);
+    }
+
+    &__form {
+        display: contents;
+    }
+
+    &__close {
+        align-items: center;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-md);
+        color: var(--color-black);
+        cursor: pointer;
+        display: flex;
+        flex-shrink: 0;
+        height: 40px;
+        justify-content: center;
+        padding: 0;
+        transition: background-color 0.15s ease;
+        width: 40px;
+
+        &:hover {
+            background-color: var(--color-secondary-50);
+        }
+
+        svg {
+            height: 18px;
+            width: 18px;
+        }
+    }
+}

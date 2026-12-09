@@ -1,0 +1,172 @@
+{
+  "generatedAtUtc": "2026-10-22T15:00:05.992764+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T14:53:30+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "newImageCount": 10,
+  "reusedApprovedImageCount": 1,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1710,
+      "name": "Mino King Kebab Special",
+      "menuOrder": 1,
+      "file": "1710-mino-king-kebab-special.png",
+      "recipeFingerprint": "47a2b728dfa475d617a62dca534889c5f17f173b1626cd043609243c1a8f1439",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ac8c115e974a8291576997effc2dece8601b8896381df874a6d4dfc0fc162727",
+      "fileSizeBytes": 2816272
+    },
+    {
+      "productId": 1706,
+      "name": "Mino Mix Special",
+      "menuOrder": 2,
+      "file": "1706-mino-mix-special.png",
+      "recipeFingerprint": "75b3e8bd2674d2405e1053470422f238277958c34509d6c1232f7a42ca43a45c",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "906723d6b97f15174d46a38701f4ffeb5747e874414c4dfe79ea46f4f48831a4",
+      "fileSizeBytes": 2778106
+    },
+    {
+      "productId": 1711,
+      "name": "Mino Creamy Gyros Special",
+      "menuOrder": 3,
+      "file": "1711-mino-creamy-gyros-special.png",
+      "recipeFingerprint": "6fef1b37a1085966ea3dcf87c970ca239ba1d8c01c86721163d62da167951bde",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3ec8a8967406fcebb2f05d16a0495c8d857e63b7515ae36bd7c93f40a8d8410d",
+      "fileSizeBytes": 2858023
+    },
+    {
+      "productId": 1709,
+      "name": "Mino Full of Meat Special",
+      "menuOrder": 4,
+      "file": "1709-mino-full-of-meat-special.png",
+      "recipeFingerprint": "fa52db77cdedcfade0369370c97666fcba54559d98529ae85a4079a4d25252aa",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c7a6a80340a790d22234ec2ab416f2d52a42c3067ebcc80212af5adae72907e1",
+      "fileSizeBytes": 2676788,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1709-mino-full-of-meat-special-v1-round-salami.png",
+          "sha256": "ba90bc76cd23e8b84b4c0856f7f8b850d749652f8dec0d0cce46d649fd2ca82f",
+          "salamiShape": "complete round slices"
+        }
+      ],
+      "revision": 2,
+      "updatedAtUtc": "2026-10-22T15:23:53.561458+00:00",
+      "salamiShape": "large half-circle slices matching the approved universal salami reference",
+      "preparationSource": "User-approved rule for every salami product image."
+    },
+    {
+      "productId": 1705,
+      "name": "Mino Steak Special",
+      "menuOrder": 5,
+      "file": "1705-mino-steak-special.png",
+      "recipeFingerprint": "b377bbeeda7314827ee2b90a7a49be07b384ff2673fdcb875b5cc134908fb2cf",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b6db2330a1521ace868ba22fb98d4d62e5133a8efd8a9c8d1066e5cd08df4f4a",
+      "fileSizeBytes": 2796539
+    },
+    {
+      "productId": 1707,
+      "name": "Mino Rosbief Special",
+      "menuOrder": 6,
+      "file": "1707-mino-rosbief-special.png",
+      "recipeFingerprint": "5ceeea9ddc95cea6b6d2bfacb713227c69e7bf6b882505080ffaa1660b99f76f",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "bc97221c8313d41c4d689c80e1e103dd399aa50b5ab97ce7c7cbcc7af76b8af6",
+      "fileSizeBytes": 2681621,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1707-mino-rosbief-special-v1-sliced-beef.png",
+          "sha256": "df2348e3608811b2547536a5d4a3273666615d7992e52da0629e5d1537b89c5e",
+          "beefPreparation": "sliced roast beef"
+        }
+      ],
+      "revision": 2,
+      "updatedAtUtc": "2026-10-22T15:04:08.246924+00:00",
+      "beefPreparation": "pulled shredded beef, Persian rish-rish",
+      "preparationSource": "User requested this preparation after the production recipe snapshot."
+    },
+    {
+      "productId": 1708,
+      "name": "Mino Creamy Beef Special",
+      "menuOrder": 7,
+      "file": "1708-mino-creamy-beef-special.png",
+      "recipeFingerprint": "3a28d95c07a00a60293de9b57170dfc0c358448914363f1708e576b958fcd3df",
+      "reusedApprovedImage": true,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3c50034a4db6e1baf1408421706f0c0390768ce508a8366c5a0efa39a9fc3c0a",
+      "fileSizeBytes": 2965532
+    },
+    {
+      "productId": 1712,
+      "name": "Mino Chicken Pesto Special",
+      "menuOrder": 8,
+      "file": "1712-mino-chicken-pesto-special.png",
+      "recipeFingerprint": "aba9bcb6bf1639b0ddbd857581dfa29129fa1147ec6ec64c1af9732f50939270",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ba9cfecbac4b38e7a4c4dc497e83caf4f30081e2691f422027ffc44eff3458b4",
+      "fileSizeBytes": 2948168
+    },
+    {
+      "productId": 1714,
+      "name": "Mino Tuna Special",
+      "menuOrder": 9,
+      "file": "1714-mino-tuna-special.png",
+      "recipeFingerprint": "58e86a8044644a3486458c878380223e5e3dc50b6ce9546c3a35294bdaab80a1",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "280d9ff047796506eae3b128f94fe65a3628ad9252c763e54982e53a2c703236",
+      "fileSizeBytes": 2865561
+    },
+    {
+      "productId": 1713,
+      "name": "Mino Cheese Lover Special",
+      "menuOrder": 10,
+      "file": "1713-mino-cheese-lover-special.png",
+      "recipeFingerprint": "712c1952b15a26d8279163b71b8ef37d2129c1e704c37d040e07e1837eb48b24",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6348283c2ca192deefc62b7fcfe67bd087968ba63be36f85137d467af5519e52",
+      "fileSizeBytes": 2838191
+    },
+    {
+      "productId": 1715,
+      "name": "Mino Mushroom Delight Special",
+      "menuOrder": 11,
+      "file": "1715-mino-mushroom-delight-special.png",
+      "recipeFingerprint": "7c2e5eaab3658663e2303ce2664976a3390703fe74c61fd65c77a6af6b8c53bc",
+      "reusedApprovedImage": false,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7a7eb28b363abe524e695a428450304451f1f8fcd4f4fd992ad3b094cfd9532f",
+      "fileSizeBytes": 2832288
+    }
+  ],
+  "updatedAtUtc": "2026-10-22T15:23:53.561458+00:00",
+  "revisionImageCount": 2
+}

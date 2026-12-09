@@ -1,0 +1,32 @@
+{
+  "productId": 1465,
+  "name": "Kipdöner box",
+  "menuOrder": 57,
+  "file": "1465-doner-box.png",
+  "recipeFingerprint": "6fc9be62f964cf68ce34fff670bdeb74f6d7909826e6a0b81ab81256cc95f351",
+  "effectiveRecipeFingerprint": "85103c2576786bcd729b732a45ff138a83ea92a28f7969f5e78398a653891e3f",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88",
+  "fileSizeBytes": 2178898,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-b26dc9f7-d818-4759-bf0f-03d74d32262c.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Chicken-doner shavings, fries and fresh salad in open plain white paper cup; no cheese or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "../1700-kippenbout-schotel-demo.png",
+    "references/production-doner-box.jpg"
+  ],
+  "referenceImageSha256": {
+    "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a",
+    "references/production-doner-box.jpg": "72c713582d2cf5f49a5ccf60af63edea7170e22252bc6042f4fb6fd0cd60b346"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Plain open white paperboard doner cup, based on current production box presentation",
+    "optionSelection": {
+      "size": "Single box, no size option",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "productId": 1518,
+  "name": "Turkse pizza",
+  "file": "1518-turkse-pizza.png",
+  "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "03799dc5244016d82ad5cd85e795a995538427635a1d674670325401525da978",
+  "fileSizeBytes": 3016810,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-cc3b0e8b-d705-4c30-b153-21ad4cd0c830.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true
+}

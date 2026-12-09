@@ -1,0 +1,33 @@
+{
+  "productId": 1392,
+  "name": "Turkse pizza döner mix",
+  "file": "1392-turkse-pizza-doner-mix.png",
+  "recipeFingerprint": "c3456d47490122bf0a1fc78a973322cca07a4c91264518ce4edbb17ea80f36e6",
+  "effectiveRecipeFingerprint": "a2ee95df3011f15976757420621b1c8090cea5f376e910ca8bdd847714ab6bec",
+  "recipeInterpretation": {
+    "authority": "user-confirmed",
+    "sharedBaseProductId": 1518,
+    "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+    "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+  },
+  "effectiveIngredients": [
+    "Tomatensaus",
+    "Rundergehakt",
+    "Paprika",
+    "Ui",
+    "Peterselie",
+    "Kalfsdöner",
+    "Kipdöner"
+  ],
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza döner mix\nTarget recipe and visual interpretation: User-confirmed common lahmacun base: a thin, evenly spread baked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. Preserve this fine reddish-brown minced topping under the named extra meat. The mince-and-vegetable layer remains visibly distinct from the added meat strips, on very thin flatbread. Add BOTH roasted VEAL DONER shavings, light brown with browned edges, AND roasted CHICKEN DONER strips, pale golden chicken with browned edges, visibly distinct and evenly mixed across the thin minced-beef lahmacun base. These two doner meats are in addition to the finely minced BEEF in the common base. No lamb shoarma, salami, bacon or other meat. No mozzarella or other cheese, falafel, olives, mushrooms, corn, salad, raw tomato slices, extra vegetables or additional garnish.\nExact current product-specific Dutch ingredients: Kalfsdöner, Kipdöner\nUser-confirmed shared-base Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Kipdöner & kalfsdöner\nRecipe authority: the user explicitly confirmed that this product uses the same minced-beef lahmacun base as plain Turkse pizza, with its named additional meat.",
+  "referenceImages": [
+    "../1708-mino-creamy-beef-special-demo.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "3f8947d1a17a9ee95eb7b79ca8c6b2fb822ae4a88d50bc51fdff5e87bda8f44e",
+  "fileSizeBytes": 3026095,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-c5f03cd3-7e24-4d35-ba81-dfc8d6ad48cb.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Inspected very thin open Turkish flatbread with narrow crisp edge and visible fine minced-beef, tomato, onion, bell pepper and baked-in parsley base. Distinct pale-golden chicken doner strips and darker veal doner shavings are evenly mixed above the mince. No cheese, sauce, paid extras or unlisted garnish observed. Approved background, ivory plate, light, framing and colour retained."
+}

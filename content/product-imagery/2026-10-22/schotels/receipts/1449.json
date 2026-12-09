@@ -1,0 +1,40 @@
+{
+  "productId": 1449,
+  "name": "Kalfsspareribs schotel (500 g)",
+  "menuOrder": 78,
+  "outputFilename": "1449-kalfsspareribs-schotel-500-g.png",
+  "recipeFingerprint": "4ab950cbce84f963160d9d97cae67670bfaeb28686587182d7b95993d3917efe",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": "Barbecue",
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "A modest representative approximately500g portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, with shiny dark BARBECUE GLAZE, the actual default option. No pork or giant beef tomahawk. Preserve fries,salad and separate sauce cups.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kalfsspareribs schotel (500 g)\nMain food: A modest representative approximately500g portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, with shiny dark BARBECUE GLAZE, the actual default option. No pork or giant beef tomahawk. Preserve fries,salad and separate sauce cups.\nExact current description: Malse kalfsspareribs (500 g) naar keuze geglazuurd: barbecue, naturel, zoet of zoet & pittig. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kalfsspareribs\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+  "effectiveRecipeFingerprint": "657841d1d990fecadbd4b0bb2917c8c8539b7a0ba49873f00fb00d333ce70006",
+  "file": "1449-kalfsspareribs-schotel-500-g.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-0826cb2a-3c25-42cb-a083-5f8dd04e0220.png",
+  "sha256": "e3f466ff7a6f84399dff3bdffc4a1febdbbca4f522a150f709363ba1dbb49fa5",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2441511,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "BBQ glazed bone-in veal ribs representative500gportion, with bread,fries,separate salad and sauces."
+}

@@ -1,0 +1,4 @@
+<h2 class="email-order-detail-heading">{{ heading|e }}</h2>
+{% for detail in details %}
+    <p><strong>{{ detail.field.label()|e }}:</strong><br>{{ detail.value|e|nl2br }}</p>
+{% endfor %}

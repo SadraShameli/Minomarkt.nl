@@ -1,0 +1,27 @@
+<p class="mino-bundle-configure__intro">{{ __('Enkele producten in dit pakket hebben opties. Maak uw keuze om verder te gaan.', 'minomarkt') }}</p>
+
+<div class="mino-bundle-configure__wizard" data-mino-bundle-configure-form data-mino-bundle-id="{{ id }}">
+    {% if items|length > 1 %}
+        <div class="mino-bundle-configure__progress">
+            {% for item in items %}
+                <span class="mino-bundle-configure__progress-dot" data-mino-bundle-progress-dot></span>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% for item in items %}
+        <div class="mino-bundle-configure__step" data-mino-bundle-item-index="{{ item.index }}" data-mino-bundle-step>
+            <p class="mino-bundle-configure__item-title">
+                <span class="mino-bundle-configure__item-qty">{{ item.quantity }}×</span>
+                {{ item.name }}
+            </p>
+
+            {{ include('components/product-options/groups.twig', {
+                groups: item.groups,
+                productId: item.productId,
+                basePrice: item.basePrice,
+                scope: item.scope,
+            }) }}
+        </div>
+    {% endfor %}
+</div>

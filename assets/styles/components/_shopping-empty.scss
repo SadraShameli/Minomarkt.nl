@@ -1,0 +1,50 @@
+.mino-shopping-empty {
+    background-color: var(--color-primary-50);
+    border-radius: var(--radius-xl);
+    margin: 0 auto;
+    padding: 48px 24px;
+    text-align: center;
+
+    @include media-breakpoint-up(lg) {
+        padding: 64px 32px;
+    }
+
+    &__icon {
+        align-items: center;
+        background-color: var(--color-white);
+        border-radius: 50%;
+        color: var(--color-primary-500);
+        display: inline-flex;
+        height: 88px;
+        justify-content: center;
+        margin-bottom: 20px;
+        width: 88px;
+
+        svg {
+            height: 40px;
+            width: 40px;
+        }
+    }
+
+    &__title {
+        color: var(--color-dark-500);
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
+
+    &__text {
+        color: var(--color-muted-ink);
+        font-size: 15px;
+        margin: 0 0 24px;
+    }
+
+    &__cta {
+        justify-content: center;
+        margin-inline: auto;
+    }
+
+    &--compact {
+        max-width: 480px;
+    }
+}

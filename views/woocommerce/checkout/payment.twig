@@ -1,0 +1,47 @@
+{% set p = payment|default(mino_payment_context()) %}
+
+<div id="payment" class="mino-payment woocommerce-checkout-payment">
+    {% if p.needsPayment %}
+        {% if p.gateways %}
+            <ul class="mino-payment__methods list-unstyled">
+                {% for gateway in p.gateways %}
+                    <li class="mino-payment__method" data-payment-method="{{ gateway.id }}">
+                        <input id="payment_method_{{ gateway.id }}" class="mino-payment__method-input" type="radio" name="payment_method" value="{{ gateway.id }}" {% if gateway.chosen %} checked {% endif %} data-order_button_text="{{ gateway.orderButtonText }}"/>
+                        <label class="mino-payment__method-label" for="payment_method_{{ gateway.id }}">
+                            <span class="mino-payment__method-radio" aria-hidden="true"></span>
+                            <span class="mino-payment__method-title">{{ gateway.title|raw }}</span>
+                            {% if gateway.iconHtml %}
+                                <span class="mino-payment__method-icon">{{ gateway.iconHtml|raw }}</span>
+                            {% endif %}
+                        </label>
+                        {% if gateway.hasFields %}
+                            <div class="mino-payment__method-box">
+                                {{ gateway.fieldsHtml|raw }}
+                            </div>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            {{ include('woocommerce/notices/notice.twig', {
+                type: 'info',
+                iconName: 'info',
+                messages: [p.emptyMessage],
+            }) }}
+        {% endif %}
+    {% endif %}
+
+    {{ p.afterPaymentHtml|raw }}
+
+    <div class="mino-payment__footer">
+        {{ p.beforeSubmitHtml|raw }}
+
+        <button type="submit" class="btn btn--primary mino-payment__submit" name="woocommerce_checkout_place_order" id="place_order" value="{{ p.orderButtonText }}" data-value="{{ p.orderButtonText }}">
+            {{ p.orderButtonText }}
+        </button>
+
+        {{ p.afterSubmitHtml|raw }}
+
+        {{ p.nonceField|raw }}
+    </div>
+</div>

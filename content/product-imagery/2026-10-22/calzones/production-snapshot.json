@@ -1,0 +1,305 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T15:47:46+00:00",
+  "category": {
+    "id": 231,
+    "name": "Calzones",
+    "slug": "calzone"
+  },
+  "products": [
+    {
+      "id": 1592,
+      "name": "Calzone King Döner Kebab",
+      "slug": "calzone-king-doner-kebab",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 40,
+      "modifiedUtc": "2026-10-22T17:37:42+00:00",
+      "description": "Crème fraîche, tomatensaus, kalfsdöner, kipdöner, champignons, olijven, paprika, ui, mozzarella, Parmezaan en cheddar.",
+      "shortDescription": "Crème fraîche, tomatensaus, kalfsdöner, kipdöner, champignons, olijven, paprika, ui, mozzarella, Parmezaan en cheddar.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "1596",
+      "price": "16",
+      "recipeFingerprint": "3e965941660acb059268b94fce0351b6ba3f305c744e29dd75808c161358a6cc"
+    },
+    {
+      "id": 1593,
+      "name": "Calzone Full of Chicken",
+      "slug": "calzone-full-of-chicken",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 41,
+      "modifiedUtc": "2026-10-22T17:37:44+00:00",
+      "description": "Crème fraîche, tomatensaus, barbecuesaus, kipfilet, kipgyros, champignons, ui, maïs, paprika, mozzarella en cheddar.",
+      "shortDescription": "Crème fraîche, tomatensaus, barbecuesaus, kipfilet, kipgyros, champignons, ui, maïs, paprika, mozzarella en cheddar.",
+      "ingredients": [
+        {
+          "id": 141,
+          "name": "Barbecuesaus",
+          "slug": "barbecuesaus"
+        },
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 237,
+          "name": "Kipgyros",
+          "slug": "kipgyros"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "1596",
+      "price": "17",
+      "recipeFingerprint": "5ac713e2799a564a5827756599bad026b7916f76ea70cc9e571175b860926346"
+    },
+    {
+      "id": 1591,
+      "name": "Calzone Full of Beef",
+      "slug": "calzone-full-of-beef",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 42,
+      "modifiedUtc": "2026-10-22T17:44:03+00:00",
+      "description": "Crème fraîche, tomatensaus, rosbief, rundergehakt, pepperoni, kalfsbacon, champignons, ui, paprika, mozzarella en cheddar.",
+      "shortDescription": "Crème fraîche, tomatensaus, rosbief, rundergehakt, pepperoni, kalfsbacon, champignons, ui, paprika, mozzarella en cheddar.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 236,
+          "name": "Kalfsbacon",
+          "slug": "kalfsbacon"
+        },
+        {
+          "id": 63,
+          "name": "Pepperoni",
+          "slug": "pepperoni"
+        },
+        {
+          "id": 147,
+          "name": "Rosbief",
+          "slug": "rosbief"
+        },
+        {
+          "id": 235,
+          "name": "Rundergehakt",
+          "slug": "rundergehakt"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "1596",
+      "price": "19",
+      "recipeFingerprint": "f3af36cc7182dfc526c8b53d2720d6e3670522e4d909e5c78af99ebef0f643c7"
+    },
+    {
+      "id": 1590,
+      "name": "Calzone Mix Special",
+      "slug": "calzone-mix-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 43,
+      "modifiedUtc": "2026-10-22T17:37:45+00:00",
+      "description": "Crème fraîche, tomatensaus, rosbief, rundergehakt, kipfilet, kipgyros, champignons, ui, paprika, olijven, zongedroogde tomaten, mozzarella en cheddar.",
+      "shortDescription": "Crème fraîche, tomatensaus, rosbief, rundergehakt, kipfilet, kipgyros, champignons, ui, paprika, olijven, zongedroogde tomaten, mozzarella en cheddar.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 237,
+          "name": "Kipgyros",
+          "slug": "kipgyros"
+        },
+        {
+          "id": 147,
+          "name": "Rosbief",
+          "slug": "rosbief"
+        },
+        {
+          "id": 235,
+          "name": "Rundergehakt",
+          "slug": "rundergehakt"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 115,
+          "name": "Zongedroogde tomaten",
+          "slug": "zongedroogde-tomaten"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "1596",
+      "price": "20",
+      "recipeFingerprint": "eae994dc040d4025336d96e6c8d945fd2170cf56af2d44ddc7383a9cc233f520"
+    }
+  ]
+}

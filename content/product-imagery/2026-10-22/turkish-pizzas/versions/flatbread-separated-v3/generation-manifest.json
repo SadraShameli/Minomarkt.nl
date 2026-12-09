@@ -1,0 +1,58 @@
+{
+  "preparedAtUtc": "2026-10-22T16:18:25.302819+00:00",
+  "generationMethod": "built-in image_gen",
+  "revision": "flatbread-separated-v3",
+  "revisionStatus": "prompts prepared; awaiting final flatbread-underneath master",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "productionRecipeSnapshotSha256": "2efe1e2b28fdee3e01f02087f0f2fe8b7c166a3ce9747dfd4763bcd6331d0c7b",
+  "recipeFetchedAtUtc": "2026-10-22T16:16:03+00:00",
+  "promptSet": "generation-briefs.json",
+  "recipeDecisions": "recipe-decisions.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "currentPublishedProductCount": 7,
+  "newImageCount": 0,
+  "categoryComplete": false,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [],
+  "pendingProducts": [
+    {
+      "productId": 1518,
+      "name": "Turkse pizza",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    },
+    {
+      "productId": 1411,
+      "name": "Turkse pizza kalfsdöner",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    },
+    {
+      "productId": 1528,
+      "name": "Turkse pizza kipdöner",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    },
+    {
+      "productId": 1392,
+      "name": "Turkse pizza döner mix",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    },
+    {
+      "productId": 1498,
+      "name": "Turkse pizza lamsshoarma",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    },
+    {
+      "productId": 1406,
+      "name": "Turkse pizza vega",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    },
+    {
+      "productId": 1396,
+      "name": "Turkse pizza vega falafel",
+      "reason": "Flatbread-underneath, filling-left and salad-right prompt prepared; awaiting final master and generation assignment."
+    }
+  ],
+  "preservedOpenFlatbreadArchive": "versions/open-flatbread-v1/",
+  "currentRootPngsStatus": "The six current root PNGs still contain the archived old open layout. Each will be replaced by its rolled version after generation.",
+  "supersededRolledConceptArchive": "versions/rolled-separated-v2/"
+}

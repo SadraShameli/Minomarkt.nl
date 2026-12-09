@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Cache;
+
+enum CacheGroup: string
+{
+    case RateLimit = 'mino_rl';
+    case Postcode = 'mino_postcode';
+    case MagicToken = 'mino_magic';
+    case FlashNotice = 'mino_notice';
+    case PickupSlots = 'mino_pickup_slots';
+    case Bundle = 'mino_bundle_cache';
+    case OptionGroups = 'mino_option_groups';
+    case MenuSections = 'mino_menu_sections';
+    case AdminConfirm = 'mino_admin_confirm';
+    case ChatUpdateDedup = 'mino_chat_update';
+    case ChatBotIdentity = 'mino_chat_bot_identity';
+    case SiteSearch = 'mino_site_search';
+}

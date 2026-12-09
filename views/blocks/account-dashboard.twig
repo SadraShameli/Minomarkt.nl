@@ -1,0 +1,14 @@
+<section {{ cs('mino-account', block_layout(blockLayout)) }}>
+    {% if not account.isAuthenticated %}
+        {{ include('components/account-auth.twig', {
+            lostPasswordUrl: fn('wc_lostpassword_url'),
+            loginNotices: loginNotices|default(''),
+            socialLoginButtons: socialLoginButtons|default(''),
+            magicLinkForm: magicLinkForm|default({}),
+            loginExpanded: loginExpanded|default(false),
+            afterLoginForm: afterLoginForm|default(''),
+            returnField: returnField|default(''),
+            returnTo: returnTo|default(''),
+        }) }}
+    {% endif %}
+</section>

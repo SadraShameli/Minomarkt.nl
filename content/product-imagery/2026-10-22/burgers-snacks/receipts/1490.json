@@ -1,0 +1,62 @@
+{
+  "productId": 1490,
+  "name": "Mino burger speciaal",
+  "menuOrder": 83,
+  "file": "1490-mino-burger-speciaal.png",
+  "recipeFingerprint": "c56330d202c386a86aa12be65cb7be1f792b7ad40baac04c03960163d791f035",
+  "effectiveRecipeFingerprint": "44acb4a51f58a661642f048e19c64dac8b756c4207648e64cc83460e2e08a6dc",
+  "revision": 2,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "7aa91b71fc4edc417d9c157e8a3d3aa7887056ff3a252fe3b3b314a6376695a6",
+  "fileSizeBytes": 2277320,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-76929390-1f9e-4f0c-bc23-a6d221b9f133.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "versions/1490-mino-burger-speciaal-v1-before-sesame-garlic-oil.png"
+  ],
+  "referenceImageSha256": {
+    "versions/1490-mino-burger-speciaal-v1-before-sesame-garlic-oil.png": "1c2ad67ca7f9b1e977d15989e16b8782f6ed2c47217878cc3d6f8ef253939d59"
+  },
+  "prompt": "Use case: precise-object-edit.\nInput image 1 is the exact current Minomarkt Mino burger speciaal photograph. Change ONLY the TOP OF THE BUN. Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.\nPreserve every existing food layer, sauce, patty, bacon or vegetable, exactly as shown. Do not add/remove patties or fillings. Keep all food positions and dimensions unchanged. Preserve the warm off-white stone background, ivory plate, light direction, shadows, colour, camera and framing. Keep original 1254 x 1254 canvas. No writing, labels, packaging, utensils or additional food.\nCurrent product description to preserve: Huisgemaakte runderburger, gerookte kalfsbacon, gebakken ui, sla, tomaat, ui, augurk, cheddar en truffelsaus op een zacht broodje.",
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true,
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    }
+  },
+  "visualInspection": "One beef patty, veal bacon, fried onion AND separate raw onion, lettuce, tomato, pickles, cheddar and truffle sauce visible. White/black sesame and garlic-oil gloss on bun. Approved tabletop, ivory plate, framing, upper-left light, lower-right shadow and colour checked.",
+  "expectedPieceCount": null,
+  "previousVersions": [
+    {
+      "revision": 1,
+      "outputFile": "versions/1490-mino-burger-speciaal-v1-before-sesame-garlic-oil.png",
+      "sha256": "1c2ad67ca7f9b1e977d15989e16b8782f6ed2c47217878cc3d6f8ef253939d59",
+      "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established Mino burger category master. Keep the same photo setup, plate, bun style, scale and placement. Replace only recipe layers with the current target; remove all unlisted original layers.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded PLAIN golden bun without sesame, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Mino burger speciaal\nTarget recipe and visual interpretation: ONE thick grilled homemade BEEF patty, smoked VEAL BACON strips (not pork bacon), soft golden FRIED ONION strips AND separate fresh raw white ONION slices, lettuce, red tomato slices, green pickle slices, melted orange CHEDDAR and a modest creamy TRUFFLE SAUCE with subtle dark truffle flecks, in the plain soft bun. Both raw and fried onion must be visibly distinct. No second beef patty, chicken, mozzarella, Gouda or other ingredients.\nExact current Dutch ingredient terms: Huisgemaakte runderburger, Kalfsbacon, Augurken, Gebakken ui, Sla, Tomaat, Ui, Cheddar, Truffelsaus, Broodje\nExact current Dutch description: Huisgemaakte runderburger, gerookte kalfsbacon, gebakken ui, sla, tomaat, ui, augurk, cheddar en truffelsaus op een zacht broodje.",
+      "referenceImages": [
+        "1413-mino-burger.png"
+      ],
+      "reason": "Owner requested white sesame, black sesame and garlic oil on all burger buns.",
+      "fileSizeBytes": 2273950,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-22498a86-2385-4bf6-9922-5d742078f493.png",
+      "byteIdenticalToGeneratedSource": true
+    }
+  ],
+  "generatedAtUtc": "2026-10-22T17:58:49.005326+00:00",
+  "ownerImageToppingOverride": {
+    "authority": "owner-requested",
+    "toppings": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Knoflookolie"
+    ],
+    "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+  }
+}

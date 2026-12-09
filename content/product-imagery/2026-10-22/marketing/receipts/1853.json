@@ -1,0 +1,41 @@
+{
+  "key": "1853",
+  "bundleId": 1853,
+  "name": "Maaltijddeal voor 2 personen",
+  "outputFilename": "deals/1853-maaltijddeal-voor-2-personen.png",
+  "items": [
+    {
+      "productId": 1395,
+      "quantity": 1
+    },
+    {
+      "productId": 1518,
+      "quantity": 1
+    },
+    {
+      "productId": 1525,
+      "quantity": 2
+    }
+  ],
+  "referenceImages": [
+    "classic-pizzas/1395-pizza-hawai.png",
+    "turkish-pizzas/1518-turkse-pizza.png",
+    "drinks/1525-coca-cola-330-ml.png"
+  ],
+  "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Maaltijddeal voor 2 personen\nInput image1: Pizza Hawaï. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Kalkoenham, Ananas, Mozzarella. Fresh description: Tomatensaus, kalkoenham, ananas en mozzarella.\nInput image2: Turkse pizza. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie. Fresh description: Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+  "sourceFingerprint": "8d6b5441f4a8e055d377788712b19f5c0c435c6089d2791d67d4d5c2b1d98174",
+  "file": "deals/1853-maaltijddeal-voor-2-personen.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-cc53dfee-9794-42ae-bf10-3e40ceee8659.png",
+  "sha256": "371382861f7c43962c9e92036a6f5bc6555fdee8f2f362bcd61d4ddf07b2d80d",
+  "width": 1536,
+  "height": 1024,
+  "fileSizeBytes": 2936455,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImageSha256": {
+    "classic-pizzas/1395-pizza-hawai.png": "af133be59eeebf570a26b5ae450f6c015385c53704fb21a036bc7444f13d7419",
+    "turkish-pizzas/1518-turkse-pizza.png": "422d6dc0d1d9edf541016fd6dbff9801874bbf5dfaf7fa54df39f717db9db3d3",
+    "drinks/1525-coca-cola-330-ml.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "One Hawai pizza,one plain beef-mince lahmacun with salad,and2Coca-Cola cans. No extra veal doner on the plain lahmacun."
+}

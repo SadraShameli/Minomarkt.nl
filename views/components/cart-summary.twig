@@ -1,0 +1,66 @@
+<aside class="mino-cart-summary">
+    <div class="mino-cart-summary__header">
+        <h2 class="mino-cart-summary__heading">{{ __('Overzicht', 'minomarkt') }}</h2>
+        {% if cart.count > 0 %}
+            <span class="mino-cart-summary__count">
+                {{ cart.count }}
+                {{ cart.count == 1 ? __('artikel', 'minomarkt') : __('artikelen', 'minomarkt') }}
+            </span>
+        {% endif %}
+    </div>
+
+    <dl class="mino-cart-summary__lines" aria-live="polite" aria-atomic="true" data-mino-summary="cart">
+        <div class="mino-cart-summary__line">
+            <dt>{{ __('Subtotaal', 'minomarkt') }}</dt>
+            <dd data-mino-cart-subtotal>{{ cart.subtotalHtml|raw }}</dd>
+        </div>
+
+        {% if cart.depositIncludedHtml %}
+            <div class="mino-cart-summary__line mino-cart-summary__line--tax">
+                <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
+                <dd>{{ cart.depositIncludedHtml|raw }}</dd>
+            </div>
+        {% endif %}
+
+        <div class="mino-cart-summary__line mino-cart-summary__line--discount" data-mino-coupon-discount-line {% if not cart.discountHtml %} hidden {% endif %}>
+            <dt>{{ __('Korting', 'minomarkt') }}</dt>
+            <dd data-mino-coupon-discount-amount>{{ cart.discountHtml|raw }}</dd>
+        </div>
+
+        {% for fee in cart.fees %}
+            <div {{ cs('mino-cart-summary__line', fee.isDiscount ? 'mino-cart-summary__line--discount') }}>
+                <dt>{{ fee.label }}</dt>
+                <dd>{{ fee.amountHtml|raw }}</dd>
+            </div>
+        {% endfor %}
+
+        {{ include('components/summary-tax-lines.twig', {taxLines: cart.taxLines, block: 'mino-cart-summary'}) }}
+
+        <div class="mino-cart-summary__line mino-cart-summary__line--total" data-mino-summary-total>
+            <dt>{{ __('Totaal', 'minomarkt') }}</dt>
+            <dd data-mino-cart-total>{{ cart.totalHtml|raw }}</dd>
+        </div>
+    </dl>
+
+    {{ include('components/loyalty-summary.twig', {loyalty: cart.loyalty}) }}
+
+    {{ include('components/coupon-form.twig', {coupons: cart.coupons}) }}
+
+    <div class="mino-cart-summary__pickup">
+        {{ fetch_svg('clock') }}
+        <span>{{ cart.nextPickupLabel }}</span>
+    </div>
+
+    {{ include('components/button.twig', {
+        url: fn('wc_get_checkout_url'),
+        title: __('Naar afrekenen', 'minomarkt'),
+        type: 'primary',
+        class: 'mino-cart-summary__cta',
+    }) }}
+
+    {% if showTrustBadges and options.trust.badges %}
+        <div class="mino-cart-summary__trust">
+            {{ include('components/trust-badges.twig', {variant: 'compact'}) }}
+        </div>
+    {% endif %}
+</aside>

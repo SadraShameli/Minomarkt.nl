@@ -1,0 +1,8 @@
+echo "Running pre-commit checks (make lint)";
+
+if ! command -v make >/dev/null 2>&1; then
+  echo "Error: 'make' is required for pre-commit checks. Install make, or run the Makefile 'lint' target's commands manually.";
+  exit 1;
+fi
+
+make lint;

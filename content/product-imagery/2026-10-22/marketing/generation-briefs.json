@@ -1,0 +1,429 @@
+[
+  {
+    "key": "1854",
+    "bundleId": 1854,
+    "name": "Maaltijddeal voor 3 personen",
+    "outputFilename": "deals/1854-maaltijddeal-voor-3-personen.png",
+    "items": [
+      {
+        "productId": 1710,
+        "quantity": 1
+      },
+      {
+        "productId": 1411,
+        "quantity": 1
+      },
+      {
+        "productId": 1417,
+        "quantity": 1
+      },
+      {
+        "productId": 1501,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 3
+      }
+    ],
+    "referenceImages": [
+      "special-pizzas/1710-mino-king-kebab-special.png",
+      "turkish-pizzas/1411-turkse-pizza-kalfsdoner.png",
+      "kapsalon/1417-kapsalon-doner-klein.png",
+      "burgers-snacks/1501-chicken-wings-6-st.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Maaltijddeal voor 3 personen\nInput image1: Mino King Kebab Special. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Kalfsdöner, Kipdöner, Champignons, Jalapeño pepers, Olijven, Paprika, Ui, Mozzarella. Fresh description: Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.\nInput image2: Turkse pizza kalfsdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kalfsdöner. Fresh description: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nInput image3: Kapsalon kipdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner, Gouda. Fresh description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nInput image4: Chicken wings (6 st.). Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: 6 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.\nInput image5: Coca-Cola 330 ml. Show EXACTLY 3 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nEXACT meal count:1KingKebab pizza,1veal Turkish pizza,1chicken Kapsalon tray with its3sidecontainers,one plate of EXACTLY6crispy wing pieces,and EXACTLY3Coca-Cola cans.\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "2bd0c5aee82b8af87bf0384d5d9e7ce2032712c6000367603c7efa7da3d37864"
+  },
+  {
+    "key": "1853",
+    "bundleId": 1853,
+    "name": "Maaltijddeal voor 2 personen",
+    "outputFilename": "deals/1853-maaltijddeal-voor-2-personen.png",
+    "items": [
+      {
+        "productId": 1395,
+        "quantity": 1
+      },
+      {
+        "productId": 1518,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 2
+      }
+    ],
+    "referenceImages": [
+      "classic-pizzas/1395-pizza-hawai.png",
+      "turkish-pizzas/1518-turkse-pizza.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Maaltijddeal voor 2 personen\nInput image1: Pizza Hawaï. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Kalkoenham, Ananas, Mozzarella. Fresh description: Tomatensaus, kalkoenham, ananas en mozzarella.\nInput image2: Turkse pizza. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie. Fresh description: Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "8d6b5441f4a8e055d377788712b19f5c0c435c6089d2791d67d4d5c2b1d98174"
+  },
+  {
+    "key": "1852",
+    "bundleId": 1852,
+    "name": "Maaltijddeal voor 1 persoon",
+    "outputFilename": "deals/1852-maaltijddeal-voor-1-persoon.png",
+    "items": [
+      {
+        "productId": 1434,
+        "quantity": 1
+      },
+      {
+        "productId": 1479,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 1
+      }
+    ],
+    "referenceImages": [
+      "classic-pizzas/1434-pizza-margherita.png",
+      "burgers-snacks/1479-patat.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Maaltijddeal voor 1 persoon\nInput image1: Pizza Margherita. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Mozzarella. Fresh description: Tomatensaus en mozzarella.\nInput image2: Patat. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "3d4d074c2d48c30086cefef88bfbc3ff00a0b25ccd327c07cc42661bb3b17159"
+  },
+  {
+    "key": "1614",
+    "bundleId": 1614,
+    "name": "Dessert Deal",
+    "outputFilename": "deals/1614-dessert-deal.png",
+    "items": [
+      {
+        "productId": 1450,
+        "quantity": 1
+      },
+      {
+        "productId": 1484,
+        "quantity": 2
+      },
+      {
+        "productId": 1525,
+        "quantity": 1
+      }
+    ],
+    "referenceImages": [
+      "schotels/1450-kipdoner-schotel.png",
+      "desserts/1484-baklava-100-g.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Dessert Deal\nInput image1: Kipdöner schotel. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner. Fresh description: Een complete maaltijd met sappige kipdöner van de spit, geserveerd met rijst of friet, verse salade en saus naar keuze.\nInput image2: Baklava 100 g. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze baklava: krokante laagjes filodeeg gevuld met pistachenoten en doordrenkt met honingstroop. Een zoete afsluiter van Turkse traditie. Per 100 gram.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nExactly one complete chicken-doner schotel meal with bread/fries/salad/sauces,two separate100gportions of pistachio baklava,and oneCoca-Cola can.\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "4d4d04ce8b08c2f89e70ea9b01d8a266c56390d08caea011f03d275ea42f0c95"
+  },
+  {
+    "key": "1613",
+    "bundleId": 1613,
+    "name": "Gezinspakket",
+    "outputFilename": "deals/1613-gezinspakket.png",
+    "items": [
+      {
+        "productId": 1417,
+        "quantity": 2
+      },
+      {
+        "productId": 1411,
+        "quantity": 2
+      },
+      {
+        "productId": 1525,
+        "quantity": 4
+      },
+      {
+        "productId": 1484,
+        "quantity": 1
+      }
+    ],
+    "referenceImages": [
+      "kapsalon/1417-kapsalon-doner-klein.png",
+      "turkish-pizzas/1411-turkse-pizza-kalfsdoner.png",
+      "drinks/1525-coca-cola-330-ml.png",
+      "desserts/1484-baklava-100-g.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Gezinspakket\nInput image1: Kapsalon kipdöner. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: Kipdöner, Gouda. Fresh description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nInput image2: Turkse pizza kalfsdöner. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: Kalfsdöner. Fresh description: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 4 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nInput image4: Baklava 100 g. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze baklava: krokante laagjes filodeeg gevuld met pistachenoten en doordrenkt met honingstroop. Een zoete afsluiter van Turkse traditie. Per 100 gram.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "decf36c9c8339c6383415fd98434964c4147301f030e79b281a09d0db9ec3a69"
+  },
+  {
+    "key": "1612",
+    "bundleId": 1612,
+    "name": "Snackbox",
+    "outputFilename": "deals/1612-snackbox.png",
+    "items": [
+      {
+        "productId": 1387,
+        "quantity": 1
+      },
+      {
+        "productId": 1463,
+        "quantity": 1
+      },
+      {
+        "productId": 1488,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 2
+      }
+    ],
+    "referenceImages": [
+      "burgers-snacks/1387-chicken-wings-12-st.png",
+      "burgers-snacks/1463-kipnuggets.png",
+      "burgers-snacks/1488-patat-oorlog.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Snackbox\nInput image1: Chicken wings (12 st.). Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: 12 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.\nInput image2: Kipnuggets. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: 8 krokant gepaneerde kipnuggets, lekker knapperig van buiten. Geserveerd met saus naar keuze.\nInput image3: Patat oorlog. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Ui, Mayonaise, Pindasaus. Fresh description: Volle patat oorlog met romige mayonaise, kruidige pindasaus en gesnipperde ui. Een complete maaltijd in één bakje, vers bereid in onze keuken.\nInput image4: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nEXACT snack count:12crispy wings on one plate,8golden nuggets on a second plate,one distinct patat-oorlog portion with mayo,peanut sauce,chopped onion,and2Coca-Cola cans. Separate wings from nuggets for visual counting.\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "c6a7a0624871cb508002dc2ceffeced67b29c282ce1b1d4551d1d7ace74356fb"
+  },
+  {
+    "key": "1611",
+    "bundleId": 1611,
+    "name": "Kapsalon Maaltijddeal",
+    "outputFilename": "deals/1611-kapsalon-maaltijddeal.png",
+    "items": [
+      {
+        "productId": 1417,
+        "quantity": 1
+      },
+      {
+        "productId": 1479,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 1
+      }
+    ],
+    "referenceImages": [
+      "kapsalon/1417-kapsalon-doner-klein.png",
+      "burgers-snacks/1479-patat.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Kapsalon Maaltijddeal\nInput image1: Kapsalon kipdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner, Gouda. Fresh description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nInput image2: Patat. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "c4fd8d807127141540976efe2359d9406e9b0daf7ba15319509b26cdc6d3a569"
+  },
+  {
+    "key": "1610",
+    "bundleId": 1610,
+    "name": "Turkse pizzadeal voor 2",
+    "outputFilename": "deals/1610-turkse-pizza-deal-voor-2.png",
+    "items": [
+      {
+        "productId": 1411,
+        "quantity": 1
+      },
+      {
+        "productId": 1528,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 2
+      }
+    ],
+    "referenceImages": [
+      "turkish-pizzas/1411-turkse-pizza-kalfsdoner.png",
+      "turkish-pizzas/1528-turkse-pizza-doner.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Turkse pizzadeal voor 2\nInput image1: Turkse pizza kalfsdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kalfsdöner. Fresh description: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nInput image2: Turkse pizza kipdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner. Fresh description: Dunne, krokant gebakken Turkse pizza belegd met op de spit gegrilde kipdöner en kruiden. Een rijke variant van de lahmacun.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "77abcc5ac70cbb3345d7b99ca5fa54c656ba5784d960e9a176f58f4d48445bed"
+  },
+  {
+    "key": "1600",
+    "bundleId": 1600,
+    "name": "Schotelmenu deluxe",
+    "outputFilename": "deals/1600-schotel-menu-deluxe.png",
+    "items": [
+      {
+        "productId": 1456,
+        "quantity": 1
+      },
+      {
+        "productId": 1432,
+        "quantity": 1
+      },
+      {
+        "productId": 1443,
+        "quantity": 1
+      }
+    ],
+    "referenceImages": [
+      "schotels/1456-mino-mix-schotel.png",
+      "salads/1432-griekse-salade.png",
+      "drinks/1443-ayran-ciftlik.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Schotelmenu deluxe\nInput image1: Mino mix schotel. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Adana kebab, Kalfsdöner, Kipdöner, Kipsis, Lamskoteletten. Fresh description: Onze rijkste schotel met Adana kebab, kalfsdöner, kipdöner, kipsis en lamskoteletten. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nInput image2: Griekse salade. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Augurken, Komkommer, Maïs, Olijven, Rode kool, Sla, Tomaat, Ui, Witte kool, Wortel, Feta, Dressing. Fresh description: Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.\nInput image3: Ayran Çiftlik. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Ayran van het merk Çiftlik: een romige Turkse yoghurtdrank, licht gezouten. De perfecte begeleider bij pittige gerechten.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "52d7a93c0f6ddb074942c15c8202064c1afbe2d07539a1088a67440c0c7f628d"
+  },
+  {
+    "key": "1599",
+    "bundleId": 1599,
+    "name": "Broodjescombo voor 2",
+    "outputFilename": "deals/1599-doner-wrap-combo.png",
+    "items": [
+      {
+        "productId": 1442,
+        "quantity": 1
+      },
+      {
+        "productId": 1426,
+        "quantity": 1
+      },
+      {
+        "productId": 1479,
+        "quantity": 2
+      },
+      {
+        "productId": 1525,
+        "quantity": 2
+      }
+    ],
+    "referenceImages": [
+      "wraps-broodjes/1442-kipdoner.png",
+      "wraps-broodjes/1426-lamsshoarma.png",
+      "burgers-snacks/1479-patat.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Broodjescombo voor 2\nInput image1: Kipdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner. Fresh description: Sappige kipdöner van de spit met knapperige salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Licht, sappig en boordevol smaak.\nInput image2: Lamsshoarma. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Lamsshoarma. Fresh description: Malse, op de spit geroosterde lamsshoarma met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een tijdloze klassieker uit onze keuken.\nInput image3: Patat. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.\nInput image4: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nDespite the legacy deal title Broodjescombo,the current products explicitly default to Wrap. Show one chicken-doner wrap serving and one thin-strip lamb-shoarma wrap serving,each cut into two halves,plus2separate fries servings and2Coca-Cola cans.\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "93335d3a9e5ea80fae73379edc84c3bbfed818ba4b1f6b037a0cb915109af760"
+  },
+  {
+    "key": "1598",
+    "bundleId": 1598,
+    "name": "Kapsalon Deal voor 2",
+    "outputFilename": "deals/1598-kapsalon-deal-voor-2.png",
+    "items": [
+      {
+        "productId": 1417,
+        "quantity": 1
+      },
+      {
+        "productId": 1448,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 2
+      }
+    ],
+    "referenceImages": [
+      "kapsalon/1417-kapsalon-doner-klein.png",
+      "kapsalon/1448-kapsalon-kalfsdoner-klein.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Kapsalon Deal voor 2\nInput image1: Kapsalon kipdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner, Gouda. Fresh description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nInput image2: Kapsalon kalfsdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kalfsdöner, Gouda. Fresh description: Knapperige friet belegd met malse kalfsdöner en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "27ccd4c092373030524ae6802a7458aa16af18f20c69806c788b88fa6d202f30"
+  },
+  {
+    "key": "1597",
+    "bundleId": 1597,
+    "name": "Familiepizzapakket",
+    "outputFilename": "deals/1597-familie-pizza-pakket.png",
+    "items": [
+      {
+        "productId": 1434,
+        "quantity": 1
+      },
+      {
+        "productId": 1410,
+        "quantity": 1
+      },
+      {
+        "productId": 1479,
+        "quantity": 1
+      },
+      {
+        "productId": 1525,
+        "quantity": 2
+      }
+    ],
+    "referenceImages": [
+      "classic-pizzas/1434-pizza-margherita.png",
+      "classic-pizzas/1410-pizza-dubbele-pepperoni.png",
+      "burgers-snacks/1479-patat.png",
+      "drinks/1525-coca-cola-330-ml.png"
+    ],
+    "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Familiepizzapakket\nInput image1: Pizza Margherita. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Mozzarella. Fresh description: Tomatensaus en mozzarella.\nInput image2: Pizza Dubbele Pepperoni. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Tomatensaus, Pepperoni, Mozzarella. Fresh description: Tomatensaus, pepperoni en mozzarella.\nInput image3: Patat. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.\nInput image4: Coca-Cola 330 ml. Show EXACTLY 2 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+    "sourceFingerprint": "b54422eda463824a01a86a1282d5fa768b42e775451aec451278d65cb9d6ba86"
+  },
+  {
+    "key": "homepage",
+    "name": "Homepage landscape banner",
+    "outputFilename": "banners/homepage-landscape.png",
+    "productIds": [
+      1710,
+      1503,
+      1432
+    ],
+    "referenceImages": [
+      "special-pizzas/1710-mino-king-kebab-special.png",
+      "burgers-snacks/1503-chickenburger.png",
+      "salads/1432-griekse-salade.png"
+    ],
+    "prompt": "Use case: product-mockup. Make a wide LANDSCAPE Minomarkt website banner showing THREE actual dishes TOGETHER in one coherent appetizing tabletop photograph. Use the supplied reference images as food/recipe and strict photographic style references. Preserve warm off-white stone backdrop,ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colours and realistic textures. Arrange the three dishes attractively across the centre of one table,each on its own plate,subtle depth and natural overlap without hiding ingredient identities. Not a collage,grid,poster,restaurant interior or cutout montage. No text,logos,prices,badges,watermark,hands,utensils,napkins or decorative food. Wide2:1canvas requested2000x1000. Keep allthree main dishes fully inside a central70percent safe area with breathing room on both sides/top/bottom so banners can crop responsively; soft uninterrupted tabletop at the outer edges. Only the existing reference ingredients and owner-approved preparations.\nReference image1: Mino King Kebab Special, include ONE serving. Ingredients: Tomatensaus, Kalfsdöner, Kipdöner, Champignons, Jalapeño pepers, Olijven, Paprika, Ui, Mozzarella. Recipe: Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.\nReference image2: Chickenburger, include ONE serving. Ingredients: Kipfilet, Augurken, IJsbergsla, Tomaat, Ui, Mayonaise, Broodje. Recipe: Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje.\nReference image3: Griekse salade, include ONE serving. Ingredients: Augurken, Komkommer, Maïs, Olijven, Rode kool, Sla, Tomaat, Ui, Witte kool, Wortel, Feta, Dressing. Recipe: Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.\nThe chickenburger MUST visibly show raw white onion,red tomato,green pickles,crispy chicken,iceberg and mayo in its white+black sesame garlic-oil bun. Greek salad includes its feta and actual fresh base. KingKebab pizza has both chicken+veal doner,all listed vegetables and mozzarella.",
+    "sourceFingerprint": "b0a7403393dbc8cc87740ef49ae47581c50aca2a8ba83f5db8db917d013101fd"
+  },
+  {
+    "key": "menu",
+    "name": "Menu landscape banner",
+    "outputFilename": "banners/menu-landscape.png",
+    "productIds": [
+      1395,
+      1411,
+      1501
+    ],
+    "referenceImages": [
+      "classic-pizzas/1395-pizza-hawai.png",
+      "turkish-pizzas/1411-turkse-pizza-kalfsdoner.png",
+      "burgers-snacks/1501-chicken-wings-6-st.png"
+    ],
+    "prompt": "Use case: product-mockup. Make a wide LANDSCAPE Minomarkt website banner showing THREE actual dishes TOGETHER in one coherent appetizing tabletop photograph. Use the supplied reference images as food/recipe and strict photographic style references. Preserve warm off-white stone backdrop,ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colours and realistic textures. Arrange the three dishes attractively across the centre of one table,each on its own plate,subtle depth and natural overlap without hiding ingredient identities. Not a collage,grid,poster,restaurant interior or cutout montage. No text,logos,prices,badges,watermark,hands,utensils,napkins or decorative food. Wide2:1canvas requested2000x1000. Keep allthree main dishes fully inside a central70percent safe area with breathing room on both sides/top/bottom so banners can crop responsively; soft uninterrupted tabletop at the outer edges. Only the existing reference ingredients and owner-approved preparations.\nReference image1: Pizza Hawaï, include ONE serving. Ingredients: Tomatensaus, Kalkoenham, Ananas, Mozzarella. Recipe: Tomatensaus, kalkoenham, ananas en mozzarella.\nReference image2: Turkse pizza kalfsdöner, include ONE serving. Ingredients: Kalfsdöner. Recipe: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nReference image3: Chicken wings (6 st.), include ONE serving. Ingredients: . Recipe: 6 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.\nHawai pizza has turkey ham and pineapple with tomato sauce/mozzarella. Turkish pizza stays paper-thin open beef-mince base under compact veal filling-left and five-component salad-right,not rolled,not ordinary raised pizza. Wings: exactly6crispy golden pieces on their own plate. No extra sauces.",
+    "sourceFingerprint": "80fb6cfd6dc3ab347cf7be4e6a139b6d8e9eac637284aea2c9b50108c269a1f2"
+  },
+  {
+    "key": "producten",
+    "name": "Producten: Eten bestellen",
+    "outputFilename": "banners/producten-eten-bestellen.png",
+    "productIds": [
+      1710,
+      1464,
+      1442
+    ],
+    "referenceImages": [
+      "marketing/versions/producten-v1-falafel-empty-left/producten-v1.png",
+      "special-pizzas/1710-mino-king-kebab-special.png",
+      "wraps-broodjes/1442-kipdoner.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Edit input1,the existing dark-walnut Minomarkt landscape banner,with exactly TWO owner-requested changes. FIRST: add ONE Mino King Kebab Special pizza on an ivory plate in the previously empty LEFT side. Use input2 as the exact pizza recipe/identity reference: tomato sauce,both chicken doner and veal doner,mushrooms,onion,bell pepper,jalapeno,black olives and mozzarella. Fit the pizza fully inside the left side with a little margin,matching the scene's35degree elevated camera,scale,warm directional light and natural contact shadows. SECOND: replace ONLY the falafel filling in BOTH front-right wrap halves with golden cooked CHICKEN DONER shavings,using input3 as filling reference. Keep plain wheat wrap,tomato,onion,cucumber,lettuce,red cabbage and the two-half arrangement unchanged. Remove every falafel ball and chickpea cross-section;no falafel remains. No beef-only or minced-kebab wrap. Preserve the entire original dark walnut tabletop,panoramic framing,upper-left warm light,colour,shadows,ivory plates,back-right grilled chicken-shish meal,fries,loose bread,separate salad container,larger white garlic sauce and smaller red sambal cup. No other foods,text,props,people,cutlery,logos or watermark. Re-space only minimally so the added pizza and existing right-hand meals remain visually readable and not piled on one another. Full-width warm editorial restaurant photograph,not a collage. Preserve the original1942x809panoramic canvas and camera view.",
+    "ownerArtDirection": "Distinct warm dark-walnut editorial scene; pizza fills left; chicken doner replaces falafel in front-right wrap.",
+    "sourceFingerprint": "161c38f148e0c346378bcbbd3b6a889d06f0cf39f1a21fe74dd134039b229818"
+  },
+  {
+    "key": "sharing-3x1",
+    "name": "Steak pizza, kapsalon, kippenbout with saffron rice and kalfsspareribs (3:1)",
+    "outputFilename": "banners/steak-kapsalon-kippenbout-ribs-3x1.png",
+    "productIds": [
+      1705,
+      1417,
+      1700,
+      1447
+    ],
+    "referenceImages": [
+      "marketing/banners/producten-eten-bestellen.png",
+      "special-pizzas/1705-mino-steak-special.png",
+      "kapsalon/1417-kapsalon-doner-klein.png",
+      "schotels/1700-kippenbout-schotel.png",
+      "schotels/1447-kalfsspareribs-per-kilo.png"
+    ],
+    "prompt": "Use case: precise-object-edit and editorial restaurant hero. Make a NEW panoramic THREE-TO-ONE HORIZONTAL variant of the dark-walnut Minomarkt banner. Width EXACTLY3times height,requested3000x1000,NOT portrait. Input1 supplies only warm dark walnut tabletop,rich warm directional upper-left light,35degree elevated camera and editorial atmosphere. Replace its original meal composition entirely with these FOUR named main dishes,fully readable across the wide frame,not a collage. Input2 is MINO STEAK SPECIAL PIZZA: preserve creamy creme-fraiche base,cooked beef steak pieces,mushrooms,onion,black olives,capers,cheddar and mozzarella;no tomato base,no chicken doner toppings. Place this complete round pizza on its ivory plate at LEFT. Input3 is KAPSALON KIPDONER: fries,chicken doner,melted Gouda in its foil tray,with its own separate fresh salad tub,larger garlic-sauce cup and smaller sambal cup. Place this complete tray meal CENTRE-LEFT. Input4 is KIPPENBOUT SCHOTEL WITH SAFFRON RICE: one joined roasted thigh/drumstick leg quarter,fluffy white+golden saffron rice,loose Turkish bread,separate fresh salad tub,larger white garlic cup,smaller red sambal cup. Place this plated meal CENTRE-RIGHT. NO FRIES in this chicken-leg meal. Input5 is KALFSSPARERIBS: substantial tender VEAL bone-in ribs with dark glossy barbecue glaze,meat only on its own ivory plate at FAR RIGHT. No fries or bread next to ribs. Keep the four main dishes clearly distinguishable,arranged naturally with subtle depth and minimal overlaps so no mainfood is hidden. Sidecontainers belong to their named meals,not poured on hotfood. Give allfood breathingroom within the3:1frame,don'tcrop the pizza,chicken,ribs or trays. Use smaller natural scale to fit allfour if needed. Coherent photorealistic appetizing dining spread on same dark walnut table;warm light,natural shadows and rich textures. No doner wrap,falafel,chicken-shish skewers,extra pizza,drinks,unlisted food,garnish,text,logos,prices,people,hands,napkins,cutlery or watermark. Canvas is horizontal3:1,three times as wide as high.",
+    "ownerArtDirection": "Panoramic horizontal3:1,dark walnut scene,exactly the four requested main dishes. Native output is 2170x725 with pixel-rounded ratio.",
+    "sourceFingerprint": "093560b54dd82f56fb8b9caf8f1980427b038f33210b9e3b4ba918c22af5fe55"
+  }
+]

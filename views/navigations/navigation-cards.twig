@@ -1,0 +1,44 @@
+{% macro indicator(mobile = false) %}
+    <span {{ cs('navigation-indicator', mobile ? 'navigation-indicator--mobile') }} aria-hidden="true">{{ fetch_svg('chevron-down') }}</span>
+{% endmacro %}
+
+{% macro link(menuItem, className, title = null, icon = null) %}
+    <a class="{{ className|e('html_attr') }}" href="{{ menuItem.link|esc_url }}"{% if menuItem.target %} target="{{ menuItem.target|e('html_attr') }}"{% endif %}{% if menuItem.target == '_blank' %} rel="noopener noreferrer"{% endif %}{% if menuItem.current %} aria-current="page"{% endif %}>
+        {{ title|default(menuItem.title)|e }}
+        {% if icon %}
+            {{ fetch_svg(icon) }}
+        {% endif %}
+    </a>
+{% endmacro %}
+
+{% macro overview(menuItem, className) %}
+    {{ include('components/button.twig', {
+        url: menuItem.link|esc_url,
+        title: navigation_overview_label(menuItem)|e,
+        target: menuItem.target,
+        type: 'link',
+        class: className,
+        iconAfter: 'arrow-right',
+        extra: menuItem.current ? 'aria-current="page"' : '',
+    }, with_context: false) }}
+{% endmacro %}
+
+{% macro cards(items, mobile = false, compact = false, dense = false) %}
+    <ul {{ cs('navigation-cards', mobile ? 'navigation-cards--mobile', compact ? 'navigation-cards--compact', dense ? 'navigation-cards--dense') }}>
+        {% for card in items %}
+            <li class="navigation-cards__item">
+                <a {{ cs('navigation-cards__card', not mobile ? 'dropdown-item', not card.image ? 'navigation-cards__card--text') }} href="{{ card.link|esc_url }}"{% if card.target %} target="{{ card.target|e('html_attr') }}"{% endif %}{% if card.target == '_blank' %} rel="noopener noreferrer"{% endif %}{% if card.current %} aria-current="page"{% endif %}>
+                    {% if card.image %}
+                        <img class="navigation-cards__image" src="{{ card.image.src('medium')|esc_url }}" width="96" height="96" alt="" loading="lazy" decoding="async"/>
+                    {% endif %}
+                    <span class="navigation-cards__body">
+                        <span class="navigation-cards__title">{{ card.title|e }}</span>
+                        {% if card.description %}
+                            <span class="navigation-cards__description">{{ card.description|e }}</span>
+                        {% endif %}
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}

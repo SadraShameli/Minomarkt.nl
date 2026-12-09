@@ -1,0 +1,22 @@
+{
+  "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+  "1448-kapsalon-kalfsdoner-klein.png": "d9866e0deb1c3a351e84621fc0ff5e0d17d149a5f83227aa8cb02ee54addb785",
+  "1460-kapsalon-lamsshoarma.png": "c5e176881d782cf40da7ccc6126b1b3929fe8e12a08f3689e68cd558a4004ad7",
+  "1482-kapsalon-kipfilet-klein.png": "5886369e1b56ac1e5ba00c3894879d59335a247c65d40fd9201a222179fe8753",
+  "1568-kapsalon-pizza-topping.png": "73959e1d23103849ac51bcadafbfecf21818667e56841562ddc5f0c6de738923",
+  "1424-kapsalon-falafel.png": "514ac32644600d1425b588711151c70819ba4650220978fb27a77dd2917c7788",
+  "1465-doner-box.png": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88",
+  "1529-kalfsdoner-box.png": "98ddf040a04f7400507da57156fa51eeba505c6b558211fd69deef79fa9238b4",
+  "receipts/1417.json": "2b39f1250fbe90ef0527556e4d134c54c445b03a62307bedbdcc6425bd5d700f",
+  "receipts/1448.json": "03e3c991eb94c418c28662224aae13941bd9f1f0ded663115f0d3701ad70bd94",
+  "receipts/1460.json": "dfb833ad213e1f4782cf1d3b100b3feaece2e579132d166983518a9959bd98be",
+  "receipts/1482.json": "61139fe609215b23e95a4c0523a1928c70baf46a5b25d051cebbefc1cc66c8d5",
+  "receipts/1568.json": "8fe52d12cb92510304db37e96d9dd92ccce5e0c1c91cc3cc4486936d83cbaddf",
+  "receipts/1424.json": "2357fe6a7c120c87fb86a7ffc4e02b6419506836b59f3e29916ee055425fb410",
+  "receipts/1465.json": "6af539497225a3524fad28571cd1f0eec299a646cfeb89d6b60c6698e7b47fdf",
+  "receipts/1529.json": "f5ebecb6a9207c9cad8e4b408181e2982806a3ebee5d32de2f194cbfe62144ae",
+  "generation-manifest.json": "2935bc3c7b3b639bdd4bd4cb54f63120f609ea98db3af0c29939d2bc8ba80085",
+  "generation-briefs.json": "1d3fde47e1ec79b6fa27f863cb6069e62a822fcd7220f40d490bfbf71ab58bde",
+  "production-snapshot.json": "f304d174fdf22150dd32beb31f9fab28d5191852d9ae62e35554abdb7c212447",
+  "README.md": "897ad576463a9308710927a8ce05f40e43e5e9a7bbfc70f42c97958dd2b0cc90"
+}

@@ -1,0 +1,5 @@
+<section {{ cs('mino-breadcrumbs-block', 'block-spacing--compact', block_layout(blockLayout)) }}>
+    {{ include('components/breadcrumbs.twig', {
+        hasContainer: fields.has_container ?? true,
+    }, with_context: false) }}
+</section>

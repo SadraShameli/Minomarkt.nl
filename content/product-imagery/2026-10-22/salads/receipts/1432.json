@@ -1,0 +1,46 @@
+{
+  "productId": 1432,
+  "name": "Griekse salade",
+  "menuOrder": 96,
+  "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+  "effectiveRecipeFingerprint": "76fd2b5d54aff26726ccab107ada3924413abf328805417370c06fa1e58ed343",
+  "effectiveIngredients": [
+    "Augurken",
+    "Komkommer",
+    "Maïs",
+    "Olijven",
+    "Rode kool",
+    "Sla",
+    "Tomaat",
+    "Ui",
+    "Witte kool",
+    "Wortel",
+    "Feta",
+    "Dressing"
+  ],
+  "recipeInterpretation": {
+    "dressing": {
+      "authority": "image interpretation of generic production ingredient Dressing",
+      "appearance": "Restrained neutral light vinaigrette-like sheen, no asserted dressing composition",
+      "moreSpecificProductionDescriptionOrDefault": false
+    },
+    "serving": "Standalone natural mixed salad directly on the approved ivory plate",
+    "newRecipe": true,
+    "egg": "Not present in any current salad recipe"
+  },
+  "referenceImages": [
+    "references/1798-mix-salade-master.png"
+  ],
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt salad menu photograph.\nInput image 1 is the completed Minomarkt Mix salade master, the fixed edit target and actual category reference. Preserve its plate, background, light, framing, salad mound shape, all eleven base ingredients, dressing appearance and natural arrangement. Change ONLY the additional topping specified below; keep the original vegetable salad base intact.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nThe current salad base contains ALL ELEVEN listed components, each clearly recognizable in a natural mixed salad on the SAME ivory plate: crisp green LETTUCE, thin raw ONION slices, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, finely shredded pale WHITE CABBAGE, finely shredded purple RED CABBAGE, yellow SWEETCORN kernels, black OLIVE rings, finely grated orange CARROT, and small dark-green PICKLED GHERKIN slices that look visibly different from the larger fresh cucumber pieces, plus a light DRESSING. The dressing is generic in the source: depict only a restrained, neutral light vinaigrette-like sheen already coating some leaves, not a heavy white creamy sauce or a sauce cup. Do not invent dressing ingredients, decorative herbs, seeds or extra vegetables. Keep a generous but realistic central mound with every ingredient visible and the ivory plate rim clear. No bread, fries, meat, fish, cheese or egg unless specifically required below. No separate bowls or containers.\n\nTarget product: Griekse salade\nTarget recipe: Griekse salade: preserve the complete eleven-component salad base and add crumbly white FETA cubes naturally distributed across the salad. Feta is the ONLY added topping. No chicken, tuna, egg, other cheese, nuts or croutons.\nExact fresh Dutch ingredient terms: Augurken, Komkommer, Maïs, Olijven, Rode kool, Sla, Tomaat, Ui, Witte kool, Wortel, Feta, Dressing\nExact fresh Dutch description: Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+  "file": "1432-griekse-salade.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32",
+  "fileSizeBytes": 2436822,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-adeecdde-24a2-4bf0-9855-2b6edc00978c.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:44:59.180693+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "Complete eleven-component master salad retained with recognizable white crumbly feta cubes added. Pickled gherkins remain distinct from cucumber; white/red cabbage, carrot, corn, olives, tomato, onion and lettuce remain visible. No egg, meat or fish."
+}

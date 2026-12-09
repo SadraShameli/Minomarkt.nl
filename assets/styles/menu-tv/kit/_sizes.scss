@@ -1,0 +1,31 @@
+.mino-tv-sizes {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: fit(6px);
+
+    &__start {
+        flex: 1 1 0%;
+        min-width: 0;
+    }
+
+    &__labels {
+        display: flex;
+        gap: fitted(--mino-tv-item-price-gap, scaled(20px));
+    }
+
+    &__label {
+        color: var(--color-tv-label);
+        font-size: fit(22px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        min-width: fitted(--mino-tv-item-variation-width, scaled(104px));
+        text-align: right;
+        text-transform: uppercase;
+    }
+
+    &--ruled {
+        border-bottom: 1px solid var(--color-tv-line);
+        margin: fit(6px) 0 fit(2px);
+    }
+}

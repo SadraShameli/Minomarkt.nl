@@ -1,0 +1,18 @@
+.mino-tv-category-groups {
+    display: flex;
+    flex-direction: column;
+    gap: fitted(--mino-tv-category-gap, scaled(32px));
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__label {
+        color: var(--color-tv-muted);
+        font-size: fit(24px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+}

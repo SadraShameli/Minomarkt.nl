@@ -1,0 +1,32 @@
+{
+  "productId": 1498,
+  "name": "Turkse pizza lamsshoarma",
+  "file": "1498-turkse-pizza-lamsshoarma.png",
+  "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a",
+  "effectiveRecipeFingerprint": "7345916a44ab18faeb6740bf038d358b4d1f6c4c8c591fdab305500ed499a859",
+  "effectiveIngredients": [
+    "Tomatensaus",
+    "Rundergehakt",
+    "Paprika",
+    "Ui",
+    "Peterselie",
+    "Lamsshoarma"
+  ],
+  "recipeInterpretation": {
+    "authority": "user-confirmed",
+    "sharedBaseProductId": 1518,
+    "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+    "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+  },
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza lamsshoarma\nTarget recipe and visual interpretation: User-confirmed common lahmacun base: a thin, evenly spread baked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. Preserve this fine reddish-brown minced topping under the named extra meat. The mince-and-vegetable layer remains visibly distinct from the added meat strips, on very thin flatbread. Add cooked seasoned LAMB SHOARMA strips, browned thin lamb meat strips with some natural roasted edges, evenly across the thin minced-beef lahmacun base. The lamb shoarma is in addition to the finely minced BEEF in the common base. No chicken, veal doner, salami, bacon or other meat. No mozzarella or other cheese, falafel, olives, mushrooms, corn, salad, raw tomato slices, extra vegetables or additional garnish.\nExact current product-specific Dutch ingredients: Lamsshoarma\nUser-confirmed shared-base Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza royaal belegd met malse lamsshoarma, ui en kruiden. Een hartige variant op de klassieke lahmacun.\nRecipe authority: the user explicitly confirmed that this product uses the same minced-beef lahmacun base as plain Turkse pizza, with its named additional meat.",
+  "referenceImages": [
+    "../1708-mino-creamy-beef-special-demo.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "735faec6c79fb8962309b352fbd722ef7b33cce2ca66d720c71436e407e32a44",
+  "fileSizeBytes": 3073516,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-f7a3d0fa-9cf8-48b6-a3bd-cc81d4715a9b.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Verified thin open lahmacun with narrow crisp edge, fine beef-mince/tomato/onion/bell-pepper/parsley base and distinct cooked lamb shoarma strips. No cheese, optional sauce, salad or unlisted toppings. Same approved plate/background/framing/light style."
+}

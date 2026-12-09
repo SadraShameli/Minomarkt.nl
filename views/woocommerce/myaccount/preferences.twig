@@ -1,0 +1,66 @@
+{% extends 'components/account/section.twig' %}
+
+{% block body %}
+<div class="mino-account-preferences">
+    <form method="post" action="{{ formAction }}" class="mino-account-preferences__form">
+        <input type="hidden" name="action" value="{{ saveAction }}">
+        {{ fn('wp_nonce_field', saveAction)|raw }}
+
+        {% if dietaryChoices|length > 0 %}
+            <div class="mino-account-preferences__section">
+                <div class="mino-account-preferences__section-head">
+                    <h3 class="mino-account-preferences__section-title" id="mino-pref-dietary-title">{{ __('Allergieën', 'minomarkt') }}</h3>
+                    <p class="mino-account-preferences__section-sub" id="mino-pref-dietary-sub">{{ __('Selecteer welke allergenen we voor jou moeten vermijden bij aanbevelingen en bestellingen.', 'minomarkt') }}</p>
+                </div>
+
+                <div class="mino-account-preferences__chips" role="group" aria-labelledby="mino-pref-dietary-title" aria-describedby="mino-pref-dietary-sub">
+                    {% for slug, label in dietaryChoices %}
+                        <label class="mino-account-preferences__chip">
+                            <input type="checkbox" name="dietary[]" value="{{ slug }}" {% if slug in preferences.dietary %} checked {% endif %}>
+                            <span class="mino-account-preferences__chip-body">
+                                <span class="mino-account-preferences__chip-check" aria-hidden="true">
+                                    {{ fetch_svg('check')|raw }}
+                                </span>
+                                <span class="mino-account-preferences__chip-label">{{ label }}</span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if newsletterAvailable %}
+            <div class="mino-account-preferences__section">
+                <div class="mino-account-preferences__section-head">
+                    <h3 class="mino-account-preferences__section-title">{{ __('Communicatie', 'minomarkt') }}</h3>
+                </div>
+
+                <label class="mino-account-preferences__toggle">
+                    <input type="checkbox" name="newsletter" value="1" {% if preferences.newsletter %} checked {% endif %}>
+                    <span class="mino-account-preferences__toggle-switch" aria-hidden="true"></span>
+                    <span class="mino-account-preferences__toggle-body">
+                        <strong>{{ __('Nieuwsbrief', 'minomarkt') }}</strong>
+                        <span>{{ __('Acties, nieuwe producten en seizoensaanbiedingen.', 'minomarkt') }}</span>
+                    </span>
+                </label>
+            </div>
+        {% endif %}
+
+        <div class="mino-account-preferences__section">
+            <div class="mino-account-preferences__section-head">
+                <h3 class="mino-account-preferences__section-title" id="mino-pref-pickup-title">{{ __('Voorkeur afhaaltijd', 'minomarkt') }}</h3>
+                <p class="mino-account-preferences__section-sub" id="mino-pref-pickup-sub">{{ __('Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is.', 'minomarkt') }}</p>
+            </div>
+
+            <div class="mino-account-preferences__actions">
+                <select id="mino-pref-pickup-window" {{ cs('form-select', 'mino-select', 'mino-select--fit') }} name="pickup_window" aria-labelledby="mino-pref-pickup-title" aria-describedby="mino-pref-pickup-sub">
+                    {% for slug, label in pickupWindows %}
+                        <option value="{{ slug|e('html_attr') }}" {% if preferences.pickupWindow == slug %} selected {% endif %}>{{ label|e }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn--primary">{{ __('Voorkeuren opslaan', 'minomarkt') }}</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

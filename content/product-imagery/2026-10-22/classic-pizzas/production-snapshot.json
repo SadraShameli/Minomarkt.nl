@@ -1,0 +1,349 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T15:05:35+00:00",
+  "category": {
+    "id": 188,
+    "name": "Klassieke pizza's",
+    "slug": "klassieke-pizza-s"
+  },
+  "products": [
+    {
+      "id": 1434,
+      "name": "Pizza Margherita",
+      "slug": "pizza-margherita",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 12,
+      "modifiedUtc": "2026-10-22T16:03:00+00:00",
+      "description": "Tomatensaus en mozzarella.",
+      "shortDescription": "Tomatensaus en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "487",
+      "price": "10",
+      "recipeFingerprint": "31e6bc840dfe1444c425dde0c5914f41fbe205ddd3d0c8a15ba2f4cdb434370c"
+    },
+    {
+      "id": 1532,
+      "name": "Pizza Dubbele Salami",
+      "slug": "pizza-dubbele-salami",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 13,
+      "modifiedUtc": "2026-10-22T16:03:02+00:00",
+      "description": "Tomatensaus, salami en mozzarella.",
+      "shortDescription": "Tomatensaus, salami en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 66,
+          "name": "Salami",
+          "slug": "salami"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "493",
+      "price": "12",
+      "recipeFingerprint": "d830190e2595557d1878f3fe96495f79af41d7011e2ca35c8465efe984d03723"
+    },
+    {
+      "id": 1410,
+      "name": "Pizza Dubbele Pepperoni",
+      "slug": "pizza-dubbele-pepperoni",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 14,
+      "modifiedUtc": "2026-10-22T16:03:03+00:00",
+      "description": "Tomatensaus, pepperoni en mozzarella.",
+      "shortDescription": "Tomatensaus, pepperoni en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 63,
+          "name": "Pepperoni",
+          "slug": "pepperoni"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "494",
+      "price": "12",
+      "recipeFingerprint": "8ef2b4054d1cbab31d2f134845163d0d9103f09bb37fbc7dfc56032c1888d8aa"
+    },
+    {
+      "id": 1395,
+      "name": "Pizza Hawaï",
+      "slug": "pizza-hawai",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 15,
+      "modifiedUtc": "2026-10-22T16:03:04+00:00",
+      "description": "Tomatensaus, kalkoenham, ananas en mozzarella.",
+      "shortDescription": "Tomatensaus, kalkoenham, ananas en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 204,
+          "name": "Kalkoenham",
+          "slug": "kalkoenham"
+        },
+        {
+          "id": 50,
+          "name": "Ananas",
+          "slug": "ananas"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "506",
+      "price": "12",
+      "recipeFingerprint": "44594c65d5edb64284e1a83ec8178cba2e788ad13034a94a0080be9c878c62ba"
+    },
+    {
+      "id": 1405,
+      "name": "Pizza Towering Inferno",
+      "slug": "pizza-towering-inferno",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 16,
+      "modifiedUtc": "2026-10-22T16:03:05+00:00",
+      "description": "Tomatensaus, pepperoni, champignons, jalapeño pepers, paprika, olijven en mozzarella.",
+      "shortDescription": "Tomatensaus, pepperoni, champignons, jalapeño pepers, paprika, olijven en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 63,
+          "name": "Pepperoni",
+          "slug": "pepperoni"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "553",
+      "price": "12",
+      "recipeFingerprint": "74646ecf315f1967e7aba7e6fd8c30b2395fdeb5feb1ed51b61b6e88fd071869"
+    },
+    {
+      "id": 1519,
+      "name": "Pizza Easy Cheese",
+      "slug": "pizza-easy-cheese",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 17,
+      "modifiedUtc": "2026-10-22T16:03:06+00:00",
+      "description": "Tomatensaus, pepperoni, cherrytomaten, olijven, gorgonzola, brie, mozzarella en Parmezaan.",
+      "shortDescription": "Tomatensaus, pepperoni, cherrytomaten, olijven, gorgonzola, brie, mozzarella en Parmezaan.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 63,
+          "name": "Pepperoni",
+          "slug": "pepperoni"
+        },
+        {
+          "id": 225,
+          "name": "Cherrytomaten",
+          "slug": "cherrytomaten"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 97,
+          "name": "Brie",
+          "slug": "brie"
+        },
+        {
+          "id": 98,
+          "name": "Gorgonzola",
+          "slug": "gorgonzola"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "561",
+      "price": "13",
+      "recipeFingerprint": "536a1023d26232d8152e4c833526923149017cb1aef665c654e3f06049a2dec2"
+    },
+    {
+      "id": 1538,
+      "name": "Pizza Carbonara America",
+      "slug": "pizza-carbonara-america",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 18,
+      "modifiedUtc": "2026-10-22T16:03:06+00:00",
+      "description": "Tomatensaus, salami, kalkoenham, kalfsbacon, champignons, ui, paprika, olijven, maïs en mozzarella.",
+      "shortDescription": "Tomatensaus, salami, kalkoenham, kalfsbacon, champignons, ui, paprika, olijven, maïs en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 236,
+          "name": "Kalfsbacon",
+          "slug": "kalfsbacon"
+        },
+        {
+          "id": 204,
+          "name": "Kalkoenham",
+          "slug": "kalkoenham"
+        },
+        {
+          "id": 66,
+          "name": "Salami",
+          "slug": "salami"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "562",
+      "price": "13",
+      "recipeFingerprint": "07c7e69cd656399aa1bacbb960700844780b795298575a9a117e313686067bf8"
+    },
+    {
+      "id": 1510,
+      "name": "Pizza American",
+      "slug": "pizza-american",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 19,
+      "modifiedUtc": "2026-10-22T16:03:07+00:00",
+      "description": "Tomatensaus, pepperoni, salami, kalfsbacon en mozzarella.",
+      "shortDescription": "Tomatensaus, pepperoni, salami, kalfsbacon en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 236,
+          "name": "Kalfsbacon",
+          "slug": "kalfsbacon"
+        },
+        {
+          "id": 63,
+          "name": "Pepperoni",
+          "slug": "pepperoni"
+        },
+        {
+          "id": 66,
+          "name": "Salami",
+          "slug": "salami"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "494",
+      "price": "13",
+      "recipeFingerprint": "12dcae742ef07675b7eff4b88b64fb69d07af2efa9f38c84ab4e789e3685927a"
+    }
+  ]
+}

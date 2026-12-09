@@ -1,0 +1,29 @@
+<div class="mino-search-suggestions" data-mino-search-suggestions-panel hidden>
+    <div class="mino-search-suggestions__list" id="{{ id|e('html_attr') }}" role="listbox" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
+</div>
+
+<template data-mino-search-suggestions-group>
+    <div class="mino-search-suggestions__group" role="group">
+        <p class="mino-search-suggestions__group-title" aria-hidden="true" data-mino-search-suggestions-group-title></p>
+    </div>
+</template>
+
+<template data-mino-search-suggestions-item>
+    <a class="mino-search-suggestions__option" href="#" role="option" aria-selected="false" tabindex="-1" data-mino-search-suggestions-option>
+        <span class="mino-search-suggestions__media" data-mino-search-suggestions-media>
+            <img class="mino-search-suggestions__image" src="" alt="" width="40" height="40" loading="lazy" decoding="async" data-mino-search-suggestions-image>
+        </span>
+        <span class="mino-search-suggestions__text">
+            <span class="mino-search-suggestions__title" data-mino-search-suggestions-title></span>
+            <span class="mino-search-suggestions__excerpt" data-mino-search-suggestions-excerpt></span>
+        </span>
+    </a>
+</template>
+
+<template data-mino-search-suggestions-empty>
+    <p class="mino-search-suggestions__empty">{{ __('Geen directe resultaten. Druk op Enter om de hele site te doorzoeken.', 'minomarkt') }}</p>
+</template>
+
+<template data-mino-search-suggestions-all>
+    <a class="mino-search-suggestions__all" href="#">{{ __('Alle resultaten bekijken', 'minomarkt') }}</a>
+</template>

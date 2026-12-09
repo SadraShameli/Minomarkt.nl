@@ -1,0 +1,29 @@
+{
+  "productId": 1525,
+  "name": "Coca-Cola 330 ml",
+  "menuOrder": 100,
+  "file": "1525-coca-cola-330-ml.png",
+  "recipeFingerprint": "4d2d9f55c719bd8160b587189c22d8a564180e35f33526244e72aa37193e14c8",
+  "sourceIdentityImage": "source-images/1525-coca-cola-330-ml.png",
+  "sourceIdentitySha256": "4c5544b1a17389988a6a401844e4536a1768e0157106cfb2ce1c97b80fd1998f",
+  "packagingIdentity": "Red slim Coca-Cola ORIGINAL TASTE 330 ml can; white Coca-Cola script and ORIGINAL TASTE. Preserve the source exact design, no Zero Sugar.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: current production Coca-Cola Original Taste can packshot, protected PRODUCT IDENTITY. Input image 2: approved Minomarkt plated-meal photograph, photographic SETUP only. Remove the chicken leg and fries completely; no food from that image may carry over.\nPlace the actual red Coca-Cola Original Taste 330 ml aluminium CAN upright in the centre of the ivory ceramic plate on the warm off-white stone tabletop. Show the complete unopened can including silver top and base, front label facing the viewer, uncut, with comfortable breathing room. Preserve the actual slim-can silhouette and white Coca-Cola script, white ORIGINAL TASTE and small Delicious & Refreshing print from the packshot. The can is the only product.\nUse the saved Minomarkt product-photo style lock: same warm off-white stone texture and colour, ivory plate design, soft upper-left illumination, gentle lower-right contact shadow, white balance, contrast, sharp natural photographic texture and square crop. Adapt the view naturally to show an upright product with readable front branding and a little of the silver top, while keeping the entire plate and product visible. The single package occupies approximately two-thirds of the square height, with its base on the plate. This image is the photographic master for the other drinks.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Coca-Cola 330 ml\nPackaging identity: Red slim Coca-Cola ORIGINAL TASTE 330 ml can; white Coca-Cola script and ORIGINAL TASTE. Preserve the source exact design, no Zero Sugar.\nCurrent Dutch description, retained as source metadata: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "referenceImages": [
+    "source-images/1525-coca-cola-330-ml.png",
+    "../1700-kippenbout-schotel-demo.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb",
+  "fileSizeBytes": 2015585,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-23164929-cded-4b8a-b401-d2c5414b7c51.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Red Original Taste can, source white logo and Original Taste print; no Zero Sugar. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical.",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/coca-cola-330ml.png",
+  "referenceImageSha256": {
+    "source-images/1525-coca-cola-330-ml.png": "4c5544b1a17389988a6a401844e4536a1768e0157106cfb2ce1c97b80fd1998f",
+    "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a"
+  },
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "generationMethod": "built-in image_gen"
+}

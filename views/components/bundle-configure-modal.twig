@@ -1,0 +1,25 @@
+<div class="modal mino-buy-modal mino-bundle-configure" id="mino-bundle-configure" tabindex="-1" aria-labelledby="mino-bundle-configure-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <button type="button" class="mino-bundle-configure__close" data-bs-dismiss="modal" aria-label="{{ __('Sluiten', 'minomarkt') }}">{{ fetch_svg('cross') }}</button>
+
+            <div class="modal-body mino-bundle-configure__body">
+                <h2 class="mino-bundle-configure__title" id="mino-bundle-configure-title">{{ __('Stel uw pakket samen', 'minomarkt') }}</h2>
+                <div data-mino-bundle-configure-body></div>
+            </div>
+
+            <div class="mino-bundle-configure__footer">
+                <p class="mino-bundle-configure__error" data-mino-bundle-configure-error hidden></p>
+                <button type="button" class="mino-bundle-configure__back" data-mino-bundle-configure-back>
+                    {{ __('Terug', 'minomarkt') }}
+                </button>
+                <button type="button" {{ cs('btn', 'btn--primary', 'mino-bundle-configure__next') }} data-mino-bundle-configure-next hidden>
+                    {{ __('Volgende', 'minomarkt') }}
+                </button>
+                <button type="button" {{ cs('btn', 'btn--primary', 'mino-bundle-configure__confirm') }} data-mino-bundle-configure-confirm hidden>
+                    {{ __('Voeg pakket toe', 'minomarkt') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

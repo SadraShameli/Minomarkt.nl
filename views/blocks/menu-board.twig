@@ -1,0 +1,15 @@
+<section {{ cs('mino-menu-tv', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div data-mino-menu-book-tv data-mino-menu-book-tv-error="{{ __('Het menu kon niet worden geladen.', 'minomarkt')|e('html_attr') }}" aria-busy="true">
+            <div class="mino-menu-tv__skeleton" aria-hidden="true">
+                <span class="mino-menu-tv__skeleton-bar"></span>
+                <div class="mino-menu-tv__skeleton-grid">
+                    {% for placeholder in 1..4 %}
+                        <span class="mino-menu-tv__skeleton-tile"></span>
+                    {% endfor %}
+                </div>
+            </div>
+            <script type="application/json" data-mino-menu-book-tv-payload>{{ payload|raw }}</script>
+        </div>
+    </div>
+</section>

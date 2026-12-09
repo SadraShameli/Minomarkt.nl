@@ -1,0 +1,17 @@
+.mino-buy-modal {
+    &.show .modal-content {
+        @media (prefers-reduced-motion: no-preference) {
+            animation: mino-buy-modal-in 180ms ease-out;
+        }
+    }
+}
+
+@keyframes mino-buy-modal-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

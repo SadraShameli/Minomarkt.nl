@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+class WC_Order
+{
+}
+
+/**
+ * @template T of array<string, mixed>
+ * @param T $args
+ * @return (T is array{paginate: true} ? stdClass : (T is array{return: 'ids'} ? list<int> : list<WC_Order>))
+ */
+function wc_get_orders(array $args): array|stdClass
+{
+}

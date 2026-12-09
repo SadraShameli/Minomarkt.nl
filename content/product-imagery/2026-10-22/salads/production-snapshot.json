@@ -1,0 +1,433 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "category": {
+    "id": 194,
+    "name": "Salades",
+    "slug": "salades"
+  },
+  "products": [
+    {
+      "id": 1798,
+      "name": "Mix salade",
+      "slug": "mix-salade",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 95,
+      "modifiedAt": "2026-10-22T19:16:14+00:00",
+      "description": "Sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "shortDescription": "Sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "ingredients": [
+        {
+          "id": 120,
+          "name": "Augurken",
+          "slug": "augurken",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 224,
+          "name": "Komkommer",
+          "slug": "komkommer",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 111,
+          "name": "Rode kool",
+          "slug": "rode-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 109,
+          "name": "Sla",
+          "slug": "sla",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 246,
+          "name": "Tomaat",
+          "slug": "tomaat",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 247,
+          "name": "Witte kool",
+          "slug": "witte-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 112,
+          "name": "Wortel",
+          "slug": "wortel",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 248,
+          "name": "Dressing",
+          "slug": "dressing",
+          "description": "",
+          "parent": 139
+        }
+      ],
+      "optionGroups": [],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "",
+      "imageUrl": "",
+      "galleryImageIds": [],
+      "price": "7",
+      "recipeFingerprint": "a652cb438ede3dc37bd86a3570da28f2a8e8f03c82175ee5a46b339c02e665bd"
+    },
+    {
+      "id": 1432,
+      "name": "Griekse salade",
+      "slug": "griekse-salade",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 96,
+      "modifiedAt": "2026-10-22T19:16:17+00:00",
+      "description": "Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "shortDescription": "Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "ingredients": [
+        {
+          "id": 120,
+          "name": "Augurken",
+          "slug": "augurken",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 224,
+          "name": "Komkommer",
+          "slug": "komkommer",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 111,
+          "name": "Rode kool",
+          "slug": "rode-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 109,
+          "name": "Sla",
+          "slug": "sla",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 246,
+          "name": "Tomaat",
+          "slug": "tomaat",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 247,
+          "name": "Witte kool",
+          "slug": "witte-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 112,
+          "name": "Wortel",
+          "slug": "wortel",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 102,
+          "name": "Feta",
+          "slug": "feta",
+          "description": "",
+          "parent": 96
+        },
+        {
+          "id": 248,
+          "name": "Dressing",
+          "slug": "dressing",
+          "description": "",
+          "parent": 139
+        }
+      ],
+      "optionGroups": [],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "411",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Autumn_Kale_salad-scaled.jpeg",
+      "galleryImageIds": [],
+      "price": "8",
+      "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf"
+    },
+    {
+      "id": 1566,
+      "name": "Kipsalade",
+      "slug": "kipsalade",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 97,
+      "modifiedAt": "2026-10-22T19:16:18+00:00",
+      "description": "Kipfilet, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "shortDescription": "Kipfilet, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "ingredients": [
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet",
+          "description": "",
+          "parent": 95
+        },
+        {
+          "id": 120,
+          "name": "Augurken",
+          "slug": "augurken",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 224,
+          "name": "Komkommer",
+          "slug": "komkommer",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 111,
+          "name": "Rode kool",
+          "slug": "rode-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 109,
+          "name": "Sla",
+          "slug": "sla",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 246,
+          "name": "Tomaat",
+          "slug": "tomaat",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 247,
+          "name": "Witte kool",
+          "slug": "witte-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 112,
+          "name": "Wortel",
+          "slug": "wortel",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 248,
+          "name": "Dressing",
+          "slug": "dressing",
+          "description": "",
+          "parent": 139
+        }
+      ],
+      "optionGroups": [],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "411",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Autumn_Kale_salad-scaled.jpeg",
+      "galleryImageIds": [],
+      "price": "9",
+      "recipeFingerprint": "76da5cdcb07c52905ea5531cccfbedfaf7975754ac0065c0b5cfe4551a2f2def"
+    },
+    {
+      "id": 1509,
+      "name": "Tonijnsalade",
+      "slug": "tonijnsalade",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 98,
+      "modifiedAt": "2026-10-22T19:16:17+00:00",
+      "description": "Tonijn, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "shortDescription": "Tonijn, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "ingredients": [
+        {
+          "id": 70,
+          "name": "Tonijn",
+          "slug": "tonijn",
+          "description": "",
+          "parent": 121
+        },
+        {
+          "id": 120,
+          "name": "Augurken",
+          "slug": "augurken",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 224,
+          "name": "Komkommer",
+          "slug": "komkommer",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 111,
+          "name": "Rode kool",
+          "slug": "rode-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 109,
+          "name": "Sla",
+          "slug": "sla",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 246,
+          "name": "Tomaat",
+          "slug": "tomaat",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 247,
+          "name": "Witte kool",
+          "slug": "witte-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 112,
+          "name": "Wortel",
+          "slug": "wortel",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 248,
+          "name": "Dressing",
+          "slug": "dressing",
+          "description": "",
+          "parent": 139
+        }
+      ],
+      "optionGroups": [],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "411",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Autumn_Kale_salad-scaled.jpeg",
+      "galleryImageIds": [],
+      "price": "8",
+      "recipeFingerprint": "8ee4f925cfa4a5face4d86c88570581fe63deee68131c1e301b645cd69c72391"
+    }
+  ],
+  "combinedSourceSnapshot": "remaining-categories-refresh-2026-10-22T173212Z.json"
+}

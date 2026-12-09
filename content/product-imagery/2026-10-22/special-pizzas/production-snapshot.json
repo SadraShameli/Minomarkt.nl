@@ -1,0 +1,662 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T14:53:30+00:00",
+  "category": {
+    "id": 193,
+    "name": "Speciale pizza's",
+    "slug": "speciale-pizza-s"
+  },
+  "products": [
+    {
+      "id": 1710,
+      "name": "Mino King Kebab Special",
+      "slug": "mino-king-kebab-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 1,
+      "modifiedUtc": "2026-10-22T13:54:26+00:00",
+      "description": "Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.",
+      "shortDescription": "Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "490",
+      "price": "13.00",
+      "recipeFingerprint": "47a2b728dfa475d617a62dca534889c5f17f173b1626cd043609243c1a8f1439"
+    },
+    {
+      "id": 1706,
+      "name": "Mino Mix Special",
+      "slug": "mino-mix-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 2,
+      "modifiedUtc": "2026-10-22T13:54:24+00:00",
+      "description": "Tomatensaus, kogelbiefstuk, kipfilet, champignons, ui, paprika, olijven, cheddar en mozzarella.",
+      "shortDescription": "Tomatensaus, kogelbiefstuk, kipfilet, champignons, ui, paprika, olijven, cheddar en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 233,
+          "name": "Kogelbiefstuk",
+          "slug": "kogelbiefstuk"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "532",
+      "price": "15.00",
+      "recipeFingerprint": "75b3e8bd2674d2405e1053470422f238277958c34509d6c1232f7a42ca43a45c"
+    },
+    {
+      "id": 1711,
+      "name": "Mino Creamy Gyros Special",
+      "slug": "mino-creamy-gyros-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 3,
+      "modifiedUtc": "2026-10-22T13:54:26+00:00",
+      "description": "Crème fraîche en cheddarsaus, kipgyros, champignons, olijven, Parmezaan en mozzarella.",
+      "shortDescription": "Crème fraîche en cheddarsaus, kipgyros, champignons, olijven, Parmezaan en mozzarella.",
+      "ingredients": [
+        {
+          "id": 234,
+          "name": "Cheddarsaus",
+          "slug": "cheddarsaus"
+        },
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 237,
+          "name": "Kipgyros",
+          "slug": "kipgyros"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "503",
+      "price": "14.00",
+      "recipeFingerprint": "6fef1b37a1085966ea3dcf87c970ca239ba1d8c01c86721163d62da167951bde"
+    },
+    {
+      "id": 1709,
+      "name": "Mino Full of Meat Special",
+      "slug": "mino-full-of-meat-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 4,
+      "modifiedUtc": "2026-10-22T13:54:26+00:00",
+      "description": "Tomatensaus, rundergehakt, pepperoni, salami, kalfsbacon, kalkoenham, paprika, jalapeño en mozzarella.",
+      "shortDescription": "Tomatensaus, rundergehakt, pepperoni, salami, kalfsbacon, kalkoenham, paprika, jalapeño en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 236,
+          "name": "Kalfsbacon",
+          "slug": "kalfsbacon"
+        },
+        {
+          "id": 204,
+          "name": "Kalkoenham",
+          "slug": "kalkoenham"
+        },
+        {
+          "id": 63,
+          "name": "Pepperoni",
+          "slug": "pepperoni"
+        },
+        {
+          "id": 235,
+          "name": "Rundergehakt",
+          "slug": "rundergehakt"
+        },
+        {
+          "id": 66,
+          "name": "Salami",
+          "slug": "salami"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "492",
+      "price": "14.00",
+      "recipeFingerprint": "fa52db77cdedcfade0369370c97666fcba54559d98529ae85a4079a4d25252aa"
+    },
+    {
+      "id": 1705,
+      "name": "Mino Steak Special",
+      "slug": "mino-steak-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 5,
+      "modifiedUtc": "2026-10-22T14:21:46+00:00",
+      "description": "Crème fraîche, kogelbiefstuk, champignons, ui, olijven, kappertjes, cheddar en mozzarella.",
+      "shortDescription": "Crème fraîche, kogelbiefstuk, champignons, ui, olijven, kappertjes, cheddar en mozzarella.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 233,
+          "name": "Kogelbiefstuk",
+          "slug": "kogelbiefstuk"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 57,
+          "name": "Kappertjes",
+          "slug": "kappertjes"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "492",
+      "price": "16.00",
+      "recipeFingerprint": "b377bbeeda7314827ee2b90a7a49be07b384ff2673fdcb875b5cc134908fb2cf"
+    },
+    {
+      "id": 1707,
+      "name": "Mino Rosbief Special",
+      "slug": "mino-rosbief-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 6,
+      "modifiedUtc": "2026-10-22T14:30:49+00:00",
+      "description": "Tomatensaus, rosbief, champignons, ui, paprika, olijven, cheddar en mozzarella.",
+      "shortDescription": "Tomatensaus, rosbief, champignons, ui, paprika, olijven, cheddar en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 147,
+          "name": "Rosbief",
+          "slug": "rosbief"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "494",
+      "price": "15.00",
+      "recipeFingerprint": "5ceeea9ddc95cea6b6d2bfacb713227c69e7bf6b882505080ffaa1660b99f76f"
+    },
+    {
+      "id": 1708,
+      "name": "Mino Creamy Beef Special",
+      "slug": "mino-creamy-beef-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 7,
+      "modifiedUtc": "2026-10-22T14:30:49+00:00",
+      "description": "Crème fraîche en cheddarsaus, rundergehakt, rosbief, cherrytomaten, ui, olijven, jalapeño, brie en mozzarella.",
+      "shortDescription": "Crème fraîche en cheddarsaus, rundergehakt, rosbief, cherrytomaten, ui, olijven, jalapeño, brie en mozzarella.",
+      "ingredients": [
+        {
+          "id": 234,
+          "name": "Cheddarsaus",
+          "slug": "cheddarsaus"
+        },
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 147,
+          "name": "Rosbief",
+          "slug": "rosbief"
+        },
+        {
+          "id": 235,
+          "name": "Rundergehakt",
+          "slug": "rundergehakt"
+        },
+        {
+          "id": 225,
+          "name": "Cherrytomaten",
+          "slug": "cherrytomaten"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 97,
+          "name": "Brie",
+          "slug": "brie"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "492",
+      "price": "16.00",
+      "recipeFingerprint": "3a28d95c07a00a60293de9b57170dfc0c358448914363f1708e576b958fcd3df"
+    },
+    {
+      "id": 1712,
+      "name": "Mino Chicken Pesto Special",
+      "slug": "mino-chicken-pesto-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 8,
+      "modifiedUtc": "2026-10-22T14:30:50+00:00",
+      "description": "Crème fraîche en pestosaus, kipfilet, spinazie, cherrytomaten, olijven, Parmezaan en mozzarella.",
+      "shortDescription": "Crème fraîche en pestosaus, kipfilet, spinazie, cherrytomaten, olijven, Parmezaan en mozzarella.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 140,
+          "name": "Pestosaus",
+          "slug": "pestosaus"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 225,
+          "name": "Cherrytomaten",
+          "slug": "cherrytomaten"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 92,
+          "name": "Spinazie",
+          "slug": "spinazie"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "510",
+      "price": "13.00",
+      "recipeFingerprint": "aba9bcb6bf1639b0ddbd857581dfa29129fa1147ec6ec64c1af9732f50939270"
+    },
+    {
+      "id": 1714,
+      "name": "Mino Tuna Special",
+      "slug": "mino-tuna-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 9,
+      "modifiedUtc": "2026-10-22T13:54:28+00:00",
+      "description": "Tomatensaus, tonijn, champignons, zongedroogde tomaten, ui, olijven, kappertjes, gorgonzola, brie en mozzarella.",
+      "shortDescription": "Tomatensaus, tonijn, champignons, zongedroogde tomaten, ui, olijven, kappertjes, gorgonzola, brie en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 70,
+          "name": "Tonijn",
+          "slug": "tonijn"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 57,
+          "name": "Kappertjes",
+          "slug": "kappertjes"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 115,
+          "name": "Zongedroogde tomaten",
+          "slug": "zongedroogde-tomaten"
+        },
+        {
+          "id": 97,
+          "name": "Brie",
+          "slug": "brie"
+        },
+        {
+          "id": 98,
+          "name": "Gorgonzola",
+          "slug": "gorgonzola"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "502",
+      "price": "14.00",
+      "recipeFingerprint": "58e86a8044644a3486458c878380223e5e3dc50b6ce9546c3a35294bdaab80a1"
+    },
+    {
+      "id": 1713,
+      "name": "Mino Cheese Lover Special",
+      "slug": "mino-cheese-lover-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 10,
+      "modifiedUtc": "2026-10-22T13:54:27+00:00",
+      "description": "Crème fraîche, champignons, zongedroogde tomaten, ui, olijven, kappertjes, gorgonzola, brie, Parmezaan en mozzarella.",
+      "shortDescription": "Crème fraîche, champignons, zongedroogde tomaten, ui, olijven, kappertjes, gorgonzola, brie, Parmezaan en mozzarella.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 57,
+          "name": "Kappertjes",
+          "slug": "kappertjes"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 115,
+          "name": "Zongedroogde tomaten",
+          "slug": "zongedroogde-tomaten"
+        },
+        {
+          "id": 97,
+          "name": "Brie",
+          "slug": "brie"
+        },
+        {
+          "id": 98,
+          "name": "Gorgonzola",
+          "slug": "gorgonzola"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "703",
+      "price": "14.00",
+      "recipeFingerprint": "712c1952b15a26d8279163b71b8ef37d2129c1e704c37d040e07e1837eb48b24"
+    },
+    {
+      "id": 1715,
+      "name": "Mino Mushroom Delight Special",
+      "slug": "mino-mushroom-delight-special",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 11,
+      "modifiedUtc": "2026-10-22T14:35:37+00:00",
+      "description": "Crème fraîche en cheddarsaus, champignons, artisjok, zongedroogde tomaten, mozzarella en walnoten.",
+      "shortDescription": "Crème fraîche en cheddarsaus, champignons, artisjok, zongedroogde tomaten, mozzarella en walnoten.",
+      "ingredients": [
+        {
+          "id": 234,
+          "name": "Cheddarsaus",
+          "slug": "cheddarsaus"
+        },
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 91,
+          "name": "Artisjok",
+          "slug": "artisjok"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 115,
+          "name": "Zongedroogde tomaten",
+          "slug": "zongedroogde-tomaten"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 226,
+          "name": "Walnoten",
+          "slug": "walnoten"
+        }
+      ],
+      "imageId": "703",
+      "price": "13.00",
+      "recipeFingerprint": "7c2e5eaab3658663e2303ce2664976a3390703fe74c61fd65c77a6af6b8c53bc"
+    }
+  ]
+}

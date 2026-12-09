@@ -1,0 +1,56 @@
+{
+  "assetId": "menu-cafe-pickup",
+  "title": "Cafe pickup spread",
+  "file": "menu-cafe-pickup.png",
+  "width": 1672,
+  "height": 941,
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "actualAspectRatio": "1672:941",
+  "nativeAspectRatioDecimal": 1.7768331562167907,
+  "exact16by9": false,
+  "ratioDifferencePercent": 0.05313496280551222,
+  "nativeSizingNote": "Built-in tool native wide output is 1672 x 941, approximately 16:9 with pixel rounding. It is not 1920 x 1080 and has not been resized or cropped. Parent accepted the native rounding.",
+  "sha256": "f71f2360c932f0cbfb16b00e604c9dca581768db09d8e16658dd656145d313eb",
+  "fileSizeBytes": 2820890,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-546786d5-5b6d-4c25-989e-39ae1aec9fef.png",
+  "byteIdenticalToGeneratedSource": true,
+  "postProcessed": false,
+  "prompt": "Use case: ads-marketing.\nAsset type: a photorealistic Minomarkt MENU HERO photograph, landscape WIDESCREEN 16:9, native 1920 pixels wide by 1080 pixels high. Create a NEW WIDE composition filling the full 1920 x 1080 canvas, not a square image with bars, not a collage or a row of cut-out catalog photos.\nUse the supplied product photos as FOOD IDENTITY and RECIPE references, not as fixed beige-background requirements. For this marketing variation the owner allows a new photographic setting and composition. Preserve each dish's actual food components, preparation, packaging and recognisable identity. Re-light all dishes coherently into ONE believable real photographic scene with matched perspective and shadows. Do not mix toppings between dishes or invent stereotypical ingredients. Natural appetizing food texture and realistic serving sizes. No people, hands, cutlery, labels, text, logos, price tags, watermarks, menus, printed boxes, bottles or extra dishes. No decorative herbs, lemons, raw ingredient scatter, fake smoke or garnish absent from the recipes. Keep the scene tidy and warm, with strong food readability.\nScene and photographic direction: lively but tidy everyday cafe takeaway/order spread on a cool POWDER-BLUE cafe tabletop, bright clean daylight with a touch of direct-window geometric shadow, natural ivory plates. A modern near-overhead casual table photograph with the food forming a loose L-shaped arrangement rather than a product row. Falafel wrap nearer lower-left, colourful Greek salad toward upper-left, Kapsalon order toward the right with all of its actual small side containers grouped compactly beside it. Keep realistic serving scale and enough blue tabletop breathing room to read each food family. No receipts, bags, napkins, extra sauces or additional props.\nInput image 1, Falafel wrap: one warm thin flour wrap cut into two halves, filled with visibly crisp fried falafel with chickpea-herb crumb, lettuce, onion, tomato, cucumber and red cabbage, exactly like the reference. No meat, cheese, mayonnaise, hummus, tahini drizzle or additional filling. It is the no-sauce selected wrap form.\nInput image 2, current Greek salad: FETA plus lettuce, onion, tomato, cucumber, WHITE CABBAGE, RED CABBAGE, CORN, BLACK OLIVES, CARROT, PICKLES and a modest dressing. Keep this actual restaurant recipe, not a stereotypical Greek salad of only cucumber and feta. No peppers, eggs, croutons, chicken or garnish.\nInput image 3, Kapsalon Pizza Topping: fries in a small rectangular foil tray, cooked VEAL BACON and TURKEY HAM pieces, small opaque red fat-flecked ROUND PEPPERONI, large flat HALF-CIRCLE SALAMI, cooked onion and bell pepper, CHEDDAR and MOZZARELLA. Do not replace the named meats with pork or chicken. Keep ALL cold lettuce/tomato/cucumber/raw-onion salad in ONE separate small CLEAR TUB, never on the hot tray. Keep exactly TWO separate sauce cups beside it, a larger white GARLIC SAUCE cup and a noticeably smaller red SAMBAL cup. No sauces poured on hot food or salad. This Kapsalon has four real containers total; do not merge them or add containers.\nThree actual menu orders together, with correct product-specific packaging and distinct cold/hot food. Native landscape 1920 x 1080, exact 16:9.",
+  "referenceImages": [
+    "../../wraps-broodjes/1455-falafel.png",
+    "../../salads/1432-griekse-salade.png",
+    "../../kapsalon/1568-kapsalon-pizza-topping.png"
+  ],
+  "referenceImageSha256": {
+    "../../wraps-broodjes/1455-falafel.png": "b4d1895660a107a272203fbf072a2f31b2bfbb650259c74659345b4add2e674a",
+    "../../salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32",
+    "../../kapsalon/1568-kapsalon-pizza-topping.png": "a404c428a13a1ce86ea0a262ebd5bb8afdac0e43e26f3d89cb7eab53b9412b5e"
+  },
+  "products": [
+    {
+      "productId": 1455,
+      "name": "Falafel",
+      "recipeFingerprint": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51",
+      "sourceSnapshot": "../../wraps-broodjes/production-snapshot.json",
+      "description": "Krokant gefrituurde falafel met friszure salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Onze vegetarische topper."
+    },
+    {
+      "productId": 1432,
+      "name": "Griekse salade",
+      "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+      "sourceSnapshot": "../../salads/production-snapshot.json",
+      "description": "Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing."
+    },
+    {
+      "productId": 1568,
+      "name": "Kapsalon pizza topping",
+      "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+      "sourceSnapshot": "../../kapsalon/production-snapshot.json",
+      "description": "Knapperige friet belegd met kalfsbacon, kalkoenham, pepperoni, salami, ui, paprika, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze."
+    }
+  ],
+  "visualInspection": "Powder-blue daylight spread gives a third distinct setting. Falafel wrap shows falafel and known salad with no sauce. Greek salad includes feta and current full vegetable/pickle/corn mix. Kapsalon retains foil tray, large half-circle salami, opaque pepperoni, other meats and cheddar/mozzarella, with cold salad in separate tub and separate larger garlic/smaller sambal cups. No cold salad or poured sauces in hot tray.",
+  "visuallyInspected": true
+}

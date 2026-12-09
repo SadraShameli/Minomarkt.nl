@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-area">
+        <section class="mino-breadcrumbs__wrapper">
+            {{ include('components/breadcrumbs.twig', {
+                hasContainer: true,
+                spacingTop: true,
+                spacingBottom: false,
+            }) }}
+        </section>
+
+        {{ include('blocks/shop-hero.twig', hub.hero) }}
+
+        {% for group in hub.groups %}
+            {{ include('blocks/service-areas.twig', group) }}
+        {% endfor %}
+
+        {{ include('blocks/split-icon.twig', hub.steps) }}
+
+        {{ include('blocks/google-map.twig', hub.map) }}
+
+        {% if hub.faq.items %}
+            {{ include('blocks/accordion.twig', hub.faq) }}
+        {% endif %}
+    </div>
+{% endblock %}

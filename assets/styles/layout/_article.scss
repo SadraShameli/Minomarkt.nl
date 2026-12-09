@@ -1,0 +1,60 @@
+.mino-article {
+    &__header {
+        margin-bottom: 32px;
+    }
+
+    &__title {
+        @extend %page-title;
+    }
+
+    &__meta {
+        color: var(--color-dark-450);
+        font-size: 15px;
+        line-height: 140%;
+        margin: 0;
+    }
+
+    &__image {
+        aspect-ratio: 16 / 9;
+        border-radius: var(--radius-xl);
+        height: auto;
+        margin-bottom: 40px;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    &__content {
+        font-size: 18px;
+        line-height: 170%;
+
+        a {
+            color: var(--color-primary-700);
+            text-decoration: underline;
+        }
+    }
+
+    &__cta {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-xl);
+        margin-top: 48px;
+        padding: 32px;
+
+        @include media-breakpoint-up(lg) {
+            padding: 40px;
+        }
+    }
+
+    &__cta-title {
+        font-size: 24px;
+        letter-spacing: -0.3px;
+        line-height: 110%;
+        margin-bottom: 12px;
+    }
+
+    &__cta-text {
+        color: var(--color-dark-450);
+        font-size: 17px;
+        line-height: 160%;
+        margin-bottom: 24px;
+    }
+}

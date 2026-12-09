@@ -1,0 +1,11 @@
+.mino-section-header {
+    &__title {
+        @extend %overview-title;
+    }
+
+    &__description {
+        @extend %overview-lead;
+
+        margin-top: 16px;
+    }
+}

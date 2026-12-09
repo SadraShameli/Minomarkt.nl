@@ -1,0 +1,52 @@
+{% set cart = mino_cart|default(mino_cart_context()) %}
+{% set heading = heading|default(__('Winkelmandje', 'minomarkt')) %}
+{% set continueShoppingUrl = continueShoppingUrl|default(fn('wc_get_page_permalink', 'shop')) %}
+
+<section {{ cs('mino-cart', block_layout(blockLayout)) }}>
+    <div class="container">
+        <header class="mino-cart__header">
+            <h1 class="mino-cart__heading" tabindex="-1" data-mino-cart-heading>{{ heading }}</h1>
+            {% if intro %}
+                <p class="mino-cart__intro">{{ intro }}</p>
+            {% endif %}
+        </header>
+
+        {{ noticesHtml|default('')|raw }}
+
+        <div class="mino-cart__page-body" data-mino-cart-page-body>
+            {{ include('components/cart-page-body.twig', {
+                cart: cart,
+                continueShoppingUrl: continueShoppingUrl,
+                showTrustBadges: showTrustBadges|default(true),
+            }) }}
+        </div>
+
+        <p class="visually-hidden" role="status" data-mino-cart-status></p>
+
+        {% if showCrossSells and not cart.isEmpty and cart.crossSells %}
+            <section class="mino-cart__cross-sells">
+                <h2 class="mino-cart__cross-sells-heading">{{ __('Klanten kochten ook', 'minomarkt') }}</h2>
+                <div class="mino-cart__cross-sells-grid">
+                    {% for product in cart.crossSells %}
+                        <article class="mino-cart-cross-sell">
+                            <a href="{{ product.get_permalink() }}" class="mino-cart-cross-sell__image">
+                                <img src="{{ fn('wp_get_attachment_image_url', product.get_image_id(), 'medium') ?: fn('wc_placeholder_img_src', 'medium') }}" alt="{{ product.get_name() }}" loading="lazy"/>
+                            </a>
+                            <h3 class="mino-cart-cross-sell__title">
+                                <a href="{{ product.get_permalink() }}">{{ product.get_name() }}</a>
+                            </h3>
+                            <div class="mino-cart-cross-sell__price">{{ product.get_price_html()|raw }}</div>
+                            {{ include('components/button.twig', {
+                                tag: 'button',
+                                title: __('Bekijk', 'minomarkt'),
+                                type: 'secondary',
+                                size: 'sm',
+                                extra: 'data-mino-quick-view="' ~ product.get_id() ~ '"',
+                            }) }}
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</section>

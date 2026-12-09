@@ -1,0 +1,34 @@
+{
+  "productId": 1402,
+  "name": "Patat speciaal",
+  "menuOrder": 89,
+  "outputFilename": "1402-patat-speciaal.png",
+  "recipeFingerprint": "d08f378c6e556c6768c87b8af48582bb027f82c4f2135f7ae65b2f25a86d0c73",
+  "effectiveRecipeFingerprint": "3cd807ed4de23b6f7499d3685cdaa657602f0904eb1203f0a9cb4318c912b9fb",
+  "referenceImages": [
+    "1479-patat.png"
+  ],
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true
+  },
+  "expectedPieceCount": null,
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the same plate, background, fries portion scale, camera and lighting; change only the exact target topping or potato shape.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat speciaal\nTarget recipe and visual interpretation: Golden thick-cut Belgian fries topped with creamy white MAYONNAISE, thick reddish-brown Dutch CURRYSAUS and finely chopped RAW white ONION. Keep all three distinct and visible, naturally spooned across the fries. Currysaus is Dutch curry ketchup sauce, not yellow curry. No peanut sauce, meat, cheese, herbs or extra sauce.\nExact current Dutch ingredient terms: Ui, Currysaus, Mayonaise\nExact current Dutch description: Onze klassieke patat speciaal: vers gefrituurde frieten royaal gegarneerd met mayonaise, curry en gesnipperde ui. De Hollandse favoriet, altijd vers bereid.",
+  "file": "1402-patat-speciaal.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "43925355cbe4f41e396af97ba6bab0bd8e4a63e2363d3d1abf25843e136430d6",
+  "fileSizeBytes": 2335935,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-2c517ed3-3253-4fba-ae50-db0f1909da17.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:56:40.597850+00:00",
+  "referenceImageHashes": [
+    {
+      "file": "1479-patat.png",
+      "sha256": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06"
+    }
+  ],
+  "visuallyInspected": true,
+  "visualInspection": "Same thick-cut fries master portion with distinct white mayonnaise, reddish-brown Dutch currysaus and chopped raw white onion. No peanut sauce, yellow curry, meat, cheese or garnish. Plate/backdrop/light preserved."
+}

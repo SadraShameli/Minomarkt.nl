@@ -1,0 +1,24 @@
+<section {{ cs('mino-area-facts', 'block-spacing--top', 'block-spacing--bottom') }}>
+    <div class="container">
+        <div {{ cs('row', 'row-gap-4') }}>
+            <div {{ cs('col-12', 'col-lg-5') }}>
+                <h2 class="mino-area-facts__title">{{ facts.title|e }}</h2>
+                <dl class="mino-area-facts__list">
+                    {% for item in facts.items %}
+                        <div class="mino-area-facts__item">
+                            <dt class="mino-area-facts__label">{{ item.label|e }}</dt>
+                            <dd class="mino-area-facts__value">{{ item.value|e }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </div>
+            <div {{ cs('col-12', 'col-lg-6', 'offset-lg-1') }}>
+                <div class="mino-area-facts__text">
+                    {% for paragraph in facts.paragraphs %}
+                        <p class="mino-area-facts__paragraph">{{ paragraph|e }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

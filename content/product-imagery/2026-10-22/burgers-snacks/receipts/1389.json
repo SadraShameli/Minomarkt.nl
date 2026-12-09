@@ -1,0 +1,36 @@
+{
+  "productId": 1389,
+  "name": "Patat twisters",
+  "menuOrder": 91,
+  "outputFilename": "1389-patat-twisters.png",
+  "recipeFingerprint": "cac5494c2968ed9ab7e41e61a6e9eb1f8308165f9db0585e2bfb8ccd39d12e8c",
+  "effectiveRecipeFingerprint": "16c205a8fa549f0d1db0ed0a4cb12fb8fd6fd7694e6628f4521fdc708ea9413c",
+  "referenceImages": [
+    "1479-patat.png"
+  ],
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true,
+    "size": "Klein, available zero-surcharge choice; no explicit source default",
+    "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved"
+  },
+  "expectedPieceCount": null,
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the same plate, background, fries portion scale, camera and lighting; change only the exact target topping or potato shape.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat twisters\nTarget recipe and visual interpretation: A menu portion of crisp golden CURLY FRIES, individual short spring-like potato spirals and curls, lightly golden-brown from frying. Replace all straight fries with potato twisters. No single whole potato-on-a-skewer, no tornado potato stick, no straight fries, no sauce, cheese, onion or garnish. A sauce is mentioned only as customer choice and none is named or selected in the resolved source options; omit unspecified sauce. Select the available zero-surcharge Klein size, not a claimed production default.\nExact current Dutch ingredient terms: \nExact current Dutch description: Knapperige patat-twisters in spiraalvorm, ideaal als snack of bijgerecht. Geserveerd met saus naar keuze.",
+  "file": "1389-patat-twisters.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "98e7c530f2210c9457c76a914c75e0afa49c88b91df256b0e8712447b6dbdbb1",
+  "fileSizeBytes": 2368038,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-187ce795-5c72-45d1-b703-bf3768f3a035.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:58:28.648933+00:00",
+  "referenceImageHashes": [
+    {
+      "file": "1479-patat.png",
+      "sha256": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06"
+    }
+  ],
+  "visuallyInspected": true,
+  "visualInspection": "All straight fries replaced by golden short spiral and curly potato twisters in the same central portion and plate scene. No skewer/tornado potato, straight fries, sauce, cheese, onion or garnish."
+}

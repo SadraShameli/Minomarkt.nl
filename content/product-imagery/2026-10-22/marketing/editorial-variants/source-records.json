@@ -1,0 +1,243 @@
+{
+  "recordedAtUtc": "2026-10-22T19:09:29.494448+00:00",
+  "authority": "Current saved approved product photos and their source recipe snapshots; no production mutation",
+  "products": [
+    {
+      "productId": 1456,
+      "category": "schotels",
+      "name": "Mino mix schotel",
+      "description": "Onze rijkste schotel met Adana kebab, kalfsdöner, kipdöner, kipsis en lamskoteletten. Geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 157,
+          "name": "Adana kebab",
+          "slug": "adana-kebab"
+        },
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        },
+        {
+          "id": 158,
+          "name": "Kipsis",
+          "slug": "kipsis"
+        },
+        {
+          "id": 106,
+          "name": "Lamskoteletten",
+          "slug": "lamskoteletten"
+        }
+      ],
+      "recipeFingerprint": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+      "recipeSourceFile": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/production-snapshot.json",
+      "recipeSourceSha256": "9f131e5c932c65cc808167c02440d77f7109b024e941734c7bb6e3e88302d559",
+      "referenceImage": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/1456-mino-mix-schotel.png",
+      "referenceImageSha256": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069"
+    },
+    {
+      "productId": 1432,
+      "category": "salads",
+      "name": "Griekse salade",
+      "description": "Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "ingredients": [
+        {
+          "id": 120,
+          "name": "Augurken",
+          "slug": "augurken",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 224,
+          "name": "Komkommer",
+          "slug": "komkommer",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 111,
+          "name": "Rode kool",
+          "slug": "rode-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 109,
+          "name": "Sla",
+          "slug": "sla",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 246,
+          "name": "Tomaat",
+          "slug": "tomaat",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 247,
+          "name": "Witte kool",
+          "slug": "witte-kool",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 112,
+          "name": "Wortel",
+          "slug": "wortel",
+          "description": "",
+          "parent": 93
+        },
+        {
+          "id": 102,
+          "name": "Feta",
+          "slug": "feta",
+          "description": "",
+          "parent": 96
+        },
+        {
+          "id": 248,
+          "name": "Dressing",
+          "slug": "dressing",
+          "description": "",
+          "parent": 139
+        }
+      ],
+      "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+      "recipeSourceFile": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/production-snapshot.json",
+      "recipeSourceSha256": "a8c7c66bc335cfb399ac008b1fedfd2d03402a178f6cebd128b9f30b46fd0f24",
+      "referenceImage": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/1432-griekse-salade.png",
+      "referenceImageSha256": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32"
+    },
+    {
+      "productId": 1484,
+      "category": "desserts",
+      "name": "Baklava 100 g",
+      "description": "Onze baklava: krokante laagjes filodeeg gevuld met pistachenoten en doordrenkt met honingstroop. Een zoete afsluiter van Turkse traditie. Per 100 gram.",
+      "ingredients": [],
+      "recipeFingerprint": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596",
+      "recipeSourceFile": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/production-snapshot.json",
+      "recipeSourceSha256": "2a62af224cd5916655e6805ce5208e7bf274bfb505959ae71197e310e37fdc80",
+      "referenceImage": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/1484-baklava-100-g.png",
+      "referenceImageSha256": "a63b1ef4b8dd188123448519a30519587a18f62ee2d6b8708b525de75bf0e7a3"
+    },
+    {
+      "productId": 1710,
+      "category": "special-pizzas",
+      "name": "Mino King Kebab Special",
+      "description": "Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "recipeFingerprint": "47a2b728dfa475d617a62dca534889c5f17f173b1626cd043609243c1a8f1439",
+      "recipeSourceFile": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/special-pizzas/production-snapshot.json",
+      "recipeSourceSha256": "3b9a68c3fe783f6f1e17006998c2e3c2cc2df5c53a9fd96a3aecef0f347d0b17",
+      "referenceImage": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/special-pizzas/1710-mino-king-kebab-special.png",
+      "referenceImageSha256": "ac8c115e974a8291576997effc2dece8601b8896381df874a6d4dfc0fc162727"
+    },
+    {
+      "productId": 1501,
+      "category": "burgers-snacks",
+      "name": "Chicken wings (6 st.)",
+      "description": "6 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.",
+      "ingredients": [],
+      "recipeFingerprint": "5d259c4a10f5a36892fd6e4649333b64f2c48ccc85ba9464ed7350109877268f",
+      "recipeSourceFile": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/burgers-snacks/production-snapshot.json",
+      "recipeSourceSha256": "0ccc546668d0b49d1e57c6b119e699d45d85513075371c18bc6c0d7da333dba3",
+      "referenceImage": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/burgers-snacks/1501-chicken-wings-6-st.png",
+      "referenceImageSha256": "464a9f72e56e0b3118c78f89af466007245552f2bbe11ddb6a807dfd26d59c21"
+    },
+    {
+      "productId": 1442,
+      "category": "wraps-broodjes",
+      "name": "Kipdöner",
+      "description": "Sappige kipdöner van de spit met knapperige salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Licht, sappig en boordevol smaak.",
+      "ingredients": [
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner",
+          "description": "",
+          "parent": 95
+        }
+      ],
+      "recipeFingerprint": "8a5e2b346cb2496d456edfa6061254cd3d48b5066bb8831c6f3db7e914eb6c17",
+      "recipeSourceFile": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/wraps-broodjes/production-snapshot.json",
+      "recipeSourceSha256": "eac55dd2920da32263fbe4ed8579f5079d4d54071e05792892b31a8be888a7ec",
+      "referenceImage": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/wraps-broodjes/1442-kipdoner.png",
+      "referenceImageSha256": "e927fd4385ae102b4ad0b6f21fad992d89fb24f99a3276ee1c9520b9e1747b72"
+    }
+  ]
+}

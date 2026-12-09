@@ -1,0 +1,30 @@
+{
+  "productId": 1593,
+  "name": "Calzone Full of Chicken",
+  "file": "1593-calzone-full-of-chicken.png",
+  "recipeFingerprint": "5ac713e2799a564a5827756599bad026b7916f76ea70cc9e571175b860926346",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "21cdf34f11e14bb9e5a9248639a26ee5800976cc92063070de953725f0d6ee1d",
+  "fileSizeBytes": 2440490,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-40a40658-e370-4537-b8b1-2ec59b9d47b8.png",
+  "byteIdenticalToGeneratedSource": true,
+  "revision": 2,
+  "userImageToppingOverride": [
+    "Wit sesamzaad",
+    "Zwart sesamzaad",
+    "Peterselie"
+  ],
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "revisions/1593-calzone-full-of-chicken-v1-before-sesame-parsley.png",
+      "sha256": "3151e493a535bf72081b250143a244345f439c74b92e2280d78bad6b578a96d3",
+      "fileSizeBytes": 2501447,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-addd1f30-d100-48ce-b39d-31203a0c92e2.png",
+      "byteIdenticalToPreviousCanonical": true
+    }
+  ],
+  "revisedAtUtc": "2026-10-22T16:00:41.969807+00:00",
+  "visualInspection": "White sesame seeds, black sesame seeds and modest chopped green parsley visibly added on the upper crust only. Original filling, cut-end positioning, golden crust, plate, background, lighting and framing retained."
+}

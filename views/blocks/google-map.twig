@@ -1,0 +1,150 @@
+<section {{ cs('mino-google-map', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div class="row row-gap-3">
+            <div class="col-12">
+                <div class="mino-google-map__info">
+                    {% if fields.title and fields.show_content %}
+                        <h2 class="mino-google-map__title">{{ fields.title }}</h2>
+                    {% endif %}
+
+                    {% if fields.description and fields.show_content %}
+                        <div class="mino-google-map__description col-12 col-lg-6">
+                            {{ fields.description }}
+                        </div>
+                    {% endif %}
+
+                    {% if fields.show_directions %}
+                        <div class="mino-google-map__button">
+                            {% set linkDirections = get_link_directions() %}
+
+                            {{ include('components/button.twig', {
+                                url: linkDirections,
+                                title: __('Routebeschrijving', 'mino'),
+                                target: '_blank',
+                                type: 'primary',
+                            }) }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-12 col-xl-4 d-flex flex-column row-gap-4">
+                            {% if (fields.address or fields.postcode or fields.city) or (fields.show_address and fields.show_contact) %}
+                                <div class="mino-google-map__contact">
+                                    <div class="mino-google-map__card-header">
+                                        <div class="mino-google-map__icon-wrapper">
+                                            {{ fetch_svg('map-pin') }}
+                                        </div>
+                                        <h3 class="mino-google-map__section-title">{{ __('Contactgegevens', 'mino') }}</h3>
+                                    </div>
+
+                                    <div class="mino-google-map__card-content">
+                                        <table class="mino-google-map__contact-table">
+                                            {% if options.contact.phone and fields.show_phone %}
+                                                <tr class="mino-google-map__contact-row">
+                                                    <td class="mino-google-map__contact-label">{{ __('Telefoon', 'mino') }}</td>
+                                                    <td class="mino-google-map__contact-value">
+                                                        <a href="tel:{{ options.contact.phone|replace({' ': ''}) }}">{{ options.contact.phone }}</a>
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+
+                                            {% if options.contact.email and fields.show_email %}
+                                                <tr class="mino-google-map__contact-row">
+                                                    <td class="mino-google-map__contact-label">{{ __('Email', 'mino') }}</td>
+                                                    <td class="mino-google-map__contact-value">
+                                                        <a href="mailto:{{ options.contact.email }}">{{ options.contact.email }}</a>
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+
+                                            {% if options.address.address or options.address.postcode or options.address.city %}
+                                                <tr class="mino-google-map__contact-row">
+                                                    <td class="mino-google-map__contact-label">{{ __('Adres', 'mino') }}</td>
+                                                    <td class="mino-google-map__contact-value">
+                                                        {% if options.address.address %}
+                                                            <p>{{ options.address.address }}</p>
+                                                        {% endif %}
+                                                        {% if options.address.postcode or options.address.city %}
+                                                            <p>{{ options.address.postcode }}
+                                                                {{ options.address.city }}</p>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+                                        </table>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if options.opening_times and options.opening_times|length > 0 and fields.show_opening_times %}
+                                <div class="mino-google-map__opening-times">
+                                    <div class="mino-google-map__card-header">
+                                        <div class="mino-google-map__icon-wrapper">
+                                            {{ fetch_svg('clock') }}
+                                        </div>
+                                        <h3 class="mino-google-map__section-title">{{ __('Openingstijden', 'mino') }}</h3>
+                                    </div>
+
+                                    <div class="mino-google-map__card-content">
+                                        {% if options.opening_times|length > 1 %}
+                                            <div class="mino-google-map__select-wrapper mb-3">
+                                                <select class="form-select mino-google-map__opening-times-select" aria-label="{{ __('Selecteer openingstijden', 'mino') }}">
+                                                    {% for openingTime in options.opening_times %}
+                                                        <option value="{{ loop.index0 }}" {% if loop.first %} selected {% endif %}>{{ openingTime.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        {% endif %}
+
+                                        {% for openingTime in options.opening_times %}
+                                            {% if openingTime.days %}
+                                                <div class="mino-google-map__opening-times-content" data-opening-time-index="{{ loop.index0 }}" {% if not loop.first %} style="display: none;" {% endif %}>
+                                                    <table class="mino-google-map__times-table">
+                                                        {% for day in openingTime.days %}
+                                                            <tr {{ cs('mino-google-map__time-row', currentDay == day.day ? 'mino-google-map__time-row--is-current') }}>
+                                                                <td class="mino-google-map__day">
+                                                                    <div class="mino-google-map__time-content">
+                                                                        {{ __(day.day|capitalize, 'mino') }}
+                                                                    </div>
+                                                                </td>
+                                                                <td class="mino-google-map__hours">
+                                                                    <div class="mino-google-map__time-content">
+                                                                        {% if day.closed %}
+                                                                            <span class="mino-google-map__hours-closed">{{ __('Gesloten', 'mino') }}</span>
+                                                                        {% else %}
+                                                                            {{ day.open }}
+                                                                            –
+                                                                            {{ day.close }}
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </table>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if fields.show_map %}
+                            <div class="col-12 col-xl-8">
+                                <div class="mino-google-map__container js-google-map" data-api-key="{{ options.api.google_maps_api_key }}" data-map-id="{{ options.api.google_maps_id }}" data-place-id="{{ options.api.google_maps_place_id }}" data-latitude="{{ options.address.latitude }}" data-longitude="{{ options.address.longitude }}" data-zoom="{{ fields.zoom }}" data-mino-map-require-consent="{{ fields.require_cookie_consent ? '1' : '' }}">
+                                    {% if fields.require_cookie_consent %}
+                                        <div class="mino-google-map__consent" data-mino-map-consent>
+                                            <p class="mino-google-map__consent-text">{{ __('Accepteer marketingcookies om map weergave te tonen.', 'minomarkt') }}</p>
+                                            <button type="button" class="btn btn--primary mino-google-map__consent-btn" data-mino-map-consent-load>{{ __('Kaart laden', 'minomarkt') }}</button>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <template data-mino-map-marker><span class="mino-google-map__marker">{{ fetch_svg('map-pin') }}</span></template>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

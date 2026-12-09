@@ -1,0 +1,49 @@
+.mino-menu-tv {
+    &__skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    &__skeleton-bar {
+        animation: mino-menu-tv-pulse 1.4s ease-in-out infinite;
+        background: var(--color-dark-50);
+        border-radius: 22px;
+        display: block;
+        height: 52px;
+        max-width: 720px;
+        width: 100%;
+    }
+
+    &__skeleton-grid {
+        display: grid;
+        gap: 32px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+    }
+
+    &__skeleton-tile {
+        animation: mino-menu-tv-pulse 1.4s ease-in-out infinite;
+        aspect-ratio: 16 / 9;
+        background: var(--color-dark-50);
+        border-radius: 8px;
+        display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__skeleton-bar,
+        &__skeleton-tile {
+            animation: none;
+        }
+    }
+}
+
+@keyframes mino-menu-tv-pulse {
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}

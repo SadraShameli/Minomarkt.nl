@@ -1,0 +1,30 @@
+{
+  "productId": 1482,
+  "name": "Kapsalon kipfilet",
+  "menuOrder": 54,
+  "file": "1482-kapsalon-kipfilet-klein.png",
+  "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+  "effectiveRecipeFingerprint": "8a487762f0a6757a7070560a16614ed046935eaae836bdb5ad67b3b0674acf93",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "5886369e1b56ac1e5ba00c3894879d59335a247c65d40fd9201a222179fe8753",
+  "fileSizeBytes": 2436745,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c5b1f57e-1cf7-441c-8c51-219d05559260.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Chicken-breast chunks, mushroom, corn, black olive, bell pepper, onion, melted cheddar and mozzarella, fries and salad visible; no doner or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "1417-kapsalon-doner-klein.png"
+  ],
+  "referenceImageSha256": {
+    "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

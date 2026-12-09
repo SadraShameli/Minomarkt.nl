@@ -1,0 +1,28 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <section class="mino-breadcrumbs__wrapper">
+        {{ include('components/breadcrumbs.twig', {
+            hasContainer: true,
+            spacingTop: true,
+            spacingBottom: false,
+        }) }}
+    </section>
+
+    <section {{ cs('block-spacing--top', 'block-spacing--bottom') }}>
+        <div class="container">
+            {{ include('components/section-header.twig', {
+                title: __('Zoeken', 'minomarkt'),
+                description: intro,
+                button: null,
+            }, with_context: false) }}
+        </div>
+
+        {{ include('components/facet-overview.twig', {
+            searchForm: {search: search, id: 'mino-search-page-input', facetLoading: true},
+            filters: [{facet: facets.type, label: __('Soort', 'minomarkt')}],
+            countFacet: facets.count,
+            template: facets.template,
+        }, with_context: false) }}
+    </section>
+{% endblock %}

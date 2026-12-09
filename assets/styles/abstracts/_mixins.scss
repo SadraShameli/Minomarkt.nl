@@ -1,0 +1,80 @@
+@mixin line-clamp($lines) {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    overflow: hidden;
+}
+
+@mixin sticky-offsets($gap: 24px, $prefix: 'body') {
+    #{$prefix}.admin-bar & {
+        top: calc(var(--admin-bar-height) + #{$gap});
+    }
+
+    #{$prefix}:has(.site-header--sticky) & {
+        top: calc(var(--header-height) + #{$gap});
+    }
+}
+
+@mixin sticky-offsets-at($breakpoint, $gap: 24px, $prefix: 'body') {
+    #{$prefix}.admin-bar & {
+        @include media-breakpoint-up($breakpoint) {
+            top: calc(var(--admin-bar-height) + #{$gap});
+        }
+    }
+
+    #{$prefix}:has(.site-header--sticky) & {
+        @include media-breakpoint-up($breakpoint) {
+            top: calc(var(--header-height) + #{$gap});
+        }
+    }
+}
+
+@mixin sticky-below-header($gap: 24px) {
+    @include sticky-offsets($gap);
+
+    position: sticky;
+    top: $gap;
+}
+
+@mixin sticky-below-header-at($breakpoint, $gap: 24px, $prefix: 'body') {
+    @include sticky-offsets-at($breakpoint, $gap, $prefix);
+
+    @include media-breakpoint-up($breakpoint) {
+        position: sticky;
+        top: $gap;
+    }
+}
+
+@mixin summary-card {
+    @include sticky-below-header;
+
+    background-color: var(--color-white);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 4px 24px rgb(0 0 0 / 6%);
+    padding: 24px;
+
+    &__header {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    &__heading {
+        color: var(--color-dark-500);
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    &__count {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-pill);
+        color: var(--color-primary-900);
+        flex-shrink: 0;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+    }
+}

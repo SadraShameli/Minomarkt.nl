@@ -1,0 +1,136 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    {% set bundle = bundlePage.bundle %}
+    {% set photo = bundle.imageId ? get_image(bundle.imageId) : null %}
+
+    <article class="post-type-{{ post.post_type }} mino-bundle-single" id="post-{{ post.ID }}">
+        <section class="mino-breadcrumbs__wrapper">
+            {{ include('components/breadcrumbs.twig', {
+                hasContainer: true,
+                spacingTop: true,
+                spacingBottom: true,
+            }) }}
+        </section>
+
+        <section {{ cs('mino-bundle-single__hero', 'block-spacing--bottom') }}>
+            <div class="container">
+                <div {{ cs('row', 'row-gap-4', 'align-items-lg-center') }}>
+                    <div {{ cs('col-12', 'col-md-6') }}>
+                        <div class="mino-bundle-single__media">
+                            <img class="mino-bundle-single__image" src="{{ (photo ? photo.src('large') : fn('wc_placeholder_img_src', 'woocommerce_single'))|esc_url }}" alt="{{ ((photo ? photo.alt : '') ?: bundle.title)|e('html_attr') }}"/>
+                            {% if bundle.badge %}
+                                <span class="mino-bundle-single__badge">{{ bundle.badge }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div {{ cs('col-12', 'col-md-6') }}>
+                        <h1 class="mino-bundle-single__title">{{ bundle.title }}</h1>
+
+                        {% if bundle.subtitle %}
+                            <p class="mino-bundle-single__subtitle">{{ bundle.subtitle }}</p>
+                        {% endif %}
+
+                        <div class="mino-bundle-single__price-row">
+                            <span class="mino-bundle-single__price">{{ bundle.priceHtml|raw }}</span>
+                            {% if bundle.hasSavings %}
+                                <del class="mino-bundle-single__base">{{ bundle.baseTotalHtml|raw }}</del>
+                                <span class="mino-bundle-single__savings">{{ __('Je bespaart', 'minomarkt') }} {{ bundle.savingsHtml|raw }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mino-bundle-single__actions">
+                            {{ include('components/bundle-add-button.twig', {bundle: bundle, size: 'lg', primary: true}, with_context: false) }}
+                            {% if bundlePage.configuration %}
+                                <template data-mino-modal-template="{{ bundle.id }}" data-mino-modal-until="{{ buyFormUntil }}">
+                                    {{ include('components/bundle-configure-body.twig', bundlePage.configuration, with_context: false) }}
+                                </template>
+                            {% endif %}
+                            {% if bundlePage.hubButton %}
+                                {{ include('components/button.twig', {button: bundlePage.hubButton}, with_context: false) }}
+                            {% endif %}
+                        </div>
+
+                        {% if bundle.description %}
+                            <div class="mino-bundle-single__description">{{ bundle.description|nl2br }}</div>
+                        {% endif %}
+
+                        <ul {{ cs('mino-bundle-single__facts', 'list-unstyled') }}>
+                            {% for fact in bundlePage.facts %}
+                                <li class="mino-bundle-single__fact">
+                                    <span class="mino-bundle-single__fact-icon" aria-hidden="true">{{ fetch_svg(fact.icon.value) }}</span>
+                                    <span class="mino-bundle-single__fact-text">
+                                        <strong class="mino-bundle-single__fact-title">{{ fact.title }}</strong>
+                                        {{ fact.text }}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section {{ cs('mino-bundle-single__contents', 'block-spacing--top', 'block-spacing--bottom') }}>
+            <div class="container">
+                {{ include('components/section-header.twig', {
+                    title: __('In dit pakket', 'minomarkt'),
+                    description: __('Klik op een gerecht voor de ingrediënten en allergenen.', 'minomarkt'),
+                }, with_context: false) }}
+
+                <div {{ cs('row', 'row-gap-4') }}>
+                    <div {{ cs('col-12', 'col-lg-8') }}>
+                        <ul {{ cs('mino-bundle-single__items', 'list-unstyled') }}>
+                            {% for item in bundle.items %}
+                                <li class="mino-bundle-single__item">
+                                    {{ include('components/bundle-item.twig', {item: item}, with_context: false) }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div {{ cs('col-12', 'col-lg-4') }}>
+                        <aside class="mino-bundle-single__summary" aria-labelledby="mino-bundle-summary-title">
+                            <h3 class="mino-bundle-single__summary-title" id="mino-bundle-summary-title">{{ __('Prijsoverzicht', 'minomarkt') }}</h3>
+
+                            <dl class="mino-bundle-single__lines">
+                                {% for item in bundle.items %}
+                                    <div class="mino-bundle-single__line">
+                                        <dt class="mino-bundle-single__line-label">{{ item.quantity }}× {{ item.name }}</dt>
+                                        <dd class="mino-bundle-single__line-value">{{ item.lineHtml|raw }}</dd>
+                                    </div>
+                                {% endfor %}
+                            </dl>
+
+                            <dl class="mino-bundle-single__totals">
+                                {% if bundle.hasSavings %}
+                                    <div class="mino-bundle-single__line">
+                                        <dt class="mino-bundle-single__line-label">{{ __('Los besteld', 'minomarkt') }}</dt>
+                                        <dd class="mino-bundle-single__line-value"><del>{{ bundle.baseTotalHtml|raw }}</del></dd>
+                                    </div>
+                                    <div {{ cs('mino-bundle-single__line', 'mino-bundle-single__line--saving') }}>
+                                        <dt class="mino-bundle-single__line-label">{{ __('Pakketvoordeel', 'minomarkt') }}</dt>
+                                        <dd class="mino-bundle-single__line-value">−{{ bundle.savingsHtml|raw }}</dd>
+                                    </div>
+                                {% endif %}
+                                <div {{ cs('mino-bundle-single__line', 'mino-bundle-single__line--total') }}>
+                                    <dt class="mino-bundle-single__line-label">{{ __('Pakketprijs', 'minomarkt') }}</dt>
+                                    <dd class="mino-bundle-single__line-value">{{ bundle.priceHtml|raw }}</dd>
+                                </div>
+                            </dl>
+
+                            {{ include('components/bundle-add-button.twig', {bundle: bundle, class: 'mino-bundle-single__summary-add'}, with_context: false) }}
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{ include('blocks/split-icon.twig', bundlePage.steps, with_context: false) }}
+
+        {% if bundlePage.more.bundles %}
+            {{ include('blocks/bundle.twig', bundlePage.more, with_context: false) }}
+        {% endif %}
+    </article>
+{% endblock %}

@@ -1,0 +1,43 @@
+<article {{ cs('mino-bundle-card', featured ? 'mino-bundle-card--featured') }}>
+    <a class="mino-bundle-card__media" href="{{ bundle.permalink }}">
+        {% if bundle.imageId %}
+            {% set img = get_image(bundle.imageId) %}
+            {% if img %}
+                <img class="mino-bundle-card__image" src="{{ img.src }}" alt="{{ img.alt ?: bundle.title }}" loading="lazy"/>
+            {% endif %}
+        {% else %}
+            <img class="mino-bundle-card__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail') }}" alt="" loading="lazy"/>
+        {% endif %}
+
+        {% if bundle.badge %}
+            <span class="mino-bundle-card__badge">{{ bundle.badge }}</span>
+        {% endif %}
+    </a>
+
+    <div class="mino-bundle-card__body">
+        <a class="mino-bundle-card__title" href="{{ bundle.permalink }}">{{ bundle.title }}</a>
+
+        {% if bundle.subtitle %}
+            <p class="mino-bundle-card__subtitle">{{ bundle.subtitle }}</p>
+        {% endif %}
+
+        <ul class="mino-bundle-card__items list-unstyled">
+            {% for item in bundle.items %}
+                <li class="mino-bundle-card__item">
+                    <span class="mino-bundle-card__item-qty">{{ item.quantity }}×</span>
+                    <span class="mino-bundle-card__item-name">{{ item.name }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="mino-bundle-card__pricing">
+            <span class="mino-bundle-card__price">{{ bundle.priceHtml|raw }}</span>
+            {% if bundle.hasSavings %}
+                <span class="mino-bundle-card__base">{{ bundle.baseTotalHtml|raw }}</span>
+                <span class="mino-bundle-card__savings">{{ __('Bespaar', 'minomarkt') }} {{ bundle.savingsHtml|raw }}</span>
+            {% endif %}
+        </div>
+
+        {{ include('components/bundle-add-button.twig', {bundle: bundle, class: 'mino-bundle-card__add', short: true}, with_context: false) }}
+    </div>
+</article>

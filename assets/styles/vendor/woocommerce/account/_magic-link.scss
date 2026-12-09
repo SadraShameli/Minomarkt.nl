@@ -1,0 +1,44 @@
+.mino-magic-link {
+    background: var(--color-primary-50);
+    border-radius: 0;
+    border-top: 1px solid var(--color-primary-100);
+    margin-top: 32px;
+    padding-top: 32px;
+
+    &__form {
+        align-items: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__field {
+        display: flex;
+        flex: 1 1 220px;
+        flex-direction: column;
+        gap: 0.375rem;
+    }
+
+    &__label {
+        @extend %field-label;
+    }
+
+    &__input {
+        @extend %form-input;
+
+        background: var(--color-white);
+        padding: $form-control-padding;
+        width: 100%;
+    }
+
+    &__submit {
+        flex: 0 0 auto;
+    }
+
+    &--standalone {
+        background: none;
+        border-top: 0;
+        margin-top: 0;
+        padding-top: 0;
+    }
+}

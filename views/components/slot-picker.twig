@@ -1,0 +1,34 @@
+<fieldset class="mino-slot-picker" data-mino-slot-picker {% if preferenceTime is not null %} data-mino-slot-preference="{{ preferenceTime }}" {% endif %}>
+    <legend>{{ placeholder }}</legend>
+
+    {% if preorderNote %}
+        <p class="mino-slot-picker__note">{{ preorderNote }}</p>
+    {% endif %}
+
+    {% if days|length == 0 %}
+        <p class="mino-slot-picker__empty">{{ noSlots }}</p>
+    {% else %}
+        <div {{ cs('row', 'g-3') }}>
+            <div {{ cs('col-12', 'col-md-6', 'mino-slot-picker__field') }}>
+                <label for="mino-slot-date" class="mino-slot-picker__label">{{ labelDate }}<span class="mino-slot-picker__required" aria-hidden="true">*</span></label>
+                <select id="mino-slot-date" {{ cs('form-select', 'mino-select') }} data-mino-slot-date>
+                    {% for day in days %}
+                        <option value="{{ day.date }}">{{ day.dayLabel }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% for day in days %}
+                <div {{ cs('col-12', 'col-md-6', 'mino-slot-picker__day') }} data-mino-slot-day="{{ day.date|e('html_attr') }}" {% if not loop.first %} hidden {% endif %}>
+                    <label for="mino-slot-time-{{ day.date|e('html_attr') }}" class="mino-slot-picker__label">{{ labelTime|e }}<span class="mino-slot-picker__required" aria-hidden="true">*</span></label>
+                    <select id="mino-slot-time-{{ day.date|e('html_attr') }}" {{ cs('form-select', 'mino-select') }} name="mino_pickup_slot" data-mino-slot-time required {% if not loop.first %} disabled {% endif %}>
+                        <option value="" disabled selected>{{ __('Kies een tijdstip', 'minomarkt')|e }}</option>
+                        {% for slot in day.slots %}
+                            <option value="{{ slot.start|e('html_attr') }}|{{ slot.end|e('html_attr') }}" data-mino-slot-timestamp="{{ slot.timestamp|e('html_attr') }}" {% if not slot.available %} disabled {% endif %}>{{ slot.label|e }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</fieldset>

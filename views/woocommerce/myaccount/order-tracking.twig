@@ -1,0 +1,271 @@
+{% extends 'components/account/section.twig' %}
+
+{% block headerAction %}
+    {% if order and order.pickupSlot %}
+        <div class="mino-account-orders__slot">
+            <span class="mino-account-orders__slot-label">{{ __('Afhaalmoment', 'minomarkt') }}</span>
+            <strong class="mino-account-orders__slot-value">{{ order.pickupSlot }}</strong>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="mino-account-orders">
+    {% if order %}
+        <ol class="mino-account-orders__timeline">
+            {% for step in timeline %}
+                <li class="mino-account-orders__step{% if step.isActive %} is-active{% endif %}{% if step.isComplete %} is-complete{% endif %}">
+                    <span class="mino-account-orders__step-marker" aria-hidden="true">
+                        {% if step.isComplete %}
+                            {{ fetch_svg('check')|raw }}
+                        {% else %}
+                            <span class="mino-account-orders__step-dot"></span>
+                        {% endif %}
+                    </span>
+                    <span class="mino-account-orders__step-body">
+                        <span class="mino-account-orders__step-label">{{ step.label }}</span>
+                        <span class="mino-account-orders__step-date">{{ step.date|default('—') }}</span>
+                    </span>
+                </li>
+            {% endfor %}
+        </ol>
+
+        <div class="mino-account-orders__details">
+            {% if order.collectorName or order.collectorPhone or order.pickupNotes %}
+                <div class="mino-account-orders__panel">
+                    <h3 class="mino-account-orders__panel-title">{{ __('Afhaalgegevens', 'minomarkt') }}</h3>
+                    <dl class="mino-account-orders__list">
+                        {% if order.collectorName %}
+                            <div class="mino-account-orders__list-row">
+                                <dt>{{ __('Afhaler', 'minomarkt') }}</dt>
+                                <dd>{{ order.collectorName }}</dd>
+                            </div>
+                        {% endif %}
+                        {% if order.collectorPhone %}
+                            <div class="mino-account-orders__list-row">
+                                <dt>{{ __('Telefoon', 'minomarkt') }}</dt>
+                                <dd>{{ order.collectorPhone }}</dd>
+                            </div>
+                        {% endif %}
+                        {% if order.pickupNotes %}
+                            <div class="mino-account-orders__list-row">
+                                <dt>{{ __('Opmerkingen', 'minomarkt') }}</dt>
+                                <dd>{{ order.pickupNotes }}</dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            {% endif %}
+
+            <div class="mino-account-orders__panel">
+                <h3 class="mino-account-orders__panel-title">{{ __('Bestelling', 'minomarkt') }}</h3>
+                <ul class="mino-account-orders__items list-unstyled">
+                    {% for item in order.items %}
+                        <li class="mino-account-orders__item">
+                            {% if item.permalink %}
+                                <a class="mino-account-orders__item-image" href="{{ item.permalink }}">
+                                    <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"/>
+                                    <span class="mino-account-orders__item-qty">{{ item.qty }}</span>
+                                </a>
+                            {% else %}
+                                <span class="mino-account-orders__item-image">
+                                    <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"/>
+                                    <span class="mino-account-orders__item-qty">{{ item.qty }}</span>
+                                </span>
+                            {% endif %}
+
+                            <div class="mino-account-orders__item-body">
+                                {% if item.permalink %}
+                                    <a class="mino-account-orders__item-name" href="{{ item.permalink }}">{{ item.name }}</a>
+                                {% else %}
+                                    <span class="mino-account-orders__item-name">{{ item.name }}</span>
+                                {% endif %}
+                                <div class="mino-account-orders__item-unit">
+                                    {{ item.unitPriceHtml|raw }}
+                                    <span class="mino-account-orders__item-unit-label">{{ __('per stuk', 'minomarkt') }}</span>
+                                </div>
+
+                                {% if item.attributes %}
+                                    <dl class="mino-account-orders__attributes">
+                                        {% for attribute in item.attributes %}
+                                            <div class="mino-account-orders__attribute">
+                                                <dt class="mino-account-orders__attribute-label">{{ attribute.label }}</dt>
+                                                <dd class="mino-account-orders__attribute-value">
+                                                    <span>{{ attribute.value }}</span>
+                                                    {% if attribute.deltaHtml %}
+                                                        <span class="mino-account-orders__attribute-delta">{{ attribute.deltaHtml|raw }}</span>
+                                                    {% endif %}
+                                                </dd>
+                                            </div>
+                                        {% endfor %}
+                                    </dl>
+                                {% endif %}
+                            </div>
+
+                            <div class="mino-account-orders__item-total">{{ item.lineSubtotalHtml|raw }}</div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if order.depositIncludedHtml or order.coupons|length > 0 or order.fees|length > 0 %}
+                    <dl class="mino-account-orders__lines">
+                        {% if order.depositIncludedHtml %}
+                            <div class="mino-account-orders__line mino-account-orders__line--tax">
+                                <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
+                                <dd>{{ order.depositIncludedHtml|raw }}</dd>
+                            </div>
+                        {% endif %}
+                        {% for coupon in order.coupons %}
+                            <div class="mino-account-orders__line mino-account-orders__line--discount">
+                                <dt>{{ coupon.label }}</dt>
+                                <dd>{{ coupon.discountHtml|raw }}</dd>
+                            </div>
+                        {% endfor %}
+                        {% for fee in order.fees %}
+                            <div {{ cs('mino-account-orders__line', fee.isDiscount ? 'mino-account-orders__line--discount') }}>
+                                <dt>{{ fee.label }}</dt>
+                                <dd>{{ fee.amountHtml|raw }}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+
+                <div class="mino-account-orders__total">
+                    <span>{{ __('Totaal', 'minomarkt') }}</span>
+                    <strong>{{ order.totalHtml|raw }}</strong>
+                </div>
+
+                {% if order.pendingPoints > 0 or order.earnedPoints > 0 %}
+                    <p class="mino-account-orders__points">
+                        <span class="mino-account-orders__points-icon" aria-hidden="true">{{ fetch_svg('star') }}</span>
+                        {% if order.pendingPoints > 0 %}
+                            {{ _n('Je spaart %d Mino Punt zodra deze bestelling is opgehaald.', 'Je spaart %d Mino Punten zodra deze bestelling is opgehaald.', order.pendingPoints, 'minomarkt')|format(order.pendingPoints) }}
+                        {% else %}
+                            {{ _n('Je hebt %d Mino Punt gespaard met deze bestelling.', 'Je hebt %d Mino Punten gespaard met deze bestelling.', order.earnedPoints, 'minomarkt')|format(order.earnedPoints) }}
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                <div class="mino-account-orders__detail-actions">
+                    {% if order.payUrl %}
+                        {{ include('components/button.twig', {
+                            tag: 'a',
+                            title: __('Nu betalen', 'minomarkt'),
+                            url: order.payUrl|esc_url,
+                            type: 'primary',
+                        }) }}
+                    {% endif %}
+                    {{ include('components/button.twig', {
+                        tag: 'a',
+                        title: __('Bestel dit opnieuw', 'minomarkt'),
+                        url: order.reorderUrl,
+                        type: 'primary',
+                        iconAfter: 'arrow-right',
+                        animate: true,
+                    }) }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if orders|length > 0 %}
+        <div class="mino-account-orders__recent">
+            {% if order %}
+                <h3 class="mino-account-orders__panel-title">{{ __('Recente bestellingen', 'minomarkt') }}</h3>
+            {% endif %}
+            <ul class="mino-account-orders__orders list-unstyled">
+                {% for o in orders %}
+                    <li class="mino-account-orders__order">
+                        <a class="mino-account-orders__order-link" href="{{ o.url }}">
+                            <div class="mino-account-orders__order-thumbs" aria-hidden="true">
+                                {% for thumb in o.thumbnails %}
+                                    <img src="{{ thumb }}" alt="" loading="lazy"/>
+                                {% endfor %}
+                                {% if o.itemsCount > o.thumbnails|length %}
+                                    <span class="mino-account-orders__order-thumb-extra">+{{ o.itemsCount - o.thumbnails|length }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="mino-account-orders__order-meta">
+                                <span class="mino-account-orders__order-number">#{{ o.number }}</span>
+                                <span class="mino-account-orders__order-date">{{ o.dateCreated }}</span>
+                                {% if o.pickupSlot %}
+                                    <span class="mino-account-orders__order-slot">
+                                        {{ fetch_svg('clock')|raw }}
+                                        {{ o.pickupSlot }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <span class="mino-account-orders__order-status mino-status mino-status--{{ o.statusKey|replace({'wc-': ''}) }}">{{ o.statusLabel }}</span>
+
+                            <div class="mino-account-orders__order-figures">
+                                <span class="mino-account-orders__order-items">{{ o.itemsCount }}
+                                    {{ o.itemsCount == 1 ? __('artikel', 'minomarkt') : __('artikelen', 'minomarkt') }}</span>
+                                <strong class="mino-account-orders__order-total">{{ o.totalHtml|raw }}</strong>
+                            </div>
+                        </a>
+
+                        <div class="mino-account-orders__order-actions">
+                            {{ include('components/button.twig', {
+                                tag: 'a',
+                                title: __('Opnieuw', 'minomarkt'),
+                                url: o.reorderUrl,
+                                type: 'primary',
+                                size: 'sm',
+                                iconAfter: 'arrow-right',
+                                animate: true,
+                            }) }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if pager and pager.hasPages %}
+                <nav class="mino-account-orders__pager" aria-label="{{ __('Paginering van bestellingen', 'minomarkt') }}">
+                    {% if pager.prevUrl %}
+                        <a class="mino-account-orders__pager-btn mino-account-orders__pager-btn--nav" href="{{ pager.prevUrl }}">
+                            <span class="mino-account-orders__pager-icon" aria-hidden="true">{{ fetch_svg('chevron-left')|raw }}</span>
+                            <span class="mino-account-orders__pager-label">{{ __('Vorige', 'minomarkt') }}</span>
+                        </a>
+                    {% else %}
+                        <span class="mino-account-orders__pager-btn mino-account-orders__pager-btn--nav is-disabled" aria-disabled="true">
+                            <span class="mino-account-orders__pager-icon" aria-hidden="true">{{ fetch_svg('chevron-left')|raw }}</span>
+                            <span class="mino-account-orders__pager-label">{{ __('Vorige', 'minomarkt') }}</span>
+                        </span>
+                    {% endif %}
+
+                    <ul class="mino-account-orders__pager-list list-unstyled">
+                        {% for item in pager.items %}
+                            <li class="mino-account-orders__pager-item">
+                                {% if item.type == 'dots' %}
+                                    <span class="mino-account-orders__pager-dots" aria-hidden="true">&hellip;</span>
+                                {% elseif item.isCurrent %}
+                                    <span class="mino-account-orders__pager-btn is-active" aria-current="page">{{ item.page }}</span>
+                                {% else %}
+                                    <a class="mino-account-orders__pager-btn" href="{{ item.url }}">{{ item.page }}</a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if pager.nextUrl %}
+                        <a class="mino-account-orders__pager-btn mino-account-orders__pager-btn--nav" href="{{ pager.nextUrl }}">
+                            <span class="mino-account-orders__pager-label">{{ __('Volgende', 'minomarkt') }}</span>
+                            <span class="mino-account-orders__pager-icon" aria-hidden="true">{{ fetch_svg('chevron-right')|raw }}</span>
+                        </a>
+                    {% else %}
+                        <span class="mino-account-orders__pager-btn mino-account-orders__pager-btn--nav is-disabled" aria-disabled="true">
+                            <span class="mino-account-orders__pager-label">{{ __('Volgende', 'minomarkt') }}</span>
+                            <span class="mino-account-orders__pager-icon" aria-hidden="true">{{ fetch_svg('chevron-right')|raw }}</span>
+                        </span>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    {% elseif not order %}
+        {{ include('components/account/message.twig', {
+            title: emptyMessage|default(__('Nog geen bestellingen', 'minomarkt')),
+        }) }}
+    {% endif %}
+</div>
+{% endblock %}

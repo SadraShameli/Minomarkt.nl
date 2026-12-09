@@ -1,0 +1,104 @@
+{
+  "generatedAtUtc": "2026-10-22T15:39:41.008732+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T15:35:34+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "salamiShapeReference": "../classic-pizzas/1532-pizza-dubbele-salami.png",
+  "newImageCount": 5,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1495,
+      "name": "Pizza Fatamorgana",
+      "menuOrder": 31,
+      "file": "1495-pizza-fatamorgana.png",
+      "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-4c8414e4-963e-478b-a925-bed4e3d7f6c6.png",
+      "recipeFingerprint": "31855da8d9654a38438b8433539da842c63ca14d1138593c757d559bf24b8ef7",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "38531ce4027d0060520aebafa2d83395e296ed182f805fd2ec33e25c795b83eb",
+      "fileSizeBytes": 2831848,
+      "visualInspection": "Recipe toppings and style inspected against current recipe and approved references; no clear omissions or extra ingredients observed."
+    },
+    {
+      "productId": 1446,
+      "name": "Pizza Meat Lover",
+      "menuOrder": 32,
+      "file": "1446-pizza-meat-lover.png",
+      "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-8fae182b-bc48-4f8e-9e17-3efcd3eb559a.png",
+      "recipeFingerprint": "444f1dda11ca9d039b5b6efcd814dc9f0b8b4e964d028c61f0581c0878de5156",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "613ff5420365207635f506511f3390b608e6b7f3afa57091d6df29382713536a",
+      "fileSizeBytes": 2681526,
+      "visualInspection": "Refinement inspected: small round pepperoni has opaque deep-red sausage flesh, irregular pale fat flecks and browned edges; no tomato seed chambers. Large half-circle salami, remaining toppings and photographic style preserved.",
+      "revisions": [
+        {
+          "file": "revisions/1446-pizza-meat-lover-before-pepperoni-refinement.png",
+          "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-882d8b5d-cd0a-476b-93db-54b7a0566ef9.png",
+          "sha256": "2bcf2cb0e844d80660f8941d4e579106c61bfb8785e661e13b3c900d8083c404",
+          "width": 1254,
+          "height": 1254,
+          "fileSizeBytes": 2833153,
+          "reason": "Small pepperoni rounds visually resembled cherry tomato halves. Replaced only those rounds with opaque cooked pepperoni sausage with pale fat flecks and browned edges."
+        }
+      ],
+      "revisedAtUtc": "2026-10-22T15:44:20.531393+00:00"
+    },
+    {
+      "productId": 1725,
+      "name": "Pizza American Beef",
+      "menuOrder": 33,
+      "file": "1725-pizza-american-beef.png",
+      "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-7eb7a1c5-6f3b-4454-836f-3c6273ff46c5.png",
+      "recipeFingerprint": "f3588e153d8f7c3bbba770532a00a7f547a2fff644214d282a2f94df7e6201c9",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a2ce2861013ef924d2968fae08d8125bb9773ea6cc88327bf8fecf1f2db35158",
+      "fileSizeBytes": 2818847,
+      "visualInspection": "Recipe toppings and style inspected against current recipe and approved references; no clear omissions or extra ingredients observed."
+    },
+    {
+      "productId": 1403,
+      "name": "Pizza Cheeseburger",
+      "menuOrder": 34,
+      "file": "1403-pizza-cheeseburger.png",
+      "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-b00fcfbf-986b-4b26-956e-0f7d9b392774.png",
+      "recipeFingerprint": "802ef61506972446e10d6775ed79cfaaaa75fd48d84fd8ac691583afa6319f12",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e60edf83e8eb7e466512eab7e7480ea89fa827daf15f59e7f8a5539d7fb3c476",
+      "fileSizeBytes": 2834763,
+      "visualInspection": "Recipe toppings and style inspected against current recipe and approved references; no clear omissions or extra ingredients observed."
+    },
+    {
+      "productId": 1499,
+      "name": "Pizza Pepperoni di Mama",
+      "menuOrder": 35,
+      "file": "1499-pizza-pepperoni-di-mama.png",
+      "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-b2a8cb28-b974-46c8-9d53-b7d7619ac28c.png",
+      "recipeFingerprint": "3117272f79805b322aaf74a9386cac1bfb65cc0bc6d9b50fdc633c34a2f33564",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b0762991e565c5b0b5000e1922b595145d9af128289911812445ec1ae9ac25d0",
+      "fileSizeBytes": 2673486,
+      "visualInspection": "Refinement inspected: small round pepperoni has opaque deep-red sausage flesh, irregular pale fat flecks and browned edges; no tomato seed chambers. Large half-circle salami, remaining toppings and photographic style preserved.",
+      "revisions": [
+        {
+          "file": "revisions/1499-pizza-pepperoni-di-mama-before-pepperoni-refinement.png",
+          "generatedSource": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-55c568ae-cce6-4732-b21b-702446f57ce2.png",
+          "sha256": "ed19fbe4b80e88b8a41f66a166c056e59d85ccb9943e2edbc65b590b82e022a7",
+          "width": 1254,
+          "height": 1254,
+          "fileSizeBytes": 2859195,
+          "reason": "Small pepperoni rounds visually resembled cherry tomato halves. Replaced only those rounds with opaque cooked pepperoni sausage with pale fat flecks and browned edges."
+        }
+      ],
+      "revisedAtUtc": "2026-10-22T15:44:20.537281+00:00"
+    }
+  ],
+  "lastRevisedAtUtc": "2026-10-22T15:44:20.594973+00:00"
+}

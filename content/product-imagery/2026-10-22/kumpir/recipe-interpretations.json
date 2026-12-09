@@ -1,0 +1,20 @@
+{
+  "saladInterpretation": {
+    "authority": "parent interpretation using the owner's known restaurant salad mix",
+    "productionTerm": "Salade / diverse salade",
+    "productionEnumeratesComponents": false,
+    "separateKumpirConfirmationFromOwner": false,
+    "saladComponents": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+  },
+  "selectedOption": "Geen saus",
+  "paidExtras": [],
+  "potatoPreparation": "One large split baked potato, butter and mozzarella mashed into its fluffy flesh inside retained skin.",
+  "unresolved": []
+}

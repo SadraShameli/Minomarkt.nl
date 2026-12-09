@@ -1,0 +1,24 @@
+{% if option.available %}
+    {% set inputType = group.selectionType == 'multi' ? 'checkbox' : 'radio' %}
+    {% set scope = scope|default('') %}
+    {% set inputId = 'mino-opt-' ~ (scope ? scope ~ '-' : '') ~ productId ~ '-' ~ group.key ~ '-' ~ option.slug %}
+    {% set deltaFormatted = option.priceDelta > 0 ? '+' ~ fn('wc_price', option.priceDelta) : '' %}
+
+    <label for="{{ inputId }}" {{ cs('mino-product-options__item', 'mino-product-options__item--' ~ inputType, option.isDefault ? 'mino-product-options__item--default') }} data-mino-option-slug="{{ option.slug }}" data-mino-price-delta="{{ option.priceDelta }}" data-mino-option-allergens="{{ option.allergenIds|join(',') }}">
+        <input id="{{ inputId }}" class="mino-product-options__input mino-product-options__input--{{ inputType }}" type="{{ inputType }}" name="{{ inputName }}" value="{{ option.slug }}" {% if option.isDefault %} checked {% endif %} data-mino-option-input/>
+        <span class="mino-product-options__option-body">
+            <span class="mino-product-options__option-text">{{ option.label }}</span>
+            {% if option.description %}
+                <span class="mino-product-options__option-description">{{ option.description }}</span>
+            {% endif %}
+            {% if option.allergenIds is not empty %}
+                <span class="mino-product-options__option-allergen" data-mino-option-allergen-reason hidden></span>
+            {% endif %}
+        </span>
+        {% if deltaFormatted %}
+            <span class="mino-product-options__option-meta">
+                <span class="mino-product-options__option-delta">{{ deltaFormatted|raw }}</span>
+            </span>
+        {% endif %}
+    </label>
+{% endif %}

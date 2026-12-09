@@ -1,0 +1,24 @@
+{
+  "checkedAtUtc": "2026-10-22T18:26:58+00:00",
+  "productionProductId": 1503,
+  "liveImageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chickenburger.webp",
+  "downloadedFile": "references/live-chickenburger.webp",
+  "sha256": "2294742961f732b2730ecc5d0469f98744b8a9e5ccd607f46b0f022cfa8ec30e",
+  "currentDescription": "Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje.",
+  "currentIngredients": [
+    "Kipfilet",
+    "Augurken",
+    "IJsbergsla",
+    "Tomaat",
+    "Ui",
+    "Mayonaise",
+    "Broodje"
+  ],
+  "visuallyConfirmed": [
+    "Ui",
+    "Tomaat",
+    "Augurk"
+  ],
+  "visualInspection": "Live assigned WebP visibly contains raw onion,tomato slices and pickle slices,crispy chicken,iceberg and mayo,white/black sesame garlic-oil bun. No image replacement needed.",
+  "productionChanged": false
+}

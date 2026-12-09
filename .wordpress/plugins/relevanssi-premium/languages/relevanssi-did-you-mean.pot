@@ -1,0 +1,79 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-14T07:42:47+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: relevanssi\n"
+
+#: render.php:52
+#: index.js:9
+#: block.json
+msgctxt "block title"
+msgid "Did You Mean?"
+msgstr ""
+
+#: render.php:53
+#: index.js:10
+#: block.json
+msgctxt "block description"
+msgid "Displays spelling suggestions for search queries."
+msgstr ""
+
+#: render.php:73
+#: render.php:127
+#: index.js:24
+msgid "Did you mean:"
+msgstr ""
+
+#: edit.js:45
+msgid "Suggestion Settings"
+msgstr ""
+
+#: edit.js:49
+msgid "Prefix text"
+msgstr ""
+
+#: edit.js:56
+msgid "Suffix text"
+msgstr ""
+
+#: edit.js:63
+msgid "Maximum result count"
+msgstr ""
+
+#: edit.js:64
+msgid "Show suggestions only if the search returns this many results or fewer. Set to 0 to show only when no results are found."
+msgstr ""
+
+#: edit.js:86
+msgid "example suggestion"
+msgstr ""
+
+#: edit.js:93
+msgid "Note: Real suggestions appear on the frontend search results page using the suggestion data available to Relevanssi."
+msgstr ""
+
+#: index.js:16
+#: block.json
+msgctxt "block keyword"
+msgid "search"
+msgstr ""
+
+#: index.js:17
+#: block.json
+msgctxt "block keyword"
+msgid "spelling"
+msgstr ""
+
+#: index.js:18
+#: block.json
+msgctxt "block keyword"
+msgid "suggestion"
+msgstr ""

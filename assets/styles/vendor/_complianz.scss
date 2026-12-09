@@ -1,0 +1,156 @@
+.cmplz-cookiebanner,
+.cmplz-manage-consent {
+    --cmplz_banner_background_color: var(--color-white);
+    --cmplz_banner_border_color: var(--color-primary-100);
+    --cmplz_button_accept_background_color: var(--color-action-bg);
+    --cmplz_button_accept_border_color: var(--color-action-bg);
+    --cmplz_button_accept_text_color: var(--color-action-ink);
+    --cmplz_button_border_radius: var(--radius-pill);
+    --cmplz_button_deny_background_color: var(--color-white);
+    --cmplz_button_deny_border_color: var(--color-primary-500);
+    --cmplz_button_deny_text_color: var(--color-black);
+    --cmplz_button_settings_background_color: var(--color-white);
+    --cmplz_button_settings_border_color: var(--color-primary-500);
+    --cmplz_button_settings_text_color: var(--color-black);
+    --cmplz_category_header_always_active_color: var(--color-primary-700);
+    --cmplz_hyperlink_color: var(--color-primary-700);
+    --cmplz_slider_active_color: var(--color-primary-700);
+    --cmplz_slider_bullet_color: var(--color-white);
+    --cmplz_text_color: var(--color-black);
+
+    font-family: var(--font-family-body);
+
+    .cmplz-btn {
+        &:focus-visible {
+            outline: var(--outline-width) solid var(--color-primary-500);
+            outline-offset: var(--outline-offset);
+        }
+    }
+}
+
+@keyframes mino-consent-banner-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cmplz-cookiebanner {
+    @include media-breakpoint-down(md) {
+        &.cmplz-show {
+            animation: none;
+            border-radius: 16px;
+            bottom: 12px;
+            left: 12px;
+            max-height: none;
+            padding: 16px;
+            right: 12px;
+            transition: none;
+            width: auto;
+
+            .cmplz-header {
+                display: block;
+                margin: 0;
+                position: absolute;
+                right: 12px;
+                top: 12px;
+            }
+
+            .cmplz-title {
+                display: none;
+            }
+
+            .cmplz-divider {
+                display: none;
+            }
+
+            .cmplz-body {
+                margin-right: 28px;
+            }
+
+            .cmplz-message {
+                font-size: 13px;
+                line-height: 1.4;
+                margin: 0;
+            }
+
+            .cmplz-buttons {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 12px;
+
+                .cmplz-btn {
+                    flex: 1 1 0;
+                    font-size: 14px;
+                    height: auto;
+                    margin: 0;
+                    min-height: 44px;
+                    padding: 8px 12px;
+
+                    &.cmplz-view-preferences {
+                        flex-basis: 100%;
+                        order: 3;
+                    }
+                }
+            }
+
+            .cmplz-links {
+                margin-top: 8px;
+            }
+        }
+
+        &.mino-consent-banner--collapsed {
+            &.cmplz-show {
+                animation: mino-consent-banner-in 0.3s ease;
+                border-radius: var(--radius-pill);
+                bottom: 12px;
+                left: 12px;
+                padding: 0;
+                right: auto;
+                transition:
+                    opacity 0.3s ease,
+                    transform 0.3s ease;
+                width: auto;
+
+                &.mino-consent-banner--tucked {
+                    opacity: 0;
+                    pointer-events: none;
+                    transform: translateY(16px);
+                }
+
+                > :not(.mino-consent-banner__expand) {
+                    display: none;
+                }
+
+                .mino-consent-banner__expand {
+                    background: transparent;
+                    border: 0;
+                    border-radius: var(--radius-pill);
+                    color: var(--color-black);
+                    display: block;
+                    font-size: 14px;
+                    font-weight: 600;
+                    min-height: 44px;
+                    padding: 8px 16px;
+
+                    &:focus-visible {
+                        outline: var(--outline-width) solid
+                            var(--color-primary-500);
+                        outline-offset: var(--outline-offset);
+                    }
+                }
+            }
+        }
+    }
+
+    .mino-consent-banner__expand {
+        display: none;
+    }
+}

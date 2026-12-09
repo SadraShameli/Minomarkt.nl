@@ -1,0 +1,61 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <section class="mino-breadcrumbs__wrapper">
+        {{ include('components/breadcrumbs.twig', {
+            hasContainer: true,
+            spacingTop: true,
+            spacingBottom: false,
+        }) }}
+    </section>
+
+    <section {{ cs('error-container', 'block-spacing--top', 'block-spacing--bottom') }}>
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    {% if options.error_image %}
+                        {% set imageObj = get_image(options.error_image) %}
+                        {% if imageObj %}
+                            <div class="error-container__image-wrapper">
+                                <img
+                                    src="{{ imageObj.src }}"
+                                    alt="{{ imageObj.alt }}"
+                                    loading="lazy"
+                                />
+                            </div>
+                        {% endif %}
+                    {% endif %}
+
+                    <div class="error-container__content-wrapper">
+                        {% if options.error_title %}
+                            <h1 class="error-container__title">
+                                {{ options.error_title }}
+                            </h1>
+                        {% endif %}
+
+                        {% if options.error_description %}
+                            <div class="error-container__content">
+                                {{ options.error_description }}
+                            </div>
+                        {% endif %}
+
+                        {{ include('components/search-form.twig', {
+                            search: search,
+                            id: fn('wp_unique_id', 'mino-404-search-'),
+                            suggestions: true,
+                            class: 'error-container__search',
+                        }, with_context: false) }}
+
+                        <div class="error-container__cta">
+                            {{ include('components/button.twig', {
+                                url: '/',
+                                title: __('Terug naar de homepagina', 'mino'),
+                                type: 'primary',
+                            }) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,33 @@
+.mino-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+
+    @include media-breakpoint-up(lg) {
+        gap: 64px;
+    }
+
+    &__title {
+        font-size: 24px;
+        letter-spacing: -0.3px;
+        line-height: 110%;
+        margin-bottom: 24px;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 28px;
+        }
+    }
+
+    &__list {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        @include media-breakpoint-up(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}

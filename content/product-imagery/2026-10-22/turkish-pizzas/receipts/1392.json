@@ -1,0 +1,57 @@
+{
+  "productId": 1392,
+  "name": "Turkse pizza döner mix",
+  "menuOrder": 47,
+  "recipeFingerprint": "c3456d47490122bf0a1fc78a973322cca07a4c91264518ce4edbb17ea80f36e6",
+  "effectiveRecipeFingerprint": "1181a97c464e9ef1ff21c662601a7e9b9e778c8e7b08f2c00063dd2810f58fbf",
+  "effectiveIngredients": [
+    "Tomatensaus",
+    "Rundergehakt",
+    "Paprika",
+    "Ui",
+    "Peterselie",
+    "Kalfsdöner",
+    "Kipdöner",
+    "Sla",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "authority": "explicit user corrections relayed by parent agent",
+    "presentation": "User-approved final master: compact adjacent LEFT filling and RIGHT five-component salad on one paper-thin irregular oval Turkish flatbread, inset from all edges with about 10 to 15 percent exposed toasted bread margin.",
+    "salad": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+    "sharedBaseProductId": 1518,
+    "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+    "layoutReference": "references/1411-flatbread-separated-v4.png"
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: one individual square Minomarkt Turkish-pizza menu photograph.\nInput image 1: the USER-APPROVED Turkish kalfsdoner master photograph, the fixed visual edit target and exact layout reference.\nUse the saved Minomarkt product-photo style lock. Preserve the background, ivory plate, lighting, colour and framing. Preserve EXACTLY the supplied master photograph's warm off-white stone tabletop texture and colour, plate design and placement, camera angle and distance, square crop, soft upper-left light, lower-right shadows, white balance, contrast, focus and photographic detail.\nPreserve EXACTLY the master bread's gently elongated irregular oval outline, position, paper-thin flexible texture, flat lightly blistered edge and exposed toasted bread margin. Keep about 10 to 15 percent of the bread width visible around every outer edge, including the top and bottom. No raised Italian pizza crust. The single bread stays completely FLAT underneath ALL ingredients.\nKeep the main filling on the LEFT and the salad on the RIGHT in the same TWO COMPACT ADJACENT CENTRAL GROUPS, close together in the centre and inset from the bread edges exactly as in the master. No larger footprint, spreading toward the edges, separate piles on bare plate, roll, folded bread, burrito, extra bread, cut pieces or additional plate.\nPreserve the RIGHT-hand salad section unchanged in position, shape, size, quantity and ingredients: shredded LETTUCE, raw ONION, fresh red TOMATO pieces, CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep all five recognizable. No new dressing, lemon or garnish.\nChange ONLY the product-specific LEFT filling and any recipe-required base coating described below. Remove every reference filling ingredient absent from the target recipe. All meats and hot filling ingredients must be cooked. Do not add optional sauces or paid extras: Geen saus is an available choice. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless listed in the target recipe, fries, decorative garnish, hands, cutlery, packaging, text, logos or watermarks. Keep natural appetizing food photography and the original 1254 x 1254 canvas.\n\nTarget product: Turkse pizza döner mix\nTarget recipe and edit: The LEFT group must contain BOTH cooked VEAL DONER shavings, light brown with browned edges, AND cooked CHICKEN DONER strips, pale golden with browned edges, visibly distinct and naturally mixed in the same compact footprint. Keep roughly balanced amounts of the two extra meats. Preserve the user-confirmed fine cooked BEEF-MINCE/TOMATO/ONION/BELL-PEPPER/PARSLEY lahmacun coating against the bread beneath the central toppings, exactly as in the master. No lamb, falafel, salami or cheese.\nExact current Dutch product-specific ingredient terms: Kalfsdöner, Kipdöner\nExact current Dutch description: Kipdöner & kalfsdöner\nOwner-specified unchanged RIGHT salad: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed the same plain minced-beef lahmacun base for this additional-meat variant.",
+  "referenceImages": [
+    "references/1411-flatbread-separated-v4.png"
+  ],
+  "layoutReference": "references/1411-flatbread-separated-v4.png",
+  "revision": "flatbread-separated-v4",
+  "file": "1392-turkse-pizza-doner-mix.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "c259e70eadc290d56e40a90cc3537d8211c122f96438b4ca8d054954c7e2cf40",
+  "fileSizeBytes": 2641391,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-d598cabe-b272-47ca-b11d-db6e8992224b.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T16:38:16.904027+00:00",
+  "visualInspection": "Verified approved compact central filling-left/salad-right layout, exact thin bread outline and exposed border, same plate/backdrop/light. Product-specific chicken/veal correctly distinguished, shared fine beef-mince base retained, all five salad components present, no sauce/cheese/extras.",
+  "previousVersions": [
+    {
+      "revision": "open-flatbread-v1",
+      "file": "versions/open-flatbread-v1/1392-turkse-pizza-doner-mix.png",
+      "sha256": "3f8947d1a17a9ee95eb7b79ca8c6b2fb822ae4a88d50bc51fdff5e87bda8f44e"
+    }
+  ]
+}

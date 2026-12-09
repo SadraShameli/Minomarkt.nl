@@ -1,0 +1,4490 @@
+{
+  "sourceRevision": "3f352ef14aa3568e3e89aff6ecc91302df9a36ea",
+  "recordedAt": "2026-11-05T10:28:48.465153+00:00",
+  "productionStylesheet": "appStyles-Z-EBPNNr.css",
+  "units": "CSS pixels; preview screenshots may be scaled",
+  "metrics": {
+    "home_1440": {
+      "buttons": {
+        "count": 27,
+        "height": 36,
+        "heroLabels": [
+          "Contact",
+          "Bestel online",
+          "Beheer toestemming"
+        ],
+        "inHero": 4,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 1
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Contact"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 16,
+            "text": "Bestel online"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#fbf6f1",
+            "hsl": {
+              "h": 30,
+              "l": 0.96,
+              "s": 0.56
+            },
+            "top": 136
+          },
+          {
+            "color": "#f5ebdf",
+            "hsl": {
+              "h": 33,
+              "l": 0.92,
+              "s": 0.52
+            },
+            "top": 1811
+          },
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 7459
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#000000",
+            "share": 0.32
+          },
+          {
+            "color": "#454545",
+            "share": 0.29
+          },
+          {
+            "color": "#351a15",
+            "share": 0.15
+          },
+          {
+            "color": "#242424",
+            "share": 0.14
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.05
+          }
+        ]
+      },
+      "eyebrows": [
+        {
+          "above": "Pizza's, burgers en meer in Alkmaar",
+          "mono": false,
+          "pill": false,
+          "size": 14,
+          "text": "Mino Grill & Toast \u00b7 Alkmaar",
+          "top": 219,
+          "tracked": false,
+          "upper": false
+        }
+      ],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 2,
+        "size": 56,
+        "text": "Pizza's, burgers en meer in Alkmaar",
+        "words": 6
+      },
+      "headingSummary": {
+        "centered": 5,
+        "count": 13,
+        "maxLines": 2,
+        "medianWords": 3,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 35,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.08,
+          "lines": 2,
+          "mono": false,
+          "position": "left",
+          "size": 56,
+          "tag": "h1",
+          "text": "Pizza's, burgers en meer in Alkmaar",
+          "top": 260,
+          "tracking": -0.02,
+          "upper": false,
+          "vw": 3.9,
+          "weight": 700,
+          "widthRatio": 0.4,
+          "words": 6
+        },
+        {
+          "align": "left",
+          "chars": 15,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Onze favorieten",
+          "top": 857,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.61,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 20,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 40,
+          "tag": "h2",
+          "text": "Kom langs in De Mare",
+          "top": 1606,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 5
+        },
+        {
+          "align": "center",
+          "chars": 24,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 40,
+          "tag": "h2",
+          "text": "Kies waar je zin in hebt",
+          "top": 2682,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.62,
+          "words": 6
+        },
+        {
+          "align": "center",
+          "chars": 18,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 40,
+          "tag": "h2",
+          "text": "Zo werkt bestellen",
+          "top": 3544,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.93,
+          "words": 3
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "right",
+          "size": 40,
+          "tag": "h2",
+          "text": "Catering voor groepen",
+          "top": 4222,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.42,
+          "words": 3
+        },
+        {
+          "align": "left",
+          "chars": 22,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Onze winkel in De Mare",
+          "top": 4950,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.42,
+          "words": 5
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Afhalen in jouw buurt",
+          "top": 5536,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.61,
+          "words": 4
+        },
+        {
+          "align": "left",
+          "chars": 17,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Uit de kennisbank",
+          "top": 6051,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.61,
+          "words": 3
+        },
+        {
+          "align": "center",
+          "chars": 5,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 72,
+          "tag": "div",
+          "text": "+ 4.8",
+          "top": 6733,
+          "tracking": 0,
+          "upper": false,
+          "vw": 5,
+          "weight": 700,
+          "widthRatio": 0.11,
+          "words": 2
+        },
+        {
+          "align": "center",
+          "chars": 5,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 72,
+          "tag": "div",
+          "text": "+ 500",
+          "top": 6733,
+          "tracking": 0,
+          "upper": false,
+          "vw": 5,
+          "weight": 700,
+          "widthRatio": 0.12,
+          "words": 2
+        },
+        {
+          "align": "center",
+          "chars": 3,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "right",
+          "size": 72,
+          "tag": "div",
+          "text": "+ 6",
+          "top": 6733,
+          "tracking": 0,
+          "upper": false,
+          "vw": 5,
+          "weight": 700,
+          "widthRatio": 0.06,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 23,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Wat onze klanten zeggen",
+          "top": 6973,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.32,
+          "words": 4
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 35,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.08,
+        "lines": 2,
+        "mono": false,
+        "position": "left",
+        "size": 56,
+        "tag": "h1",
+        "text": "Pizza's, burgers en meer in Alkmaar",
+        "top": 260,
+        "tracking": -0.02,
+        "upper": false,
+        "vw": 3.9,
+        "weight": 700,
+        "widthRatio": 0.4,
+        "words": 6
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.3,
+          "type": "img"
+        },
+        {
+          "ratio": 0.24,
+          "type": "iframe"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 80,
+        "links": 4
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 1,
+        "emoji": [],
+        "height": 8000,
+        "horizontalOverflow": 0,
+        "img": 125,
+        "overflowCulprits": [],
+        "pictureSamples": [
+          "winkel-mino-markt-sfeervol.webp",
+          "mino-burger-speciaal-768x768.webp",
+          "mino-king-kebab-special.webp",
+          "kapsalon-kalfsdoner-768x768.webp",
+          "mino-mix-schotel-768x768.webp",
+          "calzone-king-doner-kebab-768x768.webp",
+          "kipdoner-768x768.webp",
+          "kumpir-king-doner-kebab-768x768.webp"
+        ],
+        "realPictures": 15,
+        "screens": 8.9,
+        "sections": 11,
+        "sideScrollers": 0,
+        "svg": 89,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 815
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "footer.site-footer 1425px",
+          "a.btn.btn--link 427px",
+          "a.btn.btn--link 427px",
+          "a.btn.btn--link 427px",
+          "a.btn.btn--link 427px"
+        ],
+        "hairlines": 7,
+        "mediaRadius": 24,
+        "outlinedBoxes": 1,
+        "roundedBoxes": 23,
+        "roundedMedia": 23,
+        "scrims": 0,
+        "shadowOverlay": 1,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 3,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 21,
+          "font": "General Sans",
+          "leading": 1.6,
+          "size": 20,
+          "tracking": 0,
+          "weight": 400
+        },
+        "centerShare": 0.12,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 72,
+          "text": "+",
+          "vw": 5
+        },
+        "measureChars": 61,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 12,
+        "sizes": [
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          22,
+          24,
+          40,
+          56,
+          72
+        ],
+        "smallText": 6,
+        "upperShare": 0
+      },
+      "viewport": {
+        "h": 900,
+        "w": 1440
+      }
+    },
+    "home_768": {
+      "buttons": {
+        "count": 24,
+        "height": 36,
+        "heroLabels": [
+          "Bestel online"
+        ],
+        "inHero": 1,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 0
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 14,
+            "text": "Bestel online"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#fbf6f1",
+            "hsl": {
+              "h": 30,
+              "l": 0.96,
+              "s": 0.56
+            },
+            "top": 112
+          },
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 8823
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#000000",
+            "share": 0.32
+          },
+          {
+            "color": "#454545",
+            "share": 0.29
+          },
+          {
+            "color": "#242424",
+            "share": 0.15
+          },
+          {
+            "color": "#351a15",
+            "share": 0.14
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.05
+          }
+        ]
+      },
+      "eyebrows": [
+        {
+          "above": "Pizza's, burgers en meer in Alkmaar",
+          "mono": false,
+          "pill": false,
+          "size": 14,
+          "text": "Mino Grill & Toast \u00b7 Alkmaar",
+          "top": 144,
+          "tracked": false,
+          "upper": false
+        },
+        {
+          "above": "Zo werkt bestellen",
+          "mono": false,
+          "pill": true,
+          "size": 14,
+          "text": "Kapsalon",
+          "top": 3455,
+          "tracked": false,
+          "upper": false
+        },
+        {
+          "above": "Uit de kennisbank",
+          "mono": false,
+          "pill": false,
+          "size": 14,
+          "text": "Wijk \u00b7 3,7 km \u00b7 \u00b1 8 min met de auto",
+          "top": 6914,
+          "tracked": false,
+          "upper": false
+        }
+      ],
+      "fontsLoaded": [
+        "roboto",
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 1,
+        "size": 36,
+        "text": "Pizza's, burgers en meer in Alkmaar",
+        "words": 6
+      },
+      "headingSummary": {
+        "centered": 5,
+        "count": 13,
+        "maxLines": 1,
+        "medianWords": 3,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 35,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.08,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 36,
+          "tag": "h1",
+          "text": "Pizza's, burgers en meer in Alkmaar",
+          "top": 185,
+          "tracking": -0.02,
+          "upper": false,
+          "vw": 4.7,
+          "weight": 700,
+          "widthRatio": 0.83,
+          "words": 6
+        },
+        {
+          "align": "left",
+          "chars": 15,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Onze favorieten",
+          "top": 805,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 20,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Kom langs in De Mare",
+          "top": 1498,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.84,
+          "words": 5
+        },
+        {
+          "align": "center",
+          "chars": 24,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Kies waar je zin in hebt",
+          "top": 2880,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 6
+        },
+        {
+          "align": "center",
+          "chars": 18,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Zo werkt bestellen",
+          "top": 3545,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 3
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Catering voor groepen",
+          "top": 4342,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 3
+        },
+        {
+          "align": "left",
+          "chars": 22,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Onze winkel in De Mare",
+          "top": 5290,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 5
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Afhalen in jouw buurt",
+          "top": 6296,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 4
+        },
+        {
+          "align": "left",
+          "chars": 17,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Uit de kennisbank",
+          "top": 7002,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 3
+        },
+        {
+          "align": "center",
+          "chars": 5,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 38,
+          "tag": "div",
+          "text": "+ 4.8",
+          "top": 8046,
+          "tracking": 0,
+          "upper": false,
+          "vw": 4.9,
+          "weight": 700,
+          "widthRatio": 0.1,
+          "words": 2
+        },
+        {
+          "align": "center",
+          "chars": 5,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "right",
+          "size": 38,
+          "tag": "div",
+          "text": "+ 500",
+          "top": 8046,
+          "tracking": 0,
+          "upper": false,
+          "vw": 4.9,
+          "weight": 700,
+          "widthRatio": 0.12,
+          "words": 2
+        },
+        {
+          "align": "center",
+          "chars": 3,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 38,
+          "tag": "div",
+          "text": "+ 6",
+          "top": 8161,
+          "tracking": 0,
+          "upper": false,
+          "vw": 4.9,
+          "weight": 700,
+          "widthRatio": 0.06,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 23,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 28,
+          "tag": "h2",
+          "text": "Wat onze klanten zeggen",
+          "top": 8290,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.42,
+          "words": 4
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 35,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.08,
+        "lines": 1,
+        "mono": false,
+        "position": "center",
+        "size": 36,
+        "tag": "h1",
+        "text": "Pizza's, burgers en meer in Alkmaar",
+        "top": 185,
+        "tracking": -0.02,
+        "upper": false,
+        "vw": 4.7,
+        "weight": 700,
+        "widthRatio": 0.83,
+        "words": 6
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.4,
+          "type": "iframe"
+        },
+        {
+          "ratio": 0.21,
+          "type": "img"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 88,
+        "links": 3
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 1,
+        "emoji": [],
+        "height": 10092,
+        "horizontalOverflow": 0,
+        "img": 128,
+        "overflowCulprits": [],
+        "pictureSamples": [
+          "winkel-mino-markt-sfeervol.webp",
+          "mino-burger-speciaal-768x768.webp",
+          "mino-king-kebab-special.webp",
+          "kapsalon-kalfsdoner-768x768.webp",
+          "mino-mix-schotel-768x768.webp",
+          "calzone-king-doner-kebab-768x768.webp",
+          "kipdoner-768x768.webp",
+          "kumpir-king-doner-kebab-768x768.webp"
+        ],
+        "realPictures": 15,
+        "screens": 9.9,
+        "sections": 11,
+        "sideScrollers": 0,
+        "svg": 89,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 806
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "footer.site-footer 753px",
+          "a.btn.btn--link 688px",
+          "a.btn.btn--link 688px",
+          "a.btn.btn--link 688px",
+          "a.btn.btn--link 688px"
+        ],
+        "hairlines": 7,
+        "mediaRadius": 24,
+        "outlinedBoxes": 1,
+        "roundedBoxes": 23,
+        "roundedMedia": 23,
+        "scrims": 0,
+        "shadowOverlay": 0,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 2,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 21,
+          "font": "General Sans",
+          "leading": 1.6,
+          "size": 18,
+          "tracking": 0,
+          "weight": 400
+        },
+        "centerShare": 0.11,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 38,
+          "text": "+",
+          "vw": 4.9
+        },
+        "measureChars": 76,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 10,
+        "sizes": [
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          28,
+          36,
+          38
+        ],
+        "smallText": 6,
+        "upperShare": 0
+      },
+      "viewport": {
+        "h": 1024,
+        "w": 768
+      }
+    },
+    "home_390": {
+      "buttons": {
+        "count": 24,
+        "height": 36,
+        "heroLabels": [
+          "Bestel online"
+        ],
+        "inHero": 1,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 0
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#fbf6f1",
+            "hsl": {
+              "h": 30,
+              "l": 0.96,
+              "s": 0.56
+            },
+            "top": 112
+          },
+          {
+            "color": "#f5ebdf",
+            "hsl": {
+              "h": 33,
+              "l": 0.92,
+              "s": 0.52
+            },
+            "top": 2537
+          },
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 9701
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#000000",
+            "share": 0.32
+          },
+          {
+            "color": "#454545",
+            "share": 0.29
+          },
+          {
+            "color": "#242424",
+            "share": 0.15
+          },
+          {
+            "color": "#351a15",
+            "share": 0.14
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.05
+          }
+        ]
+      },
+      "eyebrows": [
+        {
+          "above": "Pizza's, burgers en meer in Alkmaar",
+          "mono": false,
+          "pill": false,
+          "size": 14,
+          "text": "Mino Grill & Toast \u00b7 Alkmaar",
+          "top": 144,
+          "tracked": false,
+          "upper": false
+        },
+        {
+          "above": "Zo werkt bestellen",
+          "mono": false,
+          "pill": true,
+          "size": 14,
+          "text": "Kapsalon",
+          "top": 3591,
+          "tracked": false,
+          "upper": false
+        },
+        {
+          "above": "Uit de kennisbank",
+          "mono": false,
+          "pill": false,
+          "size": 14,
+          "text": "Wijk \u00b7 3,7 km \u00b7 \u00b1 8 min met de auto",
+          "top": 7050,
+          "tracked": false,
+          "upper": false
+        }
+      ],
+      "fontsLoaded": [
+        "roboto",
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 3,
+        "size": 36,
+        "text": "Pizza's, burgers en meer in Alkmaar",
+        "words": 6
+      },
+      "headingSummary": {
+        "centered": 5,
+        "count": 13,
+        "maxLines": 3,
+        "medianWords": 3,
+        "mixedFontHeadings": 0,
+        "over2Lines": 1,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 35,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.08,
+          "lines": 3,
+          "mono": false,
+          "position": "center",
+          "size": 36,
+          "tag": "h1",
+          "text": "Pizza's, burgers en meer in Alkmaar",
+          "top": 185,
+          "tracking": -0.02,
+          "upper": false,
+          "vw": 9.2,
+          "weight": 700,
+          "widthRatio": 0.76,
+          "words": 6
+        },
+        {
+          "align": "left",
+          "chars": 15,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Onze favorieten",
+          "top": 938,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 20,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Kom langs in De Mare",
+          "top": 1582,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.77,
+          "words": 5
+        },
+        {
+          "align": "center",
+          "chars": 24,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Kies waar je zin in hebt",
+          "top": 2986,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 6
+        },
+        {
+          "align": "center",
+          "chars": 18,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Zo werkt bestellen",
+          "top": 3681,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 3
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Catering voor groepen",
+          "top": 4550,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 3
+        },
+        {
+          "align": "left",
+          "chars": 22,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Onze winkel in De Mare",
+          "top": 5215,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 5
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Afhalen in jouw buurt",
+          "top": 5995,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 4
+        },
+        {
+          "align": "left",
+          "chars": 17,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Uit de kennisbank",
+          "top": 7138,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 3
+        },
+        {
+          "align": "center",
+          "chars": 5,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 38,
+          "tag": "div",
+          "text": "+ 4.8",
+          "top": 8655,
+          "tracking": 0,
+          "upper": false,
+          "vw": 9.7,
+          "weight": 700,
+          "widthRatio": 0.21,
+          "words": 2
+        },
+        {
+          "align": "center",
+          "chars": 5,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 38,
+          "tag": "div",
+          "text": "+ 500",
+          "top": 8770,
+          "tracking": 0,
+          "upper": false,
+          "vw": 9.7,
+          "weight": 700,
+          "widthRatio": 0.24,
+          "words": 2
+        },
+        {
+          "align": "center",
+          "chars": 3,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 38,
+          "tag": "div",
+          "text": "+ 6",
+          "top": 8884,
+          "tracking": 0,
+          "upper": false,
+          "vw": 9.7,
+          "weight": 700,
+          "widthRatio": 0.12,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 23,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Wat onze klanten zeggen",
+          "top": 9007,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.83,
+          "words": 4
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 35,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.08,
+        "lines": 3,
+        "mono": false,
+        "position": "center",
+        "size": 36,
+        "tag": "h1",
+        "text": "Pizza's, burgers en meer in Alkmaar",
+        "top": 185,
+        "tracking": -0.02,
+        "upper": false,
+        "vw": 9.2,
+        "weight": 700,
+        "widthRatio": 0.76,
+        "words": 6
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.93,
+          "type": "iframe"
+        },
+        {
+          "ratio": 0.22,
+          "type": "img"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 88,
+        "links": 3
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 1,
+        "emoji": [],
+        "height": 10978,
+        "horizontalOverflow": 0,
+        "img": 128,
+        "overflowCulprits": [],
+        "pictureSamples": [
+          "winkel-mino-markt-sfeervol.webp",
+          "mino-burger-speciaal-768x768.webp",
+          "mino-king-kebab-special.webp",
+          "kapsalon-kalfsdoner-768x768.webp",
+          "mino-mix-schotel-768x768.webp",
+          "calzone-king-doner-kebab-768x768.webp",
+          "kipdoner-768x768.webp",
+          "kumpir-king-doner-kebab-768x768.webp"
+        ],
+        "realPictures": 15,
+        "screens": 13,
+        "sections": 11,
+        "sideScrollers": 0,
+        "svg": 89,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 806
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "footer.site-footer 375px",
+          "a.btn.btn--link 343px",
+          "a.btn.btn--link 343px",
+          "a.btn.btn--link 343px",
+          "a.btn.btn--link 343px"
+        ],
+        "hairlines": 7,
+        "mediaRadius": 32,
+        "outlinedBoxes": 1,
+        "roundedBoxes": 23,
+        "roundedMedia": 9,
+        "scrims": 0,
+        "shadowOverlay": 0,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 2,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 21,
+          "font": "General Sans",
+          "leading": 1.6,
+          "size": 18,
+          "tracking": 0,
+          "weight": 400
+        },
+        "centerShare": 0.11,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 38,
+          "text": "+",
+          "vw": 9.7
+        },
+        "measureChars": 38,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 10,
+        "sizes": [
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          28,
+          36,
+          38
+        ],
+        "smallText": 6,
+        "upperShare": 0
+      },
+      "viewport": {
+        "h": 844,
+        "w": 390
+      }
+    },
+    "catalog_1440": {
+      "buttons": {
+        "count": 28,
+        "height": 36,
+        "heroLabels": [
+          "Contact",
+          "Beheer toestemming"
+        ],
+        "inHero": 3,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 1
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Contact"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 3680
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#242424",
+            "share": 0.31
+          },
+          {
+            "color": "#351a15",
+            "share": 0.23
+          },
+          {
+            "color": "#454545",
+            "share": 0.18
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.1
+          },
+          {
+            "color": "#964d38",
+            "share": 0.09
+          }
+        ]
+      },
+      "eyebrows": [],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 1,
+        "size": 96,
+        "text": "Eten bestellen",
+        "words": 2
+      },
+      "headingSummary": {
+        "centered": 1,
+        "count": 4,
+        "maxLines": 1,
+        "medianWords": 4,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 14,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 96,
+          "tag": "h1",
+          "text": "Eten bestellen",
+          "top": 274,
+          "tracking": -0.02,
+          "upper": false,
+          "vw": 6.7,
+          "weight": 700,
+          "widthRatio": 0.87,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 31,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Bestel jouw favoriete gerechten",
+          "top": 626,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.54,
+          "words": 4
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 40,
+          "tag": "h2",
+          "text": "Bekijk onze pakketten",
+          "top": 2332,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.61,
+          "words": 3
+        },
+        {
+          "align": "center",
+          "chars": 24,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 40,
+          "tag": "h2",
+          "text": "Handig bij je bestelling",
+          "top": 3119,
+          "tracking": -0.01,
+          "upper": false,
+          "vw": 2.8,
+          "weight": 700,
+          "widthRatio": 0.93,
+          "words": 4
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 14,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.2,
+        "lines": 1,
+        "mono": false,
+        "position": "center",
+        "size": 96,
+        "tag": "h1",
+        "text": "Eten bestellen",
+        "top": 274,
+        "tracking": -0.02,
+        "upper": false,
+        "vw": 6.7,
+        "weight": 700,
+        "widthRatio": 0.87,
+        "words": 2
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.43,
+          "type": "img"
+        },
+        {
+          "ratio": 0.24,
+          "type": "iframe"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 80,
+        "links": 4
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 0,
+        "emoji": [],
+        "height": 4220,
+        "horizontalOverflow": 0,
+        "img": 113,
+        "overflowCulprits": [],
+        "pictureSamples": [
+          "banner-gerechten-om-te-delen.webp",
+          "mino-steak-special-768x768.webp",
+          "mino-rosbief-special-768x768.webp",
+          "mino-creamy-beef-special-768x768.webp",
+          "mino-mix-special-768x768.webp",
+          "mino-full-of-meat-special-768x768.webp",
+          "mino-king-kebab-special.webp",
+          "mino-creamy-gyros-special-768x768.webp"
+        ],
+        "realPictures": 13,
+        "screens": 4.7,
+        "sections": 5,
+        "sideScrollers": 0,
+        "svg": 77,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 430
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "div.mino-facet-overview__filter-wrapper 301px",
+          "div.mino-facet-overview__filter-wrapper 301px",
+          "div.mino-facet-overview__filter-wrapper 301px",
+          "footer.site-footer 1425px",
+          "a.btn.btn--link 427px"
+        ],
+        "hairlines": 10,
+        "mediaRadius": 24,
+        "outlinedBoxes": 6,
+        "roundedBoxes": 10,
+        "roundedMedia": 13,
+        "scrims": 0,
+        "shadowOverlay": 1,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 0,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 8.9,
+          "font": "General Sans",
+          "leading": 1.6,
+          "size": 15,
+          "tracking": 0,
+          "weight": 450
+        },
+        "centerShare": 0.22,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 96,
+          "text": "Eten bestellen",
+          "vw": 6.7
+        },
+        "measureChars": 77,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 11,
+        "sizes": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          22,
+          40,
+          96
+        ],
+        "smallText": 12,
+        "upperShare": 0
+      },
+      "viewport": {
+        "h": 900,
+        "w": 1440
+      }
+    },
+    "catalog_768": {
+      "buttons": {
+        "count": 25,
+        "height": 36,
+        "heroLabels": [],
+        "inHero": 0,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 0
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 5763
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#242424",
+            "share": 0.32
+          },
+          {
+            "color": "#351a15",
+            "share": 0.22
+          },
+          {
+            "color": "#454545",
+            "share": 0.19
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.1
+          },
+          {
+            "color": "#964d38",
+            "share": 0.1
+          }
+        ]
+      },
+      "eyebrows": [],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 1,
+        "size": 48,
+        "text": "Eten bestellen",
+        "words": 2
+      },
+      "headingSummary": {
+        "centered": 1,
+        "count": 4,
+        "maxLines": 1,
+        "medianWords": 4,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 14,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 48,
+          "tag": "h1",
+          "text": "Eten bestellen",
+          "top": 322,
+          "tracking": -0.02,
+          "upper": false,
+          "vw": 6.3,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 31,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Bestel jouw favoriete gerechten",
+          "top": 535,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 4
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Bekijk onze pakketten",
+          "top": 4110,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 3
+        },
+        {
+          "align": "center",
+          "chars": 24,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Handig bij je bestelling",
+          "top": 4846,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 3.6,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 4
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 14,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.2,
+        "lines": 1,
+        "mono": false,
+        "position": "center",
+        "size": 48,
+        "tag": "h1",
+        "text": "Eten bestellen",
+        "top": 322,
+        "tracking": -0.02,
+        "upper": false,
+        "vw": 6.3,
+        "weight": 700,
+        "widthRatio": 0.88,
+        "words": 2
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.4,
+          "type": "iframe"
+        },
+        {
+          "ratio": 0.32,
+          "type": "img"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 88,
+        "links": 3
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 0,
+        "emoji": [],
+        "height": 7031,
+        "horizontalOverflow": 0,
+        "img": 113,
+        "overflowCulprits": [],
+        "pictureSamples": [
+          "banner-gerechten-om-te-delen.webp",
+          "mino-steak-special-768x768.webp",
+          "mino-rosbief-special-768x768.webp",
+          "mino-creamy-beef-special-768x768.webp",
+          "mino-mix-special-768x768.webp",
+          "mino-full-of-meat-special-768x768.webp",
+          "mino-king-kebab-special.webp",
+          "mino-creamy-gyros-special-768x768.webp"
+        ],
+        "realPictures": 13,
+        "screens": 6.9,
+        "sections": 5,
+        "sideScrollers": 0,
+        "svg": 77,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 421
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "div.mino-facet-overview__filter-wrapper 688px",
+          "div.mino-facet-overview__filter-wrapper 688px",
+          "div.mino-facet-overview__filter-wrapper 688px",
+          "footer.site-footer 753px",
+          "a.btn.btn--link 688px"
+        ],
+        "hairlines": 10,
+        "mediaRadius": 24,
+        "outlinedBoxes": 6,
+        "roundedBoxes": 10,
+        "roundedMedia": 13,
+        "scrims": 0,
+        "shadowOverlay": 0,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 0,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 8.9,
+          "font": "General Sans",
+          "leading": 1.6,
+          "size": 15,
+          "tracking": 0,
+          "weight": 450
+        },
+        "centerShare": 0.21,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 48,
+          "text": "Eten bestellen",
+          "vw": 6.3
+        },
+        "measureChars": 76,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 10,
+        "sizes": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          28,
+          48
+        ],
+        "smallText": 12,
+        "upperShare": 0
+      },
+      "viewport": {
+        "h": 1024,
+        "w": 768
+      }
+    },
+    "catalog_390": {
+      "buttons": {
+        "count": 25,
+        "height": 36,
+        "heroLabels": [],
+        "inHero": 0,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 0
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Bestellen"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 3107
+          },
+          {
+            "color": "#fbf6f1",
+            "hsl": {
+              "h": 30,
+              "l": 0.96,
+              "s": 0.56
+            },
+            "top": 4059
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#242424",
+            "share": 0.32
+          },
+          {
+            "color": "#351a15",
+            "share": 0.22
+          },
+          {
+            "color": "#454545",
+            "share": 0.19
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.1
+          },
+          {
+            "color": "#964d38",
+            "share": 0.1
+          }
+        ]
+      },
+      "eyebrows": [],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 2,
+        "size": 48,
+        "text": "Eten bestellen",
+        "words": 2
+      },
+      "headingSummary": {
+        "centered": 1,
+        "count": 4,
+        "maxLines": 2,
+        "medianWords": 4,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 14,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 2,
+          "mono": false,
+          "position": "center",
+          "size": 48,
+          "tag": "h1",
+          "text": "Eten bestellen",
+          "top": 264,
+          "tracking": -0.02,
+          "upper": false,
+          "vw": 12.3,
+          "weight": 700,
+          "widthRatio": 0.76,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 31,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 2,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Bestel jouw favoriete gerechten",
+          "top": 535,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 4
+        },
+        {
+          "align": "left",
+          "chars": 21,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Bekijk onze pakketten",
+          "top": 3016,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 3
+        },
+        {
+          "align": "center",
+          "chars": 24,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.1,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 28,
+          "tag": "h2",
+          "text": "Handig bij je bestelling",
+          "top": 3738,
+          "tracking": -0.014,
+          "upper": false,
+          "vw": 7.2,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 4
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 14,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.2,
+        "lines": 2,
+        "mono": false,
+        "position": "center",
+        "size": 48,
+        "tag": "h1",
+        "text": "Eten bestellen",
+        "top": 264,
+        "tracking": -0.02,
+        "upper": false,
+        "vw": 12.3,
+        "weight": 700,
+        "widthRatio": 0.76,
+        "words": 2
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.93,
+          "type": "iframe"
+        },
+        {
+          "ratio": 0.36,
+          "type": "img"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 88,
+        "links": 3
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 0,
+        "emoji": [],
+        "height": 6004,
+        "horizontalOverflow": 0,
+        "img": 113,
+        "overflowCulprits": [],
+        "pictureSamples": [
+          "banner-gerechten-om-te-delen.webp",
+          "mino-steak-special-768x768.webp",
+          "mino-rosbief-special-768x768.webp",
+          "mino-creamy-beef-special-768x768.webp",
+          "mino-mix-special-768x768.webp",
+          "mino-full-of-meat-special-768x768.webp",
+          "mino-king-kebab-special.webp",
+          "mino-creamy-gyros-special-768x768.webp"
+        ],
+        "realPictures": 13,
+        "screens": 7.1,
+        "sections": 5,
+        "sideScrollers": 0,
+        "svg": 77,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 421
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "div.mino-facet-overview__filter-wrapper 343px",
+          "div.mino-facet-overview__filter-wrapper 343px",
+          "div.mino-facet-overview__filter-wrapper 343px",
+          "footer.site-footer 375px",
+          "a.btn.btn--link 343px"
+        ],
+        "hairlines": 10,
+        "mediaRadius": 32,
+        "outlinedBoxes": 6,
+        "roundedBoxes": 10,
+        "roundedMedia": 1,
+        "scrims": 0,
+        "shadowOverlay": 0,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 0,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 8.9,
+          "font": "General Sans",
+          "leading": 1.6,
+          "size": 15,
+          "tracking": 0,
+          "weight": 450
+        },
+        "centerShare": 0.21,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 48,
+          "text": "Eten bestellen",
+          "vw": 12.3
+        },
+        "measureChars": 38,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 10,
+        "sizes": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          28,
+          48
+        ],
+        "smallText": 12,
+        "upperShare": 0
+      },
+      "viewport": {
+        "h": 844,
+        "w": 390
+      }
+    },
+    "account_1440": {
+      "buttons": {
+        "count": 14,
+        "height": 51,
+        "heroLabels": [
+          "Contact",
+          "Doorgaan met Google",
+          "Stuur mij een inloglink",
+          "Liever inloggen met een wachtwoord?",
+          "Account aanmaken"
+        ],
+        "inHero": 7,
+        "mono": 0,
+        "radius": "pill",
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 1
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 12,
+            "text": "Contact"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 16,
+            "text": "Stuur mij een inloglink"
+          },
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 16,
+            "text": "Account aanmaken"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 880
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#351a15",
+            "share": 0.47
+          },
+          {
+            "color": "#000000",
+            "share": 0.31
+          },
+          {
+            "color": "#964d38",
+            "share": 0.07
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.07
+          },
+          {
+            "color": "#212529",
+            "share": 0.05
+          }
+        ]
+      },
+      "eyebrows": [
+        {
+          "above": "Mijn account",
+          "mono": false,
+          "pill": false,
+          "size": 16,
+          "text": "Home",
+          "top": 104,
+          "tracked": false,
+          "upper": false
+        }
+      ],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 1,
+        "size": 56,
+        "text": "Mijn account",
+        "words": 2
+      },
+      "headingSummary": {
+        "centered": 0,
+        "count": 3,
+        "maxLines": 1,
+        "medianWords": 2,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 12,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 56,
+          "tag": "h1",
+          "text": "Mijn account",
+          "top": 146,
+          "tracking": 0,
+          "upper": false,
+          "vw": 3.9,
+          "weight": 700,
+          "widthRatio": 0.93,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 8,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "left",
+          "size": 28.8,
+          "tag": "h2",
+          "text": "Inloggen",
+          "top": 314,
+          "tracking": 0,
+          "upper": false,
+          "vw": 2,
+          "weight": 700,
+          "widthRatio": 0.4,
+          "words": 1
+        },
+        {
+          "align": "left",
+          "chars": 16,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "right",
+          "size": 28.8,
+          "tag": "h2",
+          "text": "Account aanmaken",
+          "top": 314,
+          "tracking": 0,
+          "upper": false,
+          "vw": 2,
+          "weight": 700,
+          "widthRatio": 0.4,
+          "words": 2
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 12,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.2,
+        "lines": 1,
+        "mono": false,
+        "position": "center",
+        "size": 56,
+        "tag": "h1",
+        "text": "Mijn account",
+        "top": 146,
+        "tracking": 0,
+        "upper": false,
+        "vw": 3.9,
+        "weight": 700,
+        "widthRatio": 0.93,
+        "words": 2
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.24,
+          "type": "iframe"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 80,
+        "links": 4
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 0,
+        "emoji": [],
+        "height": 1421,
+        "horizontalOverflow": 0,
+        "img": 94,
+        "overflowCulprits": [],
+        "pictureSamples": [],
+        "realPictures": 0,
+        "screens": 1.6,
+        "sections": 5,
+        "sideScrollers": 0,
+        "svg": 50,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 114
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "footer.site-footer 1425px",
+          "a.btn.btn--link 427px",
+          "a.btn.btn--link 427px",
+          "a.btn.btn--link 427px",
+          "a.btn.btn--link 427px"
+        ],
+        "hairlines": 7,
+        "mediaRadius": 0,
+        "outlinedBoxes": 0,
+        "roundedBoxes": 3,
+        "roundedMedia": 0,
+        "scrims": 0,
+        "shadowOverlay": 1,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 0,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 14.9,
+          "font": "General Sans",
+          "leading": 1.5,
+          "size": 16,
+          "tracking": 0,
+          "weight": 400
+        },
+        "centerShare": 0.16,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 56,
+          "text": "Mijn account",
+          "vw": 3.9
+        },
+        "measureChars": 59,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 11,
+        "sizes": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          22,
+          29,
+          56
+        ],
+        "smallText": 2,
+        "upperShare": 0.08
+      },
+      "viewport": {
+        "h": 900,
+        "w": 1440
+      }
+    },
+    "account_768": {
+      "buttons": {
+        "count": 10,
+        "height": 51,
+        "heroLabels": [
+          "Doorgaan met Google",
+          "Stuur mij een inloglink",
+          "Account aanmaken"
+        ],
+        "inHero": 3,
+        "mono": 0,
+        "radius": 0,
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 0
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 14,
+            "text": "Stuur mij een inloglink"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 801
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#351a15",
+            "share": 0.46
+          },
+          {
+            "color": "#000000",
+            "share": 0.32
+          },
+          {
+            "color": "#964d38",
+            "share": 0.08
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.06
+          },
+          {
+            "color": "#212529",
+            "share": 0.06
+          }
+        ]
+      },
+      "eyebrows": [],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 1,
+        "size": 26,
+        "text": "Mijn account",
+        "words": 2
+      },
+      "headingSummary": {
+        "centered": 0,
+        "count": 1,
+        "maxLines": 1,
+        "medianWords": null,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 12,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 26,
+          "tag": "h1",
+          "text": "Mijn account",
+          "top": 151,
+          "tracking": 0,
+          "upper": false,
+          "vw": 3.4,
+          "weight": 700,
+          "widthRatio": 0.9,
+          "words": 2
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 12,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.2,
+        "lines": 1,
+        "mono": false,
+        "position": "center",
+        "size": 26,
+        "tag": "h1",
+        "text": "Mijn account",
+        "top": 151,
+        "tracking": 0,
+        "upper": false,
+        "vw": 3.4,
+        "weight": 700,
+        "widthRatio": 0.9,
+        "words": 2
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.4,
+          "type": "iframe"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 88,
+        "links": 3
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 0,
+        "emoji": [],
+        "height": 2070,
+        "horizontalOverflow": 0,
+        "img": 94,
+        "overflowCulprits": [],
+        "pictureSamples": [],
+        "realPictures": 0,
+        "screens": 2,
+        "sections": 5,
+        "sideScrollers": 0,
+        "svg": 50,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 105
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "footer.site-footer 753px",
+          "a.btn.btn--link 688px",
+          "a.btn.btn--link 688px",
+          "a.btn.btn--link 688px",
+          "a.btn.btn--link 688px"
+        ],
+        "hairlines": 7,
+        "mediaRadius": 0,
+        "outlinedBoxes": 0,
+        "roundedBoxes": 4,
+        "roundedMedia": 0,
+        "scrims": 0,
+        "shadowOverlay": 0,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 0,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 19.6,
+          "font": "General Sans",
+          "leading": 1.5,
+          "size": 15,
+          "tracking": 0,
+          "weight": 400
+        },
+        "centerShare": 0.09,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 26,
+          "text": "Mijn account",
+          "vw": 3.4
+        },
+        "measureChars": 85,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 10,
+        "sizes": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          24,
+          26
+        ],
+        "smallText": 2,
+        "upperShare": 0.09
+      },
+      "viewport": {
+        "h": 1024,
+        "w": 768
+      }
+    },
+    "account_390": {
+      "buttons": {
+        "count": 10,
+        "height": 51,
+        "heroLabels": [
+          "Doorgaan met Google",
+          "Stuur mij een inloglink"
+        ],
+        "inHero": 2,
+        "mono": 0,
+        "radius": 0,
+        "upper": 0,
+        "withGradient": 0,
+        "withShadow": 0
+      },
+      "color": {
+        "bodyBg": "#ffffff",
+        "bodyBgHsl": {
+          "h": 0,
+          "l": 1,
+          "s": 0
+        },
+        "button": {
+          "bg": "#c3764e",
+          "fg": "#ffffff",
+          "hsl": {
+            "h": 21,
+            "l": 0.54,
+            "s": 0.49
+          }
+        },
+        "dark": false,
+        "lowContrast": [
+          {
+            "bg": "#c3764e",
+            "fg": "#ffffff",
+            "need": 4.5,
+            "ratio": 3.5,
+            "size": 14,
+            "text": "Account aanmaken"
+          }
+        ],
+        "sectionBgs": [
+          {
+            "color": "#fbf6f1",
+            "hsl": {
+              "h": 30,
+              "l": 0.96,
+              "s": 0.56
+            },
+            "top": 231
+          },
+          {
+            "color": "#ffffff",
+            "hsl": {
+              "h": 0,
+              "l": 1,
+              "s": 0
+            },
+            "top": 1309
+          }
+        ],
+        "textColors": [
+          {
+            "color": "#351a15",
+            "share": 0.46
+          },
+          {
+            "color": "#000000",
+            "share": 0.32
+          },
+          {
+            "color": "#964d38",
+            "share": 0.08
+          },
+          {
+            "color": "#ffffff",
+            "share": 0.06
+          },
+          {
+            "color": "#212529",
+            "share": 0.06
+          }
+        ]
+      },
+      "eyebrows": [],
+      "fontsLoaded": [
+        "general sans"
+      ],
+      "h1": {
+        "font": "General Sans",
+        "lines": 1,
+        "size": 26,
+        "text": "Mijn account",
+        "words": 2
+      },
+      "headingSummary": {
+        "centered": 0,
+        "count": 3,
+        "maxLines": 1,
+        "medianWords": 2,
+        "mixedFontHeadings": 0,
+        "over2Lines": 0,
+        "statements": 0
+      },
+      "headings": [
+        {
+          "align": "left",
+          "chars": 12,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 26,
+          "tag": "h1",
+          "text": "Mijn account",
+          "top": 151,
+          "tracking": 0,
+          "upper": false,
+          "vw": 6.7,
+          "weight": 700,
+          "widthRatio": 0.88,
+          "words": 2
+        },
+        {
+          "align": "left",
+          "chars": 8,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 24,
+          "tag": "h2",
+          "text": "Inloggen",
+          "top": 255,
+          "tracking": 0,
+          "upper": false,
+          "vw": 6.2,
+          "weight": 700,
+          "widthRatio": 0.76,
+          "words": 1
+        },
+        {
+          "align": "left",
+          "chars": 16,
+          "font": "General Sans",
+          "italic": false,
+          "kind": "heading",
+          "leading": 1.2,
+          "lines": 1,
+          "mono": false,
+          "position": "center",
+          "size": 24,
+          "tag": "h2",
+          "text": "Account aanmaken",
+          "top": 797,
+          "tracking": 0,
+          "upper": false,
+          "vw": 6.2,
+          "weight": 700,
+          "widthRatio": 0.76,
+          "words": 2
+        }
+      ],
+      "hero": {
+        "align": "left",
+        "chars": 12,
+        "font": "General Sans",
+        "italic": false,
+        "kind": "heading",
+        "leading": 1.2,
+        "lines": 1,
+        "mono": false,
+        "position": "center",
+        "size": 26,
+        "tag": "h1",
+        "text": "Mijn account",
+        "top": 151,
+        "tracking": 0,
+        "upper": false,
+        "vw": 6.7,
+        "weight": 700,
+        "widthRatio": 0.88,
+        "words": 2
+      },
+      "heroMedia": [
+        {
+          "ratio": 0.93,
+          "type": "iframe"
+        }
+      ],
+      "nav": {
+        "blur": false,
+        "fixed": false,
+        "floatingPill": false,
+        "height": 88,
+        "links": 3
+      },
+      "numbered": [],
+      "page": {
+        "blendText": 0,
+        "brokenImages": [],
+        "canvas": 0,
+        "emoji": [],
+        "height": 2586,
+        "horizontalOverflow": 0,
+        "img": 94,
+        "overflowCulprits": [],
+        "pictureSamples": [],
+        "realPictures": 0,
+        "screens": 3.1,
+        "sections": 5,
+        "sideScrollers": 0,
+        "svg": 50,
+        "uiAbuse": false,
+        "uiFragments": 0,
+        "uiPictures": 0,
+        "video": 0,
+        "videoCount": 0,
+        "videosNoPoster": 0,
+        "words": 105
+      },
+      "surfaces": {
+        "blurred": 0,
+        "boxRadius": 24,
+        "cardRows": [],
+        "dashed": 6,
+        "gradientSamples": [],
+        "gradientText": 0,
+        "gradients": 0,
+        "hairlineSamples": [
+          "footer.site-footer 375px",
+          "a.btn.btn--link 343px",
+          "a.btn.btn--link 343px",
+          "a.btn.btn--link 343px",
+          "a.btn.btn--link 343px"
+        ],
+        "hairlines": 7,
+        "mediaRadius": 0,
+        "outlinedBoxes": 0,
+        "roundedBoxes": 4,
+        "roundedMedia": 0,
+        "scrims": 0,
+        "shadowOverlay": 0,
+        "shadowSamples": [],
+        "shadowStatic": 0,
+        "squareMedia": 0,
+        "textShadow": 0
+      },
+      "type": {
+        "body": {
+          "contrast": 19.6,
+          "font": "General Sans",
+          "leading": 1.5,
+          "size": 15,
+          "tracking": 0,
+          "weight": 400
+        },
+        "centerShare": 0.09,
+        "families": [
+          {
+            "family": "General Sans",
+            "mono": false,
+            "share": 1
+          }
+        ],
+        "familyCount": 1,
+        "max": {
+          "font": "General Sans",
+          "size": 26,
+          "text": "Mijn account",
+          "vw": 6.7
+        },
+        "measureChars": 39,
+        "microLabelShare": 0,
+        "microLabels": 0,
+        "microSamples": [],
+        "monoFamilies": [],
+        "monoProseShare": 0,
+        "monoSamples": [],
+        "monoShare": 0,
+        "notLoaded": [],
+        "sizeCount": 9,
+        "sizes": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          24,
+          26
+        ],
+        "smallText": 2,
+        "upperShare": 0.09
+      },
+      "viewport": {
+        "h": 844,
+        "w": 390
+      }
+    },
+    "productDuplicateLinks": [
+      [
+        {
+          "classes": "click-url",
+          "label": "Mino Steak Special",
+          "tabIndex": 0,
+          "tag": "A",
+          "url": "https://minomarkt.nl/product/mino-steak-special/"
+        },
+        {
+          "classes": "btn mino-product-card__title-link btn--link btn--icon btn--icon-after btn--icon-only btn--animate-arrow",
+          "label": "Mino Steak Special",
+          "tabIndex": 0,
+          "tag": "A",
+          "url": "https://minomarkt.nl/product/mino-steak-special/"
+        },
+        {
+          "classes": "btn btn--sm btn--primary",
+          "label": "Bestellen",
+          "tabIndex": 0,
+          "tag": "BUTTON"
+        }
+      ],
+      [
+        {
+          "classes": "click-url",
+          "label": "Mino Rosbief Special",
+          "tabIndex": 0,
+          "tag": "A",
+          "url": "https://minomarkt.nl/product/mino-rosbief-special/"
+        },
+        {
+          "classes": "btn mino-product-card__title-link btn--link btn--icon btn--icon-after btn--icon-only btn--animate-arrow",
+          "label": "Mino Rosbief Special",
+          "tabIndex": 0,
+          "tag": "A",
+          "url": "https://minomarkt.nl/product/mino-rosbief-special/"
+        },
+        {
+          "classes": "btn btn--sm btn--primary",
+          "label": "Bestellen",
+          "tabIndex": 0,
+          "tag": "BUTTON"
+        }
+      ]
+    ],
+    "resetHeading": {
+      "h1": [],
+      "h2": [
+        {
+          "size": "24px",
+          "text": "Wachtwoord vergeten"
+        }
+      ],
+      "url": "https://minomarkt.nl/account/wachtwoord-vergeten/"
+    },
+    "quickView": {
+      "controls": [
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "height": 44,
+          "radius": "0px",
+          "size": "20px",
+          "tag": "BUTTON",
+          "text": "Sluiten",
+          "width": 44
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "26 cm",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "32 cm\n+\u20ac4,00",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "40 cm\n+\u20ac10,00",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 56.0703125,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Chicago Style\nPanpizza met een dikke bod",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "New York Style",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 56.0703125,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Italian Style\nDunne, krokante bodem.",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Tomatensaus",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Barbecuesaus",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Cr\u00e8me fra\u00eeche",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Pestosaus",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Oregano",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Munt",
+          "width": 279
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(33, 37, 41)",
+          "height": 40,
+          "radius": "8px",
+          "size": "20px",
+          "tag": "LABEL",
+          "text": "Basilicum",
+          "width": 279
+        }
+      ],
+      "overflow": false,
+      "submit": "<button class=\"btn mino-quick-view__submit btn--primary\" type=\"submit\" name=\"add-to-cart\" value=\"1710\" title=\"Bestellen\" aria-disabled=\"false\">\n    \n            Bestellen\n    \n    </button>"
+    },
+    "commerce": {
+      "cart": {
+        "controls": [
+          {
+            "classes": "mino-qty-stepper__btn mino-qty-stepper__btn--minus",
+            "height": 32,
+            "padding": "5.6px 10.4px",
+            "radius": "0px",
+            "size": "17.6px",
+            "text": "Verlagen",
+            "type": "button",
+            "width": 32.4140625
+          },
+          {
+            "classes": "mino-qty-stepper__input",
+            "height": 32,
+            "padding": "4px 8px",
+            "radius": "0px",
+            "size": "16px",
+            "text": "Aantal voor Coca-Cola 330 ml",
+            "type": "number",
+            "width": 43
+          },
+          {
+            "classes": "mino-qty-stepper__btn mino-qty-stepper__btn--plus",
+            "height": 32,
+            "padding": "5.6px 10.4px",
+            "radius": "0px",
+            "size": "17.6px",
+            "text": "Verhogen",
+            "type": "button",
+            "width": 32.4140625
+          },
+          {
+            "classes": "btn btn--icon-only mino-cart-row__remove",
+            "height": 36,
+            "padding": "0px",
+            "radius": "8px",
+            "size": "14px",
+            "text": "Verwijder",
+            "type": "button",
+            "width": 36
+          },
+          {
+            "classes": "mino-coupon__input",
+            "height": 44,
+            "padding": "8px 12px",
+            "radius": "12px",
+            "size": "16px",
+            "text": "Kortingscode",
+            "type": "text",
+            "width": 192.765625
+          },
+          {
+            "classes": "btn btn--sm btn--primary",
+            "height": 36,
+            "padding": "8px 16px",
+            "radius": "9999px",
+            "size": "12px",
+            "text": "Toepassen",
+            "type": "button",
+            "width": 94.234375
+          },
+          {
+            "classes": "btn btn--primary mino-bundle-card__add",
+            "height": 44,
+            "padding": "12px 24px",
+            "radius": "9999px",
+            "size": "14px",
+            "text": "Stel samen",
+            "type": "button",
+            "width": 122.46875
+          },
+          {
+            "classes": "btn btn--primary mino-bundle-card__add",
+            "height": 44,
+            "padding": "12px 24px",
+            "radius": "9999px",
+            "size": "14px",
+            "text": "Stel samen",
+            "type": "button",
+            "width": 122.46875
+          },
+          {
+            "classes": "btn btn--primary mino-bundle-card__add",
+            "height": 44,
+            "padding": "12px 24px",
+            "radius": "9999px",
+            "size": "14px",
+            "text": "Stel samen",
+            "type": "button",
+            "width": 122.46875
+          },
+          {
+            "classes": "btn btn--primary mino-bundle-card__add",
+            "height": 44,
+            "padding": "12px 24px",
+            "radius": "9999px",
+            "size": "14px",
+            "text": "Stel samen",
+            "type": "button",
+            "width": 122.46875
+          },
+          {
+            "classes": "btn btn--primary mino-bundle-card__add",
+            "height": 44,
+            "padding": "12px 24px",
+            "radius": "9999px",
+            "size": "14px",
+            "text": "Stel samen",
+            "type": "button",
+            "width": 122.46875
+          },
+          {
+            "classes": "btn btn--primary mino-bundle-card__add",
+            "height": 44,
+            "padding": "12px 24px",
+            "radius": "9999px",
+            "size": "14px",
+            "text": "Stel samen",
+            "type": "button",
+            "width": 122.46875
+          },
+          {
+            "classes": "mino-slider-navigation__button js-swiper-button-prev swiper-button-disabled",
+            "height": 32,
+            "padding": "0px",
+            "radius": "50%",
+            "size": "20px",
+            "text": "Vorige pakketten",
+            "type": "button",
+            "width": 32
+          },
+          {
+            "classes": "mino-slider-navigation__button js-swiper-button-next",
+            "height": 32,
+            "padding": "0px",
+            "radius": "50%",
+            "size": "20px",
+            "text": "Volgende pakketten",
+            "type": "button",
+            "width": 32
+          }
+        ],
+        "links": [
+          {
+            "href": "https://minomarkt.nl/account/?mino_return=checkout",
+            "text": "Inloggen of account aanmaken"
+          },
+          {
+            "href": "https://minomarkt.nl/afrekenen/",
+            "text": "Naar afrekenen"
+          }
+        ]
+      },
+      "checkout": [
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "input-text ",
+          "color": "rgb(36, 36, 36)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(36, 36, 36) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "12px 14px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "INPUT",
+          "text": "billing_first_name",
+          "type": "text",
+          "weight": "400",
+          "width": 161
+        },
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "input-text ",
+          "color": "rgb(36, 36, 36)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(36, 36, 36) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "12px 14px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "INPUT",
+          "text": "billing_last_name",
+          "type": "text",
+          "weight": "400",
+          "width": 161
+        },
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "input-text ",
+          "color": "rgb(36, 36, 36)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(36, 36, 36) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "12px 14px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "INPUT",
+          "text": "billing_phone",
+          "type": "tel",
+          "weight": "400",
+          "width": 343
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(0, 0, 0)",
+          "classes": "",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 0,
+          "outline": "rgb(0, 0, 0) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "size": "13px",
+          "tag": "INPUT",
+          "text": "mino_create_account_opt_in",
+          "type": "checkbox",
+          "weight": "400",
+          "width": 0
+        },
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "form-select mino-slot-picker__select",
+          "color": "rgb(36, 36, 36)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(36, 36, 36) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "12px 40px 12px 14px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "SELECT",
+          "text": "donderdag 5 november vrijdag 6 november zaterdag 7 november zondag 8 november maandag",
+          "type": "select-one",
+          "weight": "500",
+          "width": 343
+        },
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "form-select mino-slot-picker__select",
+          "color": "rgb(36, 36, 36)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(36, 36, 36) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "12px 40px 12px 14px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "SELECT",
+          "text": "Kies een tijdstip 12:00\u201312:15 12:15\u201312:30 12:30\u201312:45 12:45\u201313:00 13:00\u201313:15 13:15\u20131",
+          "type": "select-one",
+          "weight": "500",
+          "width": 343
+        },
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "input-text ",
+          "color": "rgb(36, 36, 36)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 96,
+          "outline": "rgb(36, 36, 36) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "12px 14px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "TEXTAREA",
+          "text": "Bijv. extra vet eraf, grof gehakt, etc.",
+          "type": "textarea",
+          "weight": "400",
+          "width": 343
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(0, 0, 0)",
+          "classes": "mino-payment__method-input",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(0, 0, 0) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "size": "20px",
+          "tag": "INPUT",
+          "text": "payment_method",
+          "type": "radio",
+          "weight": "400",
+          "width": 339
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(0, 0, 0)",
+          "classes": "mino-payment__method-input",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 52,
+          "outline": "rgb(0, 0, 0) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "size": "20px",
+          "tag": "INPUT",
+          "text": "payment_method",
+          "type": "radio",
+          "weight": "400",
+          "width": 339
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(0, 0, 0)",
+          "classes": "mino-payment__method-input",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 51,
+          "outline": "rgb(0, 0, 0) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "size": "20px",
+          "tag": "INPUT",
+          "text": "payment_method",
+          "type": "radio",
+          "weight": "400",
+          "width": 339
+        },
+        {
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(0, 0, 0)",
+          "classes": "",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 0,
+          "outline": "rgb(0, 0, 0) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "0px",
+          "radius": "0px",
+          "shadow": "none",
+          "size": "13px",
+          "tag": "INPUT",
+          "text": "mino_pickup_ack",
+          "type": "checkbox",
+          "weight": "400",
+          "width": 0
+        },
+        {
+          "bg": "rgb(195, 118, 78)",
+          "border": "0px none rgb(255, 255, 255)",
+          "classes": "btn btn--primary mino-payment__submit",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 44,
+          "outline": "rgb(255, 255, 255) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "14px 32px",
+          "radius": "9999px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "BUTTON",
+          "text": "Plaats bestelling",
+          "type": "submit",
+          "weight": "600",
+          "width": 343
+        },
+        {
+          "bg": "rgb(251, 246, 241)",
+          "border": "2px solid rgba(0, 0, 0, 0)",
+          "classes": "mino-coupon__input",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 44,
+          "outline": "rgb(0, 0, 0) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "8px 12px",
+          "radius": "12px",
+          "shadow": "none",
+          "size": "16px",
+          "tag": "INPUT",
+          "text": "Kortingscode",
+          "type": "text",
+          "weight": "400",
+          "width": 193
+        },
+        {
+          "bg": "rgb(195, 118, 78)",
+          "border": "0px none rgb(255, 255, 255)",
+          "classes": "btn btn--sm btn--primary",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"General Sans\", -apple-system, blinkmacsystemfont, \"Segoe UI\", roboto, oxygen-sans, ubuntu, cantarell, \"Helvetica Neue\", sans-serif",
+          "height": 36,
+          "outline": "rgb(255, 255, 255) none 3px",
+          "outlineOffsetToken": "2px",
+          "outlineWidthToken": "2px",
+          "padding": "8px 16px",
+          "radius": "9999px",
+          "shadow": "none",
+          "size": "12px",
+          "tag": "BUTTON",
+          "text": "Toepassen",
+          "type": "button",
+          "weight": "600",
+          "width": 94
+        }
+      ],
+      "attempt": {
+        "count": "1",
+        "invalid": [],
+        "modalText": "                  \n            \n                            \n                    \n    \u2212\n\n    \n\n    +\n\n\n                    \n                        \n    \n\n                    \n                    \n\nToegevoegd in winkelmandje\n\n                \n                    \n    \n    \n    \n\n",
+        "toasts": [
+          "Winkelmandje bekijken"
+        ]
+      }
+    }
+  }
+}

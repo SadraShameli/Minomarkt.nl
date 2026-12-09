@@ -1,0 +1,101 @@
+.mino-account-dashboard__card {
+    align-items: flex-start;
+    background-color: var(--color-primary-50);
+    border-radius: var(--radius-xl);
+    color: var(--color-black);
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: auto 1fr auto;
+    padding: 1rem;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease;
+
+    &:hover {
+        box-shadow: 0 8px 24px
+            color-mix(in srgb, var(--color-black) 6%, transparent);
+        color: var(--color-black);
+        text-decoration: none;
+    }
+
+    &-icon {
+        align-items: center;
+        background: var(--color-primary-50);
+        border-radius: var(--radius-xl);
+        color: var(--color-primary-500);
+        display: inline-flex;
+        justify-content: center;
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+
+    &-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+    }
+
+    &-label {
+        @extend %field-label;
+    }
+
+    &-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    &-hint {
+        color: var(--color-dark-300);
+        font-size: 0.875rem;
+    }
+
+    &-arrow {
+        color: var(--color-primary-950);
+        display: flex;
+
+        svg {
+            fill: currentcolor;
+            height: 16px;
+            transition: transform 0.3s ease;
+            width: 16px;
+        }
+    }
+
+    &:hover &-arrow {
+        svg {
+            transform: translateX(3px);
+        }
+    }
+
+    &--account {
+        grid-column: span 2;
+    }
+}
+
+.mino-account-dashboard__grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin-bottom: 2rem;
+}
+
+.mino-account-dashboard__claim {
+    align-items: flex-start;
+    background: var(--color-primary-50);
+    border-radius: var(--radius-xl);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem;
+
+    &-text {
+        color: var(--color-black);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+}

@@ -1,0 +1,15 @@
+{% if preorder %}
+    {% set isCompact = compact|default(false) %}
+    <p {{ cs('mino-preorder-notice', isCompact ? 'mino-preorder-notice--compact', (not preorder.isOpen or preorder.isSoldOut) ? 'mino-preorder-notice--closed', class|default('')) }}>
+        {% if not preorder.isOpen %}
+            {{ __('Voorbestellen is gesloten', 'minomarkt') }}
+        {% elseif preorder.isSoldOut %}
+            {{ __('Volgeboekt voor %s', 'minomarkt')|format(preorder.pickupLabel|e) }}
+        {% else %}
+            {{ __('Voorbestelling · afhalen op %s', 'minomarkt')|format(preorder.pickupLabel|e) }}
+            {% if not isCompact %}
+                <span class="mino-preorder-notice__deadline">{{ __('Bestellen kan tot %s', 'minomarkt')|format(preorder.orderUntilLabel|e) }}</span>
+            {% endif %}
+        {% endif %}
+    </p>
+{% endif %}

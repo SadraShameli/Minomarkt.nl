@@ -1,0 +1,38 @@
+{
+  "productId": 1465,
+  "name": "Kipdöner box",
+  "menuOrder": 57,
+  "file": "1465-doner-box.png",
+  "recipeFingerprint": "6fc9be62f964cf68ce34fff670bdeb74f6d7909826e6a0b81ab81256cc95f351",
+  "effectiveRecipeFingerprint": "7726cbf841de231bc20b4d508e8e898fd425082c06e18f707dc2da106d746523",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "fce8262273261a9891d39141d5e408aeb526679a34c649743faf7f9ad9d2ab9f",
+  "fileSizeBytes": 2107550,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-6c3eebaf-01fb-4219-9837-cae00303d814.png",
+  "byteIdenticalToGeneratedSource": true,
+  "revision": 2,
+  "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt Kipdoner box photo. Remove ONLY the small red TOMATO CHUNK and pale RAW ONION STRIPS accidentally remaining INSIDE THE HOT WHITE PAPER CUP, near the upper-right-middle of the chicken meat. Replace those tiny salad remnants inside the cup with naturally matching cooked shaved chicken doner meat. The hot cup must contain ONLY golden thick-cut fries and cooked chicken doner, NO tomato, onion, cucumber, lettuce, cheese or sauce. Preserve ALL the chicken meat, fries, food quantity, cup design, cup flaps and placement, and the complete separate clear salad container at front-left. The salad container must retain ALL of its lettuce, cucumber, red tomato and raw onion unchanged. Do not remove salad from that separate tub. Preserve the exact ivory plate, warm off-white stone background, frame, angle, lighting, colour, shadows, texture and 1254 x 1254 canvas. Only remove the two salad remnants inside the cup. No additional changes, props, text, logo or watermark.",
+  "referenceImages": [
+    "versions/salad-separated-v2-draft/1465-doner-box-with-salad-remnant.png"
+  ],
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Plain open white paperboard doner cup, based on current production box presentation",
+    "optionSelection": {
+      "size": "Single box, no size option",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    },
+    "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+  },
+  "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup.",
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "versions/salad-in-product-v1/1465-doner-box.png",
+      "sha256": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88"
+    }
+  ],
+  "visualInspection": "Hot paper cup contains only fries and chicken doner; no salad remnants, sauce or cheese. All lettuce, cucumber, tomato and raw onion in separate clear front-left container. Style, frame and plate preserved."
+}

@@ -1,0 +1,62 @@
+<section {{ cs('mino-hero-header-compact', block_layout(blockLayout)) }}>
+    <div class="mino-hero-header-compact__media-wrapper{{ fields.color_bg ? ' mino-hero-header-compact__media-wrapper--bg-' ~ fields.color_bg }} mino-hero-header-compact__media-wrapper--overlay-{{ fields.overlay_type ?? 'default' }}"
+        {% if fields.overlay_type == 'custom' and fields.overlay_color %}
+            style="--overlay-color: {{ fields.overlay_color }};"
+        {% endif %}
+    >
+        {% if fields.media_type %}
+            {% if fields.video_desktop %}
+                <video class="mino-hero-header-compact__video"
+                       playsinline autoplay loop muted preload
+                >
+                    {% if fields.video_mobile %}
+                        <source media="(max-width:767px)" src="{{ fields.video_mobile.url }}" type="video/mp4">
+                    {% endif %}
+
+                    <source src="{{ fields.video_desktop.url }}" type="video/mp4">
+                </video>
+            {% endif %}
+        {% else %}
+            {% if fields.image_desktop and fields.image_desktop.id %}
+                {% set imageDesktopObj = get_image(fields.image_desktop.id) %}
+                {% if imageDesktopObj %}
+                    <picture>
+                        {% if fields.image_mobile %}
+                            {% set imageMobileObj = get_image(fields.image_mobile) %}
+                            {% if imageMobileObj %}
+                                <source media="(max-width:767px)" srcset="{{ imageMobileObj.srcset }}">
+                            {% endif %}
+                        {% endif %}
+
+                        <img class="mino-hero-header-compact__image no-lazy"
+                             loading="eager"
+                             fetchpriority="high"
+                             decoding="async"
+                             src="{{ imageDesktopObj.src }}"
+                             alt="{{ imageDesktopObj.alt ?: imageDesktopObj.title }}"
+                             title="{{ imageDesktopObj.title }}"
+                             {{ get_image_focal(fields.image_desktop) }}
+                        />
+                    </picture>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="mino-hero-header-compact__content-wrapper">
+        {% if fields.title %}
+            <h1 class="mino-hero-header-compact__title">
+                {{ fields.title|e }}
+            </h1>
+        {% endif %}
+        {% if showSearch %}
+            {{ include('components/search-form.twig', {
+                search: search,
+                id: fn('wp_unique_id', 'mino-hero-search-'),
+                suggestions: true,
+                filled: true,
+                class: 'mino-hero-header-compact__search',
+            }, with_context: false) }}
+        {% endif %}
+    </div>
+</section>

@@ -1,0 +1,55 @@
+.mino-area-facts {
+    &__title {
+        @extend %overview-title;
+
+        margin-bottom: 24px;
+
+        @include media-breakpoint-up(lg) {
+            margin-bottom: 32px;
+        }
+    }
+
+    &__list {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+    }
+
+    &__item {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-xl);
+        padding: 20px;
+    }
+
+    &__label {
+        color: var(--color-dark-450);
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 140%;
+        margin-bottom: 6px;
+    }
+
+    &__value {
+        color: var(--color-dark-500);
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+        line-height: 110%;
+        margin: 0;
+    }
+
+    &__text {
+        color: var(--color-dark-450);
+        font-size: 18px;
+        line-height: 160%;
+    }
+
+    &__paragraph {
+        margin-bottom: 16px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+}

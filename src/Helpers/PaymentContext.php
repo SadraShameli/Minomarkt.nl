@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Helpers;
+
+final class PaymentContext
+{
+    /**
+     * @return array{
+     *     needsPayment: bool,
+     *     gateways: array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, hasFields: bool, fieldsHtml: string}>,
+     *     termsHtml: string,
+     *     afterPaymentHtml: string,
+     *     beforeSubmitHtml: string,
+     *     afterSubmitHtml: string,
+     *     orderButtonText: string,
+     *     nonceField: string,
+     *     emptyMessage: string
+     * }
+     */
+    public static function build(string $orderButtonText = ''): array
+    {
+        if ($orderButtonText === '') {
+            $orderButtonText = (string) apply_filters(
+                'woocommerce_order_button_text',
+                __('Plaats bestelling', 'minomarkt'),
+            );
+        }
+
+        $cart = function_exists('WC') ? WC()->cart : null;
+        $needsPayment = $cart instanceof \WC_Cart ? $cart->needs_payment() : true;
+
+        $gateways = [];
+        $paymentGatewaysObj = function_exists('WC') ? WC()->payment_gateways() : null;
+        if ($needsPayment && $paymentGatewaysObj instanceof \WC_Payment_Gateways) {
+            $gateways = self::gatewayViews($paymentGatewaysObj->get_available_payment_gateways());
+        }
+
+        ob_start();
+        wc_get_template('checkout/terms.php');
+        $termsHtml = (string) ob_get_clean();
+
+        ob_start();
+        do_action('woocommerce_review_order_after_payment');
+        $afterPaymentHtml = (string) ob_get_clean();
+
+        ob_start();
+        do_action('woocommerce_review_order_before_submit');
+        $beforeSubmitHtml = (string) ob_get_clean();
+
+        ob_start();
+        do_action('woocommerce_review_order_after_submit');
+        $afterSubmitHtml = (string) ob_get_clean();
+
+        $nonceField = (string) wp_nonce_field(
+            'woocommerce-process_checkout',
+            'woocommerce-process-checkout-nonce',
+            true,
+            false,
+        );
+
+        return [
+            'needsPayment' => $needsPayment,
+            'gateways' => $gateways,
+            'termsHtml' => $termsHtml,
+            'afterPaymentHtml' => $afterPaymentHtml,
+            'beforeSubmitHtml' => $beforeSubmitHtml,
+            'afterSubmitHtml' => $afterSubmitHtml,
+            'orderButtonText' => $orderButtonText,
+            'nonceField' => $nonceField,
+            'emptyMessage' => self::emptyMessage(),
+        ];
+    }
+
+    /**
+     * @param array<string, \WC_Payment_Gateway> $gateways
+     * @return array{
+     *     needsPayment: bool,
+     *     gateways: array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, hasFields: bool, fieldsHtml: string}>,
+     *     termsHtml: string,
+     *     afterPaymentHtml: string,
+     *     beforeSubmitHtml: string,
+     *     afterSubmitHtml: string,
+     *     orderButtonText: string,
+     *     nonceField: string,
+     *     emptyMessage: string
+     * }
+     */
+    public static function forOrder(\WC_Order $order, array $gateways, string $buttonText): array
+    {
+        $needsPayment = $order->needs_payment();
+
+        ob_start();
+        wc_get_template('checkout/terms.php');
+        $termsHtml = (string) ob_get_clean();
+
+        ob_start();
+        do_action('woocommerce_pay_order_before_submit');
+        $beforeSubmitHtml = (string) ob_get_clean();
+
+        ob_start();
+        do_action('woocommerce_pay_order_after_submit');
+        $afterSubmitHtml = (string) ob_get_clean();
+
+        return [
+            'needsPayment' => $needsPayment,
+            'gateways' => $needsPayment ? self::gatewayViews($gateways) : [],
+            'termsHtml' => $termsHtml,
+            'afterPaymentHtml' => '',
+            'beforeSubmitHtml' => $beforeSubmitHtml,
+            'afterSubmitHtml' => $afterSubmitHtml,
+            'orderButtonText' => $buttonText,
+            'nonceField' => (string) wp_nonce_field('woocommerce-pay', 'woocommerce-pay-nonce', true, false),
+            'emptyMessage' => self::emptyMessage(),
+        ];
+    }
+
+    /**
+     * @param iterable<mixed> $gateways
+     * @return array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, hasFields: bool, fieldsHtml: string}>
+     */
+    private static function gatewayViews(iterable $gateways): array
+    {
+        $views = [];
+        foreach ($gateways as $gateway) {
+            if (!$gateway instanceof \WC_Payment_Gateway) {
+                continue;
+            }
+
+            ob_start();
+            $gateway->payment_fields();
+            $fieldsHtml = (string) ob_get_clean();
+
+            $views[] = [
+                'id' => (string) $gateway->id,
+                'title' => (string) $gateway->get_title(),
+                'iconHtml' => (string) $gateway->get_icon(),
+                'chosen' => (bool) $gateway->chosen,
+                'orderButtonText' => (string) $gateway->order_button_text,
+                'hasFields' => $gateway->has_fields() || $gateway->get_description() !== '',
+                'fieldsHtml' => $fieldsHtml,
+            ];
+        }
+
+        return $views;
+    }
+
+    private static function emptyMessage(): string
+    {
+        return __('Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw.', 'minomarkt');
+    }
+}

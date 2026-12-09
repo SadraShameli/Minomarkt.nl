@@ -1,0 +1,40 @@
+{
+  "productId": 1450,
+  "name": "Kipdöner schotel",
+  "menuOrder": 69,
+  "outputFilename": "1450-kipdoner-schotel.png",
+  "recipeFingerprint": "8fe5b99216b59280c8387ec8d524ca187f0379afdf45812b27eb9ca0db5de2c7",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "Golden-brown thin CHICKEN DONER shavings, chicken only.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "versions/1450-before-bread/1450-kipdoner-schotel.png"
+  ],
+  "prompt": "Edit this Minomarkt chicken-doner schotel photograph. Owner confirms EVERY schotel includes separate bread as well as salad,sauces and fries or rice. Add ONLY a modest portion of plain fresh TURKISH BREAD, two small pieces cut from a soft Turkish flat round loaf with pale interior and golden crust, in its own clearly separate space along the left/rear plate rim beside the chicken, never beneath the meat,fries,salad or sauce cups. Keep the bread unfilled and uncoated, no sesame,black sesame,garlic oil,cheese or garnish. Preserve the chicken doner,fries,separate salad tub,larger white garlic sauce cup,smaller red sambal cup and their proportions. Adjust only enough food spacing to fit the bread naturally and retain comfortable breathing room; preserve the same ivory plate,warm stone tabletop,camera,framing,lighting,colour and shadows. No foil tray,no new foods,text,utensils or props.1254square photorealistic photograph. Bread is a loose separate accompaniment, NOT a wrap,pizza,burger bun or bread under ingredients.",
+  "effectiveRecipeFingerprint": "3a9520b79712760256a6c5d73f7023bed6d90f5f0d8fa23e6b2616fe86ec6e99",
+  "file": "1450-kipdoner-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-bcfa9d72-0888-4b50-8d17-22f574791767.png",
+  "sha256": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2428986,
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Chicken doner with bread,fries,separate salad and correctly sized sauce pair.",
+  "referenceImageSha256": {
+    "versions/1450-before-bread/1450-kipdoner-schotel.png": "b231e46e7193250b7ec4c37aa4946631641cc6c9314cc32772a58d02ef140c60"
+  },
+  "visuallyInspected": true
+}

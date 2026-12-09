@@ -1,0 +1,14 @@
+{
+  "productId": 1528,
+  "name": "Turkse pizza kipdöner",
+  "file": "1528-turkse-pizza-doner.png",
+  "recipeFingerprint": "ca121c8475c4924507d26c015fef482f0cd2edf7f40b91bc09401a623c94c9fa",
+  "effectiveRecipeFingerprint": "c981266ccf7c2bb72596e136b4ec67894ce8b7c7c7dcbb518efdd7cd3cbce1df",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "a934d19a9e251ab5272d1bbfb2b9a9d72c754bc278a4a392a7715baf06653ba6",
+  "fileSizeBytes": 3003049,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-413eda45-ff36-409f-a8a0-70fb923a9e8a.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true
+}

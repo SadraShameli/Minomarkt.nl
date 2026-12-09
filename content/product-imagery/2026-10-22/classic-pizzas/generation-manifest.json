@@ -1,0 +1,140 @@
+{
+  "generatedAtUtc": "2026-10-22T15:09:51.819538+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T15:05:35+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "visualReferenceSha256": "3c50034a4db6e1baf1408421706f0c0390768ce508a8366c5a0efa39a9fc3c0a",
+  "newImageCount": 8,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1434,
+      "name": "Pizza Margherita",
+      "menuOrder": 12,
+      "file": "1434-pizza-margherita.png",
+      "recipeFingerprint": "31e6bc840dfe1444c425dde0c5914f41fbe205ddd3d0c8a15ba2f4cdb434370c",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "cea0367eedc34d66bf526f12a32f005d9ea12d812d0e3085c64a1292099708d0",
+      "fileSizeBytes": 2712432
+    },
+    {
+      "productId": 1532,
+      "name": "Pizza Dubbele Salami",
+      "menuOrder": 13,
+      "file": "1532-pizza-dubbele-salami.png",
+      "recipeFingerprint": "d830190e2595557d1878f3fe96495f79af41d7011e2ca35c8465efe984d03723",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c",
+      "fileSizeBytes": 2740571,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1532-pizza-dubbele-salami-v1-round-slices.png",
+          "sha256": "29927023af1fd68d55e237a9dac071d25b20ee9a3515144fb1d3b0a88eab5e95",
+          "salamiShape": "small complete round slices"
+        }
+      ],
+      "revision": 2,
+      "updatedAtUtc": "2026-10-22T15:16:05.787303+00:00",
+      "salamiShape": "large half-circle slices, approximately twice the original round slice width",
+      "preparationSource": "User correction and approved visual standard for all salami."
+    },
+    {
+      "productId": 1410,
+      "name": "Pizza Dubbele Pepperoni",
+      "menuOrder": 14,
+      "file": "1410-pizza-dubbele-pepperoni.png",
+      "recipeFingerprint": "8ef2b4054d1cbab31d2f134845163d0d9103f09bb37fbc7dfc56032c1888d8aa",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b0fffc42dd853fb5e90837211c49fde41fdded913a0b8719cf815d9a5b72b6b1",
+      "fileSizeBytes": 2833107
+    },
+    {
+      "productId": 1395,
+      "name": "Pizza Hawaï",
+      "menuOrder": 15,
+      "file": "1395-pizza-hawai.png",
+      "recipeFingerprint": "44594c65d5edb64284e1a83ec8178cba2e788ad13034a94a0080be9c878c62ba",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "af133be59eeebf570a26b5ae450f6c015385c53704fb21a036bc7444f13d7419",
+      "fileSizeBytes": 2667120
+    },
+    {
+      "productId": 1405,
+      "name": "Pizza Towering Inferno",
+      "menuOrder": 16,
+      "file": "1405-pizza-towering-inferno.png",
+      "recipeFingerprint": "74646ecf315f1967e7aba7e6fd8c30b2395fdeb5feb1ed51b61b6e88fd071869",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a05ced2164def3c7a925ffe20f74ed476316cb0e7c27e86600a7a66fbebb6d60",
+      "fileSizeBytes": 2804269
+    },
+    {
+      "productId": 1519,
+      "name": "Pizza Easy Cheese",
+      "menuOrder": 17,
+      "file": "1519-pizza-easy-cheese.png",
+      "recipeFingerprint": "536a1023d26232d8152e4c833526923149017cb1aef665c654e3f06049a2dec2",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "9debfe59b6af751d301e5b05ad890470228b276969791b10faf1a3f2f5db6b70",
+      "fileSizeBytes": 2845459
+    },
+    {
+      "productId": 1538,
+      "name": "Pizza Carbonara America",
+      "menuOrder": 18,
+      "file": "1538-pizza-carbonara-america.png",
+      "recipeFingerprint": "07c7e69cd656399aa1bacbb960700844780b795298575a9a117e313686067bf8",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b5b69ae66a8011b73297673d743d21a6f774d54d85f75f09b7474c13d25ee630",
+      "fileSizeBytes": 2658779,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1538-pizza-carbonara-america-v1-round-salami.png",
+          "sha256": "268e9bdde7a27e013b3c0a3aa34930b43f51a32df1c1db4184bc6831fcb9d945",
+          "salamiShape": "complete round slices"
+        }
+      ],
+      "revision": 2,
+      "updatedAtUtc": "2026-10-22T15:23:53.561458+00:00",
+      "salamiShape": "large half-circle slices matching the approved universal salami reference",
+      "preparationSource": "User-approved rule for every salami product image."
+    },
+    {
+      "productId": 1510,
+      "name": "Pizza American",
+      "menuOrder": 19,
+      "file": "1510-pizza-american.png",
+      "recipeFingerprint": "12dcae742ef07675b7eff4b88b64fb69d07af2efa9f38c84ab4e789e3685927a",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7a389d654fb602ed0a0b87ff193a3fa83b7048818caa83d99fcdf50d72f717f4",
+      "fileSizeBytes": 2766591,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1510-pizza-american-v1-round-salami.png",
+          "sha256": "3426f71e32bf368d192e1d67d9072f163600dfe0af3d949928f72bbffa87b037",
+          "salamiShape": "complete round slices"
+        }
+      ],
+      "revision": 2,
+      "updatedAtUtc": "2026-10-22T15:23:53.561458+00:00",
+      "salamiShape": "large half-circle slices matching the approved universal salami reference",
+      "preparationSource": "User-approved rule for every salami product image."
+    }
+  ],
+  "updatedAtUtc": "2026-10-22T15:23:53.561458+00:00",
+  "revisionImageCount": 3
+}

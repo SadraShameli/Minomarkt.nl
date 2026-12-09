@@ -1,0 +1,9 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ intro }}</p>
+    <p>
+        <a href="{{ url }}" style="display: inline-block; background-color: #c3764e; color: #ffffff; padding: 14px 22px; border-radius: 999px; text-decoration: none; font-weight: 600;">{{ __('Inloggen', 'minomarkt') }}</a>
+    </p>
+    <p style="font-size: 13px; color: #7a7a7a;">{{ expiry_notice }}</p>
+    {% endblock %}
+{% endembed %}

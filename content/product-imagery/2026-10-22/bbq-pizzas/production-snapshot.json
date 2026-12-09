@@ -1,0 +1,205 @@
+{
+    "site": "https://minomarkt.nl/",
+    "fetchedAtUtc": "2026-10-22T15:35:53+00:00",
+    "category": {
+        "id": 242,
+        "name": "Barbecue pizza's",
+        "slug": "barbecue-pizza-s"
+    },
+    "products": [
+        {
+            "id": 1422,
+            "name": "Pizza Barbecue Lover",
+            "slug": "pizza-barbecue-lover",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 36,
+            "modifiedUtc": "2026-10-22T16:03:22+00:00",
+            "description": "Barbecuesaus, rundergehakt, kalfsbacon, kipfilet, cheddar en mozzarella.",
+            "shortDescription": "Barbecuesaus, rundergehakt, kalfsbacon, kipfilet, cheddar en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 141,
+                    "name": "Barbecuesaus",
+                    "slug": "barbecuesaus"
+                },
+                {
+                    "id": 236,
+                    "name": "Kalfsbacon",
+                    "slug": "kalfsbacon"
+                },
+                {
+                    "id": 58,
+                    "name": "Kipfilet",
+                    "slug": "kipfilet"
+                },
+                {
+                    "id": 235,
+                    "name": "Rundergehakt",
+                    "slug": "rundergehakt"
+                },
+                {
+                    "id": 99,
+                    "name": "Cheddar",
+                    "slug": "cheddar"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "532",
+            "price": "15",
+            "recipeFingerprint": "dd3606dbed6d44895fd3381c7150d29cf4ff7014ebdb7fbe3e05030ee96cd152"
+        },
+        {
+            "id": 1726,
+            "name": "Pizza Barbecue Beef",
+            "slug": "pizza-barbecue-beef",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 37,
+            "modifiedUtc": "2026-10-22T16:03:22+00:00",
+            "description": "Barbecuesaus, rundergehakt, rosbief, paprika, ui, champignons, cheddar en mozzarella.",
+            "shortDescription": "Barbecuesaus, rundergehakt, rosbief, paprika, ui, champignons, cheddar en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 141,
+                    "name": "Barbecuesaus",
+                    "slug": "barbecuesaus"
+                },
+                {
+                    "id": 147,
+                    "name": "Rosbief",
+                    "slug": "rosbief"
+                },
+                {
+                    "id": 235,
+                    "name": "Rundergehakt",
+                    "slug": "rundergehakt"
+                },
+                {
+                    "id": 51,
+                    "name": "Champignons",
+                    "slug": "champignons"
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 99,
+                    "name": "Cheddar",
+                    "slug": "cheddar"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "537",
+            "price": "15",
+            "recipeFingerprint": "1221574b7cbfa938602bb37442dec242b3edb4d588f39f1c5dfe791bee172079"
+        },
+        {
+            "id": 1489,
+            "name": "Pizza Barbecue Chicken",
+            "slug": "pizza-barbecue-chicken",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 38,
+            "modifiedUtc": "2026-10-22T16:03:23+00:00",
+            "description": "Barbecuesaus, kipgyros, kipfilet, ui, paprika, maïs en mozzarella.",
+            "shortDescription": "Barbecuesaus, kipgyros, kipfilet, ui, paprika, maïs en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 141,
+                    "name": "Barbecuesaus",
+                    "slug": "barbecuesaus"
+                },
+                {
+                    "id": 58,
+                    "name": "Kipfilet",
+                    "slug": "kipfilet"
+                },
+                {
+                    "id": 237,
+                    "name": "Kipgyros",
+                    "slug": "kipgyros"
+                },
+                {
+                    "id": 94,
+                    "name": "Maïs",
+                    "slug": "mais"
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "539",
+            "price": "14",
+            "recipeFingerprint": "824e8289e0dddbe3cf1b228f6358381a5f7048705b2e193f9c2f81b736d26f29"
+        },
+        {
+            "id": 1727,
+            "name": "Pizza Barbecue American",
+            "slug": "pizza-barbecue-american",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 39,
+            "modifiedUtc": "2026-10-22T16:03:24+00:00",
+            "description": "Barbecuesaus, pepperoni, salami, kalfsbacon en mozzarella.",
+            "shortDescription": "Barbecuesaus, pepperoni, salami, kalfsbacon en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 141,
+                    "name": "Barbecuesaus",
+                    "slug": "barbecuesaus"
+                },
+                {
+                    "id": 236,
+                    "name": "Kalfsbacon",
+                    "slug": "kalfsbacon"
+                },
+                {
+                    "id": 63,
+                    "name": "Pepperoni",
+                    "slug": "pepperoni"
+                },
+                {
+                    "id": 66,
+                    "name": "Salami",
+                    "slug": "salami"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "536",
+            "price": "13",
+            "recipeFingerprint": "4ee0a732d5c6f8772f4455e9d753339a74848c5a0da643760afc77887bba1154"
+        }
+    ]
+}

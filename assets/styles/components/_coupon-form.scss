@@ -1,0 +1,91 @@
+.mino-coupon {
+    margin-bottom: 16px;
+
+    &__applied {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0 0 10px;
+    }
+
+    &__tag {
+        align-items: center;
+        background: var(--color-primary-50);
+        border-radius: var(--radius-pill);
+        display: flex;
+        gap: 6px;
+        padding: 6px 8px 6px 14px;
+        width: fit-content;
+    }
+
+    &__tag-code {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    &__tag-discount {
+        color: var(--color-primary-700);
+        font-size: 13px;
+        font-weight: 600;
+        margin-left: auto;
+
+        // stylelint-disable-next-line selector-class-pattern
+        .woocommerce-Price-amount,
+        bdi {
+            font-size: inherit;
+            font-weight: inherit;
+        }
+    }
+
+    &__tag-remove {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        color: var(--color-black);
+        cursor: pointer;
+        display: inline-flex;
+        font-size: 16px;
+        height: 24px;
+        justify-content: center;
+        line-height: 1;
+        padding: 0;
+        width: 24px;
+
+        @include media-breakpoint-down(lg) {
+            min-height: $touch-target-size;
+            min-width: $touch-target-size;
+        }
+    }
+
+    &__input-row {
+        display: flex;
+        gap: 8px;
+    }
+
+    &__input {
+        @extend %form-input;
+
+        background: var(--color-primary-50);
+        flex: 1;
+        min-width: 0;
+        padding: $form-control-compact-padding;
+
+        &::placeholder {
+            color: var(--color-muted-ink);
+        }
+
+        &.is-error {
+            border-color: var(--color-primary-700);
+        }
+    }
+
+    &__error {
+        color: var(--color-primary-900);
+        font-size: 12px;
+        font-weight: 500;
+        margin: 8px 0 0;
+    }
+}

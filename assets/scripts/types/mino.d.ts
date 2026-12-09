@@ -1,0 +1,58 @@
+export interface MinoCurrency {
+    code: string;
+    symbol: string;
+    position: string;
+    decimals: number;
+    decimalSep: string;
+    thousandSep: string;
+}
+
+export interface MinoCartSummary {
+    count: number;
+    totalHtml: string;
+}
+
+export interface MinoNonces {
+    mino: string;
+    wcStore: string;
+}
+
+export interface MinoI18n {
+    addToCart: string;
+    added: string;
+    remove: string;
+    cartUpdated: string;
+    error: string;
+    loading: string;
+    outOfStock: string;
+    lowStock: string;
+    inStock: string;
+    searchPlaceholder: string;
+    searchNoResults: string;
+    wishlistAdded: string;
+    wishlistRemoved: string;
+}
+
+export interface MinoData {
+    ajaxUrl: string;
+    restRoot: string;
+    nonces: MinoNonces;
+    locale: string;
+    currency: MinoCurrency;
+    isShoppingEnabled: boolean;
+    cart: MinoCartSummary;
+    wishlistIds: number[];
+    recentlyViewedIds: number[];
+    userAllergenIds: number[];
+    allergenNames: Record<string, string>;
+    i18n: MinoI18n;
+}
+
+declare global {
+    interface Window {
+        MinoData: MinoData;
+        dataLayer?: Array<Record<string, unknown>>;
+    }
+}
+
+export {};

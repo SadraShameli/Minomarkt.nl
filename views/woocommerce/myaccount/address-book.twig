@@ -1,0 +1,218 @@
+{% extends 'components/account/section.twig' %}
+
+{% block headerAction %}
+    {% if isAdding or editingId %}
+        {{ include('components/button.twig', {
+            tag: 'a',
+            title: __('Terug naar adressen', 'minomarkt'),
+            url: sectionUrl,
+            type: 'link',
+            iconBefore: 'arrow-left',
+            animate: true,
+        }) }}
+    {% else %}
+        {{ include('components/button.twig', {
+            tag: 'a',
+            title: __('Nieuw adres', 'minomarkt'),
+            url: sectionUrl|trim('/') ~ '?add=1',
+            size: 'sm',
+            type: 'primary',
+            iconAfter: 'plus',
+        }) }}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+{% set editing = null %}
+{% if editingId %}
+    {% for address in addresses %}
+        {% if address.id == editingId %}
+            {% set editing = address %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="mino-account-address">
+    {% if isAdding or editing %}
+        <form method="post" action="{{ formAction }}" class="mino-account-address__form-form">
+            <input type="hidden" name="action" value="{{ saveAction }}">
+            {{ fn('wp_nonce_field', saveAction)|raw }}
+            <input type="hidden" name="address_id" value="{{ editing.id|default('') }}">
+
+            <div class="mino-account-address__form-grid">
+                <label class="mino-account-address__form-field mino-account-address__form-field--wide">
+                    <span class="mino-account-address__form-label">{{ __('Label (bijv. Thuis, Werk)', 'minomarkt') }}</span>
+                    <input type="text" name="label" value="{{ editing.label|default('') }}">
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Voornaam', 'minomarkt') }}</span>
+                    <input type="text" name="first_name" value="{{ editing.first_name|default('') }}" autocomplete="given-name">
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Achternaam', 'minomarkt') }}</span>
+                    <input type="text" name="last_name" value="{{ editing.last_name|default('') }}" autocomplete="family-name">
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Telefoon', 'minomarkt') }}</span>
+                    <input type="tel" name="phone" value="{{ editing.phone|default('') }}" autocomplete="tel">
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Bedrijf', 'minomarkt') }}</span>
+                    <input type="text" name="company" value="{{ editing.company|default('') }}" autocomplete="organization">
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Straat', 'minomarkt') }}
+                        *</span>
+                    <input type="text" name="address_1" value="{{ editing.address_1|default('') }}" autocomplete="address-line1" required>
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Huisnummer en toevoeging', 'minomarkt') }}
+                        *</span>
+                    <input type="text" name="address_2" value="{{ editing.address_2|default('') }}" autocomplete="address-line2" required>
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Postcode', 'minomarkt') }}
+                        *</span>
+                    <input type="text" name="postcode" value="{{ editing.postcode|default('') }}" autocomplete="postal-code" pattern="[0-9]{4}\s?[A-Za-z]{2}" required>
+                </label>
+
+                <label class="mino-account-address__form-field">
+                    <span class="mino-account-address__form-label">{{ __('Plaats', 'minomarkt') }}
+                        *</span>
+                    <input type="text" name="city" value="{{ editing.city|default('') }}" autocomplete="address-level2" required>
+                </label>
+
+                {{ include('components/checkbox.twig', {
+                    class: 'mino-account-address__form-check',
+                    name: 'is_default',
+                    checked: editing.is_default|default(false),
+                    label: __('Gebruik als standaardadres', 'minomarkt'),
+                }, false) }}
+            </div>
+
+            <div class="mino-account-address__form-actions">
+                {{ include('components/button.twig', {
+                    tag: 'a',
+                    title: __('Annuleren', 'minomarkt'),
+                    url: sectionUrl,
+                    type: 'secondary',
+                }) }}
+                <button type="submit" class="btn btn--primary">
+                    {% if editing %}
+                        {{ __('Wijzigingen opslaan', 'minomarkt') }}
+                    {% else %}
+                        {{ __('Adres opslaan', 'minomarkt') }}
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    {% else %}
+        {% if addresses|length == 0 %}
+            {{ include('components/account/message.twig', {
+                title: __('Nog geen adressen', 'minomarkt'),
+            }) }}
+        {% else %}
+            <ul class="mino-account-address__list list-unstyled">
+                {% for address in addresses %}
+                    {% set addressName = address.label ?: (address.first_name ~ ' ' ~ address.last_name)|trim %}
+                    <li class="mino-account-address__card{% if address.is_default %} is-default{% endif %}">
+                        <div class="mino-account-address__card-head">
+                            <strong class="mino-account-address__card-label">
+                                {{ addressName }}
+                            </strong>
+                            {% if address.is_default %}
+                                <span class="mino-account-address__card-badge">{{ __('Standaard', 'minomarkt') }}</span>
+                            {% endif %}
+                        </div>
+
+                        <address class="mino-account-address__card-body">
+                            {% if address.first_name or address.last_name %}
+                                <span>
+                                    <strong>{{ __('Naam:', 'minomarkt') }}</strong>
+                                    {{ address.first_name }}
+                                    {{ address.last_name }}
+                                </span>
+                            {% endif %}
+                            {% if address.company %}
+                                <span>
+                                    <strong>{{ __('Bedrijf:', 'minomarkt') }}</strong>
+                                    {{ address.company }}
+                                </span>
+                            {% endif %}
+                            {% if address.address_1 or address.address_2 %}
+                                <span>
+                                    <strong>{{ __('Adres:', 'minomarkt') }}</strong>
+                                    {{ address.address_1 }}
+                                    {{ address.address_2 }}
+                                </span>
+                            {% endif %}
+                            {% if address.postcode or address.city %}
+                                <span>
+                                    <strong>{{ __('Postcode/Plaats:', 'minomarkt') }}</strong>
+                                    {{ address.postcode }}
+                                    {{ address.city }}
+                                </span>
+                            {% endif %}
+                            {% if address.phone %}
+                                <span>
+                                    <strong>{{ __('Telefoon:', 'minomarkt') }}</strong>
+                                    {{ address.phone }}
+                                </span>
+                            {% endif %}
+                        </address>
+
+                        <div class="mino-account-address__card-actions">
+                            {{ include('components/button.twig', {
+                                tag: 'a',
+                                title: __('Bewerken', 'minomarkt'),
+                                url: sectionUrl|trim('/') ~ '?edit=' ~ address.id,
+                                type: 'primary',
+                                size: 'sm',
+                                extra: 'aria-label="' ~ __('Bewerk adres: %s', 'minomarkt')|format(addressName)|e('html_attr') ~ '"',
+                            }) }}
+
+                            {% if not address.is_default %}
+                                <form method="post" action="{{ formAction }}" class="mino-account-address__card-inline-form">
+                                    <input type="hidden" name="action" value="{{ defaultAction }}">
+                                    {{ fn('wp_nonce_field', defaultAction)|raw }}
+                                    <input type="hidden" name="address_id" value="{{ address.id }}">
+                                    {{ include('components/button.twig', {
+                                        tag: 'button',
+                                        title: __('Maak standaard', 'minomarkt'),
+                                        type: 'secondary',
+                                        size: 'sm',
+                                        button_type: 'submit',
+                                        extra: 'aria-label="' ~ __('Maak %s het standaardadres', 'minomarkt')|format(addressName)|e('html_attr') ~ '"',
+                                    }) }}
+                                </form>
+                            {% endif %}
+
+                            <form method="post" action="{{ formAction }}" class="mino-account-address__card-inline-form" data-mino-confirm="{{ __('Adres verwijderen?', 'minomarkt') }}">
+                                <input type="hidden" name="action" value="{{ deleteAction }}">
+                                {{ fn('wp_nonce_field', deleteAction)|raw }}
+                                <input type="hidden" name="address_id" value="{{ address.id }}">
+                                {{ include('components/button.twig', {
+                                    tag: 'button',
+                                    button_type: 'submit',
+                                    iconBefore: 'trash',
+                                    type: 'ghost',
+                                    size: 'sm',
+                                    class: 'mino-account-address__card-delete',
+                                    extra: 'aria-label="' ~ __('Verwijder adres: %s', 'minomarkt')|format(addressName)|e('html_attr') ~ '"',
+                                }) }}
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

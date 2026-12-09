@@ -1,0 +1,8 @@
+<div class="mino-slider-navigation">
+    <button type="button" {{ cs('mino-slider-navigation__button', 'js-swiper-button-prev') }} aria-label="{{ (previousLabel ?? __('Vorige slide', 'minomarkt'))|e('html_attr') }}">
+        {{ fetch_svg('arrow-left-circle') }}
+    </button>
+    <button type="button" {{ cs('mino-slider-navigation__button', 'js-swiper-button-next') }} aria-label="{{ (nextLabel ?? __('Volgende slide', 'minomarkt'))|e('html_attr') }}">
+        {{ fetch_svg('arrow-right-circle') }}
+    </button>
+</div>

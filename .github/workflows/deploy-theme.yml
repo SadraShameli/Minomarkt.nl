@@ -1,0 +1,178 @@
+name: Deploy Hostinger
+
+on:
+    workflow_dispatch:
+    push:
+        tags:
+            - '*'
+
+concurrency:
+    group: deploy-theme-production
+    cancel-in-progress: false
+
+jobs:
+    build-and-deploy:
+        runs-on: ubuntu-latest
+
+        env:
+            SSH_HOST: ${{ secrets.SSH_HOST }}
+            SSH_USER: ${{ secrets.SSH_USER }}
+            SSH_PORT: ${{ secrets.SSH_PORT }}
+            SSH_DOMAIN: ${{ secrets.SSH_DOMAIN }}
+            DEPLOY_HANDOFF: ${{ vars.HOSTINGER_DEPLOY_HANDOFF }}
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7.0.0
+              with:
+                  fetch-depth: 0
+
+            - name: Require the tag to be on release
+              if: github.ref_type == 'tag'
+              run: git merge-base --is-ancestor "$GITHUB_SHA" origin/release
+
+            - name: Find previous release tag
+              id: previous
+              if: github.ref_type == 'tag'
+              run: |
+                  previous_tag=$(git describe --tags --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
+                  if [ -n "$previous_tag" ]; then
+                      printf 'sha=%s\n' "$(git rev-list -n 1 "$previous_tag")" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Detect plugin changes
+              uses: dorny/paths-filter@v4.0.1
+              id: changes
+              with:
+                  base: ${{ steps.previous.outputs.sha }}
+                  filters: |
+                      plugins:
+                          - '.wordpress/plugins/**'
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v2.2.0
+              with:
+                  bun-version: '1.4.4'
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@2.37.2
+              with:
+                  php-version: '8.5.12'
+                  extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, dom, filter, json, gd, zlib
+                  tools: composer:v2
+
+            - name: Install PHP dependencies
+              run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+            - name: Install Bun dependencies
+              run: bun install --frozen-lockfile
+
+            - name: Build theme assets
+              run: bun run build
+
+            - name: Setup SSH key
+              uses: shimataro/ssh-key-action@v2.8.1
+              with:
+                  key: ${{ secrets.SSH_PRIVATE_KEY }}
+                  name: id_rsa
+                  known_hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+                  if_key_exists: replace
+
+            - name: Enable maintenance
+              run: |
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode activate || php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode is-active"
+                  printf '%s\n' "$GITHUB_SHA" > .release-revision
+
+            - name: Deploy theme to server
+              uses: nick-fields/retry@v4.0.0
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT }}
+                  SSH_DOMAIN: ${{ secrets.SSH_DOMAIN }}
+              with:
+                  timeout_minutes: 5
+                  max_attempts: 3
+                  retry_wait_seconds: 60
+                  command: |
+                      echo "Deploying theme to production"
+                      rsync -avz --delay-updates --delete-after \
+                        --exclude=".git" \
+                        --exclude="node_modules" \
+                        --exclude=".wordpress" \
+                        --exclude="/logs/" \
+                        --filter="H /.github/" \
+                        --filter="H /.husky/" \
+                        --filter="H /.vscode/" \
+                        --filter="H /.env.example" \
+                        --filter="H /.gitignore" \
+                        --filter="H /.npmrc" \
+                        --filter="H /.php-cs-fixer.php" \
+                        --filter="H /.stylelintrc.js" \
+                        --filter="H /CLAUDE.md" \
+                        --filter="H /docker/" \
+                        --filter="H /Makefile" \
+                        --filter="H /bun.lockb" \
+                        --filter="H /composer.json" \
+                        --filter="H /composer.lock" \
+                        --filter="H /docs/" \
+                        --filter="H /env.d.ts" \
+                        --filter="H /eslint.config.js" \
+                        --filter="H /package.json" \
+                        --filter="H /phpstan.neon" \
+                        --filter="H /prettier.config.js" \
+                        --filter="H /tsconfig.json" \
+                        --filter="H /vite.config.ts" \
+                        -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \
+                        ./ \
+                        $SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/
+
+            - name: Deploy plugins to server
+              if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.plugins == 'true'
+              uses: nick-fields/retry@v4.0.0
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT }}
+                  SSH_DOMAIN: ${{ secrets.SSH_DOMAIN }}
+              with:
+                  timeout_minutes: 5
+                  max_attempts: 3
+                  retry_wait_seconds: 60
+                  command: |
+                      echo "Deploying plugins to production"
+                      rsync -avz --delay-updates --delete-after \
+                        -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \
+                        .wordpress/plugins/ \
+                        $SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/plugins/
+
+            - name: Deploy must-use plugins to server
+              uses: nick-fields/retry@v4.0.0
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT }}
+                  SSH_DOMAIN: ${{ secrets.SSH_DOMAIN }}
+              with:
+                  timeout_minutes: 5
+                  max_attempts: 3
+                  retry_wait_seconds: 60
+                  command: |
+                      echo "Deploying must-use plugins to production"
+                      rsync -avz \
+                        --exclude="/object-cache-pro/" \
+                        --exclude="/object-cache-pro.php" \
+                        -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \
+                        .wordpress/mu-plugins/ \
+                        $SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/mu-plugins/
+
+            - name: Verify and finalize deployment
+              run: |
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-finalize.php '$DEPLOY_HANDOFF'"
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode deactivate || ! php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode is-active"
+                  curl --fail --silent --show-error --retry 3 --retry-delay 3 "https://$SSH_DOMAIN/" --output /dev/null
+
+            - name: Preload guest catalog pages
+              timeout-minutes: 10
+              run: |
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-warm-catalog.php"

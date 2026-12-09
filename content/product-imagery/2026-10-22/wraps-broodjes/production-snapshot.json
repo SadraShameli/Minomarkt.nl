@@ -1,0 +1,824 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "category": {
+    "id": 197,
+    "name": "Wraps en broodjes",
+    "slug": "wraps-en-broodjes"
+  },
+  "products": [
+    {
+      "id": 1442,
+      "name": "Kipdöner",
+      "slug": "kipdoner",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 62,
+      "modifiedAt": "2026-10-21T18:19:17+00:00",
+      "description": "Sappige kipdöner van de spit met knapperige salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Licht, sappig en boordevol smaak.",
+      "shortDescription": "Malse kipdöner met knapperige salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner",
+          "description": "",
+          "parent": 95
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "549",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Broodje-Kipdoner.png",
+      "galleryImageIds": [],
+      "price": "9.00",
+      "recipeFingerprint": "8a5e2b346cb2496d456edfa6061254cd3d48b5066bb8831c6f3db7e914eb6c17"
+    },
+    {
+      "id": 1500,
+      "name": "Kalfsdöner",
+      "slug": "kalfsdoner",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 63,
+      "modifiedAt": "2026-10-22T14:42:24+00:00",
+      "description": "Malse, geroosterde kalfsdöner met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een echte aanrader van onze grill.",
+      "shortDescription": "Geroosterde kalfsdöner met friszure salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner",
+          "description": "",
+          "parent": 95
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "546",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Broodje-Kalfsdoner.png",
+      "galleryImageIds": [],
+      "price": "10.00",
+      "recipeFingerprint": "2b48a1c0fa019ea44fd3692643263cb48c368e95cc093b642d63764fa9129151"
+    },
+    {
+      "id": 1485,
+      "name": "Döner mix",
+      "slug": "doner-mix",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 64,
+      "modifiedAt": "2026-10-22T14:16:57+00:00",
+      "description": "Een mix van kipdöner en kalfsdöner met salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje.",
+      "shortDescription": "Kipdöner en kalfsdöner met salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner",
+          "description": "",
+          "parent": 95
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner",
+          "description": "",
+          "parent": 95
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "542",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Broodje-Mix.webp",
+      "galleryImageIds": [],
+      "price": "9.50",
+      "recipeFingerprint": "87540146a53d1ca3a8b9c92e26a2c9081cc4882c1025d53dbf22540dc6cf0cdb"
+    },
+    {
+      "id": 1426,
+      "name": "Lamsshoarma",
+      "slug": "lamsshoarma",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 65,
+      "modifiedAt": "2026-10-22T14:42:32+00:00",
+      "description": "Malse, op de spit geroosterde lamsshoarma met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een tijdloze klassieker uit onze keuken.",
+      "shortDescription": "Gekruide lamsshoarma met friszure salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 67,
+          "name": "Lamsshoarma",
+          "slug": "lamsshoarma",
+          "description": "",
+          "parent": 95
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "545",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Broodje-Shoarma.jpg",
+      "galleryImageIds": [],
+      "price": "10.50",
+      "recipeFingerprint": "288b296c90be7a072c5bdbbf575708a954ae941cfed47f01d210fc2a4bd069ca"
+    },
+    {
+      "id": 1504,
+      "name": "Wrap adana kebab",
+      "slug": "wrap-adana-kebab",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 66,
+      "modifiedAt": "2026-10-22T14:42:24+00:00",
+      "description": "Warme wrap gevuld met onze pittige adana kebab, verse salade en saus naar keuze. Boordevol smaak.",
+      "shortDescription": "Wrap met huisgemaakte adana kebab, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 157,
+          "name": "Adana kebab",
+          "slug": "adana-kebab",
+          "description": "",
+          "parent": 95
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1377,
+          "key": "extras-2",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 3,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "extra-vlees",
+              "label": "Extra vlees",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "816",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/adana-kebab.webp",
+      "galleryImageIds": [],
+      "price": "12.00",
+      "recipeFingerprint": "3efdf25efea2cb1c400c48575b36f21830f74a0bf7577fc31451c0fc2ca17163"
+    },
+    {
+      "id": 1455,
+      "name": "Falafel",
+      "slug": "falafel",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 67,
+      "modifiedAt": "2026-10-21T18:19:18+00:00",
+      "description": "Krokant gefrituurde falafel met friszure salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Onze vegetarische topper.",
+      "shortDescription": "Krokante falafel met friszure salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 150,
+          "name": "Falafel",
+          "slug": "falafel",
+          "description": "",
+          "parent": 93
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "820",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Falafel.jpg",
+      "galleryImageIds": [],
+      "price": "8.00",
+      "recipeFingerprint": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51"
+    }
+  ],
+  "combinedSourceSnapshot": "remaining-categories-refresh-2026-10-22T173212Z.json"
+}

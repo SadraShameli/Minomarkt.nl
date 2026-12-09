@@ -1,0 +1,30 @@
+{
+  "productId": 1516,
+  "name": "Red Bull 250 ml",
+  "menuOrder": 113,
+  "outputFilename": "1516-red-bull-250-ml.png",
+  "recipeFingerprint": "428094e1f77f6e272ae65d0457a7fa9f5a4bd86aeb50907aba266d884e428f79",
+  "referenceImages": [
+    "source-images/1516-red-bull-250-ml.png",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "sourceIdentityImage": "source-images/1516-red-bull-250-ml.png",
+  "sourceIdentitySha256": "4c21467218c7b0b699f3d80d25cc0ffe892b7df5e4901e451c859affa06a139b",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/red-bull-energy-drink-250ml.png",
+  "packagingIdentity": "Original blue-and-silver RED BULL ENERGY DRINK250ml slim can with red Red Bull lettering and two red bulls/yellow disc. Keep the actual original variant, not Sugarfree or another edition.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Red Bull 250 ml\nPackaging identity: Original blue-and-silver RED BULL ENERGY DRINK250ml slim can with red Red Bull lettering and two red bulls/yellow disc. Keep the actual original variant, not Sugarfree or another edition.\nCurrent Dutch description, retained as source metadata: Red Bull Energy Drink in een 250 ml blikje, ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "generationMethod": "built-in image_gen",
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "file": "1516-red-bull-250-ml.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "1022a82da597d6295e2b7b227a80172964687a6db86a0e95d28eaaa577479d49",
+  "fileSizeBytes": 2064493,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-5b0aead7-bd1f-48af-8b38-b91396bd52ff.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+  "referenceImageSha256": {
+    "source-images/1516-red-bull-250-ml.png": "4c21467218c7b0b699f3d80d25cc0ffe892b7df5e4901e451c859affa06a139b",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  }
+}

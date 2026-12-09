@@ -1,0 +1,14 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Hi %s,', 'minomarkt')|format(first_name) }}</p>
+    {% if is_unpaid %}
+        <p>{{ __('Omdat de betaling niet is gelukt, hebben we bestelling %s geannuleerd. Er is niets afgeschreven.', 'minomarkt')|format(order_number) }}</p>
+        {{ include('emails/reorder-link.twig') }}
+    {% else %}
+        <p>{{ __('Je bestelling %s is geannuleerd. Heb je vragen? Neem dan contact met ons op — we helpen je graag verder.', 'minomarkt')|format(order_number) }}</p>
+    {% endif %}
+
+    {{ order_details|raw }}
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+    {% endblock %}
+{% endembed %}

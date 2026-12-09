@@ -1,0 +1,11 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Hi %s,', 'minomarkt')|format(first_name) }}</p>
+    <p>{{ __('Goed nieuws — je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.', 'minomarkt') }}</p>
+    {{ include('emails/reorder-link.twig') }}
+
+    {{ order_details|raw }}
+    {{ customer_details|raw }}
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+    {% endblock %}
+{% endembed %}

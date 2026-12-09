@@ -1,0 +1,34 @@
+{
+  "productId": 1732,
+  "name": "Kumpir Pizza Topping",
+  "menuOrder": 61,
+  "file": "1732-kumpir-pizza-topping.png",
+  "recipeFingerprint": "987ea97ecede5c026335abc6d9abe0d36a9191bfdc6720bf9736e5d4dbd594f7",
+  "effectiveRecipeFingerprint": "5bb6ae9785dc986d04bedfebdd1ba8d0009d12193529b11c4fe1ffff0bdf0f7b",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "cd107787a124822100caa019a2cacd21275318df7983330d8d6cfa7439b90c01",
+  "fileSizeBytes": 2625369,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-758f3901-8af2-4758-bce7-48da867f85a1.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "1730-kumpir-king-doner-kebab.png",
+    "../classic-pizzas/1532-pizza-dubbele-salami.png"
+  ],
+  "selectedOption": "Geen saus",
+  "saladInterpretation": {
+    "authority": "parent interpretation using the owner's known restaurant salad mix",
+    "productionTerm": "Salade / diverse salade",
+    "productionEnumeratesComponents": false,
+    "separateKumpirConfirmationFromOwner": false,
+    "saladComponents": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+  },
+  "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed. Large half-circle salami, distinct small opaque red pepperoni rounds and veal bacon all visible."
+}

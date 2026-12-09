@@ -1,0 +1,97 @@
+@page {
+    margin: 0;
+    size: auto;
+}
+
+.mino-thermal-receipt {
+    @include mino-color-properties;
+
+    background-color: var(--color-white);
+    box-sizing: border-box;
+    color: var(--color-black);
+    font:
+        12px/1.35 'Courier New',
+        monospace;
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 4mm;
+    width: 80mm;
+
+    &__brand {
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    &__number {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 4px 0;
+        text-align: center;
+    }
+
+    &__created {
+        font-size: 11px;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+
+    &__divider {
+        border: 0;
+        border-top: 1px dashed var(--color-black);
+        margin: 6px 0;
+    }
+
+    &__row {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        margin: 2px 0;
+
+        &--total {
+            font-size: 14px;
+            font-weight: 700;
+        }
+    }
+
+    &__item {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        margin: 3px 0;
+    }
+
+    &__item-qty,
+    &__note-label {
+        font-weight: 700;
+    }
+
+    &__item-name,
+    &__item-meta,
+    &__note {
+        overflow-wrap: anywhere;
+    }
+
+    &__item-amount {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    &__item-meta {
+        font-size: 10px;
+        padding-left: 18px;
+    }
+
+    &__note-label {
+        margin-top: 2px;
+    }
+
+    &__note {
+        font-size: 11px;
+        white-space: pre-wrap;
+    }
+
+    &__test {
+        text-align: center;
+    }
+}

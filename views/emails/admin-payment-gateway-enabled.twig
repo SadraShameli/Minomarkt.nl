@@ -1,0 +1,10 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Hoi %s,', 'minomarkt')|format(username) }}</p>
+    <p>{{ __('De betaalmethode "%1$s" is zojuist ingeschakeld op deze site: %2$s', 'minomarkt')|format(gateway_title, brand_url) }}</p>
+    <p>{{ __('Heb jij deze betaalmethode niet ingeschakeld? Log dan in en overweeg om hem hier uit te schakelen:', 'minomarkt') }}</p>
+    <p><a href="{{ gateway_settings_url }}">{{ gateway_settings_url }}</a></p>
+    <p>{{ __('Deze e-mail is verstuurd naar %s', 'minomarkt')|format(admin_email) }}</p>
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+    {% endblock %}
+{% endembed %}

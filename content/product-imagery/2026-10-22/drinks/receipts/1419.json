@@ -1,0 +1,30 @@
+{
+  "productId": 1419,
+  "name": "Lipton Ice Tea Peach 330 ml",
+  "menuOrder": 107,
+  "file": "1419-lipton-ice-tea-peach-330-ml.png",
+  "recipeFingerprint": "e70f52b66b225ced440071a67a3284e412bf09e31846879a945726a2d0a38ca0",
+  "sourceIdentityImage": "source-images/1419-lipton-ice-tea-peach-330-ml.jpg",
+  "sourceIdentitySha256": "1e10fca6b72fc02bb4e2576c4eeaa4c761a4af7e813636748ec36ac95fee7834",
+  "packagingIdentity": "Yellow/orange/green LIPTON PEACH ICE TEA 330 ml can; red Lipton logo and peach/tea-leaf printed artwork. Preserve PEACH, LOW IN CALORIES and actual Niet bruisend / Non pétillant label. No invented sparkling claim.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Lipton Ice Tea Peach 330 ml\nPackaging identity: Yellow/orange/green LIPTON PEACH ICE TEA 330 ml can; red Lipton logo and peach/tea-leaf printed artwork. Preserve PEACH, LOW IN CALORIES and actual Niet bruisend / Non pétillant label. No invented sparkling claim.\nCurrent Dutch description, retained as source metadata: Verfrissende Lipton Ice Tea met perziksmaak in een 330 ml blikje. Licht bruisend en ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "referenceImages": [
+    "source-images/1419-lipton-ice-tea-peach-330-ml.jpg",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "1d1e10a2e81d3db09e4d8a1fe4fa7fcedc5b2f3b95418d3549b1ab48b56337d1",
+  "fileSizeBytes": 2010291,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c61092d9-8b97-4f24-b2da-91d9aee78f54.png",
+  "byteIdenticalToGeneratedSource": true,
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceDescriptionConflict": "Description says lightly sparkling, but current source label says Niet bruisend / Non pétillant.",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/lipton-ice-tea-peach-330ml.jpg",
+  "referenceImageSha256": {
+    "source-images/1419-lipton-ice-tea-peach-330-ml.jpg": "1e10fca6b72fc02bb4e2576c4eeaa4c761a4af7e813636748ec36ac95fee7834",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  },
+  "generationMethod": "built-in image_gen",
+  "visualInspection": "Yellow Lipton Peach can; source Peach, Low in Calories and Niet bruisend label visible. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+}

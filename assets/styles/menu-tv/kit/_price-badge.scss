@@ -1,0 +1,31 @@
+.mino-tv-price-badge {
+    align-items: center;
+    background: var(--color-primary-500);
+    border-radius: 50%;
+    box-shadow: 0 0 0 scaled(6px) var(--color-tv-surface);
+    color: var(--color-white);
+    display: flex;
+    flex-direction: column;
+    height: scaled(220px);
+    justify-content: center;
+    line-height: 1;
+    text-align: center;
+    transform: rotate(-8deg);
+    width: scaled(220px);
+
+    &__label {
+        font-size: scaled(22px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.15;
+        max-width: scaled(160px);
+        text-transform: uppercase;
+    }
+
+    &__price {
+        font-size: scaled(50px);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-top: scaled(6px);
+    }
+}

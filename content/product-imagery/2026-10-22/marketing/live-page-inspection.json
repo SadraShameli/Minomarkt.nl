@@ -1,0 +1,49 @@
+[
+  {
+    "url": "https://minomarkt.nl/",
+    "heroImages": [
+      {
+        "class": "mino-shop-hero__image",
+        "src": "https://minomarkt.nl/wp-content/uploads/2025/03/DSC01123-scaled.jpg",
+        "width": "2560",
+        "height": "1440",
+        "alt": "Winkelgevel en ingang van Mino Markt in De Mare, Alkmaar"
+      }
+    ]
+  },
+  {
+    "url": "https://minomarkt.nl/producten/",
+    "heroImages": [
+      {
+        "class": "mino-hero-header-compact__image no-lazy",
+        "src": "https://minomarkt.nl/wp-content/uploads/2026/10/exec-3eba784f-da73-4368-a612-3f0495fffa4d.png",
+        "alt": "exec-3eba784f-da73-4368-a612-3f0495fffa4d",
+        "style": "object-position: top 50% left 50%;"
+      }
+    ]
+  },
+  {
+    "url": "https://minomarkt.nl/catering/",
+    "heroImages": [
+      {
+        "class": "mino-shop-hero__image",
+        "src": "https://minomarkt.nl/wp-content/uploads/2025/03/DSC01145-scaled.jpg",
+        "width": "1440",
+        "height": "2560",
+        "alt": "Bereiding van een gerecht aan de toonbank van Mino Markt & Grill"
+      }
+    ]
+  },
+  {
+    "url": "https://minomarkt.nl/menu/",
+    "heroImages": [
+      {
+        "class": "mino-shop-hero__image",
+        "src": "https://minomarkt.nl/wp-content/uploads/2026/10/mino-markt-menu.webp",
+        "width": "1774",
+        "height": "887",
+        "alt": "Menu van Mino Markt & Grill"
+      }
+    ]
+  }
+]

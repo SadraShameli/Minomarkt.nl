@@ -1,0 +1,66 @@
+{% import 'navigations/navigation-cards.twig' as navigation %}
+
+<dialog id="mobile-navigation" class="site-navigation-mobile" data-mino-mobile-menu aria-label="{{ __('Menu', 'minomarkt') }}">
+    <div class="site-navigation-mobile__inner container">
+        <div class="site-navigation-mobile__header" data-mino-mobile-header>
+            {{ include('components/header-mobile-bar.twig', {closeButton: true}) }}
+        </div>
+        <nav class="mobile-navigation" aria-label="{{ __('Hoofdnavigatie', 'minomarkt') }}" data-mino-menu-accordion>
+            <ul class="mobile-navigation__list">
+                {% for menuItem in menus.mobile.get_items %}
+                    {% set panel = navigation_panel(menuItem) %}
+                    <li class="mobile-navigation__item">
+                        {% if panel.open %}
+                            <details class="mobile-navigation__group" name="mino-mobile-menu" data-mino-menu-group>
+                                <summary class="mobile-navigation__link" data-mino-menu-summary>
+                                    {{ menuItem.title|e }}
+                                    {{ navigation.indicator(true) }}
+                                </summary>
+                                <div class="mobile-navigation__contents" data-mino-menu-contents>
+                                    {{ navigation.cards(panel.cards, true, false, panel.dense) }}
+                                    {{ navigation.overview(menuItem, 'mobile-navigation__overview') }}
+                                    {% if panel.links %}
+                                        <ul class="mobile-navigation__footer-links">
+                                            {% for link in panel.links %}
+                                                <li>{{ navigation.link(link, 'mobile-navigation__footer-link') }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            </details>
+                        {% else %}
+                            {{ navigation.link(menuItem, 'mobile-navigation__link') }}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="site-navigation-mobile__footer">
+                {% if options.shopping.is_shopping_enabled and fn('function_exists', 'wc_get_page_permalink') %}
+                    <div class="site-navigation-mobile__widget">
+                        {{ include('components/button.twig', {
+                            button: null,
+                            fields: null,
+                            url: fn('wc_get_page_permalink', 'shop'),
+                            title: __('Bestel online', 'minomarkt'),
+                            type: 'primary',
+                            iconAfter: 'arrow-right',
+                        }) }}
+                        {% if deliveryUrl %}
+                            {{ include('components/button.twig', {
+                                url: deliveryUrl,
+                                title: __('Thuisbezorgd', 'minomarkt'),
+                                target: '_blank',
+                                type: 'link',
+                            }, false) }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+                {% if function('shortcode_exists', 'wpml_language_selector_widget') %}
+                    {% apply shortcodes %}
+                        [wpml_language_selector_widget]
+                    {% endapply %}
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</dialog>

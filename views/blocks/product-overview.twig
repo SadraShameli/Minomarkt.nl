@@ -1,0 +1,29 @@
+<section {{ cs('mino-product-overview', block_layout(blockLayout)) }}>
+    {% if fields.show_content %}
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-lg-7">
+                    <div class="mino-product-overview__content-wrapper">
+                        {% if fields.title %}
+                            <h2 class="mino-product-overview__content-title">{{ fields.title|e }}</h2>
+                        {% endif %}
+
+                        {% if overviewContent %}
+                            <div class="mino-product-overview__content">{{ overviewContent|raw }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {{ include('components/facet-overview.twig', {
+        searchFacet: 'product_search',
+        filters: [
+            {facet: 'product_category', label: __('Categorie', 'minomarkt')},
+            {facet: 'product_ingredients', label: __('Ingrediënten', 'minomarkt'), wide: true},
+        ],
+        countFacet: 'number_of_results',
+        template: 'product_overview',
+    }, with_context: false) }}
+</section>

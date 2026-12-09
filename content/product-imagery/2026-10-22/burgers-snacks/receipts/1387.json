@@ -1,0 +1,48 @@
+{
+  "productId": 1387,
+  "name": "Chicken wings (12 st.)",
+  "menuOrder": 93,
+  "file": "1387-chicken-wings-12-st.png",
+  "recipeFingerprint": "6451a84111a7c1566fe87720d1b8fa31c178fd1f7c7af8ed638ff332000759c4",
+  "effectiveRecipeFingerprint": "9f51bed7e115ff0a4e7a3234df46a4de5a05fc5f796840b7cc40140ec141023a",
+  "revision": 2,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "03059228ed624b2c630b47ede65d107e6aa9e20332d52b834b2998402c4e6b87",
+  "fileSizeBytes": 2657873,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-25e89538-f0eb-4aad-acd4-f95e65e1ae5a.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "1501-chicken-wings-6-st.png"
+  ],
+  "referenceImageSha256": {
+    "1501-chicken-wings-6-st.png": "464a9f72e56e0b3118c78f89af466007245552f2bbe11ddb6a807dfd26d59c21"
+  },
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the generated six-wing product image, a fixed wing texture, serving-scale and photographic setup reference. Replace the six-piece portion with exactly TWELVE visible pieces as specified. Preserve plate/background/light/camera.\n\nTarget product: Chicken wings (12 st.)\nTarget recipe and visual interpretation: EXACTLY TWELVE individual cooked CHICKEN WING PIECES: six flats and six drumettes, all twelve fully visible and distinct, with visibly CRAGGY CRUNCHY golden FRIED exterior, irregular rough crunchy ridges and browned crinkles, not smooth shiny skin and consistent individual size. Arrange naturally in three loose staggered rows of four with small gaps, no stacking or hidden pieces. This is visibly the larger twelve-piece portion. They are wings, not breaded nuggets, whole chicken legs, giant drumsticks or breast pieces. No glaze, sauce, salad, fries, cheese or other food. A sauce is mentioned only as customer choice; no sauce is named or selected in the resolved source options, so omit it.\nExact current Dutch ingredient terms: \nExact current Dutch description: 12 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.\nImportant counted layout: THREE rows with FOUR distinct wing pieces per row, giving exactly TWELVE. Every piece fully visible and individually separable. No stacking, hidden thirteenth piece or missing last piece. Preserve the crispy surface texture of the current six-wing reference.",
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true,
+    "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved",
+    "ownerPreparationOverride": "Visibly craggy, crunchy golden fried exterior on both wing portions."
+  },
+  "visualInspection": "Exactly TWELVE fully visible individual wing pieces in three rows of four, six flats and six drumettes. Visibly craggy crunchy golden fried exterior matching the six-piece master, no sauce or garnish. Approved tabletop, ivory plate, framing, upper-left light, lower-right shadow and colour checked.",
+  "expectedPieceCount": 12,
+  "previousVersions": [
+    {
+      "revision": 1,
+      "outputFile": "versions/1387-eleven-wings-v1.png",
+      "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the generated six-wing product image, a fixed wing texture, serving-scale and photographic setup reference. Replace the six-piece portion with exactly TWELVE visible pieces as specified. Preserve plate/background/light/camera.\n\nTarget product: Chicken wings (12 st.)\nTarget recipe and visual interpretation: EXACTLY TWELVE individual cooked CHICKEN WING PIECES: six flats and six drumettes, all twelve fully visible and distinct, with crisp naturally golden-brown skin and consistent individual size. Arrange naturally in three loose staggered rows of four with small gaps, no stacking or hidden pieces. This is visibly the larger twelve-piece portion. They are wings, not breaded nuggets, whole chicken legs, giant drumsticks or breast pieces. No glaze, sauce, salad, fries, cheese or other food. A sauce is mentioned only as customer choice; no sauce is named or selected in the resolved source options, so omit it.\nExact current Dutch ingredient terms: \nExact current Dutch description: 12 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.",
+      "referenceImages": [
+        "1501-chicken-wings-6-st.png"
+      ],
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-523cbd1b-4212-49da-9f08-e3e02a6cbad0.png",
+      "reason": "Visual count found eleven wing pieces rather than the required twelve.",
+      "sha256": "1462b823b6bf7f1f977f809c5f01be66bcf51a533929bcd1425f4cd54a0c55e2",
+      "fileSizeBytes": 2678342,
+      "byteIdenticalToGeneratedSource": true
+    }
+  ],
+  "generatedAtUtc": "2026-10-22T17:58:49.103839+00:00",
+  "visuallyCountedPieces": 12,
+  "ownerPreparationOverride": "Visibly craggy, crunchy golden fried exterior on both wing portions."
+}

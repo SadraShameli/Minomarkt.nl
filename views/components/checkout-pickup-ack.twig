@@ -1,0 +1,10 @@
+<p class="form-row form-row-wide validate-required mino-checkout__ack" id="mino_pickup_ack_field">
+    {{ include('components/checkbox.twig', {
+        id: 'mino_pickup_ack',
+        name: 'mino_pickup_ack',
+        required: true,
+        class: 'mino-checkbox--top',
+        checked: checked|default(false),
+        labelHtml: __('Ik begrijp dat ik mijn bestelling zelf moet ophalen. Wij bezorgen niet. Door je bestelling te plaatsen ga je akkoord met ons %s.', 'minomarkt')|format('<a href="' ~ fn('get_privacy_policy_url')|esc_url ~ '" target="_blank" rel="noopener">' ~ __('privacybeleid', 'minomarkt')|e ~ '</a>'),
+    }, false) }}
+</p>

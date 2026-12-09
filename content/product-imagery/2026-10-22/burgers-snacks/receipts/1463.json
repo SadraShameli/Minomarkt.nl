@@ -1,0 +1,36 @@
+{
+  "productId": 1463,
+  "name": "Kipnuggets",
+  "menuOrder": 94,
+  "outputFilename": "1463-kipnuggets.png",
+  "recipeFingerprint": "6baddceb40dc1108c7ce3b040995c2c02b36239bdb201531ee47b425c6791b0f",
+  "effectiveRecipeFingerprint": "4b42c1508204f00ee09749a3ddf223d6f1f4614295233aae2281f24ea33ba690",
+  "referenceImages": [
+    "1479-patat.png"
+  ],
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true,
+    "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved"
+  },
+  "expectedPieceCount": 8,
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: established plated fries scene, PHOTOGRAPHIC SETUP reference ONLY. Remove ALL fries. Replace only the food with the counted chicken snack below. Preserve background, plate, lighting and photographic setup.\n\nTarget product: Kipnuggets\nTarget recipe and visual interpretation: EXACTLY EIGHT individual golden BREADED CHICKEN NUGGETS, all eight fully visible and clearly separated, natural rounded and slightly irregular nugget shapes with crisp fine golden breadcrumb coating. Arrange in two loose staggered rows of four with small gaps. No wings, whole chicken legs, fries, salad, cheese, garnish or sauce. A sauce is mentioned only as customer choice; none is named or selected in the resolved source options, so omit unspecified sauce.\nExact current Dutch ingredient terms: \nExact current Dutch description: 8 krokant gepaneerde kipnuggets, lekker knapperig van buiten. Geserveerd met saus naar keuze.",
+  "file": "1463-kipnuggets.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "908607d372d5452fd0680637e383b7a29f6258804461c4f1ce881b8491182101",
+  "fileSizeBytes": 2390393,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-27000ed7-51da-49c5-ab78-f4bd146af459.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:58:28.653054+00:00",
+  "referenceImageHashes": [
+    {
+      "file": "1479-patat.png",
+      "sha256": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06"
+    }
+  ],
+  "visuallyInspected": true,
+  "visualInspection": "Counted exactly eight fully visible distinct golden breaded chicken nuggets in two rows of four, all separated by readable gaps. No fries, wings, salad, sauce, cheese or garnish. Approved plate/backdrop/light retained.",
+  "observedPieceCount": 8
+}

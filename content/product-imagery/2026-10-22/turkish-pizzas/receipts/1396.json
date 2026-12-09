@@ -1,0 +1,55 @@
+{
+  "productId": 1396,
+  "name": "Turkse pizza vega falafel",
+  "menuOrder": 50,
+  "recipeFingerprint": "4a6358e1bfa5504b42b737978b1b37e10682b5c00ea6487980d95c8949b6ef86",
+  "effectiveRecipeFingerprint": "84378071d6f7efc90011b871d51abcce6511b5af27bee9dfebc645e1a0b80aaf",
+  "effectiveIngredients": [
+    "Champignons",
+    "Falafel",
+    "Maïs",
+    "Olijven",
+    "Paprika",
+    "Ui",
+    "Mozzarella",
+    "Sla",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "authority": "explicit user corrections relayed by parent agent",
+    "presentation": "User-approved final master: compact adjacent LEFT filling and RIGHT five-component salad on one paper-thin irregular oval Turkish flatbread, inset from all edges with about 10 to 15 percent exposed toasted bread margin.",
+    "salad": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+    "sharedBaseProductId": null,
+    "sharedBaseRecipeFingerprint": null,
+    "layoutReference": "references/1411-flatbread-separated-v4.png"
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: one individual square Minomarkt Turkish-pizza menu photograph.\nInput image 1: the USER-APPROVED Turkish kalfsdoner master photograph, the fixed visual edit target and exact layout reference.\nUse the saved Minomarkt product-photo style lock. Preserve the background, ivory plate, lighting, colour and framing. Preserve EXACTLY the supplied master photograph's warm off-white stone tabletop texture and colour, plate design and placement, camera angle and distance, square crop, soft upper-left light, lower-right shadows, white balance, contrast, focus and photographic detail.\nPreserve EXACTLY the master bread's gently elongated irregular oval outline, position, paper-thin flexible texture, flat lightly blistered edge and exposed toasted bread margin. Keep about 10 to 15 percent of the bread width visible around every outer edge, including the top and bottom. No raised Italian pizza crust. The single bread stays completely FLAT underneath ALL ingredients.\nKeep the main filling on the LEFT and the salad on the RIGHT in the same TWO COMPACT ADJACENT CENTRAL GROUPS, close together in the centre and inset from the bread edges exactly as in the master. No larger footprint, spreading toward the edges, separate piles on bare plate, roll, folded bread, burrito, extra bread, cut pieces or additional plate.\nPreserve the RIGHT-hand salad section unchanged in position, shape, size, quantity and ingredients: shredded LETTUCE, raw ONION, fresh red TOMATO pieces, CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep all five recognizable. No new dressing, lemon or garnish.\nChange ONLY the product-specific LEFT filling and any recipe-required base coating described below. Remove every reference filling ingredient absent from the target recipe. All meats and hot filling ingredients must be cooked. Do not add optional sauces or paid extras: Geen saus is an available choice. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless listed in the target recipe, fries, decorative garnish, hands, cutlery, packaging, text, logos or watermarks. Keep natural appetizing food photography and the original 1254 x 1254 canvas.\n\nTarget product: Turkse pizza vega falafel\nTarget recipe and edit: VEGETARIAN: REMOVE ALL VEAL DONER AND ALL FINE MINCED-MEAT COATING from the ENTIRE bread, including the visible base UNDER AND AROUND THE SALAD, around both central groups and toward every edge. No hidden carry-over beef or brown minced-meat speckles from the master. Replace the LEFT group with small cooked golden-brown FALAFEL pieces, including a half showing the chickpea interior, with cooked sliced MUSHROOMS, ONION, red and green BELL PEPPER, yellow SWEETCORN, black OLIVES and melted MOZZARELLA in the same compact LEFT footprint. Outside this left filling and under the preserved right salad, the base is plain thin vegetarian flatbread. This current falafel recipe does NOT list tomato sauce: do not invent a red sauce or a lahmacun meat paste. No meat, aubergine, spinach, basil, parsley or extra cheese.\nExact current Dutch product-specific ingredient terms: Champignons, Falafel, Maïs, Olijven, Paprika, Ui, Mozzarella\nExact current Dutch description: Falafel, champignons, ui, paprika, maïs, olijven en mozzarella.\nOwner-specified unchanged RIGHT salad: Sla, Ui, Tomaat, Komkommer, Rode kool.",
+  "referenceImages": [
+    "references/1411-flatbread-separated-v4.png"
+  ],
+  "file": "1396-turkse-pizza-vega-falafel.png",
+  "revision": "flatbread-separated-v4",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "46df132a48942a7b9eb5d5d886b79a6293a295005162a3a87a99e64f641280f9",
+  "fileSizeBytes": 2571057,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-50efb499-6b7c-4d09-9586-a2143e7a9feb.png",
+  "byteIdenticalToGeneratedSource": true,
+  "previousVersions": [
+    {
+      "revision": "open-flatbread-v1",
+      "file": "versions/open-flatbread-v1/1396-turkse-pizza-vega-falafel.png",
+      "sha256": "6b26620374fbcfd8b235f0a82687370efa17d80b45500e4843309e59863c15b2"
+    }
+  ],
+  "visualInspection": "Inspected parent output for current recipe, compact approved filling/salad sections and visible thin bread margin."
+}

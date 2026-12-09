@@ -1,0 +1,69 @@
+{
+  "productId": 1411,
+  "name": "Turkse pizza kalfsdöner",
+  "menuOrder": 45,
+  "file": "1411-turkse-pizza-kalfsdoner.png",
+  "recipeFingerprint": "c6f8b14850cb1e969d2479389484fac0d999a48664511a9d6e8922bae854472c",
+  "effectiveRecipeFingerprint": "f33dc1025fe9d7be65cff730c1d80e8124c8c67e9ab0adac1c0c1d15af96dcdb",
+  "effectiveIngredients": [
+    "Tomatensaus",
+    "Rundergehakt",
+    "Paprika",
+    "Ui",
+    "Peterselie",
+    "Kalfsdöner",
+    "Sla",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "authority": "explicit user corrections relayed by parent agent",
+    "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+    "salad": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+    "sharedBaseProductId": 1518,
+    "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+  },
+  "revision": "flatbread-separated-v4",
+  "layoutApprovedByUser": true,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "1e2a59d578e224c682534d1d76dd4fbbcc3fc2547abfa2f40eabe197a74342da",
+  "fileSizeBytes": 2704706,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-ca7ace67-0904-4378-b583-2c08ccd10e4f.png",
+  "byteIdenticalToGeneratedSource": true,
+  "prompt": "Use case: precise-object-edit. Refine ONLY the food layout in the supplied Minomarkt Turkish lahmacun kalfsdoner photograph. Keep the plate, background, camera, crop, lighting, colours, focus and shadows in the approved style exactly as they are. Make the thin flatbread look like naturally handmade, flexible TURKISH LAHMACUN: a gently elongated irregular OVAL, very thin and flat, with a softly uneven flat edge and subtle toasted spots. The edge must stay paper-thin, without a puffy raised pizza rim, thick crust, cheese border or naan-like thickness. Most importantly, bring the VEAL DONER portion and the SALAD portion CLOSER TOGETHER in the CENTRE. They remain in two separate adjacent sections, meat on the left and salad on the right, but form one compact central arrangement with only a very narrow separation. MOVE BOTH SECTIONS INWARD from all outer edges, leaving a clearly visible thin-bread margin around the whole serving, approximately 10 to 15 percent of the bread width. Leave more space toward the top and bottom edges too. Keep all food ON the single bread. Show a thin fine cooked beef-mince/tomato/onion/bell-pepper/parsley lahmacun coating mainly underneath and immediately around the central filling, tapering off before the exposed lightly toasted bread margin. Preserve the existing veal doner and all five salad ingredients: shredded lettuce, raw onion, red tomato pieces, cucumber and red cabbage. Keep their appetizing natural textures and reasonable serving proportions. No ingredient substitutions or additions. The result should read as an open Turkish flatbread ready to roll, with generous exposed thin bread around central fillings, rather than a round pizza covered to its edge. No roll or separate bread piece. No text, logos, props, sauce, cheese or garnish. Preserve the original 1254 x 1254 square canvas.",
+  "referenceImages": [
+    "versions/flatbread-separated-v3/1411-flatbread-separated-concept.png"
+  ],
+  "layoutReference": "references/1411-flatbread-separated-v4.png",
+  "previousVersions": [
+    {
+      "revision": "open-flatbread-v1",
+      "file": "versions/open-flatbread-v1/1411-turkse-pizza-kalfsdoner.png",
+      "sha256": "5370991f7db3ac6e33cfa732569cadabfcc877eda6db5f8e87824d90b086cbd7",
+      "conceptOnly": false
+    },
+    {
+      "revision": "rolled-separated-v2",
+      "file": "versions/rolled-separated-v2/1411-rolled-separated-concept.png",
+      "sha256": "8e4614522c3ce81e76adbd429a6f2e4556270c4a7636387b34894cf1e1c1484b",
+      "conceptOnly": true
+    },
+    {
+      "revision": "flatbread-separated-v3",
+      "file": "versions/flatbread-separated-v3/1411-flatbread-separated-concept.png",
+      "sha256": "4749600cbbb688daa9bdfe90b5a5efeefcb552971665dc6543f188a57a2644ce",
+      "conceptOnly": true
+    }
+  ],
+  "savedAtUtc": "2026-10-22T16:33:28.500690+00:00",
+  "visualInspection": "Approved by user: compact adjacent central meat/salad sections on thin flatbread underneath, exposed thin bread margin, original photo setup."
+}

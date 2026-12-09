@@ -1,0 +1,13 @@
+<div class="accordion-item">
+    <h3 class="accordion-header">
+        <button {{ cs('accordion-button', not expanded|default(false) ? 'collapsed') }} type="button" id="{{ itemId|e('html_attr') }}-trigger" data-bs-toggle="collapse" data-bs-target="#{{ itemId|e('html_attr') }}" aria-expanded="{{ expanded|default(false) ? 'true' : 'false' }}" aria-controls="{{ itemId|e('html_attr') }}">
+            {{ title }}
+            <span class="accordion-button__icon" aria-hidden="true">{{ fetch_svg('plus')|raw }}</span>
+        </button>
+    </h3>
+    <div {{ cs('accordion-collapse', 'collapse', expanded|default(false) ? 'show') }} id="{{ itemId|e('html_attr') }}" data-bs-parent="#{{ accordionId|e('html_attr') }}" aria-labelledby="{{ itemId|e('html_attr') }}-trigger">
+        <div class="accordion-body">
+            {% block body %}{{ answer }}{% endblock %}
+        </div>
+    </div>
+</div>

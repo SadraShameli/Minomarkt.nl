@@ -1,0 +1,288 @@
+{
+  "snapshot": "production-snapshot.json",
+  "snapshotSha256": "9f131e5c932c65cc808167c02440d77f7109b024e941734c7bb6e3e88302d559",
+  "sourceRemainsUnchanged": true,
+  "products": [
+    {
+      "productId": 1450,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Golden-brown thin CHICKEN DONER shavings, chicken only.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "3a9520b79712760256a6c5d73f7023bed6d90f5f0d8fa23e6b2616fe86ec6e99"
+    },
+    {
+      "productId": 1393,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Broad thin browned VEAL DONER shavings, veal only. Clearly different from pale chicken and narrow lamb-shoarma strips.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "3a6cfc7e3e615a0093ed3c826dde8c4a49eaca6db5fc4ed7e34e822b29c377af"
+    },
+    {
+      "productId": 1438,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "A readable mixed mound of both golden chicken doner and darker broad veal doner shavings, both visibly distinct.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "7e50ffeb93829d26ca95ce66d56447706c303df630d215bc116c7194c7f5f8c8"
+    },
+    {
+      "productId": 1415,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Seasoned LAMB SHOARMA, narrow slender irregular strips, thin cross-sections, slightly elongated, browned edges. Not broad flat veal-doner shavings, not chunks.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "3a7281f7ee396baa0e499a42a2560ced8732b3cab92483fd61f94ae26d9c77cc"
+    },
+    {
+      "productId": 1456,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "MIXED GRILL containing ALL FIVE named meats visibly in distinct adjacent small sections: one grilled ridged spicy ADANA minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and two small bone-in LAMB CHOPS. No pork, beef steak, ribs, sausage or unlisted vegetables.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "11294978bdb8767a6a7c9c808e483e77c6b23b8f719efc4014a1db83d664d890"
+    },
+    {
+      "productId": 1464,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Grilled CHICKEN SHISH: succulent chicken cubes with browned grill marks, arranged as three short chicken-only skewers. No bell pepper, onion or other vegetables between chunks. No peanut sauce or minced kebab.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "b30e0b9790602197bb8b6f215290a960a2c4e711ab0e84b7d10385cc3d9f033e"
+    },
+    {
+      "productId": 1458,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Grilled CHICKEN SATAY skewers generously coated with thick warm golden-brown PEANUT SATAY SAUCE, as explicitly listed. Three short chicken-only skewers. No onion, pepper chunks, garnish or other vegetables on skewers. The satay sauce belongs on this meat; keep separate garlic/sambal cups as before.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "defbb2fdd595ec091801ac36c013fcc369637cb21106242f9d5635ff63e77db8"
+    },
+    {
+      "productId": 1462,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Grilled spicy ADANA KEBAB, two elongated ridged minced-kebab logs with browned charred patches. No lamb chops, chicken, doner, vegetables on skewers or invented ingredient garnish. Exact meat blend unspecified, do not claim a blend.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "056c1abe71c71881be5e8ed2e95c89e02fad185d885b51c56d43b9ec2f988370"
+    },
+    {
+      "productId": 1467,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Grilled BONE-IN LAMB CHOPS with browned seared surfaces and clearly recognizable curved rib bones, arranged naturally as a representative serving. No beef steak or spare ribs.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "45e1e7e156f39a07b555c0f016156af34757cbdd3205ed8ce5a4222689e82136"
+    },
+    {
+      "productId": 1449,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": "Barbecue",
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "A modest representative approximately500g portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, with shiny dark BARBECUE GLAZE, the actual default option. No pork or giant beef tomahawk. Preserve fries,salad and separate sauce cups.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "657841d1d990fecadbd4b0bb2917c8c8539b7a0ba49873f00fb00d333ce70006"
+    },
+    {
+      "productId": 1447,
+      "selectedOption": {
+        "side": "none",
+        "sauce": "none",
+        "salad": false,
+        "glaze": "Barbecue",
+        "paidExtras": []
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "None: explicit meat-only per-kilo product, no side options.",
+        "salad": "None: per-kilo ribs explicitly meat only.",
+        "sauce": "None: barbecue glaze only, no separate sauce options.",
+        "mainPreparation": "A larger representative approximately1kg portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, in two substantial sections, shiny dark BARBECUE GLAZE, actual default. MEAT ONLY on ivory plate. REMOVE ALL FRIES, SALAD CONTAINER, GARLIC CUP AND SAMBAL CUP. No sides,rice,bread,vegetables,garnish or sauce cups. Compared with500g meal show substantially more rib meat.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "9148e8ae6c51fe04a59f36bb0021f7dccb660b6fc2cd4f51049430d510496185"
+    },
+    {
+      "productId": 1701,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Simply GRILLED CHICKEN BREAST fillet, golden browned grill-marked tender boneless breast, a representative breast serving. No breading, melted cheese, vegetables,whole chicken leg or optional extras. Keep fries, separate bread, salad and both sauces per owner.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "83f285d95ccc43383cc58f3ffc4a549b49f7a53c7ae6ff981162c764f7230dd8"
+    },
+    {
+      "productId": 1700,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "One golden-brown cooked CHICKEN LEG QUARTER, thigh and drumstick joined, with realistic roasted skin. Not breast, wings, fried nuggets or separate drumstick-only. Keep fries, separate bread, salad and both sauces per owner.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "faac466326c2a0aaaf8b82f8b4451ccddf2596068bd56ec0eefc09c309f52d6c"
+    },
+    {
+      "productId": 1407,
+      "selectedOption": {
+        "side": "Patat",
+        "sauce": "Knoflooksaus en sambal",
+        "salad": true,
+        "glaze": null,
+        "paidExtras": [],
+        "bread": "Separate plain Turkish bread"
+      },
+      "recipeInterpretation": {
+        "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+        "side": "Patat available at zero surcharge; no default claimed.",
+        "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+        "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+        "mainPreparation": "Golden crisp fried FALAFEL balls with rough chickpea texture and subtle green herb interior visible in one broken piece. Vegetarian, no meat,cheese,hummus or unlisted garnish. Representative serving, no exact item count promised.",
+        "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+      },
+      "effectiveRecipeFingerprint": "cefe384d32a2f0ac4732ba62f134d62e835a11be3359a2c8b98d6a5c6a91f7bd"
+    }
+  ],
+  "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel.",
+  "breadTypeInterpretation": "Plain Turkish bread is a representative visual interpretation of the owner-confirmed loose bread; exact bread type was not specified."
+}

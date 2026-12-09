@@ -1,0 +1,63 @@
+<article class="mino-quick-view__product">
+    <div class="mino-quick-view__details">
+        <div class="mino-quick-view__header">
+            <div class="mino-quick-view__title-row">
+                <h2 class="mino-quick-view__title" id="mino-quick-view-title">{{ product.name }}</h2>
+                {{ include('components/wishlist-toggle.twig', {
+                    productId: product.get_id(),
+                    class: 'mino-quick-view__wishlist',
+                }) }}
+            </div>
+            <button type="button" class="mino-quick-view__close" data-bs-dismiss="modal" aria-label="{{ __('Sluiten', 'minomarkt') }}">{{ fetch_svg('cross') }}</button>
+        </div>
+
+        {% embed 'components/product-cart-form.twig' with {
+            product: product,
+            productOptions: productOptions,
+            allergenConflictNames: allergenConflictNames|default([]),
+            allergenNames: allergenNames|default([]),
+            priceHtml: priceHtml,
+            permalink: permalink,
+            showMoreLink: showMoreLink|default(false),
+            context: 'modal',
+        } only %}
+            {% block product_cart_information %}
+                {% if allergenConflictNames is defined and allergenConflictNames %}
+                    {{ include('woocommerce/notices/notice.twig', {
+                        type: 'info',
+                        entries: [{notice: __('Dit product bevat allergenen die u wilt vermijden', 'minomarkt') ~ ': ' ~ allergenConflictNames|join(', ')|esc_html ~ '.'}],
+                    }) }}
+                {% endif %}
+
+                {% set productDesc = product.get_description() ?: product.get_short_description() %}
+                {% if productDesc %}
+                    <div class="mino-quick-view__description">{{ productDesc|raw }}</div>
+                {% endif %}
+
+                {% if allergenNames is defined and allergenNames %}
+                    <p class="mino-quick-view__allergens">
+                        <span class="mino-quick-view__allergens-label">{{ __('Allergenen', 'minomarkt') }}:</span>
+                        {{ allergenNames|join(', ')|esc_html }}
+                    </p>
+                {% endif %}
+
+                {{ include('components/preorder-notice.twig', {preorder: mino_preorder(product), compact: false}) }}
+            {% endblock %}
+
+            {% block product_cart_summary %}
+                <div class="mino-quick-view__price-row">
+                    <div class="mino-quick-view__price" data-mino-option-total-price aria-live="polite" aria-atomic="true">{{ priceHtml|raw }}</div>
+                    {% if showMoreLink %}
+                        {{ include('components/button.twig', {
+                            url: permalink,
+                            title: __('Bekijk volledige details', 'minomarkt'),
+                            type: 'link',
+                            class: 'mino-quick-view__permalink',
+                            iconAfter: 'arrow-right',
+                        }) }}
+                    {% endif %}
+                </div>
+            {% endblock %}
+        {% endembed %}
+    </div>
+</article>

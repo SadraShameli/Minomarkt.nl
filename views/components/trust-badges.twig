@@ -1,0 +1,14 @@
+{% set list = badges ?? options.trust.badges ?? [] %}
+
+{% if list %}
+    <ul class="mino-trust-badges mino-trust-badges--{{ variant|default('compact') }} list-unstyled">
+        {% for badge in list %}
+            <li class="mino-trust-badges__item" {% if badge.tooltip %} title="{{ badge.tooltip }}" {% endif %}>
+                {% if badge.icon %}
+                    <span class="mino-trust-badges__icon">{{ fetch_svg(badge.icon) }}</span>
+                {% endif %}
+                <span class="mino-trust-badges__label">{{ badge.label }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

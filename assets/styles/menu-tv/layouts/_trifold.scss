@@ -1,0 +1,288 @@
+.mino-tv-trifold {
+    --mino-tv-kit-scale: 0.47;
+
+    display: grid;
+    grid-template-columns: 374px 375px 374px;
+    height: 794px;
+    width: 1123px;
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        height: 794px;
+        min-height: 0;
+        overflow: hidden;
+        padding: 40px 32px 32px;
+        position: relative;
+
+        &--order {
+            @include inverse;
+
+            gap: 22px;
+        }
+
+        &--inside {
+            --mino-tv-category-gap: #{scaled(18px)};
+            --mino-tv-item-padding: 2px;
+            --mino-tv-item-price-gap: 6px;
+            --mino-tv-item-variation-width: 42px;
+
+            padding: 40px 28px 30px;
+
+            .mino-tv-trifold__title {
+                font-size: 30px;
+            }
+
+            .mino-tv-trifold__badge-photo {
+                height: 56px;
+                width: 56px;
+            }
+        }
+
+        &--cover {
+            padding: 40px 32px 0;
+
+            &::before {
+                background: var(--color-tv-accent);
+                bottom: 0;
+                content: '';
+                height: 256px;
+                left: 0;
+                position: absolute;
+                right: 0;
+            }
+        }
+    }
+
+    &__heading {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__title {
+        color: var(--color-tv-ink);
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 0.95;
+        margin: 0;
+    }
+
+    &__order-head {
+        align-items: flex-start;
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+    }
+
+    &__seal {
+        height: 68px;
+        width: 68px;
+    }
+
+    &__label {
+        color: var(--color-tv-label);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    &__contact {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    &__contact-item {
+        align-items: flex-start;
+        display: flex;
+        gap: 12px;
+    }
+
+    &__contact-icon {
+        align-items: center;
+        background: var(--color-tv-inverse-raised);
+        border-radius: 50%;
+        color: var(--color-primary-300);
+        display: inline-flex;
+        flex-shrink: 0;
+        height: 30px;
+        justify-content: center;
+        width: 30px;
+    }
+
+    &__contact-glyph {
+        height: 15px;
+        width: 15px;
+    }
+
+    &__contact-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    &__contact-value {
+        color: var(--color-white);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    &__contact-note {
+        color: var(--color-tv-muted);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.35;
+    }
+
+    &__qr-card {
+        align-items: center;
+        background: var(--color-tv-inverse-raised);
+        border-radius: 16px;
+        display: flex;
+        gap: 16px;
+        padding: 14px;
+    }
+
+    &__qr {
+        background: var(--color-white);
+        border-radius: 10px;
+        color: var(--color-primary-950);
+        display: inline-flex;
+        flex-shrink: 0;
+        height: 92px;
+        padding: 8px;
+        width: 92px;
+    }
+
+    &__qr-text {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    &__qr-title {
+        color: var(--color-white);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    &__qr-rating {
+        align-items: center;
+        color: var(--color-tv-muted);
+        display: flex;
+        font-size: 12px;
+        font-weight: 600;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    &__stars {
+        color: var(--color-secondary-base);
+        display: inline-flex;
+        gap: 1px;
+    }
+
+    &__star {
+        height: 11px;
+        width: 11px;
+    }
+
+    &__qr-note {
+        color: var(--color-tv-muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.35;
+    }
+
+    &__logo {
+        align-self: flex-start;
+        display: block;
+        height: 78px;
+        position: relative;
+        width: auto;
+    }
+
+    &__cover-title {
+        color: var(--color-tv-ink);
+        font-size: 80px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 0.88;
+        margin: 34px 0 0;
+        position: relative;
+    }
+
+    &__cover-accent {
+        color: var(--color-tv-accent);
+    }
+
+    &__cover-intro {
+        color: var(--color-tv-muted);
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.45;
+        margin: 16px 0 0;
+        max-width: 290px;
+        position: relative;
+    }
+
+    &__store {
+        --mino-tv-photo-tilt: 3deg;
+
+        height: 232px;
+        margin-top: 26px;
+        position: relative;
+        width: 100%;
+        z-index: 2;
+    }
+
+    &__tagline {
+        bottom: 38px;
+        left: 32px;
+        position: absolute;
+        right: 32px;
+        z-index: 2;
+    }
+
+    &__tagline-text {
+        color: var(--color-white);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        margin: 0;
+    }
+
+    &__inside-head {
+        align-items: center;
+        border-bottom: 2px solid var(--color-tv-accent);
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        padding-bottom: 14px;
+    }
+
+    &__badge-photo {
+        height: 78px;
+        width: 78px;
+    }
+
+    &__closing {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 12px;
+    }
+}

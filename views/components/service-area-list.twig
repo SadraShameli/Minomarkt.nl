@@ -1,0 +1,13 @@
+<ul {{ cs('mino-service-area-list', 'list-unstyled') }}>
+    {% for area in areas %}
+        <li class="mino-service-area-list__item">
+            <a class="mino-service-area-list__link" href="{{ area.url|esc_url }}">
+                <span class="mino-service-area-list__name">{{ area.name|e }}</span>
+                <span class="mino-service-area-list__meta">
+                    {{ area.kind|e }}{% if area.distance %} · {{ area.distance|e }}{% endif %}{% if area.travel %} · {{ area.travel|e }}{% endif %}
+                </span>
+                <span class="mino-service-area-list__icon">{{ fetch_svg('arrow-right') }}</span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>

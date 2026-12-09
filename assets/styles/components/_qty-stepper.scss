@@ -1,0 +1,73 @@
+.mino-qty-stepper {
+    align-items: stretch;
+    border: 2px solid var(--color-dark-50);
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    overflow: hidden;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+
+    &:hover {
+        @extend %form-input-hover;
+    }
+
+    &:has(.mino-qty-stepper__input:focus) {
+        @extend %form-input-focus;
+    }
+
+    &__btn {
+        @include transition(background-color 0.15s ease);
+
+        background-color: var(--color-white);
+        border: 0;
+        color: var(--color-black);
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: 600;
+        line-height: 1;
+        padding: 0.35rem 0.65rem;
+
+        @include media-breakpoint-down(lg) {
+            min-height: $touch-target-size;
+            min-width: $touch-target-size;
+        }
+
+        &:not(:disabled):is(:hover, :focus-visible, :active) {
+            background-color: var(--color-primary-200);
+            color: var(--color-black);
+        }
+
+        &:not(:disabled):active {
+            background-color: var(--color-primary-300);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: -3px;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+    }
+
+    &__input {
+        appearance: textfield;
+        border: 0;
+        border-left: 1px solid var(--color-dark-50);
+        border-right: 1px solid var(--color-dark-50);
+        font-size: $input-font-size;
+        max-width: 3.25rem;
+        outline: 0;
+        padding: 0.25rem 0.5rem;
+        text-align: center;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            appearance: none;
+            margin: 0;
+        }
+    }
+}

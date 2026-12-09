@@ -1,0 +1,1 @@
+export { TrifoldVariant } from './TrifoldVariant';

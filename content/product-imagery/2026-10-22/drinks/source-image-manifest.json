@@ -1,0 +1,126 @@
+{
+  "sourceSnapshot": "production-snapshot.json",
+  "fetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "products": [
+    {
+      "productId": 1525,
+      "name": "Coca-Cola 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/coca-cola-330ml.png",
+      "file": "source-images/1525-coca-cola-330-ml.png",
+      "sha256": "4c5544b1a17389988a6a401844e4536a1768e0157106cfb2ce1c97b80fd1998f",
+      "fileSizeBytes": 140973
+    },
+    {
+      "productId": 1511,
+      "name": "Coca-Cola Zero Sugar 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/coca-cola-zero-sugar-330ml.png",
+      "file": "source-images/1511-coca-cola-zero-sugar-330-ml.png",
+      "sha256": "0750c2ba43639ac6f3351614d27f6bf3d321c685ae2ebd39aa654dd65dc94794",
+      "fileSizeBytes": 125207
+    },
+    {
+      "productId": 1435,
+      "name": "Fanta Orange 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-orange-330ml.png",
+      "file": "source-images/1435-fanta-orange-330-ml.png",
+      "sha256": "7d85d42ee263db1e70c1cffcaa0919227bf65501b074ae84f8bad796d8497570",
+      "fileSizeBytes": 131861
+    },
+    {
+      "productId": 1470,
+      "name": "Fanta Cassis 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-cassis-330ml.png",
+      "file": "source-images/1470-fanta-cassis-330-ml.png",
+      "sha256": "9defc77b336a838b0aef02992764a9a44db13978a806b2d7c919c1274477d141",
+      "fileSizeBytes": 138895
+    },
+    {
+      "productId": 1475,
+      "name": "Fanta Exotic 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-exotic-330ml.png",
+      "file": "source-images/1475-fanta-exotic-330-ml.png",
+      "sha256": "c884c4434324e2316689b84e4fc90528b7d36bc3726afa6d0e41aee94b31012d",
+      "fileSizeBytes": 146962
+    },
+    {
+      "productId": 1452,
+      "name": "Fanta Strawberry & Kiwi 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-strawberry-kiwi-330ml.jpg",
+      "file": "source-images/1452-fanta-strawberry-kiwi-330-ml.jpg",
+      "sha256": "71282b1ef7ab895300c745d0e60d759a65186ffbec4ae45a038463d08d30bf6c",
+      "fileSizeBytes": 63978
+    },
+    {
+      "productId": 1491,
+      "name": "Sprite 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/sprite-330ml.png",
+      "file": "source-images/1491-sprite-330-ml.png",
+      "sha256": "43fac3f095ba1755db8912354b64d8dce9c0e8a4dfcb82402c61048522cf2404",
+      "fileSizeBytes": 145435
+    },
+    {
+      "productId": 1419,
+      "name": "Lipton Ice Tea Peach 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/lipton-ice-tea-peach-330ml.jpg",
+      "file": "source-images/1419-lipton-ice-tea-peach-330-ml.jpg",
+      "sha256": "1e10fca6b72fc02bb4e2576c4eeaa4c761a4af7e813636748ec36ac95fee7834",
+      "fileSizeBytes": 100208
+    },
+    {
+      "productId": 1412,
+      "name": "Spa Intense",
+      "url": "https://minomarkt.nl/wp-content/uploads/2025/11/Spa-Intense.jpg",
+      "file": "source-images/1412-spa-intense.jpg",
+      "sha256": "a2cdb479e6f7629170171bba27e8e665a4422c0b5e5309c0f2cda6b623f5fd1c",
+      "fileSizeBytes": 20882
+    },
+    {
+      "productId": 1443,
+      "name": "Ayran Çiftlik",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/Ayran-Ciftlik.jpg",
+      "file": "source-images/1443-ayran-ciftlik.jpg",
+      "sha256": "3c8bfb12aaacf052469a9d2d1f75eb985dd24f7506b05c10622d98b5382267ce",
+      "fileSizeBytes": 50933
+    },
+    {
+      "productId": 1513,
+      "name": "Chocomel 250 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/chocomel-250ml.jpg",
+      "file": "source-images/1513-chocomel-250-ml.jpg",
+      "sha256": "635b079ad9534e29852d1cc21977d2e285a49a00388d912de2181c8d4c0afaa4",
+      "fileSizeBytes": 46573
+    },
+    {
+      "productId": 1473,
+      "name": "Fristi 250 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/fristi-250ml.jpg",
+      "file": "source-images/1473-fristi-250-ml.jpg",
+      "sha256": "603882e514029471f15a76d60d5871539fcf99ca423f08bb81c9894dd0817921",
+      "fileSizeBytes": 121691
+    },
+    {
+      "productId": 1439,
+      "name": "AA Drink 330 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/aa-drink-330ml.jpg",
+      "file": "source-images/1439-aa-drink-330-ml.jpg",
+      "sha256": "025fc1125b348ab63bc0e164182e76b655362eeca6d3d94ecec1eb788a70db04",
+      "fileSizeBytes": 60753
+    },
+    {
+      "productId": 1516,
+      "name": "Red Bull 250 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/red-bull-energy-drink-250ml.png",
+      "file": "source-images/1516-red-bull-250-ml.png",
+      "sha256": "4c21467218c7b0b699f3d80d25cc0ffe892b7df5e4901e451c859affa06a139b",
+      "fileSizeBytes": 215021
+    },
+    {
+      "productId": 1399,
+      "name": "Red Bull Spring Edition 250 ml",
+      "url": "https://minomarkt.nl/wp-content/uploads/2026/05/red-bull-energy-drink-spring-edition-250ml.jpg",
+      "file": "source-images/1399-red-bull-spring-edition-250-ml.jpg",
+      "sha256": "e45e898b402244ff6468b2ccd48fcb354dfc3175ba73b033acdeeddc0b1ea77a",
+      "fileSizeBytes": 56171
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+.mino-tv-board-footer {
+    @include inverse(var(--color-primary-950));
+
+    align-items: center;
+    display: flex;
+    flex: none;
+    font-family: $kit-font-family, sans-serif;
+    gap: 32px;
+    height: 112px;
+    justify-content: space-between;
+    padding: 34px 56px 48px;
+
+    &__item {
+        align-items: center;
+        display: flex;
+        gap: 14px;
+    }
+
+    &__icon {
+        align-items: center;
+        background: var(--color-primary-900);
+        border-radius: 50%;
+        color: var(--color-primary-300);
+        display: inline-flex;
+        height: 44px;
+        justify-content: center;
+        width: 44px;
+    }
+
+    &__glyph {
+        height: 22px;
+        width: 22px;
+    }
+
+    &__label {
+        color: var(--color-tv-label);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    &__value {
+        color: var(--color-white);
+        font-size: 24px;
+        font-weight: 700;
+    }
+}

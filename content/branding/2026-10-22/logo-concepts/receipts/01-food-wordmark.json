@@ -1,0 +1,28 @@
+{
+  "key": "01-food-wordmark",
+  "name": "Crafted food wordmark",
+  "prompt": "Use case: logo-brand. Design ONE complete polished new logo concept for MINO MARKT & GRILL,a real food market and grill restaurant in Alkmaar selling pizzas,doner,burgers,grilled meals and groceries. Exact readable brand wording: 'MINO' as dominant name and 'MARKT & GRILL' as supporting line. No other text,no invented founding year or slogan. A thoughtful custom identity with character and crafted detail,not a generic stock clip-art fork-and-flame or overly simple plain typeset name. Restrained brand palette: deep espresso brown,warm terracotta,copper and light cream,with optional small golden accent. Crisp professional logo artwork,vector-like controlled shapes and linework with clean silhouette,balanced spacing and strong legibility;not food photography,not3D,not a mockup on packaging/storefront. TRANSPARENT BACKGROUND with genuine alpha,no white/coloured canvas,no shadows behind the logo,no checkerboard drawn in. One isolated complete logo centred with generous transparent margin. No watermark,extra logos,colour swatches or presentation-board layout. Square or gently horizontal lockup that can work on website and signage. Avoid tiny fussy unreadable text.\\nDirection: reimagine the existing playful MINO food-letter identity into a premium richly illustrated but disciplined wordmark. Strong substantial hand-drawn uppercase M and N with warm terracotta faces,clean dark-brown outlines and a little handcrafted print character. The I subtly becomes a recognizable vertical layered doner spit with a slim skewer. The O becomes a finely illustrated round pizza with restrained authentic topping details,integrated at the same optical height and weight as the letters. The letters remain unmistakably MINO at a glance,not a row of unrelated food pictures. Supporting MARKT & GRILL is a beautifully spaced small sturdy sans-serif line below. Make it appetizing,warm,confident and carefully drawn,more refined than a cartoon sign.",
+  "file": "01-food-wordmark.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-96780cf7-6fac-46f3-b3d1-8ca73e792b37.png",
+  "width": 1568,
+  "height": 1003,
+  "sha256": "6fc253640b24673769f5313e7f7446a232cb5c0bf6afa2d98a5ff84a6402c6c2",
+  "fileSizeBytes": 1475846,
+  "byteIdenticalToGeneratedSource": true,
+  "transparentBackgroundRequested": true,
+  "pngColourType": 6,
+  "visuallyInspected": true,
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "fullyTransparentPixelCount": 711581,
+  "transparentBackgroundVerified": true,
+  "visualInspection": "Exact dominant MINO and supporting MARKT & GRILL are readable. Distinct crafted concept silhouette,earth-tone brand palette and genuine transparent alpha checked. Raster concept artwork,not vector source.",
+  "referenceImages": [
+    "/Users/sadrashameli/Personal/minomarkt/assets/images/logos/mino-logo-600.webp"
+  ],
+  "referenceImageSha256": {
+    "/Users/sadrashameli/Personal/minomarkt/assets/images/logos/mino-logo-600.webp": "5e0eb8b6bfbdcbae68778cc4324bca627771e9d01274aa02436afa6daea6b843"
+  }
+}

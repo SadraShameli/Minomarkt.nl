@@ -1,0 +1,27 @@
+.mino-preorder-notice {
+    background-color: var(--color-primary-50);
+    border-radius: var(--radius-md);
+    color: var(--color-primary-900);
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    font-weight: 500;
+    gap: 2px;
+    margin: 0;
+    padding: 10px 14px;
+
+    &__deadline {
+        color: var(--color-dark-450);
+        font-weight: 400;
+    }
+
+    &--compact {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+
+    &--closed {
+        background-color: var(--color-dark-50);
+        color: var(--color-dark-450);
+    }
+}

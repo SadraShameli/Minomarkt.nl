@@ -1,0 +1,15 @@
+{% set suggestionsConfig = suggestions|default(false) ? search.suggestions : null %}
+{% set listId = id ~ '-suggestions' %}
+
+<div {{ cs('mino-search-field', compact ? 'mino-search-field--compact', detached ? 'mino-search-field--detached', filled ? 'mino-search-field--filled', class ? class) }} data-mino-search-field{% if facetLoading|default(false) %} data-mino-search-field-facet-loading{% endif %}{% if suggestionsConfig %} data-mino-search-suggestions data-mino-search-suggestions-app-id="{{ suggestionsConfig.appId|e('html_attr') }}" data-mino-search-suggestions-api-key="{{ suggestionsConfig.apiKey|e('html_attr') }}" data-mino-search-suggestions-index="{{ suggestionsConfig.indexName|e('html_attr') }}"{% if detached|default(false) %} data-mino-search-suggestions-contained{% endif %}{% endif %}>
+    <label class="visually-hidden" for="{{ id|e('html_attr') }}">{{ __('Zoeken op de site', 'minomarkt') }}</label>
+    <div class="mino-search-field__control">
+        <input class="mino-search-field__input" id="{{ id|e('html_attr') }}" type="search" name="{{ search.param|e('html_attr') }}" value="{{ search.query|e('html_attr') }}" placeholder="{{ search.placeholder|e('html_attr') }}" autocomplete="off" enterkeyhint="search" required data-mino-search-field-input{% if suggestionsConfig %} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ listId|e('html_attr') }}"{% endif %}>
+        <span class="mino-search-field__icon" aria-hidden="true"></span>
+        <button class="mino-search-field__clear" type="button" aria-label="{{ __('Zoekterm wissen', 'minomarkt')|e('html_attr') }}" data-mino-search-field-clear></button>
+    </div>
+
+    {% if suggestionsConfig %}
+        {{ include('components/search-suggestions.twig', {id: listId}, with_context: false) }}
+    {% endif %}
+</div>

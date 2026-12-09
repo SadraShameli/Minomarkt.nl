@@ -1,0 +1,84 @@
+{
+  "generationMethod": "built-in image_gen",
+  "newImageCount": 3,
+  "originalMaster": "../banners/steak-kapsalon-kippenbout-ribs-3x1.png",
+  "originalMasterSha256": "664acd9cb400e5db949283a9bdf085ace73118041d6a34f9a0c6922241983179",
+  "promptSet": "generation-briefs.json",
+  "requestedAspectRatio": "3:1",
+  "images": [
+    {
+      "key": "panorama-02",
+      "name": "Staggered warm editorial",
+      "file": "panorama-variants/02-staggered-warm-editorial.png",
+      "direction": "Arrange an appetizing staggered diagonal feast rather than four equally aligned plates: steak pizza in left foreground,BBQ veal ribs raised visually at back-centre-left,Kapsalon tray in centre foreground,and chicken leg with saffron rice on the right. Sides sit naturally close to their matching meal. Camera elevated40degrees,soft warm windowlight from upper-right this time,gentle shadow fall left. Deep walnut grain,rich appetizing highlights,subtle depth. No physical risers or extra table props. All four foods separated and easy to identify.",
+      "prompt": "Use case: precise-object-edit / editorial food photography. Create a distinct NEW composition of this exact four-dish Minomarkt hero photograph. Preserve the actual food identities and every recipe: Mino Steak pizza with creamy base,beef steak,mushrooms,onion,black olives,capers,cheddar/mozzarella; chicken-doner Kapsalon with fries/Gouda in foil tray,its own separate salad tub,larger garlic cup/smaller sambal; joined roasted chicken leg quarter with fluffy ivory/golden SAFFRON RICE,loose Turkish bread,its own separate salad tub/larger garlic/smaller sambal; glossy barbecue VEAL ribs meat-only on ivory plate. Exactly ONE serving of EACH main dish. No rice in Kapsalon,NO fries with chicken leg,NO bread or sides with ribs. All food must remain readable and fully within frame;don't hide main dishes behind one another. Panoramic HORIZONTAL3:1aspect,width3timesheight,requested3000x1000. Rich warm restaurant food photograph,real textures,ivory ceramics,dark walnut tabletop. No text,prices,logos,watermarks,people,hands,cutlery,napkins,drinks,raw ingredient decoration or extra foods. Preserve the main recipe components,separate salad/sauce packaging and smaller sambal sizes. Change the composition,not the recipes.\\nArrange an appetizing staggered diagonal feast rather than four equally aligned plates: steak pizza in left foreground,BBQ veal ribs raised visually at back-centre-left,Kapsalon tray in centre foreground,and chicken leg with saffron rice on the right. Sides sit naturally close to their matching meal. Camera elevated40degrees,soft warm windowlight from upper-right this time,gentle shadow fall left. Deep walnut grain,rich appetizing highlights,subtle depth. No physical risers or extra table props. All four foods separated and easy to identify.",
+      "referenceImages": [
+        "marketing/banners/steak-kapsalon-kippenbout-ribs-3x1.png"
+      ],
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-56cf78a1-f336-48b5-97b6-739050245135.png",
+      "width": 2167,
+      "height": 725,
+      "sha256": "c969e70fcc2ae69231c3e09b605bbafd84a50bf37f87a1a8e8b3214a019e9648",
+      "fileSizeBytes": 3114821,
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImageSha256": {
+        "marketing/banners/steak-kapsalon-kippenbout-ribs-3x1.png": "664acd9cb400e5db949283a9bdf085ace73118041d6a34f9a0c6922241983179"
+      },
+      "visuallyInspected": true,
+      "visualInspection": "Four requested dishes preserved: creamy steak pizza,chicken Kapsalon with separate sides,roasted chicken leg with saffron rice/bread/separate sides,and meat-only BBQ veal ribs. No added drinks or unrelated food. Distinct camera/plate arrangement and warm walnut scene.",
+      "requestedAspectRatio": "3:1",
+      "actualAspectRatio": 2.9889655172413794,
+      "nativeSizingNote": "Native tool output approximates3:1with integer dimensions;no resizing or cropping."
+    },
+    {
+      "key": "panorama-03",
+      "name": "Overhead walnut sharing spread",
+      "file": "panorama-variants/03-overhead-sharing-spread.png",
+      "direction": "Create a genuine near-TOP-DOWN editorial sharing-spread photograph on textured dark walnut. Reorder dishes completely: glossy ribs at far left,steak pizza left-centre,Kapsalon foil tray right-centre,and roasted chicken leg plus saffron rice at far right. Keep complete dishes and their respective small sidecontainers arranged as organic compact clusters,not a grid. Soft directional late-afternoon light,slightly deeper contrast,fine natural wood texture and clear topping visibility. Ivory plates look like natural foreshortening-free overhead circles. Width3timesheight.",
+      "prompt": "Use case: precise-object-edit / editorial food photography. Create a distinct NEW composition of this exact four-dish Minomarkt hero photograph. Preserve the actual food identities and every recipe: Mino Steak pizza with creamy base,beef steak,mushrooms,onion,black olives,capers,cheddar/mozzarella; chicken-doner Kapsalon with fries/Gouda in foil tray,its own separate salad tub,larger garlic cup/smaller sambal; joined roasted chicken leg quarter with fluffy ivory/golden SAFFRON RICE,loose Turkish bread,its own separate salad tub/larger garlic/smaller sambal; glossy barbecue VEAL ribs meat-only on ivory plate. Exactly ONE serving of EACH main dish. No rice in Kapsalon,NO fries with chicken leg,NO bread or sides with ribs. All food must remain readable and fully within frame;don't hide main dishes behind one another. Panoramic HORIZONTAL3:1aspect,width3timesheight,requested3000x1000. Rich warm restaurant food photograph,real textures,ivory ceramics,dark walnut tabletop. No text,prices,logos,watermarks,people,hands,cutlery,napkins,drinks,raw ingredient decoration or extra foods. Preserve the main recipe components,separate salad/sauce packaging and smaller sambal sizes. Change the composition,not the recipes.\\nCreate a genuine near-TOP-DOWN editorial sharing-spread photograph on textured dark walnut. Reorder dishes completely: glossy ribs at far left,steak pizza left-centre,Kapsalon foil tray right-centre,and roasted chicken leg plus saffron rice at far right. Keep complete dishes and their respective small sidecontainers arranged as organic compact clusters,not a grid. Soft directional late-afternoon light,slightly deeper contrast,fine natural wood texture and clear topping visibility. Ivory plates look like natural foreshortening-free overhead circles. Width3timesheight.",
+      "referenceImages": [
+        "marketing/banners/steak-kapsalon-kippenbout-ribs-3x1.png"
+      ],
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-a01c48e8-0a81-4e91-8327-bd8dad72d4b7.png",
+      "width": 2172,
+      "height": 724,
+      "sha256": "1cf898532542164463a2813043c127b44bde8f7bf714c298ec88583ed7ddf2e6",
+      "fileSizeBytes": 3194063,
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImageSha256": {
+        "marketing/banners/steak-kapsalon-kippenbout-ribs-3x1.png": "664acd9cb400e5db949283a9bdf085ace73118041d6a34f9a0c6922241983179"
+      },
+      "visuallyInspected": true,
+      "visualInspection": "Four requested dishes preserved: creamy steak pizza,chicken Kapsalon with separate sides,roasted chicken leg with saffron rice/bread/separate sides,and meat-only BBQ veal ribs. No added drinks or unrelated food. Distinct camera/plate arrangement and warm walnut scene.",
+      "requestedAspectRatio": "3:1",
+      "actualAspectRatio": 3.0,
+      "nativeSizingNote": "Native tool output approximates3:1with integer dimensions;no resizing or cropping."
+    },
+    {
+      "key": "panorama-04",
+      "name": "Evening restaurant spread",
+      "file": "panorama-variants/04-evening-restaurant-spread.png",
+      "direction": "A more intimate evening restaurant-table composition with warm amber grazing sidelighting from LEFT,deep but readable shadows and inviting natural food sheen,not a dark underexposed image. Camera at a lower but still elevated30degrees. Steak pizza occupies left-third,roasted chicken leg/saffron rice stands behind centre,Kapsalon tray is foreground centre-right,and glossy veal ribs form rightmost anchor. Diagonal natural plate angles and slight depth differences,not straight row or collage. Keep four full main servings in frame,focus across the entire food spread rather than blurring ingredients. No lamps,candles,glasses or decor.",
+      "prompt": "Use case: precise-object-edit / editorial food photography. Create a distinct NEW composition of this exact four-dish Minomarkt hero photograph. Preserve the actual food identities and every recipe: Mino Steak pizza with creamy base,beef steak,mushrooms,onion,black olives,capers,cheddar/mozzarella; chicken-doner Kapsalon with fries/Gouda in foil tray,its own separate salad tub,larger garlic cup/smaller sambal; joined roasted chicken leg quarter with fluffy ivory/golden SAFFRON RICE,loose Turkish bread,its own separate salad tub/larger garlic/smaller sambal; glossy barbecue VEAL ribs meat-only on ivory plate. Exactly ONE serving of EACH main dish. No rice in Kapsalon,NO fries with chicken leg,NO bread or sides with ribs. All food must remain readable and fully within frame;don't hide main dishes behind one another. Panoramic HORIZONTAL3:1aspect,width3timesheight,requested3000x1000. Rich warm restaurant food photograph,real textures,ivory ceramics,dark walnut tabletop. No text,prices,logos,watermarks,people,hands,cutlery,napkins,drinks,raw ingredient decoration or extra foods. Preserve the main recipe components,separate salad/sauce packaging and smaller sambal sizes. Change the composition,not the recipes.\\nA more intimate evening restaurant-table composition with warm amber grazing sidelighting from LEFT,deep but readable shadows and inviting natural food sheen,not a dark underexposed image. Camera at a lower but still elevated30degrees. Steak pizza occupies left-third,roasted chicken leg/saffron rice stands behind centre,Kapsalon tray is foreground centre-right,and glossy veal ribs form rightmost anchor. Diagonal natural plate angles and slight depth differences,not straight row or collage. Keep four full main servings in frame,focus across the entire food spread rather than blurring ingredients. No lamps,candles,glasses or decor.",
+      "referenceImages": [
+        "marketing/banners/steak-kapsalon-kippenbout-ribs-3x1.png"
+      ],
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-5ea097aa-5db9-46d0-bae6-61c0dffdc01a.png",
+      "width": 2169,
+      "height": 725,
+      "sha256": "6ae0953189ba631084d2dfac2bd338cd10d37ce2d211421f73828b39f55736b6",
+      "fileSizeBytes": 2950020,
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImageSha256": {
+        "marketing/banners/steak-kapsalon-kippenbout-ribs-3x1.png": "664acd9cb400e5db949283a9bdf085ace73118041d6a34f9a0c6922241983179"
+      },
+      "visuallyInspected": true,
+      "visualInspection": "Four requested dishes preserved: creamy steak pizza,chicken Kapsalon with separate sides,roasted chicken leg with saffron rice/bread/separate sides,and meat-only BBQ veal ribs. No added drinks or unrelated food. Distinct camera/plate arrangement and warm walnut scene.",
+      "requestedAspectRatio": "3:1",
+      "actualAspectRatio": 2.9917241379310346,
+      "nativeSizingNote": "Native tool output approximates3:1with integer dimensions;no resizing or cropping."
+    }
+  ],
+  "productionChanged": false,
+  "verifiedAtUtc": "2026-10-22T19:23:40.569450+00:00"
+}

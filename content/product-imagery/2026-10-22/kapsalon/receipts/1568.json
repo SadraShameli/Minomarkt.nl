@@ -1,0 +1,106 @@
+{
+  "productId": 1568,
+  "name": "Kapsalon pizza topping",
+  "menuOrder": 55,
+  "file": "1568-kapsalon-pizza-topping.png",
+  "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+  "effectiveRecipeFingerprint": "3b375f7dc718c8913ab93633b24dbeee8f82205754d015e9e4786ac61656e19d",
+  "effectiveIngredients": [
+    "Kalfsbacon",
+    "Kalkoenham",
+    "Pepperoni",
+    "Salami",
+    "Paprika",
+    "Ui",
+    "Cheddar",
+    "Mozzarella",
+    "Friet",
+    "Sla",
+    "Komkommer",
+    "Tomaat",
+    "Knoflooksaus",
+    "Sambal"
+  ],
+  "revision": 3,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "a404c428a13a1ce86ea0a262ebd5bb8afdac0e43e26f3d89cb7eab53b9412b5e",
+  "fileSizeBytes": 2422990,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-ed223b9b-042a-4819-b5cc-f6d2314c6bbe.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "references/1417-separate-salad-sauces-v3.png",
+    "../classic-pizzas/1532-pizza-dubbele-salami.png"
+  ],
+  "referenceImageSha256": {
+    "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80",
+    "../classic-pizzas/1532-pizza-dubbele-salami.png": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c"
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon pizza topping\nTarget recipe and visual interpretation: Four distinct cooked meat preparations over fries: small VEAL BACON pieces, small TURKEY HAM pieces, small opaque ROUND PEPPERONI sausage slices, and large flat HALF-CIRCLE SALAMI slices with one straight cut edge and one curved edge, approximately twice the width of the small pepperoni rounds. Use the salami reference only for shape, size and texture. Pepperoni has a dense red-orange sausage interior flecked with fat, never hollow rings, vegetable seed chambers or pepper slices. Add baked onion and red and green bell pepper, melted CHEDDAR CHEESE and MOZZARELLA. No pork bacon or ham, chicken, veal doner, lamb, Gouda, falafel, olives, mushrooms, corn or mince.\nExact current Dutch ingredients: Kalfsbacon, Kalkoenham, Pepperoni, Salami, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kalfsbacon, kalkoenham, pepperoni, salami, ui, paprika, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.\nInput image 2 is ONLY the canonical large half-circle salami shape, size and texture reference. Do not copy its pizza, other toppings or photographic layout.",
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+      "extras": "No extras except the owner-requested separate sauce pair."
+    },
+    "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+    "saucePackaging": {
+      "authority": "owner-requested",
+      "sauces": [
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+    }
+  },
+  "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+  "userSauceOverride": {
+    "authority": "owner-requested",
+    "sauces": [
+      "Knoflooksaus",
+      "Sambal"
+    ],
+    "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+  },
+  "previousVersions": [
+    {
+      "productId": 1568,
+      "name": "Kapsalon pizza topping",
+      "menuOrder": 55,
+      "file": "versions/salad-in-product-v1/1568-kapsalon-pizza-topping.png",
+      "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+      "effectiveRecipeFingerprint": "0d35466c48b366c90d9cad5405145a470e141062083a0e25fc93a387c408fe38",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "73959e1d23103849ac51bcadafbfecf21818667e56841562ddc5f0c6de738923",
+      "fileSizeBytes": 2396271,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-da09dd30-2814-4321-8698-97854886cdbc.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Large half-circle salami and smaller solid round pepperoni distinct; turkey ham and veal bacon, onion and bell pepper, cheddar and mozzarella, fries and salad visible; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      },
+      "revision": 1
+    }
+  ],
+  "revision2Generated": false,
+  "revision2SkipReason": "Owner sauce-cup correction superseded the salad-only edit before generation.",
+  "generatedAtUtc": "2026-10-22T17:09:13.653768+00:00",
+  "visualInspection": "Four containers inspected: hot foil tray rear-right, separate cold salad tub front-left, larger white garlic-sauce cup and smaller red sambal cup. No cold lettuce/tomato/cucumber/raw onion in hot tray; sauces stay in cups. Cheddar and mozzarella replace master cheese. Four meats visible over fries: veal bacon and turkey ham pieces, large half-circle salami and distinct small opaque fat-flecked pepperoni rounds; cooked onion and bell pepper retained."
+}

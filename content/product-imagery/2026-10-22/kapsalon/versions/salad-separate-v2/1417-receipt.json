@@ -1,0 +1,11 @@
+{
+  "productId": 1417,
+  "file": "1417-kapsalon-doner-klein.png",
+  "revision": 2,
+  "prompt": "Use case: precise-object-edit. Correct the packaging/presentation of the supplied Minomarkt Kapsalon kipdoner photograph. The restaurant serves the COLD SALAD IN A SEPARATE CONTAINER. Remove ALL lettuce, tomato slices, cucumber and raw salad onion completely from the foil tray. The rectangular silver aluminium tray must contain ONLY the existing hot crispy fries, cooked chicken doner shavings and melted golden Gouda cheese, naturally redistributed inside it. No cold salad or fresh tomato/cucumber/lettuce/onion remnants anywhere in or on the hot tray. Transfer that salad to ONE SMALL CLEAR UNBRANDED PLASTIC SALAD CONTAINER with an OPEN TOP beside the hot tray. Its contents are the same lettuce, red tomato, cucumber and raw onion, with no dressing or additional garnish. Arrange the clear salad container toward the FRONT-LEFT and the hot foil tray slightly BACK-RIGHT on the SAME ivory plate. Both separate containers must be fully visible with a clear gap, comfortably inside the plate and frame. Slightly reduce and shift the tray within the unchanged plate as needed to make room; keep realistic small kapsalon portion proportions. Preserve the original plate, warm off-white stone tabletop, camera angle, square framing, upper-left soft light, lower-right shadows, colour balance, focus and realistic food textures. Only food packaging arrangement and its natural contact shadows may change. Do not add sauce, cheese types other than Gouda, other meats, cold salad inside the main tray, extra containers, utensils, labels, text, logos, watermarks or props. Maintain original 1254 x 1254 canvas.",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-19a44461-7ba4-4989-9cb9-f490fa2605bb.png",
+  "sha256": "9bae07ee7a0741783bd0d61e8ec082589130d3ee8eb7b510f0a2d4752a701655",
+  "width": 1254,
+  "height": 1254,
+  "role": "separate salad before owner-added sauce cups"
+}

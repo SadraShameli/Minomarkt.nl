@@ -1,0 +1,224 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ThirdParty\ACF\Blocks\MenuBook;
+
+use App\Helpers\AddToCartEligibility;
+use App\Product\DisplayPrice;
+use App\Product\Product;
+use App\Product\ProductLabel;
+use App\Product\ProductOrder;
+use App\ThirdParty\Woo\ProductOptions\ProductOptions;
+use App\ThirdParty\Woo\ProductOptions\ResolvedOptionGroup;
+
+final class MenuBookProductFormatter
+{
+    /**
+     * @param array<int> $productIds
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildProductData(array $productIds, ?int $sizeGroupId = null): array
+    {
+        $productData = [];
+
+        foreach (ProductOrder::sortIds($productIds) as $productId) {
+            $product = get_post($productId);
+            if (!$product || $product->post_type !== 'product' || $product->post_status !== 'publish') {
+                continue;
+            }
+
+            $wcProduct = wc_get_product($product->ID);
+            if (!$wcProduct instanceof \WC_Product) {
+                continue;
+            }
+
+            $catalogProduct = Product::from($wcProduct);
+            if ($catalogProduct->isPreorder()) {
+                continue;
+            }
+
+            $allergenTerms = get_the_terms($product->ID, 'allergen');
+
+            $productData[] = [
+                'id' => $product->ID,
+                'title' => $product->post_title,
+                'url' => (string) get_permalink($product->ID),
+                'price' => $this->resolvePriceHtml($wcProduct),
+                'ingredients' => $catalogProduct->ingredientList(),
+                'description' => $catalogProduct->blurb(),
+                'allergens' => is_array($allergenTerms) ? implode(', ', wp_list_pluck($allergenTerms, 'name')) : '',
+                'toppings' => $this->buildToppings($wcProduct),
+                'labels' => ProductLabel::forProduct($product->ID),
+                'option_groups' => $this->buildOptionGroups($wcProduct),
+                'image' => get_post_thumbnail_id($product->ID),
+                'size_prices' => $this->buildSizePrices($wcProduct, $sizeGroupId),
+                'orderable' => AddToCartEligibility::allows($wcProduct),
+                'in_stock' => $wcProduct->is_in_stock(),
+            ];
+        }
+
+        return $productData;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $productData
+     * @return array<int, string>
+     */
+    public function sizeColumns(array $productData): array
+    {
+        $sizes = [];
+
+        foreach ($productData as $product) {
+            $sizePrices = $product['size_prices'] ?? [];
+            if (!is_array($sizePrices)) {
+                continue;
+            }
+
+            foreach (array_keys($sizePrices) as $size) {
+                $sizes[$size] = true;
+            }
+        }
+
+        return array_map('strval', array_keys($sizes));
+    }
+
+    /**
+     * @param array<int> $metaGroupIds
+     * @return array<int, array{title: string, options: array<int, string>}>
+     */
+    public function resolveMetaOptions(array $metaGroupIds): array
+    {
+        $groups = [];
+
+        foreach ($metaGroupIds as $metaGroupId) {
+            $rawOptions = get_field('options', $metaGroupId);
+            if (!is_array($rawOptions)) {
+                continue;
+            }
+
+            $title = trim((string) get_field('title', $metaGroupId));
+            if ($title === '') {
+                $title = trim((string) get_the_title($metaGroupId));
+            }
+
+            $labels = [];
+            foreach ($rawOptions as $option) {
+                $label = trim((string) ($option['label'] ?? ''));
+                $available = !isset($option['available']) || (bool) $option['available'];
+                if ($label !== '' && $available) {
+                    $labels[] = $label;
+                }
+            }
+
+            if (!empty($labels)) {
+                $groups[] = ['title' => $title, 'options' => $labels];
+            }
+        }
+
+        return $groups;
+    }
+
+    private function resolvePriceHtml(\WC_Product $product): string
+    {
+        if ($product instanceof \WC_Product_Variable) {
+            return DisplayPrice::minimumVariation($product)->html();
+        }
+
+        return (string) ($product->get_price_html() ?: '');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function buildSizePrices(\WC_Product $product, ?int $sizeGroupId): array
+    {
+        $sizeGroup = $this->resolveBoundGroup($product->get_id(), $sizeGroupId, 'formaat');
+        if (!$sizeGroup instanceof ResolvedOptionGroup) {
+            return [];
+        }
+
+        $sizePrices = [];
+        foreach (ProductOptions::prices()->forGroup($product, $sizeGroup) as $price) {
+            if ($price->label !== '') {
+                $sizePrices[$price->label] ??= $price->display($product)->html();
+            }
+        }
+
+        return $sizePrices;
+    }
+
+    private function resolveBoundGroup(int $productId, ?int $groupId, string $fallbackKey): ?ResolvedOptionGroup
+    {
+        $registry = ProductOptions::registry();
+        $bound = $registry->getForProduct($productId);
+
+        if ($groupId !== null && $groupId > 0) {
+            foreach ($bound as $group) {
+                if ($group->id === $groupId) {
+                    return $group;
+                }
+            }
+            $targetLabel = trim((string) get_field('title', $groupId));
+            if ($targetLabel === '') {
+                $targetLabel = trim((string) get_the_title($groupId));
+            }
+            if ($targetLabel !== '') {
+                foreach ($bound as $group) {
+                    if ($group->label === $targetLabel) {
+                        return $group;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        return $registry->getByKey($productId, $fallbackKey);
+    }
+
+    /**
+     * @return list<array{label: string, options: list<array{label: string, price: string}>}>
+     */
+    private function buildOptionGroups(\WC_Product $product): array
+    {
+        $groups = [];
+
+        foreach (ProductOptions::registry()->getForProduct($product->get_id()) as $group) {
+            $options = [];
+            foreach (ProductOptions::prices()->forGroup($product, $group) as $price) {
+                $options[] = ['label' => $price->label, 'price' => $price->display($product)->html()];
+            }
+
+            if ($options !== []) {
+                $groups[] = ['label' => $group->label, 'options' => $options];
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @return array<int, array{name: string, price: string}>
+     */
+    private function buildToppings(\WC_Product $product): array
+    {
+        $extras = ProductOptions::registry()->getByKey($product->get_id(), 'extra-opties');
+        if (!$extras instanceof ResolvedOptionGroup) {
+            return [];
+        }
+
+        $toppings = [];
+        foreach ($extras->options as $option) {
+            if (!$option->available) {
+                continue;
+            }
+            $toppings[] = [
+                'name' => $option->label,
+                'price' => DisplayPrice::fromCatalog($product, $option->priceDelta)->html(),
+            ];
+        }
+
+        return $toppings;
+    }
+}

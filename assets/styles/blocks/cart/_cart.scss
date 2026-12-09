@@ -1,0 +1,78 @@
+.mino-cart {
+    &__header {
+        margin-bottom: 32px;
+    }
+
+    &__heading {
+        color: var(--color-dark-500);
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        margin: 0 0 8px;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 48px;
+        }
+    }
+
+    &__intro {
+        color: var(--color-dark-450);
+        font-size: 16px;
+        margin: 12px 0 0;
+        max-width: 640px;
+    }
+
+    &__items {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+    }
+
+    &__continue {
+        margin-top: 24px;
+
+        &.btn {
+            .btn--svg {
+                align-items: center;
+                display: flex;
+                justify-content: end;
+            }
+
+            svg {
+                height: 18px;
+                width: 18px;
+            }
+        }
+    }
+
+    &__deals {
+        margin-top: 64px;
+    }
+
+    &__cross-sells {
+        margin-top: 64px;
+    }
+
+    &__cross-sells-heading {
+        @extend %overview-title;
+
+        margin-bottom: 24px;
+    }
+
+    &__cross-sells-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        @include media-breakpoint-up(md) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-up(lg) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+}

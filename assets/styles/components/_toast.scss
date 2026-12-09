@@ -1,0 +1,106 @@
+.mino-toast-container {
+    bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    left: 1.5rem;
+    pointer-events: none;
+    position: fixed;
+    right: 1.5rem;
+    z-index: 1090;
+
+    @include media-breakpoint-up(sm) {
+        left: auto;
+    }
+}
+
+.mino-toast {
+    background-color: var(--color-white);
+    border-left: 4px solid currentcolor;
+    border-radius: var(--radius-pill);
+    box-shadow:
+        0 4px 6px color-mix(in srgb, var(--color-black) 6%, transparent),
+        0 12px 32px color-mix(in srgb, var(--color-black) 12%, transparent);
+    pointer-events: auto;
+    width: 100%;
+
+    &.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition:
+            opacity 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+            transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    &.show.showing {
+        opacity: 0;
+        transform: translateY(0.6rem) scale(0.95);
+        transition:
+            opacity 0.22s ease-in,
+            transform 0.22s ease-in;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &.show,
+        &.show.showing {
+            transform: none;
+            transition: none;
+        }
+    }
+
+    &__body {
+        align-items: center;
+        color: var(--color-dark-500);
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        font-size: 14px;
+        gap: 0.5rem 0.75rem;
+        line-height: 1.5;
+        min-width: 0;
+        padding: 0.875rem 1rem;
+    }
+
+    &__action {
+        color: var(--color-black);
+        flex-shrink: 0;
+        white-space: nowrap;
+
+        &:is(:hover, :focus-visible, :active) {
+            color: var(--color-black);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &--success {
+        color: var(--color-primary-500);
+    }
+
+    &--error {
+        color: var(--color-primary-700);
+    }
+
+    &--info {
+        color: var(--color-primary-950);
+    }
+
+    &__close {
+        align-self: center;
+        background: none;
+        border: 0;
+        color: var(--color-black);
+        cursor: pointer;
+        flex-shrink: 0;
+        line-height: 1;
+        padding: 0.75rem;
+
+        svg {
+            display: block;
+            height: 1.25rem;
+            width: 1.25rem;
+        }
+    }
+}

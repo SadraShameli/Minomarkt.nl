@@ -1,0 +1,13 @@
+{
+  "rawSnapshot": "production-snapshot.json",
+  "rawSnapshotSha256": "a8c7c66bc335cfb399ac008b1fedfd2d03402a178f6cebd128b9f30b46fd0f24",
+  "fetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "dressingInterpretation": {
+    "authority": "image interpretation of generic production ingredient Dressing",
+    "appearance": "Restrained neutral light vinaigrette-like sheen, no asserted dressing composition",
+    "moreSpecificProductionDescriptionOrDefault": false
+  },
+  "baseHasElevenComponents": true,
+  "allLatestRecipesHaveNoEgg": true,
+  "productionMutated": false
+}

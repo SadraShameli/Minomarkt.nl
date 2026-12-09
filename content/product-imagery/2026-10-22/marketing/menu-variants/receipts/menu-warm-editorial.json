@@ -1,0 +1,56 @@
+{
+  "assetId": "menu-warm-editorial",
+  "title": "Warm editorial favourites",
+  "file": "menu-warm-editorial.png",
+  "width": 1672,
+  "height": 941,
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "actualAspectRatio": "1672:941",
+  "nativeAspectRatioDecimal": 1.7768331562167907,
+  "exact16by9": false,
+  "ratioDifferencePercent": 0.05313496280551222,
+  "nativeSizingNote": "Built-in tool native wide output is 1672 x 941, approximately 16:9 with pixel rounding. It is not 1920 x 1080 and has not been resized or cropped. Parent accepted the native rounding.",
+  "sha256": "390af2df7fac8329db16832bc798c56c603704ef64c7fe87e46b80ccde8b8d83",
+  "fileSizeBytes": 2982566,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-ae8a991e-3419-40fb-94ed-9012ae6fef52.png",
+  "byteIdenticalToGeneratedSource": true,
+  "postProcessed": false,
+  "prompt": "Use case: ads-marketing.\nAsset type: a photorealistic Minomarkt MENU HERO photograph, landscape WIDESCREEN 16:9, native 1920 pixels wide by 1080 pixels high. Create a NEW WIDE composition filling the full 1920 x 1080 canvas, not a square image with bars, not a collage or a row of cut-out catalog photos.\nUse the supplied product photos as FOOD IDENTITY and RECIPE references, not as fixed beige-background requirements. For this marketing variation the owner allows a new photographic setting and composition. Preserve each dish's actual food components, preparation, packaging and recognisable identity. Re-light all dishes coherently into ONE believable real photographic scene with matched perspective and shadows. Do not mix toppings between dishes or invent stereotypical ingredients. Natural appetizing food texture and realistic serving sizes. No people, hands, cutlery, labels, text, logos, price tags, watermarks, menus, printed boxes, bottles or extra dishes. No decorative herbs, lemons, raw ingredient scatter, fake smoke or garnish absent from the recipes. Keep the scene tidy and warm, with strong food readability.\nScene and photographic direction: an editorial close restaurant-food spread on a rich warm TOASTED WALNUT tabletop, soft amber late-afternoon window light, deeper gentle shadows and rich natural colour. Three casually overlapping ivory plates in a compact ASYMMETRICAL DIAGONAL composition, burger nearer the foreground left, pizza behind toward the right and curly fries tucked naturally to the other side. Use a low three-quarter camera angle that shows burger layers, while still making the pizza toppings readable. This is a tight warm food photograph, not an overhead beige catalog row. Background simply fades into warm wood, no restaurant props or extra ingredients.\nInput image 1, Mino Creamy Beef Special: golden pizza with creme fraiche and CHEDDAR SAUCE base, distinct browned BEEF MINCE, thin cooked ROSBIEF slices, halved CHERRY TOMATOES, onion, black olives, sliced jalapenos, small BRIE pieces and melted MOZZARELLA. Preserve these exact ingredients. No tomato sauce base, chicken, mushrooms, salami or basil.\nInput image 2, current Chickenburger: exactly ONE crispy breaded chicken breast fillet, iceberg lettuce, MAYONNAISE, RAW ONION, TOMATO and PICKLES. The soft golden bun has BOTH WHITE SESAME and BLACK SESAME plus a light GARLIC-OIL GLAZE. Keep those new vegetables clearly visible. No cheese, bacon or beef.\nInput image 3, Patat twisters: golden short CURLY POTATO FRIES with genuine spring-like curls. No sauce, herbs, cheese, onion or garnish. Do not turn them into onion rings or one skewered tornado potato.\nMaintain recipe fidelity even in the editorial arrangement. Full-width native landscape 1920 x 1080, exact 16:9.",
+  "referenceImages": [
+    "../../special-pizzas/1708-mino-creamy-beef-special.png",
+    "../../burgers-snacks/1503-chickenburger.png",
+    "../../burgers-snacks/1389-patat-twisters.png"
+  ],
+  "referenceImageSha256": {
+    "../../special-pizzas/1708-mino-creamy-beef-special.png": "3c50034a4db6e1baf1408421706f0c0390768ce508a8366c5a0efa39a9fc3c0a",
+    "../../burgers-snacks/1503-chickenburger.png": "97fa6d78dfc8a49dd2772cafd3afff60efc80f639ab4060aeb553c53f9d7f54f",
+    "../../burgers-snacks/1389-patat-twisters.png": "98e7c530f2210c9457c76a914c75e0afa49c88b91df256b0e8712447b6dbdbb1"
+  },
+  "products": [
+    {
+      "productId": 1708,
+      "name": "Mino Creamy Beef Special",
+      "recipeFingerprint": "3a28d95c07a00a60293de9b57170dfc0c358448914363f1708e576b958fcd3df",
+      "sourceSnapshot": "../../special-pizzas/production-snapshot.json",
+      "description": "Crème fraîche en cheddarsaus, rundergehakt, rosbief, cherrytomaten, ui, olijven, jalapeño, brie en mozzarella."
+    },
+    {
+      "productId": 1503,
+      "name": "Chickenburger",
+      "recipeFingerprint": "61f383630863e7364196c75a12cc3e0e141c7549ddfe79d4d069bea33735fe8a",
+      "sourceSnapshot": "../../burgers-snacks/production-snapshot.json",
+      "description": "Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje."
+    },
+    {
+      "productId": 1389,
+      "name": "Patat twisters",
+      "recipeFingerprint": "cac5494c2968ed9ab7e41e61a6e9eb1f8308165f9db0585e2bfb8ccd39d12e8c",
+      "sourceSnapshot": "../../burgers-snacks/production-snapshot.json",
+      "description": "Knapperige patat-twisters in spiraalvorm, ideaal als snack of bijgerecht. Geserveerd met saus naar keuze."
+    }
+  ],
+  "visualInspection": "Warm walnut close composition differs from the other variants. Creamy Beef pizza shows mince, rosbief, cherry tomatoes, jalapenos, olives, onion, brie and creamy cheese base. Chickenburger has crispy chicken, lettuce, mayonnaise, raw onion, tomato and pickles; white/black sesame garlic-oil bun visible. Curly potato fries retained, no sauce/garnish.",
+  "visuallyInspected": true
+}

@@ -1,0 +1,13 @@
+{
+  "scope": "Both completed separate-salad v2 box images and receipts, plus shared metadata state before owner-requested sauce pair. Tray v2 master is owned separately by root; other tray v2 variants were not generated.",
+  "files": {
+    "1465-doner-box.png": "fce8262273261a9891d39141d5e408aeb526679a34c649743faf7f9ad9d2ab9f",
+    "1529-kalfsdoner-box.png": "06749e34edbc08a103ad79359bdd05c84c8644d7e4d5271611ec5263f6716b02",
+    "receipts/1465.json": "495d5ebeec4ee3d8e8e9c7f17d8be6388885f5e795b34cc5fd8d668da5fda57d",
+    "receipts/1529.json": "49fd67ee561683e4b99df7ab7ed57e915114fa313550c41c5e802f083092ce29",
+    "generation-briefs.json": "9d1c1348685d4dc51293c89576eca9df56024e89084db2574f22f4083e72e6e7",
+    "generation-manifest.json": "2935bc3c7b3b639bdd4bd4cb54f63120f609ea98db3af0c29939d2bc8ba80085",
+    "production-snapshot.json": "f304d174fdf22150dd32beb31f9fab28d5191852d9ae62e35554abdb7c212447",
+    "README.md": "897ad576463a9308710927a8ce05f40e43e5e9a7bbfc70f42c97958dd2b0cc90"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "productId": 1798,
+  "name": "Mix salade",
+  "menuOrder": 95,
+  "recipeFingerprint": "a652cb438ede3dc37bd86a3570da28f2a8e8f03c82175ee5a46b339c02e665bd",
+  "effectiveRecipeFingerprint": "67c547810e4f7b5bd0d6f875168cc1927ddb8478759abbc9a0178b322c966277",
+  "effectiveIngredients": [
+    "Augurken",
+    "Komkommer",
+    "Maïs",
+    "Olijven",
+    "Rode kool",
+    "Sla",
+    "Tomaat",
+    "Ui",
+    "Witte kool",
+    "Wortel",
+    "Dressing"
+  ],
+  "recipeInterpretation": {
+    "dressing": {
+      "authority": "image interpretation of generic production ingredient Dressing",
+      "appearance": "Restrained neutral light vinaigrette-like sheen, no asserted dressing composition",
+      "moreSpecificProductionDescriptionOrDefault": false
+    },
+    "serving": "Standalone natural mixed salad directly on the approved ivory plate",
+    "newRecipe": true,
+    "egg": "Not present in any current salad recipe"
+  },
+  "referenceImages": [
+    "../1700-kippenbout-schotel-demo.png"
+  ],
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt salad menu photograph.\nInput image 1 is the approved Minomarkt plated-meal photo, the photographic setup reference ONLY. Remove all original chicken and fries. Replace that food with one fresh standalone mixed salad.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nThe current salad base contains ALL ELEVEN listed components, each clearly recognizable in a natural mixed salad on the SAME ivory plate: crisp green LETTUCE, thin raw ONION slices, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, finely shredded pale WHITE CABBAGE, finely shredded purple RED CABBAGE, yellow SWEETCORN kernels, black OLIVE rings, finely grated orange CARROT, and small dark-green PICKLED GHERKIN slices that look visibly different from the larger fresh cucumber pieces, plus a light DRESSING. The dressing is generic in the source: depict only a restrained, neutral light vinaigrette-like sheen already coating some leaves, not a heavy white creamy sauce or a sauce cup. Do not invent dressing ingredients, decorative herbs, seeds or extra vegetables. Keep a generous but realistic central mound with every ingredient visible and the ivory plate rim clear. No bread, fries, meat, fish, cheese or egg unless specifically required below. No separate bowls or containers.\n\nTarget product: Mix salade\nTarget recipe: Mix salade: the exact eleven-component vegetable salad base only. NO meat, fish, cheese, feta, chicken, egg, nuts, seeds or croutons.\nExact fresh Dutch ingredient terms: Augurken, Komkommer, Maïs, Olijven, Rode kool, Sla, Tomaat, Ui, Witte kool, Wortel, Dressing\nExact fresh Dutch description: Sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+  "file": "1798-mix-salade.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "b66ad8244b57855060953dcbd66b093c08bd35fef6a1e83b699d73ec09bc3c21",
+  "fileSizeBytes": 2591923,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-865db4e8-438d-47a6-ba71-8b1cba1120b2.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:43:21.407410+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "All eleven current components visible: lettuce, onion, tomato, fresh cucumber, white cabbage, red cabbage, corn, olives, grated carrot, distinct pickled gherkin slices and light dressing sheen. No protein, feta, egg or unlisted topping. Approved setup retained.",
+  "categoryMasterReference": "references/1798-mix-salade-master.png"
+}

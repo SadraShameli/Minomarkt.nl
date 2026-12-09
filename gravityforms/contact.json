@@ -1,0 +1,140 @@
+[
+    {
+        "labelPlacement": "top_label",
+        "descriptionPlacement": "below",
+        "requiredIndicator": "asterisk",
+        "button": {
+            "type": "text",
+            "text": "Versturen"
+        },
+        "enableHoneypot": true,
+        "honeypotAction": "spam",
+        "personalData": {
+            "preventIP": true,
+            "retention": {
+                "policy": "retain"
+            },
+            "exportingAndErasing": {
+                "enabled": true,
+                "identificationField": "2"
+            }
+        },
+        "title": "Contact",
+        "fields": [
+            {
+                "type": "text",
+                "id": 1,
+                "label": "Naam",
+                "isRequired": true,
+                "autocompleteAttribute": "name",
+                "enableAutocomplete": true,
+                "layoutGridColumnSpan": 6,
+                "visibility": "visible",
+                "formId": 2,
+                "pageNumber": 1,
+                "fields": "",
+                "cssClass": ""
+            },
+            {
+                "type": "email",
+                "id": 2,
+                "label": "E-mail",
+                "isRequired": true,
+                "layoutGridColumnSpan": 6,
+                "visibility": "visible",
+                "formId": 2,
+                "pageNumber": 1,
+                "fields": "",
+                "cssClass": ""
+            },
+            {
+                "type": "phone",
+                "id": 3,
+                "label": "Telefoon",
+                "isRequired": false,
+                "phoneFormat": "international",
+                "layoutGridColumnSpan": 12,
+                "visibility": "visible",
+                "formId": 2,
+                "pageNumber": 1,
+                "fields": "",
+                "cssClass": ""
+            },
+            {
+                "type": "textarea",
+                "id": 4,
+                "label": "Bericht",
+                "isRequired": true,
+                "layoutGridColumnSpan": 12,
+                "visibility": "visible",
+                "formId": 2,
+                "pageNumber": 1,
+                "fields": "",
+                "cssClass": ""
+            },
+            {
+                "type": "consent",
+                "checked_indicator_url": "http://minomarktnl.test/wp-content/plugins/gravityforms/images/tick.png",
+                "checked_indicator_markup": "<img src=\"http://minomarktnl.test/wp-content/plugins/gravityforms/images/tick.png\" />",
+                "id": 5,
+                "label": "Privacy",
+                "isRequired": true,
+                "checkboxLabel": "Ik ga akkoord met de verwerking van mijn gegevens voor deze aanvraag, zoals beschreven in onze {privacy_policy_link}.",
+                "description": "",
+                "layoutGridColumnSpan": 12,
+                "inputs": [
+                    {
+                        "id": "5.1",
+                        "label": "Toestemming",
+                        "name": ""
+                    },
+                    {
+                        "id": "5.2",
+                        "label": "Tekst",
+                        "name": "",
+                        "isHidden": true
+                    },
+                    {
+                        "id": "5.3",
+                        "label": "Beschrijving",
+                        "name": "",
+                        "isHidden": true
+                    }
+                ],
+                "visibility": "visible",
+                "formId": 2,
+                "pageNumber": 1,
+                "fields": "",
+                "cssClass": "",
+                "validateState": true
+            }
+        ],
+        "markupVersion": 2,
+        "nextFieldId": 6,
+        "is_active": "1",
+        "date_created": "2026-09-23 16:23:48",
+        "is_trash": "0",
+        "notifications": {
+            "mino-submitter": {
+                "id": "mino-submitter",
+                "name": "Bevestiging aan inzender",
+                "isActive": true,
+                "event": "form_submission",
+                "toType": "field",
+                "to": "2",
+                "subject": "We hebben je bericht ontvangen",
+                "message": "Hallo,\n\nBedankt voor je bericht aan Mino Markt & Grill. We hebben het goed ontvangen en nemen zo snel mogelijk contact met je op.\n\nMet vriendelijke groet,\nMino Markt & Grill",
+                "disableAutoformat": false
+            }
+        },
+        "confirmations": {
+            "mino-default": {
+                "id": "mino-default",
+                "name": "Standaardbevestiging",
+                "isDefault": true,
+                "type": "message",
+                "message": "Bedankt! We nemen zo snel mogelijk contact met je op."
+            }
+        }
+    }
+]

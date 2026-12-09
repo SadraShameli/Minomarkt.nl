@@ -1,0 +1,61 @@
+{
+  "productId": 1455,
+  "name": "Falafel",
+  "menuOrder": 67,
+  "recipeFingerprint": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51",
+  "effectiveRecipeFingerprint": "2a0bef2f53e97dd6ae3f2d0bc39aabc947da3fb830a74db6c7a2a89ca0dfed1f",
+  "effectiveIngredients": [
+    "Falafel",
+    "Wrap",
+    "Sla",
+    "Ui",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "bread": {
+      "selected": "Wrap",
+      "authority": "Wrap is the explicit current available default in Vorm"
+    },
+    "sauce": {
+      "selected": "Geen saus",
+      "authority": "Available production option; no selected sauce default"
+    },
+    "salad": {
+      "productionDescriptionsUseGenericSalad": true,
+      "productionEnumeratesComponents": false,
+      "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+      "components": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "servedInsideWrap": true
+    },
+    "paidExtras": [],
+    "noLahmacunMincedMeatBase": true
+  },
+  "referenceImages": [
+    "references/1442-chicken-doner-wrap-master.png"
+  ],
+  "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Falafel\nTarget filling: VEGETARIAN: remove ALL chicken and every meat remnant from the master. Use cooked crisp golden-brown FALAFEL pieces with a readable chickpea interior at the cut face, plus the five-component fresh salad INSIDE the wrap. No meat, minced-beef layer, cheese, hummus, tahini, extra vegetables or sauce.\nExact fresh Dutch product-specific ingredient terms: Falafel\nExact fresh Dutch description: Krokant gefrituurde falafel met friszure salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Onze vegetarische topper.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras.",
+  "selectedOption": {
+    "bread": "Wrap",
+    "sauce": "Geen saus",
+    "extras": []
+  },
+  "file": "1455-falafel.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "b4d1895660a107a272203fbf072a2f31b2bfbb650259c74659345b4add2e674a",
+  "fileSizeBytes": 2415557,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-48923407-8b04-4e05-b368-502bd616e765.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:50:39.201609+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "Both wrap halves contain golden-brown falafel pieces with visible chickpea interiors and five-component salad. All chicken/meat removed; no cheese, hummus, tahini, sauce, minced base or side containers. Same bread/plate/layout retained."
+}

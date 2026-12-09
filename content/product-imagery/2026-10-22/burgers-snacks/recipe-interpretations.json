@@ -1,0 +1,44 @@
+{
+  "patatMetSaus": {
+    "productId": 1536,
+    "chosenRepresentativeSauce": "Mayonaise",
+    "authority": "parent interpretation of current sauce-of-choice description using known restaurant mayonnaise ingredient",
+    "notAProductSpecificDefaultOrResolvedOption": true
+  },
+  "optionalUnspecifiedSauces": {
+    "productIds": [
+      1389,
+      1501,
+      1387,
+      1463
+    ],
+    "choice": "Omit unnamed customer-choice sauce; source has no named/default sauce option"
+  },
+  "sizes": {
+    "productIds": [
+      1479,
+      1536,
+      1389
+    ],
+    "choice": "Klein, available zero-surcharge size, not claimed source default"
+  },
+  "burgerOnion": "Both raw onion and fried onion are included for 1490 and 1433 as current production explicitly lists both.",
+  "chickenburgerRecipe": "Current product includes onion, tomato and pickles; old demo used only as style reference.",
+  "pieceCounts": {
+    "1501": 6,
+    "1387": 12,
+    "1463": 8,
+    "1433": 2
+  },
+  "unresolved": [],
+  "ownerBurgerBunOverride": {
+    "authority": "owner-requested",
+    "toppings": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Knoflookolie"
+    ],
+    "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+  },
+  "ownerChickenWingPreparation": "Both wings portions should have visibly craggy crunchy golden fried exteriors; quantities remain exactly six and twelve."
+}

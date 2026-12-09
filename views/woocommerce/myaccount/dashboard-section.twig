@@ -1,0 +1,169 @@
+{% extends 'components/account/section.twig' %}
+
+{% block body %}
+    {% set sectionUrls = {
+        orderTracking: account.endpoints.orderTracking,
+        addressBook: account.endpoints.addressBook,
+        preferences: account.endpoints.preferences,
+        wishlist: account.endpoints.wishlist,
+    } %}
+
+    {% if account.guestClaim.count > 0 %}
+        <form class="mino-account-dashboard__claim" method="post" action="{{ account.guestClaim.action }}">
+            <input type="hidden" name="action" value="{{ account.guestClaim.field }}">
+            <input type="hidden" name="_wpnonce" value="{{ account.guestClaim.nonce }}">
+            <p class="mino-account-dashboard__claim-text">
+                {{ __('We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.', 'minomarkt') }}
+            </p>
+            {{ include('components/button.twig', {
+                tag: 'button',
+                button_type: 'submit',
+                title: __('Voeg toe aan mijn account', 'minomarkt'),
+                type: 'primary',
+                size: 'sm',
+            }) }}
+        </form>
+    {% endif %}
+
+    {% if account.nextPickup %}
+        <article class="mino-account-dashboard__pickup">
+            <div class="mino-account-dashboard__pickup-badge">
+                {% if account.nextPickup.isToday %}
+                    <span class="mino-account-dashboard__pickup-badge-dot"></span>
+                    {{ __('Vandaag', 'minomarkt') }}
+                {% else %}
+                    {{ __('Volgende afhaalmoment', 'minomarkt') }}
+                {% endif %}
+            </div>
+            <div class="mino-account-dashboard__pickup-body">
+                <div class="mino-account-dashboard__pickup-date">
+                    <span class="mino-account-dashboard__pickup-day">{{ account.nextPickup.dateLabel }}</span>
+                    <strong class="mino-account-dashboard__pickup-time">{{ account.nextPickup.timeRange }}</strong>
+                </div>
+                <div class="mino-account-dashboard__pickup-meta">
+                    <span class="mino-account-dashboard__pickup-order">#{{ account.nextPickup.orderNumber }}</span>
+                    <span class="mino-account-dashboard__pickup-status mino-status mino-status--{{ account.nextPickup.statusKey|replace({'wc-': ''}) }}">{{ account.nextPickup.statusLabel }}</span>
+                    <span class="mino-account-dashboard__pickup-items">{{ account.nextPickup.itemsCount }} {{ __('artikelen', 'minomarkt') }} · {{ account.nextPickup.totalHtml|raw }}</span>
+                </div>
+            </div>
+            <div class="mino-account-dashboard__pickup-actions">
+                {{ include('components/button.twig', {
+                    tag: 'a',
+                    title: __('Volg bestelling', 'minomarkt'),
+                    url: account.nextPickup.trackUrl,
+                    type: 'primary',
+                    iconAfter: 'arrow-right',
+                }) }}
+            </div>
+        </article>
+    {% endif %}
+
+    <div class="mino-account-dashboard__grid">
+        <a class="mino-account-dashboard__card mino-account-dashboard__card--orders" href="{{ sectionUrls.orderTracking }}">
+            <div class="mino-account-dashboard__card-icon" aria-hidden="true">{{ fetch_svg('article')|raw }}</div>
+            <div class="mino-account-dashboard__card-body">
+                <span class="mino-account-dashboard__card-label">{{ __('Bestellingen', 'minomarkt') }}</span>
+                <strong class="mino-account-dashboard__card-value">{{ account.stats.totalOrders }}</strong>
+                <span class="mino-account-dashboard__card-hint">{{ __('Bekijk en volg', 'minomarkt') }}</span>
+            </div>
+            <span class="mino-account-dashboard__card-arrow" aria-hidden="true">{{ fetch_svg('arrow-right')|raw }}</span>
+        </a>
+
+        <a class="mino-account-dashboard__card mino-account-dashboard__card--addresses" href="{{ sectionUrls.addressBook }}">
+            <div class="mino-account-dashboard__card-icon" aria-hidden="true">{{ fetch_svg('map-pin')|raw }}</div>
+            <div class="mino-account-dashboard__card-body">
+                <span class="mino-account-dashboard__card-label">{{ __('Adressen', 'minomarkt') }}</span>
+                <strong class="mino-account-dashboard__card-value">{{ account.addresses|length }}</strong>
+                <span class="mino-account-dashboard__card-hint">{{ __('Beheer adressen', 'minomarkt') }}</span>
+            </div>
+            <span class="mino-account-dashboard__card-arrow" aria-hidden="true">{{ fetch_svg('arrow-right')|raw }}</span>
+        </a>
+
+        <a class="mino-account-dashboard__card mino-account-dashboard__card--preferences" href="{{ sectionUrls.preferences }}">
+            <div class="mino-account-dashboard__card-icon" aria-hidden="true">{{ fetch_svg('leaf')|raw }}</div>
+            <div class="mino-account-dashboard__card-body">
+                <span class="mino-account-dashboard__card-label">{{ __('Voorkeuren', 'minomarkt') }}</span>
+                <strong class="mino-account-dashboard__card-value">{{ account.preferences.dietary|length }}</strong>
+                <span class="mino-account-dashboard__card-hint">{{ __('Allergieën en afhaaltijd', 'minomarkt') }}</span>
+            </div>
+            <span class="mino-account-dashboard__card-arrow" aria-hidden="true">{{ fetch_svg('arrow-right')|raw }}</span>
+        </a>
+
+        <a class="mino-account-dashboard__card mino-account-dashboard__card--wishlist" href="{{ sectionUrls.wishlist }}">
+            <div class="mino-account-dashboard__card-icon" aria-hidden="true">{{ fetch_svg('star')|raw }}</div>
+            <div class="mino-account-dashboard__card-body">
+                <span class="mino-account-dashboard__card-label">{{ __('Verlanglijst', 'minomarkt') }}</span>
+                <strong class="mino-account-dashboard__card-value">{{ account.stats.wishlistCount }}</strong>
+                <span class="mino-account-dashboard__card-hint">{{ __('Je opgeslagen producten', 'minomarkt') }}</span>
+            </div>
+            <span class="mino-account-dashboard__card-arrow" aria-hidden="true">{{ fetch_svg('arrow-right')|raw }}</span>
+        </a>
+
+        {% if account.loyalty.programEnabled %}
+            <a class="mino-account-dashboard__card mino-account-dashboard__card--loyalty" href="{{ account.endpoints.loyalty }}">
+                <div class="mino-account-dashboard__card-icon" aria-hidden="true">{{ fetch_svg('star-fill')|raw }}</div>
+                <div class="mino-account-dashboard__card-body">
+                    <span class="mino-account-dashboard__card-label">{{ __('Mino Punten', 'minomarkt') }}</span>
+                    <strong class="mino-account-dashboard__card-value">{{ account.loyalty.balance }}</strong>
+                    {% if account.loyalty.pointsToReward > 0 and account.loyalty.rewardValueHtml %}
+                        <span class="mino-account-dashboard__card-hint">{{ _n('Nog %1$d punt tot %2$s korting', 'Nog %1$d punten tot %2$s korting', account.loyalty.pointsToReward, 'minomarkt')|format(account.loyalty.pointsToReward, account.loyalty.rewardValueHtml)|raw }}</span>
+                    {% elseif account.loyalty.balanceValueHtml %}
+                        <span class="mino-account-dashboard__card-hint">{{ __('≈ %s te besteden', 'minomarkt')|format(account.loyalty.balanceValueHtml)|raw }}</span>
+                    {% endif %}
+                </div>
+                <span class="mino-account-dashboard__card-arrow" aria-hidden="true">{{ fetch_svg('arrow-right')|raw }}</span>
+            </a>
+        {% endif %}
+    </div>
+
+    {% if account.recentOrders|length > 0 %}
+        <div class="mino-account-dashboard__orders">
+            <div class="mino-account-dashboard__orders-header">
+                <h2 class="mino-account-dashboard__orders-title">{{ __('Recente bestellingen', 'minomarkt') }}</h2>
+                {{ include('components/button.twig', {
+                    tag: 'a',
+                    title: __('Bekijk alle', 'minomarkt'),
+                    url: sectionUrls.orderTracking,
+                    type: 'link',
+                    iconAfter: 'arrow-right',
+                    animate: true,
+                }) }}
+            </div>
+
+            <ul class="mino-account-dashboard__orders-list list-unstyled">
+                {% for order in account.recentOrders %}
+                    <li class="mino-account-dashboard__order">
+                        <div class="mino-account-dashboard__order-thumbs" aria-hidden="true">
+                            {% for thumb in order.thumbnails %}
+                                <img src="{{ thumb }}" alt="" loading="lazy"/>
+                            {% endfor %}
+                            {% if order.itemsCount > order.thumbnails|length %}
+                                <span class="mino-account-dashboard__order-thumb-extra">+{{ order.itemsCount - order.thumbnails|length }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="mino-account-dashboard__order-lead">
+                            <span class="mino-account-dashboard__order-number">#{{ order.number }}</span>
+                            <span class="mino-account-dashboard__order-date">{{ order.date }}</span>
+                            {% if order.pickupSlot %}
+                                <span class="mino-account-dashboard__order-slot">{{ fetch_svg('clock')|raw }}{{ order.pickupSlot }}</span>
+                            {% endif %}
+                        </div>
+                        <span class="mino-account-dashboard__order-status mino-status mino-status--{{ order.statusKey|replace({'wc-': ''}) }}">{{ order.statusLabel }}</span>
+                        <div class="mino-account-dashboard__order-figures">
+                            <span class="mino-account-dashboard__order-items">{{ order.itemsCount }} {{ __('artikelen', 'minomarkt') }}</span>
+                            <strong class="mino-account-dashboard__order-total">{{ order.totalHtml|raw }}</strong>
+                        </div>
+                        <div class="mino-account-dashboard__order-actions">
+                            {{ include('components/button.twig', {tag: 'a', title: __('Volg', 'minomarkt'), url: order.trackUrl, type: 'secondary', size: 'sm'}) }}
+                            {{ include('components/button.twig', {tag: 'a', title: __('Opnieuw', 'minomarkt'), url: order.reorderUrl, type: 'primary', size: 'sm', iconAfter: 'arrow-right', animate: true}) }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        {{ include('components/account/message.twig', {
+            title: __('Nog geen bestellingen', 'minomarkt'),
+        }) }}
+    {% endif %}
+{% endblock %}

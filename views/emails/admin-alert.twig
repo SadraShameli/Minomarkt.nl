@@ -1,0 +1,10 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    {% for paragraph in paragraphs %}
+        <p>{{ paragraph }}</p>
+    {% endfor %}
+    {% if action_url %}
+        <p><a href="{{ action_url }}">{{ action_label ?: __('Bekijk in wp-admin', 'minomarkt') }}</a></p>
+    {% endif %}
+    {% endblock %}
+{% endembed %}

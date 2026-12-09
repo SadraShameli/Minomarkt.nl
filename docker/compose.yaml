@@ -1,0 +1,116 @@
+name: minomarkt-production
+
+x-wordpress: &wordpress
+    image: ${MINOMARKT_IMAGE:-minomarkt:production}
+    build:
+        context: ..
+        dockerfile: docker/Dockerfile
+        target: php
+    restart: unless-stopped
+    environment:
+        WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST:-db:3306}
+        WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress}
+        WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wordpress}
+        WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD}
+        WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
+        WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:-}
+        WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:-}
+        WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:-}
+        WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:-}
+        WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:-}
+        WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:-}
+        WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:-}
+        WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:-}
+        WP_HOME: ${WP_HOME:?Set WP_HOME to the public URL}
+        WP_SITEURL: ${WP_SITEURL:-${WP_HOME}}
+        WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:-production}
+        WP_REDIS_HOST: redis
+        WP_REDIS_PREFIX: ${WP_REDIS_PREFIX:-minomarkt:}
+        OBJECTCACHE_TOKEN: ${OBJECTCACHE_TOKEN:?Set OBJECTCACHE_TOKEN}
+        PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT:-1G}
+        PHP_FPM_MAX_CHILDREN: ${PHP_FPM_MAX_CHILDREN:-16}
+        OPCACHE_MEMORY: ${OPCACHE_MEMORY:-512}
+        OPCACHE_INTERNED_STRINGS: ${OPCACHE_INTERNED_STRINGS:-256}
+        OPCACHE_MAX_FILES: ${OPCACHE_MAX_FILES:-65407}
+        REMOTE_UPLOADS: ${REMOTE_UPLOADS:-}
+    volumes:
+        - uploads:/usr/src/wordpress/wp-content/uploads
+    depends_on:
+        db:
+            condition: service_healthy
+        redis:
+            condition: service_healthy
+    networks:
+        - backend
+
+services:
+    php:
+        <<: *wordpress
+
+    web:
+        image: ${MINOMARKT_WEB_IMAGE:-minomarkt-web:production}
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile
+            target: web
+        restart: unless-stopped
+        environment:
+            PHP_FPM_HOST: ${PHP_FPM_HOST:-php:9000}
+            MINOMARKT_PRIVATE: ${MINOMARKT_PRIVATE:-false}
+        expose:
+            - "8080"
+        volumes:
+            - uploads:/usr/src/wordpress/wp-content/uploads:ro
+        depends_on:
+            php:
+                condition: service_healthy
+        networks:
+            - default
+            - backend
+
+    cron:
+        <<: *wordpress
+        profiles:
+            - scheduler
+        command: ["/bin/sh", "/usr/local/bin/minomarkt-cron"]
+        healthcheck:
+            disable: true
+
+    db:
+        image: mysql:26.10.0
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: ${WORDPRESS_DB_NAME:-wordpress}
+            MYSQL_USER: ${WORDPRESS_DB_USER:-wordpress}
+            MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD}
+            MYSQL_RANDOM_ROOT_PASSWORD: "1"
+        volumes:
+            - database:/var/lib/mysql
+        command: ["--innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_SIZE:-1G}"]
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 60s
+        networks:
+            - backend
+
+    redis:
+        image: redis:8.10.3-alpine
+        restart: unless-stopped
+        command: ["redis-server", "--maxmemory", "${REDIS_MAX_MEMORY:-256mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - backend
+
+volumes:
+    database:
+    uploads:
+
+networks:
+    backend:

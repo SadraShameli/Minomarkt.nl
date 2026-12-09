@@ -1,0 +1,4676 @@
+{
+  "fetchedAtUtc": "2026-10-22T18:26:58+00:00",
+  "bundles": [
+    {
+      "id": 1854,
+      "name": "Maaltijddeal voor 3 personen",
+      "slug": "maaltijddeal-voor-3-personen",
+      "subtitle": "Pizza, Turkse pizza, kapsalon, snack en 3 dranken",
+      "description": "Een Mino King Kebab Special, een Turkse pizza kalfsdöner, een kapsalon kipdöner, chicken wings en drie Coca-Cola. Genoeg voor drie personen.",
+      "items": [
+        {
+          "productId": 1710,
+          "quantity": 1
+        },
+        {
+          "productId": 1411,
+          "quantity": 1
+        },
+        {
+          "productId": 1417,
+          "quantity": 1
+        },
+        {
+          "productId": 1501,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 3
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/10/mino-king-kebab-special.webp"
+    },
+    {
+      "id": 1853,
+      "name": "Maaltijddeal voor 2 personen",
+      "slug": "maaltijddeal-voor-2-personen",
+      "subtitle": "Pizza, Turkse pizza en 2 dranken",
+      "description": "Een Pizza Hawaï en een Turkse pizza met twee Coca-Cola. Lekker om samen te delen.",
+      "items": [
+        {
+          "productId": 1395,
+          "quantity": 1
+        },
+        {
+          "productId": 1518,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 2
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/pizza-hawai.webp"
+    },
+    {
+      "id": 1852,
+      "name": "Maaltijddeal voor 1 persoon",
+      "slug": "maaltijddeal-voor-1-persoon",
+      "subtitle": "Pizza, patat en een drank",
+      "description": "Een Pizza Margherita met patat en een Coca-Cola. Lekker voor één persoon.",
+      "items": [
+        {
+          "productId": 1434,
+          "quantity": 1
+        },
+        {
+          "productId": 1479,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 1
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/pizza-margherita.webp"
+    },
+    {
+      "id": 1614,
+      "name": "Dessert Deal",
+      "slug": "dessert-deal",
+      "subtitle": "Kipdöner schotel, baklava en een drank",
+      "description": "Een kipdöner schotel met twee porties baklava en een drank.",
+      "items": [
+        {
+          "productId": 1450,
+          "quantity": 1
+        },
+        {
+          "productId": 1484,
+          "quantity": 2
+        },
+        {
+          "productId": 1525,
+          "quantity": 1
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/baklava-100-g.webp"
+    },
+    {
+      "id": 1613,
+      "name": "Gezinspakket",
+      "slug": "gezinspakket",
+      "subtitle": "2 kapsalons, 2 Turkse pizza's, 4 dranken en baklava",
+      "description": "Twee kapsalons kipdöner, twee Turkse pizza's kalfsdöner, vier dranken en baklava toe.",
+      "items": [
+        {
+          "productId": 1417,
+          "quantity": 2
+        },
+        {
+          "productId": 1411,
+          "quantity": 2
+        },
+        {
+          "productId": 1525,
+          "quantity": 4
+        },
+        {
+          "productId": 1484,
+          "quantity": 1
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kapsalon-kipdoner.webp"
+    },
+    {
+      "id": 1612,
+      "name": "Snackbox",
+      "slug": "snackbox",
+      "subtitle": "Wings, nuggets, patat oorlog en 2 dranken",
+      "description": "Chicken wings, kipnuggets en patat oorlog met twee dranken. Om te delen.",
+      "items": [
+        {
+          "productId": 1387,
+          "quantity": 1
+        },
+        {
+          "productId": 1463,
+          "quantity": 1
+        },
+        {
+          "productId": 1488,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 2
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chicken-wings-12-st.webp"
+    },
+    {
+      "id": 1611,
+      "name": "Kapsalon Maaltijddeal",
+      "slug": "kapsalon-maaltijddeal",
+      "subtitle": "Kapsalon, patat en een drank",
+      "description": "Een kapsalon kipdöner met patat en een drank.",
+      "items": [
+        {
+          "productId": 1417,
+          "quantity": 1
+        },
+        {
+          "productId": 1479,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 1
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kapsalon-kipdoner.webp"
+    },
+    {
+      "id": 1610,
+      "name": "Turkse pizzadeal voor 2",
+      "slug": "turkse-pizza-deal-voor-2",
+      "subtitle": "2 Turkse pizza's en 2 dranken",
+      "description": "Een Turkse pizza kalfsdöner en een Turkse pizza kipdöner met twee dranken.",
+      "items": [
+        {
+          "productId": 1411,
+          "quantity": 1
+        },
+        {
+          "productId": 1528,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 2
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/turkse-pizza-kalfsdoner.webp"
+    },
+    {
+      "id": 1600,
+      "name": "Schotelmenu deluxe",
+      "slug": "schotel-menu-deluxe",
+      "subtitle": "Mino mix schotel, Griekse salade en ayran",
+      "description": "Een Mino mix schotel met Griekse salade en een ayran.",
+      "items": [
+        {
+          "productId": 1456,
+          "quantity": 1
+        },
+        {
+          "productId": 1432,
+          "quantity": 1
+        },
+        {
+          "productId": 1443,
+          "quantity": 1
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/mixgrill.jpg"
+    },
+    {
+      "id": 1599,
+      "name": "Broodjescombo voor 2",
+      "slug": "doner-wrap-combo",
+      "subtitle": "2 broodjes, patat en 2 dranken",
+      "description": "Een broodje kipdöner en een broodje lamsshoarma, met twee keer patat en twee dranken.",
+      "items": [
+        {
+          "productId": 1442,
+          "quantity": 1
+        },
+        {
+          "productId": 1426,
+          "quantity": 1
+        },
+        {
+          "productId": 1479,
+          "quantity": 2
+        },
+        {
+          "productId": 1525,
+          "quantity": 2
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kipdoner.webp"
+    },
+    {
+      "id": 1598,
+      "name": "Kapsalon Deal voor 2",
+      "slug": "kapsalon-deal-voor-2",
+      "subtitle": "2 kapsalons en 2 dranken",
+      "description": "Een kapsalon kipdöner en een kapsalon kalfsdöner met twee dranken. Ideaal om samen te delen.",
+      "items": [
+        {
+          "productId": 1417,
+          "quantity": 1
+        },
+        {
+          "productId": 1448,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 2
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kapsalon-kipdoner.webp"
+    },
+    {
+      "id": 1597,
+      "name": "Familiepizzapakket",
+      "slug": "familie-pizza-pakket",
+      "subtitle": "2 pizza's, patat en 2 dranken",
+      "description": "Twee klassieke pizza's met patat en twee dranken. Lekker voor het hele gezin.",
+      "items": [
+        {
+          "productId": 1434,
+          "quantity": 1
+        },
+        {
+          "productId": 1410,
+          "quantity": 1
+        },
+        {
+          "productId": 1479,
+          "quantity": 1
+        },
+        {
+          "productId": 1525,
+          "quantity": 2
+        }
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/pizza-margherita.webp"
+    }
+  ],
+  "products": [
+    {
+      "id": 1503,
+      "name": "Chickenburger",
+      "slug": "chickenburger",
+      "description": "Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje.",
+      "ingredients": [
+        "Kipfilet",
+        "Augurken",
+        "IJsbergsla",
+        "Tomaat",
+        "Ui",
+        "Mayonaise",
+        "Broodje"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chickenburger.webp",
+      "options": [
+        {
+          "id": 1370,
+          "key": "extras",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1710,
+      "name": "Mino King Kebab Special",
+      "slug": "mino-king-kebab-special",
+      "description": "Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.",
+      "ingredients": [
+        "Tomatensaus",
+        "Kalfsdöner",
+        "Kipdöner",
+        "Champignons",
+        "Jalapeño pepers",
+        "Olijven",
+        "Paprika",
+        "Ui",
+        "Mozzarella"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/10/mino-king-kebab-special.webp",
+      "options": [
+        {
+          "id": 1704,
+          "key": "formaat-speciale-pizzas",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "26-cm",
+              "label": "26 cm",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "32-cm",
+              "label": "32 cm",
+              "description": "",
+              "priceDelta": 4,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "40-cm",
+              "label": "40 cm",
+              "description": "",
+              "priceDelta": 10,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1372,
+          "key": "stijl",
+          "label": "Stijl",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "chicago-style",
+              "label": "Chicago Style",
+              "description": "Panpizza met een dikke bodem.",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "new-york-style",
+              "label": "New York Style",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "italian-style",
+              "label": "Italian Style",
+              "description": "Dunne, krokante bodem.",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1373,
+          "key": "kies-je-bodem-saus",
+          "label": "Bodemsaus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "tomatensaus",
+              "label": "Tomatensaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 142
+            },
+            {
+              "slug": "barbecuesaus",
+              "label": "Barbecuesaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 141
+            },
+            {
+              "slug": "creme-fraiche",
+              "label": "Crème fraîche",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 143
+            },
+            {
+              "slug": "pestosaus",
+              "label": "Pestosaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75,
+                76
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 140
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1376,
+          "key": "extra-opties-2",
+          "label": "Extra opties",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 32,
+          "options": [
+            {
+              "slug": "oregano",
+              "label": "Oregano",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "munt",
+              "label": "Munt",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "basilicum",
+              "label": "Basilicum",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookgranulaat",
+              "label": "Knoflookgranulaat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijfolie",
+              "label": "Olijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookolijfolie",
+              "label": "Knoflookolijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ansjovis",
+              "label": "Ansjovis",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "garnalen",
+              "label": "Garnalen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mosselen",
+              "label": "Mosselen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "tonijn",
+              "label": "Tonijn",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipfilet",
+              "label": "Kipfilet",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipgyros",
+              "label": "Kipgyros",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipdoner",
+              "label": "Kipdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsdoner",
+              "label": "Kalfsdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "lamsshoarma",
+              "label": "Lamsshoarma",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundergehakt",
+              "label": "Rundergehakt",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "runderpepperoni",
+              "label": "Runderpepperoni",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalkoenham",
+              "label": "Kalkoenham",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsbacon",
+              "label": "Kalfsbacon",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundersalami",
+              "label": "Rundersalami",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundercarpaccio",
+              "label": "Rundercarpaccio",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "jalapeno-pepers",
+              "label": "Jalapeño pepers",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mais",
+              "label": "Maïs",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ui",
+              "label": "Ui",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "champignons",
+              "label": "Champignons",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "paprika",
+              "label": "Paprika",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijven",
+              "label": "Olijven",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kappertjes",
+              "label": "Kappertjes",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "asperges",
+              "label": "Asperges",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broccoli",
+              "label": "Broccoli",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "artisjok",
+              "label": "Artisjok",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1411,
+      "name": "Turkse pizza kalfsdöner",
+      "slug": "turkse-pizza-kalfsdoner",
+      "description": "Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.",
+      "ingredients": [
+        "Kalfsdöner"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/turkse-pizza-kalfsdoner.webp",
+      "options": [
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1377,
+          "key": "extras-2",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 3,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "extra-vlees",
+              "label": "Extra vlees",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1417,
+      "name": "Kapsalon kipdöner",
+      "slug": "kapsalon-doner-klein",
+      "description": "Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.",
+      "ingredients": [
+        "Kipdöner",
+        "Gouda"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kapsalon-kipdoner.webp",
+      "options": [
+        {
+          "id": 1563,
+          "key": "formaat-kapsalon",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "klein",
+              "label": "Klein",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "groot",
+              "label": "Groot",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1501,
+      "name": "Chicken wings (6 st.)",
+      "slug": "chicken-wings-6-st",
+      "description": "6 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chicken-wings-6-st.webp",
+      "options": [
+        {
+          "id": 1370,
+          "key": "extras",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1525,
+      "name": "Coca-Cola 330 ml",
+      "slug": "coca-cola-330-ml",
+      "description": "Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/coca-cola-330-ml.webp",
+      "options": []
+    },
+    {
+      "id": 1395,
+      "name": "Pizza Hawaï",
+      "slug": "pizza-hawai",
+      "description": "Tomatensaus, kalkoenham, ananas en mozzarella.",
+      "ingredients": [
+        "Tomatensaus",
+        "Kalkoenham",
+        "Ananas",
+        "Mozzarella"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/pizza-hawai.webp",
+      "options": [
+        {
+          "id": 1371,
+          "key": "formaat",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "26-cm",
+              "label": "26 cm",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "32-cm",
+              "label": "32 cm",
+              "description": "",
+              "priceDelta": 4,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "40-cm",
+              "label": "40 cm",
+              "description": "",
+              "priceDelta": 10,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1372,
+          "key": "stijl",
+          "label": "Stijl",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "chicago-style",
+              "label": "Chicago Style",
+              "description": "Panpizza met een dikke bodem.",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "new-york-style",
+              "label": "New York Style",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "italian-style",
+              "label": "Italian Style",
+              "description": "Dunne, krokante bodem.",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1373,
+          "key": "kies-je-bodem-saus",
+          "label": "Bodemsaus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "tomatensaus",
+              "label": "Tomatensaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 142
+            },
+            {
+              "slug": "barbecuesaus",
+              "label": "Barbecuesaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 141
+            },
+            {
+              "slug": "creme-fraiche",
+              "label": "Crème fraîche",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 143
+            },
+            {
+              "slug": "pestosaus",
+              "label": "Pestosaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75,
+                76
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 140
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1376,
+          "key": "extra-opties-2",
+          "label": "Extra opties",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 32,
+          "options": [
+            {
+              "slug": "oregano",
+              "label": "Oregano",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "munt",
+              "label": "Munt",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "basilicum",
+              "label": "Basilicum",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookgranulaat",
+              "label": "Knoflookgranulaat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijfolie",
+              "label": "Olijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookolijfolie",
+              "label": "Knoflookolijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ansjovis",
+              "label": "Ansjovis",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "garnalen",
+              "label": "Garnalen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mosselen",
+              "label": "Mosselen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "tonijn",
+              "label": "Tonijn",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipfilet",
+              "label": "Kipfilet",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipgyros",
+              "label": "Kipgyros",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipdoner",
+              "label": "Kipdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsdoner",
+              "label": "Kalfsdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "lamsshoarma",
+              "label": "Lamsshoarma",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundergehakt",
+              "label": "Rundergehakt",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "runderpepperoni",
+              "label": "Runderpepperoni",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalkoenham",
+              "label": "Kalkoenham",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsbacon",
+              "label": "Kalfsbacon",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundersalami",
+              "label": "Rundersalami",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundercarpaccio",
+              "label": "Rundercarpaccio",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "jalapeno-pepers",
+              "label": "Jalapeño pepers",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mais",
+              "label": "Maïs",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ui",
+              "label": "Ui",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "champignons",
+              "label": "Champignons",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "paprika",
+              "label": "Paprika",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijven",
+              "label": "Olijven",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kappertjes",
+              "label": "Kappertjes",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "asperges",
+              "label": "Asperges",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broccoli",
+              "label": "Broccoli",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "artisjok",
+              "label": "Artisjok",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1518,
+      "name": "Turkse pizza",
+      "slug": "turkse-pizza",
+      "description": "Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving.",
+      "ingredients": [
+        "Tomatensaus",
+        "Rundergehakt",
+        "Paprika",
+        "Ui",
+        "Peterselie"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/turkse-pizza.webp",
+      "options": [
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1377,
+          "key": "extras-2",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 3,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "extra-vlees",
+              "label": "Extra vlees",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1434,
+      "name": "Pizza Margherita",
+      "slug": "pizza-margherita",
+      "description": "Tomatensaus en mozzarella.",
+      "ingredients": [
+        "Tomatensaus",
+        "Mozzarella"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/pizza-margherita.webp",
+      "options": [
+        {
+          "id": 1384,
+          "key": "formaat-5",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "26-cm",
+              "label": "26 cm",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "32-cm",
+              "label": "32 cm",
+              "description": "",
+              "priceDelta": 4,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "40-cm",
+              "label": "40 cm",
+              "description": "",
+              "priceDelta": 10,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1372,
+          "key": "stijl",
+          "label": "Stijl",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "chicago-style",
+              "label": "Chicago Style",
+              "description": "Panpizza met een dikke bodem.",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "new-york-style",
+              "label": "New York Style",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "italian-style",
+              "label": "Italian Style",
+              "description": "Dunne, krokante bodem.",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1373,
+          "key": "kies-je-bodem-saus",
+          "label": "Bodemsaus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "tomatensaus",
+              "label": "Tomatensaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 142
+            },
+            {
+              "slug": "barbecuesaus",
+              "label": "Barbecuesaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 141
+            },
+            {
+              "slug": "creme-fraiche",
+              "label": "Crème fraîche",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 143
+            },
+            {
+              "slug": "pestosaus",
+              "label": "Pestosaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75,
+                76
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 140
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1376,
+          "key": "extra-opties-2",
+          "label": "Extra opties",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 32,
+          "options": [
+            {
+              "slug": "oregano",
+              "label": "Oregano",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "munt",
+              "label": "Munt",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "basilicum",
+              "label": "Basilicum",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookgranulaat",
+              "label": "Knoflookgranulaat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijfolie",
+              "label": "Olijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookolijfolie",
+              "label": "Knoflookolijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ansjovis",
+              "label": "Ansjovis",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "garnalen",
+              "label": "Garnalen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mosselen",
+              "label": "Mosselen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "tonijn",
+              "label": "Tonijn",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipfilet",
+              "label": "Kipfilet",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipgyros",
+              "label": "Kipgyros",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipdoner",
+              "label": "Kipdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsdoner",
+              "label": "Kalfsdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "lamsshoarma",
+              "label": "Lamsshoarma",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundergehakt",
+              "label": "Rundergehakt",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "runderpepperoni",
+              "label": "Runderpepperoni",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalkoenham",
+              "label": "Kalkoenham",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsbacon",
+              "label": "Kalfsbacon",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundersalami",
+              "label": "Rundersalami",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundercarpaccio",
+              "label": "Rundercarpaccio",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "jalapeno-pepers",
+              "label": "Jalapeño pepers",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mais",
+              "label": "Maïs",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ui",
+              "label": "Ui",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "champignons",
+              "label": "Champignons",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "paprika",
+              "label": "Paprika",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijven",
+              "label": "Olijven",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kappertjes",
+              "label": "Kappertjes",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "asperges",
+              "label": "Asperges",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broccoli",
+              "label": "Broccoli",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "artisjok",
+              "label": "Artisjok",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1479,
+      "name": "Patat",
+      "slug": "patat",
+      "description": "Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/patat.webp",
+      "options": [
+        {
+          "id": 1386,
+          "key": "formaat-6",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "klein",
+              "label": "Klein",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "groot",
+              "label": "Groot",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1450,
+      "name": "Kipdöner schotel",
+      "slug": "kipdoner-schotel",
+      "description": "Een complete maaltijd met sappige kipdöner van de spit, geserveerd met rijst of friet, verse salade en saus naar keuze.",
+      "ingredients": [
+        "Kipdöner"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Doner-Schotel.avif",
+      "options": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1484,
+      "name": "Baklava 100 g",
+      "slug": "baklava-100-g",
+      "description": "Onze baklava: krokante laagjes filodeeg gevuld met pistachenoten en doordrenkt met honingstroop. Een zoete afsluiter van Turkse traditie. Per 100 gram.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/baklava-100-g.webp",
+      "options": []
+    },
+    {
+      "id": 1387,
+      "name": "Chicken wings (12 st.)",
+      "slug": "chicken-wings-12-st",
+      "description": "12 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chicken-wings-12-st.webp",
+      "options": [
+        {
+          "id": 1370,
+          "key": "extras",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1463,
+      "name": "Kipnuggets",
+      "slug": "kipnuggets",
+      "description": "8 krokant gepaneerde kipnuggets, lekker knapperig van buiten. Geserveerd met saus naar keuze.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kipnuggets.webp",
+      "options": [
+        {
+          "id": 1370,
+          "key": "extras",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1488,
+      "name": "Patat oorlog",
+      "slug": "patat-oorlog",
+      "description": "Volle patat oorlog met romige mayonaise, kruidige pindasaus en gesnipperde ui. Een complete maaltijd in één bakje, vers bereid in onze keuken.",
+      "ingredients": [
+        "Ui",
+        "Mayonaise",
+        "Pindasaus"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/patat-oorlog.webp",
+      "options": []
+    },
+    {
+      "id": 1528,
+      "name": "Turkse pizza kipdöner",
+      "slug": "turkse-pizza-doner",
+      "description": "Dunne, krokant gebakken Turkse pizza belegd met op de spit gegrilde kipdöner en kruiden. Een rijke variant van de lahmacun.",
+      "ingredients": [
+        "Kipdöner"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/turkse-pizza-doner.webp",
+      "options": [
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1377,
+          "key": "extras-2",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 3,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kaas",
+              "label": "Kaas",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "extra-vlees",
+              "label": "Extra vlees",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1456,
+      "name": "Mino mix schotel",
+      "slug": "mino-mix-schotel",
+      "description": "Onze rijkste schotel met Adana kebab, kalfsdöner, kipdöner, kipsis en lamskoteletten. Geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "ingredients": [
+        "Adana kebab",
+        "Kalfsdöner",
+        "Kipdöner",
+        "Kipsis",
+        "Lamskoteletten"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/mixgrill.jpg",
+      "options": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1432,
+      "name": "Griekse salade",
+      "slug": "griekse-salade",
+      "description": "Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.",
+      "ingredients": [
+        "Augurken",
+        "Komkommer",
+        "Maïs",
+        "Olijven",
+        "Rode kool",
+        "Sla",
+        "Tomaat",
+        "Ui",
+        "Witte kool",
+        "Wortel",
+        "Feta",
+        "Dressing"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/griekse-salade.webp",
+      "options": []
+    },
+    {
+      "id": 1443,
+      "name": "Ayran Çiftlik",
+      "slug": "ayran-ciftlik",
+      "description": "Ayran van het merk Çiftlik: een romige Turkse yoghurtdrank, licht gezouten. De perfecte begeleider bij pittige gerechten.",
+      "ingredients": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/ayran-ciftlik.webp",
+      "options": []
+    },
+    {
+      "id": 1442,
+      "name": "Kipdöner",
+      "slug": "kipdoner",
+      "description": "Sappige kipdöner van de spit met knapperige salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Licht, sappig en boordevol smaak.",
+      "ingredients": [
+        "Kipdöner"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kipdoner.webp",
+      "options": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1426,
+      "name": "Lamsshoarma",
+      "slug": "lamsshoarma",
+      "description": "Malse, op de spit geroosterde lamsshoarma met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een tijdloze klassieker uit onze keuken.",
+      "ingredients": [
+        "Lamsshoarma"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/lamsshoarma.webp",
+      "options": [
+        {
+          "id": 1562,
+          "key": "vorm",
+          "label": "Vorm",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "wrap",
+              "label": "Wrap",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broodje",
+              "label": "Broodje",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1448,
+      "name": "Kapsalon kalfsdöner",
+      "slug": "kapsalon-kalfsdoner-klein",
+      "description": "Knapperige friet belegd met malse kalfsdöner en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.",
+      "ingredients": [
+        "Kalfsdöner",
+        "Gouda"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/kapsalon-kalfsdoner.webp",
+      "options": [
+        {
+          "id": 1563,
+          "key": "formaat-kapsalon",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "klein",
+              "label": "Klein",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "groot",
+              "label": "Groot",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    },
+    {
+      "id": 1410,
+      "name": "Pizza Dubbele Pepperoni",
+      "slug": "pizza-dubbele-pepperoni",
+      "description": "Tomatensaus, pepperoni en mozzarella.",
+      "ingredients": [
+        "Tomatensaus",
+        "Pepperoni",
+        "Mozzarella"
+      ],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/pizza-dubbele-pepperoni.webp",
+      "options": [
+        {
+          "id": 1371,
+          "key": "formaat",
+          "label": "Formaat",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "26-cm",
+              "label": "26 cm",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "32-cm",
+              "label": "32 cm",
+              "description": "",
+              "priceDelta": 4,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "40-cm",
+              "label": "40 cm",
+              "description": "",
+              "priceDelta": 10,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1372,
+          "key": "stijl",
+          "label": "Stijl",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "chicago-style",
+              "label": "Chicago Style",
+              "description": "Panpizza met een dikke bodem.",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "new-york-style",
+              "label": "New York Style",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "italian-style",
+              "label": "Italian Style",
+              "description": "Dunne, krokante bodem.",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1373,
+          "key": "kies-je-bodem-saus",
+          "label": "Bodemsaus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "tomatensaus",
+              "label": "Tomatensaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 142
+            },
+            {
+              "slug": "barbecuesaus",
+              "label": "Barbecuesaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": 141
+            },
+            {
+              "slug": "creme-fraiche",
+              "label": "Crème fraîche",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 143
+            },
+            {
+              "slug": "pestosaus",
+              "label": "Pestosaus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                75,
+                76
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": 140
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1376,
+          "key": "extra-opties-2",
+          "label": "Extra opties",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 32,
+          "options": [
+            {
+              "slug": "oregano",
+              "label": "Oregano",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "munt",
+              "label": "Munt",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "basilicum",
+              "label": "Basilicum",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookgranulaat",
+              "label": "Knoflookgranulaat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijfolie",
+              "label": "Olijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "knoflookolijfolie",
+              "label": "Knoflookolijfolie",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ansjovis",
+              "label": "Ansjovis",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "garnalen",
+              "label": "Garnalen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mosselen",
+              "label": "Mosselen",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                77
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "tonijn",
+              "label": "Tonijn",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [
+                80
+              ],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipfilet",
+              "label": "Kipfilet",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipgyros",
+              "label": "Kipgyros",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kipdoner",
+              "label": "Kipdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsdoner",
+              "label": "Kalfsdöner",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "lamsshoarma",
+              "label": "Lamsshoarma",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundergehakt",
+              "label": "Rundergehakt",
+              "description": "",
+              "priceDelta": 2.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "runderpepperoni",
+              "label": "Runderpepperoni",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalkoenham",
+              "label": "Kalkoenham",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kalfsbacon",
+              "label": "Kalfsbacon",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundersalami",
+              "label": "Rundersalami",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rundercarpaccio",
+              "label": "Rundercarpaccio",
+              "description": "",
+              "priceDelta": 2,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "jalapeno-pepers",
+              "label": "Jalapeño pepers",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "mais",
+              "label": "Maïs",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "ui",
+              "label": "Ui",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "champignons",
+              "label": "Champignons",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "paprika",
+              "label": "Paprika",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "olijven",
+              "label": "Olijven",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "kappertjes",
+              "label": "Kappertjes",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "asperges",
+              "label": "Asperges",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "broccoli",
+              "label": "Broccoli",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "artisjok",
+              "label": "Artisjok",
+              "description": "",
+              "priceDelta": 1.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": 7,
+      "name": "Home",
+      "slug": "homepage",
+      "blocks": [
+        {
+          "blockName": "acf/block-shop-hero",
+          "attrs": {
+            "name": "acf/block-shop-hero",
+            "data": {
+              "eyebrow": "Mino Markt & Grill · Alkmaar",
+              "_eyebrow": "field_block-shop-hero_eyebrow",
+              "title": "Pizza's, burgers en meer in Alkmaar",
+              "_title": "field_block-shop-hero_title",
+              "description": "Bestel online en haal je eten op in De Mare. In onze winkel vind je ook Perzische en Midden-Oosterse boodschappen en vers halal vlees.",
+              "_description": "field_block-shop-hero_description",
+              "image": 234,
+              "_image": "field_block-shop-hero_image",
+              "buttons_0_button_link": {
+                "title": "Bestel online",
+                "url": "/producten/",
+                "target": ""
+              },
+              "_buttons_0_button_link": "field_block-shop-hero_buttons_button_link",
+              "buttons_0_button_type": "primary",
+              "_buttons_0_button_type": "field_block-shop-hero_buttons_button_type",
+              "buttons_0_button_icon_before": "",
+              "_buttons_0_button_icon_before": "field_block-shop-hero_buttons_button_icon_before",
+              "buttons_0_button_icon_after": "arrow-right",
+              "_buttons_0_button_icon_after": "field_block-shop-hero_buttons_button_icon_after",
+              "buttons_0_button": "",
+              "_buttons_0_button": "field_block-shop-hero_buttons_button",
+              "buttons_1_button_link": {
+                "title": "Thuisbezorgd",
+                "url": "https://www.thuisbezorgd.nl/menu/mino-grill-toast",
+                "target": "_blank"
+              },
+              "_buttons_1_button_link": "field_block-shop-hero_buttons_button_link",
+              "buttons_1_button_type": "link",
+              "_buttons_1_button_type": "field_block-shop-hero_buttons_button_type",
+              "buttons_1_button_icon_before": "",
+              "_buttons_1_button_icon_before": "field_block-shop-hero_buttons_button_icon_before",
+              "buttons_1_button_icon_after": "",
+              "_buttons_1_button_icon_after": "field_block-shop-hero_buttons_button_icon_after",
+              "buttons_1_button": "",
+              "_buttons_1_button": "field_block-shop-hero_buttons_button",
+              "buttons": 2,
+              "_buttons": "field_block-shop-hero_buttons",
+              "compact": "0",
+              "_compact": "field_block-shop-hero_compact",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-shop-hero_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-shop-hero_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-shop-hero_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-shop-hero_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-shop-hero_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-product-selection",
+          "attrs": {
+            "name": "acf/block-product-selection",
+            "data": {
+              "title": "Onze favorieten",
+              "_title": "field_block-product-selection_title",
+              "description": "Van burgers en pizza’s tot een verse salade. Ontdek een greep uit ons menu.",
+              "_description": "field_block-product-selection_description",
+              "selected_products": [
+                "1490",
+                "1710",
+                "1448",
+                "1592",
+                "1566",
+                "1532"
+              ],
+              "_selected_products": "field_block-product-selection_selected_products",
+              "button_link": {
+                "title": "Bekijk alle gerechten",
+                "url": "https://minomarkt.nl/producten/",
+                "target": ""
+              },
+              "_button_link": "field_block-product-selection_button_link",
+              "button_type": "link",
+              "_button_type": "field_block-product-selection_button_type",
+              "button_icon_before": "",
+              "_button_icon_before": "field_block-product-selection_button_icon_before",
+              "button_icon_after": "arrow-right",
+              "_button_icon_after": "field_block-product-selection_button_icon_after",
+              "button": "",
+              "_button": "field_block-product-selection_button",
+              "compact": "1",
+              "_compact": "field_block-product-selection_compact",
+              "layout_spacing_top": "0",
+              "_layout_spacing_top": "field_block-product-selection_layout_spacing_top",
+              "layout_spacing_bottom": "0",
+              "_layout_spacing_bottom": "field_block-product-selection_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-product-selection_layout_width",
+              "layout_anchor": "favorieten",
+              "_layout_anchor": "field_block-product-selection_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-product-selection_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-google-map",
+          "attrs": {
+            "name": "acf/block-google-map",
+            "data": {
+              "title": "Kom langs in De Mare",
+              "_title": "field_block-google-map_title",
+              "description": "<p>Je vindt ons in winkelcentrum De Mare in Alkmaar. Parkeren is gratis.</p>",
+              "_description": "field_block-google-map_description",
+              "zoom": "19",
+              "_zoom": "field_block-google-map_zoom",
+              "show_content": "1",
+              "_show_content": "field_block-google-map_show_content",
+              "show_contact": "1",
+              "_show_contact": "field_block-google-map_show_contact",
+              "show_opening_times": "1",
+              "_show_opening_times": "field_block-google-map_show_opening_times",
+              "show_map": "1",
+              "_show_map": "field_block-google-map_show_map",
+              "show_address": "1",
+              "_show_address": "field_block-google-map_show_address",
+              "show_phone": "1",
+              "_show_phone": "field_block-google-map_show_phone",
+              "show_email": "1",
+              "_show_email": "field_block-google-map_show_email",
+              "show_directions": "1",
+              "_show_directions": "field_block-google-map_show_directions",
+              "require_cookie_consent": "0",
+              "_require_cookie_consent": "field_block-google-map_require_cookie_consent",
+              "layout_spacing_top": "0",
+              "_layout_spacing_top": "field_block-google-map_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-google-map_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-google-map_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-google-map_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-google-map_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-image-grid",
+          "attrs": {
+            "name": "acf/block-image-grid",
+            "data": {
+              "title": "Kies waar je zin in hebt",
+              "_title": "field_block-image-grid_title",
+              "description": "Bekijk het menu per categorie en stel jouw bestelling samen.",
+              "_description": "field_block-image-grid_description",
+              "items_0_image": 1771,
+              "_items_0_image": "field_block-image-grid_items_image",
+              "items_0_link": {
+                "title": "Speciale pizza's",
+                "url": "https://minomarkt.nl/product-category/speciale-pizza-s/",
+                "target": ""
+              },
+              "_items_0_link": "field_block-image-grid_items_link",
+              "items_1_image": 1804,
+              "_items_1_image": "field_block-image-grid_items_image",
+              "items_1_link": {
+                "title": "Kapsalon",
+                "url": "https://minomarkt.nl/product-category/kapsalon/",
+                "target": ""
+              },
+              "_items_1_link": "field_block-image-grid_items_link",
+              "items_2_image": 1810,
+              "_items_2_image": "field_block-image-grid_items_image",
+              "items_2_link": {
+                "title": "Burgers en snacks",
+                "url": "https://minomarkt.nl/product-category/burgers-en-snacks/",
+                "target": ""
+              },
+              "_items_2_link": "field_block-image-grid_items_link",
+              "items": 3,
+              "_items": "field_block-image-grid_items",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-image-grid_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-image-grid_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-image-grid_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-image-grid_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-image-grid_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-split-icon",
+          "attrs": {
+            "name": "acf/block-split-icon",
+            "data": {
+              "title": "Zo werkt bestellen",
+              "_title": "field_block-split-icon_title",
+              "icons_0_icon": "cart",
+              "_icons_0_icon": "field_block-split-icon_icons_icon",
+              "icons_0_title": "1. Kies je favorieten",
+              "_icons_0_title": "field_block-split-icon_icons_title",
+              "icons_0_content": "<p>Kies je gerechten en leg ze in je winkelmandje.</p>",
+              "_icons_0_content": "field_block-split-icon_icons_content",
+              "icons_0_button_link": "",
+              "_icons_0_button_link": "field_block-split-icon_icons_button_link",
+              "icons_0_button_type": "primary",
+              "_icons_0_button_type": "field_block-split-icon_icons_button_type",
+              "icons_0_button_icon_before": "",
+              "_icons_0_button_icon_before": "field_block-split-icon_icons_button_icon_before",
+              "icons_0_button_icon_after": "",
+              "_icons_0_button_icon_after": "field_block-split-icon_icons_button_icon_after",
+              "icons_0_button": "",
+              "_icons_0_button": "field_block-split-icon_icons_button",
+              "icons_1_icon": "clock",
+              "_icons_1_icon": "field_block-split-icon_icons_icon",
+              "icons_1_title": "2. Kies je afhaalmoment",
+              "_icons_1_title": "field_block-split-icon_icons_title",
+              "icons_1_content": "<p>Kies bij het afrekenen een afhaaltijd tussen 12:00 en 21:00.</p>",
+              "_icons_1_content": "field_block-split-icon_icons_content",
+              "icons_1_button_link": "",
+              "_icons_1_button_link": "field_block-split-icon_icons_button_link",
+              "icons_1_button_type": "primary",
+              "_icons_1_button_type": "field_block-split-icon_icons_button_type",
+              "icons_1_button_icon_before": "",
+              "_icons_1_button_icon_before": "field_block-split-icon_icons_button_icon_before",
+              "icons_1_button_icon_after": "",
+              "_icons_1_button_icon_after": "field_block-split-icon_icons_button_icon_after",
+              "icons_1_button": "",
+              "_icons_1_button": "field_block-split-icon_icons_button",
+              "icons_2_icon": "map-pin",
+              "_icons_2_icon": "field_block-split-icon_icons_icon",
+              "icons_2_title": "3. Haal je bestelling op",
+              "_icons_2_title": "field_block-split-icon_icons_title",
+              "icons_2_content": "<p>Haal je bestelling op bij Mino Markt in De Mare.</p>",
+              "_icons_2_content": "field_block-split-icon_icons_content",
+              "icons_2_button_link": "",
+              "_icons_2_button_link": "field_block-split-icon_icons_button_link",
+              "icons_2_button_type": "primary",
+              "_icons_2_button_type": "field_block-split-icon_icons_button_type",
+              "icons_2_button_icon_before": "",
+              "_icons_2_button_icon_before": "field_block-split-icon_icons_button_icon_before",
+              "icons_2_button_icon_after": "",
+              "_icons_2_button_icon_after": "field_block-split-icon_icons_button_icon_after",
+              "icons_2_button": "",
+              "_icons_2_button": "field_block-split-icon_icons_button",
+              "icons": 3,
+              "_icons": "field_block-split-icon_icons",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-split-icon_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-split-icon_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-split-icon_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-split-icon_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-split-icon_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-split-content",
+          "attrs": {
+            "name": "acf/block-split-content",
+            "data": {
+              "title": "Catering voor groepen",
+              "_title": "field_block-split-content_title",
+              "description": "<p>Huisgemaakte pizza's, schotels en salades voor een verjaardag, bijeenkomst of etentje. Vertel ons wat je zoekt, dan stellen we samen het menu samen.</p>",
+              "_description": "field_block-split-content_description",
+              "button_link": {
+                "title": "Catering aanvragen",
+                "url": "/catering/",
+                "target": ""
+              },
+              "_button_link": "field_block-split-content_button_link",
+              "button_type": "primary",
+              "_button_type": "field_block-split-content_button_type",
+              "button_icon_before": "",
+              "_button_icon_before": "field_block-split-content_button_icon_before",
+              "button_icon_after": "arrow-right",
+              "_button_icon_after": "field_block-split-content_button_icon_after",
+              "button": "",
+              "_button": "field_block-split-content_button",
+              "image": 228,
+              "_image": "field_block-split-content_image",
+              "compact": "1",
+              "_compact": "field_block-split-content_compact",
+              "content_order": "0",
+              "_content_order": "field_block-split-content_content_order",
+              "media_inside": "1",
+              "_media_inside": "field_block-split-content_media_inside",
+              "media_type": "image",
+              "_media_type": "field_block-split-content_media_type",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-split-content_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-split-content_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-split-content_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-split-content_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-split-content_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-split-content",
+          "attrs": {
+            "name": "acf/block-split-content",
+            "data": {
+              "title": "Onze winkel in De Mare",
+              "_title": "field_block-split-content_title",
+              "description": "<p>Naast onze grill vind je bij Mino Markt Perzische en Midden-Oosterse boodschappen en vers vlees voor thuis. Loop binnen, ontdek het assortiment en combineer je bezoek met het ophalen of versturen van een DHL- of Mondial Relay-pakket.</p>",
+              "_description": "field_block-split-content_description",
+              "button_link": {
+                "title": "Over ons",
+                "url": "https://minomarkt.nl/over-ons/",
+                "target": ""
+              },
+              "_button_link": "field_block-split-content_button_link",
+              "button_type": "primary",
+              "_button_type": "field_block-split-content_button_type",
+              "button_icon_before": "",
+              "_button_icon_before": "field_block-split-content_button_icon_before",
+              "button_icon_after": "arrow-right",
+              "_button_icon_after": "field_block-split-content_button_icon_after",
+              "button": "",
+              "_button": "field_block-split-content_button",
+              "image": 230,
+              "_image": "field_block-split-content_image",
+              "compact": "1",
+              "_compact": "field_block-split-content_compact",
+              "content_order": "1",
+              "_content_order": "field_block-split-content_content_order",
+              "media_inside": "1",
+              "_media_inside": "field_block-split-content_media_inside",
+              "media_type": "image",
+              "_media_type": "field_block-split-content_media_type",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-split-content_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-split-content_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-split-content_layout_width",
+              "layout_anchor": "onze-winkel",
+              "_layout_anchor": "field_block-split-content_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-split-content_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n\n\n\n\n",
+          "innerContent": [
+            "\n\n\n\n\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-slider-quote",
+          "attrs": {
+            "name": "acf/block-slider-quote",
+            "data": {
+              "title": "Wat onze klanten zeggen",
+              "_title": "field_block-quote-slider_title",
+              "button_link": "",
+              "_button_link": "field_block-quote-slider_button_link",
+              "button_type": "primary",
+              "_button_type": "field_block-quote-slider_button_type",
+              "button_icon_before": "",
+              "_button_icon_before": "field_block-quote-slider_button_icon_before",
+              "button_icon_after": "",
+              "_button_icon_after": "field_block-quote-slider_button_icon_after",
+              "button": "",
+              "_button": "field_block-quote-slider_button",
+              "selected_quotes": [
+                "74",
+                "78",
+                "76"
+              ],
+              "_selected_quotes": "field_block-quote-slider_selected_quotes",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-quote-slider_layout_spacing_top",
+              "layout_spacing_bottom": "0",
+              "_layout_spacing_bottom": "field_block-quote-slider_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-quote-slider_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-quote-slider_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-quote-slider_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        }
+      ]
+    },
+    {
+      "id": 428,
+      "name": "Menu",
+      "slug": "menu",
+      "blocks": [
+        {
+          "blockName": "acf/block-shop-hero",
+          "attrs": {
+            "name": "acf/block-shop-hero",
+            "data": {
+              "eyebrow": "Mino Markt & Grill · Alkmaar",
+              "_eyebrow": "field_block-shop-hero_eyebrow",
+              "title": "Menu en prijzen",
+              "_title": "field_block-shop-hero_title",
+              "description": "Pizza's, burgers, kapsalons, schotels en salades. Bestel online en haal je eten op in De Mare.",
+              "_description": "field_block-shop-hero_description",
+              "image": 1771,
+              "_image": "field_block-shop-hero_image",
+              "buttons_0_button_link": {
+                "title": "Bestel online",
+                "url": "/producten/",
+                "target": ""
+              },
+              "_buttons_0_button_link": "field_block-shop-hero_buttons_button_link",
+              "buttons_0_button_type": "primary",
+              "_buttons_0_button_type": "field_block-shop-hero_buttons_button_type",
+              "buttons_0_button_icon_before": "",
+              "_buttons_0_button_icon_before": "field_block-shop-hero_buttons_button_icon_before",
+              "buttons_0_button_icon_after": "arrow-right",
+              "_buttons_0_button_icon_after": "field_block-shop-hero_buttons_button_icon_after",
+              "buttons_0_button": "",
+              "_buttons_0_button": "field_block-shop-hero_buttons_button",
+              "buttons_1_button_link": {
+                "title": "Thuisbezorgd",
+                "url": "https://www.thuisbezorgd.nl/menu/mino-grill-toast",
+                "target": "_blank"
+              },
+              "_buttons_1_button_link": "field_block-shop-hero_buttons_button_link",
+              "buttons_1_button_type": "link",
+              "_buttons_1_button_type": "field_block-shop-hero_buttons_button_type",
+              "buttons_1_button_icon_before": "",
+              "_buttons_1_button_icon_before": "field_block-shop-hero_buttons_button_icon_before",
+              "buttons_1_button_icon_after": "",
+              "_buttons_1_button_icon_after": "field_block-shop-hero_buttons_button_icon_after",
+              "buttons_1_button": "",
+              "_buttons_1_button": "field_block-shop-hero_buttons_button",
+              "buttons": 2,
+              "_buttons": "field_block-shop-hero_buttons",
+              "compact": "1",
+              "_compact": "field_block-shop-hero_compact",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-shop-hero_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-shop-hero_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-shop-hero_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-shop-hero_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-shop-hero_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-menu-book",
+          "attrs": {
+            "name": "acf/block-menu-book",
+            "data": {
+              "selection_mode": "manual",
+              "_selection_mode": "field_block-menu-book_selection_mode",
+              "manual_categories": 17,
+              "_manual_categories": "field_block-menu-book_manual_categories",
+              "header_image": false,
+              "_header_image": "field_block-menu-book_header_image",
+              "show_header": "1",
+              "_show_header": "field_block-menu-book_show_header",
+              "show_header_left_bg": "1",
+              "_show_header_left_bg": "field_block-menu-book_show_header_left_bg",
+              "show_header_right_bg": "1",
+              "_show_header_right_bg": "field_block-menu-book_show_header_right_bg",
+              "background_image": "",
+              "_background_image": "field_block-menu-book_background_image",
+              "show_images": "1",
+              "_show_images": "field_block-menu-book_show_images",
+              "show_ingredients": "1",
+              "_show_ingredients": "field_block-menu-book_show_ingredients",
+              "show_allergens": "0",
+              "_show_allergens": "field_block-menu-book_show_allergens",
+              "uppercase_product_names": "0",
+              "_uppercase_product_names": "field_block-menu-book_uppercase_product_names",
+              "is_tv": "0",
+              "_is_tv": "field_block-menu-book_is_tv",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-menu-book_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-menu-book_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-menu-book_layout_width",
+              "layout_anchor": "menukaart",
+              "_layout_anchor": "field_block-menu-book_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-menu-book_layout",
+              "manual_categories_0_category": "193",
+              "_manual_categories_0_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_0_header_column": 1371,
+              "_manual_categories_0_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_0_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_0_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_0_products": "",
+              "_manual_categories_0_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_0_is_tall": "0",
+              "_manual_categories_0_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_1_category": "188",
+              "_manual_categories_1_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_1_header_column": 1371,
+              "_manual_categories_1_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_1_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_1_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_1_products": "",
+              "_manual_categories_1_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_1_is_tall": "0",
+              "_manual_categories_1_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_2_category": "239",
+              "_manual_categories_2_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_2_header_column": 1371,
+              "_manual_categories_2_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_2_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_2_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_2_products": "",
+              "_manual_categories_2_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_2_is_tall": "0",
+              "_manual_categories_2_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_3_category": "238",
+              "_manual_categories_3_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_3_header_column": 1371,
+              "_manual_categories_3_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_3_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_3_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_3_products": "",
+              "_manual_categories_3_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_3_is_tall": "0",
+              "_manual_categories_3_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_4_category": "241",
+              "_manual_categories_4_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_4_header_column": 1371,
+              "_manual_categories_4_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_4_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_4_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_4_products": "",
+              "_manual_categories_4_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_4_is_tall": "0",
+              "_manual_categories_4_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_5_category": "242",
+              "_manual_categories_5_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_5_header_column": 1371,
+              "_manual_categories_5_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_5_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_5_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_5_products": "",
+              "_manual_categories_5_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_5_is_tall": "0",
+              "_manual_categories_5_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_6_category": "240",
+              "_manual_categories_6_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_6_header_column": 1371,
+              "_manual_categories_6_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_6_meta_group": [
+                "1372",
+                "1373"
+              ],
+              "_manual_categories_6_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_6_products": "",
+              "_manual_categories_6_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_6_is_tall": "0",
+              "_manual_categories_6_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_7_category": "231",
+              "_manual_categories_7_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_7_header_column": "",
+              "_manual_categories_7_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_7_meta_group": "",
+              "_manual_categories_7_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_7_products": "",
+              "_manual_categories_7_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_7_is_tall": "0",
+              "_manual_categories_7_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_8_category": "223",
+              "_manual_categories_8_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_8_header_column": "",
+              "_manual_categories_8_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_8_meta_group": "",
+              "_manual_categories_8_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_8_products": "",
+              "_manual_categories_8_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_8_is_tall": "0",
+              "_manual_categories_8_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_9_category": "198",
+              "_manual_categories_9_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_9_header_column": "",
+              "_manual_categories_9_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_9_meta_group": "",
+              "_manual_categories_9_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_9_products": "",
+              "_manual_categories_9_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_9_is_tall": "0",
+              "_manual_categories_9_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_10_category": "197",
+              "_manual_categories_10_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_10_header_column": "",
+              "_manual_categories_10_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_10_meta_group": "",
+              "_manual_categories_10_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_10_products": "",
+              "_manual_categories_10_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_10_is_tall": "0",
+              "_manual_categories_10_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_11_category": "200",
+              "_manual_categories_11_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_11_header_column": 1563,
+              "_manual_categories_11_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_11_meta_group": "",
+              "_manual_categories_11_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_11_products": "",
+              "_manual_categories_11_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_11_is_tall": "0",
+              "_manual_categories_11_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_12_category": "201",
+              "_manual_categories_12_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_12_header_column": "",
+              "_manual_categories_12_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_12_meta_group": "",
+              "_manual_categories_12_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_12_products": "",
+              "_manual_categories_12_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_12_is_tall": "0",
+              "_manual_categories_12_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_13_category": "199",
+              "_manual_categories_13_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_13_header_column": 1375,
+              "_manual_categories_13_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_13_meta_group": "",
+              "_manual_categories_13_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_13_products": "",
+              "_manual_categories_13_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_13_is_tall": "0",
+              "_manual_categories_13_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_14_category": "194",
+              "_manual_categories_14_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_14_header_column": "",
+              "_manual_categories_14_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_14_meta_group": "",
+              "_manual_categories_14_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_14_products": "",
+              "_manual_categories_14_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_14_is_tall": "0",
+              "_manual_categories_14_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_15_category": "203",
+              "_manual_categories_15_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_15_header_column": "",
+              "_manual_categories_15_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_15_meta_group": "",
+              "_manual_categories_15_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_15_products": "",
+              "_manual_categories_15_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_15_is_tall": "0",
+              "_manual_categories_15_is_tall": "field_block-menu-book_manual_categories_is_tall",
+              "manual_categories_16_category": "202",
+              "_manual_categories_16_category": "field_block-menu-book_manual_categories_category",
+              "manual_categories_16_header_column": "",
+              "_manual_categories_16_header_column": "field_block-menu-book_manual_categories_header_column",
+              "manual_categories_16_meta_group": "",
+              "_manual_categories_16_meta_group": "field_block-menu-book_manual_categories_meta_group",
+              "manual_categories_16_products": "",
+              "_manual_categories_16_products": "field_block-menu-book_manual_categories_products",
+              "manual_categories_16_is_tall": "0",
+              "_manual_categories_16_is_tall": "field_block-menu-book_manual_categories_is_tall"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-split-content",
+          "attrs": {
+            "name": "acf/block-split-content",
+            "data": {
+              "title": "Bestel je favorieten online",
+              "_title": "field_block-split-content_title",
+              "description": "<p>Al gekozen? Bestel direct je <a href=\"/product-category/speciale-pizza-s/\">pizza</a>, <a href=\"/product-category/kapsalon/\">kapsalon</a> of <a href=\"/product-category/burgers-en-snacks/\">burger</a> en kies een afhaaltijd.</p>",
+              "_description": "field_block-split-content_description",
+              "button_link": {
+                "title": "Bestel online",
+                "url": "/producten/",
+                "target": ""
+              },
+              "_button_link": "field_block-split-content_button_link",
+              "button_type": "primary",
+              "_button_type": "field_block-split-content_button_type",
+              "button_icon_before": "",
+              "_button_icon_before": "field_block-split-content_button_icon_before",
+              "button_icon_after": "arrow-right",
+              "_button_icon_after": "field_block-split-content_button_icon_after",
+              "button": "",
+              "_button": "field_block-split-content_button",
+              "image": 1810,
+              "_image": "field_block-split-content_image",
+              "compact": "1",
+              "_compact": "field_block-split-content_compact",
+              "content_order": "1",
+              "_content_order": "field_block-split-content_content_order",
+              "media_inside": "1",
+              "_media_inside": "field_block-split-content_media_inside",
+              "media_type": "image",
+              "_media_type": "field_block-split-content_media_type",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-split-content_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-split-content_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-split-content_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-split-content_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-split-content_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        },
+        {
+          "blockName": null,
+          "attrs": [],
+          "innerBlocks": [],
+          "innerHTML": "\n\n",
+          "innerContent": [
+            "\n\n"
+          ]
+        },
+        {
+          "blockName": "acf/block-split-icon",
+          "attrs": {
+            "name": "acf/block-split-icon",
+            "data": {
+              "title": "Goed om te weten",
+              "_title": "field_block-split-icon_title",
+              "icons_0_icon": "map-pin",
+              "_icons_0_icon": "field_block-split-icon_icons_icon",
+              "icons_0_title": "Bestellen en afhalen",
+              "_icons_0_title": "field_block-split-icon_icons_title",
+              "icons_0_content": "<p>Eten afhalen kan dagelijks van 12:00 tot 21:00.</p>",
+              "_icons_0_content": "field_block-split-icon_icons_content",
+              "icons_0_button_link": {
+                "title": "Bestel online",
+                "url": "/producten/",
+                "target": ""
+              },
+              "_icons_0_button_link": "field_block-split-icon_icons_button_link",
+              "icons_0_button_type": "link",
+              "_icons_0_button_type": "field_block-split-icon_icons_button_type",
+              "icons_0_button_icon_before": "",
+              "_icons_0_button_icon_before": "field_block-split-icon_icons_button_icon_before",
+              "icons_0_button_icon_after": "arrow-right",
+              "_icons_0_button_icon_after": "field_block-split-icon_icons_button_icon_after",
+              "icons_0_button": "",
+              "_icons_0_button": "field_block-split-icon_icons_button",
+              "icons_1_icon": "info",
+              "_icons_1_icon": "field_block-split-icon_icons_icon",
+              "icons_1_title": "Ingrediënten en allergenen",
+              "_icons_1_title": "field_block-split-icon_icons_title",
+              "icons_1_content": "<p>Allergie? Bij elk gerecht staan de allergenen. Twijfel je, vraag het ons dan vóór je bestelt.</p>",
+              "_icons_1_content": "field_block-split-icon_icons_content",
+              "icons_1_button_link": {
+                "title": "Contact opnemen",
+                "url": "https://minomarkt.nl/contact/",
+                "target": ""
+              },
+              "_icons_1_button_link": "field_block-split-icon_icons_button_link",
+              "icons_1_button_type": "link",
+              "_icons_1_button_type": "field_block-split-icon_icons_button_type",
+              "icons_1_button_icon_before": "",
+              "_icons_1_button_icon_before": "field_block-split-icon_icons_button_icon_before",
+              "icons_1_button_icon_after": "arrow-right",
+              "_icons_1_button_icon_after": "field_block-split-icon_icons_button_icon_after",
+              "icons_1_button": "",
+              "_icons_1_button": "field_block-split-icon_icons_button",
+              "icons_2_icon": "user",
+              "_icons_2_icon": "field_block-split-icon_icons_icon",
+              "icons_2_title": "Eten voor een groep",
+              "_icons_2_title": "field_block-split-icon_icons_title",
+              "icons_2_content": "<p>Voor een verjaardag of bijeenkomst kun je de mogelijkheden voor catering met ons bespreken.</p>",
+              "_icons_2_content": "field_block-split-icon_icons_content",
+              "icons_2_button_link": {
+                "title": "Bekijk catering",
+                "url": "https://minomarkt.nl/catering/",
+                "target": ""
+              },
+              "_icons_2_button_link": "field_block-split-icon_icons_button_link",
+              "icons_2_button_type": "link",
+              "_icons_2_button_type": "field_block-split-icon_icons_button_type",
+              "icons_2_button_icon_before": "",
+              "_icons_2_button_icon_before": "field_block-split-icon_icons_button_icon_before",
+              "icons_2_button_icon_after": "arrow-right",
+              "_icons_2_button_icon_after": "field_block-split-icon_icons_button_icon_after",
+              "icons_2_button": "",
+              "_icons_2_button": "field_block-split-icon_icons_button",
+              "icons": 3,
+              "_icons": "field_block-split-icon_icons",
+              "layout_spacing_top": "1",
+              "_layout_spacing_top": "field_block-split-icon_layout_spacing_top",
+              "layout_spacing_bottom": "1",
+              "_layout_spacing_bottom": "field_block-split-icon_layout_spacing_bottom",
+              "layout_width": "",
+              "_layout_width": "field_block-split-icon_layout_width",
+              "layout_anchor": "",
+              "_layout_anchor": "field_block-split-icon_layout_anchor",
+              "layout": "",
+              "_layout": "field_block-split-icon_layout"
+            },
+            "mode": "edit"
+          },
+          "innerBlocks": [],
+          "innerHTML": "",
+          "innerContent": []
+        }
+      ]
+    }
+  ]
+}

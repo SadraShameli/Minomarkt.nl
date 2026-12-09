@@ -1,0 +1,32 @@
+{
+  "productId": 1568,
+  "name": "Kapsalon pizza topping",
+  "menuOrder": 55,
+  "file": "1568-kapsalon-pizza-topping.png",
+  "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+  "effectiveRecipeFingerprint": "0d35466c48b366c90d9cad5405145a470e141062083a0e25fc93a387c408fe38",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "73959e1d23103849ac51bcadafbfecf21818667e56841562ddc5f0c6de738923",
+  "fileSizeBytes": 2396271,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-da09dd30-2814-4321-8698-97854886cdbc.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Large half-circle salami and smaller solid round pepperoni distinct; turkey ham and veal bacon, onion and bell pepper, cheddar and mozzarella, fries and salad visible; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "1417-kapsalon-doner-klein.png",
+    "../classic-pizzas/1532-pizza-dubbele-salami.png"
+  ],
+  "referenceImageSha256": {
+    "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+    "../classic-pizzas/1532-pizza-dubbele-salami.png": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

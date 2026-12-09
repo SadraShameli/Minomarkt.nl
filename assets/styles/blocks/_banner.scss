@@ -1,0 +1,76 @@
+.mino-banner {
+    &__inner {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-2xl);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+
+        @include media-breakpoint-up(lg) {
+            flex-direction: row;
+            min-height: 300px;
+
+            .mino-banner--reversed & {
+                flex-direction: row-reverse;
+            }
+        }
+    }
+
+    &__content {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 38px 16px;
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            padding-left: 48px;
+            padding-right: 48px;
+            width: 50%;
+        }
+    }
+
+    &__title {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 16px;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 32px;
+        }
+    }
+
+    &__description {
+        font-size: 16px;
+    }
+
+    &__button-wrapper {
+        margin-top: 24px;
+    }
+
+    &__button-icon {
+        align-items: center;
+        display: flex;
+        height: 20px;
+        justify-content: center;
+        width: 20px;
+    }
+
+    &__image {
+        max-height: 300px;
+        width: 100%;
+
+        @include media-breakpoint-up(lg) {
+            width: 50%;
+        }
+
+        img {
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            width: 100%;
+        }
+    }
+}

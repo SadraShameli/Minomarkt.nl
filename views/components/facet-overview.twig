@@ -1,0 +1,94 @@
+{% import 'components/facetwp.twig' as facetwp %}
+{% set overviewId = fn('wp_unique_id', 'mino-facet-overview-') %}
+{% set dialogId = overviewId ~ '-dialog' %}
+{% set dropdownId = overviewId ~ '-dropdown' %}
+{% set headingId = overviewId ~ '-heading' %}
+
+<div {{ cs('mino-facet-overview', 'container') }} data-mino-facet-overview>
+    <div class="mino-facet-overview__toolbar">
+        <div class="mino-facet-overview__search">
+            {% if searchForm %}
+                {{ include('components/search-form.twig', searchForm, with_context: false) }}
+            {% else %}
+                <div data-mino-search-facet>
+                    {{ facetwp.facet(searchFacet) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="mino-facet-overview__controls" data-mino-filter-controls>
+            {% for filter in filters %}
+                {% set panelId = overviewId ~ '-' ~ loop.index %}
+                {% set selected = facet_selected_choices(filter.facet) %}
+                <button {{ cs('btn', 'mino-facet-overview__trigger') }} type="button" id="{{ (panelId ~ '-toggle')|e('html_attr') }}" data-mino-filter-toggle="{{ panelId|e('html_attr') }}" data-mino-filter-facet="{{ filter.facet|e('html_attr') }}" aria-expanded="false" aria-controls="{{ dropdownId|e('html_attr') }}">
+                    <span class="mino-facet-overview__trigger-icon" aria-hidden="true">
+                        {{ fetch_svg('plus') }}
+                    </span>
+
+                    <span data-mino-filter-label>{{ filter.label|e }}</span>
+
+                    <span class="mino-facet-overview__badges" data-mino-filter-badges {{ selected is empty ? 'hidden' }}>
+                        {% for choice in selected %}
+                            <span class="mino-facet-overview__badge" data-mino-filter-badge="{{ choice.value|e('html_attr') }}">{{ choice.label|e }}</span>
+                        {% endfor %}
+
+                        <span {{ cs('mino-facet-overview__badge', 'mino-facet-overview__badge--count') }}>
+                            <span data-mino-filter-badge-count>{{ selected|length }}</span>
+                            <span class="mino-facet-overview__badge-unit">{{ __('geselecteerd', 'minomarkt') }}</span>
+                        </span>
+                    </span>
+                </button>
+            {% endfor %}
+
+            <div class="mino-facet-overview__reset-home" data-mino-filter-reset-home>
+                <div class="mino-facet-overview__reset" data-mino-filter-reset>
+                    {{ facetwp.facet('reset') }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mino-facet-overview__dropdown" id="{{ dropdownId|e('html_attr') }}" role="group" popover="auto" data-mino-filter-dropdown hidden>
+        <div class="mino-facet-overview__panels" data-mino-filter-panels>
+            {% for filter in filters %}
+                <section {{ cs('mino-facet-overview__panel', filter.wide ? 'mino-facet-overview__panel--wide') }} id="{{ (overviewId ~ '-' ~ loop.index)|e('html_attr') }}" data-mino-filter-panel>
+                    <div class="mino-facet-overview__options">
+                        {{ facetwp.facet(filter.facet) }}
+                    </div>
+                </section>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% set results = facetwp.template(template) %}
+
+    <div data-mino-facet-results>
+        <div class="visually-hidden" role="status" data-mino-filter-count>
+            {{ facetwp.facet(countFacet) }}
+        </div>
+
+        {{ results }}
+
+        <div class="mino-facet-overview__pager">
+            {{ facetwp.facet('pagination') }}
+        </div>
+    </div>
+
+    <dialog class="mino-facet-overview__dialog" id="{{ dialogId|e('html_attr') }}" data-mino-filter-dialog aria-labelledby="{{ headingId|e('html_attr') }}" closedby="any">
+        <div class="mino-facet-overview__dialog-header">
+            <h2 class="mino-facet-overview__dialog-title" id="{{ headingId|e('html_attr') }}" data-mino-filter-title>{{ __('Filters', 'minomarkt') }}</h2>
+
+            <button class="mino-facet-overview__close" type="button" data-mino-filter-close aria-label="{{ __('Filters sluiten', 'minomarkt')|e('html_attr') }}" autofocus>
+                {{ fetch_svg('cross') }}
+            </button>
+        </div>
+
+        <div class="mino-facet-overview__dialog-body" data-mino-filter-body></div>
+
+        <div class="mino-facet-overview__dialog-footer" data-mino-filter-footer>
+            <button {{ cs('btn', 'btn--primary', 'flex-grow-1', 'justify-content-center') }} type="button" data-mino-filter-close>
+                <span data-mino-filter-count-label data-mino-filter-show-label="{{ __('Toon', 'minomarkt')|e('html_attr') }}">{{ __('Toon resultaten', 'minomarkt') }}</span>
+            </button>
+        </div>
+    </dialog>
+</div>

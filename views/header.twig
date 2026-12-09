@@ -1,0 +1,39 @@
+<header id="masthead" class="site-header" data-mino-header>
+    <div class="container">
+        <div class="row align-items-center d-none d-lg-flex">
+            <div class="col-auto">
+                {{ include('components/site-branding.twig') }}
+            </div>
+
+            <div class="col">
+                <div class="site-header__desktop">
+                    <div class="site-navigation">
+                        {{ include('navigations/navigation-main.twig') }}
+                    </div>
+
+                    <div class="site-header__widget">
+                        {{ include('components/header-search-toggle.twig') }}
+
+                        {% if options.header.menu_buttons %}
+                            {% for buttonFields in options.header.menu_buttons %}
+                                {% if buttonFields.button.link %}
+                                    {{ include('components/button.twig', {
+                                        button: buttonFields.button,
+                                        size: 'sm',
+                                    }) }}
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                        {{ include('components/header-shopping-actions.twig') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{ include('components/header-mobile-bar.twig', {closeButton: false}) }}
+    </div>
+
+    {{ include('components/header-search.twig') }}
+</header>
+
+{{ include('navigations/navigation-mobile.twig') }}

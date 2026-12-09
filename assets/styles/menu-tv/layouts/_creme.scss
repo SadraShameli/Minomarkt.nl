@@ -1,0 +1,257 @@
+.mino-tv-creme {
+    height: 1080px;
+    width: 1920px;
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        inset: 48px 56px 140px;
+        position: absolute;
+    }
+
+    &__header {
+        align-items: center;
+        border-bottom: 3px solid var(--color-tv-accent);
+        display: flex;
+        gap: 40px;
+        justify-content: space-between;
+        padding-bottom: 18px;
+
+        &--hero {
+            padding-bottom: 24px;
+
+            .mino-tv-creme__title {
+                font-size: calc(104px * var(--mino-tv-kit-title-fit, 1));
+            }
+
+            .mino-tv-creme__heading {
+                gap: 20px;
+            }
+        }
+
+        &--compact {
+            padding-bottom: 12px;
+
+            .mino-tv-creme__title {
+                font-size: calc(68px * var(--mino-tv-kit-title-fit, 1));
+            }
+
+            .mino-tv-creme__heading {
+                gap: 8px;
+            }
+
+            .mino-tv-creme__photo--hero {
+                height: 104px;
+                width: 104px;
+            }
+
+            .mino-tv-creme__divider {
+                height: 80px;
+            }
+
+            .mino-tv-creme__logo {
+                height: 64px;
+            }
+
+            .mino-tv-creme__seal--hero {
+                height: 96px;
+                width: 96px;
+            }
+        }
+    }
+
+    &__heading {
+        display: flex;
+        flex: 1 1 0%;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    &__title {
+        color: var(--color-tv-ink);
+        font-size: calc(80px * var(--mino-tv-kit-title-fit, 1));
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 0.95;
+        margin: 0;
+        overflow: hidden;
+        padding-bottom: 0.1em;
+        white-space: nowrap;
+    }
+
+    &__brand {
+        align-items: center;
+        display: flex;
+        gap: 32px;
+    }
+
+    &__divider {
+        background: var(--color-tv-line);
+        height: 132px;
+        width: 2px;
+    }
+
+    &__logo {
+        display: block;
+        height: 88px;
+        width: auto;
+    }
+
+    &__seal {
+        height: 120px;
+        width: 120px;
+
+        &--hero {
+            height: 156px;
+            width: 156px;
+        }
+    }
+
+    &__photo {
+        &--hero {
+            height: 188px;
+            width: 188px;
+        }
+
+        &--panel {
+            height: 148px;
+            width: 148px;
+        }
+
+        &--large {
+            height: 290px;
+            width: 290px;
+        }
+
+        &--medium {
+            height: 240px;
+            width: 240px;
+        }
+
+        &--small {
+            height: 230px;
+            width: 230px;
+        }
+    }
+
+    &__body {
+        display: grid;
+        flex: 1 1 0%;
+        min-height: 0;
+
+        &--feature {
+            gap: 72px;
+            grid-template-columns: 1fr 720px;
+        }
+
+        &--split {
+            gap: 88px;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        &--grill {
+            column-gap: 56px;
+            grid-template-columns: 530px 540px 626px;
+        }
+
+        &--snacks {
+            column-gap: 56px;
+            grid-template-columns: 548px 548px 600px;
+        }
+
+        &--columns {
+            --mino-tv-item-price-gap: 12px;
+            --mino-tv-item-variation-width: 80px;
+
+            column-gap: 56px;
+            grid-auto-columns: minmax(0, 1fr);
+            grid-auto-flow: column;
+        }
+    }
+
+    &__column {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+
+        &--stack {
+            gap: 24px;
+        }
+
+        &--panels {
+            gap: 32px;
+        }
+
+        &--sections {
+            gap: calc(28px * var(--mino-tv-kit-fit, 1));
+        }
+    }
+
+    &__filler {
+        container-type: size;
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow: hidden;
+        padding: 12px 10px 24px;
+    }
+
+    &__filler-photo {
+        --mino-tv-photo-tilt: 2deg;
+
+        height: 100%;
+        width: 100%;
+
+        @container (max-height: 220px) {
+            display: none;
+        }
+    }
+
+    &__photos {
+        flex: 1 1 0%;
+        min-height: 0;
+        position: relative;
+
+        &--even {
+            margin-top: 24px;
+        }
+    }
+
+    &__pair-photo {
+        position: absolute;
+        top: 0;
+
+        &--start {
+            left: 0;
+        }
+
+        &--end {
+            --mino-tv-photo-ghost-x: -10px;
+
+            right: 0;
+        }
+
+        &--staggered-start {
+            top: 6px;
+        }
+
+        &--staggered-end {
+            top: 116px;
+        }
+    }
+
+    &__section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__footer {
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        right: 0;
+    }
+}

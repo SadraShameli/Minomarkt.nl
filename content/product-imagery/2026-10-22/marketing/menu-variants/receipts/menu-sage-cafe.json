@@ -1,0 +1,56 @@
+{
+  "assetId": "menu-sage-cafe",
+  "title": "Sage cafe table",
+  "file": "menu-sage-cafe.png",
+  "width": 1672,
+  "height": 941,
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "actualAspectRatio": "1672:941",
+  "nativeAspectRatioDecimal": 1.7768331562167907,
+  "exact16by9": false,
+  "ratioDifferencePercent": 0.05313496280551222,
+  "nativeSizingNote": "Built-in tool native wide output is 1672 x 941, approximately 16:9 with pixel rounding. It is not 1920 x 1080 and has not been resized or cropped. Parent accepted the native rounding.",
+  "sha256": "01fa8c8a92c1b73b1673c42510e732f0d8a75c3c42feddf9c968496300460bf1",
+  "fileSizeBytes": 2851688,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-d5e7187e-7f0a-4723-9c3a-5916d4d1ca34.png",
+  "byteIdenticalToGeneratedSource": true,
+  "postProcessed": false,
+  "prompt": "Use case: ads-marketing.\nAsset type: a photorealistic Minomarkt MENU HERO photograph, landscape WIDESCREEN 16:9, native 1920 pixels wide by 1080 pixels high. Create a NEW WIDE composition filling the full 1920 x 1080 canvas, not a square image with bars, not a collage or a row of cut-out catalog photos.\nUse the supplied product photos as FOOD IDENTITY and RECIPE references, not as fixed beige-background requirements. For this marketing variation the owner allows a new photographic setting and composition. Preserve each dish's actual food components, preparation, packaging and recognisable identity. Re-light all dishes coherently into ONE believable real photographic scene with matched perspective and shadows. Do not mix toppings between dishes or invent stereotypical ingredients. Natural appetizing food texture and realistic serving sizes. No people, hands, cutlery, labels, text, logos, price tags, watermarks, menus, printed boxes, bottles or extra dishes. No decorative herbs, lemons, raw ingredient scatter, fake smoke or garnish absent from the recipes. Keep the scene tidy and warm, with strong food readability.\nScene and photographic direction: a fresh SAGE-GREEN painted cafe tabletop by a window, soft bright daylight with gentle natural shadows, warm ivory plates, inviting casual lunch mood. A coherent diagonal triangular table composition viewed from a natural elevated 45-degree angle, not an evenly spaced catalog row. Place a substantial vegetarian Kumpir nearer the lower-left, the satay meal farther right, and the Margherita farther back-left. Keep all three dishes readable and realistic within the wide frame, some relaxed green tabletop visible between plates. No extra props.\nInput image 1, Kumpir Vegetarisch: one real split oval baked POTATO with brown skin, fluffy potato mixed with butter and mozzarella, stuffed with mushrooms, corn, black olives, cooked onion and bell pepper with tiny seasoning flecks. Keep its modest side salad of lettuce/onion/tomato/cucumber/red cabbage. No meat, bacon, sour cream, peas or new filling.\nInput image 2, Kipsate schotel: three grilled CHICKEN-ONLY skewers generously coated with thick golden-brown PEANUT SATAY SAUCE, Belgian fries and loose separate plain Turkish bread. Retain its separate clear five-component salad tub, larger white garlic-sauce cup and smaller red sambal cup. No cheese or vegetables on the skewers, no extra rice, no lemon. The peanut sauce is on the chicken; the garlic and sambal remain separately in their own cups.\nInput image 3, Pizza Margherita: round thin pizza with TOMATO SAUCE and melted MOZZARELLA ONLY. No basil leaves, herbs, tomato slices, pepperoni or extra cheese. Keep its golden crust and honest simple recipe.\nThe three servings are different menu products presented together, not a single dish and not a vegetarian claim for the whole photograph. Wide native 16:9 canvas, 1920 x 1080.",
+  "referenceImages": [
+    "../../kumpir/1733-kumpir-vegetarisch.png",
+    "../../schotels/1458-kipsate-schotel.png",
+    "../../classic-pizzas/1434-pizza-margherita.png"
+  ],
+  "referenceImageSha256": {
+    "../../kumpir/1733-kumpir-vegetarisch.png": "0083c5499771105723342fd12c8f8baa5d587847600fa055f8eff416540ff6c9",
+    "../../schotels/1458-kipsate-schotel.png": "08b9452d738b94b7322a921e3061a31eb56e9a5ad615792c81b48bd2ddb495de",
+    "../../classic-pizzas/1434-pizza-margherita.png": "cea0367eedc34d66bf526f12a32f005d9ea12d812d0e3085c64a1292099708d0"
+  },
+  "products": [
+    {
+      "productId": 1733,
+      "name": "Kumpir Vegetarisch",
+      "recipeFingerprint": "2bbd8e4adde5b7919b721c47b7e35975b7f26a43984a52d1acc1bb31eae91acc",
+      "sourceSnapshot": "../../kumpir/production-snapshot.json",
+      "description": "Gepofte aardappel, mozzarella, boter, kruiden, champignons, ui, paprika, maïs, olijven en diverse salade."
+    },
+    {
+      "productId": 1458,
+      "name": "Kipsaté schotel",
+      "recipeFingerprint": "de6e5a8d55403ba3d9fba287e000193186a77eeed5360d663ed65cefc544e8e6",
+      "sourceSnapshot": "../../schotels/production-snapshot.json",
+      "description": "Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of friet, een verse salade en saus naar keuze."
+    },
+    {
+      "productId": 1434,
+      "name": "Pizza Margherita",
+      "recipeFingerprint": "31e6bc840dfe1444c425dde0c5914f41fbe205ddd3d0c8a15ba2f4cdb434370c",
+      "sourceSnapshot": "../../classic-pizzas/production-snapshot.json",
+      "description": "Tomatensaus en mozzarella."
+    }
+  ],
+  "visualInspection": "Sage tabletop and window daylight differ from product backdrop. Vegetarian potato retains butter/mozzarella mash and mushrooms/corn/olives/onion/pepper. Satay has peanut-coated chicken skewers, fries, bread and separate salad/garlic/sambal. Margherita has only tomato sauce and mozzarella, no basil. Three distinct plates in depth; no text or unlisted garnish.",
+  "visuallyInspected": true
+}

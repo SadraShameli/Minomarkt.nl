@@ -1,0 +1,53 @@
+{
+  "productId": 1518,
+  "name": "Turkse pizza",
+  "menuOrder": 44,
+  "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+  "effectiveRecipeFingerprint": "2a69a2096031d1e7f55b9fa6b6d595fad2a77d4d39cd75329bfac039a1a8197e",
+  "effectiveIngredients": [
+    "Tomatensaus",
+    "Rundergehakt",
+    "Paprika",
+    "Ui",
+    "Peterselie",
+    "Sla",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "authority": "explicit user corrections relayed by parent agent",
+    "presentation": "User-approved final master: compact adjacent LEFT filling and RIGHT five-component salad on one paper-thin irregular oval Turkish flatbread, inset from all edges with about 10 to 15 percent exposed toasted bread margin.",
+    "salad": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+    "sharedBaseProductId": null,
+    "sharedBaseRecipeFingerprint": null,
+    "layoutReference": "references/1411-flatbread-separated-v4.png"
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: one individual square Minomarkt Turkish-pizza menu photograph.\nInput image 1: the USER-APPROVED Turkish kalfsdoner master photograph, the fixed visual edit target and exact layout reference.\nUse the saved Minomarkt product-photo style lock. Preserve the background, ivory plate, lighting, colour and framing. Preserve EXACTLY the supplied master photograph's warm off-white stone tabletop texture and colour, plate design and placement, camera angle and distance, square crop, soft upper-left light, lower-right shadows, white balance, contrast, focus and photographic detail.\nPreserve EXACTLY the master bread's gently elongated irregular oval outline, position, paper-thin flexible texture, flat lightly blistered edge and exposed toasted bread margin. Keep about 10 to 15 percent of the bread width visible around every outer edge, including the top and bottom. No raised Italian pizza crust. The single bread stays completely FLAT underneath ALL ingredients.\nKeep the main filling on the LEFT and the salad on the RIGHT in the same TWO COMPACT ADJACENT CENTRAL GROUPS, close together in the centre and inset from the bread edges exactly as in the master. No larger footprint, spreading toward the edges, separate piles on bare plate, roll, folded bread, burrito, extra bread, cut pieces or additional plate.\nPreserve the RIGHT-hand salad section unchanged in position, shape, size, quantity and ingredients: shredded LETTUCE, raw ONION, fresh red TOMATO pieces, CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep all five recognizable. No new dressing, lemon or garnish.\nChange ONLY the product-specific LEFT filling and any recipe-required base coating described below. Remove every reference filling ingredient absent from the target recipe. All meats and hot filling ingredients must be cooked. Do not add optional sauces or paid extras: Geen saus is an available choice. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless listed in the target recipe, fries, decorative garnish, hands, cutlery, packaging, text, logos or watermarks. Keep natural appetizing food photography and the original 1254 x 1254 canvas.\n\nTarget product: Turkse pizza\nTarget recipe and edit: Replace ALL large veal-doner shavings in the LEFT group with the plain classic lahmacun filling: finely seasoned cooked BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. This fine cooked beef mixture is the LEFT main filling, with a modest textured surface inside the same compact footprint. Preserve the thin fine minced-beef lahmacun base against the bread in the central area. Do not show any doner, chicken, lamb, meat strips, falafel or cheese. The plain product must never acquire an extra doner topping.\nExact current Dutch product-specific ingredient terms: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving.\nOwner-specified unchanged RIGHT salad: Sla, Ui, Tomaat, Komkommer, Rode kool.",
+  "referenceImages": [
+    "references/1411-flatbread-separated-v4.png"
+  ],
+  "file": "1518-turkse-pizza.png",
+  "revision": "flatbread-separated-v4",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "422d6dc0d1d9edf541016fd6dbff9801874bbf5dfaf7fa54df39f717db9db3d3",
+  "fileSizeBytes": 2694383,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-d7c537fc-5e8b-4084-a941-b9b2398ccb0e.png",
+  "byteIdenticalToGeneratedSource": true,
+  "previousVersions": [
+    {
+      "revision": "open-flatbread-v1",
+      "file": "versions/open-flatbread-v1/1518-turkse-pizza.png",
+      "sha256": "03799dc5244016d82ad5cd85e795a995538427635a1d674670325401525da978"
+    }
+  ],
+  "visualInspection": "Inspected parent output for current recipe, compact approved filling/salad sections and visible thin bread margin."
+}

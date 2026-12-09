@@ -1,0 +1,26 @@
+<div class="mino-checkout-addr" data-mino-checkout-addr>
+    <div class="mino-checkout-addr__list" role="radiogroup" aria-label="{{ __('Kies een opgeslagen adres', 'minomarkt') }}">
+        {% for address in addresses %}
+            <label class="mino-checkout-addr__item{% if address.is_selected %} is-selected{% endif %}">
+                <input type="radio" name="mino_saved_address" value="{{ address.id }}" class="mino-checkout-addr__radio" {% if address.is_selected %} checked {% endif %} data-first-name="{{ address.first_name }}" data-last-name="{{ address.last_name }}" data-company="{{ address.company }}" data-address-line="{{ address.address_1 }}" data-housenr="{{ address.address_2 }}" data-city="{{ address.city }}" data-postcode="{{ address.postcode }}" data-phone="{{ address.phone }}">
+                <strong class="mino-checkout-addr__label">
+                    {{ address.label ?: (address.first_name ~ ' ' ~ address.last_name) }}
+                </strong>
+                <span class="mino-checkout-addr__detail">
+                    {{ address.address_1 }}
+                    {{ address.address_2 }}<br>
+                    {{ address.postcode }}
+                    {{ address.city }}
+                </span>
+            </label>
+        {% endfor %}
+
+        <label class="mino-checkout-addr__item mino-checkout-addr__item--new{% if newAddressSelected %} is-selected{% endif %}">
+            <input type="radio" name="mino_saved_address" value="" class="mino-checkout-addr__radio" {% if newAddressSelected %} checked {% endif %}>
+            <span class="mino-checkout-addr__new-icon">
+                {{ fetch_svg('plus')|raw }}
+            </span>
+            <strong class="mino-checkout-addr__label">{{ __('Ander adres', 'minomarkt') }}</strong>
+        </label>
+    </div>
+</div>

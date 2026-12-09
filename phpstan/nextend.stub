@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+class NextendSocialProvider
+{
+    /**
+     * @phpstan-impure
+     * @param int $user_id
+     * @return non-empty-string|false
+     */
+    public function isUserConnected($user_id)
+    {
+    }
+}
+
+class NextendSocialProviderOAuth extends NextendSocialProvider
+{
+}
+
+class NextendSocialProviderGoogleClient
+{
+}
+
+class NextendSocialProviderGoogle extends NextendSocialProviderOAuth
+{
+    /** @return NextendSocialProviderGoogleClient */
+    public function getClient()
+    {
+    }
+}

@@ -1,0 +1,255 @@
+html {
+    scroll-behavior: smooth;
+}
+
+.content-wrapper {
+    overflow-x: clip;
+}
+
+:target,
+.content-wrapper :is(input, select, textarea) {
+    scroll-margin-top: $scroll-target-offset;
+}
+
+body {
+    --admin-bar-height: 32px;
+    --body-bg-color: var(--color-white);
+    --border-radius-default: 8px;
+    --header-height: 100px;
+    --radius-2xl: 32px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-pill: 9999px;
+    --radius-sm: 8px;
+    --radius-xl: 24px;
+    --radius-xs: 6px;
+    --transition-default: color 0.15s ease;
+
+    overflow-x: hidden;
+
+    @include media-breakpoint-up(lg) {
+        --border-radius-default: 16px;
+    }
+
+    &:not(.block-editor-page) {
+        background-color: var(--body-bg-color);
+    }
+}
+
+a {
+    color: var(--color-link);
+    text-decoration: underline;
+    transition: var(--transition-default);
+
+    &:is(:hover, :focus-visible) {
+        color: var(--color-link-hover);
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+strong {
+    font-weight: 500;
+}
+
+.admin-bar .fixed-top {
+    @include media-breakpoint-up(sm) {
+        top: var(--admin-bar-height);
+    }
+}
+
+.noscript {
+    border: 2px solid var(--color-primary-500);
+    color: var(--color-black);
+    display: block;
+    margin: 20px;
+    padding: 10px;
+    text-align: center;
+}
+
+.skip-link {
+    background: var(--color-action-bg);
+    border-radius: 0 0 var(--radius-sm);
+    color: var(--color-action-ink);
+    left: 0;
+    padding: 0.75rem 1.25rem;
+    position: absolute;
+    top: 0;
+    transform: translateY(-100%);
+    transition: transform 0.15s ease;
+    z-index: 1000;
+
+    &:focus {
+        transform: translateY(0);
+    }
+}
+
+.wp-block-image {
+    margin-bottom: 30px;
+}
+
+.wp-block-heading {
+    margin-bottom: 16px;
+    margin-top: 40px;
+}
+
+.wp-block-list {
+    margin-bottom: 24px;
+    padding-left: 24px;
+
+    li {
+        margin-bottom: 8px;
+    }
+}
+
+.wp-block-table {
+    margin-bottom: 30px;
+    overflow-x: auto;
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    td,
+    th {
+        border-bottom: 1px solid var(--color-dark-100);
+        padding: 12px 16px;
+        text-align: left;
+    }
+}
+
+.wp-block-quote {
+    p {
+        color: var(--color-secondary-base);
+    }
+
+    cite {
+        font-style: normal;
+    }
+}
+
+.wp-bootstrap-blocks-row {
+    .container {
+        padding-left: 0;
+    }
+}
+
+.link-cover {
+    cursor: pointer;
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+}
+
+.fs-bg-image {
+    height: 100%;
+    left: 0;
+    object-fit: cover;
+    object-position: center;
+    position: absolute;
+    top: 0;
+    width: 100%;
+}
+
+.scale-x {
+    transform: scaleX(-1);
+}
+
+.no-scroll {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.click-url {
+    cursor: pointer;
+    height: 100%;
+    left: 0;
+    opacity: 0;
+    position: absolute;
+    text-decoration: none;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+}
+
+.embed-container {
+    height: auto;
+    max-width: 100%;
+    overflow: hidden;
+    padding-bottom: 56.25%;
+    position: relative;
+
+    iframe,
+    object,
+    embed {
+        height: 100%;
+        left: 0;
+        position: absolute;
+        top: 0;
+        width: 100%;
+    }
+}
+
+figcaption {
+    margin-left: 20px;
+}
+
+.aligncenter img {
+    display: block;
+    margin: 5px auto;
+
+    figcaption {
+        text-align: center;
+    }
+}
+
+.alignleft {
+    float: left;
+
+    img {
+        margin: 5px 20px 20px 0;
+    }
+}
+
+.alignright {
+    float: right;
+
+    img {
+        margin: 5px 0 20px 20px;
+    }
+}
+
+.grecaptcha-badge {
+    display: none;
+}
+
+.object-fit-cover {
+    object-fit: cover;
+}
+
+.ratio-1x1 {
+    min-height: 100%;
+}
+
+@for $i from 1 through 3 {
+    .mobile-order-#{$i} {
+        @include media-breakpoint-down(md) {
+            order: #{$i};
+        }
+    }
+}
+
+.grid-wrapper {
+    &__item {
+        @include media-breakpoint-up(lg) {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+}

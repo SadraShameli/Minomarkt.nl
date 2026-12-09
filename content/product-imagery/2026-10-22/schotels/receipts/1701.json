@@ -1,0 +1,40 @@
+{
+  "productId": 1701,
+  "name": "Kipfilet schotel",
+  "menuOrder": 80,
+  "outputFilename": "1701-kipfilet-schotel.png",
+  "recipeFingerprint": "44cd34422aa7724eed8b6f30a0a552fb45bb4d56fdb486c8671832aca4a28ee6",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "Simply GRILLED CHICKEN BREAST fillet, golden browned grill-marked tender boneless breast, a representative breast serving. No breading, melted cheese, vegetables,whole chicken leg or optional extras. Keep fries, separate bread, salad and both sauces per owner.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kipfilet schotel\nMain food: Simply GRILLED CHICKEN BREAST fillet, golden browned grill-marked tender boneless breast, a representative breast serving. No breading, melted cheese, vegetables,whole chicken leg or optional extras. KEEP FRIES, loose separate bread, salad container and both sauce cups, as confirmed by the owner.\nExact current description: Kipfilet schotel met patat of rijst en saus naar keuze.\nFresh ingredient terms: \nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+  "effectiveRecipeFingerprint": "83f285d95ccc43383cc58f3ffc4a549b49f7a53c7ae6ff981162c764f7230dd8",
+  "file": "1701-kipfilet-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-b90c02cc-2642-417b-b75d-755e8993488c.png",
+  "sha256": "d4629a809ea34bef8c405c13ca19f4e15cfbe601294335315e5591d6e83d7968",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2439849,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "Grilled boneless chicken breast with visible white interior and seared surface, all owner-confirmed sides and bread."
+}

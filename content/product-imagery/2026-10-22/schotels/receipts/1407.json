@@ -1,0 +1,40 @@
+{
+  "productId": 1407,
+  "name": "Falafel schotel",
+  "menuOrder": 82,
+  "outputFilename": "1407-falafel-schotel.png",
+  "recipeFingerprint": "850bb561063c4da78f1f2737ecdd7270720035f467329fa7985f8876ab48304c",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "Golden crisp fried FALAFEL balls with rough chickpea texture and subtle green herb interior visible in one broken piece. Vegetarian, no meat,cheese,hummus or unlisted garnish. Representative serving, no exact item count promised.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Falafel schotel\nMain food: Golden crisp fried FALAFEL balls with rough chickpea texture and subtle green herb interior visible in one broken piece. Vegetarian, no meat,cheese,hummus or unlisted garnish. Representative serving, no exact item count promised.\nExact current description: Krokant gefrituurde falafel geserveerd met rijst of friet, verse salade en saus naar keuze. Onze vegetarische topper, vol van smaak.\nFresh ingredient terms: Falafel\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+  "effectiveRecipeFingerprint": "cefe384d32a2f0ac4732ba62f134d62e835a11be3359a2c8b98d6a5c6a91f7bd",
+  "file": "1407-falafel-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-f25680bb-58a1-47b4-b17d-a9b6ea47c105.png",
+  "sha256": "cce1ec07f1e78cfd7bba4f1568d897ec956b15a325a419d2f672e82b484a7b70",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2445859,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "Crispy falafel with visible chickpea/herb interior, no meat; all owner-confirmed sides and bread."
+}

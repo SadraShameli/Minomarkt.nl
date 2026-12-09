@@ -1,0 +1,114 @@
+{% set backgroundImage = background_image ? get_image(background_image) : null %}
+
+<section {{ cs('mino-menu-book', block_layout(blockLayout), backgroundImage ? 'mino-menu-book--has-background' : '') }} {% if backgroundImage %} style="background-image: url('{{ backgroundImage.src }}');" {% endif %}>
+    {% if backgroundImage %}
+        <div class="mino-menu-book__bg-overlay" aria-hidden="true"></div>
+    {% endif %}
+
+    <div class="container mino-menu-book__inner">
+        <div class="row">
+            <div class="col-12 mino-menu-book__layout">
+                {% if sections|length > 1 %}
+                    <aside class="mino-menu-book__sidebar">
+                        <nav class="mino-menu-book__nav" aria-label="{{ __('Menu secties', 'mino') }}">
+                            <ul class="mino-menu-book__nav-list">
+                                {% for section in sections %}
+                                    {% set subsectionsWithProducts = section.subsections|filter(s => s.products|length > 0) %}
+                                    {% if subsectionsWithProducts|length > 0 %}
+                                        <li class="mino-menu-book__nav-item">
+                                            <a href="#{{ section.anchor }}" class="mino-menu-book__nav-link">
+                                                {{ section.name }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </nav>
+                    </aside>
+                {% endif %}
+
+                <div class="mino-menu-book__sections">
+                    {{ include('components/product-labels.twig', {labels: label_legend, compact: true, class: 'mino-menu-book__legend'}) }}
+
+                    <div class="mino-menu-book__section-list">
+                    {% for section in sections %}
+                        {% set subsectionsWithProducts = section.subsections|filter(s => s.products|length > 0) %}
+                        {% if subsectionsWithProducts|length > 0 %}
+                            <div class="mino-menu-book__section" id="{{ section.anchor }}">
+                                {% if section.has_children %}
+                                    <div class="mino-menu-book__section-header">
+                                        <h2 class="mino-menu-book__section-title">
+                                            {% if section.url %}
+                                                <a href="{{ section.url|e('html_attr') }}">{{ section.name }}</a>
+                                            {% else %}
+                                                {{ section.name }}
+                                            {% endif %}
+                                        </h2>
+                                    </div>
+                                {% endif %}
+
+                                <div class="mino-menu-book__subsections">
+                                    {% for subsection in subsectionsWithProducts %}
+                                        {% set subsectionImage = (show_images and subsection.image) ? get_image(subsection.image) : null %}
+
+                                        <div class="mino-menu-book__subsection">
+                                            <header {{ cs('mino-menu-book__category', subsectionImage ? 'mino-menu-book__category--has-image') }}>
+                                                <div class="mino-menu-book__category-text">
+                                                    <h3 class="mino-menu-book__category-title">
+                                                        {% if subsection.url %}
+                                                            <a href="{{ subsection.url|esc_url }}">{{ subsection.name }}</a>
+                                                        {% else %}
+                                                            {{ subsection.name }}
+                                                        {% endif %}
+                                                    </h3>
+
+                                                    {% if subsection.description %}
+                                                        <p class="mino-menu-book__category-intro">{{ subsection.description }}</p>
+                                                    {% endif %}
+
+                                                    {% if subsection.meta_options %}
+                                                        <ul class="mino-menu-book__facts">
+                                                            {% for meta_group in subsection.meta_options %}
+                                                                <li class="mino-menu-book__fact">
+                                                                    <span class="mino-menu-book__fact-label">{{ meta_group.title }}</span>
+                                                                    {{ meta_group.options|join(' · ') }}
+                                                                </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    {% endif %}
+                                                </div>
+
+                                                {% if subsectionImage %}
+                                                    <div class="mino-menu-book__category-image">
+                                                        <img src="{{ subsectionImage.src('medium_large')|esc_url }}" alt="{{ (subsectionImage.alt ?: subsection.name)|e('html_attr') }}" loading="lazy" decoding="async"/>
+                                                    </div>
+                                                {% endif %}
+                                            </header>
+
+                                            <div class="mino-menu-book__items">
+                                                {% for product in subsection.products %}
+                                                    {{ include('components/menu-book-item.twig', {
+                                                        product: product,
+                                                        show_images: show_images,
+                                                        sizes: subsection.sizes,
+                                                        show_allergens: show_allergens,
+                                                        uppercase: uppercase_product_names,
+                                                    }, with_context: false) }}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if schema %}
+    <script type="application/ld+json">{{ schema|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+{% endif %}

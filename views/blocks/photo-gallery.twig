@@ -1,0 +1,24 @@
+<section {{ cs('mino-photo-gallery', block_layout(blockLayout)) }}>
+    <div class="container">
+        {% if fields.title or fields.description %}
+            <div class="mino-photo-gallery__intro">
+                {% if fields.title %}
+                    <h2 class="mino-photo-gallery__title">{{ fields.title|e }}</h2>
+                {% endif %}
+                {% if fields.description %}
+                    <p class="mino-photo-gallery__description">{{ fields.description|e }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+        <div {{ cs('row', 'row-cols-2', fields.images|length == 2 ? 'row-cols-lg-2' : 'row-cols-lg-3', 'g-3') }}>
+            {% for imageId in fields.images %}
+                {% set image = get_image(imageId) %}
+                {% if image %}
+                    <div class="col">
+                        <img class="mino-photo-gallery__image" src="{{ image.src('large')|esc_url }}" srcset="{{ image.srcset|e('html_attr') }}" sizes="(min-width: 992px) 33vw, 50vw" width="{{ image.width }}" height="{{ image.height }}" alt="{{ (image.alt ?: fields.title)|e('html_attr') }}" loading="lazy"/>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>

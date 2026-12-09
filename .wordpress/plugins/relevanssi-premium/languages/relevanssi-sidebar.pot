@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=utf-8\n"
+"X-Generator: babel-plugin-makepot\n"
+
+#: lib/blocks/did-you-mean/edit.js:45
+msgid "Suggestion Settings"
+msgstr ""
+
+#: lib/blocks/did-you-mean/edit.js:49
+msgid "Prefix text"
+msgstr ""
+
+#: lib/blocks/did-you-mean/edit.js:56
+msgid "Suffix text"
+msgstr ""
+
+#: lib/blocks/did-you-mean/edit.js:63
+msgid "Maximum result count"
+msgstr ""
+
+#: lib/blocks/did-you-mean/edit.js:64
+msgid ""
+"Show suggestions only if the search returns this many results or fewer. Set "
+"to 0 to show only when no results are found."
+msgstr ""
+
+#: lib/blocks/did-you-mean/edit.js:86
+msgid "example suggestion"
+msgstr ""
+
+#: lib/blocks/did-you-mean/edit.js:93
+msgid ""
+"Note: Real suggestions appear on the frontend search results page using the "
+"suggestion data available to Relevanssi."
+msgstr ""
+
+#: lib/blocks/did-you-mean/index.js:24
+msgid "Did you mean:"
+msgstr ""
+
+#: lib/blocks/did-you-mean/index.js:9
+msgctxt "block title"
+msgid "Did You Mean?"
+msgstr ""
+
+#: lib/blocks/did-you-mean/index.js:10
+msgctxt "block description"
+msgid "Displays spelling suggestions for search queries."
+msgstr ""
+
+#: lib/blocks/did-you-mean/index.js:16
+msgctxt "block keyword"
+msgid "search"
+msgstr ""
+
+#: lib/blocks/did-you-mean/index.js:17
+msgctxt "block keyword"
+msgid "spelling"
+msgstr ""
+
+#: lib/blocks/did-you-mean/index.js:18
+msgctxt "block keyword"
+msgid "suggestion"
+msgstr ""

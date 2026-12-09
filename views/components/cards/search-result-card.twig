@@ -1,0 +1,17 @@
+<article {{ cs('mino-search-result-card', card.image ? 'mino-search-result-card--has-image') }}>
+    {% if card.image %}
+        <img class="mino-search-result-card__image" src="{{ card.image.src('medium')|esc_url }}" srcset="{{ card.image.srcset('medium')|e('html_attr') }}" sizes="96px" width="{{ card.image.width }}" height="{{ card.image.height }}" alt="" loading="lazy" decoding="async"/>
+    {% endif %}
+    <div class="mino-search-result-card__body">
+        {% if card.type %}
+            <p class="mino-search-result-card__type">{{ card.type|e }}</p>
+        {% endif %}
+        <h3 class="mino-search-result-card__title">
+            <a {{ cs('mino-search-result-card__link', 'stretched-link') }} href="{{ card.url|esc_url }}">{{ card.title|e }}</a>
+        </h3>
+        {% if card.excerpt %}
+            <p class="mino-search-result-card__excerpt">{{ card.excerpt|e }}</p>
+        {% endif %}
+    </div>
+    <span class="mino-search-result-card__icon" aria-hidden="true">{{ fetch_svg('arrow-right') }}</span>
+</article>

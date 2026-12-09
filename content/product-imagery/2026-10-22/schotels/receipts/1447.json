@@ -1,0 +1,39 @@
+{
+  "productId": 1447,
+  "name": "Kalfsspareribs (per kilo)",
+  "menuOrder": 79,
+  "outputFilename": "1447-kalfsspareribs-per-kilo.png",
+  "recipeFingerprint": "dd338a9abb7d5ffaf736c05fe78cdcc59ce861c3c58b016c452c7906ec4f4b8c",
+  "selectedOption": {
+    "side": "none",
+    "sauce": "none",
+    "salad": false,
+    "glaze": "Barbecue",
+    "paidExtras": []
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "None: explicit meat-only per-kilo product, no side options.",
+    "salad": "None: per-kilo ribs explicitly meat only.",
+    "sauce": "None: barbecue glaze only, no separate sauce options.",
+    "mainPreparation": "A larger representative approximately1kg portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, in two substantial sections, shiny dark BARBECUE GLAZE, actual default. MEAT ONLY on ivory plate. REMOVE ALL FRIES, SALAD CONTAINER, GARLIC CUP AND SAMBAL CUP. No sides,rice,bread,vegetables,garnish or sauce cups. Compared with500g meal show substantially more rib meat.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,bread,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kalfsspareribs (per kilo)\nMain food: A larger representative approximately1kg portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, in two substantial sections, shiny dark BARBECUE GLAZE, actual default. MEAT ONLY on ivory plate. REMOVE ALL FRIES, BREAD, SALAD CONTAINER, GARLIC CUP AND SAMBAL CUP. No sides,rice,bread,vegetables,garnish or sauce cups. Compared with500g meal show substantially more rib meat.\nExact current description: Malse kalfsspareribs per kilo (1 kg), naar keuze geglazuurd: barbecue, naturel, zoet of zoet & pittig. Alleen vlees, zonder bijgerechten.\nFresh ingredient terms: Kalfsspareribs",
+  "effectiveRecipeFingerprint": "9148e8ae6c51fe04a59f36bb0021f7dccb660b6fc2cd4f51049430d510496185",
+  "file": "1447-kalfsspareribs-per-kilo.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-c1cfc685-0c2a-46ee-8bdd-ce8d910d74e7.png",
+  "sha256": "dcf3cb99deb0ed68837621bb0d473fcccd1c41be98f5bcee4b1b844a5b8fcefe",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2756925,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "Two substantial BBQ glazed veal rib sections, meat only; no bread,fries,salad or sauce cups."
+}

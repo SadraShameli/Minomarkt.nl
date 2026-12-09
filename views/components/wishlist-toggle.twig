@@ -1,0 +1,10 @@
+{% if fn('is_user_logged_in') %}
+    <button type="button"
+            {{ cs('mino-wishlist-toggle', size|default('') == 'sm' ? 'mino-wishlist-toggle--sm', variant|default('') == 'white' ? 'mino-wishlist-toggle--white', class|default('')) }}
+            data-mino-wishlist-toggle="{{ productId }}"
+            aria-pressed="{{ pressed|default(false) ? 'true' : 'false' }}"
+            aria-label="{{ __('Bewaar in verlanglijst', 'minomarkt') }}">
+        <span class="mino-wishlist-toggle__icon mino-wishlist-toggle__icon--outline">{{ fetch_svg('star') }}</span>
+        <span class="mino-wishlist-toggle__icon mino-wishlist-toggle__icon--fill">{{ fetch_svg('star-fill') }}</span>
+    </button>
+{% endif %}

@@ -1,0 +1,188 @@
+# Docker deployment
+
+Run commands from the repository root with Docker Compose v2 and BuildKit. The staging network override requires Compose 2.24.4 or newer.
+
+## Files and images
+
+All container configuration lives under `docker/`. One `docker/Dockerfile` builds the `development`, `php`, and `web` targets. One `docker/wp-config.php` configures WordPress in development, staging, and production from environment variables.
+
+`docker/compose.development.yaml` is the local source-mounted environment. It runs its own
+Nginx, MySQL and Redis on project-private networks. It does not use a work proxy, work checkout,
+external Docker network or work TLS key. The readable hostname uses the dedicated loopback address `127.0.0.2`. On macOS,
+Docker Desktop binds published ports to all IPv4 addresses even when a host IP is configured.
+A project-specific `com.apple/minomarkt` packet-filter anchor forwards only this address's ports
+80/443 to Minomarkt's saved high ports. Startup ensures the system packet filter is enabled without
+flushing global rules or modifying `/etc/pf.conf`. Other local sites keep their existing routing.
+On Linux, a small Compose override binds Nginx directly to the dedicated address.
+
+The permanent local URL is **https://minomarktnl.test/**. HTTP redirects to HTTPS. `make up`
+automatically maps only this hostname to `127.0.0.2` in `/etc/hosts`, replacing older IPv4/IPv6
+entries for it while preserving other hostnames. An IPv4-mapped IPv6 entry prevents AAAA lookups
+from falling through to an unavailable work DNS resolver. On macOS it also ensures the loopback alias
+exists, including after a reboot. Administrator access may be requested when host setup is needed;
+subsequent starts of a healthy stack do not need it. A reboot, stopped stack, changed mapping or
+port reset can require administrator access to restore forwarding. Linux uses its
+existing loopback range. Automatic host setup supports macOS and Linux.
+
+Run `make up` separately before `bun dev`, which starts only Vite on its saved loopback port.
+Nginx proxies Vite assets and its secure WebSocket under `https://minomarktnl.test/__vite/`,
+so HTTPS pages never load development scripts over HTTP.
+
+`bun run build` writes standalone assets and clears the Vite hot marker. The site then uses
+the generated manifest without a Vite process. If an interrupted dev session leaves a stale
+marker, WordPress checks the development server and falls back to the existing built assets
+when it is unavailable. Reload pages after switching between live reload and built assets.
+
+The first command to need ports selects four available loopback ports and saves only their
+numbers in the ignored `.env.development.local` file. Later starts reuse those settings for
+the direct HTTP/HTTPS listeners, Vite and phpMyAdmin. Existing three-port settings gain only
+the HTTPS port, keeping the Google callback unchanged. Changing them does not change the readable URL
+of the normal site. The Google test callback uses its saved localhost port and must be updated
+in Google Cloud only after an explicit port reset. The Compose wrapper always selects the `minomarkt` project and reads the root
+`.env` for application settings. It overrides old WordPress home/site URL values with the
+readable HTTPS URL. Production asset builds do not allocate ports or configure local TLS.
+
+The loopback HTTP listener provides a development-only callback relay for Google, which rejects
+`.test` callback domains. Start and finish login, signup and linking on the readable HTTPS site.
+Only the OAuth callback passes through localhost before returning automatically to the canonical
+callback, where Nextend validates the original browser session and OAuth state. No localhost login page
+or separate login session is needed. `make dev-urls` prints the readable login and relay callback.
+
+Local HTTPS setup is automatic during Compose startup. Install `mkcert` before the first start.
+The setup installs its local development CA when issuing a certificate, then creates Minomarkt's
+own certificate and private key under ignored `certs/`. The key has owner-only permissions and
+is mounted read-only into Nginx. It does not reuse or modify a work project's TLS files.
+
+Startup checks the certificate hostname, signing CA, matching key and expiry, renewing it when
+missing, invalid or within seven days of expiry. The certificate fingerprint is part of the
+Nginx service configuration, so `make up` automatically recreates Nginx after renewal.
+No separate certificate-generation or reload command is needed.
+
+| Command | Purpose |
+| --- | --- |
+| `make dev-setup` | Select and save ports if they have not been configured |
+| `make dev-urls` | Print the stable site, Vite, phpMyAdmin and Google callback URLs |
+| `make dev-ports-reset` | Explicitly replace the saved internal ports with available ports |
+| `make migrate-urls` | Replace the stored home URL with the configured local URL, preserving serialized data and GUIDs, then clear local caches |
+
+Ports remain stable even if another project later occupies one. Stop Minomarkt and Vite before
+running `make dev-ports-reset`, then start them again. Port selection checks availability at
+setup time; a later process can still take a saved port. The readable site URL stays unchanged.
+
+Compose generates project-prefixed container names. Use
+`./docker/development/compose.sh exec wordpress ...` instead of `docker exec wordpress ...`.
+The existing `minomarkt_db` and `minomarkt_wordpress` volumes and uploads bind mount are preserved.
+They are intended for one active local checkout. Local MySQL 26 cannot reuse an older major
+version's data directory without a verified logical export/import.
+
+Object Cache Pro has a dedicated Redis service and the `minomarkt-local` namespace. The wrapper
+obtains its token from `OBJECTCACHE_TOKEN` or Composer's `objectcache.pro` credentials without
+writing it to the generated port settings. `make up` rebuilds PHP as needed to match the
+checked-in extension configuration.
+
+`docker/compose.yaml` provides Nginx, PHP-FPM, MySQL, Redis, uploads storage, and an opt-in scheduler. `docker/compose.standalone.yaml` adds a loopback HTTP port. `docker/compose.staging.yaml` keeps MySQL and Redis on an internal network and gives PHP and the optional scheduler a separate network for outbound internet access.
+
+Versions verified on 2026-10-29:
+
+| Component | Version |
+| --- | --- |
+| WordPress | 7.1.4 |
+| PHP | 8.5, currently 8.5.12 in the official WordPress image |
+| Nginx | 1.31.8 |
+| Composer | 2.11.0 |
+| Bun | 1.4.4 |
+| WP-CLI | 2.12.0 |
+| MySQL | 26.10.0 |
+| Redis server | 8.10.3 |
+| PhpRedis extension | 6.3.0 |
+| Object Cache Pro | 1.25.6 |
+| Development phpMyAdmin | 5.2.3 |
+| Development Xdebug / memcached extension | 3.5.3 / 3.4.0 |
+
+Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP 8.6 release candidates are excluded. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
+
+The asset build runs on the builder's native platform, avoiding Bun emulation during cross-platform builds. Independent `COPY --link` layers and separate Nginx layers for core, plugins, and themes let unchanged files stay cached when runtime configuration or theme code changes.
+
+## Performance
+
+Nginx serves static files separately from the PHP-FPM pool. Built CSS, JavaScript, and SVG files are precompressed, hashed asset paths receive long cache lifetimes, and dynamic responses use gzip. Object Cache Pro is bundled as a must-use plugin with its matching WordPress drop-in, backed by the PhpRedis extension and a private Redis service. It uses PHP serialization, LZ4 compression, persistent connections, prefetching, split autoloaded options, and asynchronous flushing. PHP 8.5 support in igbinary is currently a release candidate, so it is not included. Redis cache contents are disposable.
+
+Defaults are configurable through the production environment:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `PHP_MEMORY_LIMIT` | `1G` | Per-request allocation ceiling, not a reservation or container memory limit |
+| `PHP_FPM_MAX_CHILDREN` | `16` | Maximum concurrent PHP workers |
+| `OPCACHE_MEMORY` | `512` | Shared opcode cache size in MiB |
+| `OPCACHE_INTERNED_STRINGS` | `256` | Interned string area in MiB |
+| `OPCACHE_MAX_FILES` | `65407` | Opcode cache script capacity |
+| `MYSQL_BUFFER_POOL_SIZE` | `1G` | InnoDB data/index cache |
+| `REDIS_MAX_MEMORY` | `256mb` | Redis object cache capacity, using LRU eviction |
+
+These are starting allocations for the observed 30 GiB Ubuntu host, not benchmark-derived optimums. The shared WordPress configuration sets `WP_MEMORY_LIMIT` and `WP_MAX_MEMORY_LIMIT` to PHP's configured limit, so WordPress and WooCommerce report the same budget. Monitor worker RSS, FPM queueing, OPcache occupancy/restarts, and Redis hit rate before increasing them. A higher PHP ceiling does not speed up requests that already fit in memory. OPcache is shared by FPM workers; increasing an unused cache does not improve its hit rate. The pool and the rest of the host must fit together, especially when multiple requests approach their PHP memory ceiling.
+
+The initial staging check used a production database copy with live integrations disabled: 24 homepage requests at concurrency 4 had a 299 ms median origin TTFB and a 323 ms 95th percentile. FPM reported a 46 MiB request memory peak, no queueing, and no exhausted worker capacity. No OPcache restarts were observed. These are origin observations, not browser Core Web Vitals or measurements of production payment integrations.
+
+Production disables timestamp checks because code is released in immutable images. Development retains timestamp checks. PHP JIT is disabled; the stack makes no unmeasured claim that JIT improves this WordPress workload. No full-page cache is added without a tested invalidation path for catalogue updates, availability, carts, checkout, sessions, and nonces. Application logging remains enabled on stderr.
+
+## Environment
+
+`docker/production.env.example` lists the variable names and non-secret defaults. Set secrets in the hosting platform or process environment; the root development `.env` is excluded from production builds.
+
+Required: `WP_HOME`, `WORDPRESS_DB_PASSWORD`, and `OBJECTCACHE_TOKEN`. Set the Object Cache Pro license token in the hosting platform's protected runtime environment, never in Git, build arguments, or images. Staging and production also require all eight `WORDPRESS_*_KEY` / `WORDPRESS_*_SALT` variables in the platform's protected runtime environment. Provision them once using a cryptographically secure generator, using WordPress's normal 64-character values for new installations. Each value must be distinct and at least 32 bytes long; WordPress bootstrap rejects missing, short, or duplicated values. Coolify's existing application secrets supply these values.
+
+Only local and development environments permit WordPress to generate missing salts and persist them in site options. This is a development convenience: database-backed salts do not protect credentials against a stolen database dump. Production salts must stay outside the WordPress database. Preserve the corresponding salts when moving encrypted credentials; changing them invalidates sessions and stored credentials. `WP_SITEURL` defaults to `WP_HOME`. Preserve `WORDPRESS_TABLE_PREFIX` when importing a database. Compose supplies database host/user/name defaults; other container hosts must supply their managed database connection.
+
+Notification and search credentials use libsodium authenticated encryption with a key derived from `wp_salt('auth')` and `wp_salt('secure_auth')`. There is one supported ciphertext format, `sodium:v2:`, and no separate encryption secret or plaintext fallback. Plaintext, older formats, malformed encodings, wrong keys, and tampered ciphertext are rejected. Blank password submissions retain only a valid encrypted value for their exact repeater row; invalid values are cleared on save and must be re-entered.
+
+Use distinct `MINOMARKT_IMAGE`, `MINOMARKT_WEB_IMAGE`, and Compose project names for staging and production. `WP_REDIS_PREFIX` separates cache namespaces. `REMOTE_UPLOADS` is optional and redirects media URLs to a remote uploads base URL.
+
+Object Cache Pro is configured only through `WP_REDIS_CONFIG` in the shared WordPress configuration. Its unmodified plugin files and loader are vendored under `.wordpress/mu-plugins/`, and the Dockerfile copies the plugin's own drop-in stub. Update the plugin and its stub together. Each deployment has a dedicated Redis service and database; prefixes do not isolate a database-wide flush. Clear only that deployment's cache after changing plugins, serialization, or compression.
+
+The PHP image listens on `9000`, runs as UID/GID `33:33`, and serves `/usr/src/wordpress`. The web image listens on `8080`, runs as Nginx's unprivileged user, and uses `PHP_FPM_HOST` (default `php:9000`) to reach PHP. Mount persistent uploads at `/usr/src/wordpress/wp-content/uploads`, writable by PHP and read-only in Nginx. Do not persist the WordPress root, themes, or plugins: doing so hides code from newer images. The official PHP image's unused `/var/www/html` volume is outside this application's document root.
+
+## Compose platforms and standalone hosts
+
+For Coolify, select Docker Compose, set Base Directory to `/docker` and Docker Compose Location to `/compose.yaml`, and route the domain to `web:8080`. No Coolify-specific labels, networks, or extensions are embedded in the stack. Other platforms can use the same Compose definition or build the `php` and `web` targets individually with the repository root as the context.
+
+For a standalone host with a local HTTPS reverse proxy:
+
+```sh
+docker compose -f docker/compose.yaml -f docker/compose.standalone.yaml config --quiet
+docker compose -f docker/compose.yaml -f docker/compose.standalone.yaml up -d --build db redis php web
+```
+
+HTTP is bound to `127.0.0.1:8080`; `HTTP_BIND_ADDRESS` and `HTTP_PORT` override it. The base Compose file publishes no host ports. Keep PHP, MySQL, and Redis private. WordPress recognizes HTTPS from the trusted proxy's `X-Forwarded-Proto` header.
+
+The scheduler is opt-in. After migration and integration checks, run one worker:
+
+```sh
+docker compose -f docker/compose.yaml --profile scheduler up -d cron
+```
+
+It runs `wp mino schedule run` and `wp cron event run --due-now` sequentially once per loop, then waits 60 seconds. Container logs record failures; the restart policy recovers a failed worker. Do not also schedule those commands on the old host or in the platform scheduler. Keep the scheduler off for an imported staging copy.
+
+## Staging and database copies
+
+Use `WP_ENVIRONMENT_TYPE=staging`, `MINOMARKT_PRIVATE=true`, a private Tailscale staging route, a separate database and uploads volume, and `docker/compose.staging.yaml` alongside the base definition. Nginx accepts loopback and Tailscale clients only when private mode is enabled. It trusts forwarded addresses only from private proxy networks; keep its port unpublished. The staging must-use guard blocks email and payment gateways, disables Sentry DSN options, and prevents indexing. PHP has normal outbound internet access, including Object Cache Pro license verification. MySQL and Redis stay on the internal backend network. The override replaces platform-added backend networks rather than merging them. The scheduler remains off. Production analytics, newsletter, payment, and mail integrations stay disabled in the staging copy. The imported database still contains customer data and credentials, so access must remain private.
+
+Stream the production database into the separate staging database without saving plaintext dumps. Preserve the source table prefix and authentication keys. Copy uploads to the staging uploads volume. Change site URLs through configuration and use a serialized-data-aware WP-CLI search-replace dry run before applying domain changes. Validate homepage, catalogue, media, login, cart, and checkout independently; a passing `/healthz` endpoint only proves Nginx can reach FPM.
+
+On the existing MariaDB host, WP-CLI export works with PHP shell functions enabled for that process and supported exporter flags such as `--single-transaction --quick --skip-comments`. Its exporter does not accept WP-CLI's rewritten `--no-tablespaces` flag. Remove MariaDB's initial client-only sandbox directive when streaming that dump into a MySQL client; preserve the SQL statements and data. Disable production analytics, search analytics, newsletter, payment, and mail integrations in the staging copy before opening it for review.
+
+For production migration, take a verified encrypted backup first and verify payments, webhooks, email, notifications, and scheduled tasks before switching DNS. Bundling plugins does not activate them on a fresh database. A copied database retains its active theme and plugin configuration. Credentials in an already initialized database are not changed merely by changing the MySQL image environment.
+
+## Git deployments
+
+The `staging` and `release` branches are intended for separate Coolify applications and environments. Automatic deployment hooks select the corresponding branch. Never push directly to `release` from this setup task. The legacy Hostinger workflow is manual and excludes Object Cache Pro, whose container-specific setup is not deployed to that host.
+
+Coolify 4.5.3 runs custom Compose start commands from the checkout root even when Base Directory is `/docker`. Additional Compose files in that command need `docker/` paths, plus an explicit, unique `--project-name` for each application. The staging start command combines `compose.yaml`, `compose.staging.yaml`, and `compose.standalone.yaml`; its loopback port is served over private Tailscale HTTPS. The public Funnel exposes only the signed GitHub webhook route. Pushes deploy code while keeping database and uploads volumes; refreshing staging data is a separate operation.
+
+The prepared release application combines `docker/compose.yaml` and `docker/compose.standalone.yaml`, with its own loopback HTTP port and private Tailscale HTTPS route. Its production environment and runtime license are configured in Coolify. Merge these deployment files into `release` before its first deployment. Production data migration, public URLs, and the live DNS cutover remain separate steps.
+
+## References
+
+- [Official Docker image manifests](https://github.com/docker-library/official-images/tree/master/library)
+- [PHP memory limits](https://www.php.net/manual/en/ini.core.php#ini.memory-limit)
+- [PHP OPcache settings](https://www.php.net/manual/en/opcache.configuration.php)
+- [Coolify Compose deployment](https://coolify.io/docs/applications/builds/docker-compose)

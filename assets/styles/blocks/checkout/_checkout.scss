@@ -1,0 +1,152 @@
+.mino-checkout {
+    &__header {
+        margin-bottom: 32px;
+    }
+
+    &__heading {
+        color: var(--color-dark-500);
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        margin: 0 0 8px;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 48px;
+        }
+    }
+
+    &__intro {
+        color: var(--color-dark-450);
+        font-size: 16px;
+        margin: 12px 0 0;
+        max-width: 640px;
+    }
+
+    &__sections {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    &__section {
+        background-color: var(--color-white);
+
+        &:not(:last-child) {
+            border-bottom: 1px solid var(--color-dark-50);
+            padding-bottom: 24px;
+        }
+    }
+
+    &__section-header {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    &__section-step {
+        align-items: center;
+        background-color: var(--color-action-bg);
+        border-radius: 50%;
+        color: var(--color-action-ink);
+        display: inline-flex;
+        flex-shrink: 0;
+        font-size: 13px;
+        font-weight: 700;
+        height: 28px;
+        justify-content: center;
+        width: 28px;
+    }
+
+    &__section-heading {
+        color: var(--color-dark-500);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 20px;
+        }
+    }
+
+    &__section-body {
+        h3 {
+            display: none;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+
+            &.hidden {
+                display: none;
+            }
+
+            &.mino-checkout__ack {
+                margin-bottom: 0;
+                max-width: 520px;
+
+                .mino-checkbox {
+                    display: flex;
+                    line-height: 1.5;
+                }
+            }
+
+            &.form-row-first,
+            &.form-row-last {
+                @include media-breakpoint-up(md) {
+                    display: inline-flex;
+                    width: calc(50% - 8px);
+                }
+            }
+
+            &.form-row-first {
+                @include media-breakpoint-up(md) {
+                    margin-right: 16px;
+                }
+            }
+
+            label {
+                color: var(--color-dark-450);
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .optional {
+                display: none;
+            }
+
+            input[type='text'],
+            input[type='email'],
+            input[type='tel'],
+            input[type='number'],
+            textarea,
+            select {
+                @extend %form-input;
+
+                background-color: var(--color-primary-50);
+                color: var(--color-dark-500);
+                padding: 12px 14px;
+                width: 100%;
+            }
+
+            textarea {
+                min-height: 96px;
+                resize: vertical;
+            }
+
+            .required {
+                color: var(--color-primary-700);
+                text-decoration: none;
+            }
+        }
+    }
+
+    &__payment {
+        background: transparent !important;
+        padding: 0;
+    }
+}

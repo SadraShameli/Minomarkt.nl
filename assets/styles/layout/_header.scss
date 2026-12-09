@@ -1,0 +1,194 @@
+.site-header {
+    @include transition(background-color 200ms ease);
+
+    background: var(--color-white);
+    padding: 16px 0;
+    position: relative;
+    z-index: 50;
+
+    @include media-breakpoint-up(lg) {
+        padding: 16px 0;
+    }
+
+    &:has([data-mino-desktop-trigger][aria-expanded='true']),
+    &:has([data-mino-menu-open][aria-expanded='true']) {
+        background-color: var(--color-primary-50);
+        border-bottom-color: transparent;
+
+        &::after {
+            background-color: var(--color-primary-50);
+        }
+    }
+
+    &::after {
+        @include transition(background-color 200ms ease);
+
+        background-color: color-mix(
+            in srgb,
+            var(--body-bg-color) 85%,
+            transparent
+        );
+        content: '';
+        height: 100%;
+        left: 0;
+        position: absolute;
+        top: 0;
+        width: 100%;
+        z-index: -1;
+    }
+
+    &--sticky {
+        border-bottom: 1px solid var(--color-dark-50);
+        position: sticky;
+        top: 0;
+
+        .admin-bar & {
+            @include media-breakpoint-between(sm, lg) {
+                top: 46px;
+            }
+
+            @include media-breakpoint-up(lg) {
+                top: var(--admin-bar-height);
+            }
+        }
+    }
+
+    &__desktop {
+        display: none;
+
+        @include media-breakpoint-up(lg) {
+            align-items: center;
+            display: flex;
+            gap: 32px;
+            justify-content: flex-end;
+        }
+
+        .dropdown-menu:not(.main-navigation__panel) {
+            --bs-dropdown-border-width: 1px;
+            --bs-dropdown-border-color: transparent;
+            --bs-dropdown-border-radius: var(--radius-sm);
+            --bs-dropdown-box-shadow: 0px 8px 56px 0px
+                color-mix(in srgb, var(--color-black) 10%, transparent);
+            --bs-dropdown-min-width: 200px;
+            --bs-dropdown-padding-y: 1rem;
+            --navigation-link-padding-y: 0.75rem;
+            --navigation-link-padding-x: 1.25rem;
+
+            box-shadow: var(--bs-dropdown-box-shadow);
+
+            @include media-breakpoint-up(lg) {
+                --bs-dropdown-min-width: 320px;
+            }
+        }
+    }
+
+    &__mobile-bar {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+
+        @include media-breakpoint-up(lg) {
+            display: none;
+        }
+    }
+
+    &__mobile {
+        align-items: center;
+        display: flex;
+        flex-shrink: 0;
+        gap: 4px;
+        justify-content: flex-end;
+    }
+
+    &__widget {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        @include media-breakpoint-up(lg) {
+            .dropdown-menu {
+                --bs-dropdown-min-width: 188px;
+            }
+        }
+    }
+
+    &__cart-button,
+    &__account-button,
+    &__search-button {
+        border-radius: var(--radius-pill);
+        color: var(--color-black);
+        height: 44px;
+        width: 44px;
+
+        svg {
+            height: 20px;
+            width: 20px;
+        }
+
+        &.is-loading {
+            cursor: progress;
+
+            .btn--svg {
+                display: none;
+            }
+
+            &::before {
+                @extend %spinner;
+
+                background-color: var(--color-black);
+                content: '';
+                flex-shrink: 0;
+                height: 20px;
+                mask-position: center;
+                mask-repeat: no-repeat;
+                mask-size: contain;
+                width: 20px;
+            }
+        }
+
+        &:hover {
+            color: var(--color-black);
+        }
+    }
+
+    &__cart-wrapper,
+    &__account {
+        position: relative;
+
+        .btn {
+            svg {
+                height: 100%;
+                width: 100%;
+            }
+        }
+    }
+
+    &__cart-count {
+        align-items: center;
+        background-color: var(--color-action-bg);
+        border-radius: 50%;
+        color: var(--color-action-ink);
+        display: flex;
+        font-size: 11px;
+        font-weight: 600;
+        height: 18px;
+        justify-content: center;
+        line-height: 1;
+        min-width: 18px;
+        padding: 0 4px;
+        position: absolute;
+        right: -4px;
+        top: -4px;
+        z-index: 1;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 12px;
+            height: 20px;
+            min-width: 20px;
+            right: -5px;
+            top: -5px;
+        }
+    }
+}

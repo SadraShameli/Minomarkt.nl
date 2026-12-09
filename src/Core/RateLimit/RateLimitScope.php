@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\RateLimit;
+
+enum RateLimitScope: string
+{
+    case AjaxNonce = 'ajax_nonce';
+    case AjaxBundle = 'ajax_bundle';
+    case AjaxCoupon = 'ajax_coupon';
+    case AjaxCart = 'ajax_cart';
+    case CheckoutSubmit = 'checkout_submit';
+    case ProductReview = 'product_review';
+    case GravityFormFlood = 'gf_form';
+    case LoginIp = 'login_ip';
+    case LoginUser = 'login_user';
+    case LostPasswordIp = 'lost_password_ip';
+    case LostPasswordIdentifier = 'lost_password_identifier';
+    case RegisterIp = 'register_ip';
+    case GoogleSignInIp = 'google_signin_ip';
+    case Reorder = 'reorder';
+    case MagicLinkIp = 'magic_link_request';
+    case MagicLinkEmail = 'magic_link_email';
+    case ChatWebhookVolume = 'chat_webhook';
+    case ChatWebhookAuthFail = 'chat_webhook_authfail';
+    case ProductOptions = 'product_options';
+    case Postcode = 'postcode';
+    case NewsletterWebhook = 'newsletter_webhook';
+    case PickupSlots = 'pickup_slots';
+    case AdminInteraction = 'admin_interaction';
+    case AdminPersonalData = 'admin_personal_data';
+
+    public function limit(): int
+    {
+        return match ($this) {
+            self::AjaxNonce => 120,
+            self::AjaxBundle => 60,
+            self::AjaxCoupon => 30,
+            self::AjaxCart => 300,
+            self::CheckoutSubmit => 5,
+            self::ProductReview => 5,
+            self::GravityFormFlood => 5,
+            self::LoginIp => 20,
+            self::LoginUser => 5,
+            self::LostPasswordIp => 5,
+            self::LostPasswordIdentifier => 5,
+            self::RegisterIp => 10,
+            self::GoogleSignInIp => 20,
+            self::Reorder => 30,
+            self::MagicLinkIp => 10,
+            self::MagicLinkEmail => 5,
+            self::ChatWebhookVolume => 120,
+            self::ChatWebhookAuthFail => 10,
+            self::ProductOptions => 300,
+            self::Postcode => 30,
+            self::NewsletterWebhook => 60,
+            self::PickupSlots => 120,
+            self::AdminInteraction => 10,
+            self::AdminPersonalData => 20,
+        };
+    }
+
+    public function windowSeconds(): int
+    {
+        return match ($this) {
+            self::AjaxNonce, self::AjaxBundle, self::AjaxCoupon, self::AjaxCart => 10 * MINUTE_IN_SECONDS,
+            self::CheckoutSubmit => 30 * MINUTE_IN_SECONDS,
+            self::GravityFormFlood, self::LoginIp, self::LoginUser, self::GoogleSignInIp => 15 * MINUTE_IN_SECONDS,
+            self::ProductReview,
+            self::LostPasswordIp,
+            self::LostPasswordIdentifier,
+            self::RegisterIp,
+            self::Reorder,
+            self::MagicLinkIp,
+            self::MagicLinkEmail,
+            self::ProductOptions,
+            self::Postcode,
+            self::PickupSlots => HOUR_IN_SECONDS,
+            self::ChatWebhookVolume, self::AdminInteraction, self::AdminPersonalData => MINUTE_IN_SECONDS,
+            self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
+            self::NewsletterWebhook => MINUTE_IN_SECONDS,
+        };
+    }
+
+    public function failureMode(): RateLimitFailureMode
+    {
+        return match ($this) {
+            self::LoginIp,
+            self::LoginUser,
+            self::LostPasswordIp,
+            self::LostPasswordIdentifier,
+            self::RegisterIp,
+            self::GoogleSignInIp,
+            self::MagicLinkIp,
+            self::MagicLinkEmail,
+            self::ChatWebhookAuthFail,
+            self::AdminInteraction,
+            self::AdminPersonalData => RateLimitFailureMode::Closed,
+            self::AjaxNonce,
+            self::AjaxBundle,
+            self::AjaxCoupon,
+            self::AjaxCart,
+            self::CheckoutSubmit,
+            self::ProductReview,
+            self::GravityFormFlood,
+            self::Reorder,
+            self::ChatWebhookVolume,
+            self::ProductOptions,
+            self::Postcode,
+            self::NewsletterWebhook,
+            self::PickupSlots => RateLimitFailureMode::Open,
+        };
+    }
+
+    public function message(): string
+    {
+        return match ($this) {
+            self::ProductReview => __('Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.', 'minomarkt'),
+            self::GravityFormFlood => sprintf(
+                __('Je hebt dit formulier net al een paar keer verstuurd. Probeer het over %d minuten opnieuw.', 'minomarkt'),
+                intdiv($this->windowSeconds(), MINUTE_IN_SECONDS),
+            ),
+            self::LoginIp, self::LoginUser => __('Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.', 'minomarkt'),
+            default => __('Te veel aanvragen. Probeer het later opnieuw.', 'minomarkt'),
+        };
+    }
+}

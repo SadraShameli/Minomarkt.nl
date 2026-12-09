@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Helpers;
+
+use App\Core\Config\OptionsRepository;
+use App\Product\ProductRating;
+use App\Product\ProductReview;
+use App\Product\ProductReviewQuery;
+use App\ThirdParty\Woo\Reviews\ProductReviewForm;
+use App\ThirdParty\Woo\Reviews\ReviewSubmission;
+
+final class ProductReviewsContext
+{
+    private const LIST_LIMIT = 20;
+
+    /**
+     * @return array{
+     *     summary: array{average: float, averageLabel: string, ratingCount: int, reviewCount: int, stars: int, hasRatings: bool, showOnCard: bool},
+     *     reviews: list<array{id: int, author: string, rating: int, body: string, dateLabel: string, dateIso: string, verified: bool}>,
+     *     showVerifiedLabel: bool,
+     *     googleReviewUrl: string,
+     *     form: array{isOpen: bool, action: string, postId: int, isLoggedIn: bool, userName: string, honeypotName: string, submission: array{type: string, message: string}|null, privacyUrl: string}
+     * }
+     */
+    public static function build(\WC_Product $product): array
+    {
+        $productId = (int) $product->get_id();
+        $reviewOptions = OptionsRepository::instance()->reviews();
+
+        return [
+            'summary' => ProductRating::fromProduct($product)->toArray(),
+            'reviews' => array_map(
+                static fn (ProductReview $review): array => $review->toArray(),
+                ProductReviewQuery::latestApproved($productId, self::LIST_LIMIT),
+            ),
+            'showVerifiedLabel' => get_option('woocommerce_review_rating_verification_label') === 'yes',
+            'googleReviewUrl' => $reviewOptions->googleReviewUrl(),
+            'form' => self::form($productId),
+        ];
+    }
+
+    /**
+     * @return array{isOpen: bool, action: string, postId: int, isLoggedIn: bool, userName: string, honeypotName: string, submission: array{type: string, message: string}|null, privacyUrl: string}
+     */
+    private static function form(int $productId): array
+    {
+        $isLoggedIn = is_user_logged_in();
+
+        return [
+            'isOpen' => comments_open($productId),
+            'action' => site_url('/wp-comments-post.php'),
+            'postId' => $productId,
+            'isLoggedIn' => $isLoggedIn,
+            'userName' => $isLoggedIn ? self::displayName(wp_get_current_user()) : '',
+            'honeypotName' => ProductReviewForm::HONEYPOT_FIELD,
+            'submission' => self::submission(),
+            'privacyUrl' => get_privacy_policy_url(),
+        ];
+    }
+
+    private static function displayName(\WP_User $user): string
+    {
+        if ($user->display_name !== '') {
+            return (string) $user->display_name;
+        }
+
+        return (string) $user->user_login;
+    }
+
+    /**
+     * @return array{type: string, message: string}|null
+     */
+    private static function submission(): ?array
+    {
+        $raw = $_GET[ProductReviewForm::QUERY_ARG] ?? null;
+        if (!is_string($raw)) {
+            return null;
+        }
+
+        $submission = ReviewSubmission::tryFrom(sanitize_key(wp_unslash($raw)));
+        if ($submission === null) {
+            return null;
+        }
+
+        return [
+            'type' => $submission->value,
+            'message' => $submission->message(),
+        ];
+    }
+}

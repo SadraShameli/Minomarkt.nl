@@ -1,0 +1,32 @@
+.site-branding {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    line-height: 1;
+    min-width: 0;
+
+    .site-logo-wrap {
+        color: var(--color-black);
+        display: inline-block;
+        font-size: 22px;
+        font-weight: 700;
+        height: auto;
+        line-height: 1.2;
+        text-decoration: none;
+        width: 100%;
+
+        &:hover {
+            color: var(--color-primary-500);
+        }
+
+        img {
+            display: block;
+            height: auto;
+            max-height: 48px;
+            max-width: 100%;
+            object-fit: contain;
+            object-position: left center;
+            width: auto;
+        }
+    }
+}

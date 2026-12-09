@@ -1,0 +1,40 @@
+{
+  "productId": 1458,
+  "name": "Kipsaté schotel",
+  "menuOrder": 75,
+  "outputFilename": "1458-kipsate-schotel.png",
+  "recipeFingerprint": "de6e5a8d55403ba3d9fba287e000193186a77eeed5360d663ed65cefc544e8e6",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "Grilled CHICKEN SATAY skewers generously coated with thick warm golden-brown PEANUT SATAY SAUCE, as explicitly listed. Three short chicken-only skewers. No onion, pepper chunks, garnish or other vegetables on skewers. The satay sauce belongs on this meat; keep separate garlic/sambal cups as before.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kipsaté schotel\nMain food: Grilled CHICKEN SATAY skewers generously coated with thick warm golden-brown PEANUT SATAY SAUCE, as explicitly listed. Three short chicken-only skewers. No onion, pepper chunks, garnish or other vegetables on skewers. The satay sauce belongs on this meat; keep separate garlic/sambal cups as before.\nExact current description: Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kipsaté\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+  "effectiveRecipeFingerprint": "defbb2fdd595ec091801ac36c013fcc369637cb21106242f9d5635ff63e77db8",
+  "file": "1458-kipsate-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-8eb6fd75-9acb-4569-ac56-9da81c460b29.png",
+  "sha256": "08b9452d738b94b7322a921e3061a31eb56e9a5ad615792c81b48bd2ddb495de",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2414821,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "Three representative grilled chicken satay skewers with peanut sauce; confirmed sides,bread and separate garlic/sambal."
+}

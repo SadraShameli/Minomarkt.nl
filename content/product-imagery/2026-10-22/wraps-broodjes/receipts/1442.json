@@ -1,0 +1,62 @@
+{
+  "productId": 1442,
+  "name": "Kipdöner",
+  "menuOrder": 62,
+  "recipeFingerprint": "8a5e2b346cb2496d456edfa6061254cd3d48b5066bb8831c6f3db7e914eb6c17",
+  "effectiveRecipeFingerprint": "a6ed70554703e63fc007958b515448c48ee42e89f8aedd206b8c63dee27507a8",
+  "effectiveIngredients": [
+    "Kipdöner",
+    "Wrap",
+    "Sla",
+    "Ui",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "bread": {
+      "selected": "Wrap",
+      "authority": "Wrap is the explicit current available default in Vorm"
+    },
+    "sauce": {
+      "selected": "Geen saus",
+      "authority": "Available production option; no selected sauce default"
+    },
+    "salad": {
+      "productionDescriptionsUseGenericSalad": true,
+      "productionEnumeratesComponents": false,
+      "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+      "components": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "servedInsideWrap": true
+    },
+    "paidExtras": [],
+    "noLahmacunMincedMeatBase": true
+  },
+  "referenceImages": [
+    "../1700-kippenbout-schotel-demo.png"
+  ],
+  "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the approved Minomarkt plated-meal photo, photographic setup reference ONLY. Remove all original chicken leg and fries and replace that serving with the regular filled wrap described below.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Kipdöner\nTarget filling: Cooked CHICKEN DONER strips, pale-golden chicken with browned roasted edges, plus the five-component fresh salad inside the wrap. Chicken doner is the only meat: no veal, lamb, minced beef, chicken breast cubes, falafel or cheese.\nExact fresh Dutch product-specific ingredient terms: Kipdöner\nExact fresh Dutch description: Sappige kipdöner van de spit met knapperige salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Licht, sappig en boordevol smaak.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras.",
+  "selectedOption": {
+    "bread": "Wrap",
+    "sauce": "Geen saus",
+    "extras": []
+  },
+  "file": "1442-kipdoner.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "e927fd4385ae102b4ad0b6f21fad992d89fb24f99a3276ee1c9520b9e1747b72",
+  "fileSizeBytes": 2426682,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-1ed61ba8-54d7-4b92-85b3-de771b213443.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:43:21.414097+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "One regular wheat wrap cut into two halves, recognizable cooked chicken-doner strips and five interpreted fresh salad components inside both cut faces. No lahmacun mince, cheese, rice, sauce or separate containers. Approved setup retained.",
+  "categoryMasterReference": "references/1442-chicken-doner-wrap-master.png"
+}

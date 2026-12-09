@@ -1,0 +1,61 @@
+{
+  "productId": 1426,
+  "name": "Lamsshoarma",
+  "menuOrder": 65,
+  "recipeFingerprint": "288b296c90be7a072c5bdbbf575708a954ae941cfed47f01d210fc2a4bd069ca",
+  "effectiveRecipeFingerprint": "93672dcd4ff10b0344ab4d47c96f80fc1e0856a06167dc98b747e806a24c6e62",
+  "effectiveIngredients": [
+    "Lamsshoarma",
+    "Wrap",
+    "Sla",
+    "Ui",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "bread": {
+      "selected": "Wrap",
+      "authority": "Wrap is the explicit current available default in Vorm"
+    },
+    "sauce": {
+      "selected": "Geen saus",
+      "authority": "Available production option; no selected sauce default"
+    },
+    "salad": {
+      "productionDescriptionsUseGenericSalad": true,
+      "productionEnumeratesComponents": false,
+      "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+      "components": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "servedInsideWrap": true
+    },
+    "paidExtras": [],
+    "noLahmacunMincedMeatBase": true
+  },
+  "referenceImages": [
+    "references/1442-chicken-doner-wrap-master.png"
+  ],
+  "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Lamsshoarma\nTarget filling: Cooked seasoned LAMB SHOARMA in browned thin strips, plus the five-component fresh salad inside the wrap. Lamb shoarma is the only meat: remove all chicken and veal. No minced-beef base, falafel or cheese.\nExact fresh Dutch product-specific ingredient terms: Lamsshoarma\nExact fresh Dutch description: Malse, op de spit geroosterde lamsshoarma met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een tijdloze klassieker uit onze keuken.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras.",
+  "selectedOption": {
+    "bread": "Wrap",
+    "sauce": "Geen saus",
+    "extras": []
+  },
+  "file": "1426-lamsshoarma.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "62132f84ecae25b89b43e54222a81d6a94141ae43d1f2fdea79f66a92d7d8fdd",
+  "fileSizeBytes": 2376129,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-bd3bc2ef-1653-4a43-86bf-c9531de03cdb.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:48:04.235375+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "Consistent two wrap halves show cooked browned lamb-shoarma strips with five-component salad. No pale chicken carry-over, veal doner, cheese, sauce, minced base or side containers."
+}

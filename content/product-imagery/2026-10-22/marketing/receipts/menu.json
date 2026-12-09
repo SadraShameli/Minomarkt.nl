@@ -1,0 +1,31 @@
+{
+  "key": "menu",
+  "name": "Menu landscape banner",
+  "outputFilename": "banners/menu-landscape.png",
+  "productIds": [
+    1395,
+    1411,
+    1501
+  ],
+  "referenceImages": [
+    "classic-pizzas/1395-pizza-hawai.png",
+    "turkish-pizzas/1411-turkse-pizza-kalfsdoner.png",
+    "burgers-snacks/1501-chicken-wings-6-st.png"
+  ],
+  "prompt": "Use case: product-mockup. Make a wide LANDSCAPE Minomarkt website banner showing THREE actual dishes TOGETHER in one coherent appetizing tabletop photograph. Use the supplied reference images as food/recipe and strict photographic style references. Preserve warm off-white stone backdrop,ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colours and realistic textures. Arrange the three dishes attractively across the centre of one table,each on its own plate,subtle depth and natural overlap without hiding ingredient identities. Not a collage,grid,poster,restaurant interior or cutout montage. No text,logos,prices,badges,watermark,hands,utensils,napkins or decorative food. Wide2:1canvas requested2000x1000. Keep allthree main dishes fully inside a central70percent safe area with breathing room on both sides/top/bottom so banners can crop responsively; soft uninterrupted tabletop at the outer edges. Only the existing reference ingredients and owner-approved preparations.\nReference image1: Pizza Hawaï, include ONE serving. Ingredients: Tomatensaus, Kalkoenham, Ananas, Mozzarella. Recipe: Tomatensaus, kalkoenham, ananas en mozzarella.\nReference image2: Turkse pizza kalfsdöner, include ONE serving. Ingredients: Kalfsdöner. Recipe: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nReference image3: Chicken wings (6 st.), include ONE serving. Ingredients: . Recipe: 6 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.\nHawai pizza has turkey ham and pineapple with tomato sauce/mozzarella. Turkish pizza stays paper-thin open beef-mince base under compact veal filling-left and five-component salad-right,not rolled,not ordinary raised pizza. Wings: exactly6crispy golden pieces on their own plate. No extra sauces.",
+  "sourceFingerprint": "80fb6cfd6dc3ab347cf7be4e6a139b6d8e9eac637284aea2c9b50108c269a1f2",
+  "file": "banners/menu-landscape.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-b9106fa9-770c-43ef-8d39-09ee76c32f8c.png",
+  "sha256": "40a5b73fb3255a9b6391675e91230fa9b82bbd81c7a28a0cbada45a49c4aefe9",
+  "width": 1774,
+  "height": 887,
+  "fileSizeBytes": 2961967,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImageSha256": {
+    "classic-pizzas/1395-pizza-hawai.png": "af133be59eeebf570a26b5ae450f6c015385c53704fb21a036bc7444f13d7419",
+    "turkish-pizzas/1411-turkse-pizza-kalfsdoner.png": "1e2a59d578e224c682534d1d76dd4fbbcc3fc2547abfa2f40eabe197a74342da",
+    "burgers-snacks/1501-chicken-wings-6-st.png": "464a9f72e56e0b3118c78f89af466007245552f2bbe11ddb6a807dfd26d59c21"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "Three dishes: Hawai pizza,topped thin veal Turkish pizza,exactly6crispy wings. Coherent warm-table landscape2:1."
+}

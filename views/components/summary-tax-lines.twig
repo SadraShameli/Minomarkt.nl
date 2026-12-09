@@ -1,0 +1,6 @@
+{% for tax in taxLines %}
+    <div {{ cs(block ~ '__line', block ~ '__line--tax') }} data-mino-tax-line>
+        <dt>{{ tax.label }}</dt>
+        <dd>{{ tax.amount|raw }}</dd>
+    </div>
+{% endfor %}

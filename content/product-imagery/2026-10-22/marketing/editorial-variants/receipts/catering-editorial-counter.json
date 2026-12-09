@@ -1,0 +1,71 @@
+{
+  "id": "catering-editorial-counter",
+  "title": "Catering: warm restaurant counter",
+  "file": "catering-editorial-counter.png",
+  "generationMethod": "built-in image_gen",
+  "prompt": "Use case: compositing.\nAsset type: alternative Minomarkt CATERING website hero banner.\nCreate ONE new coherent photorealistic editorial food-banner photograph, not a contact sheet, collage grid, split panels, poster or isolated catalogue cut-outs. Exact requested output canvas: 1920 pixels wide by 1080 pixels high, horizontal 16:9. The supplied square images are FOOD IDENTITY and INGREDIENT references only; do NOT inherit their square crop, catalogue background or single-dish framing. Re-light and integrate the referenced real dishes naturally into the new wide scene, preserving each dish's actual ingredients, food preparation and serving components. No people, hands, text, lettering, signs, numbers, menu cards, labels, logos, watermarks, branded packaging, drinks, fake decorative food props, loose herbs, lemons or invented garnishes. Natural appetizing textures, restrained honest colour, believable proportions and light; no plastic CGI appearance.\nArt direction: polished warm restaurant serving-counter feast. Shoot from a slightly raised natural three-quarter camera angle across a deep walnut-toned restaurant serving counter, with a softly blurred quiet dark warm-tile interior behind it and very subtle amber practical-light bokeh. No kitchen staff or people. The context feels like a welcoming restaurant preparing a real generous order, not an overhead tabletop product spread. Directional warm soft light rakes across the grill textures and flaky pastry, with gentle dimensional shadows and clean highlights. Food stays richly coloured but realistic. Leave some calm softly blurred upper background; concentrate the meal across the lower two-thirds without clipping essential food.\nInput image 1: actual Mino Mix schotel. This is the main generous mixed grill platter, foreground centre-right. Preserve all FIVE recognisable cooked meats: a chargrilled elongated Adana kebab, brown veal-doner shavings, pale-golden chicken-doner shavings, grilled chicken-shish pieces and bone-in lamb chops. Keep those distinct, not one generic heap of meat. Preserve its golden fries, two pieces of Turkish bread, separate clear fresh salad portion and both separate sauce cups: larger creamy white garlic sauce and smaller red sambal. All belong to this authentic meal. Do not swap in rice, chicken legs, steak, sausages or unlisted meats.\nInput image 2: actual Griekse salade. Place the matching ivory serving dish at the left middle distance, still clearly readable: crumbly white feta over lettuce, onion, tomato, cucumber, white cabbage, red cabbage, sweetcorn, black olives, carrot, pickled gherkins and a light dressing. No egg or added herbs.\nInput image 3: actual pistachio baklava. At the front-left, a small matching ivory dessert dish holds three glossy golden flaky filo pieces with a visible pistachio filling and restrained pistachio crumbs, as referenced. No chocolate, berries, ice cream or extra nuts.\nArrange these actual dishes as one balanced restaurant-counter feast, with believable dish scale, natural overlaps, breathing room and a confident editorial focal hierarchy: grill first, vibrant salad second, baklava detail third. Keep all dishes on the same counter and use coherent perspective and lighting. No additional food or props are needed. Preserve the referenced recipes exactly while giving the background, camera and lighting this new warm restaurant atmosphere.",
+  "referenceImages": [
+    "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/1456-mino-mix-schotel.png",
+    "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/1432-griekse-salade.png",
+    "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/1484-baklava-100-g.png"
+  ],
+  "referenceImageHashes": [
+    {
+      "productId": 1456,
+      "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/1456-mino-mix-schotel.png",
+      "sha256": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069"
+    },
+    {
+      "productId": 1432,
+      "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/1432-griekse-salade.png",
+      "sha256": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32"
+    },
+    {
+      "productId": 1484,
+      "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/1484-baklava-100-g.png",
+      "sha256": "a63b1ef4b8dd188123448519a30519587a18f62ee2d6b8708b525de75bf0e7a3"
+    }
+  ],
+  "recipeSources": [
+    {
+      "productId": 1456,
+      "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/production-snapshot.json",
+      "sha256": "9f131e5c932c65cc808167c02440d77f7109b024e941734c7bb6e3e88302d559",
+      "recipeFingerprint": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16"
+    },
+    {
+      "productId": 1432,
+      "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/production-snapshot.json",
+      "sha256": "a8c7c66bc335cfb399ac008b1fedfd2d03402a178f6cebd128b9f30b46fd0f24",
+      "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf"
+    },
+    {
+      "productId": 1484,
+      "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/production-snapshot.json",
+      "sha256": "2a62af224cd5916655e6805ce5208e7bf274bfb505959ae71197e310e37fdc80",
+      "recipeFingerprint": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596"
+    }
+  ],
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "width": 1672,
+  "height": 941,
+  "nativeAspectRatio": 1.7768331562167907,
+  "nativeAspectRatioReduced": "1672:941",
+  "exactRequestedDimensionsMet": false,
+  "exact16by9": false,
+  "approximate16by9": true,
+  "relativeAspectErrorPercent": 0.05313496280551222,
+  "dimensionNote": "The built-in generator returned its native 1672 x 941 landscape canvas despite the requested 1920 x 1080. Native ratio is approximately 16:9 with a 0.053 percent integer-rounding difference. No resize or crop applied.",
+  "format": "PNG",
+  "sha256": "393680cd22313f600ddbb8bdd64c5ad58a7db0179e4b4c0bd8a1cdd47bf16800",
+  "fileSizeBytes": 2797867,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-fbd8962d-cae4-4cbf-9c66-445659111976.png",
+  "byteIdenticalToGeneratedSource": true,
+  "postProcessing": "None",
+  "savedAtUtc": "2026-10-22T19:14:07.073256+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "Warm restaurant-counter scene, coherent perspective/light, readable mixed-grill meal with Adana, veal doner, chicken doner, chicken shish and lamb chops; fries, two bread pieces, separate salad and garlic/sambal preserved. Greek salad retains feta and all current vegetables. Three pistachio-filled flaky baklava pieces. No people, text, logos, unlisted dishes or garnish observed.",
+  "pngChunkCrcVerified": true
+}

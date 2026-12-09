@@ -1,0 +1,21 @@
+parameters:
+    level: 8
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - .
+    excludePaths:
+        analyse:
+            - vendor
+            - node_modules
+            - dist
+            - woocommerce
+        analyseAndScan:
+            - .wordpress/plugins/litespeed-cache/lib/php-compatibility.func.php
+    stubFiles:
+        - phpstan/woocommerce.stub
+        - phpstan/acf.stub
+        - phpstan/nextend.stub
+    scanDirectories:
+        - .wordpress/plugins
+    scanFiles:
+        - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php

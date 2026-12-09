@@ -1,0 +1,23 @@
+{
+  "key": "03-illustrated-market",
+  "name": "Illustrated neighbourhood market",
+  "prompt": "Use case: logo-brand. Design ONE complete polished new logo concept for MINO MARKT & GRILL,a real food market and grill restaurant in Alkmaar selling pizzas,doner,burgers,grilled meals and groceries. Exact readable brand wording: 'MINO' as dominant name and 'MARKT & GRILL' as supporting line. No other text,no invented founding year or slogan. A thoughtful custom identity with character and crafted detail,not a generic stock clip-art fork-and-flame or overly simple plain typeset name. Restrained brand palette: deep espresso brown,warm terracotta,copper and light cream,with optional small golden accent. Crisp professional logo artwork,vector-like controlled shapes and linework with clean silhouette,balanced spacing and strong legibility;not food photography,not3D,not a mockup on packaging/storefront. TRANSPARENT BACKGROUND with genuine alpha,no white/coloured canvas,no shadows behind the logo,no checkerboard drawn in. One isolated complete logo centred with generous transparent margin. No watermark,extra logos,colour swatches or presentation-board layout. Square or gently horizontal lockup that can work on website and signage. Avoid tiny fussy unreadable text.\\nDirection: a warm characterful ILLUSTRATED NEIGHBOURHOOD MARKET emblem. Above the wordmark a beautifully simplified hand-inked little market/grill shopfront symbol with small striped canopy,a welcoming arched window,a hint of grill flame and two carefully drawn produce/bread details. This is an emblematic shop icon,not a photorealistic representation of the actual building. Pair with large flowing custom MINO lettering,thick confident strokes,espresso outline and terracotta fill;MARKT & GRILL underneath in clear small caps. Friendly and established with illustration detail and intentional typography,not childish,not a generic house icon. Keep all visual detail inside a compact balanced brand mark. No extra text on the shop icon.",
+  "file": "03-illustrated-market.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-067bd88d-aa77-4664-8334-cb807fe7195c.png",
+  "width": 1362,
+  "height": 1155,
+  "sha256": "5dc9a520e991f82bb30cb8ac88393b921424b83c4a61508cc3c4a9835bca0f6e",
+  "fileSizeBytes": 1808923,
+  "byteIdenticalToGeneratedSource": true,
+  "transparentBackgroundRequested": true,
+  "pngColourType": 6,
+  "visuallyInspected": true,
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "fullyTransparentPixelCount": 634831,
+  "transparentBackgroundVerified": true,
+  "visualInspection": "Exact dominant MINO and supporting MARKT & GRILL are readable. Distinct crafted concept silhouette,earth-tone brand palette and genuine transparent alpha checked. Raster concept artwork,not vector source.",
+  "referenceImages": []
+}

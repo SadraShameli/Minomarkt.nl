@@ -1,0 +1,12 @@
+.mino-tv-seal {
+    color: var(--color-tv-label);
+    display: inline-block;
+    flex-shrink: 0;
+
+    &__mark {
+        display: block;
+        height: 100%;
+        overflow: visible;
+        width: 100%;
+    }
+}

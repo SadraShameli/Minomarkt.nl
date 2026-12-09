@@ -1,0 +1,182 @@
+{
+  "generatedAtUtc": "2026-10-22T19:13:25.255009+00:00",
+  "generationMethod": "built-in image_gen",
+  "newImageCount": 3,
+  "promptSet": "generation-briefs.json",
+  "requestedAspectRatio": "16:9",
+  "nativeDimensions": "1672x941",
+  "nativeRoundingAccepted": true,
+  "nativeRoundingNote": "Native output is approximately 16:9, 0.053 percent from the exact ratio due to pixel rounding. No silent resize or crop was performed.",
+  "differentStylesAuthorized": true,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "assets": [
+    {
+      "assetId": "menu-sage-cafe",
+      "title": "Sage cafe table",
+      "file": "menu-sage-cafe.png",
+      "width": 1672,
+      "height": 941,
+      "requestedWidth": 1920,
+      "requestedHeight": 1080,
+      "requestedAspectRatio": "16:9",
+      "actualAspectRatio": "1672:941",
+      "nativeAspectRatioDecimal": 1.7768331562167907,
+      "exact16by9": false,
+      "ratioDifferencePercent": 0.05313496280551222,
+      "nativeSizingNote": "Built-in tool native wide output is 1672 x 941, approximately 16:9 with pixel rounding. It is not 1920 x 1080 and has not been resized or cropped. Parent accepted the native rounding.",
+      "sha256": "01fa8c8a92c1b73b1673c42510e732f0d8a75c3c42feddf9c968496300460bf1",
+      "fileSizeBytes": 2851688,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-d5e7187e-7f0a-4723-9c3a-5916d4d1ca34.png",
+      "byteIdenticalToGeneratedSource": true,
+      "postProcessed": false,
+      "prompt": "Use case: ads-marketing.\nAsset type: a photorealistic Minomarkt MENU HERO photograph, landscape WIDESCREEN 16:9, native 1920 pixels wide by 1080 pixels high. Create a NEW WIDE composition filling the full 1920 x 1080 canvas, not a square image with bars, not a collage or a row of cut-out catalog photos.\nUse the supplied product photos as FOOD IDENTITY and RECIPE references, not as fixed beige-background requirements. For this marketing variation the owner allows a new photographic setting and composition. Preserve each dish's actual food components, preparation, packaging and recognisable identity. Re-light all dishes coherently into ONE believable real photographic scene with matched perspective and shadows. Do not mix toppings between dishes or invent stereotypical ingredients. Natural appetizing food texture and realistic serving sizes. No people, hands, cutlery, labels, text, logos, price tags, watermarks, menus, printed boxes, bottles or extra dishes. No decorative herbs, lemons, raw ingredient scatter, fake smoke or garnish absent from the recipes. Keep the scene tidy and warm, with strong food readability.\nScene and photographic direction: a fresh SAGE-GREEN painted cafe tabletop by a window, soft bright daylight with gentle natural shadows, warm ivory plates, inviting casual lunch mood. A coherent diagonal triangular table composition viewed from a natural elevated 45-degree angle, not an evenly spaced catalog row. Place a substantial vegetarian Kumpir nearer the lower-left, the satay meal farther right, and the Margherita farther back-left. Keep all three dishes readable and realistic within the wide frame, some relaxed green tabletop visible between plates. No extra props.\nInput image 1, Kumpir Vegetarisch: one real split oval baked POTATO with brown skin, fluffy potato mixed with butter and mozzarella, stuffed with mushrooms, corn, black olives, cooked onion and bell pepper with tiny seasoning flecks. Keep its modest side salad of lettuce/onion/tomato/cucumber/red cabbage. No meat, bacon, sour cream, peas or new filling.\nInput image 2, Kipsate schotel: three grilled CHICKEN-ONLY skewers generously coated with thick golden-brown PEANUT SATAY SAUCE, Belgian fries and loose separate plain Turkish bread. Retain its separate clear five-component salad tub, larger white garlic-sauce cup and smaller red sambal cup. No cheese or vegetables on the skewers, no extra rice, no lemon. The peanut sauce is on the chicken; the garlic and sambal remain separately in their own cups.\nInput image 3, Pizza Margherita: round thin pizza with TOMATO SAUCE and melted MOZZARELLA ONLY. No basil leaves, herbs, tomato slices, pepperoni or extra cheese. Keep its golden crust and honest simple recipe.\nThe three servings are different menu products presented together, not a single dish and not a vegetarian claim for the whole photograph. Wide native 16:9 canvas, 1920 x 1080.",
+      "referenceImages": [
+        "../../kumpir/1733-kumpir-vegetarisch.png",
+        "../../schotels/1458-kipsate-schotel.png",
+        "../../classic-pizzas/1434-pizza-margherita.png"
+      ],
+      "referenceImageSha256": {
+        "../../kumpir/1733-kumpir-vegetarisch.png": "0083c5499771105723342fd12c8f8baa5d587847600fa055f8eff416540ff6c9",
+        "../../schotels/1458-kipsate-schotel.png": "08b9452d738b94b7322a921e3061a31eb56e9a5ad615792c81b48bd2ddb495de",
+        "../../classic-pizzas/1434-pizza-margherita.png": "cea0367eedc34d66bf526f12a32f005d9ea12d812d0e3085c64a1292099708d0"
+      },
+      "products": [
+        {
+          "productId": 1733,
+          "name": "Kumpir Vegetarisch",
+          "recipeFingerprint": "2bbd8e4adde5b7919b721c47b7e35975b7f26a43984a52d1acc1bb31eae91acc",
+          "sourceSnapshot": "../../kumpir/production-snapshot.json",
+          "description": "Gepofte aardappel, mozzarella, boter, kruiden, champignons, ui, paprika, maïs, olijven en diverse salade."
+        },
+        {
+          "productId": 1458,
+          "name": "Kipsaté schotel",
+          "recipeFingerprint": "de6e5a8d55403ba3d9fba287e000193186a77eeed5360d663ed65cefc544e8e6",
+          "sourceSnapshot": "../../schotels/production-snapshot.json",
+          "description": "Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of friet, een verse salade en saus naar keuze."
+        },
+        {
+          "productId": 1434,
+          "name": "Pizza Margherita",
+          "recipeFingerprint": "31e6bc840dfe1444c425dde0c5914f41fbe205ddd3d0c8a15ba2f4cdb434370c",
+          "sourceSnapshot": "../../classic-pizzas/production-snapshot.json",
+          "description": "Tomatensaus en mozzarella."
+        }
+      ],
+      "visualInspection": "Sage tabletop and window daylight differ from product backdrop. Vegetarian potato retains butter/mozzarella mash and mushrooms/corn/olives/onion/pepper. Satay has peanut-coated chicken skewers, fries, bread and separate salad/garlic/sambal. Margherita has only tomato sauce and mozzarella, no basil. Three distinct plates in depth; no text or unlisted garnish.",
+      "visuallyInspected": true
+    },
+    {
+      "assetId": "menu-warm-editorial",
+      "title": "Warm editorial favourites",
+      "file": "menu-warm-editorial.png",
+      "width": 1672,
+      "height": 941,
+      "requestedWidth": 1920,
+      "requestedHeight": 1080,
+      "requestedAspectRatio": "16:9",
+      "actualAspectRatio": "1672:941",
+      "nativeAspectRatioDecimal": 1.7768331562167907,
+      "exact16by9": false,
+      "ratioDifferencePercent": 0.05313496280551222,
+      "nativeSizingNote": "Built-in tool native wide output is 1672 x 941, approximately 16:9 with pixel rounding. It is not 1920 x 1080 and has not been resized or cropped. Parent accepted the native rounding.",
+      "sha256": "390af2df7fac8329db16832bc798c56c603704ef64c7fe87e46b80ccde8b8d83",
+      "fileSizeBytes": 2982566,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-ae8a991e-3419-40fb-94ed-9012ae6fef52.png",
+      "byteIdenticalToGeneratedSource": true,
+      "postProcessed": false,
+      "prompt": "Use case: ads-marketing.\nAsset type: a photorealistic Minomarkt MENU HERO photograph, landscape WIDESCREEN 16:9, native 1920 pixels wide by 1080 pixels high. Create a NEW WIDE composition filling the full 1920 x 1080 canvas, not a square image with bars, not a collage or a row of cut-out catalog photos.\nUse the supplied product photos as FOOD IDENTITY and RECIPE references, not as fixed beige-background requirements. For this marketing variation the owner allows a new photographic setting and composition. Preserve each dish's actual food components, preparation, packaging and recognisable identity. Re-light all dishes coherently into ONE believable real photographic scene with matched perspective and shadows. Do not mix toppings between dishes or invent stereotypical ingredients. Natural appetizing food texture and realistic serving sizes. No people, hands, cutlery, labels, text, logos, price tags, watermarks, menus, printed boxes, bottles or extra dishes. No decorative herbs, lemons, raw ingredient scatter, fake smoke or garnish absent from the recipes. Keep the scene tidy and warm, with strong food readability.\nScene and photographic direction: an editorial close restaurant-food spread on a rich warm TOASTED WALNUT tabletop, soft amber late-afternoon window light, deeper gentle shadows and rich natural colour. Three casually overlapping ivory plates in a compact ASYMMETRICAL DIAGONAL composition, burger nearer the foreground left, pizza behind toward the right and curly fries tucked naturally to the other side. Use a low three-quarter camera angle that shows burger layers, while still making the pizza toppings readable. This is a tight warm food photograph, not an overhead beige catalog row. Background simply fades into warm wood, no restaurant props or extra ingredients.\nInput image 1, Mino Creamy Beef Special: golden pizza with creme fraiche and CHEDDAR SAUCE base, distinct browned BEEF MINCE, thin cooked ROSBIEF slices, halved CHERRY TOMATOES, onion, black olives, sliced jalapenos, small BRIE pieces and melted MOZZARELLA. Preserve these exact ingredients. No tomato sauce base, chicken, mushrooms, salami or basil.\nInput image 2, current Chickenburger: exactly ONE crispy breaded chicken breast fillet, iceberg lettuce, MAYONNAISE, RAW ONION, TOMATO and PICKLES. The soft golden bun has BOTH WHITE SESAME and BLACK SESAME plus a light GARLIC-OIL GLAZE. Keep those new vegetables clearly visible. No cheese, bacon or beef.\nInput image 3, Patat twisters: golden short CURLY POTATO FRIES with genuine spring-like curls. No sauce, herbs, cheese, onion or garnish. Do not turn them into onion rings or one skewered tornado potato.\nMaintain recipe fidelity even in the editorial arrangement. Full-width native landscape 1920 x 1080, exact 16:9.",
+      "referenceImages": [
+        "../../special-pizzas/1708-mino-creamy-beef-special.png",
+        "../../burgers-snacks/1503-chickenburger.png",
+        "../../burgers-snacks/1389-patat-twisters.png"
+      ],
+      "referenceImageSha256": {
+        "../../special-pizzas/1708-mino-creamy-beef-special.png": "3c50034a4db6e1baf1408421706f0c0390768ce508a8366c5a0efa39a9fc3c0a",
+        "../../burgers-snacks/1503-chickenburger.png": "97fa6d78dfc8a49dd2772cafd3afff60efc80f639ab4060aeb553c53f9d7f54f",
+        "../../burgers-snacks/1389-patat-twisters.png": "98e7c530f2210c9457c76a914c75e0afa49c88b91df256b0e8712447b6dbdbb1"
+      },
+      "products": [
+        {
+          "productId": 1708,
+          "name": "Mino Creamy Beef Special",
+          "recipeFingerprint": "3a28d95c07a00a60293de9b57170dfc0c358448914363f1708e576b958fcd3df",
+          "sourceSnapshot": "../../special-pizzas/production-snapshot.json",
+          "description": "Crème fraîche en cheddarsaus, rundergehakt, rosbief, cherrytomaten, ui, olijven, jalapeño, brie en mozzarella."
+        },
+        {
+          "productId": 1503,
+          "name": "Chickenburger",
+          "recipeFingerprint": "61f383630863e7364196c75a12cc3e0e141c7549ddfe79d4d069bea33735fe8a",
+          "sourceSnapshot": "../../burgers-snacks/production-snapshot.json",
+          "description": "Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje."
+        },
+        {
+          "productId": 1389,
+          "name": "Patat twisters",
+          "recipeFingerprint": "cac5494c2968ed9ab7e41e61a6e9eb1f8308165f9db0585e2bfb8ccd39d12e8c",
+          "sourceSnapshot": "../../burgers-snacks/production-snapshot.json",
+          "description": "Knapperige patat-twisters in spiraalvorm, ideaal als snack of bijgerecht. Geserveerd met saus naar keuze."
+        }
+      ],
+      "visualInspection": "Warm walnut close composition differs from the other variants. Creamy Beef pizza shows mince, rosbief, cherry tomatoes, jalapenos, olives, onion, brie and creamy cheese base. Chickenburger has crispy chicken, lettuce, mayonnaise, raw onion, tomato and pickles; white/black sesame garlic-oil bun visible. Curly potato fries retained, no sauce/garnish.",
+      "visuallyInspected": true
+    },
+    {
+      "assetId": "menu-cafe-pickup",
+      "title": "Cafe pickup spread",
+      "file": "menu-cafe-pickup.png",
+      "width": 1672,
+      "height": 941,
+      "requestedWidth": 1920,
+      "requestedHeight": 1080,
+      "requestedAspectRatio": "16:9",
+      "actualAspectRatio": "1672:941",
+      "nativeAspectRatioDecimal": 1.7768331562167907,
+      "exact16by9": false,
+      "ratioDifferencePercent": 0.05313496280551222,
+      "nativeSizingNote": "Built-in tool native wide output is 1672 x 941, approximately 16:9 with pixel rounding. It is not 1920 x 1080 and has not been resized or cropped. Parent accepted the native rounding.",
+      "sha256": "f71f2360c932f0cbfb16b00e604c9dca581768db09d8e16658dd656145d313eb",
+      "fileSizeBytes": 2820890,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-546786d5-5b6d-4c25-989e-39ae1aec9fef.png",
+      "byteIdenticalToGeneratedSource": true,
+      "postProcessed": false,
+      "prompt": "Use case: ads-marketing.\nAsset type: a photorealistic Minomarkt MENU HERO photograph, landscape WIDESCREEN 16:9, native 1920 pixels wide by 1080 pixels high. Create a NEW WIDE composition filling the full 1920 x 1080 canvas, not a square image with bars, not a collage or a row of cut-out catalog photos.\nUse the supplied product photos as FOOD IDENTITY and RECIPE references, not as fixed beige-background requirements. For this marketing variation the owner allows a new photographic setting and composition. Preserve each dish's actual food components, preparation, packaging and recognisable identity. Re-light all dishes coherently into ONE believable real photographic scene with matched perspective and shadows. Do not mix toppings between dishes or invent stereotypical ingredients. Natural appetizing food texture and realistic serving sizes. No people, hands, cutlery, labels, text, logos, price tags, watermarks, menus, printed boxes, bottles or extra dishes. No decorative herbs, lemons, raw ingredient scatter, fake smoke or garnish absent from the recipes. Keep the scene tidy and warm, with strong food readability.\nScene and photographic direction: lively but tidy everyday cafe takeaway/order spread on a cool POWDER-BLUE cafe tabletop, bright clean daylight with a touch of direct-window geometric shadow, natural ivory plates. A modern near-overhead casual table photograph with the food forming a loose L-shaped arrangement rather than a product row. Falafel wrap nearer lower-left, colourful Greek salad toward upper-left, Kapsalon order toward the right with all of its actual small side containers grouped compactly beside it. Keep realistic serving scale and enough blue tabletop breathing room to read each food family. No receipts, bags, napkins, extra sauces or additional props.\nInput image 1, Falafel wrap: one warm thin flour wrap cut into two halves, filled with visibly crisp fried falafel with chickpea-herb crumb, lettuce, onion, tomato, cucumber and red cabbage, exactly like the reference. No meat, cheese, mayonnaise, hummus, tahini drizzle or additional filling. It is the no-sauce selected wrap form.\nInput image 2, current Greek salad: FETA plus lettuce, onion, tomato, cucumber, WHITE CABBAGE, RED CABBAGE, CORN, BLACK OLIVES, CARROT, PICKLES and a modest dressing. Keep this actual restaurant recipe, not a stereotypical Greek salad of only cucumber and feta. No peppers, eggs, croutons, chicken or garnish.\nInput image 3, Kapsalon Pizza Topping: fries in a small rectangular foil tray, cooked VEAL BACON and TURKEY HAM pieces, small opaque red fat-flecked ROUND PEPPERONI, large flat HALF-CIRCLE SALAMI, cooked onion and bell pepper, CHEDDAR and MOZZARELLA. Do not replace the named meats with pork or chicken. Keep ALL cold lettuce/tomato/cucumber/raw-onion salad in ONE separate small CLEAR TUB, never on the hot tray. Keep exactly TWO separate sauce cups beside it, a larger white GARLIC SAUCE cup and a noticeably smaller red SAMBAL cup. No sauces poured on hot food or salad. This Kapsalon has four real containers total; do not merge them or add containers.\nThree actual menu orders together, with correct product-specific packaging and distinct cold/hot food. Native landscape 1920 x 1080, exact 16:9.",
+      "referenceImages": [
+        "../../wraps-broodjes/1455-falafel.png",
+        "../../salads/1432-griekse-salade.png",
+        "../../kapsalon/1568-kapsalon-pizza-topping.png"
+      ],
+      "referenceImageSha256": {
+        "../../wraps-broodjes/1455-falafel.png": "b4d1895660a107a272203fbf072a2f31b2bfbb650259c74659345b4add2e674a",
+        "../../salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32",
+        "../../kapsalon/1568-kapsalon-pizza-topping.png": "a404c428a13a1ce86ea0a262ebd5bb8afdac0e43e26f3d89cb7eab53b9412b5e"
+      },
+      "products": [
+        {
+          "productId": 1455,
+          "name": "Falafel",
+          "recipeFingerprint": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51",
+          "sourceSnapshot": "../../wraps-broodjes/production-snapshot.json",
+          "description": "Krokant gefrituurde falafel met friszure salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Onze vegetarische topper."
+        },
+        {
+          "productId": 1432,
+          "name": "Griekse salade",
+          "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+          "sourceSnapshot": "../../salads/production-snapshot.json",
+          "description": "Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing."
+        },
+        {
+          "productId": 1568,
+          "name": "Kapsalon pizza topping",
+          "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+          "sourceSnapshot": "../../kapsalon/production-snapshot.json",
+          "description": "Knapperige friet belegd met kalfsbacon, kalkoenham, pepperoni, salami, ui, paprika, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze."
+        }
+      ],
+      "visualInspection": "Powder-blue daylight spread gives a third distinct setting. Falafel wrap shows falafel and known salad with no sauce. Greek salad includes feta and current full vegetable/pickle/corn mix. Kapsalon retains foil tray, large half-circle salami, opaque pepperoni, other meats and cheddar/mozzarella, with cold salad in separate tub and separate larger garlic/smaller sambal cups. No cold salad or poured sauces in hot tray.",
+      "visuallyInspected": true
+    }
+  ]
+}

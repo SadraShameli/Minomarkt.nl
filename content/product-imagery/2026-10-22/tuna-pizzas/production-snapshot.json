@@ -1,0 +1,169 @@
+{
+    "site": "https://minomarkt.nl/",
+    "fetchedAtUtc": "2026-10-22T15:35:18+00:00",
+    "category": {
+        "id": 240,
+        "name": "Tonijn pizza's",
+        "slug": "tonijn-pizza-s"
+    },
+    "products": [
+        {
+            "id": 1425,
+            "name": "Pizza Fisherman",
+            "slug": "pizza-fisherman",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 28,
+            "modifiedUtc": "2026-10-22T16:03:15+00:00",
+            "description": "Tomatensaus, tonijn, ui, olijven, jalapeño pepers en mozzarella.",
+            "shortDescription": "Tomatensaus, tonijn, ui, olijven, jalapeño pepers en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 70,
+                    "name": "Tonijn",
+                    "slug": "tonijn"
+                },
+                {
+                    "id": 116,
+                    "name": "Jalapeño pepers",
+                    "slug": "jalapeno-pepers"
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "500",
+            "price": "12",
+            "recipeFingerprint": "e45ea4f7d93f00c876f0e9b17bab4a90ea7c705f2bf5e911ddef7c7a362a811c"
+        },
+        {
+            "id": 1520,
+            "name": "Pizza Sunshine",
+            "slug": "pizza-sunshine",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 29,
+            "modifiedUtc": "2026-10-22T16:03:16+00:00",
+            "description": "Tomatensaus, tonijn, ui, kappertjes, zongedroogde tomaten, olijven en mozzarella.",
+            "shortDescription": "Tomatensaus, tonijn, ui, kappertjes, zongedroogde tomaten, olijven en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 70,
+                    "name": "Tonijn",
+                    "slug": "tonijn"
+                },
+                {
+                    "id": 57,
+                    "name": "Kappertjes",
+                    "slug": "kappertjes"
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 115,
+                    "name": "Zongedroogde tomaten",
+                    "slug": "zongedroogde-tomaten"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "498",
+            "price": "13",
+            "recipeFingerprint": "98b6f715067f61e21a6c2b1bc5baf285e5f63fd3995d4bf20fb8359001177b59"
+        },
+        {
+            "id": 1423,
+            "name": "Pizza Blue Lagoon",
+            "slug": "pizza-blue-lagoon",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 30,
+            "modifiedUtc": "2026-10-22T16:03:17+00:00",
+            "description": "Tomatensaus, tonijn, garnalen, mosselen, ansjovis, ui, paprika, olijven en mozzarella.",
+            "shortDescription": "Tomatensaus, tonijn, garnalen, mosselen, ansjovis, ui, paprika, olijven en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 124,
+                    "name": "Ansjovis",
+                    "slug": "ansjovis"
+                },
+                {
+                    "id": 122,
+                    "name": "Garnalen",
+                    "slug": "garnalen"
+                },
+                {
+                    "id": 123,
+                    "name": "Mosselen",
+                    "slug": "mosselen"
+                },
+                {
+                    "id": 70,
+                    "name": "Tonijn",
+                    "slug": "tonijn"
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven"
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "416",
+            "price": "14",
+            "recipeFingerprint": "b48be45f29f2c40fbe8253fdd41789d03fb6125a9bfe5f36daecafed3c5a4f44"
+        }
+    ]
+}

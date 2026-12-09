@@ -1,0 +1,115 @@
+[
+  {
+    "productId": 1730,
+    "name": "Kumpir King Döner Kebab",
+    "menuOrder": 59,
+    "outputFilename": "1730-kumpir-king-doner-kebab.png",
+    "recipeFingerprint": "fbd952b85072d8a6daf02258d9fefa25aa789334e09fc4b6903b7ea227488f99",
+    "effectiveRecipeFingerprint": "e81afff82e12c089ab43d5f18b0fa84a5c9e9351d47d2439cc89f7d282962c4c",
+    "referenceImages": [
+      "../1700-kippenbout-schotel-demo.png"
+    ],
+    "saladInterpretation": {
+      "authority": "parent interpretation using the owner's known restaurant salad mix",
+      "productionTerm": "Salade / diverse salade",
+      "productionEnumeratesComponents": false,
+      "separateKumpirConfirmationFromOwner": false,
+      "saladComponents": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+    },
+    "selectedOption": "Geen saus",
+    "paidExtras": [],
+    "prompt": "Use case: product-mockup.\nAsset type: one square Minomarkt menu product photograph of a stuffed Turkish baked potato, KUMPIR.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle, camera distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, focus, contrast and natural photographic texture. Keep the original 1254 x 1254 square canvas and crop.\nThe dish is ONE large real oval BAKED POTATO with brown lightly wrinkled crisp skin. Split it open lengthwise while retaining one connected skin shell. Its fluffy pale-yellow potato flesh is mixed with BUTTER and melted MOZZARELLA inside the skin. Show some buttery cheesy mash clearly around and beneath the topping. Place the current cooked toppings inside the open potato, generous but naturally contained so the potato skin and oval outline stay clearly recognizable. It must look like a stuffed baked potato, never a bread boat, pita, pizza, open flatbread, calzone or hollow bread roll. No fries, rice or extra side starch.\nA modest fresh salad portion sits beside the potato, using the owner's known restaurant salad mix to illustrate the generic listed diverse salade: shredded lettuce, thin onion, chopped tomato, cucumber pieces and finely shredded red cabbage. Do not copy the divided flatbread composition of the Turkish pizza category. No salad garnish on the background.\nChoose the valid current Geen saus option. No garlic sauce, sambal, mayonnaise, ketchup, sour cream, barbecue sauce, dressing drizzle, dipping bowls or paid extras. No extra cheese varieties, decorative herb sprigs, lemons, props, cutlery, hands, packaging, text, prices, logos or watermarks. Only the current dish and its natural contact shadow may change. Photorealistic appetizing baked food, no CGI or illustration.\nInput image 1 is the approved Minomarkt Kippenbout plated-meal photograph, a photographic SETUP reference ONLY. Remove ALL chicken and fries and replace them with the stuffed potato and salad described below. Do not import any food from that image.\n\nTarget recipe and visual interpretation: Kumpir King Döner Kebab: the butter-and-mozzarella potato mash is topped with BOTH thin roasted CHICKEN DONER strips (pale golden with browned edges) and thin roasted VEAL DONER shavings (darker light brown), distinct and mixed together; baked onion and red and green bell pepper pieces. A restrained scattering of tiny cooked seasoning flecks represents the listed herbs. No chicken breast chunks, mince, lamb, salami, pepperoni, bacon, corn, olives, mushrooms or other potato filling.\nExact current Dutch ingredients: Kalfsdöner, Kipdöner, Paprika, Salade, Ui, Boter, Mozzarella, Gepofte aardappel, Kruiden\nExact current Dutch description: Gepofte aardappel, boter, mozzarella, kruiden, kipdöner, kalfsdöner, ui, paprika en diverse salade."
+  },
+  {
+    "productId": 1731,
+    "name": "Kumpir Full of Chicken",
+    "menuOrder": 60,
+    "outputFilename": "1731-kumpir-full-of-chicken.png",
+    "recipeFingerprint": "9b9d17ab63bad9861351b1774af9908ed5d205b307c34c5ce0a2dec3745beb81",
+    "effectiveRecipeFingerprint": "943c076af445207b04f00a1ffe3f9ae02ffb71916e4b2468ca7c9888c29bd45c",
+    "referenceImages": [
+      "1730-kumpir-king-doner-kebab.png"
+    ],
+    "saladInterpretation": {
+      "authority": "parent interpretation using the owner's known restaurant salad mix",
+      "productionTerm": "Salade / diverse salade",
+      "productionEnumeratesComponents": false,
+      "separateKumpirConfirmationFromOwner": false,
+      "saladComponents": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+    },
+    "selectedOption": "Geen saus",
+    "paidExtras": [],
+    "prompt": "Use case: product-mockup.\nAsset type: one square Minomarkt menu product photograph of a stuffed Turkish baked potato, KUMPIR.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle, camera distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, focus, contrast and natural photographic texture. Keep the original 1254 x 1254 square canvas and crop.\nThe dish is ONE large real oval BAKED POTATO with brown lightly wrinkled crisp skin. Split it open lengthwise while retaining one connected skin shell. Its fluffy pale-yellow potato flesh is mixed with BUTTER and melted MOZZARELLA inside the skin. Show some buttery cheesy mash clearly around and beneath the topping. Place the current cooked toppings inside the open potato, generous but naturally contained so the potato skin and oval outline stay clearly recognizable. It must look like a stuffed baked potato, never a bread boat, pita, pizza, open flatbread, calzone or hollow bread roll. No fries, rice or extra side starch.\nA modest fresh salad portion sits beside the potato, using the owner's known restaurant salad mix to illustrate the generic listed diverse salade: shredded lettuce, thin onion, chopped tomato, cucumber pieces and finely shredded red cabbage. Do not copy the divided flatbread composition of the Turkish pizza category. No salad garnish on the background.\nChoose the valid current Geen saus option. No garlic sauce, sambal, mayonnaise, ketchup, sour cream, barbecue sauce, dressing drizzle, dipping bowls or paid extras. No extra cheese varieties, decorative herb sprigs, lemons, props, cutlery, hands, packaging, text, prices, logos or watermarks. Only the current dish and its natural contact shadow may change. Photorealistic appetizing baked food, no CGI or illustration.\nInput image 1 is the established Kumpir King Doner Kebab category master and edit target. Keep its exact potato skin outline, split position, potato mash, modest salad portion and layout, plate, backdrop, lighting, framing and colour. Change ONLY the stuffing toppings to the target recipe. Remove ALL original toppings not in that recipe.\n\nTarget recipe and visual interpretation: Kumpir Full of Chicken: the butter-and-mozzarella potato mash is topped with BOTH cooked chicken BREAST pieces (pale inside, golden edges) and cooked chicken GYROS strips (darker seasoned thin strips), clearly distinct; baked onion, red and green bell pepper and yellow sweetcorn kernels. No doner, beef, lamb, salami, pepperoni, bacon, mushrooms, olives or other potato filling.\nExact current Dutch ingredients: Kipfilet, Kipgyros, Maïs, Paprika, Salade, Ui, Boter, Mozzarella, Gepofte aardappel\nExact current Dutch description: Gepofte aardappel, mozzarella, boter, kipfilet, kipgyros, ui, paprika, maïs en diverse salade."
+  },
+  {
+    "productId": 1732,
+    "name": "Kumpir Pizza Topping",
+    "menuOrder": 61,
+    "outputFilename": "1732-kumpir-pizza-topping.png",
+    "recipeFingerprint": "987ea97ecede5c026335abc6d9abe0d36a9191bfdc6720bf9736e5d4dbd594f7",
+    "effectiveRecipeFingerprint": "5bb6ae9785dc986d04bedfebdd1ba8d0009d12193529b11c4fe1ffff0bdf0f7b",
+    "referenceImages": [
+      "1730-kumpir-king-doner-kebab.png",
+      "../classic-pizzas/1532-pizza-dubbele-salami.png"
+    ],
+    "saladInterpretation": {
+      "authority": "parent interpretation using the owner's known restaurant salad mix",
+      "productionTerm": "Salade / diverse salade",
+      "productionEnumeratesComponents": false,
+      "separateKumpirConfirmationFromOwner": false,
+      "saladComponents": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+    },
+    "selectedOption": "Geen saus",
+    "paidExtras": [],
+    "prompt": "Use case: product-mockup.\nAsset type: one square Minomarkt menu product photograph of a stuffed Turkish baked potato, KUMPIR.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle, camera distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, focus, contrast and natural photographic texture. Keep the original 1254 x 1254 square canvas and crop.\nThe dish is ONE large real oval BAKED POTATO with brown lightly wrinkled crisp skin. Split it open lengthwise while retaining one connected skin shell. Its fluffy pale-yellow potato flesh is mixed with BUTTER and melted MOZZARELLA inside the skin. Show some buttery cheesy mash clearly around and beneath the topping. Place the current cooked toppings inside the open potato, generous but naturally contained so the potato skin and oval outline stay clearly recognizable. It must look like a stuffed baked potato, never a bread boat, pita, pizza, open flatbread, calzone or hollow bread roll. No fries, rice or extra side starch.\nA modest fresh salad portion sits beside the potato, using the owner's known restaurant salad mix to illustrate the generic listed diverse salade: shredded lettuce, thin onion, chopped tomato, cucumber pieces and finely shredded red cabbage. Do not copy the divided flatbread composition of the Turkish pizza category. No salad garnish on the background.\nChoose the valid current Geen saus option. No garlic sauce, sambal, mayonnaise, ketchup, sour cream, barbecue sauce, dressing drizzle, dipping bowls or paid extras. No extra cheese varieties, decorative herb sprigs, lemons, props, cutlery, hands, packaging, text, prices, logos or watermarks. Only the current dish and its natural contact shadow may change. Photorealistic appetizing baked food, no CGI or illustration.\nInput image 1 is the established Kumpir King Doner Kebab category master and edit target. Keep its exact potato skin outline, split position, potato mash, modest salad portion and layout, plate, backdrop, lighting, framing and colour. Change ONLY the stuffing toppings to the target recipe. Remove ALL original toppings not in that recipe.\nInput image 2 is the approved salami reference, used ONLY for the large flat half-circle salami shape, size and texture. Do not import its pizza, tomato base, backdrop or serving. Pepperoni stays SMALL and FULL ROUND opaque sausage.\n\nTarget recipe and visual interpretation: Kumpir Pizza Topping: the butter-and-mozzarella potato mash is topped with small FULL ROUND PEPPERONI SAUSAGE slices (opaque deep-red cured meat with irregular tiny pale fat flecks, browned slightly cupped edges, no tomato flesh or seed chambers); large flat HALF-CIRCLE SALAMI slices with clear straight cut edges and curved semicircular outer edges, about twice the old small-round width; cooked VEAL BACON pieces with browned edges, never pork bacon; baked onion and red and green bell pepper, and black olive rings. Salami and pepperoni must remain distinct in shape and size. No tomato sauce base, pizza bread, doner, chicken, mince, lamb, corn or mushrooms.\nExact current Dutch ingredients: Kalfsbacon, Pepperoni, Salami, Olijven, Paprika, Salade, Ui, Boter, Mozzarella, Gepofte aardappel\nExact current Dutch description: Gepofte aardappel, boter, mozzarella, pepperoni, salami, kalfsbacon, ui, paprika, olijven en diverse salade."
+  },
+  {
+    "productId": 1733,
+    "name": "Kumpir Vegetarisch",
+    "menuOrder": 62,
+    "outputFilename": "1733-kumpir-vegetarisch.png",
+    "recipeFingerprint": "2bbd8e4adde5b7919b721c47b7e35975b7f26a43984a52d1acc1bb31eae91acc",
+    "effectiveRecipeFingerprint": "ea5475d7f9bd573736c1099a99144657596fddbfbaae3e443b13600eb4eb7ae2",
+    "referenceImages": [
+      "1730-kumpir-king-doner-kebab.png"
+    ],
+    "saladInterpretation": {
+      "authority": "parent interpretation using the owner's known restaurant salad mix",
+      "productionTerm": "Salade / diverse salade",
+      "productionEnumeratesComponents": false,
+      "separateKumpirConfirmationFromOwner": false,
+      "saladComponents": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+    },
+    "selectedOption": "Geen saus",
+    "paidExtras": [],
+    "prompt": "Use case: product-mockup.\nAsset type: one square Minomarkt menu product photograph of a stuffed Turkish baked potato, KUMPIR.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle, camera distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, focus, contrast and natural photographic texture. Keep the original 1254 x 1254 square canvas and crop.\nThe dish is ONE large real oval BAKED POTATO with brown lightly wrinkled crisp skin. Split it open lengthwise while retaining one connected skin shell. Its fluffy pale-yellow potato flesh is mixed with BUTTER and melted MOZZARELLA inside the skin. Show some buttery cheesy mash clearly around and beneath the topping. Place the current cooked toppings inside the open potato, generous but naturally contained so the potato skin and oval outline stay clearly recognizable. It must look like a stuffed baked potato, never a bread boat, pita, pizza, open flatbread, calzone or hollow bread roll. No fries, rice or extra side starch.\nA modest fresh salad portion sits beside the potato, using the owner's known restaurant salad mix to illustrate the generic listed diverse salade: shredded lettuce, thin onion, chopped tomato, cucumber pieces and finely shredded red cabbage. Do not copy the divided flatbread composition of the Turkish pizza category. No salad garnish on the background.\nChoose the valid current Geen saus option. No garlic sauce, sambal, mayonnaise, ketchup, sour cream, barbecue sauce, dressing drizzle, dipping bowls or paid extras. No extra cheese varieties, decorative herb sprigs, lemons, props, cutlery, hands, packaging, text, prices, logos or watermarks. Only the current dish and its natural contact shadow may change. Photorealistic appetizing baked food, no CGI or illustration.\nInput image 1 is the established Kumpir King Doner Kebab category master and edit target. Keep its exact potato skin outline, split position, potato mash, modest salad portion and layout, plate, backdrop, lighting, framing and colour. Change ONLY the stuffing toppings to the target recipe. Remove ALL original toppings not in that recipe.\n\nTarget recipe and visual interpretation: Kumpir Vegetarisch: the butter-and-mozzarella potato mash is topped with baked sliced mushrooms, onion, red and green bell pepper, yellow sweetcorn kernels and black olive rings. A restrained scattering of tiny cooked seasoning flecks represents the listed herbs. Entirely vegetarian: no meat, bacon, sausage, doner, chicken or beef. No falafel, aubergine, artichoke, additional cheese, tomato sauce or other potato filling.\nExact current Dutch ingredients: Champignons, Maïs, Olijven, Paprika, Salade, Ui, Boter, Mozzarella, Gepofte aardappel, Kruiden\nExact current Dutch description: Gepofte aardappel, mozzarella, boter, kruiden, champignons, ui, paprika, maïs, olijven en diverse salade."
+  }
+]

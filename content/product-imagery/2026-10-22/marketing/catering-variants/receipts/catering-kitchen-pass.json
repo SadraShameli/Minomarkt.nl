@@ -1,0 +1,43 @@
+{
+  "assetId": "catering-kitchen-pass",
+  "name": "Catering Kitchen Pass",
+  "file": "03-catering-kitchen-pass.png",
+  "prompt": "Use case: ads-marketing.\nAsset type: CATERING WEBSITE HERO PHOTO, landscape16:9widescreen, requested1920 x1080pixels. Create one cohesive photorealistic photograph, NOT a collage, catalogue grid, product lineup or split-screen. The actual food references define FOOD IDENTITY ONLY; the user explicitly authorises a fresh scene, new lighting, table, servingware and composition. Do not copy their pale square catalogue backdrop or layout.\nInput image1: Mino mix schotel, food identity reference only.\nInput image2: Falafel, food identity reference only.\nInput image3: Griekse salade, food identity reference only.\nFood accuracy: Use ONLY the actual Minomarkt foods represented by the supplied reference images, preserving their ingredient identity and preparation while rearranging for a sharing/buffet marketing scene. Mixed grill must visibly include all FIVE distinct cooked meats: a ridged Adana minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and bone-in LAMB CHOPS. Preserve their real textures; no pork, steak, ribs, sausage or invented meat. Include plain Turkish bread alongside, golden thick Belgian-style fries as a separate side, a separate fresh salad of lettuce/onion/tomato/cucumber/red cabbage, and separate white GARLIC sauce and red SAMBAL, with the sambal vessel visibly smaller than garlic. Never put the cold salad or sauce on the hot grill meats. The Greek salad contains feta, lettuce, onion, tomato, cucumber, white cabbage, red cabbage, sweetcorn, black olives, grated carrot, pickled gherkin and light dressing; no egg, nuts or croutons. Pistachio baklava is crisp golden layered filo with green pistachio filling and restrained honey-syrup gloss, no walnuts or cream. Falafel wraps contain crisp falafel and lettuce/onion/tomato/cucumber/red cabbage inside thin toasted plain wheat wrap, diagonally cut; no meat, cheese, hummus, tahini or sauce. Use only the foods selected in the scene description below.\n\nScene and composition: Warm kitchen pass: A welcoming real restaurant KITCHEN PASS with a brushed stainless-steel counter, softly blurred cream tile background and warm overhead task lighting mixed with soft side light. No people or hands. A platter of vegetarian FALAFEL WRAP halves is the sharp front-left hero, diagonal cut faces aimed toward camera so crisp falafel and the colourful five-component salad are clear. Behind it and to the RIGHT sits a ready-to-share mixed-grill platter with all five distinct meats, separate Turkish bread and golden fries, its separate salad and white garlic/little red sambal bowls arranged neatly alongside. A vivid Greek feta salad bowl sits at mid-left, slightly behind the wrap platter. Use three staggered heights/positions created by real servingware and perspective, with no towers, no identical rows and no food-balancing tricks. The scene conveys freshly prepared catering ready for pickup, clean but warm, small natural reflections on steel, shallow-to-moderate depth of field with every main dish recognisable. No baklava in this variant. A cinematic horizontal crop with visual flow from crisp vegetarian wraps in front toward the grill platter in back, credible portions and no extra food.\n\nNo text of any kind, logos, labels, menus, price cards, watermark, people or hands. No new dishes, pizza, rice, pasta, hummus, seafood, soup, drinks, fruit bowls, lemon wedges, decorative herbs or other unlisted edible garnish. No flames, smoke, steam effects or fake theatrical food. Natural appetizing cooked food texture, credible scale and real materials. Represent a generous spread without asserting a package, exact number of servings or menu quantity. Rich clear photographic detail. Absolutely LANDSCAPE16:9,1920x1080composition, not square or3:2.\n\nExplicit separation: the mixed-grill five-component cold side salad must be in its OWN separate small clear food container beside the grill, not loose on the hot platter. Keep the larger Greek feta salad bowl separate as well.",
+  "referenceImages": [
+    "../../schotels/1456-mino-mix-schotel.png",
+    "../../wraps-broodjes/1455-falafel.png",
+    "../../salads/1432-griekse-salade.png"
+  ],
+  "referenceImageSha256": {
+    "../../schotels/1456-mino-mix-schotel.png": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069",
+    "../../wraps-broodjes/1455-falafel.png": "b4d1895660a107a272203fbf072a2f31b2bfbb650259c74659345b4add2e674a",
+    "../../salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32"
+  },
+  "sourceProductIds": [
+    1456,
+    1455,
+    1432
+  ],
+  "recipeFingerprints": {
+    "1456": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+    "1455": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51",
+    "1432": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf"
+  },
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "width": 1672,
+  "height": 941,
+  "aspectRatio": 1.7768331562167907,
+  "matches16By9WithinPixelRounding": true,
+  "sha256": "9eadec56b2e572a0ba54684d63fa4a6599f0cb2f5739dceb3f1d9f610052f9f2",
+  "fileSizeBytes": 2928778,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-562de8d2-a010-409d-a74f-b5721020c77c.png",
+  "byteIdenticalToGeneratedSource": true,
+  "generationMethod": "built-in image_gen",
+  "matches16By9WithinOnePixel": true,
+  "ratioRoundingErrorPixels": 0.5,
+  "visualInspection": "Distinct stainless-steel kitchen pass with warm task light and blurred kitchen background: vegetarian falafel wrap cut faces in foreground, all five mixed-grill meats with bread/fries, separate simple salad container and larger garlic/smaller sambal, Greek salad bowl. No dessert, extra dish, people/text/logos.",
+  "portionInterpretation": "Representative sharing/marketing composition only; no specific catering package, portion weight or serving count is asserted.",
+  "savedAtUtc": "2026-10-22T19:13:06.495899+00:00"
+}

@@ -1,0 +1,310 @@
+<?php
+/**
+ * Replace screen: the form for uploading a replacement file.
+ *
+ * Loaded by ReplaceViewController::load() through ViewController::loadView(),
+ * for `upload.php?page=enable-media-replace/enable-media-replace.php&action=media_replace&attachment_id=N`.
+ * The view exits early with wp_die() when the user lacks `upload_files`.
+ *
+ * Variables in scope:
+ * - $controller ReplaceViewController
+ * - $view stdClass set by the controller:
+ *   - attachment (\WP_Post) the attachment being replaced
+ *   - sourceFile (FileModel) current main file (getFileName, getFullPath, getExtension)
+ *   - sourceMime (string) post mime type
+ *   - settings (array) `enable_media_replace` option merged with defaults:
+ *     replace_type, timestamp_replace, custom_date, new_location, new_location_dir
+ *   - is_author_restricted (bool) user lacks `edit_others_posts`; disables
+ *     replace-and-search, remove background and upscale
+ *   - is_movable (bool) result of `emr/replace/file_is_movable`; false for offloaded files
+ *   - custom_basedir (string) upload base directory with trailing slash
+ * Globals/constants: FORCE_SSL_ADMIN (rewrites the form URL to https).
+ *
+ * Form: POST, multipart, to UIHelper::getFormUrl() (action
+ * `media_replace_upload`), handled by UploadViewController::load().
+ * Nonce: action `media_replace_upload`, field `emr_nonce`. Inputs:
+ * - ID (hidden) attachment id
+ * - userfile (file input, rendered by UIHelper::getPreviewImage/getPreviewFile with `is_upload`)
+ * - remove_after_progress (checkbox, only when background removal is possible and
+ *   the user is not author restricted) value attachment id; after the replace the
+ *   success screen redirects to the remove-background screen
+ * - replace_type `replace` (keep file name) or `replace_and_search` (new name, update links)
+ * - timestamp_replace 1 = current date (TIME_UPDATEALL), 2 = keep date
+ *   (TIME_UPDATEMODIFIED), 3 = custom date (TIME_CUSTOM)
+ * - custom_date (display date, datepicker), custom_date_formatted (hidden Y-m-d,
+ *   the value actually used), custom_hour, custom_minute
+ * - new_location (checkbox) and location_dir (directory relative to the upload base),
+ *   only when UIHelper::getRelPathNow() is non-empty and the file is movable
+ * - new_title sits inside an HTML comment, so it is never submitted
+ * The submit button starts disabled and is enabled by js/emr_admin.js once a file is chosen.
+ *
+ * Hooks fired:
+ * - action emr_before_replace_type_options
+ * - filter emr_display_replace_type_options (default true; false disables "replace")
+ * - action emr_after_search_type_options
+ * - filter emr_enable_replace_and_search (default true; false disables "replace and search")
+ * - action emr_after_replace_type_options (Externals prints conflict notices here)
+ * - filter emr/upsell, inside the included upsell.php
+ *
+ * Scripts: js/emr_admin.js (`emr_options`: drag and drop, type and size
+ * checks, datepicker, "Now"/"Original" date links), jquery-ui-datepicker,
+ * js/upsell.js for the included views/upsell.php.
+ * Header: the white `.emr-page-header` bar. Under the previews,
+ * views/operation-buttons.php shows the Upscale image and Remove background
+ * buttons (each only when possible and the user is not author restricted),
+ * with the "remove the background after replacing" checkbox under them;
+ * Cancel: the shared `data-action="history-back"` link (js/emr_admin.js calls
+ * history.back(); the href, the Media Library, is the fallback without scripts).
+ *
+ * @todo The source file path in the explainer's `title` attribute and $view->custom_basedir are echoed without escaping; wrap them in esc_attr() / esc_html().
+ */
+namespace EnableMediaReplace;
+
+if (! defined('ABSPATH')) {
+    exit; // Exit if accessed directly.
+}
+
+//use \EnableMediaReplace\UIHelper;
+use EnableMediaReplace\ShortPixelLogger\ShortPixelLogger as Log;
+use EnableMediaReplace\Notices\NoticeController as Notices;
+use EnableMediaReplace\Controller\ReplaceController as ReplaceController;
+
+
+/**
+ * Uploadscreen for selecting and uploading new media file
+ *
+ * @author      Måns Jonasson  <http://www.mansjonasson.se>
+ * @copyright   Måns Jonasson 13 sep 2010
+ * @version     $Revision: 2303 $ | $Date: 2010-09-13 11:12:35 +0200 (ma, 13 sep 2010) $
+ * @package     wordpress
+ * @subpackage  enable-media-replace
+ *
+ */
+ if ( ! defined( 'ABSPATH' ) )
+	exit; // Exit if accessed directly.
+
+if (!current_user_can('upload_files'))
+	wp_die( esc_html__('You do not have permission to upload files.', 'enable-media-replace') );
+
+
+$attachment_id = $view->attachment->ID;
+$settings = $view->settings;
+$sourceFile = $view->sourceFile;
+
+$uiHelper = emr()->uiHelper();
+
+?>
+
+<div class="wrap emr_upload_form">
+
+	<header class="emr-page-header">
+		<h1><?php esc_html_e('Enable Media Replace - Replace media', 'enable-media-replace'); ?></h1>
+	</header>
+	<hr class="wp-header-end">
+	<?php \emr()->promoBanner()->render(); // The Black Friday banner, when its campaign runs. ?>
+
+	<div class='emr_drop_area' id='emr-drop-area'><h3><?php _e('Drop file', 'enable-media-replace'); ?></h3></div>
+
+	<?php
+
+	$formurl = $uiHelper->getFormUrl($attachment_id);
+
+	if (FORCE_SSL_ADMIN) {
+			$formurl = str_replace("http:", "https:", $formurl);
+		}
+	?>
+
+	<form enctype="multipart/form-data" method="POST" action="<?php echo esc_url($formurl); ?>">
+		<?php wp_nonce_field('media_replace_upload', 'emr_nonce'); ?>
+
+<div class='editor-wrapper'>
+    <section class='image_chooser wrapper'>
+      <div class='section-header'> <?php _e('Select replacement media', 'enable-media-replace'); ?></div>
+
+<!--
+		<div id="message" class=""><strong><?php printf( esc_html__('NOTE: You are about to replace the media file "%s". There is no undo. Think about it!', "enable-media-replace"), $sourceFile->getFileName() ); ?></strong></div>
+-->
+
+		<input type="hidden" name="ID" value="<?php echo $attachment_id ?>" />
+
+		<p class='explainer'>
+			<?php printf(esc_html__('You are about to replace %s in your media library. This will be %spermanent%s. %s You can click on the new image panel and select a file from your computer. You can also drag and drop a file into this window.', 'enable-media-replace'), '<b class="underline" title="' . $sourceFile->getFullPath() . '">' . $sourceFile->getFileName()  . '</b>', '<b>','</b>', '<br>' );
+			?>
+		</p>
+
+    <p><?php printf(__('Maximum file size: <strong>%s</strong>','enable-media-replace'), size_format(wp_max_upload_size() ) ) ?></p>
+    <div class='form-error filesize'><p><?php printf(__('%s exceeds the maximum upload size for this site.', 'enable-media-replace'), '<span class="fn"></span>'); ?></p>
+    </div>
+
+    <div class='form-warning filetype'><p><?php printf(__('The replacement file does not have the same file type. This can lead to unexpected issues ( %s )', 'enable-media-replace'), '<span class="source_type"></span> - <span class="target_type"></span>'); ?>
+
+    </p></div>
+
+    <div class='form-warning mimetype'><p><?php esc_html_e('The replacement file type does not seem to be allowed by WordPress. This can lead to unexpected issues', 'enable-media-replace'); ?></p></div>
+
+    <div class='image_previews'>
+
+              <?php
+
+							if (wp_attachment_is('image', $attachment_id) || $view->sourceMime == 'application/pdf')
+              {
+                  echo $uiHelper->getPreviewImage($attachment_id, $sourceFile);
+                  echo $uiHelper->getPreviewImage(-1, $sourceFile, array('is_upload' => true));
+              }
+              else {
+
+                    if (strlen($sourceFile->getFullPath()) == 0) // check if image in error state.
+                    {
+                        echo $uiHelper->getPreviewError(-1);
+                        echo $uiHelper->getPreviewImage(-1, $sourceFile, array('is_upload' => true));
+                    }
+                    else {
+                        echo $uiHelper->getPreviewFile($attachment_id, $sourceFile);
+                        echo $uiHelper->getPreviewFile(-1, $sourceFile, array('is_upload' => true));
+                    }
+
+              }
+              ?>
+      </div>
+      <?php
+      // Buttons to the other operations; the "remove the background after replacing" choice under them.
+      $emr_operation_current = 'replace';
+      $emr_operation_after   = '';
+      if ($uiHelper->isBackgroundRemovable($view->attachment) && false === $view->is_author_restricted) {
+          $emr_operation_after = '<p class="emr-operations-option"><input type="checkbox" id="remove_after_progress" name="remove_after_progress" value="' . esc_attr($attachment_id) . '">'
+              . ' <label for="remove_after_progress">' . esc_html__('Remove the background after replacing this image', 'enable-media-replace') . '</label></p>';
+      }
+      include __DIR__ . '/operation-buttons.php';
+      ?>
+</section>
+
+<div class='option-flex-wrapper'>
+  <section class='replace_type wrapper'>
+    <div class='section-header'> <?php _e('Replacement options', 'enable-media-replace'); ?></div>
+
+          <?php
+      // these are also used in externals, for checks.
+      do_action( 'emr_before_replace_type_options' ); ?>
+
+
+     <?php $enabled_search = apply_filters( 'emr_display_replace_type_options', true );
+       $search_disabled = (! $enabled_search) ? 'disabled' : '';
+    ?>
+      <div class='option replace <?php echo $search_disabled ?>'>
+          <label for="replace_type_1"  ><input <?php checked('replace', $settings['replace_type']) ?> id="replace_type_1" type="radio" name="replace_type" value="replace" <?php echo $search_disabled ?> > <?php echo esc_html__("Just replace the file", "enable-media-replace"); ?>
+        </label>
+
+          <p class="howto">
+            <?php printf( esc_html__("Note: This option requires you to upload a file of the same type (%s) as the file you want to replace. The attachment name will remain the same (%s) regardless of what the file you upload is called. If a CDN is used, remember to clear the cache for this image!", "enable-media-replace"), $sourceFile->getExtension(), $sourceFile->getFileName() ); ?>
+        </p>
+
+				<p class='form-warning filetype'><?php _e('If you replace the file with a different filetype, this file might become unreadable and / or cause unexpected issues', 'enable-media-replace'); ?>
+				</p>
+
+        <?php do_action('emr_after_search_type_options'); ?>
+      </div>
+
+          <?php $enabled_replacesearch = apply_filters( 'emr_enable_replace_and_search', true );
+        if (true === $view->is_author_restricted)
+        {
+           $enabled_replacesearch = false;
+        }
+        $searchreplace_disabled = (! $enabled_replacesearch) ? 'disabled' : '';
+
+        
+      ?>
+
+      <div class="option searchreplace <?php echo $searchreplace_disabled ?>">
+          <label for="replace_type_2"><input id="replace_type_2" <?php checked('replace_and_search', $settings['replace_type']) ?> type="radio" name="replace_type" value="replace_and_search" <?php echo $searchreplace_disabled ?> > <?php echo __("Replace the file, use the new file name, and update all links", "enable-media-replace"); ?>
+      </label>
+
+          <p class="howto"><?php printf( esc_html__("Note: If you enable this option, the name and type of the file you are uploading will replace the old file. All links pointing to the current file (%s) will be updated to point to the new file name. (If other websites link directly to the file, those links will no longer work. Be careful!)", "enable-media-replace"), $sourceFile->getFileName() ); ?></p>
+
+     <!-- <p class="howto"><?php echo esc_html__("Please note that if you upload a new image, only the embeds/links of the original size image will be replaced in your posts.", "enable-media-replace"); ?></p> -->
+
+      <?php do_action('emr_after_replace_type_options'); ?>
+      </div>
+
+    </section>
+    <section class='options wrapper'>
+      <div class='section-header'> <?php _e('Options', 'enable-media-replace'); ?></div>
+      <div class='option timestamp'>
+        <?php
+          $attachment_current_date = date_i18n('d/M/Y H:i', strtotime($view->attachment->post_date) );
+					$attachment_now_date = date_i18n('d/M/Y H:i' );
+
+          $time = current_time('mysql');
+          $date = $nowDate = new \dateTime($time); // default to now.
+					$attachmentDate = new \dateTime($view->attachment->post_date);
+
+
+          if ($settings['timestamp_replace'] == ReplaceController::TIME_CUSTOM)
+          {
+             $date = new \dateTime($settings['custom_date']);
+          }
+        ?>
+          <p><?php _e('When replacing the media, do you want to:', 'enable-media-replace'); ?></p>
+          <ul>
+            <li><label><input type='radio' <?php checked('1', $settings['timestamp_replace']) ?> name='timestamp_replace' value='1' /><?php printf(__('Replace the date with the current date %s(%s)%s', 'enable-media-replace'), "<span class='small'>", $attachment_now_date, "</span>") ; ?></label></li>
+            <li><label><input type='radio' <?php checked('2', $settings['timestamp_replace']) ?> name='timestamp_replace' value='2'  /><?php printf(__('Keep the date %s(%s)%s', 'enable-media-replace'), "<span class='small'>", $attachment_current_date, "</span>"); ?></label></li>
+            <li><label><input type='radio' <?php checked('3', $settings['timestamp_replace']) ?> name='timestamp_replace' value='3' /><?php _e('Set a custom date', 'enable-media-replace'); ?></label></li>
+          </ul>
+          <div class='custom_date'>
+
+            <span class='field-title dashicons dashicons-calendar'><?php _e('Custom date', 'enable-media-replace'); ?></span>
+           <input type='text' name="custom_date" value="<?php echo $date->format(get_option('date_format')); ?>" id='emr_datepicker'
+            class='emr_datepicker' />
+
+           @ <input type='text' name="custom_hour" class='emr_hour' id='emr_hour' value="<?php echo $date->format('H') ?>" /> &nbsp;
+            <input type="text" name="custom_minute" class='emr_minute' id='emr_minute' value="<?php echo $date->format('i'); ?>" />
+            <input type="hidden" name="custom_date_formatted" value="<?php echo $date->format('Y-m-d'); ?>" />
+
+						<span class="replace_custom_date_wrapper">
+						<?php
+						printf('<a class="replace_custom_date" data-date="%s" data-hour="%s" data-min="%s" data-format="%s">%s</a>', $nowDate->format(get_option('date_format')), $nowDate->format('H'), $nowDate->format('i'), $nowDate->format('Y-m-d'), __('Now', 'enable-media-replace'));
+						echo " ";
+						printf('<a class="replace_custom_date" data-date="%s" data-hour="%s" data-min="%s" data-format="%s">%s</a>', $attachmentDate->format(get_option('date_format')), $attachmentDate->format('H'), $attachmentDate->format('i'), $attachmentDate->format('Y-m-d'), __('Original', 'enable-media-replace'));
+						?>
+					</span>
+         </div>
+         <?php if ($subdir = $uiHelper->getRelPathNow()):
+
+            if ($settings['new_location'] !== false)
+               $subdir = $settings['new_location_dir'];
+          ?>
+
+<!--
+				<div class='title_option'>
+						<input type="text" name="new_title" value="">
+				</div>
+-->
+         <div class='location_option'>
+					 <?php
+					 if (true === $view->is_movable): ?>
+           <label><input type="checkbox" name="new_location" value="1" <?php checked($settings['new_location'], 1); ?>  /> <?php _e('Place the newly uploaded file in this folder:', 'enable-media-replace'); ?> </label>
+					 <br>
+            <?php echo $view->custom_basedir ?> <input type="text" name="location_dir" value="<?php echo esc_attr($subdir) ?>" />
+						<?php
+						else:
+								echo __('The file is offloaded and can\'t be moved to another directory.', 'enable-media-replace');
+						endif;
+					 ?>
+          </div>
+        <?php endif; ?>
+
+      </div>
+
+    </section>
+  </div>
+  <section class='form_controls wrapper'>
+		<input id="submit" type="submit" class="button button-primary" disabled="disabled" value="<?php echo esc_attr__("Replace", "enable-media-replace"); ?>" />
+        <a class="button emr-cancel" href="<?php echo esc_url(admin_url('upload.php')); ?>" data-action="history-back"><?php echo esc_html__("Cancel", "enable-media-replace"); ?></a>
+  </section>
+</div>
+
+	<?php include_once('upsell.php'); ?>
+
+
+
+	</form>
+</div>

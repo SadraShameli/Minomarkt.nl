@@ -1,0 +1,41 @@
+{
+  "key": "1611",
+  "bundleId": 1611,
+  "name": "Kapsalon Maaltijddeal",
+  "outputFilename": "deals/1611-kapsalon-maaltijddeal.png",
+  "items": [
+    {
+      "productId": 1417,
+      "quantity": 1
+    },
+    {
+      "productId": 1479,
+      "quantity": 1
+    },
+    {
+      "productId": 1525,
+      "quantity": 1
+    }
+  ],
+  "referenceImages": [
+    "kapsalon/1417-kapsalon-doner-klein.png",
+    "burgers-snacks/1479-patat.png",
+    "drinks/1525-coca-cola-330-ml.png"
+  ],
+  "prompt": "Use case: product-mockup. Create ONE coherent photorealistic Minomarkt combination-meal photograph, not a grid,collage or separate panels. Use every supplied image as its NAMED FOOD IDENTITY reference and the same locked photographic setup: warm off-white stone tabletop,matte ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colour,realistic texture. Recompose the individual reference foods together into a single natural arrangement shot from an elevated three-quarter/near-overhead menu angle. Keep their individual actual recipes,preparations and distinctive packaging. Each specified serving remains separately countable. All ordered main dishes and drink cans must fit wholly within the frame with a generous outer safety margin; size the food smaller when the deal contains many items. No text,prices,badges,tableware,hands,props,watermarks or extra food. Current red Coca-Cola Original Taste330ml cans retain reference branding,not Zero. Do not invent sauce or garnish. For Kapsalon retain each hot foil tray,its separate salad tub,larger garlic cup and smaller sambal cup. For schotels retain separate bread,salad,larger garlic cup,smaller sambal cup and fries. For Turkish pizzas retain open thin flatbread underneath adjacent filling-left/salad-right with exposed thin edges,not rolled and not ordinary thick pizza. For wraps retain rolled plain wheat wrap in two halves with salad inside,not lahmacun; lamb uses narrow thin slightly longer strips. Wings have craggy crispy coating. Pepperoni is round solid sausage with pale fat flecks,not tomato. All salads retain their actual components. Baklava servings are by weight,one pictured portion represents100g.\n\nTarget deal: Kapsalon Maaltijddeal\nInput image1: Kapsalon kipdöner. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: Kipdöner, Gouda. Fresh description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nInput image2: Patat. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.\nInput image3: Coca-Cola 330 ml. Show EXACTLY 1 serving(s) of this product. Fresh ingredient terms: . Fresh description: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\n\nLandscape3:2canvas,requested1800x1200. Complete serving visible,clearly separated,dense but tidy arrangement,comfortable edge margins. The photo depicts actual item quantities,not percentage discount graphics.",
+  "sourceFingerprint": "c4fd8d807127141540976efe2359d9406e9b0daf7ba15319509b26cdc6d3a569",
+  "file": "deals/1611-kapsalon-maaltijddeal.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-a718cbea-e318-40a0-801f-d95c45040343.png",
+  "sha256": "b1385a4b19987b7e8e7148217ca329227606953911268ac599129cf0066ac049",
+  "width": 1536,
+  "height": 1024,
+  "fileSizeBytes": 2709487,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImageSha256": {
+    "kapsalon/1417-kapsalon-doner-klein.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80",
+    "burgers-snacks/1479-patat.png": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06",
+    "drinks/1525-coca-cola-330-ml.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "One chicken Kapsalon tray with its separate salad/garlic/sambal,one extra plain fries serving,and1Coca-Cola can."
+}

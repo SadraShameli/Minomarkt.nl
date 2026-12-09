@@ -1,0 +1,42 @@
+{
+  "assetId": "catering-oak-linen-sharing",
+  "name": "Catering Oak Linen Sharing",
+  "file": "01-catering-oak-linen-sharing.png",
+  "prompt": "Use case: ads-marketing.\nAsset type: CATERING WEBSITE HERO PHOTO, landscape16:9widescreen, requested1920 x1080pixels. Create one cohesive photorealistic photograph, NOT a collage, catalogue grid, product lineup or split-screen. The actual food references define FOOD IDENTITY ONLY; the user explicitly authorises a fresh scene, new lighting, table, servingware and composition. Do not copy their pale square catalogue backdrop or layout.\nInput image1: Mino mix schotel, food identity reference only.\nInput image2: Griekse salade, food identity reference only.\nInput image3: Baklava 100 g, food identity reference only.\nInput image4: Falafel, food identity reference only.\nFood accuracy: Use ONLY the actual Minomarkt foods represented by the supplied reference images, preserving their ingredient identity and preparation while rearranging for a sharing/buffet marketing scene. Mixed grill must visibly include all FIVE distinct cooked meats: a ridged Adana minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and bone-in LAMB CHOPS. Preserve their real textures; no pork, steak, ribs, sausage or invented meat. Include plain Turkish bread alongside, golden thick Belgian-style fries as a separate side, a separate fresh salad of lettuce/onion/tomato/cucumber/red cabbage, and separate white GARLIC sauce and red SAMBAL, with the sambal vessel visibly smaller than garlic. Never put the cold salad or sauce on the hot grill meats. The Greek salad contains feta, lettuce, onion, tomato, cucumber, white cabbage, red cabbage, sweetcorn, black olives, grated carrot, pickled gherkin and light dressing; no egg, nuts or croutons. Pistachio baklava is crisp golden layered filo with green pistachio filling and restrained honey-syrup gloss, no walnuts or cream. Falafel wraps contain crisp falafel and lettuce/onion/tomato/cucumber/red cabbage inside thin toasted plain wheat wrap, diagonally cut; no meat, cheese, hummus, tahini or sauce. Use only the foods selected in the scene description below.\n\nScene and composition: Bright warm sharing table: A sunlit light-OAK dining table with a naturally rumpled neutral LINEN runner, photographed from an elevated oblique angle in a wide horizontal frame. An abundant oval ceramic mixed-grill sharing platter anchors the lower-left and middle, all five meats distinct; bread and fries in separate small simple side dishes. A generous colourful Greek feta salad sits lower-right, with its actual vegetables visible. Diagonally cut falafel wraps on a smaller platter are grouped at upper-right so their vegetarian filling is readable. A low tray of pistachio baklava sits upper-left, visually separate from savoury food. Keep the cold grill-side salad and garlic/smaller sambal in their separate bowls. Arrange platters naturally in a loose diagonal, different sizes with graceful small overlaps in perspective, not repeated white circles in rows. Soft afternoon window light crosses the oak from upper-left, warm shadows and tactile linen. Inviting, relaxed, generous and vivid, with subtle clean breathing room along the upper-middle background for a future website overlay, but DO NOT render text. No room full of furniture, only the tabletop story.\n\nNo text of any kind, logos, labels, menus, price cards, watermark, people or hands. No new dishes, pizza, rice, pasta, hummus, seafood, soup, drinks, fruit bowls, lemon wedges, decorative herbs or other unlisted edible garnish. No flames, smoke, steam effects or fake theatrical food. Natural appetizing cooked food texture, credible scale and real materials. Represent a generous spread without asserting a package, exact number of servings or menu quantity. Rich clear photographic detail. Absolutely LANDSCAPE16:9,1920x1080composition, not square or3:2.\n",
+  "referenceImages": [
+    "../../schotels/1456-mino-mix-schotel.png",
+    "../../salads/1432-griekse-salade.png",
+    "../../desserts/1484-baklava-100-g.png",
+    "../../wraps-broodjes/1455-falafel.png"
+  ],
+  "referenceImageSha256": {
+    "../../schotels/1456-mino-mix-schotel.png": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069",
+    "../../salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32",
+    "../../desserts/1484-baklava-100-g.png": "a63b1ef4b8dd188123448519a30519587a18f62ee2d6b8708b525de75bf0e7a3",
+    "../../wraps-broodjes/1455-falafel.png": "b4d1895660a107a272203fbf072a2f31b2bfbb650259c74659345b4add2e674a"
+  },
+  "sourceProductIds": [
+    1456,
+    1432,
+    1484,
+    1455
+  ],
+  "recipeFingerprints": {
+    "1456": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+    "1432": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+    "1484": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596",
+    "1455": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51"
+  },
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "width": 1672,
+  "height": 941,
+  "aspectRatio": 1.7768331562167907,
+  "matches16By9WithinPixelRounding": true,
+  "sha256": "71805654856eed0a59da849a9f5e74ee064636498029fb5db6753ee197ca01f3",
+  "fileSizeBytes": 3246969,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-20e451b2-4595-485e-9422-eae907cbbe99.png",
+  "byteIdenticalToGeneratedSource": true,
+  "generationMethod": "built-in image_gen"
+}

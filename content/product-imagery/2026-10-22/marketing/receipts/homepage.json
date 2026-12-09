@@ -1,0 +1,31 @@
+{
+  "key": "homepage",
+  "name": "Homepage landscape banner",
+  "outputFilename": "banners/homepage-landscape.png",
+  "productIds": [
+    1710,
+    1503,
+    1432
+  ],
+  "referenceImages": [
+    "special-pizzas/1710-mino-king-kebab-special.png",
+    "burgers-snacks/1503-chickenburger.png",
+    "salads/1432-griekse-salade.png"
+  ],
+  "prompt": "Use case: product-mockup. Make a wide LANDSCAPE Minomarkt website banner showing THREE actual dishes TOGETHER in one coherent appetizing tabletop photograph. Use the supplied reference images as food/recipe and strict photographic style references. Preserve warm off-white stone backdrop,ivory plates,soft upper-left light,gentle lower-right shadows,warm neutral colours and realistic textures. Arrange the three dishes attractively across the centre of one table,each on its own plate,subtle depth and natural overlap without hiding ingredient identities. Not a collage,grid,poster,restaurant interior or cutout montage. No text,logos,prices,badges,watermark,hands,utensils,napkins or decorative food. Wide2:1canvas requested2000x1000. Keep allthree main dishes fully inside a central70percent safe area with breathing room on both sides/top/bottom so banners can crop responsively; soft uninterrupted tabletop at the outer edges. Only the existing reference ingredients and owner-approved preparations.\nReference image1: Mino King Kebab Special, include ONE serving. Ingredients: Tomatensaus, Kalfsdöner, Kipdöner, Champignons, Jalapeño pepers, Olijven, Paprika, Ui, Mozzarella. Recipe: Tomatensaus, kipdöner, kalfsdöner, champignons, ui, paprika, jalapeño, olijven en mozzarella.\nReference image2: Chickenburger, include ONE serving. Ingredients: Kipfilet, Augurken, IJsbergsla, Tomaat, Ui, Mayonaise, Broodje. Recipe: Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje.\nReference image3: Griekse salade, include ONE serving. Ingredients: Augurken, Komkommer, Maïs, Olijven, Rode kool, Sla, Tomaat, Ui, Witte kool, Wortel, Feta, Dressing. Recipe: Feta, sla, ui, tomaat, komkommer, witte kool, rode kool, maïs, olijven, wortel, augurk en dressing.\nThe chickenburger MUST visibly show raw white onion,red tomato,green pickles,crispy chicken,iceberg and mayo in its white+black sesame garlic-oil bun. Greek salad includes its feta and actual fresh base. KingKebab pizza has both chicken+veal doner,all listed vegetables and mozzarella.",
+  "sourceFingerprint": "b0a7403393dbc8cc87740ef49ae47581c50aca2a8ba83f5db8db917d013101fd",
+  "file": "banners/homepage-landscape.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-eb52542d-fad7-4482-96b9-adad0c63a732.png",
+  "sha256": "70aad5ce0bd04d81784bc2c0b1b4c4915322195cf393e5cfbe7004a487642422",
+  "width": 1774,
+  "height": 887,
+  "fileSizeBytes": 2902907,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImageSha256": {
+    "special-pizzas/1710-mino-king-kebab-special.png": "ac8c115e974a8291576997effc2dece8601b8896381df874a6d4dfc0fc162727",
+    "burgers-snacks/1503-chickenburger.png": "97fa6d78dfc8a49dd2772cafd3afff60efc80f639ab4060aeb553c53f9d7f54f",
+    "salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "Three dishes: King Kebab pizza with listed toppings,Chickenburger with onion/tomato/pickles and sesame bun,Greek salad with feta and fresh base. Coherent warm-table landscape2:1."
+}

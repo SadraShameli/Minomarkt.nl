@@ -1,0 +1,45 @@
+.mino-auth {
+    &__notices {
+        margin-bottom: 1.5rem;
+        width: fit-content;
+    }
+
+    &__separator {
+        color: var(--color-primary-700);
+        font-size: 0.875rem;
+        margin: 0;
+        text-align: center;
+    }
+
+    &__alternatives {
+        margin-top: 1.5rem;
+    }
+
+    &__panel {
+        background: var(--color-primary-50);
+        border-radius: var(--radius-xl);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+        position: relative;
+    }
+
+    &__panel-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    &__title {
+        font-size: clamp(1.5rem, 2vw, 1.875rem);
+        font-weight: 700;
+        margin: 0;
+    }
+
+    &__sub {
+        color: var(--color-black);
+        font-size: 0.9375rem;
+        margin: 0;
+    }
+}

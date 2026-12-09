@@ -1,0 +1,5 @@
+<div class="mino-product-grid">
+    {% for card in cards %}
+        {{ include('components/cards/product-card.twig', card, with_context: false) }}
+    {% endfor %}
+</div>

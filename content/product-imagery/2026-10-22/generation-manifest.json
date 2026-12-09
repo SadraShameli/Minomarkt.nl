@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-10-22T14:50:02.603261+00:00",
+  "generationMethod": "built-in image_gen",
+  "promptSet": "demo-briefs.json",
+  "styleGuide": "style-guide.md",
+  "styleReferences": {
+    "pizza": "1708-mino-creamy-beef-special-demo.png",
+    "burger": "1503-chickenburger-demo.png",
+    "platedDish": "1700-kippenbout-schotel-demo.png"
+  },
+  "productionChanged": false,
+  "products": [
+    {
+      "productId": 1708,
+      "name": "Mino Creamy Beef Special",
+      "file": "1708-mino-creamy-beef-special-demo.png",
+      "sourceFingerprint": "e154d6206272476c48971442b02b7081fbdf9f306135eb30049b3b3a1dfd6432",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3c50034a4db6e1baf1408421706f0c0390768ce508a8366c5a0efa39a9fc3c0a"
+    },
+    {
+      "productId": 1503,
+      "name": "Chickenburger",
+      "file": "1503-chickenburger-demo.png",
+      "sourceFingerprint": "743e37aacbf09ba8f629c576c5457189bd1909711578817bf53243b542a82efa",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "34b7a145a34a2ecabe54b3ee68531f5548acb6a8eaa46c4b82aba123fee7d46c"
+    },
+    {
+      "productId": 1700,
+      "name": "Kippenbout schotel",
+      "file": "1700-kippenbout-schotel-demo.png",
+      "sourceFingerprint": "eb8468e66551c6af1e12439d4f59360457f8db88d7801e236dc5de4a33f1245b",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a"
+    }
+  ]
+}

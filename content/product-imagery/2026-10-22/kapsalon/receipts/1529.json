@@ -1,0 +1,72 @@
+{
+  "productId": 1529,
+  "name": "Kalfsdöner box",
+  "menuOrder": 58,
+  "file": "1529-kalfsdoner-box.png",
+  "recipeFingerprint": "8e42301a4e129e0780f6c65191f9dedebc385ee9beecc8ac1712d42efbbf9780",
+  "effectiveRecipeFingerprint": "509d3bb55744c5426e22b4c23d4970cc9f9d3733ef7f3dc4d0d2c85b370b08b4",
+  "effectiveIngredients": [
+    "Kalfsdöner",
+    "Friet",
+    "Sla",
+    "Komkommer",
+    "Tomaat",
+    "Ui",
+    "Knoflooksaus",
+    "Sambal"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "e9cdcf16522e7dfd5fbc17ad8d131adacc033163c57eeffd8464ed8ceb81ea47",
+  "fileSizeBytes": 2247343,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c322c3ca-52ed-43f6-a80b-a5fcdf696456.png",
+  "byteIdenticalToGeneratedSource": true,
+  "revision": 3,
+  "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kipdoner box category master with separate salad, larger garlic sauce and smaller sambal sauce. Preserve the exact paper cup, fries, salad tub and ALL salad, two sauce cups and their sizes/contents, complete four-container arrangement, serving scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nChange ONLY hot CHICKEN DONER meat to cooked VEAL DONER, darker brown thin shaved meat with natural roasted edges. The hot cup contains only veal doner and fries. No chicken, cheese, tomato, raw onion, cucumber, lettuce or sauce inside the hot cup. Do not modify salad or either sauce cup.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n",
+  "referenceImages": [
+    "1465-doner-box.png"
+  ],
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Plain open white paperboard doner cup, based on current production box presentation",
+    "optionSelection": {
+      "size": "Single box, no size option",
+      "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+      "extras": "No extras except the owner-requested separate sauce pair."
+    },
+    "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+    "saucePackaging": {
+      "authority": "owner-requested",
+      "sauces": [
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+    }
+  },
+  "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+  "userSauceOverride": {
+    "authority": "owner-requested",
+    "sauces": [
+      "Knoflooksaus",
+      "Sambal"
+    ],
+    "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+  },
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "versions/salad-in-product-v1/1529-kalfsdoner-box.png",
+      "sha256": "98ddf040a04f7400507da57156fa51eeba505c6b558211fd69deef79fa9238b4"
+    },
+    {
+      "revision": 2,
+      "file": "versions/salad-separate-v2/1529-kalfsdoner-box.png",
+      "sha256": "06749e34edbc08a103ad79359bdd05c84c8644d7e4d5271611ec5263f6716b02"
+    }
+  ],
+  "visualInspection": "Four fully visible containers: hot paper cup with only fries and darker veal doner, separate salad tub, larger white garlic-sauce cup and smaller red sambal cup. No chicken, cheese, salad or sauce inside hot cup; no sauces on salad. Final box master photographic setup preserved.",
+  "referenceImageSha256": {
+    "1465-doner-box.png": "db8c866c09c88d470060182920086e82f587a503372d42be0af03cdd9c7eb84e"
+  }
+}

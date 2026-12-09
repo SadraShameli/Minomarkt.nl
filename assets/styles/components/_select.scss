@@ -1,0 +1,15 @@
+.mino-select {
+    @extend %form-input;
+
+    background-color: var(--color-primary-50);
+    color: var(--color-dark-500);
+    cursor: pointer;
+    font-weight: 500;
+    padding: 12px 40px 12px 14px;
+    width: 100%;
+
+    &--fit {
+        max-width: 100%;
+        width: fit-content;
+    }
+}

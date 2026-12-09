@@ -1,0 +1,41 @@
+{
+  "productId": 1700,
+  "name": "Kippenbout schotel",
+  "menuOrder": 81,
+  "outputFilename": "1700-kippenbout-schotel.png",
+  "recipeFingerprint": "678a36063cee8663700d240bc5633634b5ddbbe468dc37c6ada8ae4f30d4e57c",
+  "selectedOption": {
+    "side": "Rijst",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Owner-selected saffron rice presentation, using available Rijst option; not a default claim. Rice option is currently+1euro.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "One golden-brown cooked CHICKEN LEG QUARTER, thigh and drumstick joined, with realistic roasted skin. Not breast, wings, fried nuggets or separate drumstick-only. Keep fries, separate bread, salad and both sauces per owner.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel.",
+    "ownerRicePreparation": "Saffron rice explicitly requested for Kippenbout schotel; no fries in final image."
+  },
+  "referenceImages": [
+    "versions/1700-before-saffron-rice/1700-kippenbout-schotel.png"
+  ],
+  "prompt": "Use case: precise-object-edit. In this Minomarkt Kippenbout schotel photograph, replace ONLY ALL golden fries on the right with a generous natural mound of fluffy separate long-grain SAFFRON RICE: predominantly pale ivory grains with warm golden saffron-infused grains interspersed,delicate natural saffron colour,not bright artificial orange. Rice served directly on the same plate in the exact former fries footprint. No fries may remain. No raisins,berries,peas,carrots,herbs,butter pat,lemon or extra garnish. Preserve the single joined chicken thigh/drumstick leg quarter,loose two pieces of Turkish bread,separate salad tub,larger garlic sauce cup,smaller red sambal cup,ivory plate,warm stone background,camera,framing,lighting,colour and all shadows except food-contact shadows of new rice. Photorealistic1254square. Owner explicitly requested saffron rice for this product; no other recipe changes.",
+  "effectiveRecipeFingerprint": "dee3a028eb7cb13b89585d6dd1d6e786da05b4a2d6b416b87b3f31e1bd5503e0",
+  "file": "1700-kippenbout-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-16061030-c6b2-48bf-85a1-434005361ff9.png",
+  "sha256": "4f96e932adb2d1d1f6f7daf2371f60cca7ef2d99919d20cc45d2b029b40d4dfd",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2412992,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "versions/1700-before-saffron-rice/1700-kippenbout-schotel.png": "8cdb73b2c44d9aa23c547fecd1d4ef0ceed4b9dffdc97441f18420acf9fa97c9"
+  },
+  "visualInspection": "Joined roasted chicken leg quarter with fluffy ivory/golden saffron long-grain rice,loose bread,separate salad,larger garlic and smaller sambal cups. No fries remain. Photo setup preserved."
+}

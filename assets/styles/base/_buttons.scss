@@ -1,0 +1,263 @@
+.btn {
+    --button-padding: 12px 24px;
+
+    $block: &;
+
+    align-items: center;
+    border: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: unset;
+    color: var(--color-action-ink);
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+    height: 44px;
+    line-height: 130%;
+    margin: 0;
+    padding: var(--button-padding);
+    text-decoration: none;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    user-select: none;
+    width: fit-content;
+
+    @include media-breakpoint-up(lg) {
+        --button-padding: 24px;
+
+        font-size: 16px;
+
+        &--link {
+            --button-padding: 0;
+        }
+    }
+
+    &--modal-loading {
+        cursor: progress;
+        position: relative;
+
+        &::before,
+        &::after {
+            visibility: hidden;
+        }
+    }
+
+    &__loading-label {
+        align-items: inherit;
+        display: inline-flex;
+        gap: inherit;
+        opacity: 0;
+    }
+
+    &__loading-spinner {
+        @extend %spinner-motion;
+
+        display: grid;
+        height: 20px;
+        inset: 0;
+        margin: auto;
+        pointer-events: none;
+        position: absolute;
+        width: 20px;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    svg {
+        height: 100%;
+        width: auto;
+    }
+
+    &:is(:focus-visible) {
+        outline: var(--color-primary-500) solid var(--outline-width);
+        outline-offset: var(--outline-offset);
+    }
+
+    svg,
+    img {
+        transition: transform 0.3s ease;
+    }
+
+    &--animate-arrow {
+        &.btn--icon-before:is(:hover, :focus-visible) {
+            .btn--svg:first-child svg,
+            .btn--svg:first-child img {
+                transform: translateX(-3px);
+            }
+        }
+
+        &.btn--icon-after:is(:hover, :focus-visible) {
+            .btn--svg:last-child svg,
+            .btn--svg:last-child img {
+                transform: translateX(3px);
+            }
+        }
+    }
+
+    &--link {
+        --button-padding: 0;
+
+        background: none;
+        border-radius: 0;
+        color: var(--color-primary-900);
+        font-size: 14px;
+        font-weight: 400;
+        gap: 4px;
+        height: auto;
+
+        &:hover {
+            color: var(--color-primary-700);
+        }
+    }
+
+    &--icon-left {
+        --button-padding: 8px 24px 8px 10px;
+
+        @include media-breakpoint-up(lg) {
+            --button-padding: 4px 32px 4px 20px;
+        }
+
+        &:is(:hover, :focus-visible) {
+            svg,
+            img {
+                transform: translateX(-2px);
+            }
+        }
+    }
+
+    &--icon-right {
+        --button-padding: 8px 10px 8px 24px;
+
+        @include media-breakpoint-up(lg) {
+            --button-padding: 4px 20px 4px 32px;
+        }
+
+        &:is(:hover, :focus-visible) {
+            svg,
+            img {
+                transform: translateX(2px);
+            }
+        }
+    }
+
+    &--control {
+        --button-padding: #{$form-control-padding};
+        --color-link: var(--color-black);
+        --color-link-hover: var(--color-black);
+        --form-control-radius: var(--radius-pill);
+
+        @extend %form-input;
+
+        background: var(--color-white);
+        color: var(--color-black);
+        height: auto;
+        min-height: 52px;
+    }
+
+    &--primary {
+        --color-link: var(--color-action-ink);
+        --color-link-hover: var(--color-action-ink);
+
+        background-color: var(--color-action-bg);
+        color: var(--color-action-ink);
+
+        &-outline {
+            background: transparent;
+            border: 2px solid var(--color-action-bg);
+            color: var(--color-primary-700);
+
+            &:hover {
+                background: var(--color-action-bg);
+                color: var(--color-action-ink);
+            }
+        }
+
+        &:hover {
+            background: var(--color-action-bg-hover);
+            color: var(--color-action-ink);
+        }
+    }
+
+    &--secondary {
+        --color-link: var(--color-black);
+        --color-link-hover: var(--color-black);
+
+        background-color: var(--color-white);
+        color: var(--color-black);
+
+        &-outline {
+            --color-link: var(--color-black);
+            --color-link-hover: var(--color-black);
+
+            background: transparent;
+            border: 2px solid var(--color-primary-300);
+            color: var(--color-black);
+        }
+
+        &:hover {
+            background: var(--color-action-bg);
+            color: var(--color-action-ink);
+        }
+    }
+
+    &--transparent-black {
+        background-color: transparent;
+        color: var(--color-black);
+
+        &:hover {
+            background-color: color-mix(
+                in srgb,
+                var(--color-black) 5%,
+                transparent
+            );
+            color: var(--color-black);
+        }
+    }
+
+    &--sm {
+        --button-padding: 8px 16px;
+
+        font-size: 14px;
+        height: $touch-target-size;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 12px;
+            height: 36px;
+        }
+    }
+
+    &--lg {
+        --button-padding: 14px 32px;
+
+        font-size: 16px;
+        height: 52px;
+    }
+
+    &--icon-only {
+        --button-padding: 8px;
+
+        background: none;
+        border-radius: var(--radius-sm);
+        color: var(--color-black);
+        flex-shrink: 0;
+        height: 36px;
+        justify-content: center;
+        transition: color 0.15s ease;
+        width: auto;
+
+        @include media-breakpoint-down(lg) {
+            min-height: $touch-target-size;
+            min-width: $touch-target-size;
+        }
+
+        svg {
+            display: block;
+            height: 18px;
+            width: 18px;
+        }
+    }
+}

@@ -1,0 +1,1 @@
+export { TableMenuVariant } from './TableMenuVariant';

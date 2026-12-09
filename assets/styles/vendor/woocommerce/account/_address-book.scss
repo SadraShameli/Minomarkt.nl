@@ -1,0 +1,12 @@
+.mino-account-address {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    &__list {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        margin: 0;
+    }
+}

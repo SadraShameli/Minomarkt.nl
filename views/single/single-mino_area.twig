@@ -1,0 +1,33 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <article class="post-type-{{ post.post_type }} mino-area" id="post-{{ post.ID }}">
+        <section class="mino-breadcrumbs__wrapper">
+            {{ include('components/breadcrumbs.twig', {
+                hasContainer: true,
+                spacingTop: true,
+                spacingBottom: false,
+            }) }}
+        </section>
+
+        {{ include('blocks/shop-hero.twig', area.hero) }}
+
+        {{ include('components/area-facts.twig', {facts: area.facts}, with_context: false) }}
+
+        {% if area.products.productCards %}
+            {{ include('blocks/product-selection.twig', area.products) }}
+        {% endif %}
+
+        {{ include('blocks/split-icon.twig', area.steps) }}
+
+        {{ include('blocks/google-map.twig', area.map) }}
+
+        {% if area.nearby.areas %}
+            {{ include('blocks/service-areas.twig', area.nearby) }}
+        {% endif %}
+
+        {% if area.faq.items %}
+            {{ include('blocks/accordion.twig', area.faq) }}
+        {% endif %}
+    </article>
+{% endblock %}

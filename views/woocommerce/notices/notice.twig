@@ -1,0 +1,27 @@
+{% set entries = entries ?? notices ?? [] %}
+{% if entries|length == 0 and messages is defined %}
+    {% set entries = [] %}
+    {% for message in messages %}
+        {% set entries = entries|merge([{notice: message}]) %}
+    {% endfor %}
+{% endif %}
+
+{% set noticeType = type|default('info') %}
+{% set noticeIcon = iconName|default('info') %}
+
+{% if entries %}
+    <div {{ cs('mino-notice', 'mino-notice--' ~ noticeType) }} role="{{ noticeType == 'error' ? 'alert' : 'status' }}">
+        <span class="mino-notice__icon" aria-hidden="true">{{ fetch_svg(noticeIcon) }}</span>
+        <div class="mino-notice__body">
+            {% if entries|length > 1 or entries[0].data.id is defined %}
+                <ul class="mino-notice__list list-unstyled">
+                    {% for entry in entries %}
+                        <li class="mino-notice__item" {% if entry.data.id is defined %} data-id="{{ entry.data.id }}" {% endif %}>{{ entry.notice|raw }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="mino-notice__message">{{ entries[0].notice|raw }}</p>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

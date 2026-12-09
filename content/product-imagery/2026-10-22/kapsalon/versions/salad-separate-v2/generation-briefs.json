@@ -1,0 +1,369 @@
+[
+  {
+    "productId": 1417,
+    "name": "Kapsalon kipdöner",
+    "menuOrder": 51,
+    "outputFilename": "1417-kapsalon-doner-klein.png",
+    "recipeFingerprint": "5026bf9f2689b1e13fa46c906415302a12d3ab41c17eba32ecf3fbe734ee817e",
+    "effectiveRecipeFingerprint": "ccf6bdfa458f55fa46dbdce090155590a4b7b03a785bf95df6a50de22f7e9448",
+    "effectiveIngredients": [
+      "Kipdöner",
+      "Gouda",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat",
+      "Ui"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+      "optionSelection": {
+        "size": "Klein, explicitly selected default",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "versions/salad-in-product-v1/1417-kapsalon-doner-klein.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: current Kapsalon kipdoner image, edit target.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nRetain hot chicken doner, Belgian-style fries and melted Gouda in the small foil tray. Move all fresh salad into the separate clear container. Keep cooked chicken texture, melted Gouda and fries.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1417-kapsalon-doner-klein.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the approved Minomarkt plated-meal demo, photographic setup reference ONLY. Remove its chicken leg and loose fries completely. Input image 2: the existing production kapsalon photo, reference ONLY for authentic foil-tray form and salad ingredients, not its background, sauce or photographic style.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon kipdöner\nTarget recipe and visual interpretation: Thin shaved cooked CHICKEN DONER, pale golden chicken with roasted brown edges, over fries with melted GOUDA cheese. No veal, lamb, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Kipdöner, Gouda\nExact current Dutch description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+        "referenceImages": [
+          "../1700-kippenbout-schotel-demo.png",
+          "references/production-kipdoner.jpg"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  },
+  {
+    "productId": 1448,
+    "name": "Kapsalon kalfsdöner",
+    "menuOrder": 52,
+    "outputFilename": "1448-kapsalon-kalfsdoner-klein.png",
+    "recipeFingerprint": "d0a0799ca38b0b204f067b94d31c16f64fcd2efdf9eb866cdce1f031139e07ec",
+    "effectiveRecipeFingerprint": "4d0d0edce4f9ea88baad952b6782be7d728c8a9ca3b0c678f019232f0ff0cef3",
+    "effectiveIngredients": [
+      "Kalfsdöner",
+      "Gouda",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat",
+      "Ui"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+      "optionSelection": {
+        "size": "Klein, explicitly selected default",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "1417-kapsalon-doner-klein.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the corrected Kapsalon kipdoner CATEGORY MASTER, fixed tray shape, fries placement, separate front-left clear salad container, serving scale and photographic reference. Replace ONLY the hot main filling and cheese with the exact target recipe, keeping the tray, fries, clear salad tub, all fresh salad, layout and photographic setup unchanged.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nUse a small rectangular silver aluminium FOIL TRAY with crimped ridged sides and rolled rim. The hot tray has golden thick-cut Belgian-style fries below the target hot filling; some fries remain visible at the front. Cheese, where listed, melts naturally with small browned spots without covering all the identifiable filling. No salad in the tray.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n\nTarget product: Kapsalon kalfsdöner\nTarget recipe and visual interpretation: Thin shaved cooked VEAL DONER, darker brown veal with crisp roasted edges, over fries with melted GOUDA cheese. No chicken, lamb, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Kalfsdöner, Gouda\nExact current Dutch description: Knapperige friet belegd met malse kalfsdöner en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1448-kapsalon-kalfsdoner-klein.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kapsalon kipdoner category master, fixed photographic setup, foil-tray shape, scale, fries/salad placement and lighting reference. Replace ONLY the named filling and cheese while preserving all other layout and photographic details.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon kalfsdöner\nTarget recipe and visual interpretation: Thin shaved cooked VEAL DONER, darker brown veal with crisp roasted edges, over fries with melted GOUDA cheese. No chicken, lamb, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Kalfsdöner, Gouda\nExact current Dutch description: Knapperige friet belegd met malse kalfsdöner en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+        "referenceImages": [
+          "1417-kapsalon-doner-klein.png"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  },
+  {
+    "productId": 1460,
+    "name": "Kapsalon lamsshoarma",
+    "menuOrder": 53,
+    "outputFilename": "1460-kapsalon-lamsshoarma.png",
+    "recipeFingerprint": "123282330e923e182dfef2c2b2ef9e86396f9f76ccec71537598d244cfc16246",
+    "effectiveRecipeFingerprint": "efe6700f363d5ad477be970e1a99f3c238ea666ec73ec371b2183786305b6fce",
+    "effectiveIngredients": [
+      "Lamsshoarma",
+      "Gouda",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat",
+      "Ui"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+      "optionSelection": {
+        "size": "Klein, explicitly selected default",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "1417-kapsalon-doner-klein.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the corrected Kapsalon kipdoner CATEGORY MASTER, fixed tray shape, fries placement, separate front-left clear salad container, serving scale and photographic reference. Replace ONLY the hot main filling and cheese with the exact target recipe, keeping the tray, fries, clear salad tub, all fresh salad, layout and photographic setup unchanged.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nUse a small rectangular silver aluminium FOIL TRAY with crimped ridged sides and rolled rim. The hot tray has golden thick-cut Belgian-style fries below the target hot filling; some fries remain visible at the front. Cheese, where listed, melts naturally with small browned spots without covering all the identifiable filling. No salad in the tray.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n\nTarget product: Kapsalon lamsshoarma\nTarget recipe and visual interpretation: Cooked seasoned LAMB SHOARMA in browned thin strips over fries with melted GOUDA cheese. No chicken, veal doner, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Lamsshoarma, Gouda\nExact current Dutch description: De Nederlandse klassieker: knapperige friet, malse lamsshoarma en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1460-kapsalon-lamsshoarma.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kapsalon kipdoner category master, fixed photographic setup, foil-tray shape, scale, fries/salad placement and lighting reference. Replace ONLY the named filling and cheese while preserving all other layout and photographic details.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon lamsshoarma\nTarget recipe and visual interpretation: Cooked seasoned LAMB SHOARMA in browned thin strips over fries with melted GOUDA cheese. No chicken, veal doner, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Lamsshoarma, Gouda\nExact current Dutch description: De Nederlandse klassieker: knapperige friet, malse lamsshoarma en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+        "referenceImages": [
+          "1417-kapsalon-doner-klein.png"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  },
+  {
+    "productId": 1482,
+    "name": "Kapsalon kipfilet",
+    "menuOrder": 54,
+    "outputFilename": "1482-kapsalon-kipfilet-klein.png",
+    "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+    "effectiveRecipeFingerprint": "be0352e59cfb92743e7d0b98808b7a087e6f4f184b1aa8c8cc9f22699cd130f9",
+    "effectiveIngredients": [
+      "Kipfilet",
+      "Champignons",
+      "Maïs",
+      "Olijven",
+      "Paprika",
+      "Ui",
+      "Cheddar",
+      "Mozzarella",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+      "optionSelection": {
+        "size": "Klein, explicitly selected default",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "1417-kapsalon-doner-klein.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the corrected Kapsalon kipdoner CATEGORY MASTER, fixed tray shape, fries placement, separate front-left clear salad container, serving scale and photographic reference. Replace ONLY the hot main filling and cheese with the exact target recipe, keeping the tray, fries, clear salad tub, all fresh salad, layout and photographic setup unchanged.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nUse a small rectangular silver aluminium FOIL TRAY with crimped ridged sides and rolled rim. The hot tray has golden thick-cut Belgian-style fries below the target hot filling; some fries remain visible at the front. Cheese, where listed, melts naturally with small browned spots without covering all the identifiable filling. No salad in the tray.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n\nTarget product: Kapsalon kipfilet\nTarget recipe and visual interpretation: Cooked CHICKEN BREAST in bite-size golden pieces, sliced baked mushrooms, onion, red and green bell pepper, yellow corn kernels and black olives over fries. Melted CHEDDAR CHEESE and MOZZARELLA. Keep every listed vegetable recognisable. No doner, lamb, falafel, Gouda, bacon, salami, pepperoni or other meat.\nExact current Dutch ingredients: Kipfilet, Champignons, Maïs, Olijven, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kipfilet, champignons, ui, paprika, maïs, olijven, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1482-kapsalon-kipfilet-klein.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kapsalon kipdoner category master, fixed photographic setup, foil-tray shape, scale, fries/salad placement and lighting reference. Replace ONLY the named filling and cheese while preserving all other layout and photographic details.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon kipfilet\nTarget recipe and visual interpretation: Cooked CHICKEN BREAST in bite-size golden pieces, sliced baked mushrooms, onion, red and green bell pepper, yellow corn kernels and black olives over fries. Melted CHEDDAR CHEESE and MOZZARELLA. Keep every listed vegetable recognisable. No doner, lamb, falafel, Gouda, bacon, salami, pepperoni or other meat.\nExact current Dutch ingredients: Kipfilet, Champignons, Maïs, Olijven, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kipfilet, champignons, ui, paprika, maïs, olijven, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+        "referenceImages": [
+          "1417-kapsalon-doner-klein.png"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  },
+  {
+    "productId": 1568,
+    "name": "Kapsalon pizza topping",
+    "menuOrder": 55,
+    "outputFilename": "1568-kapsalon-pizza-topping.png",
+    "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+    "effectiveRecipeFingerprint": "03512eb24ea5eeaa7473e3f462a66d27a381af3e49359476adf778aed6fa0d5f",
+    "effectiveIngredients": [
+      "Kalfsbacon",
+      "Kalkoenham",
+      "Pepperoni",
+      "Salami",
+      "Paprika",
+      "Ui",
+      "Cheddar",
+      "Mozzarella",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+      "optionSelection": {
+        "size": "Klein, explicitly selected default",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "1417-kapsalon-doner-klein.png",
+      "../classic-pizzas/1532-pizza-dubbele-salami.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the corrected Kapsalon kipdoner CATEGORY MASTER, fixed tray shape, fries placement, separate front-left clear salad container, serving scale and photographic reference. Replace ONLY the hot main filling and cheese with the exact target recipe, keeping the tray, fries, clear salad tub, all fresh salad, layout and photographic setup unchanged.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nUse a small rectangular silver aluminium FOIL TRAY with crimped ridged sides and rolled rim. The hot tray has golden thick-cut Belgian-style fries below the target hot filling; some fries remain visible at the front. Cheese, where listed, melts naturally with small browned spots without covering all the identifiable filling. No salad in the tray.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n\nTarget product: Kapsalon pizza topping\nTarget recipe and visual interpretation: Four distinct cooked meat preparations over fries: small VEAL BACON pieces, small TURKEY HAM pieces, small opaque ROUND PEPPERONI sausage slices, and large flat HALF-CIRCLE SALAMI slices with one straight cut edge and one curved edge, approximately twice the width of the small pepperoni rounds. Use the salami reference only for shape, size and texture. Pepperoni has a dense red-orange sausage interior flecked with fat, never hollow rings, vegetable seed chambers or pepper slices. Add baked onion and red and green bell pepper, melted CHEDDAR CHEESE and MOZZARELLA. No pork bacon or ham, chicken, veal doner, lamb, Gouda, falafel, olives, mushrooms, corn or mince.\nExact current Dutch ingredients: Kalfsbacon, Kalkoenham, Pepperoni, Salami, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kalfsbacon, kalkoenham, pepperoni, salami, ui, paprika, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.\nInput image 2 is ONLY the approved salami shape/size/texture reference. Do not copy pizza, toppings or its layout.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1568-kapsalon-pizza-topping.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kapsalon kipdoner category master, fixed photographic setup, foil-tray shape, scale, fries/salad placement and lighting reference. Replace ONLY the named filling and cheese while preserving all other layout and photographic details.\nInput image 2: approved salami reference ONLY for large half-circle salami shape, size and texture; no pizza or photographic layout from this reference.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon pizza topping\nTarget recipe and visual interpretation: Four distinct cooked meat preparations over fries: small VEAL BACON pieces, small TURKEY HAM pieces, small opaque ROUND PEPPERONI sausage slices, and large flat HALF-CIRCLE SALAMI slices with one straight cut edge and one curved edge, approximately twice the width of the small pepperoni rounds. Use the salami reference only for shape, size and texture. Pepperoni has a dense red-orange sausage interior flecked with fat, never hollow rings, vegetable seed chambers or pepper slices. Add baked onion and red and green bell pepper, melted CHEDDAR CHEESE and MOZZARELLA. No pork bacon or ham, chicken, veal doner, lamb, Gouda, falafel, olives, mushrooms, corn or mince.\nExact current Dutch ingredients: Kalfsbacon, Kalkoenham, Pepperoni, Salami, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kalfsbacon, kalkoenham, pepperoni, salami, ui, paprika, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+        "referenceImages": [
+          "1417-kapsalon-doner-klein.png",
+          "../classic-pizzas/1532-pizza-dubbele-salami.png"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  },
+  {
+    "productId": 1424,
+    "name": "Kapsalon falafel",
+    "menuOrder": 56,
+    "outputFilename": "1424-kapsalon-falafel.png",
+    "recipeFingerprint": "5cfb36123df0c976ea774548d8c24848a325c4fc74d0ddd3e74e3553a01ef7da",
+    "effectiveRecipeFingerprint": "5f7bd1124d5f28eb1a2caf06d6729980ed72fbf105852e8d45b3525fc21237b4",
+    "effectiveIngredients": [
+      "Falafel",
+      "Gouda",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat",
+      "Ui"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+      "optionSelection": {
+        "size": "Klein, explicitly selected default",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "1417-kapsalon-doner-klein.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the corrected Kapsalon kipdoner CATEGORY MASTER, fixed tray shape, fries placement, separate front-left clear salad container, serving scale and photographic reference. Replace ONLY the hot main filling and cheese with the exact target recipe, keeping the tray, fries, clear salad tub, all fresh salad, layout and photographic setup unchanged.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nUse a small rectangular silver aluminium FOIL TRAY with crimped ridged sides and rolled rim. The hot tray has golden thick-cut Belgian-style fries below the target hot filling; some fries remain visible at the front. Cheese, where listed, melts naturally with small browned spots without covering all the identifiable filling. No salad in the tray.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n\nTarget product: Kapsalon falafel\nTarget recipe and visual interpretation: Golden-brown crisp FALAFEL balls or small patties over fries, with melted GOUDA cheese. Falafel is clearly plant-based chickpea falafel with a coarse crisp surface. No meat of any kind, doner, chicken, lamb, bacon, ham, salami, pepperoni, cheddar or mozzarella.\nExact current Dutch ingredients: Falafel, Gouda\nExact current Dutch description: Kapsalon met krokante falafel op een bedje van friet, afgemaakt met gesmolten Goudse kaas, een verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1424-kapsalon-falafel.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kapsalon kipdoner category master, fixed photographic setup, foil-tray shape, scale, fries/salad placement and lighting reference. Replace ONLY the named filling and cheese while preserving all other layout and photographic details.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon falafel\nTarget recipe and visual interpretation: Golden-brown crisp FALAFEL balls or small patties over fries, with melted GOUDA cheese. Falafel is clearly plant-based chickpea falafel with a coarse crisp surface. No meat of any kind, doner, chicken, lamb, bacon, ham, salami, pepperoni, cheddar or mozzarella.\nExact current Dutch ingredients: Falafel, Gouda\nExact current Dutch description: Kapsalon met krokante falafel op een bedje van friet, afgemaakt met gesmolten Goudse kaas, een verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+        "referenceImages": [
+          "1417-kapsalon-doner-klein.png"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  },
+  {
+    "productId": 1465,
+    "name": "Kipdöner box",
+    "menuOrder": 57,
+    "outputFilename": "1465-doner-box.png",
+    "recipeFingerprint": "6fc9be62f964cf68ce34fff670bdeb74f6d7909826e6a0b81ab81256cc95f351",
+    "effectiveRecipeFingerprint": "7726cbf841de231bc20b4d508e8e898fd425082c06e18f707dc2da106d746523",
+    "effectiveIngredients": [
+      "Kipdöner",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat",
+      "Ui"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Plain open white paperboard doner cup, based on current production box presentation",
+      "optionSelection": {
+        "size": "Single box, no size option",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "versions/salad-separated-v2-draft/1465-doner-box-with-salad-remnant.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt Kipdoner box photo. Remove ONLY the small red TOMATO CHUNK and pale RAW ONION STRIPS accidentally remaining INSIDE THE HOT WHITE PAPER CUP, near the upper-right-middle of the chicken meat. Replace those tiny salad remnants inside the cup with naturally matching cooked shaved chicken doner meat. The hot cup must contain ONLY golden thick-cut fries and cooked chicken doner, NO tomato, onion, cucumber, lettuce, cheese or sauce. Preserve ALL the chicken meat, fries, food quantity, cup design, cup flaps and placement, and the complete separate clear salad container at front-left. The salad container must retain ALL of its lettuce, cucumber, red tomato and raw onion unchanged. Do not remove salad from that separate tub. Preserve the exact ivory plate, warm off-white stone background, frame, angle, lighting, colour, shadows, texture and 1254 x 1254 canvas. Only remove the two salad remnants inside the cup. No additional changes, props, text, logo or watermark.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1465-doner-box.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the approved Minomarkt plated-meal demo, photographic setup reference ONLY. Remove its chicken leg and loose fries completely. Input image 2: the existing production doner-box photo, reference ONLY for the paper cup shape and open flaps. Do not copy its dark background, packaging graphics, sauces, herbs or vegetable props.\nShow ONE compact authentic doner takeaway BOX in the form of an open tall plain WHITE paperboard food cup with folded open flaps, resting centred on the same ivory ceramic plate. The complete cup and plate stay in frame with comfortable room. The unbranded cup is the actual serving container, not a decorative prop. Use the category style and warm soft lighting. The cup contains golden thick-cut Belgian-style FRIES and the specified cooked doner meat, with a modest layer of fresh shredded green lettuce, cucumber, red tomato and thin onion. Arrange the top so both fries and meat remain visible alongside the small salad; do not heap it unnaturally tall or scatter food outside the cup. NO cheese in either doner box.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kipdöner box\nTarget recipe and visual interpretation: Thin shaved cooked CHICKEN DONER, pale golden chicken with roasted brown edges, with fries and the modest fresh salad in an open white paper cup. No cheese, veal, lamb, chicken breast cubes, falafel or other meat.\nExact current Dutch ingredients: Kipdöner\nExact current Dutch description: Praktische kipdöner-box met op de spit gegrilde kipdöner, knapperige friet en verse salade. Ideaal als je iets stevigs wilt mee te nemen.\nServing size: Single box, no size option.",
+        "referenceImages": [
+          "../1700-kippenbout-schotel-demo.png",
+          "references/production-doner-box.jpg"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup.",
+    "generationAttempts": [
+      {
+        "attempt": 1,
+        "file": "versions/salad-separated-v2-draft/1465-doner-box-with-salad-remnant.png",
+        "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the current Kipdoner box image, edit target.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nMove the complete existing salad from the paper cup into the separate front-left clear tub. Keep the main box a tall plain WHITE open paperboard food cup with its existing folded flaps. Shift the whole cup slightly right as needed to fit the salad tub. Inside the cup retain golden thick-cut Belgian-style FRIES and roasted thin shaved CHICKEN DONER only, visibly pale golden chicken with brown roasted edges. Arrange fries and meat naturally where the salad was removed. Preserve the chicken preparation, portion scale, container design, fry type and food texture. Do NOT add any cheese to the box. No veal, lamb, chicken breast cubes, bread, sauce, garlic drizzle, sambal, dressing, sesame, decorative herbs, lemon or unlisted ingredient. No salad garnish in the cup. No printed packaging, cutlery, hands, text, logos, labels or watermark. Change only the required separation and placement of the salad and the natural resulting food/container shadows.\n",
+        "referenceImages": [
+          "versions/salad-in-product-v1/1465-doner-box.png"
+        ],
+        "rejectedReason": "A tomato chunk and raw onion remained inside the hot paper cup."
+      }
+    ]
+  },
+  {
+    "productId": 1529,
+    "name": "Kalfsdöner box",
+    "menuOrder": 58,
+    "outputFilename": "1529-kalfsdoner-box.png",
+    "recipeFingerprint": "8e42301a4e129e0780f6c65191f9dedebc385ee9beecc8ac1712d42efbbf9780",
+    "effectiveRecipeFingerprint": "7069250f364ec12ed269b9a32b3b856f6a7501c9360b6baf4410203ec88eab2e",
+    "effectiveIngredients": [
+      "Kalfsdöner",
+      "Friet",
+      "Sla",
+      "Komkommer",
+      "Tomaat",
+      "Ui"
+    ],
+    "presentationInterpretation": {
+      "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+      "container": "Plain open white paperboard doner cup, based on current production box presentation",
+      "optionSelection": {
+        "size": "Single box, no size option",
+        "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+        "extras": "None"
+      },
+      "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+    },
+    "referenceImages": [
+      "1465-doner-box.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: corrected Kipdoner box CATEGORY MASTER. Preserve the exact plain white paper cup shape and placement, fries, separate clear salad container at front-left, salad contents, scale and photographic setup. Change ONLY the hot chicken doner meat to cooked VEAL DONER: darker brown thin shaved slices with roasted edges. The cup contains only veal doner and fries. No chicken, cheese or fresh salad in the cup.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/salad-in-product-v1/1529-kalfsdoner-box.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kipdoner box category master, fixed cup shape, scale, fries/salad placement and photographic reference. Replace ONLY chicken doner with the named veal doner meat; keep all other food, container and photographic details consistent.\nShow ONE compact authentic doner takeaway BOX in the form of an open tall plain WHITE paperboard food cup with folded open flaps, resting centred on the same ivory ceramic plate. The complete cup and plate stay in frame with comfortable room. The unbranded cup is the actual serving container, not a decorative prop. Use the category style and warm soft lighting. The cup contains golden thick-cut Belgian-style FRIES and the specified cooked doner meat, with a modest layer of fresh shredded green lettuce, cucumber, red tomato and thin onion. Arrange the top so both fries and meat remain visible alongside the small salad; do not heap it unnaturally tall or scatter food outside the cup. NO cheese in either doner box.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kalfsdöner box\nTarget recipe and visual interpretation: Thin shaved cooked VEAL DONER, darker brown veal with crisp roasted edges, with fries and the modest fresh salad in an open white paper cup. No cheese, chicken, lamb, chicken breast cubes, falafel or other meat.\nExact current Dutch ingredients: Kalfsdöner\nExact current Dutch description: Praktische box gevuld met malse kalfsdöner, knapperige friet en verse salade. Een complete maaltijd voor onderweg.\nServing size: Single box, no size option.",
+        "referenceImages": [
+          "1465-doner-box.png"
+        ]
+      }
+    ],
+    "revision": 2,
+    "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup."
+  }
+]

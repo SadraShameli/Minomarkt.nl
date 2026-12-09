@@ -1,0 +1,29 @@
+{% set card %}
+    <div class="mino-ordering-facts__card">
+        {% if fields.title %}
+            <h2 class="mino-ordering-facts__title">{{ fields.title|e }}</h2>
+        {% endif %}
+        <dl class="mino-ordering-facts__list">
+            {% for fact in facts %}
+                <div class="mino-ordering-facts__item">
+                    <dt class="mino-ordering-facts__label">{{ fact.label|e }}</dt>
+                    <dd class="mino-ordering-facts__value">{{ fact.value|e }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </div>
+{% endset %}
+
+<section {{ cs('mino-ordering-facts', block_layout(blockLayout)) }}>
+    {% if contained %}
+        <div class="container">
+            <div class="row">
+                <div {{ cs('col-12', 'col-lg-8') }}>
+                    {{ card }}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {{ card }}
+    {% endif %}
+</section>

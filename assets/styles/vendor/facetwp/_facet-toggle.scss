@@ -1,0 +1,34 @@
+.facetwp-toggle:not(.facetwp-hidden) {
+    align-items: center;
+    color: var(--color-primary-700);
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 6px;
+    line-height: 160%;
+    min-height: var(--facetwp-option-min-height, 24px);
+    padding-inline: var(--facetwp-option-inset, 0);
+    position: relative;
+    text-decoration: none;
+    width: fit-content;
+
+    &::after {
+        background-color: var(--color-primary-700);
+        content: '';
+        display: block;
+        height: 14px;
+        mask: root-asset('icons/facet/facet-toggle.svg') center / contain
+            no-repeat;
+        width: 14px;
+    }
+}
+
+.facetwp-type-checkboxes {
+    .facetwp-toggle:last-child {
+        &:not(.facetwp-hidden) {
+            &::after {
+                transform: rotate(180deg);
+            }
+        }
+    }
+}

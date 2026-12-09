@@ -1,0 +1,56 @@
+.mino-wishlist-toggle {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--color-primary-500);
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: center;
+    padding: 0;
+    transition: color 0.15s ease;
+
+    @include media-breakpoint-down(lg) {
+        min-height: $touch-target-size;
+        min-width: $touch-target-size;
+    }
+
+    &__icon {
+        align-items: center;
+        display: inline-flex;
+        justify-content: center;
+    }
+
+    &__icon--fill {
+        display: none;
+    }
+
+    &[aria-pressed='true'] &__icon--outline {
+        display: none;
+    }
+
+    &[aria-pressed='true'] &__icon--fill {
+        display: inline-flex;
+    }
+
+    svg {
+        height: 18px;
+        width: 18px;
+    }
+
+    &:is(:hover, :focus-visible) {
+        color: var(--color-primary-700);
+    }
+
+    &--sm {
+        svg {
+            height: 16px;
+            width: 16px;
+        }
+    }
+
+    &--white {
+        background: var(--color-white);
+        border-radius: var(--radius-pill);
+        padding: 4px;
+    }
+}

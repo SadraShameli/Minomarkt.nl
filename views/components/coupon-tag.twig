@@ -1,0 +1,5 @@
+<li class="mino-coupon__tag">
+    <span class="mino-coupon__tag-code">{{ coupon.label }}</span>
+    <span class="mino-coupon__tag-discount">{{ coupon.discountHtml|raw }}</span>
+    <button type="button" class="mino-coupon__tag-remove" data-mino-coupon-remove="{{ coupon.code }}" aria-label="{{ __('Verwijder %s', 'minomarkt')|format(coupon.label) }}">&times;</button>
+</li>

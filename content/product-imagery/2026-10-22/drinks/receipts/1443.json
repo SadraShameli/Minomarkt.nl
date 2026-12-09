@@ -1,0 +1,30 @@
+{
+  "productId": 1443,
+  "name": "Ayran Çiftlik",
+  "menuOrder": 109,
+  "outputFilename": "1443-ayran-ciftlik.png",
+  "recipeFingerprint": "2bb90138c199566aebd229f5682ebcdfce75f8d11d56f0f563885ded8b149555",
+  "referenceImages": [
+    "source-images/1443-ayran-ciftlik.jpg",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "sourceIdentityImage": "source-images/1443-ayran-ciftlik.jpg",
+  "sourceIdentitySha256": "3c8bfb12aaacf052469a9d2d1f75eb985dd24f7506b05c10622d98b5382267ce",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/Ayran-Ciftlik.jpg",
+  "packagingIdentity": "White plastic ÇİFTLİK AYRAN cup with sealed foil lid, actual purple/red label and cartoon turbaned figure, printed 0.25 LITRE. Retain the existing cup artwork exactly, not a bottle or glass.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Ayran Çiftlik\nPackaging identity: White plastic ÇİFTLİK AYRAN cup with sealed foil lid, actual purple/red label and cartoon turbaned figure, printed 0.25 LITRE. Retain the existing cup artwork exactly, not a bottle or glass.\nCurrent Dutch description, retained as source metadata: Ayran van het merk Çiftlik: een romige Turkse yoghurtdrank, licht gezouten. De perfecte begeleider bij pittige gerechten.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "generationMethod": "built-in image_gen",
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "file": "1443-ayran-ciftlik.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "80f73748c51901a42f804930ebd46bd7446c51bc44d75af1fef0e39bc782fc60",
+  "fileSizeBytes": 1988203,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-2969fb8d-9adf-49c1-b82b-57db1b05a976.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+  "referenceImageSha256": {
+    "source-images/1443-ayran-ciftlik.jpg": "3c8bfb12aaacf052469a9d2d1f75eb985dd24f7506b05c10622d98b5382267ce",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  }
+}

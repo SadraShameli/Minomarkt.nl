@@ -1,0 +1,135 @@
+[
+  {
+    "productId": 1518,
+    "name": "Turkse pizza",
+    "menuOrder": 45,
+    "outputFilename": "1518-turkse-pizza.png",
+    "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "selectedOption": "Geen saus; no paid extras",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza\nTarget recipe and visual interpretation: Classic lahmacun: a thin, evenly spread cooked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. The mince and finely chopped vegetables form the characteristic reddish-brown lahmacun surface, with little bread showing through, not isolated large Italian-pizza toppings. No mozzarella or other cheese, doner, falafel, chicken, olives, mushrooms, corn, raw tomato slices or additional green herbs.\nExact current Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving."
+  },
+  {
+    "productId": 1411,
+    "name": "Turkse pizza kalfsdöner",
+    "menuOrder": 46,
+    "outputFilename": "1411-turkse-pizza-kalfsdoner.png",
+    "recipeFingerprint": "c6f8b14850cb1e969d2479389484fac0d999a48664511a9d6e8922bae854472c",
+    "effectiveRecipeFingerprint": "964a9a8eb40f633a474f534e19168b718badaf0c8d01be1d33aff70fc05e3c19",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Kalfsdöner"
+    ],
+    "recipeInterpretation": {
+      "authority": "user-confirmed",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "selectedOption": "Geen saus; no paid extras",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza kalfsdöner\nTarget recipe and visual interpretation: User-confirmed common lahmacun base: a thin, evenly spread baked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. Preserve this fine reddish-brown minced topping under the named extra meat. The mince-and-vegetable layer remains visibly distinct from the added meat strips, on very thin flatbread. Add roasted VEAL DONER shavings, light brown with browned edges, evenly across the thin minced-beef lahmacun base. This is veal doner in addition to the finely minced BEEF in the common base. No chicken, lamb shoarma, salami, bacon or other meat. No mozzarella or other cheese, falafel, olives, mushrooms, corn, salad, raw tomato slices, extra vegetables or additional garnish.\nExact current product-specific Dutch ingredients: Kalfsdöner\nUser-confirmed shared-base Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nRecipe authority: the user explicitly confirmed that this product uses the same minced-beef lahmacun base as plain Turkse pizza, with its named additional meat."
+  },
+  {
+    "productId": 1528,
+    "name": "Turkse pizza kipdöner",
+    "menuOrder": 47,
+    "outputFilename": "1528-turkse-pizza-doner.png",
+    "recipeFingerprint": "ca121c8475c4924507d26c015fef482f0cd2edf7f40b91bc09401a623c94c9fa",
+    "effectiveRecipeFingerprint": "c981266ccf7c2bb72596e136b4ec67894ce8b7c7c7dcbb518efdd7cd3cbce1df",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Kipdöner"
+    ],
+    "recipeInterpretation": {
+      "authority": "user-confirmed",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "selectedOption": "Geen saus; no paid extras",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza kipdöner\nTarget recipe and visual interpretation: User-confirmed common lahmacun base: a thin, evenly spread baked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. Preserve this fine reddish-brown minced topping under the named extra meat. The mince-and-vegetable layer remains visibly distinct from the added meat strips, on very thin flatbread. Add roasted CHICKEN DONER strips, pale golden chicken with browned roasted edges, evenly across the thin minced-beef lahmacun base. This is chicken doner in addition to the finely minced BEEF in the common base. No veal doner, lamb shoarma, salami, bacon or other meat. No mozzarella or other cheese, falafel, olives, mushrooms, corn, salad, raw tomato slices, extra vegetables or additional garnish.\nExact current product-specific Dutch ingredients: Kipdöner\nUser-confirmed shared-base Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza belegd met op de spit gegrilde kipdöner en kruiden. Een rijke variant van de lahmacun.\nRecipe authority: the user explicitly confirmed that this product uses the same minced-beef lahmacun base as plain Turkse pizza, with its named additional meat."
+  },
+  {
+    "productId": 1392,
+    "name": "Turkse pizza döner mix",
+    "menuOrder": 48,
+    "outputFilename": "1392-turkse-pizza-doner-mix.png",
+    "recipeFingerprint": "c3456d47490122bf0a1fc78a973322cca07a4c91264518ce4edbb17ea80f36e6",
+    "effectiveRecipeFingerprint": "a2ee95df3011f15976757420621b1c8090cea5f376e910ca8bdd847714ab6bec",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Kalfsdöner",
+      "Kipdöner"
+    ],
+    "recipeInterpretation": {
+      "authority": "user-confirmed",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "selectedOption": "Geen saus; no paid extras",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza döner mix\nTarget recipe and visual interpretation: User-confirmed common lahmacun base: a thin, evenly spread baked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. Preserve this fine reddish-brown minced topping under the named extra meat. The mince-and-vegetable layer remains visibly distinct from the added meat strips, on very thin flatbread. Add BOTH roasted VEAL DONER shavings, light brown with browned edges, AND roasted CHICKEN DONER strips, pale golden chicken with browned edges, visibly distinct and evenly mixed across the thin minced-beef lahmacun base. These two doner meats are in addition to the finely minced BEEF in the common base. No lamb shoarma, salami, bacon or other meat. No mozzarella or other cheese, falafel, olives, mushrooms, corn, salad, raw tomato slices, extra vegetables or additional garnish.\nExact current product-specific Dutch ingredients: Kalfsdöner, Kipdöner\nUser-confirmed shared-base Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Kipdöner & kalfsdöner\nRecipe authority: the user explicitly confirmed that this product uses the same minced-beef lahmacun base as plain Turkse pizza, with its named additional meat."
+  },
+  {
+    "productId": 1498,
+    "name": "Turkse pizza lamsshoarma",
+    "menuOrder": 49,
+    "outputFilename": "1498-turkse-pizza-lamsshoarma.png",
+    "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a",
+    "effectiveRecipeFingerprint": "7345916a44ab18faeb6740bf038d358b4d1f6c4c8c591fdab305500ed499a859",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Lamsshoarma"
+    ],
+    "recipeInterpretation": {
+      "authority": "user-confirmed",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "selectedOption": "Geen saus; no paid extras",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza lamsshoarma\nTarget recipe and visual interpretation: User-confirmed common lahmacun base: a thin, evenly spread baked topping of finely seasoned BEEF MINCE mixed with TOMATO SAUCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks. Preserve this fine reddish-brown minced topping under the named extra meat. The mince-and-vegetable layer remains visibly distinct from the added meat strips, on very thin flatbread. Add cooked seasoned LAMB SHOARMA strips, browned thin lamb meat strips with some natural roasted edges, evenly across the thin minced-beef lahmacun base. The lamb shoarma is in addition to the finely minced BEEF in the common base. No chicken, veal doner, salami, bacon or other meat. No mozzarella or other cheese, falafel, olives, mushrooms, corn, salad, raw tomato slices, extra vegetables or additional garnish.\nExact current product-specific Dutch ingredients: Lamsshoarma\nUser-confirmed shared-base Dutch ingredients: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza royaal belegd met malse lamsshoarma, ui en kruiden. Een hartige variant op de klassieke lahmacun.\nRecipe authority: the user explicitly confirmed that this product uses the same minced-beef lahmacun base as plain Turkse pizza, with its named additional meat."
+  },
+  {
+    "productId": 1396,
+    "name": "Turkse pizza vega falafel",
+    "menuOrder": 51,
+    "outputFilename": "1396-turkse-pizza-vega-falafel.png",
+    "recipeFingerprint": "4a6358e1bfa5504b42b737978b1b37e10682b5c00ea6487980d95c8949b6ef86",
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "selectedOption": "Geen saus; no paid extras",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one Turkish pizza.\nInput image 1: the approved Minomarkt pizza photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the Italian pizza with one large OPEN, very THIN round TURKISH FLATBREAD (lahmacun style), lying flat on the same plate. The entire thin flatbread and its narrow crisp lightly blistered edge must be visible. Keep the same perceived serving diameter and placement as the original pizza, with the plate rim visible. This is thin flexible Turkish flatbread, not a thick Italian crust, naan, pita pocket, calzone or rolled wrap. The food and its natural contact shadow may change; preserve the photographic setup.\nFollow ONLY the target current recipe below. Remove every original topping that is absent from that recipe. All meat is cooked. No optional sauces or paid extras: the current option set offers Geen saus, and neither sauce option is a selected default. Do not add garlic sauce, sambal, optional cheese or extra meat. No salad, lemon, parsley garnish unless explicitly listed in the target recipe, no sauce bowls, props, cutlery, hands, packaging, labels, text, logos or watermarks. Natural appetizing baked food photography, no illustration or CGI.\nKeep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza vega falafel\nTarget recipe and visual interpretation: Vegetarian Turkish flatbread topped with small cooked golden-brown FALAFEL pieces, including a few halves revealing their chickpea interior; baked sliced MUSHROOMS, thin ONION slices, red and green BELL PEPPER, yellow SWEETCORN, black OLIVES and melted MOZZARELLA. No tomato sauce is listed for this product, so do not invent a red sauce base. No beef mince, meat, aubergine, spinach, basil, parsley, fresh tomato, garlic sauce, sambal or additional cheese.\nExact current Dutch ingredients: Champignons, Falafel, Maïs, Olijven, Paprika, Ui, Mozzarella\nExact current Dutch description: Falafel, champignons, ui, paprika, maïs, olijven en mozzarella."
+  }
+]

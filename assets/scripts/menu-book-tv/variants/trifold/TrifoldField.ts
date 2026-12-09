@@ -1,0 +1,32 @@
+export enum TrifoldList {
+    FlapCategories = 'trifold_flap_categories',
+    LeftCategories = 'trifold_left_categories',
+    MiddleCategories = 'trifold_middle_categories',
+    MiddlePanelProducts = 'trifold_middle_panel_products',
+    RightCategories = 'trifold_right_categories',
+    RightBoxProducts = 'trifold_right_box_products',
+}
+
+export enum TrifoldText {
+    FlapEyebrow = 'trifold_flap_eyebrow',
+    FlapTitle = 'trifold_flap_title',
+    OrderTitle = 'trifold_order_title',
+    AddressNote = 'trifold_address_note',
+    QrLabel = 'trifold_qr_label',
+    QrTitle = 'trifold_qr_title',
+    QrRating = 'trifold_qr_rating',
+    QrNote = 'trifold_qr_note',
+    CoverTitle = 'trifold_cover_title',
+    CoverAccent = 'trifold_cover_accent',
+    CoverIntro = 'trifold_cover_intro',
+    CoverTagline = 'trifold_cover_tagline',
+    LeftEyebrow = 'trifold_left_eyebrow',
+    LeftTitle = 'trifold_left_title',
+    LeftNote = 'trifold_left_note',
+    MiddleEyebrow = 'trifold_middle_eyebrow',
+    MiddleTitle = 'trifold_middle_title',
+    MiddlePanelTitle = 'trifold_middle_panel_title',
+    RightEyebrow = 'trifold_right_eyebrow',
+    RightTitle = 'trifold_right_title',
+    RightBoxTitle = 'trifold_right_box_title',
+}

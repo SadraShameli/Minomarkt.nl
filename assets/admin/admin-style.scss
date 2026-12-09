@@ -1,0 +1,8 @@
+@use '~/styles/abstracts/variables' as variables;
+
+@import '~/styles/abstracts/colors';
+@import 'bootstrap/scss/mixins/breakpoints';
+
+$grid-breakpoints: variables.$grid-breakpoints;
+
+@import 'print-console/print-console';

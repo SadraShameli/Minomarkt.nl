@@ -1,0 +1,24 @@
+body {
+    --font-family-heading: #{$font-general-sans};
+    --font-family-body: #{$font-general-sans};
+    --color-heading: var(--color-primary-950);
+    --color-body: var(--color-black);
+    --color-link: var(--color-primary-700);
+    --color-link-hover: var(--color-primary-800);
+    --outline-width: 2px;
+    --outline-offset: 2px;
+
+    @include mino-color-properties;
+}
+
+@each $key, $value in $mino-colors {
+    .c-#{$key} {
+        color: var(--color-#{$key});
+    }
+}
+
+@each $key, $value in $mino-colors {
+    .bg-#{$key} {
+        background-color: var(--color-#{$key});
+    }
+}

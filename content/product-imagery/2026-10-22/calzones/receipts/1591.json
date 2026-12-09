@@ -1,0 +1,30 @@
+{
+  "productId": 1591,
+  "name": "Calzone Full of Beef",
+  "file": "1591-calzone-full-of-beef.png",
+  "recipeFingerprint": "f3af36cc7182dfc526c8b53d2720d6e3670522e4d909e5c78af99ebef0f643c7",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "8e520837227736909cd82c11d2140e0358656f8cd3959852517a293ee35a0a44",
+  "fileSizeBytes": 2532094,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-d35304e3-6baf-4840-b87e-9bbea4459ae4.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "White sesame seeds, black sesame seeds and modest chopped green parsley visibly added on the upper crust only. Original filling, cut-end positioning, golden crust, plate, background, lighting and framing retained.",
+  "revision": 2,
+  "userImageToppingOverride": [
+    "Wit sesamzaad",
+    "Zwart sesamzaad",
+    "Peterselie"
+  ],
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "revisions/1591-calzone-full-of-beef-v1-before-sesame-parsley.png",
+      "sha256": "3930b2e2099c318745c4b83c4d4f3e799d1b3b5a491a1d6467880be158c1b88d",
+      "fileSizeBytes": 2618194,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-9429f6be-58fa-4dee-8be3-5ed3a44cbdff.png",
+      "byteIdenticalToPreviousCanonical": true
+    }
+  ],
+  "revisedAtUtc": "2026-10-22T16:00:41.952712+00:00"
+}

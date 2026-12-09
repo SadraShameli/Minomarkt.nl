@@ -1,0 +1,23 @@
+.mino-photo-gallery {
+    &__intro {
+        margin-bottom: 24px;
+    }
+
+    &__title {
+        @extend %overview-title;
+    }
+
+    &__description {
+        line-height: 1.6;
+        margin: 12px 0 0;
+    }
+
+    &__image {
+        aspect-ratio: 4/3;
+        border-radius: var(--radius-xl);
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+    }
+}

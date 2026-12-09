@@ -1,0 +1,22 @@
+.block-spacing {
+    &--top,
+    &--bottom {
+        --block-spacing: 48px;
+
+        @include media-breakpoint-up(lg) {
+            --block-spacing: 96px;
+        }
+    }
+
+    &--top {
+        padding-top: var(--block-spacing);
+    }
+
+    &--bottom {
+        padding-bottom: var(--block-spacing);
+    }
+
+    &--compact {
+        --block-spacing: 24px;
+    }
+}

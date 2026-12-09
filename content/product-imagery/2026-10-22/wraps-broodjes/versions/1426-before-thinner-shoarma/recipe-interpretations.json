@@ -1,0 +1,22 @@
+{
+  "rawSnapshot": "production-snapshot.json",
+  "rawSnapshotSha256": "eac55dd2920da32263fbe4ed8579f5079d4d54071e05792892b31a8be888a7ec",
+  "fetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "breadSelection": "Explicit Wrap default for five products; Wrap in name/description for Adana",
+  "sauceSelection": "Available Geen saus option, no selected sauce defaults",
+  "genericSaladInterpretation": {
+    "productionDescriptionsUseGenericSalad": true,
+    "productionEnumeratesComponents": false,
+    "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+    "components": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "servedInsideWrap": true
+  },
+  "adanaVisualInterpretation": "Cooked spicy grilled minced-kebab log; exact meat blend is unspecified and no blend is claimed",
+  "productionMutated": false
+}

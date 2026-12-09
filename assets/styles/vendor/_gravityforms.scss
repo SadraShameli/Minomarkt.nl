@@ -1,0 +1,575 @@
+:is(.gform_wrapper, .gform_confirmation_wrapper) {
+    font-size: $input-font-size;
+
+    .gform_required_legend {
+        display: none;
+    }
+
+    .gform_fields {
+        display: grid;
+        gap: 1.25rem 1rem;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .gfield {
+        grid-column: 1 / -1;
+        min-width: 0;
+
+        &--width-half {
+            @include media-breakpoint-up(md) {
+                grid-column: span 6;
+            }
+        }
+
+        &--width-third {
+            @include media-breakpoint-up(md) {
+                grid-column: span 4;
+            }
+        }
+
+        &--width-two-thirds {
+            @include media-breakpoint-up(md) {
+                grid-column: span 8;
+            }
+        }
+
+        &--width-quarter {
+            @include media-breakpoint-up(md) {
+                grid-column: span 3;
+            }
+        }
+
+        &--width-three-quarter {
+            @include media-breakpoint-up(md) {
+                grid-column: span 9;
+            }
+        }
+    }
+
+    .gfield_required {
+        color: var(--color-primary-700);
+    }
+
+    .gfield_label {
+        @extend %field-label;
+
+        display: block;
+        margin-bottom: 0.375rem;
+
+        > .gfield_required {
+            margin-left: 0.25rem;
+        }
+    }
+
+    .gform-field-label--type-inline {
+        color: var(--color-black);
+        cursor: pointer;
+        font-size: 14px;
+        letter-spacing: -0.48px;
+        line-height: 130%;
+        transition: color 0.15s ease;
+    }
+
+    .gform-field-label--type-sub {
+        color: var(--color-dark-450);
+        display: block;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+
+    input[type='email'],
+    input[type='number'],
+    input[type='tel'],
+    input[type='text'],
+    select,
+    textarea {
+        @extend %form-input;
+
+        background-color: var(--color-primary-50);
+        color: var(--color-dark-500);
+        display: block;
+        padding: 0.75rem 1rem;
+        width: 100%;
+    }
+
+    select {
+        align-items: center;
+        appearance: base-select;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+
+        &::picker(select) {
+            appearance: base-select;
+            background-color: var(--color-white);
+            border: 0;
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 24px
+                color-mix(in srgb, var(--color-black) 12%, transparent);
+            margin-top: 4px;
+            padding: 6px;
+        }
+
+        &::picker-icon {
+            background-color: var(--color-dark-500);
+            content: '';
+            flex-shrink: 0;
+            height: 18px;
+            mask: root-asset('icons/chevron-down.svg') center / contain
+                no-repeat;
+            transition: rotate 0.3s ease;
+            width: 18px;
+        }
+
+        &:open::picker-icon {
+            rotate: 180deg;
+        }
+
+        option {
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            padding: 10px 12px;
+
+            &:is(:hover, :focus-visible) {
+                background-color: var(--color-primary-50);
+            }
+
+            &:checked {
+                background-color: var(--color-primary-100);
+                font-weight: 600;
+            }
+
+            &::checkmark {
+                display: none;
+            }
+
+            + option {
+                margin-top: 4px;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color-primary-500);
+                outline-offset: 2px;
+            }
+        }
+
+        .gf_placeholder {
+            color: var(--color-dark-300);
+        }
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-primary-500);
+        cursor: pointer;
+        flex-shrink: 0;
+        height: 1.125rem;
+        margin: 0.125rem 0 0;
+        width: 1.125rem;
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: 2px;
+        }
+    }
+
+    .gfield_checkbox,
+    .gfield_radio {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .gchoice,
+    .ginput_container_consent {
+        align-items: center;
+        display: flex;
+        gap: 6px;
+
+        input[type='checkbox'],
+        input[type='radio'] {
+            appearance: none;
+            background-image: root-asset('icons/facet/facet-input.svg');
+            background-repeat: no-repeat;
+            background-size: 22px;
+            border: 0;
+            cursor: pointer;
+            flex-shrink: 0;
+            height: 22px;
+            margin: 0;
+            width: 22px;
+
+            &:checked {
+                background-image: root-asset(
+                    'icons/facet/facet-input-checked.svg'
+                );
+            }
+
+            &:checked + .gform-field-label--type-inline {
+                color: var(--color-primary-950);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color-primary-500);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    .gform-grid-row {
+        align-items: flex-start;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .gform-grid-col {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .hour_minute_colon {
+        align-self: center;
+        color: var(--color-dark-500);
+        flex: 0 0 auto;
+        font-weight: 600;
+    }
+
+    .ginput_container_date {
+        position: relative;
+
+        input {
+            padding-right: 44px;
+        }
+
+        .ui-datepicker-trigger {
+            cursor: pointer;
+            height: 20px;
+            opacity: 0.6;
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: opacity 0.15s ease;
+            width: 20px;
+
+            &:hover {
+                opacity: 1;
+            }
+        }
+    }
+
+    .gfield_description {
+        color: var(--color-dark-450);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        margin-top: 0.375rem;
+    }
+
+    .gfield_validation_message,
+    .validation_message {
+        color: var(--color-primary-700);
+        font-weight: 500;
+    }
+
+    .gfield_error {
+        input[type='email'],
+        input[type='number'],
+        input[type='tel'],
+        input[type='text'],
+        select,
+        textarea {
+            border-color: var(--color-primary-700);
+        }
+    }
+
+    .gform_validation_errors {
+        background-color: var(--color-primary-50);
+        border: 2px solid var(--color-primary-700);
+        border-radius: var(--radius-xl);
+        color: var(--color-primary-700);
+        margin-bottom: 1.5rem;
+        padding: 0.875rem 1rem;
+
+        .gform_submission_error {
+            color: inherit;
+            font-family: inherit;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin: 0;
+        }
+    }
+
+    .gform_confirmation_message {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-xl);
+        color: var(--color-primary-900);
+        line-height: 1.5;
+        padding: 1rem 1.25rem;
+    }
+
+    .gform_footer {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+
+        .gform_button {
+            appearance: none;
+            background-color: var(--color-action-bg);
+            border: 0;
+            border-radius: var(--radius-pill);
+            color: var(--color-action-ink);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            height: 44px;
+            line-height: 130%;
+            margin: 0;
+            padding: 0 24px;
+            transition:
+                background-color 0.15s ease,
+                color 0.15s ease;
+            user-select: none;
+            width: fit-content;
+
+            @include media-breakpoint-up(lg) {
+                font-size: 16px;
+            }
+
+            &:hover {
+                background-color: var(--color-action-bg-hover);
+                color: var(--color-action-ink);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color-primary-500);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    .screen-reader-text,
+    .hidden_label .gfield_label {
+        @include visually-hidden;
+    }
+
+    .gfield--type-honeypot,
+    .gfield_visibility_hidden,
+    .gform-loader,
+    .gform_ajax_spinner,
+    .gform_hidden,
+    .gform_validation_container {
+        display: none;
+    }
+}
+
+.ui-datepicker {
+    background-color: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 24px
+        color-mix(in srgb, var(--color-black) 12%, transparent);
+    font-size: 14px;
+    padding: 12px;
+    width: 280px;
+    z-index: 30 !important;
+
+    .ui-datepicker-header {
+        align-items: center;
+        display: flex;
+        margin-bottom: 8px;
+    }
+
+    .ui-datepicker-title {
+        align-items: center;
+        color: var(--color-dark-500);
+        display: flex;
+        flex: 1;
+        font-weight: 600;
+        gap: 6px;
+        justify-content: center;
+        order: 2;
+
+        select {
+            appearance: none;
+            background-color: var(--color-white);
+            border: 1px solid var(--color-primary-200);
+            border-radius: var(--radius-sm);
+            color: var(--color-dark-500);
+            cursor: pointer;
+            font-size: $input-font-size;
+            font-weight: 600;
+            padding: 4px 8px;
+
+            &:focus-visible {
+                outline: 2px solid var(--color-primary-500);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    .ui-datepicker-prev,
+    .ui-datepicker-next {
+        align-items: center;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        display: flex;
+        flex-shrink: 0;
+        height: 28px;
+        justify-content: center;
+        width: 28px;
+
+        &::before {
+            background-color: var(--color-dark-500);
+            content: '';
+            display: block;
+            height: 14px;
+            width: 14px;
+        }
+
+        &.ui-state-hover {
+            background-color: var(--color-primary-50);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: 2px;
+        }
+
+        span {
+            display: none;
+        }
+    }
+
+    .ui-datepicker-prev {
+        order: 1;
+    }
+
+    .ui-datepicker-next {
+        order: 3;
+    }
+
+    .ui-datepicker-prev::before {
+        mask: root-asset('icons/chevron-left.svg') center / contain no-repeat;
+    }
+
+    .ui-datepicker-next::before {
+        mask: root-asset('icons/chevron-right.svg') center / contain no-repeat;
+    }
+
+    .ui-datepicker-calendar {
+        border-collapse: collapse;
+        width: 100%;
+
+        th {
+            color: var(--color-dark-300);
+            font-weight: 600;
+            padding: 6px 2px;
+        }
+
+        td {
+            padding: 1px;
+            text-align: center;
+
+            a,
+            span {
+                border-radius: var(--radius-pill);
+                display: block;
+                height: 32px;
+                line-height: 32px;
+                width: 32px;
+            }
+
+            span {
+                color: var(--color-dark-100);
+            }
+
+            a {
+                color: var(--color-dark-500);
+                cursor: pointer;
+                margin: 0 auto;
+                text-decoration: none;
+
+                &.ui-state-hover {
+                    background-color: var(--color-primary-50);
+                }
+
+                &.ui-state-active {
+                    background-color: var(--color-action-bg);
+                    color: var(--color-action-ink);
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--color-primary-500);
+                    outline-offset: 2px;
+                }
+            }
+        }
+
+        .ui-datepicker-today a {
+            box-shadow: inset 0 0 0 1px var(--color-primary-500);
+        }
+    }
+}
+
+.site-footer__newsletter-form {
+    form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        @include media-breakpoint-down(lg) {
+            flex-direction: column;
+        }
+
+        @include media-breakpoint-up(lg) {
+            align-items: flex-start;
+        }
+    }
+
+    .gform_validation_errors {
+        background: none;
+        border: 0;
+        border-radius: 0;
+        flex: 0 0 100%;
+        margin-bottom: 0;
+        padding: 0;
+    }
+
+    .gform_wrapper:has(.gfield_error) .gform_validation_errors {
+        @include visually-hidden;
+    }
+
+    .gform_body {
+        flex: 1 0 0;
+    }
+
+    .gfield_validation_message {
+        font-size: 14px;
+        margin-top: 6px;
+    }
+
+    .gform_fields {
+        display: block;
+    }
+
+    input[type='email'] {
+        background-color: var(--color-white);
+        height: 53px;
+    }
+
+    .gform_footer {
+        flex-shrink: 0;
+        margin: 0;
+        padding: 0;
+
+        .gform_button {
+            height: 53px;
+
+            @include media-breakpoint-down(lg) {
+                width: 100%;
+            }
+        }
+    }
+}

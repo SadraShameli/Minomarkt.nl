@@ -1,0 +1,26 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <section class="mino-breadcrumbs__wrapper">
+        {{ include('components/breadcrumbs.twig', {
+            hasContainer: true,
+            spacingTop: true,
+            spacingBottom: true,
+        }) }}
+    </section>
+
+    {{ include('blocks/hero-header-compact.twig', hub.hero|merge({search: search}), with_context: false) }}
+
+    <section {{ cs('mino-bundle-overview', block_layout(hub.layout)) }}>
+        <div class="container">
+            {{ include('components/section-header.twig', {title: hub.title, description: hub.intro, button: null}, with_context: false) }}
+        </div>
+
+        {{ include('components/facet-overview.twig', {
+            searchFacet: hub.facets.search,
+            filters: [{facet: hub.facets.category, label: __('Bevat', 'minomarkt')}],
+            countFacet: hub.facets.count,
+            template: hub.facets.template,
+        }, with_context: false) }}
+    </section>
+{% endblock %}

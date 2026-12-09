@@ -1,0 +1,88 @@
+<article {{ cs('mino-product-card', compact ? 'mino-product-card--compact') }}>
+    {% set imageSizes = 'auto, (min-width: 1400px) 232px, (min-width: 1200px) 188px, (min-width: 992px) 187px, (min-width: 768px) 332px, (min-width: 576px) 246px, calc((100vw - 48px) / 2)' %}
+    <div class="mino-product-card__media">
+        {% if fn('has_post_thumbnail', post.ID) %}
+            {% set postThumbnail = get_image(function('get_post_thumbnail_id', post.ID)) %}
+            {% set galleryIds = fn('get_post_meta', post.ID, '_product_image_gallery', true)|split(',') %}
+            {% set hoverImage = galleryIds[0] is defined and galleryIds[0] ? get_image(galleryIds[0]) : null %}
+            {% if postThumbnail is not empty %}
+                <picture class="mino-product-card__image-wrapper">
+                    <img {{ cs('mino-product-card__image', 'mino-product-card__image--primary') }} src="{{ postThumbnail.src('medium_large')|esc_url }}" srcset="{{ postThumbnail.srcset('medium_large')|e('html_attr') }}" sizes="{{ imageSizes|e('html_attr') }}" width="{{ postThumbnail.width }}" height="{{ postThumbnail.height }}" alt="{{ post.post_title|e('html_attr') }}" loading="lazy" decoding="async"/>
+                    {% if hoverImage %}
+                        <img {{ cs('mino-product-card__image', 'mino-product-card__image--hover') }} src="{{ hoverImage.src('medium_large')|esc_url }}" srcset="{{ hoverImage.srcset('medium_large')|e('html_attr') }}" sizes="{{ imageSizes|e('html_attr') }}" width="{{ hoverImage.width }}" height="{{ hoverImage.height }}" alt="" aria-hidden="true" loading="lazy" decoding="async"/>
+                    {% endif %}
+                </picture>
+            {% endif %}
+        {% else %}
+            <picture class="mino-product-card__image-wrapper">
+                <img class="mino-product-card__image mino-product-card__image--primary" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail') }}" alt="" loading="lazy"/>
+            </picture>
+        {% endif %}
+
+        {% if productCategories %}
+            <div class="mino-product-card__taxonomies">
+                {% for category in productCategories %}
+                    <span class="mino-product-card__tax-badge">{{ category.name }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if hasAllergenConflict is defined and hasAllergenConflict %}
+            <div class="mino-product-card__allergen-flag"
+                 role="img"
+                 aria-label="{{ __('Bevat uw allergenen', 'minomarkt') }}">
+                <span class="mino-product-card__allergen-badge">{{ __('Allergie', 'minomarkt') }}</span>
+            </div>
+        {% endif %}
+
+        {{ include('components/wishlist-toggle.twig', {
+            productId: post.ID,
+            size: 'sm',
+            variant: 'white',
+            class: 'mino-product-card__wishlist',
+        }) }}
+    </div>
+
+    <a class="click-url" href="{{ fn('get_permalink', post.ID)|esc_url }}" aria-label="{{ post.post_title|e('html_attr') }}"></a>
+
+    <div class="mino-product-card__title-row">
+        <h2 class="mino-product-card__title">{{ post.post_title }}</h2>
+        <span class="mino-product-card__title-link" aria-hidden="true">{{ fetch_svg('arrow-right') }}</span>
+    </div>
+
+    {% set wcProduct = fn('wc_get_product', post.ID) %}
+    {% if wcProduct %}
+        {% set rating = (showRating ?? true) ? product_rating(wcProduct) : {} %}
+        {% if rating.showOnCard is defined and rating.showOnCard %}
+            <div class="mino-product-card__rating">
+                {{ include('components/rating-stars.twig', {
+                    stars: rating.stars,
+                    label: __('Gemiddeld %s van 5 sterren', 'minomarkt')|format(rating.averageLabel),
+                    size: 'sm',
+                }) }}
+                <span aria-hidden="true">{{ rating.averageLabel|e }} ({{ rating.ratingCount }})</span>
+                <span class="visually-hidden">{{ _n('%s beoordeling', '%s beoordelingen', rating.ratingCount, 'minomarkt')|format(rating.ratingCount) }}</span>
+            </div>
+        {% endif %}
+
+        {{ include('components/product-labels.twig', {labels: productLabels|default([]), compact: true}) }}
+
+        {{ include('components/preorder-notice.twig', {preorder: mino_preorder(wcProduct), compact: true, class: 'mb-2'}) }}
+
+        <div class="mino-product-card__footer">
+            {% if wcProduct.get_price_html() %}
+                <div class="mino-product-card__price">{{ wcProduct.get_price_html() }}</div>
+            {% endif %}
+
+            {% if can_add_to_cart(wcProduct) %}
+                {{ include('components/button.twig', {
+                    tag: 'button',
+                    title: __('Bestellen', 'minomarkt'),
+                    type: 'primary',
+                    size: 'sm',
+                    extra: 'data-mino-quick-view="' ~ wcProduct.get_id() ~ '"',
+                }) }}
+            {% endif %}
+        </div>
+    {% endif %}
+</article>

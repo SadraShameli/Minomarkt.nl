@@ -1,0 +1,210 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T15:26:08+00:00",
+  "category": {
+    "id": 239,
+    "name": "Vegetarische pizza's",
+    "slug": "vegetarische-pizza-s"
+  },
+  "products": [
+    {
+      "id": 1521,
+      "name": "Pizza Mushroom Delight",
+      "slug": "pizza-mushroom-delight",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 24,
+      "modifiedUtc": "2026-10-22T16:03:11+00:00",
+      "description": "Tomatensaus, champignons en mozzarella.",
+      "shortDescription": "Tomatensaus, champignons en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "535",
+      "price": "11",
+      "recipeFingerprint": "3e8b610a9e840d9a66ad7899c72e797db669acf5e40a055e292080d911d90910"
+    },
+    {
+      "id": 1724,
+      "name": "Pizza Vegetarian",
+      "slug": "pizza-vegetarian",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 25,
+      "modifiedUtc": "2026-10-22T16:03:12+00:00",
+      "description": "Tomatensaus, spinazie, champignons, cherrytomaten, ui, paprika, jalapeño pepers, maïs, olijven, kappertjes, broccoli en mozzarella.",
+      "shortDescription": "Tomatensaus, spinazie, champignons, cherrytomaten, ui, paprika, jalapeño pepers, maïs, olijven, kappertjes, broccoli en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 89,
+          "name": "Broccoli",
+          "slug": "broccoli"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 225,
+          "name": "Cherrytomaten",
+          "slug": "cherrytomaten"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 57,
+          "name": "Kappertjes",
+          "slug": "kappertjes"
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 92,
+          "name": "Spinazie",
+          "slug": "spinazie"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "554",
+      "price": "14",
+      "recipeFingerprint": "0b3d7026aa5d2ba58c3a1be8cadf54e32c315215c40fd51369772b5bc6011ada"
+    },
+    {
+      "id": 1515,
+      "name": "Pizza Groenteman",
+      "slug": "pizza-groenteman",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 26,
+      "modifiedUtc": "2026-10-22T16:03:13+00:00",
+      "description": "Tomatensaus, champignons, artisjok, ui, paprika en mozzarella.",
+      "shortDescription": "Tomatensaus, champignons, artisjok, ui, paprika en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 91,
+          "name": "Artisjok",
+          "slug": "artisjok"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "612",
+      "price": "12",
+      "recipeFingerprint": "dcb1612c5b6089bab9a40c7b9d4a47df576cfe63bf2a151542fb5ed09bb43874"
+    },
+    {
+      "id": 1394,
+      "name": "Pizza Five Cheese",
+      "slug": "pizza-five-cheese",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 27,
+      "modifiedUtc": "2026-10-22T16:03:14+00:00",
+      "description": "Crème fraîche, gorgonzola, brie, Parmezaan, gouda en mozzarella.",
+      "shortDescription": "Crème fraîche, gorgonzola, brie, Parmezaan, gouda en mozzarella.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 97,
+          "name": "Brie",
+          "slug": "brie"
+        },
+        {
+          "id": 98,
+          "name": "Gorgonzola",
+          "slug": "gorgonzola"
+        },
+        {
+          "id": 100,
+          "name": "Gouda",
+          "slug": "gouda"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "605",
+      "price": "14",
+      "recipeFingerprint": "da40550893e40271d70e088a159d1ddf2d3e0ebb10be50f3c46c9d51a5718799"
+    }
+  ]
+}

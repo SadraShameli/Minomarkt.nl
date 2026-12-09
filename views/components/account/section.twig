@@ -1,0 +1,17 @@
+<section class="mino-account-section">
+    <header class="mino-account-section__header">
+        <div class="mino-account-section__heading">
+            {% if heading.eyebrow %}
+                <span class="mino-account-section__eyebrow">{{ heading.eyebrow }}</span>
+            {% endif %}
+            <h1 class="mino-account-section__title">{{ heading.title }}</h1>
+            {% if heading.description %}
+                <p class="mino-account-section__description">{{ heading.description }}</p>
+            {% endif %}
+        </div>
+
+        {% block headerAction %}{% endblock %}
+    </header>
+
+    {% block body %}{% endblock %}
+</section>

@@ -1,0 +1,30 @@
+.mino-social-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    &__item {
+        align-items: center;
+        border-radius: 50%;
+        display: flex;
+        height: 30px;
+        justify-content: center;
+        transition: all 0.15s ease;
+        width: 30px;
+
+        @include media-breakpoint-up(lg) {
+            height: 40px;
+            width: 40px;
+        }
+
+        &:is(:hover) {
+            background-color: var(--color-primary-500);
+            color: var(--color-white);
+        }
+    }
+
+    svg {
+        height: 20px;
+        width: 20px;
+    }
+}

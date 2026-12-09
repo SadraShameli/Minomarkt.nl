@@ -1,0 +1,1793 @@
+{
+  "site": "https://minomarkt.nl",
+  "fetchedAtUtc": "2026-10-22T18:12:15+00:00",
+  "category": "schotels",
+  "products": [
+    {
+      "id": 1450,
+      "name": "Kipdöner schotel",
+      "slug": "kipdoner-schotel",
+      "menuOrder": 69,
+      "description": "Een complete maaltijd met sappige kipdöner van de spit, geserveerd met rijst of friet, verse salade en saus naar keuze.",
+      "shortDescription": "Royale schotel met kipdöner, rijst of friet, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Doner-Schotel.avif",
+      "price": "16",
+      "recipeFingerprint": "8fe5b99216b59280c8387ec8d524ca187f0379afdf45812b27eb9ca0db5de2c7"
+    },
+    {
+      "id": 1393,
+      "name": "Kalfsdöner schotel",
+      "slug": "kalfsdoner-schotel",
+      "menuOrder": 70,
+      "description": "Een complete maaltijd met malse kalfsdöner van de spit, geserveerd met rijst of friet, verse salade en saus naar keuze. Een echte klassieker.",
+      "shortDescription": "Royale schotel met kalfsdöner, rijst of friet, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Doner-Schotel.avif",
+      "price": "17",
+      "recipeFingerprint": "9cb27ac2c149059e322980a8d41cf261fef16336dfaec3248aac04d18cde2185"
+    },
+    {
+      "id": 1438,
+      "name": "Döner mix schotel",
+      "slug": "doner-mix-schotel",
+      "menuOrder": 71,
+      "description": "Royale mix-schotel met malse kalfsdöner en sappige kipdöner van de spit, geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Malse kalfsdöner en sappige kipdöner met rijst of friet, salade en saus.",
+      "ingredients": [
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/mixgrill.jpg",
+      "price": "16.5",
+      "recipeFingerprint": "05db9fcdccb195b8ba4c9c304f7987bfaf68ac58fb186761c9e1975df064e8ee"
+    },
+    {
+      "id": 1415,
+      "name": "Lamsshoarma schotel",
+      "slug": "lamsshoarma-schotel",
+      "menuOrder": 72,
+      "description": "Een complete maaltijd: malse lamsshoarma van de spit, geserveerd met geurige rijst (of friet), verse salade en saus naar keuze. Vol van smaak en sfeer.",
+      "shortDescription": "Royale schotel met gekruide lamsshoarma, rijst, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 67,
+          "name": "Lamsshoarma",
+          "slug": "lamsshoarma"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/shoarma-speciaal.png",
+      "price": "18.00",
+      "recipeFingerprint": "57759093fb724b22bc20d339ed4ecf037ccd8dee68f8ccac0af774e2cde914ba"
+    },
+    {
+      "id": 1456,
+      "name": "Mino mix schotel",
+      "slug": "mino-mix-schotel",
+      "menuOrder": 73,
+      "description": "Onze rijkste schotel met Adana kebab, kalfsdöner, kipdöner, kipsis en lamskoteletten. Geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Royale mix van Adana kebab, kalfs- en kipdöner, kipsis en lamskoteletten.",
+      "ingredients": [
+        {
+          "id": 157,
+          "name": "Adana kebab",
+          "slug": "adana-kebab"
+        },
+        {
+          "id": 56,
+          "name": "Kalfsdöner",
+          "slug": "kalfsdoner"
+        },
+        {
+          "id": 59,
+          "name": "Kipdöner",
+          "slug": "kipdoner"
+        },
+        {
+          "id": 158,
+          "name": "Kipsis",
+          "slug": "kipsis"
+        },
+        {
+          "id": 106,
+          "name": "Lamskoteletten",
+          "slug": "lamskoteletten"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/mixgrill.jpg",
+      "price": "23",
+      "recipeFingerprint": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16"
+    },
+    {
+      "id": 1464,
+      "name": "Kipsis schotel",
+      "slug": "kipsis-schotel",
+      "menuOrder": 74,
+      "description": "Sappige gegrilde kipsis van de grill, geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Gegrilde kipsis met rijst of friet, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 158,
+          "name": "Kipsis",
+          "slug": "kipsis"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/kipsis.png",
+      "price": "18.00",
+      "recipeFingerprint": "4f95410e4eefac0ef12b6c6fc0f50ff901ac68f8774abd02f1885da8c4add5c5"
+    },
+    {
+      "id": 1458,
+      "name": "Kipsaté schotel",
+      "slug": "kipsate-schotel",
+      "menuOrder": 75,
+      "description": "Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Gegrilde kipsaté met satésaus, rijst of friet, salade en saus.",
+      "ingredients": [
+        {
+          "id": 159,
+          "name": "Kipsaté",
+          "slug": "kipsate"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/kipsis.png",
+      "price": "20.00",
+      "recipeFingerprint": "de6e5a8d55403ba3d9fba287e000193186a77eeed5360d663ed65cefc544e8e6"
+    },
+    {
+      "id": 1462,
+      "name": "Adana kebab schotel",
+      "slug": "adana-kebab-schotel",
+      "menuOrder": 76,
+      "description": "Stevige schotel met malse, kruidige Adana kebab van de grill. Geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Pittige Adana kebab van de grill met rijst of friet, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 157,
+          "name": "Adana kebab",
+          "slug": "adana-kebab"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/adana-kebab.webp",
+      "price": "20",
+      "recipeFingerprint": "d79ce12855d1252f09aa1f72aa181cee7c6bc82b54ad4878553a6bd5c98ef77d"
+    },
+    {
+      "id": 1467,
+      "name": "Lamskoteletten schotel",
+      "slug": "lamskotelet-schotel",
+      "menuOrder": 77,
+      "description": "Malse lamskoteletten van de grill, geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Malse gegrilde lamskoteletten met rijst of friet, salade en saus.",
+      "ingredients": [
+        {
+          "id": 106,
+          "name": "Lamskoteletten",
+          "slug": "lamskoteletten"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/lamskotelet.webp",
+      "price": "22.00",
+      "recipeFingerprint": "396911a7dc2d07ba25833aaaf336e920ebacc17aee11b14cd14be544e53619f6"
+    },
+    {
+      "id": 1449,
+      "name": "Kalfsspareribs schotel (500 g)",
+      "slug": "kalfsspareribs-schotel-500-g",
+      "menuOrder": 78,
+      "description": "Malse kalfsspareribs (500 g) naar keuze geglazuurd: barbecue, naturel, zoet of zoet & pittig. Geserveerd met rijst of friet, een verse salade en saus naar keuze.",
+      "shortDescription": "Malse kalfsspareribs (500 g) naar keuze geglazuurd, met rijst of friet en salade.",
+      "ingredients": [
+        {
+          "id": 151,
+          "name": "Kalfsspareribs",
+          "slug": "kalfsspareribs"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1571,
+          "key": "glazuur-kalfsspareribs",
+          "label": "Glazuur",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "barbecue",
+              "label": "Barbecue",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "naturel",
+              "label": "Naturel",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "zoet",
+              "label": "Zoet",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "zoet-pittig",
+              "label": "Zoet & pittig",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Kalfsspareribs-2.jpg",
+      "price": "25",
+      "recipeFingerprint": "4ab950cbce84f963160d9d97cae67670bfaeb28686587182d7b95993d3917efe"
+    },
+    {
+      "id": 1447,
+      "name": "Kalfsspareribs (per kilo)",
+      "slug": "kalfsspareribs-per-kilo",
+      "menuOrder": 79,
+      "description": "Malse kalfsspareribs per kilo (1 kg), naar keuze geglazuurd: barbecue, naturel, zoet of zoet & pittig. Alleen vlees, zonder bijgerechten.",
+      "shortDescription": "Malse kalfsspareribs per kilo (1 kg), naar keuze geglazuurd.",
+      "ingredients": [
+        {
+          "id": 151,
+          "name": "Kalfsspareribs",
+          "slug": "kalfsspareribs"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1571,
+          "key": "glazuur-kalfsspareribs",
+          "label": "Glazuur",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "barbecue",
+              "label": "Barbecue",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": true,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "naturel",
+              "label": "Naturel",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "zoet",
+              "label": "Zoet",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "zoet-pittig",
+              "label": "Zoet & pittig",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Kalfsspareribs-2.jpg",
+      "price": "38",
+      "recipeFingerprint": "dd338a9abb7d5ffaf736c05fe78cdcc59ce861c3c58b016c452c7906ec4f4b8c"
+    },
+    {
+      "id": 1701,
+      "name": "Kipfilet schotel",
+      "slug": "kipfilet-schotel",
+      "menuOrder": 80,
+      "description": "Kipfilet schotel met patat of rijst en saus naar keuze.",
+      "shortDescription": "Kipfilet schotel met patat of rijst en saus naar keuze.",
+      "ingredients": [],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/10/kipfilet-schotel.webp",
+      "price": "18.00",
+      "recipeFingerprint": "44cd34422aa7724eed8b6f30a0a552fb45bb4d56fdb486c8671832aca4a28ee6"
+    },
+    {
+      "id": 1700,
+      "name": "Kippenbout schotel",
+      "slug": "kippenbout-schotel",
+      "menuOrder": 81,
+      "description": "Kippenbout schotel met patat of rijst en saus naar keuze.",
+      "shortDescription": "Kippenbout schotel met patat of rijst en saus naar keuze.",
+      "ingredients": [],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2026/10/kippenbout-schotel.webp",
+      "price": "14.00",
+      "recipeFingerprint": "678a36063cee8663700d240bc5633634b5ddbbe468dc37c6ada8ae4f30d4e57c"
+    },
+    {
+      "id": 1407,
+      "name": "Falafel schotel",
+      "slug": "falafel-schotel",
+      "menuOrder": 82,
+      "description": "Krokant gefrituurde falafel geserveerd met rijst of friet, verse salade en saus naar keuze. Onze vegetarische topper, vol van smaak.",
+      "shortDescription": "Vegetarische schotel met krokante falafel, rijst of friet, salade en saus naar keuze.",
+      "ingredients": [
+        {
+          "id": 150,
+          "name": "Falafel",
+          "slug": "falafel"
+        }
+      ],
+      "optionGroups": [
+        {
+          "id": 1569,
+          "key": "patat-of-rijst-schotels",
+          "label": "Patat of rijst",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 0,
+          "maxSelections": 0,
+          "options": [
+            {
+              "slug": "patat",
+              "label": "Patat",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "rijst",
+              "label": "Rijst",
+              "description": "",
+              "priceDelta": 1,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1378,
+          "key": "saus-keuze",
+          "label": "Saus",
+          "helpText": "",
+          "selectionType": "single",
+          "isRequired": true,
+          "minSelections": 1,
+          "maxSelections": 1,
+          "options": [
+            {
+              "slug": "knoflooksaus-en-sambal",
+              "label": "Knoflooksaus en sambal",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "geen-saus",
+              "label": "Geen saus",
+              "description": "",
+              "priceDelta": 0,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        },
+        {
+          "id": 1379,
+          "key": "extras-3",
+          "label": "Extra's",
+          "helpText": "",
+          "selectionType": "multi",
+          "isRequired": false,
+          "minSelections": 0,
+          "maxSelections": 2,
+          "options": [
+            {
+              "slug": "knoflooksaus",
+              "label": "Knoflooksaus",
+              "description": "",
+              "priceDelta": 0.75,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            },
+            {
+              "slug": "sambal",
+              "label": "Sambal",
+              "description": "",
+              "priceDelta": 0.5,
+              "isDefault": false,
+              "available": true,
+              "allergenIds": [],
+              "stockQuantity": null,
+              "ingredientTermId": null
+            }
+          ],
+          "condition": null
+        }
+      ],
+      "defaultAttributes": [],
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Falafel.jpg",
+      "price": "14",
+      "recipeFingerprint": "850bb561063c4da78f1f2737ecdd7270720035f467329fa7985f8876ab48304c"
+    }
+  ]
+}

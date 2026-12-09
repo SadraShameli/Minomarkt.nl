@@ -1,0 +1,204 @@
+<section {{ cs('mino-product-detail-header', 'block-spacing--bottom') }}>
+    <div class="mino-product-detail-header__inner">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    {% if productImages %}
+                        {% set hasMultipleImages = productImages|length > 1 %}
+
+                        <div class="mino-product-detail-header__slider-main">
+                            <div class="swiper js-product-detail-slider-main">
+                                <div class="swiper-wrapper">
+                                    {% for image in productImages %}
+                                        <div class="swiper-slide">
+                                            <picture class="mino-product-detail-header__image-wrapper">
+                                                <img class="mino-product-detail-header__image" src="{{ image.src }}" alt="{{ post.post_title|e('html_attr') }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" {% if loop.first %} fetchpriority="high" {% endif %}/>
+                                            </picture>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                {% if hasMultipleImages %}
+                                    <div class="mino-product-detail-header__slider-prev js-swiper-button-prev">
+                                        {{ fetch_svg('arrow-left') }}
+                                    </div>
+
+                                    <div class="mino-product-detail-header__slider-next js-swiper-button-next">
+                                        {{ fetch_svg('arrow-right') }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if hasMultipleImages %}
+                            <div class="mino-product-detail-header__slider-thumbs">
+                                <div class="swiper js-product-detail-slider-thumbs">
+                                    <div class="swiper-wrapper">
+                                        {% for image in productImages %}
+                                            <div class="swiper-slide">
+                                                <picture class="mino-product-detail-header__image-wrapper">
+                                                    <img class="mino-product-detail-header__image" src="{{ image.src }}" alt="{{ post.post_title|e('html_attr') }}" loading="lazy"/>
+                                                </picture>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="mino-product-detail-header__slider-main">
+                            <div class="swiper js-product-detail-slider-main">
+                                <div class="swiper-wrapper">
+                                    <div class="swiper-slide">
+                                        <picture class="mino-product-detail-header__image-wrapper">
+                                            <img class="mino-product-detail-header__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_single') }}" alt="" loading="eager" fetchpriority="high"/>
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-12 col-md-6 mt-4 mt-sm-0">
+                    <div class="mino-product-detail-header__content">
+                        {% if allergenConflictNames is defined and allergenConflictNames %}
+                            <div class="mb-2">
+                                {{ include('woocommerce/notices/notice.twig', {
+                                    type: 'info',
+                                    entries: [{notice: __('Dit product bevat allergenen die u wilt vermijden', 'minomarkt') ~ ': ' ~ allergenConflictNames|join(', ')|esc_html ~ '.'}],
+                                }) }}
+                            </div>
+                        {% endif %}
+
+                        <h1 class="mino-product-detail-header__heading">
+                            {{ post.post_title }}
+                        </h1>
+
+                        {% if productReviews and productReviews.summary.hasRatings and productReviews.reviews %}
+                            {% set ratingSummary = productReviews.summary %}
+                            <a class="mino-product-detail-header__rating" href="#reviews">
+                                {{ include('components/rating-stars.twig', {
+                                    stars: ratingSummary.stars,
+                                    label: __('Gemiddeld %s van 5 sterren', 'minomarkt')|format(ratingSummary.averageLabel),
+                                    size: 'sm',
+                                }) }}
+                                <span aria-hidden="true">{{ ratingSummary.averageLabel|e }} ({{ ratingSummary.reviewCount }})</span>
+                                <span class="visually-hidden">{{ _n('%s beoordeling', '%s beoordelingen', ratingSummary.reviewCount, 'minomarkt')|format(ratingSummary.reviewCount) }}</span>
+                            </a>
+                        {% endif %}
+
+                        {% if product %}
+                            {% if productCategories %}
+                                <div class="mino-product-detail-header__categories">
+                                    {% for category in productCategories %}
+                                        <a href="{{ fn('get_term_link', category.term_id) }}" class="mino-product-detail-header__category-badge">
+                                            {{ category.name }}
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            {{ include('components/product-labels.twig', {labels: productLabels|default([])}) }}
+
+                            {% if product.get_price_html() %}
+                                <div class="mino-product-detail-header__price-row">
+                                    <div class="mino-product-detail-header__price">
+                                        {{ product.get_price_html() }}
+                                    </div>
+                                    {% if options.shopping.is_shopping_enabled %}
+                                        {{ include('components/button.twig', {
+                                            tag: 'button',
+                                            title: __('Bestellen', 'minomarkt'),
+                                            type: 'primary',
+                                            extra: 'data-mino-quick-view="' ~ product.get_id() ~ '" data-mino-modal-primary',
+                                        }) }}
+                                        {% if buyFormUntil %}
+                                            <template data-mino-modal-template="{{ product.get_id() }}" data-mino-modal-until="{{ buyFormUntil }}">
+                                                {{ include('components/quick-view-content.twig', quickView.context(), with_context: false) }}
+                                            </template>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {{ include('components/wishlist-toggle.twig', {
+                                        productId: product.get_id(),
+                                        class: 'mino-product-detail-header__wishlist',
+                                    }) }}
+                                </div>
+                            {% endif %}
+
+                            {{ include('components/preorder-notice.twig', {preorder: mino_preorder(product), compact: false, class: 'mb-4'}) }}
+
+                            {% set productDesc = product.get_description() ?: product.get_short_description() %}
+                            {% set howToUse = post.meta('how_to_use') %}
+
+                            {% if productDesc %}
+                                <div class="mino-product-detail-header__description">
+                                    {{ productDesc }}
+                                </div>
+                            {% endif %}
+
+                            {% if howToUse %}
+                                <div class="mino-product-detail-header__usps">
+                                    <div class="mino-product-detail-header__usps-label">
+                                        {{ __('Gebruiksaanwijzing', 'minomarkt') }}:
+                                    </div>
+                                    <div class="mino-product-detail-header__usps-list">
+                                        {{ howToUse|nl2br }}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if not product.is_in_stock() %}
+                                <div class="mino-product-detail-header__stock mino-product-detail-header__stock--out">
+                                    {{ __('Niet op voorraad', 'minomarkt') }}
+                                </div>
+                            {% endif %}
+
+                            {% if product.get_sku() %}
+                                <div class="mino-product-detail-header__sku">
+                                    {{ __('SKU', 'minomarkt') }}:
+                                    <span>{{ product.get_sku() }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if productIngredients %}
+                                <div class="mino-product-detail-header__usps">
+                                    <div class="mino-product-detail-header__usps-label">
+                                        {{ __('Ingrediënten', 'minomarkt') }}:
+                                    </div>
+                                    <div class="mino-product-detail-header__usps-list">
+                                        {% for ingredient in productIngredients %}
+                                            <span class="mino-product-detail-header__taxonomy-badge">
+                                                {{ ingredient.name }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if productAllergens %}
+                                <div class="mino-product-detail-header__usps">
+                                    <div class="mino-product-detail-header__usps-label">
+                                        {{ __('Allergenen', 'minomarkt') }}:
+                                    </div>
+                                    <div class="mino-product-detail-header__usps-list">
+                                        {% for allergen in productAllergens %}
+                                            <span class="mino-product-detail-header__taxonomy-badge">
+                                                {{ allergen.name }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="mino-product-detail-header__separator"></div>
+        </div>
+</section>

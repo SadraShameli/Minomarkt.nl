@@ -1,0 +1,31 @@
+<section {{ cs('mino-bundle-block', 'mino-bundle-block--' ~ display, block_layout(blockLayout)) }}>
+    <div class="container">
+        {% if fields.title or hubButton %}
+            {{ include('components/section-header.twig', {title: fields.title, description: '', button: hubButton}, with_context: false) }}
+        {% endif %}
+
+        {% if display == 'single' %}
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8">
+                    {{ include('components/cards/bundle-card.twig', {bundle: bundles[0], featured: true}) }}
+                </div>
+            </div>
+        {% elseif display == 'slider' %}
+            <div class="swiper" data-mino-bundle-slider role="region" aria-label="{{ (fields.title ?: __('Pakketten', 'minomarkt'))|e('html_attr') }}">
+                <div class="swiper-wrapper">
+                    {% for bundle in bundles %}
+                        <div {{ cs('swiper-slide', 'd-grid', 'h-auto') }}>
+                            {{ include('components/cards/bundle-card.twig', {bundle: bundle}) }}
+                        </div>
+                    {% endfor %}
+                </div>
+                {{ include('components/slider-navigation.twig', {
+                    previousLabel: __('Vorige pakketten', 'minomarkt'),
+                    nextLabel: __('Volgende pakketten', 'minomarkt'),
+                }, with_context: false) }}
+            </div>
+        {% else %}
+            {{ include('components/bundle-grid.twig', {bundles: bundles}, with_context: false) }}
+        {% endif %}
+    </div>
+</section>

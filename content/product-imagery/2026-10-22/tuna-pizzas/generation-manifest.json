@@ -1,0 +1,58 @@
+{
+  "generatedAtUtc": "2026-10-22T15:38:17.964580+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T15:35:18+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "newImageCount": 3,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1425,
+      "name": "Pizza Fisherman",
+      "menuOrder": 28,
+      "file": "1425-pizza-fisherman.png",
+      "recipeFingerprint": "e45ea4f7d93f00c876f0e9b17bab4a90ea7c705f2bf5e911ddef7c7a362a811c",
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "sha256": "e4fbe470471e45bbd0ea7d1c4b1486d2fc25756be88178c0139a24180b02b962",
+      "fileSizeBytes": 2821318,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-cdadadcc-8365-4569-9663-379a25398e43.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visuallyInspected": true
+    },
+    {
+      "productId": 1520,
+      "name": "Pizza Sunshine",
+      "menuOrder": 29,
+      "file": "1520-pizza-sunshine.png",
+      "recipeFingerprint": "98b6f715067f61e21a6c2b1bc5baf285e5f63fd3995d4bf20fb8359001177b59",
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "sha256": "22cfdab147c9dcf20e14a6d364ef96b9bea16ddd8921ce7ff4d848af39d063a0",
+      "fileSizeBytes": 2901545,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-3dedc135-69ea-467c-b7f7-94ab655b5090.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visuallyInspected": true
+    },
+    {
+      "productId": 1423,
+      "name": "Pizza Blue Lagoon",
+      "menuOrder": 30,
+      "file": "1423-pizza-blue-lagoon.png",
+      "recipeFingerprint": "b48be45f29f2c40fbe8253fdd41789d03fb6125a9bfe5f36daecafed3c5a4f44",
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "sha256": "0a88fa5c12ef916e81dd69ddd4cb88373f2c94a383f505053f3ce5b4639161db",
+      "fileSizeBytes": 2835615,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-899c615f-51c7-4c42-ae40-b39f1ee289d1.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visuallyInspected": true
+    }
+  ]
+}

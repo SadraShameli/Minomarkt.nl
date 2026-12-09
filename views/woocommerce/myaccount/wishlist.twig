@@ -1,0 +1,39 @@
+{% extends 'components/account/section.twig' %}
+
+{% block body %}
+    <div data-mino-wishlist-empty {% if view.products is not empty %}hidden{% endif %}>
+        {{ include('components/account/message.twig', {
+            title: __('Je verlanglijst is nog leeg.', 'minomarkt'),
+        }) }}
+    </div>
+
+    <ul class="mino-account-wishlist__grid list-unstyled" data-mino-wishlist-grid {% if view.products is empty %}hidden{% endif %}>
+        {% for product in view.products %}
+            <li class="mino-account-wishlist__item" data-mino-wishlist-item="{{ product.get_id() }}">
+                <a class="mino-account-wishlist__media" href="{{ product.get_permalink() }}">
+                    {{ product.get_image('woocommerce_thumbnail')|raw }}
+                </a>
+                <div class="mino-account-wishlist__body">
+                    <a class="mino-account-wishlist__name" href="{{ product.get_permalink() }}">{{ product.get_name() }}</a>
+                    {% if product.get_price_html() %}
+                        <div class="mino-account-wishlist__price">{{ product.get_price_html()|raw }}</div>
+                    {% endif %}
+                </div>
+                <div class="mino-account-wishlist__actions">
+                    {% if can_add_to_cart(product) %}
+                        {{ include('components/button.twig', {
+                            tag: 'button',
+                            title: __('Bestellen', 'minomarkt'),
+                            type: 'primary',
+                            size: 'sm',
+                            extra: 'data-mino-quick-view="' ~ product.get_id() ~ '"',
+                        }) }}
+                    {% endif %}
+                    <button type="button" class="btn btn--secondary btn--sm mino-account-wishlist__remove" data-mino-wishlist-toggle="{{ product.get_id() }}" aria-pressed="true">
+                        {{ __('Verwijderen', 'minomarkt') }}
+                    </button>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

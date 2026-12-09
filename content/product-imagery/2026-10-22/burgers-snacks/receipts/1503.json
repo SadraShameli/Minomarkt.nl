@@ -1,0 +1,48 @@
+{
+  "productId": 1503,
+  "name": "Chickenburger",
+  "menuOrder": 86,
+  "file": "1503-chickenburger.png",
+  "recipeFingerprint": "61f383630863e7364196c75a12cc3e0e141c7549ddfe79d4d069bea33735fe8a",
+  "effectiveRecipeFingerprint": "1c820097ad30da9adfed89a33c5f7ae16e6752db4032d163307cc3a22dc256eb",
+  "revision": 1,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "97fa6d78dfc8a49dd2772cafd3afff60efc80f639ab4060aeb553c53f9d7f54f",
+  "fileSizeBytes": 2244585,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-86068f28-fa0a-4901-bc28-f7013e348e2d.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "1413-mino-burger.png"
+  ],
+  "referenceImageSha256": {
+    "1413-mino-burger.png": "b086788a6dc4126af8d2452b978e5564c849a249913d4f22faa5532b5929a7e1"
+  },
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the current owner-corrected Mino burger category master, fixed burger photographic setup and white/black sesame garlic-oil bun reference. Replace all filling layers with this target recipe.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded golden bun topped with white sesame, black sesame and garlic-oil glaze, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Chickenburger\nTarget recipe and visual interpretation: ONE crispy golden BREADED CHICKEN BREAST fillet, shredded ICEBERG LETTUCE, MAYONNAISE, fresh raw white ONION, red TOMATO slices and green PICKLE slices inside the same same seeded garlic-oil-glazed soft bun. The new tomato, onion and pickle are required by the current recipe even though the original demo omitted them. No cheese, beef, bacon, fried onion or ketchup.\nExact current Dutch ingredient terms: Kipfilet, Augurken, IJsbergsla, Tomaat, Ui, Mayonaise, Broodje\nExact current Dutch description: Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje.\nOwner-requested burger bun rule: Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.",
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true,
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    }
+  },
+  "visualInspection": "One crispy chicken breast fillet, iceberg lettuce, mayonnaise, raw onion, tomato and pickles visible. No cheese. Current recipe used with white/black sesame and garlic-oil bun. Approved tabletop, ivory plate, framing, upper-left light, lower-right shadow and colour checked.",
+  "expectedPieceCount": null,
+  "previousVersions": [],
+  "generatedAtUtc": "2026-10-22T17:58:49.042621+00:00",
+  "ownerImageToppingOverride": {
+    "authority": "owner-requested",
+    "toppings": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Knoflookolie"
+    ],
+    "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+  }
+}

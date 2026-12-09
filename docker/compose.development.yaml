@@ -1,0 +1,173 @@
+name: minomarkt
+
+services:
+    wordpress:
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile
+            target: development
+        user: 1000:1000
+        restart: unless-stopped
+        env_file:
+            - ../.env
+        environment:
+            WP_ENVIRONMENT_TYPE: development
+            MINOMARKT_LOCAL_AUTH_ORIGIN: ${MINOMARKT_LOCAL_AUTH_ORIGIN:?Use the development Compose wrapper}
+            MINOMARKT_VITE_PROBE_URL: http://host.docker.internal:${MINOMARKT_VITE_PORT:?Run make dev-setup}${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}@vite/client
+            WP_HOME: ${MINOMARKT_DEV_URL:?Use the development Compose wrapper}
+            WP_SITEURL: ${MINOMARKT_DEV_URL:?Use the development Compose wrapper}
+            WORDPRESS_DB_HOST: db
+            WORDPRESS_DB_NAME: wordpress
+            WORDPRESS_DB_USER: wp_user
+            WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp_pass}
+            WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:-}
+            WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:-}
+            WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:-}
+            WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:-}
+            WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:-}
+            WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:-}
+            WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:-}
+            WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:-}
+            MINO_ERROR_LOG: /var/www/html/wp-content/themes/minomarkt/logs/debug.log
+            WP_REDIS_HOST: redis
+            WP_REDIS_PREFIX: minomarkt-local
+            OBJECTCACHE_TOKEN: ${OBJECTCACHE_TOKEN:?Set OBJECTCACHE_TOKEN or use make up}
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        volumes:
+            - wordpress:/var/www/html
+            - ../:/var/www/html/wp-content/themes/minomarkt
+            - ../.wordpress/plugins/:/var/www/html/wp-content/plugins/
+            - ../.wordpress/mu-plugins/:/var/www/html/wp-content/mu-plugins/
+            - ../.wordpress/mu-plugins/object-cache-pro/stubs/object-cache.php:/var/www/html/wp-content/object-cache.php:ro
+            - ../.wordpress/uploads/:/var/www/html/wp-content/uploads/
+            - ./development/config/php-custom.ini:/usr/local/etc/php/conf.d/99-php-custom.ini
+            - ./development/config/php-xdebug.ini:/usr/local/etc/php/conf.d/99-php-xdebug.ini
+            - ./development/config/php-performance.ini:/usr/local/etc/php/conf.d/99-php-performance.ini
+            - ./development/config/opcache-recommended.ini:/usr/local/etc/php/conf.d/opcache-recommended.ini
+            - ./development/config/zz-error-override.ini:/usr/local/etc/php/conf.d/zz-error-override.ini
+            - ./development/config/fpm-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf
+            - ./development/config/wp-cli.yml:/var/www/html/wp-cli.yml
+            - ./wp-config.php:/var/www/html/wp-config.php
+            - ../logs:/var/www/html/wp-content/themes/minomarkt/logs
+        healthcheck:
+            test: ["CMD-SHELL", "nc -z localhost 9000 || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 20s
+        ulimits:
+            nofile:
+                soft: 65535
+                hard: 65535
+        networks:
+            - default
+            - backend
+
+    nginx:
+        image: nginx:1.31.8-alpine
+        restart: unless-stopped
+        environment:
+            MINOMARKT_HTTP_PORT: ${MINOMARKT_HTTP_PORT:?Run make dev-setup}
+            MINOMARKT_HTTPS_PORT: ${MINOMARKT_HTTPS_PORT:?Run make dev-setup}
+            MINOMARKT_DEV_HOST: ${MINOMARKT_DEV_HOST:?Use the development Compose wrapper}
+            MINOMARKT_VITE_PORT: ${MINOMARKT_VITE_PORT:?Run make dev-setup}
+            MINOMARKT_VITE_PATH: ${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}
+            MINOMARKT_TLS_REVISION: ${MINOMARKT_TLS_REVISION:?Use the development Compose wrapper}
+            NGINX_ENVSUBST_FILTER: ^MINOMARKT_
+        depends_on:
+            wordpress:
+                condition: service_healthy
+        volumes:
+            - wordpress:/var/www/html
+            - ../:/var/www/html/wp-content/themes/minomarkt
+            - ../.wordpress/plugins/:/var/www/html/wp-content/plugins/
+            - ../.wordpress/mu-plugins/:/var/www/html/wp-content/mu-plugins/
+            - ../.wordpress/uploads/:/var/www/html/wp-content/uploads/
+            - ./development/config/nginx.conf:/etc/nginx/nginx.conf:ro
+            - ./development/config/nginx-server.conf:/etc/nginx/templates/default.conf.template:ro
+            - ./development/config/nginx-wordpress.conf:/etc/nginx/templates/wordpress.locations.template:ro
+            - ${MINOMARKT_TLS_CERT_FILE:?Use the development Compose wrapper}:/etc/nginx/tls/development.crt:ro
+            - ${MINOMARKT_TLS_KEY_FILE:?Use the development Compose wrapper}:/etc/nginx/tls/development.key:ro
+            - type: tmpfs
+              target: /var/cache/nginx
+              tmpfs:
+                  size: 268435456
+        ports:
+            - "127.0.0.1:${MINOMARKT_HTTP_PORT:?Run make dev-setup}:80"
+            - "127.0.0.1:${MINOMARKT_HTTPS_PORT:?Run make dev-setup}:443"
+        ulimits:
+            nofile:
+                soft: 65535
+                hard: 65535
+        networks:
+            - default
+
+    db:
+        image: mysql:26.10.0
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: wordpress
+            MYSQL_USER: wp_user
+            MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp_pass}
+            MYSQL_RANDOM_ROOT_PASSWORD: "1"
+        volumes:
+            - db:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 30s
+        networks:
+            - backend
+
+    redis:
+        image: redis:8.10.3-alpine
+        restart: unless-stopped
+        command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - backend
+
+    phpmyadmin:
+        image: phpmyadmin:5.2.3
+        restart: unless-stopped
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            PMA_HOST: db
+            PMA_USER: wp_user
+            PMA_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp_pass}
+            UPLOAD_LIMIT: 1024M
+            MEMORY_LIMIT: 1024M
+            MAX_EXECUTION_TIME: 1200
+        volumes:
+            - ./development/config/phpmyadmin-php.ini:/usr/local/etc/php/conf.d/zz-phpmyadmin-custom.ini
+        ports:
+            - "127.0.0.1:${MINOMARKT_PHPMYADMIN_PORT:?Run make dev-setup}:80"
+        labels:
+            - "traefik.enable=false"
+        networks:
+            - default
+            - backend
+
+volumes:
+    wordpress:
+        name: minomarkt_wordpress
+        external: true
+    db:
+        name: minomarkt_db
+
+networks:
+    default:
+    backend:
+        internal: true

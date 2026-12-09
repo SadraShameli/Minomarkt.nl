@@ -1,0 +1,26 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Hi %s,', 'minomarkt')|format(first_name|e) }}</p>
+    <p>{{ __('Bedankt dat je bij ons hebt besteld. We zijn benieuwd hoe het je heeft gesmaakt.', 'minomarkt') }}</p>
+
+    {% if products %}
+        <p>{{ __('Wil je laten weten wat je ervan vond?', 'minomarkt') }}</p>
+        <ul>
+            {% for product in products %}
+                <li><a href="{{ product.url|esc_url }}">{{ __('%s beoordelen', 'minomarkt')|format(product.name|e) }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if google_review_url %}
+        <p>{{ __('Wil je je ervaring ook op Google delen? Dat helpt anderen ons te vinden.', 'minomarkt') }}</p>
+        <p><a href="{{ google_review_url|esc_url }}">{{ __('Schrijf een Google-review', 'minomarkt') }}</a></p>
+    {% endif %}
+
+    {{ include('emails/reorder-link.twig') }}
+
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+
+    <p>{{ __('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Geen beoordelingsverzoeken meer?', 'minomarkt') }} <a href="{{ unsubscribe_url|esc_url }}">{{ __('Afmelden', 'minomarkt') }}</a></p>
+    {% endblock %}
+{% endembed %}

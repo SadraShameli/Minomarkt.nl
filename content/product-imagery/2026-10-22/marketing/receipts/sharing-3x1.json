@@ -1,0 +1,37 @@
+{
+  "key": "sharing-3x1",
+  "name": "Steak pizza, kapsalon, kippenbout with saffron rice and kalfsspareribs (3:1)",
+  "outputFilename": "banners/steak-kapsalon-kippenbout-ribs-3x1.png",
+  "productIds": [
+    1705,
+    1417,
+    1700,
+    1447
+  ],
+  "referenceImages": [
+    "marketing/banners/producten-eten-bestellen.png",
+    "special-pizzas/1705-mino-steak-special.png",
+    "kapsalon/1417-kapsalon-doner-klein.png",
+    "schotels/1700-kippenbout-schotel.png",
+    "schotels/1447-kalfsspareribs-per-kilo.png"
+  ],
+  "prompt": "Use case: precise-object-edit and editorial restaurant hero. Make a NEW panoramic THREE-TO-ONE HORIZONTAL variant of the dark-walnut Minomarkt banner. Width EXACTLY3times height,requested3000x1000,NOT portrait. Input1 supplies only warm dark walnut tabletop,rich warm directional upper-left light,35degree elevated camera and editorial atmosphere. Replace its original meal composition entirely with these FOUR named main dishes,fully readable across the wide frame,not a collage. Input2 is MINO STEAK SPECIAL PIZZA: preserve creamy creme-fraiche base,cooked beef steak pieces,mushrooms,onion,black olives,capers,cheddar and mozzarella;no tomato base,no chicken doner toppings. Place this complete round pizza on its ivory plate at LEFT. Input3 is KAPSALON KIPDONER: fries,chicken doner,melted Gouda in its foil tray,with its own separate fresh salad tub,larger garlic-sauce cup and smaller sambal cup. Place this complete tray meal CENTRE-LEFT. Input4 is KIPPENBOUT SCHOTEL WITH SAFFRON RICE: one joined roasted thigh/drumstick leg quarter,fluffy white+golden saffron rice,loose Turkish bread,separate fresh salad tub,larger white garlic cup,smaller red sambal cup. Place this plated meal CENTRE-RIGHT. NO FRIES in this chicken-leg meal. Input5 is KALFSSPARERIBS: substantial tender VEAL bone-in ribs with dark glossy barbecue glaze,meat only on its own ivory plate at FAR RIGHT. No fries or bread next to ribs. Keep the four main dishes clearly distinguishable,arranged naturally with subtle depth and minimal overlaps so no mainfood is hidden. Sidecontainers belong to their named meals,not poured on hotfood. Give allfood breathingroom within the3:1frame,don'tcrop the pizza,chicken,ribs or trays. Use smaller natural scale to fit allfour if needed. Coherent photorealistic appetizing dining spread on same dark walnut table;warm light,natural shadows and rich textures. No doner wrap,falafel,chicken-shish skewers,extra pizza,drinks,unlisted food,garnish,text,logos,prices,people,hands,napkins,cutlery or watermark. Canvas is horizontal3:1,three times as wide as high.",
+  "ownerArtDirection": "Panoramic horizontal3:1,dark walnut scene,exactly the four requested main dishes. Native output is 2170x725 with pixel-rounded ratio.",
+  "sourceFingerprint": "093560b54dd82f56fb8b9caf8f1980427b038f33210b9e3b4ba918c22af5fe55",
+  "file": "banners/steak-kapsalon-kippenbout-ribs-3x1.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-8b8d052d-e08e-4012-aae9-a777ce44b17a.png",
+  "width": 2170,
+  "height": 725,
+  "sha256": "664acd9cb400e5db949283a9bdf085ace73118041d6a34f9a0c6922241983179",
+  "fileSizeBytes": 2960300,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImageSha256": {
+    "marketing/banners/producten-eten-bestellen.png": "e615ffa0277c55ff9b97cf3ad4cf2b723cb9723ca5e9e7b4a11c1cbbed012353",
+    "special-pizzas/1705-mino-steak-special.png": "b6db2330a1521ace868ba22fb98d4d62e5133a8efd8a9c8d1066e5cd08df4f4a",
+    "kapsalon/1417-kapsalon-doner-klein.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80",
+    "schotels/1700-kippenbout-schotel.png": "4f96e932adb2d1d1f6f7daf2371f60cca7ef2d99919d20cc45d2b029b40d4dfd",
+    "schotels/1447-kalfsspareribs-per-kilo.png": "dcf3cb99deb0ed68837621bb0d473fcccd1c41be98f5bcee4b1b844a5b8fcefe"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "Four readable main dishes: creamy steak pizza,left; chicken-doner Kapsalon with separate salad/garlic/sambal,centre-left; joined chicken leg with saffron rice,bread,separate salad/garlic/sambal,centre-right; BBQ veal ribs meat only,right. No wraps/falafel/shish carryover. Horizontal3:1 native2170x725."
+}

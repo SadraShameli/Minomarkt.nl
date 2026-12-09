@@ -1,0 +1,31 @@
+{
+  "productId": 1513,
+  "name": "Chocomel 250 ml",
+  "menuOrder": 110,
+  "outputFilename": "1513-chocomel-250-ml.png",
+  "recipeFingerprint": "3e3878bd904fecce7e5cdc44f7cc123c214568a8c7a479ea0d0704cfab2cfd4a",
+  "referenceImages": [
+    "source-images/1513-chocomel-250-ml.jpg",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "sourceIdentityImage": "source-images/1513-chocomel-250-ml.jpg",
+  "sourceIdentitySha256": "635b079ad9534e29852d1cc21977d2e285a49a00388d912de2181c8d4c0afaa4",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chocomel-250ml.jpg",
+  "packagingIdentity": "Yellow slim CHOCOMEL250ml CAN exactly as actual source, with silver top/base, dark blue Chocomel script and ONE AND ONLY. This is a CAN even though source description says pak. Do not substitute a carton.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Chocomel 250 ml\nPackaging identity: Yellow slim CHOCOMEL250ml CAN exactly as actual source, with silver top/base, dark blue Chocomel script and ONE AND ONLY. This is a CAN even though source description says pak. Do not substitute a carton.\nCurrent Dutch description, retained as source metadata: De rijke smaak van Chocomel, halfvolle chocolademelk, in een 250 ml pak. Romig en ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "generationMethod": "built-in image_gen",
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceDescriptionConflict": "Description says pak (carton), but current actual production package image is a250ml can.",
+  "file": "1513-chocomel-250-ml.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "4f1bc238ad2436f30d17916f1a4ffdd217c080a0b0c105e5af8631c7f5424a0b",
+  "fileSizeBytes": 1969075,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-17addcd1-343e-4426-a22d-b7357d866bcb.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+  "referenceImageSha256": {
+    "source-images/1513-chocomel-250-ml.jpg": "635b079ad9534e29852d1cc21977d2e285a49a00388d912de2181c8d4c0afaa4",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  }
+}

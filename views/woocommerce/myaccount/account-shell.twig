@@ -1,0 +1,33 @@
+<div class="mino-account-shell">
+    <aside class="mino-account-shell__sidebar">
+        <nav class="mino-account-nav" aria-label="{{ __('Account navigatie', 'minomarkt') }}">
+            <div class="mino-account-nav__identity">
+                <span class="mino-account-nav__avatar" aria-hidden="true">{{ fetch_svg('user')|raw }}</span>
+                <span class="mino-account-nav__identity-body">
+                    <strong class="mino-account-nav__identity-name">{{ firstName ?: __('Welkom', 'minomarkt') }}</strong>
+                    {% if email %}<span class="mino-account-nav__identity-email">{{ email }}</span>{% endif %}
+                </span>
+            </div>
+
+            <ul class="mino-account-nav__list list-unstyled">
+                {% for item in nav %}
+                    <li class="mino-account-nav__item{% if item.isActive %} is-active{% endif %}">
+                        <a class="mino-account-nav__link" href="{{ item.url }}"{% if item.isActive %} aria-current="page"{% endif %}>
+                            <span class="mino-account-nav__icon" aria-hidden="true">{{ fetch_svg(item.icon)|raw }}</span>
+                            <span class="mino-account-nav__label">{{ item.label }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="mino-account-shell__content" data-section="{{ currentSection.slug }}">
+        {% if notices %}
+            <div class="mb-4">
+                {{ notices|raw }}
+            </div>
+        {% endif %}
+        {{ sectionHtml|raw }}
+    </main>
+</div>

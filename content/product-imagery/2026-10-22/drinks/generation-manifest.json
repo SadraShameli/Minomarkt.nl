@@ -1,0 +1,498 @@
+{
+  "generatedAtUtc": "2026-10-22T17:54:10.798467+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "productionRecipeSnapshotSha256": "5ab8f2e71d4d527bcbf42d8d5c040e715012e335dcefcbfa911e8361ac693265",
+  "recipeFetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "promptSet": "generation-briefs.json",
+  "sourceImageManifest": "source-image-manifest.json",
+  "styleGuide": "../style-guide.md",
+  "photographicMaster": "references/1525-coca-cola-scene-master.png",
+  "photographicMasterSha256": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb",
+  "newImageCount": 15,
+  "originalSourceImageCount": 15,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "labelPreservationLimit": "Each existing real production packshot is retained unchanged in source-images and used as the package identity reference. Generated scene outputs are visually checked for brand, flavour, package form and visible size, but are not pixel-identical labels; small print can differ. Original source packshots remain the exact artwork reference.",
+  "sourceDescriptionConflicts": [
+    {
+      "productId": 1475,
+      "name": "Fanta Exotic 330 ml",
+      "note": "Source package is Zero Sugar; generic product name and description do not specify that variant."
+    },
+    {
+      "productId": 1491,
+      "name": "Sprite 330 ml",
+      "note": "Source package is Zero Sugar; generic product name and description do not specify that variant."
+    },
+    {
+      "productId": 1419,
+      "name": "Lipton Ice Tea Peach 330 ml",
+      "note": "Description says lightly sparkling, but current source label says Niet bruisend / Non pétillant."
+    },
+    {
+      "productId": 1513,
+      "name": "Chocomel 250 ml",
+      "note": "Description says pak (carton), but current actual production package image is a250ml can."
+    },
+    {
+      "productId": 1473,
+      "name": "Fristi 250 ml",
+      "note": "Description says pak (carton), but current actual production package image is a250ml can."
+    },
+    {
+      "productId": 1439,
+      "name": "AA Drink 330 ml",
+      "note": "Description says isotone, but current actual source bottle is labelled HIGH ENERGY."
+    }
+  ],
+  "products": [
+    {
+      "productId": 1525,
+      "name": "Coca-Cola 330 ml",
+      "menuOrder": 100,
+      "file": "1525-coca-cola-330-ml.png",
+      "recipeFingerprint": "4d2d9f55c719bd8160b587189c22d8a564180e35f33526244e72aa37193e14c8",
+      "sourceIdentityImage": "source-images/1525-coca-cola-330-ml.png",
+      "sourceIdentitySha256": "4c5544b1a17389988a6a401844e4536a1768e0157106cfb2ce1c97b80fd1998f",
+      "packagingIdentity": "Red slim Coca-Cola ORIGINAL TASTE 330 ml can; white Coca-Cola script and ORIGINAL TASTE. Preserve the source exact design, no Zero Sugar.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: current production Coca-Cola Original Taste can packshot, protected PRODUCT IDENTITY. Input image 2: approved Minomarkt plated-meal photograph, photographic SETUP only. Remove the chicken leg and fries completely; no food from that image may carry over.\nPlace the actual red Coca-Cola Original Taste 330 ml aluminium CAN upright in the centre of the ivory ceramic plate on the warm off-white stone tabletop. Show the complete unopened can including silver top and base, front label facing the viewer, uncut, with comfortable breathing room. Preserve the actual slim-can silhouette and white Coca-Cola script, white ORIGINAL TASTE and small Delicious & Refreshing print from the packshot. The can is the only product.\nUse the saved Minomarkt product-photo style lock: same warm off-white stone texture and colour, ivory plate design, soft upper-left illumination, gentle lower-right contact shadow, white balance, contrast, sharp natural photographic texture and square crop. Adapt the view naturally to show an upright product with readable front branding and a little of the silver top, while keeping the entire plate and product visible. The single package occupies approximately two-thirds of the square height, with its base on the plate. This image is the photographic master for the other drinks.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Coca-Cola 330 ml\nPackaging identity: Red slim Coca-Cola ORIGINAL TASTE 330 ml can; white Coca-Cola script and ORIGINAL TASTE. Preserve the source exact design, no Zero Sugar.\nCurrent Dutch description, retained as source metadata: Klassieke Coca-Cola in een 330 ml blikje. Verfrissend, ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1525-coca-cola-330-ml.png",
+        "../1700-kippenbout-schotel-demo.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb",
+      "fileSizeBytes": 2015585,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-23164929-cded-4b8a-b401-d2c5414b7c51.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Red Original Taste can, source white logo and Original Taste print; no Zero Sugar. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/coca-cola-330ml.png",
+      "referenceImageSha256": {
+        "source-images/1525-coca-cola-330-ml.png": "4c5544b1a17389988a6a401844e4536a1768e0157106cfb2ce1c97b80fd1998f",
+        "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a"
+      },
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "generationMethod": "built-in image_gen"
+    },
+    {
+      "productId": 1511,
+      "name": "Coca-Cola Zero Sugar 330 ml",
+      "menuOrder": 101,
+      "file": "1511-coca-cola-zero-sugar-330-ml.png",
+      "recipeFingerprint": "58f3e98fbf5e9f938fd7297d20234575c9295496e6a3fdec3667b106f1b57615",
+      "sourceIdentityImage": "source-images/1511-coca-cola-zero-sugar-330-ml.png",
+      "sourceIdentitySha256": "0750c2ba43639ac6f3351614d27f6bf3d321c685ae2ebd39aa654dd65dc94794",
+      "packagingIdentity": "Red slim Coca-Cola ZERO SUGAR 330 ml can; BLACK Coca-Cola script and ZERO SUGAR / NO CALORIES. Do not use white Original Taste lettering.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Coca-Cola Zero Sugar 330 ml\nPackaging identity: Red slim Coca-Cola ZERO SUGAR 330 ml can; BLACK Coca-Cola script and ZERO SUGAR / NO CALORIES. Do not use white Original Taste lettering.\nCurrent Dutch description, retained as source metadata: Suikervrije Coca-Cola Zero Sugar in een 330 ml blikje. Volle Cola-smaak zonder suiker, ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1511-coca-cola-zero-sugar-330-ml.png",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "90ff640cbc3a7e2398687ebd6ffdc30f102cc83e739603f413d8ad186d0f4d20",
+      "fileSizeBytes": 1933769,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-2deaacc3-f22b-4a79-9e79-8977d64e731c.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/coca-cola-zero-sugar-330ml.png",
+      "referenceImageSha256": {
+        "source-images/1511-coca-cola-zero-sugar-330-ml.png": "0750c2ba43639ac6f3351614d27f6bf3d321c685ae2ebd39aa654dd65dc94794",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Red Zero Sugar can with source black Coca-Cola lettering and No Calories; not Original Taste. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1435,
+      "name": "Fanta Orange 330 ml",
+      "menuOrder": 102,
+      "file": "1435-fanta-orange-330-ml.png",
+      "recipeFingerprint": "801e45bc6ef2ef6528119a42d50971640c4f30b9d3191a32e4ce173157c2ff5f",
+      "sourceIdentityImage": "source-images/1435-fanta-orange-330-ml.png",
+      "sourceIdentitySha256": "7d85d42ee263db1e70c1cffcaa0919227bf65501b074ae84f8bad796d8497570",
+      "packagingIdentity": "Orange slim Fanta Orange 330 ml can with white FANTA on blue field, orange fruit illustration and source orange/New Taste label details.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fanta Orange 330 ml\nPackaging identity: Orange slim Fanta Orange 330 ml can with white FANTA on blue field, orange fruit illustration and source orange/New Taste label details.\nCurrent Dutch description, retained as source metadata: Klassieke Fanta met sinaasappelsmaak in een 330 ml blikje. Bruisend en verfrissend, ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1435-fanta-orange-330-ml.png",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "85489dede026681e15b94c1a4c95ca66233353495faa50239683f7b95814da6d",
+      "fileSizeBytes": 1950906,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-78997520-25fc-4ccd-8b97-e48b1aa45ff8.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-orange-330ml.png",
+      "referenceImageSha256": {
+        "source-images/1435-fanta-orange-330-ml.png": "7d85d42ee263db1e70c1cffcaa0919227bf65501b074ae84f8bad796d8497570",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Orange Fanta Orange slim can, blue/white logo and orange label artwork. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1470,
+      "name": "Fanta Cassis 330 ml",
+      "menuOrder": 103,
+      "file": "1470-fanta-cassis-330-ml.png",
+      "recipeFingerprint": "8b0993e53ccf1b487cf0e19abaf01fa0b5f99c99e7678da0f2a3eee1778f62e6",
+      "sourceIdentityImage": "source-images/1470-fanta-cassis-330-ml.png",
+      "sourceIdentitySha256": "9defc77b336a838b0aef02992764a9a44db13978a806b2d7c919c1274477d141",
+      "packagingIdentity": "Purple slim Fanta CASSIS 330 ml can, source white FANTA on blue area and blackcurrant fruit artwork. Do not change it to grape or berry variants.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fanta Cassis 330 ml\nPackaging identity: Purple slim Fanta CASSIS 330 ml can, source white FANTA on blue area and blackcurrant fruit artwork. Do not change it to grape or berry variants.\nCurrent Dutch description, retained as source metadata: Fanta Cassis met intense zwartebessensmaak in een 330 ml blikje. Bruisend en verfrissend, ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1470-fanta-cassis-330-ml.png",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1b90b9166ee33af1fe7fe7d3ba68df4c04009a9fc16018672a58a0270d4bdc08",
+      "fileSizeBytes": 2010689,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-d02d515b-859f-4528-a1c1-aa0dab66823c.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-cassis-330ml.png",
+      "referenceImageSha256": {
+        "source-images/1470-fanta-cassis-330-ml.png": "9defc77b336a838b0aef02992764a9a44db13978a806b2d7c919c1274477d141",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Purple Fanta Cassis can with blackcurrant source artwork and Cassis label. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1475,
+      "name": "Fanta Exotic 330 ml",
+      "menuOrder": 104,
+      "file": "1475-fanta-exotic-330-ml.png",
+      "recipeFingerprint": "bb8d4a6a40c873d14aef4a1941123b5eeaf8f35ea36946124360ba3d8ecb8aa0",
+      "sourceIdentityImage": "source-images/1475-fanta-exotic-330-ml.png",
+      "sourceIdentitySha256": "c884c4434324e2316689b84e4fc90528b7d36bc3726afa6d0e41aee94b31012d",
+      "packagingIdentity": "Bright green slim Fanta ZERO SUGAR EXOTIC TASTE 330 ml can, source white/blue logo and tropical fruit illustration. Keep Zero Sugar as actually shown.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fanta Exotic 330 ml\nPackaging identity: Bright green slim Fanta ZERO SUGAR EXOTIC TASTE 330 ml can, source white/blue logo and tropical fruit illustration. Keep Zero Sugar as actually shown.\nCurrent Dutch description, retained as source metadata: Fanta Exotic met een tropische fruitmix in een 330 ml blikje. Bruisend en zoet, ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1475-fanta-exotic-330-ml.png",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "62b962aa1989c8de27624c9ac132b545dafc130e5d02a9c9af917406f942e4e0",
+      "fileSizeBytes": 1957316,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-9b130d9c-ffa0-4259-a028-83909654befc.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceDescriptionConflict": "Source package is Zero Sugar; generic product name and description do not specify that variant.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-exotic-330ml.png",
+      "referenceImageSha256": {
+        "source-images/1475-fanta-exotic-330-ml.png": "c884c4434324e2316689b84e4fc90528b7d36bc3726afa6d0e41aee94b31012d",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Green Fanta Zero Sugar Exotic can, blue/white logo and tropical source artwork. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1452,
+      "name": "Fanta Strawberry & Kiwi 330 ml",
+      "menuOrder": 105,
+      "file": "1452-fanta-strawberry-kiwi-330-ml.png",
+      "recipeFingerprint": "a37bb6a42ec37766d075227daba4fab22225f3f5236807e334c20413d92ef428",
+      "sourceIdentityImage": "source-images/1452-fanta-strawberry-kiwi-330-ml.jpg",
+      "sourceIdentitySha256": "71282b1ef7ab895300c745d0e60d759a65186ffbec4ae45a038463d08d30bf6c",
+      "packagingIdentity": "Magenta slim Fanta Strawberry & Kiwi 330 ml can, source blue/white FANTA logo and green Strawberry / & Kiwi panels. Preserve the source artwork.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fanta Strawberry & Kiwi 330 ml\nPackaging identity: Magenta slim Fanta Strawberry & Kiwi 330 ml can, source blue/white FANTA logo and green Strawberry / & Kiwi panels. Preserve the source artwork.\nCurrent Dutch description, retained as source metadata: Fanta met aardbei- en kiwismaak in een 330 ml blikje. Fruitig, bruisend en verfrissend.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1452-fanta-strawberry-kiwi-330-ml.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7c7033a79ebcc4ddd2b93c1f331e0c83981f0b80f43fddd22481af142002a346",
+      "fileSizeBytes": 2007818,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-14a733d0-e48b-4274-9425-76ea546e96f9.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-strawberry-kiwi-330ml.jpg",
+      "referenceImageSha256": {
+        "source-images/1452-fanta-strawberry-kiwi-330-ml.jpg": "71282b1ef7ab895300c745d0e60d759a65186ffbec4ae45a038463d08d30bf6c",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Magenta Fanta Strawberry & Kiwi can, source green flavour panels. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1491,
+      "name": "Sprite 330 ml",
+      "menuOrder": 106,
+      "file": "1491-sprite-330-ml.png",
+      "recipeFingerprint": "4d774d0312949ae2298f1217ec74092726e185876efc74d04df6730dd94fa3c9",
+      "sourceIdentityImage": "source-images/1491-sprite-330-ml.png",
+      "sourceIdentitySha256": "43fac3f095ba1755db8912354b64d8dce9c0e8a4dfcb82402c61048522cf2404",
+      "packagingIdentity": "Green slim SPRITE ZERO SUGAR LEMON-LIME 330 ml can, BLACK Sprite lettering and source yellow LEMON-LIME line. Keep the actual Zero Sugar package.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Sprite 330 ml\nPackaging identity: Green slim SPRITE ZERO SUGAR LEMON-LIME 330 ml can, BLACK Sprite lettering and source yellow LEMON-LIME line. Keep the actual Zero Sugar package.\nCurrent Dutch description, retained as source metadata: Verfrissende Sprite met heldere citroen-limoensmaak in een 330 ml blikje. Ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1491-sprite-330-ml.png",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "f8fd069a566c9a68a8640228c779158a31290c87dbc96d677d60a34c4e0920fc",
+      "fileSizeBytes": 1931181,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-92e82ab5-9e61-46b0-85fa-a7e740624e25.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceDescriptionConflict": "Source package is Zero Sugar; generic product name and description do not specify that variant.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/sprite-330ml.png",
+      "referenceImageSha256": {
+        "source-images/1491-sprite-330-ml.png": "43fac3f095ba1755db8912354b64d8dce9c0e8a4dfcb82402c61048522cf2404",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Green Sprite Zero Sugar Lemon-Lime can with black source logo and yellow flavour line. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1419,
+      "name": "Lipton Ice Tea Peach 330 ml",
+      "menuOrder": 107,
+      "file": "1419-lipton-ice-tea-peach-330-ml.png",
+      "recipeFingerprint": "e70f52b66b225ced440071a67a3284e412bf09e31846879a945726a2d0a38ca0",
+      "sourceIdentityImage": "source-images/1419-lipton-ice-tea-peach-330-ml.jpg",
+      "sourceIdentitySha256": "1e10fca6b72fc02bb4e2576c4eeaa4c761a4af7e813636748ec36ac95fee7834",
+      "packagingIdentity": "Yellow/orange/green LIPTON PEACH ICE TEA 330 ml can; red Lipton logo and peach/tea-leaf printed artwork. Preserve PEACH, LOW IN CALORIES and actual Niet bruisend / Non pétillant label. No invented sparkling claim.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Lipton Ice Tea Peach 330 ml\nPackaging identity: Yellow/orange/green LIPTON PEACH ICE TEA 330 ml can; red Lipton logo and peach/tea-leaf printed artwork. Preserve PEACH, LOW IN CALORIES and actual Niet bruisend / Non pétillant label. No invented sparkling claim.\nCurrent Dutch description, retained as source metadata: Verfrissende Lipton Ice Tea met perziksmaak in een 330 ml blikje. Licht bruisend en ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "referenceImages": [
+        "source-images/1419-lipton-ice-tea-peach-330-ml.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1d1e10a2e81d3db09e4d8a1fe4fa7fcedc5b2f3b95418d3549b1ab48b56337d1",
+      "fileSizeBytes": 2010291,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c61092d9-8b97-4f24-b2da-91d9aee78f54.png",
+      "byteIdenticalToGeneratedSource": true,
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceDescriptionConflict": "Description says lightly sparkling, but current source label says Niet bruisend / Non pétillant.",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/lipton-ice-tea-peach-330ml.jpg",
+      "referenceImageSha256": {
+        "source-images/1419-lipton-ice-tea-peach-330-ml.jpg": "1e10fca6b72fc02bb4e2576c4eeaa4c761a4af7e813636748ec36ac95fee7834",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      },
+      "generationMethod": "built-in image_gen",
+      "visualInspection": "Yellow Lipton Peach can; source Peach, Low in Calories and Niet bruisend label visible. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+    },
+    {
+      "productId": 1412,
+      "name": "Spa Intense",
+      "menuOrder": 108,
+      "outputFilename": "1412-spa-intense.png",
+      "recipeFingerprint": "7067f7c28b8cf28908557fed4121ad7d7caa58b1ce061f3ad6e86193d56ed418",
+      "referenceImages": [
+        "source-images/1412-spa-intense.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1412-spa-intense.jpg",
+      "sourceIdentitySha256": "a2cdb479e6f7629170171bba27e8e665a4422c0b5e5309c0f2cda6b623f5fd1c",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Spa-Intense.jpg",
+      "packagingIdentity": "Clear plastic SPA INTENSE sparkling mineral-water bottle with RED cap and source white/blue water-drop label and burgundy SPA logo. Exact source bottle silhouette and proportions; do not invent a printed volume that is not legible.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Spa Intense\nPackaging identity: Clear plastic SPA INTENSE sparkling mineral-water bottle with RED cap and source white/blue water-drop label and burgundy SPA logo. Exact source bottle silhouette and proportions; do not invent a printed volume that is not legible.\nCurrent Dutch description, retained as source metadata: Spa Intense: helder bruisend mineraalwater uit de Belgische Ardennen. Verfrissend en ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "file": "1412-spa-intense.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "61da28ee4dd537ac24ac7f740c0c81c975fb6b363c4bc753946eff7828050690",
+      "fileSizeBytes": 2022035,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-a7970cbc-21ee-440d-9cae-7873c21da7e1.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1412-spa-intense.jpg": "a2cdb479e6f7629170171bba27e8e665a4422c0b5e5309c0f2cda6b623f5fd1c",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    },
+    {
+      "productId": 1443,
+      "name": "Ayran Çiftlik",
+      "menuOrder": 109,
+      "outputFilename": "1443-ayran-ciftlik.png",
+      "recipeFingerprint": "2bb90138c199566aebd229f5682ebcdfce75f8d11d56f0f563885ded8b149555",
+      "referenceImages": [
+        "source-images/1443-ayran-ciftlik.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1443-ayran-ciftlik.jpg",
+      "sourceIdentitySha256": "3c8bfb12aaacf052469a9d2d1f75eb985dd24f7506b05c10622d98b5382267ce",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/Ayran-Ciftlik.jpg",
+      "packagingIdentity": "White plastic ÇİFTLİK AYRAN cup with sealed foil lid, actual purple/red label and cartoon turbaned figure, printed 0.25 LITRE. Retain the existing cup artwork exactly, not a bottle or glass.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Ayran Çiftlik\nPackaging identity: White plastic ÇİFTLİK AYRAN cup with sealed foil lid, actual purple/red label and cartoon turbaned figure, printed 0.25 LITRE. Retain the existing cup artwork exactly, not a bottle or glass.\nCurrent Dutch description, retained as source metadata: Ayran van het merk Çiftlik: een romige Turkse yoghurtdrank, licht gezouten. De perfecte begeleider bij pittige gerechten.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "file": "1443-ayran-ciftlik.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "80f73748c51901a42f804930ebd46bd7446c51bc44d75af1fef0e39bc782fc60",
+      "fileSizeBytes": 1988203,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-2969fb8d-9adf-49c1-b82b-57db1b05a976.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1443-ayran-ciftlik.jpg": "3c8bfb12aaacf052469a9d2d1f75eb985dd24f7506b05c10622d98b5382267ce",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    },
+    {
+      "productId": 1513,
+      "name": "Chocomel 250 ml",
+      "menuOrder": 110,
+      "outputFilename": "1513-chocomel-250-ml.png",
+      "recipeFingerprint": "3e3878bd904fecce7e5cdc44f7cc123c214568a8c7a479ea0d0704cfab2cfd4a",
+      "referenceImages": [
+        "source-images/1513-chocomel-250-ml.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1513-chocomel-250-ml.jpg",
+      "sourceIdentitySha256": "635b079ad9534e29852d1cc21977d2e285a49a00388d912de2181c8d4c0afaa4",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/chocomel-250ml.jpg",
+      "packagingIdentity": "Yellow slim CHOCOMEL250ml CAN exactly as actual source, with silver top/base, dark blue Chocomel script and ONE AND ONLY. This is a CAN even though source description says pak. Do not substitute a carton.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Chocomel 250 ml\nPackaging identity: Yellow slim CHOCOMEL250ml CAN exactly as actual source, with silver top/base, dark blue Chocomel script and ONE AND ONLY. This is a CAN even though source description says pak. Do not substitute a carton.\nCurrent Dutch description, retained as source metadata: De rijke smaak van Chocomel, halfvolle chocolademelk, in een 250 ml pak. Romig en ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceDescriptionConflict": "Description says pak (carton), but current actual production package image is a250ml can.",
+      "file": "1513-chocomel-250-ml.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "4f1bc238ad2436f30d17916f1a4ffdd217c080a0b0c105e5af8631c7f5424a0b",
+      "fileSizeBytes": 1969075,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-17addcd1-343e-4426-a22d-b7357d866bcb.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1513-chocomel-250-ml.jpg": "635b079ad9534e29852d1cc21977d2e285a49a00388d912de2181c8d4c0afaa4",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    },
+    {
+      "productId": 1473,
+      "name": "Fristi 250 ml",
+      "menuOrder": 111,
+      "outputFilename": "1473-fristi-250-ml.png",
+      "recipeFingerprint": "2133b9764a4249c94a97ffcbf1d4336787b530906de145e9c081e98646bf6855",
+      "referenceImages": [
+        "source-images/1473-fristi-250-ml.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1473-fristi-250-ml.jpg",
+      "sourceIdentitySha256": "603882e514029471f15a76d60d5871539fcf99ca423f08bb81c9894dd0817921",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fristi-250ml.jpg",
+      "packagingIdentity": "Light-blue/pink slim FRISTI250ml CAN exactly as actual source, dark blue Fristi script and red-fruit printed illustration, ROOD FRUIT SMAAK. This is a CAN even though source description says pak. Do not substitute a carton.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fristi 250 ml\nPackaging identity: Light-blue/pink slim FRISTI250ml CAN exactly as actual source, dark blue Fristi script and red-fruit printed illustration, ROOD FRUIT SMAAK. This is a CAN even though source description says pak. Do not substitute a carton.\nCurrent Dutch description, retained as source metadata: Fristi: de bekende roodvruchten-yoghurtdrank in een 250 ml pak. Fruitig, fris en ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceDescriptionConflict": "Description says pak (carton), but current actual production package image is a250ml can.",
+      "file": "1473-fristi-250-ml.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ac845625f882269d15fed674cf84809e381a28ed38e160c8aee10194b081e4eb",
+      "fileSizeBytes": 2043900,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-2334fea7-bf13-4dec-8f21-10e97a66f461.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1473-fristi-250-ml.jpg": "603882e514029471f15a76d60d5871539fcf99ca423f08bb81c9894dd0817921",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    },
+    {
+      "productId": 1439,
+      "name": "AA Drink 330 ml",
+      "menuOrder": 112,
+      "outputFilename": "1439-aa-drink-330-ml.png",
+      "recipeFingerprint": "fc4d8823140ba6880d879907a6614647516c17d92573a368058a0e559f36df28",
+      "referenceImages": [
+        "source-images/1439-aa-drink-330-ml.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1439-aa-drink-330-ml.jpg",
+      "sourceIdentitySha256": "025fc1125b348ab63bc0e164182e76b655362eeca6d3d94ecec1eb788a70db04",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/aa-drink-330ml.jpg",
+      "packagingIdentity": "Actual AA DRINK HIGH ENERGY330ml plastic sports-cap bottle with orange cap/liquid and blue/orange/green label. Retain HIGH ENERGY from actual source artwork; do not invent an isotonic label.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: AA Drink 330 ml\nPackaging identity: Actual AA DRINK HIGH ENERGY330ml plastic sports-cap bottle with orange cap/liquid and blue/orange/green label. Retain HIGH ENERGY from actual source artwork; do not invent an isotonic label.\nCurrent Dutch description, retained as source metadata: AA Drink: dorstlessende isotone sportdrank in een 330 ml flesje. Ideaal na een actieve dag.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "sourceDescriptionConflict": "Description says isotone, but current actual source bottle is labelled HIGH ENERGY.",
+      "file": "1439-aa-drink-330-ml.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "72bde3d9cbb5b080ceb8c08861c71f021a10f7dce3d5a4fea8078d0e1df727ad",
+      "fileSizeBytes": 2019753,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-9d7f37e5-4fe5-4077-b4fc-2bc6393fa51a.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1439-aa-drink-330-ml.jpg": "025fc1125b348ab63bc0e164182e76b655362eeca6d3d94ecec1eb788a70db04",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    },
+    {
+      "productId": 1516,
+      "name": "Red Bull 250 ml",
+      "menuOrder": 113,
+      "outputFilename": "1516-red-bull-250-ml.png",
+      "recipeFingerprint": "428094e1f77f6e272ae65d0457a7fa9f5a4bd86aeb50907aba266d884e428f79",
+      "referenceImages": [
+        "source-images/1516-red-bull-250-ml.png",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1516-red-bull-250-ml.png",
+      "sourceIdentitySha256": "4c21467218c7b0b699f3d80d25cc0ffe892b7df5e4901e451c859affa06a139b",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/red-bull-energy-drink-250ml.png",
+      "packagingIdentity": "Original blue-and-silver RED BULL ENERGY DRINK250ml slim can with red Red Bull lettering and two red bulls/yellow disc. Keep the actual original variant, not Sugarfree or another edition.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Red Bull 250 ml\nPackaging identity: Original blue-and-silver RED BULL ENERGY DRINK250ml slim can with red Red Bull lettering and two red bulls/yellow disc. Keep the actual original variant, not Sugarfree or another edition.\nCurrent Dutch description, retained as source metadata: Red Bull Energy Drink in een 250 ml blikje, ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "file": "1516-red-bull-250-ml.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1022a82da597d6295e2b7b227a80172964687a6db86a0e95d28eaaa577479d49",
+      "fileSizeBytes": 2064493,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-5b0aead7-bd1f-48af-8b38-b91396bd52ff.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1516-red-bull-250-ml.png": "4c21467218c7b0b699f3d80d25cc0ffe892b7df5e4901e451c859affa06a139b",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    },
+    {
+      "productId": 1399,
+      "name": "Red Bull Spring Edition 250 ml",
+      "menuOrder": 114,
+      "outputFilename": "1399-red-bull-spring-edition-250-ml.png",
+      "recipeFingerprint": "e8f9d1126400293e0e47d309bbfb6ab7967ec94b39f6c241ae2d7ccaa8acb521",
+      "referenceImages": [
+        "source-images/1399-red-bull-spring-edition-250-ml.jpg",
+        "references/1525-coca-cola-scene-master.png"
+      ],
+      "sourceIdentityImage": "source-images/1399-red-bull-spring-edition-250-ml.jpg",
+      "sourceIdentitySha256": "e45e898b402244ff6468b2ccd48fcb354dfc3175ba73b033acdeeddc0b1ea77a",
+      "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/red-bull-energy-drink-spring-edition-250ml.jpg",
+      "packagingIdentity": "Purple/silver RED BULL THE SPRING EDITION250ml slim can. Preserve source large silver bulls and source flavour Walstro & Roze Grapefruit, turquoise text, ENERGY DRINK. Do not invent another seasonal flavour.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Red Bull Spring Edition 250 ml\nPackaging identity: Purple/silver RED BULL THE SPRING EDITION250ml slim can. Preserve source large silver bulls and source flavour Walstro & Roze Grapefruit, turquoise text, ENERGY DRINK. Do not invent another seasonal flavour.\nCurrent Dutch description, retained as source metadata: Red Bull Spring Edition: een seizoenseditie met fruitige smaak, in een 250 ml blikje. Geeft je vleugels.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+      "generationMethod": "built-in image_gen",
+      "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+      "file": "1399-red-bull-spring-edition-250-ml.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "0e702fc0c620b4f5cec641ad259b48aa9114f4c3b9d4441b7e1f7155edf24824",
+      "fileSizeBytes": 1976764,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-a8ac868e-49a5-475e-93ac-40a54dbd4d32.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+      "referenceImageSha256": {
+        "source-images/1399-red-bull-spring-edition-250-ml.jpg": "e45e898b402244ff6468b2ccd48fcb354dfc3175ba73b033acdeeddc0b1ea77a",
+        "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+      }
+    }
+  ]
+}

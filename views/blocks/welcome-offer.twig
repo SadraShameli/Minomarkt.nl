@@ -1,0 +1,42 @@
+<section {{ cs('mino-welcome-offer', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div {{ cs('row', 'row-gap-4', 'align-items-center') }}>
+            <div {{ cs('col-12', 'col-lg-6') }}>
+                {% if fields.title %}
+                    <h2 class="mino-welcome-offer__title">{{ fields.title|e }}</h2>
+                {% endif %}
+                {% if fields.description %}
+                    <p class="mino-welcome-offer__description">{{ fields.description|e }}</p>
+                {% endif %}
+                {% if offer.benefits %}
+                    <ul {{ cs('mino-welcome-offer__benefits', 'list-unstyled') }}>
+                        {% for benefit in offer.benefits %}
+                            <li class="mino-welcome-offer__benefit">
+                                <span class="mino-welcome-offer__benefit-icon">{{ fetch_svg('check') }}</span>
+                                {{ benefit|e }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div {{ cs('col-12', 'col-lg-5', 'offset-lg-1') }}>
+                <div class="mino-welcome-offer__card">
+                    <p class="mino-welcome-offer__discount">{{ offer.discount|e }}</p>
+                    <p class="mino-welcome-offer__applied">{{ __('Wordt automatisch toegepast in je winkelmandje.', 'minomarkt') }}</p>
+                    <p class="mino-welcome-offer__code">
+                        {{ __('Of gebruik de code', 'minomarkt') }}
+                        <strong class="mino-welcome-offer__code-value">{{ offer.code|upper|e }}</strong>
+                    </p>
+                    <div class="mino-welcome-offer__action">
+                        {{ include('components/button.twig', {button: offer.button}, with_context: false) }}
+                    </div>
+                    <ul {{ cs('mino-welcome-offer__conditions', 'list-unstyled') }}>
+                        {% for condition in offer.conditions %}
+                            <li class="mino-welcome-offer__condition">{{ condition|e }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,27 @@
+<div
+    id="mino-toast-container"
+    class="mino-toast-container"
+    aria-live="polite"
+    aria-atomic="true"
+>
+    {% for toast in toasts %}
+        <template data-mino-toast-type="{{ toast.type.value|e('html_attr') }}"{% if toast.link %} data-mino-toast-link="{{ toast.link|e('html_attr') }}"{% endif %}>{{ toast.message }}</template>
+    {% endfor %}
+</div>
+
+<template id="mino-toast-template">
+    <div class="toast mino-toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true">
+        <div class="d-flex align-items-stretch">
+            <div {{ cs('toast-body', 'mino-toast__body') }}>
+                <span data-mino-toast-body></span>
+                {{ include('components/button.twig', {
+                    title: __('Winkelmandje bekijken', 'minomarkt'),
+                    type: 'link',
+                    class: 'mino-toast__action',
+                    extra: 'data-mino-toast-action hidden',
+                }) }}
+            </div>
+            <button type="button" class="mino-toast__close" data-bs-dismiss="toast" aria-label="{{ __('Sluiten', 'minomarkt') }}">{{ fetch_svg('cross') }}</button>
+        </div>
+    </div>
+</template>

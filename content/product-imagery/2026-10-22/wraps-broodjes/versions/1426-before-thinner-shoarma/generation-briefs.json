@@ -1,0 +1,309 @@
+[
+  {
+    "productId": 1442,
+    "name": "Kipdöner",
+    "menuOrder": 62,
+    "outputFilename": "1442-kipdoner.png",
+    "recipeFingerprint": "8a5e2b346cb2496d456edfa6061254cd3d48b5066bb8831c6f3db7e914eb6c17",
+    "effectiveRecipeFingerprint": "a6ed70554703e63fc007958b515448c48ee42e89f8aedd206b8c63dee27507a8",
+    "effectiveIngredients": [
+      "Kipdöner",
+      "Wrap",
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "bread": {
+        "selected": "Wrap",
+        "authority": "Wrap is the explicit current available default in Vorm"
+      },
+      "sauce": {
+        "selected": "Geen saus",
+        "authority": "Available production option; no selected sauce default"
+      },
+      "salad": {
+        "productionDescriptionsUseGenericSalad": true,
+        "productionEnumeratesComponents": false,
+        "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+        "components": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "servedInsideWrap": true
+      },
+      "paidExtras": [],
+      "noLahmacunMincedMeatBase": true
+    },
+    "referenceImages": [
+      "../1700-kippenbout-schotel-demo.png"
+    ],
+    "selectedOption": {
+      "bread": "Wrap",
+      "sauce": "Geen saus",
+      "extras": []
+    },
+    "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the approved Minomarkt plated-meal photo, photographic setup reference ONLY. Remove all original chicken leg and fries and replace that serving with the regular filled wrap described below.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Kipdöner\nTarget filling: Cooked CHICKEN DONER strips, pale-golden chicken with browned roasted edges, plus the five-component fresh salad inside the wrap. Chicken doner is the only meat: no veal, lamb, minced beef, chicken breast cubes, falafel or cheese.\nExact fresh Dutch product-specific ingredient terms: Kipdöner\nExact fresh Dutch description: Sappige kipdöner van de spit met knapperige salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Licht, sappig en boordevol smaak.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras."
+  },
+  {
+    "productId": 1500,
+    "name": "Kalfsdöner",
+    "menuOrder": 63,
+    "outputFilename": "1500-kalfsdoner.png",
+    "recipeFingerprint": "2b48a1c0fa019ea44fd3692643263cb48c368e95cc093b642d63764fa9129151",
+    "effectiveRecipeFingerprint": "cd0159e265a8be63166aae4bd6c5435dfb54e0c341f69ed8b1bdcafd9ec7765f",
+    "effectiveIngredients": [
+      "Kalfsdöner",
+      "Wrap",
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "bread": {
+        "selected": "Wrap",
+        "authority": "Wrap is the explicit current available default in Vorm"
+      },
+      "sauce": {
+        "selected": "Geen saus",
+        "authority": "Available production option; no selected sauce default"
+      },
+      "salad": {
+        "productionDescriptionsUseGenericSalad": true,
+        "productionEnumeratesComponents": false,
+        "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+        "components": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "servedInsideWrap": true
+      },
+      "paidExtras": [],
+      "noLahmacunMincedMeatBase": true
+    },
+    "referenceImages": [
+      "references/1442-chicken-doner-wrap-master.png"
+    ],
+    "selectedOption": {
+      "bread": "Wrap",
+      "sauce": "Geen saus",
+      "extras": []
+    },
+    "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Kalfsdöner\nTarget filling: Cooked VEAL DONER shavings, darker brown veal with crisp roasted edges, plus the five-component fresh salad inside the wrap. Veal doner is the only meat: remove all chicken from the master. No lamb, minced-beef base, falafel or cheese.\nExact fresh Dutch product-specific ingredient terms: Kalfsdöner\nExact fresh Dutch description: Malse, geroosterde kalfsdöner met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een echte aanrader van onze grill.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras."
+  },
+  {
+    "productId": 1485,
+    "name": "Döner mix",
+    "menuOrder": 64,
+    "outputFilename": "1485-doner-mix.png",
+    "recipeFingerprint": "87540146a53d1ca3a8b9c92e26a2c9081cc4882c1025d53dbf22540dc6cf0cdb",
+    "effectiveRecipeFingerprint": "3460b82d89548ad768248497707b3c543cfa36164b5a5f060657845d89521f09",
+    "effectiveIngredients": [
+      "Kalfsdöner",
+      "Kipdöner",
+      "Wrap",
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "bread": {
+        "selected": "Wrap",
+        "authority": "Wrap is the explicit current available default in Vorm"
+      },
+      "sauce": {
+        "selected": "Geen saus",
+        "authority": "Available production option; no selected sauce default"
+      },
+      "salad": {
+        "productionDescriptionsUseGenericSalad": true,
+        "productionEnumeratesComponents": false,
+        "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+        "components": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "servedInsideWrap": true
+      },
+      "paidExtras": [],
+      "noLahmacunMincedMeatBase": true
+    },
+    "referenceImages": [
+      "references/1442-chicken-doner-wrap-master.png"
+    ],
+    "selectedOption": {
+      "bread": "Wrap",
+      "sauce": "Geen saus",
+      "extras": []
+    },
+    "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Döner mix\nTarget filling: BOTH cooked CHICKEN DONER strips, pale golden with browned edges, and cooked VEAL DONER shavings, darker brown with roasted edges, visibly distinct and naturally mixed, plus the five-component fresh salad inside the wrap. No lamb, minced-beef base, falafel or cheese.\nExact fresh Dutch product-specific ingredient terms: Kalfsdöner, Kipdöner\nExact fresh Dutch description: Een mix van kipdöner en kalfsdöner met salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras."
+  },
+  {
+    "productId": 1426,
+    "name": "Lamsshoarma",
+    "menuOrder": 65,
+    "outputFilename": "1426-lamsshoarma.png",
+    "recipeFingerprint": "288b296c90be7a072c5bdbbf575708a954ae941cfed47f01d210fc2a4bd069ca",
+    "effectiveRecipeFingerprint": "93672dcd4ff10b0344ab4d47c96f80fc1e0856a06167dc98b747e806a24c6e62",
+    "effectiveIngredients": [
+      "Lamsshoarma",
+      "Wrap",
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "bread": {
+        "selected": "Wrap",
+        "authority": "Wrap is the explicit current available default in Vorm"
+      },
+      "sauce": {
+        "selected": "Geen saus",
+        "authority": "Available production option; no selected sauce default"
+      },
+      "salad": {
+        "productionDescriptionsUseGenericSalad": true,
+        "productionEnumeratesComponents": false,
+        "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+        "components": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "servedInsideWrap": true
+      },
+      "paidExtras": [],
+      "noLahmacunMincedMeatBase": true
+    },
+    "referenceImages": [
+      "references/1442-chicken-doner-wrap-master.png"
+    ],
+    "selectedOption": {
+      "bread": "Wrap",
+      "sauce": "Geen saus",
+      "extras": []
+    },
+    "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Lamsshoarma\nTarget filling: Cooked seasoned LAMB SHOARMA in browned thin strips, plus the five-component fresh salad inside the wrap. Lamb shoarma is the only meat: remove all chicken and veal. No minced-beef base, falafel or cheese.\nExact fresh Dutch product-specific ingredient terms: Lamsshoarma\nExact fresh Dutch description: Malse, op de spit geroosterde lamsshoarma met friszure salade en saus naar keuze. Kies 'm als warme wrap of in vers Turks broodje. Een tijdloze klassieker uit onze keuken.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras."
+  },
+  {
+    "productId": 1504,
+    "name": "Wrap adana kebab",
+    "menuOrder": 66,
+    "outputFilename": "1504-wrap-adana-kebab.png",
+    "recipeFingerprint": "3efdf25efea2cb1c400c48575b36f21830f74a0bf7577fc31451c0fc2ca17163",
+    "effectiveRecipeFingerprint": "fba0464b7d40aa036aae4918c11d081256ce13372735da48b209ff19267b8a74",
+    "effectiveIngredients": [
+      "Adana kebab",
+      "Wrap",
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "bread": {
+        "selected": "Wrap",
+        "authority": "Wrap explicitly stated in current product name and description; no Vorm group"
+      },
+      "sauce": {
+        "selected": "Geen saus",
+        "authority": "Available production option; no selected sauce default"
+      },
+      "salad": {
+        "productionDescriptionsUseGenericSalad": true,
+        "productionEnumeratesComponents": false,
+        "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+        "components": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "servedInsideWrap": true
+      },
+      "paidExtras": [],
+      "noLahmacunMincedMeatBase": true
+    },
+    "referenceImages": [
+      "references/1442-chicken-doner-wrap-master.png"
+    ],
+    "selectedOption": {
+      "bread": "Wrap",
+      "sauce": "Geen saus",
+      "extras": []
+    },
+    "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Wrap adana kebab\nTarget filling: Cooked spicy ADANA KEBAB as a grilled spiced minced-kebab log with natural char marks and cooked interior, inside the wrap together with the five-component fresh salad. Keep the kebab readable at the cut faces. Its exact meat blend is not specified in production; do not add separate meat types, doner shavings or a lahmacun mince coating. No chicken, falafel, cheese, rice or fries.\nExact fresh Dutch product-specific ingredient terms: Adana kebab\nExact fresh Dutch description: Warme wrap gevuld met onze pittige adana kebab, verse salade en saus naar keuze. Boordevol smaak.\nSelected bread: Wrap. Wrap explicitly stated in current product name and description; no Vorm group. Selected sauce: Geen saus; no paid extras."
+  },
+  {
+    "productId": 1455,
+    "name": "Falafel",
+    "menuOrder": 67,
+    "outputFilename": "1455-falafel.png",
+    "recipeFingerprint": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51",
+    "effectiveRecipeFingerprint": "2a0bef2f53e97dd6ae3f2d0bc39aabc947da3fb830a74db6c7a2a89ca0dfed1f",
+    "effectiveIngredients": [
+      "Falafel",
+      "Wrap",
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "bread": {
+        "selected": "Wrap",
+        "authority": "Wrap is the explicit current available default in Vorm"
+      },
+      "sauce": {
+        "selected": "Geen saus",
+        "authority": "Available production option; no selected sauce default"
+      },
+      "salad": {
+        "productionDescriptionsUseGenericSalad": true,
+        "productionEnumeratesComponents": false,
+        "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+        "components": [
+          "Sla",
+          "Ui",
+          "Tomaat",
+          "Komkommer",
+          "Rode kool"
+        ],
+        "servedInsideWrap": true
+      },
+      "paidExtras": [],
+      "noLahmacunMincedMeatBase": true
+    },
+    "referenceImages": [
+      "references/1442-chicken-doner-wrap-master.png"
+    ],
+    "selectedOption": {
+      "bread": "Wrap",
+      "sauce": "Geen saus",
+      "extras": []
+    },
+    "prompt": "Use case: product-mockup.\nAsset type: one individual square Minomarkt regular wrap product photograph.\nInput image 1 is the completed Minomarkt chicken-doner WRAP master and fixed edit target. Preserve the exact bread outline, wrapping, diagonal cut faces, two-half arrangement, filling footprint, salad components and placement, plate, backdrop, light, camera, crop and colour. Change ONLY the named hot filling inside both cut faces; remove every original chicken piece if chicken is absent from the target recipe.\nUse the saved Minomarkt product-photo style lock. Preserve the supplied photograph's warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, near-overhead camera angle and camera distance, square framing, soft upper-left illumination, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the original 1254 x 1254 canvas. Change only the food and its natural contact shadow. No hands, cutlery, napkins, labels, prices, text, logos, watermarks or decorative props. Photorealistic appetizing restaurant menu food, no illustration or CGI.\nShow ONE regular warm WRAP serving made from thin plain wheat flatbread, neatly rolled around its filling and cut diagonally into TWO HALVES. Arrange the two halves close together in the centre of the same ivory plate, with both cut faces angled toward the camera so the current filling and fresh salad are readable; one half rests slightly behind the other, without stacking them into a tower. Show the pale lightly toasted flexible wrap bread and its fine brown spots, not a thick bread roll. Keep the full serving in frame with comfortable plate rim. This is a normal filled wrap, NOT lahmacun: no tomato-and-minced-beef coating on the bread, no open pizza, no deconstructed topping piles, no thick raised pizza crust, no pita pocket, no burrito rice or beans. The salad belongs INSIDE the wrap with the main filling. No loose salad side, salad tub, foil tray, sauce cups or separate containers. Choose the valid Geen saus option: no garlic sauce, sambal, mayonnaise or dressing. No paid extras or unlisted cheese.\nSalad interpretation of the generic listed salad: shredded green LETTUCE, thin raw ONION, fresh red TOMATO, CUCUMBER with green skin, and finely shredded purple RED CABBAGE. Keep this small five-component mix inside both cut faces with the main filling. Do not copy the eleven-component standalone salad recipe.\n\nTarget product: Falafel\nTarget filling: VEGETARIAN: remove ALL chicken and every meat remnant from the master. Use cooked crisp golden-brown FALAFEL pieces with a readable chickpea interior at the cut face, plus the five-component fresh salad INSIDE the wrap. No meat, minced-beef layer, cheese, hummus, tahini, extra vegetables or sauce.\nExact fresh Dutch product-specific ingredient terms: Falafel\nExact fresh Dutch description: Krokant gefrituurde falafel met friszure salade en saus naar keuze. Verkrijgbaar als warme wrap of in vers Turks broodje. Onze vegetarische topper.\nSelected bread: Wrap. Wrap is the explicit current available default in Vorm. Selected sauce: Geen saus; no paid extras."
+  }
+]

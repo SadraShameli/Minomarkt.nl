@@ -1,0 +1,49 @@
+{
+  "assetId": "catering-oak-linen-sharing",
+  "name": "Catering Oak Linen Sharing",
+  "file": "01-catering-oak-linen-sharing.png",
+  "prompt": "Use case: precise-object-edit. Edit the supplied wide Minomarkt catering photograph. Correct ONLY the packaging of the small simple SALAD at the LEFT SIDE OF THE LARGE MIXED-GRILL PLATTER, between bread and meat. Move that entire loose cold lettuce/tomato/cucumber/onion/red-cabbage side salad OFF the hot platter into ONE small open clear unbranded salad container placed just beside that platter at the FRONT-LEFT on the oak tabletop. Preserve the same small salad quantity and its exact five ingredients. Leave no cold salad on the mixed-grill platter. Preserve the large separate GREEK FETA SALAD bowl at lower-right completely unchanged. Preserve all five hot meats (Adana kebab, veal doner, chicken doner, chicken shish and bone-in lamb chops), Turkish bread, fries, larger garlic sauce, smaller sambal, falafel wraps and pistachio baklava, their textures and positions. A tiny shift of the large platter to accommodate the small separate salad container is allowed, but keep the overall bright oak/linen sharing-table composition, warm afternoon light, shadows, camera and colours unchanged. Do not add any other food, garnish, hands, text or logo. Keep the original LANDSCAPE16:9framing and original1672x941canvas.",
+  "referenceImages": [
+    "revisions/01-catering-oak-linen-sharing-v1-salad-on-platter.png"
+  ],
+  "referenceImageSha256": {
+    "revisions/01-catering-oak-linen-sharing-v1-salad-on-platter.png": "71805654856eed0a59da849a9f5e74ee064636498029fb5db6753ee197ca01f3"
+  },
+  "sourceProductIds": [
+    1456,
+    1432,
+    1484,
+    1455
+  ],
+  "recipeFingerprints": {
+    "1456": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+    "1432": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+    "1484": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596",
+    "1455": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51"
+  },
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "requestedAspectRatio": "16:9",
+  "width": 1672,
+  "height": 941,
+  "aspectRatio": 1.7768331562167907,
+  "matches16By9WithinPixelRounding": true,
+  "sha256": "41c4ee50f2c8db2bf24d1dd7146864acca03288357bb73e47ed6b0591bd3295c",
+  "fileSizeBytes": 3067849,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-b4f61344-21a5-4b0f-9178-afe7ec93ed96.png",
+  "byteIdenticalToGeneratedSource": true,
+  "generationMethod": "built-in image_gen",
+  "revision": 2,
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "revisions/01-catering-oak-linen-sharing-v1-salad-on-platter.png",
+      "sha256": "71805654856eed0a59da849a9f5e74ee064636498029fb5db6753ee197ca01f3"
+    }
+  ],
+  "matches16By9WithinOnePixel": true,
+  "ratioRoundingErrorPixels": 0.5,
+  "visualInspection": "Bright oak/linen sharing table with all five mixed-grill meats, plain Turkish bread, fries, separate simple salad container, larger garlic/smaller sambal, Greek feta salad, vegetarian falafel wraps and pistachio baklava. Corrected side salad off hot platter. Warm afternoon side light, no people/text/logos.",
+  "portionInterpretation": "Representative sharing/marketing composition only; no specific catering package, portion weight or serving count is asserted.",
+  "savedAtUtc": "2026-10-22T19:13:06.465251+00:00"
+}

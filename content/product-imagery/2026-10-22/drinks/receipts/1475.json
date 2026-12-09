@@ -1,0 +1,30 @@
+{
+  "productId": 1475,
+  "name": "Fanta Exotic 330 ml",
+  "menuOrder": 104,
+  "file": "1475-fanta-exotic-330-ml.png",
+  "recipeFingerprint": "bb8d4a6a40c873d14aef4a1941123b5eeaf8f35ea36946124360ba3d8ecb8aa0",
+  "sourceIdentityImage": "source-images/1475-fanta-exotic-330-ml.png",
+  "sourceIdentitySha256": "c884c4434324e2316689b84e4fc90528b7d36bc3726afa6d0e41aee94b31012d",
+  "packagingIdentity": "Bright green slim Fanta ZERO SUGAR EXOTIC TASTE 330 ml can, source white/blue logo and tropical fruit illustration. Keep Zero Sugar as actually shown.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fanta Exotic 330 ml\nPackaging identity: Bright green slim Fanta ZERO SUGAR EXOTIC TASTE 330 ml can, source white/blue logo and tropical fruit illustration. Keep Zero Sugar as actually shown.\nCurrent Dutch description, retained as source metadata: Fanta Exotic met een tropische fruitmix in een 330 ml blikje. Bruisend en zoet, ijskoud uit onze koelkast.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "referenceImages": [
+    "source-images/1475-fanta-exotic-330-ml.png",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "62b962aa1989c8de27624c9ac132b545dafc130e5d02a9c9af917406f942e4e0",
+  "fileSizeBytes": 1957316,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-9b130d9c-ffa0-4259-a028-83909654befc.png",
+  "byteIdenticalToGeneratedSource": true,
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceDescriptionConflict": "Source package is Zero Sugar; generic product name and description do not specify that variant.",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-exotic-330ml.png",
+  "referenceImageSha256": {
+    "source-images/1475-fanta-exotic-330-ml.png": "c884c4434324e2316689b84e4fc90528b7d36bc3726afa6d0e41aee94b31012d",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  },
+  "generationMethod": "built-in image_gen",
+  "visualInspection": "Green Fanta Zero Sugar Exotic can, blue/white logo and tropical source artwork. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+}

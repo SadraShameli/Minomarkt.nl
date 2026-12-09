@@ -1,0 +1,7 @@
+<div class="mino-qty-stepper" data-mino-qty-stepper {% if key is defined and key %} data-mino-qty-key="{{ key }}" {% endif %} {% if productId is defined and productId %} data-mino-qty-product="{{ productId }}" {% endif %}>
+    <button type="button" class="mino-qty-stepper__btn mino-qty-stepper__btn--minus" aria-label="{{ __('Verlagen', 'minomarkt') }}" data-mino-qty-decrease>−</button>
+
+    <input type="number" class="mino-qty-stepper__input" name="{{ name|default('quantity') }}" value="{{ value|default(1) }}" min="{{ min|default(1) }}" max="{{ max|default(99) }}" step="{{ step|default(1) }}" inputmode="numeric" aria-label="{{ label|default(__('Aantal', 'minomarkt')) }}" data-mino-qty-input/>
+
+    <button type="button" class="mino-qty-stepper__btn mino-qty-stepper__btn--plus" aria-label="{{ __('Verhogen', 'minomarkt') }}" data-mino-qty-increase>+</button>
+</div>

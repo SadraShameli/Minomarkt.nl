@@ -1,0 +1,223 @@
+.mino-print-console {
+    @include mino-color-properties;
+
+    max-width: 1600px;
+
+    &__header,
+    &__order-heading,
+    &__actions,
+    &__toolbar {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+    }
+
+    &__header {
+        margin-bottom: 20px;
+    }
+
+    &__error,
+    &__warning {
+        color: var(--color-primary-700);
+    }
+
+    &__error {
+        background: var(--color-white);
+        border: 1px solid var(--color-primary-200);
+        margin-bottom: 16px;
+        padding: 12px 16px;
+    }
+
+    &__stations {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    &__station {
+        align-items: center;
+        background: var(--color-white);
+        border: 1px solid var(--color-dark-50);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 12px 16px;
+    }
+
+    &__settings,
+    &__pair-result {
+        background: var(--color-white);
+        border: 1px solid var(--color-dark-50);
+        margin-bottom: 20px;
+        padding: 16px;
+    }
+
+    &__settings-fields,
+    &__pair {
+        align-items: end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__toolbar {
+        justify-content: flex-start;
+        margin-bottom: 16px;
+    }
+
+    &__search {
+        flex: 1;
+        max-width: 500px;
+        min-width: 0;
+    }
+
+    &__workspace {
+        align-items: start;
+        display: grid;
+        gap: 24px;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+
+            .mino-print-console__detail {
+                display: none;
+            }
+
+            &.is-detail {
+                .mino-print-console__queue {
+                    display: none;
+                }
+
+                .mino-print-console__detail {
+                    display: block;
+                }
+            }
+        }
+    }
+
+    &__queue {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    &__order {
+        background: var(--color-white);
+        border: 2px solid var(--color-white);
+        border-radius: 6px;
+        padding: 16px;
+
+        &.is-selected {
+            border-color: var(--color-dark-450);
+        }
+    }
+
+    &__order-heading {
+        align-items: start;
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+
+    &__select-order {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-align: left;
+    }
+
+    &__order-meta {
+        color: var(--color-dark-450);
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 13px;
+        gap: 4px 12px;
+    }
+
+    &__pickup {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 12px;
+    }
+
+    &__job-reference {
+        overflow-wrap: anywhere;
+    }
+
+    &__job-status {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    &__actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    &__detail {
+        background: var(--color-white);
+        border: 1px solid var(--color-dark-50);
+        max-height: calc(100dvh - 60px);
+        min-width: 0;
+        overflow: auto;
+        padding: 16px;
+        position: sticky;
+        top: 46px;
+
+        @include media-breakpoint-down(lg) {
+            max-height: none;
+            position: static;
+        }
+    }
+
+    &__detail-heading {
+        font-size: 18px;
+        margin: 0 0 16px;
+    }
+
+    &__preview {
+        border: 1px solid var(--color-dark-50);
+        height: 65vh;
+        min-height: 440px;
+        width: 100%;
+    }
+
+    &__history {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    &__event {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__notice {
+        color: var(--color-dark-450);
+        font-size: 12px;
+    }
+
+    &__back {
+        display: none;
+        margin-bottom: 16px;
+
+        @include media-breakpoint-down(lg) {
+            display: inline-block;
+        }
+    }
+}

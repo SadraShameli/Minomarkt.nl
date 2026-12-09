@@ -1,0 +1,49 @@
+.mino-tv-box {
+    background: var(--color-tv-tint);
+    border-radius: fit(20px);
+    display: flex;
+    flex-direction: column;
+    margin-top: fit(24px);
+    padding: fit(14px) fit(20px) fit(10px);
+
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        gap: fit(4px);
+    }
+
+    &__title {
+        color: var(--color-tv-label);
+        font-size: fit(24px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    &__note {
+        color: var(--color-tv-muted);
+        font-size: fit(22px);
+        font-weight: 500;
+        line-height: 1.25;
+        max-width: fit(140px);
+    }
+
+    &__items {
+        min-width: 0;
+    }
+
+    &--aside {
+        --mino-tv-item-padding: #{fit(6px)};
+
+        align-items: center;
+        column-gap: fit(24px);
+        display: grid;
+        grid-template-columns: auto 1fr;
+        padding: fit(14px) fit(24px);
+    }
+
+    &--raised {
+        background: var(--color-tv-raised);
+    }
+}

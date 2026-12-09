@@ -1,0 +1,959 @@
+{
+    "site": "https://minomarkt.nl/",
+    "fetchedAtUtc": "2026-10-22T15:57:36+00:00",
+    "category": {
+        "id": 198,
+        "name": "Turkse pizza's",
+        "slug": "turkse-pizza-s"
+    },
+    "products": [
+        {
+            "id": 1518,
+            "name": "Turkse pizza",
+            "slug": "turkse-pizza",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 45,
+            "modifiedUtc": "2026-10-22T17:51:43+00:00",
+            "description": "Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving.",
+            "shortDescription": "Dunne Turkse pizza (lahmacun) met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus",
+                    "parent": 222
+                },
+                {
+                    "id": 235,
+                    "name": "Rundergehakt",
+                    "slug": "rundergehakt",
+                    "parent": 95
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 243,
+                    "name": "Peterselie",
+                    "slug": "peterselie",
+                    "parent": 145
+                }
+            ],
+            "imageId": "634",
+            "price": "5.00",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+        },
+        {
+            "id": 1411,
+            "name": "Turkse pizza kalfsdöner",
+            "slug": "turkse-pizza-kalfsdoner",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 46,
+            "modifiedUtc": "2026-10-21T18:19:17+00:00",
+            "description": "Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.",
+            "shortDescription": "Turkse pizza belegd met kalfsdöner en verse kruiden.",
+            "ingredients": [
+                {
+                    "id": 56,
+                    "name": "Kalfsdöner",
+                    "slug": "kalfsdoner",
+                    "parent": 95
+                }
+            ],
+            "imageId": "634",
+            "price": "10.50",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "c6f8b14850cb1e969d2479389484fac0d999a48664511a9d6e8922bae854472c"
+        },
+        {
+            "id": 1528,
+            "name": "Turkse pizza kipdöner",
+            "slug": "turkse-pizza-doner",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 47,
+            "modifiedUtc": "2026-10-21T18:19:18+00:00",
+            "description": "Dunne, krokant gebakken Turkse pizza belegd met op de spit gegrilde kipdöner en kruiden. Een rijke variant van de lahmacun.",
+            "shortDescription": "Turkse pizza belegd met kipdöner en verse kruiden.",
+            "ingredients": [
+                {
+                    "id": 59,
+                    "name": "Kipdöner",
+                    "slug": "kipdoner",
+                    "parent": 95
+                }
+            ],
+            "imageId": "634",
+            "price": "9.50",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "ca121c8475c4924507d26c015fef482f0cd2edf7f40b91bc09401a623c94c9fa"
+        },
+        {
+            "id": 1392,
+            "name": "Turkse pizza döner mix",
+            "slug": "turkse-pizza-doner-mix",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 48,
+            "modifiedUtc": "2026-10-21T18:19:17+00:00",
+            "description": "Kipdöner & kalfsdöner",
+            "shortDescription": "Kipdöner & kalfsdöner",
+            "ingredients": [
+                {
+                    "id": 56,
+                    "name": "Kalfsdöner",
+                    "slug": "kalfsdoner",
+                    "parent": 95
+                },
+                {
+                    "id": 59,
+                    "name": "Kipdöner",
+                    "slug": "kipdoner",
+                    "parent": 95
+                }
+            ],
+            "imageId": "634",
+            "price": "10.00",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "c3456d47490122bf0a1fc78a973322cca07a4c91264518ce4edbb17ea80f36e6"
+        },
+        {
+            "id": 1498,
+            "name": "Turkse pizza lamsshoarma",
+            "slug": "turkse-pizza-lamsshoarma",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 49,
+            "modifiedUtc": "2026-10-22T14:42:25+00:00",
+            "description": "Dunne, krokant gebakken Turkse pizza royaal belegd met malse lamsshoarma, ui en kruiden. Een hartige variant op de klassieke lahmacun.",
+            "shortDescription": "Turkse pizza belegd met gekruide lamsshoarma en kruiden.",
+            "ingredients": [
+                {
+                    "id": 67,
+                    "name": "Lamsshoarma",
+                    "slug": "lamsshoarma",
+                    "parent": 95
+                }
+            ],
+            "imageId": "634",
+            "price": "11.00",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a"
+        },
+        {
+            "id": 1406,
+            "name": "Turkse pizza vega",
+            "slug": "turkse-pizza-vega",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 50,
+            "modifiedUtc": "2026-10-22T14:42:36+00:00",
+            "description": "Aubergine, champignons, maïs, olijven, paprika, ui, mozzarella, tomatensaus, knoflookgranulaat",
+            "shortDescription": "Aubergine, champignons, maïs, olijven, paprika, ui, mozzarella, tomatensaus, knoflookgranulaat",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus",
+                    "parent": 222
+                },
+                {
+                    "id": 51,
+                    "name": "Champignons",
+                    "slug": "champignons",
+                    "parent": 93
+                },
+                {
+                    "id": 94,
+                    "name": "Maïs",
+                    "slug": "mais",
+                    "parent": 93
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven",
+                    "parent": 93
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella",
+                    "parent": 96
+                },
+                {
+                    "id": 144,
+                    "name": "Knoflookgranulaat",
+                    "slug": "knoflookgranulaat",
+                    "parent": 145
+                }
+            ],
+            "imageId": "634",
+            "price": "8.50",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "2d1e9a57e2b46dbb1fde44fe79dcca4f24538f0dbf5be49fac82046519591e37"
+        },
+        {
+            "id": 1396,
+            "name": "Turkse pizza vega falafel",
+            "slug": "turkse-pizza-vega-falafel",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 51,
+            "modifiedUtc": "2026-10-22T17:51:45+00:00",
+            "description": "Falafel, champignons, ui, paprika, maïs, olijven en mozzarella.",
+            "shortDescription": "Falafel, champignons, ui, paprika, maïs, olijven en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 51,
+                    "name": "Champignons",
+                    "slug": "champignons",
+                    "parent": 93
+                },
+                {
+                    "id": 150,
+                    "name": "Falafel",
+                    "slug": "falafel",
+                    "parent": 93
+                },
+                {
+                    "id": 94,
+                    "name": "Maïs",
+                    "slug": "mais",
+                    "parent": 93
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven",
+                    "parent": 93
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella",
+                    "parent": 96
+                }
+            ],
+            "imageId": "634",
+            "price": "10.50",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1377,
+                    "key": "extras-2",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 3,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "kaas",
+                            "label": "Kaas",
+                            "description": "",
+                            "priceDelta": 1,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [
+                                75
+                            ],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "extra-vlees",
+                            "label": "Extra vlees",
+                            "description": "",
+                            "priceDelta": 1.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "variations": [],
+            "recipeFingerprint": "4a6358e1bfa5504b42b737978b1b37e10682b5c00ea6487980d95c8949b6ef86"
+        }
+    ]
+}

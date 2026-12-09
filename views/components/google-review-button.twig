@@ -1,0 +1,8 @@
+{% if url %}
+    {{ include('components/button.twig', {
+        url: url|esc_url,
+        title: __('Beoordeel ons op Google', 'minomarkt'),
+        target: '_blank',
+        type: 'primary',
+    }, with_context: false) }}
+{% endif %}

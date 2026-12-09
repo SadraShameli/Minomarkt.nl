@@ -1,0 +1,15 @@
+<div {{ cs('mino-section-header', 'row', 'align-items-end', 'row-gap-3', 'mb-4') }}>
+    <div {{ cs('col-12', 'col-lg-8') }}>
+        {% if title %}
+            <h2 class="mino-section-header__title">{{ title|e }}</h2>
+        {% endif %}
+        {% if description %}
+            <p class="mino-section-header__description">{{ description|e }}</p>
+        {% endif %}
+    </div>
+    {% if button.link %}
+        <div {{ cs('col-12', 'col-lg-4', 'd-flex', 'justify-content-lg-end') }}>
+            {{ include('components/button.twig', {button: button}, with_context: false) }}
+        </div>
+    {% endif %}
+</div>

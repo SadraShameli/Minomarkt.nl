@@ -1,0 +1,21 @@
+{
+  "key": "storefront-daylight",
+  "name": "Clean daylight storefront",
+  "file": "01-clean-daylight.png",
+  "prompt": "Use case: precise-object-edit,architectural photo retouch. Improve THIS REAL Mino Markt storefront photograph for the website. It must remain the same actual shop,not a fictional redesigned restaurant. Protect the real Mino Markt black/yellow sign and its existing Persian lettering,red Halal Vlees fascia,door/window geometry,red lower window panels,brick facade,colours,cameras and fixed signs. Copy existing sign lettering faithfully rather than redesigning or translating it. Correct the vertical perspective gently and improve exposure,white balance,detail and dynamic range for a polished real photograph. Reframe tighter on the Mino Markt business so the neighbouring shoe shop,woman's fashion poster and 'Focus on the good' window are excluded. Crop unnecessary upper building and excess pavement to keep a natural LANDSCAPE16:9 hero composition,requested1920x1080. Don't invent new storefront architecture or expand the shop. RETOUCH AWAY ONLY temporary visual clutter immediately in front of Mino: freestanding advertising sandwich boards,the tall fries advertisement stand,blue plastic crates and stacked outdoor egg trays. Reconstruct the true underlying pavement/window areas naturally;keep the actual entrance open/accessible and the existing red lower-shop graphics intact. Retain natural window reflections and believable details of the existing interior;don't invent new counter layout,new equipment or new products. No people,new furniture,pottedplants,new signs,awnings,neonlogos,foodprops,watermark or added words. Keep actual store identity and natural photographic realism,not HDR/CGI/architectural rendering.\\nLighting:bright soft natural DAYLIGHT,neutral warm white balance,recovered shadows without clipped windows,smooth natural contrast,clean rich but realistic brick and yellow sign colours. An inviting well-exposed contemporary architectural photograph with the real Mino signage as clear focal point.",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-3a545be2-7582-4944-8258-9a4a763f454c.png",
+  "width": 1672,
+  "height": 941,
+  "sha256": "77d51787bc21f1c427427362b31d17fdc05c1bedcf368e972a52f8f6bae7b436",
+  "fileSizeBytes": 2723576,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "references/storefront-original.jpg"
+  ],
+  "referenceImageSha256": {
+    "references/storefront-original.jpg": "cfe64fe41dfd1d941f30928177cf0bbd4051eaf7786690c5abaa4a77d2d626ad"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "Brighter tighter Mino Markt storefront,neighbour shoe/fashion window excluded,pavement advertising boards/crates removed,store name and main red/yellow/black identity readable. Generative retouch reconstructs obscured interior/window artwork and some signage details;not an exact documentary photograph.",
+  "retouchLimitation": "Inferred interior/window graphics and small lettering differ from source. Review against real storefront before using as documentary photography."
+}

@@ -1,0 +1,102 @@
+{
+  "brief": {
+    "productId": 1498,
+    "name": "Turkse pizza lamsshoarma",
+    "menuOrder": 48,
+    "outputFilename": "1498-turkse-pizza-lamsshoarma.png",
+    "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a",
+    "effectiveRecipeFingerprint": "b200153850e452167f33dacdb1363305e67eb0c18c6f00a80b7e89fcba026d67",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Lamsshoarma",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "User-approved final master: compact adjacent LEFT filling and RIGHT five-component salad on one paper-thin irregular oval Turkish flatbread, inset from all edges with about 10 to 15 percent exposed toasted bread margin.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "layoutReference": "references/1411-flatbread-separated-v4.png"
+    },
+    "referenceImages": [
+      "references/1411-flatbread-separated-v4.png"
+    ],
+    "layoutReference": "references/1411-flatbread-separated-v4.png",
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v4",
+    "prompt": "Use case: precise-object-edit.\nAsset type: one individual square Minomarkt Turkish-pizza menu photograph.\nInput image 1: the USER-APPROVED Turkish kalfsdoner master photograph, the fixed visual edit target and exact layout reference.\nUse the saved Minomarkt product-photo style lock. Preserve the background, ivory plate, lighting, colour and framing. Preserve EXACTLY the supplied master photograph's warm off-white stone tabletop texture and colour, plate design and placement, camera angle and distance, square crop, soft upper-left light, lower-right shadows, white balance, contrast, focus and photographic detail.\nPreserve EXACTLY the master bread's gently elongated irregular oval outline, position, paper-thin flexible texture, flat lightly blistered edge and exposed toasted bread margin. Keep about 10 to 15 percent of the bread width visible around every outer edge, including the top and bottom. No raised Italian pizza crust. The single bread stays completely FLAT underneath ALL ingredients.\nKeep the main filling on the LEFT and the salad on the RIGHT in the same TWO COMPACT ADJACENT CENTRAL GROUPS, close together in the centre and inset from the bread edges exactly as in the master. No larger footprint, spreading toward the edges, separate piles on bare plate, roll, folded bread, burrito, extra bread, cut pieces or additional plate.\nPreserve the RIGHT-hand salad section unchanged in position, shape, size, quantity and ingredients: shredded LETTUCE, raw ONION, fresh red TOMATO pieces, CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep all five recognizable. No new dressing, lemon or garnish.\nChange ONLY the product-specific LEFT filling and any recipe-required base coating described below. Remove every reference filling ingredient absent from the target recipe. All meats and hot filling ingredients must be cooked. Do not add optional sauces or paid extras: Geen saus is an available choice. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless listed in the target recipe, fries, decorative garnish, hands, cutlery, packaging, text, logos or watermarks. Keep natural appetizing food photography and the original 1254 x 1254 canvas.\n\nTarget product: Turkse pizza lamsshoarma\nTarget recipe and edit: Replace ALL VEAL DONER shavings in the LEFT group with cooked seasoned LAMB SHOARMA: thin browned lamb strips with natural roasted edges, in exactly the same compact LEFT footprint. Preserve the user-confirmed fine cooked BEEF-MINCE/TOMATO/ONION/BELL-PEPPER/PARSLEY lahmacun coating against the bread beneath the central toppings, exactly as in the master. Keep the fine beef mince distinct from the extra lamb strips. No veal-doner strips, chicken, falafel, salami or cheese.\nExact current Dutch product-specific ingredient terms: Lamsshoarma\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza royaal belegd met malse lamsshoarma, ui en kruiden. Een hartige variant op de klassieke lahmacun.\nOwner-specified unchanged RIGHT salad: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed the same plain minced-beef lahmacun base for this additional-meat variant."
+  },
+  "manifestEntry": {
+    "productId": 1498,
+    "name": "Turkse pizza lamsshoarma",
+    "menuOrder": 48,
+    "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a",
+    "effectiveRecipeFingerprint": "b200153850e452167f33dacdb1363305e67eb0c18c6f00a80b7e89fcba026d67",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Lamsshoarma",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "User-approved final master: compact adjacent LEFT filling and RIGHT five-component salad on one paper-thin irregular oval Turkish flatbread, inset from all edges with about 10 to 15 percent exposed toasted bread margin.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "layoutReference": "references/1411-flatbread-separated-v4.png"
+    },
+    "prompt": "Use case: precise-object-edit.\nAsset type: one individual square Minomarkt Turkish-pizza menu photograph.\nInput image 1: the USER-APPROVED Turkish kalfsdoner master photograph, the fixed visual edit target and exact layout reference.\nUse the saved Minomarkt product-photo style lock. Preserve the background, ivory plate, lighting, colour and framing. Preserve EXACTLY the supplied master photograph's warm off-white stone tabletop texture and colour, plate design and placement, camera angle and distance, square crop, soft upper-left light, lower-right shadows, white balance, contrast, focus and photographic detail.\nPreserve EXACTLY the master bread's gently elongated irregular oval outline, position, paper-thin flexible texture, flat lightly blistered edge and exposed toasted bread margin. Keep about 10 to 15 percent of the bread width visible around every outer edge, including the top and bottom. No raised Italian pizza crust. The single bread stays completely FLAT underneath ALL ingredients.\nKeep the main filling on the LEFT and the salad on the RIGHT in the same TWO COMPACT ADJACENT CENTRAL GROUPS, close together in the centre and inset from the bread edges exactly as in the master. No larger footprint, spreading toward the edges, separate piles on bare plate, roll, folded bread, burrito, extra bread, cut pieces or additional plate.\nPreserve the RIGHT-hand salad section unchanged in position, shape, size, quantity and ingredients: shredded LETTUCE, raw ONION, fresh red TOMATO pieces, CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep all five recognizable. No new dressing, lemon or garnish.\nChange ONLY the product-specific LEFT filling and any recipe-required base coating described below. Remove every reference filling ingredient absent from the target recipe. All meats and hot filling ingredients must be cooked. Do not add optional sauces or paid extras: Geen saus is an available choice. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless listed in the target recipe, fries, decorative garnish, hands, cutlery, packaging, text, logos or watermarks. Keep natural appetizing food photography and the original 1254 x 1254 canvas.\n\nTarget product: Turkse pizza lamsshoarma\nTarget recipe and edit: Replace ALL VEAL DONER shavings in the LEFT group with cooked seasoned LAMB SHOARMA: thin browned lamb strips with natural roasted edges, in exactly the same compact LEFT footprint. Preserve the user-confirmed fine cooked BEEF-MINCE/TOMATO/ONION/BELL-PEPPER/PARSLEY lahmacun coating against the bread beneath the central toppings, exactly as in the master. Keep the fine beef mince distinct from the extra lamb strips. No veal-doner strips, chicken, falafel, salami or cheese.\nExact current Dutch product-specific ingredient terms: Lamsshoarma\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza royaal belegd met malse lamsshoarma, ui en kruiden. Een hartige variant op de klassieke lahmacun.\nOwner-specified unchanged RIGHT salad: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed the same plain minced-beef lahmacun base for this additional-meat variant.",
+    "referenceImages": [
+      "references/1411-flatbread-separated-v4.png"
+    ],
+    "file": "1498-turkse-pizza-lamsshoarma.png",
+    "revision": "flatbread-separated-v4",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "64d2cd795abc68830fce4e63465704f665114d6d57bd6574dd95507b7ef6112a",
+    "fileSizeBytes": 2698966,
+    "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-bfda3ea2-9310-444b-a9ee-be755321b9ef.png",
+    "byteIdenticalToGeneratedSource": true,
+    "previousVersions": [
+      {
+        "revision": "open-flatbread-v1",
+        "file": "versions/open-flatbread-v1/1498-turkse-pizza-lamsshoarma.png",
+        "sha256": "735faec6c79fb8962309b352fbd722ef7b33cce2ca66d720c71436e407e32a44"
+      }
+    ],
+    "visualInspection": "Inspected parent output for current recipe, compact approved filling/salad sections and visible thin bread margin.",
+    "format": "PNG",
+    "visuallyInspected": true,
+    "receipt": "receipts/1498.json"
+  },
+  "sourceSnapshotSha256": "2efe1e2b28fdee3e01f02087f0f2fe8b7c166a3ce9747dfd4763bcd6331d0c7b"
+}

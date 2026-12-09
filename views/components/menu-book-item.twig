@@ -1,0 +1,72 @@
+{% set photo = show_images and product.image ? get_image(product.image) : null %}
+
+<article {{ cs('mino-menu-book__item', not product.in_stock ? 'mino-menu-book__item--unavailable', not photo ? 'mino-menu-book__item--no-photo') }}>
+    {% if photo %}
+        <a class="mino-menu-book__item-photo" href="{{ product.url|esc_url }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ photo.src('medium')|esc_url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async"/>
+        </a>
+    {% endif %}
+
+    <div class="mino-menu-book__item-body">
+        <div class="mino-menu-book__item-head">
+            {% set nameWords = product.title|split(' ') %}
+            <h4 {{ cs('mino-menu-book__item-name', uppercase ? 'mino-menu-book__item-name--uppercase') }}>
+                <a href="{{ product.url|esc_url }}">
+                    {{ nameWords|slice(0, -1)|join(' ') }}
+                    <span class="mino-menu-book__item-name-tail">
+                        {{- nameWords|last -}}
+                        {% for label in product.labels %}
+                            <span {{ cs('mino-menu-book__item-label', 'mino-menu-book__item-label--' ~ label.value) }} title="{{ label.label|e('html_attr') }}">
+                                {{ fetch_svg(label.icon) }}
+                                <span class="visually-hidden">{{ label.label }}</span>
+                            </span>
+                        {% endfor %}
+                    </span>
+                </a>
+            </h4>
+
+            {% if product.orderable %}
+                {{ include('components/button.twig', {
+                    tag: 'button',
+                    title: __('Bestel', 'minomarkt'),
+                    type: 'primary',
+                    size: 'sm',
+                    class: 'mino-menu-book__item-order',
+                    extra: 'data-mino-quick-view="' ~ product.id ~ '" aria-label="' ~ (__('Bestel %s', 'minomarkt')|format(product.title))|e('html_attr') ~ '"',
+                }) }}
+            {% endif %}
+        </div>
+
+        {% if product.description %}
+            <p class="mino-menu-book__item-meta">{{ product.description }}</p>
+        {% endif %}
+
+        {% if show_allergens and product.allergens %}
+            <p class="mino-menu-book__item-allergens">
+                <span class="mino-menu-book__item-allergens-label">{{ __('Allergenen', 'mino') }}:</span>
+                {{ product.allergens }}
+            </p>
+        {% endif %}
+
+        <div class="mino-menu-book__item-foot">
+            {% if product.size_prices %}
+                <dl class="mino-menu-book__item-sizes">
+                    {% for size in sizes %}
+                        {% if product.size_prices[size] is defined %}
+                            <div class="mino-menu-book__item-size">
+                                <dt>{{ size }}</dt>
+                                <dd>{{ product.size_prices[size]|raw }}</dd>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </dl>
+            {% elseif product.price %}
+                <span class="mino-menu-book__item-price">{{ product.price|raw }}</span>
+            {% endif %}
+
+            {% if not product.in_stock %}
+                <span class="mino-menu-book__item-status">{{ __('Tijdelijk niet beschikbaar', 'minomarkt') }}</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

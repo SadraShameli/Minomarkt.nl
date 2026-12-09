@@ -1,0 +1,41 @@
+.mino-tv-panel {
+    --mino-tv-item-padding: #{fit(7px)};
+    @include inverse;
+
+    border-radius: fit(28px);
+    display: flex;
+    flex-direction: column;
+    gap: fit(18px);
+    padding: fit(30px) fit(36px);
+
+    &__head {
+        align-items: center;
+        display: flex;
+        gap: fit(28px);
+        justify-content: space-between;
+    }
+
+    &__heading {
+        display: flex;
+        flex-direction: column;
+        gap: fit(14px);
+    }
+
+    &__title {
+        color: var(--color-tv-label);
+        font-size: fit(34px);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    &__intro {
+        color: var(--color-tv-muted);
+        font-size: fit(22px);
+        font-weight: 500;
+        line-height: 1.35;
+        margin: 0;
+    }
+}

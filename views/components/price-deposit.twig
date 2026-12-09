@@ -1,0 +1,7 @@
+<small class="mino-price-deposit">
+    {% if included %}
+        {{ __('incl. %s statiegeld', 'minomarkt')|format(amountHtml)|raw }}
+    {% else %}
+        {{ __('+ %s statiegeld', 'minomarkt')|format(amountHtml)|raw }}
+    {% endif %}
+</small>

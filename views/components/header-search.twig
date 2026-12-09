@@ -1,0 +1,19 @@
+<div id="site-search" class="mino-header-search" data-mino-search-panel hidden>
+    <div class="container">
+        <div class="mino-header-search__card">
+            <form class="mino-header-search__form" role="search" method="get" action="{{ search.url|esc_url }}">
+                {{ include('components/search-field.twig', {
+                    search: search,
+                    id: 'mino-header-search-input',
+                    compact: true,
+                    detached: true,
+                    suggestions: true,
+                }, with_context: false) }}
+            </form>
+
+            <button class="mino-header-search__close" type="button" aria-label="{{ __('Zoeken sluiten', 'minomarkt')|e('html_attr') }}" data-mino-search-close>
+                {{ fetch_svg('cross') }}
+            </button>
+        </div>
+    </div>
+</div>

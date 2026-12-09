@@ -1,0 +1,33 @@
+.mino-form {
+    &__wrapper {
+        border: 1px solid var(--color-dark-50);
+        border-radius: var(--radius-2xl);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 40px 20px;
+
+        @include media-breakpoint-up(lg) {
+            padding: 40px;
+        }
+    }
+
+    &__title {
+        @extend %overview-title;
+    }
+
+    &__description {
+        color: var(--color-dark-450);
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    &__form {
+        margin-top: 8px;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+}

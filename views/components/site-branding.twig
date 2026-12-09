@@ -1,0 +1,13 @@
+<div class="site-branding">
+    <a class="site-logo-wrap" href="{{ site.url }}" title="{{ siteName|e('html_attr') }}">
+        {% if options.site_logo and options.header.settings.show_logo %}
+            {% set imageObj = get_image(options.site_logo) %}
+            {% if imageObj %}
+                {% set logo = responsive_logo(imageObj) %}
+                <img class="site-logo" src="{{ logo.src|esc_url }}"{% if logo.srcset %} srcset="{{ logo.srcset|e('html_attr') }}" sizes="{{ logo.sizes|e('html_attr') }}"{% endif %}{% if logo.width and logo.height %} width="{{ logo.width }}" height="{{ logo.height }}"{% endif %} alt="{{ logo.alt|e('html_attr') }}" loading="eager" decoding="async"/>
+            {% endif %}
+        {% elseif options.header.settings.show_site_name %}
+            {{ siteName|e }}
+        {% endif %}
+    </a>
+</div>

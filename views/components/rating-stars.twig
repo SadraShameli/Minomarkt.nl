@@ -1,0 +1,7 @@
+<span {{ cs('mino-rating', size == 'sm' ? 'mino-rating--sm') }} role="img" aria-label="{{ label|e('html_attr') }}">
+    {% for i in 1..5 %}
+        <span {{ cs('mino-rating__star', i <= stars ? 'mino-rating__star--filled') }} aria-hidden="true">
+            {{ fetch_svg(i <= stars ? 'star-fill' : 'star') }}
+        </span>
+    {% endfor %}
+</span>

@@ -1,0 +1,48 @@
+.mino-tv-drinks {
+    gap: fit(12px);
+
+    &__head {
+        align-items: center;
+        display: flex;
+        gap: scaled(23px);
+        justify-content: space-between;
+    }
+
+    &__thumbs {
+        align-items: flex-end;
+        display: flex;
+        gap: scaled(8px);
+    }
+
+    &__thumb {
+        border-radius: 4px;
+        display: block;
+        height: fit(62px);
+        object-fit: cover;
+        width: fit(46px);
+    }
+
+    &__rows {
+        display: grid;
+        gap: scaled(8px);
+    }
+
+    &__row {
+        display: grid;
+        font-size: fit(25px);
+        gap: fit(23px);
+        grid-template-columns: fit(85px) 1fr;
+        line-height: 1.35;
+    }
+
+    &__price {
+        color: var(--color-tv-price);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+    }
+
+    &__names {
+        color: var(--color-tv-ink);
+        font-weight: 500;
+    }
+}

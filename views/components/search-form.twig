@@ -1,0 +1,9 @@
+<form {{ cs(class ? class) }} role="search" method="get" action="{{ search.url|esc_url }}">
+    {{ include('components/search-field.twig', {
+        search: search,
+        id: id,
+        suggestions: suggestions|default(false),
+        facetLoading: facetLoading|default(false),
+        filled: filled|default(false),
+    }, with_context: false) }}
+</form>

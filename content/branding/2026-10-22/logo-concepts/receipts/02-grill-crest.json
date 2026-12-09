@@ -1,0 +1,23 @@
+{
+  "key": "02-grill-crest",
+  "name": "Heritage market and grill crest",
+  "prompt": "Use case: logo-brand. Design ONE complete polished new logo concept for MINO MARKT & GRILL,a real food market and grill restaurant in Alkmaar selling pizzas,doner,burgers,grilled meals and groceries. Exact readable brand wording: 'MINO' as dominant name and 'MARKT & GRILL' as supporting line. No other text,no invented founding year or slogan. A thoughtful custom identity with character and crafted detail,not a generic stock clip-art fork-and-flame or overly simple plain typeset name. Restrained brand palette: deep espresso brown,warm terracotta,copper and light cream,with optional small golden accent. Crisp professional logo artwork,vector-like controlled shapes and linework with clean silhouette,balanced spacing and strong legibility;not food photography,not3D,not a mockup on packaging/storefront. TRANSPARENT BACKGROUND with genuine alpha,no white/coloured canvas,no shadows behind the logo,no checkerboard drawn in. One isolated complete logo centred with generous transparent margin. No watermark,extra logos,colour swatches or presentation-board layout. Square or gently horizontal lockup that can work on website and signage. Avoid tiny fussy unreadable text.\\nDirection: a distinctive circular/oval HERITAGE MARKET AND GRILL CREST,with layered engraved-style borders and confident vintage custom lettering. Large MINO across the centre on a subtle ribbon,MARKT & GRILL neatly set below. Central upper emblem combines a small lively flame over a grill,balanced by elegantly drawn grain sprigs and restrained olive-leaf flourishes to evoke market abundance. Controlled espresso-brown linework,warm copper and cream highlights,small gold accents. Richly crafted restaurant badge with a clear strong silhouette and readable type. No animals,religious architecture,crowns or invented dates. The badge's enclosed cream shape is part of the mark;the area outside the badge must be transparent.",
+  "file": "02-grill-crest.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-cae1766c-715d-4548-adbe-c66c1d7a155e.png",
+  "width": 1312,
+  "height": 1199,
+  "sha256": "9698925ab83dfbea9ceee81867973437caed9aa3d312772742506a1a67bb4793",
+  "fileSizeBytes": 2349940,
+  "byteIdenticalToGeneratedSource": true,
+  "transparentBackgroundRequested": true,
+  "pngColourType": 6,
+  "visuallyInspected": true,
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "fullyTransparentPixelCount": 428296,
+  "transparentBackgroundVerified": true,
+  "visualInspection": "Exact dominant MINO and supporting MARKT & GRILL are readable. Distinct crafted concept silhouette,earth-tone brand palette and genuine transparent alpha checked. Raster concept artwork,not vector source.",
+  "referenceImages": []
+}

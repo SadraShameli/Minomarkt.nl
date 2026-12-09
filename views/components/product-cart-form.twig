@@ -1,0 +1,58 @@
+<form {{ cs('cart', context == 'modal' ? 'mino-quick-view__form' : 'mino-product-detail-header__cart-form') }} method="post" enctype="multipart/form-data" {% if context == 'modal' %} data-mino-quick-view-form {% endif %}>
+    {% if context == 'modal' %}
+        <div class="mino-quick-view__scroll">
+            {% block product_cart_information %}{% endblock %}
+    {% endif %}
+
+    {% if productOptions %}
+        {{ include('components/product-options/groups.twig', {
+            groups: productOptions,
+            productId: product.get_id(),
+            basePrice: product.get_price(),
+        }) }}
+    {% endif %}
+
+    {% if context == 'modal' %}
+        </div>
+        <div class="mino-quick-view__summary">
+            {% block product_cart_summary %}{% endblock %}
+
+            {% if can_add_to_cart(product) %}
+                <div class="mino-quick-view__form-actions">
+                    {{ include('components/qty-stepper.twig', {
+                        value: 1,
+                        min: 1,
+                        max: 99,
+                        productId: product.get_id(),
+                    }) }}
+                    <button type="button" {{ cs('btn', 'btn--icon-only', 'mino-quick-view__trash') }} data-mino-cart-trash aria-label="{{ __('Verwijderen uit winkelmandje', 'minomarkt') }}" hidden>
+                        {{ fetch_svg('trash') }}
+                    </button>
+                    {{ include('components/button.twig', {
+                        tag: 'button',
+                        button_type: 'submit',
+                        name: 'add-to-cart',
+                        value: product.get_id(),
+                        title: __('Bestellen', 'minomarkt'),
+                        type: 'primary',
+                        class: 'mino-quick-view__submit',
+                    }) }}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if context == 'page' and can_add_to_cart(product) %}
+        <div class="mino-product-detail-header__add-to-cart">
+            {{ include('components/button.twig', {
+                tag: 'button',
+                button_type: 'submit',
+                name: 'add-to-cart',
+                value: product.get_id(),
+                title: product.add_to_cart_text(),
+                type: 'primary',
+                class: 'product_type_' ~ product.get_type(),
+            }) }}
+        </div>
+    {% endif %}
+</form>

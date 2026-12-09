@@ -1,0 +1,58 @@
+{
+  "generatedAtUtc": "2026-10-22T15:23:53.561458+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T15:17:26+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "salamiShapeReference": "../classic-pizzas/1532-pizza-dubbele-salami.png",
+  "newImageCount": 4,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1461,
+      "name": "Pizza Tropicana",
+      "menuOrder": 20,
+      "file": "1461-pizza-tropicana.png",
+      "recipeFingerprint": "f78c9fdbe6563e1ff8a167ac1d16feabdb745bddb6e2d8ae4256cb8f22b1a681",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c74a36c2eeca5a7a7274ff091a54262af90a28949ea9c0c1121869db8da6b7bb",
+      "fileSizeBytes": 2779037
+    },
+    {
+      "productId": 1390,
+      "name": "Pizza Rodos Gyros",
+      "menuOrder": 21,
+      "file": "1390-pizza-rodos-gyros.png",
+      "recipeFingerprint": "3e48ed436cad74397fd4279ee6f7264e1d4a5f39c9b3eed6865f9215b1026722",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ada9e6d49e187d9037f2b4fae5bc5a071d16c043507130f661c727529c09131c",
+      "fileSizeBytes": 2881610
+    },
+    {
+      "productId": 1421,
+      "name": "Pizza Farmer Chicken",
+      "menuOrder": 22,
+      "file": "1421-pizza-farmer-chicken.png",
+      "recipeFingerprint": "fceff9b51475e9e47efb08d92159f13aff08edf91f92fd4b1d8b43b29c5cabec",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "05fc4b428d9c20a3dec8ac446ce7f64c0646ce97bd93e7342d09b6b8568143c0",
+      "fileSizeBytes": 2703985
+    },
+    {
+      "productId": 1430,
+      "name": "Pizza Full of Chicken",
+      "menuOrder": 23,
+      "file": "1430-pizza-full-of-chicken.png",
+      "recipeFingerprint": "b71502dff5d3fca458919a0bbb9701ca130fb7edcc6538caf1a7d91023d643ba",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3b57fc0343712da5a6b79933d2eeb8afbd452e32f8754fbfff7fc5468222122f",
+      "fileSizeBytes": 2811004
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+.mino-payment {
+    background: transparent !important;
+
+    &__methods {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0 0 20px;
+        padding: 0;
+    }
+
+    &__method {
+        @extend %form-choice;
+
+        background-color: var(--color-white);
+        border: 2px solid var(--color-dark-50);
+        border-radius: var(--radius-xl);
+        position: relative;
+
+        &:hover {
+            @extend %form-choice-hover;
+        }
+
+        &:has(.mino-payment__method-input:checked) {
+            background-color: var(--color-primary-50);
+            border: 2px solid var(--color-primary-500);
+        }
+
+        &:has(.mino-payment__method-input:focus-visible) {
+            @extend %form-choice-focus;
+        }
+    }
+
+    &__method-input {
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+    }
+
+    &__method-label {
+        align-items: center;
+        color: var(--color-dark-500);
+        cursor: pointer;
+        display: flex;
+        font-size: 15px;
+        font-weight: 600;
+        gap: 12px;
+        margin: 0;
+        padding: 14px 16px;
+    }
+
+    &__method-radio {
+        background-color: var(--color-white);
+        border: 2px solid var(--color-dark-100);
+        border-radius: 50%;
+        flex-shrink: 0;
+        height: 22px;
+        position: relative;
+        transition: border-color 0.15s ease;
+        width: 22px;
+
+        &::after {
+            background-color: var(--color-primary-500);
+            border-radius: 50%;
+            content: '';
+            height: 10px;
+            left: 50%;
+            opacity: 0;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            transition:
+                opacity 0.15s ease,
+                transform 0.15s ease;
+            width: 10px;
+        }
+
+        .mino-payment__method-input:checked + .mino-payment__method-label & {
+            border-color: var(--color-primary-500);
+
+            &::after {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+    }
+
+    &__method-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__method-icon {
+        align-items: center;
+        display: inline-flex;
+        flex-shrink: 0;
+        gap: 6px;
+
+        img {
+            display: block;
+            height: 24px;
+            width: auto;
+        }
+    }
+
+    &__method-box {
+        border-top: 1px solid var(--color-dark-50);
+        color: var(--color-dark-450);
+        display: none;
+        font-size: 13px;
+        padding: 14px 16px;
+
+        .mino-payment__method:has(.mino-payment__method-input:checked) & {
+            display: block;
+        }
+
+        p {
+            align-items: center;
+            display: flex;
+            gap: 4px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        a {
+            color: var(--color-primary-700);
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            @extend %form-input;
+
+            background-color: var(--color-primary-50);
+            color: var(--color-dark-500);
+            margin-top: 6px;
+            padding: 10px 12px;
+            width: 100%;
+        }
+    }
+
+    &__footer {
+        align-items: stretch;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin-top: 24px;
+
+        @include media-breakpoint-up(lg) {
+            flex-direction: row;
+        }
+    }
+
+    &__terms {
+        color: var(--color-dark-450);
+        display: none;
+        font-size: 13px;
+        line-height: 1.5;
+
+        .woocommerce-privacy-policy-text {
+            margin-bottom: 12px;
+
+            p {
+                margin: 0;
+            }
+        }
+
+        .woocommerce-terms-and-conditions-checkbox-text {
+            color: var(--color-dark-500);
+            display: inline-flex;
+            font-size: 13px;
+            font-weight: 500;
+            gap: 8px;
+        }
+
+        input[type='checkbox'] {
+            accent-color: var(--color-primary-500);
+            height: 16px;
+            margin-right: 8px;
+            width: 16px;
+        }
+
+        a {
+            color: var(--color-primary-700);
+            font-weight: 600;
+        }
+    }
+
+    &__submit {
+        font-size: 16px;
+        justify-content: center;
+        min-width: fit-content;
+        padding: 14px 32px;
+        width: fit-content;
+    }
+
+    &__terms-text {
+        color: var(--color-dark-300);
+        font-size: 12px;
+        line-height: 1.45;
+        margin: -4px 0 0;
+        max-width: 360px;
+        text-align: center;
+        text-wrap: balance;
+
+        @include media-breakpoint-up(lg) {
+            text-align: left;
+        }
+    }
+}
+
+.mino-payment__footer:has(.mino-payment__terms-text) {
+    align-items: center;
+}

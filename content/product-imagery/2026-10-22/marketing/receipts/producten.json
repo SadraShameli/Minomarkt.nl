@@ -1,0 +1,32 @@
+{
+  "key": "producten",
+  "name": "Producten: Eten bestellen",
+  "outputFilename": "banners/producten-eten-bestellen.png",
+  "productIds": [
+    1710,
+    1464,
+    1442
+  ],
+  "referenceImages": [
+    "marketing/versions/producten-v1-falafel-empty-left/producten-v1.png",
+    "special-pizzas/1710-mino-king-kebab-special.png",
+    "wraps-broodjes/1442-kipdoner.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Edit input1,the existing dark-walnut Minomarkt landscape banner,with exactly TWO owner-requested changes. FIRST: add ONE Mino King Kebab Special pizza on an ivory plate in the previously empty LEFT side. Use input2 as the exact pizza recipe/identity reference: tomato sauce,both chicken doner and veal doner,mushrooms,onion,bell pepper,jalapeno,black olives and mozzarella. Fit the pizza fully inside the left side with a little margin,matching the scene's35degree elevated camera,scale,warm directional light and natural contact shadows. SECOND: replace ONLY the falafel filling in BOTH front-right wrap halves with golden cooked CHICKEN DONER shavings,using input3 as filling reference. Keep plain wheat wrap,tomato,onion,cucumber,lettuce,red cabbage and the two-half arrangement unchanged. Remove every falafel ball and chickpea cross-section;no falafel remains. No beef-only or minced-kebab wrap. Preserve the entire original dark walnut tabletop,panoramic framing,upper-left warm light,colour,shadows,ivory plates,back-right grilled chicken-shish meal,fries,loose bread,separate salad container,larger white garlic sauce and smaller red sambal cup. No other foods,text,props,people,cutlery,logos or watermark. Re-space only minimally so the added pizza and existing right-hand meals remain visually readable and not piled on one another. Full-width warm editorial restaurant photograph,not a collage. Preserve the original1942x809panoramic canvas and camera view.",
+  "ownerArtDirection": "Distinct warm dark-walnut editorial scene; pizza fills left; chicken doner replaces falafel in front-right wrap.",
+  "sourceFingerprint": "161c38f148e0c346378bcbbd3b6a889d06f0cf39f1a21fe74dd134039b229818",
+  "file": "banners/producten-eten-bestellen.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-3eba784f-da73-4368-a612-3f0495fffa4d.png",
+  "width": 1942,
+  "height": 809,
+  "sha256": "e615ffa0277c55ff9b97cf3ad4cf2b723cb9723ca5e9e7b4a11c1cbbed012353",
+  "fileSizeBytes": 2897050,
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImageSha256": {
+    "marketing/versions/producten-v1-falafel-empty-left/producten-v1.png": "b755c231be85870253e625b361bacfcc3c3c88a8f57474bc591678d2335c3fe8",
+    "special-pizzas/1710-mino-king-kebab-special.png": "ac8c115e974a8291576997effc2dece8601b8896381df874a6d4dfc0fc162727",
+    "wraps-broodjes/1442-kipdoner.png": "e927fd4385ae102b4ad0b6f21fad992d89fb24f99a3276ee1c9520b9e1747b72"
+  },
+  "visuallyInspected": true,
+  "visualInspection": "KingKebab pizza on left; chicken shish meal with bread/fries/separate salad/garlic/sambal at back-right; two chicken-doner wrap halves at front-right. No falafel remains. Dark walnut light and panoramic frame retained."
+}

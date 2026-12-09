@@ -1,0 +1,30 @@
+{
+  "productId": 1448,
+  "name": "Kapsalon kalfsdöner",
+  "menuOrder": 52,
+  "file": "1448-kapsalon-kalfsdoner-klein.png",
+  "recipeFingerprint": "d0a0799ca38b0b204f067b94d31c16f64fcd2efdf9eb866cdce1f031139e07ec",
+  "effectiveRecipeFingerprint": "28c4f2c272d2037ef7259924d99bbf196b97deba8aa23c25684e6be765f7b2f1",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "d9866e0deb1c3a351e84621fc0ff5e0d17d149a5f83227aa8cb02ee54addb785",
+  "fileSizeBytes": 2415639,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-38dbeb79-c1b9-4161-b919-6306931b9484.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Darker cooked veal-doner shavings, fries, melted Gouda and same fresh salad; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "1417-kapsalon-doner-klein.png"
+  ],
+  "referenceImageSha256": {
+    "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

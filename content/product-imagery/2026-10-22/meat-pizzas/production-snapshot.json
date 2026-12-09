@@ -1,0 +1,256 @@
+{
+    "site": "https://minomarkt.nl/",
+    "fetchedAtUtc": "2026-10-22T15:35:34+00:00",
+    "category": {
+        "id": 241,
+        "name": "Vlees pizza's",
+        "slug": "vlees-pizza-s"
+    },
+    "products": [
+        {
+            "id": 1495,
+            "name": "Pizza Fatamorgana",
+            "slug": "pizza-fatamorgana",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 31,
+            "modifiedUtc": "2026-10-22T16:03:17+00:00",
+            "description": "Tomatensaus, lamsshoarma en mozzarella.",
+            "shortDescription": "Tomatensaus, lamsshoarma en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 67,
+                    "name": "Lamsshoarma",
+                    "slug": "lamsshoarma"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "490",
+            "price": "13",
+            "recipeFingerprint": "31855da8d9654a38438b8433539da842c63ca14d1138593c757d559bf24b8ef7"
+        },
+        {
+            "id": 1446,
+            "name": "Pizza Meat Lover",
+            "slug": "pizza-meat-lover",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 32,
+            "modifiedUtc": "2026-10-22T16:03:18+00:00",
+            "description": "Tomatensaus, lamsshoarma, pepperoni, salami, ui, paprika en mozzarella.",
+            "shortDescription": "Tomatensaus, lamsshoarma, pepperoni, salami, ui, paprika en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 67,
+                    "name": "Lamsshoarma",
+                    "slug": "lamsshoarma"
+                },
+                {
+                    "id": 63,
+                    "name": "Pepperoni",
+                    "slug": "pepperoni"
+                },
+                {
+                    "id": 66,
+                    "name": "Salami",
+                    "slug": "salami"
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "492",
+            "price": "14",
+            "recipeFingerprint": "444f1dda11ca9d039b5b6efcd814dc9f0b8b4e964d028c61f0581c0878de5156"
+        },
+        {
+            "id": 1725,
+            "name": "Pizza American Beef",
+            "slug": "pizza-american-beef",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 33,
+            "modifiedUtc": "2026-10-22T16:03:19+00:00",
+            "description": "Tomatensaus, rundergehakt, pepperoni, kalfsbacon, ui, paprika, olijven, mozzarella en cheddar.",
+            "shortDescription": "Tomatensaus, rundergehakt, pepperoni, kalfsbacon, ui, paprika, olijven, mozzarella en cheddar.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 236,
+                    "name": "Kalfsbacon",
+                    "slug": "kalfsbacon"
+                },
+                {
+                    "id": 63,
+                    "name": "Pepperoni",
+                    "slug": "pepperoni"
+                },
+                {
+                    "id": 235,
+                    "name": "Rundergehakt",
+                    "slug": "rundergehakt"
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven"
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 99,
+                    "name": "Cheddar",
+                    "slug": "cheddar"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "412",
+            "price": "14",
+            "recipeFingerprint": "f3588e153d8f7c3bbba770532a00a7f547a2fff644214d282a2f94df7e6201c9"
+        },
+        {
+            "id": 1403,
+            "name": "Pizza Cheeseburger",
+            "slug": "pizza-cheeseburger",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 34,
+            "modifiedUtc": "2026-10-22T16:03:20+00:00",
+            "description": "Tomatensaus, rundergehakt, ui, cheddar en mozzarella.",
+            "shortDescription": "Tomatensaus, rundergehakt, ui, cheddar en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 235,
+                    "name": "Rundergehakt",
+                    "slug": "rundergehakt"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 99,
+                    "name": "Cheddar",
+                    "slug": "cheddar"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "541",
+            "price": "14",
+            "recipeFingerprint": "802ef61506972446e10d6775ed79cfaaaa75fd48d84fd8ac691583afa6319f12"
+        },
+        {
+            "id": 1499,
+            "name": "Pizza Pepperoni di Mama",
+            "slug": "pizza-pepperoni-di-mama",
+            "status": "publish",
+            "visibility": "visible",
+            "menuOrder": 35,
+            "modifiedUtc": "2026-10-22T16:03:21+00:00",
+            "description": "Tomatensaus, rundergehakt, pepperoni, salami, champignons, ui, paprika, olijven en mozzarella.",
+            "shortDescription": "Tomatensaus, rundergehakt, pepperoni, salami, champignons, ui, paprika, olijven en mozzarella.",
+            "ingredients": [
+                {
+                    "id": 142,
+                    "name": "Tomatensaus",
+                    "slug": "tomatensaus"
+                },
+                {
+                    "id": 63,
+                    "name": "Pepperoni",
+                    "slug": "pepperoni"
+                },
+                {
+                    "id": 235,
+                    "name": "Rundergehakt",
+                    "slug": "rundergehakt"
+                },
+                {
+                    "id": 66,
+                    "name": "Salami",
+                    "slug": "salami"
+                },
+                {
+                    "id": 51,
+                    "name": "Champignons",
+                    "slug": "champignons"
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven"
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika"
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui"
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella"
+                }
+            ],
+            "imageId": "422",
+            "price": "14",
+            "recipeFingerprint": "3117272f79805b322aaf74a9386cac1bfb65cc0bc6d9b50fdc633c34a2f33564"
+        }
+    ]
+}

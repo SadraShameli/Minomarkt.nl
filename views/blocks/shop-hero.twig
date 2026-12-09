@@ -1,0 +1,41 @@
+<section {{ cs('mino-shop-hero', fields.compact ? 'mino-shop-hero--compact', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div class="mino-shop-hero__panel">
+            <div {{ cs('row', 'g-0', 'align-items-stretch') }}>
+                <div {{ cs('col-12', 'col-lg-6') }}>
+                    <div class="mino-shop-hero__content">
+                        {% if fields.eyebrow %}
+                            <p class="mino-shop-hero__eyebrow">{{ fields.eyebrow|e }}</p>
+                        {% endif %}
+                        <h1 class="mino-shop-hero__title">{{ fields.title|e }}</h1>
+                        {% if fields.description %}
+                            <p class="mino-shop-hero__description">{{ fields.description|e }}</p>
+                        {% endif %}
+                        {% if showSearch %}
+                            {{ include('components/search-form.twig', {
+                                search: search,
+                                id: fn('wp_unique_id', 'mino-hero-search-'),
+                                suggestions: true,
+                                filled: true,
+                                class: 'mino-shop-hero__search',
+                            }, with_context: false) }}
+                        {% endif %}
+                        <div {{ cs('d-flex', 'flex-wrap', 'align-items-center', 'gap-3') }}>
+                            {% for item in fields.buttons %}
+                                {% if item.button.link %}
+                                    {{ include('components/button.twig', {button: item.button}) }}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div {{ cs('col-12', 'col-lg-6', 'position-relative') }}>
+                    {% set image = heroImage %}
+                    {% if image %}
+                        <img class="mino-shop-hero__image" src="{{ image.src('full')|esc_url }}" srcset="{{ image.srcset('full')|e('html_attr') }}" sizes="{{ heroImageSizes|e('html_attr') }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ (image.alt ?: image.title)|e('html_attr') }}" fetchpriority="high"/>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

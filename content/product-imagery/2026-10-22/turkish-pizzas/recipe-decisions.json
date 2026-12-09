@@ -1,0 +1,89 @@
+{
+  "recordedAtUtc": "2026-10-22T16:03:14.556616+00:00",
+  "authority": "Explicit user answer relayed by parent agent",
+  "sharedBase": {
+    "productId": 1518,
+    "ingredients": [
+      {
+        "id": 142,
+        "name": "Tomatensaus",
+        "slug": "tomatensaus",
+        "parent": 222
+      },
+      {
+        "id": 235,
+        "name": "Rundergehakt",
+        "slug": "rundergehakt",
+        "parent": 95
+      },
+      {
+        "id": 62,
+        "name": "Paprika",
+        "slug": "paprika",
+        "parent": 93
+      },
+      {
+        "id": 71,
+        "name": "Ui",
+        "slug": "ui",
+        "parent": 93
+      },
+      {
+        "id": 243,
+        "name": "Peterselie",
+        "slug": "peterselie",
+        "parent": 145
+      }
+    ],
+    "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+  },
+  "appliesToProductIds": [
+    1411,
+    1528,
+    1392,
+    1498
+  ],
+  "decision": "Use the plain Turkse pizza minced-beef lahmacun base for each of the four named extra-meat variants.",
+  "pending": [],
+  "latestProductionRefetch": "source-snapshots/production-rolled-refetch.json",
+  "vegaAubergine": {
+    "productId": 1406,
+    "includeAubergine": true,
+    "authority": "Current production descriptions, with parent source-priority interpretation",
+    "evidence": {
+      "description": "Aubergine, champignons, maïs, olijven, paprika, ui, mozzarella, tomatensaus, knoflookgranulaat",
+      "shortDescription": "Aubergine, champignons, maïs, olijven, paprika, ui, mozzarella, tomatensaus, knoflookgranulaat",
+      "ingredientTermPresent": false
+    },
+    "userQuestionAnswered": false,
+    "decision": "Treat the ingredient taxonomy omission as missing metadata; follow both explicit current descriptions and include aubergine."
+  },
+  "masterCompositionPlan": {
+    "productId": 1411,
+    "status": "Final master approved by user",
+    "layoutReference": "references/1411-flatbread-separated-v4.png",
+    "sha256": "1e2a59d578e224c682534d1d76dd4fbbcc3fc2547abfa2f40eabe197a74342da",
+    "followingSix": "Use the immutable final master as the actual edit target, preserving bread outline, salad and photographic setup; replace only product-specific filling and recipe-required base coating."
+  },
+  "flatbreadPresentation": {
+    "recordedAtUtc": "2026-10-22T16:26:15.769272+00:00",
+    "authority": "latest explicit user correction relayed by parent agent",
+    "instruction": "i want the bread to be under the ingredients not rolled",
+    "layout": "One very thin Turkish lahmacun flatbread under all ingredients, main filling on left half and five-component salad on right half. Both ingredient groups sit on top of the same bread, not on bare plate.",
+    "ownerSpecifiedSalad": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "supersededOpenImagesArchive": "versions/open-flatbread-v1/",
+    "supersededRolledConceptArchive": "versions/rolled-separated-v2/",
+    "approvedRefinement": "Compact adjacent central left filling and right salad, natural elongated irregular oval paper-thin flatbread with about 10 to 15 percent exposed bread margin around every outer edge. No raised crust.",
+    "layoutApprovedByUser": true,
+    "userApproval": "amazing do it for rest too"
+  },
+  "finalRevision": "flatbread-separated-v4",
+  "completedAtUtc": "2026-10-22T16:48:07.988077+00:00",
+  "categoryComplete": true
+}

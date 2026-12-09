@@ -1,0 +1,204 @@
+.mino-product-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+
+    &__group {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-md);
+        margin: 0;
+        padding: 1rem 1.25rem;
+    }
+
+    &__legend {
+        align-items: center;
+        display: flex;
+        font-size: 1rem;
+        font-weight: 600;
+        gap: 0.5rem;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        padding: 0;
+        width: 100%;
+    }
+
+    &__label {
+        color: var(--color-primary-950);
+    }
+
+    &__badge {
+        border-radius: var(--radius-pill);
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1;
+        padding: 6px 10px;
+
+        &--required {
+            background-color: var(--color-action-bg);
+            color: var(--color-action-ink);
+        }
+
+        &--optional {
+            background-color: var(--color-primary-100);
+            color: var(--color-primary-900);
+        }
+    }
+
+    &__help {
+        color: var(--color-dark-450);
+        font-size: 0.85rem;
+        margin: 0 0 0.75rem;
+    }
+
+    &__items {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__item {
+        align-items: center;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+        position: relative;
+        transition: background-color 0.15s ease;
+    }
+
+    &__item--allergen-conflict {
+        cursor: not-allowed;
+        opacity: 0.55;
+
+        .mino-product-options__option-text {
+            color: var(--color-primary-700);
+        }
+    }
+
+    &__input {
+        appearance: none;
+        background-color: var(--color-white);
+        border: 2px solid var(--color-dark-100);
+        cursor: pointer;
+        flex-shrink: 0;
+        height: 1.5rem;
+        margin: 0;
+        position: relative;
+        transition: border-color 0.15s ease;
+        width: 1.5rem;
+
+        &::before {
+            background-color: var(--color-primary-500);
+            border-radius: inherit;
+            content: '';
+            inset: -2px;
+            position: absolute;
+            transform: scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        &::after {
+            content: '';
+            left: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        &:not(:disabled):hover {
+            border-color: var(--color-primary-500);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: 3px;
+        }
+
+        &:checked::before {
+            transform: scale(1);
+        }
+
+        &:checked::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+        }
+    }
+
+    &__input--radio {
+        border-radius: 50%;
+
+        &::after {
+            background-color: var(--color-white);
+            border-radius: 50%;
+            height: 0.55rem;
+            width: 0.55rem;
+        }
+    }
+
+    &__input--checkbox {
+        border-radius: var(--radius-xs);
+
+        &::after {
+            border-bottom: 2px solid var(--color-white);
+            border-right: 2px solid var(--color-white);
+            height: 0.7rem;
+            top: 45%;
+            transform: translate(-50%, -50%) rotate(45deg) scale(0);
+            width: 0.4rem;
+        }
+
+        &:checked::after {
+            transform: translate(-50%, -50%) rotate(45deg) scale(1);
+        }
+    }
+
+    &__option-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+    }
+
+    &__option-text {
+        color: var(--color-primary-950);
+        font-size: 0.95rem;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+
+    &__option-description {
+        color: var(--color-dark-450);
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    &__option-allergen {
+        color: var(--color-primary-700);
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    &__option-meta {
+        flex-shrink: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    &__option-delta {
+        color: var(--color-primary-700);
+        white-space: nowrap;
+    }
+
+    &__error {
+        color: var(--color-primary-700);
+        font-size: 0.85rem;
+        margin: 0.75rem 0 0;
+    }
+}

@@ -1,0 +1,167 @@
+{% set footerGroup = options.footer ?? {} %}
+{% set settingsGroup = footerGroup.settings ?? {} %}
+{% set logoImage = settingsGroup.show_logo and footerGroup.footer_logo ? get_image(footerGroup.footer_logo) : null %}
+{% set hasNewsletter = footerGroup.newsletter_title or footerGroup.newsletter_description or footerGroup.newsletter_form %}
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer__grid">
+            <div class="site-footer__brand">
+                {% if logoImage %}
+                    {% set footerLogo = responsive_logo(logoImage, 'auto, 176px') %}
+                    <div class="site-footer__logo">
+                        <img
+                            src="{{ footerLogo.src|esc_url }}"
+                            {% if footerLogo.srcset %}srcset="{{ footerLogo.srcset|e('html_attr') }}" sizes="{{ footerLogo.sizes|e('html_attr') }}"{% endif %}
+                            {% if footerLogo.width and footerLogo.height %}width="{{ footerLogo.width }}" height="{{ footerLogo.height }}"{% endif %}
+                            alt="{{ footerLogo.alt|e('html_attr') }}"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                {% else %}
+                    <div class="site-footer__site-name">{{ siteName|e }}</div>
+                {% endif %}
+            </div>
+
+            <div class="site-footer__contact">
+                {% if options.address.address %}
+                    <div class="site-footer__address">
+                        {{ options.address.address }}<br>
+                        {{ options.address.postcode }} {{ options.address.city }}
+                    </div>
+                {% endif %}
+
+                {% if options.contact.email %}
+                    <div class="site-footer__contact-item">
+                        <span class="site-footer__contact-icon" aria-hidden="true">
+                            {{ fetch_svg('mail') }}
+                        </span>
+                        <span class="site-footer__contact-text">
+                            <a href="mailto:{{ options.contact.email }}">{{ __('Stuur een mail', 'minomarkt') }}</a>
+                        </span>
+                    </div>
+                {% endif %}
+
+                {% if options.contact.phone %}
+                    <div class="site-footer__contact-item">
+                        <span class="site-footer__contact-icon" aria-hidden="true">
+                            {{ fetch_svg('phone') }}
+                        </span>
+                        <span class="site-footer__contact-text">
+                            <a href="tel:{{ options.contact.phone }}">{{ __('Bel op', 'minomarkt') }} {{ options.contact.phone }}</a>
+                        </span>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if settingsGroup.show_logos and footerGroup.footer_logos %}
+                <div class="site-footer__logos">
+                    {% for logoId in footerGroup.footer_logos %}
+                        {% set logo = get_image(fn('get_field', 'image', logoId)) %}
+                        {% set logoLink = fn('get_field', 'link', logoId) %}
+                        {% if logo %}
+                            <div class="site-footer__logos-item">
+                                {% if logoLink and logoLink.url %}
+                                    <a
+                                        class="site-footer__logos-link"
+                                        href="{{ logoLink.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <img
+                                            src="{{ logo.src }}"
+                                            alt="{{ (logo.alt ?: logoLink.title ?: fn('get_the_title', logoId))|e('html_attr') }}"
+                                            loading="lazy"
+                                        />
+                                    </a>
+                                {% else %}
+                                    <img
+                                        src="{{ logo.src }}"
+                                        alt="{{ logo.alt }}"
+                                        loading="lazy"
+                                    />
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if menus.footerOne %}
+                <nav class="site-footer__navigation" aria-label="{{ menus.footerOne.title }}">
+                    <ul class="site-footer__navigation-items">
+                        {% for menuItem in menus.footerOne.get_items %}
+                            <li>
+                                {{ include('components/button.twig', {
+                                    url: menuItem.link,
+                                    title: menuItem.title,
+                                    target: menuItem.target,
+                                    type: 'link',
+                                    iconAfter: 'arrow-right',
+                                    animate: true,
+                                }) }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+            {% if hasNewsletter %}
+                <div class="site-footer__newsletter">
+                    <div class="site-footer__newsletter-content">
+                        {% if footerGroup.newsletter_title %}
+                            <h3 class="site-footer__newsletter-title">{{ footerGroup.newsletter_title }}</h3>
+                        {% endif %}
+
+                        {% if footerGroup.newsletter_description %}
+                            <div class="site-footer__newsletter-description">
+                                {{ footerGroup.newsletter_description|nl2br }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if footerGroup.newsletter_form %}
+                        <div class="site-footer__newsletter-form-wrapper">
+                            <div class="site-footer__newsletter-form-shape" aria-hidden="true">
+                                {{ fetch_svg('shapes/curve-up') }}
+                            </div>
+
+                            <div class="site-footer__newsletter-form">
+                                {% apply shortcodes %}
+                                    [gravityform id="{{ footerGroup.newsletter_form|abs }}" title="false" description="false" ajax="true"]
+                                {% endapply %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</footer>
+
+<div class="page-micro">
+    <div class="container">
+        <div class="page-micro__grid">
+            <ul class="page-micro__legal">
+                <li>&copy; {{ 'now'|date('Y') }} {{ site.title }}</li>
+
+                {% if menus.legal %}
+                    {% for menuItem in menus.legal.get_items %}
+                        <li>
+                            <a href="{{ menuItem.link }}" target="{{ menuItem.target ?: '_self' }}">
+                                {{ menuItem.title }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                {% endif %}
+            </ul>
+
+            {% if settingsGroup.show_socials and options.socials %}
+                <div class="page-micro__socials">
+                    {{ include('components/social-list.twig') }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

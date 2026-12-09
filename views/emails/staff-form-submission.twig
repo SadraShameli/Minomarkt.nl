@@ -1,0 +1,16 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Formulier:', 'minomarkt') }} <strong>{{ form_title }}</strong></p>
+    <p>{{ __('Ingestuurd:', 'minomarkt') }} {{ submitted_at }}</p>
+    {% if source_url %}<p>{{ __('Pagina:', 'minomarkt') }} <a href="{{ source_url }}">{{ source_url }}</a></p>{% endif %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 16px 0;">
+        {% for field in fields %}
+        <tr>
+            <td style="padding: 8px 0; border-top: 1px solid #f5ebdf; font-weight: 600; vertical-align: top; width: 40%;">{{ field.label }}</td>
+            <td style="padding: 8px 0; border-top: 1px solid #f5ebdf; white-space: pre-line;">{{ field.displayValue }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <p><a href="{{ entry_url }}">{{ __('Bekijk inzending in wp-admin', 'minomarkt') }}</a></p>
+    {% endblock %}
+{% endembed %}

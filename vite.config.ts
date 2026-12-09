@@ -1,0 +1,178 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { config } from 'dotenv';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vite';
+
+import { documentColorAsset } from './assets/build/document-colors';
+
+config();
+
+const folderBuild = 'dist';
+const isDevelopment = process.env.NODE_ENV === 'development';
+
+if (!fs.existsSync(folderBuild)) {
+    fs.mkdirSync(folderBuild, {
+        recursive: true,
+    });
+}
+
+const hotFileManager = (): Plugin => {
+    const hotFile = path.join(folderBuild, 'hot');
+    let ownsHotFile = false;
+
+    return {
+        name: 'wordpress-hot-file',
+        config(_config, environment) {
+            if (environment.command !== 'serve') {
+                fs.rmSync(hotFile, { force: true });
+                return;
+            }
+            const serverUrl = new URL(
+                execFileSync(
+                    'php',
+                    [
+                        path.resolve('docker/development/environment.php'),
+                        'vite-url',
+                    ],
+                    { encoding: 'utf8' },
+                ).trim(),
+            );
+            const publicUrl = new URL(
+                execFileSync(
+                    'php',
+                    [
+                        path.resolve('docker/development/environment.php'),
+                        'vite-public-url',
+                    ],
+                    { encoding: 'utf8' },
+                ).trim(),
+            );
+            return {
+                base: publicUrl.pathname + '/',
+                server: {
+                    host: serverUrl.hostname,
+                    origin: publicUrl.origin,
+                    port: Number(serverUrl.port),
+                    strictPort: true,
+                    ws: {
+                        protocol: 'wss',
+                        host: publicUrl.hostname,
+                        clientPort: 443,
+                    },
+                },
+            };
+        },
+        configureServer(server) {
+            const removeHotFile = (): void => {
+                if (
+                    ownsHotFile &&
+                    fs.existsSync(hotFile) &&
+                    fs.readFileSync(hotFile, 'utf8') ===
+                        server.config.server.origin +
+                            server.config.base.replace(/\/$/, '')
+                ) {
+                    fs.unlinkSync(hotFile);
+                }
+                ownsHotFile = false;
+            };
+            const shutdown = (): void => {
+                removeHotFile();
+                void server.close().then(
+                    () => process.exit(0),
+                    (error: unknown) => {
+                        console.error('[Mino Vite] Shutdown failed', error);
+                        process.exit(1);
+                    },
+                );
+            };
+            process.once('exit', removeHotFile);
+            process.once('SIGINT', shutdown);
+            process.once('SIGTERM', shutdown);
+
+            server.httpServer?.once('listening', () => {
+                const serverUrl = server.config.server.origin;
+                if (serverUrl === undefined) {
+                    throw new Error('The local Vite origin is missing.');
+                }
+                fs.writeFileSync(
+                    hotFile,
+                    serverUrl + server.config.base.replace(/\/$/, ''),
+                );
+                ownsHotFile = true;
+            });
+
+            server.httpServer?.once('close', () => {
+                process.off('exit', removeHotFile);
+                process.off('SIGINT', shutdown);
+                process.off('SIGTERM', shutdown);
+                removeHotFile();
+            });
+        },
+    };
+};
+
+export default defineConfig({
+    base: isDevelopment ? '' : './',
+    publicDir: isDevelopment ? '' : false,
+    build: {
+        manifest: 'manifest.json',
+        sourcemap: isDevelopment,
+        outDir: folderBuild,
+        rolldownOptions: {
+            input: {
+                appScripts: path.resolve(`assets/scripts/app.ts`),
+                appStyles: path.resolve(`assets/styles/app.scss`),
+                adminScripts: path.resolve(`assets/admin/admin-script.ts`),
+                adminStyles: path.resolve(`assets/admin/admin-style.scss`),
+                wordpressStyles: path.resolve('assets/styles/wordpress.scss'),
+                receiptStyles: path.resolve('assets/styles/receipt.scss'),
+                thermalReceiptStyles: path.resolve('assets/styles/receipt-thermal.scss'),
+                receiptScripts: path.resolve('assets/admin/receipt.ts'),
+            },
+            output: {
+                codeSplitting: true,
+            },
+        },
+    },
+    plugins: [hotFileManager(), documentColorAsset(folderBuild)],
+    server: {
+        cors: {
+            origin: true,
+            credentials: true,
+        },
+        watch: {
+            ignored: [
+                '**/node_modules/**',
+                '**/public/**',
+                'vendor/**',
+                '**/tests/**',
+            ],
+        },
+    },
+    resolve: {
+        alias: {
+            '~swiper': path.resolve('node_modules/swiper'),
+            '~bootstrap': path.resolve('node_modules/bootstrap'),
+            '~fonts': path.resolve(`assets/fonts`),
+            '~icons': path.resolve(`assets/icons`),
+            '~': path.resolve(`assets`),
+        },
+    },
+    css: {
+        preprocessorOptions: {
+            scss: {
+                api: 'modern-compiler' as const,
+                quietDeps: true,
+                silenceDeprecations: [
+                    'color-functions',
+                    'global-builtin',
+                    'import',
+                ],
+            } as Record<string, unknown>,
+        },
+        devSourcemap: true,
+    },
+});

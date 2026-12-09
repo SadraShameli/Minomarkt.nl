@@ -1,0 +1,106 @@
+[
+  {
+    "id": "catering-editorial-counter",
+    "title": "Catering: warm restaurant counter",
+    "outputFilename": "catering-editorial-counter.png",
+    "requestedWidth": 1920,
+    "requestedHeight": 1080,
+    "requestedAspectRatio": "16:9",
+    "generationMethod": "built-in image_gen",
+    "referenceImages": [
+      "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/1456-mino-mix-schotel.png",
+      "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/1432-griekse-salade.png",
+      "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/1484-baklava-100-g.png"
+    ],
+    "referenceImageHashes": [
+      {
+        "productId": 1456,
+        "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/1456-mino-mix-schotel.png",
+        "sha256": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069"
+      },
+      {
+        "productId": 1432,
+        "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/1432-griekse-salade.png",
+        "sha256": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32"
+      },
+      {
+        "productId": 1484,
+        "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/1484-baklava-100-g.png",
+        "sha256": "a63b1ef4b8dd188123448519a30519587a18f62ee2d6b8708b525de75bf0e7a3"
+      }
+    ],
+    "recipeSources": [
+      {
+        "productId": 1456,
+        "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/schotels/production-snapshot.json",
+        "sha256": "9f131e5c932c65cc808167c02440d77f7109b024e941734c7bb6e3e88302d559",
+        "recipeFingerprint": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16"
+      },
+      {
+        "productId": 1432,
+        "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/salads/production-snapshot.json",
+        "sha256": "a8c7c66bc335cfb399ac008b1fedfd2d03402a178f6cebd128b9f30b46fd0f24",
+        "recipeFingerprint": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf"
+      },
+      {
+        "productId": 1484,
+        "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/desserts/production-snapshot.json",
+        "sha256": "2a62af224cd5916655e6805ce5208e7bf274bfb505959ae71197e310e37fdc80",
+        "recipeFingerprint": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596"
+      }
+    ],
+    "prompt": "Use case: compositing.\nAsset type: alternative Minomarkt CATERING website hero banner.\nCreate ONE new coherent photorealistic editorial food-banner photograph, not a contact sheet, collage grid, split panels, poster or isolated catalogue cut-outs. Exact requested output canvas: 1920 pixels wide by 1080 pixels high, horizontal 16:9. The supplied square images are FOOD IDENTITY and INGREDIENT references only; do NOT inherit their square crop, catalogue background or single-dish framing. Re-light and integrate the referenced real dishes naturally into the new wide scene, preserving each dish's actual ingredients, food preparation and serving components. No people, hands, text, lettering, signs, numbers, menu cards, labels, logos, watermarks, branded packaging, drinks, fake decorative food props, loose herbs, lemons or invented garnishes. Natural appetizing textures, restrained honest colour, believable proportions and light; no plastic CGI appearance.\nArt direction: polished warm restaurant serving-counter feast. Shoot from a slightly raised natural three-quarter camera angle across a deep walnut-toned restaurant serving counter, with a softly blurred quiet dark warm-tile interior behind it and very subtle amber practical-light bokeh. No kitchen staff or people. The context feels like a welcoming restaurant preparing a real generous order, not an overhead tabletop product spread. Directional warm soft light rakes across the grill textures and flaky pastry, with gentle dimensional shadows and clean highlights. Food stays richly coloured but realistic. Leave some calm softly blurred upper background; concentrate the meal across the lower two-thirds without clipping essential food.\nInput image 1: actual Mino Mix schotel. This is the main generous mixed grill platter, foreground centre-right. Preserve all FIVE recognisable cooked meats: a chargrilled elongated Adana kebab, brown veal-doner shavings, pale-golden chicken-doner shavings, grilled chicken-shish pieces and bone-in lamb chops. Keep those distinct, not one generic heap of meat. Preserve its golden fries, two pieces of Turkish bread, separate clear fresh salad portion and both separate sauce cups: larger creamy white garlic sauce and smaller red sambal. All belong to this authentic meal. Do not swap in rice, chicken legs, steak, sausages or unlisted meats.\nInput image 2: actual Griekse salade. Place the matching ivory serving dish at the left middle distance, still clearly readable: crumbly white feta over lettuce, onion, tomato, cucumber, white cabbage, red cabbage, sweetcorn, black olives, carrot, pickled gherkins and a light dressing. No egg or added herbs.\nInput image 3: actual pistachio baklava. At the front-left, a small matching ivory dessert dish holds three glossy golden flaky filo pieces with a visible pistachio filling and restrained pistachio crumbs, as referenced. No chocolate, berries, ice cream or extra nuts.\nArrange these actual dishes as one balanced restaurant-counter feast, with believable dish scale, natural overlaps, breathing room and a confident editorial focal hierarchy: grill first, vibrant salad second, baklava detail third. Keep all dishes on the same counter and use coherent perspective and lighting. No additional food or props are needed. Preserve the referenced recipes exactly while giving the background, camera and lighting this new warm restaurant atmosphere."
+  },
+  {
+    "id": "menu-editorial-terracotta",
+    "title": "Menu: overhead terracotta diagonal",
+    "outputFilename": "menu-editorial-terracotta.png",
+    "requestedWidth": 1920,
+    "requestedHeight": 1080,
+    "requestedAspectRatio": "16:9",
+    "generationMethod": "built-in image_gen",
+    "referenceImages": [
+      "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/special-pizzas/1710-mino-king-kebab-special.png",
+      "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/burgers-snacks/1501-chicken-wings-6-st.png",
+      "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/wraps-broodjes/1442-kipdoner.png"
+    ],
+    "referenceImageHashes": [
+      {
+        "productId": 1710,
+        "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/special-pizzas/1710-mino-king-kebab-special.png",
+        "sha256": "ac8c115e974a8291576997effc2dece8601b8896381df874a6d4dfc0fc162727"
+      },
+      {
+        "productId": 1501,
+        "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/burgers-snacks/1501-chicken-wings-6-st.png",
+        "sha256": "464a9f72e56e0b3118c78f89af466007245552f2bbe11ddb6a807dfd26d59c21"
+      },
+      {
+        "productId": 1442,
+        "path": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/wraps-broodjes/1442-kipdoner.png",
+        "sha256": "e927fd4385ae102b4ad0b6f21fad992d89fb24f99a3276ee1c9520b9e1747b72"
+      }
+    ],
+    "recipeSources": [
+      {
+        "productId": 1710,
+        "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/special-pizzas/production-snapshot.json",
+        "sha256": "3b9a68c3fe783f6f1e17006998c2e3c2cc2df5c53a9fd96a3aecef0f347d0b17",
+        "recipeFingerprint": "47a2b728dfa475d617a62dca534889c5f17f173b1626cd043609243c1a8f1439"
+      },
+      {
+        "productId": 1501,
+        "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/burgers-snacks/production-snapshot.json",
+        "sha256": "0ccc546668d0b49d1e57c6b119e699d45d85513075371c18bc6c0d7da333dba3",
+        "recipeFingerprint": "5d259c4a10f5a36892fd6e4649333b64f2c48ccc85ba9464ed7350109877268f"
+      },
+      {
+        "productId": 1442,
+        "file": "/Users/sadrashameli/Personal/minomarkt/content/product-imagery/2026-10-22/wraps-broodjes/production-snapshot.json",
+        "sha256": "eac55dd2920da32263fbe4ed8579f5079d4d54071e05792892b31a8be888a7ec",
+        "recipeFingerprint": "8a5e2b346cb2496d456edfa6061254cd3d48b5066bb8831c6f3db7e914eb6c17"
+      }
+    ],
+    "prompt": "Use case: compositing.\nAsset type: alternative Minomarkt MENU website hero banner.\nCreate ONE new coherent photorealistic editorial food-banner photograph, not a contact sheet, collage grid, split panels, poster or isolated catalogue cut-outs. Exact requested output canvas: 1920 pixels wide by 1080 pixels high, horizontal 16:9. The supplied square images are FOOD IDENTITY and INGREDIENT references only; do NOT inherit their square crop, catalogue background or single-dish framing. Re-light and integrate the referenced real dishes naturally into the new wide scene, preserving each dish's actual ingredients, food preparation and serving components. No people, hands, text, lettering, signs, numbers, menu cards, labels, logos, watermarks, branded packaging, drinks, fake decorative food props, loose herbs, lemons or invented garnishes. Natural appetizing textures, restrained honest colour, believable proportions and light; no plastic CGI appearance.\nArt direction: colourful overhead diagonal food composition on a warm MUTED TERRACOTTA matte surface, with subtle real plaster texture and soft window light from upper left. Shoot genuinely overhead, with a polished modern restaurant-editorial feel and a restrained warm earthy palette that contrasts with the fresh greens and purple salad. Make an energetic diagonal arrangement across the wide frame using only the three actual referenced dishes, on simple unbranded ivory plates. No catalogue-white tabletop, no fake paper cut-out edges, no decorative ingredient scatter. All food must remain fully recognizable, with a small margin for a usable wide website crop.\nInput image 1: actual Mino King Kebab Special pizza, the main anchor on the left. Preserve its full round golden pizza, tomato sauce, mozzarella, BOTH chicken doner and veal doner, sliced mushrooms, onion, red/green bell pepper, green jalapeno rings and black olives. Do not add salami, pepperoni, minced beef, brie, cherry tomatoes or basil. Its plate occupies the left half of the horizontal scene and the whole pizza stays visible.\nInput image 2: actual six-piece crispy chicken wings. Place a smaller ivory dish at upper-right containing EXACTLY SIX separate recognisable chicken wing pieces, matching the reference's deeply golden craggy crisp fried coating and mix of drumettes and flats. Keep all six readable. No skin-only roast wings, sauce coating, chicken legs, nuggets or extra wings.\nInput image 3: actual chicken-doner wrap, cut into TWO halves. Place its dish along the lower-right diagonal, preserving pale lightly toasted rolled wheat wrap bread and readable cut faces with golden chicken doner, lettuce, onion, red tomato, cucumber and red cabbage. No cheese, sauces, rice, beans or minced-beef lahmacun coating. This remains a rolled regular wrap, not an open Turkish pizza or an ingredient spread.\nBalance the large pizza against the wings and two wrap halves in a clean diagonal rhythm, with purposeful gaps of visible terracotta between ivory dishes. The scene is one natural coherent overhead photograph with consistent shadow direction, scale and colour. Do not add drinks, cutlery, sauce cups, raw ingredient props or unrelated dishes."
+  }
+]

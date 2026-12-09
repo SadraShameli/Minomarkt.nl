@@ -1,0 +1,779 @@
+{
+  "generatedAtUtc": "2026-10-22T17:11:32.109714+00:00",
+  "generationMethod": "built-in image_gen",
+  "revision": 3,
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "productionRecipeSnapshotSha256": "f304d174fdf22150dd32beb31f9fab28d5191852d9ae62e35554abdb7c212447",
+  "recipeFetchedAtUtc": "2026-10-22T16:39:11+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1700-kippenbout-schotel-demo.png",
+  "visualReferenceSha256": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a",
+  "categoryMasters": {
+    "foilTray": "references/1417-separate-salad-sauces-v3.png",
+    "paperBox": "references/1465-separate-salad-sauces-v3.png"
+  },
+  "ownerServingCorrection": "All fresh salad in one separate clear container; separate larger white garlic-sauce cup and smaller red sambal cup. Hot tray or paper cup has no cold salad or poured sauce. Four containers total.",
+  "sourceDefaults": "Raw production size and sauce option records remain unchanged. The image sauce pair is an explicit owner request; it does not imply a selected production default.",
+  "newImageCount": 8,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "previousVersions": {
+    "saladInProductV1": "versions/salad-in-product-v1/",
+    "saladSeparateV2": "versions/salad-separate-v2/",
+    "saladSeparateV2Scope": "Completed tray master1417 and box variants1465/1529 only. Other five tray variants were superseded before v2 generation."
+  },
+  "products": [
+    {
+      "productId": 1417,
+      "name": "Kapsalon kipdöner",
+      "menuOrder": 51,
+      "recipeFingerprint": "5026bf9f2689b1e13fa46c906415302a12d3ab41c17eba32ecf3fbe734ee817e",
+      "effectiveRecipeFingerprint": "b4c5c493e1fff627ca24e0ec24e5d04fbc8bc225c05ba1293c3198249617065d",
+      "effectiveIngredients": [
+        "Kipdöner",
+        "Gouda",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Ui",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "referenceImages": [
+        "versions/salad-separate-v2/1417-kapsalon-doner-klein.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Edit this Minomarkt Kapsalon kipdoner photo by adding exactly TWO separate small open CLEAR PLASTIC TAKEAWAY SAUCE CUPS on the available FRONT-RIGHT area of the same ivory plate, next to the already separate salad tub and hot foil tray. One cup contains smooth creamy WHITE GARLIC SAUCE (knoflooksaus). The other cup contains thick RED CHILLI SAMBAL. The sambal cup is visibly a little SMALLER: approximately three-quarters the garlic cup's diameter and around half its capacity. Both cups are plain transparent round condiment cups, without lids, labels or branding. Keep a clear gap between the two sauce cups so they read as separate containers and their different sizes are obvious. Total food containers in the image must be four: one hot silver foil tray, one separate clear salad tub, one larger garlic cup and one smaller sambal cup. Preserve the existing hot tray contents exactly: crispy fries, cooked chicken doner and melted Gouda cheese, with absolutely no cold salad inside or on top. Preserve the existing separate salad contents and clear tub at front-left: lettuce, tomato, cucumber and raw onion. Keep all containers fully visible and comfortably within the plate and square frame; only a minimal shift to fit the two sauce cups is allowed. Keep both sauces INSIDE their own cups; do not pour sauce on any food. Preserve the warm off-white stone tabletop, ivory plate, camera angle, framing, soft upper-left light, lower-right shadows, colour balance, focus and photorealistic textures. Change only the added sauce cups and their natural contact shadows. No extra garnish, food, packaging, utensils, text or watermarks. Keep original1254x1254canvas.",
+      "revisionHistory": [
+        {
+          "revision": 1,
+          "outputFile": "versions/salad-in-product-v1/1417-kapsalon-doner-klein.png",
+          "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the approved Minomarkt plated-meal demo, photographic setup reference ONLY. Remove its chicken leg and loose fries completely. Input image 2: the existing production kapsalon photo, reference ONLY for authentic foil-tray form and salad ingredients, not its background, sauce or photographic style.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon kipdöner\nTarget recipe and visual interpretation: Thin shaved cooked CHICKEN DONER, pale golden chicken with roasted brown edges, over fries with melted GOUDA cheese. No veal, lamb, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Kipdöner, Gouda\nExact current Dutch description: Knapperige friet belegd met kipdöner van de spit en gesmolten Goudse kaas, afgewerkt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+          "referenceImages": [
+            "../1700-kippenbout-schotel-demo.png",
+            "references/production-kipdoner.jpg"
+          ]
+        },
+        {
+          "revision": 2,
+          "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: current Kapsalon kipdoner image, edit target.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nRetain hot chicken doner, Belgian-style fries and melted Gouda in the small foil tray. Move all fresh salad into the separate clear container. Keep cooked chicken texture, melted Gouda and fries.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n",
+          "referenceImages": [
+            "versions/salad-in-product-v1/1417-kapsalon-doner-klein.png"
+          ],
+          "outputFile": "versions/salad-separate-v2/1417-kapsalon-doner-klein.png",
+          "generated": true
+        }
+      ],
+      "revision": 3,
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "file": "1417-kapsalon-doner-klein.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80",
+      "fileSizeBytes": 2390087,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-3047e8cd-66ce-46dd-90da-85bbe80b4dcc.png",
+      "byteIdenticalToGeneratedSource": true,
+      "categoryLayoutReference": "references/1417-separate-salad-sauces-v3.png",
+      "visualInspection": "Hot tray has fries/chicken/Gouda only; separate salad tub, larger white garlic sauce cup, smaller red sambal cup; all four containers visible.",
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "versions/salad-in-product-v1/1417-kapsalon-doner-klein.png",
+          "sha256": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+        },
+        {
+          "revision": 2,
+          "file": "versions/salad-separate-v2/1417-kapsalon-doner-klein.png",
+          "sha256": "9bae07ee7a0741783bd0d61e8ec082589130d3ee8eb7b510f0a2d4752a701655"
+        }
+      ],
+      "referenceImageSha256": {
+        "versions/salad-separate-v2/1417-kapsalon-doner-klein.png": "9bae07ee7a0741783bd0d61e8ec082589130d3ee8eb7b510f0a2d4752a701655"
+      }
+    },
+    {
+      "productId": 1448,
+      "name": "Kapsalon kalfsdöner",
+      "menuOrder": 52,
+      "recipeFingerprint": "d0a0799ca38b0b204f067b94d31c16f64fcd2efdf9eb866cdce1f031139e07ec",
+      "effectiveRecipeFingerprint": "95d9791b6581a340233dc6bb9dbd40be7de91ccb919d188915f75f5c36f6fb4e",
+      "effectiveIngredients": [
+        "Kalfsdöner",
+        "Gouda",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Ui",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon kalfsdöner\nTarget recipe and visual interpretation: Thin shaved cooked VEAL DONER, darker brown veal with crisp roasted edges, over fries with melted GOUDA cheese. No chicken, lamb, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Kalfsdöner, Gouda\nExact current Dutch description: Knapperige friet belegd met malse kalfsdöner en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+      "revision": 3,
+      "file": "1448-kapsalon-kalfsdoner-klein.png",
+      "referenceImages": [
+        "references/1417-separate-salad-sauces-v3.png"
+      ],
+      "layoutReference": "references/1417-separate-salad-sauces-v3.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "09dbf1b442e182bb0efded791b43b8f7f40834ea00954794c156e9eae0a8ac86",
+      "fileSizeBytes": 2381413,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-501f6e30-e8f7-411d-9e3e-bad3b45ff084.png",
+      "byteIdenticalToGeneratedSource": true,
+      "savedAtUtc": "2026-10-22T17:08:09.122609+00:00",
+      "visualInspection": "Verified exact four-container layout: hot foil tray contains fries, named veal/lamb filling and melted Gouda only; no fresh salad in hot tray. Separate clear tub holds lettuce/cucumber/tomato/raw onion. Larger opaque-white garlic cup and smaller red sambal cup remain separate and unchanged. Approved plate/backdrop/light/framing retained.",
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "versions/salad-in-product-v1/1448-kapsalon-kalfsdoner-klein.png",
+          "sha256": "d9866e0deb1c3a351e84621fc0ff5e0d17d149a5f83227aa8cb02ee54addb785"
+        }
+      ],
+      "referenceImageSha256": {
+        "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80"
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      }
+    },
+    {
+      "productId": 1460,
+      "name": "Kapsalon lamsshoarma",
+      "menuOrder": 53,
+      "recipeFingerprint": "123282330e923e182dfef2c2b2ef9e86396f9f76ccec71537598d244cfc16246",
+      "effectiveRecipeFingerprint": "c324b1ef6aa963136d47a06eeaf17942aa4287dd1a00b97981a7809edc43b291",
+      "effectiveIngredients": [
+        "Lamsshoarma",
+        "Gouda",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Ui",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        },
+        "shoarmaPreparation": "Owner-requested lamb shoarma preparation: noticeably thinner and slightly longer narrow irregular cooked lamb slivers, approximately one-quarter of the previous strip width and 15 to 30 percent longer, with natural browned roasted edges. No broad flat doner shavings."
+      },
+      "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt product photograph. Change ONLY the cut shape of the cooked LAMB SHOARMA meat. Replace every broad flat doner-like meat shaving with noticeably THINNER and slightly LONGER NARROW IRREGULAR LAMB SLIVERS: approximately one-quarter of the current strip width and 15 to 30 percent longer. Think slender cooked lamb strips about 3 to 5 mm wide and 3 to 5 cm long, with natural irregular edges, browned roasted surfaces and some crisp edges. The meat must clearly read as thin lamb shoarma strips rather than broad oval veal-doner shavings. Keep the same total meat portion and coverage, without an exaggerated heap. Do not turn it into minced meat, pulled-beef fibres, noodles, fries, meat cubes or long spaghetti strands. Keep realistic cooked brown lamb colour and appetizing texture.\nPreserve ALL remaining hot tray contents: the exact golden fries, melted GOUDA cheese and its coverage. Preserve the foil tray and its size, placement and texture. Preserve the complete separate clear fresh SALAD tub and all lettuce, tomato, cucumber and raw onion inside it. Preserve the separate LARGER white GARLIC SAUCE cup and SMALLER red SAMBAL cup, their contents, sizes and positions. All four food containers remain unchanged and fully visible. No cold salad or poured sauce in or on the hot tray; no chicken or other meat.\nPreserve the EXACT warm off-white stone background, ivory plate, square framing, camera angle, lighting, colour balance, shadows, contrast, focus, food scale and original1254 x1254canvas. Change only the lamb meat cut and its minute local contact shadows. No added ingredient, new garnish, hand, cutlery, packaging, text, logo or watermark.\n",
+      "revision": 4,
+      "file": "1460-kapsalon-lamsshoarma.png",
+      "referenceImages": [
+        "versions/shoarma-before-thin-strips-v1/1460-kapsalon-lamsshoarma.png"
+      ],
+      "layoutReference": "references/1417-separate-salad-sauces-v3.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "343e8a13d5d8f32e4ed180f901e3e86c08871becc75f890f212373b07a7946ba",
+      "fileSizeBytes": 2399346,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-f8e09199-eb0c-4c46-92cf-2410bf50d272.png",
+      "byteIdenticalToGeneratedSource": true,
+      "savedAtUtc": "2026-10-22T18:04:44.192455+00:00",
+      "visualInspection": "Lamb shoarma is visibly narrower and slightly longer browned irregular slivers, with no broad flat doner-like shavings. Only meat-cut preparation changed; approved layout and other ingredients preserved. Four containers retained, separate cold salad, larger garlic and smaller sambal unchanged; fries and Gouda preserved.",
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "versions/salad-in-product-v1/1460-kapsalon-lamsshoarma.png",
+          "sha256": "c5e176881d782cf40da7ccc6126b1b3929fe8e12a08f3689e68cd558a4004ad7"
+        },
+        {
+          "revision": 3,
+          "file": "versions/shoarma-before-thin-strips-v1/1460-kapsalon-lamsshoarma.png",
+          "sha256": "9d7c68809c400380544b6da312b86ce07f90860722265f9138e81a9ea71a47c5"
+        }
+      ],
+      "referenceImageSha256": {
+        "versions/shoarma-before-thin-strips-v1/1460-kapsalon-lamsshoarma.png": "9d7c68809c400380544b6da312b86ce07f90860722265f9138e81a9ea71a47c5"
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "effectiveRecipeFingerprintBasis": {
+        "recipeFingerprint": "123282330e923e182dfef2c2b2ef9e86396f9f76ccec71537598d244cfc16246",
+        "effectiveIngredients": [
+          "Lamsshoarma",
+          "Gouda",
+          "Friet",
+          "Sla",
+          "Komkommer",
+          "Tomaat",
+          "Ui",
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "presentationInterpretation": {
+          "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+          "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+          "optionSelection": {
+            "size": "Klein, explicitly selected default",
+            "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+            "extras": "No extras except the owner-requested separate sauce pair."
+          },
+          "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+          "saucePackaging": {
+            "authority": "owner-requested",
+            "sauces": [
+              "Knoflooksaus",
+              "Sambal"
+            ],
+            "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+          },
+          "shoarmaPreparation": "Owner-requested lamb shoarma preparation: noticeably thinner and slightly longer narrow irregular cooked lamb slivers, approximately one-quarter of the previous strip width and 15 to 30 percent longer, with natural browned roasted edges. No broad flat doner shavings."
+        },
+        "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+        "userSauceOverride": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "userPreparationOverride": "Owner-requested lamb shoarma preparation: noticeably thinner and slightly longer narrow irregular cooked lamb slivers, approximately one-quarter of the previous strip width and 15 to 30 percent longer, with natural browned roasted edges. No broad flat doner shavings.",
+      "revisionHistory": [
+        {
+          "revision": 1,
+          "outputFile": "versions/salad-in-product-v1/1460-kapsalon-lamsshoarma.png",
+          "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the warm off-white stone tabletop texture and colour, ivory plate design and placement, camera angle and distance, square framing, soft upper-left light and gentle lower-right shadows, white balance, contrast, sharp focus and natural realistic food texture. Change only the serving and its natural contact shadow.\nInput image 1: the generated Kapsalon kipdoner category master, fixed photographic setup, foil-tray shape, scale, fries/salad placement and lighting reference. Replace ONLY the named filling and cheese while preserving all other layout and photographic details.\nShow ONE authentic Dutch kapsalon in a small rectangular silver aluminium takeaway foil tray with naturally crimped ridged sides and a rolled rim, resting centred on the same ivory ceramic plate. The complete tray and plate remain in frame with comfortable space around them. Keep the tray shallow and realistic, not a huge deep catering pan. Long tray axis runs left-to-right with a slight diagonal; use the same near-overhead camera view. The bottom layer contains golden thick-cut Belgian-style FRIES, some visible at the front. Above the fries place the specified cooked main filling and specified melted cheese, with natural small browned spots. Keep the main filling recognisable across the front two-thirds; a modest fresh salad of shredded green lettuce, sliced cucumber, sliced red tomato and thin onion occupies the back third of the SAME tray. The salad is supported by the current production presentation reference; it must not hide the main filling. No separate salad bowl. Cheese must melt naturally onto the hot ingredients, not form an opaque blanket hiding everything.\nSauce selection: Geen saus, an available zero-surcharge choice because no sauce is a selected default in production. Do not add garlic sauce, sambal, mayonnaise or any other dressing, drizzle, dipping bowl or paid extra. No red cabbage, herbs, lemon, extra vegetables, additional meat, sesame, bread, chicken leg, pizza or garnish. No props, cutlery, hands, extra containers, printed packaging, brand marks, text, price or watermark. Maintain the original 1254 x 1254 square canvas and crop. Natural appetizing restaurant photography, not CGI or illustration.\n\nTarget product: Kapsalon lamsshoarma\nTarget recipe and visual interpretation: Cooked seasoned LAMB SHOARMA in browned thin strips over fries with melted GOUDA cheese. No chicken, veal doner, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Lamsshoarma, Gouda\nExact current Dutch description: De Nederlandse klassieker: knapperige friet, malse lamsshoarma en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+          "referenceImages": [
+            "1417-kapsalon-doner-klein.png"
+          ]
+        },
+        {
+          "revision": 2,
+          "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: the corrected Kapsalon kipdoner CATEGORY MASTER, fixed tray shape, fries placement, separate front-left clear salad container, serving scale and photographic reference. Replace ONLY the hot main filling and cheese with the exact target recipe, keeping the tray, fries, clear salad tub, all fresh salad, layout and photographic setup unchanged.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nUse a small rectangular silver aluminium FOIL TRAY with crimped ridged sides and rolled rim. The hot tray has golden thick-cut Belgian-style fries below the target hot filling; some fries remain visible at the front. Cheese, where listed, melts naturally with small browned spots without covering all the identifiable filling. No salad in the tray.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n\nTarget product: Kapsalon lamsshoarma\nTarget recipe and visual interpretation: Cooked seasoned LAMB SHOARMA in browned thin strips over fries with melted GOUDA cheese. No chicken, veal doner, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Lamsshoarma, Gouda\nExact current Dutch description: De Nederlandse klassieker: knapperige friet, malse lamsshoarma en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+          "referenceImages": [
+            "1417-kapsalon-doner-klein.png"
+          ],
+          "generated": false,
+          "reason": "Superseded by the owner sauce-cup correction before generation."
+        },
+        {
+          "revision": 3,
+          "outputFile": "versions/shoarma-before-thin-strips-v1/1460-kapsalon-lamsshoarma.png",
+          "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon lamsshoarma\nTarget recipe and visual interpretation: Cooked seasoned LAMB SHOARMA in browned thin strips over fries with melted GOUDA cheese. No chicken, veal doner, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Lamsshoarma, Gouda\nExact current Dutch description: De Nederlandse klassieker: knapperige friet, malse lamsshoarma en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+          "referenceImages": [
+            "references/1417-separate-salad-sauces-v3.png"
+          ],
+          "effectiveRecipeFingerprint": "cefeb53ffa902b6df334c02dda608f133ebbf415ab44124a2b2b41b1cdc341ce"
+        }
+      ]
+    },
+    {
+      "productId": 1482,
+      "name": "Kapsalon kipfilet",
+      "menuOrder": 54,
+      "file": "1482-kapsalon-kipfilet-klein.png",
+      "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+      "effectiveRecipeFingerprint": "119553ba67a3933bbe412a4c31af8405e13813b2b505bfa215ca3be1af8250da",
+      "effectiveIngredients": [
+        "Kipfilet",
+        "Champignons",
+        "Maïs",
+        "Olijven",
+        "Paprika",
+        "Ui",
+        "Cheddar",
+        "Mozzarella",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "revision": 3,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "93a78c3bce5152f1c846efd8df8e5f19e52ea9d585d53327a8ca16f99ef985cb",
+      "fileSizeBytes": 2373743,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-cafbcba8-1e84-4567-a20e-8037121390fe.png",
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImages": [
+        "references/1417-separate-salad-sauces-v3.png"
+      ],
+      "referenceImageSha256": {
+        "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80"
+      },
+      "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon kipfilet\nTarget recipe and visual interpretation: Cooked CHICKEN BREAST in bite-size golden pieces, sliced baked mushrooms, onion, red and green bell pepper, yellow corn kernels and black olives over fries. Melted CHEDDAR CHEESE and MOZZARELLA. Keep every listed vegetable recognisable. No doner, lamb, falafel, Gouda, bacon, salami, pepperoni or other meat.\nExact current Dutch ingredients: Kipfilet, Champignons, Maïs, Olijven, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kipfilet, champignons, ui, paprika, maïs, olijven, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "previousVersions": [
+        {
+          "productId": 1482,
+          "name": "Kapsalon kipfilet",
+          "menuOrder": 54,
+          "file": "versions/salad-in-product-v1/1482-kapsalon-kipfilet-klein.png",
+          "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+          "effectiveRecipeFingerprint": "8a487762f0a6757a7070560a16614ed046935eaae836bdb5ad67b3b0674acf93",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "5886369e1b56ac1e5ba00c3894879d59335a247c65d40fd9201a222179fe8753",
+          "fileSizeBytes": 2436745,
+          "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c5b1f57e-1cf7-441c-8c51-219d05559260.png",
+          "byteIdenticalToGeneratedSource": true,
+          "visualInspection": "Chicken-breast chunks, mushroom, corn, black olive, bell pepper, onion, melted cheddar and mozzarella, fries and salad visible; no doner or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+          "referenceImages": [
+            "1417-kapsalon-doner-klein.png"
+          ],
+          "referenceImageSha256": {
+            "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+          },
+          "presentationInterpretation": {
+            "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+            "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+            "optionSelection": {
+              "size": "Klein, explicitly selected default",
+              "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+              "extras": "None"
+            }
+          },
+          "revision": 1
+        }
+      ],
+      "revision2Generated": false,
+      "revision2SkipReason": "Owner sauce-cup correction superseded the salad-only edit before generation.",
+      "generatedAtUtc": "2026-10-22T17:09:13.622796+00:00",
+      "visualInspection": "Four containers inspected: hot foil tray rear-right, separate cold salad tub front-left, larger white garlic-sauce cup and smaller red sambal cup. No cold lettuce/tomato/cucumber/raw onion in hot tray; sauces stay in cups. Cheddar and mozzarella replace master cheese. Chicken breast chunks, cooked mushrooms/onion/bell pepper, corn and black olives all visible over fries."
+    },
+    {
+      "productId": 1568,
+      "name": "Kapsalon pizza topping",
+      "menuOrder": 55,
+      "file": "1568-kapsalon-pizza-topping.png",
+      "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+      "effectiveRecipeFingerprint": "3b375f7dc718c8913ab93633b24dbeee8f82205754d015e9e4786ac61656e19d",
+      "effectiveIngredients": [
+        "Kalfsbacon",
+        "Kalkoenham",
+        "Pepperoni",
+        "Salami",
+        "Paprika",
+        "Ui",
+        "Cheddar",
+        "Mozzarella",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "revision": 3,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a404c428a13a1ce86ea0a262ebd5bb8afdac0e43e26f3d89cb7eab53b9412b5e",
+      "fileSizeBytes": 2422990,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-ed223b9b-042a-4819-b5cc-f6d2314c6bbe.png",
+      "byteIdenticalToGeneratedSource": true,
+      "referenceImages": [
+        "references/1417-separate-salad-sauces-v3.png",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png"
+      ],
+      "referenceImageSha256": {
+        "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80",
+        "../classic-pizzas/1532-pizza-dubbele-salami.png": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c"
+      },
+      "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon pizza topping\nTarget recipe and visual interpretation: Four distinct cooked meat preparations over fries: small VEAL BACON pieces, small TURKEY HAM pieces, small opaque ROUND PEPPERONI sausage slices, and large flat HALF-CIRCLE SALAMI slices with one straight cut edge and one curved edge, approximately twice the width of the small pepperoni rounds. Use the salami reference only for shape, size and texture. Pepperoni has a dense red-orange sausage interior flecked with fat, never hollow rings, vegetable seed chambers or pepper slices. Add baked onion and red and green bell pepper, melted CHEDDAR CHEESE and MOZZARELLA. No pork bacon or ham, chicken, veal doner, lamb, Gouda, falafel, olives, mushrooms, corn or mince.\nExact current Dutch ingredients: Kalfsbacon, Kalkoenham, Pepperoni, Salami, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kalfsbacon, kalkoenham, pepperoni, salami, ui, paprika, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.\nInput image 2 is ONLY the canonical large half-circle salami shape, size and texture reference. Do not copy its pizza, other toppings or photographic layout.",
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "previousVersions": [
+        {
+          "productId": 1568,
+          "name": "Kapsalon pizza topping",
+          "menuOrder": 55,
+          "file": "versions/salad-in-product-v1/1568-kapsalon-pizza-topping.png",
+          "recipeFingerprint": "26043ac0dfbb104f0d74c7d635daea90a87fa4c27f776ed65e1120abf39dc3c3",
+          "effectiveRecipeFingerprint": "0d35466c48b366c90d9cad5405145a470e141062083a0e25fc93a387c408fe38",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "73959e1d23103849ac51bcadafbfecf21818667e56841562ddc5f0c6de738923",
+          "fileSizeBytes": 2396271,
+          "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-da09dd30-2814-4321-8698-97854886cdbc.png",
+          "byteIdenticalToGeneratedSource": true,
+          "visualInspection": "Large half-circle salami and smaller solid round pepperoni distinct; turkey ham and veal bacon, onion and bell pepper, cheddar and mozzarella, fries and salad visible; no sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+          "referenceImages": [
+            "1417-kapsalon-doner-klein.png",
+            "../classic-pizzas/1532-pizza-dubbele-salami.png"
+          ],
+          "referenceImageSha256": {
+            "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619",
+            "../classic-pizzas/1532-pizza-dubbele-salami.png": "7c8d6f5fedc4ef4e4990e289db63214712617c8e0fc00bd501f58017b44de93c"
+          },
+          "presentationInterpretation": {
+            "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+            "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+            "optionSelection": {
+              "size": "Klein, explicitly selected default",
+              "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+              "extras": "None"
+            }
+          },
+          "revision": 1
+        }
+      ],
+      "revision2Generated": false,
+      "revision2SkipReason": "Owner sauce-cup correction superseded the salad-only edit before generation.",
+      "generatedAtUtc": "2026-10-22T17:09:13.653768+00:00",
+      "visualInspection": "Four containers inspected: hot foil tray rear-right, separate cold salad tub front-left, larger white garlic-sauce cup and smaller red sambal cup. No cold lettuce/tomato/cucumber/raw onion in hot tray; sauces stay in cups. Cheddar and mozzarella replace master cheese. Four meats visible over fries: veal bacon and turkey ham pieces, large half-circle salami and distinct small opaque fat-flecked pepperoni rounds; cooked onion and bell pepper retained."
+    },
+    {
+      "productId": 1424,
+      "name": "Kapsalon falafel",
+      "menuOrder": 56,
+      "file": "1424-kapsalon-falafel.png",
+      "recipeFingerprint": "5cfb36123df0c976ea774548d8c24848a325c4fc74d0ddd3e74e3553a01ef7da",
+      "effectiveRecipeFingerprint": "b19843639d0d7fa3c1ce005f96ca68d0f67c0dba28fddec993700e34db0f46ee",
+      "effectiveIngredients": [
+        "Falafel",
+        "Gouda",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Ui",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b5bb812daf2c3664690e704941e1504a4712cfca69028e5983b7782cf296bceb",
+      "fileSizeBytes": 2392825,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-0e4301e5-13c2-4e6d-b3c2-bd31ef5b18e1.png",
+      "byteIdenticalToGeneratedSource": true,
+      "revision": 3,
+      "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon falafel\nTarget recipe and visual interpretation: Golden-brown crisp FALAFEL balls or small patties over fries, with melted GOUDA cheese. Falafel is clearly plant-based chickpea falafel with a coarse crisp surface. No meat of any kind, doner, chicken, lamb, bacon, ham, salami, pepperoni, cheddar or mozzarella.\nExact current Dutch ingredients: Falafel, Gouda\nExact current Dutch description: Kapsalon met krokante falafel op een bedje van friet, afgemaakt met gesmolten Goudse kaas, een verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+      "referenceImages": [
+        "references/1417-separate-salad-sauces-v3.png"
+      ],
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "versions/salad-in-product-v1/1424-kapsalon-falafel.png",
+          "sha256": "514ac32644600d1425b588711151c70819ba4650220978fb27a77dd2917c7788"
+        }
+      ],
+      "visualInspection": "Four fully visible containers: foil tray with fries, coarse crisp falafel and melted Gouda only, separate fresh salad tub, larger white garlic-sauce cup and smaller red sambal cup. No meat carryover or fresh salad in hot tray; sauces stay in separate cups. Final tray-master photographic setup preserved.",
+      "referenceImageSha256": {
+        "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80"
+      }
+    },
+    {
+      "productId": 1465,
+      "name": "Kipdöner box",
+      "menuOrder": 57,
+      "file": "1465-doner-box.png",
+      "recipeFingerprint": "6fc9be62f964cf68ce34fff670bdeb74f6d7909826e6a0b81ab81256cc95f351",
+      "effectiveRecipeFingerprint": "922d8843a388b11dea78647eff9a4574be913fb8e5d949b5e17c25387fe26804",
+      "effectiveIngredients": [
+        "Kipdöner",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Ui",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "db8c866c09c88d470060182920086e82f587a503372d42be0af03cdd9c7eb84e",
+      "fileSizeBytes": 2230738,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-67d55a10-06ae-4f8e-8892-345586f88b18.png",
+      "byteIdenticalToGeneratedSource": true,
+      "revision": 3,
+      "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: current separate-salad Kipdoner box photograph, exact edit target.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nADD ONLY the two separate condiment cups to this existing image. Preserve the separate clear salad tub and its lettuce, cucumber, red tomato and raw onion. Preserve the tall plain WHITE open paperboard cup, flaps, real serving portion, golden thick-cut fries and roasted thin shaved CHICKEN DONER. The hot cup must contain only fries and chicken doner, NO fresh salad and NO cheese. Shift the existing cup and salad tub slightly if needed to fit the sauce cups naturally on the same plate. Do not add any tomato or raw onion to the hot cup. Keep all original food preparation and texture.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n",
+      "referenceImages": [
+        "versions/salad-separate-v2/1465-doner-box.png"
+      ],
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Plain open white paperboard doner cup, based on current production box presentation",
+        "optionSelection": {
+          "size": "Single box, no size option",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "versions/salad-in-product-v1/1465-doner-box.png",
+          "sha256": "97a2f1c6354924c8bf63a22b7ab00f69fac0a0b53a651e34d3796f86b37a1f88"
+        },
+        {
+          "revision": 2,
+          "file": "versions/salad-separate-v2/1465-doner-box.png",
+          "sha256": "fce8262273261a9891d39141d5e408aeb526679a34c649743faf7f9ad9d2ab9f"
+        }
+      ],
+      "visualInspection": "Four distinct containers fully visible: hot paper cup with only fries and chicken doner, separate salad tub, larger white garlic-sauce cup and smaller red sambal cup. No cheese, cold salad or sauce inside hot cup; no sauces on salad. Approved plate/background/light maintained.",
+      "referenceImageSha256": {
+        "versions/salad-separate-v2/1465-doner-box.png": "fce8262273261a9891d39141d5e408aeb526679a34c649743faf7f9ad9d2ab9f"
+      }
+    },
+    {
+      "productId": 1529,
+      "name": "Kalfsdöner box",
+      "menuOrder": 58,
+      "file": "1529-kalfsdoner-box.png",
+      "recipeFingerprint": "8e42301a4e129e0780f6c65191f9dedebc385ee9beecc8ac1712d42efbbf9780",
+      "effectiveRecipeFingerprint": "509d3bb55744c5426e22b4c23d4970cc9f9d3733ef7f3dc4d0d2c85b370b08b4",
+      "effectiveIngredients": [
+        "Kalfsdöner",
+        "Friet",
+        "Sla",
+        "Komkommer",
+        "Tomaat",
+        "Ui",
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e9cdcf16522e7dfd5fbc17ad8d131adacc033163c57eeffd8464ed8ceb81ea47",
+      "fileSizeBytes": 2247343,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c322c3ca-52ed-43f6-a80b-a5fcdf696456.png",
+      "byteIdenticalToGeneratedSource": true,
+      "revision": 3,
+      "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kipdoner box category master with separate salad, larger garlic sauce and smaller sambal sauce. Preserve the exact paper cup, fries, salad tub and ALL salad, two sauce cups and their sizes/contents, complete four-container arrangement, serving scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nChange ONLY hot CHICKEN DONER meat to cooked VEAL DONER, darker brown thin shaved meat with natural roasted edges. The hot cup contains only veal doner and fries. No chicken, cheese, tomato, raw onion, cucumber, lettuce or sauce inside the hot cup. Do not modify salad or either sauce cup.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n",
+      "referenceImages": [
+        "1465-doner-box.png"
+      ],
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Plain open white paperboard doner cup, based on current production box presentation",
+        "optionSelection": {
+          "size": "Single box, no size option",
+          "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+          "extras": "No extras except the owner-requested separate sauce pair."
+        },
+        "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+        "saucePackaging": {
+          "authority": "owner-requested",
+          "sauces": [
+            "Knoflooksaus",
+            "Sambal"
+          ],
+          "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+        }
+      },
+      "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+      "userSauceOverride": {
+        "authority": "owner-requested",
+        "sauces": [
+          "Knoflooksaus",
+          "Sambal"
+        ],
+        "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+      },
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "versions/salad-in-product-v1/1529-kalfsdoner-box.png",
+          "sha256": "98ddf040a04f7400507da57156fa51eeba505c6b558211fd69deef79fa9238b4"
+        },
+        {
+          "revision": 2,
+          "file": "versions/salad-separate-v2/1529-kalfsdoner-box.png",
+          "sha256": "06749e34edbc08a103ad79359bdd05c84c8644d7e4d5271611ec5263f6716b02"
+        }
+      ],
+      "visualInspection": "Four fully visible containers: hot paper cup with only fries and darker veal doner, separate salad tub, larger white garlic-sauce cup and smaller red sambal cup. No chicken, cheese, salad or sauce inside hot cup; no sauces on salad. Final box master photographic setup preserved.",
+      "referenceImageSha256": {
+        "1465-doner-box.png": "db8c866c09c88d470060182920086e82f587a503372d42be0af03cdd9c7eb84e"
+      }
+    }
+  ],
+  "currentProductionPresentationReferences": [
+    {
+      "file": "references/production-kipdoner.jpg",
+      "sourceUrl": "https://minomarkt.nl/wp-content/uploads/2025/11/Kapsalon-Doner-Klein.jpg",
+      "sha256": "854d840eeb8a68df670f9474ada5e4afd08f8f8a1f242b2e8edc60c47fabe423"
+    },
+    {
+      "file": "references/production-doner-box.jpg",
+      "sourceUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/donerbox.jpg",
+      "sha256": "72c713582d2cf5f49a5ccf60af63edea7170e22252bc6042f4fb6fd0cd60b346"
+    },
+    {
+      "file": "references/production-falafel.jpg",
+      "sourceUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Kapsalon-scaled.jpg",
+      "sha256": "be3ab62190b4d343bd145549b9504d5c37a1e4023f9f0c536585527269f78cc7"
+    }
+  ],
+  "categoryMasterSha256": {
+    "foilTray": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80",
+    "paperBox": "db8c866c09c88d470060182920086e82f587a503372d42be0af03cdd9c7eb84e"
+  }
+}

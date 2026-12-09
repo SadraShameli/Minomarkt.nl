@@ -1,0 +1,102 @@
+{
+  "productId": 1482,
+  "name": "Kapsalon kipfilet",
+  "menuOrder": 54,
+  "file": "1482-kapsalon-kipfilet-klein.png",
+  "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+  "effectiveRecipeFingerprint": "119553ba67a3933bbe412a4c31af8405e13813b2b505bfa215ca3be1af8250da",
+  "effectiveIngredients": [
+    "Kipfilet",
+    "Champignons",
+    "Maïs",
+    "Olijven",
+    "Paprika",
+    "Ui",
+    "Cheddar",
+    "Mozzarella",
+    "Friet",
+    "Sla",
+    "Komkommer",
+    "Tomaat",
+    "Knoflooksaus",
+    "Sambal"
+  ],
+  "revision": 3,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "93a78c3bce5152f1c846efd8df8e5f19e52ea9d585d53327a8ca16f99ef985cb",
+  "fileSizeBytes": 2373743,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-cafbcba8-1e84-4567-a20e-8037121390fe.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "references/1417-separate-salad-sauces-v3.png"
+  ],
+  "referenceImageSha256": {
+    "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80"
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon kipfilet\nTarget recipe and visual interpretation: Cooked CHICKEN BREAST in bite-size golden pieces, sliced baked mushrooms, onion, red and green bell pepper, yellow corn kernels and black olives over fries. Melted CHEDDAR CHEESE and MOZZARELLA. Keep every listed vegetable recognisable. No doner, lamb, falafel, Gouda, bacon, salami, pepperoni or other meat.\nExact current Dutch ingredients: Kipfilet, Champignons, Maïs, Olijven, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Knapperige friet belegd met kipfilet, champignons, ui, paprika, maïs, olijven, cheddar en mozzarella onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+      "extras": "No extras except the owner-requested separate sauce pair."
+    },
+    "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+    "saucePackaging": {
+      "authority": "owner-requested",
+      "sauces": [
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+    }
+  },
+  "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+  "userSauceOverride": {
+    "authority": "owner-requested",
+    "sauces": [
+      "Knoflooksaus",
+      "Sambal"
+    ],
+    "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+  },
+  "previousVersions": [
+    {
+      "productId": 1482,
+      "name": "Kapsalon kipfilet",
+      "menuOrder": 54,
+      "file": "versions/salad-in-product-v1/1482-kapsalon-kipfilet-klein.png",
+      "recipeFingerprint": "4db684c9c4f73c6bbae877b2e9440e705e173d4f74617acc07162c6f135e03ca",
+      "effectiveRecipeFingerprint": "8a487762f0a6757a7070560a16614ed046935eaae836bdb5ad67b3b0674acf93",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5886369e1b56ac1e5ba00c3894879d59335a247c65d40fd9201a222179fe8753",
+      "fileSizeBytes": 2436745,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c5b1f57e-1cf7-441c-8c51-219d05559260.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Chicken-breast chunks, mushroom, corn, black olive, bell pepper, onion, melted cheddar and mozzarella, fries and salad visible; no doner or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+      "referenceImages": [
+        "1417-kapsalon-doner-klein.png"
+      ],
+      "referenceImageSha256": {
+        "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+      },
+      "presentationInterpretation": {
+        "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+        "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+        "optionSelection": {
+          "size": "Klein, explicitly selected default",
+          "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+          "extras": "None"
+        }
+      },
+      "revision": 1
+    }
+  ],
+  "revision2Generated": false,
+  "revision2SkipReason": "Owner sauce-cup correction superseded the salad-only edit before generation.",
+  "generatedAtUtc": "2026-10-22T17:09:13.622796+00:00",
+  "visualInspection": "Four containers inspected: hot foil tray rear-right, separate cold salad tub front-left, larger white garlic-sauce cup and smaller red sambal cup. No cold lettuce/tomato/cucumber/raw onion in hot tray; sauces stay in cups. Cheddar and mozzarella replace master cheese. Chicken breast chunks, cooked mushrooms/onion/bell pepper, corn and black olives all visible over fries."
+}

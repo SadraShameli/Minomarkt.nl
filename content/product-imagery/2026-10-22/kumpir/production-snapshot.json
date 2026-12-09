@@ -1,0 +1,596 @@
+{
+    "site": "https://minomarkt.nl/",
+    "fetchedAtUtc": "2026-10-22T16:38:40+00:00",
+    "category": {
+        "id": 223,
+        "name": "Kumpir",
+        "slug": "kumpir",
+        "publishedTermCount": 4
+    },
+    "products": [
+        {
+            "id": 1730,
+            "name": "Kumpir King Döner Kebab",
+            "slug": "kumpir-king-doner-kebab",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 59,
+            "modifiedUtc": "2026-10-22T18:08:37+00:00",
+            "description": "Gepofte aardappel, boter, mozzarella, kruiden, kipdöner, kalfsdöner, ui, paprika en diverse salade.",
+            "shortDescription": "Gepofte aardappel, boter, mozzarella, kruiden, kipdöner, kalfsdöner, ui, paprika en diverse salade.",
+            "ingredients": [
+                {
+                    "id": 56,
+                    "name": "Kalfsdöner",
+                    "slug": "kalfsdoner",
+                    "parent": 95
+                },
+                {
+                    "id": 59,
+                    "name": "Kipdöner",
+                    "slug": "kipdoner",
+                    "parent": 95
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 156,
+                    "name": "Salade",
+                    "slug": "salade",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 245,
+                    "name": "Boter",
+                    "slug": "boter",
+                    "parent": 96
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella",
+                    "parent": 96
+                },
+                {
+                    "id": 244,
+                    "name": "Gepofte aardappel",
+                    "slug": "gepofte-aardappel",
+                    "parent": 206
+                },
+                {
+                    "id": 145,
+                    "name": "Kruiden",
+                    "slug": "kruiden",
+                    "parent": 0
+                }
+            ],
+            "imageId": "",
+            "price": "14",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1379,
+                    "key": "extras-3",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 2,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "recipeFingerprint": "fbd952b85072d8a6daf02258d9fefa25aa789334e09fc4b6903b7ea227488f99"
+        },
+        {
+            "id": 1731,
+            "name": "Kumpir Full of Chicken",
+            "slug": "kumpir-full-of-chicken",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 60,
+            "modifiedUtc": "2026-10-22T18:08:40+00:00",
+            "description": "Gepofte aardappel, mozzarella, boter, kipfilet, kipgyros, ui, paprika, maïs en diverse salade.",
+            "shortDescription": "Gepofte aardappel, mozzarella, boter, kipfilet, kipgyros, ui, paprika, maïs en diverse salade.",
+            "ingredients": [
+                {
+                    "id": 58,
+                    "name": "Kipfilet",
+                    "slug": "kipfilet",
+                    "parent": 95
+                },
+                {
+                    "id": 237,
+                    "name": "Kipgyros",
+                    "slug": "kipgyros",
+                    "parent": 95
+                },
+                {
+                    "id": 94,
+                    "name": "Maïs",
+                    "slug": "mais",
+                    "parent": 93
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 156,
+                    "name": "Salade",
+                    "slug": "salade",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 245,
+                    "name": "Boter",
+                    "slug": "boter",
+                    "parent": 96
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella",
+                    "parent": 96
+                },
+                {
+                    "id": 244,
+                    "name": "Gepofte aardappel",
+                    "slug": "gepofte-aardappel",
+                    "parent": 206
+                }
+            ],
+            "imageId": "",
+            "price": "14",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1379,
+                    "key": "extras-3",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 2,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "recipeFingerprint": "9b9d17ab63bad9861351b1774af9908ed5d205b307c34c5ce0a2dec3745beb81"
+        },
+        {
+            "id": 1732,
+            "name": "Kumpir Pizza Topping",
+            "slug": "kumpir-pizza-topping",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 61,
+            "modifiedUtc": "2026-10-22T18:08:41+00:00",
+            "description": "Gepofte aardappel, boter, mozzarella, pepperoni, salami, kalfsbacon, ui, paprika, olijven en diverse salade.",
+            "shortDescription": "Gepofte aardappel, boter, mozzarella, pepperoni, salami, kalfsbacon, ui, paprika, olijven en diverse salade.",
+            "ingredients": [
+                {
+                    "id": 236,
+                    "name": "Kalfsbacon",
+                    "slug": "kalfsbacon",
+                    "parent": 95
+                },
+                {
+                    "id": 63,
+                    "name": "Pepperoni",
+                    "slug": "pepperoni",
+                    "parent": 95
+                },
+                {
+                    "id": 66,
+                    "name": "Salami",
+                    "slug": "salami",
+                    "parent": 95
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven",
+                    "parent": 93
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 156,
+                    "name": "Salade",
+                    "slug": "salade",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 245,
+                    "name": "Boter",
+                    "slug": "boter",
+                    "parent": 96
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella",
+                    "parent": 96
+                },
+                {
+                    "id": 244,
+                    "name": "Gepofte aardappel",
+                    "slug": "gepofte-aardappel",
+                    "parent": 206
+                }
+            ],
+            "imageId": "",
+            "price": "14",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1379,
+                    "key": "extras-3",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 2,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "recipeFingerprint": "987ea97ecede5c026335abc6d9abe0d36a9191bfdc6720bf9736e5d4dbd594f7"
+        },
+        {
+            "id": 1733,
+            "name": "Kumpir Vegetarisch",
+            "slug": "kumpir-vegetarisch",
+            "status": "publish",
+            "visibility": "visible",
+            "type": "simple",
+            "menuOrder": 62,
+            "modifiedUtc": "2026-10-22T18:08:41+00:00",
+            "description": "Gepofte aardappel, mozzarella, boter, kruiden, champignons, ui, paprika, maïs, olijven en diverse salade.",
+            "shortDescription": "Gepofte aardappel, mozzarella, boter, kruiden, champignons, ui, paprika, maïs, olijven en diverse salade.",
+            "ingredients": [
+                {
+                    "id": 51,
+                    "name": "Champignons",
+                    "slug": "champignons",
+                    "parent": 93
+                },
+                {
+                    "id": 94,
+                    "name": "Maïs",
+                    "slug": "mais",
+                    "parent": 93
+                },
+                {
+                    "id": 61,
+                    "name": "Olijven",
+                    "slug": "olijven",
+                    "parent": 93
+                },
+                {
+                    "id": 62,
+                    "name": "Paprika",
+                    "slug": "paprika",
+                    "parent": 93
+                },
+                {
+                    "id": 156,
+                    "name": "Salade",
+                    "slug": "salade",
+                    "parent": 93
+                },
+                {
+                    "id": 71,
+                    "name": "Ui",
+                    "slug": "ui",
+                    "parent": 93
+                },
+                {
+                    "id": 245,
+                    "name": "Boter",
+                    "slug": "boter",
+                    "parent": 96
+                },
+                {
+                    "id": 60,
+                    "name": "Mozzarella",
+                    "slug": "mozzarella",
+                    "parent": 96
+                },
+                {
+                    "id": 244,
+                    "name": "Gepofte aardappel",
+                    "slug": "gepofte-aardappel",
+                    "parent": 206
+                },
+                {
+                    "id": 145,
+                    "name": "Kruiden",
+                    "slug": "kruiden",
+                    "parent": 0
+                }
+            ],
+            "imageId": "",
+            "price": "14",
+            "optionGroups": [
+                {
+                    "id": 1378,
+                    "key": "saus-keuze",
+                    "label": "Saus",
+                    "helpText": "",
+                    "selectionType": "single",
+                    "isRequired": true,
+                    "minSelections": 1,
+                    "maxSelections": 1,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus-en-sambal",
+                            "label": "Knoflooksaus en sambal",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "geen-saus",
+                            "label": "Geen saus",
+                            "description": "",
+                            "priceDelta": 0,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                },
+                {
+                    "id": 1379,
+                    "key": "extras-3",
+                    "label": "Extra's",
+                    "helpText": "",
+                    "selectionType": "multi",
+                    "isRequired": false,
+                    "minSelections": 0,
+                    "maxSelections": 2,
+                    "options": [
+                        {
+                            "slug": "knoflooksaus",
+                            "label": "Knoflooksaus",
+                            "description": "",
+                            "priceDelta": 0.75,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        },
+                        {
+                            "slug": "sambal",
+                            "label": "Sambal",
+                            "description": "",
+                            "priceDelta": 0.5,
+                            "isDefault": false,
+                            "available": true,
+                            "allergenIds": [],
+                            "stockQuantity": null,
+                            "ingredientTermId": null
+                        }
+                    ],
+                    "condition": null
+                }
+            ],
+            "recipeFingerprint": "2bbd8e4adde5b7919b721c47b7e35975b7f26a43984a52d1acc1bb31eae91acc"
+        }
+    ]
+}

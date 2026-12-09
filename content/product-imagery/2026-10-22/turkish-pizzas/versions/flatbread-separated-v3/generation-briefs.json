@@ -1,0 +1,294 @@
+[
+  {
+    "productId": 1518,
+    "name": "Turkse pizza",
+    "menuOrder": 44,
+    "outputFilename": "1518-turkse-pizza.png",
+    "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+    "effectiveRecipeFingerprint": "fc940b73ca32ae47eda0ab8805d402bb873e9a814ac0b5b0921eeba3762fbe7d",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": null,
+      "sharedBaseRecipeFingerprint": null
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": true,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza\nTarget recipe and placement: LEFT HALF: showcase the classic cooked finely minced BEEF lahmacun mixture with TOMATO SAUCE, finely chopped ONION and BELL PEPPER and baked-in chopped PARSLEY. Spread this mixture directly against the very thin bread, with enough texture to distinguish it from the fresh salad on the RIGHT. This is the plain product: NO added doner, chicken, lamb, falafel or other meat. No mozzarella or other cheese.\nExact current product-specific Dutch ingredient terms: Tomatensaus, Rundergehakt, Paprika, Ui, Peterselie\nExact current Dutch description: Onze klassieke lahmacun: dun gerolde Turkse pizza met tomatensaus, gekruid rundergehakt, ui, paprika en peterselie, krokant gebakken in onze pizzaoven. Rol op met salade voor een authentieke beleving.\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool."
+  },
+  {
+    "productId": 1411,
+    "name": "Turkse pizza kalfsdöner",
+    "menuOrder": 45,
+    "outputFilename": "1411-turkse-pizza-kalfsdoner.png",
+    "recipeFingerprint": "c6f8b14850cb1e969d2479389484fac0d999a48664511a9d6e8922bae854472c",
+    "effectiveRecipeFingerprint": "f33dc1025fe9d7be65cff730c1d80e8124c8c67e9ab0adac1c0c1d15af96dcdb",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Kalfsdöner",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": false,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza kalfsdöner\nTarget recipe and placement: The user-confirmed thin lahmacun base is a fine cooked layer of TOMATO SAUCE, seasoned BEEF MINCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks, spread against the thin flatbread beneath the toppings. Keep this reddish-brown fine minced base visible between the extra meat on the LEFT; do not confuse it with the added meat strips. LEFT HALF: roasted VEAL DONER shavings, naturally thin light-brown veal meat with browned roasted edges, resting ON TOP of the mince-covered flatbread. RIGHT HALF: the separate five-component fresh salad ON TOP of the same flatbread. No chicken, lamb shoarma, falafel, salami or cheese.\nExact current product-specific Dutch ingredient terms: Kalfsdöner\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza belegd met malse kalfsdöner, ui en kruiden. Vol van smaak.\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed this product uses the same minced-beef lahmacun base as plain Turkse pizza, plus its named additional meat."
+  },
+  {
+    "productId": 1528,
+    "name": "Turkse pizza kipdöner",
+    "menuOrder": 46,
+    "outputFilename": "1528-turkse-pizza-doner.png",
+    "recipeFingerprint": "ca121c8475c4924507d26c015fef482f0cd2edf7f40b91bc09401a623c94c9fa",
+    "effectiveRecipeFingerprint": "1f046343035ae8f069d0649f797c2f5d144a47852095b38464b87de3087f80d4",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Kipdöner",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": true,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza kipdöner\nTarget recipe and placement: The user-confirmed thin lahmacun base is a fine cooked layer of TOMATO SAUCE, seasoned BEEF MINCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks, spread against the thin flatbread beneath the toppings. Keep this reddish-brown fine minced base visible between the extra meat on the LEFT; do not confuse it with the added meat strips. LEFT HALF: roasted CHICKEN DONER strips, pale golden chicken with browned roasted edges, resting ON TOP of the mince-covered flatbread. RIGHT HALF: the separate five-component fresh salad ON TOP of the same flatbread. No veal doner, lamb shoarma, falafel, salami or cheese.\nExact current product-specific Dutch ingredient terms: Kipdöner\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza belegd met op de spit gegrilde kipdöner en kruiden. Een rijke variant van de lahmacun.\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed this product uses the same minced-beef lahmacun base as plain Turkse pizza, plus its named additional meat."
+  },
+  {
+    "productId": 1392,
+    "name": "Turkse pizza döner mix",
+    "menuOrder": 47,
+    "outputFilename": "1392-turkse-pizza-doner-mix.png",
+    "recipeFingerprint": "c3456d47490122bf0a1fc78a973322cca07a4c91264518ce4edbb17ea80f36e6",
+    "effectiveRecipeFingerprint": "58bc2dfe50790a752a6b7f741397546423760a37e031d8ae50e32cfce4be779c",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Kalfsdöner",
+      "Kipdöner",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": true,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza döner mix\nTarget recipe and placement: The user-confirmed thin lahmacun base is a fine cooked layer of TOMATO SAUCE, seasoned BEEF MINCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks, spread against the thin flatbread beneath the toppings. Keep this reddish-brown fine minced base visible between the extra meat on the LEFT; do not confuse it with the added meat strips. LEFT HALF: BOTH roasted VEAL DONER shavings, light brown with browned edges, AND roasted CHICKEN DONER strips, pale golden with browned edges, visibly distinct and naturally mixed together ON TOP of the mince-covered flatbread. RIGHT HALF: the separate five-component fresh salad ON TOP of the same flatbread. No lamb shoarma, falafel, salami or cheese.\nExact current product-specific Dutch ingredient terms: Kalfsdöner, Kipdöner\nExact current Dutch description: Kipdöner & kalfsdöner\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed this product uses the same minced-beef lahmacun base as plain Turkse pizza, plus its named additional meat."
+  },
+  {
+    "productId": 1498,
+    "name": "Turkse pizza lamsshoarma",
+    "menuOrder": 48,
+    "outputFilename": "1498-turkse-pizza-lamsshoarma.png",
+    "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a",
+    "effectiveRecipeFingerprint": "fb7fa9b4e2e1d653b484bd9c440979310934be877c353201d9b189eabb551465",
+    "effectiveIngredients": [
+      "Tomatensaus",
+      "Rundergehakt",
+      "Paprika",
+      "Ui",
+      "Peterselie",
+      "Lamsshoarma",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": 1518,
+      "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7"
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": true,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza lamsshoarma\nTarget recipe and placement: The user-confirmed thin lahmacun base is a fine cooked layer of TOMATO SAUCE, seasoned BEEF MINCE, finely chopped ONION and BELL PEPPER, with small baked-in chopped PARSLEY flecks, spread against the thin flatbread beneath the toppings. Keep this reddish-brown fine minced base visible between the extra meat on the LEFT; do not confuse it with the added meat strips. LEFT HALF: cooked seasoned LAMB SHOARMA, thin browned lamb strips with natural roasted edges, ON TOP of the mince-covered flatbread. RIGHT HALF: the separate five-component fresh salad ON TOP of the same flatbread. No chicken, veal doner, falafel, salami or cheese.\nExact current product-specific Dutch ingredient terms: Lamsshoarma\nExact current Dutch description: Dunne, krokant gebakken Turkse pizza royaal belegd met malse lamsshoarma, ui en kruiden. Een hartige variant op de klassieke lahmacun.\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool.\nThe owner explicitly confirmed this product uses the same minced-beef lahmacun base as plain Turkse pizza, plus its named additional meat."
+  },
+  {
+    "productId": 1406,
+    "name": "Turkse pizza vega",
+    "menuOrder": 49,
+    "outputFilename": "1406-turkse-pizza-vega.png",
+    "recipeFingerprint": "2d1e9a57e2b46dbb1fde44fe79dcca4f24538f0dbf5be49fac82046519591e37",
+    "effectiveRecipeFingerprint": "a49400905d5ded02a5dca0e5127a9079de5bf4e9ed98861cd1a31a293f4a467e",
+    "effectiveIngredients": [
+      "Aubergine",
+      "Tomatensaus",
+      "Champignons",
+      "Maïs",
+      "Olijven",
+      "Paprika",
+      "Ui",
+      "Mozzarella",
+      "Knoflookgranulaat",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "production descriptions plus explicit user presentation corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "aubergineEvidence": "Both current production descriptions explicitly list aubergine. Its absence from the ingredient taxonomy is treated as an omission, not an exclusion. This is description-based interpretation, not a user answer to the aubergine question.",
+      "sharedBaseProductId": null,
+      "sharedBaseRecipeFingerprint": null
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": true,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza vega\nTarget recipe and placement: LEFT HALF: a cooked vegetarian mixture of roasted AUBERGINE pieces with tender flesh and some purple skin, sliced MUSHROOMS, yellow SWEETCORN, black OLIVES, red and green BELL PEPPER, ONION, TOMATO SAUCE and GARLIC GRANULES, with melted MOZZARELLA among the vegetables, directly ON TOP of thin vegetarian flatbread. RIGHT HALF: the separate five-component fresh salad ON TOP of the SAME flatbread. No minced-beef layer and NO meat of any kind. No falafel, spinach, basil, parsley, jalapeno or additional cheese. Aubergine is included because both current descriptions explicitly list it.\nExact current product-specific Dutch ingredient terms: Tomatensaus, Champignons, Maïs, Olijven, Paprika, Ui, Mozzarella, Knoflookgranulaat\nExact current Dutch description: Aubergine, champignons, maïs, olijven, paprika, ui, mozzarella, tomatensaus, knoflookgranulaat\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool.\nDescription-based ingredient interpretation: aubergine is explicitly named in both descriptions. Its taxonomy omission is not an exclusion; this interpretation is not a claim that the user answered the aubergine question."
+  },
+  {
+    "productId": 1396,
+    "name": "Turkse pizza vega falafel",
+    "menuOrder": 50,
+    "outputFilename": "1396-turkse-pizza-vega-falafel.png",
+    "recipeFingerprint": "4a6358e1bfa5504b42b737978b1b37e10682b5c00ea6487980d95c8949b6ef86",
+    "effectiveRecipeFingerprint": "1f7c228f1faee5ac3520fa2b59589d6418a90b391007a64a09a4dc6e0a425e5d",
+    "effectiveIngredients": [
+      "Champignons",
+      "Falafel",
+      "Maïs",
+      "Olijven",
+      "Paprika",
+      "Ui",
+      "Mozzarella",
+      "Sla",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "recipeInterpretation": {
+      "authority": "explicit user corrections relayed by parent agent",
+      "presentation": "Latest user correction: one very thin Turkish flatbread laid flat underneath both ingredient groups; main filling on the left half and five-component salad on the right half, all on top of the same bread.",
+      "salad": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+      "sharedBaseProductId": null,
+      "sharedBaseRecipeFingerprint": null
+    },
+    "referenceImages": [
+      "../1708-mino-creamy-beef-special-demo.png"
+    ],
+    "layoutMasterPending": true,
+    "selectedOption": "Geen saus; no paid extras",
+    "revision": "flatbread-separated-v3",
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph with an unrolled, deconstructed Turkish-pizza ingredient layout.\nInput image 1: the approved Minomarkt photograph, photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the food with ONE LARGE VERY THIN ROUND TURKISH FLATBREAD laid completely FLAT on the same plate, UNDER ALL INGREDIENTS. The bread must be visibly continuous beneath BOTH halves of the toppings. Arrange the named main filling over the LEFT HALF of the bread and a neat five-component fresh salad over the RIGHT HALF of the SAME bread. These two ingredient groups sit SIDE BY SIDE ON TOP OF THE FLATBREAD, with a clear natural division between them. Keep everything on this one bread and on the same plate. No ingredient pile on bare plate, no separate side dish, no second bread or plate.\nThe narrow, crisp, lightly blistered thin edge of the Turkish bread must remain visible around the ingredients. It is extremely thin Turkish lahmacun-style flatbread, not a thick raised Italian pizza crust. Keep the whole flatbread and a comfortable ivory plate rim visible. Do not roll or fold the bread. No bread cylinder, wrap, burrito, calzone, pita pocket, pizza slices or detached bread pieces.\nThe salad on the RIGHT HALF must visibly contain ALL FIVE owner-specified components and only these: crisp shredded LETTUCE, thin raw ONION, fresh red TOMATO pieces, pale-green CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep the salad together on its right half, separate from the cooked filling on the left. No dressing, lemon, carrot or extra garnish.\nAll meat and hot filling ingredients must be cooked. Follow ONLY the target recipe below. Remove every original topping absent from the target recipe. No optional sauces or paid extras: the current product offers Geen saus and has no selected sauce default. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless explicitly in the target recipe, fries, decorative herbs, cutlery, hands, packaging, text, labels, logos or watermarks. Natural appetizing food photography, no illustration or CGI.\nThe food shape and its natural contact shadow may change. Keep the original 1254 x 1254 square canvas and crop.\n\nTarget product: Turkse pizza vega falafel\nTarget recipe and placement: LEFT HALF: a few small cooked golden-brown FALAFEL pieces, including a half showing the chickpea interior, with current hot vegetable filling of sliced MUSHROOMS, ONION, red and green BELL PEPPER, yellow SWEETCORN, black OLIVES and melted MOZZARELLA, directly ON TOP of very thin vegetarian flatbread. RIGHT HALF: the separate five-component fresh salad ON TOP of the SAME flatbread. No minced-beef layer and NO meat. No tomato sauce is listed for this falafel product, so do not invent a sauce base. No aubergine, spinach, basil, parsley or additional cheese.\nExact current product-specific Dutch ingredient terms: Champignons, Falafel, Maïs, Olijven, Paprika, Ui, Mozzarella\nExact current Dutch description: Falafel, champignons, ui, paprika, maïs, olijven en mozzarella.\nOwner-specified separate salad on RIGHT HALF of bread: Sla, Ui, Tomaat, Komkommer, Rode kool."
+  }
+]

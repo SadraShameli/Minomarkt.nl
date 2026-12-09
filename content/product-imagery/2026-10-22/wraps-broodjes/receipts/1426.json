@@ -1,0 +1,66 @@
+{
+  "productId": 1426,
+  "name": "Lamsshoarma",
+  "menuOrder": 65,
+  "recipeFingerprint": "288b296c90be7a072c5bdbbf575708a954ae941cfed47f01d210fc2a4bd069ca",
+  "effectiveRecipeFingerprint": "93672dcd4ff10b0344ab4d47c96f80fc1e0856a06167dc98b747e806a24c6e62",
+  "effectiveIngredients": [
+    "Lamsshoarma",
+    "Wrap",
+    "Sla",
+    "Ui",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "bread": {
+      "selected": "Wrap",
+      "authority": "Wrap is the explicit current available default in Vorm"
+    },
+    "sauce": {
+      "selected": "Geen saus",
+      "authority": "Available production option; no selected sauce default"
+    },
+    "salad": {
+      "productionDescriptionsUseGenericSalad": true,
+      "productionEnumeratesComponents": false,
+      "authority": "Image interpretation using the owner-supplied restaurant salad mix from this session; no separate wrap-specific confirmation claimed",
+      "components": [
+        "Sla",
+        "Ui",
+        "Tomaat",
+        "Komkommer",
+        "Rode kool"
+      ],
+      "servedInsideWrap": true
+    },
+    "paidExtras": [],
+    "noLahmacunMincedMeatBase": true
+  },
+  "referenceImages": [
+    "versions/1426-before-thinner-shoarma/1426-lamsshoarma.png"
+  ],
+  "prompt": "Edit this existing Minomarkt Lamsshoarma wrap photograph. User correction: the lamb shoarma currently resembles broad flat kalfsdoner shavings. Change ONLY the visible lamb meat in both wrap halves into noticeably NARROWER, THINNER and SLIGHTLY LONGER strips: about half the current strip width, thinner cross-section, and about15 percent longer. Show distinct slender irregular seasoned lamb slivers with browned edges and natural subtle bends, rather than wide flat smooth veal-doner ribbons or square chunks. Keep the meat quantity, cooked brown lamb identity, and appetizing texture. Preserve exactly both wrap halves, bread, lettuce/onion/tomato/cucumber/red cabbage, positions and quantity of vegetables, ivory plate, off-white stone background, lighting, colour, shadows, camera and square1254canvas. No new ingredients, sauce, cheese, garnish, packaging, text or props. Change only the shape of shoarma strips and the tiny shadows between those strips. Photorealistic food.",
+  "selectedOption": {
+    "bread": "Wrap",
+    "sauce": "Geen saus",
+    "extras": []
+  },
+  "file": "1426-lamsshoarma.png",
+  "format": "PNG",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "1be4bd41672ff7bc7bf6752b976fc71e0003ad6cde833bbc18abdfd1ccf3c959",
+  "fileSizeBytes": 2308955,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-d285d27a-76a1-4701-9852-a2037714c008.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T18:01:07.003181+00:00",
+  "visuallyInspected": true,
+  "visualInspection": "Both wrap halves show slender browned lamb strips, narrower and slightly longer; salad/bread/plate/background preserved. No broad doner shavings or added ingredients.",
+  "referenceImageSha256": {
+    "versions/1426-before-thinner-shoarma/1426-lamsshoarma.png": "62132f84ecae25b89b43e54222a81d6a94141ae43d1f2fdea79f66a92d7d8fdd"
+  },
+  "ownerPresentationOverride": "Owner correction: noticeably thinner, narrower and slightly longer browned lamb-shoarma strips, visually distinct from broad flat kalfsdoner shavings.",
+  "presentationFingerprint": "4ae12b137e674af007c14635a6fbfe5822f6d578bebee64dd2f997a2785dc593"
+}

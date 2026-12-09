@@ -1,0 +1,35 @@
+{% import 'navigations/navigation-cards.twig' as navigation %}
+
+<nav class="main-navigation" aria-label="{{ __('Hoofdnavigatie', 'minomarkt') }}" data-mino-desktop-menu>
+    <ul class="main-navigation__list">
+        {% for menuItem in menus.desktop.get_items %}
+            {% set panel = navigation_panel(menuItem) %}
+            <li {{ cs('main-navigation__item', menuItem.classes|join(' '), panel.open ? 'dropdown') }} data-mino-menu-item>
+                {% if panel.open %}
+                    <button id="desktop-menu-toggle-{{ menuItem.id }}" class="main-navigation__link main-navigation__toggle" type="button" data-mino-desktop-trigger data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-controls="desktop-menu-panel-{{ menuItem.id }}">
+                        {{ menuItem.title|e }}
+                        {{ navigation.indicator() }}
+                    </button>
+                    <div id="desktop-menu-panel-{{ menuItem.id }}" class="main-navigation__panel dropdown-menu" inert aria-labelledby="desktop-menu-toggle-{{ menuItem.id }}">
+                        <div class="main-navigation__surface container">
+                            {{ navigation.cards(panel.cards, false, panel.compact, panel.dense) }}
+                            <div class="main-navigation__footer">
+                                {{ navigation.overview(menuItem, 'main-navigation__overview dropdown-item') }}
+                                {% if panel.links %}
+                                    <ul class="main-navigation__footer-links">
+                                        {% for link in panel.links %}
+                                            <li>{{ navigation.link(link, 'main-navigation__footer-link dropdown-item') }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    {{ navigation.link(menuItem, 'main-navigation__link') }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    <div class="main-navigation__backdrop" aria-hidden="true"></div>
+</nav>

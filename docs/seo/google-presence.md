@@ -1,0 +1,142 @@
+# Google presence (state on 29 okt 2026)
+
+Everything Google shows about the business outside the site's own pages, what was changed on
+29 okt 2026, and what is still open. Access and accounts are in `docs/google-access.md`.
+
+## Update on 4 November 2026
+
+Business Profile API access is available. The shared OAuth integration is deployed and configured,
+the owner completed consent, and menu sync is enabled. Google accepted 17 sections with 115 items;
+an independent API read-back matched the website names, descriptions, prices and diet labels.
+The existing cron worker completed a successful update at 14:05 Europe/Amsterdam.
+The live API now reports the profile name as "Mino Grill & Toast". The history below records what
+was observed on 29 October; it does not imply that the old name or pending API request is current.
+See `docs/google-menu-sync.md` for the implementation, setup and verification scope.
+
+## Google Business Profile
+
+Profile: "Mino Markt & Grill Alkmaar", Europaplein 48, verified. It has 148 reviews (3,9 stars) and
+2.528 customer interactions. It is managed as minomarkt@gmail.com (`authuser=5` in the owner's
+Chrome).
+
+| Field | Before | Now |
+| --- | --- | --- |
+| Name | Mino Markt & Grill Alkmaar | Unchanged: Google rejected "Mino Grill & Toast" (see below) |
+| Categories | Supermarkt (primary), Catering | Supermarkt (primary), Catering, Döner kebab-restaurant, Pizzeria, Afhaalrestaurant, Shoarma restaurant, Turks restaurant, Halal-restaurant, Slagerij, Snackbar |
+| Description | "Mino Markt & Grill" | 605 characters on the shop, the grill (Mino Grill & Toast), the menu, pickup, Thuisbezorgd, the halal butcher, the DHL and Mondial Relay parcel point and free parking |
+| Chat | SMS to the landline 072 582 2100 (cannot receive SMS) | WhatsApp `https://wa.me/31684099940` |
+| Instagram | instagram.com/minomarkt (97 followers, 3 posts) | instagram.com/mino_grill_pizza (532 followers, the account the site links) |
+| Pickup hours | 09:00 to 19:00 (the shop hours) | 12:00 to 21:00 every day, the site's "Eten afhalen" hours |
+| Order links | none | minomarkt.nl `/menu/` for pickup (preferred, tagged `utm_campaign=gbp_bestellen`); Thuisbezorgd for delivery (preferred) |
+| Holiday hours | none, Google kept asking | 24, 25, 26 and 31 dec 2026 and 1 jan 2027 open 09:00 to 21:00 (normal hours, confirmed by the owner) |
+| Parking | free and paid lot, free and paid garage all "yes" | paid lot and paid garage set to "no". De Mare's own site: "Parkeren is altijd gratis", 1150 places, covered and on lots. Street parking left as it was |
+
+Photos: the profile already has 25 owner photos from the photoshoot (storefront, shop, butcher,
+grill, team, a kapsalon tray), each with thousands of views. Nothing was added. The 1254 by 1254
+product images in the media library look generated, and several other library images are stock or
+come from other websites (HelloFresh, a Belgian butcher), so none of those go on the profile.
+Three storefront photos (DSC01121, DSC01123, DSC01242) show "MINO GRILL & TOAST" on the window
+banners, which supports the name.
+
+Menu: on 29 okt 2026 the menu editor accepted the first section and item twice (in two separate
+sign-ins). Each time, the "Menu-item toevoegen", "Menugedeelte toevoegen" and item edit dialogs
+then stopped drawing their form. Their RPC (`pAOPAb`) answers `[[2]]` instead of a form, while the
+rest of the profile editor keeps working. The single item was removed both times so the profile
+does not show a one-item menu. Meanwhile `/menu/` carries Menu structured data with all 17
+sections and 115 items, and the Restaurant schema points to it with `hasMenu`, so Google can read
+the full menu from the site. The menu data comes straight from WooCommerce (name, price, short
+description, vegetarian from the diet taxonomy, Halal on all food). Prices go in without a decimal
+comma ("16" or "8.50").
+
+The primary category stays Supermarkt on purpose. Shop searches bring the most impressions to the
+site (3.300 in 90 days against 1.278 for döner and shoarma and 951 for pizza), and Google had just
+flagged a name change as an identity change. The food categories make the profile eligible for
+food searches without that risk.
+
+### The name
+
+On 29 okt 2026 Google rejected the rename to "Mino Grill & Toast" as "Bedrijfsidentiteit gewijzigd"
+(business identity changed). The appeal tool allows one appeal, and it asks for a business
+registration document. The KvK register lists only "Mino Markt Alkmaar" (KvK 74978411,
+eenmanszaak, activity "Detailhandel in Oosterse levensmiddelen"). An extract without the new name
+would prove the opposite, so the appeal has not been filed yet.
+
+To unblock it, the owner adds "Mino Grill & Toast" as a trade name at the KvK (and ideally the
+takeaway activity). A business must register every trade name it uses publicly anyway. Then file
+the appeal with the new extract.
+
+### Reviews
+
+The review request email already links to the profile's review form
+(`https://g.page/r/CUrzk2jFtLwYEBM/review`, the same place ID as the link Google hands out now).
+The owner answers reviews; nobody else posts replies in the business's name. One reply (to Onno
+Kip, 5 stars) was posted on 29 okt 2026 before that was agreed. Two recent 1-star reviews (the
+parcel counter, "eigenaar is chronisch chagrijnig") are waiting for the owner.
+
+## Merchant Center (5891586415) and Google for WooCommerce
+
+| Item | State |
+| --- | --- |
+| Business name | "Mino Grill & Toast" (was the placeholder "Account 29Oct26") |
+| Customer service | `https://minomarkt.nl/contact/`, minomarkt@gmail.com, +31 72 582 2100 |
+| Website | minomarkt.nl verified and claimed |
+| Google Customer Reviews | Add-on added, agreement signed on 29 okt 2026. The plugin shows the survey opt-in on the order confirmation and the badge bottom right; the badge only loads after marketing consent (Complianz) |
+| Products | 115 synced, all disapproved for missing shipping. The shop is pickup only and delivery runs through Thuisbezorgd, so there is no honest shipping rate. Shopping ads and free listings are not possible for these products |
+| Google Ads (9769009049) | Invitation accepted. Billing is not set up, so no ads can run. Adding billing is a budget decision for the owner |
+
+The Customer Reviews agreement requires an accessible privacy policy and Google's own opt-in before
+any survey email; both are in place.
+
+Free local listings (add-on "Gratis lokale vermeldingen") are available in the Netherlands. They
+need a local inventory feed that the plugin does not provide. Not set up.
+
+## Search Console
+
+Sitemap resubmitted on 29 okt 2026. Recrawl requested for `/`, `/winkel/`,
+`/product-category/kapsalon/` and `/product-category/kip-pizza-s/`. A day later Google already
+showed the new homepage title.
+
+Index state of the 192 sitemap URLs (URL Inspection API, 29 okt 2026):
+
+| State | URLs |
+| --- | ---: |
+| Indexed | 151 |
+| Unknown to Google (`/catering/`, `/welkom/`, four categories, several products) | 20 |
+| Discovered, not crawled (products) | 12 |
+| Crawled, not indexed (calzone, drinken, kapsalon and salades categories, one product) | 5 |
+| 404 or redirect at the last crawl in July to September, 200 now | 4 |
+
+Structured data reports: no errors. Merchant listings warned on missing `shippingDetails` and
+`hasMerchantReturnPolicy` (fixed in PR #34). Product snippets warn on missing `aggregateRating`
+and `review`, which only goes away once products get reviews.
+
+## Changes on the site (29 okt 2026)
+
+| Change | Where |
+| --- | --- |
+| Offers say `doesNotShip` for NL and `MerchantReturnNotPermitted` | `src/Schema/OfferPolicy.php`, used by `ProductSchema` and `BundleOffer` |
+| Product titles "<name> bestellen in Alkmaar", brand added when it fits in 60 characters | `Metadata::generatedTitle()` |
+| Product meta descriptions: name, short description fitted to 160 characters, pickup call to action | `Metadata::productDescription()`; a custom SmartCrawl title or description still wins |
+| Intro texts of all 17 menu categories rewritten (40 to 70 words, the real products, links to related categories, including the four Google had not found) | term descriptions on production; the old texts are not kept in the repository |
+| Search form with suggestions on the 404 page, so visitors on a dead link can find a dish | `views/404.twig` (PR #37) |
+| `docs/` no longer uploaded with the theme; it was readable at `/wp-content/themes/minomarkt/docs/` | `.github/workflows/deploy-theme.yml` (PR #36) |
+
+GitHub Actions has failed on every merge since PR #31 (billing). Until that is fixed, deploys run
+the workflow steps locally from a clean `release` worktree: `composer install --no-dev
+--optimize-autoloader`, `bun install --frozen-lockfile`, `bun run build`, then the workflow's own
+rsync rules (read from the workflow file), a `--checksum` dry run first.
+
+## Open
+
+- KvK trade name, then the single name appeal (owner).
+- Google Ads billing and a budget, if the owner wants ads.
+- GitHub billing, so merges deploy automatically again.
+- Search Console: no more manual recrawls are needed; check the index table again in two weeks.
+
+## Measure
+
+- Search Console, Prestaties: clicks and CTR for product pages (titles changed) and for the queries
+  "kapsalon alkmaar", "döner alkmaar", "turkse pizza alkmaar" and "pizza alkmaar".
+- Business Profile, Prestaties: orders and website clicks, plus GA4 sessions with
+  `utm_campaign=gbp_bestellen`.
+- Merchant Center, Reviews: survey opt-ins after the first orders.

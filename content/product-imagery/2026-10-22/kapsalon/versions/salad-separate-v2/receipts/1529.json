@@ -1,0 +1,38 @@
+{
+  "productId": 1529,
+  "name": "Kalfsdöner box",
+  "menuOrder": 58,
+  "file": "1529-kalfsdoner-box.png",
+  "recipeFingerprint": "8e42301a4e129e0780f6c65191f9dedebc385ee9beecc8ac1712d42efbbf9780",
+  "effectiveRecipeFingerprint": "7069250f364ec12ed269b9a32b3b856f6a7501c9360b6baf4410203ec88eab2e",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "06749e34edbc08a103ad79359bdd05c84c8644d7e4d5271611ec5263f6716b02",
+  "fileSizeBytes": 2175392,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-05c7c87a-b42e-4c24-87d1-e30b18ba9764.png",
+  "byteIdenticalToGeneratedSource": true,
+  "revision": 2,
+  "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, near-overhead camera angle and distance, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and natural photographic texture. Keep the full hot-food container and one separate salad container visible within the same 1254 x 1254 square composition.\nInput image 1: corrected Kipdoner box CATEGORY MASTER. Preserve the exact plain white paper cup shape and placement, fries, separate clear salad container at front-left, salad contents, scale and photographic setup. Change ONLY the hot chicken doner meat to cooked VEAL DONER: darker brown thin shaved slices with roasted edges. The cup contains only veal doner and fries. No chicken, cheese or fresh salad in the cup.\nUser-confirmed serving correction for this Kapsalon category: ALL FRESH SALAD IS SERVED IN ONE SEPARATE SMALL CLEAR CONTAINER, never in or on the hot food. Place one small open transparent unbranded food-safe plastic salad tub at the FRONT-LEFT of the main hot container, on the same ivory plate. It contains the fresh green lettuce, cucumber, red tomato and thin raw onion, undressed. The main hot container sits slightly toward the right and rear so both complete containers fit comfortably on the plate; use the same small container scale and arrangement across the category. No lid, extra salad containers, sauce pots or props. The hot container contains ONLY hot fries, its named main filling and its specified cheese, if any. No fresh lettuce, cucumber, tomato salad or raw onion remains in or on the hot container. Keep cooked onion or cooked vegetables only if listed in the hot filling.\nSelect Geen saus, the available zero-surcharge choice; no sauce or dressing, no paid extras. No red cabbage, herbs, lemon, additional vegetables, bread, sesame, decorative garnish, text, labels, brands, watermark, printed packaging, utensils or hands. No additional container beyond the single actual hot serving container and the single actual salad tub. Photorealistic edible restaurant food, no illustration or CGI.\n",
+  "referenceImages": [
+    "1465-doner-box.png"
+  ],
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Plain open white paperboard doner cup, based on current production box presentation",
+    "optionSelection": {
+      "size": "Single box, no size option",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    },
+    "saladPackaging": "User-confirmed: fresh salad served separately in one clear container."
+  },
+  "userImagePackagingOverride": "Fresh salad in one separate small clear open container at front-left of the hot container; no fresh salad in/on the hot tray or paper cup.",
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "versions/salad-in-product-v1/1529-kalfsdoner-box.png",
+      "sha256": "98ddf040a04f7400507da57156fa51eeba505c6b558211fd69deef79fa9238b4"
+    }
+  ],
+  "visualInspection": "Hot white paper cup contains only fries and darker veal doner. No salad remnants, cheese or sauce in cup. Entire fresh salad in one small clear front-left tub. Same box-master setup preserved."
+}

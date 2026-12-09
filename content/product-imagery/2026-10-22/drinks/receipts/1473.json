@@ -1,0 +1,31 @@
+{
+  "productId": 1473,
+  "name": "Fristi 250 ml",
+  "menuOrder": 111,
+  "outputFilename": "1473-fristi-250-ml.png",
+  "recipeFingerprint": "2133b9764a4249c94a97ffcbf1d4336787b530906de145e9c081e98646bf6855",
+  "referenceImages": [
+    "source-images/1473-fristi-250-ml.jpg",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "sourceIdentityImage": "source-images/1473-fristi-250-ml.jpg",
+  "sourceIdentitySha256": "603882e514029471f15a76d60d5871539fcf99ca423f08bb81c9894dd0817921",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fristi-250ml.jpg",
+  "packagingIdentity": "Light-blue/pink slim FRISTI250ml CAN exactly as actual source, dark blue Fristi script and red-fruit printed illustration, ROOD FRUIT SMAAK. This is a CAN even though source description says pak. Do not substitute a carton.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fristi 250 ml\nPackaging identity: Light-blue/pink slim FRISTI250ml CAN exactly as actual source, dark blue Fristi script and red-fruit printed illustration, ROOD FRUIT SMAAK. This is a CAN even though source description says pak. Do not substitute a carton.\nCurrent Dutch description, retained as source metadata: Fristi: de bekende roodvruchten-yoghurtdrank in een 250 ml pak. Fruitig, fris en ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "generationMethod": "built-in image_gen",
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceDescriptionConflict": "Description says pak (carton), but current actual production package image is a250ml can.",
+  "file": "1473-fristi-250-ml.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "ac845625f882269d15fed674cf84809e381a28ed38e160c8aee10194b081e4eb",
+  "fileSizeBytes": 2043900,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-2334fea7-bf13-4dec-8f21-10e97a66f461.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+  "referenceImageSha256": {
+    "source-images/1473-fristi-250-ml.jpg": "603882e514029471f15a76d60d5871539fcf99ca423f08bb81c9894dd0817921",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  }
+}

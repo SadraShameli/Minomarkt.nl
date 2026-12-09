@@ -1,0 +1,96 @@
+[
+  {
+    "productId": 1592,
+    "name": "Calzone King Döner Kebab",
+    "menuOrder": 40,
+    "outputFilename": "1592-calzone-king-doner-kebab.png",
+    "recipeFingerprint": "3e965941660acb059268b94fce0351b6ba3f305c744e29dd75808c161358a6cc",
+    "referenceImage": "revisions/1592-calzone-king-doner-kebab-v1-before-sesame-parsley.png",
+    "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt Calzone King Döner Kebab photo. Add ONLY a light appetizing sprinkle of WHITE SESAME SEEDS, BLACK SESAME SEEDS and finely chopped fresh green PARSLEY to the TOP of the golden calzone crust. Both sesame colours must be clearly visible as tiny natural oval seeds, lightly distributed together; parsley is a modest scattering of small chopped leaf pieces, not whole herb sprigs. The new topping belongs on the crust, not scattered as props on the plate or background. Preserve the existing half-moon calzone shape, crimped seal, golden baked crust texture, exact cut-section placement, exposed filling and all existing ingredients. Preserve any existing cheese on the crust. Do not add sauces or alter the filling. Follow the Minomarkt product-photo style lock: preserve the warm off-white stone tabletop texture and colour, ivory plate and placement, square crop, camera angle, framing, soft upper-left light, lower-right shadows, white balance, focus and contrast. Change only the sesame and parsley and their minute contact shadows. Keep the original 1254 x 1254 canvas and crop. No text, labels, logos, packaging, utensils, hands or additional garnish.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "revisions/1592-calzone-king-doner-kebab-v1-before-sesame-parsley.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one calzone.\nInput image 1: the approved Minomarkt pizza photograph, a photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the round pizza with one large freshly baked folded CALZONE. It is a substantial golden-brown HALF-MOON of pizza dough with a gently domed top and a sealed, crimped curved edge, not an open round pizza. Centre the serving on the same plate with comfortable breathing room. Orient the long folded shape left-to-right, with the straight side toward the lower foreground and the curved sealed edge toward the upper background.\nFor the same consistent composition across this calzone series, cut off ONE small end portion at the lower-right and pull that piece just slightly forward, still on the plate, to expose a clean cross-section of the specified filling. This is one complete serving with its cut end, not two separate calzones. Keep most of the golden crust intact; the open cross-section should make the current ingredients readable. The food shape and its contact shadow may change; the photographic setup must remain fixed.\nAll listed meats must be cooked. Filling and sauce remain inside the calzone. No sauce pools, dipping bowls, cutlery, hands, herbs or unlisted garnish, packaging, text, labels, logos or watermarks. Do not carry over any topping from the reference image unless it belongs in the target filling.\nMaintain the original 1254 x 1254 square canvas and crop.\n\nTarget product: Calzone King Döner Kebab\nTarget filling: Creamy tomato filling using BOTH creme fraiche and tomato sauce; thin cooked chicken doner shavings and darker cooked veal doner shavings; baked mushroom slices, black olives, red and green bell pepper and onion; melted mozzarella, parmesan and cheddar CHEESE. Show both distinct doner meats among the vegetables in the cut section. No chicken breast cubes, beef mince, salami, pepperoni, bacon, cherry tomatoes, jalapeno, corn, brie, barbecue sauce or unlisted ingredients.\nExact current Dutch ingredients: Crème fraîche, Tomatensaus, Kalfsdöner, Kipdöner, Champignons, Olijven, Paprika, Ui, Cheddar, Mozzarella, Parmezaan\nExact current Dutch description: Crème fraîche, tomatensaus, kalfsdöner, kipdöner, champignons, olijven, paprika, ui, mozzarella, Parmezaan en cheddar.",
+        "referenceImage": "../1708-mino-creamy-beef-special-demo.png"
+      }
+    ],
+    "revision": 2,
+    "userImageToppingOverride": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Peterselie"
+    ]
+  },
+  {
+    "productId": 1593,
+    "name": "Calzone Full of Chicken",
+    "menuOrder": 41,
+    "outputFilename": "1593-calzone-full-of-chicken.png",
+    "recipeFingerprint": "5ac713e2799a564a5827756599bad026b7916f76ea70cc9e571175b860926346",
+    "referenceImage": "revisions/1593-calzone-full-of-chicken-v1-before-sesame-parsley.png",
+    "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt Calzone Full of Chicken photo. Add ONLY a light appetizing sprinkle of WHITE SESAME SEEDS, BLACK SESAME SEEDS and finely chopped fresh green PARSLEY to the TOP of the golden calzone crust. Both sesame colours must be clearly visible as tiny natural oval seeds, lightly distributed together; parsley is a modest scattering of small chopped leaf pieces, not whole herb sprigs. The new topping belongs on the crust, not scattered as props on the plate or background. Preserve the existing half-moon calzone shape, crimped seal, golden baked crust texture, exact cut-section placement, exposed filling and all existing ingredients. Preserve any existing cheese on the crust. Do not add sauces or alter the filling. Follow the Minomarkt product-photo style lock: preserve the warm off-white stone tabletop texture and colour, ivory plate and placement, square crop, camera angle, framing, soft upper-left light, lower-right shadows, white balance, focus and contrast. Change only the sesame and parsley and their minute contact shadows. Keep the original 1254 x 1254 canvas and crop. No text, labels, logos, packaging, utensils, hands or additional garnish.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "revisions/1593-calzone-full-of-chicken-v1-before-sesame-parsley.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one calzone.\nInput image 1: the approved Minomarkt pizza photograph, a photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the round pizza with one large freshly baked folded CALZONE. It is a substantial golden-brown HALF-MOON of pizza dough with a gently domed top and a sealed, crimped curved edge, not an open round pizza. Centre the serving on the same plate with comfortable breathing room. Orient the long folded shape left-to-right, with the straight side toward the lower foreground and the curved sealed edge toward the upper background.\nFor the same consistent composition across this calzone series, cut off ONE small end portion at the lower-right and pull that piece just slightly forward, still on the plate, to expose a clean cross-section of the specified filling. This is one complete serving with its cut end, not two separate calzones. Keep most of the golden crust intact; the open cross-section should make the current ingredients readable. The food shape and its contact shadow may change; the photographic setup must remain fixed.\nAll listed meats must be cooked. Filling and sauce remain inside the calzone. No sauce pools, dipping bowls, cutlery, hands, herbs or unlisted garnish, packaging, text, labels, logos or watermarks. Do not carry over any topping from the reference image unless it belongs in the target filling.\nMaintain the original 1254 x 1254 square canvas and crop.\n\nTarget product: Calzone Full of Chicken\nTarget filling: A filling using creme fraiche, tomato sauce AND barbecue sauce; both cooked chicken breast pieces and cooked chicken gyros strips; sliced mushrooms, onion, yellow sweetcorn kernels, red and green bell pepper; melted mozzarella and cheddar CHEESE. The two chicken preparations and corn should be visible in the cut section. No beef, doner, salami, pepperoni, bacon, olives, cherry tomatoes, jalapeno, brie or parmesan.\nExact current Dutch ingredients: Barbecuesaus, Crème fraîche, Tomatensaus, Kipfilet, Kipgyros, Champignons, Maïs, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Crème fraîche, tomatensaus, barbecuesaus, kipfilet, kipgyros, champignons, ui, maïs, paprika, mozzarella en cheddar.",
+        "referenceImage": "../1708-mino-creamy-beef-special-demo.png"
+      }
+    ],
+    "revision": 2,
+    "userImageToppingOverride": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Peterselie"
+    ]
+  },
+  {
+    "productId": 1591,
+    "name": "Calzone Full of Beef",
+    "menuOrder": 42,
+    "outputFilename": "1591-calzone-full-of-beef.png",
+    "recipeFingerprint": "f3af36cc7182dfc526c8b53d2720d6e3670522e4d909e5c78af99ebef0f643c7",
+    "referenceImage": "revisions/1591-calzone-full-of-beef-v1-before-sesame-parsley.png",
+    "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt Calzone Full of Beef photo. Add ONLY a light appetizing sprinkle of WHITE SESAME SEEDS, BLACK SESAME SEEDS and finely chopped fresh green PARSLEY to the TOP of the golden calzone crust. Both sesame colours must be clearly visible as tiny natural oval seeds, lightly distributed together; parsley is a modest scattering of small chopped leaf pieces, not whole herb sprigs. The new topping belongs on the crust, not scattered as props on the plate or background. Preserve the existing half-moon calzone shape, crimped seal, golden baked crust texture, exact cut-section placement, exposed filling and all existing ingredients. Preserve any existing cheese on the crust. Do not add sauces or alter the filling. Follow the Minomarkt product-photo style lock: preserve the warm off-white stone tabletop texture and colour, ivory plate and placement, square crop, camera angle, framing, soft upper-left light, lower-right shadows, white balance, focus and contrast. Change only the sesame and parsley and their minute contact shadows. Keep the original 1254 x 1254 canvas and crop. No text, labels, logos, packaging, utensils, hands or additional garnish.",
+    "userPreparationInterpretation": "Pulled/shredded rosbief follows the user-clarified beef preparation; production snapshot is unchanged.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "revisions/1591-calzone-full-of-beef-v1-before-sesame-parsley.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one calzone.\nInput image 1: the approved Minomarkt pizza photograph, a photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the round pizza with one large freshly baked folded CALZONE. It is a substantial golden-brown HALF-MOON of pizza dough with a gently domed top and a sealed, crimped curved edge, not an open round pizza. Centre the serving on the same plate with comfortable breathing room. Orient the long folded shape left-to-right, with the straight side toward the lower foreground and the curved sealed edge toward the upper background.\nFor the same consistent composition across this calzone series, cut off ONE small end portion at the lower-right and pull that piece just slightly forward, still on the plate, to expose a clean cross-section of the specified filling. This is one complete serving with its cut end, not two separate calzones. Keep most of the golden crust intact; the open cross-section should make the current ingredients readable. The food shape and its contact shadow may change; the photographic setup must remain fixed.\nAll listed meats must be cooked. Filling and sauce remain inside the calzone. No sauce pools, dipping bowls, cutlery, hands, herbs or unlisted garnish, packaging, text, labels, logos or watermarks. Do not carry over any topping from the reference image unless it belongs in the target filling.\nMaintain the original 1254 x 1254 square canvas and crop.\n\nTarget product: Calzone Full of Beef\nTarget filling: Creamy tomato filling using creme fraiche and tomato sauce; cooked pulled/shredded rosbief with visible fibres, browned beef mince, opaque deep-red PEPPERONI sausage rounds with pale fat flecks, and cooked VEAL bacon pieces; sliced mushrooms, onion, red and green bell pepper; melted mozzarella and cheddar CHEESE. Pepperoni must visibly be sausage and must not look like cherry tomatoes or have seed chambers. Pulled rosbief follows the user-clarified beef preparation. No salami, chicken, doner, olives, corn, cherry tomatoes, brie, parmesan, barbecue sauce or pork bacon.\nExact current Dutch ingredients: Crème fraîche, Tomatensaus, Kalfsbacon, Pepperoni, Rosbief, Rundergehakt, Champignons, Paprika, Ui, Cheddar, Mozzarella\nExact current Dutch description: Crème fraîche, tomatensaus, rosbief, rundergehakt, pepperoni, kalfsbacon, champignons, ui, paprika, mozzarella en cheddar.",
+        "referenceImage": "../1708-mino-creamy-beef-special-demo.png"
+      }
+    ],
+    "revision": 2,
+    "userImageToppingOverride": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Peterselie"
+    ]
+  },
+  {
+    "productId": 1590,
+    "name": "Calzone Mix Special",
+    "menuOrder": 43,
+    "outputFilename": "1590-calzone-mix-special.png",
+    "recipeFingerprint": "eae994dc040d4025336d96e6c8d945fd2170cf56af2d44ddc7383a9cc233f520",
+    "referenceImage": "revisions/1590-calzone-mix-special-v1-before-sesame-parsley.png",
+    "prompt": "Use case: precise-object-edit. Edit the supplied Minomarkt Calzone Mix Special photo. Add ONLY a light appetizing sprinkle of WHITE SESAME SEEDS, BLACK SESAME SEEDS and finely chopped fresh green PARSLEY to the TOP of the golden calzone crust. Both sesame colours must be clearly visible as tiny natural oval seeds, lightly distributed together; parsley is a modest scattering of small chopped leaf pieces, not whole herb sprigs. The new topping belongs on the crust, not scattered as props on the plate or background. Preserve the existing half-moon calzone shape, crimped seal, golden baked crust texture, exact cut-section placement, exposed filling and all existing ingredients. Preserve any existing cheese on the crust. Do not add sauces or alter the filling. Follow the Minomarkt product-photo style lock: preserve the warm off-white stone tabletop texture and colour, ivory plate and placement, square crop, camera angle, framing, soft upper-left light, lower-right shadows, white balance, focus and contrast. Change only the sesame and parsley and their minute contact shadows. Keep the original 1254 x 1254 canvas and crop. No text, labels, logos, packaging, utensils, hands or additional garnish.",
+    "userPreparationInterpretation": "Pulled/shredded rosbief follows the user-clarified beef preparation; production snapshot is unchanged.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "revisions/1590-calzone-mix-special-v1-before-sesame-parsley.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu photograph of one calzone.\nInput image 1: the approved Minomarkt pizza photograph, a photographic setup reference ONLY.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, ivory ceramic plate design and position, camera angle and distance, square framing, soft light from upper left, gentle shadows toward lower right, white balance, contrast, focus and natural food photographic texture.\nReplace ONLY the round pizza with one large freshly baked folded CALZONE. It is a substantial golden-brown HALF-MOON of pizza dough with a gently domed top and a sealed, crimped curved edge, not an open round pizza. Centre the serving on the same plate with comfortable breathing room. Orient the long folded shape left-to-right, with the straight side toward the lower foreground and the curved sealed edge toward the upper background.\nFor the same consistent composition across this calzone series, cut off ONE small end portion at the lower-right and pull that piece just slightly forward, still on the plate, to expose a clean cross-section of the specified filling. This is one complete serving with its cut end, not two separate calzones. Keep most of the golden crust intact; the open cross-section should make the current ingredients readable. The food shape and its contact shadow may change; the photographic setup must remain fixed.\nAll listed meats must be cooked. Filling and sauce remain inside the calzone. No sauce pools, dipping bowls, cutlery, hands, herbs or unlisted garnish, packaging, text, labels, logos or watermarks. Do not carry over any topping from the reference image unless it belongs in the target filling.\nMaintain the original 1254 x 1254 square canvas and crop.\n\nTarget product: Calzone Mix Special\nTarget filling: Creamy tomato filling using creme fraiche and tomato sauce; cooked pulled/shredded rosbief with visible fibres, browned beef mince, cooked chicken breast pieces and cooked chicken gyros strips; sliced mushrooms, onion, red and green bell pepper, black olives, sun-dried tomato pieces; melted mozzarella and cheddar CHEESE. Make the four different meat preparations readable at the cut section without overflowing the calzone. Pulled rosbief follows the user-clarified beef preparation. No pepperoni, salami, bacon, doner, corn, fresh cherry tomatoes, jalapeno, brie, parmesan or barbecue sauce.\nExact current Dutch ingredients: Crème fraîche, Tomatensaus, Kipfilet, Kipgyros, Rosbief, Rundergehakt, Champignons, Olijven, Paprika, Ui, Zongedroogde tomaten, Cheddar, Mozzarella\nExact current Dutch description: Crème fraîche, tomatensaus, rosbief, rundergehakt, kipfilet, kipgyros, champignons, ui, paprika, olijven, zongedroogde tomaten, mozzarella en cheddar.",
+        "referenceImage": "../1708-mino-creamy-beef-special-demo.png"
+      }
+    ],
+    "revision": 2,
+    "userImageToppingOverride": [
+      "Wit sesamzaad",
+      "Zwart sesamzaad",
+      "Peterselie"
+    ]
+  }
+]

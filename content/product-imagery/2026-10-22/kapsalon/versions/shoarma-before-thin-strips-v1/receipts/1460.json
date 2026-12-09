@@ -1,0 +1,70 @@
+{
+  "productId": 1460,
+  "name": "Kapsalon lamsshoarma",
+  "menuOrder": 53,
+  "recipeFingerprint": "123282330e923e182dfef2c2b2ef9e86396f9f76ccec71537598d244cfc16246",
+  "effectiveRecipeFingerprint": "cefeb53ffa902b6df334c02dda608f133ebbf415ab44124a2b2b41b1cdc341ce",
+  "effectiveIngredients": [
+    "Lamsshoarma",
+    "Gouda",
+    "Friet",
+    "Sla",
+    "Komkommer",
+    "Tomaat",
+    "Ui",
+    "Knoflooksaus",
+    "Sambal"
+  ],
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Owner-requested Knoflooksaus en sambal, served as two separate cups despite no selected sauce default in unchanged production snapshot.",
+      "extras": "No extras except the owner-requested separate sauce pair."
+    },
+    "saladPackaging": "Owner-confirmed: fresh salad served separately in one clear container.",
+    "saucePackaging": {
+      "authority": "owner-requested",
+      "sauces": [
+        "Knoflooksaus",
+        "Sambal"
+      ],
+      "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+    }
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: Minomarkt Kapsalon category product photograph.\nUse the saved Minomarkt product-photo style lock. Preserve the warm off-white stone tabletop texture and colour, same ivory ceramic plate, camera angle, square framing, soft upper-left light, gentle lower-right shadows, white balance, contrast, focus and realistic food texture. Keep the original 1254 x 1254 canvas.\nInput image 1: FINAL Kapsalon kipdoner category master with separate salad and the two separate sauces, fixed FOUR-CONTAINER layout reference. Replace ONLY the hot main filling and specified cheese inside the foil tray. Preserve the exact tray, fries, separate salad tub and ALL salad, larger garlic-sauce cup, smaller sambal cup, their contents, all container positions/scale and photographic setup.\nOwner-confirmed FINAL serving presentation for this Kapsalon category: FOUR DISTINCT CONTAINERS must be fully visible: (1) the actual hot food container, (2) one separate small clear open SALAD tub at front-left, (3) one separate open GARLIC SAUCE cup containing creamy opaque WHITE knoflooksaus, and (4) one separate SMALLER open SAMBAL cup containing thick RED chilli paste. The garlic-sauce cup has about TWICE the capacity and visibly larger diameter than the sambal cup. Both sauce cups are smaller than the salad tub. Use plain unbranded clear food-safe condiment cups, without lids. Arrange the two sauce cups at the lower-front of the ivory plate with small natural space between all containers; hot food slightly right/rear and salad front-left. Keep all food quantities realistic and all containers fully in frame. ALL fresh lettuce, cucumber, tomato and raw onion remains ONLY in the salad tub. The hot container holds ONLY hot fries, named hot filling and the specified melted cheese where listed. Preserve cooked onion or cooked vegetables when actually listed in the hot recipe. No fresh salad in/on the hot item, no sauce poured or drizzled on the hot food or salad.\nThe hot serving uses the same small rectangular silver aluminium foil tray, golden thick-cut fries below its filling and naturally melted specified cheese, with some fries and identifiable filling visible.\nNo additional ingredients or paid extras beyond the owner-requested two separate sauces. No red cabbage, lemon, herbs, sesame, bread, decorative garnish, extra containers, cutlery, hands, labels, printed packaging, logos, text or watermark. Natural appetizing restaurant product photograph, no CGI or illustration.\n\nTarget product: Kapsalon lamsshoarma\nTarget recipe and visual interpretation: Cooked seasoned LAMB SHOARMA in browned thin strips over fries with melted GOUDA cheese. No chicken, veal doner, chicken breast cubes, falafel, cheddar or mozzarella.\nExact current Dutch ingredients: Lamsshoarma, Gouda\nExact current Dutch description: De Nederlandse klassieker: knapperige friet, malse lamsshoarma en gesmolten Goudse kaas onder de grill, afgemaakt met verse salade en saus naar keuze.\nServing size: Klein, explicitly selected default.",
+  "revision": 3,
+  "file": "1460-kapsalon-lamsshoarma.png",
+  "referenceImages": [
+    "references/1417-separate-salad-sauces-v3.png"
+  ],
+  "layoutReference": "references/1417-separate-salad-sauces-v3.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "9d7c68809c400380544b6da312b86ce07f90860722265f9138e81a9ea71a47c5",
+  "fileSizeBytes": 2440257,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-85bcf2cc-cfdf-4ea8-971b-719619e7d908.png",
+  "byteIdenticalToGeneratedSource": true,
+  "savedAtUtc": "2026-10-22T17:08:09.131370+00:00",
+  "visualInspection": "Verified exact four-container layout: hot foil tray contains fries, named veal/lamb filling and melted Gouda only; no fresh salad in hot tray. Separate clear tub holds lettuce/cucumber/tomato/raw onion. Larger opaque-white garlic cup and smaller red sambal cup remain separate and unchanged. Approved plate/backdrop/light/framing retained.",
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "versions/salad-in-product-v1/1460-kapsalon-lamsshoarma.png",
+      "sha256": "c5e176881d782cf40da7ccc6126b1b3929fe8e12a08f3689e68cd558a4004ad7"
+    }
+  ],
+  "referenceImageSha256": {
+    "references/1417-separate-salad-sauces-v3.png": "6fe48c1810aa3412294e48795c21a7ee5db3e8264dca35f3ca09dec8b5e78d80"
+  },
+  "userImagePackagingOverride": "Hot food without fresh salad; separate clear salad tub; separate larger garlic-sauce cup and smaller sambal cup. Four distinct containers total.",
+  "userSauceOverride": {
+    "authority": "owner-requested",
+    "sauces": [
+      "Knoflooksaus",
+      "Sambal"
+    ],
+    "serving": "Two separate open cups; garlic cup approximately twice sambal capacity. No sauce on hot food or salad."
+  }
+}

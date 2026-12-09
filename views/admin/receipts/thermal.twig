@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title|e }}</title>
+    <link data-mino-receipt-styles rel="stylesheet" href="{{ stylesheetUrl|esc_url }}">
+    {% if autoPrint %}<script type="module" src="{{ scriptUrl|esc_url }}"></script>{% endif %}
+</head>
+<body class="mino-thermal-receipt" data-mino-receipt data-mino-receipt-autoprint="{{ autoPrint ? '1' : '0' }}" data-mino-receipt-layout="{{ layout|e('html_attr') }}">
+    <div class="mino-thermal-receipt__brand">{{ brand|e }}</div>
+    <div class="mino-thermal-receipt__number">{{ (isTest ? 'TEST' : '#' ~ number)|e }}</div>
+    <div class="mino-thermal-receipt__created">{{ createdLabel|e }}</div>
+    <hr class="mino-thermal-receipt__divider">
+
+    {% if isTest %}
+        <div class="mino-thermal-receipt__test">{{ i18n.testBody|e }}</div>
+    {% else %}
+        {% for row in rows %}
+            <div class="mino-thermal-receipt__row"><span>{{ row.label|e }}</span><span>{{ row.value|e }}</span></div>
+        {% endfor %}
+
+        <hr class="mino-thermal-receipt__divider">
+
+        {% for item in items %}
+            <div class="mino-thermal-receipt__item">
+                <span class="mino-thermal-receipt__item-qty">{{ item.qty }}×</span>
+                <span class="mino-thermal-receipt__item-name">{{ item.name|e }}</span>
+                <span class="mino-thermal-receipt__item-amount">{{ item.amount|e }}</span>
+            </div>
+            {% for meta in item.meta %}
+                <div class="mino-thermal-receipt__item-meta">{{ meta.key|e }}: {{ meta.value|e }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <hr class="mino-thermal-receipt__divider">
+        {% for fee in fees %}
+            <div class="mino-thermal-receipt__row"><span>{{ fee.label|e }}</span><span>{{ fee.amount|e }}</span></div>
+        {% endfor %}
+        <div {{ cs('mino-thermal-receipt__row', 'mino-thermal-receipt__row--total') }}><span>{{ i18n.totalLabel|e }}</span><span>{{ total|e }}</span></div>
+
+        {% if note %}
+            <hr class="mino-thermal-receipt__divider">
+            <div class="mino-thermal-receipt__note-label">{{ i18n.noteLabel|e }}</div>
+            <div class="mino-thermal-receipt__note">{{ note|e }}</div>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

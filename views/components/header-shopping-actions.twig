@@ -1,0 +1,27 @@
+{% if accountUrl and options.shopping.is_shopping_enabled %}
+    <div class="site-header__account">
+        {{ include('components/button.twig', {
+            url: accountUrl,
+            title: '',
+            iconBefore: 'user',
+            type: 'transparent-black',
+            class: 'site-header__account-button',
+            extra: 'aria-label="' ~ (isLoggedIn ? __('Account', 'minomarkt') : __('Inloggen', 'minomarkt'))|e('html_attr') ~ '"',
+        }, false) }}
+    </div>
+{% endif %}
+
+{% if options.shopping.is_shopping_enabled and fn('function_exists', 'wc_get_cart_url') %}
+    {% set cartCount = fn('WC') ? fn('WC').cart.get_cart_contents_count() : 0 %}
+    <div class="site-header__cart-wrapper">
+        {{ include('components/button.twig', {
+            url: fn('wc_get_cart_url'),
+            title: '',
+            iconBefore: 'cart',
+            type: 'transparent-black',
+            class: 'site-header__cart-button',
+            extra: 'aria-label="' ~ __('Winkelmandje', 'minomarkt')|e('html_attr') ~ '"',
+        }, false) }}
+        <span class="site-header__cart-count" data-cart-count="{{ cartCount }}"{% if cartCount <= 0 %} hidden{% endif %}>{{ cartCount }}</span>
+    </div>
+{% endif %}

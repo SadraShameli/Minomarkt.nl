@@ -1,0 +1,63 @@
+.mino-slot-picker {
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 0 0 24px;
+    min-inline-size: 0;
+    padding: 0;
+
+    > legend {
+        display: none;
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__label {
+        color: var(--color-dark-450);
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    &__required {
+        color: var(--color-primary-700);
+        margin-left: 4px;
+    }
+
+    &__day {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__empty {
+        align-items: center;
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-md);
+        color: var(--color-primary-900);
+        display: flex;
+        font-size: 13px;
+        font-weight: 500;
+        margin: 0;
+        padding: 12px 14px;
+    }
+
+    &__note {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-md);
+        color: var(--color-primary-900);
+        font-size: 13px;
+        font-weight: 500;
+        margin: 0;
+        padding: 12px 14px;
+    }
+}

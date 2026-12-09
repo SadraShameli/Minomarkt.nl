@@ -1,0 +1,818 @@
+{
+    "facets": [
+        {
+            "enable_relevance": "yes",
+            "name": "product_search",
+            "label": "Zoek product",
+            "type": "search",
+            "search_engine": "mino_site_search",
+            "placeholder": "Zoek naar een product",
+            "auto_refresh": "no",
+            "_code": true
+        },
+        {
+            "name": "reset",
+            "label": "Reset",
+            "type": "reset",
+            "reset_ui": "link",
+            "reset_text": "Wis filters",
+            "reset_mode": "off",
+            "reset_facets": [],
+            "auto_hide": "yes",
+            "_code": true
+        },
+        {
+            "name": "product_category",
+            "label": "Categorie",
+            "type": "checkboxes",
+            "source": "tax/product_cat",
+            "parent_term": "",
+            "modifier_type": "off",
+            "modifier_values": "",
+            "hierarchical": "yes",
+            "show_expanded": "no",
+            "ghosts": "no",
+            "preserve_ghosts": "no",
+            "operator": "or",
+            "orderby": "display_value",
+            "count": "-1",
+            "soft_limit": "6",
+            "_code": true
+        },
+        {
+            "name": "product_ingredients",
+            "label": "Ingrediënten",
+            "type": "checkboxes",
+            "source": "tax/ingredient",
+            "parent_term": "",
+            "modifier_type": "off",
+            "modifier_values": "",
+            "hierarchical": "no",
+            "show_expanded": "no",
+            "ghosts": "no",
+            "preserve_ghosts": "no",
+            "operator": "or",
+            "orderby": "display_value",
+            "count": "-1",
+            "soft_limit": "6",
+            "_code": true
+        },
+        {
+            "name": "product_allergens",
+            "label": "Allergenen",
+            "type": "checkboxes",
+            "source": "tax/allergen",
+            "parent_term": "",
+            "modifier_type": "off",
+            "modifier_values": "",
+            "hierarchical": "no",
+            "show_expanded": "no",
+            "ghosts": "no",
+            "preserve_ghosts": "no",
+            "operator": "or",
+            "orderby": "display_value",
+            "count": "-1",
+            "soft_limit": "6",
+            "_code": true
+        },
+        {
+            "name": "pagination",
+            "label": "Paginering",
+            "type": "pager",
+            "pager_type": "numbers",
+            "inner_size": "1",
+            "dots_label": "…",
+            "prev_label": "Vorige",
+            "next_label": "Volgende",
+            "count_text_plural": "[lower] - [upper] van [total] resultaten",
+            "count_text_singular": "1 resultaat",
+            "count_text_none": "Geen resultaten",
+            "scroll_target": "[data-mino-facet-results]",
+            "scroll_offset": "-112",
+            "load_more_text": "Meer laden",
+            "loading_text": "Laden...",
+            "default_label": "Per pagina",
+            "per_page_options": "10, 25, 50, 100"
+        },
+        {
+            "name": "number_of_results",
+            "label": "Aantal producten",
+            "type": "pager",
+            "pager_type": "counts",
+            "inner_size": "1",
+            "dots_label": "…",
+            "prev_label": "« Vorige",
+            "next_label": "Volgende »",
+            "count_text_plural": "[total] producten",
+            "count_text_singular": "1 product",
+            "count_text_none": "Geen producten",
+            "load_more_text": "Meer laden",
+            "loading_text": "Laden...",
+            "default_label": "Per pagina",
+            "per_page_options": "10, 25, 50, 100",
+            "_code": true
+        },
+        {
+            "enable_relevance": "yes",
+            "name": "kb_search",
+            "label": "Zoek in de kennisbank",
+            "type": "search",
+            "search_engine": "mino_site_search",
+            "placeholder": "Zoek een artikel, bijv. kapsalon of halal",
+            "auto_refresh": "yes",
+            "_code": true
+        },
+        {
+            "name": "kb_category",
+            "label": "Onderwerp",
+            "type": "checkboxes",
+            "source": "tax/mino_knowledge_topic",
+            "parent_term": "",
+            "modifier_type": "off",
+            "modifier_values": "",
+            "hierarchical": "no",
+            "show_expanded": "no",
+            "ghosts": "no",
+            "preserve_ghosts": "no",
+            "operator": "or",
+            "orderby": "display_value",
+            "count": "-1",
+            "soft_limit": "10",
+            "_code": true
+        },
+        {
+            "name": "kb_count",
+            "label": "Aantal artikelen",
+            "type": "pager",
+            "pager_type": "counts",
+            "inner_size": "1",
+            "dots_label": "…",
+            "prev_label": "Vorige",
+            "next_label": "Volgende",
+            "count_text_plural": "[total] artikelen",
+            "count_text_singular": "1 artikel",
+            "count_text_none": "Geen artikelen",
+            "load_more_text": "Meer laden",
+            "loading_text": "Laden...",
+            "default_label": "Per pagina",
+            "per_page_options": "9",
+            "_code": true
+        },
+        {
+            "name": "site_type",
+            "label": "Soort",
+            "type": "checkboxes",
+            "source": "post_type",
+            "parent_term": "",
+            "modifier_type": "off",
+            "modifier_values": "",
+            "hierarchical": "no",
+            "show_expanded": "no",
+            "ghosts": "no",
+            "preserve_ghosts": "no",
+            "operator": "or",
+            "orderby": "count",
+            "count": "-1",
+            "soft_limit": "10",
+            "_code": true
+        },
+        {
+            "name": "site_count",
+            "label": "Aantal resultaten",
+            "type": "pager",
+            "pager_type": "counts",
+            "inner_size": "1",
+            "dots_label": "…",
+            "prev_label": "Vorige",
+            "next_label": "Volgende",
+            "count_text_plural": "[total] resultaten",
+            "count_text_singular": "1 resultaat",
+            "count_text_none": "Geen resultaten",
+            "load_more_text": "Meer laden",
+            "loading_text": "Laden...",
+            "default_label": "Per pagina",
+            "per_page_options": "12",
+            "_code": true
+        },
+        {
+            "name": "bundle_search",
+            "label": "Zoek een pakket",
+            "type": "search",
+            "search_engine": "mino_site_search",
+            "placeholder": "Zoek een pakket",
+            "auto_refresh": "yes",
+            "_code": true
+        },
+        {
+            "name": "bundle_category",
+            "label": "Bevat",
+            "type": "checkboxes",
+            "source": "bundle/product_cat",
+            "parent_term": "",
+            "modifier_type": "off",
+            "modifier_values": "",
+            "hierarchical": "no",
+            "show_expanded": "no",
+            "ghosts": "no",
+            "preserve_ghosts": "no",
+            "operator": "or",
+            "orderby": "display_value",
+            "count": "-1",
+            "soft_limit": "10",
+            "_code": true
+        },
+        {
+            "name": "bundle_count",
+            "label": "Aantal pakketten",
+            "type": "pager",
+            "pager_type": "counts",
+            "inner_size": "1",
+            "dots_label": "…",
+            "prev_label": "Vorige",
+            "next_label": "Volgende",
+            "count_text_plural": "[total] pakketten",
+            "count_text_singular": "1 pakket",
+            "count_text_none": "Geen pakketten",
+            "load_more_text": "Meer laden",
+            "loading_text": "Laden...",
+            "default_label": "Per pagina",
+            "per_page_options": "12",
+            "_code": true
+        }
+    ],
+    "templates": [
+        {
+            "name": "product_overview",
+            "label": "Product overzicht",
+            "query": "",
+            "template": "<?php\ninclude( get_stylesheet_directory() . '/facetwp/templates/template_product_overview.php' );\n?>",
+            "layout": {
+                "items": [
+                    {
+                        "type": "row",
+                        "items": [
+                            {
+                                "type": "col",
+                                "items": [],
+                                "settings": {
+                                    "border": {
+                                        "style": "none",
+                                        "color": "",
+                                        "width": {
+                                            "unit": "px",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                        }
+                                    },
+                                    "background_color": "",
+                                    "padding": {
+                                        "unit": "px",
+                                        "top": 0,
+                                        "right": 0,
+                                        "bottom": 0,
+                                        "left": 0
+                                    },
+                                    "text_color": "",
+                                    "text_style": {
+                                        "align": "",
+                                        "bold": false,
+                                        "italic": false
+                                    },
+                                    "font_size": {
+                                        "unit": "px",
+                                        "size": 0
+                                    },
+                                    "name": "el-lv6yul",
+                                    "css_class": ""
+                                }
+                            }
+                        ],
+                        "settings": {
+                            "grid_template_columns": "1fr",
+                            "border": {
+                                "style": "none",
+                                "color": "",
+                                "width": {
+                                    "unit": "px",
+                                    "top": 0,
+                                    "right": 0,
+                                    "bottom": 0,
+                                    "left": 0
+                                }
+                            },
+                            "background_color": "",
+                            "padding": {
+                                "unit": "px",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                            },
+                            "text_color": "",
+                            "text_style": {
+                                "align": "",
+                                "bold": false,
+                                "italic": false
+                            },
+                            "font_size": {
+                                "unit": "px",
+                                "size": 0
+                            },
+                            "name": "el-dx3gnw",
+                            "css_class": ""
+                        }
+                    }
+                ],
+                "settings": {
+                    "num_columns": 1,
+                    "grid_gap": 10,
+                    "no_results_text": "",
+                    "border": {
+                        "style": "none",
+                        "color": "",
+                        "width": {
+                            "unit": "px",
+                            "top": 0,
+                            "right": 0,
+                            "bottom": 0,
+                            "left": 0
+                        }
+                    },
+                    "background_color": "",
+                    "padding": {
+                        "unit": "px",
+                        "top": 0,
+                        "right": 0,
+                        "bottom": 0,
+                        "left": 0
+                    },
+                    "text_color": "",
+                    "text_style": {
+                        "align": "",
+                        "bold": false,
+                        "italic": false
+                    },
+                    "font_size": {
+                        "unit": "px",
+                        "size": 0
+                    },
+                    "name": "el-u6k27a",
+                    "css_class": "",
+                    "custom_css": ""
+                }
+            },
+            "query_obj": {
+                "post_type": [
+                    {
+                        "label": "Product",
+                        "value": "product"
+                    }
+                ],
+                "posts_per_page": 12,
+                "orderby": [
+                    {
+                        "key": "menu_order",
+                        "order": "ASC"
+                    },
+                    {
+                        "key": "ID",
+                        "order": "ASC"
+                    }
+                ],
+                "filters": []
+            },
+            "modes": {
+                "display": "advanced",
+                "query": "visual"
+            },
+            "_code": true
+        },
+        {
+            "name": "search_results",
+            "label": "Zoek resultaten",
+            "query": "",
+            "template": "<?php\ninclude( get_stylesheet_directory() . '/facetwp/templates/template_search_result.php' );\n?>",
+            "layout": {
+                "items": [
+                    {
+                        "type": "row",
+                        "items": [
+                            {
+                                "type": "col",
+                                "items": [],
+                                "settings": {
+                                    "border": {
+                                        "style": "none",
+                                        "color": "",
+                                        "width": {
+                                            "unit": "px",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                        }
+                                    },
+                                    "background_color": "",
+                                    "padding": {
+                                        "unit": "px",
+                                        "top": 0,
+                                        "right": 0,
+                                        "bottom": 0,
+                                        "left": 0
+                                    },
+                                    "text_color": "",
+                                    "text_style": {
+                                        "align": "",
+                                        "bold": false,
+                                        "italic": false
+                                    },
+                                    "font_size": {
+                                        "unit": "px",
+                                        "size": 0
+                                    },
+                                    "name": "el-kgiaca",
+                                    "css_class": ""
+                                }
+                            }
+                        ],
+                        "settings": {
+                            "grid_template_columns": "1fr",
+                            "border": {
+                                "style": "none",
+                                "color": "",
+                                "width": {
+                                    "unit": "px",
+                                    "top": 0,
+                                    "right": 0,
+                                    "bottom": 0,
+                                    "left": 0
+                                }
+                            },
+                            "background_color": "",
+                            "padding": {
+                                "unit": "px",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                            },
+                            "text_color": "",
+                            "text_style": {
+                                "align": "",
+                                "bold": false,
+                                "italic": false
+                            },
+                            "font_size": {
+                                "unit": "px",
+                                "size": 0
+                            },
+                            "name": "el-qayfll",
+                            "css_class": ""
+                        }
+                    }
+                ],
+                "settings": {
+                    "num_columns": 1,
+                    "grid_gap": 10,
+                    "border": {
+                        "style": "none",
+                        "color": "",
+                        "width": {
+                            "unit": "px",
+                            "top": 0,
+                            "right": 0,
+                            "bottom": 0,
+                            "left": 0
+                        }
+                    },
+                    "background_color": "",
+                    "padding": {
+                        "unit": "px",
+                        "top": 0,
+                        "right": 0,
+                        "bottom": 0,
+                        "left": 0
+                    },
+                    "text_color": "",
+                    "text_style": {
+                        "align": "",
+                        "bold": false,
+                        "italic": false
+                    },
+                    "font_size": {
+                        "unit": "px",
+                        "size": 0
+                    },
+                    "name": "el-b2dqru",
+                    "css_class": "",
+                    "custom_css": ""
+                }
+            },
+            "query_obj": {
+                "post_type": [],
+                "posts_per_page": 12,
+                "orderby": [],
+                "filters": []
+            },
+            "modes": {
+                "display": "advanced",
+                "query": "visual"
+            },
+            "_code": true
+        },
+        {
+            "name": "knowledge_base",
+            "label": "Kennisbank",
+            "query": "",
+            "template": "<?php\ninclude( get_stylesheet_directory() . '/facetwp/templates/template_knowledge_base.php' );\n?>",
+            "layout": {
+                "items": [
+                    {
+                        "type": "row",
+                        "items": [
+                            {
+                                "type": "col",
+                                "items": [],
+                                "settings": {
+                                    "border": {
+                                        "style": "none",
+                                        "color": "",
+                                        "width": {
+                                            "unit": "px",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                        }
+                                    },
+                                    "background_color": "",
+                                    "padding": {
+                                        "unit": "px",
+                                        "top": 0,
+                                        "right": 0,
+                                        "bottom": 0,
+                                        "left": 0
+                                    },
+                                    "text_color": "",
+                                    "text_style": {
+                                        "align": "",
+                                        "bold": false,
+                                        "italic": false
+                                    },
+                                    "font_size": {
+                                        "unit": "px",
+                                        "size": 0
+                                    },
+                                    "name": "el-lv6yul",
+                                    "css_class": ""
+                                }
+                            }
+                        ],
+                        "settings": {
+                            "grid_template_columns": "1fr",
+                            "border": {
+                                "style": "none",
+                                "color": "",
+                                "width": {
+                                    "unit": "px",
+                                    "top": 0,
+                                    "right": 0,
+                                    "bottom": 0,
+                                    "left": 0
+                                }
+                            },
+                            "background_color": "",
+                            "padding": {
+                                "unit": "px",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                            },
+                            "text_color": "",
+                            "text_style": {
+                                "align": "",
+                                "bold": false,
+                                "italic": false
+                            },
+                            "font_size": {
+                                "unit": "px",
+                                "size": 0
+                            },
+                            "name": "el-dx3gnw",
+                            "css_class": ""
+                        }
+                    }
+                ],
+                "settings": {
+                    "num_columns": 1,
+                    "grid_gap": 10,
+                    "no_results_text": "",
+                    "border": {
+                        "style": "none",
+                        "color": "",
+                        "width": {
+                            "unit": "px",
+                            "top": 0,
+                            "right": 0,
+                            "bottom": 0,
+                            "left": 0
+                        }
+                    },
+                    "background_color": "",
+                    "padding": {
+                        "unit": "px",
+                        "top": 0,
+                        "right": 0,
+                        "bottom": 0,
+                        "left": 0
+                    },
+                    "text_color": "",
+                    "text_style": {
+                        "align": "",
+                        "bold": false,
+                        "italic": false
+                    },
+                    "font_size": {
+                        "unit": "px",
+                        "size": 0
+                    },
+                    "name": "el-u6k27a",
+                    "css_class": "",
+                    "custom_css": ""
+                }
+            },
+            "query_obj": {
+                "post_type": [
+                    {
+                        "label": "Kennisbank",
+                        "value": "mino_knowledge_base"
+                    }
+                ],
+                "posts_per_page": 9,
+                "orderby": [
+                    {
+                        "key": "date",
+                        "order": "DESC"
+                    }
+                ],
+                "filters": []
+            },
+            "modes": {
+                "display": "advanced",
+                "query": "visual"
+            },
+            "_code": true
+        },
+        {
+            "name": "bundle_overview",
+            "label": "Pakketten",
+            "query": "",
+            "template": "<?php\ninclude( get_stylesheet_directory() . '/facetwp/templates/template_bundle_overview.php' );\n?>",
+            "layout": {
+                "items": [
+                    {
+                        "type": "row",
+                        "items": [
+                            {
+                                "type": "col",
+                                "items": [],
+                                "settings": {
+                                    "border": {
+                                        "style": "none",
+                                        "color": "",
+                                        "width": {
+                                            "unit": "px",
+                                            "top": 0,
+                                            "right": 0,
+                                            "bottom": 0,
+                                            "left": 0
+                                        }
+                                    },
+                                    "background_color": "",
+                                    "padding": {
+                                        "unit": "px",
+                                        "top": 0,
+                                        "right": 0,
+                                        "bottom": 0,
+                                        "left": 0
+                                    },
+                                    "text_color": "",
+                                    "text_style": {
+                                        "align": "",
+                                        "bold": false,
+                                        "italic": false
+                                    },
+                                    "font_size": {
+                                        "unit": "px",
+                                        "size": 0
+                                    },
+                                    "name": "el-lv6yul",
+                                    "css_class": ""
+                                }
+                            }
+                        ],
+                        "settings": {
+                            "grid_template_columns": "1fr",
+                            "border": {
+                                "style": "none",
+                                "color": "",
+                                "width": {
+                                    "unit": "px",
+                                    "top": 0,
+                                    "right": 0,
+                                    "bottom": 0,
+                                    "left": 0
+                                }
+                            },
+                            "background_color": "",
+                            "padding": {
+                                "unit": "px",
+                                "top": 0,
+                                "right": 0,
+                                "bottom": 0,
+                                "left": 0
+                            },
+                            "text_color": "",
+                            "text_style": {
+                                "align": "",
+                                "bold": false,
+                                "italic": false
+                            },
+                            "font_size": {
+                                "unit": "px",
+                                "size": 0
+                            },
+                            "name": "el-dx3gnw",
+                            "css_class": ""
+                        }
+                    }
+                ],
+                "settings": {
+                    "num_columns": 1,
+                    "grid_gap": 10,
+                    "no_results_text": "",
+                    "border": {
+                        "style": "none",
+                        "color": "",
+                        "width": {
+                            "unit": "px",
+                            "top": 0,
+                            "right": 0,
+                            "bottom": 0,
+                            "left": 0
+                        }
+                    },
+                    "background_color": "",
+                    "padding": {
+                        "unit": "px",
+                        "top": 0,
+                        "right": 0,
+                        "bottom": 0,
+                        "left": 0
+                    },
+                    "text_color": "",
+                    "text_style": {
+                        "align": "",
+                        "bold": false,
+                        "italic": false
+                    },
+                    "font_size": {
+                        "unit": "px",
+                        "size": 0
+                    },
+                    "name": "el-u6k27a",
+                    "css_class": "",
+                    "custom_css": ""
+                }
+            },
+            "query_obj": {
+                "post_type": [
+                    {
+                        "label": "Pakketten",
+                        "value": "mino_bundle"
+                    }
+                ],
+                "posts_per_page": 12,
+                "orderby": [
+                    {
+                        "key": "menu_order",
+                        "order": "ASC"
+                    },
+                    {
+                        "key": "ID",
+                        "order": "ASC"
+                    }
+                ],
+                "filters": []
+            },
+            "modes": {
+                "display": "advanced",
+                "query": "visual"
+            },
+            "_code": true
+        }
+    ]
+}

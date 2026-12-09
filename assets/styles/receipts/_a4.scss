@@ -1,0 +1,168 @@
+@page {
+    margin: 0;
+    size: A4;
+}
+
+.mino-receipt {
+    @include mino-color-properties;
+
+    background-color: var(--color-white);
+    box-sizing: border-box;
+    color: var(--color-black);
+    font:
+        11pt/1.45 system-ui,
+        -apple-system,
+        'Segoe UI',
+        sans-serif;
+    margin: 0 auto;
+    max-width: 100%;
+    padding: clamp(16px, 4vw, 14mm);
+    width: 210mm;
+
+    @media print {
+        box-decoration-break: clone;
+        margin: 0;
+        max-width: none;
+        padding: 14mm;
+        width: auto;
+    }
+
+    &__header {
+        align-items: start;
+        border-bottom: 2px solid var(--color-black);
+        break-inside: avoid;
+        display: grid;
+        gap: 6mm;
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin-bottom: 6mm;
+        padding-bottom: 5mm;
+    }
+
+    &__brand {
+        color: var(--color-black);
+        font-size: 18pt;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__meta {
+        text-align: right;
+    }
+
+    &__label,
+    &__created {
+        color: var(--color-dark-450);
+        font-size: 9pt;
+        margin: 0;
+    }
+
+    &__number {
+        font-size: 24pt;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 1mm 0;
+    }
+
+    &__details {
+        break-inside: avoid;
+        display: grid;
+        gap: 2mm 5mm;
+        grid-template-columns: 25mm minmax(0, 1fr);
+        margin: 0 0 6mm;
+    }
+
+    &__detail-label {
+        color: var(--color-dark-450);
+        font-weight: 600;
+    }
+
+    &__detail-value {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__table {
+        border-collapse: collapse;
+        margin: 0;
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    &__row {
+        break-inside: avoid;
+    }
+
+    &__cell {
+        border-bottom: 1px solid var(--color-dark-50);
+        overflow-wrap: anywhere;
+        padding: 3mm 2mm;
+        text-align: left;
+        vertical-align: top;
+
+        &--heading {
+            color: var(--color-dark-450);
+            font-size: 9pt;
+            font-weight: 600;
+        }
+
+        &--quantity {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            width: 12mm;
+        }
+
+        &--amount {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            white-space: nowrap;
+            width: 30mm;
+        }
+
+        &--total {
+            border-bottom: 0;
+            border-top: 2px solid var(--color-black);
+            font-size: 14pt;
+            font-weight: 700;
+            padding-top: 4mm;
+            text-align: right;
+        }
+    }
+
+    &__item-name {
+        font-weight: 600;
+    }
+
+    &__item-meta {
+        color: var(--color-dark-450);
+        font-size: 9pt;
+        margin-top: 1mm;
+    }
+
+    &__totals {
+        display: table-row-group;
+    }
+
+    &__note {
+        border-top: 1px solid var(--color-dark-50);
+        margin-top: 7mm;
+        padding-top: 4mm;
+    }
+
+    &__note-heading {
+        break-after: avoid-page;
+        color: var(--color-dark-450);
+        font-size: 11pt;
+        margin: 0 0 2mm;
+    }
+
+    &__note-content {
+        margin: 0;
+        orphans: 3;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        widows: 3;
+    }
+}

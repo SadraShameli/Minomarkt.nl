@@ -1,0 +1,158 @@
+{
+  "generatedAtUtc": "2026-10-22T19:13:06.496100+00:00",
+  "generationMethod": "built-in image_gen",
+  "assetType": "Local catering website hero alternatives",
+  "finalImageCount": 3,
+  "requestedAspectRatio": "16:9",
+  "requestedWidth": 1920,
+  "requestedHeight": 1080,
+  "nativeOutputWidth": 1672,
+  "nativeOutputHeight": 941,
+  "nativeAspectRatio": 1.7768331562167907,
+  "ratioRoundingErrorPixels": 0.5,
+  "matches16By9WithinOnePixel": true,
+  "resolutionNote": "The built-in tool delivered native1672x941PNGs for the requested1920x1080landscape composition. These are16:9within half a pixel of rounding; no resampling was applied.",
+  "promptSet": "generation-briefs.json",
+  "sourceProductEvidence": "source-products.json",
+  "sourceSnapshotsModified": false,
+  "productionAssigned": false,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "portionInterpretation": "Representative sharing abundance, no exact catering package or number of servings asserted.",
+  "products": [
+    {
+      "assetId": "catering-oak-linen-sharing",
+      "name": "Catering Oak Linen Sharing",
+      "file": "01-catering-oak-linen-sharing.png",
+      "prompt": "Use case: precise-object-edit. Edit the supplied wide Minomarkt catering photograph. Correct ONLY the packaging of the small simple SALAD at the LEFT SIDE OF THE LARGE MIXED-GRILL PLATTER, between bread and meat. Move that entire loose cold lettuce/tomato/cucumber/onion/red-cabbage side salad OFF the hot platter into ONE small open clear unbranded salad container placed just beside that platter at the FRONT-LEFT on the oak tabletop. Preserve the same small salad quantity and its exact five ingredients. Leave no cold salad on the mixed-grill platter. Preserve the large separate GREEK FETA SALAD bowl at lower-right completely unchanged. Preserve all five hot meats (Adana kebab, veal doner, chicken doner, chicken shish and bone-in lamb chops), Turkish bread, fries, larger garlic sauce, smaller sambal, falafel wraps and pistachio baklava, their textures and positions. A tiny shift of the large platter to accommodate the small separate salad container is allowed, but keep the overall bright oak/linen sharing-table composition, warm afternoon light, shadows, camera and colours unchanged. Do not add any other food, garnish, hands, text or logo. Keep the original LANDSCAPE16:9framing and original1672x941canvas.",
+      "referenceImages": [
+        "revisions/01-catering-oak-linen-sharing-v1-salad-on-platter.png"
+      ],
+      "referenceImageSha256": {
+        "revisions/01-catering-oak-linen-sharing-v1-salad-on-platter.png": "71805654856eed0a59da849a9f5e74ee064636498029fb5db6753ee197ca01f3"
+      },
+      "sourceProductIds": [
+        1456,
+        1432,
+        1484,
+        1455
+      ],
+      "recipeFingerprints": {
+        "1456": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+        "1432": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+        "1484": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596",
+        "1455": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51"
+      },
+      "requestedWidth": 1920,
+      "requestedHeight": 1080,
+      "requestedAspectRatio": "16:9",
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768331562167907,
+      "matches16By9WithinPixelRounding": true,
+      "sha256": "41c4ee50f2c8db2bf24d1dd7146864acca03288357bb73e47ed6b0591bd3295c",
+      "fileSizeBytes": 3067849,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-b4f61344-21a5-4b0f-9178-afe7ec93ed96.png",
+      "byteIdenticalToGeneratedSource": true,
+      "generationMethod": "built-in image_gen",
+      "revision": 2,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/01-catering-oak-linen-sharing-v1-salad-on-platter.png",
+          "sha256": "71805654856eed0a59da849a9f5e74ee064636498029fb5db6753ee197ca01f3"
+        }
+      ],
+      "matches16By9WithinOnePixel": true,
+      "ratioRoundingErrorPixels": 0.5,
+      "visualInspection": "Bright oak/linen sharing table with all five mixed-grill meats, plain Turkish bread, fries, separate simple salad container, larger garlic/smaller sambal, Greek feta salad, vegetarian falafel wraps and pistachio baklava. Corrected side salad off hot platter. Warm afternoon side light, no people/text/logos.",
+      "portionInterpretation": "Representative sharing/marketing composition only; no specific catering package, portion weight or serving count is asserted.",
+      "savedAtUtc": "2026-10-22T19:13:06.465251+00:00"
+    },
+    {
+      "assetId": "catering-evening-buffet",
+      "name": "Catering Evening Buffet",
+      "file": "02-catering-evening-buffet.png",
+      "prompt": "Use case: ads-marketing.\nAsset type: CATERING WEBSITE HERO PHOTO, landscape16:9widescreen, requested1920 x1080pixels. Create one cohesive photorealistic photograph, NOT a collage, catalogue grid, product lineup or split-screen. The actual food references define FOOD IDENTITY ONLY; the user explicitly authorises a fresh scene, new lighting, table, servingware and composition. Do not copy their pale square catalogue backdrop or layout.\nInput image1: Mino mix schotel, food identity reference only.\nInput image2: Griekse salade, food identity reference only.\nInput image3: Baklava 100 g, food identity reference only.\nFood accuracy: Use ONLY the actual Minomarkt foods represented by the supplied reference images, preserving their ingredient identity and preparation while rearranging for a sharing/buffet marketing scene. Mixed grill must visibly include all FIVE distinct cooked meats: a ridged Adana minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and bone-in LAMB CHOPS. Preserve their real textures; no pork, steak, ribs, sausage or invented meat. Include plain Turkish bread alongside, golden thick Belgian-style fries as a separate side, a separate fresh salad of lettuce/onion/tomato/cucumber/red cabbage, and separate white GARLIC sauce and red SAMBAL, with the sambal vessel visibly smaller than garlic. Never put the cold salad or sauce on the hot grill meats. The Greek salad contains feta, lettuce, onion, tomato, cucumber, white cabbage, red cabbage, sweetcorn, black olives, grated carrot, pickled gherkin and light dressing; no egg, nuts or croutons. Pistachio baklava is crisp golden layered filo with green pistachio filling and restrained honey-syrup gloss, no walnuts or cream. Falafel wraps contain crisp falafel and lettuce/onion/tomato/cucumber/red cabbage inside thin toasted plain wheat wrap, diagonally cut; no meat, cheese, hummus, tahini or sauce. Use only the foods selected in the scene description below.\n\nScene and composition: Moody elegant buffet: A dark charcoal STONE buffet counter in a softly lit evening interior, low three-quarter camera angle, rich warm raking SIDE LIGHT and deep controlled shadows. A broad dark stoneware mixed-grill platter fills the RIGHT foreground, all five meats distinct, their caramelised edges and bone-in lamb chops catching the light. Plain Turkish bread and golden fries occupy separate smaller dishes just behind, never mixed into a new dish. A generously filled Greek feta salad bowl at LEFT foreground provides bright crisp greens, red tomato, purple cabbage and white feta. A long shallow platter of golden green-filled pistachio baklava runs horizontally in the back-centre with natural depth-of-field falloff. Include the mixed-grill separate salad and two small sauce bowls, white garlic larger than red sambal. This is an inviting premium buffet, not a black void: show tactile dark counter and a softly blurred warm wall, no people. Shape the food into a strong asymmetrical foreground-to-background composition, dramatic yet natural highlights, distinctly DIFFERENT from an airy oak table. No wraps in this variant. Leave a little darker calm space at upper-left for possible later text, but DO NOT render text.\n\nNo text of any kind, logos, labels, menus, price cards, watermark, people or hands. No new dishes, pizza, rice, pasta, hummus, seafood, soup, drinks, fruit bowls, lemon wedges, decorative herbs or other unlisted edible garnish. No flames, smoke, steam effects or fake theatrical food. Natural appetizing cooked food texture, credible scale and real materials. Represent a generous spread without asserting a package, exact number of servings or menu quantity. Rich clear photographic detail. Absolutely LANDSCAPE16:9,1920x1080composition, not square or3:2.\n",
+      "referenceImages": [
+        "../../schotels/1456-mino-mix-schotel.png",
+        "../../salads/1432-griekse-salade.png",
+        "../../desserts/1484-baklava-100-g.png"
+      ],
+      "referenceImageSha256": {
+        "../../schotels/1456-mino-mix-schotel.png": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069",
+        "../../salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32",
+        "../../desserts/1484-baklava-100-g.png": "a63b1ef4b8dd188123448519a30519587a18f62ee2d6b8708b525de75bf0e7a3"
+      },
+      "sourceProductIds": [
+        1456,
+        1432,
+        1484
+      ],
+      "recipeFingerprints": {
+        "1456": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+        "1432": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf",
+        "1484": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596"
+      },
+      "requestedWidth": 1920,
+      "requestedHeight": 1080,
+      "requestedAspectRatio": "16:9",
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768331562167907,
+      "matches16By9WithinPixelRounding": true,
+      "sha256": "24d6cd92e58c63a20994b57d8aed81c607066553d2933f550eb6c0497f4f62a1",
+      "fileSizeBytes": 2976859,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-d1c8f6ae-1c42-4aa6-a19d-3e05df1af554.png",
+      "byteIdenticalToGeneratedSource": true,
+      "generationMethod": "built-in image_gen",
+      "matches16By9WithinOnePixel": true,
+      "ratioRoundingErrorPixels": 0.5,
+      "visualInspection": "Distinct dark stone buffet and warm dramatic side light: all five mixed-grill meats recognisable, bread/fries in separate dishes, Greek feta salad separately in a bowl, larger garlic/smaller sambal and pistachio baklava. No wrap or invented dish, no people/text/logos.",
+      "portionInterpretation": "Representative sharing/marketing composition only; no specific catering package, portion weight or serving count is asserted.",
+      "savedAtUtc": "2026-10-22T19:13:06.480894+00:00"
+    },
+    {
+      "assetId": "catering-kitchen-pass",
+      "name": "Catering Kitchen Pass",
+      "file": "03-catering-kitchen-pass.png",
+      "prompt": "Use case: ads-marketing.\nAsset type: CATERING WEBSITE HERO PHOTO, landscape16:9widescreen, requested1920 x1080pixels. Create one cohesive photorealistic photograph, NOT a collage, catalogue grid, product lineup or split-screen. The actual food references define FOOD IDENTITY ONLY; the user explicitly authorises a fresh scene, new lighting, table, servingware and composition. Do not copy their pale square catalogue backdrop or layout.\nInput image1: Mino mix schotel, food identity reference only.\nInput image2: Falafel, food identity reference only.\nInput image3: Griekse salade, food identity reference only.\nFood accuracy: Use ONLY the actual Minomarkt foods represented by the supplied reference images, preserving their ingredient identity and preparation while rearranging for a sharing/buffet marketing scene. Mixed grill must visibly include all FIVE distinct cooked meats: a ridged Adana minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and bone-in LAMB CHOPS. Preserve their real textures; no pork, steak, ribs, sausage or invented meat. Include plain Turkish bread alongside, golden thick Belgian-style fries as a separate side, a separate fresh salad of lettuce/onion/tomato/cucumber/red cabbage, and separate white GARLIC sauce and red SAMBAL, with the sambal vessel visibly smaller than garlic. Never put the cold salad or sauce on the hot grill meats. The Greek salad contains feta, lettuce, onion, tomato, cucumber, white cabbage, red cabbage, sweetcorn, black olives, grated carrot, pickled gherkin and light dressing; no egg, nuts or croutons. Pistachio baklava is crisp golden layered filo with green pistachio filling and restrained honey-syrup gloss, no walnuts or cream. Falafel wraps contain crisp falafel and lettuce/onion/tomato/cucumber/red cabbage inside thin toasted plain wheat wrap, diagonally cut; no meat, cheese, hummus, tahini or sauce. Use only the foods selected in the scene description below.\n\nScene and composition: Warm kitchen pass: A welcoming real restaurant KITCHEN PASS with a brushed stainless-steel counter, softly blurred cream tile background and warm overhead task lighting mixed with soft side light. No people or hands. A platter of vegetarian FALAFEL WRAP halves is the sharp front-left hero, diagonal cut faces aimed toward camera so crisp falafel and the colourful five-component salad are clear. Behind it and to the RIGHT sits a ready-to-share mixed-grill platter with all five distinct meats, separate Turkish bread and golden fries, its separate salad and white garlic/little red sambal bowls arranged neatly alongside. A vivid Greek feta salad bowl sits at mid-left, slightly behind the wrap platter. Use three staggered heights/positions created by real servingware and perspective, with no towers, no identical rows and no food-balancing tricks. The scene conveys freshly prepared catering ready for pickup, clean but warm, small natural reflections on steel, shallow-to-moderate depth of field with every main dish recognisable. No baklava in this variant. A cinematic horizontal crop with visual flow from crisp vegetarian wraps in front toward the grill platter in back, credible portions and no extra food.\n\nNo text of any kind, logos, labels, menus, price cards, watermark, people or hands. No new dishes, pizza, rice, pasta, hummus, seafood, soup, drinks, fruit bowls, lemon wedges, decorative herbs or other unlisted edible garnish. No flames, smoke, steam effects or fake theatrical food. Natural appetizing cooked food texture, credible scale and real materials. Represent a generous spread without asserting a package, exact number of servings or menu quantity. Rich clear photographic detail. Absolutely LANDSCAPE16:9,1920x1080composition, not square or3:2.\n\nExplicit separation: the mixed-grill five-component cold side salad must be in its OWN separate small clear food container beside the grill, not loose on the hot platter. Keep the larger Greek feta salad bowl separate as well.",
+      "referenceImages": [
+        "../../schotels/1456-mino-mix-schotel.png",
+        "../../wraps-broodjes/1455-falafel.png",
+        "../../salads/1432-griekse-salade.png"
+      ],
+      "referenceImageSha256": {
+        "../../schotels/1456-mino-mix-schotel.png": "35a5fa2f734a01eb190b44bdee524ea674b534a29e63da85fdad9c159101d069",
+        "../../wraps-broodjes/1455-falafel.png": "b4d1895660a107a272203fbf072a2f31b2bfbb650259c74659345b4add2e674a",
+        "../../salads/1432-griekse-salade.png": "33a6796032b4b5e97da0aa56c52451ba81ff53f7148bf7b4d22f53924e3cbc32"
+      },
+      "sourceProductIds": [
+        1456,
+        1455,
+        1432
+      ],
+      "recipeFingerprints": {
+        "1456": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+        "1455": "1d1e0c94cc4b1ba840785013a09d3c98ec18e3f8001d8a3eae196ac6edcb4f51",
+        "1432": "6472cae50089acebc5aaae9ec173a174a645900f505d79d15294ee264af85fdf"
+      },
+      "requestedWidth": 1920,
+      "requestedHeight": 1080,
+      "requestedAspectRatio": "16:9",
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768331562167907,
+      "matches16By9WithinPixelRounding": true,
+      "sha256": "9eadec56b2e572a0ba54684d63fa4a6599f0cb2f5739dceb3f1d9f610052f9f2",
+      "fileSizeBytes": 2928778,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-562de8d2-a010-409d-a74f-b5721020c77c.png",
+      "byteIdenticalToGeneratedSource": true,
+      "generationMethod": "built-in image_gen",
+      "matches16By9WithinOnePixel": true,
+      "ratioRoundingErrorPixels": 0.5,
+      "visualInspection": "Distinct stainless-steel kitchen pass with warm task light and blurred kitchen background: vegetarian falafel wrap cut faces in foreground, all five mixed-grill meats with bread/fries, separate simple salad container and larger garlic/smaller sambal, Greek salad bowl. No dessert, extra dish, people/text/logos.",
+      "portionInterpretation": "Representative sharing/marketing composition only; no specific catering package, portion weight or serving count is asserted.",
+      "savedAtUtc": "2026-10-22T19:13:06.495899+00:00"
+    }
+  ]
+}

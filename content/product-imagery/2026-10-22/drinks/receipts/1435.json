@@ -1,0 +1,29 @@
+{
+  "productId": 1435,
+  "name": "Fanta Orange 330 ml",
+  "menuOrder": 102,
+  "file": "1435-fanta-orange-330-ml.png",
+  "recipeFingerprint": "801e45bc6ef2ef6528119a42d50971640c4f30b9d3191a32e4ce173157c2ff5f",
+  "sourceIdentityImage": "source-images/1435-fanta-orange-330-ml.png",
+  "sourceIdentitySha256": "7d85d42ee263db1e70c1cffcaa0919227bf65501b074ae84f8bad796d8497570",
+  "packagingIdentity": "Orange slim Fanta Orange 330 ml can with white FANTA on blue field, orange fruit illustration and source orange/New Taste label details.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: Fanta Orange 330 ml\nPackaging identity: Orange slim Fanta Orange 330 ml can with white FANTA on blue field, orange fruit illustration and source orange/New Taste label details.\nCurrent Dutch description, retained as source metadata: Klassieke Fanta met sinaasappelsmaak in een 330 ml blikje. Bruisend en verfrissend, ijskoud geserveerd.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "referenceImages": [
+    "source-images/1435-fanta-orange-330-ml.png",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "width": 1254,
+  "height": 1254,
+  "sha256": "85489dede026681e15b94c1a4c95ca66233353495faa50239683f7b95814da6d",
+  "fileSizeBytes": 1950906,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-78997520-25fc-4ccd-8b97-e48b1aa45ff8.png",
+  "byteIdenticalToGeneratedSource": true,
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/fanta-orange-330ml.png",
+  "referenceImageSha256": {
+    "source-images/1435-fanta-orange-330-ml.png": "7d85d42ee263db1e70c1cffcaa0919227bf65501b074ae84f8bad796d8497570",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  },
+  "generationMethod": "built-in image_gen",
+  "visualInspection": "Orange Fanta Orange slim can, blue/white logo and orange label artwork. Full unopened package and approved warm stone/ivory plate/light/framing checked. Brand/flavour/package identity is visually matched; small label text is not certified pixel-identical."
+}

@@ -1,0 +1,24 @@
+services:
+    php:
+        networks: !override
+            - backend
+            - egress
+    cron:
+        networks: !override
+            - backend
+            - egress
+    db:
+        networks: !override
+            - backend
+    redis:
+        networks: !override
+            - backend
+    web:
+        networks:
+            - default
+            - backend
+
+networks:
+    backend:
+        internal: true
+    egress:

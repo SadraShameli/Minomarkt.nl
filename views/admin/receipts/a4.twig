@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|e }}</title>
+    <link data-mino-receipt-styles rel="stylesheet" href="{{ stylesheetUrl|esc_url }}">
+    {% if autoPrint %}<script type="module" src="{{ scriptUrl|esc_url }}"></script>{% endif %}
+</head>
+<body class="mino-receipt" data-mino-receipt data-mino-receipt-autoprint="{{ autoPrint ? '1' : '0' }}" data-mino-receipt-layout="{{ layout|e('html_attr') }}">
+    <header class="mino-receipt__header">
+        <h1 class="mino-receipt__brand">{{ brand|e }}</h1>
+        <div class="mino-receipt__meta">
+            <p class="mino-receipt__label">{{ i18n.orderLabel|e }}</p>
+            <p class="mino-receipt__number">{{ (isTest ? 'TEST' : '#' ~ number)|e }}</p>
+            <p class="mino-receipt__created">{{ createdLabel|e }}</p>
+        </div>
+    </header>
+
+    {% if isTest %}
+        <p>{{ i18n.testBody|e }}</p>
+    {% else %}
+        <dl class="mino-receipt__details">
+            {% for row in rows %}
+                <dt class="mino-receipt__detail-label">{{ row.label|e }}</dt>
+                <dd class="mino-receipt__detail-value">{{ row.value|e }}</dd>
+            {% endfor %}
+        </dl>
+
+        <table class="mino-receipt__table">
+            <thead>
+                <tr>
+                    <th {{ cs('mino-receipt__cell', 'mino-receipt__cell--heading', 'mino-receipt__cell--quantity') }} scope="col">{{ i18n.qtyHeading|e }}</th>
+                    <th {{ cs('mino-receipt__cell', 'mino-receipt__cell--heading') }} scope="col">{{ i18n.itemHeading|e }}</th>
+                    <th {{ cs('mino-receipt__cell', 'mino-receipt__cell--heading', 'mino-receipt__cell--amount') }} scope="col">{{ i18n.amountHeading|e }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr class="mino-receipt__row">
+                        <td {{ cs('mino-receipt__cell', 'mino-receipt__cell--quantity') }}>{{ item.qty }}×</td>
+                        <td class="mino-receipt__cell">
+                            <span class="mino-receipt__item-name">{{ item.name|e }}</span>
+                            {% for meta in item.meta %}
+                                <div class="mino-receipt__item-meta">{{ meta.key|e }}: {{ meta.value|e }}</div>
+                            {% endfor %}
+                        </td>
+                        <td {{ cs('mino-receipt__cell', 'mino-receipt__cell--amount') }}>{{ item.amount|e }}</td>
+                    </tr>
+                {% endfor %}
+                {% for fee in fees %}
+                    <tr class="mino-receipt__row">
+                        <td class="mino-receipt__cell" colspan="2">{{ fee.label|e }}</td>
+                        <td {{ cs('mino-receipt__cell', 'mino-receipt__cell--amount') }}>{{ fee.amount|e }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="mino-receipt__totals">
+                <tr class="mino-receipt__row">
+                    <td {{ cs('mino-receipt__cell', 'mino-receipt__cell--total') }} colspan="2">{{ i18n.totalLabel|e }}</td>
+                    <td {{ cs('mino-receipt__cell', 'mino-receipt__cell--amount', 'mino-receipt__cell--total') }}>{{ total|e }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if note %}
+            <section class="mino-receipt__note">
+                <h2 class="mino-receipt__note-heading">{{ i18n.noteLabel|e }}</h2>
+                <p class="mino-receipt__note-content">{{ note|e }}</p>
+            </section>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

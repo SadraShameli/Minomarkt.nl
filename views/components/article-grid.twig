@@ -1,0 +1,7 @@
+<div {{ cs('row', 'row-gap-4') }}>
+    {% for card in cards %}
+        <div {{ cs('col-12', 'col-md-6', besideFilters|default(false) ? 'col-xl-4' : 'col-lg-4', 'd-flex') }}>
+            {{ include('components/cards/article-card.twig', {card: card}, with_context: false) }}
+        </div>
+    {% endfor %}
+</div>

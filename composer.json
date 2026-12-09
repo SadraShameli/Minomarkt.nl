@@ -1,0 +1,53 @@
+{
+    "name": "sadra/minomarkt",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Sadra",
+            "email": "sadra.shameli1@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.5",
+        "timber/timber": "*",
+        "stoutlogic/acf-builder": "*",
+        "setasign/fpdf": "^1.9"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "*",
+        "szepeviktor/phpstan-wordpress": "*",
+        "phpstan/extension-installer": "*",
+        "friendsofphp/php-cs-fixer": "*",
+        "vincentlanglet/twig-cs-fixer": "*",
+        "php-stubs/wordpress-stubs": "*",
+        "php-stubs/acf-pro-stubs": "*",
+        "php-stubs/wp-cli-stubs": "*"
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://wpackagist.org"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "scripts": {
+        "phpstan": "phpstan analyse --configuration=phpstan.neon --memory-limit 2G",
+        "php-cs-fixer": "php-cs-fixer fix --config=.php-cs-fixer.php",
+        "twig-cs-fixer": "twig-cs-fixer lint --fix .",
+        "format": "composer run php-cs-fixer && composer run twig-cs-fixer",
+        "lint": "composer run format && composer run phpstan"
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "optimize-autoloader": true,
+            "phpstan/extension-installer": true,
+            "sort-packages": true
+        }
+    }
+}

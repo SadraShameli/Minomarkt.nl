@@ -1,0 +1,394 @@
+[
+  {
+    "productId": 1450,
+    "name": "Kipdöner schotel",
+    "menuOrder": 69,
+    "outputFilename": "1450-kipdoner-schotel.png",
+    "recipeFingerprint": "8fe5b99216b59280c8387ec8d524ca187f0379afdf45812b27eb9ca0db5de2c7",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Golden-brown thin CHICKEN DONER shavings, chicken only.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "versions/1450-before-bread/1450-kipdoner-schotel.png"
+    ],
+    "prompt": "Edit this Minomarkt chicken-doner schotel photograph. Owner confirms EVERY schotel includes separate bread as well as salad,sauces and fries or rice. Add ONLY a modest portion of plain fresh TURKISH BREAD, two small pieces cut from a soft Turkish flat round loaf with pale interior and golden crust, in its own clearly separate space along the left/rear plate rim beside the chicken, never beneath the meat,fries,salad or sauce cups. Keep the bread unfilled and uncoated, no sesame,black sesame,garlic oil,cheese or garnish. Preserve the chicken doner,fries,separate salad tub,larger white garlic sauce cup,smaller red sambal cup and their proportions. Adjust only enough food spacing to fit the bread naturally and retain comfortable breathing room; preserve the same ivory plate,warm stone tabletop,camera,framing,lighting,colour and shadows. No foil tray,no new foods,text,utensils or props.1254square photorealistic photograph. Bread is a loose separate accompaniment, NOT a wrap,pizza,burger bun or bread under ingredients.",
+    "effectiveRecipeFingerprint": "3a9520b79712760256a6c5d73f7023bed6d90f5f0d8fa23e6b2616fe86ec6e99"
+  },
+  {
+    "productId": 1393,
+    "name": "Kalfsdöner schotel",
+    "menuOrder": 70,
+    "outputFilename": "1393-kalfsdoner-schotel.png",
+    "recipeFingerprint": "9cb27ac2c149059e322980a8d41cf261fef16336dfaec3248aac04d18cde2185",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Broad thin browned VEAL DONER shavings, veal only. Clearly different from pale chicken and narrow lamb-shoarma strips.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kalfsdöner schotel\nMain food: Broad thin browned VEAL DONER shavings, veal only. Clearly different from pale chicken and narrow lamb-shoarma strips.\nExact current description: Een complete maaltijd met malse kalfsdöner van de spit, geserveerd met rijst of friet, verse salade en saus naar keuze. Een echte klassieker.\nFresh ingredient terms: Kalfsdöner\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "3a6cfc7e3e615a0093ed3c826dde8c4a49eaca6db5fc4ed7e34e822b29c377af"
+  },
+  {
+    "productId": 1438,
+    "name": "Döner mix schotel",
+    "menuOrder": 71,
+    "outputFilename": "1438-doner-mix-schotel.png",
+    "recipeFingerprint": "05db9fcdccb195b8ba4c9c304f7987bfaf68ac58fb186761c9e1975df064e8ee",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "A readable mixed mound of both golden chicken doner and darker broad veal doner shavings, both visibly distinct.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Döner mix schotel\nMain food: A readable mixed mound of both golden chicken doner and darker broad veal doner shavings, both visibly distinct.\nExact current description: Royale mix-schotel met malse kalfsdöner en sappige kipdöner van de spit, geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kalfsdöner, Kipdöner\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "7e50ffeb93829d26ca95ce66d56447706c303df630d215bc116c7194c7f5f8c8"
+  },
+  {
+    "productId": 1415,
+    "name": "Lamsshoarma schotel",
+    "menuOrder": 72,
+    "outputFilename": "1415-lamsshoarma-schotel.png",
+    "recipeFingerprint": "57759093fb724b22bc20d339ed4ecf037ccd8dee68f8ccac0af774e2cde914ba",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Seasoned LAMB SHOARMA, narrow slender irregular strips, thin cross-sections, slightly elongated, browned edges. Not broad flat veal-doner shavings, not chunks.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Lamsshoarma schotel\nMain food: Seasoned LAMB SHOARMA, narrow slender irregular strips, thin cross-sections, slightly elongated, browned edges. Not broad flat veal-doner shavings, not chunks.\nExact current description: Een complete maaltijd: malse lamsshoarma van de spit, geserveerd met geurige rijst (of friet), verse salade en saus naar keuze. Vol van smaak en sfeer.\nFresh ingredient terms: Lamsshoarma\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "3a7281f7ee396baa0e499a42a2560ced8732b3cab92483fd61f94ae26d9c77cc"
+  },
+  {
+    "productId": 1456,
+    "name": "Mino mix schotel",
+    "menuOrder": 73,
+    "outputFilename": "1456-mino-mix-schotel.png",
+    "recipeFingerprint": "20e976a13713054153edd8557a08ed6252a65b32caeffe950f4e9694cb034f16",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "MIXED GRILL containing ALL FIVE named meats visibly in distinct adjacent small sections: one grilled ridged spicy ADANA minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and two small bone-in LAMB CHOPS. No pork, beef steak, ribs, sausage or unlisted vegetables.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Mino mix schotel\nMain food: MIXED GRILL containing ALL FIVE named meats visibly in distinct adjacent small sections: one grilled ridged spicy ADANA minced-kebab log, broad browned VEAL DONER shavings, golden CHICKEN DONER shavings, grilled CHICKEN SHISH chunks and two small bone-in LAMB CHOPS. No pork, beef steak, ribs, sausage or unlisted vegetables.\nExact current description: Onze rijkste schotel met Adana kebab, kalfsdöner, kipdöner, kipsis en lamskoteletten. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Adana kebab, Kalfsdöner, Kipdöner, Kipsis, Lamskoteletten\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "11294978bdb8767a6a7c9c808e483e77c6b23b8f719efc4014a1db83d664d890"
+  },
+  {
+    "productId": 1464,
+    "name": "Kipsis schotel",
+    "menuOrder": 74,
+    "outputFilename": "1464-kipsis-schotel.png",
+    "recipeFingerprint": "4f95410e4eefac0ef12b6c6fc0f50ff901ac68f8774abd02f1885da8c4add5c5",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Grilled CHICKEN SHISH: succulent chicken cubes with browned grill marks, arranged as three short chicken-only skewers. No bell pepper, onion or other vegetables between chunks. No peanut sauce or minced kebab.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kipsis schotel\nMain food: Grilled CHICKEN SHISH: succulent chicken cubes with browned grill marks, arranged as three short chicken-only skewers. No bell pepper, onion or other vegetables between chunks. No peanut sauce or minced kebab.\nExact current description: Sappige gegrilde kipsis van de grill, geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kipsis\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "b30e0b9790602197bb8b6f215290a960a2c4e711ab0e84b7d10385cc3d9f033e"
+  },
+  {
+    "productId": 1458,
+    "name": "Kipsaté schotel",
+    "menuOrder": 75,
+    "outputFilename": "1458-kipsate-schotel.png",
+    "recipeFingerprint": "de6e5a8d55403ba3d9fba287e000193186a77eeed5360d663ed65cefc544e8e6",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Grilled CHICKEN SATAY skewers generously coated with thick warm golden-brown PEANUT SATAY SAUCE, as explicitly listed. Three short chicken-only skewers. No onion, pepper chunks, garnish or other vegetables on skewers. The satay sauce belongs on this meat; keep separate garlic/sambal cups as before.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kipsaté schotel\nMain food: Grilled CHICKEN SATAY skewers generously coated with thick warm golden-brown PEANUT SATAY SAUCE, as explicitly listed. Three short chicken-only skewers. No onion, pepper chunks, garnish or other vegetables on skewers. The satay sauce belongs on this meat; keep separate garlic/sambal cups as before.\nExact current description: Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kipsaté\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "defbb2fdd595ec091801ac36c013fcc369637cb21106242f9d5635ff63e77db8"
+  },
+  {
+    "productId": 1462,
+    "name": "Adana kebab schotel",
+    "menuOrder": 76,
+    "outputFilename": "1462-adana-kebab-schotel.png",
+    "recipeFingerprint": "d79ce12855d1252f09aa1f72aa181cee7c6bc82b54ad4878553a6bd5c98ef77d",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Grilled spicy ADANA KEBAB, two elongated ridged minced-kebab logs with browned charred patches. No lamb chops, chicken, doner, vegetables on skewers or invented ingredient garnish. Exact meat blend unspecified, do not claim a blend.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Adana kebab schotel\nMain food: Grilled spicy ADANA KEBAB, two elongated ridged minced-kebab logs with browned charred patches. No lamb chops, chicken, doner, vegetables on skewers or invented ingredient garnish. Exact meat blend unspecified, do not claim a blend.\nExact current description: Stevige schotel met malse, kruidige Adana kebab van de grill. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Adana kebab\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "056c1abe71c71881be5e8ed2e95c89e02fad185d885b51c56d43b9ec2f988370"
+  },
+  {
+    "productId": 1467,
+    "name": "Lamskoteletten schotel",
+    "menuOrder": 77,
+    "outputFilename": "1467-lamskotelet-schotel.png",
+    "recipeFingerprint": "396911a7dc2d07ba25833aaaf336e920ebacc17aee11b14cd14be544e53619f6",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Grilled BONE-IN LAMB CHOPS with browned seared surfaces and clearly recognizable curved rib bones, arranged naturally as a representative serving. No beef steak or spare ribs.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Lamskoteletten schotel\nMain food: Grilled BONE-IN LAMB CHOPS with browned seared surfaces and clearly recognizable curved rib bones, arranged naturally as a representative serving. No beef steak or spare ribs.\nExact current description: Malse lamskoteletten van de grill, geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Lamskoteletten\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "45e1e7e156f39a07b555c0f016156af34757cbdd3205ed8ce5a4222689e82136"
+  },
+  {
+    "productId": 1449,
+    "name": "Kalfsspareribs schotel (500 g)",
+    "menuOrder": 78,
+    "outputFilename": "1449-kalfsspareribs-schotel-500-g.png",
+    "recipeFingerprint": "4ab950cbce84f963160d9d97cae67670bfaeb28686587182d7b95993d3917efe",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": "Barbecue",
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "A modest representative approximately500g portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, with shiny dark BARBECUE GLAZE, the actual default option. No pork or giant beef tomahawk. Preserve fries,salad and separate sauce cups.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kalfsspareribs schotel (500 g)\nMain food: A modest representative approximately500g portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, with shiny dark BARBECUE GLAZE, the actual default option. No pork or giant beef tomahawk. Preserve fries,salad and separate sauce cups.\nExact current description: Malse kalfsspareribs (500 g) naar keuze geglazuurd: barbecue, naturel, zoet of zoet & pittig. Geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kalfsspareribs\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "657841d1d990fecadbd4b0bb2917c8c8539b7a0ba49873f00fb00d333ce70006"
+  },
+  {
+    "productId": 1447,
+    "name": "Kalfsspareribs (per kilo)",
+    "menuOrder": 79,
+    "outputFilename": "1447-kalfsspareribs-per-kilo.png",
+    "recipeFingerprint": "dd338a9abb7d5ffaf736c05fe78cdcc59ce861c3c58b016c452c7906ec4f4b8c",
+    "selectedOption": {
+      "side": "none",
+      "sauce": "none",
+      "salad": false,
+      "glaze": "Barbecue",
+      "paidExtras": []
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "None: explicit meat-only per-kilo product, no side options.",
+      "salad": "None: per-kilo ribs explicitly meat only.",
+      "sauce": "None: barbecue glaze only, no separate sauce options.",
+      "mainPreparation": "A larger representative approximately1kg portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, in two substantial sections, shiny dark BARBECUE GLAZE, actual default. MEAT ONLY on ivory plate. REMOVE ALL FRIES, SALAD CONTAINER, GARLIC CUP AND SAMBAL CUP. No sides,rice,bread,vegetables,garnish or sauce cups. Compared with500g meal show substantially more rib meat.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,bread,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kalfsspareribs (per kilo)\nMain food: A larger representative approximately1kg portion of VEAL SPARE RIBS, tender browned meat attached to several clearly recognizable rib bones, in two substantial sections, shiny dark BARBECUE GLAZE, actual default. MEAT ONLY on ivory plate. REMOVE ALL FRIES, BREAD, SALAD CONTAINER, GARLIC CUP AND SAMBAL CUP. No sides,rice,bread,vegetables,garnish or sauce cups. Compared with500g meal show substantially more rib meat.\nExact current description: Malse kalfsspareribs per kilo (1 kg), naar keuze geglazuurd: barbecue, naturel, zoet of zoet & pittig. Alleen vlees, zonder bijgerechten.\nFresh ingredient terms: Kalfsspareribs",
+    "effectiveRecipeFingerprint": "9148e8ae6c51fe04a59f36bb0021f7dccb660b6fc2cd4f51049430d510496185"
+  },
+  {
+    "productId": 1701,
+    "name": "Kipfilet schotel",
+    "menuOrder": 80,
+    "outputFilename": "1701-kipfilet-schotel.png",
+    "recipeFingerprint": "44cd34422aa7724eed8b6f30a0a552fb45bb4d56fdb486c8671832aca4a28ee6",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Simply GRILLED CHICKEN BREAST fillet, golden browned grill-marked tender boneless breast, a representative breast serving. No breading, melted cheese, vegetables,whole chicken leg or optional extras. Keep fries, separate bread, salad and both sauces per owner.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kipfilet schotel\nMain food: Simply GRILLED CHICKEN BREAST fillet, golden browned grill-marked tender boneless breast, a representative breast serving. No breading, melted cheese, vegetables,whole chicken leg or optional extras. KEEP FRIES, loose separate bread, salad container and both sauce cups, as confirmed by the owner.\nExact current description: Kipfilet schotel met patat of rijst en saus naar keuze.\nFresh ingredient terms: \nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "83f285d95ccc43383cc58f3ffc4a549b49f7a53c7ae6ff981162c764f7230dd8"
+  },
+  {
+    "productId": 1700,
+    "name": "Kippenbout schotel",
+    "menuOrder": 81,
+    "outputFilename": "1700-kippenbout-schotel.png",
+    "recipeFingerprint": "678a36063cee8663700d240bc5633634b5ddbbe468dc37c6ada8ae4f30d4e57c",
+    "selectedOption": {
+      "side": "Rijst",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Owner-selected saffron rice presentation, using available Rijst option; not a default claim. Rice option is currently+1euro.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "One golden-brown cooked CHICKEN LEG QUARTER, thigh and drumstick joined, with realistic roasted skin. Not breast, wings, fried nuggets or separate drumstick-only. Keep fries, separate bread, salad and both sauces per owner.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel.",
+      "ownerRicePreparation": "Saffron rice explicitly requested for Kippenbout schotel; no fries in final image."
+    },
+    "referenceImages": [
+      "versions/1700-before-saffron-rice/1700-kippenbout-schotel.png"
+    ],
+    "prompt": "Use case: precise-object-edit. In this Minomarkt Kippenbout schotel photograph, replace ONLY ALL golden fries on the right with a generous natural mound of fluffy separate long-grain SAFFRON RICE: predominantly pale ivory grains with warm golden saffron-infused grains interspersed,delicate natural saffron colour,not bright artificial orange. Rice served directly on the same plate in the exact former fries footprint. No fries may remain. No raisins,berries,peas,carrots,herbs,butter pat,lemon or extra garnish. Preserve the single joined chicken thigh/drumstick leg quarter,loose two pieces of Turkish bread,separate salad tub,larger garlic sauce cup,smaller red sambal cup,ivory plate,warm stone background,camera,framing,lighting,colour and all shadows except food-contact shadows of new rice. Photorealistic1254square. Owner explicitly requested saffron rice for this product; no other recipe changes.",
+    "effectiveRecipeFingerprint": "dee3a028eb7cb13b89585d6dd1d6e786da05b4a2d6b416b87b3f31e1bd5503e0"
+  },
+  {
+    "productId": 1407,
+    "name": "Falafel schotel",
+    "menuOrder": 82,
+    "outputFilename": "1407-falafel-schotel.png",
+    "recipeFingerprint": "850bb561063c4da78f1f2737ecdd7270720035f467329fa7985f8876ab48304c",
+    "selectedOption": {
+      "side": "Patat",
+      "sauce": "Knoflooksaus en sambal",
+      "salad": true,
+      "glaze": null,
+      "paidExtras": [],
+      "bread": "Separate plain Turkish bread"
+    },
+    "recipeInterpretation": {
+      "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+      "side": "Patat available at zero surcharge; no default claimed.",
+      "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+      "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+      "mainPreparation": "Golden crisp fried FALAFEL balls with rough chickpea texture and subtle green herb interior visible in one broken piece. Vegetarian, no meat,cheese,hummus or unlisted garnish. Representative serving, no exact item count promised.",
+      "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+    },
+    "referenceImages": [
+      "references/1450-kipdoner-schotel-master.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Falafel schotel\nMain food: Golden crisp fried FALAFEL balls with rough chickpea texture and subtle green herb interior visible in one broken piece. Vegetarian, no meat,cheese,hummus or unlisted garnish. Representative serving, no exact item count promised.\nExact current description: Krokant gefrituurde falafel geserveerd met rijst of friet, verse salade en saus naar keuze. Onze vegetarische topper, vol van smaak.\nFresh ingredient terms: Falafel\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+    "effectiveRecipeFingerprint": "cefe384d32a2f0ac4732ba62f134d62e835a11be3359a2c8b98d6a5c6a91f7bd"
+  }
+]

@@ -1,0 +1,115 @@
+<div class="row justify-content-center">
+    <div class="mino-auth col-12">
+        <h1>{{ __('Mijn account', 'minomarkt') }}</h1>
+        {% if loginNotices %}<div class="mino-auth__notices">{{ loginNotices|raw }}</div>{% endif %}
+        <div class="row g-4 mt-0 align-items-start">
+            <div class="col-12 col-md-6">
+                <section class="mino-auth__panel mino-auth__passwordless">
+                    <header class="mino-auth__panel-head">
+                        <h2 class="mino-auth__title">{{ __('Inloggen', 'minomarkt') }}</h2>
+                        <p class="mino-auth__sub">{{ socialLoginButtons ? __('Log eenvoudig in met Google of ontvang een inloglink per e-mail.', 'minomarkt') : __('Ontvang een inloglink per e-mail en log in zonder wachtwoord.', 'minomarkt') }}</p>
+                    </header>
+                    {% if socialLoginButtons %}
+                        {{ socialLoginButtons|raw }}
+                        <p class="mino-auth__separator">{{ __('of via e-mail', 'minomarkt') }}</p>
+                    {% endif %}
+                    {{ include('components/magic-link-request.twig', magicLinkForm|merge({
+                        modifier: 'mino-magic-link--standalone',
+                        submitLabel: __('Stuur mij een inloglink', 'minomarkt'),
+                    }), false) }}
+                </section>
+                <div class="mino-auth__alternatives mino-accordion">
+                    <div class="accordion" id="mino-auth-password">
+                        {% embed 'components/accordion-item.twig' with {
+                            accordionId: 'mino-auth-password',
+                            itemId: 'mino-auth-login',
+                            title: __('Liever inloggen met een wachtwoord?', 'minomarkt'),
+                            expanded: loginExpanded,
+                        } %}
+                            {% block body %}
+                                <form method="post" class="mino-auth-form" data-mino-auth-form="login">
+                                    {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
+                                    {% if returnTo %}
+                                        <input type="hidden" name="{{ returnField|e('html_attr') }}" value="{{ returnTo|e('html_attr') }}">
+                                    {% endif %}
+
+                                    <label class="mino-auth-form__field">
+                                        <span class="mino-auth-form__label">{{ __('Gebruikersnaam of e-mailadres', 'minomarkt') }}</span>
+                                        <input type="text" name="username" autocomplete="username" required class="mino-auth-form__input">
+                                    </label>
+
+                                    <label class="mino-auth-form__field">
+                                        <span class="mino-auth-form__label">{{ __('Wachtwoord', 'minomarkt') }}</span>
+                                        <input type="password" name="password" autocomplete="current-password" required class="mino-auth-form__input">
+                                    </label>
+
+                                    {{ include('components/checkbox.twig', {
+                                        class: 'mino-auth-form__remember',
+                                        name: 'rememberme',
+                                        value: 'forever',
+                                        label: __('Ingelogd blijven', 'minomarkt'),
+                                    }, false) }}
+
+                                    <div class="mino-auth-form__actions">
+                                        <button type="submit" name="login" value="{{ __('Inloggen', 'minomarkt') }}" class="btn btn--primary mino-auth-form__submit">
+                                            {{ __('Inloggen', 'minomarkt') }}
+                                        </button>
+
+                                        <a class="mino-auth-form__forgot" href="{{ lostPasswordUrl }}">
+                                            {{ __('Wachtwoord vergeten?', 'minomarkt') }}
+                                        </a>
+                                    </div>
+                                </form>
+
+                                {% if afterLoginForm %}{{ afterLoginForm|raw }}{% endif %}
+                            {% endblock %}
+                        {% endembed %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <section class="mino-auth__panel mino-auth__panel--register">
+                    <header class="mino-auth__panel-head">
+                        <h2 class="mino-auth__title">{{ __('Account aanmaken', 'minomarkt') }}</h2>
+                    </header>
+                    <form method="post" class="mino-auth-form" data-mino-auth-form="register">
+                        {{ fn('wp_nonce_field', 'woocommerce-register', 'woocommerce-register-nonce', true, false)|raw }}
+                        {% if returnTo %}
+                            <input type="hidden" name="{{ returnField|e('html_attr') }}" value="{{ returnTo|e('html_attr') }}">
+                        {% endif %}
+
+                        <label class="mino-auth-form__field">
+                            <span class="mino-auth-form__label">{{ __('E-mailadres', 'minomarkt') }}</span>
+                            <input type="email" name="email" autocomplete="email" required class="mino-auth-form__input">
+                        </label>
+
+                        <label class="mino-auth-form__field">
+                            <span class="mino-auth-form__label">{{ __('Wachtwoord', 'minomarkt') }}</span>
+                            <input type="password" name="password" autocomplete="new-password" required minlength="8" class="mino-auth-form__input" data-mino-pwd>
+                        </label>
+
+                        <label class="mino-auth-form__field">
+                            <span class="mino-auth-form__label">{{ __('Wachtwoord herhalen', 'minomarkt') }}</span>
+                            <input type="password" name="confirm_password" autocomplete="new-password" required minlength="8" class="mino-auth-form__input" data-mino-pwd-confirm aria-describedby="mino-register-pwd-error">
+                            <span class="mino-auth-form__error" id="mino-register-pwd-error" role="alert" data-mino-pwd-error hidden>
+                                {{ __('Wachtwoorden komen niet overeen.', 'minomarkt') }}
+                            </span>
+                        </label>
+
+                        <button type="submit" name="register" value="{{ __('Account aanmaken', 'minomarkt') }}" class="btn btn--primary mino-auth-form__submit">
+                            {{ __('Account aanmaken', 'minomarkt') }}
+                        </button>
+
+                        <p class="mino-auth-form__terms">
+                            {{ __('Door een account aan te maken ga je akkoord met onze', 'minomarkt') }}
+                            <a href="{{ fn('get_privacy_policy_url') }}" target="_blank" rel="noopener">
+                                {{ __('privacyverklaring', 'minomarkt') }}
+                                <span class="visually-hidden">({{ __('opent in een nieuw tabblad', 'minomarkt') }})</span>
+                            </a>.
+                        </p>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

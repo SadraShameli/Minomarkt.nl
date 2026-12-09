@@ -1,0 +1,91 @@
+{% set p = pay.payment %}
+
+<form id="order_review" method="post" class="mino-order-pay">
+    <input type="hidden" name="woocommerce_pay" value="1">
+
+    <div class="mino-order-pay__aside">
+        {% if pay.order.pickupSlot %}
+            <div class="mino-order-pay__slot">
+                <span class="mino-order-pay__slot-icon" aria-hidden="true">{{ fetch_svg('clock')|raw }}</span>
+                <span class="mino-order-pay__slot-body">
+                    <span class="mino-order-pay__slot-label">{{ __('Afhaalmoment', 'minomarkt') }}</span>
+                    <strong class="mino-order-pay__slot-value">{{ pay.order.pickupSlot }}</strong>
+                </span>
+            </div>
+        {% endif %}
+
+        {{ include('components/order-summary.twig', {order: pay.order, title: __('Jouw bestelling', 'minomarkt')}) }}
+    </div>
+
+    <div class="mino-order-pay__main">
+        {% if pay.canPay %}
+            <h2 class="mino-order-pay__heading">{{ __('Betaalmethode', 'minomarkt') }}</h2>
+
+            <div id="payment" class="mino-payment">
+                {% if p.needsPayment %}
+                    {% if p.gateways %}
+                        <ul class="mino-payment__methods list-unstyled">
+                            {% for gateway in p.gateways %}
+                                <li class="mino-payment__method" data-payment-method="{{ gateway.id|e('html_attr') }}">
+                                    <input id="payment_method_{{ gateway.id|e('html_attr') }}" class="mino-payment__method-input" type="radio" name="payment_method" value="{{ gateway.id|e('html_attr') }}" {% if gateway.chosen %} checked {% endif %} data-order_button_text="{{ gateway.orderButtonText|e('html_attr') }}"/>
+                                    <label class="mino-payment__method-label" for="payment_method_{{ gateway.id|e('html_attr') }}">
+                                        <span class="mino-payment__method-radio" aria-hidden="true"></span>
+                                        <span class="mino-payment__method-title">{{ gateway.title|raw }}</span>
+                                        {% if gateway.iconHtml %}
+                                            <span class="mino-payment__method-icon">{{ gateway.iconHtml|raw }}</span>
+                                        {% endif %}
+                                    </label>
+                                    {% if gateway.hasFields %}
+                                        <div class="mino-payment__method-box">
+                                            {{ gateway.fieldsHtml|raw }}
+                                        </div>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        {{ include('woocommerce/notices/notice.twig', {
+                            type: 'info',
+                            iconName: 'info',
+                            messages: [p.emptyMessage],
+                        }) }}
+                    {% endif %}
+                {% endif %}
+
+                <div class="mino-payment__footer">
+                    {{ p.beforeSubmitHtml|raw }}
+
+                    <button type="submit" class="btn btn--primary mino-payment__submit" id="place_order" value="{{ p.orderButtonText|e('html_attr') }}" data-value="{{ p.orderButtonText|e('html_attr') }}">
+                        {{ p.orderButtonText }}
+                    </button>
+
+                    <p class="mino-payment__terms-text">
+                        {{ __('Door te betalen ga je akkoord met onze', 'minomarkt') }}
+                        <a href="{{ fn('get_privacy_policy_url')|esc_url }}" target="_blank" rel="noopener">{{ __('privacybeleid', 'minomarkt') }}</a>.
+                    </p>
+
+                    {{ p.afterSubmitHtml|raw }}
+
+                    {{ p.nonceField|raw }}
+                </div>
+            </div>
+        {% else %}
+            <div class="mino-order-pay__expired">
+                {{ include('woocommerce/notices/notice.twig', {
+                    type: 'info',
+                    iconName: 'info',
+                    messages: [__('Het afhaalmoment van deze bestelling is niet meer beschikbaar. Zet dezelfde bestelling opnieuw in je winkelmandje en kies een nieuw moment.', 'minomarkt')],
+                }) }}
+
+                {{ include('components/button.twig', {
+                    tag: 'a',
+                    title: __('Opnieuw bestellen', 'minomarkt'),
+                    url: pay.reorderUrl|esc_url,
+                    type: 'primary',
+                    iconAfter: 'arrow-right',
+                    animate: true,
+                }) }}
+            </div>
+        {% endif %}
+    </div>
+</form>

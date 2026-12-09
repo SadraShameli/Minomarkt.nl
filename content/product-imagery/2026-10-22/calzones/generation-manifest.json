@@ -1,0 +1,139 @@
+{
+  "generatedAtUtc": "2026-10-22T16:13:05.551364+00:00",
+  "generationMethod": "built-in image_gen with three agents and parent",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T15:47:46+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "newImageCount": 4,
+  "revisionImageCount": 4,
+  "userImageToppingOverride": [
+    "Wit sesamzaad",
+    "Zwart sesamzaad",
+    "Peterselie"
+  ],
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1592,
+      "name": "Calzone King Döner Kebab",
+      "file": "1592-calzone-king-doner-kebab.png",
+      "recipeFingerprint": "3e965941660acb059268b94fce0351b6ba3f305c744e29dd75808c161358a6cc",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c4d6d563556fd1f13c1ce7c9bf50fd66f96ca39ae48b845c3e873f728171b041",
+      "fileSizeBytes": 2517932,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c7e51967-1297-4d33-b228-170e5aa1167e.png",
+      "byteIdenticalToGeneratedSource": true,
+      "revision": 2,
+      "userImageToppingOverride": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Peterselie"
+      ],
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1592-calzone-king-doner-kebab-v1-before-sesame-parsley.png",
+          "sha256": "98380bd2d93855a36919b7e326c7a8611304db7e02a9cebba4624b09bcffeab0"
+        }
+      ],
+      "menuOrder": 40,
+      "parentVisualInspection": "Visible white sesame, black sesame and parsley on crust; recipe-specific filling, cut end and approved photographic setup preserved."
+    },
+    {
+      "productId": 1593,
+      "name": "Calzone Full of Chicken",
+      "file": "1593-calzone-full-of-chicken.png",
+      "recipeFingerprint": "5ac713e2799a564a5827756599bad026b7916f76ea70cc9e571175b860926346",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "21cdf34f11e14bb9e5a9248639a26ee5800976cc92063070de953725f0d6ee1d",
+      "fileSizeBytes": 2440490,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-40a40658-e370-4537-b8b1-2ec59b9d47b8.png",
+      "byteIdenticalToGeneratedSource": true,
+      "revision": 2,
+      "userImageToppingOverride": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Peterselie"
+      ],
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1593-calzone-full-of-chicken-v1-before-sesame-parsley.png",
+          "sha256": "3151e493a535bf72081b250143a244345f439c74b92e2280d78bad6b578a96d3",
+          "fileSizeBytes": 2501447,
+          "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-addd1f30-d100-48ce-b39d-31203a0c92e2.png",
+          "byteIdenticalToPreviousCanonical": true
+        }
+      ],
+      "revisedAtUtc": "2026-10-22T16:00:41.969807+00:00",
+      "visualInspection": "White sesame seeds, black sesame seeds and modest chopped green parsley visibly added on the upper crust only. Original filling, cut-end positioning, golden crust, plate, background, lighting and framing retained.",
+      "menuOrder": 41,
+      "parentVisualInspection": "Visible white sesame, black sesame and parsley on crust; recipe-specific filling, cut end and approved photographic setup preserved."
+    },
+    {
+      "productId": 1591,
+      "name": "Calzone Full of Beef",
+      "file": "1591-calzone-full-of-beef.png",
+      "recipeFingerprint": "f3af36cc7182dfc526c8b53d2720d6e3670522e4d909e5c78af99ebef0f643c7",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "8e520837227736909cd82c11d2140e0358656f8cd3959852517a293ee35a0a44",
+      "fileSizeBytes": 2532094,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-d35304e3-6baf-4840-b87e-9bbea4459ae4.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "White sesame seeds, black sesame seeds and modest chopped green parsley visibly added on the upper crust only. Original filling, cut-end positioning, golden crust, plate, background, lighting and framing retained.",
+      "revision": 2,
+      "userImageToppingOverride": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Peterselie"
+      ],
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1591-calzone-full-of-beef-v1-before-sesame-parsley.png",
+          "sha256": "3930b2e2099c318745c4b83c4d4f3e799d1b3b5a491a1d6467880be158c1b88d",
+          "fileSizeBytes": 2618194,
+          "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-9429f6be-58fa-4dee-8be3-5ed3a44cbdff.png",
+          "byteIdenticalToPreviousCanonical": true
+        }
+      ],
+      "revisedAtUtc": "2026-10-22T16:00:41.952712+00:00",
+      "menuOrder": 42,
+      "parentVisualInspection": "Visible white sesame, black sesame and parsley on crust; recipe-specific filling, cut end and approved photographic setup preserved.",
+      "userPreparationInterpretation": "Pulled/shredded rosbief follows the user-clarified beef preparation; production snapshot is unchanged."
+    },
+    {
+      "productId": 1590,
+      "name": "Calzone Mix Special",
+      "file": "1590-calzone-mix-special.png",
+      "recipeFingerprint": "eae994dc040d4025336d96e6c8d945fd2170cf56af2d44ddc7383a9cc233f520",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c6777d50cce63f3711d30b6b469b545e54c36307d5bc6c70b34440ba89edb9fd",
+      "fileSizeBytes": 2447266,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-36ad7051-de7f-42ae-8221-d745c9d9be23.png",
+      "byteIdenticalToGeneratedSource": true,
+      "revision": 2,
+      "userImageToppingOverride": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Peterselie"
+      ],
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1590-calzone-mix-special-v1-before-sesame-parsley.png",
+          "sha256": "c887d25969d88434915262cdef7eea82c8abcafc142a1e3ed5e3698f1d8e94ac"
+        }
+      ],
+      "menuOrder": 43,
+      "parentVisualInspection": "Visible white sesame, black sesame and parsley on crust; recipe-specific filling, cut end and approved photographic setup preserved.",
+      "userPreparationInterpretation": "Pulled/shredded rosbief follows the user-clarified beef preparation; production snapshot is unchanged."
+    }
+  ]
+}

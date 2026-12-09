@@ -1,0 +1,641 @@
+import type { LiteClient } from 'algoliasearch/lite';
+
+import { AlgoliaInsights, on, LOADING_CLASS } from '~/scripts/utils';
+
+enum SearchSuggestionsSelector {
+    Field = '[data-mino-search-suggestions]',
+    Input = '[data-mino-search-field-input]',
+    Panel = '[data-mino-search-suggestions-panel]',
+    List = '[data-mino-search-suggestions-list]',
+    GroupTemplate = '[data-mino-search-suggestions-group]',
+    GroupTitle = '[data-mino-search-suggestions-group-title]',
+    ItemTemplate = '[data-mino-search-suggestions-item]',
+    Option = '[data-mino-search-suggestions-option]',
+    PrefetchTrigger = '[data-mino-search-prefetch]',
+    Media = '[data-mino-search-suggestions-media]',
+    Image = '[data-mino-search-suggestions-image]',
+    Title = '[data-mino-search-suggestions-title]',
+    Excerpt = '[data-mino-search-suggestions-excerpt]',
+    EmptyTemplate = '[data-mino-search-suggestions-empty]',
+    AllTemplate = '[data-mino-search-suggestions-all]',
+}
+
+enum SearchSuggestionsKey {
+    ArrowDown = 'ArrowDown',
+    ArrowUp = 'ArrowUp',
+    Enter = 'Enter',
+    Escape = 'Escape',
+}
+
+const ACTIVE_CLASS = 'is-active';
+const DEBOUNCE_MS = 200;
+const LOADING_DELAY_MS = 150;
+const HITS_PER_PAGE = 8;
+const MOBILE_QUERY = '(max-width: 767.98px)';
+const PRODUCTS_GROUP = 'products';
+const HIGHLIGHT_TAG = 'EM';
+const MATCH_CLASS = 'mino-search-suggestions__match';
+const RETRIEVED_ATTRIBUTES = [
+    'title',
+    'group',
+    'groupTitle',
+    'excerpt',
+    'url',
+    'image',
+];
+
+interface SuggestionsConfig {
+    appId: string;
+    apiKey: string;
+    indexName: string;
+}
+
+interface SuggestionHit {
+    objectId: string;
+    title: string;
+    highlightedTitle: string | null;
+    group: string;
+    groupTitle: string;
+    excerpt: string;
+    url: string;
+    image: string | null;
+    position: number;
+}
+
+interface SuggestionResult {
+    hits: SuggestionHit[];
+    queryId: string | null;
+}
+
+const clients = new Map<string, Promise<LiteClient>>();
+const fieldsByInputId = new Map<string, SearchSuggestions>();
+const insights = new Map<string, AlgoliaInsights>();
+
+function clientFor(config: SuggestionsConfig): Promise<LiteClient> {
+    const key = `${config.appId}:${config.apiKey}`;
+    const existing = clients.get(key);
+    if (existing) {
+        return existing;
+    }
+
+    const created = import('algoliasearch/lite').then(({ liteClient }) =>
+        liteClient(config.appId, config.apiKey),
+    );
+    clients.set(key, created);
+
+    return created;
+}
+
+function insightsFor(config: SuggestionsConfig): AlgoliaInsights {
+    const key = `${config.appId}:${config.apiKey}`;
+    const existing = insights.get(key);
+    if (existing) {
+        return existing;
+    }
+
+    const created = new AlgoliaInsights(config.appId, config.apiKey);
+    insights.set(key, created);
+
+    return created;
+}
+
+function stringField(record: object, key: string): string | null {
+    const value: unknown = Reflect.get(record, key);
+
+    return typeof value === 'string' ? value : null;
+}
+
+function highlightedTitle(record: object): string | null {
+    const highlight: unknown = Reflect.get(record, '_highlightResult');
+    if (typeof highlight !== 'object' || highlight === null) {
+        return null;
+    }
+
+    const title: unknown = Reflect.get(highlight, 'title');
+
+    return typeof title === 'object' && title !== null
+        ? stringField(title, 'value')
+        : null;
+}
+
+function toHit(raw: unknown, index: number): SuggestionHit | null {
+    if (typeof raw !== 'object' || raw === null) {
+        return null;
+    }
+
+    const objectId = stringField(raw, 'objectID');
+    const title = stringField(raw, 'title');
+    const url = stringField(raw, 'url');
+    if (objectId === null || title === null || url === null) {
+        return null;
+    }
+
+    return {
+        objectId,
+        title,
+        highlightedTitle: highlightedTitle(raw),
+        group: stringField(raw, 'group') ?? '',
+        groupTitle: stringField(raw, 'groupTitle') ?? '',
+        excerpt: stringField(raw, 'excerpt') ?? '',
+        url,
+        image: stringField(raw, 'image'),
+        position: index + 1,
+    };
+}
+
+function appendHighlighted(container: HTMLElement, highlighted: string): void {
+    const parsed = new DOMParser().parseFromString(highlighted, 'text/html');
+
+    for (const node of Array.from(parsed.body.childNodes)) {
+        if (node instanceof Element && node.tagName === HIGHLIGHT_TAG) {
+            const mark = document.createElement('mark');
+            mark.className = MATCH_CLASS;
+            mark.textContent = node.textContent;
+            container.append(mark);
+        } else {
+            container.append(document.createTextNode(node.textContent ?? ''));
+        }
+    }
+}
+
+export class SearchSuggestions {
+    private debounceTimer: number | undefined;
+
+    private loadingTimer: number | undefined;
+
+    private latestRequest = 0;
+
+    private activeIndex = -1;
+
+    private queryId: string | null = null;
+
+    private prefetched = false;
+
+    private readonly contained: boolean;
+
+    public constructor(
+        private readonly field: HTMLElement,
+        private readonly input: HTMLInputElement,
+        private readonly panel: HTMLElement,
+        private readonly list: HTMLElement,
+        private readonly config: SuggestionsConfig,
+    ) {
+        this.contained =
+            field.dataset.minoSearchSuggestionsContained !== undefined;
+        field.addEventListener('pointerenter', () => {
+            this.prefetch();
+        });
+        on('mino:search:opening', ({ panel, waitFor }) => {
+            if (panel.contains(this.field)) {
+                waitFor(this.preload());
+            }
+        });
+        input.addEventListener('focus', () => {
+            if (this.panel.hidden) {
+                void this.fetch(this.input.value);
+            }
+            this.revealField();
+        });
+        input.addEventListener('input', () => {
+            window.clearTimeout(this.debounceTimer);
+            this.debounceTimer = window.setTimeout(() => {
+                void this.fetch(this.input.value);
+            }, DEBOUNCE_MS);
+        });
+        input.addEventListener('keydown', (event) => {
+            this.handleKey(event);
+        });
+        list.addEventListener('click', (event) => {
+            const option =
+                event.target instanceof Element
+                    ? event.target.closest<HTMLAnchorElement>(
+                          SearchSuggestionsSelector.Option,
+                      )
+                    : null;
+            if (option) {
+                this.trackClick(option);
+            }
+        });
+        field.addEventListener('focusout', (event) => {
+            const next = event.relatedTarget;
+            if (
+                !this.contained &&
+                next instanceof Node &&
+                !this.field.contains(next)
+            ) {
+                this.close();
+            }
+        });
+        document.addEventListener('pointerdown', (event) => {
+            if (
+                !this.contained &&
+                (!(event.target instanceof Node) ||
+                    !this.field.contains(event.target))
+            ) {
+                this.close();
+            }
+        });
+    }
+
+    public prefetch(): void {
+        if (this.prefetched) {
+            return;
+        }
+
+        this.prefetched = true;
+        this.search('').catch((error: unknown) => {
+            console.error('[Mino Search] Suggestions prefetch failed', error);
+        });
+    }
+
+    private preload(): Promise<void> {
+        return this.panel.hidden
+            ? this.fetch(this.input.value)
+            : Promise.resolve();
+    }
+
+    private async fetch(query: string): Promise<void> {
+        const request = ++this.latestRequest;
+        this.setLoading(true);
+
+        try {
+            const result = await this.search(query.trim());
+            if (request !== this.latestRequest) {
+                return;
+            }
+
+            this.setLoading(false);
+
+            this.queryId = result.queryId;
+            this.render(result.hits, query.trim());
+            insightsFor(this.config).viewed(
+                this.config.indexName,
+                result.hits.map((hit) => hit.objectId),
+            );
+        } catch (error) {
+            console.error('[Mino Search] Suggestions request failed', error);
+            this.close();
+        }
+    }
+
+    private setLoading(loading: boolean): void {
+        window.clearTimeout(this.loadingTimer);
+        if (!loading) {
+            this.field.classList.remove(LOADING_CLASS);
+
+            return;
+        }
+
+        this.loadingTimer = window.setTimeout(() => {
+            this.field.classList.add(LOADING_CLASS);
+        }, LOADING_DELAY_MS);
+    }
+
+    private async search(query: string): Promise<SuggestionResult> {
+        const client = await clientFor(this.config);
+        const userToken = insightsFor(this.config).userToken();
+        const response = await client.search({
+            requests: [
+                {
+                    indexName: this.config.indexName,
+                    query,
+                    hitsPerPage: HITS_PER_PAGE,
+                    attributesToRetrieve: RETRIEVED_ATTRIBUTES,
+                    attributesToHighlight: ['title'],
+                    clickAnalytics: true,
+                    ...(userToken === undefined ? {} : { userToken }),
+                },
+            ],
+        });
+        const first = response.results[0];
+        if (first === undefined || !('hits' in first)) {
+            return { hits: [], queryId: null };
+        }
+
+        const rawHits: readonly unknown[] = first.hits;
+        const hits = rawHits
+            .map((hit, index) => toHit(hit, index))
+            .filter((hit): hit is SuggestionHit => hit !== null);
+
+        return { hits, queryId: first.queryID ?? null };
+    }
+
+    private render(hits: readonly SuggestionHit[], query: string): void {
+        this.list.replaceChildren();
+        this.activeIndex = -1;
+        this.input.removeAttribute('aria-activedescendant');
+
+        if (hits.length === 0) {
+            this.appendTemplate(SearchSuggestionsSelector.EmptyTemplate);
+        } else {
+            this.renderGroups(hits);
+        }
+
+        if (query !== '') {
+            this.renderAllLink(query);
+        }
+
+        this.panel.hidden = false;
+        this.input.setAttribute('aria-expanded', String(hits.length > 0));
+    }
+
+    private renderGroups(hits: readonly SuggestionHit[]): void {
+        const groupTemplate = this.template(
+            SearchSuggestionsSelector.GroupTemplate,
+        );
+        const itemTemplate = this.template(
+            SearchSuggestionsSelector.ItemTemplate,
+        );
+        if (!groupTemplate || !itemTemplate) {
+            return;
+        }
+
+        const groups = new Map<string, SuggestionHit[]>();
+        for (const hit of hits) {
+            groups.set(hit.group, [...(groups.get(hit.group) ?? []), hit]);
+        }
+
+        let optionIndex = 0;
+        for (const [group, groupHits] of groups) {
+            const groupFragment = groupTemplate.content.cloneNode(true);
+            if (!(groupFragment instanceof DocumentFragment)) {
+                continue;
+            }
+
+            const groupElement = groupFragment.firstElementChild;
+            const title = groupFragment.querySelector(
+                SearchSuggestionsSelector.GroupTitle,
+            );
+            if (!(groupElement instanceof HTMLElement) || !title) {
+                continue;
+            }
+
+            title.textContent = groupHits[0]?.groupTitle ?? group;
+            groupElement.setAttribute('aria-label', title.textContent);
+
+            for (const hit of groupHits) {
+                const option = this.option(itemTemplate, hit, optionIndex);
+                if (option) {
+                    groupElement.append(option);
+                    optionIndex++;
+                }
+            }
+
+            this.list.append(groupFragment);
+        }
+    }
+
+    private option(
+        template: HTMLTemplateElement,
+        hit: SuggestionHit,
+        index: number,
+    ): HTMLAnchorElement | null {
+        const fragment = template.content.cloneNode(true);
+        if (!(fragment instanceof DocumentFragment)) {
+            return null;
+        }
+
+        const option = fragment.querySelector<HTMLAnchorElement>(
+            SearchSuggestionsSelector.Option,
+        );
+        if (!option) {
+            return null;
+        }
+
+        option.href = hit.url;
+        option.id = `${this.list.id}-option-${index}`;
+        option.dataset.minoSearchSuggestionsObjectId = hit.objectId;
+        option.dataset.minoSearchSuggestionsPosition = String(hit.position);
+        option.dataset.minoSearchSuggestionsGroup = hit.group;
+
+        const title = option.querySelector<HTMLElement>(
+            SearchSuggestionsSelector.Title,
+        );
+        if (title && hit.highlightedTitle !== null) {
+            appendHighlighted(title, hit.highlightedTitle);
+        } else if (title) {
+            title.textContent = hit.title;
+        }
+
+        const excerpt = option.querySelector<HTMLElement>(
+            SearchSuggestionsSelector.Excerpt,
+        );
+        if (excerpt && hit.excerpt !== '') {
+            excerpt.textContent = hit.excerpt;
+        } else {
+            excerpt?.remove();
+        }
+
+        const image = option.querySelector<HTMLImageElement>(
+            SearchSuggestionsSelector.Image,
+        );
+        if (image && hit.image !== null) {
+            image.src = hit.image;
+        } else {
+            option.querySelector(SearchSuggestionsSelector.Media)?.remove();
+        }
+
+        return option;
+    }
+
+    private renderAllLink(query: string): void {
+        const link = this.appendTemplate(SearchSuggestionsSelector.AllTemplate);
+        const form = this.input.form;
+        if (!(link instanceof HTMLAnchorElement) || !form) {
+            return;
+        }
+
+        const url = new URL(form.action);
+        url.searchParams.set(this.input.name, query);
+        link.href = url.toString();
+    }
+
+    private appendTemplate(selector: string): Element | null {
+        const fragment = this.template(selector)?.content.cloneNode(true);
+        if (!(fragment instanceof DocumentFragment)) {
+            return null;
+        }
+
+        const element = fragment.firstElementChild;
+        this.list.append(fragment);
+
+        return element;
+    }
+
+    private template(selector: string): HTMLTemplateElement | null {
+        return this.field.querySelector<HTMLTemplateElement>(selector);
+    }
+
+    private options(): HTMLAnchorElement[] {
+        return Array.from(
+            this.list.querySelectorAll<HTMLAnchorElement>(
+                SearchSuggestionsSelector.Option,
+            ),
+        );
+    }
+
+    private handleKey(event: KeyboardEvent): void {
+        const options = this.panel.hidden ? [] : this.options();
+
+        switch (event.key) {
+            case SearchSuggestionsKey.ArrowDown:
+            case SearchSuggestionsKey.ArrowUp: {
+                if (options.length === 0) {
+                    return;
+                }
+
+                event.preventDefault();
+                const step =
+                    event.key === SearchSuggestionsKey.ArrowDown ? 1 : -1;
+                this.activate(
+                    options,
+                    (this.activeIndex + step + options.length) % options.length,
+                );
+
+                return;
+            }
+            case SearchSuggestionsKey.Enter: {
+                const active = options[this.activeIndex];
+                if (active) {
+                    event.preventDefault();
+                    this.trackClick(active);
+                    window.location.assign(active.href);
+                }
+
+                return;
+            }
+            case SearchSuggestionsKey.Escape:
+                if (!this.contained && !this.panel.hidden) {
+                    event.stopPropagation();
+                    this.close();
+                }
+
+                return;
+            default:
+                return;
+        }
+    }
+
+    private activate(
+        options: readonly HTMLAnchorElement[],
+        index: number,
+    ): void {
+        options.forEach((option, optionIndex) => {
+            const active = optionIndex === index;
+            option.classList.toggle(ACTIVE_CLASS, active);
+            option.setAttribute('aria-selected', String(active));
+            if (active) {
+                this.scrollOption(option);
+                this.input.setAttribute('aria-activedescendant', option.id);
+            }
+        });
+        this.activeIndex = index;
+    }
+
+    private revealField(): void {
+        if (this.contained || !window.matchMedia(MOBILE_QUERY).matches) {
+            return;
+        }
+
+        this.field.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    private scrollOption(option: HTMLAnchorElement): void {
+        const bounds = option.getBoundingClientRect();
+        const top = this.list.getBoundingClientRect().top + this.list.clientTop;
+        const bottom = top + this.list.clientHeight;
+
+        if (bounds.top < top) {
+            this.list.scrollTop += bounds.top - top;
+        } else if (bounds.bottom > bottom) {
+            this.list.scrollTop += bounds.bottom - bottom;
+        }
+    }
+
+    private trackClick(option: HTMLAnchorElement): void {
+        const objectId = option.dataset.minoSearchSuggestionsObjectId;
+        if (objectId === undefined) {
+            return;
+        }
+
+        insightsFor(this.config).clicked({
+            indexName: this.config.indexName,
+            objectId,
+            position: Number(option.dataset.minoSearchSuggestionsPosition ?? 1),
+            queryId: this.queryId,
+            attributable:
+                option.dataset.minoSearchSuggestionsGroup === PRODUCTS_GROUP,
+        });
+    }
+
+    private close(): void {
+        window.clearTimeout(this.debounceTimer);
+        this.setLoading(false);
+        this.latestRequest++;
+        this.activeIndex = -1;
+        this.panel.hidden = true;
+        this.input.setAttribute('aria-expanded', 'false');
+        this.input.removeAttribute('aria-activedescendant');
+    }
+}
+
+function configFor(field: HTMLElement): SuggestionsConfig | null {
+    const {
+        minoSearchSuggestionsAppId: appId,
+        minoSearchSuggestionsApiKey: apiKey,
+        minoSearchSuggestionsIndex: indexName,
+    } = field.dataset;
+    if (!appId || !apiKey || !indexName) {
+        return null;
+    }
+
+    return { appId, apiKey, indexName };
+}
+
+function initSearchSuggestions(): void {
+    for (const field of document.querySelectorAll<HTMLElement>(
+        SearchSuggestionsSelector.Field,
+    )) {
+        const input = field.querySelector<HTMLInputElement>(
+            SearchSuggestionsSelector.Input,
+        );
+        const panel = field.querySelector<HTMLElement>(
+            SearchSuggestionsSelector.Panel,
+        );
+        const list = field.querySelector<HTMLElement>(
+            SearchSuggestionsSelector.List,
+        );
+        const config = configFor(field);
+        if (input && panel && list && config) {
+            fieldsByInputId.set(
+                input.id,
+                new SearchSuggestions(field, input, panel, list, config),
+            );
+        }
+    }
+
+    const prefetchFromTrigger = (event: Event): void => {
+        const trigger =
+            event.target instanceof Element
+                ? event.target.closest<HTMLElement>(
+                      SearchSuggestionsSelector.PrefetchTrigger,
+                  )
+                : null;
+        const inputId = trigger?.dataset.minoSearchPrefetch;
+        if (inputId !== undefined) {
+            fieldsByInputId.get(inputId)?.prefetch();
+        }
+    };
+
+    document.addEventListener('pointerover', prefetchFromTrigger);
+    document.addEventListener('focusin', prefetchFromTrigger);
+    document.addEventListener('touchstart', prefetchFromTrigger, {
+        passive: true,
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSearchSuggestions);
+} else {
+    initSearchSuggestions();
+}

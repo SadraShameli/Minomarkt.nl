@@ -1,0 +1,12 @@
+<div {{ cs('mino-magic-link', modifier|default('')) }}>
+    <form method="post" action="{{ actionUrl|esc_url }}" class="mino-magic-link__form">
+        <input type="hidden" name="action" value="mino_magic_link_request">
+        <input type="hidden" name="mino_magic_return" value="{{ returnTo|e('html_attr') }}">
+        {{ nonceField|raw }}
+        <label class="mino-magic-link__field">
+            <span class="mino-magic-link__label">{{ __('Je e-mailadres', 'minomarkt')|e }}</span>
+            <input type="email" name="mino_magic_email" required autocomplete="email" placeholder="{{ __('Je e-mailadres', 'minomarkt')|e('html_attr') }}" class="mino-magic-link__input">
+        </label>
+        <button type="submit" class="btn btn--primary mino-magic-link__submit">{{ submitLabel|default(__('Stuur inloglink', 'minomarkt'))|e }}</button>
+    </form>
+</div>

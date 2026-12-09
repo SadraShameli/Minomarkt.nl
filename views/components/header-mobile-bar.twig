@@ -1,0 +1,12 @@
+<div class="site-header__mobile-bar">
+    {{ include('components/site-branding.twig') }}
+    <div class="site-header__mobile">
+        {{ include('components/header-search-toggle.twig') }}
+        {{ include('components/header-shopping-actions.twig') }}
+        <button class="mobile-navigation__toggler" type="button" data-mino-menu-toggle{% if closeButton %} data-mino-menu-close autofocus{% else %} data-mino-menu-open aria-haspopup="dialog"{% endif %} aria-controls="mobile-navigation" aria-expanded="false" aria-label="{{ (closeButton ? __('Menu sluiten', 'minomarkt') : __('Menu openen', 'minomarkt'))|e('html_attr') }}">
+            <span class="mobile-navigation__toggler-icon" aria-hidden="true">
+                <span class="mobile-navigation__toggler-middle"></span>
+            </span>
+        </button>
+    </div>
+</div>

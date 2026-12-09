@@ -1,0 +1,35 @@
+{% set scope = scope|default('') %}
+{% set baseName = scope ? scope : 'mino_options' %}
+{% set inputName = group.selectionType == 'multi'
+    ? baseName ~ '[' ~ group.key ~ '][]'
+    : baseName ~ '[' ~ group.key ~ ']' %}
+
+<fieldset class="mino-product-options__group mino-product-options__group--{{ group.selectionType }}" data-mino-option-group="{{ group.key }}" data-mino-selection-type="{{ group.selectionType }}" data-mino-is-required="{{ group.isRequired ? '1' : '0' }}" data-mino-min="{{ group.minSelections }}" data-mino-max="{{ group.maxSelections }}" {% if group.condition %} data-mino-condition-group="{{ group.condition.groupKey }}" data-mino-condition-options="{{ group.condition.optionSlugs|join(',') }}" hidden disabled {% endif %}>
+    <legend class="mino-product-options__legend">
+        <span class="mino-product-options__label">{{ group.label }}</span>
+
+        {% if group.isRequired %}
+            <span class="mino-product-options__badge mino-product-options__badge--required">{{ __('Verplicht', 'minomarkt') }}</span>
+        {% else %}
+            <span class="mino-product-options__badge mino-product-options__badge--optional">{{ __('Optioneel', 'minomarkt') }}</span>
+        {% endif %}
+    </legend>
+
+    {% if group.helpText %}
+        <p class="mino-product-options__help">{{ group.helpText }}</p>
+    {% endif %}
+
+    <div class="mino-product-options__items">
+        {% for option in group.options %}
+            {{ include('components/product-options/option.twig', {
+                group: group,
+                option: option,
+                inputName: inputName,
+                productId: productId,
+                scope: scope,
+            }) }}
+        {% endfor %}
+    </div>
+
+    <p class="mino-product-options__error" data-mino-option-error hidden></p>
+</fieldset>

@@ -1,0 +1,57 @@
+<section {{ cs('mino-slider-quote', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="mino-slider-quote__header">
+                    {% if fields.title %}
+                        <h2 class="mino-slider-quote__title">{{ fields.title }}</h2>
+                    {% endif %}
+
+                    {% if fields.button.link or googleReviewUrl %}
+                        <div {{ cs('d-flex', 'flex-wrap', 'align-items-center', 'gap-3') }}>
+                            {% if fields.button.link %}
+                                {{ include('components/button.twig') }}
+                            {% endif %}
+                            {% if googleReviewUrl %}
+                                {{ include('components/google-review-button.twig', {url: googleReviewUrl}, with_context: false) }}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="swiper">
+                    <div class="swiper-wrapper">
+                        {% for item in items %}
+                            <div class="swiper-slide">
+                                <div class="mino-slider-quote__item">
+                                    {% if item.image %}
+                                        {% set imageObj = get_image(item.image) %}
+                                        {% if imageObj %}
+                                            <div class="mino-slider-quote__image-wrapper">
+                                                <img class="mino-slider-quote__image" src="{{ imageObj.src }}" alt="{{ imageObj.alt }}" loading="lazy"/>
+                                            </div>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {% if item.quote %}
+                                        <blockquote class="mino-slider-quote__quote">
+                                            <p class="mino-slider-quote__text">{{ item.quote }}</p>
+
+                                            {% if item.name %}
+                                                <cite class="mino-slider-quote__author">
+                                                    {{ item.name }}{{ item.role ? ', ' ~ item.role : '' }}
+                                                </cite>
+                                            {% endif %}
+                                        </blockquote>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {{ include('components/slider-navigation.twig', {}, with_context: false) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

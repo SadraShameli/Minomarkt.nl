@@ -1,0 +1,74 @@
+<div class="mino-order-summary">
+    {% if title|default('') %}
+        <h2 class="mino-order-summary__panel-title">{{ title }}</h2>
+    {% endif %}
+
+    <ul class="mino-order-summary__items list-unstyled">
+        {% for item in order.items %}
+            <li class="mino-order-summary__item">
+                <span class="mino-order-summary__item-image">
+                    <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"/>
+                    <span class="mino-order-summary__item-qty">{{ item.qty }}</span>
+                </span>
+                <div class="mino-order-summary__item-body">
+                    <span class="mino-order-summary__item-name">{{ item.name }}</span>
+                    <div class="mino-order-summary__item-unit">
+                        {{ item.unitPriceHtml|raw }}
+                        <span class="mino-order-summary__item-per-unit">{{ __('per stuk', 'minomarkt') }}</span>
+                    </div>
+                    {% if item.attributes %}
+                        <dl class="mino-order-summary__attributes">
+                            {% for attribute in item.attributes %}
+                                <div class="mino-order-summary__attribute">
+                                    <dt class="mino-order-summary__attribute-label">{{ attribute.label }}</dt>
+                                    <dd class="mino-order-summary__attribute-value">
+                                        <span>{{ attribute.value }}</span>
+                                        {% if attribute.deltaHtml %}
+                                            <span class="mino-order-summary__attribute-delta">{{ attribute.deltaHtml|raw }}</span>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                            {% endfor %}
+                        </dl>
+                    {% endif %}
+                </div>
+                <div class="mino-order-summary__item-total">{{ item.lineSubtotalHtml|raw }}</div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <dl class="mino-order-summary__lines">
+        <div class="mino-order-summary__line">
+            <dt>{{ __('Subtotaal', 'minomarkt') }}</dt>
+            <dd>{{ order.subtotalHtml|raw }}</dd>
+        </div>
+        {% if order.depositIncludedHtml %}
+            <div class="mino-order-summary__line mino-order-summary__line--tax">
+                <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
+                <dd>{{ order.depositIncludedHtml|raw }}</dd>
+            </div>
+        {% endif %}
+        {% for coupon in order.coupons %}
+            <div class="mino-order-summary__line mino-order-summary__line--discount">
+                <dt>{{ coupon.label }}</dt>
+                <dd>{{ coupon.discountHtml|raw }}</dd>
+            </div>
+        {% endfor %}
+        {% for fee in order.fees %}
+            <div {{ cs('mino-order-summary__line', fee.isDiscount ? 'mino-order-summary__line--discount') }}>
+                <dt>{{ fee.label }}</dt>
+                <dd>{{ fee.amountHtml|raw }}</dd>
+            </div>
+        {% endfor %}
+        {% for tax in order.taxLines %}
+            <div class="mino-order-summary__line mino-order-summary__line--tax">
+                <dt>{{ tax.label }}</dt>
+                <dd>{{ tax.amount|raw }}</dd>
+            </div>
+        {% endfor %}
+        <div class="mino-order-summary__line mino-order-summary__line--total">
+            <dt>{{ __('Totaal', 'minomarkt') }}</dt>
+            <dd>{{ order.totalHtml|raw }}</dd>
+        </div>
+    </dl>
+</div>

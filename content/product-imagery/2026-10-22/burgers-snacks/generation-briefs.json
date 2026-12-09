@@ -1,0 +1,391 @@
+[
+  {
+    "productId": 1413,
+    "name": "Mino burger",
+    "menuOrder": 82,
+    "outputFilename": "1413-mino-burger.png",
+    "recipeFingerprint": "c2abac7520dc7ee918d01202278bf5d645931ff3555e9fd572838efa033873a1",
+    "effectiveRecipeFingerprint": "5f8f4923cbceb6cda650cf72d663f2a605211261606ed2d3b4e2b50cbb670f98",
+    "referenceImages": [
+      "versions/1413-mino-burger-v1-before-sesame-garlic-oil.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "ownerImageToppingOverride": {
+        "authority": "owner-requested",
+        "toppings": [
+          "Wit sesamzaad",
+          "Zwart sesamzaad",
+          "Knoflookolie"
+        ],
+        "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+      }
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: precise-object-edit.\nInput image 1 is the exact current Minomarkt Mino burger photograph. Change ONLY the TOP OF THE BUN. Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.\nPreserve every existing food layer, sauce, patty, bacon or vegetable, exactly as shown. Do not add/remove patties or fillings. Keep all food positions and dimensions unchanged. Preserve the warm off-white stone background, ivory plate, light direction, shadows, colour, camera and framing. Keep original 1254 x 1254 canvas. No writing, labels, packaging, utensils or additional food.\nCurrent product description to preserve: Huisgemaakte runderburger met sla, ui, tomaat, augurk en speciale saus op een zacht broodje.",
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    },
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/1413-mino-burger-v1-before-sesame-garlic-oil.png",
+        "sha256": "45f7b474e0e5d18ead238b0d8fa9ba648900ce72c314598c84bb1a278ccdfb48",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: approved original Chickenburger demo, the fixed burger PHOTOGRAPHIC SETUP reference. Replace its contents with the full current target recipe below; do not import its previous ingredient omissions.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded PLAIN golden bun without sesame, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Mino burger\nTarget recipe and visual interpretation: ONE thick grilled homemade BEEF patty with a browned seared surface; green lettuce, raw white onion, red tomato slices and green pickle slices; modest smooth creamy house SPECIAL SAUCE inside the plain soft bun. Keep the sauce visually simple and do not invent visible sauce ingredients. No cheese, bacon, fried onion, chicken, ketchup or other fillings.\nExact current Dutch ingredient terms: Huisgemaakte runderburger, Augurken, Sla, Tomaat, Ui, Speciale saus, Broodje\nExact current Dutch description: Huisgemaakte runderburger met sla, ui, tomaat, augurk en speciale saus op een zacht broodje.",
+        "referenceImages": [
+          "../1503-chickenburger-demo.png"
+        ],
+        "reason": "Owner requested white sesame, black sesame and garlic oil on all burger buns."
+      }
+    ],
+    "revision": 2
+  },
+  {
+    "productId": 1490,
+    "name": "Mino burger speciaal",
+    "menuOrder": 83,
+    "outputFilename": "1490-mino-burger-speciaal.png",
+    "recipeFingerprint": "c56330d202c386a86aa12be65cb7be1f792b7ad40baac04c03960163d791f035",
+    "effectiveRecipeFingerprint": "44acb4a51f58a661642f048e19c64dac8b756c4207648e64cc83460e2e08a6dc",
+    "referenceImages": [
+      "versions/1490-mino-burger-speciaal-v1-before-sesame-garlic-oil.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "ownerImageToppingOverride": {
+        "authority": "owner-requested",
+        "toppings": [
+          "Wit sesamzaad",
+          "Zwart sesamzaad",
+          "Knoflookolie"
+        ],
+        "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+      }
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: precise-object-edit.\nInput image 1 is the exact current Minomarkt Mino burger speciaal photograph. Change ONLY the TOP OF THE BUN. Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.\nPreserve every existing food layer, sauce, patty, bacon or vegetable, exactly as shown. Do not add/remove patties or fillings. Keep all food positions and dimensions unchanged. Preserve the warm off-white stone background, ivory plate, light direction, shadows, colour, camera and framing. Keep original 1254 x 1254 canvas. No writing, labels, packaging, utensils or additional food.\nCurrent product description to preserve: Huisgemaakte runderburger, gerookte kalfsbacon, gebakken ui, sla, tomaat, ui, augurk, cheddar en truffelsaus op een zacht broodje.",
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    },
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/1490-mino-burger-speciaal-v1-before-sesame-garlic-oil.png",
+        "sha256": "1c2ad67ca7f9b1e977d15989e16b8782f6ed2c47217878cc3d6f8ef253939d59",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established Mino burger category master. Keep the same photo setup, plate, bun style, scale and placement. Replace only recipe layers with the current target; remove all unlisted original layers.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded PLAIN golden bun without sesame, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Mino burger speciaal\nTarget recipe and visual interpretation: ONE thick grilled homemade BEEF patty, smoked VEAL BACON strips (not pork bacon), soft golden FRIED ONION strips AND separate fresh raw white ONION slices, lettuce, red tomato slices, green pickle slices, melted orange CHEDDAR and a modest creamy TRUFFLE SAUCE with subtle dark truffle flecks, in the plain soft bun. Both raw and fried onion must be visibly distinct. No second beef patty, chicken, mozzarella, Gouda or other ingredients.\nExact current Dutch ingredient terms: Huisgemaakte runderburger, Kalfsbacon, Augurken, Gebakken ui, Sla, Tomaat, Ui, Cheddar, Truffelsaus, Broodje\nExact current Dutch description: Huisgemaakte runderburger, gerookte kalfsbacon, gebakken ui, sla, tomaat, ui, augurk, cheddar en truffelsaus op een zacht broodje.",
+        "referenceImages": [
+          "1413-mino-burger.png"
+        ],
+        "reason": "Owner requested white sesame, black sesame and garlic oil on all burger buns."
+      }
+    ],
+    "revision": 2
+  },
+  {
+    "productId": 1433,
+    "name": "Dubbele Mino burger speciaal",
+    "menuOrder": 84,
+    "outputFilename": "1433-dubbele-mino-burger-speciaal.png",
+    "recipeFingerprint": "2b6bbdd1f70c223f9570af0051faf4c45364307f99f776196b50a8fd09ea2781",
+    "effectiveRecipeFingerprint": "36ba78399eacf8933483bdefa63ceb7f7caefe2cf1c4cc8ce0437ddc8a3fc346",
+    "referenceImages": [
+      "versions/1433-dubbele-mino-burger-speciaal-v1-before-sesame-garlic-oil.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "ownerImageToppingOverride": {
+        "authority": "owner-requested",
+        "toppings": [
+          "Wit sesamzaad",
+          "Zwart sesamzaad",
+          "Knoflookolie"
+        ],
+        "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+      }
+    },
+    "expectedPieceCount": 2,
+    "prompt": "Use case: precise-object-edit.\nInput image 1 is the exact current Minomarkt Dubbele Mino burger speciaal photograph. Change ONLY the TOP OF THE BUN. Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.\nPreserve every existing food layer, sauce, patty, bacon or vegetable, exactly as shown. Do not add/remove patties or fillings. Keep all food positions and dimensions unchanged. Preserve the warm off-white stone background, ivory plate, light direction, shadows, colour, camera and framing. Keep original 1254 x 1254 canvas. No writing, labels, packaging, utensils or additional food.\nCurrent product description to preserve: Twee huisgemaakte runderburgers, gerookte kalfsbacon, gebakken ui, sla, tomaat, ui, augurk, cheddar en truffelsaus op een zacht broodje.",
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    },
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/1433-dubbele-mino-burger-speciaal-v1-before-sesame-garlic-oil.png",
+        "sha256": "1f09037d7ef13f10ce279d302582198da487730d6fdf229ec5c8d8ec0393aa17",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the current single Mino burger speciaal category image. Keep scene, bun, ingredient preparations and sauces; make exactly TWO clearly separate beef patties as the target requires.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded PLAIN golden bun without sesame, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Dubbele Mino burger speciaal\nTarget recipe and visual interpretation: EXACTLY TWO thick grilled homemade BEEF patties, clearly separate and fully countable in the burger stack; smoked VEAL BACON strips (not pork bacon), soft golden FRIED ONION strips AND separate fresh raw white ONION slices, lettuce, red tomato slices, green pickle slices, melted orange CHEDDAR and modest creamy TRUFFLE SAUCE with subtle dark truffle flecks, in the same plain soft bun. Both raw and fried onion must be visible. No third patty, bread layer between patties, chicken, mozzarella or Gouda.\nExact current Dutch ingredient terms: Huisgemaakte runderburger, Kalfsbacon, Augurken, Gebakken ui, Sla, Tomaat, Ui, Cheddar, Truffelsaus, Broodje\nExact current Dutch description: Twee huisgemaakte runderburgers, gerookte kalfsbacon, gebakken ui, sla, tomaat, ui, augurk, cheddar en truffelsaus op een zacht broodje.",
+        "referenceImages": [
+          "1490-mino-burger-speciaal.png"
+        ],
+        "reason": "Owner requested white sesame, black sesame and garlic oil on all burger buns."
+      }
+    ],
+    "revision": 2
+  },
+  {
+    "productId": 1486,
+    "name": "Hamburger",
+    "menuOrder": 85,
+    "outputFilename": "1486-hamburger.png",
+    "recipeFingerprint": "6b691bdf701b787fc1e28ea1e5ea4b4cd101d72c0a7fbf6f615bc6fadfbea0b3",
+    "effectiveRecipeFingerprint": "513b9d03e84e7dd6bfd9c794eba3175e2527544a5e5b870d293c75c2981b2d9b",
+    "referenceImages": [
+      "1413-mino-burger.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "ownerImageToppingOverride": {
+        "authority": "owner-requested",
+        "toppings": [
+          "Wit sesamzaad",
+          "Zwart sesamzaad",
+          "Knoflookolie"
+        ],
+        "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+      }
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established Mino burger category master. Keep the same photo setup, plate, bun style, scale and placement. Replace only recipe layers with the current target; remove all unlisted original layers.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded golden bun topped with white sesame, black sesame and garlic-oil glaze, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Hamburger\nTarget recipe and visual interpretation: ONE grilled ground-BEEF patty with browned seared texture, fresh shredded ICEBERG LETTUCE, red TOMATO slices and finely CHOPPED raw white ONION inside the same seeded garlic-oil-glazed soft bun. No sauce is listed and none is selected. Absolutely no cheese, pickles, bacon, fried onion, mayonnaise, ketchup, special sauce or truffle sauce.\nExact current Dutch ingredient terms: Rundergehakt, IJsbergsla, Tomaat, Ui, Broodje\nExact current Dutch description: Onze klassieke hamburger: een sappige rundvlees patty met verse sla, tomaat en gesnipperde ui, geserveerd op een zacht broodje. Eenvoud op zijn best.\nOwner-requested burger bun rule: Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.",
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    }
+  },
+  {
+    "productId": 1503,
+    "name": "Chickenburger",
+    "menuOrder": 86,
+    "outputFilename": "1503-chickenburger.png",
+    "recipeFingerprint": "61f383630863e7364196c75a12cc3e0e141c7549ddfe79d4d069bea33735fe8a",
+    "effectiveRecipeFingerprint": "1c820097ad30da9adfed89a33c5f7ae16e6752db4032d163307cc3a22dc256eb",
+    "referenceImages": [
+      "1413-mino-burger.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "ownerImageToppingOverride": {
+        "authority": "owner-requested",
+        "toppings": [
+          "Wit sesamzaad",
+          "Zwart sesamzaad",
+          "Knoflookolie"
+        ],
+        "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+      }
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the current owner-corrected Mino burger category master, fixed burger photographic setup and white/black sesame garlic-oil bun reference. Replace all filling layers with this target recipe.\nShow ONE freshly prepared burger, centred on the same plate, in a softly rounded golden bun topped with white sesame, black sesame and garlic-oil glaze, the same bun silhouette, scale and photographic angle as the reference. Whole burger and plate stay comfortably in frame. Make the actual recipe layers readable, natural and appetizing. No side fries, side salad, sauce bowls, skewers or flags. Use only the exact target ingredients; remove all original ingredients not listed for the target. The reference supplies photo style only, not its old recipe.\n\nTarget product: Chickenburger\nTarget recipe and visual interpretation: ONE crispy golden BREADED CHICKEN BREAST fillet, shredded ICEBERG LETTUCE, MAYONNAISE, fresh raw white ONION, red TOMATO slices and green PICKLE slices inside the same same seeded garlic-oil-glazed soft bun. The new tomato, onion and pickle are required by the current recipe even though the original demo omitted them. No cheese, beef, bacon, fried onion or ketchup.\nExact current Dutch ingredient terms: Kipfilet, Augurken, IJsbergsla, Tomaat, Ui, Mayonaise, Broodje\nExact current Dutch description: Crispy chicken filet met ijsbergsla, mayonaise, ui, tomaat en augurk op een zacht broodje.\nOwner-requested burger bun rule: Add a light natural GOLDEN GARLIC-OIL GLAZE and a modest clearly visible sprinkle of BOTH WHITE SESAME SEEDS and BLACK SESAME SEEDS on TOP of the burger bun only. Show tiny natural oval seeds in both colours, distributed together, similar restrained density to the approved calzones. The oil gives a fine appetizing golden gloss, not pools or drips. No garlic cloves, herb pieces, oil bowl or extra props. Preserve bun shape and every recipe layer, including exact patty count.",
+    "ownerImageToppingOverride": {
+      "authority": "owner-requested",
+      "toppings": [
+        "Wit sesamzaad",
+        "Zwart sesamzaad",
+        "Knoflookolie"
+      ],
+      "application": "White and black sesame seeds plus a light garlic-oil glaze on the top burger bun only. Applies to all five burgers, not breadless snacks."
+    }
+  },
+  {
+    "productId": 1479,
+    "name": "Patat",
+    "menuOrder": 87,
+    "outputFilename": "1479-patat.png",
+    "recipeFingerprint": "35faef03b98a78d50faabf641b9380e829bcb592c3e4b58e859d11e0445084cf",
+    "effectiveRecipeFingerprint": "22d1b3ce7d9bb2fb6f9f2e4b568e53bd7a68bbb93a05ab7c673c9d379878262f",
+    "referenceImages": [
+      "../1700-kippenbout-schotel-demo.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "size": "Klein, available zero-surcharge choice; no explicit source default"
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: approved plated-meal setup reference ONLY. Remove all original chicken and fries, replacing the food with the specific current snack. Preserve only background, plate, lighting and photographic setup.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat\nTarget recipe and visual interpretation: Plain golden thick-cut Belgian fries ONLY. No sauce, onion, seasoning garnish, meat or other toppings. Select available Klein size with zero surcharge because no explicit default is set; do not call it a production default.\nExact current Dutch ingredient terms: \nExact current Dutch description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij."
+  },
+  {
+    "productId": 1536,
+    "name": "Patat met saus",
+    "menuOrder": 88,
+    "outputFilename": "1536-patat-met-saus.png",
+    "recipeFingerprint": "def963e5666d335029f47527a325f16f68bb46dbb1f3d7c80be0d715dd2492df",
+    "effectiveRecipeFingerprint": "f7750ce4f529840477aa860685059cd68305c75bb541cb974b40cfbe011325c3",
+    "referenceImages": [
+      "1479-patat.png"
+    ],
+    "imageChoices": {
+      "size": "Klein, available zero-surcharge choice; no explicit source default",
+      "sauce": "Mayonnaise, representative illustration of sauce of choice, parent interpretation supported by known restaurant ingredient",
+      "sourceHasProductSpecificSauceOption": false,
+      "sourceHasSauceDefault": false,
+      "extras": []
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the exact plate/background, golden Belgian fries portion, camera, light, framing and scale. Change ONLY the addition of the target sauce.\nShow one portion of the same golden thick-cut Belgian fries, topped with a modest appetizing dollop of creamy white MAYONNAISE across the centre of the fries. No onion, curry, peanut sauce, ketchup, cheese, meat, salad, herbs or additional garnish. Mayonnaise is an explicitly recorded representative sauce choice illustrating the current product description saus naar keuze. It is not asserted to be a product-specific default or resolved option, because the raw production snapshot contains only a size group. No separate sauce cup or extra container.\nTarget product: Patat met saus\nExact current Dutch description: Vers gefrituurde Belgische patat met saus naar keuze. Eenvoudig, knapperig en altijd lekker.\nExact current Dutch short description: Verse frieten geserveerd met saus naar keuze."
+  },
+  {
+    "productId": 1402,
+    "name": "Patat speciaal",
+    "menuOrder": 89,
+    "outputFilename": "1402-patat-speciaal.png",
+    "recipeFingerprint": "d08f378c6e556c6768c87b8af48582bb027f82c4f2135f7ae65b2f25a86d0c73",
+    "effectiveRecipeFingerprint": "3cd807ed4de23b6f7499d3685cdaa657602f0904eb1203f0a9cb4318c912b9fb",
+    "referenceImages": [
+      "1479-patat.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the same plate, background, fries portion scale, camera and lighting; change only the exact target topping or potato shape.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat speciaal\nTarget recipe and visual interpretation: Golden thick-cut Belgian fries topped with creamy white MAYONNAISE, thick reddish-brown Dutch CURRYSAUS and finely chopped RAW white ONION. Keep all three distinct and visible, naturally spooned across the fries. Currysaus is Dutch curry ketchup sauce, not yellow curry. No peanut sauce, meat, cheese, herbs or extra sauce.\nExact current Dutch ingredient terms: Ui, Currysaus, Mayonaise\nExact current Dutch description: Onze klassieke patat speciaal: vers gefrituurde frieten royaal gegarneerd met mayonaise, curry en gesnipperde ui. De Hollandse favoriet, altijd vers bereid."
+  },
+  {
+    "productId": 1488,
+    "name": "Patat oorlog",
+    "menuOrder": 90,
+    "outputFilename": "1488-patat-oorlog.png",
+    "recipeFingerprint": "d0c5f628e5b818fde37a6076f07d7fac85fb9d997f0c245edf0ee9858227bff2",
+    "effectiveRecipeFingerprint": "00e3cc16a08eaf647239ea5a408af42e991d661b2e5d6a3959678f867224f614",
+    "referenceImages": [
+      "1479-patat.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the same plate, background, fries portion scale, camera and lighting; change only the exact target topping or potato shape.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat oorlog\nTarget recipe and visual interpretation: Golden thick-cut Belgian fries topped with creamy white MAYONNAISE, thick warm tan PEANUT SAUCE (pindasaus) and finely chopped RAW white ONION. The peanut sauce is a cohesive rich tawny sauce, no whole peanut garnish. Keep mayonnaise, peanut sauce and onion distinct and visible. No currysaus, ketchup, meat, cheese, herbs or extra sauce.\nExact current Dutch ingredient terms: Ui, Mayonaise, Pindasaus\nExact current Dutch description: Volle patat oorlog met romige mayonaise, kruidige pindasaus en gesnipperde ui. Een complete maaltijd in één bakje, vers bereid in onze keuken."
+  },
+  {
+    "productId": 1389,
+    "name": "Patat twisters",
+    "menuOrder": 91,
+    "outputFilename": "1389-patat-twisters.png",
+    "recipeFingerprint": "cac5494c2968ed9ab7e41e61a6e9eb1f8308165f9db0585e2bfb8ccd39d12e8c",
+    "effectiveRecipeFingerprint": "16c205a8fa549f0d1db0ed0a4cb12fb8fd6fd7694e6628f4521fdc708ea9413c",
+    "referenceImages": [
+      "1479-patat.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "size": "Klein, available zero-surcharge choice; no explicit source default",
+      "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved"
+    },
+    "expectedPieceCount": null,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the same plate, background, fries portion scale, camera and lighting; change only the exact target topping or potato shape.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat twisters\nTarget recipe and visual interpretation: A menu portion of crisp golden CURLY FRIES, individual short spring-like potato spirals and curls, lightly golden-brown from frying. Replace all straight fries with potato twisters. No single whole potato-on-a-skewer, no tornado potato stick, no straight fries, no sauce, cheese, onion or garnish. A sauce is mentioned only as customer choice and none is named or selected in the resolved source options; omit unspecified sauce. Select the available zero-surcharge Klein size, not a claimed production default.\nExact current Dutch ingredient terms: \nExact current Dutch description: Knapperige patat-twisters in spiraalvorm, ideaal als snack of bijgerecht. Geserveerd met saus naar keuze."
+  },
+  {
+    "productId": 1501,
+    "name": "Chicken wings (6 st.)",
+    "menuOrder": 92,
+    "outputFilename": "1501-chicken-wings-6-st.png",
+    "recipeFingerprint": "5d259c4a10f5a36892fd6e4649333b64f2c48ccc85ba9464ed7350109877268f",
+    "effectiveRecipeFingerprint": "49bfa94bd6d29b2c934a460b7f5ef98933512135cbfb8ba2c4d78bf751a878e0",
+    "referenceImages": [
+      "versions/1501-chicken-wings-6-st-v1-before-crispy-refinement.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved",
+      "ownerPreparationOverride": "Visibly craggy, crunchy golden fried exterior on both wing portions."
+    },
+    "expectedPieceCount": 6,
+    "prompt": "Use case: precise-object-edit.\nInput image 1 is the exact Minomarkt six-wing image edit target. Preserve EXACTLY SIX wing pieces and their exact positions, shapes, count and size: three flats and three drumettes in two rows. Change ONLY their surface preparation so all six have an unmistakably CRISPY FRIED exterior: irregular CRAGGY golden crunchy ridges, tiny rough crunchy bubbles, rugged browned crinkles, natural fried chicken texture. They should look crunchy and crisp, never smooth, shiny glazed, grilled, rubbery or wet. Do not add sauce, glaze, sesame, herbs or decorative crumbs on the plate. No new wings or other food. Preserve the warm off-white stone tabletop, ivory plate, camera, square 1254 x 1254 crop, light direction, shadows, colour and food positions. No props or text.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/1501-chicken-wings-6-st-v1-before-crispy-refinement.png",
+        "sha256": "b69077b0d2e8461d22e541f1038bb8a114d6a342afc4156dca1ad299dc55d856",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: established plated fries scene, PHOTOGRAPHIC SETUP reference ONLY. Remove ALL fries. Replace only the food with the counted chicken snack below. Preserve background, plate, lighting and photographic setup.\n\nTarget product: Chicken wings (6 st.)\nTarget recipe and visual interpretation: EXACTLY SIX individual cooked CHICKEN WING PIECES: three flats and three drumettes, all six fully visible and distinct, with crisp naturally golden-brown skin. Arrange them naturally in two loose staggered rows of three with small gaps, no stacking that hides a piece. They are wings, not breaded nuggets, chicken legs, giant drumsticks or breast pieces. No glaze, sauce, salad, fries, cheese, breading garnish or other food. A sauce is mentioned only as customer choice; no sauce is named or selected in the resolved source options, so omit it.\nExact current Dutch ingredient terms: \nExact current Dutch description: 6 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.",
+        "referenceImages": [
+          "1479-patat.png"
+        ],
+        "reason": "Owner requested visibly craggy crunchy fried exterior rather than smooth shiny grilled skin."
+      }
+    ],
+    "revision": 2,
+    "ownerPreparationOverride": "Visibly craggy, crunchy golden fried exterior on both wing portions."
+  },
+  {
+    "productId": 1387,
+    "name": "Chicken wings (12 st.)",
+    "menuOrder": 93,
+    "outputFilename": "1387-chicken-wings-12-st.png",
+    "recipeFingerprint": "6451a84111a7c1566fe87720d1b8fa31c178fd1f7c7af8ed638ff332000759c4",
+    "effectiveRecipeFingerprint": "9f51bed7e115ff0a4e7a3234df46a4de5a05fc5f796840b7cc40140ec141023a",
+    "referenceImages": [
+      "1501-chicken-wings-6-st.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved",
+      "ownerPreparationOverride": "Visibly craggy, crunchy golden fried exterior on both wing portions."
+    },
+    "expectedPieceCount": 12,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the generated six-wing product image, a fixed wing texture, serving-scale and photographic setup reference. Replace the six-piece portion with exactly TWELVE visible pieces as specified. Preserve plate/background/light/camera.\n\nTarget product: Chicken wings (12 st.)\nTarget recipe and visual interpretation: EXACTLY TWELVE individual cooked CHICKEN WING PIECES: six flats and six drumettes, all twelve fully visible and distinct, with visibly CRAGGY CRUNCHY golden FRIED exterior, irregular rough crunchy ridges and browned crinkles, not smooth shiny skin and consistent individual size. Arrange naturally in three loose staggered rows of four with small gaps, no stacking or hidden pieces. This is visibly the larger twelve-piece portion. They are wings, not breaded nuggets, whole chicken legs, giant drumsticks or breast pieces. No glaze, sauce, salad, fries, cheese or other food. A sauce is mentioned only as customer choice; no sauce is named or selected in the resolved source options, so omit it.\nExact current Dutch ingredient terms: \nExact current Dutch description: 12 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.\nImportant counted layout: THREE rows with FOUR distinct wing pieces per row, giving exactly TWELVE. Every piece fully visible and individually separable. No stacking, hidden thirteenth piece or missing last piece. Preserve the crispy surface texture of the current six-wing reference.",
+    "revisionHistory": [
+      {
+        "revision": 1,
+        "outputFile": "versions/1387-eleven-wings-v1.png",
+        "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the generated six-wing product image, a fixed wing texture, serving-scale and photographic setup reference. Replace the six-piece portion with exactly TWELVE visible pieces as specified. Preserve plate/background/light/camera.\n\nTarget product: Chicken wings (12 st.)\nTarget recipe and visual interpretation: EXACTLY TWELVE individual cooked CHICKEN WING PIECES: six flats and six drumettes, all twelve fully visible and distinct, with crisp naturally golden-brown skin and consistent individual size. Arrange naturally in three loose staggered rows of four with small gaps, no stacking or hidden pieces. This is visibly the larger twelve-piece portion. They are wings, not breaded nuggets, whole chicken legs, giant drumsticks or breast pieces. No glaze, sauce, salad, fries, cheese or other food. A sauce is mentioned only as customer choice; no sauce is named or selected in the resolved source options, so omit it.\nExact current Dutch ingredient terms: \nExact current Dutch description: 12 krokant gebakken kippenvleugels, knapperig van buiten en mals van binnen. Geserveerd met saus naar keuze.",
+        "referenceImages": [
+          "1501-chicken-wings-6-st.png"
+        ],
+        "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-523cbd1b-4212-49da-9f08-e3e02a6cbad0.png",
+        "reason": "Visual count found eleven wing pieces rather than the required twelve."
+      }
+    ],
+    "revision": 2,
+    "ownerPreparationOverride": "Visibly craggy, crunchy golden fried exterior on both wing portions."
+  },
+  {
+    "productId": 1463,
+    "name": "Kipnuggets",
+    "menuOrder": 94,
+    "outputFilename": "1463-kipnuggets.png",
+    "recipeFingerprint": "6baddceb40dc1108c7ce3b040995c2c02b36239bdb201531ee47b425c6791b0f",
+    "effectiveRecipeFingerprint": "4b42c1508204f00ee09749a3ddf223d6f1f4614295233aae2281f24ea33ba690",
+    "referenceImages": [
+      "1479-patat.png"
+    ],
+    "imageChoices": {
+      "extras": [],
+      "recipeSaucesOnly": true,
+      "sauce": "Omit unspecified customer-choice sauce because no named/default sauce option is resolved"
+    },
+    "expectedPieceCount": 8,
+    "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: established plated fries scene, PHOTOGRAPHIC SETUP reference ONLY. Remove ALL fries. Replace only the food with the counted chicken snack below. Preserve background, plate, lighting and photographic setup.\n\nTarget product: Kipnuggets\nTarget recipe and visual interpretation: EXACTLY EIGHT individual golden BREADED CHICKEN NUGGETS, all eight fully visible and clearly separated, natural rounded and slightly irregular nugget shapes with crisp fine golden breadcrumb coating. Arrange in two loose staggered rows of four with small gaps. No wings, whole chicken legs, fries, salad, cheese, garnish or sauce. A sauce is mentioned only as customer choice; none is named or selected in the resolved source options, so omit unspecified sauce.\nExact current Dutch ingredient terms: \nExact current Dutch description: 8 krokant gepaneerde kipnuggets, lekker knapperig van buiten. Geserveerd met saus naar keuze."
+  }
+]

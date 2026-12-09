@@ -1,0 +1,36 @@
+<p>
+    <strong>{{ i18n.currentHeading|e }}</strong><br>
+    {{ (currentLabel ?: i18n.noSlot)|e }}
+</p>
+
+{{ nonceField|raw }}
+
+<p>
+    <label for="mino-pickup-slot-date">{{ i18n.dateLabel|e }}</label>
+    <input type="date" class="widefat" id="mino-pickup-slot-date" name="{{ fields.date|e('html_attr') }}" value="{{ dateValue|e('html_attr') }}" aria-describedby="mino-pickup-slot-help">
+</p>
+
+<p>
+    <label for="mino-pickup-slot-time">{{ i18n.timeLabel|e }}</label>
+    <select class="widefat" id="mino-pickup-slot-time" name="{{ fields.time|e('html_attr') }}" aria-describedby="mino-pickup-slot-help">
+        <option value="">{{ i18n.timePlaceholder|e }}</option>
+        {% for option in timeOptions %}
+            <option value="{{ option.value|e('html_attr') }}" {% if option.value == selectedTime %}selected{% endif %}>{{ option.label|e }}</option>
+        {% endfor %}
+    </select>
+</p>
+
+<p>
+    <label>
+        <input type="checkbox" name="{{ fields.force|e('html_attr') }}" value="1">
+        {{ i18n.forceLabel|e }}
+    </label>
+</p>
+
+<p class="description" id="mino-pickup-slot-help">{{ i18n.description|e }}</p>
+
+{% if printUrl %}
+    <p>
+        <a class="button" href="{{ printUrl }}">{{ i18n.printButton|e }}</a>
+    </p>
+{% endif %}

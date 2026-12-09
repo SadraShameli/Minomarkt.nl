@@ -1,0 +1,11 @@
+{% macro facet(name) %}
+    {% apply shortcodes %}
+        [facetwp facet="{{ name|e('html_attr') }}"]
+    {% endapply %}
+{% endmacro %}
+
+{% macro template(name) %}
+    {% apply shortcodes %}
+        [facetwp template="{{ name|e('html_attr') }}"]
+    {% endapply %}
+{% endmacro %}

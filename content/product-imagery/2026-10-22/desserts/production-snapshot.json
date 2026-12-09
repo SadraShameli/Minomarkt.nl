@@ -1,0 +1,34 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "category": {
+    "id": 202,
+    "name": "Nagerechten",
+    "slug": "nagerechten"
+  },
+  "products": [
+    {
+      "id": 1484,
+      "name": "Baklava 100 g",
+      "slug": "baklava-100-g",
+      "status": "publish",
+      "visibility": "visible",
+      "type": "simple",
+      "menuOrder": 99,
+      "modifiedAt": "2026-10-22T14:42:27+00:00",
+      "description": "Onze baklava: krokante laagjes filodeeg gevuld met pistachenoten en doordrenkt met honingstroop. Een zoete afsluiter van Turkse traditie. Per 100 gram.",
+      "shortDescription": "Traditionele Turkse baklava met pistachenoten en honingstroop (100 gram).",
+      "ingredients": [],
+      "optionGroups": [],
+      "defaultAttributes": [],
+      "attributes": [],
+      "variations": [],
+      "imageId": "609",
+      "imageUrl": "https://minomarkt.nl/wp-content/uploads/2025/12/Baklava-1.jpg",
+      "galleryImageIds": [],
+      "price": "3",
+      "recipeFingerprint": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596"
+    }
+  ],
+  "combinedSourceSnapshot": "remaining-categories-refresh-2026-10-22T173212Z.json"
+}

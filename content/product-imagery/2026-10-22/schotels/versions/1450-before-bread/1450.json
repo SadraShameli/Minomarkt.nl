@@ -1,0 +1,34 @@
+{
+  "productId": 1450,
+  "name": "Kipdöner schotel",
+  "menuOrder": 69,
+  "outputFilename": "1450-kipdoner-schotel.png",
+  "recipeFingerprint": "8fe5b99216b59280c8387ec8d524ca187f0379afdf45812b27eb9ca0db5de2c7",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": []
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Generic salad interpreted using owner restaurant mix; separate container presentation consistent with recent meals. No salad for descriptions that omit it.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "Golden-brown thin CHICKEN DONER shavings, chicken only."
+  },
+  "referenceImages": [
+    "../kapsalon/1460-kapsalon-lamsshoarma.png"
+  ],
+  "prompt": "Use case: product-mockup. Create Minomarkt Kipdöner schotel using this photograph as the strict photographic SETUP reference only. Keep its exact warm off-white stone table, matte ivory plate, upper-left soft light, lower-right gentle shadow, near-overhead view, warm neutral colour and1254square framing. Remove ALL original lamb shoarma, melted cheese and aluminium tray. On the exposed rear half of the same ivory plate put a generous mound of thin cooked golden-brown CHICKEN DONER shavings on the LEFT and a distinct adjoining portion of golden Belgian-style FRIES on the RIGHT, no cheese, no rice, no bread. Preserve the separate small clear salad container in the front-left, containing green lettuce, thin raw onion, fresh tomato,cucumber and a little shredded red cabbage; salad stays entirely separate from hot meat and fries. Preserve the larger open cup of white GARLIC SAUCE at front centre and noticeably smaller open cup of red SAMBAL at front right. These are separate sauces, never poured on meat/fries/salad. Full main serving and all three side containers visible with breathing room; they fit the same ivory plate. Delicious photorealistic restaurant menu photograph, crisp natural meat texture, no smoke, utensils,hands,napkins,text,labels,watermark,garnish or unlisted ingredients. Chicken doner ONLY, no lamb,veal,whole chicken breast,skewers or cheese. Plate the hot meal DIRECTLY on ceramic, no foil tray. Current recipe: kipdoner with fries or rice, fresh salad and sauce choice. Selected available fries and knoflooksaus en sambal; no paid extras.",
+  "effectiveRecipeFingerprint": "80aad292aa440ccc2d96ea3d959b7f963ae7283900367bcf3f15127a621c68e8",
+  "file": "1450-kipdoner-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-8ab8b44f-3138-40aa-8962-d7275438ebf8.png",
+  "sha256": "b231e46e7193250b7ec4c37aa4946631641cc6c9314cc32772a58d02ef140c60",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2429143,
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Golden chicken doner and separate fries, fresh salad in its own tub, larger garlic cup and smaller sambal, no foil tray or cheese, approved photographic setup."
+}

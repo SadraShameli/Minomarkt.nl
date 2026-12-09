@@ -1,0 +1,90 @@
+{% set checkoutCtx = checkout|default(mino_checkout_context()) %}
+{% set heading = heading|default(__('Afrekenen', 'minomarkt')) %}
+{% set continueShoppingUrl = continueShoppingUrl|default(fn('wc_get_page_permalink', 'shop')) %}
+
+<section {{ cs('mino-checkout', block_layout(blockLayout)) }}>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                {{ checkoutCtx.noticesHtml|raw }}
+
+                {% if not checkoutCtx.isOrderReceived %}
+                    <header class="mino-checkout__header">
+                        <h1 class="mino-checkout__heading">{{ checkoutCtx.isOrderPay ? __('Betaling afronden', 'minomarkt') : heading }}</h1>
+                        {% if intro and not checkoutCtx.isOrderPay %}
+                            <p class="mino-checkout__intro">{{ intro }}</p>
+                        {% endif %}
+                    </header>
+                {% endif %}
+
+                {% if checkoutCtx.isOrderReceived %}
+                    {{ include('components/checkout-thankyou.twig', {order: checkoutCtx.orderContext, thankyou: checkoutCtx.thankyou, extensionsHtml: checkoutCtx.thankyouExtensionsHtml}) }}
+                {% elseif checkoutCtx.isOrderPay %}
+                    {{ checkoutCtx.orderPayHtml|raw }}
+                {% elseif checkoutCtx.isEmpty %}
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-8">
+                            {{ include('components/shopping-empty.twig', {
+                                continueShoppingUrl: continueShoppingUrl,
+                                description: __('Voeg eerst producten toe aan je winkelmandje om af te rekenen.', 'minomarkt'),
+                                compact: true,
+                            }, with_context: false) }}
+                        </div>
+                    </div>
+                {% else %}
+                    <form name="checkout" method="post" class="checkout woocommerce-checkout mino-checkout__form" action="{{ checkoutCtx.checkoutUrl }}" enctype="multipart/form-data" aria-label="{{ __('Afrekenen', 'minomarkt') }}">
+                        <div class="row">
+                            <div class="col-12 col-lg-7 order-2 order-lg-1 mt-4 mt-lg-0">
+                                <div class="mino-checkout__sections">
+                                    {% if checkoutCtx.savedAddresses|length > 0 %}
+                                        {{ include('components/checkout-address-selector.twig', {
+                                            addresses: checkoutCtx.savedAddresses,
+                                            newAddressSelected: not checkoutCtx.savedAddressSelected,
+                                        }) }}
+                                    {% endif %}
+
+                                    <div class="mino-checkout__section">
+                                        <div class="mino-checkout__section-header">
+                                            <span class="mino-checkout__section-step">1</span>
+                                            <h2 class="mino-checkout__section-heading">{{ __('Klantgegevens', 'minomarkt') }}</h2>
+                                        </div>
+                                        <div class="mino-checkout__section-body">
+                                            {{ checkoutCtx.billingHtml|raw }}
+                                        </div>
+                                    </div>
+
+                                    <div class="mino-checkout__section">
+                                        <div class="mino-checkout__section-header">
+                                            <span class="mino-checkout__section-step">2</span>
+                                            <h2 class="mino-checkout__section-heading">{{ __('Afhalen', 'minomarkt') }}</h2>
+                                        </div>
+                                        <div class="mino-checkout__section-body">
+                                            {{ checkoutCtx.pickupHtml|raw }}
+                                        </div>
+                                    </div>
+
+                                    <div class="mino-checkout__section">
+                                        <div class="mino-checkout__section-header">
+                                            <span class="mino-checkout__section-step">3</span>
+                                            <h2 class="mino-checkout__section-heading">{{ __('Betaling', 'minomarkt') }}</h2>
+                                        </div>
+                                        <div class="mino-checkout__section-body mino-checkout__payment">
+                                            {{ checkoutCtx.paymentHtml|raw }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-lg-5 order-1 order-lg-2">
+                                {{ include('components/checkout-summary.twig', {
+                                    cart: checkoutCtx.cart,
+                                    showTrustBadges: showTrustBadges|default(true),
+                                }) }}
+                            </div>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>

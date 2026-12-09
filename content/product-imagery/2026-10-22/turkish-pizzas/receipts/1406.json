@@ -1,0 +1,52 @@
+{
+  "productId": 1406,
+  "name": "Turkse pizza vega",
+  "menuOrder": 49,
+  "recipeFingerprint": "2d1e9a57e2b46dbb1fde44fe79dcca4f24538f0dbf5be49fac82046519591e37",
+  "effectiveRecipeFingerprint": "4b8273c770abfadd613ef30e1d55b1c256bd845075c3e6aed9899512aeb161ff",
+  "effectiveIngredients": [
+    "Aubergine",
+    "Tomatensaus",
+    "Champignons",
+    "Maïs",
+    "Olijven",
+    "Paprika",
+    "Ui",
+    "Mozzarella",
+    "Knoflookgranulaat",
+    "Sla",
+    "Tomaat",
+    "Komkommer",
+    "Rode kool"
+  ],
+  "recipeInterpretation": {
+    "authority": "production descriptions plus explicit user presentation corrections relayed by parent agent",
+    "presentation": "User-approved final master: compact adjacent LEFT filling and RIGHT five-component salad on one paper-thin irregular oval Turkish flatbread, inset from all edges with about 10 to 15 percent exposed toasted bread margin.",
+    "salad": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "saladEvidence": "User specified sla ui tomaat komkomer rode kool. Catalogue does not list these as salad fields or defaults.",
+    "aubergineEvidence": "Both current production descriptions explicitly list aubergine. Its absence from the ingredient taxonomy is treated as an omission, not an exclusion. This is description-based interpretation, not a user answer to the aubergine question.",
+    "sharedBaseProductId": null,
+    "sharedBaseRecipeFingerprint": null,
+    "layoutReference": "references/1411-flatbread-separated-v4.png"
+  },
+  "prompt": "Use case: precise-object-edit.\nAsset type: one individual square Minomarkt Turkish-pizza menu photograph.\nInput image 1: the USER-APPROVED Turkish kalfsdoner master photograph, the fixed visual edit target and exact layout reference.\nUse the saved Minomarkt product-photo style lock. Preserve the background, ivory plate, lighting, colour and framing. Preserve EXACTLY the supplied master photograph's warm off-white stone tabletop texture and colour, plate design and placement, camera angle and distance, square crop, soft upper-left light, lower-right shadows, white balance, contrast, focus and photographic detail.\nPreserve EXACTLY the master bread's gently elongated irregular oval outline, position, paper-thin flexible texture, flat lightly blistered edge and exposed toasted bread margin. Keep about 10 to 15 percent of the bread width visible around every outer edge, including the top and bottom. No raised Italian pizza crust. The single bread stays completely FLAT underneath ALL ingredients.\nKeep the main filling on the LEFT and the salad on the RIGHT in the same TWO COMPACT ADJACENT CENTRAL GROUPS, close together in the centre and inset from the bread edges exactly as in the master. No larger footprint, spreading toward the edges, separate piles on bare plate, roll, folded bread, burrito, extra bread, cut pieces or additional plate.\nPreserve the RIGHT-hand salad section unchanged in position, shape, size, quantity and ingredients: shredded LETTUCE, raw ONION, fresh red TOMATO pieces, CUCUMBER pieces with dark green skin, and finely shredded PURPLE-RED CABBAGE. Keep all five recognizable. No new dressing, lemon or garnish.\nChange ONLY the product-specific LEFT filling and any recipe-required base coating described below. Remove every reference filling ingredient absent from the target recipe. All meats and hot filling ingredients must be cooked. Do not add optional sauces or paid extras: Geen saus is an available choice. No garlic sauce, sambal, sauce pools, dipping bowls, cheese unless listed in the target recipe, fries, decorative garnish, hands, cutlery, packaging, text, logos or watermarks. Keep natural appetizing food photography and the original 1254 x 1254 canvas.\n\nTarget product: Turkse pizza vega\nTarget recipe and edit: VEGETARIAN: REMOVE ALL VEAL DONER AND ALL FINE MINCED-MEAT COATING from the ENTIRE bread, including the visible base UNDER AND AROUND THE SALAD, around both central groups and toward every edge. No hidden carry-over beef or brown minced-meat speckles from the master. Replace the LEFT group with cooked roasted AUBERGINE pieces with tender flesh and some purple skin, sliced MUSHROOMS, yellow SWEETCORN, black OLIVES, red and green BELL PEPPER, ONION, TOMATO SAUCE and GARLIC GRANULES, with melted MOZZARELLA among the vegetables. Tomato sauce belongs with this vegetarian left filling, not a meat paste across the bread. Outside this compact LEFT filling and under the preserved RIGHT salad, the base is plain thin vegetarian flatbread. No meat, falafel, spinach, basil, parsley, jalapeno or additional cheese. Aubergine is present because both current descriptions explicitly list it.\nExact current Dutch product-specific ingredient terms: Tomatensaus, Champignons, Maïs, Olijven, Paprika, Ui, Mozzarella, Knoflookgranulaat\nExact current Dutch description: Aubergine, champignons, maïs, olijven, paprika, ui, mozzarella, tomatensaus, knoflookgranulaat\nOwner-specified unchanged RIGHT salad: Sla, Ui, Tomaat, Komkommer, Rode kool.\nAubergine inclusion follows both explicit current production descriptions; its taxonomy omission is not an exclusion. This is description-based interpretation, not a claim that the user answered the aubergine question.",
+  "referenceImages": [
+    "references/1411-flatbread-separated-v4.png"
+  ],
+  "file": "1406-turkse-pizza-vega.png",
+  "revision": "flatbread-separated-v4",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "59fe6f5a6b37c19b551f7f572dd552700e31c0e6a6cc4d31a3249c3acacbcf62",
+  "fileSizeBytes": 2585509,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-77bc7795-69b2-48b5-b691-c0e809db17e4.png",
+  "byteIdenticalToGeneratedSource": true,
+  "previousVersions": [],
+  "visualInspection": "Inspected parent output for current recipe, compact approved filling/salad sections and visible thin bread margin."
+}

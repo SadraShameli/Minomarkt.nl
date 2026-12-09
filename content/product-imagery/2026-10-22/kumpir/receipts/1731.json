@@ -1,0 +1,33 @@
+{
+  "productId": 1731,
+  "name": "Kumpir Full of Chicken",
+  "menuOrder": 60,
+  "file": "1731-kumpir-full-of-chicken.png",
+  "recipeFingerprint": "9b9d17ab63bad9861351b1774af9908ed5d205b307c34c5ce0a2dec3745beb81",
+  "effectiveRecipeFingerprint": "943c076af445207b04f00a1ffe3f9ae02ffb71916e4b2468ca7c9888c29bd45c",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "5b6d62400ea013e2210fc931bb9b9a6a02392a6c4673ff473ebac8fa522ca772",
+  "fileSizeBytes": 2560830,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-469d9d20-ed63-4add-a99a-9cea14271602.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "1730-kumpir-king-doner-kebab.png"
+  ],
+  "selectedOption": "Geen saus",
+  "saladInterpretation": {
+    "authority": "parent interpretation using the owner's known restaurant salad mix",
+    "productionTerm": "Salade / diverse salade",
+    "productionEnumeratesComponents": false,
+    "separateKumpirConfirmationFromOwner": false,
+    "saladComponents": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+  },
+  "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed."
+}

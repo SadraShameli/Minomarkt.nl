@@ -1,0 +1,38 @@
+{% set photo = item.imageId ? get_image(item.imageId) : null %}
+
+<article {{ cs('mino-bundle-item', not item.inStock ? 'mino-bundle-item--unavailable') }}>
+    <a class="mino-bundle-item__media" href="{{ item.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
+        <img class="mino-bundle-item__image" src="{{ (photo ? photo.src('medium') : fn('wc_placeholder_img_src', 'woocommerce_thumbnail'))|esc_url }}" alt="" loading="lazy" decoding="async"/>
+        <span class="mino-bundle-item__qty">{{ item.quantity }}×</span>
+    </a>
+
+    <div class="mino-bundle-item__body">
+        <h3 class="mino-bundle-item__name">
+            <a href="{{ item.permalink|esc_url }}">
+                <span class="visually-hidden">{{ item.quantity }}×</span>
+                {{ item.name }}
+            </a>
+        </h3>
+
+        {{ include('components/product-labels.twig', {labels: item.labels, compact: true}, with_context: false) }}
+
+        {% if item.description %}
+            <p class="mino-bundle-item__description">{{ item.description }}</p>
+        {% endif %}
+
+        <div class="mino-bundle-item__meta">
+            <span class="mino-bundle-item__price">
+                {{ item.unitPriceHtml|raw }}
+                {% if item.quantity > 1 %}
+                    <span class="mino-bundle-item__unit">{{ __('per stuk', 'minomarkt') }}</span>
+                {% endif %}
+            </span>
+
+            {% if not item.inStock %}
+                <span {{ cs('mino-bundle-item__tag', 'mino-bundle-item__tag--muted') }}>{{ __('Uitverkocht', 'minomarkt') }}</span>
+            {% elseif item.needsOptions %}
+                <span class="mino-bundle-item__tag">{{ __('Kies je opties', 'minomarkt') }}</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

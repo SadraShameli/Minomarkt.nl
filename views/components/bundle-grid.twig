@@ -1,0 +1,7 @@
+<div {{ cs('row', 'g-4') }}>
+    {% for bundle in bundles %}
+        <div {{ cs('col-12', 'col-sm-6', besideFilters|default(false) ? 'col-xl-4' : 'col-lg-4') }}>
+            {{ include('components/cards/bundle-card.twig', {bundle: bundle}, with_context: false) }}
+        </div>
+    {% endfor %}
+</div>

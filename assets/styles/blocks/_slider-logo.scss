@@ -1,0 +1,45 @@
+.mino-slider-logo {
+    &__image {
+        height: 96px;
+        object-fit: contain;
+        pointer-events: none;
+        transition: all 0.3s ease;
+        user-select: none;
+        width: auto;
+    }
+
+    &__item {
+        border-radius: var(--radius-sm);
+        display: block;
+        overflow: visible;
+        text-decoration: none;
+
+        &:hover {
+            .mino-slider-logo__image {
+                transform: scale(1.05);
+            }
+        }
+    }
+
+    &__image-wrapper {
+        align-items: center;
+        display: flex;
+        height: 96px;
+        justify-content: center;
+        position: relative;
+        width: auto;
+    }
+
+    .swiper {
+        .swiper-wrapper {
+            align-items: center;
+        }
+
+        .swiper-slide {
+            border-radius: var(--radius-sm);
+            height: auto;
+            overflow: hidden;
+            width: auto;
+        }
+    }
+}

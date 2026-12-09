@@ -1,0 +1,117 @@
+.mino-bundle-item {
+    background-color: var(--color-white);
+    border-radius: var(--radius-xl);
+    display: flex;
+    gap: 16px;
+    height: 100%;
+    padding: 12px;
+
+    &__media {
+        align-self: flex-start;
+        aspect-ratio: 1;
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-xl);
+        flex: 0 0 96px;
+        overflow: hidden;
+        position: relative;
+
+        @include media-breakpoint-up(sm) {
+            flex-basis: 120px;
+        }
+    }
+
+    &__image {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    &__qty {
+        background-color: var(--color-action-bg);
+        border-radius: var(--radius-pill);
+        color: var(--color-action-ink);
+        font-size: 14px;
+        font-weight: 700;
+        left: 8px;
+        line-height: 1;
+        padding: 6px 10px;
+        position: absolute;
+        top: 8px;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        padding: 4px 4px 4px 0;
+    }
+
+    &__name {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0 0 6px;
+
+        a {
+            color: var(--color-dark-500);
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--color-primary-600);
+            }
+        }
+    }
+
+    &__description {
+        @include line-clamp(2);
+
+        color: var(--color-dark-450);
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 0 0 12px;
+    }
+
+    &__meta {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        justify-content: space-between;
+        margin-top: auto;
+    }
+
+    &__price {
+        color: var(--color-dark-500);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    &__unit {
+        color: var(--color-dark-450);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    &__tag {
+        background-color: var(--color-primary-50);
+        border-radius: var(--radius-pill);
+        color: var(--color-primary-700);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 10px;
+
+        &--muted {
+            background-color: var(--color-dark-50);
+            color: var(--color-dark-500);
+        }
+    }
+
+    &--unavailable {
+        .mino-bundle-item__media {
+            opacity: 0.5;
+        }
+    }
+}

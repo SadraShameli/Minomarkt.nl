@@ -1,0 +1,43 @@
+<section {{ cs ('mino-hero', block_layout(blockLayout)) }}>
+    <div class="mino-hero__media-wrapper">
+        {% set imageObj = get_image(fields.image) %}
+        {% if imageObj %}
+            <img
+                class="mino-hero__image"
+                src="{{ imageObj.src }}"
+                alt="{{ imageObj.alt }}"
+                fetchpriority="high"
+            />
+        {% endif %}
+    </div>
+
+    <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+        <div class="mino-hero__content-wrapper">
+            {% if fields.title %}
+                <h1 class="mino-hero__title">
+                    {{ fields.title }}
+                </h1>
+            {% endif %}
+            {% if showSearch %}
+                {{ include('components/search-form.twig', {
+                    search: search,
+                    id: fn('wp_unique_id', 'mino-hero-search-'),
+                    suggestions: true,
+                    filled: true,
+                    class: 'mino-hero__search',
+                }, with_context: false) }}
+            {% endif %}
+            {% if fields.buttons %}
+                <div class="mino-hero__cta-wrapper">
+                    {% for buttonFields in fields.buttons %}
+                        {% if buttonFields.button.link %}
+                            {{ include('components/button.twig', {
+                                button: buttonFields.button,
+                            }) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,40 @@
+{
+  "productId": 1464,
+  "name": "Kipsis schotel",
+  "menuOrder": 74,
+  "outputFilename": "1464-kipsis-schotel.png",
+  "recipeFingerprint": "4f95410e4eefac0ef12b6c6fc0f50ff901ac68f8774abd02f1885da8c4add5c5",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "Grilled CHICKEN SHISH: succulent chicken cubes with browned grill marks, arranged as three short chicken-only skewers. No bell pepper, onion or other vegetables between chunks. No peanut sauce or minced kebab.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Kipsis schotel\nMain food: Grilled CHICKEN SHISH: succulent chicken cubes with browned grill marks, arranged as three short chicken-only skewers. No bell pepper, onion or other vegetables between chunks. No peanut sauce or minced kebab.\nExact current description: Sappige gegrilde kipsis van de grill, geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kipsis\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+  "effectiveRecipeFingerprint": "b30e0b9790602197bb8b6f215290a960a2c4e711ab0e84b7d10385cc3d9f033e",
+  "file": "1464-kipsis-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-c430dbfb-dd56-4964-961a-f2f629e49a31.png",
+  "sha256": "eeb0581feac4513463fc704d015de512975309b5655f0060f30bd5211ca09879",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2433687,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "Three representative chicken-only grilled shish skewers, no vegetables on skewers; confirmed sides and bread."
+}

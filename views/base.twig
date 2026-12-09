@@ -1,0 +1,25 @@
+{% block html_head_container %}
+    {{ include('html-header.twig') }}
+
+    {% block head %}{% endblock %}
+    </head>{% endblock %}<body class="{{ body_class }}">
+
+    {{ include('header.twig') }}
+
+    <main class="content-wrapper" id="content" role="main"> {% block content %}{% endblock %}
+    </main>
+
+    {{ include('footer.twig') }}
+
+    <button class="back-to-top" aria-label="{{ __('Scroll naar boven', 'mino') }}">
+        {{ fetch_svg('arrow-up') }}
+    </button>
+
+    {{ include('components/toast-container.twig') }}
+    {{ include('components/quick-view-modal.twig') }}
+    {{ include('components/bundle-configure-modal.twig') }}
+
+    {% block footer %}
+        {{ function('wp_footer') }}
+    {% endblock %}
+</body></html>

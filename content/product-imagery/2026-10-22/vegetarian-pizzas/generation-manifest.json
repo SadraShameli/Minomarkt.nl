@@ -1,0 +1,73 @@
+{
+  "generatedAtUtc": "2026-10-22T15:29:30.021260+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "recipeFetchedAtUtc": "2026-10-22T15:26:08+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "visualReferenceSha256": "3c50034a4db6e1baf1408421706f0c0390768ce508a8366c5a0efa39a9fc3c0a",
+  "newImageCount": 4,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1521,
+      "name": "Pizza Mushroom Delight",
+      "menuOrder": 24,
+      "file": "1521-pizza-mushroom-delight.png",
+      "recipeFingerprint": "3e8b610a9e840d9a66ad7899c72e797db669acf5e40a055e292080d911d90910",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a3661c4aa268b9ce216251ae3e012655ec55afb72c7c72ad9da0f9a353c8bc82",
+      "fileSizeBytes": 2845962
+    },
+    {
+      "productId": 1724,
+      "name": "Pizza Vegetarian",
+      "menuOrder": 25,
+      "file": "1724-pizza-vegetarian.png",
+      "recipeFingerprint": "0b3d7026aa5d2ba58c3a1be8cadf54e32c315215c40fd51369772b5bc6011ada",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "283f70d6ae03c581032aa20140c5121392373c0048d528f61d345680cc248ae1",
+      "fileSizeBytes": 2839065
+    },
+    {
+      "productId": 1515,
+      "name": "Pizza Groenteman",
+      "menuOrder": 26,
+      "file": "1515-pizza-groenteman.png",
+      "recipeFingerprint": "dcb1612c5b6089bab9a40c7b9d4a47df576cfe63bf2a151542fb5ed09bb43874",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c0c55023271bcfffef66599c7454394d535e22921c4955394ec0f00227666604",
+      "fileSizeBytes": 2669089,
+      "previousVersions": [
+        {
+          "revision": 1,
+          "file": "revisions/1515-pizza-groenteman-v1-without-cherry-tomatoes.png",
+          "sha256": "b74c8faa23d749b0ace69ffd863a45529964bd43bf1f48231cba46c53c9a4047"
+        }
+      ],
+      "revision": 2,
+      "updatedAtUtc": "2026-10-22T15:33:11.028486+00:00",
+      "imageRecipeCorrection": {
+        "addedIngredient": "Cherrytomaten",
+        "source": "User correction after the production recipe snapshot."
+      }
+    },
+    {
+      "productId": 1394,
+      "name": "Pizza Five Cheese",
+      "menuOrder": 27,
+      "file": "1394-pizza-five-cheese.png",
+      "recipeFingerprint": "da40550893e40271d70e088a159d1ddf2d3e0ebb10be50f3c46c9d51a5718799",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "69c0f1b0639c132041998058dddbd85e1ea20b51843d069510e3a46fb7fb5370",
+      "fileSizeBytes": 2699561
+    }
+  ],
+  "updatedAtUtc": "2026-10-22T15:33:11.028486+00:00",
+  "revisionImageCount": 1
+}

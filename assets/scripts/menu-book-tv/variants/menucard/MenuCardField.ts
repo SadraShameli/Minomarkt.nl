@@ -1,0 +1,30 @@
+export enum MenuCardList {
+    CoverPhoto = 'menucard_cover_photo',
+    PizzaCategories = 'menucard_pizza_categories',
+    GrillLeftCategories = 'menucard_grill_left_categories',
+    GrillRightCategories = 'menucard_grill_right_categories',
+    GrillPhoto = 'menucard_grill_photo',
+    BackCategories = 'menucard_back_categories',
+    BackSplitCategories = 'menucard_back_split_categories',
+    BackPhoto = 'menucard_back_photo',
+    DescribedCategories = 'menucard_described_categories',
+}
+
+export enum MenuCardText {
+    CoverTitle = 'menucard_cover_title',
+    CoverIntro = 'menucard_cover_intro',
+    CoverServices = 'menucard_cover_services',
+    PizzaTitle = 'menucard_pizza_title',
+    GrillTitle = 'menucard_grill_title',
+    HalalTitle = 'menucard_halal_title',
+    HalalNote = 'menucard_halal_note',
+    PromiseTitle = 'menucard_promise_title',
+    PromiseNote = 'menucard_promise_note',
+    OrderTitle = 'menucard_order_title',
+    PickupNote = 'menucard_pickup_note',
+    DeliveryNote = 'menucard_delivery_note',
+    AddressNote = 'menucard_address_note',
+    CateringTitle = 'menucard_catering_title',
+    CateringText = 'menucard_catering_text',
+    ExtraNote = 'menucard_extra_note',
+}

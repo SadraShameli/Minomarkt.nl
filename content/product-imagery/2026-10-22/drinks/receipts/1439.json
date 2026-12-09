@@ -1,0 +1,31 @@
+{
+  "productId": 1439,
+  "name": "AA Drink 330 ml",
+  "menuOrder": 112,
+  "outputFilename": "1439-aa-drink-330-ml.png",
+  "recipeFingerprint": "fc4d8823140ba6880d879907a6614647516c17d92573a368058a0e559f36df28",
+  "referenceImages": [
+    "source-images/1439-aa-drink-330-ml.jpg",
+    "references/1525-coca-cola-scene-master.png"
+  ],
+  "sourceIdentityImage": "source-images/1439-aa-drink-330-ml.jpg",
+  "sourceIdentitySha256": "025fc1125b348ab63bc0e164182e76b655362eeca6d3d94ecec1eb788a70db04",
+  "sourceIdentityUrl": "https://minomarkt.nl/wp-content/uploads/2026/05/aa-drink-330ml.jpg",
+  "packagingIdentity": "Actual AA DRINK HIGH ENERGY330ml plastic sports-cap bottle with orange cap/liquid and blue/orange/green label. Retain HIGH ENERGY from actual source artwork; do not invent an isotonic label.",
+  "prompt": "Use case: precise-object-edit.\nAsset type: square Minomarkt menu product photograph of ONE unopened branded drink.\nPreserve the REAL branded packaging from input image 1 as the identity reference. Keep its actual package shape, proportions, material, colours, printed logo, label design, flavour name, visible volume and printed text faithful to that source image. Retain the source packaging artwork rather than inventing a new label, translating text, modernising the branding, changing a sugar variant or substituting another flavour. Do not add invented nutrition claims or volume text that is not visible in the source.\nInput image 1: exact current production packshot of the TARGET drink, protected PRODUCT IDENTITY. Input image 2: approved Coca-Cola drink-scene MASTER, fixed photographic SETUP ONLY. Replace the Coca-Cola package with the target package from image 1. Remove every Coca-Cola marking unless Coca-Cola is actually the target. Do not copy the master can shape onto a target bottle, carton or yoghurt cup.\nPrecisely preserve image 2 warm off-white stone background and texture, ivory plate and placement, camera angle, framing, upper-left light, lower-right shadows, colour balance, contrast and photographic feel. Keep ONE upright unopened target product, entire package visible including top and base, front label facing viewer, centred on the same plate, comfortable breathing room. Preserve the actual target proportions; do not stretch its shape to match the Coca-Cola can. Use the same perceived single-product framing and natural scale within each packaging family. Change only the product and its natural contact shadow/reflection.\nNo drinking glass, poured beverage, ice, loose fruit, herbs, garnish, straw, napkin, cutlery, hands, food, extra product, outer carton, props, promotional graphic, floating text, price, label overlay or watermark. Printed graphics that are part of the real source package remain, including fruit pictures on labels. No additional condensation that obscures the label. Photorealistic catalogue photograph, not CGI or illustration. Keep the1254 x1254square canvas.\n\nTarget product: AA Drink 330 ml\nPackaging identity: Actual AA DRINK HIGH ENERGY330ml plastic sports-cap bottle with orange cap/liquid and blue/orange/green label. Retain HIGH ENERGY from actual source artwork; do not invent an isotonic label.\nCurrent Dutch description, retained as source metadata: AA Drink: dorstlessende isotone sportdrank in een 330 ml flesje. Ideaal na een actieve dag.\nActual package pixels in input image 1 control packaging appearance; preserve source label text rather than adding claims from the prose description.",
+  "generationMethod": "built-in image_gen",
+  "labelPreservationLimit": "Source artwork is the visual identity reference. A generative edit is not a promise of pixel-identical label preservation; untouched original source is saved alongside it.",
+  "sourceDescriptionConflict": "Description says isotone, but current actual source bottle is labelled HIGH ENERGY.",
+  "file": "1439-aa-drink-330-ml.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "72bde3d9cbb5b080ceb8c08861c71f021a10f7dce3d5a4fea8078d0e1df727ad",
+  "fileSizeBytes": 2019753,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-9d7f37e5-4fe5-4077-b4fc-2bc6393fa51a.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Complete actual branded package silhouette and main front label preserved in appearance, matched ivory plate and warm setup, no extra props. Generative lettering not asserted pixel-identical.",
+  "referenceImageSha256": {
+    "source-images/1439-aa-drink-330-ml.jpg": "025fc1125b348ab63bc0e164182e76b655362eeca6d3d94ecec1eb788a70db04",
+    "references/1525-coca-cola-scene-master.png": "257f25f6fd4f1e434c83df8c53bff46d01e495194990e91695af84aedd0938fb"
+  }
+}

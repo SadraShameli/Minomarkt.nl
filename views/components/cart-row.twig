@@ -1,0 +1,68 @@
+{% set _linkTag = item.permalink ? 'a' : 'span' %}
+
+<li class="mino-cart-row" data-mino-cart-line-key="{{ item.key }}">
+    <{{ _linkTag }} class="mino-cart-row__image" {% if item.permalink %} href="{{ item.permalink }}" {% endif %}>
+        <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"/>
+    </{{ _linkTag }}>
+
+    <div class="mino-cart-row__body">
+        <{{ _linkTag }} class="mino-cart-row__title" {% if item.permalink %} href="{{ item.permalink }}" {% endif %}>{{ item.name }}</{{ _linkTag }}>
+
+        {% if item.hasAllergenConflict %}
+            <p class="mino-cart-row__allergen-warn">{{ __('Bevat uw allergenen', 'minomarkt') }}</p>
+        {% endif %}
+
+        {% if item.inStock is defined and not item.inStock %}
+            <p class="mino-cart-row__stock-warn">{{ __('Niet meer op voorraad', 'minomarkt') }}</p>
+        {% endif %}
+
+        <div class="mino-cart-row__unit-price">{{ item.unitPriceHtml|raw }}
+            <span class="mino-cart-row__per-unit">{{ __('per stuk', 'minomarkt') }}</span>
+        </div>
+
+        {% if item.attributes %}
+            <dl class="mino-cart-row__attributes">
+                {% for attribute in item.attributes %}
+                    <div class="mino-cart-row__attribute">
+                        <dt class="mino-cart-row__attribute-label">{{ attribute.label }}</dt>
+                        <dd class="mino-cart-row__attribute-value">
+                            <span class="mino-cart-row__attribute-value-text">{{ attribute.value }}</span>
+                            {% if attribute.deltaHtml %}
+                                <span class="mino-cart-row__attribute-delta">{{ attribute.deltaHtml|raw }}</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+
+        <div class="mino-cart-row__controls">
+            {% if locked|default(false) %}
+                <span class="mino-cart-row__qty">
+                    <span aria-hidden="true">{{ item.qty }}×</span>
+                    <span class="visually-hidden">{{ __('Aantal: %s', 'minomarkt')|format(item.qty) }}</span>
+                </span>
+            {% else %}
+                {{ include('components/qty-stepper.twig', {
+                    value: item.qty,
+                    min: 1,
+                    max: 99,
+                    key: item.key,
+                    label: __('Aantal voor %s', 'minomarkt')|format(item.name),
+                }) }}
+                <button type="button" class="btn btn--icon-only mino-cart-row__remove" data-mino-cart-remove="{{ item.key }}" aria-label="{{ __('Verwijder', 'minomarkt') }}">
+                    {{ fetch_svg('trash') }}
+                </button>
+            {% endif %}
+            {{ include('components/wishlist-toggle.twig', {
+                productId: item.productId,
+                size: 'sm',
+            }) }}
+        </div>
+    </div>
+
+    <div class="mino-cart-row__line-total">
+        <span class="mino-cart-row__line-total-label">{{ __('Subtotaal', 'minomarkt') }}</span>
+        <strong data-mino-cart-line-subtotal>{{ item.lineSubtotalHtml|raw }}</strong>
+    </div>
+</li>

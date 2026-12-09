@@ -1,0 +1,197 @@
+{
+  "generatedAtUtc": "2026-10-22T16:08:22.298948+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "productionRecipeSnapshotSha256": "5bed63e91f69ebac796455275711d50c13dce2d2890875670fdc444c27b89f2a",
+  "recipeFetchedAtUtc": "2026-10-22T15:57:36+00:00",
+  "promptSet": "generation-briefs.json",
+  "recipeDecisions": "recipe-decisions.json",
+  "styleGuide": "../style-guide.md",
+  "visualReference": "../1708-mino-creamy-beef-special-demo.png",
+  "currentPublishedProductCount": 7,
+  "newImageCount": 6,
+  "categoryComplete": false,
+  "wordpressProductOrMediaRecordsChanged": false,
+  "products": [
+    {
+      "productId": 1518,
+      "name": "Turkse pizza",
+      "file": "1518-turkse-pizza.png",
+      "recipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "03799dc5244016d82ad5cd85e795a995538427635a1d674670325401525da978",
+      "fileSizeBytes": 3016810,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-cc3b0e8b-d705-4c30-b153-21ad4cd0c830.png",
+      "byteIdenticalToGeneratedSource": true,
+      "menuOrder": 45,
+      "format": "PNG",
+      "visuallyInspected": true,
+      "effectiveIngredients": [
+        "Tomatensaus",
+        "Rundergehakt",
+        "Paprika",
+        "Ui",
+        "Peterselie"
+      ],
+      "selectedOption": "Geen saus; no paid extras"
+    },
+    {
+      "productId": 1411,
+      "name": "Turkse pizza kalfsdöner",
+      "file": "1411-turkse-pizza-kalfsdoner.png",
+      "recipeFingerprint": "c6f8b14850cb1e969d2479389484fac0d999a48664511a9d6e8922bae854472c",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5370991f7db3ac6e33cfa732569cadabfcc877eda6db5f8e87824d90b086cbd7",
+      "fileSizeBytes": 2988603,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-d54dc7b0-e29a-4025-965e-9c2a697a1801.png",
+      "byteIdenticalToGeneratedSource": true,
+      "menuOrder": 46,
+      "format": "PNG",
+      "visuallyInspected": true,
+      "effectiveIngredients": [
+        "Tomatensaus",
+        "Rundergehakt",
+        "Paprika",
+        "Ui",
+        "Peterselie",
+        "Kalfsdöner"
+      ],
+      "selectedOption": "Geen saus; no paid extras",
+      "effectiveRecipeFingerprint": "964a9a8eb40f633a474f534e19168b718badaf0c8d01be1d33aff70fc05e3c19",
+      "recipeInterpretation": {
+        "authority": "user-confirmed",
+        "sharedBaseProductId": 1518,
+        "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+        "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+      }
+    },
+    {
+      "productId": 1528,
+      "name": "Turkse pizza kipdöner",
+      "file": "1528-turkse-pizza-doner.png",
+      "recipeFingerprint": "ca121c8475c4924507d26c015fef482f0cd2edf7f40b91bc09401a623c94c9fa",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a934d19a9e251ab5272d1bbfb2b9a9d72c754bc278a4a392a7715baf06653ba6",
+      "fileSizeBytes": 3003049,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-413eda45-ff36-409f-a8a0-70fb923a9e8a.png",
+      "byteIdenticalToGeneratedSource": true,
+      "menuOrder": 47,
+      "format": "PNG",
+      "visuallyInspected": true,
+      "effectiveIngredients": [
+        "Tomatensaus",
+        "Rundergehakt",
+        "Paprika",
+        "Ui",
+        "Peterselie",
+        "Kipdöner"
+      ],
+      "selectedOption": "Geen saus; no paid extras",
+      "effectiveRecipeFingerprint": "c981266ccf7c2bb72596e136b4ec67894ce8b7c7c7dcbb518efdd7cd3cbce1df",
+      "recipeInterpretation": {
+        "authority": "user-confirmed",
+        "sharedBaseProductId": 1518,
+        "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+        "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+      }
+    },
+    {
+      "productId": 1392,
+      "name": "Turkse pizza döner mix",
+      "file": "1392-turkse-pizza-doner-mix.png",
+      "recipeFingerprint": "c3456d47490122bf0a1fc78a973322cca07a4c91264518ce4edbb17ea80f36e6",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3f8947d1a17a9ee95eb7b79ca8c6b2fb822ae4a88d50bc51fdff5e87bda8f44e",
+      "fileSizeBytes": 3026095,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-c5f03cd3-7e24-4d35-ba81-dfc8d6ad48cb.png",
+      "byteIdenticalToGeneratedSource": true,
+      "menuOrder": 48,
+      "format": "PNG",
+      "visuallyInspected": true,
+      "effectiveIngredients": [
+        "Tomatensaus",
+        "Rundergehakt",
+        "Paprika",
+        "Ui",
+        "Peterselie",
+        "Kalfsdöner",
+        "Kipdöner"
+      ],
+      "selectedOption": "Geen saus; no paid extras",
+      "effectiveRecipeFingerprint": "a2ee95df3011f15976757420621b1c8090cea5f376e910ca8bdd847714ab6bec",
+      "recipeInterpretation": {
+        "authority": "user-confirmed",
+        "sharedBaseProductId": 1518,
+        "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+        "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+      }
+    },
+    {
+      "productId": 1498,
+      "name": "Turkse pizza lamsshoarma",
+      "file": "1498-turkse-pizza-lamsshoarma.png",
+      "recipeFingerprint": "07c5346e316658f2f0cedd214cf246bbfce9d31497c62aecd066a91d4fad692a",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "735faec6c79fb8962309b352fbd722ef7b33cce2ca66d720c71436e407e32a44",
+      "fileSizeBytes": 3073516,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-f7a3d0fa-9cf8-48b6-a3bd-cc81d4715a9b.png",
+      "byteIdenticalToGeneratedSource": true,
+      "menuOrder": 49,
+      "format": "PNG",
+      "visuallyInspected": true,
+      "effectiveIngredients": [
+        "Tomatensaus",
+        "Rundergehakt",
+        "Paprika",
+        "Ui",
+        "Peterselie",
+        "Lamsshoarma"
+      ],
+      "selectedOption": "Geen saus; no paid extras",
+      "effectiveRecipeFingerprint": "7345916a44ab18faeb6740bf038d358b4d1f6c4c8c591fdab305500ed499a859",
+      "recipeInterpretation": {
+        "authority": "user-confirmed",
+        "sharedBaseProductId": 1518,
+        "sharedBaseRecipeFingerprint": "bae8eba9baec9e05e74c3aa0bf31600d61b4a74934cee6eb4f0e9b67f50fa9c7",
+        "decision": "Include the same minced-beef lahmacun base as plain Turkse pizza, plus the product-specific named meat."
+      }
+    },
+    {
+      "productId": 1396,
+      "name": "Turkse pizza vega falafel",
+      "file": "1396-turkse-pizza-vega-falafel.png",
+      "recipeFingerprint": "4a6358e1bfa5504b42b737978b1b37e10682b5c00ea6487980d95c8949b6ef86",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6b26620374fbcfd8b235f0a82687370efa17d80b45500e4843309e59863c15b2",
+      "fileSizeBytes": 2844976,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a1643f-d536-7b21-ab85-e4efea62cbf4/exec-fed9be5d-e0e1-4ae7-835c-d71ce0eec822.png",
+      "byteIdenticalToGeneratedSource": true,
+      "menuOrder": 51,
+      "format": "PNG",
+      "visuallyInspected": true,
+      "effectiveIngredients": [
+        "Champignons",
+        "Falafel",
+        "Maïs",
+        "Olijven",
+        "Paprika",
+        "Ui",
+        "Mozzarella"
+      ],
+      "selectedOption": "Geen saus; no paid extras"
+    }
+  ],
+  "pendingProducts": [
+    {
+      "productId": 1406,
+      "name": "Turkse pizza vega",
+      "reason": "Awaiting user answer: aubergine appears in description but is absent from ingredient terms. No image generated for this unresolved recipe."
+    }
+  ]
+}

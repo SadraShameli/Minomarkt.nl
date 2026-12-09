@@ -1,0 +1,33 @@
+{
+  "productId": 1730,
+  "name": "Kumpir King Döner Kebab",
+  "menuOrder": 59,
+  "file": "1730-kumpir-king-doner-kebab.png",
+  "recipeFingerprint": "fbd952b85072d8a6daf02258d9fefa25aa789334e09fc4b6903b7ea227488f99",
+  "effectiveRecipeFingerprint": "e81afff82e12c089ab43d5f18b0fa84a5c9e9351d47d2439cc89f7d282962c4c",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "c494762dc232e462767a9a0decacaa4d0cd166b5ece28b2dd877566b80132b08",
+  "fileSizeBytes": 2655800,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-3ddf04b7-e197-4ba6-826b-009bfad80627.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "../1700-kippenbout-schotel-demo.png"
+  ],
+  "selectedOption": "Geen saus",
+  "saladInterpretation": {
+    "authority": "parent interpretation using the owner's known restaurant salad mix",
+    "productionTerm": "Salade / diverse salade",
+    "productionEnumeratesComponents": false,
+    "separateKumpirConfirmationFromOwner": false,
+    "saladComponents": [
+      "Sla",
+      "Ui",
+      "Tomaat",
+      "Komkommer",
+      "Rode kool"
+    ],
+    "explanation": "Illustrate the generic salad term with the same restaurant salad mix supplied by the owner for recent Turkish pizza imagery. This does not claim production lists those individual components or that the owner separately confirmed them for Kumpir."
+  },
+  "visualInspection": "Inspected recognizable single split baked potato with retained oval brown skin, buttery mozzarella mash and current variant toppings; matched master potato/plate/salad scene. No sauce, paid extras or unlisted filling observed."
+}

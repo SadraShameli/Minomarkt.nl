@@ -1,0 +1,12 @@
+<section {{ cs('mino-knowledge-base', block_layout(blockLayout)) }}>
+    <div class="container">
+        {{ include('components/section-header.twig', {title: fields.title, description: fields.description, button: null}, with_context: false) }}
+    </div>
+
+    {{ include('components/facet-overview.twig', {
+        searchFacet: facets.search,
+        filters: [{facet: facets.category, label: __('Onderwerp', 'minomarkt')}],
+        countFacet: facets.count,
+        template: facets.template,
+    }, with_context: false) }}
+</section>

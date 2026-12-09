@@ -1,0 +1,84 @@
+<aside class="mino-checkout-summary">
+    <div class="mino-checkout-summary__header">
+        <h2 class="mino-checkout-summary__heading">{{ __('Jouw bestelling', 'minomarkt') }}</h2>
+        {% if cart.count > 0 %}
+            <span class="mino-checkout-summary__count">
+                {{ cart.count }}
+                {{ cart.count == 1 ? __('artikel', 'minomarkt') : __('artikelen', 'minomarkt') }}
+            </span>
+        {% endif %}
+    </div>
+
+    <ul class="mino-checkout-summary__items list-unstyled">
+        {% for row in cart.rows %}
+            {% if row.type == 'bundle' %}
+                <li class="mino-checkout-summary__bundle">
+                    <div class="mino-checkout-summary__bundle-header">
+                        <span class="mino-checkout-summary__bundle-title">{{ row.title }}</span>
+                        {% if row.savingsHtml %}
+                            <span class="mino-checkout-summary__bundle-savings">{{ __('U bespaart', 'minomarkt') }} {{ row.savingsHtml|raw }}</span>
+                        {% endif %}
+                    </div>
+                    <ul class="mino-checkout-summary__bundle-items list-unstyled">
+                        {% for item in row.items %}
+                            {{ _self.summary_item(item) }}
+                        {% endfor %}
+                    </ul>
+                </li>
+            {% else %}
+                {{ _self.summary_item(row.items[0]) }}
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    {{ include('components/checkout-summary-totals.twig', {cart: cart}) }}
+
+    {{ include('components/loyalty-summary.twig', {loyalty: cart.loyalty}) }}
+
+    {{ include('components/coupon-form.twig', {coupons: cart.coupons}) }}
+
+    <div class="mino-checkout-summary__pickup">
+        {{ fetch_svg('clock') }}
+        <span>{{ cart.nextPickupLabel }}</span>
+    </div>
+
+    {% if showTrustBadges and options.trust.badges %}
+        <div class="mino-checkout-summary__trust">
+            {{ include('components/trust-badges.twig', {variant: 'compact'}) }}
+        </div>
+    {% endif %}
+</aside>
+
+{% macro summary_item(item) %}
+    <li class="mino-checkout-summary__item">
+        <a class="mino-checkout-summary__item-image" href="{{ item.permalink }}">
+            <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"/>
+            <span class="mino-checkout-summary__item-qty">{{ item.qty|number_format(0) }}</span>
+        </a>
+
+        <div class="mino-checkout-summary__item-body">
+            <a class="mino-checkout-summary__item-title" href="{{ item.permalink }}">{{ item.name }}</a>
+            <div class="mino-checkout-summary__item-unit-price">
+                {{ item.unitPriceHtml|raw }}
+                <span class="mino-checkout-summary__item-per-unit">{{ __('per stuk', 'minomarkt') }}</span>
+            </div>
+            {% if item.attributes %}
+                <dl class="mino-checkout-summary__attributes">
+                    {% for attribute in item.attributes %}
+                        <div class="mino-checkout-summary__attribute">
+                            <dt class="mino-checkout-summary__attribute-label">{{ attribute.label }}</dt>
+                            <dd class="mino-checkout-summary__attribute-value">
+                                <span>{{ attribute.value }}</span>
+                                {% if attribute.deltaHtml %}
+                                    <span class="mino-checkout-summary__attribute-delta">{{ attribute.deltaHtml|raw }}</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            {% endif %}
+        </div>
+
+        <div class="mino-checkout-summary__item-total">{{ item.lineSubtotalHtml|raw }}</div>
+    </li>
+{% endmacro %}

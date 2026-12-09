@@ -1,0 +1,31 @@
+{
+  "productId": 1479,
+  "name": "Patat",
+  "menuOrder": 87,
+  "file": "1479-patat.png",
+  "recipeFingerprint": "35faef03b98a78d50faabf641b9380e829bcb592c3e4b58e859d11e0445084cf",
+  "effectiveRecipeFingerprint": "22d1b3ce7d9bb2fb6f9f2e4b568e53bd7a68bbb93a05ab7c673c9d379878262f",
+  "revision": 1,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06",
+  "fileSizeBytes": 2277648,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-fa91321d-7072-487d-afea-15aca6270382.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "../1700-kippenbout-schotel-demo.png"
+  ],
+  "referenceImageSha256": {
+    "../1700-kippenbout-schotel-demo.png": "f81f4a906021c59ca675d4aa1a1db16ea943e3bade9008fd84a30458f772ae7a"
+  },
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: approved plated-meal setup reference ONLY. Remove all original chicken and fries, replacing the food with the specific current snack. Preserve only background, plate, lighting and photographic setup.\nShow one natural modest menu portion of golden thick-cut BELGIAN FRIES on the same ivory plate. Crisp uneven golden edges, pale fluffy centres and light realistic frying sheen. Keep a roughly central natural mound with a visible plate rim and the same serving scale across fries variants. No paper cone, foil tray, cardboard box, salad, meat, burger, cheese, sesame, herbs or decorative garnish. No sauce unless explicitly in this target.\n\nTarget product: Patat\nTarget recipe and visual interpretation: Plain golden thick-cut Belgian fries ONLY. No sauce, onion, seasoning garnish, meat or other toppings. Select available Klein size with zero surcharge because no explicit default is set; do not call it a production default.\nExact current Dutch ingredient terms: \nExact current Dutch description: Onze klassieke patat: verse aardappelen, dubbel gefrituurd voor een knapperige buitenkant en zachte binnenkant. Lekker op zichzelf of als bijgerecht. Kies je favoriete saus erbij.",
+  "imageChoices": {
+    "extras": [],
+    "recipeSaucesOnly": true,
+    "size": "Klein, available zero-surcharge choice; no explicit source default"
+  },
+  "visualInspection": "Plain golden thick-cut Belgian fries, no sauce, toppings, garnish or extra food. Approved tabletop, ivory plate, framing, upper-left light, lower-right shadow and colour checked.",
+  "expectedPieceCount": null,
+  "previousVersions": [],
+  "generatedAtUtc": "2026-10-22T17:58:49.054221+00:00"
+}

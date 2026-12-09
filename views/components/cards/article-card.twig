@@ -1,0 +1,17 @@
+<article class="mino-article-card">
+    {% if card.image %}
+        <img class="mino-article-card__image" src="{{ card.image.src('medium_large')|esc_url }}" srcset="{{ card.image.srcset('medium_large')|e('html_attr') }}" sizes="(min-width: 992px) 33vw, 100vw" width="{{ card.image.width }}" height="{{ card.image.height }}" alt="{{ (card.image.alt ?: card.title)|e('html_attr') }}" loading="lazy"/>
+    {% endif %}
+    <div class="mino-article-card__body">
+        <p class="mino-article-card__meta">
+            <time datetime="{{ card.dateIso|e('html_attr') }}">{{ card.date|e }}</time>
+            · {{ card.readingTime|e }}
+        </p>
+        <h3 class="mino-article-card__title">
+            <a class="mino-article-card__link" href="{{ card.url|esc_url }}">{{ card.title|e }}</a>
+        </h3>
+        {% if card.excerpt %}
+            <p class="mino-article-card__excerpt">{{ card.excerpt|e }}</p>
+        {% endif %}
+    </div>
+</article>

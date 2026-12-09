@@ -1,0 +1,59 @@
+{% if cart.isEmpty %}
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+            {{ include('components/shopping-empty.twig', {
+                continueShoppingUrl: continueShoppingUrl,
+                description: __('Ontdek onze producten op de producten pagina.', 'minomarkt'),
+                compact: false,
+            }, with_context: false) }}
+        </div>
+    </div>
+{% else %}
+    <div class="row">
+        <div class="col-12 col-lg-7 col-xl-8">
+            <ul class="mino-cart__items list-unstyled">
+                {% for row in cart.rows %}
+                    {% if row.type == 'bundle' %}
+                        <li class="mino-cart-bundle" data-mino-cart-bundle="{{ row.token }}">
+                            <div class="mino-cart-bundle__header">
+                                <span class="mino-cart-bundle__badge">{{ __('Pakket', 'minomarkt') }}</span>
+                                <span class="mino-cart-bundle__title">{{ row.title }}</span>
+                                <div class="mino-cart-bundle__actions">
+                                    {% if row.savingsHtml %}
+                                        <span class="mino-cart-bundle__savings">{{ __('U bespaart', 'minomarkt') }} {{ row.savingsHtml|raw }}</span>
+                                    {% endif %}
+                                    <button type="button" class="btn btn--icon-only mino-cart-bundle__remove" data-mino-cart-bundle-remove="{{ row.token }}" aria-label="{{ __('Verwijder pakket', 'minomarkt') }}">
+                                        {{ fetch_svg('trash') }}
+                                    </button>
+                                </div>
+                            </div>
+                            <ul class="mino-cart-bundle__items list-unstyled">
+                                {% for item in row.items %}
+                                    {{ include('components/cart-row.twig', {item: item, locked: true}) }}
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% else %}
+                        {{ include('components/cart-row.twig', {item: row.items[0]}) }}
+                    {% endif %}
+                {% endfor %}
+            </ul>
+
+            {{ include('components/button.twig', {
+                url: continueShoppingUrl,
+                title: __('Verder winkelen', 'minomarkt'),
+                type: 'link',
+                iconBefore: 'arrow-left',
+                animate: true,
+                class: 'mino-cart__continue',
+            }) }}
+        </div>
+
+        <div class="col-12 col-lg-5 col-xl-4 mt-4 mt-lg-0">
+            {{ include('components/cart-summary.twig', {
+                cart: cart,
+                showTrustBadges: showTrustBadges|default(true),
+            }) }}
+        </div>
+    </div>
+{% endif %}

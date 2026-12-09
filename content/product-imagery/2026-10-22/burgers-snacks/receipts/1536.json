@@ -1,0 +1,33 @@
+{
+  "productId": 1536,
+  "name": "Patat met saus",
+  "menuOrder": 88,
+  "file": "1536-patat-met-saus.png",
+  "recipeFingerprint": "def963e5666d335029f47527a325f16f68bb46dbb1f3d7c80be0d715dd2492df",
+  "effectiveRecipeFingerprint": "f7750ce4f529840477aa860685059cd68305c75bb541cb974b40cfbe011325c3",
+  "revision": 1,
+  "width": 1254,
+  "height": 1254,
+  "sha256": "9b51c84d19640a057c789c43bd34e1acf740d16ebcbd57725952a881c707cd86",
+  "fileSizeBytes": 2200706,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-33cb-7ee1-9805-e6f24038ecd8/exec-c2b3b431-4fbb-4cc5-a427-5acd3a6a2399.png",
+  "byteIdenticalToGeneratedSource": true,
+  "referenceImages": [
+    "1479-patat.png"
+  ],
+  "referenceImageSha256": {
+    "1479-patat.png": "c3bd0de783c107c4a770bdcd1323149de14afad322f3d8f0ee01094350a1fc06"
+  },
+  "prompt": "Use case: product-mockup.\nAsset type: an individual square Minomarkt menu product photograph.\nUse the saved Minomarkt product-photo style lock. Precisely preserve the supplied image's warm off-white stone tabletop texture and colour, ivory ceramic plate design and placement, camera angle and distance, square framing, upper-left soft light, lower-right natural shadows, white balance, contrast, focus and natural food texture. Keep the original 1254 x 1254 square canvas and crop. Change only the product and its contact shadow. No props, cutlery, hands, packaging, text, labels, prices, logo, watermark or decorative garnish. No Kapsalon salad tubs or garlic-and-sambal cups: that separate category packaging rule does not apply here.\nInput image 1: the established plain fries subfamily master. Preserve the exact plate/background, golden Belgian fries portion, camera, light, framing and scale. Change ONLY the addition of the target sauce.\nShow one portion of the same golden thick-cut Belgian fries, topped with a modest appetizing dollop of creamy white MAYONNAISE across the centre of the fries. No onion, curry, peanut sauce, ketchup, cheese, meat, salad, herbs or additional garnish. Mayonnaise is an explicitly recorded representative sauce choice illustrating the current product description saus naar keuze. It is not asserted to be a product-specific default or resolved option, because the raw production snapshot contains only a size group. No separate sauce cup or extra container.\nTarget product: Patat met saus\nExact current Dutch description: Vers gefrituurde Belgische patat met saus naar keuze. Eenvoudig, knapperig en altijd lekker.\nExact current Dutch short description: Verse frieten geserveerd met saus naar keuze.",
+  "imageChoices": {
+    "size": "Klein, available zero-surcharge choice; no explicit source default",
+    "sauce": "Mayonnaise, representative illustration of sauce of choice, parent interpretation supported by known restaurant ingredient",
+    "sourceHasProductSpecificSauceOption": false,
+    "sourceHasSauceDefault": false,
+    "extras": []
+  },
+  "visualInspection": "Same golden Belgian fries topped with mayonnaise only. Mayonnaise is a representative sauce-of-choice illustration, not a claimed resolved product sauce option or default. Approved tabletop, ivory plate, framing, upper-left light, lower-right shadow and colour checked.",
+  "expectedPieceCount": null,
+  "previousVersions": [],
+  "generatedAtUtc": "2026-10-22T17:58:49.068244+00:00"
+}

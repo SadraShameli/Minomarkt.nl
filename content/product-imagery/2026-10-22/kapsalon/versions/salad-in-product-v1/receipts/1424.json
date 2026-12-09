@@ -1,0 +1,30 @@
+{
+  "productId": 1424,
+  "name": "Kapsalon falafel",
+  "menuOrder": 56,
+  "file": "1424-kapsalon-falafel.png",
+  "recipeFingerprint": "5cfb36123df0c976ea774548d8c24848a325c4fc74d0ddd3e74e3553a01ef7da",
+  "effectiveRecipeFingerprint": "873093f4a905261e24052ecce4b240548e13fc3b47687b8faf4694a4910b58d1",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "514ac32644600d1425b588711151c70819ba4650220978fb27a77dd2917c7788",
+  "fileSizeBytes": 2405171,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-23377e11-62cb-4f76-9d43-a7110fcd5421.png",
+  "byteIdenticalToGeneratedSource": true,
+  "visualInspection": "Crisp coarse falafel balls with melted Gouda, fries and salad; no meat or sauce. Complete serving, approved warm stone/ivory plate, framing, upper-left light and shadow direction checked.",
+  "referenceImages": [
+    "1417-kapsalon-doner-klein.png"
+  ],
+  "referenceImageSha256": {
+    "1417-kapsalon-doner-klein.png": "51edc9bf488e2de4e1627cb646e17371e7a940c6efc4544ca6f0eb6501049619"
+  },
+  "presentationInterpretation": {
+    "salad": "Lettuce, cucumber, tomato and onion as shown in the current production kapsalon photograph; not the Turkish category salad rule.",
+    "container": "Small rectangular aluminium foil tray, based on current production kapsalon presentation",
+    "optionSelection": {
+      "size": "Klein, explicitly selected default",
+      "sauce": "Geen saus, available zero-surcharge choice; no sauce default set",
+      "extras": "None"
+    }
+  }
+}

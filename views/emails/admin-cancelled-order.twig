@@ -1,0 +1,10 @@
+{% embed 'emails/layout.twig' %}
+    {% block content %}
+    <p>{{ __('Bestelling van %s is geannuleerd. Klik hieronder voor meer details.', 'minomarkt')|format(customer_name) }}</p>
+
+    {{ order_details|raw }}
+    {{ order_meta|raw }}
+    {{ customer_details|raw }}
+    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
+    {% endblock %}
+{% endembed %}

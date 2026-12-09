@@ -1,0 +1,40 @@
+{
+  "productId": 1438,
+  "name": "Döner mix schotel",
+  "menuOrder": 71,
+  "outputFilename": "1438-doner-mix-schotel.png",
+  "recipeFingerprint": "05db9fcdccb195b8ba4c9c304f7987bfaf68ac58fb186761c9e1975df064e8ee",
+  "selectedOption": {
+    "side": "Patat",
+    "sauce": "Knoflooksaus en sambal",
+    "salad": true,
+    "glaze": null,
+    "paidExtras": [],
+    "bread": "Separate plain Turkish bread"
+  },
+  "recipeInterpretation": {
+    "portion": "Representative imagery; no fixed skewer/chop/falafel count or exact pictured mass asserted.",
+    "side": "Patat available at zero surcharge; no default claimed.",
+    "salad": "Owner confirms salad with every schotel. Generic components use known restaurant mix: lettuce,onion,tomato,cucumber,red cabbage, in separate tub.",
+    "sauce": "Available combined garlic/sambal choice selected, no default claimed; separate larger garlic and smaller sambal cups.",
+    "mainPreparation": "A readable mixed mound of both golden chicken doner and darker broad veal doner shavings, both visibly distinct.",
+    "ownerSchotelComponents": "Owner confirms all actual schotels include the main dish, loose separate bread, separate salad, sauces and fries or rice. The meat-only per-kilo ribs are not a schotel."
+  },
+  "referenceImages": [
+    "references/1450-kipdoner-schotel-master.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Input image1 is the approved Minomarkt Kipdoner SCHOTEL category master and fixed setup. Preserve exactly the warm off-white stone table, ivory plate, camera angle/distance, framing, upper-left soft light, lower-right shadows, colour and1254x1254square canvas. Change ONLY the main hot food specified below and its natural contact shadows. Replace every original chicken-doner piece when absent in target. By default preserve the golden Belgian fries at rear-right, separate clear five-component salad container at front-left (lettuce,onion,tomato,cucumber,red cabbage), larger white garlic-sauce cup at front centre and smaller red sambal cup at front-right. Keep cold salad and both sauces in their own containers; no sauce poured onto hot food except the explicitly required satay sauce on satay chicken. Main hot food sits DIRECTLY on ceramic, no foil tray. Whole meal and containers visible. No cheese,rice,unlisted vegetables,garnish,lemon,props,text,hands,cutlery,watermark or smoke. Recipe-specific removals below override this default. Photorealistic appetizing menu photograph.\n\nTarget product: Döner mix schotel\nMain food: A readable mixed mound of both golden chicken doner and darker broad veal doner shavings, both visibly distinct.\nExact current description: Royale mix-schotel met malse kalfsdöner en sappige kipdöner van de spit, geserveerd met rijst of friet, een verse salade en saus naar keuze.\nFresh ingredient terms: Kalfsdöner, Kipdöner\nOWNER CORRECTION: Preserve the category master's separate plain Turkish bread portion in addition to hot main food,fries,separate salad container and two sauce cups. All schotels include bread and salad, even when the short description omits them. Bread stays loose alongside, not under food,unfilled. No sesame or garlic-oil burger-bun toppings.",
+  "effectiveRecipeFingerprint": "7e50ffeb93829d26ca95ce66d56447706c303df630d215bc116c7194c7f5f8c8",
+  "file": "1438-doner-mix-schotel.png",
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-2edd13a9-cb81-48c1-91dd-d0da7582c4d1.png",
+  "sha256": "9f365537a6bbd7d2c724c4e00350a20cce5480b0e0e504fabb7515d96425ec45",
+  "width": 1254,
+  "height": 1254,
+  "fileSizeBytes": 2457708,
+  "byteIdenticalToGeneratedSource": true,
+  "visuallyInspected": true,
+  "referenceImageSha256": {
+    "references/1450-kipdoner-schotel-master.png": "04fa5ba3f98d3a035280c7b378e8ff00071108f40fc89902f6f0527c3ebc8b96"
+  },
+  "visualInspection": "Both pale chicken and darker veal doner visible; full confirmed sides and bread."
+}

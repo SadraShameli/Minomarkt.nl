@@ -1,0 +1,62 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <article class="post-type-{{ post.post_type }}" id="post-{{ post.ID }}">
+        <section class="mino-breadcrumbs__wrapper">
+            {{ include('components/breadcrumbs.twig', {
+                hasContainer: true,
+                spacingTop: true,
+                spacingBottom: true,
+            }) }}
+        </section>
+
+        {{ include('components/product-detail-header.twig') }}
+
+        {% if productReviews %}
+            {{ include('components/product-reviews.twig', {reviews: productReviews}) }}
+        {% endif %}
+
+        {% if productBundles %}
+            {% set bundlesTitle = __('Onderdeel van deze pakketten', 'minomarkt') %}
+            <section {{ cs('mino-product-bundles', 'block-spacing--bottom') }}>
+                <div class="container">
+                    {{ include('components/section-header.twig', {title: bundlesTitle, description: '', button: bundleHubButton}, with_context: false) }}
+                    <div class="swiper" data-mino-bundle-slider role="region" aria-label="{{ bundlesTitle|e('html_attr') }}">
+                        <div class="swiper-wrapper">
+                            {% for bundle in productBundles %}
+                                <div {{ cs('swiper-slide', 'd-grid', 'h-auto') }}>
+                                    {{ include('components/cards/bundle-card.twig', {bundle: bundle}) }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {{ include('components/slider-navigation.twig', {
+                            previousLabel: __('Vorige pakketten', 'minomarkt'),
+                            nextLabel: __('Volgende pakketten', 'minomarkt'),
+                        }, with_context: false) }}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if relatedCards %}
+            <section {{ cs('mino-product-related', 'block-spacing--bottom') }}>
+                <div class="container">
+                    {{ include('components/section-header.twig', {title: relatedTitle, description: relatedText, button: relatedButton}, with_context: false) }}
+                    <div class="swiper" data-mino-product-selection data-mino-compact="1" role="region" aria-label="{{ relatedTitle|e('html_attr') }}">
+                        <div class="swiper-wrapper">
+                            {% for card in relatedCards %}
+                                <div {{ cs('swiper-slide', 'd-grid', 'h-auto') }}>
+                                    {{ include('components/cards/product-card.twig', card|merge({compact: true}), with_context: false) }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {{ include('components/slider-navigation.twig', {
+                            previousLabel: __('Vorige producten', 'minomarkt'),
+                            nextLabel: __('Volgende producten', 'minomarkt'),
+                        }, with_context: false) }}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+    </article>
+{% endblock %}

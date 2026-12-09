@@ -1,0 +1,126 @@
+.mino-hero-header-compact {
+    height: 344px;
+    margin-left: 16px;
+    margin-right: 16px;
+    position: relative;
+
+    @include media-breakpoint-up(lg) {
+        height: 400px;
+        margin-left: 24px;
+        margin-right: 24px;
+    }
+
+    &__media-wrapper {
+        border-radius: var(--radius-2xl);
+        height: 100%;
+        left: 0;
+        position: absolute;
+        top: 0;
+        width: 100%;
+
+        picture {
+            display: flex;
+            height: 100%;
+        }
+
+        &::after {
+            border-radius: var(--radius-2xl);
+            content: '';
+            height: 100%;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 100%;
+        }
+
+        &--overlay-default {
+            &::after {
+                background: linear-gradient(
+                    0deg,
+                    var(--color-primary-500) 0%,
+                    color-mix(in srgb, var(--color-white) 0%, transparent) 100%
+                );
+
+                @include media-breakpoint-up(lg) {
+                    background: linear-gradient(
+                        270deg,
+                        color-mix(in srgb, var(--color-white) 0%, transparent)
+                            0%,
+                        var(--color-primary-500) 100%
+                    );
+                }
+            }
+        }
+
+        &--overlay-custom {
+            &::after {
+                $overlay-color: var(--overlay-color, var(--color-primary-500));
+                $transparent: color-mix(
+                    in srgb,
+                    var(--color-white) 0%,
+                    transparent
+                );
+
+                background: linear-gradient(
+                    0deg,
+                    $overlay-color 0,
+                    $transparent 100%
+                );
+
+                @include media-breakpoint-up(lg) {
+                    background: linear-gradient(
+                        270deg,
+                        $transparent 0,
+                        $overlay-color 100%
+                    );
+                }
+            }
+        }
+
+        &--overlay-none {
+            &::after {
+                background: none;
+            }
+        }
+    }
+
+    &__image,
+    &__video {
+        border-radius: var(--radius-2xl);
+        display: block;
+        height: 100%;
+        mix-blend-mode: multiply;
+        object-fit: cover;
+        object-position: center;
+        width: 100%;
+    }
+
+    &__content-wrapper {
+        bottom: 0;
+        left: 0;
+        padding: 32px 24px;
+        position: absolute;
+        right: 0;
+
+        @include media-breakpoint-up(lg) {
+            padding: 64px;
+        }
+    }
+
+    &__title {
+        color: var(--color-white);
+        font-size: 48px;
+        letter-spacing: -0.96px;
+        margin: 0;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 96px;
+            letter-spacing: -1.92px;
+        }
+    }
+
+    &__search {
+        margin-top: 24px;
+        max-width: $hero-search-max-width;
+    }
+}

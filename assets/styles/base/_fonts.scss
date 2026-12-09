@@ -1,0 +1,27 @@
+@font-face {
+    font-display: swap;
+    font-family: 'General Sans';
+    font-style: normal;
+    font-weight: 500;
+    src:
+        url('~fonts/general-sans/GeneralSans-Medium.woff2') format('woff2'),
+        url('~fonts/general-sans/GeneralSans-Medium.woff') format('woff'),
+        url('~fonts/general-sans/GeneralSans-Medium.ttf') format('truetype');
+}
+
+@font-face {
+    font-display: swap;
+    font-family: 'General Sans';
+    font-style: normal;
+    font-weight: 600;
+    src:
+        url('~fonts/general-sans/GeneralSans-Semibold.woff2') format('woff2'),
+        url('~fonts/general-sans/GeneralSans-Semibold.woff') format('woff'),
+        url('~fonts/general-sans/GeneralSans-Semibold.ttf') format('truetype');
+}
+
+$font-fallback:
+    -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, oxygen-sans, ubuntu,
+    cantarell, 'Helvetica Neue', sans-serif;
+
+$font-general-sans: 'General Sans', $font-fallback;

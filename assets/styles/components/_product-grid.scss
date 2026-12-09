@@ -1,0 +1,19 @@
+.mino-product-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(var(--grid-items, 2), minmax(0, 1fr));
+
+    @include media-breakpoint-up(md) {
+        --grid-items: 2;
+
+        gap: 48px 24px;
+    }
+
+    @include media-breakpoint-up(lg) {
+        --grid-items: 3;
+    }
+
+    @include media-breakpoint-up(xl) {
+        --grid-items: 4;
+    }
+}

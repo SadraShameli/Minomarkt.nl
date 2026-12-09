@@ -1,0 +1,22 @@
+{% set action = {
+    url: social.url,
+    title: social.action.title,
+    aria_label: social.action.label,
+    type: 'control',
+    class: social.placement.platformClass,
+    iconBefore: 'google',
+    rel: 'nofollow',
+} %}
+
+<div {{ cs('mino-social-login', social.placement.spaced ? 'mb-4', social.placement.centered ? 'd-flex justify-content-center') }}>
+    {% if social.action.connection %}
+        {{ include('components/account/message.twig', {
+            title: __('Google', 'minomarkt'),
+            text: social.action.status,
+            card: true,
+            action: action,
+        }, false) }}
+    {% else %}
+        {{ include('components/button.twig', action, false) }}
+    {% endif %}
+</div>

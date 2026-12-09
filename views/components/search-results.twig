@@ -1,0 +1,30 @@
+<div class="mino-search-results">
+    {% for section in sections %}
+        {% set headingId = 'mino-search-results-' ~ section.group %}
+        <section class="mino-search-results__section" aria-labelledby="{{ headingId|e('html_attr') }}">
+            <h2 class="mino-search-results__title" id="{{ headingId|e('html_attr') }}">{{ section.title|e }}</h2>
+
+            {% if section.products %}
+                {{ include('components/product-grid.twig', {cards: section.products}, with_context: false) }}
+            {% endif %}
+
+            {% if section.bundles %}
+                {{ include('components/bundle-grid.twig', {bundles: section.bundles, besideFilters: true}, with_context: false) }}
+            {% endif %}
+
+            {% if section.articles %}
+                {{ include('components/article-grid.twig', {cards: section.articles, besideFilters: true}, with_context: false) }}
+            {% endif %}
+
+            {% if section.pages %}
+                <ul class="mino-search-results__list">
+                    {% for card in section.pages %}
+                        <li class="mino-search-results__item">
+                            {{ include('components/cards/search-result-card.twig', {card: card}, with_context: false) }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    {% endfor %}
+</div>

@@ -1,0 +1,404 @@
+.mino-tv-menucard {
+    --mino-tv-kit-scale: 0.43;
+    --mino-tv-item-meta-leading: 1.2;
+    --mino-tv-item-meta-size: 10.5px;
+    --mino-tv-item-padding: 2px;
+    --mino-tv-item-price-gap: 4px;
+    --mino-tv-item-variation-width: 42px;
+    --mino-tv-section-title-color: var(--color-tv-heading);
+    --mino-tv-section-title-size: 15px;
+
+    display: flex;
+    height: 1123px;
+    width: 794px;
+
+    &__label {
+        color: var(--color-tv-label);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    &__muted {
+        color: var(--color-tv-muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.35;
+    }
+
+    &__strong {
+        color: var(--color-tv-ink);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    &__stack {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__head {
+        @include divided-columns(9px);
+
+        align-items: end;
+    }
+
+    &__head-aside {
+        display: flex;
+        grid-column: 3;
+        justify-content: flex-end;
+        min-width: 0;
+    }
+
+    &__heading {
+        align-items: flex-end;
+        display: flex;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    &__title {
+        color: var(--color-tv-ink);
+        font-size: calc(44px * var(--mino-tv-kit-title-fit, 1));
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 0.9;
+        margin: 0;
+        overflow: hidden;
+        padding-bottom: 0.08em;
+        white-space: nowrap;
+    }
+
+    &__halal {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+    }
+
+    &__halal-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        text-align: right;
+    }
+
+    &__halal-seal {
+        height: 48px;
+        width: 48px;
+    }
+
+    &__columns {
+        @include divided-columns(9px);
+
+        flex: 1 1 0%;
+        min-height: 0;
+    }
+
+    &__column {
+        display: flex;
+        flex-direction: column;
+        gap: calc(16px * var(--mino-tv-kit-fit, 1));
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    &__divider {
+        border-left: 1px dotted var(--color-tv-line-strong);
+    }
+
+    &__section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__section-head {
+        border-bottom: 2px solid var(--color-tv-accent);
+        margin-bottom: 3px;
+        padding-bottom: 4px;
+    }
+
+    &__continued {
+        color: var(--color-tv-muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    &__intro {
+        color: var(--color-tv-muted);
+        font-size: calc(12px * var(--mino-tv-kit-fit, 1));
+        font-weight: 500;
+        line-height: 1.35;
+        margin: 3px 0 4px;
+    }
+
+    &__group {
+        margin-top: calc(6px * var(--mino-tv-kit-fit, 1));
+    }
+
+    &__feature {
+        flex: 0 0 auto;
+        height: 206px;
+        margin-bottom: 4px;
+        position: relative;
+    }
+
+    &__feature-photo {
+        --mino-tv-photo-tilt: 2.5deg;
+
+        height: 100%;
+        width: 100%;
+    }
+
+    &__feature-badge {
+        --mino-tv-kit-scale: 0.53;
+
+        bottom: 12px;
+        position: absolute;
+        right: 12px;
+        z-index: 2;
+    }
+
+    &__footer {
+        align-items: center;
+        border-top: 1px solid var(--color-tv-line-strong);
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        padding-top: 8px;
+    }
+
+    &__footer-brand {
+        align-items: center;
+        display: flex;
+        gap: 14px;
+    }
+
+    &__footer-logo {
+        display: block;
+        height: 26px;
+        width: auto;
+    }
+
+    &__footer-text {
+        color: var(--color-tv-muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    &__cover-top {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        padding: 48px 56px 0;
+    }
+
+    &__cover-logo {
+        display: block;
+        height: 96px;
+        width: auto;
+    }
+
+    &__cover-seal {
+        height: 84px;
+        width: 84px;
+    }
+
+    &__cover-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 56px 56px 0;
+    }
+
+    &__cover-title {
+        color: var(--color-tv-ink);
+        font-size: 104px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 0.92;
+        margin: 0;
+        text-wrap: balance;
+    }
+
+    &__cover-intro {
+        color: var(--color-tv-muted);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.45;
+        margin: 0;
+        max-width: 520px;
+    }
+
+    &__cover-visual {
+        flex: 1 1 0%;
+        margin: 40px 56px 0;
+        min-height: 0;
+        position: relative;
+    }
+
+    &__cover-photo {
+        height: 100%;
+        width: 100%;
+    }
+
+    &__cover-badge {
+        --mino-tv-kit-scale: 0.66;
+
+        bottom: -28px;
+        position: absolute;
+        right: -12px;
+        z-index: 2;
+    }
+
+    &__cover-band {
+        @include inverse;
+
+        align-items: flex-end;
+        display: flex;
+        gap: 24px;
+        justify-content: space-between;
+        margin-top: 56px;
+        padding: 28px 56px 36px;
+    }
+
+    &__cover-contact {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__cover-address {
+        font-size: 20px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    &__cover-hours {
+        color: var(--color-tv-muted);
+        display: flex;
+        flex-direction: column;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        gap: 4px;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    &__back-main {
+        display: flex;
+        flex: 1 1 0%;
+        flex-direction: column;
+        gap: calc(28px * var(--mino-tv-kit-fit, 1));
+        min-width: 0;
+        overflow: hidden;
+        padding: 42px 26px 40px 40px;
+    }
+
+    &__split {
+        @include divided-columns(7px);
+    }
+
+    &__aside {
+        --mino-tv-kit-scale: 0.45;
+        @include inverse;
+
+        display: flex;
+        flex: 0 0 262px;
+        flex-direction: column;
+        gap: calc(22px * var(--mino-tv-kit-fit, 1));
+        overflow: hidden;
+        padding: 42px 40px 40px 26px;
+    }
+
+    &__aside-logo {
+        display: block;
+        height: auto;
+        width: 156px;
+    }
+
+    &__promise {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+    }
+
+    &__promise-seal {
+        flex-shrink: 0;
+        height: 52px;
+        width: 52px;
+    }
+
+    &__aside-photo {
+        --mino-tv-photo-tilt: -3deg;
+
+        flex: 0 0 auto;
+        height: calc(150px * var(--mino-tv-kit-fit, 1));
+        width: 100%;
+    }
+
+    &__block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__order {
+        align-items: flex-start;
+        display: flex;
+        gap: 10px;
+    }
+
+    &__order-icon {
+        color: var(--color-tv-label);
+        display: inline-flex;
+        margin-top: 1px;
+    }
+
+    &__order-glyph {
+        height: 16px;
+        width: 16px;
+    }
+
+    &__extra {
+        align-items: center;
+        display: flex;
+        font-size: 12px;
+        font-weight: 600;
+        gap: 8px;
+    }
+
+    &__extra-icon {
+        color: var(--color-tv-label);
+        height: 16px;
+        width: 16px;
+    }
+
+    &__aside-footer {
+        align-items: flex-end;
+        border-top: 1px solid var(--color-tv-line);
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 10px;
+    }
+
+    &--page {
+        flex-direction: column;
+        gap: 14px;
+        padding: 40px;
+    }
+
+    &--cover {
+        flex-direction: column;
+    }
+}

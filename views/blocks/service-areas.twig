@@ -1,0 +1,6 @@
+<section {{ cs('mino-service-areas', block_layout(blockLayout)) }}>
+    <div class="container">
+        {{ include('components/section-header.twig', {title: fields.title, description: fields.description, button: fields.button}, with_context: false) }}
+        {{ include('components/service-area-list.twig', {areas: areas}, with_context: false) }}
+    </div>
+</section>

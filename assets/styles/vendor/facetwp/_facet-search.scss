@@ -1,0 +1,29 @@
+.facetwp-type-search {
+    .facetwp-input-wrap {
+        display: block;
+        position: relative;
+        width: 100%;
+
+        .facetwp-search {
+            @extend %search-input;
+
+            min-width: 0;
+        }
+
+        .facetwp-icon {
+            @extend %search-input-action;
+
+            opacity: 1;
+
+            &.f-loading {
+                @extend %search-input-action-loading;
+            }
+        }
+
+        &:has(.facetwp-search:not(:placeholder-shown)) {
+            .facetwp-icon:not(.f-loading) {
+                @extend %search-input-action-clear;
+            }
+        }
+    }
+}

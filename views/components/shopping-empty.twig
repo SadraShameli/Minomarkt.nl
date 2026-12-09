@@ -1,0 +1,11 @@
+<div {{ cs('mino-shopping-empty', compact ? 'mino-shopping-empty--compact') }}>
+    <div class="mino-shopping-empty__icon" aria-hidden="true">{{ fetch_svg('cart') }}</div>
+    <h2 class="mino-shopping-empty__title">{{ __('Je winkelmandje is leeg', 'minomarkt') }}</h2>
+    <p class="mino-shopping-empty__text">{{ description|e }}</p>
+    {{ include('components/button.twig', {
+        url: continueShoppingUrl,
+        title: __('Producten', 'minomarkt'),
+        type: 'primary',
+        class: 'mino-shopping-empty__cta',
+    }, with_context: false) }}
+</div>

@@ -1,0 +1,130 @@
+{% if not order %}
+    <div class="mino-checkout-thankyou">
+        <div class="mino-checkout-thankyou__hero">
+            <div class="mino-checkout-thankyou__hero-body">
+                <h1 class="mino-checkout-thankyou__hero-title">{{ __('We kunnen deze bestelling hier niet tonen', 'minomarkt') }}</h1>
+                <p class="mino-checkout-thankyou__hero-sub">{{ __('Gebruik de originele bevestigingslink van je bestelling. Heb je die niet meer? Neem contact met ons op en houd je bestelnummer bij de hand.', 'minomarkt') }}</p>
+            </div>
+        </div>
+        <div class="mino-checkout-thankyou__actions">
+            {{ include('components/button.twig', {
+                tag: 'a',
+                title: __('Verder winkelen', 'minomarkt'),
+                url: fn('wc_get_page_permalink', 'shop'),
+                type: 'link',
+                iconBefore: 'arrow-left',
+                animate: true,
+            }) }}
+        </div>
+    </div>
+{% else %}
+    {% set slotLabel = thankyou.state == 'paid' ? __('Afhaalmoment', 'minomarkt') : __('Gekozen afhaalmoment', 'minomarkt') %}
+    <div class="mino-checkout-thankyou">
+        <div {{ cs('mino-checkout-thankyou__hero', 'mino-checkout-thankyou__hero--' ~ thankyou.state) }}>
+            <div class="mino-checkout-thankyou__hero-icon" aria-hidden="true">
+                {{ fetch_svg(thankyou.iconName)|raw }}
+            </div>
+            <div class="mino-checkout-thankyou__hero-body">
+                <span class="mino-checkout-thankyou__eyebrow">{{ __('Bestelling', 'minomarkt') }}
+                    #{{ order.number }}</span>
+                <h1 class="mino-checkout-thankyou__hero-title">{{ thankyou.title }}</h1>
+                <p class="mino-checkout-thankyou__hero-sub">{{ thankyou.message }}</p>
+                <span class="mino-checkout-thankyou__hero-meta">{{ order.dateCreated }}</span>
+            </div>
+            {% if order.pickupSlot %}
+                <div class="mino-checkout-thankyou__hero-slot">
+                    <span class="mino-checkout-thankyou__hero-slot-label">{{ slotLabel }}</span>
+                    <strong class="mino-checkout-thankyou__hero-slot-value">{{ order.pickupSlot }}</strong>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                {{ include('components/order-summary.twig', {order: order, title: __('Jouw bestelling', 'minomarkt')}) }}
+            </div>
+            <div class="col-12 col-lg-5">
+                <div class="mino-checkout-thankyou__sidebar">
+                    {% if order.pickupSlot %}
+                        <div class="mino-checkout-thankyou__pickup">
+                            <div class="mino-checkout-thankyou__pickup-icon" aria-hidden="true">
+                                {{ fetch_svg('clock')|raw }}
+                            </div>
+                            <div class="mino-checkout-thankyou__pickup-body">
+                                <span class="mino-checkout-thankyou__pickup-label">{{ slotLabel }}</span>
+                                <strong class="mino-checkout-thankyou__pickup-value">{{ order.pickupSlot }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if order.pickupNotes %}
+                        <div class="mino-checkout-thankyou__notes">
+                            <span class="mino-checkout-thankyou__notes-label">{{ __('Opmerkingen', 'minomarkt') }}</span>
+                            <p class="mino-checkout-thankyou__notes-value">{{ order.pickupNotes }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if extensionsHtml %}
+                        <div class="mino-checkout-thankyou__extensions">{{ extensionsHtml|raw }}</div>
+                    {% endif %}
+
+                    <div class="mino-checkout-thankyou__actions">
+                        {% if thankyou.state == 'failed' %}
+                            {% if thankyou.payUrl %}
+                                {{ include('components/button.twig', {
+                                    tag: 'a',
+                                    title: __('Opnieuw betalen', 'minomarkt'),
+                                    url: thankyou.payUrl|esc_url,
+                                    size: 'sm',
+                                    type: 'primary',
+                                }) }}
+                            {% endif %}
+                            {{ include('components/button.twig', {
+                                tag: 'a',
+                                title: __('Opnieuw bestellen', 'minomarkt'),
+                                url: thankyou.reorderUrl|esc_url,
+                                size: 'sm',
+                                type: thankyou.payUrl ? 'secondary' : 'primary',
+                            }) }}
+                        {% elseif thankyou.state == 'cancelled' %}
+                            {{ include('components/button.twig', {
+                                tag: 'a',
+                                title: __('Opnieuw bestellen', 'minomarkt'),
+                                url: thankyou.reorderUrl|esc_url,
+                                size: 'sm',
+                                type: 'primary',
+                            }) }}
+                        {% elseif thankyou.state == 'pending' %}
+                            {{ include('components/button.twig', {
+                                tag: 'a',
+                                title: __('Pagina vernieuwen', 'minomarkt'),
+                                url: thankyou.refreshUrl|esc_url,
+                                size: 'sm',
+                                type: 'primary',
+                                iconBefore: 'rotate-ccw',
+                            }) }}
+                        {% else %}
+                            {% if order.ordersUrl %}
+                                {{ include('components/button.twig', {
+                                    tag: 'a',
+                                    title: __('Bekijk mijn bestellingen', 'minomarkt'),
+                                    url: order.ordersUrl,
+                                    size: 'sm',
+                                    type: 'primary',
+                                }) }}
+                            {% endif %}
+                            {{ include('components/button.twig', {
+                                tag: 'a',
+                                title: __('Verder winkelen', 'minomarkt'),
+                                url: fn('wc_get_page_permalink', 'shop'),
+                                type: 'link',
+                                iconBefore: 'arrow-left',
+                                animate: true,
+                            }) }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

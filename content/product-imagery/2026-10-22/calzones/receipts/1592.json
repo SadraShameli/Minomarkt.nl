@@ -1,0 +1,25 @@
+{
+  "productId": 1592,
+  "name": "Calzone King Döner Kebab",
+  "file": "1592-calzone-king-doner-kebab.png",
+  "recipeFingerprint": "3e965941660acb059268b94fce0351b6ba3f305c744e29dd75808c161358a6cc",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "c4d6d563556fd1f13c1ce7c9bf50fd66f96ca39ae48b845c3e873f728171b041",
+  "fileSizeBytes": 2517932,
+  "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16440-8d3f-7380-9ca5-766c574a4640/exec-c7e51967-1297-4d33-b228-170e5aa1167e.png",
+  "byteIdenticalToGeneratedSource": true,
+  "revision": 2,
+  "userImageToppingOverride": [
+    "Wit sesamzaad",
+    "Zwart sesamzaad",
+    "Peterselie"
+  ],
+  "previousVersions": [
+    {
+      "revision": 1,
+      "file": "revisions/1592-calzone-king-doner-kebab-v1-before-sesame-parsley.png",
+      "sha256": "98380bd2d93855a36919b7e326c7a8611304db7e02a9cebba4624b09bcffeab0"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{% if reviews.reviews or reviews.form.isOpen %}
+    {% set summary = reviews.summary %}
+    {% set form = reviews.form %}
+
+    <section {{ cs('mino-product-reviews', 'block-spacing--bottom') }} id="reviews" aria-labelledby="mino-product-reviews-title">
+        <div class="container">
+            <h2 class="mino-product-reviews__title" id="mino-product-reviews-title">{{ __('Beoordelingen', 'minomarkt') }}</h2>
+
+            {% if form.submission %}
+                <div class="mino-product-reviews__notice">
+                    {{ include('woocommerce/notices/notice.twig', {
+                        notices: [{notice: form.submission.message|e}],
+                        type: 'success',
+                        iconName: 'check',
+                    }, with_context: false) }}
+                </div>
+            {% endif %}
+
+            {% if summary.hasRatings %}
+                <p class="mino-product-reviews__summary">
+                    {{ include('components/rating-stars.twig', {
+                        stars: summary.stars,
+                        label: __('Gemiddeld %s van 5 sterren', 'minomarkt')|format(summary.averageLabel),
+                        size: 'md',
+                    }) }}
+                    <span class="mino-product-reviews__average" aria-hidden="true">{{ summary.averageLabel|e }}</span>
+                    <span class="mino-product-reviews__count">{{ _n('%s beoordeling', '%s beoordelingen', summary.reviewCount, 'minomarkt')|format(summary.reviewCount) }}</span>
+                </p>
+            {% endif %}
+
+            {% if reviews.reviews %}
+                <ol class="mino-product-reviews__list list-unstyled">
+                    {% for review in reviews.reviews %}
+                        <li class="mino-product-reviews__item">
+                            <div class="mino-product-reviews__item-head">
+                                <span class="mino-product-reviews__author">{{ review.author|e }}</span>
+
+                                {% if reviews.showVerifiedLabel and review.verified %}
+                                    <span class="mino-product-reviews__verified">
+                                        <span class="mino-product-reviews__verified-icon" aria-hidden="true">{{ fetch_svg('check') }}</span>
+                                        {{ __('Geverifieerde koper', 'minomarkt') }}
+                                    </span>
+                                {% endif %}
+
+                                <time class="mino-product-reviews__date" datetime="{{ review.dateIso|e('html_attr') }}">{{ review.dateLabel|e }}</time>
+                            </div>
+
+                            {% if review.rating > 0 %}
+                                {{ include('components/rating-stars.twig', {
+                                    stars: review.rating,
+                                    label: __('%d van 5 sterren', 'minomarkt')|format(review.rating),
+                                    size: 'sm',
+                                }) }}
+                            {% endif %}
+
+                            <p class="mino-product-reviews__body">{{ review.body|e|nl2br }}</p>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+
+            {% if form.isOpen %}
+                <form class="mino-product-reviews__form" method="post" action="{{ form.action|e('html_attr') }}" aria-labelledby="mino-product-reviews-form-title">
+                    <div {{ cs('d-flex', 'flex-wrap', 'align-items-center', 'justify-content-between', 'gap-3') }}>
+                        <h3 class="mino-product-reviews__form-title" id="mino-product-reviews-form-title">{{ __('Schrijf een beoordeling', 'minomarkt') }}</h3>
+                        {{ include('components/google-review-button.twig', {url: reviews.googleReviewUrl}, with_context: false) }}
+                    </div>
+
+                    <fieldset class="mino-product-reviews__field">
+                        <legend class="mino-product-reviews__label">{{ __('Jouw beoordeling', 'minomarkt') }}</legend>
+                        <input type="hidden" name="rating" value="">
+                        <div class="mino-product-reviews__stars-input">
+                            {% for value in 5..1 %}
+                                <input class="mino-product-reviews__star-radio" type="radio" id="mino-review-rating-{{ value }}" name="rating" value="{{ value }}"{{ loop.first ? ' required' }}>
+                                <label class="mino-product-reviews__star-label" for="mino-review-rating-{{ value }}">
+                                    <span class="mino-product-reviews__star-icon" aria-hidden="true">{{ fetch_svg('star-fill') }}</span>
+                                    <span class="visually-hidden">{{ _n('%d ster', '%d sterren', value, 'minomarkt')|format(value) }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <div class="mino-product-reviews__field">
+                        <label class="mino-product-reviews__label" for="mino-review-comment">{{ __('Wat vond je ervan?', 'minomarkt') }}</label>
+                        <textarea class="mino-product-reviews__textarea" id="mino-review-comment" name="comment" rows="5" maxlength="2000" required></textarea>
+                    </div>
+
+                    {% if not form.isLoggedIn %}
+                        <div class="mino-product-reviews__fields">
+                            <div class="mino-product-reviews__field">
+                                <label class="mino-product-reviews__label" for="mino-review-author">{{ __('Naam', 'minomarkt') }}</label>
+                                <input class="mino-product-reviews__input" type="text" id="mino-review-author" name="author" maxlength="245" autocomplete="name" required>
+                            </div>
+
+                            <div class="mino-product-reviews__field">
+                                <label class="mino-product-reviews__label" for="mino-review-email">{{ __('E-mailadres', 'minomarkt') }}</label>
+                                <input class="mino-product-reviews__input" type="email" id="mino-review-email" name="email" maxlength="100" autocomplete="email" required>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <input type="hidden" name="comment_post_ID" value="{{ form.postId }}">
+                    <input type="hidden" name="comment_parent" value="0">
+
+                    <div class="mino-product-reviews__trap" aria-hidden="true">
+                        <label for="mino-review-hp">{{ __('Laat dit veld leeg', 'minomarkt') }}</label>
+                        <input type="text" id="mino-review-hp" name="{{ form.honeypotName|e('html_attr') }}" value="" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <p class="mino-product-reviews__privacy">
+                        {% if form.isLoggedIn %}
+                            {{ __('Je plaatst als <strong>%s</strong>.', 'minomarkt')|format(form.userName|e)|raw }}
+                        {% endif %}
+                        {{ __('Door een beoordeling te plaatsen ga je akkoord met onze', 'minomarkt') }}
+                        {% if form.privacyUrl %}
+                            <a href="{{ form.privacyUrl|e('html_attr') }}" target="_blank" rel="noopener">{{ __('privacyverklaring', 'minomarkt') }}</a>.
+                        {% endif %}
+                    </p>
+
+                    <button type="submit" class="btn btn--primary mino-product-reviews__submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>
+                </form>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}

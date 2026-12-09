@@ -1,0 +1,225 @@
+{
+  "site": "https://minomarkt.nl/",
+  "fetchedAtUtc": "2026-10-22T15:17:26+00:00",
+  "category": {
+    "id": 238,
+    "name": "Kip pizza's",
+    "slug": "kip-pizza-s"
+  },
+  "products": [
+    {
+      "id": 1461,
+      "name": "Pizza Tropicana",
+      "slug": "pizza-tropicana",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 20,
+      "modifiedUtc": "2026-10-22T16:03:08+00:00",
+      "description": "Tomatensaus, salami, kalfsbacon, kipfilet, ananas, mozzarella en Parmezaan.",
+      "shortDescription": "Tomatensaus, salami, kalfsbacon, kipfilet, ananas, mozzarella en Parmezaan.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 236,
+          "name": "Kalfsbacon",
+          "slug": "kalfsbacon"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 66,
+          "name": "Salami",
+          "slug": "salami"
+        },
+        {
+          "id": 50,
+          "name": "Ananas",
+          "slug": "ananas"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        },
+        {
+          "id": 101,
+          "name": "Parmezaan",
+          "slug": "parmezaan"
+        }
+      ],
+      "imageId": "504",
+      "price": "14",
+      "recipeFingerprint": "f78c9fdbe6563e1ff8a167ac1d16feabdb745bddb6e2d8ae4256cb8f22b1a681"
+    },
+    {
+      "id": 1390,
+      "name": "Pizza Rodos Gyros",
+      "slug": "pizza-rodos-gyros",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 21,
+      "modifiedUtc": "2026-10-22T16:03:09+00:00",
+      "description": "Tomatensaus, kipgyros, ui, jalapeño pepers, champignons, cheddar en mozzarella.",
+      "shortDescription": "Tomatensaus, kipgyros, ui, jalapeño pepers, champignons, cheddar en mozzarella.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 237,
+          "name": "Kipgyros",
+          "slug": "kipgyros"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 116,
+          "name": "Jalapeño pepers",
+          "slug": "jalapeno-pepers"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "505",
+      "price": "13",
+      "recipeFingerprint": "3e48ed436cad74397fd4279ee6f7264e1d4a5f39c9b3eed6865f9215b1026722"
+    },
+    {
+      "id": 1421,
+      "name": "Pizza Farmer Chicken",
+      "slug": "pizza-farmer-chicken",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 22,
+      "modifiedUtc": "2026-10-22T16:03:10+00:00",
+      "description": "Crème fraîche, kipfilet, champignons, maïs, cheddar en mozzarella.",
+      "shortDescription": "Crème fraîche, kipfilet, champignons, maïs, cheddar en mozzarella.",
+      "ingredients": [
+        {
+          "id": 143,
+          "name": "Crème fraîche",
+          "slug": "creme-fraiche"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "977",
+      "price": "13",
+      "recipeFingerprint": "fceff9b51475e9e47efb08d92159f13aff08edf91f92fd4b1d8b43b29c5cabec"
+    },
+    {
+      "id": 1430,
+      "name": "Pizza Full of Chicken",
+      "slug": "pizza-full-of-chicken",
+      "status": "publish",
+      "visibility": "visible",
+      "menuOrder": 23,
+      "modifiedUtc": "2026-10-22T16:03:11+00:00",
+      "description": "Tomatensaus, kipfilet, kipgyros, champignons, ui, paprika, maïs, olijven, mozzarella en cheddar.",
+      "shortDescription": "Tomatensaus, kipfilet, kipgyros, champignons, ui, paprika, maïs, olijven, mozzarella en cheddar.",
+      "ingredients": [
+        {
+          "id": 142,
+          "name": "Tomatensaus",
+          "slug": "tomatensaus"
+        },
+        {
+          "id": 58,
+          "name": "Kipfilet",
+          "slug": "kipfilet"
+        },
+        {
+          "id": 237,
+          "name": "Kipgyros",
+          "slug": "kipgyros"
+        },
+        {
+          "id": 51,
+          "name": "Champignons",
+          "slug": "champignons"
+        },
+        {
+          "id": 94,
+          "name": "Maïs",
+          "slug": "mais"
+        },
+        {
+          "id": 61,
+          "name": "Olijven",
+          "slug": "olijven"
+        },
+        {
+          "id": 62,
+          "name": "Paprika",
+          "slug": "paprika"
+        },
+        {
+          "id": 71,
+          "name": "Ui",
+          "slug": "ui"
+        },
+        {
+          "id": 99,
+          "name": "Cheddar",
+          "slug": "cheddar"
+        },
+        {
+          "id": 60,
+          "name": "Mozzarella",
+          "slug": "mozzarella"
+        }
+      ],
+      "imageId": "511",
+      "price": "13",
+      "recipeFingerprint": "b71502dff5d3fca458919a0bbb9701ca130fb7edcc6538caf1a7d91023d643ba"
+    }
+  ]
+}

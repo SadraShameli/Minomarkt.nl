@@ -1,0 +1,44 @@
+{
+  "category": "Nagerechten",
+  "products": [
+    {
+      "productId": 1484,
+      "name": "Baklava 100 g",
+      "menuOrder": 99,
+      "outputFilename": "1484-baklava-100-g.png",
+      "recipeFingerprint": "483725bb975325cbc5fb39238dc6366c4f561fe408e4bf5bd269cd5cf03ae596",
+      "referenceImages": [
+        "../1700-kippenbout-schotel-demo.png"
+      ],
+      "prompt": "Use case: product-mockup. Input image1 is only the approved Minomarkt photographic setup reference. Replace the original chicken leg and fries entirely with a modest approximately100gram portion of PISTACHIO BAKLAVA for the current product 'Baklava 100 g'. Show three small appetizing pieces of golden baked baklava made from many delicate crisp FILO pastry layers, with a visible dense green PISTACHIO filling and a restrained glossy HONEY SYRUP finish absorbed into the pastry. One front-facing piece should show the layered cross-section clearly. The three pieces form one modest serving centered naturally on the same simple matte ivory plate. Keep the warm off-white stone tabletop, plate design/placement, square framing, soft upper-left light, gentle lower-right shadows, neutral warm colour balance and realistic food texture identical to the reference style. No original meat, fries or other food may remain. No walnuts, ice cream, cream, berries, mint leaves, sugar dusting, lemon, bowls, cups, drinks, cutlery, hands, text, logos or packaging. A very small amount of the listed pistachio may be visible on the pastry itself, without raw ingredient props around the plate. Whole plate and serving visible with breathing room. Photorealistic menu photography, no CGI. Keep1254x1254squarecanvas. Exact current description: Onze baklava: krokante laagjes filodeeg gevuld met pistachenoten en doordrenkt met honingstroop. Een zoete afsluiter van Turkse traditie. Per 100 gram.",
+      "portionInterpretation": "Three small pieces represent the by-weight100g serving; no fixed piece count is claimed.",
+      "file": "1484-baklava-100-g.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a63b1ef4b8dd188123448519a30519587a18f62ee2d6b8708b525de75bf0e7a3",
+      "fileSizeBytes": 2419613,
+      "generatedSourceFile": "/Users/sadrashameli/.codex/generated_images/01a16412-82f4-7521-8cba-054e08eac691/exec-e9c034cc-54b4-4ab9-bace-edae2e57c8d0.png",
+      "byteIdenticalToGeneratedSource": true,
+      "visualInspection": "Three pistachio filo baklava pieces with visible layered filling and syrup; approved ivory plate and warm stone setup. Representative by-weight portion."
+    }
+  ],
+  "generatedAtUtc": "2026-10-22T17:52:08.296271+00:00",
+  "generationMethod": "built-in image_gen",
+  "productionRecipeSnapshot": "production-snapshot.json",
+  "productionRecipeSnapshotSha256": "2a62af224cd5916655e6805ce5208e7bf274bfb505959ae71197e310e37fdc80",
+  "recipeFetchedAtUtc": "2026-10-22T17:32:12+00:00",
+  "promptSet": "generation-briefs.json",
+  "styleGuide": "../style-guide.md",
+  "newImageCount": 1,
+  "currentPublishedProductCount": 1,
+  "categoryComplete": true,
+  "pendingProducts": [],
+  "wordpressProductOrMediaRecordsChanged": false,
+  "verification": {
+    "pngCrcAndDecompression": true,
+    "sha256": true,
+    "sourceCopyBytes": true,
+    "recipeFingerprint": true,
+    "visualInspection": true
+  }
+}

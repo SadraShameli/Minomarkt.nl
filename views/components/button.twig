@@ -1,0 +1,76 @@
+{% if button or fields.button %}
+    {% set url = button.link.url ?? fields.button.link.url %}
+    {% set title = button.link.title ?? fields.button.link.title %}
+    {% set target = button.link.target ?? fields.button.link.target %}
+    {% set type = button.type ?? fields.button.type %}
+    {% set iconBefore = button.icon_before ?? fields.button.icon_before %}
+    {% set iconAfter = button.icon_after ?? fields.button.icon_after %}
+{% endif %}
+
+{% set _tag = tag ?? 'a' %}
+
+<{{ _tag }}
+    {{ cs (
+        'btn',
+        class ? class,
+        size ? 'btn--' ~ size,
+        type ? 'btn--' ~ type : 'btn--primary',
+        iconBefore or iconAfter ? 'btn--icon',
+        iconBefore ? 'btn--icon-before',
+        iconAfter ? 'btn--icon-after',
+        (iconBefore or iconAfter) and not title ? 'btn--icon-only',
+        animate ? 'btn--animate-arrow',
+    ) }}
+
+    {% if id %}
+        id="{{ id }}"
+    {% endif %}
+
+    {% if _tag == 'a' %}
+        {% if url %}href="{{ url }}"{% endif %}
+        {% if target %}target="{{ target }}"{% endif %}
+        {% if rel %}
+            rel="{{ rel }}"
+        {% elseif target == '_blank' %}
+            rel="noopener noreferrer"
+        {% endif %}
+    {% else %}
+        type="{{ button_type ?? 'button' }}"
+        {% if name %}name="{{ name }}"{% endif %}
+        {% if value is defined %}value="{{ value }}"{% endif %}
+    {% endif %}
+
+    {% if title %}
+        title="{{ title }}"
+    {% endif %}
+
+    {% if aria_label %}
+        aria-label="{{ aria_label|e('html_attr') }}"
+    {% endif %}
+
+    {% if extra %}
+        {{ extra }}
+    {% endif %}
+>
+    {% if iconBefore %}
+        {% set iconBeforeSVG = fetch_svg(iconBefore) %}
+        {% if iconBeforeSVG %}
+            <span class="btn--svg">
+                {{ iconBeforeSVG }}
+            </span>
+        {% endif %}
+    {% endif %}
+
+    {% if title %}
+        {{ title }}
+    {% endif %}
+
+    {% if _tag == 'a' and (target == '_blank' or iconAfter) %}
+        {% set iconAfterSVG = fetch_svg(target == '_blank' ? 'link-alt-1' : iconAfter) %}
+        {% if iconAfterSVG %}
+            <span class="btn--svg">
+                {{ iconAfterSVG }}
+            </span>
+        {% endif %}
+    {% endif %}
+</{{ _tag }}>
