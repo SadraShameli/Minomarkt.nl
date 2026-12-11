@@ -1,0 +1,30 @@
+<div {{ cs('mino-order-choices', class) }} data-mino-order-choices="{{ choices.placement|e('html_attr') }}">
+    <div class="mino-order-choices__actions">
+        {{ include('components/button.twig', {
+            button: choices.pickup,
+            size: 'lg',
+            class: 'mino-order-choices__action',
+            extra: 'data-mino-order-pickup',
+        }, with_context: false) }}
+
+        {% if choices.delivery %}
+            {{ include('components/button.twig', {
+                button: choices.delivery,
+                size: 'lg',
+                class: 'mino-order-choices__action',
+                rel: 'noopener',
+                extra: 'data-mino-delivery-link data-mino-delivery-placement="' ~ choices.placement|e('html_attr') ~ '"',
+            }, with_context: false) }}
+        {% endif %}
+    </div>
+
+    {% if choices.offer %}
+        <p class="mino-order-choices__offer">
+            <strong class="mino-order-choices__offer-discount">{{ choices.offer.discount|e }}</strong>
+            <span class="mino-order-choices__offer-terms">{{ choices.offer.terms|join(' ')|e }}</span>
+            {% if choices.offer.url %}
+                <a class="mino-order-choices__offer-link" href="{{ choices.offer.url|esc_url }}">{{ __('Meer info', 'minomarkt') }}</a>
+            {% endif %}
+        </p>
+    {% endif %}
+</div>

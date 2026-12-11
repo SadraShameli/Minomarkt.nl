@@ -80,6 +80,55 @@ Write `${SA}` with braces: in zsh, `$SA:g...` is read as a variable modifier and
 
 All scopes start with `https://www.googleapis.com/auth/`.
 
+## Sensitive scopes: Tag Manager writes, Business Profile, Merchant Center
+
+The service account cannot write to Tag Manager (every write returns 404) and has no Merchant
+Center or Business Profile access. `gcloud auth login` and `gcloud auth application-default login`
+cannot request these scopes either: Google blocks gcloud's own OAuth client with "This app is
+blocked". Use the project's own OAuth web client ("Minomarkt WordPress Google integrations", client
+id `754677802309-5sv3e8egn36vff55fktsttmc33jmcrq5.apps.googleusercontent.com`) instead. Its
+registered redirect `http://localhost:62390/wp-admin/admin-post.php?action=mino_google_signin_callback`
+lets a local listener on port 62390 receive the code, so no new client is needed.
+
+1. Read the client secret from production without printing it:
+   `ssh minomarkt 'cd ~/domains/minomarkt.nl/public_html && wp eval "echo App\\Core\\Config\\OptionsRepository::instance()->google()->clientSecret;"'`
+   into an owner-only file in a scratch folder.
+2. Open the consent URL (`access_type=offline`, `prompt=consent`, `login_hint=minomarkt@gmail.com`)
+   with the scopes `tagmanager.edit.containers`, `tagmanager.edit.containerversions`,
+   `tagmanager.publish`, `business.manage`, `content` and `analytics.edit`, listen on
+   `localhost:62390` for the code and exchange it with the client secret.
+3. The owner approves once. Google shows "Google hasn't verified this app": the owner follows the
+   underlined "Go to Mino Grill & Toast (unsafe)" link and ticks every permission.
+4. Keep the refresh token in the scratch folder only, call APIs with
+   `X-Goog-User-Project: norse-avatar-452721-h5`, and delete the folder when the work is done.
+
+Business Profile APIs additionally need `mybusinessplaceactions.googleapis.com` enabled in the
+project (done on 11 December 2026). The Merchant API needs the Cloud project registered with the
+Merchant Center account; `accounts/5891586415/developerRegistration:registerGcp` did this on
+11 December 2026 (project number `754677802309`). The GA4 Measurement Protocol needs the property's
+User Data Collection Acknowledgement, which the owner approved on 11 December 2026, and a secret
+under the web stream (`MINO_GA4_API_SECRET` in `wp-config.php`, never in the repository).
+
+### Local inventory upload for the pilot products
+
+The free local listings add-on is enabled for the Netherlands (11 December 2026). An insert only
+works once Merchant Center lists the Business Profile store under Business information, Stores; until
+then Google answers `INVALID_STORE_CODE`. Synced offers are named `gla_<product id>`. Send
+`POST https://merchantapi.googleapis.com/inventories/v1/accounts/5891586415/products/nl~NL~gla_<id>/localInventories:insert`
+with the `X-Goog-User-Project` header and this body, prices in micros:
+
+```json
+{
+  "storeCode": "minomarkt-alkmaar",
+  "localInventoryAttributes": {
+    "price": { "amountMicros": "8500000", "currencyCode": "EUR" },
+    "availability": "IN_STOCK"
+  }
+}
+```
+
+Pilot products: 1417 (Kapsalon kipdöner, 8500000) and 1448 (Kapsalon kalfsdöner, 9500000).
+
 ## Revoking
 
 Remove the service account from Search Console, GA4 and Tag Manager, or delete it in the Cloud

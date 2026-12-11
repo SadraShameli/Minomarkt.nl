@@ -1,4 +1,4 @@
-<form {{ cs('cart', context == 'modal' ? 'mino-quick-view__form' : 'mino-product-detail-header__cart-form') }} method="post" enctype="multipart/form-data" {% if context == 'modal' %} data-mino-quick-view-form {% endif %}>
+<form {{ cs('cart', context == 'modal' ? 'mino-quick-view__form' : 'mino-product-detail-header__cart-form') }} method="post" enctype="multipart/form-data" {% if context == 'modal' %} data-mino-quick-view-form data-mino-item-name="{{ product.get_name()|e('html_attr') }}" data-mino-item-price="{{ product.get_price()|e('html_attr') }}" {% endif %}>
     {% if context == 'modal' %}
         <div class="mino-quick-view__scroll">
             {% block product_cart_information %}{% endblock %}

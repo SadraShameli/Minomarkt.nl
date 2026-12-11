@@ -1,6 +1,7 @@
 import './account-auth';
 import './checkout-address-selector';
 import './checkout-events-bridge';
+import './checkout-summary-details';
 import './confirm-submit';
 import './consent-banner';
 import './coupon-form';
@@ -11,6 +12,9 @@ import './gravity-forms-datepicker';
 import './header-search';
 import './back-to-top';
 import './cart-analytics';
+import './checkout-analytics';
+import './delivery-analytics';
+import './product-analytics';
 import './postcode-lookup';
 import './product-detail-header';
 import './product-options';

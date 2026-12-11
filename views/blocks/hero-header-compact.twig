@@ -1,4 +1,5 @@
-<section {{ cs('mino-hero-header-compact', block_layout(blockLayout)) }}>
+{% set orderChoices = order_choices() %}
+<section {{ cs('mino-hero-header-compact', orderChoices ? 'mino-hero-header-compact--ordering', block_layout(blockLayout)) }}>
     <div class="mino-hero-header-compact__media-wrapper{{ fields.color_bg ? ' mino-hero-header-compact__media-wrapper--bg-' ~ fields.color_bg }} mino-hero-header-compact__media-wrapper--overlay-{{ fields.overlay_type ?? 'default' }}"
         {% if fields.overlay_type == 'custom' and fields.overlay_color %}
             style="--overlay-color: {{ fields.overlay_color }};"
@@ -60,3 +61,15 @@
         {% endif %}
     </div>
 </section>
+
+{% if orderChoices %}
+    <div class="container">
+        <div class="mino-hero-header-compact__order">
+            {% if intro %}
+                <p class="mino-hero-header-compact__intro">{{ intro|e }}</p>
+            {% endif %}
+
+            {{ include('components/order-choices.twig', {choices: orderChoices}, with_context: false) }}
+        </div>
+    </div>
+{% endif %}

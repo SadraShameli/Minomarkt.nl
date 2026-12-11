@@ -1,0 +1,196 @@
+# Minomarkt direct sales plan
+
+The 11 December 2026 investigation covered minomarkt.nl pickup orders, from discovery through
+collection. Thuisbezorgd and in-store sales need their own reports.
+
+## What the investigation found
+
+- The December 7–10 gap in WooCommerce pickups coincided with zero new Mollie attempts. Google
+  Search clicks held up against the prior Monday–Thursday window. Few tracked visitors reached
+  checkout, and incomplete analytics leave the exact cause of the gap open. A live mobile guest
+  cart reached payment selection with available pickup slots. The test stopped before submission.
+- Most of the October-to-November increase in search impressions came from knowledge-base
+  articles. The sampled local food searches sent little ordering traffic. The Google Business
+  Profile primary category changed from Supermarkt to Catering after the October snapshot.
+- Production loads a Site Kit Google tag and a Tag Manager container that reference the same GA4
+  destination. The theme emits `add_to_cart`, the published GTM container had only a base Google
+  tag, and the audited GA4 property mixed production and dev traffic while reporting no ecommerce
+  events. A Site Kit order metadata flag records script preparation without confirming receipt
+  by GA4.
+- On the sampled mobile viewport, the first product order button appeared about 1,326 px down
+  the category page and the first checkout field about 978 px down. The mobile checkout puts the
+  full order summary before the form visually.
+- For most comparable 32 cm New York pizzas sampled, the site's direct pickup food price was
+  higher than Thuisbezorgd's listed item price before fees. For example, Margherita displayed
+  €14 direct and €11.99 on Thuisbezorgd. The platform showed the same food prices for delivery and
+  collection. Marketplace fees, historical prices and channel order volume were unavailable.
+  The existing welcome offer had no recorded redemption in the review window. Guest checkout
+  omits email, which limits review follow-up through the existing email flow.
+- Merchant Center disapproved the standard feed's 115 products for missing shipping. Direct
+  orders are pickup-only. The October snapshot documents the same feed issue and the local
+  inventory feed gap. See [Google presence history](seo/google-presence.md#merchant-center-5891586415-and-google-for-woocommerce).
+
+## Status on 11 December 2026
+
+| Item | State |
+| --- | --- |
+| Funnel events and server-side `order_placed` and `purchase` | Built in pull request 2. Needs the `MINO_GA4_API_SECRET` constant on production and the Tag Manager draft published. GA4 had no ecommerce events in the 30 days before |
+| GA4 Measurement Protocol secret | Created on the web stream after the owner approved the User Data Collection Acknowledgement. A purchase payload of the theme's shape passed Google's debug endpoint |
+| Tag Manager workspace | Draft GA4 event tags and custom event triggers for the six browser events, limited to the `minomarkt.nl` hostname. Not published, because publishing needs the code to be live first |
+| Mobile checkout order | Built in pull request 3. Checked in a local browser at 390 px together with pull requests 2 and 4: customer fields, then pickup time, then summary, then payment, a cash order completed, and `begin_checkout`, `add_payment_info` and `checkout_rejected` fired. Mollie and card gateways, coupons and the signed-in path are not verified |
+| Menu order actions | Built in pull request 4: pickup and Thuisbezorgd buttons with the welcome offer on the home, menu and category pages. `delivery_click` reports the `navigation` and `catalogue` placements |
+| Business Profile primary category | Changed from Catering to Afhaalrestaurant on 11 December 2026 with the owner's approval. Catering is now a secondary category. Compare Maps and Search interactions from this date |
+| Business Profile order links | Already correct when checked through the API: the tagged minomarkt.nl menu is the preferred pickup link and Thuisbezorgd the preferred delivery link |
+| Business Profile store code | Was empty. Set to `minomarkt-alkmaar`, which the local inventory feed must use |
+| Merchant Center | Cloud project registered. The 115 products wait on Google's initial policy review (pending since 29 October) and the missing account shipping. No shipping is added, because orders are pickup only. The free local listings add-on is enabled for the Netherlands, but the account's Stores tab is still empty, so the API rejects the store code `minomarkt-alkmaar` until Merchant Center imports the Business Profile store. Retry the local inventory insert for products 1417 and 1448 after that sync. The business phone is shown as `+31725822100` and no verification prompt appears in the interface |
+| Pilot products | Re-ranked on 11 December: Kapsalon kipdöner (9 units, 5 orders, product 1417, €8.50) and Kapsalon kalfsdöner (4 units, 3 orders, product 1448, €9.50). Both are simple products. The "large" kalfsdöner variant is a separate product, so the pilot lists the product its page shows |
+| Prices | Unchanged, by the owner's decision. The welcome offer carries the direct-ordering message instead |
+| Search campaign | Drafted in [google-ads-pickup-campaign.md](google-ads-pickup-campaign.md). Not launched: billing and budget are the owner's decision |
+
+## 1. Measure the ordering funnel
+
+Use the existing GTM container as the owner of browser GA4 events. Confirm which tag sends each
+event in Tag Assistant and GA4 DebugView, then remove overlapping sends to the same destination.
+Keep Complianz consent in the path. Restrict production events to the canonical production
+hostname and send dev and sandbox activity to a test property.
+
+| Event | When to record it |
+| --- | --- |
+| `view_item` | A shopper opens a dish page or its quick-order panel. |
+| `add_to_cart` | The site confirms a successful cart mutation. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). |
+| `begin_checkout` | A shopper opens an actionable checkout with a nonempty cart. Repeated fragment refreshes count as the same checkout. |
+| `add_payment_info` | A shopper submits checkout with a selected payment method. |
+| `checkout_rejected` | Checkout rejects a submitted attempt. Emit one event per attempt with a stable reason such as `invalid_phone`, `pickup_slot_full` or `pickup_slot_not_offered`. |
+| `order_placed` | WooCommerce creates an order from checkout. Count each order once, including orders awaiting payment. |
+| `purchase` | Staff marks a WooCommerce order picked up. Send once per order with a stable `transaction_id`. |
+| `delivery_click` | A shopper follows the Thuisbezorgd link. Include the link placement so the homepage, menu and product catalogue can be compared. |
+
+Use the existing [checkout event bridge](../assets/scripts/components/checkout-events-bridge.ts)
+and [slot validation](../src/ThirdParty/Pickup/SlotValidator.php) to connect displayed errors to
+stable reason codes. Record aggregate rejection counts against submits that reach validation.
+Restrict analytics payloads to approved event fields such as item identifiers, quantity,
+currency, value, payment method and error category. Keep contact details, order keys, notes and
+raw errors within WooCommerce or the operational system that needs them.
+
+Use the [picked-up order transition](../src/Order/OrderHook.php) for one consistent fulfilled
+purchase across online and cash-at-pickup orders. Use one consent-aware purchase producer with a
+durable order-based deduplication key. Authorizations, customer return pages and WooCommerce's
+paid timestamp are insufficient on their own for reporting collected revenue. Reconcile
+Mollie capture, cash collection and refunds in their respective records. WooCommerce remains the
+source for total direct order counts and order value.
+
+### Acceptance checks
+
+- In staging, verify a mobile guest add-to-cart and checkout with approved and declined consent.
+  Verify that development sessions stay out of production GA4.
+- Verify one event after a successful cart addition, one after starting checkout, and a reason
+  code for a real validation rejection. Verify an iDEAL/Wero sandbox attempt with a retry and a
+  cash-at-pickup order through the picked-up transition.
+- Confirm each consented fulfilled test order produces one GA4 purchase with the expected items
+  and value across retries, confirmation page reloads and repeated status handling. Compare the
+  production event totals with eligible WooCommerce orders and account for consent coverage.
+
+[GA4 ecommerce events](https://developers.google.com/analytics/devguides/collection/ga4/ecommerce)
+· [Transaction ID deduplication](https://support.google.com/analytics/answer/12313109)
+· [GA4 DebugView](https://support.google.com/analytics/answer/7201382)
+
+## 2. Shorten mobile ordering and clarify the pickup offer
+
+1. On the homepage, menu and product catalogue, show **Bestel voor afhalen** for minomarkt.nl
+   and **Laat bezorgen via Thuisbezorgd** beside it. Show the earliest available pickup time
+   where it helps the customer decide.
+2. On catalogue and category pages, reduce the [mobile hero](../assets/styles/blocks/_hero-header-compact.scss)
+   and spacing. Keep the title, a short intro and compact filters above the dishes. Move the
+   longer [category description](../views/blocks/product-overview.twig) below the product list.
+3. Use the same order for mobile display and keyboard navigation in [checkout](../views/blocks/checkout.twig).
+   Put contact and pickup first, followed by the order summary and payment. Keep the total and coupon controls
+   visible, and make long line-item details expandable. Use one summary instance. Preserve the
+   gateway-owned submit button and [checkout fragment updates](../src/ThirdParty/Checkout/CheckoutFragments.php).
+4. Put the existing [welcome offer](https://minomarkt.nl/welkom/) near the menu choices, with
+   its first-order and minimum-basket terms. Review direct food-price differences on best-selling
+   pizzas against the same marketplace variants and compare margin after marketplace costs before
+   setting prices. Test the welcome offer's redemption path in staging.
+5. After checkout and pricing are clearer, test a post-pickup invitation to return or leave a
+   review. Keep guest ordering quick and use the existing opt-in rules for follow-up.
+
+On a 390 px-wide phone viewport, verify that the first dish and its order action are visible
+without scrolling and that checkout starts with a visible contact field. Verify the total,
+coupon, pickup-time updates, guest and signed-in paths, and keyboard focus order on mobile and
+desktop.
+
+## 3. Improve discovery on Google
+
+### Business Profile
+
+Review the current primary category with the owner against what customers find at Europaplein 48.
+Use the category that best describes the main business and keep relevant secondary food and
+retail categories. Record the change date and compare actual Maps and Search interactions.
+
+In Business Profile's Food ordering settings, set the tagged minomarkt.nl menu link as preferred
+for pickup and Thuisbezorgd as preferred for delivery. Verify both links on the public profile.
+Keep menu data and pickup hours consistent with the website. Use the existing
+`gbp_bestellen` campaign tag so pickup visits can be measured. [Google food ordering settings](https://support.google.com/business/answer/10842217)
+
+### Merchant Center pilot
+
+Use **free local listings**, which Google makes available in the Netherlands with store-level
+inventory and no shipping requirement. Link the published Business Profile and use a local
+inventory feed with matching product IDs and store code. The optional **Pickup today** badge
+has a narrower free-local-listings country list that excludes the Netherlands. Product
+eligibility and approval still need to be verified for this account.
+
+Start with the two best-selling product families from picked-up WooCommerce orders placed
+1 October through 10 December, Europe/Amsterdam time. Rank by units and break ties by distinct
+orders. The same two lead when using 1 November as the start date. Refresh the ranking before
+publication and use fulfilled website orders as the selection source.
+
+| Pilot product | Preferred size and price at audit | Landing page |
+| --- | --- | --- |
+| Kapsalon kipdöner | Small, €8.50 | [Product](https://minomarkt.nl/product/kapsalon-doner-klein/) |
+| Kapsalon kalfsdöner | Large, €11.50 | [Product](https://minomarkt.nl/product/kapsalon-kalfsdoner-klein/) |
+
+These are the most ordered sizes for each product family in that window. Both currently have
+an included, required sauce choice. The kalfsdöner page opens with small selected. Verify a
+large-specific landing state that displays €11.50 before listing the large variant. The
+small version at €9.50 is an alternative if the pilot uses the current default landing state.
+Confirm exact options, landing page price and current availability again at publication.
+Save Merchant approval or rejection reasons and check actual impressions before expanding.
+
+[Free local listings](https://support.google.com/merchants/answer/3271956)
+· [Product eligibility](https://support.google.com/merchants/answer/7371577)
+· [Local inventory attributes](https://support.google.com/merchants/answer/14819809)
+· [Pickup today availability](https://support.google.com/merchants/answer/14634281)
+
+### Access and paid Search
+
+Use the existing operator login and explicit account and project selection described in
+[Google access](google-access.md). On 11 December the operator's token refreshed and the
+project's enabled services could be read. Business Profile Performance and Place Actions were
+disabled. The Business Profile UI can verify and edit preferred order links. For API
+reporting, the existing owner can enable Performance. Enable Place Actions if managing links
+through the API. Both use the authorized profile account's `business.manage` scope. Merchant API
+was already enabled and the service account lacked access to the Merchant Center account.
+Use Merchant Center account permissions and verify Google Cloud project registration if building
+an automated upload.
+
+After purchase measurement passes acceptance, review billing and an owner-approved budget for
+a small Search campaign. Use geographic presence in the Alkmaar pickup area, separate brand
+and dish terms, and write pickup-specific ads that lead to the relevant category or menu.
+Evaluate fulfilled direct orders, ad cost per order and contribution after ad spend. Confirm that
+the Ads conversion goal imports the intended purchase event once.
+
+[Google Cloud Service Usage](https://cloud.google.com/service-usage/docs/enable-disable)
+· [Merchant API project registration](https://developers.google.com/merchant/api/reference/rest/accounts_v1/accounts.developerRegistration/registerGcp)
+· [Google Ads location targeting](https://support.google.com/google-ads/answer/1722038)
+
+## Weekly review
+
+- Compare the same weekdays and opening hours in Europe/Amsterdam. Review rolling four-week
+  counts alongside the weekly figures because direct order volume is small. Record release,
+  Google profile, pricing, opening-hour and campaign change dates.
+- Review local food-search clicks, tagged profile visits, product views, cart adds, checkout
+  starts, submits, rejection reasons, orders placed and pickups. Include mobile versus desktop
+  and consent coverage. If a week's denominator is very small, report counts alongside rates.
+- Compare WooCommerce with Mollie, the marketplace and the till for the same dates. Use
+  fulfilled orders and refunds for direct sales, verified tender for collected revenue, and
+  completed Thuisbezorgd orders for marketplace sales. Track outbound clicks as referrals.

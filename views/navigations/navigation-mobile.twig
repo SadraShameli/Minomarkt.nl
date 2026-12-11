@@ -49,6 +49,7 @@
                             {{ include('components/button.twig', {
                                 url: deliveryUrl,
                                 title: __('Thuisbezorgd', 'minomarkt'),
+                                extra: 'data-mino-delivery-link data-mino-delivery-placement="navigation"',
                                 target: '_blank',
                                 type: 'link',
                             }, false) }}

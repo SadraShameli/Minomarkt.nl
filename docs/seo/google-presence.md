@@ -3,6 +3,9 @@
 Everything Google shows about the business outside the site's own pages, what was changed on
 29 okt 2026, and what is still open. Access and accounts are in `docs/google-access.md`.
 
+The [December direct sales plan](../direct-sales-plan.md) records the current ordering,
+measurement, Business Profile and local listings priorities.
+
 ## Update on 4 November 2026
 
 Business Profile API access is available. The shared OAuth integration is deployed and configured,
@@ -14,6 +17,11 @@ was observed on 29 October; it does not imply that the old name or pending API r
 See `docs/google-menu-sync.md` for the implementation, setup and verification scope.
 
 ## Google Business Profile
+
+On 11 December 2026 the live profile had Catering as primary category (Supermarkt had moved to a
+secondary one at an unrecorded date). The owner approved Afhaalrestaurant as primary the same day
+and it was set through the Business Information API, with Catering moved to the secondary list. The
+store code was empty and is now `minomarkt-alkmaar`. See [the direct sales plan](../direct-sales-plan.md).
 
 Profile: "Mino Markt & Grill Alkmaar", Europaplein 48, verified. It has 148 reviews (3,9 stars) and
 2.528 customer interactions. It is managed as minomarkt@gmail.com (`authuser=5` in the owner's

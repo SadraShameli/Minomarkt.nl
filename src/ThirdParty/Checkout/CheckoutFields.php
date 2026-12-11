@@ -63,7 +63,7 @@ final class CheckoutFields implements Bootable
         $errors->add(
             'billing_phone_validation',
             __('Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.', 'minomarkt'),
-            ['id' => 'billing_phone'],
+            CheckoutRejection::InvalidPhone->noticeData(['id' => 'billing_phone']),
         );
     }
 
@@ -121,7 +121,7 @@ final class CheckoutFields implements Bootable
             wc_add_notice(
                 __('Bevestig dat je begrijpt dat dit een afhaalbestelling is voordat je doorgaat.', 'minomarkt'),
                 'error',
-                ['id' => 'mino_pickup_ack'],
+                CheckoutRejection::PickupAckMissing->noticeData(['id' => 'mino_pickup_ack']),
             );
         }
     }

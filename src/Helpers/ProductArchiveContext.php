@@ -25,6 +25,19 @@ final class ProductArchiveContext
         return $description !== '' ? $description : ProductTaxonomy::tryFrom($term->taxonomy)?->description($term->name);
     }
 
+    public static function intro(): ?string
+    {
+        $description = self::description();
+        if ($description === null) {
+            return null;
+        }
+
+        $plain = HtmlText::plain($description);
+        $sentence = preg_match('/^.+?[.!?](?=\s|$)/us', $plain, $match) === 1 ? $match[0] : $plain;
+
+        return $sentence !== '' ? $sentence : null;
+    }
+
     public static function heading(): ?string
     {
         $term = self::term();
