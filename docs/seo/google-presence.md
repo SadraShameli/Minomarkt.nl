@@ -3,6 +3,9 @@
 Everything Google shows about the business outside the site's own pages, what was changed on
 29 okt 2026, and what is still open. Access and accounts are in `docs/google-access.md`.
 
+The [December direct sales plan](../direct-sales-plan.md) records the current ordering,
+measurement, Business Profile and local listings priorities.
+
 ## Update on 4 November 2026
 
 Business Profile API access is available. The shared OAuth integration is deployed and configured,
