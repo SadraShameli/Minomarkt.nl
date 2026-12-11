@@ -46,6 +46,7 @@ export interface MinoAnalytics {
         value: number;
         items: MinoAnalyticsItem[];
     } | null;
+    deliveryHost: string | null;
 }
 
 export interface MinoData {

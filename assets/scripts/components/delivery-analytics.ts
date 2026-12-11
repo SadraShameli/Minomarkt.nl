@@ -1,8 +1,18 @@
 import { Ga4Event, pushEvent } from '~/scripts/utils';
 
 enum DeliveryLink {
-    Selector = '[data-mino-delivery-link]',
+    Anchor = 'a[href]',
+    Tagged = '[data-mino-delivery-link]',
     FallbackPlacement = 'other',
+}
+
+function isDeliveryLink(link: HTMLAnchorElement): boolean {
+    const { deliveryHost } = window.MinoData.analytics;
+
+    return (
+        link.matches(DeliveryLink.Tagged) ||
+        (deliveryHost !== null && link.hostname.toLowerCase() === deliveryHost)
+    );
 }
 
 function onClick(event: Event): void {
@@ -11,8 +21,8 @@ function onClick(event: Event): void {
         return;
     }
 
-    const link = target.closest<HTMLElement>(DeliveryLink.Selector);
-    if (link === null) {
+    const link = target.closest<HTMLAnchorElement>(DeliveryLink.Anchor);
+    if (link === null || !isDeliveryLink(link)) {
         return;
     }
 

@@ -4,25 +4,30 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Analytics;
 
+use App\Core\Config\OptionsRepository;
+
 final readonly class PageAnalytics
 {
     public function __construct(
         public ?Ga4Item $viewedItem,
         public ?Ga4Items $checkoutItems,
+        public ?string $deliveryHost,
     ) {
     }
 
     public static function current(): self
     {
+        $deliveryHost = self::deliveryHost();
+
         if (!function_exists('WC')) {
-            return new self(null, null);
+            return new self(null, null, $deliveryHost);
         }
 
-        return new self(self::viewedItem(), self::checkoutItems());
+        return new self(self::viewedItem(), self::checkoutItems(), $deliveryHost);
     }
 
     /**
-     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null}
+     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null}
      */
     public function toArray(): array
     {
@@ -32,7 +37,16 @@ final readonly class PageAnalytics
                 'value' => $this->checkoutItems->value(),
                 'items' => $this->checkoutItems->toArray(),
             ],
+            'deliveryHost' => $this->deliveryHost,
         ];
+    }
+
+    private static function deliveryHost(): ?string
+    {
+        $url = OptionsRepository::instance()->restaurant()->deliveryUrl();
+        $host = $url === null ? null : parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? strtolower($host) : null;
     }
 
     private static function viewedItem(): ?Ga4Item
