@@ -7,6 +7,7 @@ namespace App\ThirdParty\Pickup;
 use App\Core\Bootable;
 use App\Core\Http\PostRequest;
 use App\ThirdParty\Checkout\CheckoutReload;
+use App\ThirdParty\Checkout\CheckoutRejection;
 
 final class SlotValidator implements Bootable
 {
@@ -24,21 +25,22 @@ final class SlotValidator implements Bootable
     {
         $slot = PostRequest::text('mino_pickup_slot');
         if ($slot === '' || !str_contains($slot, '|')) {
-            wc_add_notice(__('Kies een afhaalmoment om af te ronden.', 'minomarkt'), 'error');
+            wc_add_notice(__('Kies een afhaalmoment om af te ronden.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotMissing->noticeData());
 
             return;
         }
 
         [$start, $end] = array_pad(explode('|', $slot, 2), 2, '');
         if (!$this->isValidDateTime($start) || !$this->isValidDateTime($end)) {
-            wc_add_notice(__('Het gekozen afhaalmoment is ongeldig.', 'minomarkt'), 'error');
+            wc_add_notice(__('Het gekozen afhaalmoment is ongeldig.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotInvalid->noticeData());
 
             return;
         }
 
-        $notice = $this->engine->availabilityOf($start, $end)->notice();
+        $availability = $this->engine->availabilityOf($start, $end);
+        $notice = $availability->notice();
         if ($notice !== null) {
-            wc_add_notice($notice, 'error');
+            wc_add_notice($notice, 'error', ($availability->rejection() ?? CheckoutRejection::PickupSlotNotOffered)->noticeData());
             CheckoutReload::request('slot no longer available');
         }
     }
