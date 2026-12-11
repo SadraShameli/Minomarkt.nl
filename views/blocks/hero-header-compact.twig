@@ -63,11 +63,13 @@
 </section>
 
 {% if orderChoices %}
-    <div class="mino-hero-header-compact__order">
-        {% if intro %}
-            <p class="mino-hero-header-compact__intro">{{ intro|e }}</p>
-        {% endif %}
+    <div class="container">
+        <div class="mino-hero-header-compact__order">
+            {% if intro %}
+                <p class="mino-hero-header-compact__intro">{{ intro|e }}</p>
+            {% endif %}
 
-        {{ include('components/order-choices.twig', {choices: orderChoices}, with_context: false) }}
+            {{ include('components/order-choices.twig', {choices: orderChoices}, with_context: false) }}
+        </div>
     </div>
 {% endif %}
