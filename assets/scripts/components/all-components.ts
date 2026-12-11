@@ -1,6 +1,7 @@
 import './account-auth';
 import './checkout-address-selector';
 import './checkout-events-bridge';
+import './checkout-summary-details';
 import './confirm-submit';
 import './consent-banner';
 import './coupon-form';
