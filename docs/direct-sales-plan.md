@@ -30,6 +30,22 @@ collection. Thuisbezorgd and in-store sales need their own reports.
   orders are pickup-only. The October snapshot documents the same feed issue and the local
   inventory feed gap. See [Google presence history](seo/google-presence.md#merchant-center-5891586415-and-google-for-woocommerce).
 
+## Status on 11 December 2026
+
+| Item | State |
+| --- | --- |
+| Funnel events and server-side `order_placed` and `purchase` | Built in pull request 2. Needs the `MINO_GA4_API_SECRET` constant on production and the Tag Manager draft published. GA4 had no ecommerce events in the 30 days before |
+| GA4 Measurement Protocol secret | Created on the web stream after the owner approved the User Data Collection Acknowledgement. A purchase payload of the theme's shape passed Google's debug endpoint |
+| Tag Manager workspace | Draft GA4 event tags and custom event triggers for the six browser events, limited to the `minomarkt.nl` hostname. Not published, because publishing needs the code to be live first |
+| Mobile checkout order | Built in pull request 3. WooCommerce fragment updates, gateways and the signed-in path are still to be verified in a running browser |
+| Business Profile primary category | Changed from Catering to Afhaalrestaurant on 11 December 2026 with the owner's approval. Catering is now a secondary category. Compare Maps and Search interactions from this date |
+| Business Profile order links | Already correct when checked through the API: the tagged minomarkt.nl menu is the preferred pickup link and Thuisbezorgd the preferred delivery link |
+| Business Profile store code | Was empty. Set to `minomarkt-alkmaar`, which the local inventory feed must use |
+| Merchant Center | Cloud project registered. The 115 products wait on Google's initial policy review (pending since 29 October) and the missing account shipping. No shipping is added, because orders are pickup only. Local inventory is not enabled on the account and the business phone is unverified, both owner actions in the Merchant Center interface |
+| Pilot products | Re-ranked on 11 December: Kapsalon kipdöner (9 units, 5 orders, product 1417, €8.50) and Kapsalon kalfsdöner (4 units, 3 orders, product 1448, €9.50). Both are simple products. The "large" kalfsdöner variant is a separate product, so the pilot lists the product its page shows |
+| Prices | Unchanged, by the owner's decision. The welcome offer carries the direct-ordering message instead |
+| Search campaign | Drafted in [google-ads-pickup-campaign.md](google-ads-pickup-campaign.md). Not launched: billing and budget are the owner's decision |
+
 ## 1. Measure the ordering funnel
 
 Use the existing GTM container as the owner of browser GA4 events. Confirm which tag sends each

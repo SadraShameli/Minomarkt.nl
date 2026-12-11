@@ -18,6 +18,11 @@ See `docs/google-menu-sync.md` for the implementation, setup and verification sc
 
 ## Google Business Profile
 
+On 11 December 2026 the live profile had Catering as primary category (Supermarkt had moved to a
+secondary one at an unrecorded date). The owner approved Afhaalrestaurant as primary the same day
+and it was set through the Business Information API, with Catering moved to the secondary list. The
+store code was empty and is now `minomarkt-alkmaar`. See [the direct sales plan](../direct-sales-plan.md).
+
 Profile: "Mino Markt & Grill Alkmaar", Europaplein 48, verified. It has 148 reviews (3,9 stars) and
 2.528 customer interactions. It is managed as minomarkt@gmail.com (`authuser=5` in the owner's
 Chrome).
