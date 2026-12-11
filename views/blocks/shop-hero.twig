@@ -20,13 +20,18 @@
                                 class: 'mino-shop-hero__search',
                             }, with_context: false) }}
                         {% endif %}
-                        <div {{ cs('d-flex', 'flex-wrap', 'align-items-center', 'gap-3') }}>
-                            {% for item in fields.buttons %}
-                                {% if item.button.link %}
-                                    {{ include('components/button.twig', {button: item.button}) }}
-                                {% endif %}
-                            {% endfor %}
-                        </div>
+                        {% set orderChoices = order_choices() %}
+                        {% if orderChoices %}
+                            {{ include('components/order-choices.twig', {choices: orderChoices}, with_context: false) }}
+                        {% else %}
+                            <div {{ cs('d-flex', 'flex-wrap', 'align-items-center', 'gap-3') }}>
+                                {% for item in fields.buttons %}
+                                    {% if item.button.link %}
+                                        {{ include('components/button.twig', {button: item.button}) }}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
                 <div {{ cs('col-12', 'col-lg-6', 'position-relative') }}>

@@ -11,6 +11,7 @@ final readonly class Button
         public string $url,
         public ButtonType $type = ButtonType::Primary,
         public ?SvgIcon $iconAfter = SvgIcon::ArrowRight,
+        public string $target = '',
     ) {
     }
 
@@ -20,7 +21,7 @@ final readonly class Button
     public function toContext(): array
     {
         return [
-            'link' => ['title' => $this->title, 'url' => $this->url, 'target' => ''],
+            'link' => ['title' => $this->title, 'url' => $this->url, 'target' => $this->target],
             'type' => $this->type->value,
             'icon_after' => $this->iconAfter->value ?? '',
         ];

@@ -38,6 +38,10 @@
             height: 48px;
             padding: 0 48px 0 20px;
 
+            @include media-breakpoint-down(lg) {
+                height: 44px;
+            }
+
             @include media-breakpoint-up(lg) {
                 font-size: 14px;
             }
@@ -68,8 +72,8 @@
 
             background-color: var(--color-white);
             margin-inline: calc(var(--bs-gutter-x) * -0.5);
-            margin-bottom: 20px;
-            padding: 6px calc(var(--bs-gutter-x) * 0.5);
+            margin-bottom: 8px;
+            padding: 4px calc(var(--bs-gutter-x) * 0.5);
             z-index: 5;
         }
     }
@@ -86,6 +90,10 @@
         gap: 8px;
         height: 48px;
         white-space: nowrap;
+
+        @include media-breakpoint-down(lg) {
+            height: 44px;
+        }
 
         @media (hover: hover) {
             &:hover {
@@ -271,6 +279,10 @@
             border-radius: var(--radius-pill);
             height: 48px;
             padding: 0 16px;
+
+            @include media-breakpoint-down(lg) {
+                height: 32px;
+            }
 
             @media (hover: hover) {
                 &:hover {
