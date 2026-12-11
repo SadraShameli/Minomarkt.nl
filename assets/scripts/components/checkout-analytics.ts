@@ -82,7 +82,7 @@ function onSubmit(event: Event): void {
     }
 }
 
-document.addEventListener('submit', onSubmit);
+document.addEventListener('submit', onSubmit, true);
 document.addEventListener('checkout_error', onCheckoutError);
 
 if (document.readyState !== 'loading') {
