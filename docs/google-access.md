@@ -109,6 +109,26 @@ Merchant Center account; `accounts/5891586415/developerRegistration:registerGcp`
 User Data Collection Acknowledgement, which the owner approved on 11 December 2026, and a secret
 under the web stream (`MINO_GA4_API_SECRET` in `wp-config.php`, never in the repository).
 
+### Local inventory upload for the pilot products
+
+The free local listings add-on is enabled for the Netherlands (11 December 2026). An insert only
+works once Merchant Center lists the Business Profile store under Business information, Stores; until
+then Google answers `INVALID_STORE_CODE`. Synced offers are named `gla_<product id>`. Send
+`POST https://merchantapi.googleapis.com/inventories/v1/accounts/5891586415/products/nl~NL~gla_<id>/localInventories:insert`
+with the `X-Goog-User-Project` header and this body, prices in micros:
+
+```json
+{
+  "storeCode": "minomarkt-alkmaar",
+  "localInventoryAttributes": {
+    "price": { "amountMicros": "8500000", "currencyCode": "EUR" },
+    "availability": "IN_STOCK"
+  }
+}
+```
+
+Pilot products: 1417 (Kapsalon kipdöner, 8500000) and 1448 (Kapsalon kalfsdöner, 9500000).
+
 ## Revoking
 
 Remove the service account from Search Console, GA4 and Tag Manager, or delete it in the Cloud
