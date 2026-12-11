@@ -123,4 +123,57 @@
         margin-top: 24px;
         max-width: $hero-search-max-width;
     }
+
+    &__order {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 8px 16px 0;
+
+        @include media-breakpoint-up(lg) {
+            gap: 12px;
+            margin: 24px 24px 0;
+        }
+    }
+
+    &__intro {
+        -webkit-box-orient: vertical;
+        color: var(--color-dark-450);
+        display: -webkit-box;
+        font-size: 15px;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        line-height: 1.4;
+        margin: 0;
+        overflow: hidden;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 18px;
+        }
+    }
+
+    &--ordering {
+        @include media-breakpoint-down(lg) {
+            align-items: flex-end;
+            display: flex;
+            height: auto;
+            min-height: 96px;
+            padding-bottom: 0;
+
+            .mino-hero-header-compact__content-wrapper {
+                padding: 16px 24px;
+                position: relative;
+                width: 100%;
+            }
+
+            .mino-hero-header-compact__title {
+                font-size: 36px;
+                letter-spacing: -0.8px;
+            }
+
+            .mino-hero-header-compact__search {
+                display: none;
+            }
+        }
+    }
 }

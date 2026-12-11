@@ -58,11 +58,21 @@ final readonly class WelcomeOffer
     /**
      * @return list<string>
      */
-    public function conditions(): array
+    public function orderTerms(): array
     {
         return array_values(array_filter([
             __('Geldt voor je eerste online bestelling bij Mino.', 'minomarkt'),
             $this->minimumSpend !== '' ? sprintf(__('Vanaf %s aan gerechten.', 'minomarkt'), $this->minimumSpend) : '',
+        ]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function conditions(): array
+    {
+        return array_values(array_filter([
+            ...$this->orderTerms(),
             $this->expires !== '' ? sprintf(__('Geldig tot en met %s.', 'minomarkt'), $this->expires) : '',
             __('Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes.', 'minomarkt'),
         ]));
