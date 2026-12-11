@@ -33,6 +33,22 @@ export interface MinoI18n {
     wishlistRemoved: string;
 }
 
+export interface MinoAnalyticsItem {
+    item_id: string;
+    item_name: string;
+    price: number;
+    quantity: number;
+}
+
+export interface MinoAnalytics {
+    viewedItem: MinoAnalyticsItem | null;
+    checkout: {
+        value: number;
+        items: MinoAnalyticsItem[];
+    } | null;
+    deliveryHost: string | null;
+}
+
 export interface MinoData {
     ajaxUrl: string;
     restRoot: string;
@@ -46,6 +62,7 @@ export interface MinoData {
     userAllergenIds: number[];
     allergenNames: Record<string, string>;
     i18n: MinoI18n;
+    analytics: MinoAnalytics;
 }
 
 declare global {

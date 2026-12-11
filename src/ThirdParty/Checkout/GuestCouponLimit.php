@@ -34,6 +34,7 @@ final class GuestCouponLimit implements Bootable
                 $errors->add(
                     'coupon_usage_limit',
                     (string) $coupon->get_coupon_error(\WC_Coupon::E_WC_COUPON_USAGE_LIMIT_REACHED),
+                    CheckoutRejection::CouponUsageLimit->noticeData(),
                 );
             }
         }
