@@ -154,10 +154,16 @@
 
     &--ordering {
         @include media-breakpoint-down(lg) {
-            height: 96px;
+            align-items: flex-end;
+            display: flex;
+            height: auto;
+            min-height: 96px;
+            padding-bottom: 0;
 
             .mino-hero-header-compact__content-wrapper {
                 padding: 16px 24px;
+                position: relative;
+                width: 100%;
             }
 
             .mino-hero-header-compact__title {
