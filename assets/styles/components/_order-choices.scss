@@ -7,6 +7,41 @@
         gap: 12px;
     }
 
+    &--media {
+        .mino-order-choices__action {
+            &.btn--primary {
+                background-color: var(--color-white);
+                color: var(--color-primary-700);
+
+                &:hover {
+                    background-color: var(--color-action-bg);
+                    color: var(--color-action-ink);
+                }
+            }
+
+            &.btn--secondary-outline {
+                background-color: color-mix(
+                    in srgb,
+                    var(--color-white) 12%,
+                    transparent
+                );
+                border-color: var(--color-white);
+                color: var(--color-white);
+
+                &:hover {
+                    background-color: var(--color-white);
+                    color: var(--color-black);
+                }
+            }
+        }
+
+        .mino-order-choices__offer {
+            @include media-breakpoint-up(lg) {
+                align-self: flex-start;
+            }
+        }
+    }
+
     &__actions {
         display: grid;
         gap: 8px;

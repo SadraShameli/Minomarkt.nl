@@ -50,7 +50,12 @@
                 {{ fields.title|e }}
             </h1>
         {% endif %}
-        {% if showSearch %}
+        {% if orderChoices %}
+            {{ include('components/order-choices.twig', {
+                choices: orderChoices,
+                class: 'mino-order-choices--media mino-hero-header-compact__order',
+            }, with_context: false) }}
+        {% elseif showSearch %}
             {{ include('components/search-form.twig', {
                 search: search,
                 id: fn('wp_unique_id', 'mino-hero-search-'),
@@ -62,14 +67,8 @@
     </div>
 </section>
 
-{% if orderChoices %}
+{% if orderChoices and intro %}
     <div class="container">
-        <div class="mino-hero-header-compact__order">
-            {% if intro %}
-                <p class="mino-hero-header-compact__intro">{{ intro|e }}</p>
-            {% endif %}
-
-            {{ include('components/order-choices.twig', {choices: orderChoices}, with_context: false) }}
-        </div>
+        <p class="mino-hero-header-compact__intro">{{ intro|e }}</p>
     </div>
 {% endif %}
