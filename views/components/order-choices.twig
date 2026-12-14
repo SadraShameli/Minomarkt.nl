@@ -1,17 +1,14 @@
+{% set deliveryButton = choices.delivery and onMedia ? choices.delivery|merge({type: 'secondary'}) : choices.delivery %}
 <div {{ cs('mino-order-choices', class) }} data-mino-order-choices="{{ choices.placement|e('html_attr') }}">
     <div class="mino-order-choices__actions">
         {{ include('components/button.twig', {
             button: choices.pickup,
-            size: 'lg',
-            class: 'mino-order-choices__action',
             extra: 'data-mino-order-pickup',
         }, with_context: false) }}
 
-        {% if choices.delivery %}
+        {% if deliveryButton %}
             {{ include('components/button.twig', {
-                button: choices.delivery,
-                size: 'lg',
-                class: 'mino-order-choices__action',
+                button: deliveryButton,
                 rel: 'noopener',
                 extra: 'data-mino-delivery-link data-mino-delivery-placement="' ~ choices.placement|e('html_attr') ~ '"',
             }, with_context: false) }}

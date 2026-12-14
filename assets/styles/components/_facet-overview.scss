@@ -153,6 +153,9 @@
 
         &--count {
             display: none;
+            min-width: 26px;
+            padding: 0 7px;
+            text-align: center;
 
             @include media-breakpoint-down(lg) {
                 display: block;

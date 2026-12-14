@@ -1,76 +1,11 @@
 .mino-order-choices {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    @include media-breakpoint-up(lg) {
-        gap: 12px;
-    }
-
-    &--media {
-        .mino-order-choices__action {
-            &.btn--primary {
-                background-color: var(--color-white);
-                color: var(--color-primary-700);
-
-                &:hover {
-                    background-color: var(--color-action-bg);
-                    color: var(--color-action-ink);
-                }
-            }
-
-            &.btn--secondary-outline {
-                background-color: color-mix(
-                    in srgb,
-                    var(--color-white) 12%,
-                    transparent
-                );
-                border-color: var(--color-white);
-                color: var(--color-white);
-
-                &:hover {
-                    background-color: var(--color-white);
-                    color: var(--color-black);
-                }
-            }
-        }
-    }
-
     &__actions {
-        display: grid;
+        display: flex;
+        flex-wrap: wrap;
         gap: 8px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
 
         @include media-breakpoint-up(lg) {
-            display: flex;
-            flex-wrap: wrap;
             gap: 12px;
-        }
-    }
-
-    &__action {
-        font-size: 14px;
-        height: auto;
-        justify-content: center;
-        line-height: 1.25;
-        min-height: 48px;
-        padding: 6px 12px;
-        text-align: center;
-        width: 100%;
-
-        @include media-breakpoint-up(lg) {
-            font-size: 16px;
-            min-height: 52px;
-            padding: 14px 24px;
-            width: auto;
-        }
-
-        .btn--svg {
-            display: none;
-
-            @include media-breakpoint-up(lg) {
-                display: flex;
-            }
         }
     }
 }

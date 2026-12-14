@@ -53,7 +53,8 @@
         {% if orderChoices %}
             {{ include('components/order-choices.twig', {
                 choices: orderChoices,
-                class: 'mino-order-choices--media mino-hero-header-compact__order',
+                onMedia: true,
+                class: 'mino-hero-header-compact__order',
             }, with_context: false) }}
         {% elseif showSearch %}
             {{ include('components/search-form.twig', {
@@ -68,7 +69,7 @@
 </section>
 
 {% if orderChoices and intro %}
-    <div class="container">
-        <p class="mino-hero-header-compact__intro">{{ intro|e }}</p>
+    <div class="container mino-hero-header-compact__intro">
+        <p class="mino-hero-header-compact__intro-text">{{ intro|e }}</p>
     </div>
 {% endif %}
