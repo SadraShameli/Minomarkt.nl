@@ -31,6 +31,8 @@ use Twig\TwigTest;
 
 final class ExtendTwig implements Bootable
 {
+    private const COMPILE_CACHE_DIRECTORY = '/cache/timber';
+
     public function __construct(
         private readonly OptionsRepository $options,
         private readonly ToastQueue $toasts,
@@ -43,6 +45,19 @@ final class ExtendTwig implements Bootable
 
         add_filter('timber/context', [$this, 'addToContext']);
         add_filter('timber/twig', [$this, 'addToTwig']);
+        add_filter('timber/twig/environment/options', [$this, 'configureEnvironment']);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function configureEnvironment(array $options): array
+    {
+        $options['cache'] = WP_CONTENT_DIR . self::COMPILE_CACHE_DIRECTORY;
+        $options['auto_reload'] = true;
+
+        return $options;
     }
 
     /**
