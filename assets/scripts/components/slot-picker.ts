@@ -1,3 +1,5 @@
+import { emit } from '~/scripts/utils';
+
 export class SlotPicker {
     private static readonly MILLISECONDS_PER_SECOND = 1000;
 
@@ -8,6 +10,12 @@ export class SlotPicker {
     ) {
         dateSelect.addEventListener('change', () => {
             this.showDay(dateSelect.value);
+            emit('mino:slot:selected', {});
+        });
+        timeSelects.forEach((select) => {
+            select.addEventListener('change', () => {
+                emit('mino:slot:selected', {});
+            });
         });
 
         this.showDay(dateSelect.value);

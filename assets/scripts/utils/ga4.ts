@@ -2,6 +2,16 @@ import type { MinoAnalyticsItem } from '~/scripts/types';
 
 export const Ga4Event = {
     AddToCart: 'add_to_cart',
+    AddToWishlist: 'add_to_wishlist',
+    CouponApplied: 'coupon_applied',
+    CouponRejected: 'coupon_rejected',
+    FilterMenu: 'filter_menu',
+    Login: 'login',
+    RemoveFromWishlist: 'remove_from_wishlist',
+    ReviewSubmit: 'review_submit',
+    Search: 'search',
+    SelectPickupSlot: 'select_pickup_slot',
+    SignUp: 'sign_up',
     AddPaymentInfo: 'add_payment_info',
     BeginCheckout: 'begin_checkout',
     CheckoutRejected: 'checkout_rejected',

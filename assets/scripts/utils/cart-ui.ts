@@ -36,6 +36,7 @@ export function applyCartResponse(
         count: response.cartCount,
         totalHtml: response.cartTotalHtml,
     });
+    emit('mino:cart:responded', response);
 
     if (response.toast) {
         emit('mino:toast', response.toast);

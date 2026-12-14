@@ -1,4 +1,4 @@
-import { Ga4Event, pushEcommerce, pushEvent } from '~/scripts/utils';
+import { Ga4Event, on, pushEcommerce, pushEvent } from '~/scripts/utils';
 
 enum CheckoutSelector {
     Form = 'form.checkout',
@@ -81,6 +81,10 @@ function onSubmit(event: Event): void {
         addPaymentInfo(target);
     }
 }
+
+on('mino:coupon:applied', () => pushEvent(Ga4Event.CouponApplied, {}));
+on('mino:coupon:rejected', () => pushEvent(Ga4Event.CouponRejected, {}));
+on('mino:slot:selected', () => pushEvent(Ga4Event.SelectPickupSlot, {}));
 
 document.addEventListener('submit', onSubmit, true);
 document.addEventListener('checkout_error', onCheckoutError);

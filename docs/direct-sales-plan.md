@@ -60,7 +60,14 @@ hostname and send dev and sandbox activity to a test property.
 | `select_item` | A shopper opens a dish or its quick-order panel from a product card, with the list name and card position. |
 | `view_item` | A shopper opens a dish page or its quick-order panel. |
 | `view_cart` | A shopper opens the cart page with a nonempty cart. |
-| `remove_from_cart` | A shopper removes a line on the cart page. Bundle removals and quick-order removals are not reported. |
+| `add_to_cart` and `remove_from_cart` | Also sent for quantity changes and removals on the cart page, including bundles, as the difference between the cart before and after the response. |
+| `add_to_wishlist` and `remove_from_wishlist` | A shopper toggles the heart on a card or dish page. |
+| `coupon_applied` and `coupon_rejected` | A coupon code is accepted or refused. The code itself is not sent. |
+| `select_pickup_slot` | A shopper changes the pickup day or time. |
+| `filter_menu` | A shopper changes a menu filter, with `facet_name` and `facet_value`. |
+| `search` | A shopper types in the search suggestions or the catalogue search and pauses, with the lowercase `search_term`. |
+| `review_submit` | A shopper submits the review form with valid fields. |
+| `login` and `sign_up` | A shopper signs in or creates an account. A short-lived cookie set on the server after consent carries the event to the next page. |
 | `add_to_cart` | The site confirms a successful cart mutation. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). |
 | `begin_checkout` | A shopper opens an actionable checkout with a nonempty cart. Repeated fragment refreshes count as the same checkout. |
 | `add_payment_info` | A shopper submits checkout with a selected payment method. |

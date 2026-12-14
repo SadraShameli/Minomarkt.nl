@@ -20,10 +20,9 @@ export interface MinoEventMap {
     };
     'mino:cart:removed': {
         productId: number;
-        quantity: number;
-        name: string;
-        unitPrice: number;
+        variationId: number;
     };
+    'mino:cart:responded': CartResponse;
     'mino:wishlist:updated': {
         ids: number[];
     };
@@ -47,6 +46,12 @@ export interface MinoEventMap {
         value: number;
         key: string | null;
         productId: number | null;
+    };
+    'mino:coupon:applied': Record<string, never>;
+    'mino:coupon:rejected': Record<string, never>;
+    'mino:slot:selected': Record<string, never>;
+    'mino:search:performed': {
+        term: string;
     };
     'mino:search:opening': {
         panel: HTMLElement;

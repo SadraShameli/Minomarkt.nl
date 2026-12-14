@@ -1,6 +1,6 @@
 import type { LiteClient } from 'algoliasearch/lite';
 
-import { AlgoliaInsights, on, LOADING_CLASS } from '~/scripts/utils';
+import { AlgoliaInsights, emit, on, LOADING_CLASS } from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -268,6 +268,7 @@ export class SearchSuggestions {
 
             this.queryId = result.queryId;
             this.render(result.hits, query.trim());
+            emit('mino:search:performed', { term: query.trim() });
             insightsFor(this.config).viewed(
                 this.config.indexName,
                 result.hits.map((hit) => hit.objectId),
