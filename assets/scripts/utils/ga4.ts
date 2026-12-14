@@ -6,6 +6,8 @@ export const Ga4Event = {
     BeginCheckout: 'begin_checkout',
     CheckoutRejected: 'checkout_rejected',
     DeliveryClick: 'delivery_click',
+    FormError: 'form_error',
+    GenerateLead: 'generate_lead',
     RemoveFromCart: 'remove_from_cart',
     SelectItem: 'select_item',
     ViewCart: 'view_cart',

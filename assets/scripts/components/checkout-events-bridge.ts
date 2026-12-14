@@ -5,7 +5,7 @@ interface MinoJQueryElement {
     trigger(eventName: string, extraParameters?: unknown[]): unknown;
 }
 
-type MinoJQueryFactory = (target: typeof document.body) => MinoJQueryElement;
+type MinoJQueryFactory = (target: Document | HTMLElement) => MinoJQueryElement;
 
 declare global {
     interface Window {

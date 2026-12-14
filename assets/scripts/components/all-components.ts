@@ -8,6 +8,7 @@ import './coupon-form';
 import './facet-filter';
 import './facet-focus';
 import './facet-pagination';
+import './form-analytics';
 import './gravity-forms-datepicker';
 import './header-search';
 import './back-to-top';

@@ -11,7 +11,7 @@
                         <p class="mino-form__description">{{ fields.description }}</p>
                     {% endif %}
 
-                    <div class="mino-form__form">
+                    <div class="mino-form__form" data-mino-form-name="{{ (fields.title ?: 'form')|e('html_attr') }}">
                         {% apply shortcodes %}
                             [gravityform id="{{ formId }}" title="false" description="false" ajax="true"]
                         {% endapply %}
