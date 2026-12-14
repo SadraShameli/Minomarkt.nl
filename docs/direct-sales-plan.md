@@ -56,13 +56,28 @@ hostname and send dev and sandbox activity to a test property.
 
 | Event | When to record it |
 | --- | --- |
+| `view_item_list` | Product cards on the catalogue, search results, related dishes and the home selection are at least half visible. One event per list and batch, with the list name and card position. |
+| `select_item` | A shopper opens a dish or its quick-order panel from a product card, with the list name and card position. |
 | `view_item` | A shopper opens a dish page or its quick-order panel. |
-| `add_to_cart` | The site confirms a successful cart mutation. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). |
+| `view_cart` | A shopper opens the cart page with a nonempty cart. |
+| `remove_from_cart` | A line is removed or its quantity lowered on the cart page, a bundle is removed there (reported as the `bundle_` item that was added), or a dish is removed in the quick-order panel. The server response confirms the removed quantity first. |
+| `add_to_wishlist` and `remove_from_wishlist` | A shopper toggles the heart on a card or dish page. |
+| `coupon_applied` and `coupon_rejected` | A coupon code is accepted or refused. The code itself is not sent. |
+| `select_pickup_slot` | A shopper changes the pickup day or time. |
+| `filter_menu` | A shopper changes a menu filter, with `facet_name` and `facet_value`. |
+| `search` | A shopper types in the search suggestions or the catalogue search and pauses, with the lowercase `search_term`. |
+| `review_submit` | The server accepts a top level product review from a shopper and it is not spam. Reported on the next page through the short-lived cookie. |
+| `login` and `sign_up` | A shopper, not shop staff, signs in or creates an account. A short-lived cookie set on the server after statistics consent carries the event to the next page. |
+| `add_to_cart` | The site confirms a successful cart mutation, including a quantity increase on the cart page and a bundle added from the menu. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). A bundle is reported as one item with the id `bundle_` followed by the bundle id. |
 | `begin_checkout` | A shopper opens an actionable checkout with a nonempty cart. Repeated fragment refreshes count as the same checkout. |
 | `add_payment_info` | A shopper submits checkout with a selected payment method. |
 | `checkout_rejected` | Checkout rejects a submitted attempt. Emit one event per attempt with a stable reason such as `invalid_phone`, `pickup_slot_full` or `pickup_slot_not_offered`. |
 | `order_placed` | WooCommerce creates an order from checkout. Count each order once, including orders awaiting payment. |
 | `purchase` | Staff marks a WooCommerce order picked up. Send once per order with a stable `transaction_id`. |
+| `generate_lead` | A Gravity Forms submission is confirmed, with `form_id` and `form_name` (the block title, or `newsletter` in the footer). Marked as a key event. |
+| `form_error` | A Gravity Forms submission comes back with validation errors, with `form_id` and `form_name`. |
+| `contact_click` | A shopper taps a phone, email, directions or WhatsApp link, with `contact_method`. Sent by Tag Manager link click triggers. Marked as a key event. |
+| `scroll_depth` | A page is scrolled to 25, 50, 75 and 100 percent, with `percent_scrolled`. Sent by the Tag Manager scroll depth trigger. |
 | `delivery_click` | A shopper follows the Thuisbezorgd link. Include the link placement so the homepage, menu and product catalogue can be compared. |
 
 Use the existing [checkout event bridge](../assets/scripts/components/checkout-events-bridge.ts)

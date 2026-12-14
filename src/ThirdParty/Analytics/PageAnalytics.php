@@ -11,6 +11,7 @@ final readonly class PageAnalytics
     public function __construct(
         public ?Ga4Item $viewedItem,
         public ?Ga4Items $checkoutItems,
+        public ?Ga4Items $cartItems,
         public ?string $deliveryHost,
     ) {
     }
@@ -20,14 +21,14 @@ final readonly class PageAnalytics
         $deliveryHost = self::deliveryHost();
 
         if (!function_exists('WC')) {
-            return new self(null, null, $deliveryHost);
+            return new self(null, null, null, $deliveryHost);
         }
 
-        return new self(self::viewedItem(), self::checkoutItems(), $deliveryHost);
+        return new self(self::viewedItem(), self::checkoutItems(), self::cartItems(), $deliveryHost);
     }
 
     /**
-     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null}
+     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, cart: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null}
      */
     public function toArray(): array
     {
@@ -36,6 +37,10 @@ final readonly class PageAnalytics
             'checkout' => $this->checkoutItems === null ? null : [
                 'value' => $this->checkoutItems->value(),
                 'items' => $this->checkoutItems->toArray(),
+            ],
+            'cart' => $this->cartItems === null ? null : [
+                'value' => $this->cartItems->value(),
+                'items' => $this->cartItems->toArray(),
             ],
             'deliveryHost' => $this->deliveryHost,
         ];
@@ -64,6 +69,16 @@ final readonly class PageAnalytics
     {
         $cart = WC()->cart;
         if (!is_checkout() || is_wc_endpoint_url() || !$cart instanceof \WC_Cart || $cart->is_empty()) {
+            return null;
+        }
+
+        return Ga4Items::fromCart($cart);
+    }
+
+    private static function cartItems(): ?Ga4Items
+    {
+        $cart = WC()->cart;
+        if (!is_cart() || !$cart instanceof \WC_Cart || $cart->is_empty()) {
             return null;
         }
 

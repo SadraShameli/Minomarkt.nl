@@ -2,11 +2,12 @@ export { AlgoliaInsights } from './algolia-insights';
 export { ajax, MinoApiError, rest } from './api';
 export { MinoCache } from './cache';
 export { applyCartResponse, emitCartErrorToast } from './cart-ui';
-export { emit, type MinoEventMap, on } from './events';
+export { emit, FACETS_LOADED_EVENT, type MinoEventMap, on } from './events';
 export {
     Ga4Event,
     pushEcommerce,
     pushEvent,
+    readAnalyticsItem,
     type Ga4Ecommerce,
     type Ga4EventName,
 } from './ga4';

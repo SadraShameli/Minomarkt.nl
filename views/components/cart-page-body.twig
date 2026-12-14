@@ -14,7 +14,7 @@
             <ul class="mino-cart__items list-unstyled">
                 {% for row in cart.rows %}
                     {% if row.type == 'bundle' %}
-                        <li class="mino-cart-bundle" data-mino-cart-bundle="{{ row.token }}">
+                        <li class="mino-cart-bundle" data-mino-cart-bundle="{{ row.token }}" data-mino-analytics-item="{{ row.analytics|json_encode|e('html_attr') }}">
                             <div class="mino-cart-bundle__header">
                                 <span class="mino-cart-bundle__badge">{{ __('Pakket', 'minomarkt') }}</span>
                                 <span class="mino-cart-bundle__title">{{ row.title }}</span>

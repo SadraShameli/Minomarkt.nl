@@ -1,4 +1,8 @@
-import type { CartResponse, MinoToastType } from '~/scripts/types';
+import type {
+    CartResponse,
+    MinoAnalyticsItem,
+    MinoToastType,
+} from '~/scripts/types';
 
 export interface MinoEventMap {
     'mino:cart:synchronized': CartResponse;
@@ -19,8 +23,10 @@ export interface MinoEventMap {
         unitPrice: number;
     };
     'mino:cart:removed': {
-        productId: number;
-        variationId: number;
+        item: MinoAnalyticsItem;
+    };
+    'mino:bundle:added': {
+        item: MinoAnalyticsItem;
     };
     'mino:wishlist:updated': {
         ids: number[];
@@ -46,6 +52,12 @@ export interface MinoEventMap {
         key: string | null;
         productId: number | null;
     };
+    'mino:coupon:applied': Record<string, never>;
+    'mino:coupon:rejected': Record<string, never>;
+    'mino:slot:selected': Record<string, never>;
+    'mino:search:performed': {
+        term: string;
+    };
     'mino:search:opening': {
         panel: HTMLElement;
         waitFor: (ready: Promise<void>) => void;
@@ -69,3 +81,5 @@ export function on<K extends keyof MinoEventMap>(
     document.addEventListener(name, listener);
     return () => document.removeEventListener(name, listener);
 }
+
+export const FACETS_LOADED_EVENT = 'facetwp-loaded';

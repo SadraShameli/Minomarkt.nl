@@ -6,6 +6,7 @@ namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
 use App\Product\Product;
+use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\BundleCart;
 use App\ThirdParty\Pickup\SlotEngine;
 use App\ThirdParty\Woo\DepositFee;
@@ -17,7 +18,7 @@ final class CartContext
     /**
      * @return array{
      *     items: array<int, array<string, mixed>>,
-     *     rows: array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>}>,
+     *     rows: array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}>,
      *     count: int,
      *     subtotalHtml: string,
      *     subtotalRaw: float,
@@ -112,7 +113,7 @@ final class CartContext
 
     /**
      * @param array<int, array<string, mixed>> $items
-     * @return array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>}>
+     * @return array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}>
      */
     private static function buildRows(array $items, \WC_Cart $cart): array
     {
@@ -134,6 +135,7 @@ final class CartContext
                     'title' => '',
                     'savingsHtml' => '',
                     'items' => [$item],
+                    'analytics' => null,
                 ];
                 $i++;
                 continue;
@@ -153,12 +155,17 @@ final class CartContext
             }
 
             $discount = $groups[$token]['discount'] ?? 0.0;
+            $bundleTotal = array_sum(array_map(
+                static fn (array $runItem): float => (float) $runItem['analytics']['price'] * (int) $runItem['analytics']['quantity'],
+                $runItems,
+            )) - $discount;
             $rows[] = [
                 'type' => 'bundle',
                 'token' => $token,
                 'title' => $title,
                 'savingsHtml' => $discount > 0 ? (string) wc_price($discount) : '',
                 'items' => $runItems,
+                'analytics' => (new Ga4Item(Ga4Item::bundleId((int) $bundle['id']), $title, round($bundleTotal, wc_get_price_decimals()), 1))->toArray(),
             ];
         }
 
@@ -277,7 +284,7 @@ final class CartContext
     }
 
     /**
-     * @return array{items: array<int, array<string, mixed>>, rows: array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>}>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, coupons: array<int, array{code: string, label: string, discountHtml: string}>, discountHtml: string, fees: array<int, array{label: string, amountHtml: string, isDiscount: bool}>, depositIncludedHtml: string, totalHtml: string, totalRaw: float, isEmpty: bool, crossSells: array<int, \WC_Product>, loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string}, nextPickupLabel: string}
+     * @return array{items: array<int, array<string, mixed>>, rows: array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, coupons: array<int, array{code: string, label: string, discountHtml: string}>, discountHtml: string, fees: array<int, array{label: string, amountHtml: string, isDiscount: bool}>, depositIncludedHtml: string, totalHtml: string, totalRaw: float, isEmpty: bool, crossSells: array<int, \WC_Product>, loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string}, nextPickupLabel: string}
      */
     private static function emptyContext(): array
     {

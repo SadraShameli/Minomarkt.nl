@@ -186,11 +186,13 @@ async function applyAction(
             updateDOM(container, json.data);
         }
         if (!json.success) {
+            emit('mino:coupon:rejected', {});
             showError(
                 container,
                 json.data?.message ?? window.MinoData.i18n.error,
             );
         } else {
+            emit('mino:coupon:applied', {});
             if (clearInput) {
                 const input = getInput(container);
                 if (input) input.value = '';

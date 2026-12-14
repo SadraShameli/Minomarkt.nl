@@ -1,6 +1,7 @@
 <button type="button"
         {{ cs('btn', 'btn--primary', size|default('') ? 'btn--' ~ size, class|default('')) }}
         data-mino-bundle-add="{{ bundle.id }}"
+        data-mino-analytics-item="{{ bundle.analytics|json_encode|e('html_attr') }}"
         {% if primary|default(false) and bundle.requiresConfiguration %}data-mino-modal-primary{% endif %}
         data-mino-bundle-needs-config="{{ bundle.requiresConfiguration ? '1' : '0' }}">
     {% if short|default(false) %}

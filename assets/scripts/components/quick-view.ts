@@ -9,6 +9,7 @@ import {
     applyCartResponse,
     emitCartErrorToast,
     emit,
+    readAnalyticsItem,
     on,
     withLoading,
 } from '~/scripts/utils';
@@ -200,6 +201,12 @@ export class QuickView {
         const trashBtn = form.querySelector<HTMLButtonElement>(TRASH_SELECTOR);
         if (trashBtn && item.key !== '') {
             trashBtn.dataset.minoCartItemKey = item.key;
+            trashBtn.dataset.minoAnalyticsItem = JSON.stringify({
+                item_id: String(item.productId),
+                item_name: item.name ?? '',
+                price: item.unitPrice,
+                quantity: Math.trunc(item.qty ?? 1),
+            });
             trashBtn.hidden = false;
         }
     }
@@ -208,6 +215,7 @@ export class QuickView {
         const trashBtn = form?.querySelector<HTMLButtonElement>(TRASH_SELECTOR);
         if (trashBtn) {
             delete trashBtn.dataset.minoCartItemKey;
+            delete trashBtn.dataset.minoAnalyticsItem;
             trashBtn.hidden = true;
         }
         this.restoreSubmitText(form);
@@ -327,6 +335,7 @@ export class QuickView {
         const submitBtn =
             form.querySelector<HTMLButtonElement>(SUBMIT_SELECTOR);
         const focusedTrash = document.activeElement === trashBtn;
+        const removedItem = readAnalyticsItem(trashBtn);
         await withLoading(trashBtn, async () => {
             try {
                 const response = await ajax<CartResponse>(
@@ -334,6 +343,9 @@ export class QuickView {
                     { cart_item_key: itemKey },
                     { dedupe: true },
                 );
+                if (removedItem !== null) {
+                    emit('mino:cart:removed', { item: removedItem });
+                }
                 const shouldRestoreFocus =
                     document.activeElement === trashBtn ||
                     (focusedTrash && document.activeElement === document.body);

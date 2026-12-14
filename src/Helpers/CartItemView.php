@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\ThirdParty\Analytics\Ga4Item;
+
 final readonly class CartItemView
 {
     /**
@@ -25,6 +27,7 @@ final readonly class CartItemView
         public bool $inStock,
         public bool $hasAllergenConflict,
         public ?array $bundle,
+        public Ga4Item $analytics,
     ) {
     }
 
@@ -67,6 +70,7 @@ final readonly class CartItemView
             inStock: $product->is_in_stock(),
             hasAllergenConflict: $hasAllergenConflict,
             bundle: CartResponse::bundleData($item),
+            analytics: Ga4Item::fromProduct($product, (int) $item['quantity']),
         );
     }
 
@@ -89,6 +93,7 @@ final readonly class CartItemView
             'inStock' => $this->inStock,
             'hasAllergenConflict' => $this->hasAllergenConflict,
             'bundle' => $this->bundle,
+            'analytics' => $this->analytics->toArray(),
         ];
     }
 
