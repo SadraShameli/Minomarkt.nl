@@ -1,26 +1,29 @@
 import { Ga4Event, pushEvent } from '~/scripts/utils';
 
-enum AccountFlash {
-    Cookie = 'mino_account_event',
+enum Flash {
+    Cookie = 'mino_analytics_flash',
     Separator = ',',
 }
 
-const EVENTS: ReadonlyMap<
+const FLASH_EVENTS: ReadonlyMap<
     string,
-    typeof Ga4Event.Login | typeof Ga4Event.SignUp
+    | typeof Ga4Event.Login
+    | typeof Ga4Event.ReviewSubmit
+    | typeof Ga4Event.SignUp
 > = new Map([
     [Ga4Event.Login, Ga4Event.Login],
+    [Ga4Event.ReviewSubmit, Ga4Event.ReviewSubmit],
     [Ga4Event.SignUp, Ga4Event.SignUp],
 ]);
 
 function readFlash(): string {
     const entry = document.cookie
         .split('; ')
-        .find((part) => part.startsWith(`${AccountFlash.Cookie}=`));
+        .find((part) => part.startsWith(`${Flash.Cookie}=`));
 
     return entry === undefined
         ? ''
-        : decodeURIComponent(entry.slice(AccountFlash.Cookie.length + 1));
+        : decodeURIComponent(entry.slice(Flash.Cookie.length + 1));
 }
 
 function reportFlash(): void {
@@ -29,9 +32,9 @@ function reportFlash(): void {
         return;
     }
 
-    document.cookie = `${AccountFlash.Cookie}=; Max-Age=0; path=/`;
-    flash.split(AccountFlash.Separator).forEach((name) => {
-        const event = EVENTS.get(name);
+    document.cookie = `${Flash.Cookie}=; Max-Age=0; path=/`;
+    flash.split(Flash.Separator).forEach((name) => {
+        const event = FLASH_EVENTS.get(name);
         if (event !== undefined) {
             pushEvent(event, {});
         }

@@ -1,4 +1,4 @@
-import { Ga4Event, pushEvent } from '~/scripts/utils';
+import { emit, Ga4Event, pushEvent } from '~/scripts/utils';
 
 enum Facet {
     LoadedEvent = 'facetwp-loaded',
@@ -7,7 +7,6 @@ enum Facet {
     ResultCount = 'number_of_results',
 }
 
-const MIN_TERM_LENGTH = 2;
 const IGNORED_FACETS: readonly string[] = [Facet.Pagination, Facet.ResultCount];
 
 let previous: Map<string, string> | null = null;
@@ -38,19 +37,16 @@ function selections(): Map<string, string> {
 }
 
 function report(name: string, value: string): void {
-    if (name !== Facet.Search) {
-        pushEvent(Ga4Event.FilterMenu, {
-            facet_name: name,
-            facet_value: value,
-        });
+    if (name === Facet.Search) {
+        emit('mino:search:performed', { term: value.trim() });
 
         return;
     }
 
-    const term = value.trim().toLowerCase();
-    if (term.length >= MIN_TERM_LENGTH) {
-        pushEvent(Ga4Event.Search, { search_term: term });
-    }
+    pushEvent(Ga4Event.FilterMenu, {
+        facet_name: name,
+        facet_value: value,
+    });
 }
 
 function onLoaded(): void {

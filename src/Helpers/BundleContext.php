@@ -6,6 +6,7 @@ namespace App\Helpers;
 
 use App\Product\Product;
 use App\Product\ProductLabel;
+use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleItem;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
@@ -24,6 +25,7 @@ final class BundleContext
      *     itemCount: int,
      *     requiresConfiguration: bool,
      *     priceHtml: string,
+     *     analytics: array{item_id: string, item_name: string, price: float, quantity: int},
      *     baseTotalHtml: string,
      *     savingsHtml: string,
      *     hasSavings: bool,
@@ -59,6 +61,7 @@ final class BundleContext
             'itemCount' => count($bundle->items),
             'requiresConfiguration' => $bundle->requiresConfiguration(),
             'priceHtml' => (string) wc_price($bundlePrice),
+            'analytics' => Ga4Item::fromBundle($bundle)->toArray(),
             'baseTotalHtml' => (string) wc_price($baseTotal),
             'savingsHtml' => (string) wc_price($savings),
             'hasSavings' => $savings > 0,

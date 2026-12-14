@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Analytics;
 
+use App\ThirdParty\Bundle\Bundle;
+
 final readonly class Ga4Item
 {
     public function __construct(
@@ -21,6 +23,16 @@ final readonly class Ga4Item
             $product->get_name(),
             round((float) wc_get_price_to_display($product), wc_get_price_decimals()),
             max(1, $quantity),
+        );
+    }
+
+    public static function fromBundle(Bundle $bundle): self
+    {
+        return new self(
+            'bundle_' . $bundle->id,
+            $bundle->title,
+            round($bundle->bundlePrice(), wc_get_price_decimals()),
+            1,
         );
     }
 

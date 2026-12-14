@@ -1,4 +1,8 @@
-import type { CartResponse, MinoToastType } from '~/scripts/types';
+import type {
+    CartResponse,
+    MinoAnalyticsItem,
+    MinoToastType,
+} from '~/scripts/types';
 
 export interface MinoEventMap {
     'mino:cart:synchronized': CartResponse;
@@ -19,10 +23,11 @@ export interface MinoEventMap {
         unitPrice: number;
     };
     'mino:cart:removed': {
-        productId: number;
-        variationId: number;
+        item: MinoAnalyticsItem;
     };
-    'mino:cart:responded': CartResponse;
+    'mino:bundle:added': {
+        item: MinoAnalyticsItem;
+    };
     'mino:wishlist:updated': {
         ids: number[];
     };

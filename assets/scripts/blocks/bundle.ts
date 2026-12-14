@@ -12,7 +12,9 @@ import { CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    emit,
     emitCartErrorToast,
+    readAnalyticsItem,
     withLoading,
 } from '~/scripts/utils';
 
@@ -28,6 +30,16 @@ const NEXT_SELECTOR = '[data-mino-bundle-configure-next]';
 const BACK_SELECTOR = '[data-mino-bundle-configure-back]';
 const STEP_SELECTOR = '[data-mino-bundle-step]';
 const DOT_SELECTOR = '[data-mino-bundle-progress-dot]';
+
+function reportBundleAdded(bundleId: number): void {
+    const trigger = document.querySelector<HTMLElement>(
+        `${ADD_SELECTOR}[data-mino-bundle-add="${bundleId}"]`,
+    );
+    const item = trigger === null ? null : readAnalyticsItem(trigger);
+    if (item !== null) {
+        emit('mino:bundle:added', { item });
+    }
+}
 
 let pendingBundleId = 0;
 let currentStep = 0;
@@ -154,6 +166,7 @@ async function addBundle(
                 { dedupe: true },
             );
             applyCartResponse(response, { updateCartPage: true });
+            reportBundleAdded(bundleId);
         } catch (error) {
             emitCartErrorToast(error);
         }
@@ -237,6 +250,7 @@ function bindModal(modalEl: HTMLElement): void {
                 );
                 Modal.getOrCreateInstance(modalEl).hide();
                 applyCartResponse(response, { updateCartPage: true });
+                reportBundleAdded(pendingBundleId);
             } catch (err) {
                 emitCartErrorToast(err);
             }

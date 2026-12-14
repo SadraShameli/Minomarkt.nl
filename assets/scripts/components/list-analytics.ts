@@ -16,6 +16,7 @@ const FLUSH_DELAY_MS = 400;
 
 const queued = new Map<string, HTMLElement[]>();
 const observed = new WeakSet<HTMLElement>();
+const reported = new Set<string>();
 let flushTimer: number | undefined;
 
 function listName(card: HTMLElement): string {
@@ -28,27 +29,39 @@ function cardsOfList(name: string): HTMLElement[] {
     ).filter((card) => listName(card) === name);
 }
 
-function listItem(card: HTMLElement): MinoAnalyticsItem | null {
+function listItem(card: HTMLElement, index: number): MinoAnalyticsItem | null {
     const item = readAnalyticsItem(card);
     if (item === null) {
         return null;
     }
 
-    const name = listName(card);
-
     return {
         ...item,
-        index: cardsOfList(name).indexOf(card) + 1,
-        item_list_name: name,
+        index,
+        item_list_name: listName(card),
     };
+}
+
+function impressionKey(name: string, item: MinoAnalyticsItem): string {
+    return `${name}|${item.item_id}`;
 }
 
 function flush(): void {
     flushTimer = undefined;
     queued.forEach((cards, name) => {
-        const items = cards
-            .map(listItem)
-            .filter((item): item is MinoAnalyticsItem => item !== null);
+        const positions = new Map(
+            cardsOfList(name).map((card, position) => [card, position + 1]),
+        );
+        const items: MinoAnalyticsItem[] = [];
+        cards.forEach((card) => {
+            const item = listItem(card, positions.get(card) ?? 0);
+            if (item === null || reported.has(impressionKey(name, item))) {
+                return;
+            }
+
+            reported.add(impressionKey(name, item));
+            items.push(item);
+        });
         if (items.length > 0) {
             pushEcommerce(Ga4Event.ViewItemList, {
                 item_list_name: name,
@@ -117,7 +130,7 @@ function onClick(event: Event): void {
         return;
     }
 
-    const item = listItem(card);
+    const item = listItem(card, cardsOfList(listName(card)).indexOf(card) + 1);
     if (item !== null) {
         pushEcommerce(Ga4Event.SelectItem, {
             item_list_name: listName(card),

@@ -1,6 +1,6 @@
 import type { MinoEventMap } from '~/scripts/utils';
 
-import { Ga4Event, on, pushEcommerce, pushEvent } from '~/scripts/utils';
+import { Ga4Event, on, pushEcommerce } from '~/scripts/utils';
 
 function pushViewItem({
     productId,
@@ -34,16 +34,6 @@ function viewPageItem(): void {
 }
 
 on('mino:product:viewed', pushViewItem);
-
-document.addEventListener('submit', (event) => {
-    const target = event.target;
-    if (
-        target instanceof HTMLFormElement &&
-        target.matches('.mino-product-reviews__form')
-    ) {
-        pushEvent(Ga4Event.ReviewSubmit, {});
-    }
-});
 
 if (document.readyState !== 'loading') {
     viewPageItem();
