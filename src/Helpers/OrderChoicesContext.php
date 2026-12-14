@@ -28,11 +28,11 @@ final class OrderChoicesContext
 
         return [
             'placement' => $placement->value,
-            'pickup' => (new Button(__('Bestel voor afhalen', 'minomarkt'), $placement->pickupUrl()))->toContext(),
+            'pickup' => (new Button(__('Bestel online', 'minomarkt'), $placement->pickupUrl()))->toContext(),
             'delivery' => $deliveryUrl === null ? null : (new Button(
-                title: __('Laat bezorgen via Thuisbezorgd', 'minomarkt'),
+                title: __('Thuisbezorgd', 'minomarkt'),
                 url: $deliveryUrl,
-                type: ButtonType::SecondaryOutline,
+                type: ButtonType::Secondary,
                 iconAfter: null,
                 target: self::BLANK_TARGET,
             ))->toContext(),

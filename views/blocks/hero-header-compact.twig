@@ -53,7 +53,6 @@
         {% if orderChoices %}
             {{ include('components/order-choices.twig', {
                 choices: orderChoices,
-                onMedia: true,
                 class: 'mino-hero-header-compact__order',
             }, with_context: false) }}
         {% elseif showSearch %}
