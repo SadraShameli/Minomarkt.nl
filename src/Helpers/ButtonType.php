@@ -8,5 +8,6 @@ enum ButtonType: string
 {
     case Primary = 'primary';
     case Secondary = 'secondary';
+    case SecondaryOutline = 'secondary-outline';
     case Link = 'link';
 }

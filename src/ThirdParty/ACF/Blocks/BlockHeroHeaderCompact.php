@@ -29,6 +29,7 @@ final class BlockHeroHeaderCompact extends BaseBlock
     ): void {
         $context['fields']['title'] = ProductArchiveContext::title() ?? $fields['title'] ?? '';
         $context[HeroSearch::CONTEXT_KEY] = HeroSearch::isShown($fields);
+        $context['intro'] = ProductArchiveContext::intro();
 
         Timber::render('blocks/hero-header-compact.twig', $context);
     }

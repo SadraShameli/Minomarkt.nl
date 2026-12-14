@@ -1,17 +1,6 @@
 import type { MinoEventMap } from '~/scripts/utils';
 
-import { on } from '~/scripts/utils';
-
-const Ga4Event = {
-    AddToCart: 'add_to_cart',
-} as const;
-
-interface Ga4Item {
-    item_id: string;
-    item_name: string;
-    price: number;
-    quantity: number;
-}
+import { Ga4Event, on, pushEcommerce } from '~/scripts/utils';
 
 function pushAddToCart({
     productId,
@@ -23,23 +12,17 @@ function pushAddToCart({
         return;
     }
 
-    const { currency } = window.MinoData;
-    const item: Ga4Item = {
-        item_id: String(productId),
-        item_name: name,
-        price: unitPrice,
-        quantity,
-    };
-
-    const dataLayer = (window.dataLayer ??= []);
-    dataLayer.push({ ecommerce: null });
-    dataLayer.push({
-        event: Ga4Event.AddToCart,
-        ecommerce: {
-            currency: currency.code,
-            value: Number((unitPrice * quantity).toFixed(currency.decimals)),
-            items: [item],
-        },
+    const { decimals } = window.MinoData.currency;
+    pushEcommerce(Ga4Event.AddToCart, {
+        value: Number((unitPrice * quantity).toFixed(decimals)),
+        items: [
+            {
+                item_id: String(productId),
+                item_name: name,
+                price: unitPrice,
+                quantity,
+            },
+        ],
     });
 }
 

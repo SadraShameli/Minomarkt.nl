@@ -24,7 +24,7 @@ final class OrderLimits implements Bootable
     public function enforce(): void
     {
         foreach ($this->violations() as $message) {
-            wc_add_notice($message, 'error');
+            wc_add_notice($message, 'error', CheckoutRejection::OrderLimit->noticeData());
         }
     }
 

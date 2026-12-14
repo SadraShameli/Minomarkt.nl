@@ -123,4 +123,37 @@
         margin-top: 24px;
         max-width: $hero-search-max-width;
     }
+
+    &__order {
+        margin-top: 16px;
+
+        @include media-breakpoint-up(lg) {
+            margin-top: 24px;
+        }
+    }
+
+    &__intro {
+        margin-bottom: 24px;
+        margin-top: 32px;
+
+        @include media-breakpoint-up(lg) {
+            margin-top: 40px;
+        }
+    }
+
+    &__intro-text {
+        color: var(--color-dark-450);
+        font-size: 15px;
+        line-height: 1.4;
+
+        @include media-breakpoint-up(lg) {
+            font-size: 18px;
+        }
+    }
+
+    &--ordering {
+        @include media-breakpoint-down(lg) {
+            margin-bottom: 16px;
+        }
+    }
 }

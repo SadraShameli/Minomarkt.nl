@@ -26,7 +26,7 @@ final class CheckoutRateLimit implements Bootable
         }
 
         if (FixedWindowLimiter::tooManyRequests(RateLimitScope::CheckoutSubmit, ClientAddress::forRateLimiting())) {
-            $errors->add('mino_checkout_rate_limit', RateLimitScope::CheckoutSubmit->message());
+            $errors->add('mino_checkout_rate_limit', RateLimitScope::CheckoutSubmit->message(), CheckoutRejection::RateLimited->noticeData());
         }
     }
 }

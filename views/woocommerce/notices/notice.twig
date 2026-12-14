@@ -16,11 +16,11 @@
             {% if entries|length > 1 or entries[0].data.id is defined %}
                 <ul class="mino-notice__list list-unstyled">
                     {% for entry in entries %}
-                        <li class="mino-notice__item" {% if entry.data.id is defined %} data-id="{{ entry.data.id }}" {% endif %}>{{ entry.notice|raw }}</li>
+                        <li class="mino-notice__item" {% if entry.data.id is defined %} data-id="{{ entry.data.id }}" {% endif %}{% if entry.data.reason is defined %} data-reason="{{ entry.data.reason|e('html_attr') }}" {% endif %}>{{ entry.notice|raw }}</li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p class="mino-notice__message">{{ entries[0].notice|raw }}</p>
+                <p class="mino-notice__message" {% if entries[0].data.reason is defined %} data-reason="{{ entries[0].data.reason|e('html_attr') }}" {% endif %}>{{ entries[0].notice|raw }}</p>
             {% endif %}
         </div>
     </div>

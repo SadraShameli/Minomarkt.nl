@@ -8,6 +8,7 @@ use App\Core\Config\OptionsRepository;
 use App\Customer\Customer;
 use App\Helpers\AllergenConflict;
 use App\Helpers\CartSummary;
+use App\ThirdParty\Analytics\PageAnalytics;
 
 final class Localize implements Bootable
 {
@@ -43,13 +44,14 @@ final class Localize implements Bootable
             'userAllergenIds' => AllergenConflict::userAllergenIds(),
             'allergenNames' => AllergenConflict::userAllergenNames(),
             'i18n' => $this->i18n(),
+            'analytics' => PageAnalytics::current()->toArray(),
         ];
 
         wp_add_inline_script(
             Enqueues::APP_SCRIPT_HANDLE,
             sprintf(
                 'window.MinoData=%s;',
-                wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG),
             ),
             'before',
         );

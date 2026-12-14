@@ -1,14 +1,73 @@
 .mino-checkout-summary {
     @include summary-card;
 
-    &__items {
+    &__details {
         border-bottom: 1px solid var(--color-dark-50);
         border-top: 1px solid var(--color-dark-50);
+    }
+
+    &__toggle {
+        align-items: center;
+        color: var(--color-dark-500);
+        cursor: pointer;
+        display: flex;
+        font-size: 14px;
+        font-weight: 600;
+        gap: 8px;
+        list-style: none;
+        min-height: 44px;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:focus-visible {
+            border-radius: var(--radius-md);
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: 2px;
+        }
+    }
+
+    &__toggle-icon {
+        display: inline-flex;
+        height: 16px;
+        rotate: -90deg;
+        width: 16px;
+
+        svg {
+            height: 100%;
+            width: 100%;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: rotate 0.2s;
+        }
+
+        .mino-checkout-summary__details[open] & {
+            rotate: 0deg;
+        }
+    }
+
+    &__toggle-label {
+        &--show {
+            .mino-checkout-summary__details[open] & {
+                display: none;
+            }
+        }
+
+        &--hide {
+            .mino-checkout-summary__details:not([open]) & {
+                display: none;
+            }
+        }
+    }
+
+    &__items {
         display: flex;
         flex-direction: column;
         gap: 12px;
         margin: 0;
-        padding: 16px 0;
+        padding: 4px 0 16px;
 
         @include media-breakpoint-up(lg) {
             gap: 24px;

@@ -1,13 +1,17 @@
 .mino-product-overview {
+    @include media-breakpoint-down(lg) {
+        padding-top: 0;
+    }
+
     &__content-wrapper {
         display: flex;
         flex-direction: column;
         gap: 8px;
-        margin-bottom: 32px;
+        margin-top: 32px;
 
         @include media-breakpoint-up(lg) {
             gap: 16px;
-            margin-bottom: 64px;
+            margin-top: 64px;
         }
     }
 

@@ -1,0 +1,16 @@
+<div {{ cs('mino-order-choices', class) }} data-mino-order-choices="{{ choices.placement|e('html_attr') }}">
+    <div class="mino-order-choices__actions">
+        {{ include('components/button.twig', {
+            button: choices.pickup,
+            extra: 'data-mino-order-pickup',
+        }, with_context: false) }}
+
+        {% if choices.delivery %}
+            {{ include('components/button.twig', {
+                button: choices.delivery,
+                rel: 'noopener',
+                extra: 'data-mino-delivery-link data-mino-delivery-placement="' ~ choices.placement|e('html_attr') ~ '"',
+            }, with_context: false) }}
+        {% endif %}
+    </div>
+</div>

@@ -6,6 +6,7 @@ namespace App\ThirdParty\Pickup;
 
 use App\Core\Bootable;
 use App\Product\Product;
+use App\ThirdParty\Checkout\CheckoutRejection;
 
 final class PreorderGuard implements Bootable
 {
@@ -60,7 +61,7 @@ final class PreorderGuard implements Bootable
     {
         $issue = PreorderCart::current()->issue();
         if ($issue !== null) {
-            wc_add_notice($issue->message(), 'error');
+            wc_add_notice($issue->message(), 'error', CheckoutRejection::PreorderCartIssue->noticeData());
         }
     }
 

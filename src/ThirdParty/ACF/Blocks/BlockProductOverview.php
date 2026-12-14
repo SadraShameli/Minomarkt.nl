@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
+use App\Helpers\OrderChoicePlacement;
 use App\Helpers\ProductArchiveContext;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
@@ -35,6 +36,7 @@ final class BlockProductOverview extends BaseBlock
         $context['fields'][ProductOverviewSettings::PRIORITY_CATEGORIES_FIELD] = $settings->priorityCategoryIds;
         $contentValue = $fields['content'] ?? '';
         $context['overviewContent'] = is_string($contentValue) ? wp_kses_post($contentValue) : '';
+        $context['dishesAnchor'] = OrderChoicePlacement::DISHES_ANCHOR;
 
         $archiveHeading = ProductArchiveContext::heading();
         if ($archiveHeading !== null) {

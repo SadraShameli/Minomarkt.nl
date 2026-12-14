@@ -13,6 +13,11 @@ export interface MinoEventMap {
         name: string;
         unitPrice: number;
     };
+    'mino:product:viewed': {
+        productId: number;
+        name: string;
+        unitPrice: number;
+    };
     'mino:cart:removed': {
         productId: number;
         variationId: number;

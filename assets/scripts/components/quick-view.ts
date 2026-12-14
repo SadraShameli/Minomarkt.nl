@@ -91,8 +91,28 @@ export class QuickView {
         this.originIndex = Array.from(
             document.querySelectorAll<HTMLElement>(TRIGGER_SELECTOR),
         ).indexOf(trigger);
-        this.restoreSubmitText(this.getForm());
+        const form = this.getForm();
+        this.restoreSubmitText(form);
         this.modal.show(trigger);
+        this.emitViewed(productId, form);
+    }
+
+    private emitViewed(productId: number, form: HTMLFormElement | null): void {
+        const price = form?.dataset.minoItemPrice ?? '';
+        const unitPrice = Number(price);
+        if (
+            !form?.dataset.minoItemName ||
+            price === '' ||
+            !Number.isFinite(unitPrice)
+        ) {
+            return;
+        }
+
+        emit('mino:product:viewed', {
+            productId,
+            name: form.dataset.minoItemName,
+            unitPrice,
+        });
     }
 
     private updateViewport(viewport: VisualViewport): void {

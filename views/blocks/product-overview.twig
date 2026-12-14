@@ -1,4 +1,14 @@
-<section {{ cs('mino-product-overview', block_layout(blockLayout)) }}>
+<section {{ cs('mino-product-overview', block_layout(blockLayout)) }} id="{{ dishesAnchor|e('html_attr') }}">
+    {{ include('components/facet-overview.twig', {
+        searchFacet: 'product_search',
+        filters: [
+            {facet: 'product_category', label: __('Categorie', 'minomarkt')},
+            {facet: 'product_ingredients', label: __('Ingrediënten', 'minomarkt'), wide: true},
+        ],
+        countFacet: 'number_of_results',
+        template: 'product_overview',
+    }, with_context: false) }}
+
     {% if fields.show_content %}
         <div class="container">
             <div class="row">
@@ -16,14 +26,4 @@
             </div>
         </div>
     {% endif %}
-
-    {{ include('components/facet-overview.twig', {
-        searchFacet: 'product_search',
-        filters: [
-            {facet: 'product_category', label: __('Categorie', 'minomarkt')},
-            {facet: 'product_ingredients', label: __('Ingrediënten', 'minomarkt'), wide: true},
-        ],
-        countFacet: 'number_of_results',
-        template: 'product_overview',
-    }, with_context: false) }}
 </section>

@@ -1,0 +1,11 @@
+.mino-order-choices {
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        @include media-breakpoint-up(lg) {
+            gap: 12px;
+        }
+    }
+}

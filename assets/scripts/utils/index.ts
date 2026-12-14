@@ -3,6 +3,13 @@ export { ajax, MinoApiError, rest } from './api';
 export { MinoCache } from './cache';
 export { applyCartResponse, emitCartErrorToast } from './cart-ui';
 export { emit, type MinoEventMap, on } from './events';
+export {
+    Ga4Event,
+    pushEcommerce,
+    pushEvent,
+    type Ga4Ecommerce,
+    type Ga4EventName,
+} from './ga4';
 export { LOADING_CLASS, withLoading } from './loading';
 export { SwiperLoader } from './swiper';
 export { SwiperLayout } from './swiper-layout';

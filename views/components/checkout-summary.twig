@@ -9,27 +9,34 @@
         {% endif %}
     </div>
 
-    <ul class="mino-checkout-summary__items list-unstyled">
-        {% for row in cart.rows %}
-            {% if row.type == 'bundle' %}
-                <li class="mino-checkout-summary__bundle">
-                    <div class="mino-checkout-summary__bundle-header">
-                        <span class="mino-checkout-summary__bundle-title">{{ row.title }}</span>
-                        {% if row.savingsHtml %}
-                            <span class="mino-checkout-summary__bundle-savings">{{ __('U bespaart', 'minomarkt') }} {{ row.savingsHtml|raw }}</span>
-                        {% endif %}
-                    </div>
-                    <ul class="mino-checkout-summary__bundle-items list-unstyled">
-                        {% for item in row.items %}
-                            {{ _self.summary_item(item) }}
-                        {% endfor %}
-                    </ul>
-                </li>
-            {% else %}
-                {{ _self.summary_item(row.items[0]) }}
-            {% endif %}
-        {% endfor %}
-    </ul>
+    <details class="mino-checkout-summary__details" data-mino-summary-details open>
+        <summary class="mino-checkout-summary__toggle">
+            <span class="mino-checkout-summary__toggle-icon" aria-hidden="true">{{ fetch_svg('chevron-down') }}</span>
+            <span class="mino-checkout-summary__toggle-label mino-checkout-summary__toggle-label--show">{{ __('Producten bekijken', 'minomarkt') }}</span>
+            <span class="mino-checkout-summary__toggle-label mino-checkout-summary__toggle-label--hide">{{ __('Producten verbergen', 'minomarkt') }}</span>
+        </summary>
+        <ul class="mino-checkout-summary__items list-unstyled">
+            {% for row in cart.rows %}
+                {% if row.type == 'bundle' %}
+                    <li class="mino-checkout-summary__bundle">
+                        <div class="mino-checkout-summary__bundle-header">
+                            <span class="mino-checkout-summary__bundle-title">{{ row.title }}</span>
+                            {% if row.savingsHtml %}
+                                <span class="mino-checkout-summary__bundle-savings">{{ __('U bespaart', 'minomarkt') }} {{ row.savingsHtml|raw }}</span>
+                            {% endif %}
+                        </div>
+                        <ul class="mino-checkout-summary__bundle-items list-unstyled">
+                            {% for item in row.items %}
+                                {{ _self.summary_item(item) }}
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% else %}
+                    {{ _self.summary_item(row.items[0]) }}
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </details>
 
     {{ include('components/checkout-summary-totals.twig', {cart: cart}) }}
 

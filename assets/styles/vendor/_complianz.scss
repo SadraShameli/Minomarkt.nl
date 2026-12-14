@@ -1,3 +1,7 @@
+$consent-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+$consent-chevron-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E");
+$consent-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+
 .cmplz-cookiebanner,
 .cmplz-manage-consent {
     --cmplz_banner_background_color: var(--color-white);
@@ -16,6 +20,7 @@
     --cmplz_hyperlink_color: var(--color-primary-700);
     --cmplz_slider_active_color: var(--color-primary-700);
     --cmplz_slider_bullet_color: var(--color-white);
+    --cmplz_slider_inactive_color: var(--color-primary-200);
     --cmplz_text_color: var(--color-black);
 
     font-family: var(--font-family-body);
@@ -59,6 +64,7 @@
                 position: absolute;
                 right: 12px;
                 top: 12px;
+                z-index: 1;
             }
 
             .cmplz-title {
@@ -69,14 +75,16 @@
                 display: none;
             }
 
-            .cmplz-body {
-                margin-right: 28px;
-            }
-
             .cmplz-message {
                 font-size: 13px;
                 line-height: 1.4;
-                margin: 0;
+
+                &::before {
+                    content: '';
+                    float: right;
+                    height: 36px;
+                    width: 44px;
+                }
             }
 
             .cmplz-buttons {
@@ -152,5 +160,93 @@
 
     .mino-consent-banner__expand {
         display: none;
+    }
+
+    &.cmplz-show {
+        .cmplz-close {
+            align-items: center;
+            background-color: var(--color-primary-50);
+            border-radius: var(--radius-pill);
+            color: var(--color-black);
+            display: flex;
+            height: 36px;
+            justify-content: center;
+            line-height: 1;
+            transition: background-color 0.2s ease;
+            width: 36px;
+
+            svg {
+                display: none;
+            }
+
+            &::before {
+                background-color: currentcolor;
+                content: '';
+                height: 16px;
+                mask: $consent-close center / contain no-repeat;
+                width: 16px;
+            }
+
+            @media (hover: hover) {
+                &:hover {
+                    background-color: var(--color-primary-100);
+                }
+            }
+
+            &:focus-visible {
+                outline: var(--outline-width) solid var(--color-primary-500);
+                outline-offset: calc(var(--outline-width) * -1);
+            }
+        }
+
+        .cmplz-message {
+            margin-bottom: 16px;
+        }
+
+        .cmplz-categories .cmplz-category {
+            background-color: var(--color-primary-50);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+
+            .cmplz-description {
+                font-size: 13px;
+                line-height: 1.5;
+                padding: 0 20px 16px;
+            }
+        }
+
+        .cmplz-categories .cmplz-category .cmplz-category-header {
+            grid-template-columns: 1fr auto 32px;
+            padding: 14px 20px;
+
+            .cmplz-category-toggle {
+                height: 32px;
+                width: 32px;
+
+                &:focus-visible {
+                    outline: var(--outline-width) solid var(--color-primary-500);
+                    outline-offset: var(--outline-offset);
+                }
+            }
+
+            .cmplz-category-toggle .cmplz-icon.cmplz-open {
+                background-color: currentcolor;
+                height: 18px;
+                mask: $consent-chevron-down center / contain no-repeat;
+                transform: none;
+                transition: none;
+                width: 18px;
+
+                svg {
+                    display: none;
+                }
+            }
+
+            .cmplz-category-toggle[aria-expanded='true']
+                .cmplz-icon.cmplz-open {
+                mask-image: $consent-chevron-up;
+                transform: none;
+            }
+        }
     }
 }

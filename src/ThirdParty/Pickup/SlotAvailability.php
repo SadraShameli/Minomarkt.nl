@@ -4,11 +4,22 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Pickup;
 
+use App\ThirdParty\Checkout\CheckoutRejection;
+
 enum SlotAvailability: string
 {
     case Offered = 'offered';
     case Full = 'full';
     case NotOffered = 'not_offered';
+
+    public function rejection(): ?CheckoutRejection
+    {
+        return match ($this) {
+            self::Offered => null,
+            self::Full => CheckoutRejection::PickupSlotFull,
+            self::NotOffered => CheckoutRejection::PickupSlotNotOffered,
+        };
+    }
 
     public function notice(): ?string
     {

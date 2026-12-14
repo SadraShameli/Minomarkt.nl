@@ -12,6 +12,7 @@ use App\Helpers\CheckoutContext;
 use App\Helpers\HtmlText;
 use App\Helpers\NavigationOverview;
 use App\Helpers\NavigationPanelContext;
+use App\Helpers\OrderChoicesContext;
 use App\Helpers\PaymentContext;
 use App\Helpers\PreorderView;
 use App\Helpers\ResponsiveLogo;
@@ -94,6 +95,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('cs', [$this, 'classNames']));
         $twig->addFunction(new TwigFunction('navigation_overview_label', [NavigationOverview::class, 'label']));
         $twig->addFunction(new TwigFunction('navigation_panel', [NavigationPanelContext::class, 'build']));
+        $twig->addFunction(new TwigFunction('order_choices', [OrderChoicesContext::class, 'build']));
         $twig->addFunction(new TwigFunction('get_fields', [$this, 'getFields']));
         $twig->addFunction(new TwigFunction('block_layout', [$this, 'getBlockLayout']));
         $twig->addFunction(new TwigFunction('fetch_svg', [$this, 'fetchSvg']));
