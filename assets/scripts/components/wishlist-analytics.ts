@@ -8,7 +8,7 @@ import {
 } from '~/scripts/utils';
 
 enum WishlistSelector {
-    Card = '[data-mino-analytics-list]',
+    Item = '[data-mino-analytics-item]',
 }
 
 function findItem(productId: number): MinoAnalyticsItem | null {
@@ -18,7 +18,7 @@ function findItem(productId: number): MinoAnalyticsItem | null {
     }
 
     for (const element of document.querySelectorAll<HTMLElement>(
-        WishlistSelector.Card,
+        WishlistSelector.Item,
     )) {
         const item = readAnalyticsItem(element);
         if (item !== null && Number(item.item_id) === productId) {
