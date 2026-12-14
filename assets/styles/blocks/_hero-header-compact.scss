@@ -140,11 +140,12 @@
         -webkit-line-clamp: 2;
         line-clamp: 2;
         line-height: 1.4;
-        margin: 12px 0 0;
+        margin: 0 0 16px;
         overflow: hidden;
 
         @include media-breakpoint-up(lg) {
             font-size: 18px;
+            margin: 12px 0 0;
         }
     }
 
@@ -153,6 +154,7 @@
             align-items: flex-end;
             display: flex;
             height: auto;
+            margin-bottom: 16px;
             min-height: 96px;
             padding-bottom: 0;
 

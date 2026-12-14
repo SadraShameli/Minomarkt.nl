@@ -17,12 +17,4 @@
             }, with_context: false) }}
         {% endif %}
     </div>
-
-    {% if choices.offer %}
-        {{ include('components/button.twig', {
-            button: choices.offer,
-            class: 'mino-order-choices__offer',
-            animate: true,
-        }, with_context: false) }}
-    {% endif %}
 </div>
