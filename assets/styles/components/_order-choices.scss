@@ -36,9 +36,21 @@
         }
 
         .mino-order-choices__offer {
-            @include media-breakpoint-up(lg) {
-                align-self: flex-start;
+            --color-link: var(--color-white);
+            --color-link-hover: var(--color-white);
+
+            color: var(--color-white);
+
+            &:hover {
+                color: var(--color-white);
+                text-decoration: underline;
             }
+        }
+    }
+
+    &__offer {
+        @include media-breakpoint-down(lg) {
+            min-height: $touch-target-size;
         }
     }
 
@@ -78,38 +90,5 @@
                 display: flex;
             }
         }
-    }
-
-    &__offer {
-        background-color: var(--color-white);
-        border: 1px solid var(--color-primary-200);
-        border-radius: var(--radius-lg);
-        font-size: 13px;
-        line-height: 1.35;
-        margin: 0;
-        padding: 8px 12px;
-
-        @include media-breakpoint-up(lg) {
-            font-size: 14px;
-            padding: 10px 16px;
-        }
-    }
-
-    &__offer-discount {
-        color: var(--color-primary-700);
-        margin-right: 4px;
-    }
-
-    &__offer-terms {
-        color: var(--color-dark-450);
-        margin-right: 4px;
-    }
-
-    &__offer-link {
-        color: var(--color-primary-700);
-        font-weight: 600;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-        white-space: nowrap;
     }
 }

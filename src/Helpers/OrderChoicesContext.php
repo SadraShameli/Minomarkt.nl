@@ -17,7 +17,7 @@ final class OrderChoicesContext
      *     placement: string,
      *     pickup: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string},
      *     delivery: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null,
-     *     offer: array{discount: string, terms: list<string>, url: string}|null,
+     *     offer: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null,
      * }|null
      */
     public static function build(): ?array
@@ -45,16 +45,20 @@ final class OrderChoicesContext
     }
 
     /**
-     * @return array{discount: string, terms: list<string>, url: string}
+     * @return array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null
      */
-    private static function offer(WelcomeOffer $offer): array
+    private static function offer(WelcomeOffer $offer): ?array
     {
         $url = $offer->landingPageId > 0 ? get_permalink($offer->landingPageId) : false;
 
-        return [
-            'discount' => $offer->discount,
-            'terms' => $offer->orderTerms(),
-            'url' => is_string($url) ? $url : '',
-        ];
+        if (!is_string($url)) {
+            return null;
+        }
+
+        return (new Button(
+            title: sprintf(__('Krijg %s', 'minomarkt'), $offer->discount),
+            url: $url,
+            type: ButtonType::Link,
+        ))->toContext();
     }
 }

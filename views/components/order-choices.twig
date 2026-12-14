@@ -19,12 +19,10 @@
     </div>
 
     {% if choices.offer %}
-        <p class="mino-order-choices__offer">
-            <strong class="mino-order-choices__offer-discount">{{ choices.offer.discount|e }}</strong>
-            <span class="mino-order-choices__offer-terms">{{ choices.offer.terms|join(' ')|e }}</span>
-            {% if choices.offer.url %}
-                <a class="mino-order-choices__offer-link" href="{{ choices.offer.url|esc_url }}">{{ __('Meer info', 'minomarkt') }}</a>
-            {% endif %}
-        </p>
+        {{ include('components/button.twig', {
+            button: choices.offer,
+            class: 'mino-order-choices__offer',
+            animate: true,
+        }, with_context: false) }}
     {% endif %}
 </div>
