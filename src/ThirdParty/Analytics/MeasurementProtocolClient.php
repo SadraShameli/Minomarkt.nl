@@ -25,7 +25,7 @@ final readonly class MeasurementProtocolClient
         ));
 
         if ($response instanceof \WP_Error) {
-            error_log(sprintf('[Mino GA4] %s for transaction %s failed: %s', $hit->event->value, $hit->transactionId, $response->get_error_message()));
+            error_log(sprintf('[Mino GA4] %s for transaction %s failed: %s', $hit->event->value, $hit->transactionId, $response->get_error_code()));
 
             return false;
         }

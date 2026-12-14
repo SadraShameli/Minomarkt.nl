@@ -11,6 +11,8 @@ final class Ga4OrderReporter implements Bootable
 {
     private const string SENT = '1';
 
+    private const int SHUTDOWN_PRIORITY = 100;
+
     public function __construct(
         private readonly MeasurementProtocolClient $client = new MeasurementProtocolClient(),
     ) {
@@ -19,22 +21,33 @@ final class Ga4OrderReporter implements Bootable
     public function boot(): void
     {
         add_action('woocommerce_checkout_order_processed', [$this, 'reportPlaced'], 20);
-        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'reportPickedUp'], 40, 2);
+        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'reportPickedUp'], 40);
     }
 
     public function reportPlaced(int $orderId): void
     {
-        $this->report($orderId, Ga4Event::OrderPlaced);
+        $this->afterResponse($orderId, Ga4Event::OrderPlaced);
     }
 
-    public function reportPickedUp(int $orderId, ?\WC_Order $order = null): void
+    public function reportPickedUp(int $orderId): void
     {
-        $this->report($orderId, Ga4Event::Purchase, $order);
+        $this->afterResponse($orderId, Ga4Event::Purchase);
     }
 
-    private function report(int $orderId, Ga4Event $event, ?\WC_Order $order = null): void
+    private function afterResponse(int $orderId, Ga4Event $event): void
     {
-        $order = $order instanceof \WC_Order ? $order : wc_get_order($orderId);
+        add_action('shutdown', function () use ($orderId, $event): void {
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
+
+            $this->report($orderId, $event);
+        }, self::SHUTDOWN_PRIORITY);
+    }
+
+    private function report(int $orderId, Ga4Event $event): void
+    {
+        $order = wc_get_order($orderId);
         $credentials = Ga4Credentials::fromConstants();
         if (!$order instanceof \WC_Order || $credentials === null) {
             return;
