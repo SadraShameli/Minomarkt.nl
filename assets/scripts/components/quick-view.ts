@@ -98,8 +98,13 @@ export class QuickView {
     }
 
     private emitViewed(productId: number, form: HTMLFormElement | null): void {
-        const unitPrice = Number(form?.dataset.minoItemPrice ?? '');
-        if (!form?.dataset.minoItemName || !Number.isFinite(unitPrice)) {
+        const price = form?.dataset.minoItemPrice ?? '';
+        const unitPrice = Number(price);
+        if (
+            !form?.dataset.minoItemName ||
+            price === '' ||
+            !Number.isFinite(unitPrice)
+        ) {
             return;
         }
 
