@@ -165,7 +165,7 @@ final class CartContext
                 'title' => $title,
                 'savingsHtml' => $discount > 0 ? (string) wc_price($discount) : '',
                 'items' => $runItems,
-                'analytics' => (new Ga4Item('bundle_' . (int) $bundle['id'], $title, round($bundleTotal, wc_get_price_decimals()), 1))->toArray(),
+                'analytics' => (new Ga4Item(Ga4Item::bundleId((int) $bundle['id']), $title, round($bundleTotal, wc_get_price_decimals()), 1))->toArray(),
             ];
         }
 

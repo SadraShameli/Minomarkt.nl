@@ -1,7 +1,11 @@
-import { emit, Ga4Event, pushEvent } from '~/scripts/utils';
+import {
+    emit,
+    FACETS_LOADED_EVENT,
+    Ga4Event,
+    pushEvent,
+} from '~/scripts/utils';
 
 enum Facet {
-    LoadedEvent = 'facetwp-loaded',
     Search = 'product_search',
     Pagination = 'pagination',
     ResultCount = 'number_of_results',
@@ -64,7 +68,7 @@ function onLoaded(): void {
     });
 }
 
-document.addEventListener(Facet.LoadedEvent, onLoaded);
+document.addEventListener(FACETS_LOADED_EVENT, onLoaded);
 window.addEventListener('load', () => {
     previous ??= selections();
 });

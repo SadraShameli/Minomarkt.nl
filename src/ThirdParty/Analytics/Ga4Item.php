@@ -19,17 +19,22 @@ final readonly class Ga4Item
     public static function fromProduct(\WC_Product $product, int $quantity = 1): self
     {
         return new self(
-            (string) $product->get_id(),
+            (string) ($product->get_parent_id() ?: $product->get_id()),
             $product->get_name(),
             round((float) wc_get_price_to_display($product), wc_get_price_decimals()),
             max(1, $quantity),
         );
     }
 
+    public static function bundleId(int $bundleId): string
+    {
+        return 'bundle_' . $bundleId;
+    }
+
     public static function fromBundle(Bundle $bundle): self
     {
         return new self(
-            'bundle_' . $bundle->id,
+            self::bundleId($bundle->id),
             $bundle->title,
             round($bundle->bundlePrice(), wc_get_price_decimals()),
             1,

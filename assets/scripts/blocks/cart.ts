@@ -27,6 +27,8 @@ interface FocusSnapshot {
 }
 
 const confirmedQuantities = new Map<string, number>();
+const burstBaselines = new Map<string, number>();
+const pendingRequests = new Map<string, number>();
 const reportedSequences = new Map<string, number>();
 
 let mutationSequence = 0;
@@ -53,8 +55,34 @@ function linesOf(rows: Iterable<Element | null>): CartLine[] {
         .filter((line): line is CartLine => line !== null);
 }
 
+function beginBurst(lines: CartLine[]): void {
+    lines.forEach(({ key, item }) => {
+        const pending = pendingRequests.get(key) ?? 0;
+        if (pending === 0) {
+            burstBaselines.set(key, item.quantity);
+        }
+        pendingRequests.set(key, pending + 1);
+    });
+}
+
+function endBurst(lines: CartLine[]): void {
+    lines.forEach(({ key }) => {
+        const pending = (pendingRequests.get(key) ?? 1) - 1;
+        if (pending > 0) {
+            pendingRequests.set(key, pending);
+
+            return;
+        }
+        pendingRequests.delete(key);
+        burstBaselines.delete(key);
+        confirmedQuantities.delete(key);
+    });
+}
+
 function quantityBefore({ key, item }: CartLine): number {
-    return confirmedQuantities.get(key) ?? item.quantity;
+    return (
+        confirmedQuantities.get(key) ?? burstBaselines.get(key) ?? item.quantity
+    );
 }
 
 function quantityAfter(
@@ -218,6 +246,7 @@ function bindRemove(): void {
 
         const lines = linesOf([btn.closest(LINE_KEY_SELECTOR)]);
         const sequence = ++mutationSequence;
+        beginBurst(lines);
         await withLoading(btn, async () => {
             try {
                 const response = await ajax<CartResponse>(
@@ -229,6 +258,8 @@ function bindRemove(): void {
                 applyResponse(response, sequence);
             } catch (err) {
                 if (sequence === mutationSequence) emitCartErrorToast(err);
+            } finally {
+                endBurst(lines);
             }
         });
     });
@@ -258,6 +289,7 @@ function bindBundleRemove(): void {
             bundle?.querySelectorAll(LINE_KEY_SELECTOR) ?? [],
         );
         const sequence = ++mutationSequence;
+        beginBurst(lines);
         await withLoading(btn, async () => {
             try {
                 const response = await ajax<CartResponse>(
@@ -269,6 +301,8 @@ function bindBundleRemove(): void {
                 applyResponse(response, sequence);
             } catch (err) {
                 if (sequence === mutationSequence) emitCartErrorToast(err);
+            } finally {
+                endBurst(lines);
             }
         });
     });
@@ -292,6 +326,7 @@ function bindQty(): void {
 
         const lines = linesOf([owner]);
         const sequence = ++mutationSequence;
+        beginBurst(lines);
         void ajax<CartResponse>(
             CartAction.Update,
             {
@@ -306,7 +341,8 @@ function bindQty(): void {
             })
             .catch((error: unknown) => {
                 if (sequence === mutationSequence) emitCartErrorToast(error);
-            });
+            })
+            .finally(() => endBurst(lines));
     });
 }
 

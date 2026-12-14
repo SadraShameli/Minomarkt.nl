@@ -81,3 +81,5 @@ export function on<K extends keyof MinoEventMap>(
     document.addEventListener(name, listener);
     return () => document.removeEventListener(name, listener);
 }
+
+export const FACETS_LOADED_EVENT = 'facetwp-loaded';

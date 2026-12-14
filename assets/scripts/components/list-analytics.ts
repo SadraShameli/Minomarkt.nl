@@ -1,6 +1,11 @@
 import type { MinoAnalyticsItem } from '~/scripts/types';
 
-import { Ga4Event, pushEcommerce, readAnalyticsItem } from '~/scripts/utils';
+import {
+    FACETS_LOADED_EVENT,
+    Ga4Event,
+    pushEcommerce,
+    readAnalyticsItem,
+} from '~/scripts/utils';
 
 enum ListSelector {
     Card = '[data-mino-analytics-list]',
@@ -53,7 +58,9 @@ function flush(): void {
         );
         const items: MinoAnalyticsItem[] = [];
         cards.forEach((card) => {
-            const item = listItem(card, positions.get(card) ?? 0);
+            const position = positions.get(card);
+            const item =
+                position === undefined ? null : listItem(card, position);
             const ids = reportedIn(name);
             if (item === null || ids.has(item.item_id)) {
                 return;
@@ -104,23 +111,8 @@ function scan(root: ParentNode): void {
     root.querySelectorAll<HTMLElement>(ListSelector.Card).forEach(observeCard);
 }
 
-function cardsWithin(node: Node): HTMLElement[] {
-    if (!(node instanceof HTMLElement)) {
-        return [];
-    }
-
-    return node.matches(ListSelector.Card)
-        ? [node]
-        : Array.from(node.querySelectorAll<HTMLElement>(ListSelector.Card));
-}
-
 function onMutation(records: MutationRecord[]): void {
     records.forEach((record) => {
-        record.removedNodes.forEach((node) => {
-            cardsWithin(node).forEach((card) =>
-                reported.delete(listName(card)),
-            );
-        });
         record.addedNodes.forEach((node) => {
             if (!(node instanceof HTMLElement)) {
                 return;
@@ -161,6 +153,7 @@ function init(): void {
         subtree: true,
     });
     document.addEventListener('click', onClick);
+    document.addEventListener(FACETS_LOADED_EVENT, () => reported.clear());
 }
 
 if (document.readyState !== 'loading') {
