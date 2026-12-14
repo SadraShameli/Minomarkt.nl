@@ -85,12 +85,13 @@ All scopes start with `https://www.googleapis.com/auth/`.
 The service account cannot write to Tag Manager (every write returns 404) and has no Merchant
 Center or Business Profile access. `gcloud auth login` and `gcloud auth application-default login`
 cannot request these scopes either: Google blocks gcloud's own OAuth client with "This app is
-blocked". Use the project's own OAuth web client ("Minomarkt WordPress Google integrations", client
-id `754677802309-5sv3e8egn36vff55fktsttmc33jmcrq5.apps.googleusercontent.com`) instead. Its
+blocked". Use the project's own OAuth web client ("Minomarkt WordPress Google integrations", client,
+whose id is stored next to the secret in the theme's Google options) instead. Its
 registered redirect `http://localhost:62390/wp-admin/admin-post.php?action=mino_google_signin_callback`
 lets a local listener on port 62390 receive the code, so no new client is needed.
 
-1. Read the client secret from production without printing it:
+1. Read the client id (`clientId`) and the client secret (`clientSecret`) from production without
+   printing the secret:
    `ssh minomarkt 'cd ~/domains/minomarkt.nl/public_html && wp eval "echo App\\Core\\Config\\OptionsRepository::instance()->google()->clientSecret;"'`
    into an owner-only file in a scratch folder.
 2. Open the consent URL (`access_type=offline`, `prompt=consent`, `login_hint=minomarkt@gmail.com`)
