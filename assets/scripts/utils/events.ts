@@ -20,7 +20,9 @@ export interface MinoEventMap {
     };
     'mino:cart:removed': {
         productId: number;
-        variationId: number;
+        quantity: number;
+        name: string;
+        unitPrice: number;
     };
     'mino:wishlist:updated': {
         ids: number[];

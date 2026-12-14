@@ -4,8 +4,10 @@ import { CART_PAGE_BODY_SELECTOR, CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    emit,
     emitCartErrorToast,
     on,
+    readAnalyticsItem,
     withLoading,
 } from '~/scripts/utils';
 
@@ -103,6 +105,8 @@ function bindRemove(): void {
             return;
         }
 
+        const row = btn.closest<HTMLElement>(LINE_KEY_SELECTOR);
+        const item = row === null ? null : readAnalyticsItem(row);
         const sequence = ++mutationSequence;
         await withLoading(btn, async () => {
             try {
@@ -112,6 +116,14 @@ function bindRemove(): void {
                     { dedupe: true },
                 );
                 applyResponse(response, sequence);
+                if (item !== null) {
+                    emit('mino:cart:removed', {
+                        productId: Number(item.item_id),
+                        quantity: item.quantity,
+                        name: item.item_name,
+                        unitPrice: item.price,
+                    });
+                }
             } catch (err) {
                 if (sequence === mutationSequence) emitCartErrorToast(err);
             }

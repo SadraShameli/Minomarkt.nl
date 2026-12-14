@@ -46,7 +46,7 @@
                         <div class="swiper-wrapper">
                             {% for card in relatedCards %}
                                 <div {{ cs('swiper-slide', 'd-grid', 'h-auto') }}>
-                                    {{ include('components/cards/product-card.twig', card|merge({compact: true}), with_context: false) }}
+                                    {{ include('components/cards/product-card.twig', card|merge({compact: true, listName: 'related_products'}), with_context: false) }}
                                 </div>
                             {% endfor %}
                         </div>

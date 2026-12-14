@@ -1,6 +1,6 @@
 {% set _linkTag = item.permalink ? 'a' : 'span' %}
 
-<li class="mino-cart-row" data-mino-cart-line-key="{{ item.key }}">
+<li class="mino-cart-row" data-mino-cart-line-key="{{ item.key }}" data-mino-analytics-item="{{ item.analytics|json_encode|e('html_attr') }}">
     <{{ _linkTag }} class="mino-cart-row__image" {% if item.permalink %} href="{{ item.permalink }}" {% endif %}>
         <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"/>
     </{{ _linkTag }}>

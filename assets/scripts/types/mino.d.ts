@@ -38,14 +38,19 @@ export interface MinoAnalyticsItem {
     item_name: string;
     price: number;
     quantity: number;
+    index?: number;
+    item_list_name?: string;
+}
+
+export interface MinoAnalyticsBasket {
+    value: number;
+    items: MinoAnalyticsItem[];
 }
 
 export interface MinoAnalytics {
     viewedItem: MinoAnalyticsItem | null;
-    checkout: {
-        value: number;
-        items: MinoAnalyticsItem[];
-    } | null;
+    checkout: MinoAnalyticsBasket | null;
+    cart: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
 }
 

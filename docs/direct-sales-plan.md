@@ -56,7 +56,11 @@ hostname and send dev and sandbox activity to a test property.
 
 | Event | When to record it |
 | --- | --- |
+| `view_item_list` | Product cards on the catalogue, search results, related dishes and the home selection are at least half visible. One event per list and batch, with the list name and card position. |
+| `select_item` | A shopper opens a dish or its quick-order panel from a product card, with the list name and card position. |
 | `view_item` | A shopper opens a dish page or its quick-order panel. |
+| `view_cart` | A shopper opens the cart page with a nonempty cart. |
+| `remove_from_cart` | A shopper removes a line on the cart page. Bundle removals and quick-order removals are not reported. |
 | `add_to_cart` | The site confirms a successful cart mutation. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). |
 | `begin_checkout` | A shopper opens an actionable checkout with a nonempty cart. Repeated fragment refreshes count as the same checkout. |
 | `add_payment_info` | A shopper submits checkout with a selected payment method. |

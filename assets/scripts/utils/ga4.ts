@@ -6,15 +6,50 @@ export const Ga4Event = {
     BeginCheckout: 'begin_checkout',
     CheckoutRejected: 'checkout_rejected',
     DeliveryClick: 'delivery_click',
+    RemoveFromCart: 'remove_from_cart',
+    SelectItem: 'select_item',
+    ViewCart: 'view_cart',
     ViewItem: 'view_item',
+    ViewItemList: 'view_item_list',
 } as const;
 
 export type Ga4EventName = (typeof Ga4Event)[keyof typeof Ga4Event];
 
 export interface Ga4Ecommerce {
-    value: number;
+    value?: number;
     items: MinoAnalyticsItem[];
+    item_list_name?: string;
     payment_type?: string;
+}
+
+function isAnalyticsItem(value: unknown): value is MinoAnalyticsItem {
+    if (typeof value !== 'object' || value === null) {
+        return false;
+    }
+
+    return (
+        typeof Reflect.get(value, 'item_id') === 'string' &&
+        typeof Reflect.get(value, 'item_name') === 'string' &&
+        typeof Reflect.get(value, 'price') === 'number' &&
+        typeof Reflect.get(value, 'quantity') === 'number'
+    );
+}
+
+export function readAnalyticsItem(
+    element: HTMLElement,
+): MinoAnalyticsItem | null {
+    const raw = element.dataset.minoAnalyticsItem;
+    if (!raw) {
+        return null;
+    }
+
+    try {
+        const parsed: unknown = JSON.parse(raw);
+
+        return isAnalyticsItem(parsed) ? parsed : null;
+    } catch {
+        return null;
+    }
 }
 
 function dataLayer(): Array<Record<string, unknown>> {

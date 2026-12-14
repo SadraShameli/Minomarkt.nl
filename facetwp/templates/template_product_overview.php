@@ -23,5 +23,5 @@ if ($cards === []) {
         'text' => __('Probeer minder filters of bekijk een andere categorie.', 'minomarkt'),
     ]);
 } else {
-    Timber::render('components/product-grid.twig', ['cards' => $cards]);
+    Timber::render('components/product-grid.twig', ['cards' => $cards, 'listName' => 'catalogue']);
 }

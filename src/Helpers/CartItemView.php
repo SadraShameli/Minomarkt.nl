@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\ThirdParty\Analytics\Ga4Item;
+
 final readonly class CartItemView
 {
     /**
@@ -89,6 +91,7 @@ final readonly class CartItemView
             'inStock' => $this->inStock,
             'hasAllergenConflict' => $this->hasAllergenConflict,
             'bundle' => $this->bundle,
+            'analytics' => (new Ga4Item((string) $this->productId, $this->name, $this->unitPrice, max(1, (int) $this->qty)))->toArray(),
         ];
     }
 

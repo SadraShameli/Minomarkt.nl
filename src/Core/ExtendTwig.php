@@ -22,6 +22,7 @@ use App\Schema\DayOfWeek;
 use App\Search\SearchRequest;
 use App\ThirdParty\Algolia\AlgoliaBrowserConfig;
 use App\ThirdParty\ACF\Base\BaseMenu;
+use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Facet\FacetSelectedChoices;
 use Timber\Timber;
 use Twig\Environment;
@@ -109,6 +110,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('mino_checkout_context', [$this, 'getCheckoutContext']));
         $twig->addFunction(new TwigFunction('mino_payment_context', [$this, 'getPaymentContext']));
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
+        $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));
 
@@ -348,5 +350,18 @@ final class ExtendTwig implements Bootable
         }
 
         return PreorderView::forProduct($product)?->toArray();
+    }
+
+    /**
+     * @param \WC_Product|mixed $product
+     * @return array{item_id: string, item_name: string, price: float, quantity: int}|null
+     */
+    public function getAnalyticsItem(mixed $product): ?array
+    {
+        if (!class_exists('WC_Product') || !$product instanceof \WC_Product) {
+            return null;
+        }
+
+        return Ga4Item::fromProduct($product)->toArray();
     }
 }

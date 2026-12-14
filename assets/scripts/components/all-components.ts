@@ -14,6 +14,7 @@ import './back-to-top';
 import './cart-analytics';
 import './checkout-analytics';
 import './delivery-analytics';
+import './list-analytics';
 import './product-analytics';
 import './postcode-lookup';
 import './product-detail-header';

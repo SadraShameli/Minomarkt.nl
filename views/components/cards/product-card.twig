@@ -1,4 +1,6 @@
-<article {{ cs('mino-product-card', compact ? 'mino-product-card--compact') }}>
+{% set wcProduct = fn('wc_get_product', post.ID) %}
+{% set analyticsItem = mino_analytics_item(wcProduct) %}
+<article {{ cs('mino-product-card', compact ? 'mino-product-card--compact') }}{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ listName|default('')|e('html_attr') }}"{% endif %}>
     {% set imageSizes = 'auto, (min-width: 1400px) 232px, (min-width: 1200px) 188px, (min-width: 992px) 187px, (min-width: 768px) 332px, (min-width: 576px) 246px, calc((100vw - 48px) / 2)' %}
     <div class="mino-product-card__media">
         {% if fn('has_post_thumbnail', post.ID) %}
@@ -50,7 +52,6 @@
         <span class="mino-product-card__title-link" aria-hidden="true">{{ fetch_svg('arrow-right') }}</span>
     </div>
 
-    {% set wcProduct = fn('wc_get_product', post.ID) %}
     {% if wcProduct %}
         {% set rating = (showRating ?? true) ? product_rating(wcProduct) : {} %}
         {% if rating.showOnCard is defined and rating.showOnCard %}
