@@ -60,13 +60,13 @@ hostname and send dev and sandbox activity to a test property.
 | `select_item` | A shopper opens a dish or its quick-order panel from a product card, with the list name and card position. |
 | `view_item` | A shopper opens a dish page or its quick-order panel. |
 | `view_cart` | A shopper opens the cart page with a nonempty cart. |
-| `remove_from_cart` | A line is removed or its quantity lowered on the cart page, a bundle is removed there, or a dish is removed in the quick-order panel. The server response confirms the removed quantity first. |
+| `remove_from_cart` | A line is removed or its quantity lowered on the cart page, a bundle is removed there (reported as the `bundle_` item that was added), or a dish is removed in the quick-order panel. The server response confirms the removed quantity first. |
 | `add_to_wishlist` and `remove_from_wishlist` | A shopper toggles the heart on a card or dish page. |
 | `coupon_applied` and `coupon_rejected` | A coupon code is accepted or refused. The code itself is not sent. |
 | `select_pickup_slot` | A shopper changes the pickup day or time. |
 | `filter_menu` | A shopper changes a menu filter, with `facet_name` and `facet_value`. |
 | `search` | A shopper types in the search suggestions or the catalogue search and pauses, with the lowercase `search_term`. |
-| `review_submit` | The server accepts a product review and it is not spam. Reported on the next page through the short-lived cookie. |
+| `review_submit` | The server accepts a top level product review from a shopper and it is not spam. Reported on the next page through the short-lived cookie. |
 | `login` and `sign_up` | A shopper, not shop staff, signs in or creates an account. A short-lived cookie set on the server after statistics consent carries the event to the next page. |
 | `add_to_cart` | The site confirms a successful cart mutation, including a quantity increase on the cart page and a bundle added from the menu. Reuse the [existing event producer](../assets/scripts/components/cart-analytics.ts). A bundle is reported as one item with the id `bundle_` followed by the bundle id. |
 | `begin_checkout` | A shopper opens an actionable checkout with a nonempty cart. Repeated fragment refreshes count as the same checkout. |

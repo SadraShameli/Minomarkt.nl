@@ -5,7 +5,7 @@
             <h2 class="mino-search-results__title" id="{{ headingId|e('html_attr') }}">{{ section.title|e }}</h2>
 
             {% if section.products %}
-                {{ include('components/product-grid.twig', {cards: section.products, listName: 'search_results'}, with_context: false) }}
+                {{ include('components/product-grid.twig', {cards: section.products, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::SearchResults').value}, with_context: false) }}
             {% endif %}
 
             {% if section.bundles %}

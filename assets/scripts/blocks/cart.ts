@@ -27,6 +27,7 @@ interface FocusSnapshot {
 }
 
 const confirmedQuantities = new Map<string, number>();
+const reportedSequences = new Map<string, number>();
 
 let mutationSequence = 0;
 
@@ -56,9 +57,13 @@ function quantityBefore({ key, item }: CartLine): number {
     return confirmedQuantities.get(key) ?? item.quantity;
 }
 
-function quantityAfter(response: CartResponse, key: string): number {
+function quantityAfter(
+    response: CartResponse,
+    key: string,
+    before: number,
+): number {
     const line = response.items.find((candidate) => candidate.key === key);
-    const quantity = Math.trunc(line?.qty ?? 0);
+    const quantity = line === undefined ? 0 : Math.trunc(line.qty ?? before);
     if (quantity > 0) {
         confirmedQuantities.set(key, quantity);
     } else {
@@ -89,11 +94,49 @@ function reportQuantityChange(
     }
 }
 
-function reportResponse(lines: CartLine[], response: CartResponse): void {
+function isStale(key: string, sequence: number): boolean {
+    if (sequence < (reportedSequences.get(key) ?? 0)) {
+        return true;
+    }
+    reportedSequences.set(key, sequence);
+
+    return false;
+}
+
+function reportResponse(
+    lines: CartLine[],
+    response: CartResponse,
+    sequence: number,
+): void {
     lines.forEach((line) => {
+        if (isStale(line.key, sequence)) {
+            return;
+        }
+
         const before = quantityBefore(line);
-        reportQuantityChange(line, before, quantityAfter(response, line.key));
+        reportQuantityChange(
+            line,
+            before,
+            quantityAfter(response, line.key, before),
+        );
     });
+}
+
+function reportBundleRemoval(
+    bundle: Element | null,
+    lines: CartLine[],
+    sequence: number,
+): void {
+    lines.forEach(({ key }) => {
+        confirmedQuantities.delete(key);
+        reportedSequences.set(key, sequence);
+    });
+
+    const item =
+        bundle instanceof HTMLElement ? readAnalyticsItem(bundle) : null;
+    if (item !== null) {
+        emit('mino:cart:removed', { item });
+    }
 }
 
 function getBody(): HTMLElement | null {
@@ -182,7 +225,7 @@ function bindRemove(): void {
                     { cart_item_key: key },
                     { dedupe: true },
                 );
-                reportResponse(lines, response);
+                reportResponse(lines, response, sequence);
                 applyResponse(response, sequence);
             } catch (err) {
                 if (sequence === mutationSequence) emitCartErrorToast(err);
@@ -210,10 +253,9 @@ function bindBundleRemove(): void {
             return;
         }
 
+        const bundle = btn.closest('[data-mino-cart-bundle]');
         const lines = linesOf(
-            btn
-                .closest('[data-mino-cart-bundle]')
-                ?.querySelectorAll(LINE_KEY_SELECTOR) ?? [],
+            bundle?.querySelectorAll(LINE_KEY_SELECTOR) ?? [],
         );
         const sequence = ++mutationSequence;
         await withLoading(btn, async () => {
@@ -223,7 +265,7 @@ function bindBundleRemove(): void {
                     { bundle_token: token },
                     { dedupe: true },
                 );
-                reportResponse(lines, response);
+                reportBundleRemoval(bundle, lines, sequence);
                 applyResponse(response, sequence);
             } catch (err) {
                 if (sequence === mutationSequence) emitCartErrorToast(err);
@@ -259,7 +301,7 @@ function bindQty(): void {
             { dedupe: true },
         )
             .then((response) => {
-                reportResponse(lines, response);
+                reportResponse(lines, response, sequence);
                 applyResponse(response, sequence);
             })
             .catch((error: unknown) => {

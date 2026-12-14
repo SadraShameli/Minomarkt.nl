@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Helpers\ProductCardContext;
+use App\ThirdParty\Analytics\ItemListName;
 use App\ThirdParty\Facet\ProductOverviewSettingsResolver;
 use Timber\Timber;
 
@@ -23,5 +24,5 @@ if ($cards === []) {
         'text' => __('Probeer minder filters of bekijk een andere categorie.', 'minomarkt'),
     ]);
 } else {
-    Timber::render('components/product-grid.twig', ['cards' => $cards, 'listName' => 'catalogue']);
+    Timber::render('components/product-grid.twig', ['cards' => $cards, 'listName' => ItemListName::Catalogue->value]);
 }

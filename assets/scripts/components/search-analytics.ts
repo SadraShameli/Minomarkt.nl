@@ -19,6 +19,8 @@ on('mino:search:performed', ({ term }) => {
     window.clearTimeout(settleTimer);
     const normalized = term.toLowerCase();
     if (normalized.length < MIN_TERM_LENGTH) {
+        lastReported = '';
+
         return;
     }
 

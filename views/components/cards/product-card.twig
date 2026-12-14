@@ -1,6 +1,6 @@
 {% set wcProduct = fn('wc_get_product', post.ID) %}
 {% set analyticsItem = mino_analytics_item(wcProduct) %}
-<article {{ cs('mino-product-card', compact ? 'mino-product-card--compact') }}{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ listName|default('')|e('html_attr') }}"{% endif %}>
+<article {{ cs('mino-product-card', compact ? 'mino-product-card--compact') }}{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ listName|default(constant('App\\ThirdParty\\Analytics\\ItemListName::Other').value)|e('html_attr') }}"{% endif %}>
     {% set imageSizes = 'auto, (min-width: 1400px) 232px, (min-width: 1200px) 188px, (min-width: 992px) 187px, (min-width: 768px) 332px, (min-width: 576px) 246px, calc((100vw - 48px) / 2)' %}
     <div class="mino-product-card__media">
         {% if fn('has_post_thumbnail', post.ID) %}
@@ -45,7 +45,7 @@
         }) }}
     </div>
 
-    <a class="click-url" href="{{ fn('get_permalink', post.ID)|esc_url }}" aria-label="{{ post.post_title|e('html_attr') }}"></a>
+    <a class="click-url" data-mino-analytics-select href="{{ fn('get_permalink', post.ID)|esc_url }}" aria-label="{{ post.post_title|e('html_attr') }}"></a>
 
     <div class="mino-product-card__title-row">
         <h2 class="mino-product-card__title">{{ post.post_title }}</h2>

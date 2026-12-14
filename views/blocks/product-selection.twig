@@ -5,7 +5,7 @@
             <div class="swiper-wrapper">
                 {% for card in productCards %}
                     <div {{ cs('swiper-slide', 'd-grid', 'h-auto') }}>
-                        {{ include('components/cards/product-card.twig', card|merge({compact: compactProducts, listName: 'product_selection'}), with_context: false) }}
+                        {{ include('components/cards/product-card.twig', card|merge({compact: compactProducts, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}), with_context: false) }}
                     </div>
                 {% endfor %}
             </div>

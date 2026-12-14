@@ -27,6 +27,7 @@ final readonly class CartItemView
         public bool $inStock,
         public bool $hasAllergenConflict,
         public ?array $bundle,
+        public Ga4Item $analytics,
     ) {
     }
 
@@ -69,6 +70,7 @@ final readonly class CartItemView
             inStock: $product->is_in_stock(),
             hasAllergenConflict: $hasAllergenConflict,
             bundle: CartResponse::bundleData($item),
+            analytics: Ga4Item::fromProduct($product, (int) $item['quantity']),
         );
     }
 
@@ -91,7 +93,7 @@ final readonly class CartItemView
             'inStock' => $this->inStock,
             'hasAllergenConflict' => $this->hasAllergenConflict,
             'bundle' => $this->bundle,
-            'analytics' => (new Ga4Item((string) $this->productId, $this->name, $this->unitPrice, max(1, (int) $this->qty)))->toArray(),
+            'analytics' => $this->analytics->toArray(),
         ];
     }
 

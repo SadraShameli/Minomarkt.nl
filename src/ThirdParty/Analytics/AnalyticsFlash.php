@@ -14,6 +14,8 @@ final class AnalyticsFlash implements Bootable
 
     private const string REVIEW_POST_TYPE = 'product';
 
+    private const string REVIEW_COMMENT_TYPE = 'review';
+
     private const string SPAM = 'spam';
 
     private const string STAFF_CAPABILITY = 'manage_woocommerce';
@@ -32,7 +34,9 @@ final class AnalyticsFlash implements Bootable
 
     public function signedUp(): void
     {
-        $this->flash(FlashEvent::SignUp);
+        if (!user_can(get_current_user_id(), self::STAFF_CAPABILITY)) {
+            $this->flash(FlashEvent::SignUp);
+        }
     }
 
     public function loggedIn(string $cookie, int $expire, int $expiration, int $userId): void
@@ -45,7 +49,14 @@ final class AnalyticsFlash implements Bootable
     public function reviewed(int $commentId, int|string $approved): void
     {
         $comment = get_comment($commentId);
-        if ($approved === self::SPAM || !$comment instanceof \WP_Comment || get_post_type((int) $comment->comment_post_ID) !== self::REVIEW_POST_TYPE) {
+        if (
+            $approved === self::SPAM
+            || !$comment instanceof \WP_Comment
+            || (int) $comment->comment_parent !== 0
+            || $comment->comment_type !== self::REVIEW_COMMENT_TYPE
+            || get_post_type((int) $comment->comment_post_ID) !== self::REVIEW_POST_TYPE
+            || user_can((int) $comment->user_id, self::STAFF_CAPABILITY)
+        ) {
             return;
         }
 

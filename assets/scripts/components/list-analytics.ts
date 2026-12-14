@@ -4,11 +4,7 @@ import { Ga4Event, pushEcommerce, readAnalyticsItem } from '~/scripts/utils';
 
 enum ListSelector {
     Card = '[data-mino-analytics-list]',
-    Target = 'a[href], [data-mino-quick-view]',
-}
-
-enum ListDefault {
-    Name = 'other',
+    Target = '[data-mino-analytics-select], [data-mino-quick-view]',
 }
 
 const VISIBLE_RATIO = 0.5;
@@ -16,11 +12,11 @@ const FLUSH_DELAY_MS = 400;
 
 const queued = new Map<string, HTMLElement[]>();
 const observed = new WeakSet<HTMLElement>();
-const reported = new Set<string>();
+const reported = new Map<string, Set<string>>();
 let flushTimer: number | undefined;
 
 function listName(card: HTMLElement): string {
-    return card.dataset.minoAnalyticsList || ListDefault.Name;
+    return card.dataset.minoAnalyticsList ?? '';
 }
 
 function cardsOfList(name: string): HTMLElement[] {
@@ -42,8 +38,11 @@ function listItem(card: HTMLElement, index: number): MinoAnalyticsItem | null {
     };
 }
 
-function impressionKey(name: string, item: MinoAnalyticsItem): string {
-    return `${name}|${item.item_id}`;
+function reportedIn(name: string): Set<string> {
+    const ids = reported.get(name) ?? new Set<string>();
+    reported.set(name, ids);
+
+    return ids;
 }
 
 function flush(): void {
@@ -55,11 +54,12 @@ function flush(): void {
         const items: MinoAnalyticsItem[] = [];
         cards.forEach((card) => {
             const item = listItem(card, positions.get(card) ?? 0);
-            if (item === null || reported.has(impressionKey(name, item))) {
+            const ids = reportedIn(name);
+            if (item === null || ids.has(item.item_id)) {
                 return;
             }
 
-            reported.add(impressionKey(name, item));
+            ids.add(item.item_id);
             items.push(item);
         });
         if (items.length > 0) {
@@ -104,8 +104,23 @@ function scan(root: ParentNode): void {
     root.querySelectorAll<HTMLElement>(ListSelector.Card).forEach(observeCard);
 }
 
+function cardsWithin(node: Node): HTMLElement[] {
+    if (!(node instanceof HTMLElement)) {
+        return [];
+    }
+
+    return node.matches(ListSelector.Card)
+        ? [node]
+        : Array.from(node.querySelectorAll<HTMLElement>(ListSelector.Card));
+}
+
 function onMutation(records: MutationRecord[]): void {
     records.forEach((record) => {
+        record.removedNodes.forEach((node) => {
+            cardsWithin(node).forEach((card) =>
+                reported.delete(listName(card)),
+            );
+        });
         record.addedNodes.forEach((node) => {
             if (!(node instanceof HTMLElement)) {
                 return;
