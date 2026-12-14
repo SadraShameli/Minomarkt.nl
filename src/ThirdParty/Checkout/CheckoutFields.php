@@ -87,7 +87,7 @@ final class CheckoutFields implements Bootable
 
         if (isset($fields['billing']['billing_last_name'])) {
             $fields['billing']['billing_last_name']['priority'] = 20;
-            $fields['billing']['billing_last_name']['required'] = true;
+            $fields['billing']['billing_last_name']['required'] = false;
         }
 
         if (isset($fields['billing']['billing_phone'])) {
