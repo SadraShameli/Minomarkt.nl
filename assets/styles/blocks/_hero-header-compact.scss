@@ -134,9 +134,10 @@
 
     &__intro {
         margin-bottom: 24px;
+        margin-top: 32px;
 
         @include media-breakpoint-up(lg) {
-            margin-top: 24px;
+            margin-top: 40px;
         }
     }
 
