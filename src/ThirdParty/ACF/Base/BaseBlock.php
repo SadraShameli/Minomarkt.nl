@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Base;
 
 use App\Core\Gutenberg;
+use App\Core\Cache\Cache;
+use App\Core\Cache\CacheGroup;
+use App\Core\ThemeRevision;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use StoutLogic\AcfBuilder\FieldsBuilder;
 use Timber\Timber;
@@ -40,9 +43,23 @@ abstract class BaseBlock
     {
         usort(static::$instances, static fn (BaseBlock $a, BaseBlock $b): int => strcmp($a::$blockTitle, $b::$blockTitle));
 
+        $revision = ThemeRevision::current();
+        $cache = Cache::for(CacheGroup::BlockFields, DAY_IN_SECONDS, false);
+        $key = hash('sha256', (string) $revision . get_locale() . acf_get_setting('version'));
+        $groups = $revision !== null ? $cache->get($key) : null;
+        $built = [];
         foreach (static::$instances as $instance) {
             $instance->registerBlock();
-            $instance->registerFieldGroup();
+            $name = $instance::blockTypeName();
+            $group = $groups[$name] ?? null;
+            if (!is_array($group)) {
+                $group = $instance->buildFieldGroup();
+                $built[$name] = $group;
+            }
+            acf_add_local_field_group($group);
+        }
+        if ($revision !== null && $built !== []) {
+            $cache->set($key, $built + (is_array($groups) ? $groups : []));
         }
     }
 
@@ -131,7 +148,8 @@ abstract class BaseBlock
         ]);
     }
 
-    private function registerFieldGroup(): void
+    /** @return array<string, mixed> */
+    private function buildFieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Block: ' . static::$blockTitle);
 
@@ -146,7 +164,7 @@ abstract class BaseBlock
 
         $this->fields->setLocation('block', '==', static::blockTypeName());
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 
     private function addFieldsContentDefault(): void

@@ -23,6 +23,7 @@ export const Ga4Event = {
     ViewCart: 'view_cart',
     ViewItem: 'view_item',
     ViewItemList: 'view_item_list',
+    WebVital: 'web_vital',
 } as const;
 
 export type Ga4EventName = (typeof Ga4Event)[keyof typeof Ga4Event];
@@ -82,7 +83,7 @@ export function pushEcommerce(
 
 export function pushEvent(
     event: Ga4EventName,
-    parameters: Record<string, string>,
+    parameters: Record<string, string | number>,
 ): void {
     dataLayer().push({ event, ...parameters });
 }

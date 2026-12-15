@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
-use App\Core\Cache\EdgeCacheTag;
+use App\ThirdParty\ACF\Blocks\MenuBook\MenuFragment;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPayload;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookCategoryFetcher;
@@ -32,14 +32,12 @@ final class BlockMenuBoard extends BaseBlock
         string $content = '',
         bool $is_preview = true,
     ): void {
-        if (!$is_preview) {
-            EdgeCacheTag::MenuBook->tag();
-        }
+        echo MenuFragment::Board->render($is_preview, $fields, static function () use ($context): string {
+            $catalog = (new MenuBookCategoryFetcher())->getAllSections();
+            $context['payload'] = (string) wp_json_encode(MenuBoardPayload::build($catalog, MenuDesigns::published()), JSON_HEX_TAG);
 
-        $catalog = (new MenuBookCategoryFetcher())->getAllSections();
-        $context['payload'] = (string) wp_json_encode(MenuBoardPayload::build($catalog, MenuDesigns::published()), JSON_HEX_TAG);
-
-        Timber::render('blocks/menu-board.twig', $context);
+            return (string) Timber::compile('blocks/menu-board.twig', $context);
+        });
     }
 
     protected function addFieldsContent(): void

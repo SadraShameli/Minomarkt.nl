@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Product\Product;
+use App\Core\Cache\EdgeCacheTag;
 
 /**
  * @phpstan-import-type ProductCard from ProductCardContext
@@ -19,6 +20,7 @@ final class ProductSelection
      */
     public static function build(array $values): array
     {
+        EdgeCacheTag::ProductCatalogue->tag();
         $ids = [];
         foreach ($values as $value) {
             if ((is_int($value) || (is_string($value) && ctype_digit($value))) && (int) $value > 0) {

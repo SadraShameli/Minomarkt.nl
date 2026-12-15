@@ -18,7 +18,7 @@
                 <div {{ cs('row', 'row-gap-4', 'align-items-lg-center') }}>
                     <div {{ cs('col-12', 'col-md-6') }}>
                         <div class="mino-bundle-single__media">
-                            <img class="mino-bundle-single__image" src="{{ (photo ? photo.src('large') : fn('wc_placeholder_img_src', 'woocommerce_single'))|esc_url }}" alt="{{ ((photo ? photo.alt : '') ?: bundle.title)|e('html_attr') }}"/>
+                            <img class="mino-bundle-single__image" src="{{ (photo ? photo.src('large') : fn('wc_placeholder_img_src', 'woocommerce_single'))|esc_url }}" {% if photo %}width="{{ photo.width }}" height="{{ photo.height }}" {% if photo.srcset %}srcset="{{ photo.srcset|e('html_attr') }}" sizes="(min-width: 1400px) 656px, (min-width: 768px) 50vw, calc(100vw - 32px)"{% endif %}{% endif %} fetchpriority="high" alt="{{ ((photo ? photo.alt : '') ?: bundle.title)|e('html_attr') }}"/>
                             {% if bundle.badge %}
                                 <span class="mino-bundle-single__badge">{{ bundle.badge }}</span>
                             {% endif %}

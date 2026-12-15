@@ -36,6 +36,7 @@ final class Localize implements Bootable
                 'wcStore' => wp_create_nonce('wc_store_api'),
             ],
             'locale' => str_replace('_', '-', get_locale()),
+            'pageType' => StorefrontPage::current()->value,
             'currency' => $this->currency(),
             'isShoppingEnabled' => $this->isShoppingEnabled(),
             'cart' => $this->cart(),

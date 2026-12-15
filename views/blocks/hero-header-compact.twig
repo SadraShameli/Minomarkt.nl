@@ -25,15 +25,19 @@
                         {% if fields.image_mobile %}
                             {% set imageMobileObj = get_image(fields.image_mobile) %}
                             {% if imageMobileObj %}
-                                <source media="(max-width:767px)" srcset="{{ imageMobileObj.srcset }}">
+                                <source media="(max-width:767px)" srcset="{{ (imageMobileObj.srcset ?: imageMobileObj.src)|e('html_attr') }}" sizes="calc(100vw - 32px)">
                             {% endif %}
+                        {% elseif mobileCrop %}
+                            <source media="(max-width:767px)" srcset="{{ mobileCrop|e('html_attr') }}" sizes="calc(100vw - 32px)">
                         {% endif %}
 
                         <img class="mino-hero-header-compact__image no-lazy"
                              loading="eager"
                              fetchpriority="high"
                              decoding="async"
-                             src="{{ imageDesktopObj.src }}"
+                             src="{{ imageDesktopObj.src|esc_url }}"
+                             {% if imageDesktopObj.srcset %}srcset="{{ imageDesktopObj.srcset|e('html_attr') }}" sizes="100vw"{% endif %}
+                             width="{{ imageDesktopObj.width }}" height="{{ imageDesktopObj.height }}"
                              alt="{{ imageDesktopObj.alt ?: imageDesktopObj.title }}"
                              title="{{ imageDesktopObj.title }}"
                              {{ get_image_focal(fields.image_desktop) }}

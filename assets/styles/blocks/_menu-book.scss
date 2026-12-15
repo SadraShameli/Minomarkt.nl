@@ -203,6 +203,15 @@
         }
     }
 
+    &__section-list:not(:has(:target)) &__section--deferred {
+        contain-intrinsic-block-size: auto 80rem;
+        content-visibility: auto;
+
+        @include media-breakpoint-up(lg) {
+            contain-intrinsic-block-size: auto 44rem;
+        }
+    }
+
     &__section-header {
         align-items: center;
         display: flex;

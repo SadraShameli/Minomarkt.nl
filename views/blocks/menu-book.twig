@@ -34,7 +34,7 @@
                     {% for section in sections %}
                         {% set subsectionsWithProducts = section.subsections|filter(s => s.products|length > 0) %}
                         {% if subsectionsWithProducts|length > 0 %}
-                            <div class="mino-menu-book__section" id="{{ section.anchor }}">
+                            <div {{ cs('mino-menu-book__section', loop.index > 2 ? 'mino-menu-book__section--deferred') }} id="{{ section.anchor }}">
                                 {% if section.has_children %}
                                     <div class="mino-menu-book__section-header">
                                         <h2 class="mino-menu-book__section-title">

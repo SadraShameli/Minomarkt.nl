@@ -18,7 +18,7 @@
     {% if imageObj %}
         <div class="mino-split-content__image-container">
             <picture class="mino-split-content__image-wrapper">
-                <img class="mino-split-content__image" src="{{ imageObj.src }}" alt="{{ imageObj.alt }}" loading="lazy"/>
+                <img class="mino-split-content__image" src="{{ imageObj.src('large')|esc_url }}" {% if imageObj.srcset %}srcset="{{ imageObj.srcset|e('html_attr') }}" sizes="auto, (min-width: 992px) 50vw, 100vw"{% endif %} width="{{ imageObj.width }}" height="{{ imageObj.height }}" alt="{{ imageObj.alt|e('html_attr') }}" loading="lazy" decoding="async"/>
             </picture>
         </div>
     {% endif %}

@@ -14,6 +14,8 @@ enum CacheGroup: string
     case Bundle = 'mino_bundle_cache';
     case OptionGroups = 'mino_option_groups';
     case MenuSections = 'mino_menu_sections';
+    case MenuHtml = 'mino_menu_html';
+    case BlockFields = 'mino_block_fields';
     case AdminConfirm = 'mino_admin_confirm';
     case ChatUpdateDedup = 'mino_chat_update';
     case ChatBotIdentity = 'mino_chat_bot_identity';

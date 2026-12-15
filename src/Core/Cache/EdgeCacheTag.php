@@ -9,6 +9,8 @@ enum EdgeCacheTag: string
     case MenuBook = 'mino_menu_book';
     case Bundles = 'mino_bundles';
     case ProductCatalogue = 'mino_product_catalogue';
+    case MenuNavigation = 'mino_menu_navigation';
+    case BundleNavigation = 'mino_bundle_navigation';
 
     case BuyForms = 'mino_buy_forms';
 
@@ -34,6 +36,8 @@ enum EdgeCacheTag: string
     {
         self::MenuBook->purge();
         self::BuyForms->purge();
+        self::ProductCatalogue->purge();
+        self::Bundles->purge();
     }
 
     public function tag(): void
@@ -43,6 +47,10 @@ enum EdgeCacheTag: string
 
     public function purge(): void
     {
+        if ($this === self::MenuBook) {
+            Cache::flushGroup(CacheGroup::MenuHtml);
+        }
+
         do_action('litespeed_purge', $this->value);
     }
 }

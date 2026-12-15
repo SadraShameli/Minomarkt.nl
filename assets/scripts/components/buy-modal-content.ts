@@ -28,6 +28,16 @@ export class BuyModalContent {
         defaultTtlMs: FORM_TTL_MS,
     });
     private prefetching = false;
+    private restoringFocus = false;
+
+    restoreFocus(element: HTMLElement): void {
+        this.restoringFocus = true;
+        try {
+            element.focus({ preventScroll: true });
+        } finally {
+            this.restoringFocus = false;
+        }
+    }
 
     private constructor(
         private readonly action: ModalRead,
@@ -133,7 +143,7 @@ export class BuyModalContent {
                 : null;
         const prepare = (event: Event): void => {
             const trigger = triggerFor(event);
-            if (trigger) void prefetch(trigger);
+            if (trigger && !this.restoringFocus) void prefetch(trigger);
         };
         let timer: number | undefined;
         document.addEventListener('pointerover', (event) => {

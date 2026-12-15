@@ -1,13 +1,10 @@
-import './account-auth';
-import './checkout-address-selector';
+import './web-vitals';
+import './newsletter-scripts';
 import './checkout-events-bridge';
 import './checkout-summary-details';
 import './confirm-submit';
 import './consent-banner';
 import './coupon-form';
-import './facet-filter';
-import './facet-focus';
-import './facet-pagination';
 import './form-analytics';
 import './gravity-forms-datepicker';
 import './header-search';
@@ -30,3 +27,13 @@ import './search-field';
 import './search-suggestions';
 import './slot-picker';
 import './toast';
+
+if (document.querySelector('[data-mino-facet-overview]')) {
+    void import('./catalogue');
+}
+if (document.querySelector('[data-mino-pwd-confirm]')) {
+    void import('./account-auth');
+}
+if (document.querySelector('[data-mino-checkout-addr]')) {
+    void import('./checkout-address-selector');
+}

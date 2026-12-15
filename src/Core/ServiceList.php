@@ -20,6 +20,8 @@ use App\Customer\Privacy\CustomerPrivacy;
 use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Analytics\AnalyticsFlash;
+use App\ThirdParty\Analytics\BrowserTags;
+use App\ThirdParty\GravityForms\NewsletterScripts;
 use App\ThirdParty\Analytics\Ga4OrderReporter;
 use App\ThirdParty\Analytics\OrderAnalyticsCapture;
 use App\ThirdParty\Algolia\AlgoliaConversions;
@@ -175,6 +177,8 @@ final class ServiceList
             OrderAnalyticsCapture::class,
             Ga4OrderReporter::class,
             AnalyticsFlash::class,
+            BrowserTags::class,
+            NewsletterScripts::class,
             PaymentFailureFallback::class,
             OrderPayGuard::class,
             CancellationRefund::class,

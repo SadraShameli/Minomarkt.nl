@@ -7,6 +7,7 @@ namespace App\Core;
 final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
+    private const string APP_STYLES = 'assets/styles/app.scss';
 
     public function __construct(private readonly Vite $vite)
     {
@@ -23,6 +24,8 @@ final class Enqueues implements Bootable
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminStylesAndScripts']);
         add_action('login_enqueue_scripts', [$this, 'enqueueWordPressStyles']);
         add_filter('script_loader_tag', [$this, 'moduleScriptTag'], 10, 2);
+        add_action('wp_head', [$this, 'preloadFonts'], 2);
+        add_action('wp_enqueue_scripts', [$this, 'limitWooAssets'], 100);
     }
 
     /**
@@ -34,11 +37,55 @@ final class Enqueues implements Bootable
             return;
         }
 
-        $filename = $this->vite->asset('assets/styles/app.scss');
+        $filename = $this->vite->asset(self::APP_STYLES);
         wp_enqueue_style('mino-styles', $filename, [], null);
+        foreach ([StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account] as $page) {
+            if (is_admin() || $page->isPresent()) {
+                wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
+            }
+        }
 
         $filename = $this->vite->asset('assets/scripts/app.ts');
         wp_enqueue_script(self::APP_SCRIPT_HANDLE, $filename, [], null, true);
+    }
+
+    public function preloadFonts(): void
+    {
+        foreach ($this->vite->preloads(self::APP_STYLES) as $preload) {
+            if ($preload->as === 'font') {
+                echo $preload->tag(), "\n";
+            }
+        }
+    }
+
+    public function limitWooAssets(): void
+    {
+        if (!WooContext::isAvailable() || is_admin() || is_customize_preview()
+            || StorefrontPage::Account->isPresent() || has_block('woocommerce/product-collection')) {
+            return;
+        }
+        if (StorefrontPage::Cart->isPresent() || StorefrontPage::Checkout->isPresent()) {
+            if (!is_wc_endpoint_url() && 'no' === get_option('woocommerce_enable_signup_and_login_from_checkout')) {
+                wp_dequeue_script('wc-password-strength-meter');
+            }
+
+            return;
+        }
+        if (is_product()) {
+            return;
+        }
+        $post = get_post();
+        if ($post !== null && (str_contains($post->post_content, '[woocommerce')
+            || str_contains($post->post_content, '[product') || str_contains($post->post_content, '[add_to_cart')
+            || str_contains($post->post_content, 'wp:woocommerce/'))) {
+            return;
+        }
+
+        wp_dequeue_script('wc-add-to-cart');
+        wp_dequeue_script('woocommerce');
+        foreach (['woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen'] as $handle) {
+            wp_dequeue_style($handle);
+        }
     }
 
     public function moduleScriptTag(string $tag, string $handle): string

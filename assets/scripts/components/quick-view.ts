@@ -137,7 +137,7 @@ export class QuickView {
         ) {
             return false;
         }
-        element.focus({ preventScroll: true });
+        BuyModalContent.product.restoreFocus(element);
         return document.activeElement === element;
     }
 

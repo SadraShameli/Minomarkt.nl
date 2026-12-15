@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
-use App\Core\Cache\EdgeCacheTag;
+use App\ThirdParty\ACF\Blocks\MenuBook\MenuFragment;
 use App\Core\Config\OptionsRepository;
 use App\Product\ProductLabel;
 use App\Schema\MenuSchema;
 use App\Schema\RestaurantSchema;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookCategoryFetcher;
+use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookProductFormatter;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use Timber\Timber;
 
@@ -32,7 +33,7 @@ final class BlockMenuBook extends BaseBlock
     {
         parent::__construct();
 
-        $this->fetcher = new MenuBookCategoryFetcher();
+        $this->fetcher = new MenuBookCategoryFetcher(new MenuBookProductFormatter(storefront: true));
     }
 
     protected function renderCallback(
@@ -42,10 +43,15 @@ final class BlockMenuBook extends BaseBlock
         string $content = '',
         bool $is_preview = true,
     ): void {
-        if (!$is_preview) {
-            EdgeCacheTag::MenuBook->tag();
-        }
+        echo MenuFragment::Book->render($is_preview, $fields, fn (): string => $this->renderMenu($context, $fields, $is_preview));
+    }
 
+    /**
+     * @param array<string, mixed> $context
+     * @param array<string, mixed> $fields
+     */
+    private function renderMenu(array $context, array $fields, bool $is_preview): string
+    {
         $sections = $this->fetcher->sectionsFor($fields);
 
         $context['sections'] = $sections;
@@ -69,7 +75,7 @@ final class BlockMenuBook extends BaseBlock
             ],
         ] : null;
 
-        Timber::render('blocks/menu-book.twig', $context);
+        return (string) Timber::compile('blocks/menu-book.twig', $context);
     }
 
     protected function addFieldsContent(): void

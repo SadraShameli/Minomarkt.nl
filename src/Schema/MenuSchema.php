@@ -182,7 +182,10 @@ final class MenuSchema
     private function buildItem(array $productData): ?array
     {
         $productId = (int) $productData['id'];
-        $product = Product::find($productId);
+        $product = $productData['catalog_product'] ?? null;
+        if (!$product instanceof Product) {
+            $product = Product::find($productId);
+        }
         if ($product === null) {
             return null;
         }
@@ -193,7 +196,7 @@ final class MenuSchema
         $item = [
             '@type' => 'MenuItem',
             'name' => html_entity_decode($product->name(), ENT_QUOTES | ENT_HTML5),
-            'url' => (string) get_permalink($productId),
+            'url' => $productData['url'] ?? (string) get_permalink($productId),
             'offers' => [
                 '@type' => 'Offer',
                 'price' => SchemaPrice::format($price),

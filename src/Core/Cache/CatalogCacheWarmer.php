@@ -6,95 +6,141 @@ namespace App\Core\Cache;
 
 use App\Core\Bootable;
 use App\Core\EnvironmentType;
-use App\ServiceArea\ShopFacts;
-use App\ThirdParty\Bundle\Bundle;
-use App\ThirdParty\Bundle\BundleHub;
 
 final class CatalogCacheWarmer implements Bootable
 {
     private const HOOK = 'mino_warm_catalog_cache';
+    private const string PRIORITY_HOOK = 'mino_warm_priority_cache';
+    private const string SNAPSHOT = 'mino_warm_snapshot';
+    private const string DEPLOYING = 'mino_warm_deploying';
+    private const string RESTART = 'mino_warm_restart';
     private const GROUP = 'mino_catalog_cache';
-    private const DELAY_MINUTES = 10;
-    private const PRODUCT_LIMIT = 5;
-    private const BUNDLE_LIMIT = 2;
+    private const DELAY_SECONDS = 60;
     private const REQUEST_TIMEOUT_SECONDS = 4;
-    private const NAV_PAGE_OBJECT = 'page';
-    private const BATCH_BUDGET_SECONDS = 20;
+    private const BATCH_BUDGET_SECONDS = 15;
+    private const BATCH_LIMIT = 16;
     private const DEPLOY_BUDGET_SECONDS = 480;
-    private const DEPLOY_GAP_MICROSECONDS = 250_000;
+    private const GAP_MICROSECONDS = 250_000;
 
     private bool $scheduled = false;
 
     public function boot(): void
     {
-        add_action(self::HOOK, function (): void {
-            $this->warm();
+        add_action(self::HOOK, function (int $offset = 0): void {
+            $this->warm($offset);
         });
+        add_action(self::PRIORITY_HOOK, [$this, 'warmPriority']);
         add_action('litespeed_purge', $this->afterPurge(...), PHP_INT_MAX);
+        add_action('litespeed_purged_all_lscache', [$this, 'scheduleFull'], PHP_INT_MAX, 0);
+        add_action('litespeed_purged_post', [$this, 'afterPostPurge']);
     }
 
     public function afterPurge(mixed $tag): void
     {
-        if ($this->scheduled || EnvironmentType::current() !== EnvironmentType::Production || !in_array($tag, [
-            EdgeCacheTag::BuyForms->value,
-            EdgeCacheTag::Bundles->value,
-            EdgeCacheTag::MenuBook->value,
-        ], true) || !did_action('action_scheduler_init')) {
+        if (is_string($tag) && EdgeCacheTag::tryFrom($tag) !== null) {
+            $this->schedule();
+        }
+    }
+
+    public function afterPostPurge(int $id): void
+    {
+        $type = get_post_type($id);
+        if (is_string($type) && is_post_type_viewable($type)) {
+            $this->schedule();
+        }
+    }
+
+    public function schedule(): void
+    {
+        if ($this->scheduled || EnvironmentType::current() !== EnvironmentType::Production || !did_action('action_scheduler_init')) {
             return;
         }
 
         $this->scheduled = true;
-        $pending = as_get_scheduled_actions([
-            'hook' => self::HOOK,
-            'group' => self::GROUP,
-            'status' => \ActionScheduler_Store::STATUS_PENDING,
-            'per_page' => 1,
-        ], 'ids');
-        if ($pending === []) {
-            as_schedule_single_action(time() + self::DELAY_MINUTES * MINUTE_IN_SECONDS, self::HOOK, [], self::GROUP);
+        if (as_has_scheduled_action(self::HOOK, null, self::GROUP) || get_transient(self::DEPLOYING) || get_transient(self::PRIORITY_HOOK)) {
+            return;
+        }
+        $id = as_schedule_single_action(time() + self::DELAY_SECONDS, self::PRIORITY_HOOK, [], self::GROUP, true);
+        if (!$id && !as_has_scheduled_action(self::PRIORITY_HOOK, null, self::GROUP)) {
+            error_log('[Mino catalog preload] Could not schedule priority pages.');
         }
     }
 
-    public function warm(): int
+    public function warmPriority(): void
     {
-        return $this->warmUrls([
-            ...$this->landingUrls(),
-            ...$this->productUrls(self::PRODUCT_LIMIT),
-            ...$this->bundleUrls(self::BUNDLE_LIMIT),
-        ], self::BATCH_BUDGET_SECONDS);
+        if (!as_has_scheduled_action(self::HOOK, null, self::GROUP)) {
+            set_transient(self::PRIORITY_HOOK, 1, 10 * MINUTE_IN_SECONDS);
+            $urls = StorefrontUrls::priorityPages();
+            $this->warmUrls($urls, 0, self::BATCH_BUDGET_SECONDS, count($urls), false);
+        }
+    }
+
+    public function scheduleFull(): void
+    {
+        if (EnvironmentType::current() !== EnvironmentType::Production || !did_action('action_scheduler_init')) {
+            return;
+        }
+
+        if (get_transient(self::DEPLOYING) || as_has_scheduled_action(self::HOOK, null, self::GROUP)) {
+            set_transient(self::RESTART, 1, HOUR_IN_SECONDS);
+
+            return;
+        }
+        delete_transient(self::RESTART);
+        $this->queue(0, self::DELAY_SECONDS);
+    }
+
+    public function warm(int $offset = 0): int
+    {
+        $snapshot = $offset > 0 ? get_transient(self::SNAPSHOT) : false;
+        $urls = is_array($snapshot) ? StorefrontUrls::localUrls(array_values(array_filter($snapshot, 'is_string'))) : [];
+        if ($urls === [] || $urls !== $snapshot || get_transient(self::RESTART)) {
+            delete_transient(self::RESTART);
+            $urls = StorefrontUrls::publicPages();
+            $offset = 0;
+        }
+
+        return $this->warmUrls($urls, $offset, self::BATCH_BUDGET_SECONDS, self::BATCH_LIMIT);
     }
 
     public function warmStorefront(): int
     {
-        return $this->warmUrls([
-            home_url('/'),
-            ...$this->landingUrls(),
-            ...$this->navigationPageUrls(),
-            ...$this->productUrls(),
-            ...$this->bundleUrls(),
-        ], self::DEPLOY_BUDGET_SECONDS, self::DEPLOY_GAP_MICROSECONDS);
+        set_transient(self::DEPLOYING, 1, self::DEPLOY_BUDGET_SECONDS + self::DELAY_SECONDS);
+        as_unschedule_all_actions('', [], self::GROUP);
+        delete_transient(self::RESTART);
+        delete_transient(self::SNAPSHOT);
+        try {
+            $urls = StorefrontUrls::publicPages();
+
+            return $this->warmUrls($urls, 0, self::DEPLOY_BUDGET_SECONDS, count($urls));
+        } finally {
+            delete_transient(self::DEPLOYING);
+        }
+    }
+
+    private function queue(int $offset, int $delay): void
+    {
+        $args = $offset === 0 ? [] : [$offset];
+        $id = as_schedule_single_action(time() + $delay, self::HOOK, $args, self::GROUP, true);
+        if (!$id && !as_has_scheduled_action(self::HOOK, $args, self::GROUP)) {
+            error_log(sprintf('[Mino catalog preload] Could not schedule batch at offset %d.', $offset));
+        }
     }
 
     /** @param list<string> $urls */
-    private function warmUrls(array $urls, int $budgetSeconds, int $gapMicroseconds = 0): int
+    private function warmUrls(array $urls, int $offset, int $budgetSeconds, int $limit, bool $full = true): int
     {
         $deadline = microtime(true) + $budgetSeconds;
         $warmed = 0;
-        $attempted = 0;
-        $homeHost = wp_parse_url(home_url('/'), PHP_URL_HOST);
-        foreach (array_unique(array_filter($urls)) as $url) {
-            if (microtime(true) >= $deadline) {
-                error_log(sprintf('[Mino catalog preload] Stopped after %d requests at the time limit.', $attempted));
-                break;
+        $end = min(count($urls), $offset + $limit);
+        for ($index = $offset; $index < $end; ++$index) {
+            if ($index > $offset) {
+                if (microtime(true) + self::REQUEST_TIMEOUT_SECONDS >= $deadline) {
+                    break;
+                }
+                usleep(self::GAP_MICROSECONDS);
             }
-            if (!is_string($homeHost) || wp_parse_url($url, PHP_URL_HOST) !== $homeHost || wp_parse_url($url, PHP_URL_QUERY) !== null) {
-                continue;
-            }
-
-            if ($attempted > 0 && $gapMicroseconds > 0) {
-                usleep($gapMicroseconds);
-            }
-            ++$attempted;
+            $url = $urls[$index];
             $response = wp_safe_remote_get($url, [
                 'redirection' => 0,
                 'timeout' => self::REQUEST_TIMEOUT_SECONDS,
@@ -109,79 +155,18 @@ final class CatalogCacheWarmer implements Bootable
             ++$warmed;
         }
 
+        if ($full && $index < count($urls)) {
+            if ($offset === 0) {
+                set_transient(self::SNAPSHOT, $urls, HOUR_IN_SECONDS);
+            }
+            $this->queue($index, 1);
+        } elseif ($full) {
+            delete_transient(self::SNAPSHOT);
+            if (get_transient(self::RESTART)) {
+                $this->queue(0, self::DELAY_SECONDS);
+            }
+        }
+
         return $warmed;
-    }
-
-    /** @return list<string> */
-    private function landingUrls(): array
-    {
-        return [ShopFacts::menuUrl(), ShopFacts::shopUrl(), BundleHub::url()];
-    }
-
-    /** @return list<string> */
-    private function productUrls(?int $limit = null): array
-    {
-        $query = [
-            'status' => 'publish',
-            'visibility' => 'catalog',
-            'orderby' => 'ID',
-            'order' => 'ASC',
-            'limit' => $limit ?? -1,
-            'return' => 'ids',
-        ];
-        if ($limit !== null) {
-            $query['stock_status'] = 'instock';
-            $query['orderby'] = 'meta_value_num';
-            $query['meta_key'] = 'total_sales';
-            $query['order'] = 'DESC';
-        }
-        $products = wc_get_products($query);
-
-        return is_array($products) ? $this->publicPermalinks(array_values(array_filter($products, 'is_int'))) : [];
-    }
-
-    /** @return list<string> */
-    private function bundleUrls(?int $limit = null): array
-    {
-        $bundles = Bundle::published();
-        $selected = $limit === null ? $bundles : array_slice($bundles, 0, $limit);
-
-        return $this->publicPermalinks(array_map(static fn (Bundle $bundle): int => $bundle->id, $selected));
-    }
-
-    /** @return list<string> */
-    private function navigationPageUrls(): array
-    {
-        $private = [wc_get_page_id('cart'), wc_get_page_id('checkout'), wc_get_page_id('myaccount')];
-        $pages = [];
-        foreach (array_unique(get_nav_menu_locations()) as $menuId) {
-            foreach (wp_get_nav_menu_items($menuId) ?: [] as $item) {
-                if ($item->object !== self::NAV_PAGE_OBJECT) {
-                    continue;
-                }
-                $id = (int) $item->object_id;
-                if (array_intersect($private, [$id, ...get_post_ancestors($id)]) === []) {
-                    $pages[] = $id;
-                }
-            }
-        }
-
-        return $this->publicPermalinks(array_values(array_unique($pages)));
-    }
-
-    /**
-     * @param list<int> $ids
-     * @return list<string>
-     */
-    private function publicPermalinks(array $ids): array
-    {
-        $urls = [];
-        foreach ($ids as $id) {
-            if (get_post_status($id) === 'publish' && get_post_field('post_password', $id) === '') {
-                $urls[] = (string) get_permalink($id);
-            }
-        }
-
-        return $urls;
     }
 }
