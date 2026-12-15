@@ -62,6 +62,7 @@ final class CatalogCacheWarmer implements Bootable
 
     public function warmStorefront(): int
     {
+        as_unschedule_all_actions(self::HOOK, [], self::GROUP);
         $urls = StorefrontUrls::publicPages();
 
         return $this->warmUrls($urls, 0, self::DEPLOY_BUDGET_SECONDS, count($urls));

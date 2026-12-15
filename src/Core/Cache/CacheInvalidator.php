@@ -38,12 +38,17 @@ final class CacheInvalidator implements Bootable
         foreach (['added_post_meta', 'updated_post_meta', 'deleted_post_meta'] as $hook) {
             add_action($hook, [$this, 'onCardMetaChanged'], 20, 3);
         }
+        foreach (['added_term_meta', 'updated_term_meta', 'deleted_term_meta'] as $hook) {
+            add_action($hook, [$this, 'onCategoryMetaChanged'], 20, 3);
+        }
         add_action('edited_term', [$this, 'onTermChanged'], 20, 3);
         add_action('delete_term', [$this, 'onTermChanged'], 20, 3);
         add_action('acf/save_post', [$this, 'afterFieldsSaved'], 30);
         add_action('woocommerce_scheduled_sales', [$this, 'onMenuSectionsChanged'], 30, 0);
         add_action('edit_attachment', [$this, 'onMenuSectionsChanged'], 20, 0);
-        add_action('updated_option', [$this, 'onOptionChanged'], 20, 1);
+        foreach (['added_option', 'updated_option', 'deleted_option'] as $hook) {
+            add_action($hook, [$this, 'onOptionChanged'], 20, 1);
+        }
     }
 
     /** @param list<string> $properties */
@@ -80,9 +85,24 @@ final class CacheInvalidator implements Bootable
     /** @param int|list<int> $metaIds */
     public function onCardMetaChanged(int|array $metaIds, int $postId, string $key): void
     {
-        if (in_array($key, ['_thumbnail_id', Product::FIELD_PREORDER_PICKUP_DATE], true) && get_post_type($postId) === 'product') {
-            $this->invalidateMenuNavigation();
-            EdgeCacheTag::purgeProductOptions();
+        $navigation = in_array($key, ['_thumbnail_id', Product::FIELD_PREORDER_PICKUP_DATE], true);
+        if (!$navigation && !str_starts_with($key, Product::FIELD_OPTION_GROUP_BINDINGS)
+            && !in_array($key, ['_price', '_regular_price', '_sale_price', '_stock_status', '_tax_class', '_tax_status', Product::FIELD_DEPOSIT_CLASS, Product::FIELD_PREORDER_ORDER_UNTIL], true)) {
+            return;
+        }
+        if (get_post_type($postId) === 'product') {
+            if ($navigation) {
+                $this->invalidateMenuNavigation();
+            }
+            $this->onProductSaved($postId);
+        }
+    }
+
+    /** @param int|list<int> $metaIds */
+    public function onCategoryMetaChanged(int|array $metaIds, int $termId, string $key): void
+    {
+        if (in_array($key, ['order', 'thumbnail_id', 'is_tall'], true) && get_term($termId, ProductTaxonomy::Category->value) instanceof \WP_Term) {
+            $this->onMenuSectionsChanged();
         }
     }
 

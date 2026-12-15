@@ -14,13 +14,41 @@ final class BrowserTags implements Bootable
     {
         add_filter('googlesitekit_sign-in-with-google_tag_blocked', [$this, 'skipSignIn']);
         add_filter('cmplz_known_script_tags', [$this, 'deferDashboardAnalytics']);
-        if (defined('GTM4WP_VERSION')) {
+        add_filter('cmplz_script_filter', [$this, 'filterTagManager']);
+        if (EnvironmentType::current() !== EnvironmentType::Production || $this->containerIds() !== []) {
             add_filter('googlesitekit_analytics-4_tag_blocked', '__return_true');
             add_filter('gtm4wp_consent_mode_default_enabled', '__return_true');
             if (EnvironmentType::current() !== EnvironmentType::Production) {
                 add_filter('gtm4wp_output_container', '__return_false');
             }
         }
+    }
+
+    public function filterTagManager(string $script): string
+    {
+        if (!doing_action('cmplz_tagmanager_script') || !function_exists('cmplz_get_option')
+            || cmplz_get_option('compile_statistics') !== 'google-tag-manager') {
+            return $script;
+        }
+
+        $id = cmplz_get_option('gtm_code');
+        if (EnvironmentType::current() !== EnvironmentType::Production || in_array($id, $this->containerIds(), true)) {
+            return '';
+        }
+
+        return $script;
+    }
+
+    /** @return list<string> */
+    private function containerIds(): array
+    {
+        $options = $GLOBALS['gtm4wp_options'] ?? [];
+        if (!defined('GTM4WP_OPTION_GTM_CONTAINERS') || !defined('GTM4WP_OPTION_GTM_PLACEMENT')
+            || !defined('GTM4WP_PLACEMENT_OFF') || (int) ($options[GTM4WP_OPTION_GTM_PLACEMENT] ?? 0) === GTM4WP_PLACEMENT_OFF) {
+            return [];
+        }
+
+        return array_values(array_filter(array_column($options[GTM4WP_OPTION_GTM_CONTAINERS] ?? [], 'id'), 'is_string'));
     }
 
     /**

@@ -33,6 +33,8 @@ function syncConsent(): void {
 document.addEventListener('cmplz_cookie_warning_loaded', syncConsent);
 document.addEventListener('cmplz_status_change', syncConsent);
 document.addEventListener('cmplz_enable_category', syncConsent);
+document.addEventListener('cmplz_fire_categories', syncConsent);
+document.addEventListener('cmplz_revoke', syncConsent);
 syncConsent();
 
 export {};
