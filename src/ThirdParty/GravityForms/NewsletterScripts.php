@@ -15,6 +15,7 @@ final class NewsletterScripts implements Bootable
     public function boot(): void
     {
         add_action('gform_enqueue_scripts', [$this, 'trackForm']);
+        add_filter('gform_get_form_filter', [$this, 'markNewsletter'], 10, 2);
         add_filter('script_loader_tag', [$this, 'defer'], 100, 2);
     }
 
@@ -27,6 +28,21 @@ final class NewsletterScripts implements Bootable
         } else {
             $this->otherForm = true;
         }
+    }
+
+    /** @param array<string, mixed> $form */
+    public function markNewsletter(string $markup, array $form): string
+    {
+        $id = (int) ($form['id'] ?? 0);
+        if ($id <= 0 || $id !== OptionsRepository::instance()->footer()->newsletterFormId()) {
+            return $markup;
+        }
+        $html = new \WP_HTML_Tag_Processor($markup);
+        if ($html->next_tag(['tag_name' => 'FORM'])) {
+            $html->set_attribute('data-mino-newsletter', '');
+        }
+
+        return $html->get_updated_html();
     }
 
     public function defer(string $tag, string $handle): string

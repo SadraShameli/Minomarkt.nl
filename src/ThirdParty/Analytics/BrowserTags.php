@@ -17,11 +17,55 @@ final class BrowserTags implements Bootable
         add_filter('cmplz_script_filter', [$this, 'filterTagManager']);
         if (EnvironmentType::current() !== EnvironmentType::Production || $this->containerIds() !== []) {
             add_filter('googlesitekit_analytics-4_tag_blocked', '__return_true');
-            add_filter('gtm4wp_consent_mode_default_enabled', '__return_true');
+            add_filter('gtm4wp_consent_mode_default_enabled', '__return_false');
+            add_filter('gtm4wp_header_top_inline_js', [$this, 'consentDefaults']);
             if (EnvironmentType::current() !== EnvironmentType::Production) {
                 add_filter('gtm4wp_output_container', '__return_false');
             }
         }
+    }
+
+    public function consentDefaults(string $script): string
+    {
+        return $script . <<<'JS'
+
+            (function () {
+                window.gtag = window.gtag || function () { window[gtm4wp_datalayer_name].push(arguments); };
+                var previous = '';
+                function sync(categories) {
+                    function flag(category) {
+                        var allowed = categories ? categories.includes(category) :
+                            document.cookie.split(';').some(function (cookie) {
+                                return cookie.trim() === 'cmplz_' + category + '=allow';
+                            });
+                        return allowed ? 'granted' : 'denied';
+                    }
+                    var analytics = flag('statistics');
+                    var ads = flag('marketing');
+                    var preferences = flag('preferences');
+                    var key = analytics + ads + preferences;
+                    if (key === previous) return;
+                    window.gtag('consent', previous ? 'update' : 'default', {
+                        analytics_storage: analytics,
+                        ad_storage: ads,
+                        ad_user_data: ads,
+                        ad_personalization: ads,
+                        personalization_storage: preferences,
+                        functionality_storage: 'granted',
+                        security_storage: 'granted'
+                    });
+                    previous = key;
+                }
+                sync();
+                document.addEventListener('cmplz_before_categories_consent', function (event) {
+                    sync(Object.values(event.detail.categories));
+                });
+                document.addEventListener('cmplz_status_change', function () {
+                    queueMicrotask(function () { sync(); });
+                });
+                document.addEventListener('cmplz_revoke', function () { sync(); });
+            })();
+            JS;
     }
 
     public function filterTagManager(string $script): string

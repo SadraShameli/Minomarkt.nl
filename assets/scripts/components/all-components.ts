@@ -1,4 +1,3 @@
-import './analytics-consent';
 import './web-vitals';
 import './newsletter-scripts';
 import './checkout-events-bridge';

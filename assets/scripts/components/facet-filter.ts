@@ -386,6 +386,7 @@ export class FacetFilter {
             characterData: true,
         });
 
+        updateBadges();
         document.addEventListener(FacetLoadedEvent, updateBadges);
         showGroup(null);
         updateControls();

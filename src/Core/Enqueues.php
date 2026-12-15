@@ -39,11 +39,9 @@ final class Enqueues implements Bootable
 
         $filename = $this->vite->asset(self::APP_STYLES);
         wp_enqueue_style('mino-styles', $filename, [], null);
-        if ($this->vite->hasAsset('assets/styles/catalogue.scss')) {
-            foreach ([StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account] as $page) {
-                if (is_admin() || $page->isPresent()) {
-                    wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
-                }
+        foreach ([StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account] as $page) {
+            if (is_admin() || $page->isPresent()) {
+                wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
             }
         }
 

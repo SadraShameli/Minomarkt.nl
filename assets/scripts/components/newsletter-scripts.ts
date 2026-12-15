@@ -1,7 +1,7 @@
 import { whenNearViewport } from '~/scripts/utils';
 
 const newsletter = document.querySelector<HTMLElement>(
-    '[data-mino-form-name="newsletter"]',
+    'form[data-mino-newsletter]',
 );
 
 function loadScripts(): void {
@@ -29,7 +29,9 @@ function loadScripts(): void {
     }
 }
 
-if (newsletter) {
+if (!newsletter) {
+    loadScripts();
+} else {
     whenNearViewport(newsletter, loadScripts);
     newsletter.addEventListener('focusin', loadScripts, { once: true });
     newsletter.addEventListener('pointerdown', loadScripts, { once: true });

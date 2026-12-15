@@ -15,8 +15,11 @@ use App\ThirdParty\Seo\UtilityPage;
 
 final class StorefrontUrls
 {
-    private const int FEATURED_PRODUCTS = 5;
-    private const int FEATURED_BUNDLES = 2;
+    /** @return list<string> */
+    public static function priorityPages(): array
+    {
+        return self::localUrls([home_url('/'), ShopFacts::menuUrl(), ShopFacts::shopUrl(), BundleHub::url()]);
+    }
 
     /** @return list<string> */
     public static function publicPages(): array
@@ -32,8 +35,6 @@ final class StorefrontUrls
         $urls = [
             ...$priority,
             BundleHub::url(),
-            ...array_intersect(self::products(self::FEATURED_PRODUCTS), $products),
-            ...array_slice($bundles, 0, self::FEATURED_BUNDLES),
             ...self::archiveUrls(ProductTaxonomy::Category),
             ...$bundles,
             ...$products,
@@ -47,6 +48,15 @@ final class StorefrontUrls
             }
         }
 
+        return self::localUrls($urls);
+    }
+
+    /**
+     * @param list<string> $urls
+     * @return list<string>
+     */
+    public static function localUrls(array $urls): array
+    {
         $origin = wp_parse_url(home_url('/'));
         $result = [];
         foreach (array_unique($urls) as $url) {
@@ -64,21 +74,16 @@ final class StorefrontUrls
     }
 
     /** @return list<string> */
-    private static function products(int $limit = -1): array
+    private static function products(): array
     {
         $query = [
             'status' => 'publish',
             'visibility' => 'catalog',
             'orderby' => 'ID',
             'order' => 'ASC',
-            'limit' => $limit,
+            'limit' => -1,
             'return' => 'ids',
         ];
-        if ($limit > 0) {
-            $query['stock_status'] = 'instock';
-            $query['orderby'] = 'popularity';
-            $query['order'] = 'DESC';
-        }
         $products = wc_get_products($query);
 
         return is_array($products) ? self::permalinks(array_values(array_filter($products, 'is_int'))) : [];

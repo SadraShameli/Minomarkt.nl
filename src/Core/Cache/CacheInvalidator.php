@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Cache;
 
 use App\Core\Bootable;
-use App\Core\Config\OptionsRepository;
+use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\Product\Product;
 use App\Product\ProductTaxonomy;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
@@ -61,7 +61,9 @@ final class CacheInvalidator implements Bootable
 
     public function onDeleted(int $postId, \WP_Post $post): void
     {
-        if ($post->post_type === PostTypeOptionGroup::$postTypeName) {
+        if ($post->post_type === 'page' && has_block(BlockMenuBook::blockTypeName(), $post)) {
+            $this->onMenuSectionsChanged();
+        } elseif ($post->post_type === PostTypeOptionGroup::$postTypeName) {
             $this->onOptionGroupSaved($postId);
         } elseif (in_array($post->post_type, ['product', 'product_variation', 'attachment', PostTypeMenuDesign::$postTypeName], true)) {
             $this->onMenuSectionsChanged();
@@ -77,6 +79,10 @@ final class CacheInvalidator implements Bootable
 
     public function onPostUpdated(int $id, \WP_Post $after, \WP_Post $before): void
     {
+        if ($before->post_type === 'page' && has_block(BlockMenuBook::blockTypeName(), $before)
+            && !has_block(BlockMenuBook::blockTypeName(), $after)) {
+            $this->onMenuSectionsChanged();
+        }
         if ($after->post_type === 'product' && $after->menu_order !== $before->menu_order) {
             $this->invalidateMenuNavigation();
         }
@@ -196,7 +202,7 @@ final class CacheInvalidator implements Bootable
 
         if (get_post_type($postId) === PostTypeMenuDesign::$postTypeName) {
             EdgeCacheTag::MenuBook->purge();
-        } elseif ($postId === OptionsRepository::instance()->restaurant()->menuPageId()) {
+        } elseif (has_block(BlockMenuBook::blockTypeName(), $postId)) {
             $this->onMenuSectionsChanged();
         }
     }

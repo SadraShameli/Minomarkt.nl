@@ -5,7 +5,7 @@ import { onCLS, onINP, onLCP, onTTFB } from 'web-vitals';
 import { Ga4Event, pushEvent } from '~/scripts/utils';
 
 const pending = new Map<string, MetricType>();
-const reported = new Set<string>();
+const reported = new Map<string, number>();
 
 function flush(): void {
     if (window.cmplz_has_consent?.('statistics') !== true) return;
@@ -13,19 +13,23 @@ function flush(): void {
     for (const metric of pending.values()) {
         pushEvent(Ga4Event.WebVital, {
             metric_name: metric.name,
+            metric_id: metric.id,
+            metric_delta: Number(
+                (metric.value - (reported.get(metric.id) ?? 0)).toFixed(4),
+            ),
             metric_value: Number(metric.value.toFixed(4)),
             metric_rating: metric.rating,
             navigation_type: metric.navigationType,
             page_type: window.MinoData.pageType,
             device_type: deviceType,
         });
-        reported.add(metric.id);
+        reported.set(metric.id, metric.value);
     }
     pending.clear();
 }
 
 function record(metric: MetricType): void {
-    if (reported.has(metric.id)) return;
+    if (reported.get(metric.id) === metric.value) return;
     pending.set(metric.name, metric);
     flush();
 }
