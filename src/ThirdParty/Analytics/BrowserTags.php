@@ -13,7 +13,7 @@ final class BrowserTags implements Bootable
     public function boot(): void
     {
         add_filter('googlesitekit_sign-in-with-google_tag_blocked', [$this, 'skipSignIn']);
-        add_filter('cmplz_known_script_tags', [$this, 'deferDashboardAnalytics']);
+        add_action('wp_footer', [$this, 'deferDashboardAnalytics'], 0);
         add_filter('cmplz_script_filter', [$this, 'filterTagManager']);
         if (EnvironmentType::current() !== EnvironmentType::Production || $this->containerIds() !== []) {
             add_filter('googlesitekit_analytics-4_tag_blocked', '__return_true');
@@ -32,6 +32,17 @@ final class BrowserTags implements Bootable
             (function () {
                 window.gtag = window.gtag || function () { window[gtm4wp_datalayer_name].push(arguments); };
                 var previous = '';
+                function clearStatistics() {
+                    if (window._paq) window._paq.push(['requireConsent']);
+                    if (typeof window.clarity === 'function') window.clarity('consentv2', {analytics_Storage: 'denied', ad_Storage: 'denied'});
+                    document.cookie.split(';').forEach(function (pair) {
+                        var name = pair.trim().split('=')[0];
+                        if (!/^(_ga(_[A-Z0-9]+)?|_clck|_clsk|_pk_(id|ses)\.[a-z0-9.]+)$/.test(name)) return;
+                        var expired = name + '=; Max-Age=0; Path=/';
+                        document.cookie = expired;
+                        document.cookie = expired + '; Domain=' + location.hostname;
+                    });
+                }
                 function sync(categories) {
                     function flag(category) {
                         var allowed = categories ? categories.includes(category) :
@@ -44,6 +55,9 @@ final class BrowserTags implements Bootable
                     var ads = flag('marketing');
                     var preferences = flag('preferences');
                     var key = analytics + ads + preferences;
+                    if (analytics === 'denied' && (previous.indexOf('granted') === 0 || document.cookie.split(';').some(function (cookie) {
+                        return cookie.trim() === 'cmplz_statistics=deny';
+                    }))) clearStatistics();
                     if (key === previous) return;
                     window.gtag('consent', previous ? 'update' : 'default', {
                         analytics_storage: analytics,
@@ -95,19 +109,31 @@ final class BrowserTags implements Bootable
         return array_values(array_filter(array_column($options[GTM4WP_OPTION_GTM_CONTAINERS] ?? [], 'id'), 'is_string'));
     }
 
-    /**
-     * @param array<array-key, mixed> $tags
-     * @return array<array-key, mixed>
-     */
-    public function deferDashboardAnalytics(array $tags): array
+    public function deferDashboardAnalytics(): void
     {
-        $tags[] = [
-            'name' => 'matomo',
-            'category' => 'statistics',
-            'urls' => ['analytics.wpmucdn.com/matomo.js'],
-        ];
+        if (!class_exists(\WPMUDEV_Dashboard::class) || \WPMUDEV_Dashboard::$site === null) {
+            return;
+        }
 
-        return $tags;
+        $site = \WPMUDEV_Dashboard::$site;
+        if (!remove_action('wp_footer', [$site, 'analytics_tracking_code']) || EnvironmentType::current() !== EnvironmentType::Production) {
+            return;
+        }
+
+        ob_start();
+        try {
+            $site->analytics_tracking_code();
+            $html = new \WP_HTML_Tag_Processor((string) ob_get_contents());
+        } finally {
+            ob_end_clean();
+        }
+
+        while ($html->next_tag(['tag_name' => 'SCRIPT'])) {
+            $html->set_attribute('type', 'text/plain');
+            $html->set_attribute('data-category', 'statistics');
+        }
+
+        echo $html->get_updated_html();
     }
 
     public function skipSignIn(bool $blocked): bool
