@@ -125,6 +125,11 @@ export default defineConfig({
             input: {
                 appScripts: path.resolve(`assets/scripts/app.ts`),
                 appStyles: path.resolve(`assets/styles/app.scss`),
+                accountStyles: path.resolve('assets/styles/account.scss'),
+                cartStyles: path.resolve('assets/styles/cart.scss'),
+                catalogueStyles: path.resolve('assets/styles/catalogue.scss'),
+                checkoutStyles: path.resolve('assets/styles/checkout.scss'),
+                menuStyles: path.resolve('assets/styles/menu.scss'),
                 adminScripts: path.resolve(`assets/admin/admin-script.ts`),
                 adminStyles: path.resolve(`assets/admin/admin-style.scss`),
                 wordpressStyles: path.resolve('assets/styles/wordpress.scss'),

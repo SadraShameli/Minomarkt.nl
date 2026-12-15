@@ -6,7 +6,7 @@ namespace App\Core;
 
 final class ImageQuality implements Bootable
 {
-    private const int MIN_SOURCE_WIDTH = 768;
+    private const int MIN_SOURCE_WIDTH = 400;
 
     private const int ENCODING_QUALITY = 82;
 

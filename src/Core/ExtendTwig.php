@@ -68,7 +68,7 @@ final class ExtendTwig implements Bootable
     {
         $context['menu'] = Timber::get_menu();
         $context['menus'] = BaseMenu::getMenus();
-        $context['options'] = get_fields('options');
+        $context['options'] = $this->options->raw();
         $context['cart'] = $this->cartSummary();
         $context['accountUrl'] = $this->resolveAccountUrl();
         $context['isLoggedIn'] = is_user_logged_in();

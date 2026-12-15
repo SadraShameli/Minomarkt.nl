@@ -253,3 +253,9 @@ figcaption {
         }
     }
 }
+
+@keyframes mino-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

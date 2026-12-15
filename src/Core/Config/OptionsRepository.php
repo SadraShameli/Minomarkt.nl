@@ -170,7 +170,7 @@ final class OptionsRepository
     /**
      * @return array<string, mixed>
      */
-    private function raw(): array
+    public function raw(): array
     {
         if ($this->cache === null) {
             $raw = get_fields(self::OPTIONS_POST);

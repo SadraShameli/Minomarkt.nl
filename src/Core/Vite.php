@@ -122,6 +122,11 @@ final class Vite
         return $this->builtUrl($file);
     }
 
+    public function hasAsset(string $asset): bool
+    {
+        return $this->isHot || isset($this->manifest[$asset]);
+    }
+
     /**
      * @return list<VitePreload>
      */

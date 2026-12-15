@@ -59,6 +59,7 @@ export interface MinoData {
     restRoot: string;
     nonces: MinoNonces;
     locale: string;
+    pageType: string;
     currency: MinoCurrency;
     isShoppingEnabled: boolean;
     cart: MinoCartSummary;

@@ -188,7 +188,7 @@ async function openConfigure(
         showStep(modalEl, 0);
         modalEl.addEventListener(
             'hidden.bs.modal',
-            () => trigger.focus({ preventScroll: true }),
+            () => BuyModalContent.bundle.restoreFocus(trigger),
             { once: true },
         );
         Modal.getOrCreateInstance(modalEl).show(trigger);

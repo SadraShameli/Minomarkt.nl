@@ -14,6 +14,10 @@ use App\ThirdParty\Woo\ProductOptions\ResolvedOptionGroup;
 
 final class MenuBookProductFormatter
 {
+    public function __construct(private readonly bool $storefront = false)
+    {
+    }
+
     /**
      * @param array<int> $productIds
      * @return array<int, array<string, mixed>>
@@ -48,9 +52,11 @@ final class MenuBookProductFormatter
                 'ingredients' => $catalogProduct->ingredientList(),
                 'description' => $catalogProduct->blurb(),
                 'allergens' => is_array($allergenTerms) ? implode(', ', wp_list_pluck($allergenTerms, 'name')) : '',
-                'toppings' => $this->buildToppings($wcProduct),
                 'labels' => ProductLabel::forProduct($product->ID),
-                'option_groups' => $this->buildOptionGroups($wcProduct),
+                ...($this->storefront ? ['catalog_product' => $catalogProduct] : [
+                    'toppings' => $this->buildToppings($wcProduct),
+                    'option_groups' => $this->buildOptionGroups($wcProduct),
+                ]),
                 'image' => get_post_thumbnail_id($product->ID),
                 'size_prices' => $this->buildSizePrices($wcProduct, $sizeGroupId),
                 'orderable' => AddToCartEligibility::allows($wcProduct),

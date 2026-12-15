@@ -12,7 +12,7 @@
                                     {% for image in productImages %}
                                         <div class="swiper-slide">
                                             <picture class="mino-product-detail-header__image-wrapper">
-                                                <img class="mino-product-detail-header__image" src="{{ image.src }}" alt="{{ post.post_title|e('html_attr') }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" {% if loop.first %} fetchpriority="high" {% endif %}/>
+                                                <img class="mino-product-detail-header__image" src="{{ image.src('large')|esc_url }}" {% if image.srcset %}srcset="{{ image.srcset|e('html_attr') }}" sizes="(min-width: 1400px) 656px, (min-width: 768px) calc(50vw - 32px), calc(100vw - 32px)"{% endif %} width="{{ image.width }}" height="{{ image.height }}" alt="{{ post.post_title|e('html_attr') }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" {% if loop.first %} fetchpriority="high" {% endif %}/>
                                             </picture>
                                         </div>
                                     {% endfor %}
@@ -37,7 +37,7 @@
                                         {% for image in productImages %}
                                             <div class="swiper-slide">
                                                 <picture class="mino-product-detail-header__image-wrapper">
-                                                    <img class="mino-product-detail-header__image" src="{{ image.src }}" alt="{{ post.post_title|e('html_attr') }}" loading="lazy"/>
+                                                    <img class="mino-product-detail-header__image" src="{{ image.src('medium')|esc_url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ post.post_title|e('html_attr') }}" loading="lazy"/>
                                                 </picture>
                                             </div>
                                         {% endfor %}
