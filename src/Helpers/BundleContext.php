@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Product\Product;
+use App\Core\Cache\EdgeCacheTag;
 use App\Product\ProductLabel;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\Bundle;
@@ -46,6 +47,7 @@ final class BundleContext
      */
     public static function build(Bundle $bundle): array
     {
+        EdgeCacheTag::Bundles->tag();
         $baseTotal = $bundle->baseTotal();
         $bundlePrice = $bundle->bundlePrice();
         $savings = $bundle->savings();

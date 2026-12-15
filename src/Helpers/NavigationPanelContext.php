@@ -39,7 +39,7 @@ final class NavigationPanelContext
         }
 
         if (get_field(self::BUNDLES_FIELD, $item->ID) === true) {
-            EdgeCacheTag::Bundles->tag();
+            EdgeCacheTag::BundleNavigation->tag();
             foreach (Bundle::published() as $bundle) {
                 $cards[] = NavigationCard::fromBundle($bundle);
             }
@@ -47,7 +47,7 @@ final class NavigationPanelContext
 
         $dense = get_field(self::MENU_SECTIONS_FIELD, $item->ID) === true;
         if ($dense) {
-            EdgeCacheTag::MenuBook->tag();
+            EdgeCacheTag::MenuNavigation->tag();
             $pageUrl = (string) $item->link();
             foreach (MenuSectionIndex::forPage((int) $item->object_id) as $section) {
                 $cards[] = NavigationCard::fromMenuSection($section, $pageUrl);

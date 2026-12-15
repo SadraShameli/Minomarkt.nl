@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\Helpers\OrderChoicePlacement;
+use App\Core\Cache\EdgeCacheTag;
 use App\Helpers\ProductArchiveContext;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
@@ -30,6 +31,9 @@ final class BlockProductOverview extends BaseBlock
         string $content = '',
         bool $is_preview = true,
     ): void {
+        if (!$is_preview) {
+            EdgeCacheTag::ProductCatalogue->tag();
+        }
         $settings = ProductOverviewSettings::fromBlockData($fields);
         ProductOverviewSettingsResolver::remember($settings);
 
