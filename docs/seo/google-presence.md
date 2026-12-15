@@ -89,14 +89,16 @@ parcel counter, "eigenaar is chronisch chagrijnig") are waiting for the owner.
 | Customer service | `https://minomarkt.nl/contact/`, minomarkt@gmail.com, +31 72 582 2100 |
 | Website | minomarkt.nl verified and claimed |
 | Google Customer Reviews | Add-on added, agreement signed on 29 okt 2026. The plugin shows the survey opt-in on the order confirmation and the badge bottom right; the badge only loads after marketing consent (Complianz) |
-| Products | 115 synced, all disapproved for missing shipping. The shop is pickup only and delivery runs through Thuisbezorgd, so there is no honest shipping rate. Shopping ads and free listings are not possible for these products |
+| Products | 115 synced, all disapproved for missing shipping. The shop is pickup only and delivery runs through Thuisbezorgd, so there is no honest shipping rate. The shipping issue affects the standard online feed |
 | Google Ads (9769009049) | Invitation accepted. Billing is not set up, so no ads can run. Adding billing is a budget decision for the owner |
 
 The Customer Reviews agreement requires an accessible privacy policy and Google's own opt-in before
 any survey email; both are in place.
 
-Free local listings (add-on "Gratis lokale vermeldingen") are available in the Netherlands. They
-need a local inventory feed that the plugin does not provide. Not set up.
+The Netherlands free local listings add-on ("Gratis lokale vermeldingen") is enabled. On
+15 December 2026, Merchant Center accepted both local inventory records for `minomarkt-alkmaar`
+via the Merchant API. This one-time upload covered products 1417 and 1448. Local listing
+approval and impressions remain unverified. See the [pilot details](../direct-sales-plan.md#merchant-center-pilot).
 
 ## Search Console
 
