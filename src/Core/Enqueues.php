@@ -62,9 +62,18 @@ final class Enqueues implements Bootable
 
     public function limitWooAssets(): void
     {
-        if (!WooContext::isAvailable() || is_admin() || is_customize_preview() || is_product()
-            || StorefrontPage::Cart->isPresent() || StorefrontPage::Checkout->isPresent()
+        if (!WooContext::isAvailable() || is_admin() || is_customize_preview()
             || StorefrontPage::Account->isPresent() || has_block('woocommerce/product-collection')) {
+            return;
+        }
+        if (StorefrontPage::Cart->isPresent() || StorefrontPage::Checkout->isPresent()) {
+            if (!is_wc_endpoint_url() && 'no' === get_option('woocommerce_enable_signup_and_login_from_checkout')) {
+                wp_dequeue_script('wc-password-strength-meter');
+            }
+
+            return;
+        }
+        if (is_product()) {
             return;
         }
         $post = get_post();
