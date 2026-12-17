@@ -43,21 +43,26 @@ final class BrowserTags implements Bootable
                         document.cookie = expired + '; Domain=' + location.hostname;
                     });
                 }
+                function stored(category) {
+                    var prefix = 'cmplz_' + category + '=';
+                    var value = '';
+                    document.cookie.split(';').forEach(function (cookie) {
+                        var pair = cookie.trim();
+                        if (pair.indexOf(prefix) === 0) value = pair.slice(prefix.length);
+                    });
+                    return value;
+                }
                 function sync(categories) {
-                    function flag(category) {
-                        var allowed = categories ? categories.includes(category) :
-                            document.cookie.split(';').some(function (cookie) {
-                                return cookie.trim() === 'cmplz_' + category + '=allow';
-                            });
+                    function flag(category, untilRefused) {
+                        var choice = stored(category);
+                        var allowed = categories ? categories.includes(category) : (untilRefused ? choice !== 'deny' : choice === 'allow');
                         return allowed ? 'granted' : 'denied';
                     }
-                    var analytics = flag('statistics');
-                    var ads = flag('marketing');
-                    var preferences = flag('preferences');
+                    var analytics = flag('statistics', true);
+                    var ads = flag('marketing', false);
+                    var preferences = flag('preferences', false);
                     var key = analytics + ads + preferences;
-                    if (analytics === 'denied' && (previous.indexOf('granted') === 0 || document.cookie.split(';').some(function (cookie) {
-                        return cookie.trim() === 'cmplz_statistics=deny';
-                    }))) clearStatistics();
+                    if (analytics === 'denied' && (previous.indexOf('granted') === 0 || stored('statistics') === 'deny')) clearStatistics();
                     if (key === previous) return;
                     window.gtag('consent', previous ? 'update' : 'default', {
                         analytics_storage: analytics,
