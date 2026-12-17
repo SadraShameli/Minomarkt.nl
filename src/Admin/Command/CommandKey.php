@@ -34,6 +34,8 @@ enum CommandKey: string
 
     case Stats = 'stats';
 
+    case Analytics = 'analytics';
+
     case Pickup = 'pickup';
 
     case Admin = 'admin';

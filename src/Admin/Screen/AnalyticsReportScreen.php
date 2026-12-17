@@ -39,8 +39,11 @@ final class AnalyticsReportScreen extends AbstractMenuScreen
             AnalyticsLines::title($grain, $today),
             Icon::Stats,
             AnalyticsLines::sections($grain, $today, $this->digest()->reports($grain, $today)),
-            [],
-            $this->homeRow(),
+            [new ButtonRow(array_map(
+                static fn (PeriodGrain $tab): Button => Button::navigate($tab->label(), ScreenRoute::Analytics, $tab->value, 0, $tab === $grain ? ButtonTone::Primary : ButtonTone::Neutral),
+                PeriodGrain::cases(),
+            ))],
+            $this->refreshRow($request, ScreenRoute::Stats, $grain->value),
         );
     }
 

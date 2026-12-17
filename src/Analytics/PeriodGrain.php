@@ -61,6 +61,15 @@ enum PeriodGrain: string
         };
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::Day => __('Dag', 'minomarkt'),
+            self::Week => __('Week', 'minomarkt'),
+            self::Month => __('Maand', 'minomarkt'),
+        };
+    }
+
     public static function fromArgument(string $argument): self
     {
         return self::tryFrom(strtolower(trim($argument))) ?? self::Day;
