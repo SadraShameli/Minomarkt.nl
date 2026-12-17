@@ -119,6 +119,37 @@ Structured data reports: no errors. Merchant listings warned on missing `shippin
 `hasMerchantReturnPolicy` (fixed in PR #34). Product snippets warn on missing `aggregateRating`
 and `review`, which only goes away once products get reviews.
 
+### Category pages (17 dec 2026)
+
+From 17 Sep to 15 Dec 2026, local döner and pizza searches landed on the home page, not on a
+category page: "doner de mare" at 4.2, "doner alkmaar" at 8.3, "turkse pizza alkmaar" at 8.8 and
+"pizza alkmaar" at 35.6. Category pages ranked only for their own names, such as "kapsalon
+bestellen" at 9.0.
+
+URL Inspection on 17 dec 2026 found three category pages missing from the index. All three return
+200 with a self-referencing canonical and no noindex:
+
+| Page | State |
+| --- | --- |
+| `/product-category/schotels/` | Discovered, currently not indexed (the API reported it as unknown to Google) |
+| `/product-category/barbecue-pizza-s/` | Not indexed; last crawled on 5 July 2026, when it returned 404 |
+| `/product-category/calzone/` | Crawled, currently not indexed |
+
+On 17 dec 2026 indexing was requested in the Search Console UI for these three pages. It was also
+requested for `wraps-en-broodjes`, `kapsalon` and `turkse-pizza-s`, whose titles changed (below).
+
+The SmartCrawl titles of the categories that sell döner now include the word. They are stored per
+term in the `wds_taxonomy_meta` option on production. To revert one, set its old title back.
+
+| Category | Old title | New title |
+| --- | --- | --- |
+| `wraps-en-broodjes` (197) | Wraps en broodjes in Alkmaar: Mino Grill & Toast | Broodje döner en wraps in Alkmaar: Mino Grill & Toast |
+| `schotels` (201) | Schotels bestellen in Alkmaar: Mino Grill & Toast | Döner- en shoarmaschotels in Alkmaar: Mino Grill & Toast |
+| `kapsalon` (200) | Kapsalon bestellen in Alkmaar: Mino Grill & Toast | Kapsalon döner bestellen in Alkmaar: Mino Grill & Toast |
+| `turkse-pizza-s` (198) | Turkse pizza's in Alkmaar: Mino Grill & Toast | Turkse pizza met döner in Alkmaar: Mino Grill & Toast |
+
+The term descriptions and meta descriptions were not changed.
+
 ## Changes on the site (29 okt 2026)
 
 | Change | Where |
@@ -146,6 +177,9 @@ rsync rules (read from the workflow file), a `--checksum` dry run first.
 
 - Search Console, Prestaties: clicks and CTR for product pages (titles changed) and for the queries
   "kapsalon alkmaar", "döner alkmaar", "turkse pizza alkmaar" and "pizza alkmaar".
+- Search Console, four to six weeks after 17 dec 2026: the index state of `schotels`,
+  `barbecue-pizza-s` and `calzone`, and the impressions of the four retitled category pages for
+  "doner alkmaar" and "doner de mare".
 - Business Profile, Prestaties: orders and website clicks, plus GA4 sessions with
   `utm_campaign=gbp_bestellen` (order link) and `utm_campaign=gbp_website` (website link).
 - Merchant Center, Reviews: survey opt-ins after the first orders.
