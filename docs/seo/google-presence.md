@@ -36,6 +36,7 @@ Chrome).
 | Instagram | instagram.com/minomarkt (97 followers, 3 posts) | instagram.com/mino_grill_pizza (532 followers, the account the site links) |
 | Pickup hours | 09:00 to 19:00 (the shop hours) | 12:00 to 21:00 every day, the site's "Eten afhalen" hours |
 | Order links | none | minomarkt.nl `/menu/` for pickup (preferred, tagged `utm_campaign=gbp_bestellen`); Thuisbezorgd for delivery (preferred) |
+| Website link | `https://minomarkt.nl/`, untagged, so GA4 counted profile visits as Direct | `https://minomarkt.nl/?utm_source=google&utm_medium=organic&utm_campaign=gbp_website` (set through the API on 17 dec 2026, pending Google review at the time) |
 | Holiday hours | none, Google kept asking | 24, 25, 26 and 31 dec 2026 and 1 jan 2027 open 09:00 to 21:00 (normal hours, confirmed by the owner) |
 | Parking | free and paid lot, free and paid garage all "yes" | paid lot and paid garage set to "no". De Mare's own site: "Parkeren is altijd gratis", 1150 places, covered and on lots. Street parking left as it was |
 
@@ -148,5 +149,5 @@ rsync rules (read from the workflow file), a `--checksum` dry run first.
 - Search Console, Prestaties: clicks and CTR for product pages (titles changed) and for the queries
   "kapsalon alkmaar", "döner alkmaar", "turkse pizza alkmaar" and "pizza alkmaar".
 - Business Profile, Prestaties: orders and website clicks, plus GA4 sessions with
-  `utm_campaign=gbp_bestellen`.
+  `utm_campaign=gbp_bestellen` (order link) and `utm_campaign=gbp_website` (website link).
 - Merchant Center, Reviews: survey opt-ins after the first orders.
