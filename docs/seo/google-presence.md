@@ -117,6 +117,24 @@ Index state of the 192 sitemap URLs (URL Inspection API, 29 okt 2026):
 | Crawled, not indexed (calzone, drinken, kapsalon and salades categories, one product) | 5 |
 | 404 or redirect at the last crawl in July to September, 200 now | 4 |
 
+Index state of the 193 sitemap URLs on 17 dec 2026. All 193 return 200 with a self-referencing
+canonical and no noindex. Google last read the sitemap index on 16 Dec and `page-sitemap1.xml` on
+17 Dec, with no errors.
+
+| State | URLs |
+| --- | ---: |
+| Indexed | 179 |
+| Unknown to Google (`/catering/`, five products) | 6 |
+| Crawled, not indexed (two products, the `salades` category) | 3 |
+| Discovered, not crawled (two products) | 2 |
+| 404 at the last crawl on 10 July, 200 now (`pizza-farmer-chicken`, `pizza-sunshine`) | 2 |
+| Redirect at the last crawl on 12 Sep, 200 now (`pizza-meat-lover`) | 1 |
+
+`/catering/` is linked from every page and listed in the page sitemap. The Search Console live test
+on 17 dec 2026 found it fetchable and indexable, yet Google still had no record of it. Two indexing
+requests for it that day failed with "Probeer het later opnieuw", after six successful requests
+earlier the same day.
+
 Structured data reports: no errors. Merchant listings warned on missing `shippingDetails` and
 `hasMerchantReturnPolicy` (fixed in PR #34). Product snippets warn on missing `aggregateRating`
 and `review`, which only goes away once products get reviews.
