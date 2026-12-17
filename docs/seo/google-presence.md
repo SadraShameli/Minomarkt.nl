@@ -222,8 +222,9 @@ rsync rules (read from the workflow file), a `--checksum` dry run first.
   - A source that is not configured, not connected, still incomplete for the period or failing
     shows one "Niet beschikbaar" line; the rest of the report still goes out. Results are cached
     for the day per source and period; failures are not cached.
-  - Owners can open the same report in chat (`an` route) and preview it with `wp mino screen
-    analytics [d|w|m]`.
+  - Preview with `wp mino screen analytics [d|w|m]`. The screen is owner-only, but no chat
+    command or button opens it yet; the messages go to every Reports chat, which on 17 dec 2026
+    were three private chats, all owners.
   - Setup: Algemeen, Google, Rapportcijfers takes the GA4 property ID (481956241) and the Search
     Console property (`sc-domain:minomarkt.nl`). The Google Cloud project of the OAuth client needs
     the Google Analytics Data API and the Search Console API enabled, the connecting Google account
