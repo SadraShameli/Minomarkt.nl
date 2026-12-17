@@ -27,6 +27,9 @@
                                 {% endif %}
                             {% endfor %}
                         </div>
+                        {% if pickupNote %}
+                            {{ include('components/pickup-note.twig', {class: 'mino-shop-hero__note'}, with_context: false) }}
+                        {% endif %}
                     </div>
                 </div>
                 <div {{ cs('col-12', 'col-lg-6', 'position-relative') }}>

@@ -1,0 +1,29 @@
+.mino-pickup-note {
+    align-items: center;
+    color: var(--color-dark-450);
+    display: flex;
+    font-size: 14px;
+    font-weight: 500;
+    gap: 6px;
+    line-height: 1.4;
+
+    &__icon {
+        color: var(--color-primary-700);
+        display: inline-flex;
+        flex-shrink: 0;
+
+        svg {
+            fill: currentcolor;
+            height: 16px;
+            width: 16px;
+        }
+    }
+
+    &--inverse {
+        color: var(--color-white);
+
+        .mino-pickup-note__icon {
+            color: var(--color-white);
+        }
+    }
+}
