@@ -6,6 +6,7 @@ namespace App\ThirdParty\ACF\Blocks;
 
 use App\Helpers\HeroImage;
 use App\Helpers\HeroSearch;
+use App\Helpers\OrderChoicePlacement;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use Timber\Timber;
@@ -29,6 +30,7 @@ final class BlockShopHero extends BaseBlock
         $imageId = $fields[self::FIELD_IMAGE] ?? null;
         $context = array_merge($context, HeroImage::context(is_numeric($imageId) ? (int) $imageId : 0, !empty($fields[self::FIELD_COMPACT])));
         $context[HeroSearch::CONTEXT_KEY] = HeroSearch::isShown($fields);
+        $context['pickupNote'] = OrderChoicePlacement::current() !== null;
 
         Timber::render('blocks/shop-hero.twig', $context);
     }

@@ -117,6 +117,7 @@ final class ServiceAreaContext
                     'buttons' => [['button' => (new Button(__('Bekijk het menu', 'minomarkt'), ShopFacts::menuUrl()))->toContext()]],
                 ],
                 'blockLayout' => BlockSpacing::VERTICAL,
+                'pickupNote' => true,
             ],
             HeroImage::context($imageId > 0 ? $imageId : HomepageHero::imageId(), true),
         );
