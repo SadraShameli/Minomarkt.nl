@@ -55,7 +55,8 @@ final class BrowserTags implements Bootable
                 function sync(categories) {
                     function flag(category, untilRefused) {
                         var choice = stored(category);
-                        var allowed = categories ? categories.includes(category) : (untilRefused ? choice !== 'deny' : choice === 'allow');
+                        var listed = categories ? categories.includes(category) : choice === 'allow';
+                        var allowed = untilRefused ? listed || choice !== 'deny' : listed;
                         return allowed ? 'granted' : 'denied';
                     }
                     var analytics = flag('statistics', true);
