@@ -8,15 +8,20 @@ use App\ThirdParty\Google\Payload\GooglePayload;
 
 final readonly class FoodMenuItem extends GooglePayload
 {
-    public function __construct(public MenuLabel $label, public FoodMenuItemAttributes $attributes)
+    /**
+     * @param list<FoodMenuItemOption> $options
+     */
+    public function __construct(public MenuLabel $label, public FoodMenuItemAttributes $attributes, public array $options)
     {
     }
 
     /**
-     * @return array{labels: list<MenuLabel>, attributes: FoodMenuItemAttributes}
+     * @return array{labels: list<MenuLabel>, attributes: FoodMenuItemAttributes, options?: non-empty-list<FoodMenuItemOption>}
      */
     public function jsonSerialize(): array
     {
-        return ['labels' => [$this->label], 'attributes' => $this->attributes];
+        $payload = ['labels' => [$this->label], 'attributes' => $this->attributes];
+
+        return $this->options === [] ? $payload : $payload + ['options' => $this->options];
     }
 }
