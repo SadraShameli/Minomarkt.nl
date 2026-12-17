@@ -48,6 +48,7 @@ use App\ThirdParty\Checkout\PaymentFailureFallback;
 use App\ThirdParty\Checkout\ShoppingGuard;
 use App\ThirdParty\Checkout\VatRates;
 use App\ThirdParty\Complianz\ConsentBanner;
+use App\ThirdParty\Complianz\CookiePolicyStatistics;
 use App\ThirdParty\Facet\Facet;
 use App\ThirdParty\GravityForms\CateringRequestTimingValidation;
 use App\ThirdParty\GravityForms\GravityForms;
@@ -214,6 +215,7 @@ final class ServiceList
             CateringRequestTimingValidation::class,
             PrivacyPolicyMergeTag::class,
             ConsentBanner::class,
+            CookiePolicyStatistics::class,
             SentryService::class,
         ];
     }
