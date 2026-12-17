@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Config\OptionsRepository;
 use App\Schema\FaqSchema;
 use App\ServiceArea\AreaHub;
 use App\ServiceArea\AreaKind;
@@ -117,6 +118,7 @@ final class ServiceAreaContext
                     'buttons' => [['button' => (new Button(__('Bekijk het menu', 'minomarkt'), ShopFacts::menuUrl()))->toContext()]],
                 ],
                 'blockLayout' => BlockSpacing::VERTICAL,
+                'pickupNote' => OptionsRepository::instance()->shopping()->showsPickupNote(),
             ],
             HeroImage::context($imageId > 0 ? $imageId : HomepageHero::imageId(), true),
         );

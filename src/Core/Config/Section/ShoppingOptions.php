@@ -20,6 +20,11 @@ final readonly class ShoppingOptions
         return !empty($this->data['is_shopping_enabled']);
     }
 
+    public function showsPickupNote(): bool
+    {
+        return !empty($this->data['show_pickup_note']);
+    }
+
     public function depositMode(): DepositMode
     {
         return DepositMode::tryFrom((string) ($this->data['deposit_mode'] ?? '')) ?? DepositMode::Off;

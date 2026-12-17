@@ -288,6 +288,12 @@ final class OptionsGeneral extends BaseOptions
                 'default_value' => 1,
                 'ui' => 1,
             ])
+            ->addTrueFalse('show_pickup_note', [
+                'label' => 'Toon "Geen servicekosten bij afhalen"',
+                'instructions' => 'Toont deze regel onder de bestelknoppen op de homepage, het menu, de afhaalpagina\'s en de categoriepagina\'s. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
+                'default_value' => 0,
+                'ui' => 1,
+            ])
             ->addSelect('deposit_mode', [
                 'label' => 'Statiegeld tonen',
                 'instructions' => sprintf(

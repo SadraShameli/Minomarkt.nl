@@ -12,13 +12,13 @@ final class AdminModule extends Module
 {
     private ?AdminRuntime $runtime = null;
 
-    public function __construct(private readonly ReceiptRenderer $receipts)
+    public function __construct(private readonly ReceiptRenderer $receipts, private readonly GoogleComposition $google)
     {
     }
 
     public function boot(): void
     {
-        $services = new AdminServices(new Notifications());
+        $services = new AdminServices(new Notifications(), $this->google->analyticsSources(...));
         $services->availabilitySwitch->boot();
         $screens = AdminScreens::build($services);
         $actions = AdminActions::build($services, $this->receipts);

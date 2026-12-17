@@ -24,19 +24,9 @@ final readonly class CatalogPrices
     public function requiredChoices(\WC_Product $product): array
     {
         $prices = [CatalogPrice::base($product)];
-        $parentId = (int) $product->get_parent_id();
-        $productId = $parentId > 0 ? $parentId : (int) $product->get_id();
-        foreach ($this->registry->getForProduct($productId) as $group) {
-            if (!$group->isRequired) {
-                continue;
-            }
-            if ($group->condition !== null || $group->selectionType !== SelectionType::Single || $group->minSelections > 1) {
-                throw new CatalogPriceUnavailable($productId, CatalogPriceIssue::UnsupportedSelections);
-            }
-            $options = $this->availableOptions($group);
-            if ($options === []) {
-                throw new CatalogPriceUnavailable($productId, CatalogPriceIssue::UnavailableSelections);
-            }
+        $productId = self::ownerId($product);
+        foreach ($this->requiredGroups($product) as $group) {
+            $options = $this->requiredOptions($productId, $group);
             if (count($prices) > intdiv(self::MAX_COMBINATIONS, count($options))) {
                 throw new CatalogPriceUnavailable($productId, CatalogPriceIssue::TooManySelections);
             }
@@ -51,6 +41,89 @@ final readonly class CatalogPrices
         }
 
         return $prices;
+    }
+
+    /** @return non-empty-list<CatalogPrice> */
+    public function priceDrivingChoices(\WC_Product $product): array
+    {
+        $productId = self::ownerId($product);
+        $groups = array_map(fn (ResolvedOptionGroup $group): array => $this->optionsByPrice($productId, $group), $this->requiredGroups($product));
+
+        $driving = null;
+        $widest = 0.0;
+        foreach ($groups as $index => $options) {
+            $spread = self::spread($options);
+            if ($spread > $widest) {
+                $driving = $index;
+                $widest = $spread;
+            }
+        }
+
+        $base = CatalogPrice::base($product);
+        foreach ($groups as $index => $options) {
+            if ($index !== $driving) {
+                $base = $base->withOption($options[0], '');
+            }
+        }
+
+        if ($driving === null) {
+            return [$base];
+        }
+
+        return array_map(static fn (ResolvedOption $option): CatalogPrice => $base->withOption($option, $option->label), $groups[$driving]);
+    }
+
+    private static function ownerId(\WC_Product $product): int
+    {
+        $parentId = (int) $product->get_parent_id();
+
+        return $parentId > 0 ? $parentId : (int) $product->get_id();
+    }
+
+    /** @return list<ResolvedOptionGroup> */
+    private function requiredGroups(\WC_Product $product): array
+    {
+        $productId = self::ownerId($product);
+        $groups = [];
+        foreach ($this->registry->getForProduct($productId) as $group) {
+            if (!$group->isRequired) {
+                continue;
+            }
+            if ($group->condition !== null || $group->selectionType !== SelectionType::Single || $group->minSelections > 1) {
+                throw new CatalogPriceUnavailable($productId, CatalogPriceIssue::UnsupportedSelections);
+            }
+            $groups[] = $group;
+        }
+
+        return $groups;
+    }
+
+    /** @return non-empty-list<ResolvedOption> */
+    private function requiredOptions(int $productId, ResolvedOptionGroup $group): array
+    {
+        $options = $this->availableOptions($group);
+        if ($options === []) {
+            throw new CatalogPriceUnavailable($productId, CatalogPriceIssue::UnavailableSelections);
+        }
+
+        return $options;
+    }
+
+    /** @return non-empty-list<ResolvedOption> */
+    private function optionsByPrice(int $productId, ResolvedOptionGroup $group): array
+    {
+        $options = $this->requiredOptions($productId, $group);
+        usort($options, static fn (ResolvedOption $a, ResolvedOption $b): int => $a->priceDelta <=> $b->priceDelta);
+
+        return $options;
+    }
+
+    /** @param non-empty-list<ResolvedOption> $options */
+    private static function spread(array $options): float
+    {
+        $deltas = array_map(static fn (ResolvedOption $option): float => $option->priceDelta, $options);
+
+        return max($deltas) - min($deltas);
     }
 
     /** @return list<ResolvedOption> */

@@ -11,6 +11,10 @@ use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookCategoryFetcher;
 use App\ThirdParty\Google\BusinessProfile\GoogleMenuClient;
 use App\ThirdParty\Google\BusinessProfile\MenuBookMenuSource;
 use App\ThirdParty\Google\BusinessProfile\MenuSynchronizer;
+use App\Analytics\AnalyticsSource;
+use App\ThirdParty\Google\Analytics\VisitorAnalytics;
+use App\ThirdParty\Google\BusinessProfile\Performance\ProfileAnalytics;
+use App\ThirdParty\Google\SearchConsole\SearchAnalytics;
 use App\ThirdParty\Google\Http\GoogleTransport;
 use App\ThirdParty\Google\OAuth\GoogleConnectionStore;
 use App\ThirdParty\Google\OAuth\GoogleScope;
@@ -47,5 +51,20 @@ final readonly class GoogleComposition
             new MenuBookMenuSource($this->options->restaurant()->menuPageId(), new MenuBookCategoryFetcher(), ProductOptions::prices()),
             new GoogleMenuClient($options, new GoogleTransport($this->http), $this->oauthClient([GoogleScope::BusinessProfile])),
         );
+    }
+
+    /**
+     * @return list<AnalyticsSource>
+     */
+    public function analyticsSources(): array
+    {
+        $transport = new GoogleTransport($this->http);
+        $reports = $this->options->googleReports();
+
+        return [
+            new VisitorAnalytics($reports, $transport, $this->oauthClient([GoogleScope::Analytics])),
+            new SearchAnalytics($reports, $transport, $this->oauthClient([GoogleScope::SearchConsole])),
+            new ProfileAnalytics($this->options->googleBusinessProfile(), $transport, $this->oauthClient([GoogleScope::BusinessProfile])),
+        ];
     }
 }

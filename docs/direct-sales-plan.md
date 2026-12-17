@@ -42,7 +42,7 @@ collection. Thuisbezorgd and in-store sales need their own reports.
 | Business Profile primary category | Changed from Catering to Afhaalrestaurant on 11 December 2026 with the owner's approval. Catering is now a secondary category. Compare Maps and Search interactions from this date |
 | Business Profile order links | Already correct when checked through the API: the tagged minomarkt.nl menu is the preferred pickup link and Thuisbezorgd the preferred delivery link |
 | Business Profile store code | Was empty. Set to `minomarkt-alkmaar`, which the local inventory feed must use |
-| Merchant Center | Cloud project registered. The 115 products wait on Google's initial policy review (pending since 29 October) and the missing account shipping. No shipping is added, because orders are pickup only. The free local listings add-on is enabled for the Netherlands, but the account's Stores tab is still empty, so the API rejects the store code `minomarkt-alkmaar` until Merchant Center imports the Business Profile store. Retry the local inventory insert for products 1417 and 1448 after that sync. The business phone is shown as `+31725822100` and no verification prompt appears in the interface |
+| Merchant Center | Cloud project registered. The 115 products wait on Google's initial policy review (pending since 29 October) and the missing account shipping. No shipping is added, because orders are pickup only. The Netherlands free local listings add-on is enabled. On 15 December 2026 the Merchant API accepted local inventory for both pilot products at `minomarkt-alkmaar`. Approval and impressions remain unverified. The business phone is shown as `+31725822100` and no verification prompt appears in the interface |
 | Pilot products | Re-ranked on 11 December: Kapsalon kipdöner (9 units, 5 orders, product 1417, €8.50) and Kapsalon kalfsdöner (4 units, 3 orders, product 1448, €9.50). Both are simple products. The "large" kalfsdöner variant is a separate product, so the pilot lists the product its page shows |
 | Prices | Unchanged, by the owner's decision. The welcome offer carries the direct-ordering message instead |
 | Search campaign | Drafted in [google-ads-pickup-campaign.md](google-ads-pickup-campaign.md). Not launched: billing and budget are the owner's decision |
@@ -149,27 +149,22 @@ Keep menu data and pickup hours consistent with the website. Use the existing
 ### Merchant Center pilot
 
 Use **free local listings**, which Google makes available in the Netherlands with store-level
-inventory and no shipping requirement. Link the published Business Profile and use a local
-inventory feed with matching product IDs and store code. The optional **Pickup today** badge
-has a narrower free-local-listings country list that excludes the Netherlands. Product
-eligibility and approval still need to be verified for this account.
+inventory and no shipping requirement. The Business Profile was linked on 14 December 2026.
+The first upload returned `INVALID_STORE_CODE`. On 15 December 2026 the Merchant API returned
+HTTP 200 and `IN_STOCK` for both products at `minomarkt-alkmaar`. The optional **Pickup today**
+badge for free local listings is unavailable in the Netherlands.
 
-Start with the two best-selling product families from picked-up WooCommerce orders placed
-1 October through 10 December, Europe/Amsterdam time. Rank by units and break ties by distinct
-orders. The same two lead when using 1 November as the start date. Refresh the ranking before
-publication and use fulfilled website orders as the selection source.
+| Pilot product | Merchant product ID | Submitted price | Landing page |
+| --- | --- | --- | --- |
+| Kapsalon kipdöner, small | `nl~NL~gla_1417` | €8.50 | [Product](https://minomarkt.nl/product/kapsalon-doner-klein/) |
+| Kapsalon kalfsdöner, small | `nl~NL~gla_1448` | €9.50 | [Product](https://minomarkt.nl/product/kapsalon-kalfsdoner-klein/) |
 
-| Pilot product | Preferred size and price at audit | Landing page |
-| --- | --- | --- |
-| Kapsalon kipdöner | Small, €8.50 | [Product](https://minomarkt.nl/product/kapsalon-doner-klein/) |
-| Kapsalon kalfsdöner | Large, €11.50 | [Product](https://minomarkt.nl/product/kapsalon-kalfsdoner-klein/) |
+The pilot uses the two best-selling product families from picked-up WooCommerce orders placed
+1 October through 10 December, Europe/Amsterdam time. The large kalfsdöner at €11.50 is a
+separate product. The pilot uses the small size shown on the linked page.
 
-These are the most ordered sizes for each product family in that window. Both currently have
-an included, required sauce choice. The kalfsdöner page opens with small selected. Verify a
-large-specific landing state that displays €11.50 before listing the large variant. The
-small version at €9.50 is an alternative if the pilot uses the current default landing state.
-Confirm exact options, landing page price and current availability again at publication.
-Save Merchant approval or rejection reasons and check actual impressions before expanding.
+This was a one-time upload. Keep prices and stock aligned with WooCommerce, check local listing
+approval or rejection reasons and verify impressions before expanding.
 
 [Free local listings](https://support.google.com/merchants/answer/3271956)
 · [Product eligibility](https://support.google.com/merchants/answer/7371577)

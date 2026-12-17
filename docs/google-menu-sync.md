@@ -79,12 +79,26 @@ parent name where needed. Empty sections are omitted; an entirely empty menu is 
 Each item uses the canonical product name, `Product::blurb()`, the current WooCommerce display
 price including the configured tax treatment, and the shop currency. Published, visible products
 are included; preorders and hidden products are excluded. WooCommerce variable-product variations
-become separate named items. Extra toppings and custom option-group surcharges are not exported;
-simple products show their base price, as the site's menu structured data does. Stock is not
-published as a separate Google attribute; WooCommerce's visibility settings control inclusion.
+become separate named items. Stock is not published as a separate Google attribute; WooCommerce's
+visibility settings control inclusion.
+
+Every product or variation is one Google item. When required choices change the price, the
+required group with the widest price range becomes the item's Google options, cheapest first:
+the item itself is the cheapest choice of that group (for a pizza "Pizza Margherita (26 cm)") and
+each other choice is an option with its own price ("Pizza Margherita (32 cm)"). Every other
+required group is priced at its cheapest choice and not listed, so a pizza's crust style or a
+kapsalon's sauce adds no rows. Required choices that never change the price produce no options.
+Optional toppings and extras are not exported. `CatalogPrices::priceDrivingChoices()` makes this
+selection; the product structured data keeps using every required combination for its lowest
+price.
 
 Dietary labels are mapped from the existing product diet taxonomy. Halal is sent only where the
 product has the halal diet term; the integration does not infer it from the business category.
+Products with the `pittig` product tag (the website's "Pittig" label) are sent with Google's
+spiciness `MEDIUM`, on the item and on each of its options. The tag has no levels, so every spicy
+dish gets the same value; `Payload\Spiciness` holds the mapping. On 17 December 2026 nine products
+carried the tag: seven pizzas with jalapeño, the adana kebab wrap and the adana kebab plate.
+Allergens are not exported.
 Google's limits are applied to plain-text names (140 characters) and descriptions (1,000).
 Prices use Google's `Money` representation, with whole units and up to nine fractional digits.
 
@@ -116,6 +130,11 @@ WooCommerce for names, descriptions, language, currency, prices and dietary labe
 17 sections and the source URL. The existing production cron worker then ran the enabled sync
 at 14:05 Europe/Amsterdam on 4 November 2026 and logged a successful 17-section, 115-item update.
 Public Search and Maps display timing is controlled by Google.
+
+By 17 December 2026 the synced menu had grown to 531 items, because every combination of required
+choices was published as its own item: each pizza appeared nine times (three sizes by three crust
+styles) and each kapsalon four times. The options model above returns it to one item per product.
+How Google Maps renders item options was not verified before that change shipped.
 
 Google had retained a legacy menu containing only Mino Steak Special with no source URL. Its
 full response was snapshotted and verified before a guarded one-time migration associated that

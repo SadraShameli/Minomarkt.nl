@@ -48,6 +48,10 @@
         width: 100%;
     }
 
+    &__note {
+        margin: -8px 0 0;
+    }
+
     &__image {
         border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
         display: block;

@@ -69,6 +69,8 @@ enum ScreenRoute implements CallbackCode
 
     case SystemHealth;
 
+    case Analytics;
+
     public function code(): string
     {
         return match ($this) {
@@ -102,6 +104,7 @@ enum ScreenRoute implements CallbackCode
             self::Who => 'wh',
             self::AuditLog => 'lg',
             self::SystemHealth => 'sy',
+            self::Analytics => 'an',
         };
     }
 

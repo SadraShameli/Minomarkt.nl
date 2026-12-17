@@ -73,6 +73,7 @@ final class StatsScreen extends AbstractMenuScreen
         $rows[] = new ButtonRow(array_values(array_filter([
             Button::navigate(Icon::Review->label(__('Beoordelingen', 'minomarkt')), ScreenRoute::Reviews),
             $request->actor->role?->atLeast(AdminRole::Owner) === true ? Button::navigate(Icon::Points->label(__('Mino Punten', 'minomarkt')), ScreenRoute::PointsStats) : null,
+            $request->actor->role?->atLeast(AdminRole::Owner) === true ? Button::navigate(Icon::Stats->label(__('Analyse', 'minomarkt')), ScreenRoute::Analytics) : null,
         ])));
         $navigation = $this->refreshRow($request, ScreenRoute::Home, $argument);
 
