@@ -188,3 +188,10 @@ rsync rules (read from the workflow file), a `--checksum` dry run first.
 - Business Profile, Prestaties: orders and website clicks, plus GA4 sessions with
   `utm_campaign=gbp_bestellen` (order link) and `utm_campaign=gbp_website` (website link).
 - Merchant Center, Reviews: survey opt-ins after the first orders.
+- Chat, Thursday morning report: the profile's last complete Monday to Sunday week (views, route
+  requests, call clicks, website clicks) against the week before and the same week a year earlier
+  (364 days back, same weekdays). Google's data lags about three days, so the week only completes
+  by Thursday. `ProfileInsights` reads the Performance API with the site's Google connection and
+  caches the result for a day; a missing connection or API error shows as an unavailable line.
+  Menu clicks (`BUSINESS_FOOD_MENU_CLICKS`) are left out: Google reported none for this location
+  on any day from 1 July 2025 to 14 December 2026.

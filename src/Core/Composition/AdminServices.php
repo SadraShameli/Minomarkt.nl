@@ -18,6 +18,7 @@ use App\Product\Availability\AvailabilityCatalog;
 use App\Product\Availability\AvailabilitySwitch;
 use App\Product\DepositAuditQuery;
 use App\Product\PreorderCatalog;
+use App\ThirdParty\Google\BusinessProfile\Performance\ProfileInsights;
 use App\ThirdParty\GravityForms\FormEntryQuery;
 use App\ThirdParty\Notifications\Chat\ChatPlatformModule;
 use App\ThirdParty\Notifications\Chat\ChatWebhookRegistrar;
@@ -65,7 +66,10 @@ final readonly class AdminServices
     /** @var list<ChatWebhookRegistrar> */
     public array $registrars;
 
-    public function __construct(public Notifications $notifications)
+    /**
+     * @param \Closure(): ProfileInsights $insights
+     */
+    public function __construct(public Notifications $notifications, \Closure $insights)
     {
         $this->executor = new AdminActionExecutor(new PostTypeAuditLogWriter(), $this->notifications->chatNotifications);
         $this->stats = new OrderStatsCompiler();
@@ -81,7 +85,7 @@ final readonly class AdminServices
         $this->auditLog = new AuditLogQuery();
         $this->formEntries = new FormEntryQuery();
         $this->formAssignees = new FormAssignees($this->notifications->administrators);
-        $this->morning = new MorningReportScreen($this->stats, $this->availability, $this->slots);
+        $this->morning = new MorningReportScreen($this->stats, $this->availability, $this->slots, $insights);
         $this->evening = new EveningReportScreen($this->stats);
         $this->digest = new DailyDigest($this->notifications->chatNotifications, $this->morning, $this->evening);
         $this->registrars = array_map(static fn (ChatPlatformModule $module): ChatWebhookRegistrar => $module->webhookRegistrar(), $this->notifications->chatPlatforms);

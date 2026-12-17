@@ -15,7 +15,7 @@ final class ApplicationModules
     {
         $google = new GoogleComposition(OptionsRepository::instance(), new JsonHttpClient(), new GoogleConnectionStore());
         $printing = new PrintingComposition(new Vite(new JsonHttpClient()));
-        $admin = new AdminModule($printing->dispatcher->receipts);
+        $admin = new AdminModule($printing->dispatcher->receipts, $google);
 
         return (new ModuleRegistry())
             ->register(new ServicesModule($google, $printing))

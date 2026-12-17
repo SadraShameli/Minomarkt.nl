@@ -11,6 +11,7 @@ use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookCategoryFetcher;
 use App\ThirdParty\Google\BusinessProfile\GoogleMenuClient;
 use App\ThirdParty\Google\BusinessProfile\MenuBookMenuSource;
 use App\ThirdParty\Google\BusinessProfile\MenuSynchronizer;
+use App\ThirdParty\Google\BusinessProfile\Performance\ProfileInsights;
 use App\ThirdParty\Google\Http\GoogleTransport;
 use App\ThirdParty\Google\OAuth\GoogleConnectionStore;
 use App\ThirdParty\Google\OAuth\GoogleScope;
@@ -46,6 +47,15 @@ final readonly class GoogleComposition
             $options,
             new MenuBookMenuSource($this->options->restaurant()->menuPageId(), new MenuBookCategoryFetcher(), ProductOptions::prices()),
             new GoogleMenuClient($options, new GoogleTransport($this->http), $this->oauthClient([GoogleScope::BusinessProfile])),
+        );
+    }
+
+    public function profileInsights(): ProfileInsights
+    {
+        return new ProfileInsights(
+            $this->options->googleBusinessProfile(),
+            new GoogleTransport($this->http),
+            $this->oauthClient([GoogleScope::BusinessProfile]),
         );
     }
 }
