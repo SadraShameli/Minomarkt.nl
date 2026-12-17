@@ -18,7 +18,7 @@ final class AdminModule extends Module
 
     public function boot(): void
     {
-        $services = new AdminServices(new Notifications(), $this->google->profileInsights(...));
+        $services = new AdminServices(new Notifications(), $this->google->analyticsSources(...));
         $services->availabilitySwitch->boot();
         $screens = AdminScreens::build($services);
         $actions = AdminActions::build($services, $this->receipts);

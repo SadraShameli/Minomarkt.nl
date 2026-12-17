@@ -10,6 +10,7 @@ use App\Core\Config\Section\FooterOptions;
 use App\Core\Config\Section\FormEntryOptions;
 use App\Core\Config\Section\GoogleBusinessProfileOptions;
 use App\Core\Config\Section\GoogleOptions;
+use App\Core\Config\Section\GoogleReportOptions;
 use App\Core\Config\Section\LoyaltyOptions;
 use App\Core\Config\Section\NewsletterOptions;
 use App\Core\Config\Section\PickupOptions;
@@ -90,6 +91,16 @@ final class OptionsRepository
         return new GoogleOptions(
             clientId: is_string($data[GoogleOptions::CLIENT_ID] ?? null) ? trim($data[GoogleOptions::CLIENT_ID]) : '',
             clientSecret: is_string($data[GoogleOptions::CLIENT_SECRET] ?? null) ? trim($data[GoogleOptions::CLIENT_SECRET]) : '',
+        );
+    }
+
+    public function googleReports(): GoogleReportOptions
+    {
+        $data = $this->raw();
+
+        return new GoogleReportOptions(
+            propertyId: is_string($data[GoogleReportOptions::PROPERTY_ID] ?? null) ? trim($data[GoogleReportOptions::PROPERTY_ID]) : '',
+            searchConsoleSite: is_string($data[GoogleReportOptions::SEARCH_CONSOLE_SITE] ?? null) ? trim($data[GoogleReportOptions::SEARCH_CONSOLE_SITE]) : '',
         );
     }
 

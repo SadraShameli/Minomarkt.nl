@@ -55,6 +55,7 @@ final class AdminScreens
             ->register(new HelpScreen())
             ->register($services->morning)
             ->register($services->evening)
+            ->register($services->analytics)
             ->register(new CustomerLookupScreen($services->customers))
             ->register(new FormsScreen($services->formEntries, assignees: $services->formAssignees))
             ->register(new CouponsScreen($services->coupons))

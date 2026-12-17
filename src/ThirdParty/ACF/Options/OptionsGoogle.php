@@ -7,6 +7,7 @@ namespace App\ThirdParty\ACF\Options;
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\Section\GoogleBusinessProfileOptions;
 use App\Core\Config\Section\GoogleOptions;
+use App\Core\Config\Section\GoogleReportOptions;
 use App\ThirdParty\Google\OAuth\GoogleAuthorizationFailed;
 use App\ThirdParty\Google\OAuth\GoogleConnectionStore;
 use App\ThirdParty\Google\OAuth\GoogleScope;
@@ -70,6 +71,16 @@ final class OptionsGoogle extends BaseOptions
             ->addText(GoogleBusinessProfileOptions::LOCATION_ID, [
                 'label' => 'Google-locatie-ID',
                 'instructions' => 'Alleen het numerieke locatie-ID, zonder locations/.',
+            ])
+            ->addTab('google_reports', ['label' => 'Rapportcijfers'])
+            ->addMessage('Cijfers in de ochtendrapportage', 'Iedere ochtend komen bezoekers uit Google Analytics en zoekcijfers uit Search Console in de rapportage. Het Google-account dat verbindt moet toegang hebben tot beide properties. Verbind Google opnieuw nadat deze velden zijn ingevuld.')
+            ->addText(GoogleReportOptions::PROPERTY_ID, [
+                'label' => 'GA4-property-ID',
+                'instructions' => 'Alleen het numerieke property-ID uit Google Analytics, zonder properties/.',
+            ])
+            ->addText(GoogleReportOptions::SEARCH_CONSOLE_SITE, [
+                'label' => 'Search Console-property',
+                'instructions' => 'Bijvoorbeeld sc-domain:minomarkt.nl voor een domeinproperty.',
             ])
             ->addTab('google_signin', ['label' => 'Klantlogin'])
             ->addMessage('Inloggen met Google', 'Google-login wordt beheerd door Nextend Social Login onder Instellingen, Nextend Social Login. De Google-verbinding voor bedrijfsbeheer blijft hierboven ingesteld.')

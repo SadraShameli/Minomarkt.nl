@@ -206,10 +206,28 @@ rsync rules (read from the workflow file), a `--checksum` dry run first.
 - Business Profile, Prestaties: orders and website clicks, plus GA4 sessions with
   `utm_campaign=gbp_bestellen` (order link) and `utm_campaign=gbp_website` (website link).
 - Merchant Center, Reviews: survey opt-ins after the first orders.
-- Chat, Thursday morning report: the profile's last complete Monday to Sunday week (views, route
-  requests, call clicks, website clicks) against the week before and the same week a year earlier
-  (364 days back, same weekdays). Google's data lags about three days, so the week only completes
-  by Thursday. `ProfileInsights` reads the Performance API with the site's Google connection and
-  caches the result for a day; a missing connection or API error shows as an unavailable line.
-  Menu clicks (`BUSINESS_FOOD_MENU_CLICKS`) are left out: Google reported none for this location
-  on any day from 1 July 2025 to 14 December 2026.
+- Chat, analytics report: sent right after the 09:00 morning report by the same `wp mino schedule
+  run` cron, one message per period, from `AnalyticsDigest`. Sources: website orders by pickup day
+  (`OrderAnalytics`), GA4 visitors, sessions and sessions per channel (`VisitorAnalytics`; campaign
+  `gbp_*` counts as Business Profile, then Thuisbezorgd, google/organic, direct, other), Search
+  Console clicks, impressions and the top three queries (`SearchAnalytics`), and Business Profile
+  views, route requests, call clicks and website clicks (`ProfileAnalytics`).
+  - Every day: each source's latest complete day (orders and GA4: yesterday; Search Console about
+    two days back, in Pacific time; Business Profile about three days back) against the day
+    before, the same weekday a week earlier and the same weekday a year earlier (364 days).
+  - Thursday: the last Monday to Sunday week against the week before and the same week a year
+    earlier.
+  - The 4th: the previous calendar month against the month before and the same month a year
+    earlier. Not the 1st, because Google's data lags about three days.
+  - A source that is not configured, not connected, still incomplete for the period or failing
+    shows one "Niet beschikbaar" line; the rest of the report still goes out. Results are cached
+    for the day per source and period; failures are not cached.
+  - Owners can open the same report in chat (`an` route) and preview it with `wp mino screen
+    analytics [d|w|m]`.
+  - Setup: Algemeen, Google, Rapportcijfers takes the GA4 property ID (481956241) and the Search
+    Console property (`sc-domain:minomarkt.nl`). The Google Cloud project of the OAuth client needs
+    the Google Analytics Data API and the Search Console API enabled, the connecting Google account
+    needs read access to both properties, and Google must be reconnected so the connection carries
+    the `analytics.readonly` and `webmasters.readonly` scopes.
+  - Menu clicks (`BUSINESS_FOOD_MENU_CLICKS`) are left out: Google reported none for this location
+    on any day from 1 July 2025 to 14 December 2026.

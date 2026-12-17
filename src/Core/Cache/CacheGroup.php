@@ -20,5 +20,5 @@ enum CacheGroup: string
     case ChatUpdateDedup = 'mino_chat_update';
     case ChatBotIdentity = 'mino_chat_bot_identity';
     case SiteSearch = 'mino_site_search';
-    case ProfileInsights = 'mino_profile_insights';
+    case Analytics = 'mino_analytics';
 }

@@ -10,26 +10,16 @@ use App\Order\Order;
 use App\Order\OrderQuery;
 use App\Product\Availability\AvailabilityCatalog;
 use App\Product\Availability\AvailabilityTarget;
-use App\ThirdParty\Google\BusinessProfile\Performance\ProfileInsights;
-use App\ThirdParty\Google\BusinessProfile\Performance\ProfileWeekUnavailable;
-use App\ThirdParty\Google\Http\GoogleRequestFailed;
-use App\ThirdParty\Google\OAuth\GoogleAuthorizationFailed;
 use App\ThirdParty\Pickup\SlotEngine;
 
 final class MorningReportScreen extends AbstractReportScreen
 {
     private const UNAVAILABLE_LIMIT = 15;
 
-    private const PROFILE_WEEKDAY = 4;
-
-    /**
-     * @param \Closure(): ProfileInsights $insights
-     */
     public function __construct(
         OrderStatsCompiler $stats,
         private readonly AvailabilityCatalog $availability,
         private readonly SlotEngine $slots,
-        private readonly \Closure $insights,
     ) {
         parent::__construct($stats);
     }
@@ -97,25 +87,7 @@ final class MorningReportScreen extends AbstractReportScreen
             );
         }
 
-        if ((int) $today->format('N') === self::PROFILE_WEEKDAY) {
-            array_push($sections, ...$this->profileSections($today));
-        }
-
         return $sections;
-    }
-
-    /**
-     * @return list<ScreenSection>
-     */
-    private function profileSections(\DateTimeImmutable $today): array
-    {
-        try {
-            $week = ($this->insights)()->latestWeek($today);
-        } catch (GoogleAuthorizationFailed|GoogleRequestFailed|ProfileWeekUnavailable $exception) {
-            return [ProfileLines::unavailable($exception)];
-        }
-
-        return $week !== null ? [ProfileLines::section($week)] : [];
     }
 
     protected function broadcastRows(): array

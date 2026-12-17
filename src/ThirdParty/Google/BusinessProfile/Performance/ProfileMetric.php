@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Google\BusinessProfile\Performance;
 
-enum ProfileMetric
+use App\Analytics\AnalyticsMetric;
+use App\Analytics\MetricFormat;
+
+enum ProfileMetric implements AnalyticsMetric
 {
     case Views;
 
@@ -40,5 +43,10 @@ enum ProfileMetric
             self::CallClicks => __('Klikken op bellen', 'minomarkt'),
             self::WebsiteClicks => __('Websiteklikken', 'minomarkt'),
         };
+    }
+
+    public function format(): MetricFormat
+    {
+        return MetricFormat::Count;
     }
 }

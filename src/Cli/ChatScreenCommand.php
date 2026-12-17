@@ -23,6 +23,7 @@ final class ChatScreenCommand extends ScreenCommand
         ScreenRoute::Notes,
         ScreenRoute::MorningReport,
         ScreenRoute::EveningReport,
+        ScreenRoute::Analytics,
         ScreenRoute::Preorders,
         ScreenRoute::Deposit,
         ScreenRoute::Reviews,
