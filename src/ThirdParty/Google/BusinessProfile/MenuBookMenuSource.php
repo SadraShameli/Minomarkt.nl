@@ -18,6 +18,7 @@ use App\ThirdParty\Google\BusinessProfile\Payload\FoodMenuItemOption;
 use App\ThirdParty\Google\BusinessProfile\Payload\FoodMenuSection;
 use App\ThirdParty\Google\BusinessProfile\Payload\MenuLabel;
 use App\ThirdParty\Google\BusinessProfile\Payload\Money;
+use App\ThirdParty\Google\BusinessProfile\Payload\Spiciness;
 
 final readonly class MenuBookMenuSource implements FoodMenuSource
 {
@@ -85,8 +86,9 @@ final readonly class MenuBookMenuSource implements FoodMenuSource
         }
 
         $diets = DietaryRestriction::forProduct($product->id());
+        $spiciness = Spiciness::forProduct($product->id());
         if (!$wc instanceof \WC_Product_Variable) {
-            return [$this->pricedItem($wc, $product->blurb(), $diets)];
+            return [$this->pricedItem($wc, $product->blurb(), $diets, $spiciness)];
         }
 
         $items = [];
@@ -96,7 +98,7 @@ final readonly class MenuBookMenuSource implements FoodMenuSource
                 throw new MenuValidationFailed('een productvariant kan niet worden geladen.');
             }
             if ($variation->variation_is_visible()) {
-                $items[] = $this->pricedItem($variation, $product->blurb(), $diets);
+                $items[] = $this->pricedItem($variation, $product->blurb(), $diets, $spiciness);
             }
         }
 
@@ -104,18 +106,18 @@ final readonly class MenuBookMenuSource implements FoodMenuSource
     }
 
     /** @param list<DietaryRestriction> $diets */
-    private function pricedItem(\WC_Product $product, string $description, array $diets): FoodMenuItem
+    private function pricedItem(\WC_Product $product, string $description, array $diets, ?Spiciness $spiciness): FoodMenuItem
     {
         try {
             $choices = $this->prices->priceDrivingChoices($product);
 
             return new FoodMenuItem(
                 MenuLabel::pricedItem($product->get_name(), $choices[0]->label, $description),
-                $this->attributes($product, $choices[0], $diets),
+                $this->attributes($product, $choices[0], $diets, $spiciness),
                 array_map(
                     fn (CatalogPrice $choice): FoodMenuItemOption => new FoodMenuItemOption(
                         MenuLabel::pricedItem($product->get_name(), $choice->label, ''),
-                        $this->attributes($product, $choice, $diets),
+                        $this->attributes($product, $choice, $diets, $spiciness),
                     ),
                     array_slice($choices, 1),
                 ),
@@ -126,7 +128,7 @@ final readonly class MenuBookMenuSource implements FoodMenuSource
     }
 
     /** @param list<DietaryRestriction> $diets */
-    private function attributes(\WC_Product $product, CatalogPrice $choice, array $diets): FoodMenuItemAttributes
+    private function attributes(\WC_Product $product, CatalogPrice $choice, array $diets, ?Spiciness $spiciness): FoodMenuItemAttributes
     {
         $price = number_format(
             $choice->display($product)->amount,
@@ -135,6 +137,6 @@ final readonly class MenuBookMenuSource implements FoodMenuSource
             '',
         );
 
-        return new FoodMenuItemAttributes(new Money(get_woocommerce_currency(), $price), $diets);
+        return new FoodMenuItemAttributes(new Money(get_woocommerce_currency(), $price), $diets, $spiciness);
     }
 }

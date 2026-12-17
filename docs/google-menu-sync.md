@@ -94,6 +94,11 @@ price.
 
 Dietary labels are mapped from the existing product diet taxonomy. Halal is sent only where the
 product has the halal diet term; the integration does not infer it from the business category.
+Products with the `pittig` product tag (the website's "Pittig" label) are sent with Google's
+spiciness `MEDIUM`, on the item and on each of its options. The tag has no levels, so every spicy
+dish gets the same value; `Payload\Spiciness` holds the mapping. On 17 December 2026 nine products
+carried the tag: seven pizzas with jalapeño, the adana kebab wrap and the adana kebab plate.
+Allergens are not exported.
 Google's limits are applied to plain-text names (140 characters) and descriptions (1,000).
 Prices use Google's `Money` representation, with whole units and up to nine fractional digits.
 
