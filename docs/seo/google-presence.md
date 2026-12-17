@@ -139,6 +139,9 @@ URL Inspection on 17 dec 2026 found three category pages missing from the index.
 
 On 17 dec 2026 indexing was requested in the Search Console UI for these three pages. It was also
 requested for `wraps-en-broodjes`, `kapsalon` and `turkse-pizza-s`, whose titles changed (below).
+By 18:00 UTC that day Google had crawled and indexed `schotels` and `calzone` and recrawled
+`kapsalon` and `turkse-pizza-s` (URL Inspection API, `lastCrawlTime`). The requests for
+`barbecue-pizza-s` and `wraps-en-broodjes` were confirmed in the queue but not yet crawled.
 
 The SmartCrawl titles of the categories that sell döner now include the word. They are stored per
 term in the `wds_taxonomy_meta` option on production. To revert one, set its old title back.
