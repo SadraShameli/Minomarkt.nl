@@ -14,5 +14,7 @@
         {% endif %}
     </div>
 
-    {{ include('components/pickup-note.twig', {class: 'mino-order-choices__note', variant: 'inverse'}, with_context: false) }}
+    {% if choices.pickupNote %}
+        {{ include('components/pickup-note.twig', {class: 'mino-order-choices__note', variant: 'inverse'}, with_context: false) }}
+    {% endif %}
 </div>

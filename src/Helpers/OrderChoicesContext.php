@@ -15,6 +15,7 @@ final class OrderChoicesContext
      *     placement: string,
      *     pickup: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string},
      *     delivery: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null,
+     *     pickupNote: bool,
      * }|null
      */
     public static function build(): ?array
@@ -24,7 +25,8 @@ final class OrderChoicesContext
             return null;
         }
 
-        $deliveryUrl = OptionsRepository::instance()->restaurant()->deliveryUrl();
+        $options = OptionsRepository::instance();
+        $deliveryUrl = $options->restaurant()->deliveryUrl();
 
         return [
             'placement' => $placement->value,
@@ -36,6 +38,7 @@ final class OrderChoicesContext
                 iconAfter: null,
                 target: self::BLANK_TARGET,
             ))->toContext(),
+            'pickupNote' => $options->shopping()->showsPickupNote(),
         ];
     }
 }
