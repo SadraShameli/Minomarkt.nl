@@ -6,10 +6,16 @@ namespace App\ThirdParty\Analytics;
 
 final class AnalyticsConsent
 {
-    private const string STATISTICS_CATEGORY = 'statistics';
+    private const string STATISTICS_COOKIE = 'cmplz_statistics';
+
+    private const string REFUSED = 'deny';
 
     public static function granted(): bool
     {
-        return function_exists('cmplz_has_consent') && cmplz_has_consent(self::STATISTICS_CATEGORY) === true;
+        $choice = isset($_COOKIE[self::STATISTICS_COOKIE]) && is_string($_COOKIE[self::STATISTICS_COOKIE])
+            ? sanitize_key(wp_unslash($_COOKIE[self::STATISTICS_COOKIE]))
+            : '';
+
+        return $choice !== self::REFUSED;
     }
 }

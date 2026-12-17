@@ -8,6 +8,7 @@ export {
     pushEcommerce,
     pushEvent,
     readAnalyticsItem,
+    statisticsRefused,
     type Ga4Ecommerce,
     type Ga4EventName,
 } from './ga4';

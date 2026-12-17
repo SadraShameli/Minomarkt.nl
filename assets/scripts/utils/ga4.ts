@@ -48,6 +48,14 @@ function isAnalyticsItem(value: unknown): value is MinoAnalyticsItem {
     );
 }
 
+const STATISTICS_REFUSED = 'cmplz_statistics=deny';
+
+export function statisticsRefused(): boolean {
+    return document.cookie
+        .split(';')
+        .some((cookie) => cookie.trim() === STATISTICS_REFUSED);
+}
+
 export function readAnalyticsItem(
     element: HTMLElement,
 ): MinoAnalyticsItem | null {

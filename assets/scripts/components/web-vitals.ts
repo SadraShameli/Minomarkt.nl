@@ -2,13 +2,13 @@ import type { MetricType } from 'web-vitals';
 
 import { onCLS, onINP, onLCP, onTTFB } from 'web-vitals';
 
-import { Ga4Event, pushEvent } from '~/scripts/utils';
+import { Ga4Event, pushEvent, statisticsRefused } from '~/scripts/utils';
 
 const pending = new Map<string, MetricType>();
 const reported = new Map<string, number>();
 
 function flush(): void {
-    if (window.cmplz_has_consent?.('statistics') !== true) return;
+    if (statisticsRefused()) return;
 
     for (const metric of pending.values()) {
         pushEvent(Ga4Event.WebVital, {
