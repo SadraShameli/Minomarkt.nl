@@ -268,7 +268,7 @@ final class OptionInventory
         return DatabaseLock::run(DatabaseLockScope::OptionInventoryOrder, (string) $orderId, function () use ($orderId): bool {
             $order = Order::findFresh($orderId)?->wc();
             if ($order === null) {
-                throw new OptionInventoryStorageUnavailable();
+                return $this->releaseOrphanedReservations($orderId);
             }
             foreach ($order->get_refunds() as $refund) {
                 if (!(bool) $refund->get_meta(OrderMeta::OPTION_REFUND_RESTOCK->value)) {
@@ -637,6 +637,21 @@ final class OptionInventory
         DatabaseLock::run($scope, (string) $id, function () use ($scope, $ids, $work): void {
             $this->withLocks($scope, $ids, $work);
         }, static fn (): never => throw new OptionInventoryBusy());
+    }
+
+    private function releaseOrphanedReservations(int $orderId): bool
+    {
+        $allocations = $this->store->forOrder($orderId);
+        foreach ($allocations as $allocation) {
+            if ($allocation->state !== OptionAllocationState::Reserved && $allocation->state !== OptionAllocationState::Released) {
+                throw new OptionInventoryStorageUnavailable();
+            }
+        }
+        foreach ($allocations as $allocation) {
+            $this->releaseAllocation($allocation);
+        }
+
+        return $allocations !== [];
     }
 
     private function releaseAllocation(OptionAllocation $allocation): void
