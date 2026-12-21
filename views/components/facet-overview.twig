@@ -21,11 +21,11 @@
                 {% set panelId = overviewId ~ '-' ~ loop.index %}
                 {% set selected = facet_selected_choices(filter.facet) %}
                 <button {{ cs('btn', 'mino-facet-overview__trigger') }} type="button" id="{{ (panelId ~ '-toggle')|e('html_attr') }}" data-mino-filter-toggle="{{ panelId|e('html_attr') }}" data-mino-filter-facet="{{ filter.facet|e('html_attr') }}" aria-expanded="false" aria-controls="{{ dropdownId|e('html_attr') }}">
-                    <span class="mino-facet-overview__trigger-icon" aria-hidden="true">
-                        {{ fetch_svg('plus') }}
-                    </span>
-
                     <span data-mino-filter-label>{{ filter.label|e }}</span>
+
+                    <span class="mino-facet-overview__trigger-icon" aria-hidden="true">
+                        {{ fetch_svg('chevron-down') }}
+                    </span>
 
                     <span class="mino-facet-overview__badges" data-mino-filter-badges {{ selected is empty ? 'hidden' }}>
                         {% for choice in selected %}
