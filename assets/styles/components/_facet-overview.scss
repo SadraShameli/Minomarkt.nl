@@ -105,26 +105,33 @@
             background-color: var(--color-primary-50);
             border-color: var(--color-primary-500);
         }
+
+        &:has(.mino-facet-overview__badges:not([hidden])) {
+            --button-padding: 0 9px 0 16px;
+        }
     }
 
     &__trigger-icon {
-        border: 1px solid currentcolor;
-        border-radius: var(--radius-pill);
         color: var(--color-primary-700);
         display: flex;
         flex-shrink: 0;
         height: 16px;
-        padding: 3px;
+        margin-left: -4px;
         width: 16px;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: transform 160ms ease;
+        }
+
+        [aria-expanded='true'] > & {
+            transform: rotate(180deg);
+        }
     }
 
     &__badges {
         align-items: center;
-        border-left: 1px solid var(--color-primary-200);
         display: flex;
         gap: 4px;
-        margin-left: 2px;
-        padding-left: 8px;
 
         &[hidden] {
             display: none;
