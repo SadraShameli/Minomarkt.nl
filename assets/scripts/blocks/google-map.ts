@@ -4,6 +4,8 @@ import { whenNearViewport } from '~/scripts/utils';
 
 const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
+const PIN_CLASS = 'mino-google-map__pin';
+
 const MAP_STYLES: google.maps.MapTypeStyle[] = [
     { elementType: 'geometry', stylers: [{ color: '#f5ebdf' }] },
     { elementType: 'labels.text.fill', stylers: [{ color: '#351a15' }] },
@@ -24,6 +26,11 @@ const MAP_STYLES: google.maps.MapTypeStyle[] = [
         stylers: [{ color: '#f5ebdf' }],
     },
     {
+        featureType: 'landscape',
+        elementType: 'labels',
+        stylers: [{ visibility: 'off' }],
+    },
+    {
         featureType: 'landscape.natural',
         elementType: 'geometry.fill',
         stylers: [{ color: '#ead3be' }],
@@ -33,8 +40,8 @@ const MAP_STYLES: google.maps.MapTypeStyle[] = [
         elementType: 'geometry.fill',
         stylers: [{ color: '#fbf6f1' }],
     },
+    { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
     { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi.business', stylers: [{ visibility: 'on' }] },
     {
         featureType: 'poi.park',
         elementType: 'geometry.fill',
@@ -107,21 +114,34 @@ function createMarkerContent(): HTMLElement | null {
     return node instanceof HTMLElement ? node : null;
 }
 
-async function placeMarker(
+function placeMarker(
     map: google.maps.Map,
     position: google.maps.LatLng | google.maps.LatLngLiteral,
-    title?: string,
-): Promise<void> {
-    const { AdvancedMarkerElement } = await importLibrary('marker');
+): void {
+    const content = createMarkerContent();
+    if (!content) {
+        return;
+    }
 
-    new AdvancedMarkerElement({
-        map,
-        position,
-        title,
-        collisionBehavior:
-            google.maps.CollisionBehavior.REQUIRED_AND_HIDES_OPTIONAL,
-        content: createMarkerContent() ?? undefined,
-    });
+    const pin = document.createElement('div');
+    pin.className = PIN_CLASS;
+    pin.append(content);
+
+    const overlay = new google.maps.OverlayView();
+    overlay.onAdd = () => {
+        overlay.getPanes()?.markerLayer.append(pin);
+    };
+    overlay.draw = () => {
+        const point = overlay.getProjection().fromLatLngToDivPixel(position);
+        if (point) {
+            pin.style.left = `${String(point.x)}px`;
+            pin.style.top = `${String(point.y)}px`;
+        }
+    };
+    overlay.onRemove = () => {
+        pin.remove();
+    };
+    overlay.setMap(map);
 }
 
 async function initMap(el: HTMLElement): Promise<void> {
@@ -131,7 +151,6 @@ async function initMap(el: HTMLElement): Promise<void> {
     const placeId = el.dataset.placeId;
     const fallback = { lat: latitude, lng: longitude };
 
-    const mapId = el.dataset.mapId;
     const mapOptions: google.maps.MapOptions = {
         center: fallback,
         zoom,
@@ -144,12 +163,8 @@ async function initMap(el: HTMLElement): Promise<void> {
         rotateControl: false,
         fullscreenControl: false,
         keyboardShortcuts: false,
+        styles: MAP_STYLES,
     };
-    if (mapId) {
-        mapOptions.mapId = mapId;
-    } else {
-        mapOptions.styles = MAP_STYLES;
-    }
 
     if (
         el.dataset.minoMapLayered === '1' &&
@@ -157,10 +172,6 @@ async function initMap(el: HTMLElement): Promise<void> {
     ) {
         mapOptions.gestureHandling = 'greedy';
         mapOptions.scrollwheel = false;
-        mapOptions.zoomControl = true;
-        mapOptions.zoomControlOptions = {
-            position: google.maps.ControlPosition.RIGHT_CENTER,
-        };
     }
 
     const map = new google.maps.Map(el, mapOptions);
@@ -170,23 +181,19 @@ async function initMap(el: HTMLElement): Promise<void> {
             const { Place } = await importLibrary('places');
             const place = new Place({ id: placeId });
             await place.fetchFields({
-                fields: ['displayName', 'formattedAddress', 'location'],
+                fields: ['location'],
             });
             if (place.location) {
                 map.setCenter(place.location);
-                await placeMarker(
-                    map,
-                    place.location,
-                    place.displayName ?? undefined,
-                );
+                placeMarker(map, place.location);
             } else {
-                await placeMarker(map, fallback);
+                placeMarker(map, fallback);
             }
         } catch {
-            await placeMarker(map, fallback);
+            placeMarker(map, fallback);
         }
     } else {
-        await placeMarker(map, fallback);
+        placeMarker(map, fallback);
     }
 }
 
@@ -289,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!optionsConfigured) {
                 setOptions({
                     key: apiKey,
-                    libraries: ['places', 'marker'],
+                    libraries: ['places'],
                     v: 'weekly',
                 });
                 optionsConfigured = true;

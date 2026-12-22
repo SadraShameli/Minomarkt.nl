@@ -229,7 +229,9 @@
             height: auto;
             margin-top: 24px;
         }
+    }
 
+    &__canvas {
         .gm-style-cc,
         .gmnoprint,
         .gmnoscreen,
@@ -261,6 +263,11 @@
         color: var(--color-black);
         margin: 0;
         max-width: 32ch;
+    }
+
+    &__pin {
+        position: absolute;
+        translate: -50% -100%;
     }
 
     &__marker {

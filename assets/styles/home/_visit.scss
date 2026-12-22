@@ -231,19 +231,6 @@
     &__map-canvas {
         height: 100%;
         width: 100%;
-
-        .gm-bundled-control div:has(> button) {
-            border-radius: 14px !important;
-            overflow: hidden;
-        }
-
-        .gm-style-cc {
-            translate: -20px -4px;
-        }
-
-        .gm-style div:has(> a[href^='https://maps.google.com/maps']) {
-            translate: 14px -76px;
-        }
     }
 
     &__route {
