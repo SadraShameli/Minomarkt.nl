@@ -37,9 +37,19 @@ enum StorefrontPage: string
     case Display = 'menu_tv';
     case Form = 'form';
     case Welcome = 'welcome_offer';
+    case Legal = 'legal';
     case Missing = '404';
     case Page = 'page';
     case Other = 'other';
+
+    /** @var list<self> */
+    private const array HEADER_BAR_PAGES = [self::Home, self::Missing, self::Legal, self::Account];
+    private const string LEGAL_DOCUMENT_BLOCK = 'complianz/document';
+
+    public static function showsHeaderBar(): bool
+    {
+        return array_any(self::HEADER_BAR_PAGES, static fn (self $page): bool => $page->isPresent());
+    }
 
     public static function current(): self
     {
@@ -73,6 +83,9 @@ enum StorefrontPage: string
     public function isPresent(): bool
     {
         return match ($this) {
+            self::Home => is_front_page(),
+            self::Missing => is_404(),
+            self::Legal => is_page() && has_block(self::LEGAL_DOCUMENT_BLOCK),
             self::Cart => (function_exists('is_cart') && is_cart()) || has_block(BlockCart::blockTypeName()),
             self::Checkout => (function_exists('is_checkout') && is_checkout()) || has_block(BlockCheckout::blockTypeName()),
             self::Account => (function_exists('is_account_page') && is_account_page()) || has_block(BlockAccountDashboard::blockTypeName()),

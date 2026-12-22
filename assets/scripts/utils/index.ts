@@ -13,6 +13,9 @@ export {
     type Ga4EventName,
 } from './ga4';
 export { LOADING_CLASS, withLoading } from './loading';
+export { DESKTOP_QUERY, MOTION_QUERY } from './media';
+export { ScrollLock } from './scroll-lock';
+export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { SwiperLoader } from './swiper';
 export { SwiperLayout } from './swiper-layout';
 export { whenNearViewport } from './viewport';

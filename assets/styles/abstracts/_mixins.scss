@@ -78,3 +78,200 @@
         padding: 4px 10px;
     }
 }
+
+@mixin screen-phone {
+    @media (max-width: $storefront-phone-max) {
+        @content;
+    }
+}
+
+@mixin screen-desktop {
+    @media (min-width: $storefront-desktop-min) {
+        @content;
+    }
+}
+
+@mixin screen-low {
+    @media (min-width: $storefront-desktop-min) and (max-height: 800px) {
+        @content;
+    }
+}
+
+@mixin screen-narrow {
+    @media (min-width: $storefront-desktop-min) and (max-width: 1180px) {
+        @content;
+    }
+}
+
+@mixin motion {
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin storefront-root {
+    --color-link: currentcolor;
+    --color-link-hover: currentcolor;
+    --outline-width: 3px;
+    --outline-offset: 3px;
+    --storefront-gutter: max(20px, calc((100vw - 1360px) / 2));
+    font-family: var(--font-family-display);
+    font-size: 18px;
+
+    -webkit-font-smoothing: antialiased;
+    font-weight: 400;
+    line-height: 1.45;
+
+    :where(h1, h2, h3, p, ul, ol, blockquote, table, address) {
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        margin: 0;
+        padding: 0;
+    }
+
+    :where(ul, ol) {
+        list-style: none;
+    }
+
+    :where(button) {
+        background: none;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        padding: 0;
+    }
+
+    :where(a) {
+        text-decoration: none;
+    }
+
+    :where(cite, address) {
+        font-style: normal;
+    }
+
+    :where(a, button, input, summary):focus-visible {
+        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline-offset: 3px;
+    }
+}
+
+@mixin storefront-shadow($offset, $blur, $strength) {
+    filter: drop-shadow(
+        0 $offset $blur
+            color-mix(in srgb, var(--color-primary-950) $strength, transparent)
+    );
+}
+
+@mixin storefront-float {
+    background-color: var(--color-white);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 8px 28px
+        color-mix(in srgb, var(--color-primary-950) 24%, transparent);
+}
+
+@mixin storefront-button($height: 60px, $inline: 30px, $size: 19px) {
+    align-items: center;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    font-size: $size;
+    font-weight: 700;
+    gap: 10px;
+    height: $height;
+    justify-content: center;
+    padding: 0 $inline;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+    white-space: nowrap;
+}
+
+@mixin storefront-button-colors($background, $ink, $hover) {
+    --color-link: #{$ink};
+    --color-link-hover: #{$ink};
+
+    background-color: $background;
+    color: $ink;
+
+    &:hover {
+        background-color: $hover;
+    }
+}
+
+@mixin storefront-arrow {
+    > svg {
+        flex: none;
+        height: var(--arrow-size, 0.95em);
+        transition: translate 0.45s $storefront-ease;
+        width: var(--arrow-size, 0.95em);
+    }
+
+    &:is(:hover, :focus-visible) > svg {
+        translate: var(--arrow-shift, 0.25em) 0;
+    }
+}
+
+@mixin storefront-line($size: 0) {
+    --line-thickness: 2px;
+
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / #{$size}
+        var(--line-thickness) no-repeat;
+    transition: background-size 0.45s $storefront-ease;
+}
+
+@mixin storefront-line-redraw {
+    @include storefront-line(100%);
+
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+        @include motion {
+            animation: mino-line-redraw 0.7s $storefront-ease;
+        }
+    }
+}
+
+@mixin storefront-step($disabled: var(--color-primary-100)) {
+    background-color: var(--color-primary-950);
+    border-radius: 50%;
+    color: var(--color-white);
+    display: grid;
+    height: 52px;
+    place-items: center;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+    width: 52px;
+
+    &:hover {
+        background-color: var(--color-primary-700);
+    }
+
+    &:disabled {
+        background-color: $disabled;
+        color: var(--color-primary-400);
+        cursor: default;
+    }
+
+    svg {
+        height: 22px;
+        transition: translate 0.35s $storefront-ease;
+        width: 22px;
+    }
+
+    &:hover:enabled svg {
+        translate: 4px 0;
+    }
+
+    &:first-child:hover:enabled svg {
+        translate: -4px 0;
+    }
+}
+
+@mixin storefront-title {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.88;
+    text-wrap: balance;
+}

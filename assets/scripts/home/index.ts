@@ -1,0 +1,36 @@
+import { initFooter } from '~/scripts/footer';
+import { initOrderBar } from '~/scripts/order-bar';
+
+import { initArticleRow } from './article-row';
+import { findDishElements } from './dish-carousel';
+import { DishRow } from './dish-row';
+import { DishSlider } from './dish-slider';
+import { createLayerStack } from './layers';
+import { Reveals } from './reveals';
+
+const HOME_SELECTOR = '[data-mino-home]';
+
+function initHome(): void {
+    const root = document.querySelector<HTMLElement>(HOME_SELECTOR);
+    if (!root) {
+        return;
+    }
+
+    const layers = createLayerStack();
+    const dishes = findDishElements(root);
+    if (dishes && layers) {
+        new DishSlider(dishes, layers);
+    } else if (dishes) {
+        new DishRow(dishes);
+    }
+
+    layers?.start();
+    if (layers) {
+        new Reveals(root, layers).start();
+    }
+    initOrderBar(layers ? (footer) => layers.edgeAbove(footer) : undefined);
+    initFooter(layers ? (footer) => layers.edgeAbove(footer) : undefined);
+    initArticleRow(root, layers);
+}
+
+initHome();

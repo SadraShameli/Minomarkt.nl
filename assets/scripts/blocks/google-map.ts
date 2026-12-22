@@ -2,6 +2,8 @@ import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 
 import { whenNearViewport } from '~/scripts/utils';
 
+const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
+
 const MAP_STYLES: google.maps.MapTypeStyle[] = [
     { elementType: 'geometry', stylers: [{ color: '#f5ebdf' }] },
     { elementType: 'labels.text.fill', stylers: [{ color: '#351a15' }] },
@@ -110,14 +112,14 @@ async function placeMarker(
     position: google.maps.LatLng | google.maps.LatLngLiteral,
     title?: string,
 ): Promise<void> {
-    const { AdvancedMarkerElement } = (await google.maps.importLibrary(
-        'marker',
-    )) as google.maps.MarkerLibrary;
+    const { AdvancedMarkerElement } = await importLibrary('marker');
 
     new AdvancedMarkerElement({
         map,
         position,
         title,
+        collisionBehavior:
+            google.maps.CollisionBehavior.REQUIRED_AND_HIDES_OPTIONAL,
         content: createMarkerContent() ?? undefined,
     });
 }
@@ -149,11 +151,24 @@ async function initMap(el: HTMLElement): Promise<void> {
         mapOptions.styles = MAP_STYLES;
     }
 
+    if (
+        el.dataset.minoMapLayered === '1' &&
+        window.matchMedia(MOUSE_QUERY).matches
+    ) {
+        mapOptions.gestureHandling = 'greedy';
+        mapOptions.scrollwheel = false;
+        mapOptions.zoomControl = true;
+        mapOptions.zoomControlOptions = {
+            position: google.maps.ControlPosition.RIGHT_CENTER,
+        };
+    }
+
     const map = new google.maps.Map(el, mapOptions);
 
     if (placeId) {
         try {
-            const place = new google.maps.places.Place({ id: placeId });
+            const { Place } = await importLibrary('places');
+            const place = new Place({ id: placeId });
             await place.fetchFields({
                 fields: ['displayName', 'formattedAddress', 'location'],
             });
@@ -203,6 +218,15 @@ function initOpeningTimesSelect(): void {
                 });
         });
     }
+}
+
+function afterFirstScroll(callback: () => void): void {
+    if (window.scrollY > 0) {
+        callback();
+        return;
+    }
+
+    window.addEventListener('scroll', callback, { once: true, passive: true });
 }
 
 let optionsConfigured = false;
@@ -275,7 +299,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 .then(() => initMap(el))
                 .catch(() => {});
         };
-        const loadMap = (): void => whenNearViewport(el, startMap);
+        const loadWhenNear = (): void => whenNearViewport(el, startMap);
+        const loadMap = (): void =>
+            el.dataset.minoMapLayered === '1'
+                ? afterFirstScroll(loadWhenNear)
+                : loadWhenNear();
 
         const requireConsent = el.dataset.minoMapRequireConsent === '1';
         if (!requireConsent || hasMarketingConsent()) {

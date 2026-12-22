@@ -15,6 +15,7 @@ import './delivery-analytics';
 import './facet-analytics';
 import './flash-analytics';
 import './list-analytics';
+import './modal-scroll';
 import './search-analytics';
 import './wishlist-analytics';
 import './product-analytics';
@@ -31,9 +32,34 @@ import './toast';
 if (document.querySelector('[data-mino-facet-overview]')) {
     void import('./catalogue');
 }
-if (document.querySelector('[data-mino-pwd-confirm]')) {
-    void import('./account-auth');
+if (document.querySelector('[data-mino-form-check]')) {
+    void import('./form-check');
 }
 if (document.querySelector('[data-mino-checkout-addr]')) {
     void import('./checkout-address-selector');
+}
+if (document.querySelector('[data-mino-opening-status]')) {
+    void import('./opening-status');
+}
+if (document.querySelector('[data-mino-header-bar]')) {
+    void import('./header-bar');
+}
+if (document.querySelector('[data-mino-missing-dish]')) {
+    void import('~/scripts/missing');
+}
+if (document.querySelector('[data-mino-legal]')) {
+    void import('~/scripts/legal');
+}
+if (!document.querySelector('[data-mino-home]')) {
+    void import('~/scripts/footer').then(({ initFooter }) => initFooter());
+}
+if (document.querySelector('[data-mino-marked-list], [data-mino-enter]')) {
+    void import('~/scripts/account');
+}
+if (document.querySelector('[data-mino-home]')) {
+    void import('~/scripts/home');
+} else if (document.querySelector('[data-mino-order-bar]')) {
+    void import('~/scripts/order-bar').then(({ initOrderBar }) =>
+        initOrderBar(),
+    );
 }

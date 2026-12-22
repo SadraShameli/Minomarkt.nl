@@ -1,0 +1,168 @@
+@keyframes mino-entrance-rise {
+    from {
+        opacity: 0;
+        translate: 0 28px;
+    }
+}
+
+@keyframes mino-entrance-deal {
+    from {
+        opacity: 0;
+        translate: -40px 0;
+    }
+}
+
+@keyframes mino-entrance-word {
+    from {
+        translate: 0 135%;
+    }
+}
+
+@keyframes mino-entrance-pop {
+    from {
+        opacity: 0;
+        scale: 0.7;
+    }
+}
+
+@keyframes mino-entrance-open {
+    from {
+        clip-path: inset(20% 16% round var(--dish-corner));
+    }
+
+    to {
+        clip-path: inset(0 round var(--dish-corner));
+    }
+}
+
+@keyframes mino-entrance-zoom {
+    from {
+        scale: 1.35;
+    }
+}
+
+@keyframes mino-entrance-dock {
+    from {
+        translate: 0 140px;
+    }
+}
+
+@keyframes mino-entrance-title {
+    from {
+        clip-path: inset(0 -0.1em 100%);
+        translate: 0 60%;
+    }
+
+    to {
+        clip-path: inset(-0.14em -0.1em -0.22em);
+    }
+}
+
+@keyframes mino-entrance-lift {
+    from {
+        clip-path: inset(100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes mino-entrance-iris {
+    from {
+        clip-path: inset(38% 30% round 40px);
+    }
+
+    to {
+        clip-path: inset(0 round 40px);
+    }
+}
+
+@keyframes mino-entrance-unroll {
+    from {
+        clip-path: inset(0 100% 0 0 round 28px);
+    }
+
+    to {
+        clip-path: inset(0 round 28px);
+    }
+}
+
+@keyframes mino-entrance-stretch {
+    from {
+        clip-path: inset(-20px 100% -20px -20px round 40px);
+    }
+
+    to {
+        clip-path: inset(-20px round 40px);
+    }
+}
+
+@keyframes mino-entrance-aperture {
+    from {
+        clip-path: inset(50% round 22px);
+    }
+
+    to {
+        clip-path: inset(0 round 22px);
+    }
+}
+
+@keyframes mino-entrance-climb {
+    from {
+        opacity: 0;
+        translate: 0 90px;
+    }
+}
+
+@keyframes mino-entrance-drop {
+    from {
+        opacity: 0;
+        translate: 0 -90px;
+    }
+}
+
+@keyframes mino-entrance-twirl {
+    from {
+        opacity: 0;
+        rotate: -140deg;
+        scale: 0.2;
+    }
+}
+
+@keyframes mino-entrance-today {
+    from {
+        background-color: var(--color-primary-100);
+    }
+}
+
+@mixin entrance($name, $time, $delay: 0s) {
+    @include motion {
+        animation: mino-entrance-#{$name} $time $storefront-ease $delay
+            backwards;
+    }
+}
+
+@mixin entrance-words($delay: 0s) {
+    .mino-words__word {
+        @include motion {
+            clip-path: inset(-0.14em -0.1em -0.22em);
+        }
+    }
+
+    .mino-words__letters {
+        @include entrance(word, 0.9s, $delay);
+    }
+
+    @for $word from 2 through 6 {
+        .mino-words__word:nth-child(#{$word}) .mino-words__letters {
+            @include motion {
+                animation-delay: $delay + ($word - 1) * 0.09s;
+            }
+        }
+    }
+}
+
+body:has(.mino-home, .mino-missing) .mino-order-bar {
+    @include entrance(dock, 0.9s, 0.5s);
+}

@@ -6,7 +6,7 @@ import { config } from 'dotenv';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 
-import { documentColorAsset } from './assets/build/document-colors';
+import { documentColorAsset } from './assets/build/document-colors.ts';
 
 config();
 
@@ -129,7 +129,11 @@ export default defineConfig({
                 cartStyles: path.resolve('assets/styles/cart.scss'),
                 catalogueStyles: path.resolve('assets/styles/catalogue.scss'),
                 checkoutStyles: path.resolve('assets/styles/checkout.scss'),
+                headerBarStyles: path.resolve('assets/styles/header-bar.scss'),
+                homeStyles: path.resolve('assets/styles/home.scss'),
+                legalStyles: path.resolve('assets/styles/legal.scss'),
                 menuStyles: path.resolve('assets/styles/menu.scss'),
+                missingStyles: path.resolve('assets/styles/404.scss'),
                 adminScripts: path.resolve(`assets/admin/admin-script.ts`),
                 adminStyles: path.resolve(`assets/admin/admin-style.scss`),
                 wordpressStyles: path.resolve('assets/styles/wordpress.scss'),
@@ -166,6 +170,11 @@ export default defineConfig({
             '~': path.resolve(`assets`),
         },
     },
+    dev: {
+        sourcemap: {
+            css: true,
+        },
+    },
     css: {
         preprocessorOptions: {
             scss: {
@@ -178,6 +187,5 @@ export default defineConfig({
                 ],
             } as Record<string, unknown>,
         },
-        devSourcemap: true,
     },
 });

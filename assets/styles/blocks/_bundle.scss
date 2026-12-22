@@ -31,12 +31,7 @@
         inset: 0;
         object-fit: cover;
         position: absolute;
-        transition: transform 0.3s ease;
         width: 100%;
-    }
-
-    &:is(:hover, :focus-within) &__image {
-        transform: scale(1.04);
     }
 
     &__badge {

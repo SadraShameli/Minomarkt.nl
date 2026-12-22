@@ -49,6 +49,7 @@ use App\ThirdParty\Checkout\ShoppingGuard;
 use App\ThirdParty\Checkout\VatRates;
 use App\ThirdParty\Complianz\ConsentBanner;
 use App\ThirdParty\Complianz\CookiePolicyStatistics;
+use App\ThirdParty\Complianz\LegalDocumentStyles;
 use App\ThirdParty\Facet\Facet;
 use App\ThirdParty\GravityForms\CateringRequestTimingValidation;
 use App\ThirdParty\GravityForms\GravityForms;
@@ -66,6 +67,7 @@ use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 use App\ThirdParty\Notifications\StockAlertNotifier;
 use App\ThirdParty\Notifications\Emails\OrderEmailDetails;
 use App\ThirdParty\Notifications\Emails\MailLayoutWrapper;
+use App\ThirdParty\Notifications\Emails\StockAlertLink;
 use App\ThirdParty\Pickup\Pickup;
 use App\ThirdParty\Pickup\PickupSlotMetaBox;
 use App\ThirdParty\Pickup\PreorderGuard;
@@ -212,10 +214,12 @@ final class ServiceList
             AdminAlerts::class,
             NotificationBranding::class,
             MailLayoutWrapper::class,
+            StockAlertLink::class,
             CateringRequestTimingValidation::class,
             PrivacyPolicyMergeTag::class,
             ConsentBanner::class,
             CookiePolicyStatistics::class,
+            LegalDocumentStyles::class,
             SentryService::class,
         ];
     }

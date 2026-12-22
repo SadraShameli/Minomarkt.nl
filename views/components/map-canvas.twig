@@ -1,0 +1,9 @@
+<div class="{{ class }} js-google-map" data-api-key="{{ api.google_maps_api_key|e('html_attr') }}" data-map-id="{{ api.google_maps_id|e('html_attr') }}" data-place-id="{{ api.google_maps_place_id|e('html_attr') }}" data-latitude="{{ address.latitude|e('html_attr') }}" data-longitude="{{ address.longitude|e('html_attr') }}" data-zoom="{{ zoom|e('html_attr') }}" data-mino-map-require-consent="{{ requireConsent|default(false) ? '1' : '' }}" data-mino-map-layered="{{ layered|default(false) ? '1' : '' }}">
+    {% if requireConsent|default(false) %}
+        <div class="mino-google-map__consent" data-mino-map-consent>
+            <p class="mino-google-map__consent-text">{{ __('Accepteer marketingcookies om map weergave te tonen.', 'minomarkt') }}</p>
+            <button type="button" class="btn btn--primary mino-google-map__consent-btn" data-mino-map-consent-load>{{ __('Kaart laden', 'minomarkt') }}</button>
+        </div>
+    {% endif %}
+</div>
+<template data-mino-map-marker><span class="mino-google-map__marker">{{ fetch_svg('map-pin') }}<span class="mino-google-map__marker-name">{{ name }}</span></span></template>

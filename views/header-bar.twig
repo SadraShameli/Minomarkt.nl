@@ -1,0 +1,51 @@
+{% set bar = header_bar_context() %}
+{% set shoppingEnabled = options.shopping.is_shopping_enabled %}
+{% set accountLabel = isLoggedIn ? __('Account', 'minomarkt') : __('Inloggen', 'minomarkt') %}
+<div class="mino-header-dim" data-mino-header-bar-dim></div>
+
+<header class="mino-header-bar" data-mino-header-bar>
+    <div class="mino-header-bar__bar">
+        <a class="mino-header-bar__logo" href="{{ site.url|esc_url }}" aria-label="{{ __('%s, naar de homepage', 'minomarkt')|format(siteName)|e('html_attr') }}">
+            <img class="mino-header-bar__logo-image" src="{{ fn('get_theme_file_uri', '/assets/images/logos/mino-logo-header.webp') }}" width="194" height="81" alt="" decoding="async">
+        </a>
+
+        <nav class="mino-header-bar__navigation" aria-label="{{ __('Hoofdnavigatie', 'minomarkt')|e('html_attr') }}">
+            {% for section in bar.sections %}
+                <a class="mino-header-bar__trigger" href="{{ section.url|esc_url }}" aria-expanded="false" aria-controls="{{ section.id|e('html_attr') }}" data-mino-header-bar-open="{{ section.id|e('html_attr') }}">{{ section.title }}{{ fetch_svg('line/chevron') }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="mino-header-bar__actions">
+            <button class="mino-header-bar__icon" type="button" aria-label="{{ __('Zoeken', 'minomarkt')|e('html_attr') }}" aria-expanded="false" aria-controls="mino-header-bar-search" data-mino-header-bar-open="mino-header-bar-search" data-mino-search-prefetch="mino-header-bar-search-input">
+                <span class="mino-header-bar__closed-icon">{{ fetch_svg('line/search') }}</span>
+                <span class="mino-header-bar__opened-icon">{{ fetch_svg('line/close') }}</span>
+            </button>
+            {% if shoppingEnabled %}
+                {% if accountUrl %}
+                    <a class="mino-header-bar__icon mino-header-bar__icon--account" href="{{ accountUrl|esc_url }}" aria-label="{{ accountLabel|e('html_attr') }}">{{ fetch_svg('line/user') }}</a>
+                {% endif %}
+                <a class="mino-header-bar__icon" href="{{ fn('wc_get_cart_url')|esc_url }}" aria-label="{{ __('Winkelmandje', 'minomarkt')|e('html_attr') }}" data-mino-header-bar-cart data-mino-header-bar-cart-one="{{ __('Winkelmandje, %s gerecht', 'minomarkt')|e('html_attr') }}" data-mino-header-bar-cart-many="{{ __('Winkelmandje, %s gerechten', 'minomarkt')|e('html_attr') }}">
+                    {{ fetch_svg('line/cart') }}
+                    <span class="site-header__cart-count" data-cart-count="{{ cart.count }}"{% if cart.count <= 0 %} hidden{% endif %}>{{ cart.count }}</span>
+                </a>
+            {% endif %}
+            <button class="mino-header-bar__menu" type="button" aria-expanded="false" aria-controls="mino-header-bar-menu" data-mino-header-bar-open="mino-header-bar-menu">
+                <span class="mino-header-bar__closed-icon">{{ __('Menu', 'minomarkt') }}</span>
+                <span class="mino-header-bar__opened-icon">{{ __('Sluiten', 'minomarkt') }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="mino-header-bar__panel" data-mino-header-bar-panel>
+        {% for section in bar.sections %}
+            {{ include('components/header-bar/section.twig', {section: section, address: bar.address, hours: bar.hours}, with_context: false) }}
+        {% endfor %}
+        {{ include('components/header-bar/menu.twig', {
+            sections: bar.sections,
+            accountUrl: shoppingEnabled ? accountUrl : '',
+            accountLabel: accountLabel,
+            contactUrl: bar.contactUrl,
+        }, with_context: false) }}
+        {{ include('components/header-bar/search.twig', {search: search, prices: bar.prices, favourites: bar.favourites}, with_context: false) }}
+    </div>
+</header>

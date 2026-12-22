@@ -8,10 +8,6 @@
     position: relative;
 
     &:is(:hover, :focus-within) {
-        #{$block}__image {
-            transform: scale(1.04);
-        }
-
         #{$block}__title-link svg {
             transform: translateX(3px);
         }
@@ -50,9 +46,7 @@
     &__image {
         height: 100% !important;
         object-fit: cover;
-        transition: transform 0.3s ease;
         width: 100%;
-        will-change: transform;
     }
 
     &__image--hover {
@@ -60,9 +54,7 @@
         opacity: 0;
         position: absolute;
         top: 0;
-        transition:
-            transform 0.3s ease,
-            opacity 0.2s ease;
+        transition: opacity 0.2s ease;
     }
 
     &:hover &__image--hover {

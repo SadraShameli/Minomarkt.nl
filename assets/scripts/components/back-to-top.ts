@@ -1,25 +1,32 @@
-function initBackToTop() {
-    const backToTopButton = document.querySelector('.back-to-top');
-    if (!backToTopButton) {
+const BUTTON_SELECTOR = '.back-to-top';
+const NEWSLETTER_SELECTOR = '[data-mino-form-name="newsletter"]';
+const VISIBLE_CLASS = 'show';
+const VISIBLE_AFTER = 250;
+
+function coversNewsletter(): boolean {
+    const form = document.querySelector(NEWSLETTER_SELECTOR);
+
+    return (
+        form !== null && form.getBoundingClientRect().top < window.innerHeight
+    );
+}
+
+function initBackToTop(): void {
+    const button = document.querySelector(BUTTON_SELECTOR);
+    if (!button) {
         return;
     }
 
-    document.addEventListener('scroll', function () {
-        if (window.scrollY > 250) {
-            backToTopButton.classList.add('show');
-        } else {
-            backToTopButton.classList.remove('show');
-        }
+    document.addEventListener('scroll', () => {
+        button.classList.toggle(
+            VISIBLE_CLASS,
+            window.scrollY > VISIBLE_AFTER && !coversNewsletter(),
+        );
     });
 
-    backToTopButton.addEventListener('click', function () {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        });
+    button.addEventListener('click', () => {
+        window.scrollTo({ behavior: 'smooth', top: 0 });
     });
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-    initBackToTop();
-});
+document.addEventListener('DOMContentLoaded', initBackToTop);

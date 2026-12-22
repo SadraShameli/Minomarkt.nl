@@ -375,6 +375,10 @@
     width: 280px;
     z-index: 30 !important;
 
+    &:empty {
+        display: none;
+    }
+
     .ui-datepicker-header {
         align-items: center;
         display: flex;
@@ -513,18 +517,17 @@
     }
 }
 
-.site-footer__newsletter-form {
+.mino-footer__form {
     form {
+        background-color: var(--color-white);
+        border-radius: 30px;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        padding: 5px;
 
-        @include media-breakpoint-down(lg) {
-            flex-direction: column;
-        }
-
-        @include media-breakpoint-up(lg) {
-            align-items: flex-start;
+        &:focus-within {
+            outline: 3px solid var(--color-primary-300);
+            outline-offset: 3px;
         }
     }
 
@@ -543,20 +546,40 @@
 
     .gform_body {
         flex: 1 0 0;
+        min-width: 0;
     }
 
     .gfield_validation_message {
-        font-size: 14px;
-        margin-top: 6px;
+        font-size: 15px;
+        margin-top: 0;
+        padding: 0 20px 8px;
     }
 
     .gform_fields {
         display: block;
     }
 
-    input[type='email'] {
-        background-color: var(--color-white);
-        height: 53px;
+    .gform_wrapper .gform_fields .gfield input[type='email'] {
+        background: none;
+        border: 0;
+        border-radius: var(--radius-pill);
+        box-shadow: none;
+        color: var(--color-primary-950);
+        font-family: inherit;
+        font-size: 18px;
+        font-weight: 500;
+        height: 50px;
+        padding: 0 20px;
+
+        &::placeholder {
+            color: var(--color-primary-800);
+            opacity: 1;
+        }
+
+        &:focus-visible {
+            box-shadow: none;
+            outline: 0;
+        }
     }
 
     .gform_footer {
@@ -565,11 +588,24 @@
         padding: 0;
 
         .gform_button {
-            height: 53px;
+            background-color: var(--color-primary-950);
+            border: 0;
+            border-radius: var(--radius-pill);
+            color: var(--color-white);
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            height: 50px;
+            padding: 0 24px;
 
-            @include media-breakpoint-down(lg) {
-                width: 100%;
+            &:hover {
+                background-color: var(--color-primary-700);
             }
         }
+    }
+
+    .gform_confirmation_message {
+        color: var(--color-white);
+        font-size: 18px;
     }
 }

@@ -1,0 +1,78 @@
+.mino-order-bar {
+    @include storefront-root;
+    @include storefront-float;
+
+    bottom: 32px;
+    color: var(--color-primary-950);
+    display: flex;
+    gap: 8px;
+    left: 16px;
+    padding: 6px;
+    position: fixed;
+    right: 16px;
+    z-index: 80;
+
+    @include screen-desktop {
+        bottom: 48px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        transition:
+            opacity 0.25s,
+            visibility 0.25s;
+        z-index: 50;
+    }
+
+    &--hidden {
+        @include screen-desktop {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    &__link {
+        @include storefront-button(56px, 8px, 17px);
+        @include storefront-button-colors(
+            var(--color-white),
+            var(--color-primary-950),
+            var(--color-primary-100)
+        );
+
+        flex: 1;
+
+        @include screen-desktop {
+            flex: none;
+            padding: 0 28px;
+        }
+
+        &--primary {
+            @include storefront-button-colors(
+                var(--color-primary-950),
+                var(--color-white),
+                var(--color-primary-900)
+            );
+        }
+    }
+}
+
+body:has(.mino-order-bar) {
+    --order-bar-clearance: 112px;
+
+    .mino-footer:not(.mino-footer--layered) {
+        @include screen-phone {
+            padding-bottom: calc(var(--order-bar-clearance) + 12px);
+        }
+    }
+
+    .mino-toast-container {
+        bottom: var(--order-bar-clearance);
+    }
+
+    .cmplz-cookiebanner.cmplz-show {
+        bottom: var(--order-bar-clearance);
+    }
+
+    .cmplz-cookiebanner.mino-consent-banner--collapsed.cmplz-show {
+        bottom: var(--order-bar-clearance);
+    }
+}

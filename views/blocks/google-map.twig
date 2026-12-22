@@ -131,15 +131,14 @@
 
                         {% if fields.show_map %}
                             <div class="col-12 col-xl-8">
-                                <div class="mino-google-map__container js-google-map" data-api-key="{{ options.api.google_maps_api_key }}" data-map-id="{{ options.api.google_maps_id }}" data-place-id="{{ options.api.google_maps_place_id }}" data-latitude="{{ options.address.latitude }}" data-longitude="{{ options.address.longitude }}" data-zoom="{{ fields.zoom }}" data-mino-map-require-consent="{{ fields.require_cookie_consent ? '1' : '' }}">
-                                    {% if fields.require_cookie_consent %}
-                                        <div class="mino-google-map__consent" data-mino-map-consent>
-                                            <p class="mino-google-map__consent-text">{{ __('Accepteer marketingcookies om map weergave te tonen.', 'minomarkt') }}</p>
-                                            <button type="button" class="btn btn--primary mino-google-map__consent-btn" data-mino-map-consent-load>{{ __('Kaart laden', 'minomarkt') }}</button>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <template data-mino-map-marker><span class="mino-google-map__marker">{{ fetch_svg('map-pin') }}</span></template>
+                                {{ include('components/map-canvas.twig', {
+                                    class: 'mino-google-map__container',
+                                    api: options.api,
+                                    address: options.address,
+                                    zoom: fields.zoom,
+                                    name: siteName,
+                                    requireConsent: fields.require_cookie_consent,
+                                }, with_context: false) }}
                             </div>
                         {% endif %}
                     </div>

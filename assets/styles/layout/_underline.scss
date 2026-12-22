@@ -1,0 +1,43 @@
+@keyframes mino-line-redraw {
+    0% {
+        background-position-x: 100%;
+        background-size: 100% var(--line-thickness);
+    }
+
+    40% {
+        background-position-x: 100%;
+        background-size: 0 var(--line-thickness);
+    }
+
+    41% {
+        background-position-x: 0;
+        background-size: 0 var(--line-thickness);
+    }
+
+    100% {
+        background-position-x: 0;
+        background-size: 100% var(--line-thickness);
+    }
+}
+
+.mino-underline {
+    @include storefront-line;
+
+    &--strong {
+        --line-thickness: 3px;
+    }
+
+    :is(a, button):is(:hover, :focus-visible) & {
+        background-size: 100% var(--line-thickness);
+    }
+
+    &--always {
+        background-size: 100% var(--line-thickness);
+
+        :is(a, button):is(:hover, :focus-visible) & {
+            @include motion {
+                animation: mino-line-redraw 0.7s $storefront-ease;
+            }
+        }
+    }
+}

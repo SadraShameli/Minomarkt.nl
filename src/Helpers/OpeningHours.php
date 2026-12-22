@@ -31,19 +31,24 @@ final class OpeningHours
         return self::$shopDays ??= self::indexDays(self::shopGroup(OptionsRepository::instance()->openingTimesRaw()));
     }
 
+    public static function dailyPickup(): ?OpeningHoursDay
+    {
+        $open = self::openPickupDays();
+        $ranges = array_unique(array_map(static fn (OpeningHoursDay $day): string => $day->open . '|' . $day->close, $open));
+
+        return count($open) === count(DayOfWeek::cases()) && count($ranges) === 1 ? array_first($open) : null;
+    }
+
     public static function pickupSummary(): string
     {
-        $days = self::pickupDays();
-        $open = array_filter($days, static fn (OpeningHoursDay $day): bool => $day->isOpen());
+        $open = self::openPickupDays();
         if ($open === []) {
             return '';
         }
 
-        $ranges = array_unique(array_map(static fn (OpeningHoursDay $day): string => $day->open . '|' . $day->close, $open));
-        if (count($open) === count(DayOfWeek::cases()) && count($ranges) === 1) {
-            $first = reset($open);
-
-            return sprintf(__('dagelijks van %1$s tot %2$s', 'minomarkt'), $first->open, $first->close);
+        $daily = self::dailyPickup();
+        if ($daily !== null) {
+            return sprintf(__('dagelijks van %1$s tot %2$s', 'minomarkt'), $daily->open, $daily->close);
         }
 
         $parts = [];
@@ -52,6 +57,14 @@ final class OpeningHours
         }
 
         return implode(', ', $parts);
+    }
+
+    /**
+     * @return array<string, OpeningHoursDay>
+     */
+    private static function openPickupDays(): array
+    {
+        return array_filter(self::pickupDays(), static fn (OpeningHoursDay $day): bool => $day->isOpen());
     }
 
     /**

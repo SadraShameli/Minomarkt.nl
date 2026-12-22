@@ -1,0 +1,28 @@
+<nav class="mino-header-menu" id="mino-header-bar-menu" aria-label="{{ __('Menu', 'minomarkt')|e('html_attr') }}" hidden data-mino-header-bar-section>
+    {% for section in sections %}
+        <details class="mino-header-menu__group" name="mino-header-menu">
+            <summary class="mino-header-menu__title">{{ section.title }}{{ fetch_svg('line/chevron') }}</summary>
+            <ul class="mino-header-menu__links">
+                {% for link in section.links %}
+                    <li>
+                        <a {{ cs('mino-header-menu__link', section.layout.value == 'dishes' ? 'mino-header-menu__link--dish') }} href="{{ link.url|esc_url }}"{% if link.target %} target="{{ link.target|e('html_attr') }}"{% endif %}{% if link.current %} aria-current="page"{% endif %}>
+                            <span class="mino-underline">{{ link.title }}</span>
+                            {% if section.layout.value == 'dishes' and link.photo %}
+                                <img class="mino-header-menu__image" src="{{ link.photo.src('thumbnail')|esc_url }}" width="{{ link.photo.width }}" height="{{ link.photo.height }}" alt="" loading="lazy" decoding="async">
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endfor %}
+                <li>{{ include('components/arrow-link.twig', {class: 'mino-header-menu__link mino-header-menu__link--overview', url: section.url, label: section.overviewLabel}, with_context: false) }}</li>
+            </ul>
+        </details>
+    {% endfor %}
+    <div class="mino-header-menu__footer">
+        {% if accountUrl %}
+            <a class="mino-header-menu__button" href="{{ accountUrl|esc_url }}">{{ fetch_svg('line/user') }}{{ accountLabel }}</a>
+        {% endif %}
+        {% if contactUrl %}
+            <a class="mino-header-menu__button" href="{{ contactUrl|esc_url }}">{{ __('Contact', 'minomarkt') }}</a>
+        {% endif %}
+    </div>
+</nav>

@@ -1,4 +1,4 @@
-import { on } from '~/scripts/utils';
+import { on, ScrollLock } from '~/scripts/utils';
 
 enum MobileNavigationSelector {
     Dialog = '[data-mino-mobile-menu]',
@@ -12,13 +12,12 @@ enum MobileNavigationSelector {
 
 export class MobileNavigation {
     private static readonly motionDuration = 360;
-    private static readonly scrollLockClass = 'overflow-hidden';
     private static readonly closingAttribute = 'data-mino-menu-closing';
     private static readonly motionEasing = 'cubic-bezier(0.33, 1, 0.68, 1)';
     private animation: Animation | null = null;
     private closing = false;
     private opener: HTMLButtonElement | null = null;
-    private bodyWasLocked = false;
+    private readonly scrollLock: ScrollLock;
     private readonly pageHeader = document.querySelector<HTMLElement>(
         MobileNavigationSelector.PageHeader,
     );
@@ -34,6 +33,7 @@ export class MobileNavigation {
     );
 
     public constructor(private readonly dialog: HTMLDialogElement) {
+        this.scrollLock = new ScrollLock(dialog);
         dialog.style.setProperty(
             '--mobile-menu-motion-duration',
             `${MobileNavigation.motionDuration}ms`,
@@ -90,10 +90,7 @@ export class MobileNavigation {
             return;
         }
         this.opener = opener;
-        this.bodyWasLocked = document.body.classList.contains(
-            MobileNavigation.scrollLockClass,
-        );
-        document.body.classList.add(MobileNavigation.scrollLockClass);
+        this.scrollLock.lock();
         this.position();
         this.dialog.showModal();
         this.setExpanded(true);
@@ -169,10 +166,7 @@ export class MobileNavigation {
         this.animation = null;
         this.closing = false;
         this.dialog.removeAttribute(MobileNavigation.closingAttribute);
-        document.body.classList.toggle(
-            MobileNavigation.scrollLockClass,
-            this.bodyWasLocked,
-        );
+        this.scrollLock.release();
         this.setExpanded(false);
         this.opener?.focus({ preventScroll: true });
     }

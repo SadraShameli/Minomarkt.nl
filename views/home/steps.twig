@@ -1,0 +1,38 @@
+<div class="mino-layer" data-mino-layer>
+    <section class="mino-layer__panel mino-steps" data-mino-panel>
+        <h2 class="mino-steps__title" data-mino-reveal>{{ include('components/words.twig', {text: steps.title}, with_context: false) }}</h2>
+        <ol class="mino-steps__list">
+            {% for step in steps.items %}
+                <li class="mino-steps__item" data-mino-reveal>
+                    <div class="mino-steps__drawing">{{ fetch_svg(step.drawing.value) }}</div>
+                    <h3 class="mino-steps__name">{{ step.title }}</h3>
+                    <p class="mino-steps__text">{{ step.text }}</p>
+                </li>
+            {% endfor %}
+        </ol>
+
+        {% if articles.cards %}
+            <div class="mino-steps__articles-header" data-mino-reveal>
+                <h2 class="mino-steps__articles-title">{{ include('components/words.twig', {text: articles.title}, with_context: false) }}</h2>
+                <div class="mino-steps__navigation">
+                    <button class="mino-steps__step" type="button" aria-label="{{ __('Vorige artikelen', 'minomarkt')|e('html_attr') }}" disabled data-mino-articles-previous>{{ fetch_svg('line/previous') }}</button>
+                    <button class="mino-steps__step" type="button" aria-label="{{ __('Volgende artikelen', 'minomarkt')|e('html_attr') }}" data-mino-articles-next>{{ fetch_svg('line/next') }}</button>
+                </div>
+            </div>
+            <ul class="mino-steps__articles" data-mino-articles data-mino-reveal>
+                {% for article in articles.cards %}
+                    <li class="mino-steps__article">
+                        <a class="mino-steps__article-link" href="{{ article.url|esc_url }}">
+                            <span class="mino-steps__article-media">
+                                {% if article.image %}
+                                    <img class="mino-steps__article-image" src="{{ article.image.src('medium_large')|esc_url }}" srcset="{{ article.image.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) 68vw, 260px" width="{{ article.image.width }}" height="{{ article.image.height }}" alt="" loading="lazy" decoding="async" draggable="false">
+                                {% endif %}
+                            </span>
+                            <span class="mino-steps__article-title"><span class="mino-underline">{{ article.title }}</span></span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+</div>

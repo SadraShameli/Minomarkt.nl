@@ -1,6 +1,7 @@
 body {
     --font-family-heading: #{$font-general-sans};
     --font-family-body: #{$font-general-sans};
+    --font-family-display: #{$font-gabarito};
     --color-heading: var(--color-primary-950);
     --color-body: var(--color-black);
     --color-link: var(--color-primary-700);

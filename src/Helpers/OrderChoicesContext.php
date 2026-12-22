@@ -21,10 +21,33 @@ final class OrderChoicesContext
     public static function build(): ?array
     {
         $placement = OrderChoicePlacement::current();
-        if ($placement === null) {
-            return null;
-        }
 
+        return $placement === null ? null : self::forPlacement($placement);
+    }
+
+    /**
+     * @return array{
+     *     placement: string,
+     *     pickup: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string},
+     *     delivery: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null,
+     *     pickupNote: bool,
+     * }
+     */
+    public static function forOrderBar(): array
+    {
+        return self::forPlacement(OrderChoicePlacement::current() ?? OrderChoicePlacement::OrderBar);
+    }
+
+    /**
+     * @return array{
+     *     placement: string,
+     *     pickup: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string},
+     *     delivery: array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null,
+     *     pickupNote: bool,
+     * }
+     */
+    private static function forPlacement(OrderChoicePlacement $placement): array
+    {
         $options = OptionsRepository::instance();
         $deliveryUrl = $options->restaurant()->deliveryUrl();
 

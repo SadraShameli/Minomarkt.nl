@@ -8,6 +8,9 @@ final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
     private const string APP_STYLES = 'assets/styles/app.scss';
+    private const string DISPLAY_FONT = '/gabarito-';
+    private const string DISPLAY_FONT_LATIN = '/gabarito-latin-';
+    private const string DISPLAY_FONT_EXTENDED = '/gabarito-latin-ext-';
 
     public function __construct(private readonly Vite $vite)
     {
@@ -39,7 +42,11 @@ final class Enqueues implements Bootable
 
         $filename = $this->vite->asset(self::APP_STYLES);
         wp_enqueue_style('mino-styles', $filename, [], null);
-        foreach ([StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account] as $page) {
+        if (!is_admin() && StorefrontPage::showsHeaderBar()) {
+            wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
+        }
+
+        foreach ([StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account, StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal] as $page) {
             if (is_admin() || $page->isPresent()) {
                 wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
             }
@@ -52,10 +59,19 @@ final class Enqueues implements Bootable
     public function preloadFonts(): void
     {
         foreach ($this->vite->preloads(self::APP_STYLES) as $preload) {
-            if ($preload->as === 'font') {
+            if ($preload->as === 'font' && $this->isFirstScreenFont($preload->href)) {
                 echo $preload->tag(), "\n";
             }
         }
+    }
+
+    private function isFirstScreenFont(string $href): bool
+    {
+        if (!StorefrontPage::showsHeaderBar()) {
+            return !str_contains($href, self::DISPLAY_FONT);
+        }
+
+        return str_contains($href, self::DISPLAY_FONT_LATIN) && !str_contains($href, self::DISPLAY_FONT_EXTENDED);
     }
 
     public function limitWooAssets(): void

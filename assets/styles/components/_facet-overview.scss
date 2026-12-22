@@ -384,10 +384,6 @@
         &[data-mino-filter-closing]::backdrop {
             opacity: 0;
         }
-
-        body:has(&[open]) {
-            overflow: hidden;
-        }
     }
 
     &__dialog-header {

@@ -1,3 +1,5 @@
+import { ScrollLock } from '~/scripts/utils';
+
 enum FacetFilterSelector {
     Overview = '[data-mino-facet-overview]',
     Toggle = '[data-mino-filter-toggle]',
@@ -75,6 +77,7 @@ export class FacetFilter {
         const groups = panels.querySelectorAll<HTMLElement>(
             FacetFilterSelector.Panel,
         );
+        const scrollLock = new ScrollLock(dialog);
         let active: HTMLButtonElement | null = null;
         let opener: HTMLButtonElement | null = null;
         const isDesktop = (): boolean =>
@@ -305,6 +308,7 @@ export class FacetFilter {
                     footer.prepend(reset);
                     showGroup(button);
                     updateCount();
+                    scrollLock.lock();
                     dialog.showModal();
                 }
                 updateControls();
@@ -357,6 +361,7 @@ export class FacetFilter {
         });
 
         dialog.addEventListener('close', () => {
+            scrollLock.release();
             dialog.removeAttribute(ClosingAttribute);
             dropdown.append(panels);
             resetHome.append(reset);

@@ -16,6 +16,7 @@ enum SearchSuggestionsSelector {
     Image = '[data-mino-search-suggestions-image]',
     Title = '[data-mino-search-suggestions-title]',
     Excerpt = '[data-mino-search-suggestions-excerpt]',
+    Price = '[data-mino-search-suggestions-price]',
     EmptyTemplate = '[data-mino-search-suggestions-empty]',
     AllTemplate = '[data-mino-search-suggestions-all]',
 }
@@ -105,6 +106,23 @@ function stringField(record: object, key: string): string | null {
     return typeof value === 'string' ? value : null;
 }
 
+function pricesFor(field: HTMLElement): Map<string, string> {
+    const prices = new Map<string, string>();
+    const json = field.dataset.minoSearchSuggestionsPrices;
+    const parsed: unknown = json === undefined ? null : JSON.parse(json);
+    if (typeof parsed !== 'object' || parsed === null) {
+        return prices;
+    }
+
+    for (const [productId, price] of Object.entries(parsed)) {
+        if (typeof price === 'string') {
+            prices.set(productId, price);
+        }
+    }
+
+    return prices;
+}
+
 function highlightedTitle(record: object): string | null {
     const highlight: unknown = Reflect.get(record, '_highlightResult');
     if (typeof highlight !== 'object' || highlight === null) {
@@ -173,6 +191,12 @@ export class SearchSuggestions {
 
     private readonly contained: boolean;
 
+    private readonly hitsPerPage: number;
+
+    private readonly prices: Map<string, string>;
+
+    private readonly favourites: readonly string[];
+
     public constructor(
         private readonly field: HTMLElement,
         private readonly input: HTMLInputElement,
@@ -182,6 +206,14 @@ export class SearchSuggestions {
     ) {
         this.contained =
             field.dataset.minoSearchSuggestionsContained !== undefined;
+        this.hitsPerPage = Number(
+            field.dataset.minoSearchSuggestionsLimit ?? HITS_PER_PAGE,
+        );
+        this.prices = pricesFor(field);
+        this.favourites =
+            field.dataset.minoSearchSuggestionsFavourites
+                ?.split(' ')
+                .filter((id) => id !== '') ?? [];
         field.addEventListener('pointerenter', () => {
             this.prefetch();
         });
@@ -294,16 +326,24 @@ export class SearchSuggestions {
 
     private async search(query: string): Promise<SuggestionResult> {
         const client = await clientFor(this.config);
+        const favourites = query === '' ? this.favourites : [];
         const userToken = insightsFor(this.config).userToken();
         const response = await client.search({
             requests: [
                 {
                     indexName: this.config.indexName,
                     query,
-                    hitsPerPage: HITS_PER_PAGE,
+                    hitsPerPage: this.hitsPerPage,
                     attributesToRetrieve: RETRIEVED_ATTRIBUTES,
                     attributesToHighlight: ['title'],
                     clickAnalytics: true,
+                    ...(favourites.length === 0
+                        ? {}
+                        : {
+                              filters: favourites
+                                  .map((id) => `objectID:${id}`)
+                                  .join(' OR '),
+                          }),
                     ...(userToken === undefined ? {} : { userToken }),
                 },
             ],
@@ -316,7 +356,12 @@ export class SearchSuggestions {
         const rawHits: readonly unknown[] = first.hits;
         const hits = rawHits
             .map((hit, index) => toHit(hit, index))
-            .filter((hit): hit is SuggestionHit => hit !== null);
+            .filter((hit): hit is SuggestionHit => hit !== null)
+            .toSorted(
+                (first, second) =>
+                    favourites.indexOf(first.objectId) -
+                    favourites.indexOf(second.objectId),
+            );
 
         return { hits, queryId: first.queryID ?? null };
     }
@@ -436,6 +481,16 @@ export class SearchSuggestions {
             option.querySelector(SearchSuggestionsSelector.Media)?.remove();
         }
 
+        const label = option.querySelector<HTMLElement>(
+            SearchSuggestionsSelector.Price,
+        );
+        const price = this.prices.get(hit.objectId);
+        if (label && price !== undefined) {
+            label.textContent = price;
+        } else {
+            label?.remove();
+        }
+
         return option;
     }
 
@@ -542,6 +597,12 @@ export class SearchSuggestions {
     }
 
     private scrollOption(option: HTMLAnchorElement): void {
+        if (this.contained) {
+            option.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+
+            return;
+        }
+
         const bounds = option.getBoundingClientRect();
         const top = this.list.getBoundingClientRect().top + this.list.clientTop;
         const bottom = top + this.list.clientHeight;

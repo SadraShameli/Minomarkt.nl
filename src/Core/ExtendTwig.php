@@ -9,6 +9,8 @@ use App\Helpers\AddToCartEligibility;
 use App\Helpers\CartContext;
 use App\Helpers\CartSummary;
 use App\Helpers\CheckoutContext;
+use App\Helpers\FooterContext;
+use App\Helpers\HeaderBarContext;
 use App\Helpers\HtmlText;
 use App\Helpers\NavigationOverview;
 use App\Helpers\NavigationPanelContext;
@@ -75,6 +77,7 @@ final class ExtendTwig implements Bootable
         $context['toasts'] = $this->toasts->all();
         $context['deliveryUrl'] = $this->options->restaurant()->deliveryUrl();
         $context['currentDay'] = DayOfWeek::today()->dutchKey();
+        $context['showsHeaderBar'] = StorefrontPage::showsHeaderBar();
         $context['siteName'] = HtmlText::plain((string) get_bloginfo('name'));
         $context['search'] = [
             'url' => home_url('/'),
@@ -111,7 +114,10 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('cs', [$this, 'classNames']));
         $twig->addFunction(new TwigFunction('navigation_overview_label', [NavigationOverview::class, 'label']));
         $twig->addFunction(new TwigFunction('navigation_panel', [NavigationPanelContext::class, 'build']));
+        $twig->addFunction(new TwigFunction('header_bar_context', [HeaderBarContext::class, 'build']));
+        $twig->addFunction(new TwigFunction('footer_context', [FooterContext::class, 'build']));
         $twig->addFunction(new TwigFunction('order_choices', [OrderChoicesContext::class, 'build']));
+        $twig->addFunction(new TwigFunction('order_bar_choices', [OrderChoicesContext::class, 'forOrderBar']));
         $twig->addFunction(new TwigFunction('get_fields', [$this, 'getFields']));
         $twig->addFunction(new TwigFunction('block_layout', [$this, 'getBlockLayout']));
         $twig->addFunction(new TwigFunction('fetch_svg', [$this, 'fetchSvg']));

@@ -12,6 +12,7 @@ enum OrderChoicePlacement: string
     case Home = 'home';
     case Menu = 'menu';
     case Catalogue = 'catalogue';
+    case OrderBar = 'order_bar';
 
     public const string DISHES_ANCHOR = 'mino-dishes';
 
@@ -41,7 +42,7 @@ enum OrderChoicePlacement: string
     {
         return match ($this) {
             self::Catalogue => '#' . self::DISHES_ANCHOR,
-            self::Home, self::Menu => ShopFacts::shopUrl(),
+            self::Home, self::Menu, self::OrderBar => ShopFacts::shopUrl(),
         };
     }
 }
