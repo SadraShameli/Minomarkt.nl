@@ -2,17 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\ServiceArea;
+namespace App\Shop;
 
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\Section\RestaurantOptions;
-use App\Product\DietProducts;
-use App\Schema\RestrictedDiet;
 
 final class ShopFacts
 {
-    private const int VEGETARIAN_EXAMPLES = 3;
-
     private const string GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?';
 
     /** @var list<string> */
@@ -64,21 +60,6 @@ final class ShopFacts
         }
 
         return array_values($urls);
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function servedAreas(): array
-    {
-        $areas = [];
-        foreach ([OptionsRepository::instance()->restaurant()->areaServed(), ...ServiceAreaDirectory::townNames()] as $name) {
-            if ($name !== '') {
-                $areas[$name] = $name;
-            }
-        }
-
-        return array_values($areas);
     }
 
     private static function isMessagingLink(string $url): bool
@@ -213,21 +194,6 @@ final class ShopFacts
         $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : '';
 
         return $shopUrl !== '' ? $shopUrl : home_url('/');
-    }
-
-    public static function vegetarianSentence(): string
-    {
-        $diet = RestrictedDiet::VEGETARIAN;
-        $count = DietProducts::count($diet);
-        if ($count === 0) {
-            return '';
-        }
-
-        return sprintf(
-            __('Ja, op het menu staan %1$d vegetarische gerechten, zoals %2$s.', 'minomarkt'),
-            $count,
-            self::list(DietProducts::names($diet, self::VEGETARIAN_EXAMPLES)),
-        );
     }
 
     /**

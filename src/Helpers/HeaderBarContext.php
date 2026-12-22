@@ -6,7 +6,7 @@ namespace App\Helpers;
 
 use App\Core\Cache\EdgeCacheTag;
 use App\Homepage\HomeBlocks;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\ACF\Blocks\BlockProductSelection;
 use Timber\MenuItem;

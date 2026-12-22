@@ -6,7 +6,7 @@ namespace App\ThirdParty\Account\Sections;
 
 use App\Customer\Customer;
 use App\Helpers\PanelTone;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionHeading;

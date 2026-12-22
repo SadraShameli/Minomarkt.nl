@@ -7,8 +7,8 @@ namespace App\ThirdParty\Seo;
 use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
 use App\Schema\SchemaNode;
-use App\ServiceArea\BrandName;
-use App\ServiceArea\ShopFacts;
+use App\Shop\BrandName;
+use App\Shop\ShopFacts;
 
 /**
  * @phpstan-type OrganizationSchema array{'@type': string, '@id': string, url: string, name: string, alternateName?: list<string>, logo?: array<string, int|string>, image?: array<string, int|string>, description?: string, contactPoint?: array<string, string>, sameAs?: array<int, string>, subOrganization?: list<array{'@type': string, '@id': string, name: string, url: string}>, iso6523Code?: string, identifier?: array<string, string>}

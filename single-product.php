@@ -9,7 +9,7 @@ use App\Helpers\ProductReviewsContext;
 use App\Helpers\RelatedProducts;
 use App\Product\IngredientTerms;
 use App\Product\ProductLabel;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 use App\ThirdParty\Woo\QuickViewProduct;

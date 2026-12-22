@@ -6,7 +6,7 @@ namespace App\ThirdParty\Bundle;
 
 use App\Helpers\Button;
 use App\Helpers\ButtonType;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 
 final class BundleHub

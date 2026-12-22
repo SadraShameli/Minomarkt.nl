@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\ServiceArea\AreaHub;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
 
@@ -41,7 +40,6 @@ final class ArticleContext
                 'title' => __('Zin gekregen?', 'minomarkt'),
                 'text' => sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),
                 'menuUrl' => ShopFacts::menuUrl(),
-                'hubUrl' => AreaHub::url(),
             ],
         ];
     }

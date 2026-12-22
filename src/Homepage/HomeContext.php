@@ -7,7 +7,7 @@ namespace App\Homepage;
 use App\Helpers\ArticleContext;
 use App\Helpers\OpeningHoursTable;
 use App\Helpers\OpeningStatus;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockCounter;
 use App\ThirdParty\ACF\Blocks\BlockLatestArticles;
 use App\ThirdParty\ACF\Blocks\BlockProductSelection;
