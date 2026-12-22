@@ -1,0 +1,17 @@
+<section class="mino-panel mino-panel--light mino-about-visit"{% if visit.anchor %} id="{{ visit.anchor|e('html_attr') }}"{% endif %}>
+    <div>
+        {% if visit.title %}
+            <h2 class="mino-about__title" data-mino-enter="title">{{ visit.title|e }}</h2>
+        {% endif %}
+        {% if visit.text %}
+            <div class="mino-about__text" data-mino-enter="rise">{{ visit.text }}</div>
+        {% endif %}
+        {{ include('components/contact-details.twig', {class: 'mino-about-visit__details', details: visit.details, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% if visit.hours %}
+            {{ include('components/opening-hours.twig', {class: 'mino-hours--white', hours: visit.hours, data: {'mino-enter': 'table'}}, with_context: false) }}
+        {% endif %}
+    </div>
+    {% if visit.hasMap %}
+        {{ include('components/map-card.twig', {class: 'mino-about-visit__map', api: api, address: address, name: siteName, requireConsent: visit.requiresConsent, data: {'mino-enter': 'rise'}}, with_context: false) }}
+    {% endif %}
+</section>

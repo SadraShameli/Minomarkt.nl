@@ -1,0 +1,41 @@
+<section class="mino-panel mino-held" data-mino-held>
+    <div class="mino-departments mino-held__view" data-mino-departments>
+        {% if title %}
+            <h2 class="mino-departments__title" data-mino-enter="title">{{ title|e }}</h2>
+        {% endif %}
+        <ul class="mino-departments__list" style="--department-count: {{ departments|length }}">
+            {% for department in departments %}
+                {% set item = department.item %}
+                {% set id = 'mino-department-' ~ loop.index %}
+                <li {{ cs('mino-departments__item', loop.first ? 'is-open') }} data-mino-enter="card" data-mino-drawing-area data-mino-department>
+                    {% if department.photo %}
+                        <img class="mino-departments__photo" src="{{ department.photo.url|esc_url }}" srcset="{{ department.photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 60vw" width="{{ department.photo.width }}" height="{{ department.photo.height }}" alt="{{ department.photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
+                    {% elseif item.drawing %}
+                        <div class="mino-departments__scene">
+                            <div class="mino-departments__drawing" data-mino-drawing="{{ item.drawing.motion }}">{{ fetch_svg(item.drawing.value) }}</div>
+                            {% if department.partners %}
+                                <div class="mino-departments__partners">
+                                    {% for partner in department.partners %}
+                                        <span {{ cs('mino-departments__partner', partner.filled ? 'mino-departments__partner--filled') }}><img class="mino-departments__partner-logo" src="{{ partner.image|esc_url }}" alt="{{ partner.title|e('html_attr') }}" loading="lazy" decoding="async"></span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    <button class="mino-departments__toggle" type="button" aria-expanded="{{ loop.first ? 'true' : 'false' }}" aria-controls="{{ id }}" aria-label="{{ __('Meer over %s', 'minomarkt')|format(item.title)|e('html_attr') }}" data-mino-department-toggle>{{ fetch_svg('line/plus') }}</button>
+                    <div class="mino-departments__card">
+                        <h3 class="mino-departments__name" tabindex="-1" data-mino-department-name>{{ item.title|e }}</h3>
+                        <div class="mino-departments__more" id="{{ id }}">
+                            <div class="mino-departments__details">
+                                <div class="mino-departments__text">{{ item.text }}</div>
+                                {% if item.action %}
+                                    {{ include('components/arrow-link.twig', {url: item.action.link.url, label: item.action.link.title|e, target: item.action.link.target}, with_context: false) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>

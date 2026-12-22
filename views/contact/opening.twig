@@ -1,0 +1,31 @@
+{% embed 'components/page-opening.twig' with {opening: opening, layout: 'plain', tone: 'warm', class: 'mino-contact__opening', pickupStatus: pickupStatus, shopStatus: shopStatus, title: title, options: options, links: actions} only %}
+    {% block introduction %}
+        {% if opening.text %}
+            <p class="mino-opening__text" data-mino-enter="rise">{{ opening.text|e }}</p>
+        {% endif %}
+        {% if pickupStatus %}
+            {{ include('components/opening-status.twig', {class: 'mino-contact__status', status: pickupStatus, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
+        {% if shopStatus %}
+            {{ include('components/opening-status.twig', {class: 'mino-contact__status', status: shopStatus, label: __('Winkel', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
+    {% endblock %}
+    {% block actions %}{% endblock %}
+    {% block after %}
+        {% if title %}
+            <h2 class="visually-hidden">{{ title|e }}</h2>
+        {% endif %}
+        <ul class="mino-contact-options">
+            {% for option in options %}
+                <li class="mino-contact-options__item" data-mino-enter="card" data-mino-drawing-area>
+                    <a {{ cs('mino-contact-options__link', loop.first ? 'mino-contact-options__link--first') }} href="{{ option.url|e('html_attr') }}"{% if option.target %} target="{{ option.target }}" rel="noopener"{% endif %}>
+                        <span class="mino-contact-options__drawing" data-mino-drawing="{{ option.drawing.motion }}">{{ fetch_svg(option.drawing.value) }}</span>
+                        <span class="mino-contact-options__title">{{ option.title|e }}</span>
+                        <span class="mino-contact-options__text"><span class="mino-underline">{{ option.text|e }}</span></span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        {{ include('components/page-actions.twig', {actions: links, class: 'mino-contact__links', data: {'mino-enter': 'rise'}}, with_context: false) }}
+    {% endblock %}
+{% endembed %}

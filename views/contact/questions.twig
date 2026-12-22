@@ -1,0 +1,17 @@
+<section class="mino-panel mino-panel--light mino-contact-questions">
+    <div class="mino-contact-questions__front" data-mino-enter="rise">
+        <img class="mino-contact-questions__photo" src="{{ fn('get_theme_file_uri', '/assets/images/contact/front-840.webp')|esc_url }}" width="840" height="600" alt="{{ __('De gevel van Mino Markt in winkelcentrum De Mare', 'minomarkt')|e('html_attr') }}" loading="lazy" decoding="async">
+    </div>
+    <div>
+        {% if questions.title %}
+            <h2 class="mino-contact-questions__title" data-mino-enter="title">{{ questions.title|e }}</h2>
+        {% endif %}
+        {% if questions.text %}
+            <p class="mino-contact-questions__text" data-mino-enter="rise">{{ questions.text|e }}</p>
+        {% endif %}
+        {{ include('components/questions.twig', {class: 'mino-contact-questions__list', questions: questions}, with_context: false) }}
+        {% if questions.action %}
+            {{ include('components/arrow-link.twig', {url: questions.action.link.url, label: questions.action.link.title|e, target: questions.action.link.target}, with_context: false) }}
+        {% endif %}
+    </div>
+</section>

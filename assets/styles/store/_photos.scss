@@ -1,0 +1,26 @@
+.mino-store__photos {
+    .mino-photo-strip__track {
+        @include screen-desktop {
+            margin-top: 40px;
+        }
+
+        @include screen-low {
+            margin-top: 28px;
+        }
+    }
+
+    .mino-photo-strip__image {
+        aspect-ratio: 4 / 5;
+        height: clamp(260px, 100svh - 446px, 660px);
+        width: auto;
+
+        @include screen-desktop {
+            aspect-ratio: auto;
+            height: clamp(300px, 100svh - 430px, 620px);
+        }
+
+        @include screen-low {
+            height: clamp(240px, 100svh - 402px, 620px);
+        }
+    }
+}

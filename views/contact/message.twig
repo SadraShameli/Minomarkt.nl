@@ -1,0 +1,11 @@
+<section class="mino-panel mino-panel--terra mino-contact-message"{% if form.anchor %} id="{{ form.anchor|e('html_attr') }}"{% endif %}>
+    <div class="mino-contact-message__introduction">
+        {% if form.title %}
+            <h2 class="mino-contact-message__title" data-mino-enter="title">{{ form.title|e }}</h2>
+        {% endif %}
+        {% if form.text %}
+            <p class="mino-contact-message__text" data-mino-enter="rise">{{ form.text|e }}</p>
+        {% endif %}
+    </div>
+    {{ include('components/form-card.twig', {form: form, data: {'mino-enter': 'form'}}, with_context: false) }}
+</section>

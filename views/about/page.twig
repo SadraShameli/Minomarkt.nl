@@ -1,0 +1,32 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-about" data-mino-page="about">
+        {{ include('components/page-opening.twig', {opening: page.opening, layout: 'wide', class: 'mino-about__opening', sizes: '(max-width: 800px) 160vw, 100vw'}, with_context: false) }}
+        {% if page.offer %}
+            <section class="mino-panel">
+                {% if page.offerTitle %}
+                    <h2 class="mino-about__title" data-mino-enter="title">{{ page.offerTitle|e }}</h2>
+                {% endif %}
+                {{ include('components/drawing-list.twig', {class: 'mino-about__offer', items: page.offer}, with_context: false) }}
+            </section>
+        {% endif %}
+        {% if page.gallery %}
+            <section class="mino-panel mino-panel--dark">
+                {{ include(page.showsCollage ? 'about/collage.twig' : 'components/photo-strip.twig', {gallery: page.gallery}, with_context: false) }}
+            </section>
+        {% endif %}
+        {% if page.reviews %}
+            <section class="mino-panel mino-panel--sand">
+                {{ include('components/review-slider.twig', {reviews: page.reviews}, with_context: false) }}
+            </section>
+        {% endif %}
+        {% if page.questions %}
+            {{ include('about/questions.twig', {questions: page.questions}, with_context: false) }}
+        {% endif %}
+        {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'sand'}, with_context: false) }}
+        {% if page.visit %}
+            {{ include('about/visit.twig', {visit: page.visit, api: options.api, address: options.address, siteName: siteName}, with_context: false) }}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,31 @@
+<section class="mino-panel mino-contact-visit"{% if visit.anchor|default('') %} id="{{ visit.anchor|e('html_attr') }}"{% endif %}>
+    {% if visit %}
+        <div class="mino-contact-visit__introduction">
+            {% if visit.title %}
+                <h2 class="mino-contact-visit__title" data-mino-enter="title">{{ visit.title|e }}</h2>
+            {% endif %}
+            {% if visit.text %}
+                <div class="mino-contact-visit__text" data-mino-enter="rise">{{ visit.text }}</div>
+            {% endif %}
+            {% if visit.hours %}
+                <div class="mino-contact-visit__statuses">
+                    {% for status in [visit.pickupStatus, visit.shopStatus]|filter(status => status is not null) %}
+                        {{ include('components/opening-status.twig', {class: 'mino-contact-visit__status', status: status, data: {'mino-enter': 'rise'}}, with_context: false) }}
+                    {% endfor %}
+                </div>
+                {{ include('components/opening-hours.twig', {hours: visit.hours, data: {'mino-enter': 'table'}}, with_context: false) }}
+            {% endif %}
+        </div>
+        {% if visit.hasMap %}
+            {{ include('components/map-card.twig', {class: 'mino-contact-visit__map', api: api, address: address, name: siteName, requireConsent: visit.requiresConsent, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
+    {% endif %}
+    {% if details or aboutAction %}
+        <div class="mino-contact-visit__company">
+            {{ include('components/contact-details.twig', {class: 'mino-contact-visit__details', details: details, data: {'mino-enter': 'rise'}}, with_context: false) }}
+            {% if aboutAction %}
+                {{ include('components/arrow-link.twig', {class: 'mino-contact-visit__about', url: aboutAction.link.url, label: aboutAction.link.title|e, target: aboutAction.link.target}, with_context: false) }}
+            {% endif %}
+        </div>
+    {% endif %}
+</section>

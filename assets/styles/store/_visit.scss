@@ -1,0 +1,60 @@
+.mino-store-visit {
+    display: grid;
+    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        align-items: center;
+        gap: 48px 64px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin-top: 14px;
+        max-width: 34em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+    }
+
+    &__details {
+        margin-top: 20px;
+
+        @include screen-desktop {
+            margin-top: 32px;
+        }
+
+        @include screen-narrow {
+            grid-template-columns: repeat(3, max-content);
+        }
+    }
+
+    &__status {
+        margin-bottom: 14px;
+
+        @include screen-desktop {
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+    }
+
+    &__map {
+        grid-column: 1 / -1;
+        height: 300px;
+
+        @include screen-desktop {
+            height: 440px;
+        }
+    }
+}

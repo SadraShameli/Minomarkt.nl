@@ -1,0 +1,140 @@
+.mino-contact-visit {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        align-items: center;
+        gap: 40px 64px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin-top: 14px;
+        max-width: 34em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+    }
+
+    &__statuses {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 20px 0 10px;
+
+        @include screen-desktop {
+            gap: 12px;
+            margin: 32px 0 12px;
+        }
+    }
+
+    &__status {
+        align-content: start;
+        background-color: var(--color-primary-100);
+        border-radius: 22px;
+        display: grid;
+        font-size: 16px;
+        padding: 14px 14px 14px 37px;
+        text-wrap: balance;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+
+        @include screen-desktop {
+            border-radius: 28px;
+            font-size: 20px;
+            padding: 20px 22px 20px 48px;
+        }
+
+        &::before {
+            height: 12px;
+            left: 14px;
+            top: 18px;
+            width: 12px;
+
+            @include screen-desktop {
+                height: 14px;
+                left: 22px;
+                top: 26px;
+                width: 14px;
+            }
+        }
+
+        &:has([data-mino-open]) {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+        }
+
+        .mino-status__label::after {
+            content: none;
+        }
+    }
+
+    &__map {
+        min-height: 300px;
+
+        @include screen-desktop {
+            align-self: stretch;
+            min-height: 560px;
+        }
+
+        @include screen-narrow {
+            min-height: 380px;
+        }
+
+        .mino-map-card__canvas {
+            inset: 0;
+            position: absolute;
+        }
+    }
+
+    &__company {
+        border-top: 2px solid var(--color-primary-200);
+        display: grid;
+        gap: 14px;
+        padding-top: 20px;
+
+        @include screen-desktop {
+            align-items: start;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 48px;
+            grid-column: 1 / -1;
+            justify-content: space-between;
+            padding-top: 32px;
+        }
+    }
+
+    &__details {
+        column-gap: clamp(8px, 100vw - 312px, 48px);
+        grid-template-columns: max-content minmax(0, 1fr);
+
+        @include screen-desktop {
+            display: flex;
+            flex: 1;
+            flex-wrap: wrap;
+            gap: 20px 48px;
+            justify-content: space-between;
+        }
+    }
+
+    &__about {
+        justify-self: start;
+
+        @include screen-desktop {
+            margin-top: 16px;
+        }
+    }
+}

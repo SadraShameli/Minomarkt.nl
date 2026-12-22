@@ -1,0 +1,44 @@
+@keyframes mino-store-shutter {
+    from {
+        translate: 0 0;
+    }
+
+    16% {
+        animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+        translate: 0 -7%;
+    }
+}
+
+.mino-store {
+    &__opening {
+        --opening-focus: 46% 0;
+
+        @include screen-desktop {
+            --opening-focus: 50% 14%;
+        }
+    }
+
+    &__shutter {
+        border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+        inset: 0;
+        overflow: clip;
+        pointer-events: none;
+        position: absolute;
+
+        &::before {
+            background: repeating-linear-gradient(
+                var(--color-primary-800) 0 30px,
+                var(--color-primary-900) 30px 34px
+            );
+            border-bottom: 22px solid var(--color-primary-950);
+            content: '';
+            inset: -2px 0 0;
+            position: absolute;
+            translate: 0 -102%;
+
+            @include motion {
+                animation: mino-store-shutter 1.9s ease-out 0.25s both;
+            }
+        }
+    }
+}

@@ -1,0 +1,65 @@
+.mino-contact {
+    &__opening {
+        justify-content: center;
+
+        @include screen-phone {
+            --panel-space: 16px;
+        }
+
+        @include screen-low {
+            --panel-space: 24px;
+        }
+
+        .mino-opening__content {
+            @include screen-desktop {
+                align-items: end;
+                display: grid;
+                gap: 0 64px;
+                grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            }
+
+            @include screen-narrow {
+                column-gap: 32px;
+            }
+        }
+
+        .mino-opening__introduction {
+            margin-top: 12px;
+
+            @include screen-desktop {
+                margin: 0;
+            }
+        }
+    }
+
+    &__status {
+        font-size: clamp(14px, 3.95vw, 17px);
+        margin-top: 4px;
+
+        @include screen-desktop {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .mino-opening__text + & {
+            margin-top: 14px;
+
+            @include screen-desktop {
+                margin-top: 20px;
+            }
+        }
+    }
+
+    &__links {
+        margin-top: 2px;
+
+        @include screen-desktop {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+        [href*='#'] > svg {
+            rotate: 90deg;
+        }
+    }
+}
