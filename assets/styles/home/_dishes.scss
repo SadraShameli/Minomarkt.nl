@@ -404,15 +404,15 @@
 
         @include screen-phone {
             @include motion {
-                height: 100%;
+                align-self: end;
+                height: 90%;
             }
         }
 
         @include screen-desktop {
             aspect-ratio: 1;
-            height: min(66vh, 680px, 100%);
+            height: min(58vh, 600px, 88vh - 300px, 100%);
             justify-self: end;
-            max-height: calc(100vh - 340px);
             max-width: 100%;
             order: 0;
             width: auto;
