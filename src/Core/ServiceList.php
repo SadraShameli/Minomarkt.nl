@@ -130,6 +130,7 @@ final class ServiceList
             Breadcrumbs::class,
             Core::class,
             EmojiScripts::class,
+            RequiredFieldMarks::class,
             CacheInvalidator::class,
             CatalogCacheWarmer::class,
             Enqueues::class,
