@@ -189,7 +189,7 @@ final class OptionsGeneral extends BaseOptions
                 'label' => 'Prijsklasse',
                 'instructions' => 'Relatieve prijsklasse voor schema.org (priceRange). Leeg laten om weg te laten.',
                 'choices' => [
-                    '' => '— Geen —',
+                    '' => 'Geen',
                     '€' => '€ (goedkoop)',
                     '€€' => '€€ (gemiddeld)',
                     '€€€' => '€€€ (duur)',

@@ -36,7 +36,7 @@ final class PostTypeOptionGroup extends BasePostType
         add_action('manage_' . static::$postTypeName . '_posts_custom_column', static function (string $column, int $postId): void {
             if ($column === 'option_group_title') {
                 $value = trim((string) get_field('title', $postId));
-                echo $value !== '' ? esc_html($value) : '<span style="color:#a00;">—</span>';
+                echo $value !== '' ? esc_html($value) : '<span style="color:#a00;">-</span>';
             }
         }, 10, 2);
     }

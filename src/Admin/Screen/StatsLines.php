@@ -193,7 +193,7 @@ final class StatsLines
                 '%s %s %s',
                 wp_date('D j', $day->getTimestamp()),
                 $bar . str_repeat(' ', max(0, self::BAR_WIDTH - mb_strlen($bar))),
-                $total !== null ? sprintf('%d · %s', $total->count, PlainText::price($total->revenue)) : '—',
+                $total !== null ? sprintf('%d · %s', $total->count, PlainText::price($total->revenue)) : '-',
             ))]);
         }
 

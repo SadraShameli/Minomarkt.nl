@@ -45,7 +45,7 @@ final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
 
     public function get_default_subject(): string
     {
-        return __('[{site_title}] Bestelling #{order_number} ontvangen — klaar op {pickup_slot}', 'minomarkt');
+        return __('[{site_title}] Bestelling #{order_number} ontvangen, klaar op {pickup_slot}', 'minomarkt');
     }
 
     public function get_default_heading(): string

@@ -49,7 +49,7 @@ final class FieldsProductOptions extends BaseFields
             ->addSelect('available_override', [
                 'label' => 'Beschikbaarheid',
                 'choices' => [
-                    '' => '— Erven —',
+                    '' => 'Erven',
                     'available' => 'Beschikbaar',
                     'unavailable' => 'Onbeschikbaar',
                 ],

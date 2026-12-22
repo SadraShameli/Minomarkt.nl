@@ -114,7 +114,7 @@ final class CouponCommand extends AdminActionCommand
         try {
             return CouponCreateInput::fromForm($submission);
         } catch (InvalidAdminActionInput $e) {
-            \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ' — ' . $e->reason() : ''));
+            \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ', ' . $e->reason() : ''));
 
             return null;
         }

@@ -252,7 +252,7 @@ final class AccountController
 
         $all = $this->registry->all();
         if ($all === []) {
-            throw new \RuntimeException('AccountRegistry is empty — no sections registered.');
+            throw new \RuntimeException('AccountRegistry is empty: no sections registered.');
         }
 
         return $all[0];

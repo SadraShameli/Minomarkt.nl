@@ -53,7 +53,7 @@ final class LoyaltyAdjustCommand extends AdminActionCommand
                 $reference !== '' ? $reference : null,
             );
         } catch (InvalidAdminActionInput $e) {
-            \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ' — ' . $e->reason() : ''));
+            \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ', ' . $e->reason() : ''));
 
             return;
         }

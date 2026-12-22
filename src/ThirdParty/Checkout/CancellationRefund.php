@@ -52,7 +52,7 @@ final class CancellationRefund implements Bootable
             $order->add_order_note(
                 sprintf(
                     /* translators: %s: error message */
-                    __('Automatische terugbetaling mislukt: %s — controleer handmatig.', 'minomarkt'),
+                    __('Automatische terugbetaling mislukt: %s. Controleer handmatig.', 'minomarkt'),
                     $refund->get_error_message(),
                 ),
             );

@@ -1,7 +1,7 @@
 {% extends 'emails/order.twig' %}
 {% set intro = is_unpaid
     ? __('Omdat de betaling niet is gelukt, hebben we bestelling %s geannuleerd. Er is niets afgeschreven.', 'minomarkt')|format(order_number)
-    : __('Je bestelling %s is geannuleerd. Heb je vragen? Neem dan contact met ons op — we helpen je graag verder.', 'minomarkt')|format(order_number) %}
+    : __('Je bestelling %s is geannuleerd. Heb je vragen? Neem dan contact met ons op, we helpen je graag verder.', 'minomarkt')|format(order_number) %}
 {% block action %}
     {% if is_unpaid %}{{ include('emails/reorder-link.twig') }}{% endif %}
 {% endblock %}

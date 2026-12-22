@@ -117,8 +117,8 @@ final class GravityFormsLoader implements Bootable
 
                     <h2 style="margin-top: 0;">Files</h2>
                     <p style="color: #555; margin-top: -8px;">
-                        <?php echo intval($stats['json_files']); ?> JSON file(s) &mdash;
-                        <?php echo intval($totalForms); ?> form(s) in JSON &mdash;
+                        <?php echo intval($stats['json_files']); ?> JSON file(s),
+                        <?php echo intval($totalForms); ?> form(s) in JSON,
                         <?php echo intval($stats['existing_forms']); ?> form(s) in database.
                         Use <strong>Maps to</strong> to override title-matching or skip individual forms.
                     </p>
@@ -156,7 +156,7 @@ final class GravityFormsLoader implements Bootable
                                     <?php if ($file['parse_error']): ?>
                                         <tr data-file="<?php echo esc_attr($file['name']); ?>">
                                             <td colspan="3" style="color: #b32d2e;">
-                                                &#10007; <code><?php echo esc_html($file['name']); ?></code> &mdash; invalid JSON
+                                                &#10007; <code><?php echo esc_html($file['name']); ?></code>: invalid JSON
                                             </td>
                                         </tr>
                                     <?php else: ?>
@@ -399,7 +399,7 @@ final class GravityFormsLoader implements Bootable
                     unset($formData['id']);
                     $result = \GFAPI::add_form($formData);
                     if (is_wp_error($result)) {
-                        $details[] = "{$label}: failed to import — " . $result->get_error_message();
+                        $details[] = "{$label}: failed to import: " . $result->get_error_message();
                         $errors++;
                     } else {
                         $details[] = "{$label}: imported as new (ID: {$result})";
@@ -432,7 +432,7 @@ final class GravityFormsLoader implements Bootable
 
                     $result = \GFAPI::update_form($formData);
                     if (is_wp_error($result)) {
-                        $details[] = "{$label}: failed to update #{$pinnedId} — " . $result->get_error_message();
+                        $details[] = "{$label}: failed to update #{$pinnedId}: " . $result->get_error_message();
                         $errors++;
                     } else {
                         $details[] = "{$label}: updated #{$pinnedId} '{$existing['title']}'";
@@ -472,7 +472,7 @@ final class GravityFormsLoader implements Bootable
 
                     $result = \GFAPI::update_form($formData);
                     if (is_wp_error($result)) {
-                        $details[] = "{$label}: failed to update — " . $result->get_error_message();
+                        $details[] = "{$label}: failed to update: " . $result->get_error_message();
                         $errors++;
                     } else {
                         $details[] = "{$label}: updated";
@@ -483,7 +483,7 @@ final class GravityFormsLoader implements Bootable
                     unset($formData['id']);
                     $result = \GFAPI::add_form($formData);
                     if (is_wp_error($result)) {
-                        $details[] = "{$label}: failed to import — " . $result->get_error_message();
+                        $details[] = "{$label}: failed to import: " . $result->get_error_message();
                         $errors++;
                     } else {
                         $details[] = "{$label}: imported (ID: {$result})";

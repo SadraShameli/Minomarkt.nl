@@ -51,7 +51,7 @@ ck(t.left.__written === '50' && t.top.__written === '50', 'a dead-centre click w
 
 t = makeField();
 t.f.onClickLayer({ clientX: 0, clientY: 0 }, layer(200, 100));
-ck(t.left.__written === '0' && t.top.__written === '0', 'a top-left click writes the STRING "0", not "0.00" — contract #6 depends on this exact serialisation');
+ck(t.left.__written === '0' && t.top.__written === '0', 'a top-left click writes the STRING "0", not "0.00": contract #6 depends on this exact serialisation');
 
 t = makeField();
 t.f.onClickLayer({ clientX: 200, clientY: 100 }, layer(200, 100));
