@@ -16,9 +16,6 @@ final readonly class Dish
 {
     private const int LONG_WORD = 10;
 
-    /**
-     * @param ProductCard $card
-     */
     private function __construct(
         public \WC_Product $product,
         public string $name,
@@ -26,7 +23,6 @@ final readonly class Dish
         public string $text,
         public string $url,
         public Image $photo,
-        public array $card,
     ) {
     }
 
@@ -50,7 +46,6 @@ final readonly class Dish
             text: HtmlText::plain($product->get_short_description()),
             url: (string) $product->get_permalink(),
             photo: $photo,
-            card: $card,
         );
     }
 }

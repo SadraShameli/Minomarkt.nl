@@ -5,16 +5,12 @@
         {% if dish.text %}
             <p class="mino-dish__text">{{ dish.text }}</p>
         {% endif %}
-        {% if dish.card.hasAllergenConflict %}
-            <p class="mino-dish__allergy">{{ __('Bevat uw allergenen', 'minomarkt') }}</p>
-        {% endif %}
         {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-dish__preorder'}, with_context: false) }}
         <div class="mino-dish__order">
             <span class="mino-dish__price">{{ dish.product.get_price_html() }}</span>
             {% if can_add_to_cart(dish.product) %}
                 <button class="mino-dish__button" type="button" data-mino-quick-view="{{ dish.product.get_id() }}">{{ __('Bestellen', 'minomarkt') }}<span class="visually-hidden"> {{ dish.name }}</span></button>
             {% endif %}
-            {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), variant: 'white', class: 'mino-dish__wishlist'}, with_context: false) }}
         </div>
     </div>
     <div class="mino-dish__frame">

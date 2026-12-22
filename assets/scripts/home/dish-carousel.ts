@@ -1,4 +1,3 @@
-import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { ActiveMarker } from '~/scripts/components/active-marker';
 
 import { keepFocusInView } from './row-focus';
@@ -104,7 +103,6 @@ export abstract class DishCarousel {
     protected fill(slides: readonly HTMLElement[]): void {
         this.slides = slides;
         this.track.replaceChildren(...slides);
-        syncWishlist();
         this.mark(0);
         this.restart();
     }
