@@ -3,8 +3,8 @@ import { MOTION_QUERY } from '~/scripts/utils';
 import { ENTER_SELECTOR } from './details';
 import { EntranceEffect } from './effects';
 import { Entrance } from './entrance';
+import { onMouseArrival } from './pointer';
 
-const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 const HOLD_ANIMATION = 'mino-entrance-hold';
 const VIEW_MARGIN = '0px 0px -9% 0px';
 const LONGEST_WAIT = 1400;
@@ -33,8 +33,6 @@ function isInDocumentOrder(first: Entrance, second: Entrance): number {
 export class Entrances {
     private readonly motion = window.matchMedia(MOTION_QUERY);
 
-    private readonly mouse = window.matchMedia(MOUSE_QUERY);
-
     private readonly entrances = new Map<Element, Entrance>();
 
     private readonly queue = new Set<Entrance>();
@@ -61,8 +59,8 @@ export class Entrances {
         this.root.addEventListener('focusin', ({ target }) => {
             this.showAround(target);
         });
-        this.root.addEventListener('pointerover', (event) => {
-            this.pointAt(event);
+        onMouseArrival(this.root, ENTER_SELECTOR, (element) => {
+            this.entrances.get(element)?.hover();
         });
     }
 
@@ -156,24 +154,6 @@ export class Entrances {
                 this.queue.delete(entrance);
                 entrance.show();
             }
-        }
-    }
-
-    private pointAt({ relatedTarget, target }: PointerEvent): void {
-        if (
-            !this.mouse.matches ||
-            !this.motion.matches ||
-            !(target instanceof Element)
-        ) {
-            return;
-        }
-
-        const element = target.closest(ENTER_SELECTOR);
-        if (
-            element &&
-            !(relatedTarget instanceof Node && element.contains(relatedTarget))
-        ) {
-            this.entrances.get(element)?.replayDrawings();
         }
     }
 }

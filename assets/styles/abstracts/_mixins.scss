@@ -220,14 +220,27 @@
     transition: background-size 0.45s $storefront-ease;
 }
 
+@mixin storefront-line-always {
+    background: linear-gradient(
+            90deg,
+            currentcolor 34%,
+            transparent 34% 66%,
+            currentcolor 66%
+        )
+        100% 100% / 300% var(--line-thickness) no-repeat;
+    transition: background-position 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
 @mixin storefront-line-redraw {
-    @include storefront-line(100%);
+    --line-thickness: 2px;
+
+    @include storefront-line-always;
 
     text-decoration: none;
 
     &:is(:hover, :focus-visible) {
         @include motion {
-            animation: mino-line-redraw 0.7s $storefront-ease;
+            background-position: 0 100%;
         }
     }
 }

@@ -1,33 +1,47 @@
-import { CENTRE, moveParts } from './parts';
+import type { Drawing } from './drawing';
 
-const TURNS = 6;
+import { CENTRE, moveParts, sway } from './parts';
 
-export function grill(
+const TURN = 920;
+
+const turnMeat = (
     svg: SVGSVGElement,
     delay: number,
-    isLooping: boolean,
-): Animation[] {
-    const turning = {
-        delay,
-        direction: 'alternate',
-        duration: 460,
-        easing: 'ease-in-out',
-        iterations: isLooping ? Infinity : TURNS,
-        origin: CENTRE,
-    } as const;
+    iterations: number,
+): Animation[] => [
+    ...moveParts(
+        svg,
+        [5],
+        [
+            { easing: 'ease-out', translate: '0 0' },
+            { easing: 'ease-in-out', offset: 0.25, translate: '9px 0' },
+            { easing: 'ease-in', offset: 0.75, translate: '-9px 0' },
+            { translate: '0 0' },
+        ],
+        { delay, duration: TURN, easing: 'linear', iterations },
+    ),
+    ...moveParts(
+        svg,
+        [3, 4],
+        [1, 0.94, 1].map((width) => ({
+            easing: 'ease-in-out',
+            transform: `scaleX(${String(width)})`,
+        })),
+        {
+            delay,
+            duration: TURN,
+            easing: 'linear',
+            iterations,
+            origin: CENTRE,
+        },
+    ),
+];
 
-    return [
-        ...moveParts(
-            svg,
-            [5],
-            [{ translate: '-9px 0' }, { translate: '9px 0' }],
-            turning,
-        ),
-        ...moveParts(
-            svg,
-            [3, 4],
-            [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.94)' }],
-            turning,
-        ),
-    ];
-}
+export const grill: Drawing = {
+    enter: (svg, delay, isLooping) =>
+        turnMeat(svg, delay, isLooping ? Infinity : 3),
+    hover: (svg, isLooping) => [
+        ...sway(svg, [-3, 3, -2], { duration: TURN, origin: '50% 100%' }),
+        ...(isLooping ? [] : turnMeat(svg, 0, 2)),
+    ],
+};

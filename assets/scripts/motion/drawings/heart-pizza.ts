@@ -1,11 +1,20 @@
+import type { Drawing } from './drawing';
+
 import { moveWhole } from './parts';
 
-const BEATS = [0.9, 1.08, 0.97, 1.06, 1];
+const BEATS = [1.08, 0.97, 1.06, 1];
 
-export function heartPizza(svg: SVGSVGElement, delay: number): Animation {
-    return moveWhole(
+const beat = (svg: SVGSVGElement, start: number, delay = 0): Animation[] =>
+    moveWhole(
         svg,
-        BEATS.map((beat) => ({ transform: `scale(${String(beat)})` })),
-        { delay: delay + 150, duration: 1100, easing: 'ease-in-out' },
+        [start, ...BEATS].map((size) => ({
+            easing: 'ease-in-out',
+            transform: `scale(${String(size)})`,
+        })),
+        { delay, duration: 1100, easing: 'linear' },
     );
-}
+
+export const heartPizza: Drawing = {
+    enter: (svg, delay) => beat(svg, 0.9, delay + 150),
+    hover: (svg) => beat(svg, 1),
+};

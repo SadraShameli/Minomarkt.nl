@@ -5,10 +5,10 @@ import {
     countNumbers,
     fillBars,
     openPhotos,
-    playDrawings,
     popIn,
     rollDigits,
 } from './details';
+import { enterDrawings } from './play-drawings';
 import { SplitUnit, splitText } from './split-text';
 import { Easing, play } from './timing';
 
@@ -228,5 +228,5 @@ export function playEntrance(
     rollDigits(element, delay + 250, stage);
     fillBars(element, delay + 450, stage);
     popIn(element, delay + 700, stage);
-    playDrawings(element, delay + drawingDelay, stage);
+    enterDrawings(element, delay + drawingDelay, stage);
 }

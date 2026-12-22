@@ -1,9 +1,11 @@
 import { Easing } from '~/scripts/motion/timing';
 
-import { fall, moveParts } from './parts';
+import type { Drawing } from './drawing';
 
-export function house(svg: SVGSVGElement, delay: number): Animation[] {
-    return [
+import { fall, lift, moveParts } from './parts';
+
+export const house: Drawing = {
+    enter: (svg, delay) => [
         ...moveParts(svg, [2, 3], fall(60), {
             delay: delay + 150,
             duration: 650,
@@ -18,5 +20,17 @@ export function house(svg: SVGSVGElement, delay: number): Animation[] {
             delay: delay + 600,
             origin: '0 50%',
         }),
-    ];
-}
+    ],
+    hover: (svg) => [
+        ...moveParts(svg, [2, 3], lift(0, -14), {
+            duration: 1000,
+            easing: 'linear',
+        }),
+        ...moveParts(
+            svg,
+            [6, 7],
+            [1, 0.25, 1, 0.4, 1].map((opacity) => ({ opacity })),
+            { delay: 250, duration: 900, easing: 'linear' },
+        ),
+    ],
+};

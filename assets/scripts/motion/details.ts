@@ -1,7 +1,6 @@
 import type { Stage } from './stage';
 
 import { countUp } from './count-up';
-import { type Drawing, DrawingName, DRAWINGS } from './drawings';
 import { SplitUnit, splitText } from './split-text';
 import { Easing, play } from './timing';
 
@@ -9,15 +8,10 @@ enum DetailSelector {
     Bars = '[data-mino-bars]',
     Count = '[data-mino-count]',
     Digits = '[data-mino-digits]',
-    Drawing = '[data-mino-drawing]',
     Pop = '[data-mino-pop]',
 }
 
 export const ENTER_SELECTOR = '[data-mino-enter]';
-
-const DRAWING_NAMES = new Map<string, DrawingName>(
-    Object.values(DrawingName).map((name) => [name, name]),
-);
 
 export function own<T extends HTMLElement>(
     element: HTMLElement,
@@ -117,31 +111,5 @@ export function countNumbers(
 ): void {
     for (const number of own(element, DetailSelector.Count)) {
         countUp(number, delay, stage);
-    }
-}
-
-export function playDrawings(
-    element: HTMLElement,
-    delay: number,
-    stage: Stage,
-): void {
-    for (const wrapper of own(element, DetailSelector.Drawing)) {
-        const name = DRAWING_NAMES.get(wrapper.dataset.minoDrawing ?? '');
-        const svg = wrapper.querySelector('svg');
-        if (name === undefined || !svg) {
-            continue;
-        }
-
-        const drawing: Drawing = DRAWINGS[name];
-        const { overflow } = svg.style;
-        svg.style.overflow = 'visible';
-        stage.onClear(() => {
-            svg.style.overflow = overflow;
-        });
-        stage.add(
-            ...[
-                drawing(svg, delay, 'minoDrawingLoop' in wrapper.dataset),
-            ].flat(),
-        );
     }
 }

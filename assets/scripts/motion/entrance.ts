@@ -1,5 +1,5 @@
-import { playDrawings } from './details';
-import { ENTRANCES, EntranceEffect, playEntrance } from './effects';
+import { DrawingHover } from './drawing-hover';
+import { type EntranceEffect, ENTRANCES, playEntrance } from './effects';
 import { Stage } from './stage';
 
 enum EntranceState {
@@ -7,15 +7,10 @@ enum EntranceState {
     Waiting = 'waiting',
 }
 
-const HOVER_EFFECTS: ReadonlySet<EntranceEffect> = new Set([
-    EntranceEffect.Card,
-    EntranceEffect.Row,
-]);
-
 export class Entrance {
     private stage: Stage | null = null;
 
-    private hoverStage: Stage | null = null;
+    private readonly drawings: DrawingHover;
 
     private isEntering = false;
 
@@ -23,7 +18,9 @@ export class Entrance {
         public readonly element: HTMLElement,
         private readonly effect: EntranceEffect,
         private readonly onRest: (entrance: Entrance) => void,
-    ) {}
+    ) {
+        this.drawings = new DrawingHover(element);
+    }
 
     public get step(): number {
         return ENTRANCES[this.effect].step;
@@ -61,25 +58,10 @@ export class Entrance {
         });
     }
 
-    public replayDrawings(): void {
-        if (
-            !HOVER_EFFECTS.has(this.effect) ||
-            this.isWaiting ||
-            this.isEntering ||
-            this.hoverStage ||
-            this.element.querySelector('[data-mino-drawing-loop]')
-        ) {
-            return;
+    public hover(): void {
+        if (!this.isWaiting) {
+            this.drawings.start();
         }
-
-        const stage = new Stage();
-        this.hoverStage = stage;
-        playDrawings(this.element, 0, stage);
-        void stage.settled().then(() => {
-            if (this.hoverStage === stage) {
-                this.hoverStage = null;
-            }
-        });
     }
 
     public setInView(isInView: boolean): void {
@@ -88,9 +70,8 @@ export class Entrance {
 
     private stop(): void {
         this.stage?.end();
-        this.hoverStage?.end();
+        this.drawings.end();
         this.stage = null;
-        this.hoverStage = null;
         this.isEntering = false;
     }
 }

@@ -1,10 +1,12 @@
 import { Easing } from '~/scripts/motion/timing';
 
-import { moveParts, moveWhole } from './parts';
+import type { Drawing } from './drawing';
 
-export function bag(svg: SVGSVGElement, delay: number): Animation[] {
-    return [
-        moveWhole(
+import { hop, lift, moveParts, moveWhole } from './parts';
+
+export const bag: Drawing = {
+    enter: (svg, delay) => [
+        ...moveWhole(
             svg,
             [
                 { transform: 'translateY(-37%)' },
@@ -16,7 +18,12 @@ export function bag(svg: SVGSVGElement, delay: number): Animation[] {
                 { offset: 0.72, transform: 'scale(0.97, 1.04)' },
                 { transform: 'none' },
             ],
-            { delay, duration: 800, easing: Easing.Fall, origin: '50% 100%' },
+            {
+                delay,
+                duration: 800,
+                easing: Easing.Fall,
+                origin: '50% 100%',
+            },
         ),
         ...moveParts(
             svg,
@@ -27,5 +34,13 @@ export function bag(svg: SVGSVGElement, delay: number): Animation[] {
             ],
             { delay: delay + 650, duration: 500 },
         ),
-    ];
-}
+    ],
+    hover: (svg) => [
+        ...hop(svg),
+        ...moveParts(svg, [6], lift(0, -12), {
+            delay: 150,
+            duration: 850,
+            easing: 'linear',
+        }),
+    ],
+};

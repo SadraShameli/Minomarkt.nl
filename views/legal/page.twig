@@ -3,7 +3,7 @@
 {% block content %}
     {% set document = legal.document %}
     <div class="mino-legal mino-panels" data-mino-legal>
-        <section class="mino-panel mino-panel--sand mino-legal__opening">
+        <section class="mino-panel mino-panel--sand mino-legal__opening" data-mino-drawing-area>
             <div class="mino-legal__heading">
                 <h1 class="mino-legal__title">{{ post.title }}</h1>
                 {% if document.introduction %}
@@ -13,7 +13,7 @@
                     {{ include('components/arrow-link.twig', {class: 'mino-legal__consent', url: '#' ~ document.consent.id, label: __('Beheer toestemming', 'mino')}, with_context: false) }}
                 {% endif %}
             </div>
-            <div class="mino-legal__drawing">{{ fetch_svg(document.drawing.value) }}</div>
+            <div class="mino-legal__drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>
         </section>
         <div class="mino-panel mino-legal__content">
             {% if document.sections %}
