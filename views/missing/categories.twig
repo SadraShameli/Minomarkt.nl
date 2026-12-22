@@ -1,0 +1,14 @@
+<section class="mino-panel mino-missing-choices" data-mino-missing-choices>
+    <h2 class="mino-missing__heading" data-mino-missing-reveal>{{ include('components/words.twig', {text: categories.title}, with_context: false) }}</h2>
+    <ul class="mino-missing-categories">
+        {% for link in categories.links %}
+            <li class="mino-missing-categories__item" data-mino-missing-reveal>
+                <a class="mino-missing-categories__link" href="{{ link.url|esc_url }}"{% if link.target %} target="{{ link.target|e('html_attr') }}"{% endif %}>
+                    <img class="mino-missing-categories__photo" src="{{ link.photo.src('medium')|esc_url }}" srcset="{{ link.photo.srcset|e('html_attr') }}" sizes="(max-width: 575px) 45vw, 112px" width="{{ link.photo.width }}" height="{{ link.photo.height }}" alt="" loading="lazy" decoding="async">
+                    {{ link.title }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {{ include('components/arrow-link.twig', {class: 'mino-missing__link', url: categories.url, label: categories.overviewLabel, data: {'mino-missing-reveal': ''}}, with_context: false) }}
+</section>

@@ -1,0 +1,140 @@
+.mino-missing {
+    --missing-digit: min(47vw, 42svh);
+    --missing-dish: calc(var(--missing-digit) * 0.75);
+
+    display: grid;
+    gap: 34px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(max-content, 1fr) auto;
+    overflow-x: clip;
+
+    @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+        --missing-digit: 33vw;
+
+        gap: 22px;
+    }
+
+    @media (max-width: $storefront-phone-max) and (max-height: 639px) {
+        --missing-digit: 28vw;
+
+        gap: 14px;
+    }
+
+    @include screen-desktop {
+        --missing-digit: min(39vw, 85svh - 207px, (100svh - 424px) / 0.75);
+
+        gap: 36px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+        gap: 64px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (max-height: 499px) {
+        --missing-digit: min(39vw, (100svh - 250px) / 0.75);
+
+        gap: 100px;
+    }
+
+    .mino-panels &.mino-panel {
+        padding-bottom: 104px;
+
+        @include screen-desktop {
+            padding-bottom: 128px;
+            padding-top: 116px;
+        }
+    }
+
+    &__digits {
+        align-items: center;
+        align-self: center;
+        display: flex;
+        font-size: var(--missing-digit);
+        font-weight: 800;
+        gap: 2px;
+        height: var(--missing-dish);
+        justify-content: center;
+        line-height: 1;
+        margin-inline: -20px;
+        user-select: none;
+
+        @include screen-desktop {
+            gap: calc(var(--missing-digit) * 0.035);
+            margin-inline: 0;
+        }
+    }
+
+    &__digit {
+        line-height: var(--missing-dish);
+        text-align: center;
+        width: 0.5964em;
+    }
+
+    &__shape {
+        display: block;
+        transform-origin: 50% 88%;
+    }
+
+    &__content {
+        display: grid;
+        gap: 22px 64px;
+        grid-template-columns: minmax(0, 1fr);
+        position: relative;
+        z-index: 3;
+
+        @media (max-width: $storefront-phone-max) and (max-height: 639px) {
+            row-gap: 14px;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+        }
+
+        @include screen-narrow {
+            column-gap: 32px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .mino-panels &__title {
+        @include storefront-title;
+
+        font-size: clamp(40px, 11.4vw, 56px);
+        line-height: 0.95;
+
+        @media (max-width: $storefront-phone-max) and (max-height: 639px) {
+            font-size: 8.6vw;
+        }
+
+        @include screen-desktop {
+            font-size: clamp(40px, 4.6vw, 68px);
+        }
+    }
+
+    .mino-panels &__text {
+        margin-top: 12px;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 14px;
+        }
+    }
+
+    .mino-panels &__heading {
+        @include storefront-title;
+
+        font-size: clamp(40px, 5vw, 72px);
+        line-height: 0.92;
+    }
+
+    &__link {
+        &--home {
+            margin-top: 12px;
+
+            @include screen-desktop {
+                margin: 10px 0 -10px;
+            }
+        }
+    }
+}

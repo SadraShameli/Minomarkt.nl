@@ -1,0 +1,9 @@
+<form class="mino-missing-search" role="search" method="get" action="{{ search.url|esc_url }}">
+    {{ include('components/search-field.twig', {
+        search: search,
+        id: id,
+        suggestions: true,
+        class: 'mino-missing-search__field',
+    }, with_context: false) }}
+    <button class="mino-missing-search__button">{{ __('Zoeken', 'mino') }}</button>
+</form>
