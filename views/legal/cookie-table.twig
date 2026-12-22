@@ -1,0 +1,31 @@
+<div class="mino-cookies">
+    <h4>{{ table.title }}</h4>
+    {% if table.described %}
+        <table class="mino-cookies__table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ table.nameLabel }}</th>
+                    <th scope="col">{{ table.retentionLabel }}</th>
+                    <th scope="col">{{ table.purposeLabel }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in table.described %}
+                    <tr>
+                        <th scope="row">{{ row.name }}</th>
+                        <td data-label="{{ table.retentionLabel }}">{{ row.retention }}</td>
+                        <td data-label="{{ table.purposeLabel }}">{{ row.purpose }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    {% if table.undescribed %}
+        <h4>{{ table.nameLabel }}</h4>
+        <ul class="mino-cookies__names">
+            {% for row in table.undescribed %}
+                <li>{{ row.name }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>

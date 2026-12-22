@@ -1,0 +1,42 @@
+@media print {
+    body:has(.mino-legal) {
+        .mino-header-bar,
+        .mino-order-bar,
+        .mino-footer,
+        .mino-legal__contents,
+        .mino-legal__drawing,
+        .mino-legal__consent,
+        .cmplz-manage-consent,
+        .cmplz-cookiebanner {
+            display: none;
+        }
+    }
+
+    .mino-legal {
+        .mino-panel.mino-panel:nth-child(n) {
+            background-color: transparent;
+            display: block;
+            margin: 0;
+            padding: 0 0 24px;
+        }
+
+        .cmplz-dropdown::details-content {
+            content-visibility: visible;
+        }
+
+        h2,
+        h3,
+        h4 {
+            break-after: avoid;
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+
+        .mino-cookies__table thead th {
+            background-color: transparent;
+            color: inherit;
+        }
+    }
+}

@@ -1,0 +1,109 @@
+.mino-legal {
+    & &__opening.mino-panel {
+        --panel-space: 36px;
+
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        @include screen-desktop {
+            --panel-space: 72px;
+
+            align-items: end;
+            gap: 0 48px;
+        }
+    }
+
+    & &__heading {
+        display: contents;
+
+        @include screen-desktop {
+            display: block;
+        }
+    }
+
+    & &__title {
+        font-size: clamp(42px, 12vw, 64px);
+        font-weight: 800;
+        grid-column: 1 / -1;
+        letter-spacing: -0.03em;
+        line-height: 0.92;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: clamp(48px, 8vw, 120px);
+        }
+    }
+
+    & &__introduction {
+        align-self: start;
+        font-size: 17px;
+        margin-top: 16px;
+        max-width: 44ch;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 24px;
+        }
+    }
+
+    & &__consent {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: start;
+        margin-top: 8px;
+        white-space: nowrap;
+
+        @include screen-desktop {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 375px) {
+            font-size: 16px;
+        }
+    }
+
+    & &__drawing {
+        align-self: end;
+        grid-area: 2 / 2 / 4 / 3;
+        height: 112px;
+        margin: 16px 0 -58px;
+        pointer-events: none;
+
+        @include screen-desktop {
+            grid-area: auto;
+            height: clamp(190px, 21vw, 300px);
+            margin: 0 0 -124px;
+        }
+
+        @media (max-width: 375px) {
+            height: 86px;
+        }
+
+        .mino-drawing {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            width: auto;
+        }
+    }
+}
+
+.content-wrapper:has(.password-form) {
+    padding-top: 80px;
+
+    @include screen-desktop {
+        padding-top: 100px;
+    }
+}
+
+.mino-legal [data-mino-folding] {
+    overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(.mino-legal) {
+        scroll-behavior: auto;
+    }
+}
