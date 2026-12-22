@@ -13,7 +13,6 @@ use App\ThirdParty\ACF\Blocks\BlockMenuBoard;
 use App\ThirdParty\ACF\Blocks\BlockForm;
 use App\ThirdParty\ACF\Blocks\BlockWelcomeOffer;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\ThirdParty\ACF\Blocks\BlockProductOverview;
 use App\ThirdParty\Bundle\Bundle;
@@ -30,8 +29,6 @@ enum StorefrontPage: string
     case Search = 'search';
     case Article = 'article';
     case KnowledgeBase = 'knowledge_base';
-    case Area = 'area';
-    case Areas = 'areas';
     case Bundle = 'bundle';
     case Bundles = 'bundles';
     case Display = 'menu_tv';
@@ -56,8 +53,6 @@ enum StorefrontPage: string
             $placement === OrderChoicePlacement::Catalogue => self::Catalogue,
             $placement === OrderChoicePlacement::Menu => self::Menu,
             is_singular(PostTypeKnowledgeBase::$postTypeName) => self::Article,
-            is_singular(PostTypeServiceArea::$postTypeName) => self::Area,
-            is_post_type_archive(PostTypeServiceArea::$postTypeName) => self::Areas,
             is_singular(Bundle::POST_TYPE) => self::Bundle,
             is_post_type_archive(Bundle::POST_TYPE) => self::Bundles,
             has_block(BlockMenuBoard::blockTypeName()) => self::Display,

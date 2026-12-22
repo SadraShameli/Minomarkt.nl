@@ -9,12 +9,7 @@ use App\Helpers\HtmlText;
 use App\Helpers\ProductArchiveContext;
 use App\Product\Product;
 use App\Product\ProductTaxonomy;
-use App\ServiceArea\AreaHub;
-use App\ServiceArea\AreaNarrative;
-use App\ServiceArea\ServiceArea;
-use App\ServiceArea\ServiceAreaDirectory;
-use App\ServiceArea\ShopFacts;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 
@@ -135,27 +130,16 @@ final class Metadata implements Bootable
             return sprintf(__('Zoekresultaten voor “%s”', 'minomarkt'), get_search_query(false));
         }
 
-        if (is_post_type_archive(PostTypeServiceArea::$postTypeName)) {
-            return AreaHub::documentTitle();
-        }
-
         if (BundleHub::isCurrent()) {
             return BundleHub::documentTitle();
         }
 
         $product = self::product();
-        if ($product !== null) {
-            return self::hasCustomMeta($product->id(), self::CUSTOM_TITLE_META)
-                ? null
-                : sprintf(__('%1$s bestellen in %2$s', 'minomarkt'), HtmlText::plain($product->name()), ShopFacts::city());
-        }
-
-        $area = self::serviceArea();
-        if ($area === null || self::hasCustomMeta($area->id, self::CUSTOM_TITLE_META)) {
+        if ($product === null || self::hasCustomMeta($product->id(), self::CUSTOM_TITLE_META)) {
             return null;
         }
 
-        return (new AreaNarrative($area))->documentTitle();
+        return sprintf(__('%1$s bestellen in %2$s', 'minomarkt'), HtmlText::plain($product->name()), ShopFacts::city());
     }
 
     private static function hasCustomMeta(int $postId, string $key): bool
@@ -205,28 +189,14 @@ final class Metadata implements Bootable
         return preg_match('/[.!?…]$/u', $text) === 1 ? $text : $text . '.';
     }
 
-    private static function serviceArea(): ?ServiceArea
-    {
-        return is_singular(PostTypeServiceArea::$postTypeName) ? ServiceAreaDirectory::find(get_queried_object_id()) : null;
-    }
-
     private static function fallback(): string
     {
         if (is_404() || is_search()) {
             return '';
         }
 
-        if (is_post_type_archive(PostTypeServiceArea::$postTypeName)) {
-            return AreaHub::metaDescription();
-        }
-
         if (BundleHub::isCurrent()) {
             return BundleHub::metaDescription();
-        }
-
-        $area = self::serviceArea();
-        if ($area !== null) {
-            return (new AreaNarrative($area))->metaDescription();
         }
 
         $term = ProductArchiveContext::term();

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
-use App\ServiceArea\Coordinates;
-
 final readonly class RestaurantOptions
 {
     public const string DELIVERY_SERVICE = 'Thuisbezorgd';
@@ -80,11 +78,6 @@ final readonly class RestaurantOptions
         $value = $this->address()['longitude'] ?? '';
 
         return is_numeric($value) ? (float) $value : null;
-    }
-
-    public function coordinates(): ?Coordinates
-    {
-        return Coordinates::tryFrom($this->latitude(), $this->longitude());
     }
 
     public function hasAddress(): bool

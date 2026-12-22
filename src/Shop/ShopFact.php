@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\ServiceArea;
+namespace App\Shop;
 
 use App\Core\Config\OptionsRepository;
 use App\Helpers\OpeningHours;

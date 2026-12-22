@@ -6,7 +6,7 @@ namespace App\Schema;
 
 use App\Core\Config\Section\RestaurantOptions;
 use App\Helpers\OpeningHours;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 
 final class RestaurantSchema extends LocalBusinessSchema
 {
@@ -51,7 +51,7 @@ final class RestaurantSchema extends LocalBusinessSchema
             'paymentAccepted' => $this->options->paymentMethods(),
             'currenciesAccepted' => get_woocommerce_currency(),
             'acceptsReservations' => $this->options->acceptsReservations(),
-            'areaServed' => ShopFacts::servedAreas(),
+            'areaServed' => $this->options->areaServed(),
             'sameAs' => ShopFacts::profileUrls(),
             'hasMap' => ShopFacts::googleMapsUrl(),
             'hasMenu' => $this->hasMenu(),

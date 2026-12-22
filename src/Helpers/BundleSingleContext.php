@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 

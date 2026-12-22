@@ -8,9 +8,7 @@ use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\Product\Product;
-use App\ServiceArea\ServiceAreaDirectory;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Bundle\BundleHub;
@@ -53,17 +51,6 @@ final class SchemaJsonLd implements Bootable
 
         if (is_singular(Bundle::POST_TYPE)) {
             return $this->bundleGraph();
-        }
-
-        if (is_singular(PostTypeServiceArea::$postTypeName)) {
-            return $this->serviceAreaGraph();
-        }
-
-        if (is_post_type_archive(PostTypeServiceArea::$postTypeName)) {
-            return $this->withBreadcrumb(
-                [$this->restaurant()],
-                BreadcrumbSchema::forArchive(ArchiveCrumb::forPostType(PostTypeServiceArea::$postTypeName)),
-            );
         }
 
         if (BundleHub::isCurrent()) {
@@ -125,22 +112,6 @@ final class SchemaJsonLd implements Bootable
     private function restaurant(): array
     {
         return (new RestaurantSchema($this->options->restaurant()))->build();
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function serviceAreaGraph(): array
-    {
-        $post = get_post();
-        $area = $post instanceof \WP_Post ? ServiceAreaDirectory::find($post->ID) : null;
-        if (!$post instanceof \WP_Post || $area === null) {
-            return [];
-        }
-
-        $graph = [$this->restaurant(), (new ServiceAreaSchema($area, SchemaNode::Restaurant->id()))->build()];
-
-        return $this->withBreadcrumb($graph, BreadcrumbSchema::forArchivedPost($post));
     }
 
     /**

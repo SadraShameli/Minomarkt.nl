@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 
 final class PickupSteps
 {

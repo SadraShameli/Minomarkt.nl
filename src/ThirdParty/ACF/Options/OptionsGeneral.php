@@ -226,7 +226,7 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addUrl('delivery_url', [
                 'label' => 'Thuisbezorgd-link',
-                'instructions' => 'Link naar jullie menu op Thuisbezorgd. Wordt getoond in het mobiele menu en als bezorgoptie op de afhaalpagina\'s. Laat leeg om nergens naar bezorging te verwijzen.',
+                'instructions' => 'Link naar jullie menu op Thuisbezorgd. Wordt getoond in het mobiele menu, bij de bestelknoppen en in de praktische informatie. Laat leeg om nergens naar bezorging te verwijzen.',
                 'placeholder' => 'https://www.thuisbezorgd.nl/menu/...',
             ])
             ->endGroup();
@@ -290,7 +290,7 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addTrueFalse('show_pickup_note', [
                 'label' => 'Toon "Geen servicekosten bij afhalen"',
-                'instructions' => 'Toont deze regel onder de bestelknoppen op de homepage, het menu, de afhaalpagina\'s en de categoriepagina\'s. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
+                'instructions' => 'Toont deze regel onder de bestelknoppen op de homepage, het menu en de categoriepagina\'s. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
                 'default_value' => 0,
                 'ui' => 1,
             ])

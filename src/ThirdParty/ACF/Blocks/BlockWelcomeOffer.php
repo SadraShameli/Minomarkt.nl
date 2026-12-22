@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\Helpers\Button;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\Woo\WelcomeOffer\WelcomeOfferRepository;
 use Timber\Timber;

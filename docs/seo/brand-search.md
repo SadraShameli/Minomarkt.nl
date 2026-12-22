@@ -57,7 +57,7 @@ Shop searches (same period, Search Console API):
 
 | Change | Where |
 | --- | --- |
-| Alternate names (Mino Markt & Grill, Mino Markt, Minomarkt, Mino Market, Mino Markt De Mare) on Restaurant, Organization and WebSite schema, merged with the "Andere namen" option | `src/ServiceArea/BrandName.php`, `ShopFacts::alternateNames()` |
+| Alternate names (Mino Markt & Grill, Mino Markt, Minomarkt, Mino Market, Mino Markt De Mare) on Restaurant, Organization and WebSite schema, merged with the "Andere namen" option | `src/Shop/BrandName.php`, `ShopFacts::alternateNames()` |
 | `sameAs` = socials without messaging links (WhatsApp) plus the Thuisbezorgd menu and the Google Maps place | `ShopFacts::profileUrls()` |
 | Business description on Restaurant and Organization schema | `ShopFacts::summary()` |
 | Organization name decoded (was `Mino Markt &amp; Grill`) | `src/ThirdParty/Seo/OrganizationIdentity.php` |

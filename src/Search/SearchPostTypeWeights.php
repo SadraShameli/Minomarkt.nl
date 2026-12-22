@@ -7,7 +7,6 @@ namespace App\Search;
 use App\Product\ProductOrder;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 
 final class SearchPostTypeWeights
 {
@@ -23,8 +22,6 @@ final class SearchPostTypeWeights
 
     private const float PAGE_WEIGHT = 1.0;
 
-    private const float SERVICE_AREA_WEIGHT = 0.3;
-
     /**
      * @return array<string, float>
      */
@@ -35,7 +32,6 @@ final class SearchPostTypeWeights
             self::PAGE_POST_TYPE => self::PAGE_WEIGHT,
             PostTypeBundle::$postTypeName => self::BUNDLE_WEIGHT,
             PostTypeKnowledgeBase::$postTypeName => self::KNOWLEDGE_BASE_WEIGHT,
-            PostTypeServiceArea::$postTypeName => self::SERVICE_AREA_WEIGHT,
         ];
     }
 

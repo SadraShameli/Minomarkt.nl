@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
-use App\ServiceArea\ShopFact;
+use App\Shop\ShopFact;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use Timber\Timber;
 

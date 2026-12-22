@@ -6,9 +6,8 @@ namespace App\Core\Cache;
 
 use App\Core\Config\OptionsRepository;
 use App\Product\ProductTaxonomy;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 use App\ThirdParty\Seo\UtilityPage;
@@ -39,8 +38,7 @@ final class StorefrontUrls
             ...$bundles,
             ...$products,
             ...$pages,
-            (string) get_post_type_archive_link(PostTypeServiceArea::$postTypeName),
-            ...self::published([PostTypeServiceArea::$postTypeName, PostTypeKnowledgeBase::$postTypeName, 'post']),
+            ...self::published([PostTypeKnowledgeBase::$postTypeName, 'post']),
         ];
         foreach (ProductTaxonomy::cases() as $taxonomy) {
             if ($taxonomy !== ProductTaxonomy::Category) {

@@ -6,7 +6,7 @@ namespace App\Schema;
 
 use App\Core\Config\Section\RestaurantOptions;
 use App\Helpers\OpeningHours;
-use App\ServiceArea\BrandName;
+use App\Shop\BrandName;
 use App\ThirdParty\Seo\Metadata;
 
 final class StoreSchema extends LocalBusinessSchema
