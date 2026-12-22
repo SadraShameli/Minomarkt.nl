@@ -9,6 +9,7 @@ use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\OrderDetailView;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class OrderDetailSection extends AbstractAccountSection
@@ -77,7 +78,7 @@ final class OrderDetailSection extends AbstractAccountSection
             ),
             $orderId > 0 => new SectionHeading(__('Bestelling niet gevonden.', 'minomarkt')),
             default => new SectionHeading($this->label()),
-        });
+        }, $order === null ? SectionDrawing::Bag : null);
     }
 
     public static function urlFor(int $orderId): string

@@ -17,6 +17,7 @@ use App\ThirdParty\Account\View\LoyaltyRules;
 use App\ThirdParty\Account\View\LoyaltyView;
 use App\ThirdParty\Account\View\NavigationLabel;
 use App\ThirdParty\Account\View\OrderListPager;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Loyalty\LoyaltyAccount;
 use App\ThirdParty\Loyalty\LoyaltyEntry;
@@ -81,8 +82,9 @@ final class LoyaltySection extends AbstractAccountSection
         if (!$options->isEnabled()) {
             return $this->view(
                 'woocommerce/myaccount/loyalty.twig',
-                ['view' => null],
-                new SectionHeading($this->label(), __('Mino Punten sparen is op dit moment niet actief.', 'minomarkt')),
+                ['view' => null, 'orderUrl' => ShopFacts::shopUrl()],
+                new SectionHeading($this->label()),
+                SectionDrawing::Coin,
             );
         }
 

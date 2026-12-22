@@ -43,12 +43,11 @@
     &__drawing {
         @include storefront-shadow(22px, 20px, 34%);
         justify-self: center;
-        order: -1;
         width: min(60%, 220px);
 
         @include screen-desktop {
-            order: 0;
-            width: min(100%, 520px);
+            justify-self: start;
+            width: min(100%, 480px);
         }
 
         svg {

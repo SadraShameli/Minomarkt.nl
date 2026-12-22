@@ -23,7 +23,7 @@
 {% elseif social.action.connection %}
     {% embed 'components/account/details-part.twig' with {title: __('Inloggen met Google', 'minomarkt')} %}
         {% block content %}
-            <div class="mino-account-google" data-mino-enter="rise">
+            <div class="mino-account-google">
                 <span class="mino-account-google__logo" aria-hidden="true">{{ fetch_svg('google') }}</span>
                 <div>
                     <h3 class="mino-account-google__title">{{ __('Google', 'minomarkt') }}</h3>

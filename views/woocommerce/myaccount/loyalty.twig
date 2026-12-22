@@ -33,7 +33,7 @@
                 <p class="mino-account__introduction" data-mino-enter="rise">{{ __('Je hebt nog geen punten gespaard.', 'minomarkt') }}</p>
             {% else %}
                 {{ include('components/account/points-table.twig', {view: view}, with_context: false) }}
-                {{ include('components/account/pager.twig', {pager: view.pager.toArray(), label: __('Paginering van het puntenoverzicht', 'minomarkt')}, with_context: false) }}
+                {{ include('components/pager.twig', {pager: view.pager.toArray(), label: __('Paginering van het puntenoverzicht', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
             {% endif %}
         </section>
         <section class="mino-panel mino-panel--light">
@@ -48,6 +48,14 @@
                 {% endfor %}
             </ul>
             <p class="mino-points-steps__conditions" data-mino-enter="rise">{{ view.rules.conditions }}</p>
+        </section>
+    {% else %}
+        <section class="mino-panel mino-panel--light">
+            {{ include('components/account/empty.twig', {
+                title: __('Mino Punten sparen is op dit moment niet actief.', 'minomarkt'),
+                action: {title: __('Eten bestellen', 'minomarkt'), url: orderUrl, isOrder: true},
+                drawing: 'burger',
+            }, with_context: false) }}
         </section>
     {% endif %}
 {% endblock %}

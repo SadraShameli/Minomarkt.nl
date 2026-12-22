@@ -7,6 +7,7 @@ namespace App\ThirdParty\Account;
 use App\Helpers\PanelTone;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\NavigationLabel;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 abstract class AbstractAccountSection implements AccountSectionInterface
@@ -41,6 +42,11 @@ abstract class AbstractAccountSection implements AccountSectionInterface
         return PanelTone::Sand;
     }
 
+    public function drawing(): ?SectionDrawing
+    {
+        return null;
+    }
+
     public function capability(): string
     {
         return '';
@@ -63,8 +69,8 @@ abstract class AbstractAccountSection implements AccountSectionInterface
     /**
      * @param array<string, mixed> $context
      */
-    protected function view(string $template, array $context = [], ?SectionHeading $heading = null): AccountPage
+    protected function view(string $template, array $context = [], ?SectionHeading $heading = null, ?SectionDrawing $drawing = null): AccountPage
     {
-        return new AccountPage($template, $context, $heading ?? $this->heading(), $this->tone());
+        return new AccountPage($template, $context, $heading ?? $this->heading(), $this->tone(), $drawing ?? $this->drawing());
     }
 }

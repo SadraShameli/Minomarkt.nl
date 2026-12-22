@@ -12,6 +12,7 @@ use App\ThirdParty\Account\AccountHook;
 use App\ThirdParty\Account\View\AccountDetailsError;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\NavigationLabel;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class AccountEditSection extends AbstractAccountSection
@@ -63,6 +64,11 @@ final class AccountEditSection extends AbstractAccountSection
     public function tone(): PanelTone
     {
         return PanelTone::Sand;
+    }
+
+    public function drawing(): SectionDrawing
+    {
+        return SectionDrawing::Card;
     }
 
     public function render(string $subpath): AccountPage

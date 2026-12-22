@@ -1,7 +1,7 @@
 {% extends 'woocommerce/myaccount/account-shell.twig' %}
 
 {% block panels %}
-    <section class="mino-panel">
+    <section class="mino-panel mino-panel--light">
         <form method="post" action="{{ formAction }}">
             <input type="hidden" name="action" value="{{ saveAction }}">
             {{ fn('wp_nonce_field', saveAction, '_wpnonce', true, false)|raw }}
@@ -15,7 +15,7 @@
                     {% block content %}
                         <div class="mino-choice-chips" role="group" aria-labelledby="mino-pref-dietary-title" aria-describedby="mino-pref-dietary-text">
                             {% for slug, label in dietaryChoices %}
-                                <label class="mino-choice-chips__item" data-mino-enter="rise">
+                                <label class="mino-choice-chips__item">
                                     <input class="mino-choice-chips__input" type="checkbox" name="dietary[]" value="{{ slug|e('html_attr') }}"{% if slug in preferences.dietary %} checked{% endif %}>
                                     <span class="mino-choice-chips__label">{{ fetch_svg('line/check') }}{{ label|e }}</span>
                                 </label>
@@ -28,7 +28,7 @@
             {% if newsletterAvailable %}
                 {% embed 'components/account/details-part.twig' with {title: __('Communicatie', 'minomarkt')} %}
                     {% block content %}
-                        <label class="mino-account-switch" data-mino-enter="rise">
+                        <label class="mino-account-switch">
                             <input class="mino-account-switch__input" type="checkbox" role="switch" name="newsletter" value="1"{% if preferences.newsletter %} checked{% endif %}>
                             <span>
                                 <strong class="mino-account-switch__title">{{ __('Nieuwsbrief', 'minomarkt') }}</strong>
@@ -45,10 +45,9 @@
                 title: __('Voorkeur afhaaltijd', 'minomarkt'),
                 text: __('Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is.', 'minomarkt'),
                 labelFor: 'mino-pref-pickup-window',
-                isLast: true,
             } %}
                 {% block content %}
-                    <div class="mino-field__control mino-account-part__select" data-mino-enter="rise">
+                    <div class="mino-field__control mino-account-part__select">
                         <select class="mino-field__input mino-field__input--select" id="mino-pref-pickup-window" name="pickup_window" aria-describedby="mino-pref-pickup-text">
                             {% for slug, label in pickupWindows %}
                                 <option value="{{ slug|e('html_attr') }}"{% if preferences.pickupWindow == slug %} selected{% endif %}>{{ label|e }}</option>

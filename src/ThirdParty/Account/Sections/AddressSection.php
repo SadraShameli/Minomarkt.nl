@@ -13,6 +13,7 @@ use App\ThirdParty\Account\AccountFlashNotice;
 use App\ThirdParty\Account\Request\AddressRequest;
 use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class AddressSection extends AbstractAccountSection
@@ -78,6 +79,11 @@ final class AddressSection extends AbstractAccountSection
     public function tone(): PanelTone
     {
         return PanelTone::Sand;
+    }
+
+    public function drawing(): SectionDrawing
+    {
+        return SectionDrawing::House;
     }
 
     public function render(string $subpath): AccountPage

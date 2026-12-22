@@ -30,8 +30,9 @@
         }
 
         &:focus-visible {
-            border-color: var(--color-primary-950);
-            outline: 3px solid var(--color-primary-300);
+            border-color: var(--color-primary-600);
+            outline: 4px solid
+                color-mix(in srgb, var(--color-primary-500) 32%, transparent);
             outline-offset: 0;
         }
 

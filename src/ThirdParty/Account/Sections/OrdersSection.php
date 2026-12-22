@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\Sections;
 
 use App\Helpers\OrderSummary;
-use App\Helpers\PanelTone;
 use App\Order\OrderQuery;
 use App\ThirdParty\ACF\Blocks\BlockCart;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\OrderListPager;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class OrdersSection extends AbstractAccountSection
@@ -52,9 +52,9 @@ final class OrdersSection extends AbstractAccountSection
         );
     }
 
-    public function tone(): PanelTone
+    public function drawing(): SectionDrawing
     {
-        return PanelTone::Light;
+        return SectionDrawing::Bag;
     }
 
     public function render(string $subpath): AccountPage

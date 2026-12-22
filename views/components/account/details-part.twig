@@ -1,8 +1,8 @@
-<section {{ cs('mino-account-part', isLast ? 'mino-account-part--last') }}>
+<section class="mino-account-part" data-mino-enter="form">
     <div>
-        <h2 class="mino-account-part__title" data-mino-enter="title"{% if id %} id="{{ id }}-title"{% endif %}>{% if labelFor %}<label for="{{ labelFor }}">{{ title }}</label>{% else %}{{ title }}{% endif %}</h2>
+        <h2 class="mino-account-part__title"{% if id %} id="{{ id }}-title"{% endif %}>{% if labelFor %}<label for="{{ labelFor }}">{{ title }}</label>{% else %}{{ title }}{% endif %}</h2>
         {% if text %}
-            <p class="mino-account-part__text" data-mino-enter="rise"{% if id %} id="{{ id }}-text"{% endif %}>{{ text }}</p>
+            <p class="mino-account-part__text"{% if id %} id="{{ id }}-text"{% endif %}>{{ text }}</p>
         {% endif %}
     </div>
     <div>{% block content %}{% endblock %}</div>

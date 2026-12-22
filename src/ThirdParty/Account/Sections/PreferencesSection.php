@@ -12,6 +12,7 @@ use App\ThirdParty\Account\AccountFlashNotice;
 use App\ThirdParty\Account\Request\PreferencesRequest;
 use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Newsletter\NewsletterContact;
 use App\ThirdParty\Newsletter\NewsletterProviderInterface;
@@ -73,6 +74,11 @@ final class PreferencesSection extends AbstractAccountSection
     public function tone(): PanelTone
     {
         return PanelTone::Sand;
+    }
+
+    public function drawing(): SectionDrawing
+    {
+        return SectionDrawing::Plate;
     }
 
     public function render(string $subpath): AccountPage

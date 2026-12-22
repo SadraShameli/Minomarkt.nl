@@ -194,7 +194,7 @@ $header-bar-wide: 1081px;
         --header-panel-ground: var(--color-primary-200);
         --header-panel-ink: var(--color-primary-950);
         --header-panel-corner: 32px;
-        --storefront-focus: var(--header-panel-ink);
+        --storefront-focus: var(--color-primary-700);
 
         background-color: var(--header-panel-ground);
         border-radius: var(--header-panel-corner);
@@ -233,6 +233,7 @@ $header-bar-wide: 1081px;
             ) {
                 --header-panel-ground: var(--color-primary-950);
                 --header-panel-ink: var(--color-primary-200);
+                --storefront-focus: var(--header-panel-ink);
             }
         }
 
@@ -517,6 +518,10 @@ $header-bar-wide: 1081px;
         @include screen-desktop {
             gap: 20px;
             padding-top: 0;
+        }
+
+        &:focus-within {
+            border-color: var(--color-primary-700);
         }
     }
 

@@ -94,7 +94,11 @@
 
     &__content {
         display: grid;
-        gap: 32px 72px;
+        gap: 12px;
+
+        @include screen-desktop {
+            gap: 20px;
+        }
 
         @media (min-width: 1181px) {
             align-items: start;
@@ -248,18 +252,12 @@
 }
 
 .mino-order-lines {
-    margin-top: 8px;
-
-    @include screen-desktop {
-        margin-top: 24px;
-    }
-
     &__line {
         align-items: start;
         border-bottom: 2px solid var(--color-primary-200);
         display: grid;
-        gap: 0 14px;
-        grid-template-columns: 88px minmax(0, 1fr) auto;
+        gap: 0 12px;
+        grid-template-columns: 64px minmax(0, 1fr) auto;
         padding: 18px 0;
 
         @include screen-desktop {
@@ -271,14 +269,15 @@
 
         &:last-child {
             border: 0;
+            padding-bottom: 0;
         }
     }
 
     &__photo {
-        border-radius: 20px;
-        height: 88px;
+        border-radius: 16px;
+        height: 64px;
         object-fit: cover;
-        width: 88px;
+        width: 64px;
 
         @include screen-desktop {
             border-radius: 26px;
@@ -316,21 +315,27 @@
     }
 
     &__options {
+        background-color: var(--color-primary-100);
+        border-radius: 16px;
         margin-bottom: 0;
-        margin-top: 8px;
-    }
+        margin-top: 10px;
+        max-width: 100%;
+        padding: 8px 13px;
+        width: fit-content;
 
-    &__option {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 7px;
+        @include screen-desktop {
+            border-radius: 18px;
+            padding: 10px 16px;
+        }
     }
 
     &__option-label {
+        display: inline;
         font-weight: 400;
     }
 
     &__option-value {
+        display: inline;
         font-weight: 700;
         margin: 0;
     }
@@ -348,9 +353,9 @@
 }
 
 .mino-order-card {
-    background-color: var(--color-primary-100);
+    background-color: var(--color-white);
     border-radius: 28px;
-    padding: 22px 24px 24px;
+    padding: 22px 20px 24px;
 
     @include screen-desktop {
         border-radius: 32px;

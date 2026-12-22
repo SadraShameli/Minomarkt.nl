@@ -47,7 +47,7 @@
 {% endblock %}
 
 {% block panels %}
-    <section class="mino-panel">
+    <section class="mino-panel mino-panel--light">
         {% if not order %}
             {{ include('components/account/empty.twig', {
                 title: __('Mijn bestellingen', 'minomarkt'),
@@ -57,11 +57,11 @@
             }) }}
         {% else %}
             <div class="mino-order__content">
-                <div>
-                    <h2 class="mino-account__heading" data-mino-enter="title">{{ __('Bestelling', 'minomarkt') }}</h2>
+                <div class="mino-order-card" data-mino-enter="card">
+                    <h2 class="mino-order-card__title">{{ __('Bestelling', 'minomarkt') }}</h2>
                     <ul class="mino-order-lines">
                         {% for line in order.lines %}
-                            <li class="mino-order-lines__line" data-mino-enter="row">
+                            <li class="mino-order-lines__line">
                                 {% if line.photoId %}
                                     {{ fn('wp_get_attachment_image', line.photoId, 'woocommerce_thumbnail', false, {class: 'mino-order-lines__photo', sizes: '128px'}) }}
                                 {% else %}

@@ -1,7 +1,7 @@
 {% extends 'woocommerce/myaccount/account-shell.twig' %}
 
 {% block panels %}
-    <section class="mino-panel">
+    <section class="mino-panel mino-panel--light">
         {{ beforeEditAccountForm|default('')|raw }}
         <form method="post" action="{{ formAction }}" data-mino-account-edit data-mino-form-check>
             {{ nonceField|raw }}
@@ -23,7 +23,6 @@
                                 id: field.name,
                                 required: true,
                                 error: errors[field.name]|default(''),
-                                enters: true,
                             }), false) }}
                         {% endfor %}
                     </div>
@@ -33,8 +32,8 @@
             {% if password.initial %}
                 {% embed 'components/account/details-part.twig' with {title: __('Wachtwoord instellen', 'minomarkt')} %}
                     {% block content %}
-                        <p class="mino-account-part__note" data-mino-enter="rise">{{ __('Je hebt nog geen eigen wachtwoord gekozen. Laat ons een beveiligde instellink e-mailen.', 'minomarkt') }}</p>
-                        <a class="mino-action mino-action--soft" data-mino-enter="rise" href="{{ password.setupUrl }}">{{ __('Stuur een nieuwe instellink', 'minomarkt') }}</a>
+                        <p class="mino-account-part__note">{{ __('Je hebt nog geen eigen wachtwoord gekozen. Laat ons een beveiligde instellink e-mailen.', 'minomarkt') }}</p>
+                        <a class="mino-action mino-action--soft" href="{{ password.setupUrl }}">{{ __('Stuur een nieuwe instellink', 'minomarkt') }}</a>
                     {% endblock %}
                 {% endembed %}
             {% else %}
@@ -50,10 +49,9 @@
                                     id: field.name,
                                     type: 'password',
                                     error: errors[field.name]|default(''),
-                                    enters: true,
                                 }), false) }}
                             {% endfor %}
-                            <p class="mino-field-grid__wide" data-mino-enter="rise"><a class="mino-account-part__link" href="{{ password.setupUrl }}"><span class="mino-underline mino-underline--always">{{ __('Wachtwoord vergeten? Stuur een beveiligde wijzigingslink', 'minomarkt') }}</span></a></p>
+                            <p class="mino-field-grid__wide"><a class="mino-account-part__link" href="{{ password.setupUrl }}"><span class="mino-underline mino-underline--always">{{ __('Wachtwoord vergeten? Stuur een beveiligde wijzigingslink', 'minomarkt') }}</span></a></p>
                         </div>
                     {% endblock %}
                 {% endembed %}
@@ -62,7 +60,6 @@
             {% embed 'components/account/details-part.twig' with {
                 title: __('Standaardadres', 'minomarkt'),
                 text: __('Wordt vooraf ingevuld bij het afrekenen.', 'minomarkt'),
-                isLast: true,
             } %}
                 {% block content %}
                     <div class="mino-field-grid">
@@ -74,7 +71,7 @@
                             {name: 'mino_addr_postcode', label: __('Postcode', 'minomarkt'), value: address.postcode, autocomplete: 'postal-code'},
                             {name: 'mino_addr_city', label: __('Stad', 'minomarkt'), value: address.city, autocomplete: 'address-level2'},
                         ] %}
-                            {{ include('components/field.twig', field|merge({id: field.name, enters: true}), false) }}
+                            {{ include('components/field.twig', field|merge({id: field.name}), false) }}
                         {% endfor %}
                     </div>
                 {% endblock %}

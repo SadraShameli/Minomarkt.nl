@@ -71,7 +71,7 @@
             flex-direction: row;
             font-size: 18px;
             height: 48px;
-            padding: 0 22px;
+            padding: 0 clamp(14px, 2.2vw, 22px);
 
             &:hover {
                 background-color: color-mix(
@@ -128,8 +128,8 @@
             display: flex;
             font-weight: 700;
             height: 48px;
-            margin-right: -22px;
-            padding: 0 22px;
+            margin-right: calc(-1 * clamp(14px, 2.2vw, 22px));
+            padding: 0 clamp(14px, 2.2vw, 22px);
         }
     }
 
@@ -243,6 +243,27 @@
         .is-active,
         .is-active .mino-account__navigation-icon {
             background-color: transparent;
+        }
+    }
+
+    &__drawing {
+        bottom: -30px;
+        height: 96px;
+        position: absolute;
+        right: var(--storefront-gutter);
+
+        @include screen-desktop {
+            bottom: -60px;
+            height: clamp(130px, 22vw - 50px, 240px);
+        }
+
+        svg {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            overflow: visible;
+            width: auto;
         }
     }
 

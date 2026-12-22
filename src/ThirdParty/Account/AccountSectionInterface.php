@@ -7,6 +7,7 @@ namespace App\ThirdParty\Account;
 use App\Helpers\PanelTone;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\NavigationLabel;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 interface AccountSectionInterface
@@ -26,6 +27,8 @@ interface AccountSectionInterface
     public function placement(): SectionPlacement;
 
     public function tone(): PanelTone;
+
+    public function drawing(): ?SectionDrawing;
 
     public function capability(): string;
 

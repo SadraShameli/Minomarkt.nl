@@ -1,7 +1,7 @@
-<div class="mino-account-part mino-account-part--last mino-account-part--form">
+<div class="mino-account-part" data-mino-enter="form">
     <div>
-        {{ include('components/arrow-link.twig', {class: 'mino-account-part__back', url: sectionUrl, label: __('Terug naar adressen', 'minomarkt'), back: true, data: {'mino-enter': 'rise'}}, with_context: false) }}
-        <h2 class="mino-account-part__title" data-mino-enter="title">{{ editing ? __('Adres bewerken', 'minomarkt') : __('Nieuw adres', 'minomarkt') }}</h2>
+        {{ include('components/arrow-link.twig', {class: 'mino-account-part__back', url: sectionUrl, label: __('Terug naar adressen', 'minomarkt'), back: true}, with_context: false) }}
+        <h2 class="mino-account-part__title">{{ editing ? __('Adres bewerken', 'minomarkt') : __('Nieuw adres', 'minomarkt') }}</h2>
     </div>
     <form method="post" action="{{ formAction }}" class="mino-field-grid" data-mino-form-check>
         <input type="hidden" name="action" value="{{ saveAction }}">
@@ -22,11 +22,10 @@
             {{ include('components/field.twig', field|merge({
                 id: 'mino-address-' ~ field.name,
                 value: editing[field.name]|default(''),
-                enters: true,
             }), false) }}
         {% endfor %}
 
-        <div class="mino-field-grid__wide" data-mino-enter="rise">
+        <div class="mino-field-grid__wide">
             {{ include('components/checkbox.twig', {
                 class: 'mino-checkbox--large',
                 name: 'is_default',
@@ -35,7 +34,7 @@
             }, false) }}
         </div>
 
-        <div class="mino-field-grid__actions" data-mino-enter="rise">
+        <div class="mino-field-grid__actions">
             <a class="mino-action mino-action--soft" href="{{ sectionUrl|esc_url }}">{{ __('Annuleren', 'minomarkt') }}</a>
             <button class="mino-action" type="submit">{{ editing ? __('Wijzigingen opslaan', 'minomarkt') : __('Adres opslaan', 'minomarkt') }}</button>
         </div>

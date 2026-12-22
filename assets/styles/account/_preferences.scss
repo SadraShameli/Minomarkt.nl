@@ -1,16 +1,9 @@
 .mino-account-switch {
     align-items: center;
-    background-color: var(--color-primary-100);
-    border-radius: 28px;
     cursor: pointer;
     display: flex;
     gap: 24px;
-    padding: 18px 20px;
     position: relative;
-
-    @include screen-desktop {
-        padding: 22px 24px;
-    }
 
     &__input {
         opacity: 0;

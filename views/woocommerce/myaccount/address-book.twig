@@ -1,7 +1,7 @@
 {% extends 'woocommerce/myaccount/account-shell.twig' %}
 
 {% block panels %}
-    <section class="mino-panel">
+    <section class="mino-panel mino-panel--light">
         {% if isAdding or editing %}
             {{ include('components/account/address-form.twig', {
                 editing: editing,
@@ -36,7 +36,7 @@
                 title: __('Nog geen adressen', 'minomarkt'),
                 text: __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt'),
                 action: {title: __('Nieuw adres', 'minomarkt'), url: sectionUrl ~ '?add=1'},
-                drawing: 'house',
+                drawing: 'envelope',
             }, false) }}
         {% endif %}
         {% if not isAdding and not editing %}

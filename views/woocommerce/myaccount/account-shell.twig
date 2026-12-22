@@ -34,6 +34,10 @@
                 {% endfor %}
             </nav>
         {% endif %}
+
+        {% if drawing %}
+            <div class="mino-account__drawing" aria-hidden="true" data-mino-enter="rise" data-mino-drawing="{{ drawing|split('/')|last }}">{{ fetch_svg(drawing) }}</div>
+        {% endif %}
     </section>
     {% block panels %}{% endblock %}
 </div>

@@ -17,6 +17,7 @@ final readonly class AccountPage
         private array $context,
         private SectionHeading $heading,
         private PanelTone $tone,
+        private ?SectionDrawing $drawing,
     ) {
     }
 
@@ -26,6 +27,7 @@ final readonly class AccountPage
             ...$this->context,
             'heading' => $this->heading->toArray(),
             'tone' => $this->tone->value,
+            'drawing' => $this->drawing?->value,
             'navigation' => $navigation,
             'notices' => $notices,
         ]);

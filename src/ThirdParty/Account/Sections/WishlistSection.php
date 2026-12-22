@@ -9,6 +9,7 @@ use App\Helpers\PanelTone;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Account\View\WishlistView;
 
@@ -47,6 +48,11 @@ final class WishlistSection extends AbstractAccountSection
     public function tone(): PanelTone
     {
         return PanelTone::Warm;
+    }
+
+    public function drawing(): SectionDrawing
+    {
+        return SectionDrawing::Heart;
     }
 
     public function render(string $subpath): AccountPage

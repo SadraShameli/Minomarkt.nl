@@ -1,12 +1,10 @@
 .mino-wishlist {
     display: grid;
     gap: 12px;
-    margin-top: 24px;
 
     @include screen-desktop {
         gap: 20px;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        margin-top: 56px;
     }
 
     @include screen-narrow {
@@ -143,11 +141,9 @@
 }
 
 .mino-wishlist-empty {
-    margin-top: 24px;
     scroll-margin-top: 108px;
 
     @include screen-desktop {
-        margin-top: 56px;
         scroll-margin-top: 132px;
     }
 
