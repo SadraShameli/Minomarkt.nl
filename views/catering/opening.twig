@@ -1,0 +1,18 @@
+{% extends 'components/page-opening.twig' %}
+
+{% block actions %}
+    {% set actions = start ? opening.actions|filter(action => action.link.url != '#' ~ start.anchor) : opening.actions %}
+    {% if actions %}
+        <div class="mino-page-actions mino-opening__actions" data-mino-enter="rise">
+            {% for action in actions %}
+                <a {{ cs('mino-action', action.isText ? 'mino-action--white', 'mino-catering-opening__action') }} href="{{ action.link.url|esc_url }}"{% if action.link.target %} target="{{ action.link.target|e('html_attr') }}" rel="noopener"{% endif %}>{{ action.link.title|e }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block bottom %}
+    {% if start %}
+        {{ include('catering/start.twig', {start: start}, with_context: false) }}
+    {% endif %}
+{% endblock %}

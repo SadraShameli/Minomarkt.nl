@@ -1,0 +1,12 @@
+.mino-catering-reviews {
+    @include screen-phone {
+        padding-top: 0;
+    }
+
+    @include screen-desktop {
+        align-content: center;
+        display: grid;
+        min-height: 700px;
+        overflow: clip;
+    }
+}

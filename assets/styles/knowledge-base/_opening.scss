@@ -1,0 +1,52 @@
+.mino-knowledge-opening {
+    overflow: clip;
+
+    @include screen-desktop {
+        justify-content: center;
+    }
+
+    &.mino-panel--tall {
+        min-height: 0;
+
+        @include screen-desktop {
+            min-height: 460px;
+        }
+
+        @include media-breakpoint-up(xl) {
+            min-height: 540px;
+        }
+    }
+
+    .mino-opening__content {
+        @include screen-desktop {
+            padding-right: calc(41% + 48px);
+        }
+    }
+
+    .mino-opening__text {
+        color: var(--color-primary-200);
+        max-width: 44ch;
+    }
+
+    &__drawing {
+        @include screen-phone {
+            display: none;
+        }
+
+        @include screen-desktop {
+            aspect-ratio: 1;
+            position: absolute;
+            right: calc(var(--storefront-gutter) - 60px);
+            top: calc(50% + 32px);
+            translate: 0 -50%;
+            width: min(46vw, 620px);
+        }
+
+        svg {
+            display: block;
+            height: 100%;
+            overflow: visible;
+            width: 100%;
+        }
+    }
+}

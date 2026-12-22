@@ -1,0 +1,17 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-knowledge" data-mino-page="knowledge-base">
+        {{ include('knowledge-base/opening.twig', {opening: page.opening, layout: 'plain', tone: 'dark', class: 'mino-knowledge-opening'}, with_context: false) }}
+        <section class="mino-panel mino-knowledge-list">
+            {% if page.articlesTitle %}
+                <h2 class="mino-knowledge-list__title" data-mino-enter="title">{{ page.articlesTitle|e }}</h2>
+            {% endif %}
+            {{ include('knowledge-base/articles.twig', {articles: page.articles}, with_context: false) }}
+            {% for action in page.opening.actions %}
+                {{ include('components/arrow-link.twig', {class: 'mino-knowledge-list__menu', url: action.link.url, label: action.link.title|e, target: action.link.target, data: {'mino-enter': 'rise'}}, with_context: false) }}
+            {% endfor %}
+        </section>
+        {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'sand'}, with_context: false) }}
+    </div>
+{% endblock %}

@@ -1,0 +1,102 @@
+.mino-catering-opening {
+    --opening-focus: 50% 62%;
+
+    &__action {
+        @include screen-phone {
+            width: 100%;
+        }
+
+        @include screen-low {
+            font-size: 17px;
+            height: 48px;
+            padding: 0 24px;
+        }
+    }
+
+    &.mino-opening--split {
+        @include screen-phone {
+            padding-bottom: 32px;
+
+            .mino-opening__content,
+            .mino-opening__introduction {
+                display: contents;
+            }
+
+            .mino-opening__title,
+            .mino-opening__text {
+                order: 1;
+            }
+
+            .mino-opening__text {
+                margin: 14px 0 20px;
+            }
+
+            .mino-opening__actions {
+                gap: 10px;
+                margin-top: 10px;
+                order: 3;
+            }
+
+            .mino-catering-start {
+                order: 2;
+            }
+        }
+
+        @include screen-desktop {
+            --opening-foot: 132px;
+
+            justify-content: space-between;
+            padding-bottom: 72px;
+        }
+
+        @include screen-narrow {
+            --opening-foot: 210px;
+        }
+
+        @include screen-low {
+            --opening-foot: 74px;
+
+            padding-bottom: 30px;
+            padding-top: 112px;
+        }
+
+        .mino-opening__content {
+            @include screen-desktop {
+                margin-block: auto;
+                padding-bottom: 40px;
+            }
+
+            @include screen-low {
+                padding-bottom: 20px;
+            }
+        }
+
+        .mino-opening__introduction {
+            @include screen-low {
+                margin-top: 16px;
+            }
+        }
+
+        .mino-opening__actions {
+            @include screen-desktop {
+                margin-top: 32px;
+            }
+
+            @include screen-low {
+                margin-top: 14px;
+            }
+        }
+
+        .mino-opening__text {
+            @include screen-desktop {
+                font-size: clamp(18px, 1.6vw, 23px);
+                max-width: 30ch;
+            }
+
+            @include screen-low {
+                max-width: 42ch;
+                text-wrap: balance;
+            }
+        }
+    }
+}

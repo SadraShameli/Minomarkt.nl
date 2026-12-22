@@ -1,0 +1,66 @@
+.mino-catering-questions {
+    @include screen-desktop {
+        align-items: center;
+        display: grid;
+        gap: 0 72px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-height: 760px;
+    }
+
+    @include screen-narrow {
+        gap: 0 44px;
+    }
+
+    &--with-photo {
+        @include screen-phone {
+            padding-top: 0;
+        }
+    }
+
+    &__photo {
+        border-radius: 0 0 32px 32px;
+        display: block;
+        height: clamp(302px, 56vw, 440px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 40px;
+        max-width: none;
+        object-fit: cover;
+        width: 100vw;
+
+        @include screen-desktop {
+            border-radius: 0 0 44px;
+            height: calc(100% - 72px);
+            left: 0;
+            margin: 0;
+            position: absolute;
+            top: 0;
+            width: calc(50vw - 36px);
+        }
+    }
+
+    &__content {
+        @include screen-desktop {
+            grid-column: 2;
+        }
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin-top: 14px;
+        text-wrap: pretty;
+    }
+
+    &__list {
+        margin-top: 24px;
+
+        @include screen-desktop {
+            margin-top: 28px;
+        }
+    }
+
+    &__link {
+        margin-top: 20px;
+    }
+}

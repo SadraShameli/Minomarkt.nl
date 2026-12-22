@@ -1,0 +1,13 @@
+{% set list = articles.listing %}
+<div class="mino-knowledge-articles" data-mino-list>
+    {{ include('components/list-bar.twig', {list: list, class: 'mino-knowledge-articles__bar', data: {'mino-enter': 'rise'}}, with_context: false) }}
+    {{ include('components/list-status.twig', {list: list, data: {'mino-enter': 'rise'}}, with_context: false) }}
+    <div data-mino-list-results>
+        {% if articles.cards %}
+            {{ include('components/article-tiles.twig', {cards: articles.cards, featuresFirst: articles.featuresFirst}, with_context: false) }}
+        {% else %}
+            {{ include('components/list-empty.twig', {url: list.url, title: __('Geen artikelen gevonden', 'minomarkt'), text: __('Probeer een ander woord of wis de filters.', 'minomarkt')}, with_context: false) }}
+        {% endif %}
+        {{ include('components/pager.twig', {pager: list.pager, label: __('Paginering van artikelen', 'minomarkt')}, with_context: false) }}
+    </div>
+</div>

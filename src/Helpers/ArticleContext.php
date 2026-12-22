@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Pages\PageLink;
+use App\Schema\ArchiveCrumb;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
@@ -22,25 +24,35 @@ final class ArticleContext
     /**
      * @return array<string, mixed>
      */
-    public static function build(\WP_Post $post): array
+    public static function build(\WP_Post $post, string $content): array
     {
+        $archive = ArchiveCrumb::forPostType(PostTypeKnowledgeBase::$postTypeName);
+
         return [
+            'opening' => [
+                'title' => self::title($post),
+                'text' => '',
+                'photo' => PostImage::of($post),
+                'actions' => [],
+            ],
+            'trail' => array_values(array_filter([
+                new PageLink(__('Home', 'minomarkt'), home_url('/')),
+                $archive !== null ? new PageLink($archive->name, $archive->url) : null,
+            ])),
             'readingTime' => self::readingTime($post),
             'published' => self::publishedDate($post),
             'publishedIso' => (string) get_post_time('c', false, $post),
             'modified' => self::modifiedDate($post),
             'modifiedIso' => (string) get_post_modified_time('c', false, $post),
             'isUpdated' => get_post_modified_time('Y-m-d', false, $post) !== get_post_time('Y-m-d', false, $post),
-            'related' => [
-                'fields' => ['title' => __('Meer uit de kennisbank', 'minomarkt')],
-                'cards' => self::related($post),
-                'blockLayout' => BlockSpacing::VERTICAL,
-            ],
+            'content' => ArticleBody::animated($content),
             'cta' => [
                 'title' => __('Zin gekregen?', 'minomarkt'),
                 'text' => sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),
                 'menuUrl' => ShopFacts::menuUrl(),
+                'dishes' => ArticleDishes::linkedIn($content),
             ],
+            'related' => self::related($post),
         ];
     }
 
@@ -60,10 +72,9 @@ final class ArticleContext
      */
     public static function card(\WP_Post $post): array
     {
-
         return [
             'id' => $post->ID,
-            'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5),
+            'title' => self::title($post),
             'url' => (string) get_permalink($post),
             'excerpt' => HtmlText::excerpt($post, self::EXCERPT_WORDS),
             'date' => self::publishedDate($post),
@@ -71,6 +82,11 @@ final class ArticleContext
             'readingTime' => self::readingTime($post),
             'image' => PostImage::of($post),
         ];
+    }
+
+    private static function title(\WP_Post $post): string
+    {
+        return html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5);
     }
 
     public static function readingTime(\WP_Post $post): string

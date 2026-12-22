@@ -1,0 +1,22 @@
+<form {{ cs('mino-catering-start', class|default('')) }} action="#{{ start.anchor|e('html_attr') }}" data-mino-catering-start data-mino-enter="form" novalidate>
+    {% for field in start.fields %}
+        {% set id = 'mino-start-' ~ field.type.value %}
+        <div class="mino-field mino-catering-start__field">
+            <label class="mino-field__label" for="{{ id }}">{{ field.label|e }}</label>
+            <div class="mino-field__control">
+                {% if field.choices %}
+                    <select class="mino-field__input mino-field__input--select" id="{{ id }}" data-mino-start-target="{{ field.target|e('html_attr') }}">
+                        <option value="">{{ field.placeholder|e }}</option>
+                        {% for choice in field.choices %}
+                            <option value="{{ choice|e('html_attr') }}">{{ choice|e }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="mino-field__chevron" aria-hidden="true">{{ fetch_svg('line/chevron') }}</span>
+                {% else %}
+                    <input class="mino-field__input" id="{{ id }}" type="{{ field.type.value }}"{% if field.minimum %} min="{{ field.minimum|e('html_attr') }}" inputmode="numeric"{% endif %} data-mino-start-target="{{ field.target|e('html_attr') }}"{% if field.pattern %} data-mino-start-pattern="{{ field.pattern|e('html_attr') }}"{% endif %}>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+    <button class="mino-action mino-catering-start__button" type="submit">{{ start.title|e }}</button>
+</form>

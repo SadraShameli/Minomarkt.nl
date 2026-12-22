@@ -1,0 +1,57 @@
+.mino-article-opening {
+    @include screen-phone {
+        padding-bottom: 0;
+    }
+
+    &__meta {
+        font-size: 16px;
+        font-weight: 600;
+
+        @include screen-desktop {
+            font-size: 18px;
+        }
+    }
+
+    .mino-opening__title {
+        font-size: clamp(36px, 10.4vw, 46px);
+        line-height: 1;
+        margin-top: 4px;
+
+        @include screen-desktop {
+            font-size: clamp(40px, 5vw, 72px);
+            line-height: 0.98;
+            margin-top: 12px;
+        }
+    }
+}
+
+.mino-article-trail {
+    font-size: 17px;
+    font-weight: 700;
+
+    @include screen-desktop {
+        font-size: 18px;
+    }
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 10px;
+    }
+
+    &__item {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+
+        & + &::before {
+            content: '/';
+        }
+    }
+
+    &__link {
+        align-items: center;
+        display: flex;
+        min-height: 44px;
+    }
+}

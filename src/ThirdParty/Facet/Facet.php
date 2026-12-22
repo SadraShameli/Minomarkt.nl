@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Facet;
 
 use App\Core\Bootable;
-use App\Search\SiteSearch;
-use App\ThirdParty\Algolia\AlgoliaSearchEngine;
-use App\ThirdParty\Search\RelevanssiSearchEngine;
+use App\ThirdParty\Search\SiteSearchFactory;
 
 final class Facet implements Bootable
 {
@@ -29,7 +27,7 @@ final class Facet implements Bootable
         $this->preselector = new FacetArchivePreselector();
         $this->prioritizer = new FacetCategoryPrioritizer();
         $this->renderer = new FacetHtmlRenderer();
-        $this->siteSearch = new FacetSiteSearch(new SiteSearch([new AlgoliaSearchEngine(), new RelevanssiSearchEngine()]));
+        $this->siteSearch = new FacetSiteSearch(SiteSearchFactory::create());
         $this->bundleIndexer = new BundleFacetIndexer();
 
         add_filter('facetwp_facets', [$this->config, 'appendFacets']);
