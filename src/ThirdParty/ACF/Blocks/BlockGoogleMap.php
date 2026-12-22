@@ -39,7 +39,7 @@ final class BlockGoogleMap extends BaseBlock
                 'label' => 'Zoom Level',
                 'min' => 1,
                 'max' => 20,
-                'default_value' => 19,
+                'default_value' => 17,
             ])
         ;
     }
