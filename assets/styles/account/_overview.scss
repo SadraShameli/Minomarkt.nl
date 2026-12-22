@@ -1,0 +1,658 @@
+.mino-overview__greeting {
+    overflow-wrap: anywhere;
+
+    .mino-account__opening:has(> &) {
+        @media (min-width: 1181px) and (max-height: 920px) {
+            padding-bottom: 52px;
+        }
+    }
+}
+
+.mino-overview-claim {
+    background-color: var(--color-white);
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 24px;
+
+    @include screen-desktop {
+        align-items: center;
+        border-radius: 32px;
+        flex-direction: row;
+        gap: 32px;
+        justify-content: space-between;
+        margin-top: 32px;
+        padding: 20px 20px 20px 32px;
+    }
+
+    &__text {
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 19px;
+        }
+    }
+}
+
+.mino-overview-pickup {
+    background-color: var(--color-white);
+    border-radius: 32px;
+    display: grid;
+    gap: 20px;
+    margin-top: 28px;
+    padding: 24px;
+    position: relative;
+
+    @media (max-width: 800px) and (max-height: 700px) {
+        gap: 12px;
+        margin-top: 18px;
+        padding: 18px 20px;
+    }
+
+    @media (min-width: 561px) {
+        grid-template-columns: minmax(0, 1fr) 270px;
+    }
+
+    @include screen-desktop {
+        align-items: center;
+        border-radius: 44px;
+        gap: 40px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin-top: 48px;
+        padding: 48px 48px 48px 56px;
+    }
+
+    @include screen-narrow {
+        padding: 40px;
+    }
+
+    &--next {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+
+    &--new {
+        padding-top: 140px;
+
+        @media (max-width: 800px) and (max-height: 700px) {
+            padding-top: 104px;
+        }
+
+        @include screen-desktop {
+            padding-top: 48px;
+        }
+    }
+
+    &__body {
+        position: relative;
+        z-index: 1;
+    }
+
+    &__day {
+        display: block;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+
+        @include screen-desktop {
+            font-size: clamp(26px, 2.6vw, 38px);
+        }
+    }
+
+    &__time {
+        display: block;
+        font-size: clamp(40px, 14.4vw, 62px);
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+        margin-top: 4px;
+        white-space: nowrap;
+
+        @include screen-desktop {
+            font-size: clamp(52px, 8.6vw, 132px);
+            margin-top: 8px;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: 40px;
+        line-height: 0.95;
+
+        @media (max-width: 800px) and (max-height: 700px) {
+            font-size: 34px;
+        }
+
+        @include screen-desktop {
+            font-size: clamp(40px, 5vw, 72px);
+        }
+    }
+
+    .mino-order-bars {
+        margin-top: 18px;
+        max-width: 560px;
+
+        @include screen-desktop {
+            margin-top: 32px;
+        }
+    }
+
+    &__details {
+        font-size: 17px;
+        margin-top: 10px;
+
+        @include screen-desktop {
+            font-size: 19px;
+            margin-top: 14px;
+        }
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    &__action {
+        margin-top: 18px;
+        width: 100%;
+
+        @media (max-width: 800px) and (max-height: 700px) {
+            height: 52px;
+            margin-top: 12px;
+        }
+
+        @include screen-desktop {
+            margin-top: 28px;
+            width: auto;
+        }
+    }
+
+    .mino-order-photos {
+        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        order: -1;
+
+        @include screen-desktop {
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: clamp(300px, 34vw, 500px);
+
+            &--1 {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            &--3 {
+                grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            }
+        }
+
+        &--1,
+        &--2 {
+            @include screen-phone {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        &__photo {
+            border-radius: 20px;
+
+            @media (max-width: 560px) and (max-height: 700px) {
+                border-radius: 16px;
+            }
+
+            @include screen-desktop {
+                border-radius: 28px;
+            }
+        }
+
+        @media (max-width: 560px) and (max-height: 700px) {
+            grid-template-columns: repeat(3, 64px);
+        }
+
+        @media (min-width: 561px) {
+            align-self: center;
+            order: 0;
+        }
+    }
+
+    &__drawing {
+        @include storefront-shadow(22px, 20px, 34%);
+
+        height: 120px;
+        inset: 0 0 auto;
+        position: absolute;
+
+        @include screen-desktop {
+            align-self: stretch;
+            height: auto;
+            inset: auto;
+            min-height: 300px;
+            position: relative;
+            width: clamp(300px, 33vw, 480px);
+        }
+
+        svg {
+            height: auto;
+            position: absolute;
+            right: -10px;
+            top: -22px;
+            width: min(50%, 240px);
+
+            @media (max-width: 800px) and (max-height: 700px) {
+                right: -8px;
+                top: -18px;
+                width: 40%;
+            }
+
+            @include screen-desktop {
+                right: -24px;
+                top: -128px;
+                width: 78%;
+
+                .mino-overview-claim + .mino-overview-pickup & {
+                    top: -20px;
+                }
+            }
+        }
+    }
+}
+
+.mino-overview-tiles {
+    display: grid;
+    gap: 12px;
+
+    @include screen-desktop {
+        gap: 20px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+}
+
+.mino-overview-tile {
+    align-items: center;
+    background-color: var(--color-white);
+    border-radius: 28px;
+    display: flex;
+    gap: 16px;
+    min-height: 88px;
+    overflow: clip;
+    padding: 16px 20px;
+    position: relative;
+
+    @include screen-desktop {
+        align-items: end;
+        border-radius: 32px;
+        grid-column: span 4;
+        min-height: 200px;
+        padding: 28px 32px;
+    }
+
+    &__drawing {
+        flex: 0 0 58px;
+        height: 50px;
+
+        @include screen-desktop {
+            height: 88px;
+            position: absolute;
+            right: 28px;
+            top: 28px;
+        }
+
+        @include screen-narrow {
+            height: 64px;
+        }
+
+        > svg {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            margin: 0 auto;
+            max-width: 100%;
+            overflow: visible;
+            width: auto;
+
+            @include screen-desktop {
+                max-width: none;
+            }
+        }
+    }
+
+    &__body {
+        min-width: 0;
+        position: relative;
+    }
+
+    &__title {
+        display: block;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+
+        @include screen-narrow {
+            font-size: 24px;
+        }
+
+        svg {
+            display: inline;
+            height: 0.95em;
+            margin-left: 0.3em;
+            transition: translate 0.45s $storefront-ease;
+            vertical-align: -0.08em;
+            width: 0.95em;
+        }
+    }
+
+    &:is(:hover, :focus-visible) &__title svg {
+        translate: 0.25em 0;
+    }
+
+    &__text {
+        display: block;
+        font-size: 16px;
+        margin-top: 4px;
+
+        @include screen-desktop {
+            font-size: 18px;
+            margin-top: 8px;
+        }
+    }
+
+    &--large {
+        align-items: end;
+        min-height: 244px;
+        padding: 24px;
+
+        @include screen-desktop {
+            min-height: 360px;
+            padding: 36px 40px;
+        }
+    }
+
+    &--large &__title {
+        font-size: 40px;
+        letter-spacing: -0.03em;
+        line-height: 0.95;
+
+        @include screen-desktop {
+            font-size: clamp(40px, 3.9vw, 56px);
+        }
+
+        svg {
+            height: 0.62em;
+            vertical-align: 0;
+            width: 0.62em;
+        }
+    }
+
+    &--large &__text {
+        font-size: 18px;
+    }
+
+    &--large &__drawing {
+        height: auto;
+        position: absolute;
+
+        > svg {
+            filter: none;
+            height: auto;
+            max-width: none;
+            width: 100%;
+        }
+    }
+
+    &--points {
+        --color-link: var(--color-white);
+        --color-link-hover: var(--color-white);
+        --storefront-focus: var(--color-primary-950);
+
+        background-color: var(--color-primary-700);
+
+        @include screen-desktop {
+            grid-column: span 7;
+        }
+
+        @include screen-narrow {
+            grid-column: span 6;
+        }
+    }
+
+    &--points &__body {
+        max-width: 180px;
+
+        @include screen-desktop {
+            max-width: 330px;
+        }
+
+        @include screen-narrow {
+            max-width: none;
+        }
+    }
+
+    &--points &__drawing {
+        right: -88px;
+        top: 78px;
+        width: 250px;
+
+        @include screen-desktop {
+            right: -90px;
+            top: 50%;
+            translate: 0 -50%;
+            width: 430px;
+        }
+
+        @include screen-narrow {
+            right: -140px;
+            top: 34%;
+            width: 330px;
+        }
+    }
+
+    &--wishlist {
+        background-color: var(--color-primary-300);
+
+        @include screen-desktop {
+            grid-column: span 5;
+        }
+
+        @include screen-narrow {
+            grid-column: span 6;
+        }
+    }
+
+    &--wishlist &__drawing {
+        right: -16px;
+        rotate: -13deg;
+        top: 6px;
+        width: 178px;
+
+        @include screen-desktop {
+            right: -30px;
+            top: 4px;
+            width: 300px;
+        }
+    }
+
+    .mino-overview-tiles--without-points &--wishlist {
+        grid-column: 1 / -1;
+    }
+}
+
+.mino-overview-orders {
+    display: grid;
+    gap: 12px;
+
+    @include screen-desktop {
+        gap: 20px;
+    }
+
+    @media (min-width: 1181px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &__header {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            align-items: end;
+            flex-direction: row;
+            gap: 32px;
+            justify-content: space-between;
+            margin-bottom: 44px;
+        }
+
+        @include screen-narrow {
+            margin-bottom: 32px;
+        }
+    }
+}
+
+.mino-overview-order {
+    background-color: var(--color-primary-100);
+    border-radius: 28px;
+    display: grid;
+    gap: 0 16px;
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    padding: 14px 18px 14px 14px;
+    position: relative;
+
+    @include screen-desktop {
+        border-radius: 36px;
+        column-gap: 24px;
+        grid-template-columns: 260px minmax(0, 1fr);
+        padding: 16px 24px 16px 16px;
+    }
+
+    @media (min-width: 1181px) {
+        display: flex;
+        flex-direction: column;
+        padding: 14px 28px 28px;
+    }
+
+    &:has(&__link:focus-visible) {
+        outline: 3px solid var(--color-primary-500);
+        outline-offset: 3px;
+    }
+
+    > * {
+        grid-column: 2;
+    }
+
+    &__photos {
+        display: grid;
+        gap: 8px;
+        grid-column: 1;
+        grid-row: 1 / 4;
+
+        @include screen-desktop {
+            align-self: center;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: 1181px) {
+            align-self: auto;
+            margin: 0 -14px 22px;
+        }
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 18px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            border-radius: 22px;
+        }
+    }
+
+    &__title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+
+        @media (max-width: 350px) {
+            font-size: 19px;
+        }
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__link {
+        &::after {
+            border-radius: inherit;
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        &:focus-visible {
+            outline: 0;
+        }
+    }
+
+    &__details {
+        font-size: 16px;
+        margin: 4px 0 10px;
+
+        @include screen-desktop {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 1181px) {
+            margin: 8px 0 24px;
+        }
+    }
+
+    &__footer {
+        align-items: center;
+        align-self: end;
+        display: flex;
+        justify-content: space-between;
+
+        @media (min-width: 1181px) {
+            align-self: auto;
+            margin-top: auto;
+        }
+
+        .mino-action {
+            position: relative;
+
+            @media (max-width: 350px) {
+                padding: 0 14px;
+            }
+        }
+    }
+
+    &__total {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+
+        @media (max-width: 350px) {
+            font-size: 19px;
+        }
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+}

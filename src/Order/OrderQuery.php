@@ -15,10 +15,28 @@ final class OrderQuery
 
     private const HISTORY_PAGE_SIZE = 100;
 
-    public static function forCustomerPaged(int $customerId, int $page, int $perPage): PagedOrders
+    /**
+     * @return list<\WC_Order>
+     */
+    public static function activeForCustomer(int $customerId): array
     {
+        $orders = wc_get_orders([
+            'customer_id' => $customerId,
+            'status' => OrderStatus::activeValues(),
+            'limit' => -1,
+            'orderby' => 'date',
+            'order' => 'DESC',
+        ]);
+
+        return is_array($orders) ? array_values(array_filter($orders, static fn (mixed $order): bool => $order instanceof \WC_Order)) : [];
+    }
+
+    public static function pastForCustomerPaged(int $customerId, int $page, int $perPage): PagedOrders
+    {
+        $active = array_map(static fn (string $status): string => 'wc-' . $status, OrderStatus::activeValues());
         $result = wc_get_orders([
             'customer_id' => $customerId,
+            'status' => array_values(array_diff(array_keys(wc_get_order_statuses()), $active)),
             'limit' => $perPage,
             'page' => max(1, $page),
             'paginate' => true,

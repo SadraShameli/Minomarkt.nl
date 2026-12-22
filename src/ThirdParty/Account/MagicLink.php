@@ -17,6 +17,8 @@ final class MagicLink implements Bootable
 {
     public const QUERY_PARAM = 'mino_auth';
 
+    public const string SENT_PARAM = 'mino_magic_sent';
+
     public const TOKEN_TTL_MINUTES = 15;
 
     public function boot(): void
@@ -51,7 +53,7 @@ final class MagicLink implements Bootable
             exit;
         }
 
-        wp_safe_redirect(add_query_arg('mino_magic_sent', '1', wc_get_page_permalink('myaccount')));
+        wp_safe_redirect(add_query_arg(self::SENT_PARAM, '1', wc_get_page_permalink('myaccount')));
         exit;
     }
 
@@ -69,13 +71,6 @@ final class MagicLink implements Bootable
 
     public function renderNotice(): void
     {
-        if (!empty($_GET['mino_magic_sent'])) {
-            wc_print_notice(
-                __('Als dit e-mailadres bij ons bekend is ontvang je binnen een minuut een inloglink.', 'minomarkt'),
-                'success',
-            );
-        }
-
         $error = isset($_GET['mino_auth_error']) ? sanitize_key((string) $_GET['mino_auth_error']) : '';
         $authError = AuthError::tryFrom($error);
         if ($authError !== null) {

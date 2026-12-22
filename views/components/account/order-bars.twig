@@ -1,0 +1,5 @@
+<div class="mino-order-bars" aria-hidden="true" data-mino-bars>
+    {% for step in progress.steps %}
+        <span {{ cs('mino-order-bars__bar', {'mino-order-bars__bar--filled': step.isComplete or step.isCurrent}) }}></span>
+    {% endfor %}
+</div>

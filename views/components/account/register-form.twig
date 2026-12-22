@@ -1,0 +1,23 @@
+<form method="post" class="mino-login__form" data-mino-auth-form="register" data-mino-form-check>
+    {{ fn('wp_nonce_field', 'woocommerce-register', 'woocommerce-register-nonce', true, false)|raw }}
+    {% if returnTo %}
+        <input type="hidden" name="{{ returnField|e('html_attr') }}" value="{{ returnTo|e('html_attr') }}">
+    {% endif %}
+    {% for field in [
+        {name: 'email', label: __('E-mailadres', 'minomarkt'), type: 'email', autocomplete: 'email', value: enteredEmail},
+        {name: 'password', label: __('Wachtwoord', 'minomarkt'), type: 'password', autocomplete: 'new-password', minlength: 8},
+        {name: 'confirm_password', label: __('Wachtwoord herhalen', 'minomarkt'), type: 'password', autocomplete: 'new-password', minlength: 8, matches: 'password', messages: {match: __('De wachtwoorden komen niet overeen.', 'minomarkt')}},
+    ] %}
+        {{ include('components/field.twig', field|merge({
+            id: 'mino-register-' ~ field.name,
+            required: true,
+            invalid: field.name == invalidField,
+            describedBy: field.name == invalidField ? 'mino-login-notices',
+        }), false) }}
+    {% endfor %}
+    <button class="mino-action mino-action--wide" type="submit" name="register" value="{{ __('Account aanmaken', 'minomarkt')|e('html_attr') }}">{{ __('Account aanmaken', 'minomarkt') }}</button>
+    <p class="mino-login__terms">
+        {{ __('Door een account aan te maken ga je akkoord met onze', 'minomarkt') }}
+        <a href="{{ fn('get_privacy_policy_url')|esc_url }}" target="_blank" rel="noopener"><span class="mino-underline mino-underline--always">{{ __('privacyverklaring', 'minomarkt') }}</span><span class="visually-hidden"> ({{ __('opent in een nieuw tabblad', 'minomarkt') }})</span></a>.
+    </p>
+</form>

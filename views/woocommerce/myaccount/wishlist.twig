@@ -1,37 +1,32 @@
-{% extends 'components/account/section.twig' %}
+{% extends 'woocommerce/myaccount/account-shell.twig' %}
 
-{% block body %}
-    <div data-mino-wishlist-empty {% if view.products is not empty %}hidden{% endif %}>
-        {{ include('components/account/message.twig', {
+{% block opening %}
+    {{ parent() }}
+
+    <div class="mino-wishlist-empty" data-mino-wishlist-empty{% if view.products is not empty %} hidden{% endif %}>
+        {{ include('components/account/empty.twig', {
             title: __('Je verlanglijst is nog leeg.', 'minomarkt'),
-        }) }}
+            action: {title: __('Eten bestellen', 'minomarkt'), url: view.orderUrl, isOrder: true},
+            drawing: 'heart-pizza',
+        }, with_context: false) }}
     </div>
 
-    <ul class="mino-account-wishlist__grid list-unstyled" data-mino-wishlist-grid {% if view.products is empty %}hidden{% endif %}>
+    <ul class="mino-wishlist" data-mino-wishlist-grid{% if view.products is empty %} hidden{% endif %}>
         {% for product in view.products %}
-            <li class="mino-account-wishlist__item" data-mino-wishlist-item="{{ product.get_id() }}">
-                <a class="mino-account-wishlist__media" href="{{ product.get_permalink() }}">
-                    {{ product.get_image('woocommerce_thumbnail')|raw }}
+            {% set name = product.get_name() %}
+            <li class="mino-wishlist__item" data-mino-enter="card" data-mino-wishlist-item="{{ product.get_id() }}">
+                <a class="mino-wishlist__media" href="{{ product.get_permalink()|esc_url }}" tabindex="-1" aria-hidden="true">
+                    {{ product.get_image('medium_large', {class: 'mino-wishlist__photo', alt: '', sizes: '(max-width: 800px) 120px, (max-width: 1180px) 46vw, 412px'}) }}
                 </a>
-                <div class="mino-account-wishlist__body">
-                    <a class="mino-account-wishlist__name" href="{{ product.get_permalink() }}">{{ product.get_name() }}</a>
-                    {% if product.get_price_html() %}
-                        <div class="mino-account-wishlist__price">{{ product.get_price_html()|raw }}</div>
-                    {% endif %}
-                </div>
-                <div class="mino-account-wishlist__actions">
+                <h2 class="mino-wishlist__title"><a class="mino-wishlist__link" href="{{ product.get_permalink()|esc_url }}"><span class="mino-wishlist__name"><span class="mino-underline mino-underline--strong">{{ name }}</span></span></a></h2>
+                {% if product.get_price_html() %}
+                    <p class="mino-wishlist__price">{{ product.get_price_html() }}</p>
+                {% endif %}
+                <div class="mino-wishlist__actions">
                     {% if can_add_to_cart(product) %}
-                        {{ include('components/button.twig', {
-                            tag: 'button',
-                            title: __('Bestellen', 'minomarkt'),
-                            type: 'primary',
-                            size: 'sm',
-                            extra: 'data-mino-quick-view="' ~ product.get_id() ~ '"',
-                        }) }}
+                        <button class="mino-action mino-action--order mino-wishlist__order" type="button" data-mino-quick-view="{{ product.get_id() }}">{{ __('Bestellen', 'minomarkt') }}<span class="visually-hidden"> {{ name }}</span></button>
                     {% endif %}
-                    <button type="button" class="btn btn--secondary btn--sm mino-account-wishlist__remove" data-mino-wishlist-toggle="{{ product.get_id() }}" aria-pressed="true">
-                        {{ __('Verwijderen', 'minomarkt') }}
-                    </button>
+                    <button class="mino-wishlist__remove" type="button" data-mino-wishlist-toggle="{{ product.get_id() }}" aria-pressed="true"><span class="mino-underline mino-underline--always">{{ __('Verwijderen', 'minomarkt') }}</span><span class="visually-hidden"> {{ name }}</span></button>
                 </div>
             </li>
         {% endfor %}

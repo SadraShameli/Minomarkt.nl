@@ -1,0 +1,7 @@
+{% if photoIds %}
+    <div {{ cs('mino-order-photos', 'mino-order-photos--' ~ photoIds|length, {'mino-order-photos--row': isRow|default(false)}) }} aria-hidden="true">
+        {% for photoId in photoIds %}
+            {{ fn('wp_get_attachment_image', photoId, 'woocommerce_thumbnail', false, {class: 'mino-order-photos__photo', alt: '', sizes: '(min-width: 801px) 320px, 120px', loading: isFirst ? 'eager' : 'lazy'}) }}
+        {% endfor %}
+    </div>
+{% endif %}

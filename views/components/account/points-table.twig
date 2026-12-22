@@ -1,0 +1,37 @@
+<div class="mino-points-table" data-mino-enter="table">
+    <table class="mino-points-table__table" role="table">
+        <thead class="mino-points-table__head" role="rowgroup">
+            <tr role="row">
+                <th class="mino-points-table__what" scope="col" role="columnheader">{{ __('Omschrijving', 'minomarkt') }}</th>
+                <th scope="col" role="columnheader">{{ __('Datum', 'minomarkt') }}</th>
+                <th class="mino-points-table__order" scope="col" role="columnheader">{{ __('Bestelling', 'minomarkt') }}</th>
+                <th class="mino-points-table__value" scope="col" role="columnheader">{{ __('Waarde', 'minomarkt') }}</th>
+                <th class="mino-points-table__points" scope="col" role="columnheader">{{ __('Punten', 'minomarkt') }}</th>
+            </tr>
+        </thead>
+        <tbody class="mino-points-table__body" role="rowgroup">
+            {% for row in view.rows %}
+                <tr {{ cs('mino-points-table__row', row.isPending ? 'mino-points-table__row--pending') }} role="row">
+                    <th class="mino-points-table__what" scope="row" role="rowheader">
+                        <span class="mino-points-table__label"><span class="mino-points-table__icon" aria-hidden="true">{{ fetch_svg(row.isPending ? 'line/clock' : 'line/coin') }}</span>{{ row.label }}</span>
+                    </th>
+                    <td class="mino-points-table__moment" role="cell">{{ row.moment }}</td>
+                    <td class="mino-points-table__order" role="cell">
+                        {%- if row.orderUrl -%}
+                            <a class="mino-points-table__link" href="{{ row.orderUrl|esc_url }}"><span class="mino-underline">{{ __('Bestelling #%s', 'minomarkt')|format(row.orderNumber) }}</span></a>
+                        {%- endif -%}
+                    </td>
+                    <td class="mino-points-table__value" role="cell">{{ row.value }}</td>
+                    <td class="mino-points-table__points" role="cell">{{ row.points }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot class="mino-points-table__foot" role="rowgroup">
+            <tr class="mino-points-table__row" role="row">
+                <th class="mino-points-table__total" scope="row" colspan="3" role="rowheader">{{ __('Saldo', 'minomarkt') }}</th>
+                <td class="mino-points-table__value" role="cell">{{ view.value }}</td>
+                <td class="mino-points-table__points" role="cell">{{ view.balance }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

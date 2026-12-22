@@ -7,9 +7,12 @@ namespace App\ThirdParty\Account\Sections;
 use App\Customer\Address;
 use App\Customer\BillingAddress;
 use App\Customer\Customer;
+use App\Helpers\PanelTone;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\AccountFlashNotice;
 use App\ThirdParty\Account\Request\AddressRequest;
+use App\ThirdParty\Account\SectionPlacement;
+use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class AddressSection extends AbstractAccountSection
@@ -34,12 +37,12 @@ final class AddressSection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'map-pin';
+        return 'line/user';
     }
 
     public function priority(): int
     {
-        return 30;
+        return 70;
     }
 
     public function wcEndpoint(): string
@@ -49,18 +52,7 @@ final class AddressSection extends AbstractAccountSection
 
     public function heading(): SectionHeading
     {
-        $editingId = isset($_GET['edit']) ? sanitize_text_field((string) $_GET['edit']) : '';
-        if ($editingId !== '') {
-            return new SectionHeading(__('Adres bewerken', 'minomarkt'));
-        }
-        if (isset($_GET['add'])) {
-            return new SectionHeading(__('Nieuw adres', 'minomarkt'));
-        }
-
-        return new SectionHeading(
-            __('Mijn adressen', 'minomarkt'),
-            __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt'),
-        );
+        return AccountEditSection::groupHeading();
     }
 
     public function bootstrap(): void
@@ -73,20 +65,44 @@ final class AddressSection extends AbstractAccountSection
         add_action('template_redirect', [$this, 'maybeFlushNotice']);
     }
 
-    public function render(string $subpath): string
+    public function placement(): SectionPlacement
     {
-        $userId = get_current_user_id();
+        return SectionPlacement::Tab;
+    }
+
+    public function navParentSlug(): string
+    {
+        return AccountEditSection::SLUG;
+    }
+
+    public function tone(): PanelTone
+    {
+        return PanelTone::Sand;
+    }
+
+    public function render(string $subpath): AccountPage
+    {
+        $addresses = self::getAddresses(get_current_user_id());
+        $editingId = $this->requestedId('edit');
 
         return $this->view('woocommerce/myaccount/address-book.twig', [
-            'addresses' => self::getAddresses($userId),
+            'addresses' => $addresses,
             'formAction' => admin_url('admin-post.php'),
             'saveAction' => self::ACTION_SAVE,
             'deleteAction' => self::ACTION_DELETE,
             'defaultAction' => self::ACTION_DEFAULT,
-            'editingId' => isset($_GET['edit']) ? sanitize_text_field((string) $_GET['edit']) : '',
+            'editing' => array_find($addresses, static fn (array $address): bool => $address['id'] === $editingId),
+            'deletingId' => $this->requestedId('delete'),
             'isAdding' => isset($_GET['add']),
             'sectionUrl' => self::sectionUrl(),
         ]);
+    }
+
+    private function requestedId(string $parameter): string
+    {
+        $value = $_GET[$parameter] ?? '';
+
+        return is_string($value) ? sanitize_text_field(wp_unslash($value)) : '';
     }
 
     public static function sectionUrl(): string

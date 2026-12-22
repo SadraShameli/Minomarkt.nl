@@ -12,7 +12,17 @@ final readonly class OrderListPager
         public int $currentPage,
         public int $totalPages,
         private string $baseUrl,
+        private string $anchor = '',
     ) {
+    }
+
+    public static function pageFromSubpath(string $subpath): int
+    {
+        if (preg_match('#^pagina/(\d+)$#', $subpath, $matches) !== 1) {
+            return 1;
+        }
+
+        return max(1, (int) $matches[1]);
     }
 
     public function hasPages(): bool
@@ -70,9 +80,14 @@ final readonly class OrderListPager
     private function urlForPage(int $page): string
     {
         if ($page <= 1) {
-            return $this->baseUrl;
+            return $this->baseUrl . $this->fragment();
         }
 
-        return trailingslashit($this->baseUrl) . 'pagina/' . $page . '/';
+        return trailingslashit($this->baseUrl) . 'pagina/' . $page . '/' . $this->fragment();
+    }
+
+    private function fragment(): string
+    {
+        return $this->anchor !== '' ? '#' . $this->anchor : '';
     }
 }

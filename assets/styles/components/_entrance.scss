@@ -1,0 +1,55 @@
+@keyframes mino-entrance-hold {
+    from,
+    to {
+        opacity: 0;
+    }
+}
+
+@media screen {
+    [data-mino-enter] {
+        @include motion {
+            animation: mino-entrance-hold 2.5s;
+        }
+
+        &[data-mino-entered],
+        &:focus-within {
+            animation: none;
+        }
+
+        &[data-mino-entered='waiting']:not(:focus-within) {
+            @include motion {
+                opacity: 0;
+            }
+        }
+    }
+}
+
+.mino-entrance {
+    &__copy {
+        display: contents;
+    }
+
+    &__word {
+        display: inline-block;
+        margin: -0.14em -0.06em -0.22em;
+        overflow: clip;
+        padding: 0.14em 0.06em 0.22em;
+        vertical-align: top;
+
+        &--character {
+            margin-inline: 0;
+            padding-inline: 0;
+        }
+    }
+
+    &__piece {
+        display: inline-block;
+        will-change: transform;
+    }
+
+    &__number {
+        display: inline-block;
+        text-align: end;
+        white-space: nowrap;
+    }
+}

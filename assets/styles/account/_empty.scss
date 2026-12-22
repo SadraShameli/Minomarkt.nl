@@ -1,0 +1,60 @@
+.mino-account-empty {
+    align-items: center;
+    display: grid;
+    gap: 24px;
+
+    @include screen-desktop {
+        gap: 40px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: 40px;
+        line-height: 0.95;
+
+        @include screen-desktop {
+            font-size: clamp(40px, 5vw, 72px);
+        }
+    }
+
+    &__text {
+        font-size: 18px;
+        margin-top: 12px;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+    }
+
+    &__action {
+        margin-top: 24px;
+        width: 100%;
+
+        @include screen-desktop {
+            margin-top: 32px;
+            width: auto;
+        }
+    }
+
+    &__drawing {
+        @include storefront-shadow(22px, 20px, 34%);
+        justify-self: center;
+        order: -1;
+        width: min(60%, 220px);
+
+        @include screen-desktop {
+            order: 0;
+            width: min(100%, 520px);
+        }
+
+        svg {
+            display: block;
+            height: auto;
+            width: 100%;
+        }
+    }
+}

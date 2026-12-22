@@ -1,6 +1,15 @@
-import { MinoApiError, rest, emit, on, withLoading } from '~/scripts/utils';
+import {
+    emit,
+    MinoApiError,
+    MOTION_QUERY,
+    on,
+    rest,
+    withLoading,
+} from '~/scripts/utils';
 
 const TOGGLE_SELECTOR = '[data-mino-wishlist-toggle]';
+const ITEM_SELECTOR = '[data-mino-wishlist-item]';
+const LEAVE_DURATION = 300;
 
 interface WishlistResponse {
     ids: number[];
@@ -19,28 +28,80 @@ function syncButtons(ids: number[]): void {
     }
 }
 
-function removeItem(item: HTMLElement): void {
-    const grid = item.closest<HTMLElement>('[data-mino-wishlist-grid]');
-    const neighbour = (item.nextElementSibling ??
-        item.previousElementSibling) as HTMLElement | null;
-    const nextFocus = neighbour?.querySelector<HTMLElement>(TOGGLE_SELECTOR);
+export function syncWishlist(): void {
+    syncButtons(window.MinoData.wishlistIds ?? []);
+}
 
-    item.remove();
+function findItem(productId: number): HTMLElement | null {
+    return document.querySelector<HTMLElement>(
+        `[data-mino-wishlist-item="${productId}"]`,
+    );
+}
 
-    if (grid && !grid.querySelector('[data-mino-wishlist-item]')) {
-        grid.hidden = true;
-        const empty = grid.parentElement?.querySelector<HTMLElement>(
-            '[data-mino-wishlist-empty]',
-        );
-        if (empty) {
-            empty.removeAttribute('hidden');
-            empty.tabIndex = -1;
-            empty.focus({ preventScroll: true });
-        }
+async function fadeOut(item: HTMLElement): Promise<void> {
+    item.inert = true;
+    if (!window.matchMedia(MOTION_QUERY).matches) {
         return;
     }
 
-    nextFocus?.focus({ preventScroll: true });
+    await item.animate([{ opacity: 0, scale: 0.94 }], {
+        duration: LEAVE_DURATION,
+        easing: 'ease',
+        fill: 'forwards',
+    }).finished;
+}
+
+function findNeighbour(
+    grid: HTMLElement,
+    item: HTMLElement,
+): HTMLElement | null {
+    const items = [...grid.querySelectorAll<HTMLElement>(ITEM_SELECTOR)].filter(
+        (candidate) => candidate === item || !candidate.inert,
+    );
+    const index = items.indexOf(item);
+
+    return items[index + 1] ?? items[index - 1] ?? null;
+}
+
+function showEmpty(grid: HTMLElement, moveFocus: boolean): void {
+    grid.hidden = true;
+    const empty = grid.parentElement?.querySelector<HTMLElement>(
+        '[data-mino-wishlist-empty]',
+    );
+    if (!empty) {
+        return;
+    }
+
+    empty.hidden = false;
+    if (moveFocus) {
+        empty.tabIndex = -1;
+        empty.focus({ preventScroll: true });
+        empty.scrollIntoView({ block: 'nearest' });
+    }
+}
+
+async function removeItem(item: HTMLElement): Promise<void> {
+    const grid = item.closest<HTMLElement>('[data-mino-wishlist-grid]');
+    if (!grid) {
+        return;
+    }
+
+    await fadeOut(item);
+
+    const neighbour = findNeighbour(grid, item);
+    const moveFocus =
+        document.activeElement === null ||
+        document.activeElement === document.body ||
+        item.contains(document.activeElement);
+    item.remove();
+
+    if (!grid.querySelector(ITEM_SELECTOR)) {
+        showEmpty(grid, moveFocus);
+    } else if (moveFocus) {
+        neighbour
+            ?.querySelector<HTMLElement>(TOGGLE_SELECTOR)
+            ?.focus({ preventScroll: true });
+    }
 }
 
 async function toggle(button: HTMLElement): Promise<void> {
@@ -52,7 +113,15 @@ async function toggle(button: HTMLElement): Promise<void> {
         return;
     }
 
+    const hadFocus = document.activeElement === button;
     await withLoading(button, () => request(button, productId));
+    if (
+        hadFocus &&
+        button.isConnected &&
+        document.activeElement === document.body
+    ) {
+        button.focus({ preventScroll: true });
+    }
 }
 
 async function request(button: HTMLElement, productId: number): Promise<void> {
@@ -85,11 +154,9 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
                 : window.MinoData.i18n.wishlistAdded,
         });
 
-        const item = active
-            ? button.closest<HTMLElement>('[data-mino-wishlist-item]')
-            : null;
+        const item = active ? findItem(productId) : null;
         if (item) {
-            removeItem(item);
+            await removeItem(item);
         }
     } catch (error) {
         const status = error instanceof MinoApiError ? error.status : 0;
@@ -104,15 +171,11 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
 }
 
 function init(): void {
-    syncButtons(window.MinoData.wishlistIds ?? []);
+    syncWishlist();
 
-    on('mino:cart:updated', () =>
-        syncButtons(window.MinoData.wishlistIds ?? []),
-    );
+    on('mino:cart:updated', syncWishlist);
 
-    document.addEventListener('shown.bs.modal', () =>
-        syncButtons(window.MinoData.wishlistIds ?? []),
-    );
+    document.addEventListener('shown.bs.modal', syncWishlist);
 
     document.addEventListener('click', (event) => {
         const target = event.target as HTMLElement | null;

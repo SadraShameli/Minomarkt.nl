@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\Sections;
 
 use App\Helpers\OrderSummary;
+use App\Helpers\PanelTone;
 use App\Order\OrderQuery;
+use App\ThirdParty\ACF\Blocks\BlockCart;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\OrderListPager;
 use App\ThirdParty\Account\View\SectionHeading;
-use App\ThirdParty\Checkout\OrderStatuses;
 
 final class OrdersSection extends AbstractAccountSection
 {
@@ -29,7 +31,7 @@ final class OrdersSection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'article';
+        return 'line/receipt';
     }
 
     public function priority(): int
@@ -50,15 +52,28 @@ final class OrdersSection extends AbstractAccountSection
         );
     }
 
-    public function render(string $subpath): string
+    public function tone(): PanelTone
     {
-        $listing = $this->recentOrders(self::pageFromSubpath($subpath));
+        return PanelTone::Light;
+    }
 
-        return $this->view('woocommerce/myaccount/order-tracking.twig', [
-            'order' => null,
-            'orders' => $listing['orders'],
-            'pager' => $listing['pager'],
-            'timeline' => OrderStatuses::customerTimeline(),
+    public function render(string $subpath): AccountPage
+    {
+        $userId = get_current_user_id();
+        $page = OrderListPager::pageFromSubpath($subpath);
+        $past = OrderQuery::pastForCustomerPaged($userId, $page, self::PER_PAGE);
+
+        if ($past->orders === [] && $page > 1) {
+            $page = max(1, OrderQuery::pastForCustomerPaged($userId, 1, self::PER_PAGE)->totalPages);
+            $past = OrderQuery::pastForCustomerPaged($userId, $page, self::PER_PAGE);
+        }
+
+        $active = $page === 1 ? OrderQuery::activeForCustomer($userId) : [];
+
+        return $this->view('woocommerce/myaccount/orders.twig', [
+            'orders' => array_map(OrderSummary::fromOrder(...), [...$active, ...array_values($past->orders)]),
+            'pager' => (new OrderListPager($page, $past->totalPages, self::urlFor()))->toArray(),
+            'orderFoodUrl' => BlockCart::resolveContinueShoppingUrl(),
         ]);
     }
 
@@ -67,45 +82,5 @@ final class OrdersSection extends AbstractAccountSection
         $root = trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/';
 
         return $page > 1 ? $root . 'pagina/' . $page . '/' : $root;
-    }
-
-    private static function pageFromSubpath(string $subpath): int
-    {
-        if (preg_match('#^pagina/(\d+)$#', $subpath, $matches) !== 1) {
-            return 1;
-        }
-
-        $page = (int) $matches[1];
-
-        return $page > 0 ? $page : 1;
-    }
-
-    /**
-     * @return array{orders: array<int, array<string, mixed>>, pager: array<string, mixed>|null}
-     */
-    private function recentOrders(int $page): array
-    {
-        $userId = get_current_user_id();
-        if ($userId === 0) {
-            return ['orders' => [], 'pager' => null];
-        }
-
-        $result = OrderQuery::forCustomerPaged($userId, $page, self::PER_PAGE);
-
-        if ($result->orders === [] && $page > 1) {
-            $firstPage = OrderQuery::forCustomerPaged($userId, 1, self::PER_PAGE);
-            $lastValidPage = max(1, $firstPage->totalPages);
-            $result = $lastValidPage === 1 ? $firstPage : OrderQuery::forCustomerPaged($userId, $lastValidPage, self::PER_PAGE);
-            $page = $lastValidPage;
-        }
-
-        $items = array_map(
-            static fn (\WC_Order $order): array => OrderSummary::fromOrder($order)->toListArray(),
-            $result->orders,
-        );
-
-        $pager = new OrderListPager($page, $result->totalPages, self::urlFor());
-
-        return ['orders' => $items, 'pager' => $pager->toArray()];
     }
 }

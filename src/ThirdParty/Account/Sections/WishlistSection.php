@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\Sections;
 
 use App\Customer\Customer;
+use App\Helpers\PanelTone;
+use App\ServiceArea\ShopFacts;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Account\View\WishlistView;
 
@@ -25,7 +28,7 @@ final class WishlistSection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'heart';
+        return 'line/heart';
     }
 
     public function priority(): int
@@ -41,10 +44,15 @@ final class WishlistSection extends AbstractAccountSection
         );
     }
 
-    public function render(string $subpath): string
+    public function tone(): PanelTone
+    {
+        return PanelTone::Warm;
+    }
+
+    public function render(string $subpath): AccountPage
     {
         return $this->view('woocommerce/myaccount/wishlist.twig', [
-            'view' => new WishlistView($this->products()),
+            'view' => new WishlistView($this->products(), ShopFacts::shopUrl()),
         ]);
     }
 

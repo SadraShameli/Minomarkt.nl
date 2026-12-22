@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ThirdParty\Account\View;
+
+use App\Helpers\PanelTone;
+use Timber\Timber;
+
+final readonly class AccountPage
+{
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function __construct(
+        private string $template,
+        private array $context,
+        private SectionHeading $heading,
+        private PanelTone $tone,
+    ) {
+    }
+
+    public function render(AccountNavigation $navigation, string $notices): string
+    {
+        return (string) Timber::compile($this->template, [
+            ...$this->context,
+            'heading' => $this->heading->toArray(),
+            'tone' => $this->tone->value,
+            'navigation' => $navigation,
+            'notices' => $notices,
+        ]);
+    }
+}

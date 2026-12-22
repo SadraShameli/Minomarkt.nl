@@ -6,9 +6,12 @@ namespace App\ThirdParty\Account\Sections;
 
 use App\Customer\Customer;
 use App\Customer\Preferences;
+use App\Helpers\PanelTone;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\AccountFlashNotice;
 use App\ThirdParty\Account\Request\PreferencesRequest;
+use App\ThirdParty\Account\SectionPlacement;
+use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Newsletter\NewsletterContact;
 use App\ThirdParty\Newsletter\NewsletterProviderInterface;
@@ -37,12 +40,12 @@ final class PreferencesSection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'leaf';
+        return 'line/user';
     }
 
     public function priority(): int
     {
-        return 40;
+        return 80;
     }
 
     public function bootstrap(): void
@@ -54,13 +57,25 @@ final class PreferencesSection extends AbstractAccountSection
 
     public function heading(): SectionHeading
     {
-        return new SectionHeading(
-            $this->label(),
-            __('Help ons je betere aanbevelingen te geven en gebruik je voorkeuren bij afrekenen.', 'minomarkt'),
-        );
+        return AccountEditSection::groupHeading();
     }
 
-    public function render(string $subpath): string
+    public function placement(): SectionPlacement
+    {
+        return SectionPlacement::Tab;
+    }
+
+    public function navParentSlug(): string
+    {
+        return AccountEditSection::SLUG;
+    }
+
+    public function tone(): PanelTone
+    {
+        return PanelTone::Sand;
+    }
+
+    public function render(string $subpath): AccountPage
     {
         $userId = get_current_user_id();
         $slotTimes = (new SlotEngine())->getTemplateSlotTimes();

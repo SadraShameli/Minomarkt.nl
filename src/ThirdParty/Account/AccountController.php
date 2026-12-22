@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Helpers\AccountLoginContext;
+use App\ThirdParty\Account\View\AccountNavigation;
+use App\ThirdParty\Account\View\NavigationItem;
+use App\ThirdParty\Account\View\NavigationLabel;
 use Timber\Timber;
 
 final class AccountController
@@ -108,29 +111,20 @@ final class AccountController
         }
 
         $section = $this->resolveSection($slug);
-        $subpath = $this->resolveSubpath();
-        $user = wp_get_current_user();
+        $page = $section->render($this->resolveSubpath());
 
-        $sectionHtml = $section->render($subpath);
+        return $page->render($this->navigation($section), $this->notices());
+    }
 
+    private function notices(): string
+    {
         $this->dedupeWcNotices();
         ob_start();
         if (function_exists('wc_print_notices')) {
             wc_print_notices();
         }
-        $noticesHtml = (string) ob_get_clean();
 
-        return (string) Timber::compile('woocommerce/myaccount/account-shell.twig', [
-            'nav' => $this->buildNav($section),
-            'currentSection' => [
-                'slug' => $section->slug(),
-                'label' => $section->label(),
-            ],
-            'sectionHtml' => $sectionHtml,
-            'notices' => $noticesHtml,
-            'firstName' => (string) $user->first_name,
-            'email' => (string) $user->user_email,
-        ]);
+        return trim((string) ob_get_clean());
     }
 
     private function dedupeWcNotices(): void
@@ -248,7 +242,7 @@ final class AccountController
         }
 
         if ($slug !== '' && function_exists('wc_add_notice')) {
-            wc_add_notice(__('Deze pagina bestaat niet (meer). Hier is je overzicht.', 'minomarkt'), 'notice');
+            wc_add_notice(__('Deze pagina bestaat niet. Hier is je overzicht.', 'minomarkt'), 'notice');
         }
 
         $dashboard = $this->registry->find('');
@@ -285,34 +279,35 @@ final class AccountController
         return (string) $page->post_name;
     }
 
-    /**
-     * @return array<int, array{slug: string, label: string, icon: string, url: string, isActive: bool}>
-     */
-    private function buildNav(AccountSectionInterface $current): array
+    private function navigation(AccountSectionInterface $current): AccountNavigation
     {
-        $nav = [];
-        foreach ($this->registry->all() as $section) {
-            if (!$section->visibleInNav() || !$this->canAccess($section)) {
-                continue;
-            }
-            $nav[] = [
-                'slug' => $section->slug(),
-                'label' => $section->label(),
-                'icon' => $section->icon(),
-                'url' => $this->urlFor($section->slug()),
-                'isActive' => $section === $current || ($current->navParentSlug() !== '' && $section->slug() === $current->navParentSlug()),
-            ];
-        }
+        $parentSlug = $current->navParentSlug() !== '' ? $current->navParentSlug() : $current->slug();
+        $accessible = array_values(array_filter($this->registry->all(), $this->canAccess(...)));
+        $tabs = array_values(array_filter(
+            $accessible,
+            static fn (AccountSectionInterface $section): bool => $section->placement() === SectionPlacement::Tab && $section->navParentSlug() === $parentSlug,
+        ));
+        $parent = $this->registry->find($parentSlug);
 
-        $nav[] = [
-            'slug' => 'logout',
-            'label' => __('Uitloggen', 'minomarkt'),
-            'icon' => 'arrow-right',
-            'url' => (string) wc_logout_url(wc_get_page_permalink('myaccount')),
-            'isActive' => false,
-        ];
+        return new AccountNavigation(
+            array_map(
+                fn (AccountSectionInterface $section): NavigationItem => $this->navigationItem($section, $current, $section->navigationLabel(), $section->slug() === $parentSlug),
+                array_values(array_filter(
+                    $accessible,
+                    static fn (AccountSectionInterface $section): bool => $section->placement() === SectionPlacement::Navigation,
+                )),
+            ),
+            $parent === null || $tabs === [] ? [] : array_map(
+                fn (AccountSectionInterface $section): NavigationItem => $this->navigationItem($section, $current, new NavigationLabel($section->label()), $section === $current),
+                [$parent, ...$tabs],
+            ),
+            (string) wc_logout_url((string) wc_get_page_permalink('myaccount')),
+        );
+    }
 
-        return $nav;
+    private function navigationItem(AccountSectionInterface $section, AccountSectionInterface $current, NavigationLabel $label, bool $isActive): NavigationItem
+    {
+        return new NavigationItem($label, $section->icon(), $this->urlFor($section->slug()), $isActive, $section === $current);
     }
 
     private function renderLoginShell(): string

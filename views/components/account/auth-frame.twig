@@ -1,0 +1,36 @@
+<div class="mino-login mino-panels">
+    <section class="mino-panel mino-panel--sand mino-panel--tall mino-account__opening mino-login__opening">
+        <div class="mino-login__drawing" data-mino-enter="rise" data-mino-drawing="pizza" aria-hidden="true">{{ fetch_svg('account/pizza') }}</div>
+        <div class="mino-login__column">
+            <h1 {{ cs('mino-account__title', 'mino-login__title', hasLongTitle ? 'mino-login__title--long') }} data-mino-enter="title">{% block title %}{{ __('Mijn account', 'minomarkt') }}{% endblock %}</h1>
+            <div class="mino-login__card" data-mino-enter="form">
+                {% if loginNotices %}
+                    <div class="mino-account__notices mino-login__notices" id="mino-login-notices">{{ loginNotices|raw }}</div>
+                {% endif %}
+                {% block card %}{% endblock %}
+            </div>
+        </div>
+    </section>
+    <section class="mino-panel">
+        <h2 class="mino-account__heading mino-login__heading" data-mino-enter="title">{{ __('Met een account', 'minomarkt') }}</h2>
+        <ul class="mino-login__benefits">
+            {% if showPoints %}
+                <li class="mino-login__benefit" data-mino-enter="card">
+                    <span class="mino-login__benefit-drawing" data-mino-drawing="coin" aria-hidden="true">{{ fetch_svg('account/coin') }}</span>
+                    <h3 class="mino-login__benefit-title">{{ __('Mino Punten', 'minomarkt') }}</h3>
+                    <p class="mino-login__benefit-text">{{ __('Spaar Mino Punten met elke bestelling en wissel ze in voor korting.', 'minomarkt') }}</p>
+                </li>
+            {% endif %}
+            <li class="mino-login__benefit" data-mino-enter="card">
+                <span class="mino-login__benefit-drawing" data-mino-drawing="heart" aria-hidden="true">{{ fetch_svg('account/heart') }}</span>
+                <h3 class="mino-login__benefit-title">{{ __('Verlanglijst', 'minomarkt') }}</h3>
+                <p class="mino-login__benefit-text">{{ __('Bewaar je favoriete producten om ze later snel terug te vinden en te bestellen.', 'minomarkt') }}</p>
+            </li>
+            <li class="mino-login__benefit" data-mino-enter="card">
+                <span class="mino-login__benefit-drawing" data-mino-drawing="house" aria-hidden="true">{{ fetch_svg('account/house') }}</span>
+                <h3 class="mino-login__benefit-title">{{ __('Adressen', 'minomarkt') }}</h3>
+                <p class="mino-login__benefit-text">{{ __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt') }}</p>
+            </li>
+        </ul>
+    </section>
+</div>

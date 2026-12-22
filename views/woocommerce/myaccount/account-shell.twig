@@ -1,33 +1,39 @@
-<div class="mino-account-shell">
-    <aside class="mino-account-shell__sidebar">
-        <nav class="mino-account-nav" aria-label="{{ __('Account navigatie', 'minomarkt') }}">
-            <div class="mino-account-nav__identity">
-                <span class="mino-account-nav__avatar" aria-hidden="true">{{ fetch_svg('user')|raw }}</span>
-                <span class="mino-account-nav__identity-body">
-                    <strong class="mino-account-nav__identity-name">{{ firstName ?: __('Welkom', 'minomarkt') }}</strong>
-                    {% if email %}<span class="mino-account-nav__identity-email">{{ email }}</span>{% endif %}
-                </span>
-            </div>
-
-            <ul class="mino-account-nav__list list-unstyled">
-                {% for item in nav %}
-                    <li class="mino-account-nav__item{% if item.isActive %} is-active{% endif %}">
-                        <a class="mino-account-nav__link" href="{{ item.url }}"{% if item.isActive %} aria-current="page"{% endif %}>
-                            <span class="mino-account-nav__icon" aria-hidden="true">{{ fetch_svg(item.icon)|raw }}</span>
-                            <span class="mino-account-nav__label">{{ item.label }}</span>
+<div class="mino-account mino-panels">
+    <section class="mino-panel mino-panel--{{ tone }} mino-account__opening">
+        <nav class="mino-account__navigation" aria-label="{{ __('Account navigatie', 'minomarkt')|e('html_attr') }}">
+            <div class="mino-account__navigation-track" id="mino-account-navigation" data-mino-marked-list>
+            <ul class="mino-account__navigation-list">
+                {% for item in navigation.items %}
+                    <li class="mino-account__navigation-item">
+                        <a {{ cs('mino-account__navigation-link', {'is-active': item.isActive}) }} href="{{ item.url|esc_url }}"{% if item.isActive %} aria-current="{{ item.isCurrentPage ? 'page' : 'true' }}"{% endif %}>
+                            <span class="mino-account__navigation-icon" aria-hidden="true">{{ fetch_svg(item.icon) }}</span>
+                            <span>{% if item.label.desktopPrefix %}<span class="mino-account__navigation-prefix">{{ item.label.desktopPrefix }} </span>{% endif %}{{ item.label.text }}</span>
                         </a>
                     </li>
                 {% endfor %}
             </ul>
-        </nav>
-    </aside>
-
-    <main class="mino-account-shell__content" data-section="{{ currentSection.slug }}">
-        {% if notices %}
-            <div class="mb-4">
-                {{ notices|raw }}
             </div>
+            <a class="mino-account__logout" href="{{ navigation.logoutUrl|esc_url }}"><span class="mino-underline">{{ __('Uitloggen', 'minomarkt') }}</span></a>
+        </nav>
+
+        {% if notices %}
+            <div class="mino-account__notices">{{ notices|raw }}</div>
         {% endif %}
-        {{ sectionHtml|raw }}
-    </main>
+
+        {% block opening %}
+            <h1 class="mino-account__title" data-mino-enter="title">{{ heading.title }}</h1>
+            {% if heading.description %}
+                <p class="mino-account__introduction" data-mino-enter="rise">{{ heading.description }}</p>
+            {% endif %}
+        {% endblock %}
+
+        {% if navigation.tabs %}
+            <nav class="mino-account__tabs" data-mino-enter="rise" aria-label="{{ __('Mijn gegevens', 'minomarkt')|e('html_attr') }}" id="mino-account-tabs" data-mino-marked-list>
+                {% for tab in navigation.tabs %}
+                    <a {{ cs('mino-account__tab', {'is-active': tab.isActive}) }} href="{{ tab.url|esc_url }}"{% if tab.isActive %} aria-current="page"{% endif %}>{{ tab.label.text }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+    </section>
+    {% block panels %}{% endblock %}
 </div>

@@ -1,0 +1,137 @@
+{% extends 'woocommerce/myaccount/account-shell.twig' %}
+
+{% set claim = account.guestClaim %}
+{% set pickup = account.nextPickup %}
+{% set latest = account.recentOrders|first %}
+{% set loyalty = account.loyalty %}
+
+{% block opening %}
+    <h1 class="mino-account__title mino-overview__greeting" data-mino-enter="title">{{ heading.title|esc_html }}</h1>
+
+    {% if claim.count > 0 %}
+        <form class="mino-overview-claim" data-mino-enter="card" method="post" action="{{ claim.action|esc_url }}">
+            <input type="hidden" name="action" value="{{ claim.field|esc_attr }}">
+            <input type="hidden" name="_wpnonce" value="{{ claim.nonce|esc_attr }}">
+            <p class="mino-overview-claim__text">{{ __('We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.', 'minomarkt') }}</p>
+            <button class="mino-action" type="submit">{{ __('Voeg toe aan mijn account', 'minomarkt') }}</button>
+        </form>
+    {% endif %}
+
+    {% if pickup %}
+        <article class="mino-overview-pickup mino-overview-pickup--next" data-mino-enter="card">
+            <div class="mino-overview-pickup__body">
+                <h2 class="mino-overview-pickup__moment">
+                    <span class="mino-overview-pickup__day">{{ pickup.pickup.day }}</span>
+                    <span class="mino-overview-pickup__time" data-mino-digits>{{ pickup.pickup.time }}</span>
+                </h2>
+                {{ include('components/account/order-bars.twig', {progress: pickup.progress}) }}
+                <p class="mino-overview-pickup__details">
+                    <strong>{{ pickup.statusLabel }}</strong><br>
+                    #{{ pickup.number }} · {{ _n('%d artikel', '%d artikelen', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount) }} · {{ pickup.totalHtml }}
+                </p>
+                <a class="mino-action mino-action--white mino-overview-pickup__action" href="{{ pickup.url|esc_url }}">{{ __('Volg bestelling', 'minomarkt') }}</a>
+            </div>
+            {{ include('components/account/order-photos.twig', {photoIds: pickup.photoIds, isFirst: true}) }}
+        </article>
+    {% elseif latest %}
+        <article class="mino-overview-pickup" data-mino-enter="card">
+            <div class="mino-overview-pickup__body">
+                <h2 class="mino-overview-pickup__title">{{ latest.isActive or latest.payUrl ? latest.statusLabel : __('Bestel dit opnieuw', 'minomarkt') }}</h2>
+                <p class="mino-overview-pickup__details">
+                    <strong>{{ latest.title.full|esc_html }}</strong><br>
+                    {{ latest.date }} · {{ latest.totalHtml }}
+                </p>
+                {% if latest.payUrl %}
+                    <a class="mino-action mino-action--order mino-overview-pickup__action" href="{{ latest.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}</a>
+                {% elseif latest.isActive %}
+                    <a class="mino-action mino-overview-pickup__action" href="{{ latest.url|esc_url }}">{{ __('Volg bestelling', 'minomarkt') }}</a>
+                {% else %}
+                    <a class="mino-action mino-action--order mino-overview-pickup__action" href="{{ latest.reorderUrl|esc_url }}">{{ __('Opnieuw', 'minomarkt') }}</a>
+                {% endif %}
+            </div>
+            {{ include('components/account/order-photos.twig', {photoIds: latest.photoIds, isFirst: true}) }}
+        </article>
+    {% else %}
+        <article class="mino-overview-pickup mino-overview-pickup--new" data-mino-enter="card">
+            <div class="mino-overview-pickup__body">
+                <h2 class="mino-overview-pickup__title">{{ __('Nog geen bestellingen', 'minomarkt') }}</h2>
+                <a class="mino-action mino-action--order mino-overview-pickup__action" href="{{ orderFoodUrl|esc_url }}">{{ __('Eten bestellen', 'minomarkt') }}</a>
+            </div>
+            <div class="mino-overview-pickup__drawing" aria-hidden="true" data-mino-drawing="burger">{{ fetch_svg('account/burger') }}</div>
+        </article>
+    {% endif %}
+{% endblock %}
+
+{% block panels %}
+    <section class="mino-panel mino-panel--light">
+        <h2 class="visually-hidden">{{ __('Account', 'minomarkt') }}</h2>
+        <div {{ cs('mino-overview-tiles', {'mino-overview-tiles--without-points': not loyalty.programEnabled}) }}>
+            {% if loyalty.programEnabled %}
+                {% set slices = loyalty.balance > 0 ? max(1, loyalty.progressPercent // 10) : 0 %}
+                <a class="mino-overview-tile mino-overview-tile--large mino-overview-tile--points" data-mino-enter="card" href="{{ account.endpoints.loyalty|esc_url }}">
+                    <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="points-pizza">{{ include('components/account/points-pizza.twig', {slices: slices}, with_context: false) }}</span>
+                    <span class="mino-overview-tile__body">
+                        <strong class="mino-overview-tile__title" data-mino-count>{{ _n('%d Mino Punt', '%d Mino Punten', loyalty.balance, 'minomarkt')|format(loyalty.balance) }}{{ fetch_svg('line/arrow') }}</strong>
+                        {% if loyalty.pointsToReward > 0 and loyalty.rewardValueHtml %}
+                            <span class="mino-overview-tile__text">{{ _n('Nog %1$d punt tot %2$s korting', 'Nog %1$d punten tot %2$s korting', loyalty.pointsToReward, 'minomarkt')|format(loyalty.pointsToReward, loyalty.rewardValueHtml) }}</span>
+                        {% elseif loyalty.balanceValueHtml %}
+                            <span class="mino-overview-tile__text">{{ __('≈ %s te besteden', 'minomarkt')|format(loyalty.balanceValueHtml) }}</span>
+                        {% endif %}
+                    </span>
+                </a>
+            {% endif %}
+            <a class="mino-overview-tile mino-overview-tile--large mino-overview-tile--wishlist" data-mino-enter="card" href="{{ account.endpoints.wishlist|esc_url }}">
+                <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="heart-pizza">{{ fetch_svg('account/heart-pizza') }}</span>
+                <span class="mino-overview-tile__body">
+                    <strong class="mino-overview-tile__title">{{ __('Verlanglijst', 'minomarkt') }}{{ fetch_svg('line/arrow') }}</strong>
+                    <span class="mino-overview-tile__text">{{ _n('%d opgeslagen product', '%d opgeslagen producten', account.stats.wishlistCount, 'minomarkt')|format(account.stats.wishlistCount) }}</span>
+                </span>
+            </a>
+            {% for tile in [
+                {drawing: 'house', url: account.endpoints.addressBook, title: __('Adressen', 'minomarkt'), text: __('%d opgeslagen', 'minomarkt')|format(account.addresses|length)},
+                {drawing: 'plate', url: account.endpoints.preferences, title: __('Voorkeuren', 'minomarkt'), text: __('Allergieën en afhaaltijd', 'minomarkt')},
+                {drawing: 'card', url: account.endpoints.editAccount, title: __('Accountdetails', 'minomarkt'), text: __('Naam, e-mailadres en wachtwoord', 'minomarkt')},
+            ] %}
+                <a class="mino-overview-tile" data-mino-enter="card" href="{{ tile.url|esc_url }}">
+                    <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="{{ tile.drawing }}">{{ fetch_svg('account/' ~ tile.drawing) }}</span>
+                    <span class="mino-overview-tile__body">
+                        <strong class="mino-overview-tile__title">{{ tile.title }}{{ fetch_svg('line/arrow') }}</strong>
+                        <span class="mino-overview-tile__text">{{ tile.text }}</span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+        {% if account.recentOrders is empty %}
+            {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
+        {% endif %}
+    </section>
+
+    {% if account.recentOrders is not empty %}
+        <section class="mino-panel">
+            <div class="mino-overview-orders__header">
+                <h2 class="mino-account__heading" data-mino-enter="title">{{ __('Recente bestellingen', 'minomarkt') }}</h2>
+                {{ include('components/arrow-link.twig', {url: account.endpoints.orderTracking, label: __('Bekijk alle', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+            </div>
+            <ul class="mino-overview-orders">
+                {% for order in account.recentOrders %}
+                    <li class="mino-overview-order" data-mino-enter="card">
+                        {% if order.photoIds %}
+                            <div class="mino-overview-order__photos" aria-hidden="true">
+                                {% for photoId in order.photoIds|slice(0, 2) %}
+                                    {{ fn('wp_get_attachment_image', photoId, 'woocommerce_thumbnail', false, {class: 'mino-overview-order__photo', alt: '', sizes: '(min-width: 1181px) 210px, 130px'}) }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <h3 class="mino-overview-order__title"><a class="mino-overview-order__link" href="{{ order.url|esc_url }}">{{ include('components/account/order-title.twig', {title: order.title}) }}</a></h3>
+                        <p class="mino-overview-order__details">{{ order.shortDate }} · {{ order.statusLabel }}</p>
+                        <div class="mino-overview-order__footer">
+                            <strong class="mino-overview-order__total">{{ order.totalHtml }}</strong>
+                            {{ include('components/account/order-action.twig', {order: order}) }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
+        </section>
+    {% endif %}
+{% endblock %}

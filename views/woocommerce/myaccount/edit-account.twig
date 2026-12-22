@@ -1,126 +1,90 @@
-{% extends 'components/account/section.twig' %}
+{% extends 'woocommerce/myaccount/account-shell.twig' %}
 
-{% block body %}
-<div class="mino-account-edit">
-    {{ beforeEditAccountForm|default('')|raw }}
-    <form method="post" action="{{ formAction }}" class="mino-account-edit__form" data-mino-account-edit>
-        {{ nonceField|raw }}
-        <input type="hidden" name="action" value="save_account_details">
+{% block panels %}
+    <section class="mino-panel">
+        {{ beforeEditAccountForm|default('')|raw }}
+        <form method="post" action="{{ formAction }}" data-mino-account-edit data-mino-form-check>
+            {{ nonceField|raw }}
+            <input type="hidden" name="action" value="save_account_details">
 
-        <div class="mino-account-edit__section">
-            <div class="mino-account-edit__section-head">
-                <h3 class="mino-account-edit__section-title">{{ __('Account', 'minomarkt') }}</h3>
-            </div>
-
-            <div class="mino-account-edit__grid">
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Voornaam', 'minomarkt') }}
-                        *</span>
-                    <input type="text" name="account_first_name" id="account_first_name" autocomplete="given-name" value="{{ user.firstName }}" required>
-                </label>
-
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Achternaam', 'minomarkt') }}
-                        *</span>
-                    <input type="text" name="account_last_name" id="account_last_name" autocomplete="family-name" value="{{ user.lastName }}" required>
-                </label>
-
-                <label class="mino-account-edit__field mino-account-edit__field--wide">
-                    <span class="mino-account-edit__label">{{ __('Weergavenaam', 'minomarkt') }}
-                        *</span>
-                    <input type="text" name="account_display_name" id="account_display_name" value="{{ user.displayName }}" required>
-                </label>
-
-                <label class="mino-account-edit__field mino-account-edit__field--wide">
-                    <span class="mino-account-edit__label">{{ __('E-mailadres', 'minomarkt') }}
-                        *</span>
-                    <input type="email" name="account_email" id="account_email" autocomplete="email" value="{{ user.email }}" required>
-                </label>
-            </div>
-        </div>
-
-        <div class="mino-account-edit__section">
-            <div class="mino-account-edit__section-head">
-                <h3 class="mino-account-edit__section-title">{{ password.initial ? __('Wachtwoord instellen', 'minomarkt') : __('Wachtwoord wijzigen', 'minomarkt') }}</h3>
-            </div>
+            {% embed 'components/account/details-part.twig' with {
+                title: __('Account', 'minomarkt'),
+                text: __('Werk je naam, e-mailadres en wachtwoord bij.', 'minomarkt'),
+            } %}
+                {% block content %}
+                    <div class="mino-field-grid">
+                        {% for field in [
+                            {name: 'account_first_name', label: __('Voornaam', 'minomarkt'), value: user.firstName, autocomplete: 'given-name'},
+                            {name: 'account_last_name', label: __('Achternaam', 'minomarkt'), value: user.lastName, autocomplete: 'family-name'},
+                            {name: 'account_display_name', label: __('Weergavenaam', 'minomarkt'), value: user.displayName, wide: true},
+                            {name: 'account_email', label: __('E-mailadres', 'minomarkt'), value: user.email, autocomplete: 'email', type: 'email', wide: true},
+                        ] %}
+                            {{ include('components/field.twig', field|merge({
+                                id: field.name,
+                                required: true,
+                                error: errors[field.name]|default(''),
+                                enters: true,
+                            }), false) }}
+                        {% endfor %}
+                    </div>
+                {% endblock %}
+            {% endembed %}
 
             {% if password.initial %}
-                <p class="mino-account-edit__section-sub">{{ __('Je hebt nog geen eigen wachtwoord gekozen. Laat ons een beveiligde instellink e-mailen.', 'minomarkt') }}</p>
-                {{ include('components/button.twig', {
-                    url: password.setupUrl,
-                    title: __('Stuur een nieuwe instellink', 'minomarkt'),
-                    type: 'primary',
-                }, false) }}
+                {% embed 'components/account/details-part.twig' with {title: __('Wachtwoord instellen', 'minomarkt')} %}
+                    {% block content %}
+                        <p class="mino-account-part__note" data-mino-enter="rise">{{ __('Je hebt nog geen eigen wachtwoord gekozen. Laat ons een beveiligde instellink e-mailen.', 'minomarkt') }}</p>
+                        <a class="mino-action mino-action--soft" data-mino-enter="rise" href="{{ password.setupUrl }}">{{ __('Stuur een nieuwe instellink', 'minomarkt') }}</a>
+                    {% endblock %}
+                {% endembed %}
             {% else %}
-                <div class="mino-account-edit__grid">
-                    <label class="mino-account-edit__field mino-account-edit__field--wide">
-                        <span class="mino-account-edit__label">{{ __('Huidig wachtwoord', 'minomarkt') }}</span>
-                        <input type="password" name="password_current" id="password_current" autocomplete="current-password">
-                    </label>
-
-                    <label class="mino-account-edit__field">
-                        <span class="mino-account-edit__label">{{ __('Nieuw wachtwoord', 'minomarkt') }}</span>
-                        <input type="password" name="password_1" id="password_1" autocomplete="new-password">
-                    </label>
-
-                    <label class="mino-account-edit__field">
-                        <span class="mino-account-edit__label">{{ __('Bevestig nieuw wachtwoord', 'minomarkt') }}</span>
-                        <input type="password" name="password_2" id="password_2" autocomplete="new-password">
-                    </label>
-                </div>
-                {{ include('components/button.twig', {
-                    url: password.setupUrl,
-                    title: __('Wachtwoord vergeten? Stuur een beveiligde wijzigingslink', 'minomarkt'),
-                    type: 'link',
-                }, false) }}
+                {% embed 'components/account/details-part.twig' with {title: __('Wachtwoord wijzigen', 'minomarkt')} %}
+                    {% block content %}
+                        <div class="mino-field-grid">
+                            {% for field in [
+                                {name: 'password_current', label: __('Huidig wachtwoord', 'minomarkt'), autocomplete: 'current-password', wide: true, requiredWith: 'password_1', messages: {required: __('Vul je huidige wachtwoord in.', 'minomarkt')}},
+                                {name: 'password_1', label: __('Nieuw wachtwoord', 'minomarkt'), autocomplete: 'new-password', requiredWith: 'password_current'},
+                                {name: 'password_2', label: __('Bevestig nieuw wachtwoord', 'minomarkt'), autocomplete: 'new-password', matches: 'password_1', messages: {match: __('De nieuwe wachtwoorden komen niet overeen.', 'minomarkt')}},
+                            ] %}
+                                {{ include('components/field.twig', field|merge({
+                                    id: field.name,
+                                    type: 'password',
+                                    error: errors[field.name]|default(''),
+                                    enters: true,
+                                }), false) }}
+                            {% endfor %}
+                            <p class="mino-field-grid__wide" data-mino-enter="rise"><a class="mino-account-part__link" href="{{ password.setupUrl }}"><span class="mino-underline mino-underline--always">{{ __('Wachtwoord vergeten? Stuur een beveiligde wijzigingslink', 'minomarkt') }}</span></a></p>
+                        </div>
+                    {% endblock %}
+                {% endembed %}
             {% endif %}
-        </div>
 
-        <div class="mino-account-edit__section">
-            <div class="mino-account-edit__section-head">
-                <h3 class="mino-account-edit__section-title">{{ __('Standaardadres', 'minomarkt') }}</h3>
-                <p class="mino-account-edit__section-sub">{{ __('Wordt vooraf ingevuld bij het afrekenen.', 'minomarkt') }}</p>
+            {% embed 'components/account/details-part.twig' with {
+                title: __('Standaardadres', 'minomarkt'),
+                text: __('Wordt vooraf ingevuld bij het afrekenen.', 'minomarkt'),
+                isLast: true,
+            } %}
+                {% block content %}
+                    <div class="mino-field-grid">
+                        {% for field in [
+                            {name: 'mino_addr_phone', label: __('Telefoon', 'minomarkt'), value: address.phone, autocomplete: 'tel', type: 'tel'},
+                            {name: 'mino_addr_company', label: __('Bedrijf', 'minomarkt'), value: address.company, autocomplete: 'organization'},
+                            {name: 'mino_addr_address_1', label: __('Straat', 'minomarkt'), value: address.address_1, autocomplete: 'address-line1'},
+                            {name: 'mino_addr_address_2', label: __('Huisnummer en toevoeging', 'minomarkt'), value: address.address_2, autocomplete: 'address-line2'},
+                            {name: 'mino_addr_postcode', label: __('Postcode', 'minomarkt'), value: address.postcode, autocomplete: 'postal-code'},
+                            {name: 'mino_addr_city', label: __('Stad', 'minomarkt'), value: address.city, autocomplete: 'address-level2'},
+                        ] %}
+                            {{ include('components/field.twig', field|merge({id: field.name, enters: true}), false) }}
+                        {% endfor %}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+
+            <div class="mino-account-part__save" data-mino-enter="rise">
+                <button class="mino-action" type="submit" name="save_account_details" value="{{ __('Wijzigingen opslaan', 'minomarkt')|e('html_attr') }}">{{ __('Wijzigingen opslaan', 'minomarkt') }}</button>
             </div>
-
-            <div class="mino-account-edit__grid">
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Telefoon', 'minomarkt') }}</span>
-                    <input type="tel" name="mino_addr_phone" autocomplete="tel" value="{{ address.phone }}">
-                </label>
-
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Bedrijf', 'minomarkt') }}</span>
-                    <input type="text" name="mino_addr_company" autocomplete="organization" value="{{ address.company }}">
-                </label>
-
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Straat', 'minomarkt') }}</span>
-                    <input type="text" name="mino_addr_address_1" autocomplete="address-line1" value="{{ address.address_1 }}">
-                </label>
-
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Huisnummer en toevoeging', 'minomarkt') }}</span>
-                    <input type="text" name="mino_addr_address_2" autocomplete="address-line2" value="{{ address.address_2 }}">
-                </label>
-
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Postcode', 'minomarkt') }}</span>
-                    <input type="text" name="mino_addr_postcode" autocomplete="postal-code" value="{{ address.postcode }}">
-                </label>
-
-                <label class="mino-account-edit__field">
-                    <span class="mino-account-edit__label">{{ __('Stad', 'minomarkt') }}</span>
-                    <input type="text" name="mino_addr_city" autocomplete="address-level2" value="{{ address.city }}">
-                </label>
-            </div>
-        </div>
-
-        <div class="mino-account-edit__actions">
-            <button type="submit" name="save_account_details" value="{{ __('Wijzigingen opslaan', 'minomarkt') }}" class="btn btn--primary">
-                {{ __('Wijzigingen opslaan', 'minomarkt') }}
-            </button>
-        </div>
-    </form>
-      {{ afterEditAccountForm|default('')|raw }}
-</div>
+        </form>
+        {{ afterEditAccountForm|default('')|raw }}
+        {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, false) }}
+    </section>
 {% endblock %}

@@ -6,13 +6,19 @@ namespace App\ThirdParty\Account\Sections;
 
 use App\Customer\Customer;
 use App\Helpers\AccountPasswordContext;
-use App\ThirdParty\Account\AccountHook;
+use App\Helpers\PanelTone;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\AccountHook;
+use App\ThirdParty\Account\View\AccountDetailsError;
+use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\NavigationLabel;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class AccountEditSection extends AbstractAccountSection
 {
     public const SLUG = 'bewerken';
+
+    private const string ACTION_SAVE = 'save_account_details';
 
     public function slug(): string
     {
@@ -26,12 +32,12 @@ final class AccountEditSection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'user';
+        return 'line/user';
     }
 
     public function priority(): int
     {
-        return 50;
+        return 60;
     }
 
     public function wcEndpoint(): string
@@ -41,31 +47,74 @@ final class AccountEditSection extends AbstractAccountSection
 
     public function heading(): SectionHeading
     {
-        return new SectionHeading(
-            $this->label(),
-            __('Werk je naam, e-mailadres en wachtwoord bij.', 'minomarkt'),
-        );
+        return self::groupHeading();
     }
 
-    public function render(string $subpath): string
+    public static function groupHeading(): SectionHeading
+    {
+        return new SectionHeading(__('Mijn gegevens', 'minomarkt'));
+    }
+
+    public function navigationLabel(): NavigationLabel
+    {
+        return new NavigationLabel(__('Gegevens', 'minomarkt'));
+    }
+
+    public function tone(): PanelTone
+    {
+        return PanelTone::Sand;
+    }
+
+    public function render(string $subpath): AccountPage
     {
         $userId = get_current_user_id();
         $current = wp_get_current_user();
 
         return $this->view('woocommerce/myaccount/edit-account.twig', [
             'user' => [
-                'firstName' => (string) $current->first_name,
-                'lastName' => (string) $current->last_name,
-                'displayName' => (string) $current->display_name,
-                'email' => (string) $current->user_email,
+                'firstName' => $this->entered('account_first_name', $this->plain((string) $current->first_name)),
+                'lastName' => $this->entered('account_last_name', $this->plain((string) $current->last_name)),
+                'displayName' => $this->entered('account_display_name', $this->plain((string) $current->display_name)),
+                'email' => $this->entered('account_email', (string) $current->user_email),
             ],
-            'address' => $this->resolveAddress($userId),
+            'address' => $this->enteredAddress($this->resolveAddress($userId)),
+            'errors' => AccountDetailsError::byField(),
             'formAction' => '',
             'password' => AccountPasswordContext::build($userId),
-            'nonceField' => (string) wp_nonce_field('save_account_details', 'save-account-details-nonce', true, false),
+            'nonceField' => (string) wp_nonce_field(self::ACTION_SAVE, 'save-account-details-nonce', true, false),
             'beforeEditAccountForm' => AccountHook::BeforeEditAccount->render(),
             'afterEditAccountForm' => AccountHook::AfterEditAccount->render(),
         ]);
+    }
+
+    private function entered(string $field, string $stored): string
+    {
+        $value = $_POST[$field] ?? null;
+
+        return ($_POST['action'] ?? '') === self::ACTION_SAVE && is_string($value)
+            ? sanitize_text_field(wp_unslash($value))
+            : $stored;
+    }
+
+    private function plain(string $stored): string
+    {
+        return wp_specialchars_decode($stored, ENT_QUOTES);
+    }
+
+    /**
+     * @param array{phone: string, company: string, address_1: string, address_2: string, postcode: string, city: string} $stored
+     * @return array{phone: string, company: string, address_1: string, address_2: string, postcode: string, city: string}
+     */
+    private function enteredAddress(array $stored): array
+    {
+        return [
+            'phone' => $this->entered('mino_addr_phone', $stored['phone']),
+            'company' => $this->entered('mino_addr_company', $stored['company']),
+            'address_1' => $this->entered('mino_addr_address_1', $stored['address_1']),
+            'address_2' => $this->entered('mino_addr_address_2', $stored['address_2']),
+            'postcode' => $this->entered('mino_addr_postcode', $stored['postcode']),
+            'city' => $this->entered('mino_addr_city', $stored['city']),
+        ];
     }
 
     /**

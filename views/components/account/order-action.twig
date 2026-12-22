@@ -1,0 +1,7 @@
+{% if order.payUrl %}
+    <a class="mino-action mino-action--order mino-action--compact" href="{{ order.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}<span class="visually-hidden">: {{ __('Bestelling #%s', 'minomarkt')|format(order.number) }}</span></a>
+{% elseif order.isActive %}
+    <a class="mino-action mino-action--compact" href="{{ order.url|esc_url }}">{{ __('Volg', 'minomarkt') }}<span class="visually-hidden">: {{ __('Bestelling #%s', 'minomarkt')|format(order.number) }}</span></a>
+{% else %}
+    <a class="mino-action mino-action--order mino-action--compact" href="{{ order.reorderUrl|esc_url }}">{{ __('Opnieuw', 'minomarkt') }}<span class="visually-hidden">: {{ __('Bestelling #%s', 'minomarkt')|format(order.number) }}</span></a>
+{% endif %}

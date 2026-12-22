@@ -11,11 +11,7 @@ final readonly class WishlistView
      */
     public function __construct(
         public array $products,
+        public string $orderUrl,
     ) {
-    }
-
-    public function isEmpty(): bool
-    {
-        return $this->products === [];
     }
 }

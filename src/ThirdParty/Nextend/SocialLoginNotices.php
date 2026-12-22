@@ -46,8 +46,22 @@ final readonly class SocialLoginNotices implements Bootable
             }
         }
         foreach ($toasts as $toast) {
-            $this->toasts->add($toast);
+            $this->show($toast);
         }
         \NSL\Notices::clear();
+    }
+
+    private function show(Toast $toast): void
+    {
+        if (!is_account_page() || is_user_logged_in()) {
+            $this->toasts->add($toast);
+            return;
+        }
+
+        wc_add_notice(esc_html($toast->message), match ($toast->type) {
+            ToastType::Error => 'error',
+            ToastType::Success => 'success',
+            ToastType::Info => 'notice',
+        });
     }
 }

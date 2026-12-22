@@ -1,0 +1,441 @@
+.mino-points {
+    align-items: center;
+    display: grid;
+    gap: 20px 8px;
+    grid-template-columns: minmax(0, 1fr) 168px;
+
+    @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+        gap: 12px 8px;
+    }
+
+    @include screen-desktop {
+        gap: 0 72px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+        grid-template-rows: auto auto;
+    }
+
+    &__balance {
+        @include screen-desktop {
+            align-self: end;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(42px, 12vw, 64px);
+        line-height: 0.86;
+
+        @include screen-desktop {
+            font-size: clamp(64px, 9vw, 132px);
+        }
+
+        @media (min-width: 1320px) {
+            white-space: nowrap;
+        }
+    }
+
+    &__number {
+        display: block;
+    }
+
+    &__value {
+        font-size: 17px;
+        margin-top: 12px;
+
+        @include screen-desktop {
+            font-size: 22px;
+            margin-top: 22px;
+        }
+    }
+
+    &__progress {
+        grid-column: 1 / -1;
+
+        @include screen-desktop {
+            align-self: start;
+            grid-column: 1;
+            margin-top: 36px;
+        }
+    }
+
+    &__goal {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        margin-bottom: 6px;
+        text-wrap: balance;
+
+        @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+            font-size: 25px;
+        }
+
+        @include screen-desktop {
+            font-size: clamp(26px, 2.6vw, 38px);
+            margin-bottom: 10px;
+        }
+    }
+
+    &__earning {
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__order {
+        --storefront-focus: var(--color-white);
+
+        margin-top: 20px;
+        width: 100%;
+
+        @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+            height: 52px;
+            margin-top: 12px;
+        }
+
+        @include screen-desktop {
+            margin-top: 32px;
+            width: auto;
+        }
+    }
+
+    &__pizza {
+        grid-area: 1 / 2;
+        width: 204px;
+
+        @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+            width: 176px;
+        }
+
+        @include screen-desktop {
+            grid-area: 1 / 2 / 3 / 3;
+            margin: -32px 0;
+            width: 100%;
+        }
+    }
+}
+
+.mino-points-pizza {
+    &__drawing {
+        display: block;
+        height: auto;
+        overflow: visible;
+        width: 100%;
+    }
+}
+
+.mino-points-overview {
+    &__heading {
+        scroll-margin-top: 108px;
+
+        @include screen-desktop {
+            scroll-margin-top: 132px;
+        }
+
+        &:focus {
+            outline: 0;
+        }
+    }
+}
+
+.mino-points-table {
+    background-color: var(--color-primary-100);
+    border-radius: 28px;
+    margin-top: 20px;
+    padding: 4px 20px;
+
+    @include screen-desktop {
+        border-radius: 32px;
+        margin-top: 40px;
+        padding: 12px 32px;
+    }
+
+    &__table {
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        table-layout: fixed;
+        text-align: left;
+        width: 100%;
+
+        @include screen-phone {
+            display: block;
+        }
+
+        :where(th, td) {
+            font-weight: inherit;
+            padding: 0;
+            vertical-align: middle;
+
+            @include screen-desktop {
+                border-bottom: 2px solid var(--color-primary-200);
+                padding: 18px 0;
+            }
+        }
+    }
+
+    &__head {
+        @include screen-phone {
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            width: 1px;
+        }
+
+        th {
+            font-size: 17px;
+            font-weight: 700;
+            padding: 16px 0 14px;
+        }
+    }
+
+    &__body,
+    &__foot {
+        @include screen-phone {
+            display: block;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+    }
+
+    &__foot {
+        :where(th, td) {
+            border-bottom: 0;
+        }
+    }
+
+    &__row {
+        @include screen-phone {
+            border-bottom: 2px solid var(--color-primary-200);
+            display: grid;
+            gap: 0 12px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            padding: 16px 0;
+        }
+    }
+
+    &__foot &__row {
+        border-bottom: 0;
+    }
+
+    &__what {
+        width: 26%;
+    }
+
+    &__body &__what {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+
+        @include screen-phone {
+            grid-area: 1 / 1;
+            width: auto;
+        }
+
+        @include screen-desktop {
+            font-size: 22px;
+            line-height: 1.15;
+        }
+    }
+
+    &__label {
+        align-items: center;
+        display: flex;
+        gap: 20px;
+    }
+
+    &__icon {
+        display: none;
+
+        @include screen-desktop {
+            background-color: var(--color-white);
+            border-radius: 50%;
+            display: grid;
+            flex: none;
+            height: 44px;
+            place-items: center;
+            width: 44px;
+        }
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+
+    &__row--pending &__icon {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+
+    &__moment {
+        @include screen-phone {
+            grid-area: 2 / 1;
+        }
+    }
+
+    &__order {
+        width: 20%;
+
+        @include screen-phone {
+            grid-area: 3 / 1;
+            width: auto;
+        }
+    }
+
+    &__link {
+        display: inline-block;
+        font-weight: 700;
+        margin: -12px 0;
+        padding: 12px 0;
+
+        @include screen-desktop {
+            margin: -9px 0;
+            padding: 9px 0;
+        }
+    }
+
+    &__value {
+        text-align: right;
+        width: 14%;
+
+        @include screen-phone {
+            grid-area: 2 / 2;
+            width: auto;
+        }
+    }
+
+    &__points {
+        text-align: right;
+        width: 14%;
+
+        @include screen-phone {
+            grid-area: 1 / 2;
+            width: auto;
+        }
+    }
+
+    &__body &__points,
+    &__foot &__points {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+
+        @include screen-desktop {
+            font-size: 26px;
+        }
+    }
+
+    &__total {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+
+        @include screen-phone {
+            align-self: center;
+            grid-area: 1 / 1 / 3 / 2;
+        }
+
+        @include screen-desktop {
+            font-size: 26px;
+        }
+    }
+}
+
+.mino-points-steps {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+
+    @include screen-desktop {
+        gap: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 104px;
+    }
+
+    &__item {
+        align-items: center;
+        background-color: var(--color-white);
+        border-radius: 28px;
+        display: grid;
+        font-size: 17px;
+        gap: 0 18px;
+        grid-template-columns: 72px minmax(0, 1fr);
+        line-height: 1.35;
+        padding: 20px;
+
+        @include screen-desktop {
+            border-radius: 32px;
+            display: block;
+            font-size: 20px;
+            line-height: 1.45;
+            padding: 0 28px 28px;
+        }
+
+        @include screen-narrow {
+            font-size: 18px;
+            padding: 0 20px 24px;
+        }
+    }
+
+    &__drawing {
+        display: flex;
+        grid-row: 1 / 3;
+        height: 66px;
+        justify-self: center;
+
+        @include screen-desktop {
+            height: 128px;
+            justify-self: auto;
+            margin: -48px 0 24px;
+        }
+
+        svg {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            max-width: 72px;
+            overflow: visible;
+            width: auto;
+
+            @include screen-desktop {
+                max-width: none;
+            }
+        }
+    }
+
+    &__title {
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin-bottom: 4px;
+
+        @include screen-desktop {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        @include screen-narrow {
+            font-size: 26px;
+        }
+    }
+
+    &__text {
+        text-wrap: pretty;
+    }
+
+    &__conditions {
+        font-size: 17px;
+        margin-top: 20px;
+
+        @include screen-desktop {
+            font-size: 18px;
+            margin-top: 28px;
+        }
+    }
+}

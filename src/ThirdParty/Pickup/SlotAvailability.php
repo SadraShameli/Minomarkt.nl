@@ -26,7 +26,7 @@ enum SlotAvailability: string
         return match ($this) {
             self::Offered => null,
             self::Full => __('Dit afhaalmoment is helaas net volgeboekt. Kies een ander tijdstip.', 'minomarkt'),
-            self::NotOffered => __('Dit afhaalmoment is niet (meer) beschikbaar. Kies een ander tijdstip.', 'minomarkt'),
+            self::NotOffered => __('Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip.', 'minomarkt'),
         };
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
+use App\Helpers\PanelTone;
+use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\NavigationLabel;
 use App\ThirdParty\Account\View\SectionHeading;
-use Timber\Timber;
 
 abstract class AbstractAccountSection implements AccountSectionInterface
 {
@@ -17,16 +19,26 @@ abstract class AbstractAccountSection implements AccountSectionInterface
 
     abstract public function priority(): int;
 
-    abstract public function render(string $subpath): string;
+    abstract public function render(string $subpath): AccountPage;
 
     public function heading(): SectionHeading
     {
         return new SectionHeading($this->label());
     }
 
-    public function visibleInNav(): bool
+    public function navigationLabel(): NavigationLabel
     {
-        return true;
+        return new NavigationLabel($this->label());
+    }
+
+    public function placement(): SectionPlacement
+    {
+        return SectionPlacement::Navigation;
+    }
+
+    public function tone(): PanelTone
+    {
+        return PanelTone::Sand;
     }
 
     public function capability(): string
@@ -51,11 +63,8 @@ abstract class AbstractAccountSection implements AccountSectionInterface
     /**
      * @param array<string, mixed> $context
      */
-    protected function view(string $bodyTemplate, array $context = [], ?SectionHeading $heading = null): string
+    protected function view(string $template, array $context = [], ?SectionHeading $heading = null): AccountPage
     {
-        return (string) Timber::compile($bodyTemplate, [
-            ...$context,
-            'heading' => ($heading ?? $this->heading())->toArray(),
-        ]);
+        return new AccountPage($template, $context, $heading ?? $this->heading(), $this->tone());
     }
 }

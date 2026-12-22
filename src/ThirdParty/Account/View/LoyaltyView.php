@@ -7,21 +7,17 @@ namespace App\ThirdParty\Account\View;
 final readonly class LoyaltyView
 {
     /**
-     * @param array<int, array{label: string, points: int, valueHtml: string, date: string, orderNumber: string, orderUrl: string}> $entries
-     * @param list<array{points: int, valueHtml: string, orderNumber: string, orderUrl: string}> $pending
+     * @param list<LoyaltyRow> $rows
      */
     public function __construct(
-        public bool $enabled,
         public int $balance,
-        public string $valueHtml,
-        public array $entries,
-        public string $pointsPerEuro,
-        public int $rewardPoints,
-        public string $rewardValueHtml,
-        public int $pointsToReward,
-        public int $progressPercent,
-        public string $redeemValueHtml,
-        public array $pending = [],
+        public string $value,
+        public LoyaltyGoal $goal,
+        public LoyaltyRules $rules,
+        public array $rows,
+        public OrderListPager $pager,
+        public string $overviewId,
+        public string $orderUrl,
     ) {
     }
 }

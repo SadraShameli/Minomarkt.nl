@@ -1,141 +1,53 @@
-{% extends 'components/account/section.twig' %}
+{% extends 'woocommerce/myaccount/account-shell.twig' %}
 
-{% block headerAction %}
-    {% if view.enabled and view.redeemValueHtml %}
-        <div class="mino-account-loyalty__slot">
-            <span class="mino-account-loyalty__slot-label">{{ __('Beschikbare korting', 'minomarkt') }}</span>
-            <strong class="mino-account-loyalty__slot-value">{{ view.redeemValueHtml|raw }}</strong>
+{% block opening %}
+    {% if view %}
+        <div class="mino-points">
+            <div class="mino-points__balance">
+                <h1 class="mino-points__title" data-mino-enter="title"><span class="mino-points__number" data-mino-count>{{ view.balance }}</span> {{ _n('Mino Punt', 'Mino Punten', view.balance, 'minomarkt') }}</h1>
+                {% if view.value %}
+                    <p class="mino-points__value" data-mino-enter="rise">{{ __('Waarde ≈ %s', 'minomarkt')|format(view.value) }}</p>
+                {% endif %}
+            </div>
+            <div class="mino-points__progress">
+                {% if view.goal.text %}
+                    <p class="mino-points__goal" data-mino-enter="rise">{{ view.goal.text }}</p>
+                {% endif %}
+                <p class="mino-points__earning" data-mino-enter="rise">{{ view.rules.earning }}</p>
+                <a class="mino-action mino-action--white mino-points__order" data-mino-enter="rise" href="{{ view.orderUrl|esc_url }}">{{ __('Eten bestellen', 'minomarkt') }}</a>
+            </div>
+            <div class="mino-points__pizza" data-mino-enter="rise" data-mino-drawing="points-pizza"{% if view.goal.target > 0 %} role="progressbar" aria-label="{{ __('Voortgang naar je Mino Punten-korting', 'minomarkt')|e('html_attr') }}" aria-valuemin="0" aria-valuemax="{{ view.goal.target }}" aria-valuenow="{{ view.goal.reached }}" aria-valuetext="{{ __('%1$d van %2$d punten', 'minomarkt')|format(view.balance, view.goal.target)|e('html_attr') }}"{% endif %}>
+                {{ include('components/account/points-pizza.twig', {slices: view.goal.slices}, with_context: false) }}
+            </div>
         </div>
-    {% elseif view.enabled and view.rewardPoints > 0 and view.rewardValueHtml %}
-        <div class="mino-account-loyalty__slot">
-            <span class="mino-account-loyalty__slot-label">{{ __('Volgende korting', 'minomarkt') }}</span>
-            <strong class="mino-account-loyalty__slot-value">{{ __('%1$s bij %2$d punten', 'minomarkt')|format(view.rewardValueHtml, view.rewardPoints)|raw }}</strong>
-        </div>
+    {% else %}
+        {{ parent() }}
     {% endif %}
 {% endblock %}
 
-{% block body %}
-<div class="mino-account-loyalty">
-    {% if not view.enabled %}
-        {{ include('components/account/message.twig', {
-            title: __('Mino Punten sparen is op dit moment niet actief.', 'minomarkt'),
-        }) }}
-    {% else %}
-        {% if view.rewardPoints > 0 %}
-            <div class="mino-account-loyalty__goal">
-                <div
-                    {{ cs('mino-account-loyalty__track', view.pointsToReward == 0 ? 'is-complete') }}
-                    role="progressbar"
-                    aria-label="{{ __('Voortgang naar je Mino Punten-korting', 'minomarkt')|esc_attr }}"
-                    aria-valuemin="0"
-                    aria-valuemax="{{ view.rewardPoints }}"
-                    aria-valuenow="{{ min(view.balance, view.rewardPoints) }}"
-                    style="--mino-loyalty-progress: {{ view.progressPercent }}%"
-                >
-                    <span class="mino-account-loyalty__track-fill"></span>
-                    {% if view.pointsToReward > 0 %}
-                        <span class="mino-account-loyalty__marker mino-account-loyalty__marker--current" aria-hidden="true">
-                            <span class="mino-account-loyalty__marker-dot"></span>
-                        </span>
-                    {% endif %}
-                    <span class="mino-account-loyalty__marker mino-account-loyalty__marker--goal" aria-hidden="true">
-                        {{ fetch_svg(view.pointsToReward == 0 ? 'check' : 'star') }}
-                    </span>
-                </div>
-
-                <div class="mino-account-loyalty__scale">
-                    <span class="mino-account-loyalty__scale-item">
-                        <span class="mino-account-loyalty__scale-label">{{ __('Jouw saldo', 'minomarkt') }}</span>
-                        <span class="mino-account-loyalty__scale-value">{{ _n('%d punt', '%d punten', view.balance, 'minomarkt')|format(view.balance) }}</span>
-                    </span>
-                    <span class="mino-account-loyalty__scale-item mino-account-loyalty__scale-item--end">
-                        {% if view.redeemValueHtml %}
-                            <span class="mino-account-loyalty__scale-label">{{ __('%s korting', 'minomarkt')|format(view.redeemValueHtml)|raw }}</span>
-                            <span class="mino-account-loyalty__scale-value">{{ _n('vanaf %d punt', 'vanaf %d punten', view.rewardPoints, 'minomarkt')|format(view.rewardPoints) }}</span>
-                        {% else %}
-                            <span class="mino-account-loyalty__scale-label">{{ __('%s korting', 'minomarkt')|format(view.rewardValueHtml)|raw }}</span>
-                            <span class="mino-account-loyalty__scale-value">{{ _n('%d punt', '%d punten', view.rewardPoints, 'minomarkt')|format(view.rewardPoints) }}</span>
-                        {% endif %}
-                    </span>
-                </div>
-
-                <p class="mino-account-loyalty__goal-text">
-                    {% if view.pointsToReward > 0 %}
-                        {{ _n('Nog %1$d punt tot %2$s korting.', 'Nog %1$d punten tot %2$s korting.', view.pointsToReward, 'minomarkt')|format(view.pointsToReward, view.rewardValueHtml)|raw }}
-                    {% elseif view.redeemValueHtml %}
-                        {{ __('Je kunt nu %s korting inwisselen bij het afrekenen.', 'minomarkt')|format(view.redeemValueHtml)|raw }}
-                    {% else %}
-                        {{ __('Je hebt genoeg punten voor korting. Wissel ze in bij het afrekenen.', 'minomarkt') }}
-                    {% endif %}
-                    {{ (view.pointsPerEuro == '1' ? __('Je spaart %s punt per €1.', 'minomarkt') : __('Je spaart %s punten per €1.', 'minomarkt'))|format(view.pointsPerEuro) }}
-                </p>
-            </div>
-        {% endif %}
-
-        <div class="mino-account-loyalty__panel">
-            <h3 class="mino-account-loyalty__panel-title">{{ __('Puntenoverzicht', 'minomarkt') }}</h3>
-
-            {% if view.entries is empty and view.pending is empty %}
-                {{ include('components/account/message.twig', {
-                    title: __('Je hebt nog geen punten gespaard.', 'minomarkt'),
-                }) }}
+{% block panels %}
+    {% if view %}
+        <section class="mino-panel">
+            <h2 class="mino-account__heading mino-points-overview__heading" id="{{ view.overviewId }}" tabindex="-1" data-mino-enter="title">{{ __('Puntenoverzicht', 'minomarkt') }}</h2>
+            {% if view.rows is empty %}
+                <p class="mino-account__introduction" data-mino-enter="rise">{{ __('Je hebt nog geen punten gespaard.', 'minomarkt') }}</p>
             {% else %}
-                <ul class="mino-account-loyalty__entries list-unstyled">
-                    {% for item in view.pending %}
-                        <li class="mino-account-loyalty__entry mino-account-loyalty__entry--pending">
-                            <span class="mino-account-loyalty__entry-icon" aria-hidden="true">{{ fetch_svg('clock') }}</span>
-
-                            <div class="mino-account-loyalty__entry-body">
-                                <span class="mino-account-loyalty__entry-label">{{ __('Onderweg', 'minomarkt') }}</span>
-                                <span class="mino-account-loyalty__entry-meta">
-                                    {{ __('Bijgeschreven na afhalen', 'minomarkt') }}
-                                    · <a class="mino-account-loyalty__entry-link" href="{{ item.orderUrl|esc_url }}">{{ __('Bestelling #%s', 'minomarkt')|format(item.orderNumber) }}</a>
-                                </span>
-                            </div>
-
-                            <span class="mino-account-loyalty__amount">
-                                <span class="mino-account-loyalty__entry-points mino-account-loyalty__entry-points--pending">+{{ item.points }}</span>
-                                {% if item.valueHtml %}
-                                    <span class="mino-account-loyalty__amount-value">{{ item.valueHtml|raw }}</span>
-                                {% endif %}
-                            </span>
-                        </li>
-                    {% endfor %}
-                    {% for entry in view.entries %}
-                        <li class="mino-account-loyalty__entry">
-                            <span class="mino-account-loyalty__entry-icon" aria-hidden="true">{{ fetch_svg('star') }}</span>
-
-                            <div class="mino-account-loyalty__entry-body">
-                                <span class="mino-account-loyalty__entry-label">{{ entry.label }}</span>
-                                <span class="mino-account-loyalty__entry-meta">
-                                    {{ entry.date }}
-                                    {% if entry.orderUrl %}
-                                        · <a class="mino-account-loyalty__entry-link" href="{{ entry.orderUrl|esc_url }}">{{ __('Bestelling #%s', 'minomarkt')|format(entry.orderNumber) }}</a>
-                                    {% endif %}
-                                </span>
-                            </div>
-
-                            <span class="mino-account-loyalty__amount">
-                                <span {{ cs('mino-account-loyalty__entry-points', entry.points < 0 ? 'mino-account-loyalty__entry-points--negative') }}>{{ entry.points > 0 ? '+' ~ entry.points : entry.points }}</span>
-                                {% if entry.valueHtml %}
-                                    <span class="mino-account-loyalty__amount-value">{{ entry.valueHtml|raw }}</span>
-                                {% endif %}
-                            </span>
-                        </li>
-                    {% endfor %}
-                </ul>
-
-                <div class="mino-account-loyalty__total">
-                    <span>{{ __('Saldo', 'minomarkt') }}</span>
-                    <span class="mino-account-loyalty__amount">
-                        <strong>{{ _n('%d punt', '%d punten', view.balance, 'minomarkt')|format(view.balance) }}</strong>
-                        {% if view.valueHtml %}
-                            <span class="mino-account-loyalty__amount-value">{{ view.valueHtml|raw }}</span>
-                        {% endif %}
-                    </span>
-                </div>
+                {{ include('components/account/points-table.twig', {view: view}, with_context: false) }}
+                {{ include('components/account/pager.twig', {pager: view.pager.toArray(), label: __('Paginering van het puntenoverzicht', 'minomarkt')}, with_context: false) }}
             {% endif %}
-        </div>
+        </section>
+        <section class="mino-panel mino-panel--light">
+            <h2 class="mino-account__heading" data-mino-enter="title">{{ __('Zo werkt sparen', 'minomarkt') }}</h2>
+            <ul class="mino-points-steps">
+                {% for step in view.rules.steps %}
+                    <li class="mino-points-steps__item" data-mino-enter="card">
+                        <div class="mino-points-steps__drawing" data-mino-drawing="{{ step.drawing.name|lower }}">{{ fetch_svg(step.drawing.value) }}</div>
+                        <h3 class="mino-points-steps__title">{{ step.title }}</h3>
+                        <p class="mino-points-steps__text">{{ step.text }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="mino-points-steps__conditions" data-mino-enter="rise">{{ view.rules.conditions }}</p>
+        </section>
     {% endif %}
-</div>
 {% endblock %}
