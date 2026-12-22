@@ -7,6 +7,7 @@ namespace App\ThirdParty\ACF\Blocks;
 use App\Schema\FaqSchema;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
+use App\ThirdParty\ACF\Faq\FaqQuestions;
 use App\ThirdParty\ACF\PostTypes\PostTypeFAQ;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyFAQCategories;
 use Timber\Timber;
@@ -27,38 +28,10 @@ final class BlockAccordion extends BaseBlock
         bool $is_preview = true,
     ): void {
         if ($fields['use_faqs'] ?? false) {
-            $manualSelection = $fields['manual_selection'] ?? false;
-
-            if ($manualSelection && !empty($fields['selected_faqs'])) {
-                $faqs = $fields['selected_faqs'];
-            } else {
-                $args = [
-                    'post_type' => PostTypeFAQ::$postTypeName,
-                    'posts_per_page' => -1,
-                    'orderby' => 'menu_order',
-                    'order' => 'ASC',
-                ];
-
-                if (!empty($fields['faq_categories'])) {
-                    $args['tax_query'] = [
-                        [
-                            'taxonomy' => TaxonomyFAQCategories::$taxonomyName,
-                            'field' => 'term_id',
-                            'terms' => $fields['faq_categories'],
-                        ],
-                    ];
-                }
-
-                $faqs = get_posts($args);
-            }
-
-            $context['items'] = [];
-            foreach ($faqs as $faq) {
-                $context['items'][] = [
-                    'question' => $faq->post_title,
-                    'answer' => get_field('answer', $faq->ID),
-                ];
-            }
+            $context['items'] = FaqQuestions::fromPosts(
+                ($fields['manual_selection'] ?? false) ? (array) ($fields['selected_faqs'] ?: []) : [],
+                (array) ($fields['faq_categories'] ?: []),
+            );
         } else {
             $context['items'] = $fields['items'] ?? [];
         }

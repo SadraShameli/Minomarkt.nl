@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Cache\EdgeCacheTag;
-use App\Homepage\HomeBlocks;
+use App\Pages\PageBlocks;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\ACF\Blocks\BlockProductSelection;
@@ -104,7 +104,7 @@ final class HeaderBarContext
             return [];
         }
 
-        $products = HomeBlocks::of($page)->first(BlockProductSelection::$blockName)?->values('selected_products') ?? [];
+        $products = PageBlocks::of($page)->first(BlockProductSelection::$blockName)?->values('selected_products') ?? [];
 
         $favourites = array_filter(
             array_map(intval(...), array_filter($products, is_numeric(...))),

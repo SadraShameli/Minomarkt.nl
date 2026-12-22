@@ -1,6 +1,5 @@
 import { ActiveMarker } from '~/scripts/components/active-marker';
-
-import { keepFocusInView } from './row-focus';
+import { keepFocusInView } from '~/scripts/moving-row';
 
 enum DishSelector {
     Panel = '[data-mino-dishes]',

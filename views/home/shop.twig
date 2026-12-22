@@ -10,29 +10,9 @@
             <p class="mino-visit__text" data-mino-reveal>{{ shop.intro }}</p>
             {{ include('home/facts.twig', {facts: shop.facts, class: 'mino-visit__facts'}, with_context: false) }}
             {% if shop.hours %}
-                <table class="mino-visit__hours" data-mino-reveal>
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ __('Dag', 'minomarkt') }}</th>
-                            <th scope="col">{{ __('Eten afhalen', 'minomarkt') }}</th>
-                            <th scope="col">{{ __('Winkel en pakketservice', 'minomarkt') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in shop.hours %}
-                            <tr {{ cs('mino-visit__day', row.isToday ? 'mino-visit__day--today') }} data-mino-opening-days="{{ row.dayNumbers }}">
-                                <th scope="row">{{ row.label }}</th>
-                                <td>{{ row.pickup }}</td>
-                                <td>{{ row.shop }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                {{ include('components/opening-hours.twig', {hours: shop.hours, data: {'mino-reveal': ''}}, with_context: false) }}
             {% endif %}
         </div>
-        <div class="mino-visit__map" data-mino-reveal>
-            {{ include('components/map-canvas.twig', {class: 'mino-visit__map-canvas', api: api, address: address, zoom: 17, name: siteName, layered: true}, with_context: false) }}
-            {{ include('components/arrow-link.twig', {class: 'mino-visit__route', url: get_link_directions(), label: __('Routebeschrijving', 'mino'), target: '_blank'}, with_context: false) }}
-        </div>
+        {{ include('components/map-card.twig', {class: 'mino-visit__map', api: api, address: address, name: siteName, layered: true, data: {'mino-reveal': ''}}, with_context: false) }}
     </section>
 </div>

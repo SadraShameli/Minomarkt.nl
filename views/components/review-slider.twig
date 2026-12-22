@@ -1,0 +1,27 @@
+<div {{ cs('mino-review-slider', 'mino-review-slider--' ~ layout|default('card'), class|default('')) }} data-mino-review-slider>
+    {% if reviews.title %}
+        <h2 class="mino-review-slider__title" data-mino-enter="title">{{ reviews.title|e }}</h2>
+    {% endif %}
+    <ul class="mino-review-slider__list" aria-live="polite" data-mino-enter="rise">
+        {% for review in reviews.items %}
+            <li {{ cs('mino-review-slider__item', loop.first ? 'is-active') }} data-mino-review>
+                <blockquote class="mino-review-slider__quote">{{ review.quote|e }}</blockquote>
+                <p class="mino-review-slider__author"><cite class="mino-review-slider__name">{{ review.name|e }}</cite>{{ review.role ? ', ' ~ review.role|e }}</p>
+                {% if review.photo %}
+                    <img class="mino-review-slider__photo" src="{{ review.photo.src('large')|esc_url }}" srcset="{{ review.photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 50vw" width="{{ review.photo.width }}" height="{{ review.photo.height }}" alt="" loading="lazy" decoding="async">
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    <div class="mino-review-slider__footer">
+        {% if reviews.items|length > 1 %}
+            {{ include('components/step-buttons.twig', {class: 'mino-review-slider__buttons', startsAtFirst: false, previous: __('Vorige recensie', 'minomarkt'), next: __('Volgende recensie', 'minomarkt')}, with_context: false) }}
+        {% endif %}
+        {% if reviews.action %}
+            {{ include('components/arrow-link.twig', {url: reviews.action.link.url, label: reviews.action.link.title|e, target: reviews.action.link.target}, with_context: false) }}
+        {% endif %}
+        {% if reviews.reviewUrl %}
+            {{ include('components/arrow-link.twig', {class: 'mino-review-slider__link', url: reviews.reviewUrl, label: __('Beoordeel ons op Google', 'minomarkt'), target: '_blank'}, with_context: false) }}
+        {% endif %}
+    </div>
+</div>

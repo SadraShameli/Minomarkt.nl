@@ -7,6 +7,12 @@ namespace App\Core;
 final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
+    /** @var list<StorefrontPage> */
+    private const array STYLED_PAGES = [
+        StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account,
+        StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal, StorefrontPage::Store, StorefrontPage::About,
+        StorefrontPage::Contact, StorefrontPage::Catering, StorefrontPage::KnowledgeBase, StorefrontPage::Article,
+    ];
     private const string APP_STYLES = 'assets/styles/app.scss';
     private const string DISPLAY_FONT = '/gabarito-';
     private const string DISPLAY_FONT_LATIN = '/gabarito-latin-';
@@ -46,7 +52,7 @@ final class Enqueues implements Bootable
             wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
         }
 
-        foreach ([StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account, StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal] as $page) {
+        foreach (self::STYLED_PAGES as $page) {
             if (is_admin() || $page->isPresent()) {
                 wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
             }

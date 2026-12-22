@@ -11,6 +11,8 @@ final class ShopFacts
 {
     private const string GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?';
 
+    private const string GOOGLE_MAPS_ROUTE_URL = 'https://google.com/maps/dir/?';
+
     /** @var list<string> */
     private const array MESSAGING_HOSTS = ['api.whatsapp.com', 'wa.me', 'whatsapp.com', 'www.whatsapp.com'];
 
@@ -83,6 +85,19 @@ final class ShopFacts
             'api' => 1,
             'query' => $placeName !== '' ? $placeName : self::name(),
             'query_place_id' => $placeId,
+        ]);
+    }
+
+    public static function directionsUrl(): string
+    {
+        $api = OptionsRepository::instance()->api();
+        $placeName = $api->googleMapsPlaceName();
+        $placeId = $api->googleMapsPlaceId();
+
+        return self::GOOGLE_MAPS_ROUTE_URL . http_build_query([
+            'api' => 1,
+            'destination' => $placeName !== '' ? $placeName : null,
+            'destination_place_id' => $placeId !== '' ? $placeId : null,
         ]);
     }
 

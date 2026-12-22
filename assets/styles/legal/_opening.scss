@@ -48,18 +48,24 @@
     }
 
     & &__consent {
+        font-size: 17px;
         grid-column: 1;
         grid-row: 3;
+        height: 52px;
         justify-self: start;
-        margin-top: 8px;
-        white-space: nowrap;
+        margin-top: 20px;
+        padding: 0 24px;
 
         @include screen-desktop {
-            margin-top: 20px;
+            font-size: 19px;
+            height: 60px;
+            margin-top: 28px;
+            padding: 0 30px;
         }
 
         @media (max-width: 375px) {
             font-size: 16px;
+            padding: 0 20px;
         }
     }
 

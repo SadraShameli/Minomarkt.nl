@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Base\BaseBlock;
+use App\ThirdParty\GravityForms\ActiveForm;
 use Timber\Timber;
 
 final class BlockForm extends BaseBlock
@@ -32,7 +33,7 @@ final class BlockForm extends BaseBlock
         string $content = '',
         bool $is_preview = true,
     ): void {
-        $formId = $this->resolveActiveFormId($fields['form'] ?? null);
+        $formId = ActiveForm::id($fields['form'] ?? null);
         if ($formId === null) {
             return;
         }
@@ -40,21 +41,6 @@ final class BlockForm extends BaseBlock
         $context['formId'] = $formId;
 
         Timber::render('blocks/form.twig', $context);
-    }
-
-    private function resolveActiveFormId(mixed $value): ?int
-    {
-        $formId = is_numeric($value) ? (int) $value : 0;
-        if ($formId <= 0 || !class_exists(\GFAPI::class)) {
-            return null;
-        }
-
-        $form = \GFAPI::get_form($formId);
-        if (!is_array($form) || empty($form['is_active']) || !empty($form['is_trash'])) {
-            return null;
-        }
-
-        return $formId;
     }
 
     protected function addFieldsContent(): void

@@ -10,7 +10,7 @@
                     <p class="mino-legal__introduction">{{ document.introduction }}</p>
                 {% endif %}
                 {% if document.consent %}
-                    {{ include('components/arrow-link.twig', {class: 'mino-legal__consent', url: '#' ~ document.consent.id, label: __('Beheer toestemming', 'mino')}, with_context: false) }}
+                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}">{{ __('Beheer toestemming', 'mino') }}</a>
                 {% endif %}
             </div>
             <div class="mino-legal__drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>

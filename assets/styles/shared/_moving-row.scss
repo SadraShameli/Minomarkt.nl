@@ -1,0 +1,17 @@
+.mino-moving-row {
+    display: flex;
+    margin: 0 calc(-1 * var(--storefront-gutter));
+    overflow-x: auto;
+    padding: 0 var(--storefront-gutter);
+    scroll-padding-inline: var(--storefront-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &--shifting {
+        scroll-snap-type: none;
+    }
+
+    > * {
+        scroll-snap-align: start;
+    }
+}

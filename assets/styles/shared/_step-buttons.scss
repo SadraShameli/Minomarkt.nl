@@ -1,0 +1,24 @@
+.mino-step-buttons {
+    display: flex;
+    flex: none;
+    gap: 10px;
+
+    &__button {
+        @include storefront-step(
+            var(--step-disabled, var(--color-primary-100))
+        );
+    }
+
+    .mino-panel--dark & {
+        --step-disabled: var(--color-primary-900);
+    }
+
+    .mino-panel--dark &__button:enabled {
+        background-color: var(--color-white);
+        color: var(--color-primary-950);
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+    }
+}

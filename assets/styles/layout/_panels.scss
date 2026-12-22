@@ -43,9 +43,9 @@ $panel-tones: (
         --panel-space: 88px;
     }
 
-    @for $panel from 1 through 6 {
+    @for $panel from 1 through 10 {
         &:nth-child(#{$panel}) {
-            z-index: #{7 - $panel};
+            z-index: #{11 - $panel};
         }
     }
 
@@ -72,10 +72,18 @@ $panel-tones: (
         min-height: calc(100svh - var(--panel-peek));
     }
 
-    &--dark {
-        --panel-color: var(--color-primary-950);
+    &--dark,
+    &--terra {
         --storefront-focus: currentcolor;
 
         color: var(--color-white);
+    }
+
+    &--dark {
+        --panel-color: var(--color-primary-950);
+    }
+
+    &--terra {
+        --panel-color: var(--color-primary-700);
     }
 }

@@ -1,7 +1,8 @@
 import { initFooter } from '~/scripts/footer';
+import { initDrawingHovers } from '~/scripts/motion';
+import { initMovingRows, layerSpan } from '~/scripts/moving-row';
 import { initOrderBar } from '~/scripts/order-bar';
 
-import { initArticleRow } from './article-row';
 import { findDishElements } from './dish-carousel';
 import { DishRow } from './dish-row';
 import { DishSlider } from './dish-slider';
@@ -30,7 +31,12 @@ function initHome(): void {
     }
     initOrderBar(layers ? (footer) => layers.edgeAbove(footer) : undefined);
     initFooter(layers ? (footer) => layers.edgeAbove(footer) : undefined);
-    initArticleRow(root, layers);
+    initMovingRows(root, (track) => {
+        const layer = layers?.layerOf(track);
+
+        return layers && layer ? () => layerSpan(track, layers, layer) : null;
+    });
+    initDrawingHovers(root);
 }
 
 initHome();

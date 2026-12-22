@@ -1,0 +1,110 @@
+.mino-article-row {
+    &__header {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 18px;
+
+        @include screen-desktop {
+            margin-bottom: 20px;
+        }
+
+        @include screen-low {
+            margin-bottom: 12px;
+        }
+    }
+
+    &__title {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: 40px;
+        }
+
+        @include screen-low {
+            font-size: 32px;
+        }
+    }
+
+    &__buttons {
+        --step-disabled: var(--color-white);
+
+        @include screen-phone {
+            display: none;
+        }
+
+        .mino-step-buttons__button {
+            @include screen-low {
+                height: 46px;
+                width: 46px;
+            }
+        }
+    }
+
+    &__track {
+        gap: 14px;
+
+        @include screen-desktop {
+            gap: 24px;
+        }
+    }
+
+    &__item {
+        flex: 0 0 68vw;
+
+        @include screen-desktop {
+            flex-basis: clamp(340px, 28vw, 460px);
+        }
+    }
+
+    &__link {
+        align-content: start;
+        align-items: center;
+        display: grid;
+        font-size: 20px;
+        font-weight: 700;
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr);
+        line-height: 1.18;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            align-content: normal;
+            font-size: 21px;
+            gap: 20px;
+            grid-template-columns: clamp(96px, 14svh, 164px) minmax(0, 1fr);
+        }
+
+        @include screen-low {
+            font-size: 19px;
+            grid-template-columns: 92px minmax(0, 1fr);
+        }
+
+        &:focus-visible {
+            border-radius: 28px;
+            outline-offset: -3px;
+        }
+    }
+
+    &__media {
+        aspect-ratio: 4 / 3;
+        background-color: var(--color-primary-200);
+        border-radius: 28px;
+        display: block;
+        overflow: hidden;
+
+        @include screen-desktop {
+            aspect-ratio: 1;
+        }
+    }
+
+    &__image {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+}

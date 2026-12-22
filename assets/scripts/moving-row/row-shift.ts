@@ -1,13 +1,9 @@
-import type { Layer, LayerStack } from './layers';
-
-interface Span {
+export interface Span {
     start: number;
     end: number;
 }
 
-const SHIFTING_CLASS = 'mino-steps__articles--shifting';
-const ENTER_LINE = 0.75;
-const LEAVE_LINE = 0.35;
+const SHIFTING_CLASS = 'mino-moving-row--shifting';
 const LARGEST_PACE = 1.2;
 const FOLLOW_SPEED = 14;
 const FIRST_FRAME = 0.016;
@@ -27,8 +23,7 @@ export class RowShift {
 
     public constructor(
         private readonly row: HTMLElement,
-        private readonly layers: LayerStack,
-        private readonly layer: Layer,
+        private readonly span: () => Span,
     ) {}
 
     public start(): void {
@@ -112,22 +107,5 @@ export class RowShift {
         this.frame = resting
             ? 0
             : window.requestAnimationFrame((next) => this.tick(next));
-    }
-
-    private span(): Span {
-        const viewport = window.innerHeight;
-        const release = this.layers.release(this.layer);
-        const top =
-            this.row.getBoundingClientRect().top -
-            this.layer.panel.getBoundingClientRect().top;
-        const late = top - viewport * ENTER_LINE;
-
-        return {
-            end: release + top + this.row.offsetHeight - viewport * LEAVE_LINE,
-            start:
-                late > 0
-                    ? release + late
-                    : this.layers.resting(this.layer.element),
-        };
     }
 }

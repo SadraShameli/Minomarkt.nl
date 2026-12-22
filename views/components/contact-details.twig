@@ -1,0 +1,16 @@
+{% if details %}
+    <dl {{ cs('mino-contact-details', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+        {% for detail in details %}
+            <div class="mino-contact-details__item">
+                <dt class="mino-contact-details__label">{{ detail.label|e }}</dt>
+                <dd class="mino-contact-details__value">
+                    {% if detail.url %}
+                        <a class="mino-contact-details__link" href="{{ detail.url|e('html_attr') }}"><span class="mino-underline">{{ detail.lines|first|e }}</span></a>
+                    {% else %}
+                        {% for line in detail.lines %}{{ line|e }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+                    {% endif %}
+                </dd>
+            </div>
+        {% endfor %}
+    </dl>
+{% endif %}

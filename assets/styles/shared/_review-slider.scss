@@ -1,0 +1,187 @@
+.mino-review-slider {
+    position: relative;
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__list {
+        display: grid;
+        margin-top: 24px;
+
+        @include screen-desktop {
+            margin-top: 40px;
+        }
+    }
+
+    &__item {
+        grid-area: 1 / 1;
+        opacity: 0;
+        transition:
+            opacity 0.35s,
+            visibility 0.35s;
+        visibility: hidden;
+
+        &.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+
+    &__quote {
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+        text-wrap: pretty;
+    }
+
+    &__name {
+        font-weight: 800;
+    }
+
+    &__photo {
+        object-fit: cover;
+    }
+
+    &__footer {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        margin-top: 12px;
+
+        @include screen-desktop {
+            margin-top: 32px;
+        }
+    }
+
+    &--card {
+        .mino-review-slider__buttons {
+            @include screen-phone {
+                display: none;
+            }
+
+            @include screen-desktop {
+                position: absolute;
+                right: 0;
+                top: 0;
+            }
+        }
+
+        .mino-review-slider__title {
+            @include screen-desktop {
+                padding-right: 160px;
+            }
+        }
+
+        .mino-review-slider__list {
+            @include screen-phone {
+                margin-top: 8px;
+            }
+        }
+
+        .mino-review-slider__item {
+            align-items: center;
+            border-bottom: 2px solid var(--color-primary-300);
+            display: grid;
+            gap: 10px 12px;
+            grid-template-columns: minmax(0, 1fr) 104px;
+            padding: 20px 0;
+
+            @include screen-phone {
+                grid-area: auto;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            @include screen-desktop {
+                border: 0;
+                gap: 0 64px;
+                grid-template: 1fr auto auto 1fr / minmax(0, 1.5fr) minmax(
+                        0,
+                        1fr
+                    );
+                padding: 0;
+            }
+
+            &:last-child {
+                border: 0;
+            }
+        }
+
+        .mino-review-slider__quote {
+            font-size: 22px;
+            grid-area: 1 / 1 / 2 / 3;
+
+            @include screen-desktop {
+                font-size: clamp(28px, 3.1vw, 46px);
+                grid-area: 2 / 1;
+                letter-spacing: -0.02em;
+                line-height: 1.12;
+            }
+        }
+
+        .mino-review-slider__author {
+            font-size: 17px;
+            grid-area: 2 / 1;
+
+            @include screen-desktop {
+                font-size: 19px;
+                grid-area: 3 / 1;
+                margin-top: 24px;
+            }
+        }
+
+        .mino-review-slider__photo {
+            border-radius: 22px;
+            grid-area: 2 / 2;
+            height: 104px;
+            width: 104px;
+
+            @include screen-desktop {
+                border-radius: 44px;
+                grid-area: 1 / 2 / 5 / 3;
+                height: clamp(300px, 31vw, 440px);
+                place-self: center;
+                width: 100%;
+            }
+        }
+    }
+
+    &--half {
+        position: static;
+
+        @include screen-phone {
+            padding-top: calc(clamp(302px, 56vw, 440px) + 40px);
+        }
+
+        @include screen-desktop {
+            width: calc(50vw - var(--storefront-gutter) - 36px);
+        }
+
+        .mino-review-slider__quote {
+            font-size: clamp(24px, 2.35vw, 34px);
+        }
+
+        .mino-review-slider__author {
+            margin-top: 20px;
+        }
+
+        .mino-review-slider__photo {
+            border-radius: 0 0 32px 32px;
+            height: clamp(302px, 56vw, 440px);
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 100%;
+
+            @include screen-desktop {
+                border-radius: 0 0 0 44px;
+                bottom: 0;
+                height: 100%;
+                left: calc(50vw + 36px);
+                width: calc(50vw - 36px);
+            }
+        }
+    }
+}

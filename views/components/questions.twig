@@ -1,0 +1,11 @@
+<div {{ cs('mino-questions', class|default('')) }} data-mino-questions>
+    {% for item in questions.items %}
+        {% if item.question and item.answer %}
+            <details class="mino-questions__item" data-mino-enter="row">
+                <summary class="mino-questions__question">{{ item.question|e }}{{ fetch_svg('line/chevron') }}</summary>
+                <div class="mino-questions__answer">{{ item.answer }}</div>
+            </details>
+        {% endif %}
+    {% endfor %}
+    <script type="application/ld+json">{{ questions.schema|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+</div>

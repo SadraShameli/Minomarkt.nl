@@ -1,0 +1,4 @@
+<div {{ cs('mino-map-card', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    {{ include('components/map-canvas.twig', {class: 'mino-map-card__canvas', api: api, address: address, zoom: 17, name: name, requireConsent: requireConsent|default(false), layered: layered|default(false)}, with_context: false) }}
+    {{ include('components/arrow-link.twig', {class: 'mino-map-card__route', url: get_link_directions(), label: __('Routebeschrijving', 'mino'), target: '_blank'}, with_context: false) }}
+</div>

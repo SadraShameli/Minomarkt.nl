@@ -3,7 +3,8 @@ enum OpeningStatusSelector {
     Day = '[data-mino-opening-days]',
 }
 
-const TODAY_CLASS = 'mino-visit__day--today';
+const TODAY_CLASS = 'mino-hours__day--today';
+const OPEN_ATTRIBUTE = 'data-mino-open';
 const LONG_TEXT_LENGTH = 20;
 const REFRESH_MS = 60_000;
 const ISO_DAYS: Readonly<Record<string, number>> = {
@@ -71,7 +72,9 @@ export class OpeningStatus {
 
     public update(): void {
         const now = shopTime(this.data.timeZone);
-        const text = this.text(now);
+        const isOpen = this.isOpen(now);
+        const text = this.text(now, isOpen);
+        this.element.toggleAttribute(OPEN_ATTRIBUTE, isOpen);
         if (this.element.textContent !== text) {
             this.element.textContent = text;
         }
@@ -92,13 +95,27 @@ export class OpeningStatus {
         }
     }
 
-    private text(now: ShopTime): string {
-        const today = this.data.days[now.day];
-        if (!today || this.data.closedDates.includes(now.date)) {
+    private today(now: ShopTime): OpeningDay | undefined {
+        return this.data.closedDates.includes(now.date)
+            ? undefined
+            : this.data.days[now.day];
+    }
+
+    private isOpen(now: ShopTime): boolean {
+        const today = this.today(now);
+
+        return (
+            today !== undefined &&
+            now.time >= today.open &&
+            now.time < today.close
+        );
+    }
+
+    private text(now: ShopTime, isOpen: boolean): string {
+        const today = this.today(now);
+        if (!today) {
             return this.data.closedText;
         }
-
-        const isOpen = now.time >= today.open && now.time < today.close;
 
         return (isOpen ? this.data.openText : this.data.todayText)
             .replace('%1$s', today.open)

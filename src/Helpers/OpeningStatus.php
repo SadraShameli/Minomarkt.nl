@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Order\PickupClosure;
-use App\Order\PickupClosureRepository;
 use App\Schema\DayOfWeek;
 
 final readonly class OpeningStatus implements \JsonSerializable
@@ -15,15 +14,16 @@ final readonly class OpeningStatus implements \JsonSerializable
      * @param list<string> $closedDates
      */
     private function __construct(
+        public OpeningService $service,
         private array $days,
         private array $closedDates,
     ) {
     }
 
-    public static function build(): ?self
+    public static function build(OpeningService $service = OpeningService::Pickup): ?self
     {
         $days = [];
-        foreach (OpeningHours::pickupDays() as $day) {
+        foreach ($service->days() as $day) {
             $days[$day->day->isoNumber()] = $day;
         }
 
@@ -31,10 +31,7 @@ final readonly class OpeningStatus implements \JsonSerializable
             return null;
         }
 
-        return new self($days, array_map(
-            static fn (PickupClosure $closure): string => $closure->dateKey(),
-            (new PickupClosureRepository())->upcoming(),
-        ));
+        return new self($service, $days, $service->closedDates());
     }
 
     public function text(): string

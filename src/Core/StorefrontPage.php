@@ -35,12 +35,23 @@ enum StorefrontPage: string
     case Form = 'form';
     case Welcome = 'welcome_offer';
     case Legal = 'legal';
+    case Store = 'store';
+    case About = 'about';
+    case Contact = 'contact';
+    case Catering = 'catering';
     case Missing = '404';
     case Page = 'page';
     case Other = 'other';
 
     /** @var list<self> */
-    private const array HEADER_BAR_PAGES = [self::Home, self::Missing, self::Legal, self::Account];
+    private const array HEADER_BAR_PAGES = [
+        self::Home, self::Missing, self::Legal, self::Account,
+        self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
+    ];
+    private const string STORE_SLUG = 'winkel';
+    private const string ABOUT_SLUG = 'over-ons';
+    private const string CONTACT_SLUG = 'contact';
+    private const string CATERING_SLUG = 'catering';
     private const string LEGAL_DOCUMENT_BLOCK = 'complianz/document';
 
     public static function showsHeaderBar(): bool
@@ -87,8 +98,13 @@ enum StorefrontPage: string
             self::Menu => has_block(BlockMenuBook::blockTypeName()) || OrderChoicePlacement::current() === OrderChoicePlacement::Menu,
             self::Catalogue => is_search() || is_post_type_archive(Bundle::POST_TYPE)
                 || (function_exists('is_product_taxonomy') && is_product_taxonomy())
-                || OrderChoicePlacement::current() === OrderChoicePlacement::Catalogue || has_block(BlockProductOverview::blockTypeName())
-                || has_block(BlockKnowledgeBase::blockTypeName()),
+                || OrderChoicePlacement::current() === OrderChoicePlacement::Catalogue || has_block(BlockProductOverview::blockTypeName()),
+            self::Store => is_page(self::STORE_SLUG),
+            self::About => is_page(self::ABOUT_SLUG),
+            self::Contact => is_page(self::CONTACT_SLUG),
+            self::Catering => is_page(self::CATERING_SLUG),
+            self::KnowledgeBase => is_page() && has_block(BlockKnowledgeBase::blockTypeName()),
+            self::Article => is_singular(PostTypeKnowledgeBase::$postTypeName),
             default => false,
         };
     }

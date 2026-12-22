@@ -1,0 +1,12 @@
+<article {{ cs('mino-article-tile', featured|default(false) ? 'mino-article-tile--featured', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <div class="mino-article-tile__media">
+        {% if card.image %}
+            <img class="mino-article-tile__image" src="{{ card.image.src('medium_large')|esc_url }}" srcset="{{ card.image.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) {{ featured|default(false) ? '100vw' : '112px' }}, (max-width: 1080px) 50vw, 33vw" width="{{ card.image.width }}" height="{{ card.image.height }}" alt="{{ (card.image.alt ?: card.title)|e('html_attr') }}" loading="lazy" decoding="async">
+        {% endif %}
+    </div>
+    <p class="mino-article-tile__meta"><time datetime="{{ card.dateIso|e('html_attr') }}">{{ card.date|e }}</time> · {{ card.readingTime|e }}</p>
+    <h3 class="mino-article-tile__title"><a class="mino-article-tile__link" href="{{ card.url|esc_url }}"><span class="mino-underline">{{ card.title|e }}</span></a></h3>
+    {% if card.excerpt %}
+        <p class="mino-article-tile__excerpt">{{ card.excerpt|e }}</p>
+    {% endif %}
+</article>

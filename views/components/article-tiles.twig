@@ -1,0 +1,5 @@
+<div {{ cs('mino-article-tiles', class|default('')) }}>
+    {% for card in cards %}
+        {{ include('components/article-tile.twig', {card: card, featured: featuresFirst|default(false) and loop.first, data: {'mino-enter': 'card'}}, with_context: false) }}
+    {% endfor %}
+</div>

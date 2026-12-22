@@ -22,6 +22,7 @@ use App\Core\Feedback\ToastQueue;
 use App\Product\ProductRating;
 use App\Schema\DayOfWeek;
 use App\Search\SearchRequest;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Algolia\AlgoliaBrowserConfig;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\Analytics\Ga4Item;
@@ -319,15 +320,7 @@ final class ExtendTwig implements Bootable
 
     public function getLinkDirections(): string
     {
-        $api = $this->options->api();
-        $placeName = $api->googleMapsPlaceName();
-        $placeId = $api->googleMapsPlaceId();
-
-        return 'https://google.com/maps/dir/?' . http_build_query([
-            'api' => 1,
-            'destination' => $placeName !== '' ? $placeName : null,
-            'destination_place_id' => $placeId !== '' ? $placeId : null,
-        ]);
+        return ShopFacts::directionsUrl();
     }
 
     public function isArray(mixed $value): bool

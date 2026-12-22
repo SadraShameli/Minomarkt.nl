@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Homepage;
 
+use App\Pages\PageBlock;
+
 final readonly class StarRating
 {
     private const int STARS = 5;
@@ -18,11 +20,13 @@ final readonly class StarRating
     ) {
     }
 
-    public static function fromBlock(HomeBlock $counter): ?self
+    public static function fromBlock(PageBlock $counter): ?self
     {
-        foreach ($counter->rows('items', 'number', 'text') as $row) {
-            if (is_numeric($row['number']) && mb_stripos($row['text'], 'google') !== false) {
-                return new self((float) $row['number'], str_replace('.', ',', $row['number']) . ' ' . $row['text']);
+        foreach ($counter->rows('items') as $row) {
+            $number = $row->text('number');
+            $text = $row->text('text');
+            if (is_numeric($number) && mb_stripos($text, 'google') !== false) {
+                return new self((float) $number, str_replace('.', ',', $number) . ' ' . $text);
             }
         }
 

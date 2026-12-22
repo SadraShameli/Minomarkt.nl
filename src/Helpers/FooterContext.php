@@ -13,25 +13,21 @@ final class FooterContext
 {
     private const string MENU = 'footerOne';
 
-    private const string WHATSAPP_ICON = 'whatsapp';
-
-    private const string PHONE_PATTERN = '/^(\d{3})(\d{3})(\d{4})$/';
-
     /**
      * @return array{links: list<FooterLink>, pizzaUrl: string, status: OpeningStatus|null, phone: string, phoneUrl: string, whatsappUrl: string, partners: list<FooterPartner>}
      */
     public static function build(): array
     {
         $options = OptionsRepository::instance();
-        $restaurant = $options->restaurant();
+        $channels = ContactChannels::current();
 
         return [
             'links' => self::links(),
             'pizzaUrl' => MissingDish::Pizza->drawingUrl(),
             'status' => OpeningStatus::build(),
-            'phone' => preg_replace(self::PHONE_PATTERN, '$1 $2 $3', $restaurant->phone()) ?? $restaurant->phone(),
-            'phoneUrl' => 'tel:' . $restaurant->phone(),
-            'whatsappUrl' => self::whatsappUrl($options->raw()),
+            'phone' => $channels->phone,
+            'phoneUrl' => $channels->phoneUrl,
+            'whatsappUrl' => $channels->whatsappUrl,
             'partners' => self::partners($options->raw()),
         ];
     }
@@ -47,22 +43,6 @@ final class FooterContext
             FooterLink::fromMenuItem(...),
             array_filter($items, static fn (mixed $item): bool => $item instanceof MenuItem),
         ));
-    }
-
-    /**
-     * @param array<string, mixed> $options
-     */
-    private static function whatsappUrl(array $options): string
-    {
-        $rows = $options['socials']['socials'] ?? [];
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            $url = $row['social']['url'] ?? null;
-            if (($row['icon'] ?? null) === self::WHATSAPP_ICON && is_string($url)) {
-                return $url;
-            }
-        }
-
-        return '';
     }
 
     /**

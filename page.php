@@ -2,6 +2,7 @@
 
 use App\Core\StorefrontPage;
 use App\Legal\LegalContext;
+use App\Pages\PageView;
 use Timber\Timber;
 
 $context = Timber::context();
@@ -18,5 +19,11 @@ if (post_password_required($context['post']->ID)) {
 } elseif (StorefrontPage::Account->isPresent()) {
     Timber::render('woocommerce/myaccount/page.twig', $context);
 } else {
+    $page = get_post();
+    $view = PageView::current();
+    if ($view !== null && $page instanceof WP_Post) {
+        $context['page'] = $view->context($page);
+        array_unshift($templates, $view->template());
+    }
     Timber::render($templates, $context);
 }

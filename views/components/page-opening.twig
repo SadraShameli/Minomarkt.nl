@@ -1,0 +1,24 @@
+<section {{ cs('mino-panel', 'mino-panel--' ~ tone|default('sand'), 'mino-panel--tall', 'mino-opening', 'mino-opening--' ~ layout, class|default('')) }}>
+    <div class="mino-opening__content">
+        {% block before %}{% endblock %}
+        <h1 class="mino-opening__title" data-mino-enter="title">{{ opening.title|e }}</h1>
+        <div class="mino-opening__introduction">
+            {% block introduction %}
+                {% if opening.text %}
+                    <p class="mino-opening__text" data-mino-enter="rise">{{ opening.text|e }}</p>
+                {% endif %}
+            {% endblock %}
+            {% block actions %}
+                {{ include('components/page-actions.twig', {actions: opening.actions, class: 'mino-opening__actions', data: {'mino-enter': 'rise'}}, with_context: false) }}
+            {% endblock %}
+        </div>
+        {% block after %}{% endblock %}
+    </div>
+    {% if layout != 'plain' and opening.photo %}
+        <div class="mino-opening__photo">
+            <img class="mino-opening__image" src="{{ opening.photo.src('full')|esc_url }}" srcset="{{ opening.photo.srcset('full')|e('html_attr') }}" sizes="{{ sizes|default(layout == 'split' ? '(max-width: 800px) 100vw, 50vw' : '100vw') }}" width="{{ opening.photo.width }}" height="{{ opening.photo.height }}" alt="{{ (opening.photo.alt ?: opening.title)|e('html_attr') }}" fetchpriority="high">
+            {% block photo %}{% endblock %}
+        </div>
+    {% endif %}
+    {% block bottom %}{% endblock %}
+</section>

@@ -40,7 +40,10 @@ const config = {
     },
     overrides: [
         {
-            files: ['assets/styles/vendor/_gravityforms.scss'],
+            files: [
+                'assets/styles/shared/_form-card.scss',
+                'assets/styles/vendor/_gravityforms.scss',
+            ],
             rules: {
                 'selector-class-pattern': null,
             },

@@ -14,7 +14,7 @@
             <img class="mino-reviews__photo" data-mino-reveal src="{{ reviews.photo.src('medium_large')|esc_url }}" srcset="{{ reviews.photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 90vw, 40vw" width="{{ reviews.photo.width }}" height="{{ reviews.photo.height }}" alt="" loading="lazy" decoding="async">
             <ul class="mino-reviews__list">
                 {% for review in reviews.items %}
-                    <li class="mino-reviews__item" data-mino-reveal>
+                    <li class="mino-reviews__item" data-mino-reveal data-mino-drawing-area data-mino-drawing="{{ review.drawing.motion }}">
                         {{ fetch_svg(review.drawing.value) }}
                         <blockquote class="mino-reviews__quote">{{ review.quote }}</blockquote>
                         <cite class="mino-reviews__name">{{ review.name }}</cite>

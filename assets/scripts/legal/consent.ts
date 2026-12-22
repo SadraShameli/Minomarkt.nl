@@ -1,4 +1,4 @@
-import { fold } from './fold';
+import { fold } from '~/scripts/utils';
 
 const SELECTORS = {
     container: '.cmplz-manage-consent-container',

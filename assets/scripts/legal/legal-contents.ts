@@ -1,6 +1,5 @@
 import { ActiveMarker } from '~/scripts/components/active-marker';
-
-import { fold } from './fold';
+import { fold } from '~/scripts/utils';
 
 const SELECTORS = {
     contents: '[data-mino-legal-contents]',

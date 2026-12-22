@@ -1,0 +1,25 @@
+.mino-map-card {
+    background-color: var(--color-white);
+    border-radius: 36px;
+    color: var(--color-primary-950);
+    overflow: hidden;
+    position: relative;
+
+    &__canvas {
+        height: 100%;
+        width: 100%;
+    }
+
+    &__route {
+        background-color: var(--color-white);
+        border-radius: var(--radius-pill);
+        bottom: 24px;
+        box-shadow: 0 6px 20px
+            color-mix(in srgb, var(--color-primary-950) 22%, transparent);
+        font-size: 18px;
+        height: 48px;
+        left: 16px;
+        padding: 0 18px 0 20px;
+        position: absolute;
+    }
+}

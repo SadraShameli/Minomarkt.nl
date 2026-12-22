@@ -1,0 +1,60 @@
+.mino-photo-strip {
+    &__header {
+        @include screen-desktop {
+            align-items: end;
+            display: flex;
+            gap: 40px;
+            justify-content: space-between;
+        }
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin-top: 14px;
+        max-width: 34em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+    }
+
+    &__buttons {
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__track {
+        gap: 12px;
+        margin-top: 24px;
+
+        @include screen-desktop {
+            gap: 16px;
+            margin-top: 48px;
+        }
+    }
+
+    &__item {
+        flex: none;
+    }
+
+    &__image {
+        border-radius: 32px;
+        display: block;
+        height: 70vw;
+        max-width: none;
+        object-fit: cover;
+        width: 82vw;
+
+        @include screen-desktop {
+            border-radius: 44px;
+            height: min(560px, 64svh);
+            width: auto;
+        }
+    }
+}

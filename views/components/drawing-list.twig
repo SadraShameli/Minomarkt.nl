@@ -1,0 +1,14 @@
+<ul {{ cs('mino-drawing-list', class|default('')) }}>
+    {% for item in items %}
+        <li class="mino-drawing-list__item" data-mino-enter="row" data-mino-drawing-area>
+            {% if item.drawing %}
+                <div class="mino-drawing-list__drawing" data-mino-drawing="{{ item.drawing.motion }}">{{ fetch_svg(item.drawing.value) }}</div>
+            {% endif %}
+            <h3 class="mino-drawing-list__title">{{ item.title|e }}</h3>
+            <div class="mino-drawing-list__text">{{ item.text }}</div>
+            {% if item.action %}
+                {{ include('components/arrow-link.twig', {class: 'mino-drawing-list__link', url: item.action.link.url, label: item.action.link.title|e, target: item.action.link.target}, with_context: false) }}
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

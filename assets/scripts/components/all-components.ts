@@ -53,8 +53,16 @@ if (document.querySelector('[data-mino-legal]')) {
 if (!document.querySelector('[data-mino-home]')) {
     void import('~/scripts/footer').then(({ initFooter }) => initFooter());
 }
-if (document.querySelector('[data-mino-marked-list], [data-mino-enter]')) {
+if (
+    document.querySelector(
+        '[data-mino-marked-list], .mino-account, .mino-login',
+    )
+) {
     void import('~/scripts/account');
+}
+const page = document.querySelector<HTMLElement>('[data-mino-page]');
+if (page) {
+    void import('~/scripts/pages').then(({ initPage }) => initPage(page));
 }
 if (document.querySelector('[data-mino-home]')) {
     void import('~/scripts/home');

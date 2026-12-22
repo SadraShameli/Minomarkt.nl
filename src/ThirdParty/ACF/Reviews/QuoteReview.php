@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Reviews;
 
+use App\Helpers\HtmlText;
 use App\Helpers\ReviewAttribution;
 
 final readonly class QuoteReview
 {
+    private const string PICTOGRAPHS = '/[\p{Extended_Pictographic}\x{1F3FB}-\x{1F3FF}\x{200D}\x{FE0F}]+/u';
+
     private function __construct(
         public string $name,
         public int $image,
@@ -34,5 +37,10 @@ final readonly class QuoteReview
             role: is_string($role) ? ReviewAttribution::distinct($name, $role) : '',
             quote: $quote,
         );
+    }
+
+    public function plainQuote(): string
+    {
+        return HtmlText::plain(preg_replace(self::PICTOGRAPHS, ' ', $this->quote) ?? $this->quote);
     }
 }

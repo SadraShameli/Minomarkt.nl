@@ -166,10 +166,7 @@ async function initMap(el: HTMLElement): Promise<void> {
         styles: MAP_STYLES,
     };
 
-    if (
-        el.dataset.minoMapLayered === '1' &&
-        window.matchMedia(MOUSE_QUERY).matches
-    ) {
+    if (window.matchMedia(MOUSE_QUERY).matches) {
         mapOptions.gestureHandling = 'greedy';
         mapOptions.scrollwheel = false;
     }

@@ -7,6 +7,9 @@ namespace App\Homepage;
 use App\Helpers\ArticleContext;
 use App\Helpers\OpeningHoursTable;
 use App\Helpers\OpeningStatus;
+use App\Pages\Drawing;
+use App\Pages\PageBlock;
+use App\Pages\PageBlocks;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockCounter;
 use App\ThirdParty\ACF\Blocks\BlockLatestArticles;
@@ -33,7 +36,7 @@ final class HomeContext
      */
     public static function build(\WP_Post $page): ?array
     {
-        $blocks = HomeBlocks::of($page);
+        $blocks = PageBlocks::of($page);
         $hero = $blocks->first(BlockShopHero::$blockName);
         $selection = $blocks->first(BlockProductSelection::$blockName);
         $steps = $blocks->first(BlockSplitIcon::$blockName);
@@ -89,7 +92,7 @@ final class HomeContext
     /**
      * @return array<string, mixed>
      */
-    private static function catering(HomeBlock $block): array
+    private static function catering(PageBlock $block): array
     {
         return [
             'title' => $block->text('title'),
@@ -106,7 +109,7 @@ final class HomeContext
     /**
      * @return array{rating: StarRating|null, photo: Image, items: list<HomeReview>}
      */
-    private static function reviews(HomeBlocks $blocks, Dish $dish): array
+    private static function reviews(PageBlocks $blocks, Dish $dish): array
     {
         $counter = $blocks->first(BlockCounter::$blockName);
         $quotes = $blocks->first(QuoteReviews::BLOCK_NAME);
@@ -121,13 +124,14 @@ final class HomeContext
     /**
      * @return list<HomeStep>
      */
-    private static function steps(HomeBlock $block): array
+    private static function steps(PageBlock $block): array
     {
         $steps = [];
-        foreach ($block->rows('icons', 'title', 'content') as $index => $row) {
+        foreach ($block->rows('icons') as $index => $row) {
             $drawing = self::STEP_DRAWINGS[$index] ?? null;
             if ($drawing !== null) {
-                $steps[] = new HomeStep(preg_replace(self::STEP_NUMBER, '', $row['title']) ?? $row['title'], $row['content'], $drawing);
+                $title = $row->text('title');
+                $steps[] = new HomeStep(preg_replace(self::STEP_NUMBER, '', $title) ?? $title, $row->text('content'), $drawing);
             }
         }
 

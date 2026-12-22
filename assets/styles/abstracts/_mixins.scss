@@ -288,3 +288,13 @@
     line-height: 0.88;
     text-wrap: balance;
 }
+
+@mixin panel-title {
+    @include storefront-title;
+
+    font-size: clamp(38px, 10.6vw, 56px);
+
+    @include screen-desktop {
+        font-size: clamp(40px, 5vw, 72px);
+    }
+}

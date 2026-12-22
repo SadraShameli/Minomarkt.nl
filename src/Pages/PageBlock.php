@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Pages;
+
+/**
+ * @phpstan-type ParsedBlock array{blockName: string|null, attrs: array<string, mixed>, innerBlocks: array<array<string, mixed>>, innerHTML: string, innerContent: array<string|null>}
+ */
+final readonly class PageBlock extends FieldReader
+{
+    private const string PREFIX = 'acf/block-';
+
+    private const string ANCHOR_FIELD = 'layout_anchor';
+
+    public string $name;
+
+    /**
+     * @param ParsedBlock $source
+     */
+    public function __construct(private array $source)
+    {
+        $name = (string) $source['blockName'];
+        $data = $source['attrs']['data'] ?? [];
+        $this->name = str_starts_with($name, self::PREFIX) ? substr($name, strlen(self::PREFIX)) : $name;
+        parent::__construct(is_array($data) ? $data : []);
+    }
+
+    public function isEmpty(): bool
+    {
+        return $this->name === '' && trim($this->source['innerHTML']) === '';
+    }
+
+    public function anchor(): string
+    {
+        return $this->text(self::ANCHOR_FIELD);
+    }
+
+    public function render(): string
+    {
+        return do_shortcode(render_block($this->source));
+    }
+}

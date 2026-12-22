@@ -9,9 +9,11 @@
     <main class="content-wrapper" id="content" role="main"> {% block content %}{% endblock %}
     </main>
 
-    {% if showsHeaderBar %}
-        {{ include('components/order-bar.twig', {choices: order_bar_choices()}, with_context: false) }}
-    {% endif %}
+    {% block order_bar %}
+        {% if showsHeaderBar %}
+            {{ include('components/order-bar.twig', {choices: order_bar_choices()}, with_context: false) }}
+        {% endif %}
+    {% endblock %}
 
     {% if home %}
         <div class="mino-layer mino-layer--last" data-mino-layer>{{ include('footer.twig', {layered: true}) }}</div>

@@ -51,17 +51,17 @@
     [data-mino-reveal]:not(
         .is-revealed,
         .mino-reviews__stars,
-        .mino-visit__hours,
-        .mino-steps__articles,
-        .mino-steps__articles-header
+        .mino-hours,
+        .mino-article-row__track,
+        .mino-article-row__header
     ) {
         opacity: 0;
     }
 
-    .mino-visit__hours:not(.is-revealed) tr,
+    .mino-hours:not(.is-revealed) tr,
     .mino-reviews__stars:not(.is-revealed) .mino-reviews__star,
-    .mino-steps__articles:not(.is-revealed) .mino-steps__article-link,
-    .mino-steps__articles-header:not(.is-revealed) > * {
+    .mino-article-row__track:not(.is-revealed) .mino-article-row__link,
+    .mino-article-row__header:not(.is-revealed) > * {
         opacity: 0;
     }
 
@@ -90,7 +90,7 @@
             @include entrance(drop, 0.7s, 0.7s);
         }
 
-        .mino-visit__route {
+        .mino-map-card__route {
             @include entrance(pop, 0.7s, 0.6s);
         }
 
@@ -114,16 +114,16 @@
             @include entrance(twirl, 0.8s, var(--reveal-delay, 0.15s));
         }
 
-        .mino-steps__step {
+        .mino-step-buttons__button {
             @include entrance(pop, 0.7s, 0.35s);
 
-            & + .mino-steps__step {
+            & + .mino-step-buttons__button {
                 @include entrance(pop, 0.7s, 0.45s);
             }
         }
     }
 
-    .mino-visit__hours.is-revealed {
+    .mino-hours.is-revealed {
         @for $row from 1 through 7 {
             tbody tr:nth-child(#{$row}) {
                 @include entrance(deal, 0.7s, $row * 0.12s);
@@ -134,7 +134,7 @@
             @include entrance(deal, 0.7s);
         }
 
-        .mino-visit__day--today > * {
+        .mino-hours__day--today > * {
             @include entrance(today, 0.9s, 0.8s);
         }
     }
@@ -147,14 +147,14 @@
         }
     }
 
-    .mino-steps__articles.is-revealed {
+    .mino-article-row__track.is-revealed {
         @for $article from 1 through 6 {
-            .mino-steps__article:nth-child(#{$article}) {
-                .mino-steps__article-media {
+            .mino-article-row__item:nth-child(#{$article}) {
+                .mino-article-row__media {
                     @include entrance(unroll, 1s, ($article - 1) * 0.12s);
                 }
 
-                .mino-steps__article-title {
+                .mino-article-row__name {
                     @include entrance(
                         rise,
                         0.7s,

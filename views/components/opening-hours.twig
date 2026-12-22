@@ -1,0 +1,18 @@
+<table {{ cs('mino-hours', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <thead>
+        <tr>
+            <th scope="col">{{ __('Dag', 'minomarkt') }}</th>
+            <th scope="col">{{ __('Eten afhalen', 'minomarkt') }}</th>
+            <th scope="col">{{ __('Winkel en pakketservice', 'minomarkt') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in hours %}
+            <tr {{ cs('mino-hours__day', row.isToday ? 'mino-hours__day--today') }} data-mino-opening-days="{{ row.dayNumbers }}">
+                <th scope="row">{{ row.label }}</th>
+                <td>{{ row.pickup }}</td>
+                <td>{{ row.shop }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

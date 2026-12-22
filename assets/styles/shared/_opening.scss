@@ -1,0 +1,155 @@
+.mino-opening {
+    --opening-foot: 0px;
+
+    display: flex;
+    flex-direction: column;
+
+    &:first-child {
+        @include screen-low {
+            padding-top: 112px;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(42px, 12vw, 64px);
+        overflow-wrap: break-word;
+
+        @include screen-desktop {
+            font-size: clamp(52px, min(8vw, 13svh), 120px);
+        }
+    }
+
+    &__introduction {
+        margin-top: 14px;
+
+        @include screen-desktop {
+            margin-top: 24px;
+        }
+    }
+
+    &__text {
+        max-width: 34em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__actions {
+        margin-top: 18px;
+
+        @include screen-desktop {
+            margin-top: 24px;
+        }
+    }
+
+    &__photo {
+        position: relative;
+    }
+
+    &__image {
+        height: 100%;
+        inset: 0;
+        object-fit: cover;
+        object-position: var(--opening-focus, 50% 50%);
+        position: absolute;
+        width: 100%;
+    }
+
+    &--wide {
+        padding-bottom: 0;
+
+        .mino-opening__introduction {
+            @include screen-desktop {
+                align-items: center;
+                display: flex;
+                gap: 24px 64px;
+                justify-content: space-between;
+            }
+        }
+
+        .mino-opening__actions {
+            @include screen-desktop {
+                flex: none;
+                margin-top: 0;
+            }
+        }
+
+        .mino-opening__photo {
+            flex: 1 0 clamp(180px, 26svh, 250px);
+            margin: 52px calc(-1 * var(--storefront-gutter)) 0;
+
+            @include screen-desktop {
+                flex-basis: 240px;
+                margin-top: 56px;
+            }
+
+            @include screen-low {
+                flex-basis: 200px;
+            }
+        }
+
+        .mino-opening__image {
+            border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+        }
+    }
+
+    &--split {
+        @include screen-desktop {
+            --opening-foot: 72px;
+
+            justify-content: center;
+            padding-bottom: calc(var(--opening-foot) + 40px);
+        }
+
+        .mino-opening__content {
+            @include screen-desktop {
+                width: calc(50vw - var(--storefront-gutter) - 36px);
+            }
+        }
+
+        .mino-opening__photo {
+            flex: 1 0 clamp(230px, 43svh, 420px);
+            margin: 28px calc(-1 * var(--storefront-gutter)) 0;
+
+            @include screen-desktop {
+                bottom: var(--opening-foot);
+                left: calc(50vw + 36px);
+                margin: 0;
+                position: absolute;
+                right: 0;
+                top: 0;
+            }
+        }
+
+        .mino-opening__image {
+            border-radius: 0 0 32px 32px;
+
+            @include screen-desktop {
+                border-radius: 0 0 0 44px;
+            }
+        }
+    }
+
+    &--photo-first {
+        @include screen-phone {
+            .mino-opening__content {
+                order: 1;
+            }
+
+            .mino-opening__photo {
+                margin-bottom: 28px;
+                margin-top: 0;
+            }
+        }
+
+        &:first-child {
+            @include screen-phone {
+                padding-top: 0;
+            }
+        }
+    }
+}

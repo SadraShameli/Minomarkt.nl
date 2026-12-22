@@ -1,0 +1,10 @@
+.mino-page-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+
+    @include screen-desktop {
+        gap: 12px 28px;
+    }
+}

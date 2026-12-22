@@ -1,0 +1,20 @@
+<div {{ cs('mino-article-row', class|default('')) }} data-mino-row>
+    <div class="mino-article-row__header"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+        <h2 class="mino-article-row__title">{{ include('components/words.twig', {text: title|e}, with_context: false) }}</h2>
+        {{ include('components/step-buttons.twig', {class: 'mino-article-row__buttons', previous: __('Vorige artikelen', 'minomarkt'), next: __('Volgende artikelen', 'minomarkt')}, with_context: false) }}
+    </div>
+    <ul class="mino-article-row__track mino-moving-row" data-mino-row-track{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+        {% for card in cards %}
+            <li class="mino-article-row__item">
+                <a class="mino-article-row__link" href="{{ card.url|esc_url }}">
+                    <span class="mino-article-row__media">
+                        {% if card.image %}
+                            <img class="mino-article-row__image" src="{{ card.image.src('medium_large')|esc_url }}" srcset="{{ card.image.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) 68vw, 260px" width="{{ card.image.width }}" height="{{ card.image.height }}" alt="" loading="lazy" decoding="async" draggable="false">
+                        {% endif %}
+                    </span>
+                    <span class="mino-article-row__name"><span class="mino-underline">{{ card.title|e }}</span></span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

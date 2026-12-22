@@ -3,6 +3,7 @@ export { ajax, MinoApiError, rest } from './api';
 export { MinoCache } from './cache';
 export { applyCartResponse, emitCartErrorToast } from './cart-ui';
 export { emit, FACETS_LOADED_EVENT, type MinoEventMap, on } from './events';
+export { fold } from './fold';
 export {
     Ga4Event,
     pushEcommerce,

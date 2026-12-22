@@ -1,0 +1,61 @@
+.mino-status {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: 700;
+    gap: 0 8px;
+    line-height: 1.25;
+    padding-left: 26px;
+    position: relative;
+
+    &::before {
+        border: 3px solid currentcolor;
+        border-radius: 50%;
+        content: '';
+        height: 14px;
+        left: 0;
+        position: absolute;
+        top: calc(0.625em - 7px);
+        width: 14px;
+    }
+
+    &:has([data-mino-open])::before {
+        background-color: currentcolor;
+    }
+
+    &__label::after {
+        content: ':';
+    }
+
+    &--pill {
+        align-items: center;
+        background-color: var(--color-white);
+        border-radius: var(--radius-pill);
+        box-shadow: 0 8px 28px
+            color-mix(in srgb, var(--color-primary-950) 24%, transparent);
+        flex-wrap: nowrap;
+        font-size: clamp(12px, 3.75vw, 16px);
+        height: 52px;
+        left: var(--storefront-gutter);
+        padding: 0 16px 0 38px;
+        position: absolute;
+        top: -26px;
+        white-space: nowrap;
+
+        @include screen-desktop {
+            font-size: 20px;
+            height: 60px;
+            padding: 0 28px 0 50px;
+            top: -30px;
+        }
+
+        &::before {
+            left: 16px;
+            top: calc(50% - 7px);
+
+            @include screen-desktop {
+                left: 24px;
+            }
+        }
+    }
+}

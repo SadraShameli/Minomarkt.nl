@@ -1,0 +1,16 @@
+.mino-held {
+    @include motion {
+        &::after {
+            content: '';
+            display: block;
+            height: var(--held-length, 0);
+        }
+    }
+
+    &__view {
+        @include motion {
+            position: sticky;
+            top: var(--held-top, auto);
+        }
+    }
+}
