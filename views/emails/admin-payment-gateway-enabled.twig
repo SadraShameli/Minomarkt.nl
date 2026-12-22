@@ -1,10 +1,11 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    <p>{{ __('Hoi %s,', 'minomarkt')|format(username) }}</p>
-    <p>{{ __('De betaalmethode "%1$s" is zojuist ingeschakeld op deze site: %2$s', 'minomarkt')|format(gateway_title, brand_url) }}</p>
-    <p>{{ __('Heb jij deze betaalmethode niet ingeschakeld? Log dan in en overweeg om hem hier uit te schakelen:', 'minomarkt') }}</p>
-    <p><a href="{{ gateway_settings_url }}">{{ gateway_settings_url }}</a></p>
-    <p>{{ __('Deze e-mail is verstuurd naar %s', 'minomarkt')|format(admin_email) }}</p>
-    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
-    {% endblock %}
-{% endembed %}
+{% extends 'emails/layout.twig' %}
+{% set preheader = __('De betaalmethode "%1$s" is zojuist ingeschakeld op deze site: %2$s', 'minomarkt')|format(gateway_title, brand_url) %}
+{% block content %}
+    {{ include('emails/parts/text.twig', {text: __('Hoi %s,', 'minomarkt')|format(username)}) }}
+    {% set site_link = include('emails/parts/link.twig', {url: brand_url, label: brand_url|replace({'https://': ''})|trim('/')}) %}
+    {{ include('emails/parts/text.twig', {html: __('De betaalmethode "%1$s" is zojuist ingeschakeld op deze site: %2$s', 'minomarkt')|format(gateway_title|e, site_link)}) }}
+    {{ include('emails/parts/text.twig', {text: __('Heb jij deze betaalmethode niet ingeschakeld? Log dan in en overweeg om hem hier uit te schakelen:', 'minomarkt')}) }}
+    {{ include('emails/parts/button.twig', {url: gateway_settings_url, label: __('Betaalmethode bekijken', 'minomarkt')}) }}
+    {{ include('emails/parts/text.twig', {text: __('Deze e-mail is verstuurd naar %s', 'minomarkt')|format(admin_email)}) }}
+    {{ include('emails/parts/additional.twig') }}
+{% endblock %}

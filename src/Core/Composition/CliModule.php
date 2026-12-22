@@ -26,6 +26,7 @@ use App\Cli\GoogleMenuSyncCommand;
 use App\Cli\LoyaltyAdjustCommand;
 use App\Cli\LoyaltyExpireCommand;
 use App\Cli\LoyaltyStatsCommand;
+use App\Cli\MailTestCommand;
 use App\Cli\OrdersListCommand;
 use App\Cli\NewsletterSignupsCommand;
 use App\Cli\OptionStockReconcileCommand;
@@ -100,6 +101,7 @@ final class CliModule extends Module
             ->register(new LoyaltyAdjustCommand($runtime->actions, $services->executor, $services->customers, $services->adjuster))
             ->register(new PickupRescheduleCommand($runtime->actions, $services->executor))
             ->register(new LoyaltyStatsCommand($runtime->printer))
+            ->register(new MailTestCommand())
             ->register(new PreordersCommand($runtime->printer, $services->preorders))
             ->register(new AdminRolesCommand($runtime->printer, $services->notifications->administrators))
             ->register(new AdminAuditCommand($runtime->printer, $services->auditLog))

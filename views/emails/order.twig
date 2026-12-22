@@ -1,0 +1,12 @@
+{% extends 'emails/layout.twig' %}
+{% set preheader = preheader|default(intro) %}
+{% block content %}
+    {% block greeting %}{{ include('emails/parts/greeting.twig', {name: first_name}) }}{% endblock %}
+    {{ include('emails/parts/text.twig', {text: intro}) }}
+    {% block action %}{% endblock %}
+    {{ include('emails/parts/rich.twig', {html: order_details}) }}
+    {{ include('emails/parts/rich.twig', {html: order_meta|default('')}) }}
+    {{ include('emails/parts/rich.twig', {html: customer_details|default('')}) }}
+    {{ include('emails/parts/additional.twig') }}
+    {% block closing %}{% endblock %}
+{% endblock %}

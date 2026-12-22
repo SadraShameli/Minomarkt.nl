@@ -1,5 +1,6 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    {{ body|raw }}
-    {% endblock %}
-{% endembed %}
+{% extends 'emails/layout.twig' %}
+{% block content %}
+    {% for block in blocks %}
+        {{ include(block.part.template, block.context) }}
+    {% endfor %}
+{% endblock %}

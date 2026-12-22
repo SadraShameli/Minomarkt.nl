@@ -94,7 +94,7 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
             if ($products !== []) {
                 echo esc_html__('Wil je laten weten wat je ervan vond?', 'minomarkt') . "\n\n";
                 foreach ($products as $product) {
-                    echo sprintf(esc_html__('%s beoordelen', 'minomarkt'), esc_html($product['name'])) . ': ' . esc_url($product['url']) . "\n";
+                    echo sprintf(esc_html__('%s beoordelen', 'minomarkt'), esc_html($product->name)) . ': ' . esc_url($product->url) . "\n";
                 }
                 echo "\n";
             }
@@ -112,7 +112,7 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
     }
 
     /**
-     * @return list<array{name: string, url: string}>
+     * @return list<ReviewProductLink>
      */
     private static function productLinks(\WC_Order $order): array
     {
@@ -124,10 +124,11 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
                 continue;
             }
 
-            $links[] = [
-                'name' => html_entity_decode((string) $product->get_name(), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                'url'  => add_query_arg(self::UTM_ARGS, $permalink) . self::REVIEWS_ANCHOR,
-            ];
+            $links[] = new ReviewProductLink(
+                html_entity_decode((string) $product->get_name(), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                add_query_arg(self::UTM_ARGS, $permalink) . self::REVIEWS_ANCHOR,
+                MailPhoto::forProduct($product),
+            );
         }
 
         return $links;

@@ -1,0 +1,13 @@
+{% extends 'emails/order.twig' %}
+{% set intro = __('Here’s a reminder of what you’ve bought:', 'woocommerce') %}
+{% block closing %}
+    {% set store_lines = [pos_store_email, pos_store_phone_number, pos_store_address]|filter(line => line) %}
+    {% if store_lines %}
+        {% if pos_store_name %}{{ include('emails/parts/subheading.twig', {text: pos_store_name}) }}{% endif %}
+        {{ include('emails/parts/text.twig', {html: store_lines|join('\n')|e|nl2br}) }}
+    {% endif %}
+    {% if pos_refund_returns_policy %}
+        {{ include('emails/parts/subheading.twig', {text: __('Refund & Returns Policy', 'woocommerce')}) }}
+        {{ include('emails/parts/rich.twig', {html: function('wp_kses_post', function('wpautop', pos_refund_returns_policy))}) }}
+    {% endif %}
+{% endblock %}

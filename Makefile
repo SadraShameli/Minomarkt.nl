@@ -1,7 +1,9 @@
-.PHONY: install up down restart flush clean migrate-urls lint dev-setup dev-urls dev-ports-reset
+.PHONY: install up down restart flush clean migrate-urls lint dev-setup dev-urls dev-ports-reset mails mails-list
 
 DOCKER_COMPOSE = ./docker/development/compose.sh
 DEV_BUILD_FLAGS ?= --build
+to ?= $(shell git config user.email)
+only ?=
 
 install: up
 	composer install
@@ -36,6 +38,12 @@ clean:
 migrate-urls:
 	$(DOCKER_COMPOSE) exec -T wordpress wp eval-file /var/www/html/wp-content/themes/minomarkt/docker/development/migrate-urls.php
 	$(MAKE) flush
+
+mails:
+	./deployment/send-test-mails.sh "$(to)" "$(only)"
+
+mails-list:
+	$(DOCKER_COMPOSE) exec -T wordpress wp mino mail test --to="$(to)" --list
 
 lint:
 	bun run sort

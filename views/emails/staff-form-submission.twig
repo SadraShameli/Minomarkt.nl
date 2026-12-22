@@ -1,16 +1,13 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    <p>{{ __('Formulier:', 'minomarkt') }} <strong>{{ form_title }}</strong></p>
-    <p>{{ __('Ingestuurd:', 'minomarkt') }} {{ submitted_at }}</p>
-    {% if source_url %}<p>{{ __('Pagina:', 'minomarkt') }} <a href="{{ source_url }}">{{ source_url }}</a></p>{% endif %}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 16px 0;">
+{% extends 'emails/layout.twig' %}
+{% set preheader = form_title ~ ' · ' ~ submitted_at %}
+{% block content %}
+    {{ include('emails/parts/text.twig', {html: __('Formulier:', 'minomarkt') ~ ' <strong>' ~ form_title|e ~ '</strong>'}) }}
+    {{ include('emails/parts/text.twig', {text: __('Ingestuurd:', 'minomarkt') ~ ' ' ~ submitted_at}) }}
+    {% if source_url %}{{ include('emails/parts/text.twig', {html: __('Pagina:', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: source_url, label: source_label})}) }}{% endif %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
         {% for field in fields %}
-        <tr>
-            <td style="padding: 8px 0; border-top: 1px solid #f5ebdf; font-weight: 600; vertical-align: top; width: 40%;">{{ field.label }}</td>
-            <td style="padding: 8px 0; border-top: 1px solid #f5ebdf; white-space: pre-line;">{{ field.displayValue }}</td>
-        </tr>
+            {{ include('emails/parts/row.twig', {label: field.label, value: field.displayValue}) }}
         {% endfor %}
     </table>
-    <p><a href="{{ entry_url }}">{{ __('Bekijk inzending in wp-admin', 'minomarkt') }}</a></p>
-    {% endblock %}
-{% endembed %}
+    {{ include('emails/parts/button.twig', {url: entry_url, label: __('Bekijk inzending in wp-admin', 'minomarkt')}) }}
+{% endblock %}

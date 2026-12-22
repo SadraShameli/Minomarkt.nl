@@ -1,0 +1,9 @@
+{% extends 'emails/layout.twig' %}
+{% set preheader = __('We’d love to know what you thought of the products you ordered. Your review helps other shoppers make better decisions and helps us improve.', 'woocommerce') %}
+{% block content %}
+    {{ include('emails/parts/greeting.twig', {name: first_name}) }}
+    {{ include('emails/parts/text.twig', {text: preheader}) }}
+    {% if review_order_url %}{{ include('emails/parts/button.twig', {url: review_order_url, label: __('Leave a review', 'woocommerce')}) }}{% endif %}
+    {{ include('emails/parts/text.twig', {text: __('Order #%1$s (%2$s)', 'woocommerce')|format(order_number, order_date), size: 17}) }}
+    {{ include('emails/parts/additional.twig') }}
+{% endblock %}

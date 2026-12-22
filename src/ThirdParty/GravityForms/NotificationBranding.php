@@ -6,7 +6,6 @@ namespace App\ThirdParty\GravityForms;
 
 use App\Core\Bootable;
 use App\ThirdParty\Notifications\Emails\EmailBrand;
-use Timber\Timber;
 
 final class NotificationBranding implements Bootable
 {
@@ -16,14 +15,14 @@ final class NotificationBranding implements Bootable
             return;
         }
 
-        add_filter('gform_notification', [$this, 'wrap'], 10, 1);
+        add_filter('gform_notification', [$this, 'fillSender']);
     }
 
     /**
      * @param array<string, mixed> $notification
      * @return array<string, mixed>
      */
-    public function wrap(array $notification): array
+    public function fillSender(array $notification): array
     {
         $brand = EmailBrand::context();
 
@@ -34,17 +33,6 @@ final class NotificationBranding implements Bootable
         if (trim((string) ($notification['from'] ?? '')) === '' && $brand['brand_email'] !== '') {
             $notification['from'] = $brand['brand_email'];
         }
-
-        $message = trim((string) ($notification['message'] ?? ''));
-        if ($message === '') {
-            return $notification;
-        }
-
-        $notification['message'] = (string) Timber::compile('emails/body.twig', array_merge($brand, [
-            'body' => wpautop($message),
-        ]));
-        $notification['message_format'] = 'html';
-        $notification['disableAutoformat'] = '1';
 
         return $notification;
     }

@@ -1,0 +1,8 @@
+{% extends 'emails/stock-notification.twig' %}
+{% block action %}
+    {{ include('emails/parts/button.twig', {url: verification_link, label: verification_button_text}) }}
+    {{ include('emails/parts/text.twig', {text: __('This link will remain active for %s.', 'woocommerce')|format(verification_expiration_threshold), size: 17}) }}
+{% endblock %}
+{% block reason %}
+    {{ include('emails/parts/text.twig', {text: __('You have received this message because your e-mail address was used to sign up for stock notifications on our store. Wasn\'t you? Please get in touch with us if you keep receiving these messages.', 'woocommerce'), size: 17}) }}
+{% endblock %}

@@ -1,11 +1,9 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    <p>{{ __('Hi %s,', 'minomarkt')|format(user_display_name) }}</p>
-    <p>{{ __('Zodra je bevestigt dat %s jouw e-mailadres is, koppelen we eerdere bestellingen aan je account.', 'minomarkt')|format('<strong>' ~ user_email ~ '</strong>') }}</p>
-    <p>
-        <a href="{{ verify_url }}" style="display: inline-block; background-color: #c3764e; color: #ffffff; padding: 14px 22px; border-radius: 999px; text-decoration: none; font-weight: 600;">{{ __('E-mailadres bevestigen', 'minomarkt') }}</a>
-    </p>
-    <p>{{ __('Heb je dit niet aangevraagd? Dan hoef je niets te doen — je kunt deze e-mail negeren.', 'minomarkt') }}</p>
-    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
-    {% endblock %}
-{% endembed %}
+{% extends 'emails/layout.twig' %}
+{% set preheader = __('Zodra je bevestigt dat %s jouw e-mailadres is, koppelen we eerdere bestellingen aan je account.', 'minomarkt')|format(user_email) %}
+{% block content %}
+    {{ include('emails/parts/greeting.twig', {name: user_display_name}) }}
+    {{ include('emails/parts/text.twig', {html: __('Zodra je bevestigt dat %s jouw e-mailadres is, koppelen we eerdere bestellingen aan je account.', 'minomarkt')|format('<strong>' ~ user_email|e ~ '</strong>')}) }}
+    {{ include('emails/parts/button.twig', {url: verify_url, label: __('E-mailadres bevestigen', 'minomarkt')}) }}
+    {{ include('emails/parts/text.twig', {text: __('Heb je dit niet aangevraagd? Dan hoef je niets te doen — je kunt deze e-mail negeren.', 'minomarkt')}) }}
+    {{ include('emails/parts/additional.twig') }}
+{% endblock %}

@@ -1,26 +1,27 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    <p>{{ __('Hi %s,', 'minomarkt')|format(first_name|e) }}</p>
-    <p>{{ __('Bedankt dat je bij ons hebt besteld. We zijn benieuwd hoe het je heeft gesmaakt.', 'minomarkt') }}</p>
-
+{% extends 'emails/layout.twig' %}
+{% set preheader = __('Bedankt dat je bij ons hebt besteld. We zijn benieuwd hoe het je heeft gesmaakt.', 'minomarkt') %}
+{% block content %}
+    {{ include('emails/parts/greeting.twig', {name: first_name}) }}
+    {{ include('emails/parts/text.twig', {text: preheader}) }}
     {% if products %}
-        <p>{{ __('Wil je laten weten wat je ervan vond?', 'minomarkt') }}</p>
-        <ul>
+        {{ include('emails/parts/text.twig', {text: __('Wil je laten weten wat je ervan vond?', 'minomarkt')}) }}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
             {% for product in products %}
-                <li><a href="{{ product.url|esc_url }}">{{ __('%s beoordelen', 'minomarkt')|format(product.name|e) }}</a></li>
+                <tr>
+                    {% if product.photoUrl %}
+                        <td class="mail-line mail-thumb" valign="middle" width="68" style="padding:12px 14px 12px 0;border-top:1px solid {{ color_primary200 }};">{{ include('emails/parts/photo.twig', {photo_url: product.photoUrl}) }}</td>
+                    {% endif %}
+                    <td class="mail-line" valign="middle"{% if not product.photoUrl %} colspan="2"{% endif %} style="padding:12px 0;border-top:1px solid {{ color_primary200 }};font-family:{{ font_stack }};font-size:18px;line-height:1.3;">{{ include('emails/parts/link.twig', {url: product.url, label: __('%s beoordelen', 'minomarkt')|format(product.name)}) }}</td>
+                </tr>
             {% endfor %}
-        </ul>
+        </table>
     {% endif %}
-
     {% if google_review_url %}
-        <p>{{ __('Wil je je ervaring ook op Google delen? Dat helpt anderen ons te vinden.', 'minomarkt') }}</p>
-        <p><a href="{{ google_review_url|esc_url }}">{{ __('Schrijf een Google-review', 'minomarkt') }}</a></p>
+        {{ include('emails/parts/text.twig', {text: __('Wil je je ervaring ook op Google delen? Dat helpt anderen ons te vinden.', 'minomarkt')}) }}
+        {{ include('emails/parts/button.twig', {url: google_review_url, label: __('Schrijf een Google-review', 'minomarkt')}) }}
     {% endif %}
-
     {{ include('emails/reorder-link.twig') }}
-
-    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
-
-    <p>{{ __('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Geen beoordelingsverzoeken meer?', 'minomarkt') }} <a href="{{ unsubscribe_url|esc_url }}">{{ __('Afmelden', 'minomarkt') }}</a></p>
-    {% endblock %}
-{% endembed %}
+    {{ include('emails/parts/additional.twig') }}
+    <div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div>
+    {{ include('emails/parts/text.twig', {html: __('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Geen beoordelingsverzoeken meer?', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: unsubscribe_url, label: __('Afmelden', 'minomarkt')})}) }}
+{% endblock %}

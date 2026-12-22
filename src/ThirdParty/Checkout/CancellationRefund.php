@@ -7,6 +7,7 @@ namespace App\ThirdParty\Checkout;
 use App\Core\Bootable;
 use App\Order\OrderHook;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
+use App\ThirdParty\Notifications\Emails\Reading\MailRow;
 
 final class CancellationRefund implements Bootable
 {
@@ -107,11 +108,13 @@ final class CancellationRefund implements Bootable
             __('Terugbetaling mislukt', 'minomarkt'),
             [
                 sprintf(__('De automatische terugbetaling van geannuleerde bestelling #%s is mislukt.', 'minomarkt'), $number),
-                sprintf(__('Bedrag: %s', 'minomarkt'), $amount),
-                sprintf(__('Fout: %s', 'minomarkt'), $error),
             ],
             $editUrl,
             __('Bestelling bekijken en handmatig terugbetalen', 'minomarkt'),
+            [
+                new MailRow(__('Bedrag:', 'minomarkt'), $amount),
+                new MailRow(__('Fout:', 'minomarkt'), $error),
+            ],
         );
 
         if (!$sent) {

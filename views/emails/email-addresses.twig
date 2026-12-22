@@ -1,0 +1,7 @@
+<div data-mino-mail-part>
+{% for address in addresses %}
+    {{ include('emails/parts/subheading.twig', {text: address.heading}) }}
+    <p class="mail-text mail-static" style="margin:0 0 18px;font-family:{{ font_stack }};font-size:18px;line-height:1.5;color:{{ color_primary950 }};">{{ address.addressHtml }}{% if address.phone %}<br>{% if address.phoneUrl %}<a href="{{ address.phoneUrl|e }}" style="color:{{ color_primary950 }};font-weight:400;text-decoration:none;">{{ address.phone|e }}</a>{% else %}{{ address.phone|e }}{% endif %}{% endif %}{% if address.email %}<br>{{ address.email|e }}{% endif %}</p>
+    {{ include('emails/parts/rich.twig', {html: address.extraHtml|trim}) }}
+{% endfor %}
+</div>

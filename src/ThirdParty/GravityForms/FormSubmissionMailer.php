@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\GravityForms;
 
 use App\ThirdParty\Notifications\Emails\EmailBrand;
+use App\ThirdParty\Notifications\Emails\Reading\MailLink;
 use Timber\Timber;
 
 final readonly class FormSubmissionMailer
@@ -18,6 +19,7 @@ final readonly class FormSubmissionMailer
             'form_title' => $submission->formTitle,
             'submitted_at' => (string) wp_date('j F Y · H:i', $submission->submittedAt->getTimestamp()),
             'source_url' => esc_url($submission->sourceUrl),
+            'source_label' => MailLink::label($submission->sourceUrl),
             'fields' => $submission->fields,
             'entry_url' => esc_url($submission->entryAdminUrl()),
         ]));

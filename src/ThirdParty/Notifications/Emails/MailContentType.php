@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails;
 
+use App\ThirdParty\Notifications\Emails\Reading\HtmlMailReader;
+use App\ThirdParty\Notifications\Emails\Reading\MailReader;
+use App\ThirdParty\Notifications\Emails\Reading\PlainMailReader;
+
 enum MailContentType: string
 {
     case Html = 'text/html';
     case Plain = 'text/plain';
     case Multipart = 'multipart';
     case Other = 'other';
-
-    private const string BRACKETED_URL = '/<(https?:\/\/[^\s>]+)>/i';
-
-    private const string DOCUMENT_BODY = '/<body\b[^>]*>(.*)<\/body>/is';
 
     public static function fromHeaderValue(string $value): self
     {
@@ -27,11 +27,11 @@ enum MailContentType: string
         };
     }
 
-    public function bodyHtml(string $message): ?string
+    public function reader(): ?MailReader
     {
         return match ($this) {
-            self::Html => preg_match(self::DOCUMENT_BODY, $message, $matches) === 1 ? $matches[1] : $message,
-            self::Plain => wpautop(make_clickable(esc_html((string) preg_replace(self::BRACKETED_URL, '$1', $message)))),
+            self::Html => new HtmlMailReader(),
+            self::Plain => new PlainMailReader(),
             self::Multipart, self::Other => null,
         };
     }

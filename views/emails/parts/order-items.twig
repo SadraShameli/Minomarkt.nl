@@ -1,0 +1,13 @@
+{% set head = 'padding:0 0 10px;font-family:' ~ font_stack ~ ';font-size:16px;font-weight:400;color:' ~ color_primary900 ~ ';' %}
+<table class="mail-text" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:{{ font_stack }};font-size:18px;line-height:1.25;font-weight:700;color:{{ color_primary950 }};">
+    <thead>
+        <tr>
+            <th class="mail-muted" scope="col" colspan="2" align="left" style="{{ head }}text-align:left;">{{ __('Product', 'woocommerce') }}</th>
+            <th class="mail-muted mail-count" scope="col" align="right" width="62" style="{{ head }}text-align:right;">{{ __('Quantity', 'woocommerce') }}</th>
+            <th class="mail-muted mail-price" scope="col" align="right" width="84" style="{{ head }}text-align:right;">{{ __('Price', 'woocommerce') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{ items_html }}
+    </tbody>
+</table>
