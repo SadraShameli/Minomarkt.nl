@@ -1,5 +1,5 @@
 import './bundle';
-import './google-map';
+import './map-start';
 import './wishlist';
 
 if (document.querySelector('[data-mino-menu-book-tv]')) {

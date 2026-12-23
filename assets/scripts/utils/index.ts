@@ -1,4 +1,3 @@
-export { AlgoliaInsights } from './algolia-insights';
 export { ajax, MinoApiError, rest } from './api';
 export { isBusy } from './busy';
 export { MinoCache } from './cache';

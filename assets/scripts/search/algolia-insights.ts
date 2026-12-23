@@ -1,6 +1,6 @@
 import aa from 'search-insights';
 
-import { ConsentKind, isAllowed, onChoiceSaved } from './consent';
+import { ConsentKind, isAllowed, onChoiceSaved } from '~/scripts/utils';
 
 enum InsightsEventName {
     Viewed = 'Result Viewed',
