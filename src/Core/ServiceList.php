@@ -130,6 +130,8 @@ final class ServiceList
             SocialLoginNotices::class,
             SessionNotices::class,
             Core::class,
+            SecurityHeaders::class,
+            PrivateUsers::class,
             EmojiScripts::class,
             WooFields::class,
             ChangePasswordAddress::class,
