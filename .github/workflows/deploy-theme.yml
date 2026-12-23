@@ -27,27 +27,8 @@ jobs:
               with:
                   fetch-depth: 0
 
-            - name: Require the tag to be on release
-              if: github.ref_type == 'tag'
+            - name: Require the commit to be on release
               run: git merge-base --is-ancestor "$GITHUB_SHA" origin/release
-
-            - name: Find previous release tag
-              id: previous
-              if: github.ref_type == 'tag'
-              run: |
-                  previous_tag=$(git describe --tags --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
-                  if [ -n "$previous_tag" ]; then
-                      printf 'sha=%s\n' "$(git rev-list -n 1 "$previous_tag")" >> "$GITHUB_OUTPUT"
-                  fi
-
-            - name: Detect plugin changes
-              uses: dorny/paths-filter@v4.0.1
-              id: changes
-              with:
-                  base: ${{ steps.previous.outputs.sha }}
-                  filters: |
-                      plugins:
-                          - '.wordpress/plugins/**'
 
             - name: Setup Bun
               uses: oven-sh/setup-bun@v2.2.0
@@ -78,6 +59,18 @@ jobs:
                   known_hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
                   if_key_exists: replace
 
+            - name: Detect plugin changes since the last deploys
+              id: changes
+              run: |
+                  deployed=$(ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "for file in domains/$SSH_DOMAIN/.deployed-revision domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/.release-revision; do if [ -f \"\$file\" ]; then cat \"\$file\"; fi; done")
+                  mapfile -t revisions < <(printf '%s\n' "$deployed" | sed '/^$/d' | sort -u)
+                  plugins=$(./deployment/plugins-changed.sh "$GITHUB_SHA" "${revisions[@]}")
+                  printf 'plugins=%s\n' "$plugins" | tee -a "$GITHUB_OUTPUT"
+
+            - name: Save the database on the server
+              timeout-minutes: 15
+              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' '$GITHUB_SHA'" < deployment/backup-database.sh
+
             - name: Deploy maintenance screen to server
               run: |
                   rsync -avz \
@@ -85,12 +78,17 @@ jobs:
                     .wordpress/maintenance.php \
                     "$SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/maintenance.php"
 
-            - name: Enable maintenance
+            - name: Close the shop until it is opened again
+              id: close
               run: |
-                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode activate || php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode is-active"
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "if [ -f domains/$SSH_DOMAIN/public_html/.maintenance ]; then echo earlier=true; else echo earlier=false; fi" >> "$GITHUB_OUTPUT"
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "printf '%s\n' '<?php \$upgrading = 4102444800;' > domains/$SSH_DOMAIN/public_html/.maintenance"
+                  status=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "https://$SSH_DOMAIN/?mino-deploy=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+                  test "$status" = 503
                   printf '%s\n' "$GITHUB_SHA" > .release-revision
 
             - name: Deploy theme to server
+              id: theme
               uses: nick-fields/retry@v4.0.0
               env:
                   SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -176,13 +174,40 @@ jobs:
                         .wordpress/mu-plugins/ \
                         $SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/mu-plugins/
 
-            - name: Verify and finalize deployment
+            - name: Remove the old profiler from the server
+              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/wp-content/mu-plugins/wp-head-profiler.php"
+
+            - name: Verify deployment
               run: |
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-finalize.php '$DEPLOY_HANDOFF'"
-                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode deactivate || ! php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode is-active"
-                  curl --fail --silent --show-error --retry 3 --retry-delay 3 "https://$SSH_DOMAIN/" --output /dev/null
+
+            - name: Open the shop
+              id: open
+              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/.maintenance"
+
+            - name: Check the homepage, menu, cart and checkout
+              run: |
+                  curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 3 --retry-max-time 60 "https://$SSH_DOMAIN/?mino-deploy=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output /dev/null
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-check-storefront.php"
+
+            - name: Remember the deployed commit
+              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "printf '%s\n' '$GITHUB_SHA' > domains/$SSH_DOMAIN/.deployed-revision"
 
             - name: Preload guest catalog pages
               timeout-minutes: 10
               run: |
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-warm-catalog.php"
+
+            - name: Open the shop again when nothing was changed
+              if: (failure() || cancelled()) && steps.close.outputs.earlier == 'false' && steps.theme.outcome == 'skipped'
+              run: |
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/.maintenance"
+                  echo "::error::The deploy stopped before anything was changed. The shop is open with the old version."
+
+            - name: Report that the shop stays closed
+              if: (failure() || cancelled()) && (steps.theme.outcome != 'skipped' || steps.close.outputs.earlier == 'true') && steps.open.outcome != 'success'
+              run: echo "::error::The deploy stopped halfway. The shop stays closed on purpose. Run the deploy again, or follow 'Way back' in README.md."
+
+            - name: Report that the open shop needs a look
+              if: failure() && steps.open.outcome == 'success'
+              run: echo "::error::The new version is live and open, but a check after opening failed. Try the menu, cart and checkout now."

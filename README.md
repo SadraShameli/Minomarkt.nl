@@ -56,7 +56,25 @@ Feature behaviour is checked manually in a browser. See [CLAUDE.md](CLAUDE.md) f
 
 ## Deployment
 
-The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. It runs on tag pushes or manual dispatch. For tag runs, the tagged commit must be in the history of `release`. The workflow syncs standard plugins on manual runs or when it detects plugin changes. It also syncs must-use plugins, with Object Cache Pro excluded from that sync. The maintenance screen goes to `wp-content/maintenance.php` before maintenance mode starts.
+The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. It runs on tag pushes or manual dispatch, and the commit must be in the history of `release` in both cases. In order, it:
+
+1. Decides whether the standard plugins must go along. They do on a manual run, or when `.wordpress/plugins` differs from the commit in `domains/<domain>/.deployed-revision` (the last deploy that finished) or from the one in the theme's `.release-revision`.
+2. Saves the database as `~/backups/<domain>/<UTC time>-<commit>.sql.gz` on the server, outside the public folder, and keeps the last five. The deploy stops here when that fails, before anything has changed.
+3. Closes the shop with `wp-content/maintenance.php`. It stays closed until step 5, however long the deploy takes. The screen also empties the LiteSpeed page cache.
+4. Syncs the theme, the plugins when needed, and the must-use plugins (without Object Cache Pro and without deleting files of the host).
+5. Verifies the credentials and the object cache, opens the shop, then tries the homepage, Eten bestellen, the cart and the checkout with a dish in a test cart. No order is placed.
+
+When a deploy stops halfway, the shop stays closed on purpose. Run the deploy again, or go back as described below. To open the shop by hand, delete `public_html/.maintenance` on the server.
+
+### Way back
+
+Restoring the database also removes every order, account and form entry made after the backup. Only do step 3 when the data itself is broken, and write down the newer orders first.
+
+1. Before a release that updates or removes plugins, copy the live plugin folder on the server: `cp -a domains/<domain>/public_html/wp-content/plugins ~/backups/<domain>/plugins-<date>`. Live plugins can be newer than the ones in this repository.
+2. In GitHub, open Actions, Deploy Hostinger, Run workflow, and choose the old tag. This sends the theme and the plugins of that tag. Put the copy of step 1 back when the live plugins were newer.
+3. Only when needed, restore the database from the site folder: `gunzip -c ~/backups/<domain>/<file>.sql.gz | wp db import -`, then `wp cache flush`.
+4. Going back to 1.17 or older: open Cookiebeleid and Privacybeleid in wp-admin and restore the revision from before the release, because the old theme does not know their new blocks. Check that Complianz and Gravity Forms are active. Entries sent after the release stay in the table `mino_form_entries`, which the old theme does not show.
+5. Open the menu, cart and checkout, and clear the LiteSpeed cache in wp-admin.
 
 The workflow uses the GitHub Actions secrets `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_DOMAIN`, `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`, and the repository variable `HOSTINGER_DEPLOY_HANDOFF`.
 

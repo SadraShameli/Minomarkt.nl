@@ -7,6 +7,7 @@ header('Retry-After: 300');
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
 header('X-LiteSpeed-Cache-Control: no-cache');
+header('X-LiteSpeed-Purge: *');
 ?>
 <!doctype html>
 <html lang="nl">
