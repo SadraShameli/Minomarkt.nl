@@ -4,6 +4,15 @@ export enum Patience {
     Form = 30_000,
 }
 
+const TOO_MANY_REQUESTS = 429;
+const SERVER_FAILURE = 500;
+
+export function assertServed({ status, url }: Response): void {
+    if (status === TOO_MANY_REQUESTS || status >= SERVER_FAILURE) {
+        throw new Error(`${url} answered ${String(status)}`);
+    }
+}
+
 export class TooSlowError extends Error {
     public constructor(address: string) {
         super(`No answer in time from ${address}`);

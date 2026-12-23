@@ -1,5 +1,6 @@
 import {
     AddressChange,
+    assertServed,
     changeAddress,
     emit,
     failureText,
@@ -15,9 +16,6 @@ enum LoadedListSelector {
     HeaderBar = '[data-mino-header-bar]',
     Entrance = '[data-mino-enter]',
 }
-
-const TOO_MANY_REQUESTS = 429;
-const SERVER_FAILURE = 500;
 
 export enum HistoryEntry {
     None,
@@ -269,13 +267,11 @@ export abstract class LoadedList<Next> {
 
     private nextIn(
         html: string,
-        { ok, status }: Response,
+        response: Response,
         { isStill }: Visit,
     ): Next | null {
-        if (status === TOO_MANY_REQUESTS || status >= SERVER_FAILURE) {
-            throw new Error(`The list answered ${String(status)}`);
-        }
-        if (!ok) {
+        assertServed(response);
+        if (!response.ok) {
             return null;
         }
 

@@ -1,5 +1,6 @@
 import {
     AddressChange,
+    assertServed,
     changeAddress,
     emit,
     failureText,
@@ -253,6 +254,7 @@ class FormPlace {
             page: await answer.text(),
             response: answer,
         }));
+        assertServed(response);
         this.earlier.set(this.address, this.place.outerHTML);
         if (!response.ok || response.redirected || !this.replace(page)) {
             await leave(url);
