@@ -81,19 +81,19 @@
                     </fieldset>
 
                     <div class="mino-product-reviews__field">
-                        <label class="mino-product-reviews__label" for="mino-review-comment">{{ __('Wat vond je ervan?', 'minomarkt') }}</label>
+                        <label class="mino-product-reviews__label" for="mino-review-comment">{{ __('Wat vond je ervan?', 'minomarkt') }} <span aria-hidden="true">*</span></label>
                         <textarea class="mino-product-reviews__textarea" id="mino-review-comment" name="comment" rows="5" maxlength="2000" required></textarea>
                     </div>
 
                     {% if not form.isLoggedIn %}
                         <div class="mino-product-reviews__fields">
                             <div class="mino-product-reviews__field">
-                                <label class="mino-product-reviews__label" for="mino-review-author">{{ __('Naam', 'minomarkt') }}</label>
+                                <label class="mino-product-reviews__label" for="mino-review-author">{{ __('Naam', 'minomarkt') }} <span aria-hidden="true">*</span></label>
                                 <input class="mino-product-reviews__input" type="text" id="mino-review-author" name="author" maxlength="245" autocomplete="name" required>
                             </div>
 
                             <div class="mino-product-reviews__field">
-                                <label class="mino-product-reviews__label" for="mino-review-email">{{ __('E-mailadres', 'minomarkt') }}</label>
+                                <label class="mino-product-reviews__label" for="mino-review-email">{{ __('E-mailadres', 'minomarkt') }} <span aria-hidden="true">*</span></label>
                                 <input class="mino-product-reviews__input" type="email" id="mino-review-email" name="email" maxlength="100" autocomplete="email" required>
                             </div>
                         </div>

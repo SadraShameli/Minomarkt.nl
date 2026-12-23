@@ -147,7 +147,7 @@
             }
 
             .optional {
-                font-weight: 400;
+                display: none;
             }
 
             input[type='text'],
@@ -170,7 +170,8 @@
             }
 
             .required {
-                display: none;
+                color: inherit;
+                text-decoration: none;
             }
         }
     }

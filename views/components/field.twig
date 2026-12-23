@@ -1,7 +1,7 @@
 {% set isPassword = type|default('text') == 'password' %}
 {% set isEmail = type|default('text') == 'email' %}
 <div {{ cs('mino-field', wide ? 'mino-field--wide') }}>
-    <label class="mino-field__label" for="{{ id }}">{{ label|e }}</label>
+    <label class="mino-field__label" for="{{ id }}">{{ label|e }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
     <div class="mino-field__control">
         <input
             class="mino-field__input"

@@ -10,7 +10,7 @@
     {% else %}
         <div {{ cs('row', 'g-3') }}>
             <div {{ cs('col-12', 'col-md-6', 'mino-slot-picker__field') }}>
-                <label for="mino-slot-date" class="mino-slot-picker__label">{{ labelDate }}</label>
+                <label for="mino-slot-date" class="mino-slot-picker__label">{{ labelDate }} <span aria-hidden="true">*</span></label>
                 <select id="mino-slot-date" {{ cs('form-select', 'mino-select') }} data-mino-slot-date>
                     {% for day in days %}
                         <option value="{{ day.date }}">{{ day.dayLabel }}</option>
@@ -20,7 +20,7 @@
 
             {% for day in days %}
                 <div {{ cs('col-12', 'col-md-6', 'mino-slot-picker__day') }} data-mino-slot-day="{{ day.date|e('html_attr') }}" {% if not loop.first %} hidden {% endif %}>
-                    <label for="mino-slot-time-{{ day.date|e('html_attr') }}" class="mino-slot-picker__label">{{ labelTime|e }}</label>
+                    <label for="mino-slot-time-{{ day.date|e('html_attr') }}" class="mino-slot-picker__label">{{ labelTime|e }} <span aria-hidden="true">*</span></label>
                     <select id="mino-slot-time-{{ day.date|e('html_attr') }}" {{ cs('form-select', 'mino-select') }} name="mino_pickup_slot" data-mino-slot-time required {% if not loop.first %} disabled {% endif %}>
                         <option value="" disabled selected>{{ __('Kies een tijdstip', 'minomarkt')|e }}</option>
                         {% for slot in day.slots %}
