@@ -93,6 +93,7 @@ use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductStructuredData;
 use App\ThirdParty\Sentry\SentryService;
+use App\ThirdParty\Sentry\SentrySpans;
 use App\ThirdParty\Search\RelevanssiSearch;
 use App\ThirdParty\Search\RelevanssiSettings;
 use App\ThirdParty\Seo\CataloguePagination;
@@ -242,6 +243,7 @@ final class ServiceList
             ConsentNotice::class,
             ReviewsConsent::class,
             SentryService::class,
+            SentrySpans::class,
             ProfilerPage::class,
         ];
     }
