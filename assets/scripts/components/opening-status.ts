@@ -5,6 +5,7 @@ enum OpeningStatusSelector {
 
 const TODAY_CLASS = 'mino-hours__day--today';
 const OPEN_ATTRIBUTE = 'data-mino-open';
+const KNOWN_ATTRIBUTE = 'data-mino-status-known';
 const LONG_TEXT_LENGTH = 20;
 const REFRESH_MS = 60_000;
 const SUNDAY = 7;
@@ -88,6 +89,7 @@ class OpeningStatus {
         const isOpen = this.isOpen(now);
         const text = this.text(now, isOpen);
         this.element.toggleAttribute(OPEN_ATTRIBUTE, isOpen);
+        this.element.toggleAttribute(KNOWN_ATTRIBUTE, true);
         if (this.element.textContent !== text) {
             this.element.textContent = text;
         }

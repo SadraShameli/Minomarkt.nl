@@ -118,6 +118,16 @@
     }
 }
 
+[data-mino-first] [data-mino-opening-status] {
+    @include motion {
+        animation: mino-entrance-hold 2.5s;
+
+        &[data-mino-status-known] {
+            animation: mino-first-appear 0.3s;
+        }
+    }
+}
+
 @for $beat from 0 through 24 {
     [data-mino-first='#{$beat}'] {
         --first-delay: #{$beat * 40}ms;
