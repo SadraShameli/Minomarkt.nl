@@ -14,6 +14,8 @@
     }
 
     &__media {
+        --wishlist-gap: 14px;
+
         position: relative;
     }
 
@@ -41,15 +43,6 @@
         padding: 7px 11px;
         position: absolute;
         top: 14px;
-    }
-
-    &__wishlist {
-        height: 40px;
-        position: absolute;
-        right: 14px;
-        top: 14px;
-        width: 40px;
-        z-index: 1;
     }
 
     &__kind {

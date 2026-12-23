@@ -10,11 +10,17 @@
     }
 
     &__media {
+        --wishlist-gap: 6px;
+        --wishlist-size: 36px;
+
         align-self: center;
         grid-row: 1 / 4;
         position: relative;
 
         @include screen-desktop {
+            --wishlist-gap: 14px;
+            --wishlist-size: 44px;
+
             align-self: auto;
         }
     }
@@ -35,32 +41,19 @@
     &__allergens {
         background-color: var(--color-white);
         border-radius: var(--radius-pill);
+        bottom: 6px;
         color: var(--color-primary-700);
         font-size: 14px;
         font-weight: 700;
-        left: 8px;
+        left: 6px;
         line-height: 1;
         padding: 7px 11px;
         position: absolute;
-        top: 8px;
-
-        @include screen-desktop {
-            left: 14px;
-            top: 14px;
-        }
-    }
-
-    &__wishlist {
-        bottom: 6px;
-        position: absolute;
-        right: 6px;
 
         @include screen-desktop {
             bottom: auto;
-            height: 40px;
-            right: 14px;
+            left: 14px;
             top: 14px;
-            width: 40px;
         }
     }
 

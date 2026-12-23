@@ -140,12 +140,17 @@
     }
 
     &__media {
+        --wishlist-gap: 14px;
+
         aspect-ratio: 1;
         max-height: 100%;
         position: relative;
         width: 100%;
 
         &--small {
+            --wishlist-gap: 6px;
+            --wishlist-size: 36px;
+
             @include screen-desktop {
                 display: none;
             }
@@ -157,31 +162,6 @@
         height: 100%;
         object-fit: cover;
         width: 100%;
-    }
-
-    &__wishlist {
-        background-color: var(--color-white);
-        color: var(--color-primary-500);
-        height: 44px;
-        position: absolute;
-        right: 14px;
-        top: 14px;
-        width: 44px;
-
-        @include screen-phone {
-            height: 36px;
-            min-height: 0;
-            min-width: 0;
-            right: 10px;
-            top: 10px;
-            width: 36px;
-
-            &::after {
-                content: '';
-                inset: -6px;
-                position: absolute;
-            }
-        }
     }
 
     &__main {

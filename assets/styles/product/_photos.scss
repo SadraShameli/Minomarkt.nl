@@ -32,6 +32,8 @@
         width: min(100cqw, 100cqh);
 
         @include screen-desktop {
+            --wishlist-gap: 16px;
+
             width: var(--photo-size);
         }
 
@@ -72,29 +74,6 @@
 
     &--unavailable &__image {
         opacity: 0.5;
-    }
-
-    &__wishlist {
-        background-color: var(--color-white);
-        color: var(--color-primary-950);
-        height: 44px;
-        position: absolute;
-        right: 10px;
-        top: 10px;
-        width: 44px;
-        z-index: 1;
-
-        @include screen-desktop {
-            height: 50px;
-            right: 16px;
-            top: 16px;
-            width: 50px;
-        }
-
-        svg {
-            height: 24px;
-            width: 24px;
-        }
     }
 
     &__choices {

@@ -30,6 +30,11 @@
 
     &__media {
         position: relative;
+
+        @include dish-card-lying {
+            --wishlist-gap: 6px;
+            --wishlist-size: 36px;
+        }
     }
 
     &__photo {
@@ -67,26 +72,6 @@
             bottom: 6px;
             left: 6px;
             top: auto;
-        }
-    }
-
-    &__wishlist {
-        background-color: var(--color-white);
-        color: var(--color-primary-950);
-        height: 40px;
-        position: absolute;
-        right: 10px;
-        top: 10px;
-        width: 40px;
-        z-index: 1;
-
-        @include dish-card-lying {
-            height: 36px;
-            min-height: 0;
-            min-width: 0;
-            right: 6px;
-            top: 6px;
-            width: 36px;
         }
     }
 

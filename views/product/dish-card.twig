@@ -10,7 +10,7 @@
         {% if dish.hasAllergenConflict %}
             <span class="mino-dish-card__allergens" role="img" aria-label="{{ __('Bevat uw allergenen', 'minomarkt')|e('html_attr') }}">{{ __('Allergie', 'minomarkt') }}</span>
         {% endif %}
-        {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), size: 'sm', variant: 'white', class: 'mino-dish-card__wishlist'}, with_context: false) }}
+        {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), onPhoto: true}, with_context: false) }}
     </div>
     <div class="mino-dish-card__body">
         <h3 class="mino-dish-card__name"><a class="mino-dish-card__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name|e }}</span></a></h3>

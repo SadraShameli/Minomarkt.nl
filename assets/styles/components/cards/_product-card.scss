@@ -62,12 +62,12 @@
     }
 
     &__taxonomies {
+        bottom: 0.65rem;
         display: flex;
         flex-wrap: wrap;
         gap: 0.35rem;
         left: 0.65rem;
         position: absolute;
-        top: 0.65rem;
         z-index: 2;
     }
 
@@ -83,8 +83,8 @@
     }
 
     &__allergen-flag {
+        left: 0.65rem;
         position: absolute;
-        right: 0.65rem;
         top: 0.65rem;
         z-index: 2;
     }
@@ -97,14 +97,6 @@
         font-weight: 600;
         line-height: 1;
         padding: 6px 8px;
-    }
-
-    &__wishlist {
-        border-radius: var(--radius-pill);
-        bottom: 0.65rem;
-        position: absolute;
-        right: 0.65rem;
-        z-index: 4;
     }
 
     &__title-row {

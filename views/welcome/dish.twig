@@ -6,7 +6,7 @@
         {% if item.hasAllergenConflict %}
             <span class="mino-welcome-dish__allergens" role="img" aria-label="{{ __('Bevat uw allergenen', 'minomarkt')|e('html_attr') }}">{{ __('Allergie', 'minomarkt') }}</span>
         {% endif %}
-        {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), size: 'sm', variant: 'white', class: 'mino-welcome-dish__wishlist'}, with_context: false) }}
+        {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), onPhoto: true}, with_context: false) }}
     </div>
     <div class="mino-welcome-dish__kind">
         {% if item.category %}

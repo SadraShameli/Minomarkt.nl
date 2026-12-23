@@ -1,5 +1,5 @@
 {% set imageId = product.get_image_id() %}
-{% set wishlist = {productId: product.get_id(), size: 'sm', variant: 'white', class: 'mino-window__wishlist'} %}
+{% set wishlist = {productId: product.get_id(), onPhoto: true} %}
 {% set preorder = mino_preorder(product) %}
 {% set description = product.get_description() ?: product.get_short_description() %}
 <form class="mino-window__form" method="post" novalidate data-mino-quick-view-form data-mino-item-name="{{ product.get_name()|e('html_attr') }}" data-mino-item-price="{{ fn('wc_get_price_to_display', product)|e('html_attr') }}">
