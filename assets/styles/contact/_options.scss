@@ -1,3 +1,13 @@
+@mixin contact-options-tight {
+    @include screen-smallest {
+        @content;
+    }
+
+    @media (max-width: 349px) and (max-height: 740px) {
+        @content;
+    }
+}
+
 @mixin contact-options-compact {
     @media (max-width: 559px) and (min-height: 741px) and (max-height: 870px) {
         @content;
@@ -19,7 +29,7 @@
         margin-top: 12px;
     }
 
-    @include screen-smallest {
+    @include contact-options-tight {
         --drawing-size: 24px;
     }
 
@@ -29,7 +39,8 @@
 
         .mino-contact-options__link {
             column-gap: 10px;
-            padding-inline: 14px;
+            grid-template-columns: 46px minmax(0, 1fr);
+            padding-inline: 12px;
         }
     }
 
@@ -93,7 +104,7 @@
             padding: 6px 12px;
         }
 
-        @include screen-smallest {
+        @include contact-options-tight {
             column-gap: 6px;
             grid-template-columns: 24px minmax(0, 1fr);
             padding-inline: 10px;
