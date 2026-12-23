@@ -22,6 +22,9 @@ abstract class BaseMenu
     /** @var BaseMenu[] */
     protected static array $instances = [];
 
+    /** @var array<string, Menu|null>|null */
+    private static ?array $menus = null;
+
     public function __construct()
     {
         static::$instances[] = $this;
@@ -42,10 +45,18 @@ abstract class BaseMenu
      */
     public static function getMenus(): array
     {
+        if (self::$menus !== null) {
+            return self::$menus;
+        }
+
         $menus = [];
 
         foreach (static::$instances as $instance) {
             $menus[$instance::$menuName] = Timber::get_menu($instance::$menuSlug);
+        }
+
+        if (did_action('wp') > 0) {
+            self::$menus = $menus;
         }
 
         return $menus;
