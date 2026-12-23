@@ -1,4 +1,4 @@
-import { emit, on } from '~/scripts/utils';
+import { emit, on, Patience } from '~/scripts/utils';
 
 type JQueryEventHandler = (event: unknown, ...args: unknown[]) => void;
 
@@ -9,9 +9,15 @@ interface MinoJQueryElement {
     unblock?(): unknown;
 }
 
-type MinoJQueryFactory = (
-    target: Document | HTMLElement | string,
-) => MinoJQueryElement;
+interface MinoJQueryRequest {
+    timeout?: number;
+    url?: string;
+}
+
+interface MinoJQueryFactory {
+    (target: Document | HTMLElement | string): MinoJQueryElement;
+    ajaxPrefilter?: (limit: (request: MinoJQueryRequest) => void) => void;
+}
 
 declare global {
     interface Window {
@@ -84,6 +90,11 @@ function init(): void {
         return;
     }
 
+    jQueryFactory.ajaxPrefilter?.((request) => {
+        if (request.url?.includes(UPDATE_REQUEST)) {
+            request.timeout = Patience.Usual;
+        }
+    });
     const body = jQueryFactory(document.body);
     BRIDGED_EVENTS.forEach((name) => bridgeEvent(body, name));
     bridgeUpdates(jQueryFactory);
