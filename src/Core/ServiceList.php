@@ -21,6 +21,7 @@ use App\Core\Feedback\SessionNotices;
 use App\Core\Http\NonceAjax;
 use App\Customer\Privacy\CustomerPrivacy;
 use App\Customer\Privacy\GuestOrderDataPage;
+use App\Photos\PhotoLibrary;
 use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Analytics\AnalyticsFlash;
@@ -151,6 +152,7 @@ final class ServiceList
             ExtendTwig::class,
             Gutenberg::class,
             ImageQuality::class,
+            PhotoLibrary::class,
             SchemaJsonLd::class,
             CatalogueAddresses::class,
             CataloguePagination::class,

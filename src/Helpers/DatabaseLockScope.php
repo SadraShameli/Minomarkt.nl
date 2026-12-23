@@ -36,10 +36,12 @@ enum DatabaseLockScope: string
 
     case Reorder = 'mino_reorder_';
 
+    case PhotoCopies = 'mino_photo_copies_';
+
     public function lockName(string $subject): string
     {
         return match ($this) {
-            self::PrintJob, self::PrintDispatch, self::PrintOrder, self::PickupSlot, self::Coupon, self::ScheduledCommand, self::GoogleMenuSync, self::CustomerEmail, self::NewsletterContact, self::NewsletterEntry, self::OptionInventoryProduct, self::OptionInventoryGroup, self::OptionInventoryOrder, self::Reorder => $this->value . md5($subject),
+            self::PrintJob, self::PrintDispatch, self::PrintOrder, self::PickupSlot, self::Coupon, self::ScheduledCommand, self::GoogleMenuSync, self::CustomerEmail, self::NewsletterContact, self::NewsletterEntry, self::OptionInventoryProduct, self::OptionInventoryGroup, self::OptionInventoryOrder, self::Reorder, self::PhotoCopies => $this->value . md5($subject),
             self::LoyaltyCustomer => $this->value . $subject,
         };
     }
@@ -48,7 +50,7 @@ enum DatabaseLockScope: string
     {
         return match ($this) {
             self::PrintJob, self::PrintOrder, self::PickupSlot, self::LoyaltyCustomer, self::Coupon, self::NewsletterContact, self::OptionInventoryProduct, self::OptionInventoryGroup, self::OptionInventoryOrder, self::Reorder => 10,
-            self::PrintDispatch, self::ScheduledCommand, self::GoogleMenuSync, self::CustomerEmail, self::NewsletterEntry => 0,
+            self::PrintDispatch, self::ScheduledCommand, self::GoogleMenuSync, self::CustomerEmail, self::NewsletterEntry, self::PhotoCopies => 0,
         };
     }
 }
