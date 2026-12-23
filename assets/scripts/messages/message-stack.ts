@@ -49,7 +49,11 @@ export class MessageStack {
         private readonly undo: (keys: readonly string[]) => void,
     ) {
         const printed = stack.querySelectorAll<HTMLElement>(StackSelector.Card);
-        this.place = new MessagePlace(region, () => this.arrange());
+        this.place = new MessagePlace(
+            region,
+            () => this.arrange(),
+            () => this.pile.closedHeight,
+        );
         this.pile = new StackPile(
             stack,
             (face) => this.isOpen || face === this.cards[0]?.element,
@@ -208,7 +212,11 @@ export class MessageStack {
             return;
         }
 
+        const { closedHeight } = this.pile;
         this.pile.arrange(this.cards, this.isOpen, this.place.room);
+        if (closedHeight !== this.pile.closedHeight) {
+            this.place.plan();
+        }
         this.label();
         if (this.pile.isSwapping) {
             return;

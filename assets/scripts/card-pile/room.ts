@@ -23,22 +23,59 @@ export function sharesColumn(
     return height > 0 && from < right && to > left;
 }
 
+function restingTop(element: HTMLElement): number {
+    let top = 0;
+    for (
+        let part: Element | null = element;
+        part instanceof HTMLElement;
+        part = part.offsetParent
+    ) {
+        top += part.offsetTop + (part === element ? 0 : part.clientTop);
+    }
+    for (
+        let part: HTMLElement | null = element;
+        part && getComputedStyle(part).position !== 'fixed';
+        part = part.parentElement
+    ) {
+        top -= part.parentElement?.scrollTop ?? 0;
+    }
+
+    return top;
+}
+
+export function restingBox(element: HTMLElement): DOMRect {
+    const { left, width } = element.getBoundingClientRect();
+
+    return new DOMRect(left, restingTop(element), width, element.offsetHeight);
+}
+
 export function standingBars(column: Column): DOMRect[] {
     return [...document.querySelectorAll<HTMLElement>(FIXED_BARS)]
         .filter((bar) => bar.checkVisibility(STANDING))
-        .map((bar) => {
-            const { left, width } = bar.getBoundingClientRect();
-
-            return new DOMRect(left, bar.offsetTop, width, bar.offsetHeight);
-        })
+        .map(restingBox)
         .filter((bar) => sharesColumn(column, bar));
 }
 
-export function floorOver(boxes: readonly DOMRect[]): number {
-    return Math.max(
-        0,
-        ...boxes.map(({ top }) => window.innerHeight - top + BAR_GAP),
-    );
+export function floorClearOf(
+    boxes: readonly DOMRect[],
+    rest: number,
+    height: number,
+): number {
+    const obstacles = boxes
+        .filter(({ top }) => top > BAR_GAP)
+        .map(({ bottom, top }) => ({
+            from: window.innerHeight - bottom,
+            to: window.innerHeight - top,
+        }))
+        .sort((one, other) => one.from - other.from);
+    let floor = rest;
+    for (const { from, to } of obstacles) {
+        if (to > floor && from < floor + height) {
+            floor = to + BAR_GAP;
+        }
+    }
+
+    return floor;
 }
 
 export function roomAround(front: DOMRect, bars: string): Room {

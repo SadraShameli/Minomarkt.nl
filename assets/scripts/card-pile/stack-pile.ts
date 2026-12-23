@@ -64,6 +64,16 @@ export class StackPile extends Pile {
         return this.fullHeight;
     }
 
+    public get closedHeight(): number {
+        return (
+            this.front +
+            Math.max(
+                0,
+                ...this.above.slice(0, Math.max(0, this.piled.size - 1)),
+            )
+        );
+    }
+
     public get isSwapping(): boolean {
         return this.swap !== null;
     }

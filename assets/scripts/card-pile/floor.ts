@@ -1,6 +1,7 @@
 import { MOTION_QUERY } from '~/scripts/utils';
 
 const PROPERTY = '--pile-floor';
+const REST_PROPERTY = '--pile-rest';
 const MOVES = [
     'scroll',
     'resize',
@@ -31,6 +32,14 @@ export class Floor {
         private readonly moved: () => void,
     ) {}
 
+    public get rest(): number {
+        return (
+            parseFloat(
+                getComputedStyle(this.element).getPropertyValue(REST_PROPERTY),
+            ) || 0
+        );
+    }
+
     public stand(height: number, mayGlide: boolean): void {
         const goal = Math.round(height);
         if (goal === this.height) {
@@ -42,7 +51,11 @@ export class Floor {
         this.element.style.setProperty(PROPERTY, `${goal}px`);
         this.moved();
         const distance = old - this.element.getBoundingClientRect().bottom;
-        if (mayGlide && window.matchMedia(MOTION_QUERY).matches) {
+        if (
+            mayGlide &&
+            distance !== 0 &&
+            window.matchMedia(MOTION_QUERY).matches
+        ) {
             this.slide = this.element.animate(
                 { translate: [`0 ${distance}px`, '0 0'] },
                 SLIDE,

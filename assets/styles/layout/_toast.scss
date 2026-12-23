@@ -1,14 +1,12 @@
 .mino-toasts {
     --pile-radius: 28px;
+    --pile-rest: calc(var(--toasts-side) + env(safe-area-inset-bottom, 0px));
     --toasts-side: 16px;
     @include storefront-root;
 
     background: none;
     border: 0;
-    bottom: max(
-        var(--toasts-side) + env(safe-area-inset-bottom, 0px),
-        var(--toasts-floor, 0px)
-    );
+    bottom: max(var(--pile-rest), var(--pile-floor, 0px));
     color: var(--color-primary-950);
     height: auto;
     left: auto;

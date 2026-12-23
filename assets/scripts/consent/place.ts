@@ -2,8 +2,9 @@ import {
     BAR_GAP,
     FIXED_BARS,
     Floor,
-    floorOver,
+    floorClearOf,
     onLayoutMove,
+    restingBox,
     standingBars,
 } from '~/scripts/card-pile';
 import { emit } from '~/scripts/utils';
@@ -21,19 +22,6 @@ function overlaps(one: DOMRect, other: DOMRect): boolean {
         one.top < other.bottom + BAR_GAP &&
         one.bottom > other.top - BAR_GAP
     );
-}
-
-function restingBox(element: HTMLElement): DOMRect {
-    let left = -window.scrollX;
-    let top = -window.scrollY;
-    let parent: Element | null = element;
-    while (parent instanceof HTMLElement) {
-        left += parent.offsetLeft;
-        top += parent.offsetTop;
-        parent = parent.offsetParent;
-    }
-
-    return new DOMRect(left, top, element.offsetWidth, element.offsetHeight);
 }
 
 export class ConsentPlace {
@@ -81,7 +69,11 @@ export class ConsentPlace {
         }
         const { left, right } = this.root.getBoundingClientRect();
         this.floor.stand(
-            floorOver(standingBars({ left: left - BAR_GAP, right })),
+            floorClearOf(
+                standingBars({ left: left - BAR_GAP, right }),
+                this.floor.rest,
+                this.root.offsetHeight,
+            ),
             glides,
         );
     }
