@@ -7,28 +7,13 @@ export interface MinoCurrency {
     thousandSep: string;
 }
 
-export interface MinoCartSummary {
-    count: number;
-    totalHtml: string;
-}
-
 export interface MinoNonces {
     mino: string;
-    wcStore: string;
 }
 
 export interface MinoI18n {
-    addToCart: string;
-    added: string;
-    remove: string;
     cartUpdated: string;
     error: string;
-    loading: string;
-    outOfStock: string;
-    lowStock: string;
-    inStock: string;
-    searchPlaceholder: string;
-    searchNoResults: string;
     wishlistAdded: string;
     wishlistRemoved: string;
 }
@@ -67,10 +52,7 @@ export interface MinoData {
     locale: string;
     pageType: string;
     currency: MinoCurrency;
-    isShoppingEnabled: boolean;
-    cart: MinoCartSummary;
     wishlistIds: number[];
-    recentlyViewedIds: number[];
     userAllergenIds: number[];
     allergenNames: Record<string, string>;
     i18n: MinoI18n;

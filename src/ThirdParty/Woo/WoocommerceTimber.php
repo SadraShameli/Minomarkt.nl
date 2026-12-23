@@ -65,7 +65,6 @@ final class WoocommerceTimber implements Bootable
                 is_string($args['login'] ?? null) ? $args['login'] : '',
             )));
         }
-        $this->map('myaccount/navigation.php', 'woocommerce/myaccount/navigation.twig');
         $this->map('notices/error.php', 'woocommerce/notices/notice.twig');
         $this->map('notices/success.php', 'woocommerce/notices/notice.twig');
         $this->map('notices/info.php', 'woocommerce/notices/notice.twig');

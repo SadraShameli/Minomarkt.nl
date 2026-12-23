@@ -45,19 +45,11 @@ const SLIDERS: SliderConfig[] = [
         },
     },
     {
-        selector: '.mino-slider-featured .swiper',
-        delayRange: [2500, 5000],
-    },
-    {
         selector: '.mino-slider-quote .swiper',
         delayRange: [2500, 5000],
     },
     {
         selector: '.mino-testimonial__content .swiper',
-        delayRange: [2500, 5000],
-    },
-    {
-        selector: '.mino-slider-media .swiper',
         delayRange: [2500, 5000],
     },
 ];

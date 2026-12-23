@@ -72,7 +72,6 @@ final class ExtendTwig implements Bootable
      */
     public function addToContext(array $context): array
     {
-        $context['menu'] = Timber::get_menu();
         $context['menus'] = BaseMenu::getMenus();
         $context['options'] = $this->options->raw();
         $context['cart'] = $this->cartSummary();
@@ -121,7 +120,6 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('footer_context', [FooterContext::class, 'build']));
         $twig->addFunction(new TwigFunction('order_choices', [OrderChoicesContext::class, 'build']));
         $twig->addFunction(new TwigFunction('order_bar_choices', [OrderChoicesContext::class, 'forOrderBar']));
-        $twig->addFunction(new TwigFunction('get_fields', [$this, 'getFields']));
         $twig->addFunction(new TwigFunction('block_layout', [$this, 'getBlockLayout']));
         $twig->addFunction(new TwigFunction('fetch_svg', [$this, 'fetchSvg']));
         $twig->addFunction(new TwigFunction('get_image_focal', [$this, 'getImageFocal']));
@@ -203,14 +201,6 @@ final class ExtendTwig implements Bootable
         }
 
         return implode(' ', $output);
-    }
-
-    /**
-     * @return array<string, mixed>|false
-     */
-    public function getFields(int $id): array|false
-    {
-        return get_fields($id);
     }
 
     /**
