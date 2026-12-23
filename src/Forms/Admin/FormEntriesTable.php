@@ -12,6 +12,7 @@ use App\Forms\FormEntryStore;
 use App\Forms\FormKind;
 use App\Forms\FormSubmission;
 use App\ThirdParty\Newsletter\SignupQueue;
+use App\ThirdParty\Newsletter\SignupStorageUnavailable;
 
 final class FormEntriesTable extends \WP_List_Table
 {
@@ -70,7 +71,7 @@ final class FormEntriesTable extends \WP_List_Table
     {
         $views = [];
         foreach (FormEntriesView::cases() as $view) {
-            $count = $this->store->page(new FormEntryCriteria(FormKind::cases(), $view->status(), $view->filter()))->total;
+            $count = $this->store->count(new FormEntryCriteria(FormKind::cases(), $view->status(), $view->filter()));
             $views[$view->value] = sprintf(
                 '<a href="%s"%s>%s <span class="count">(%d)</span></a>',
                 esc_url(FormEntriesPage::url([FormEntriesPage::VIEW => $view->value])),
@@ -157,7 +158,13 @@ final class FormEntriesTable extends \WP_List_Table
     protected function column_state(FormSubmission $item): string
     {
         if ($item->kind === FormKind::Newsletter) {
-            return esc_html($this->signups->status($item->entryId)?->label() ?? '');
+            try {
+                return esc_html($this->signups->status($item->entryId)?->label() ?? '');
+            } catch (SignupStorageUnavailable $error) {
+                error_log($error->getMessage());
+
+                return esc_html__('Onbekend', 'minomarkt');
+            }
         }
 
         return esc_html($item->workflow->handled ? __('Afgehandeld', 'minomarkt') : __('Nog af te handelen', 'minomarkt'));

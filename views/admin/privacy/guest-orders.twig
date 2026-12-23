@@ -17,7 +17,7 @@
         </div>
     {% endif %}
     <p>{{ __('Vraagt een klant zonder account om zijn gegevens, of om ze te verwijderen? Zoek de bestellingen op telefoonnummer. Bel het nummer eerst zelf terug, zodat je weet dat het van deze klant is.', 'minomarkt') }}</p>
-    <p>{{ __('Heeft de klant een account of een e-mailadres opgegeven?', 'minomarkt') }} <a href="{{ toolUrl|esc_url }}">{{ __('Gebruik dan Gereedschap, Persoonsgegevens verwijderen.', 'minomarkt') }}</a></p>
+    <p>{{ __('Heeft de klant een account of een e-mailadres opgegeven?', 'minomarkt') }} {% if toolUrl %}<a href="{{ toolUrl|esc_url }}">{{ __('Gebruik dan Gereedschap, Persoonsgegevens verwijderen.', 'minomarkt') }}</a>{% else %}{{ __('Vraag dan een beheerder van de site. Alleen een beheerder kan Gereedschap, Persoonsgegevens verwijderen openen.', 'minomarkt') }}{% endif %}</p>
     <form method="post">
         {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
         <label for="mino-guest-phone">{{ __('Telefoonnummer', 'minomarkt') }}</label>

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
+use App\Order\OrderQuery;
 use App\Order\OrderStatus;
+use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 
 enum OrderChoice: string
 {
     case Active = 'lopend';
     case PickedUp = 'opgehaald';
+    case NoShow = 'niet-opgehaald';
     case Cancelled = 'geannuleerd';
 
     public function label(): string
@@ -17,6 +20,7 @@ enum OrderChoice: string
         return match ($this) {
             self::Active => __('Lopend', 'minomarkt'),
             self::PickedUp => __('Opgehaald', 'minomarkt'),
+            self::NoShow => __('Niet opgehaald', 'minomarkt'),
             self::Cancelled => __('Geannuleerd', 'minomarkt'),
         };
     }
@@ -27,9 +31,10 @@ enum OrderChoice: string
     public function statuses(): array
     {
         return match ($this) {
-            self::Active => OrderStatus::activeValues(),
-            self::PickedUp => [OrderStatus::PICKED_UP->value],
-            self::Cancelled => [OrderStatus::CANCELLED->value],
+            self::Active => [...OrderStatus::activeValues(), ...OrderQuery::unpaidStatuses()],
+            self::PickedUp => [OrderStatus::PICKED_UP->value, WcOrderStatus::COMPLETED],
+            self::NoShow => [OrderStatus::NO_SHOW->value],
+            self::Cancelled => [OrderStatus::CANCELLED->value, WcOrderStatus::REFUNDED, WcOrderStatus::FAILED],
         };
     }
 

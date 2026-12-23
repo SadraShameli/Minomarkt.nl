@@ -407,7 +407,9 @@ final class OptionInventory
         $this->freshProduct($productId);
         $product = Product::find($productId);
         if ($product === null || !$product->wc()->is_in_stock() || !$product->wc()->is_purchasable()) {
-            throw new OptionInventoryRejected([], $product?->name() ?? '');
+            throw Product::isOpenToVisitor($productId)
+                ? new OptionInventoryRejected([], $product?->name() ?? '')
+                : new OptionInventoryRejected([Product::unavailableMessage()]);
         }
         $result = $this->validator->validate($productId, $choices->input());
         if (!$result['valid']) {

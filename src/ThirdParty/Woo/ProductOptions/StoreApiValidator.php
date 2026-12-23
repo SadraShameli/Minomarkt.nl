@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo\ProductOptions;
 
+use App\Product\Product;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 
 final class StoreApiValidator
@@ -26,6 +27,9 @@ final class StoreApiValidator
             return $data;
         }
         $productId = self::productId($product);
+        if (!Product::isOpenToVisitor($productId)) {
+            throw new RouteException(OptionErrorCode::Invalid->value, Product::unavailableMessage(), OptionErrorCode::Invalid->status());
+        }
         $extensions = $request->get_param('extensions');
         $raw = is_array($extensions) && is_array($extensions[ProductOptionsPipeline::POST_KEY] ?? null) ? $extensions[ProductOptionsPipeline::POST_KEY] : [];
         $result = $this->validator->validate($productId, $raw);

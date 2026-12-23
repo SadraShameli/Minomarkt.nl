@@ -75,7 +75,7 @@ final class GuestOrderDataPage implements Bootable
             'phoneName' => self::PHONE,
             'eraseName' => self::ERASE,
             'checkedName' => self::CHECKED,
-            'toolUrl' => admin_url('erase-personal-data.php'),
+            'toolUrl' => current_user_can('erase_others_personal_data') ? admin_url('erase-personal-data.php') : '',
         ]);
     }
 

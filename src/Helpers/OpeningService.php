@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Config\OptionsRepository;
 use App\Order\PickupClosure;
-use App\Order\PickupClosureRepository;
+use App\Schema\DayOfWeek;
 
 enum OpeningService
 {
@@ -32,13 +33,30 @@ enum OpeningService
     }
 
     /**
-     * @return list<string>
+     * @return array<string, OpeningHoursDay>
      */
-    public function closedDates(): array
+    public function exceptions(): array
     {
-        return $this === self::Shop ? [] : array_values(array_map(
-            static fn (PickupClosure $closure): string => $closure->dateKey(),
-            (new PickupClosureRepository())->upcoming(),
-        ));
+        if ($this === self::Shop) {
+            return [];
+        }
+
+        $today = current_datetime()->format(PickupClosure::DATE_FORMAT);
+        $exceptions = [];
+        foreach (OptionsRepository::instance()->pickup()->exceptions() as $row) {
+            $date = \DateTimeImmutable::createFromFormat('!' . PickupClosure::DATE_FORMAT, (string) ($row['date'] ?? ''), wp_timezone());
+            if ($date === false || $date->format(PickupClosure::DATE_FORMAT) < $today) {
+                continue;
+            }
+
+            $exceptions[$date->format(PickupClosure::DATE_FORMAT)] = new OpeningHoursDay(
+                DayOfWeek::fromIsoNumber((int) $date->format('N')),
+                (string) ($row['custom_open'] ?? ''),
+                (string) ($row['custom_close'] ?? ''),
+                !empty($row['closed']),
+            );
+        }
+
+        return $exceptions;
     }
 }

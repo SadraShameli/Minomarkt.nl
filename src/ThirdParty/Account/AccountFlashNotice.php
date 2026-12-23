@@ -17,11 +17,7 @@ final class AccountFlashNotice
     public static function keep(int $userId, Toast $toast): void
     {
         if ($userId > 0) {
-            Cache::for(CacheGroup::FlashNotice, self::TTL)->set((string) $userId, ['message' => $toast->message, 'type' => match ($toast->type) {
-                ToastType::Error => 'error',
-                ToastType::Success => 'success',
-                ToastType::Info => 'notice',
-            }]);
+            Cache::for(CacheGroup::FlashNotice, self::TTL)->set((string) $userId, ['message' => $toast->message, 'type' => self::noticeType($toast->type)]);
         }
     }
 
@@ -37,7 +33,7 @@ final class AccountFlashNotice
         if ($session instanceof \WC_Session_Handler) {
             $session->set_customer_session_cookie(true);
         }
-        wc_add_notice($toast->message, $toast->type === ToastType::Error ? 'error' : 'success', SessionNotices::staying());
+        wc_add_notice($toast->message, self::noticeType($toast->type), SessionNotices::staying());
     }
 
     /**
@@ -75,5 +71,14 @@ final class AccountFlashNotice
         }
 
         wc_add_notice($notice['message'], $notice['type']);
+    }
+
+    private static function noticeType(ToastType $type): string
+    {
+        return match ($type) {
+            ToastType::Error => 'error',
+            ToastType::Success => 'success',
+            ToastType::Info => 'notice',
+        };
     }
 }
