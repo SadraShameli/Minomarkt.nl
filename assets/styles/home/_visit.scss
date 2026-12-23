@@ -21,6 +21,10 @@
         @include screen-low {
             padding-top: 100px;
         }
+
+        @include screen-lowest {
+            padding-bottom: 132px;
+        }
     }
 
     &__photo {
@@ -68,6 +72,10 @@
             font-size: min(7.4vw, 10svh);
         }
 
+        @include screen-lowest {
+            font-size: min(7.4vw, 9svh);
+        }
+
         &--long {
             font-size: clamp(40px, 12.4vw, 60px);
             max-width: 7em;
@@ -78,6 +86,10 @@
 
             @include screen-low {
                 font-size: min(5.8vw, 7.4svh);
+            }
+
+            @include screen-lowest {
+                font-size: min(5.8vw, 6.6svh);
             }
         }
     }
@@ -107,6 +119,13 @@
     &__facts {
         margin-bottom: clamp(18px, 3svh, 40px);
         margin-top: calc(var(--fact-size) * 0.36 + clamp(16px, 3.4svh, 38px));
+
+        @include screen-lowest {
+            --fact-size: 52px;
+
+            margin-bottom: 14px;
+            margin-top: calc(var(--fact-size) * 0.36 + 14px);
+        }
 
         @include screen-phone {
             gap: 10px;
