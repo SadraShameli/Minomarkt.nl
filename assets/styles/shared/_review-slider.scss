@@ -26,6 +26,10 @@
             opacity: 1;
             visibility: visible;
         }
+
+        &:not(.is-active, .is-near) .mino-review-slider__photo {
+            display: none;
+        }
     }
 
     &__quote {
@@ -102,6 +106,10 @@
                 grid-area: auto;
                 opacity: 1;
                 visibility: visible;
+
+                &:not(.is-active, .is-near) .mino-review-slider__photo {
+                    display: inline;
+                }
             }
 
             @include screen-desktop {
