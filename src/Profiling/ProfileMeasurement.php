@@ -12,7 +12,7 @@ final readonly class ProfileMeasurement
      * @param array<string, int>              $stacks
      * @param array<string, ProfiledFunction> $functions
      */
-    private function __construct(public array $stacks, public array $functions)
+    private function __construct(public array $stacks, private array $functions)
     {
     }
 
@@ -21,23 +21,7 @@ final readonly class ProfileMeasurement
      */
     public static function fromStacks(array $stacks): self
     {
-        $own = [];
-        $total = [];
-        foreach ($stacks as $stack => $micros) {
-            $frames = explode(self::SEPARATOR, (string) $stack);
-            $last = $frames[count($frames) - 1];
-            $own[$last] = ($own[$last] ?? 0) + $micros;
-            foreach (array_unique($frames) as $frame) {
-                $total[$frame] = ($total[$frame] ?? 0) + $micros;
-            }
-        }
-
-        $functions = [];
-        foreach ($total as $name => $micros) {
-            $functions[$name] = new ProfiledFunction($own[$name] ?? 0, $micros, null);
-        }
-
-        return new self($stacks, $functions);
+        return new self($stacks, []);
     }
 
     /**
@@ -76,8 +60,44 @@ final readonly class ProfileMeasurement
         return $this->stacks !== [] ? ['stacks' => $this->stacks] : ['functions' => $this->functions];
     }
 
+    /**
+     * @return array<string, ProfiledFunction>
+     */
+    public function functions(): array
+    {
+        if ($this->stacks === []) {
+            return $this->functions;
+        }
+
+        $own = [];
+        $total = [];
+        foreach ($this->stacks as $stack => $micros) {
+            $frames = explode(self::SEPARATOR, (string) $stack);
+            $last = $frames[count($frames) - 1];
+            $own[$last] = ($own[$last] ?? 0) + $micros;
+            foreach (array_unique($frames) as $frame) {
+                $total[$frame] = ($total[$frame] ?? 0) + $micros;
+            }
+        }
+
+        $functions = [];
+        foreach ($total as $name => $micros) {
+            $functions[$name] = new ProfiledFunction($own[$name] ?? 0, $micros, null);
+        }
+
+        return $functions;
+    }
+
     public function totalOf(string $function): int
     {
-        return $this->functions[$function]->totalMicros ?? 0;
+        if ($this->stacks === []) {
+            return $this->functions[$function]->totalMicros ?? 0;
+        }
+
+        return array_sum(array_filter(
+            $this->stacks,
+            static fn (string $stack): bool => in_array($function, explode(self::SEPARATOR, $stack), true),
+            ARRAY_FILTER_USE_KEY,
+        ));
     }
 }

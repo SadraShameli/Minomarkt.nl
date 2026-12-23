@@ -14,7 +14,7 @@ final readonly class ProfileStore
 
     private const string PARTIAL = '.partial';
 
-    private const int COMPRESSION = 6;
+    private const int COMPRESSION = 1;
 
     public function __construct(
         public string $directory,

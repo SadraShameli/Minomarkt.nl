@@ -66,7 +66,7 @@ final readonly class ProfileReport
         $total = [];
         $calls = [];
         foreach ($this->profiles as $profile) {
-            foreach ($profile->measurement->functions as $name => $function) {
+            foreach ($profile->measurement->functions() as $name => $function) {
                 $own[$name] = ($own[$name] ?? 0) + $function->ownMicros;
                 $total[$name] = ($total[$name] ?? 0) + $function->totalMicros;
                 if ($function->calls !== null) {
