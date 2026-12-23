@@ -42,23 +42,6 @@
             display: none;
         }
     }
-
-    &:not([data-mino-fold-ready]) {
-        @media (max-width: 1000px) and (scripting: enabled) {
-            .mino-checkout-contents__toggle svg {
-                rotate: 0deg;
-            }
-
-            .mino-checkout-contents__label--show {
-                display: inline;
-            }
-
-            .mino-checkout-contents__label--hide,
-            .mino-checkout-dishes {
-                display: none;
-            }
-        }
-    }
 }
 
 .mino-checkout-dishes {

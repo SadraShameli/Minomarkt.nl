@@ -4,7 +4,7 @@
         <span class="mino-order-overview__count">{{ cart.count }} {{ cart.count == 1 ? __('artikel', 'minomarkt') : __('artikelen', 'minomarkt') }}</span>
     </div>
 
-    <details class="mino-checkout-contents" data-mino-summary-details open>
+    <details class="mino-checkout-contents" data-mino-summary-details>
         <summary class="mino-checkout-contents__toggle">
             {{ fetch_svg('line/chevron') }}
             <span class="mino-checkout-contents__label mino-checkout-contents__label--show">{{ __('Producten bekijken', 'minomarkt') }}</span>
