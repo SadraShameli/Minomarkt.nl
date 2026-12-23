@@ -35,8 +35,6 @@ final class BlockCheckout extends BaseBlock
     ): void {
         $context['heading'] = $fields['heading'] ?? __('Afrekenen', 'minomarkt');
         $context['intro'] = $fields['intro'] ?? '';
-        $context['showTrustBadges'] = (bool) ($fields['show_trust_badges'] ?? true);
-        $context['continueShoppingUrl'] = BlockCart::resolveContinueShoppingUrl();
 
         if ($is_preview || is_admin() || (defined('REST_REQUEST') && REST_REQUEST)) {
             return;
@@ -66,11 +64,5 @@ final class BlockCheckout extends BaseBlock
 
     protected function addFieldsSettings(): void
     {
-        $this->fields
-            ->addTrueFalse('show_trust_badges', [
-                'label' => 'Toon trust badges',
-                'default_value' => 1,
-                'ui' => 1,
-            ]);
     }
 }

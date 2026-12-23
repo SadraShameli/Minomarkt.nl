@@ -101,21 +101,6 @@
     outline: none;
 }
 
-%form-choice {
-    transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease;
-}
-
-%form-choice-hover {
-    border-color: var(--color-primary-200);
-}
-
-%form-choice-focus {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-}
-
 %floating-panel {
     background-color: var(--color-white);
     border: 1px solid var(--color-dark-50);

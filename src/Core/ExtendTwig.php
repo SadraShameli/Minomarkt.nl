@@ -7,9 +7,7 @@ namespace App\Core;
 use App\Core\Cache\CacheBackend;
 use App\Core\Config\OptionsRepository;
 use App\Helpers\AddToCartEligibility;
-use App\Helpers\CartContext;
 use App\Helpers\CartSummary;
-use App\Helpers\CheckoutContext;
 use App\Helpers\FooterContext;
 use App\Helpers\HeaderBarContext;
 use App\Helpers\HtmlText;
@@ -131,8 +129,6 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('get_link_directions', [$this, 'getLinkDirections']));
         $twig->addFunction(new TwigFunction('can_add_to_cart', [$this, 'canAddToCart']));
         $twig->addFunction(new TwigFunction('product_rating', [$this, 'productRating']));
-        $twig->addFunction(new TwigFunction('mino_cart_context', [$this, 'getCartContext']));
-        $twig->addFunction(new TwigFunction('mino_checkout_context', [$this, 'getCheckoutContext']));
         $twig->addFunction(new TwigFunction('mino_payment_context', [$this, 'getPaymentContext']));
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
         $twig->addFunction(new TwigFunction('mino_site_form', SiteForm::find(...)));
@@ -142,22 +138,6 @@ final class ExtendTwig implements Bootable
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));
 
         return $twig;
-    }
-
-    /**
-     * @return array{items: array<int, array<string, mixed>>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, totalHtml: string, totalRaw: float, isEmpty: bool, crossSells: array<int, \WC_Product>}
-     */
-    public function getCartContext(): array
-    {
-        return CartContext::build();
-    }
-
-    /**
-     * @return array{isEmpty: bool, cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, checkoutUrl: string}
-     */
-    public function getCheckoutContext(): array
-    {
-        return CheckoutContext::build();
     }
 
     /**

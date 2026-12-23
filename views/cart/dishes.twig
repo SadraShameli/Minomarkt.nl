@@ -1,0 +1,12 @@
+<section class="mino-panel mino-panel--light mino-cart-dishes" data-mino-cart-when="{{ when }}"{% if isHidden %} hidden{% endif %}>
+    <div data-mino-row>
+        <h2 class="mino-cart-dishes__title" data-mino-enter="title">{{ title|e }}</h2>
+        <ul {{ cs('mino-dish-tiles', 'mino-dish-tiles--row', 'mino-moving-row', 'mino-cart-dishes__tiles') }} data-mino-row-track>
+            {% for dish in dishes %}
+                {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}, with_context: false) }}
+            {% endfor %}
+        </ul>
+        {{ include('components/step-buttons.twig', {class: 'mino-cart-dishes__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
+        {{ include('components/arrow-link.twig', {class: 'mino-cart-dishes__overview', url: overview.url, label: overview.title|e, data: {'mino-enter': 'rise'}}, with_context: false) }}
+    </div>
+</section>

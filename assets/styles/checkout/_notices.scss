@@ -1,0 +1,118 @@
+.mino-checkout {
+    .woocommerce-notices-wrapper,
+    [class~='woocommerce-NoticeGroup'] {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__notices,
+    > .mino-panel > .woocommerce-notices-wrapper {
+        margin-bottom: 20px;
+    }
+
+    &__note,
+    .mino-notice,
+    .woocommerce-error {
+        align-items: start;
+        background-color: var(--color-white);
+        border-radius: 24px;
+        color: inherit;
+        display: flex;
+        font-size: 18px;
+        font-weight: 500;
+        gap: 14px;
+        line-height: 1.4;
+        margin: 0;
+        max-width: none;
+        padding: 18px 20px;
+        width: auto;
+
+        @include screen-desktop {
+            padding: 20px 24px;
+        }
+
+        &:focus {
+            outline: 0;
+        }
+
+        a {
+            font-weight: 700;
+        }
+    }
+
+    &__note {
+        background-color: var(--color-primary-100);
+
+        > svg {
+            flex: none;
+            height: 24px;
+            width: 24px;
+        }
+    }
+
+    .mino-notice--error,
+    .woocommerce-error {
+        --storefront-focus: var(--color-white);
+
+        background-color: var(--color-primary-700);
+        color: var(--color-white);
+    }
+
+    .mino-notice .mino-notice__icon {
+        background: none;
+        border: 2px solid currentcolor;
+        color: inherit;
+        height: 26px;
+        margin: 0;
+        width: 26px;
+
+        svg {
+            height: 24px !important;
+            width: 24px !important;
+        }
+    }
+
+    .mino-notice--error .mino-notice__icon svg {
+        fill: none !important;
+    }
+
+    .mino-notice--info .mino-notice__icon {
+        border: 0;
+
+        svg {
+            height: 26px !important;
+            width: 26px !important;
+        }
+    }
+
+    &__refusal {
+        &:not(:empty) {
+            margin-top: 20px;
+        }
+
+        &:focus {
+            outline: 0;
+        }
+    }
+
+    [class~='blockOverlay'] {
+        background: none !important;
+        cursor: default !important;
+    }
+
+    .mino-payment > [class~='blockOverlay'] {
+        pointer-events: none;
+    }
+
+    .form-row.woocommerce-invalid-required-field:not(
+            :has(.checkout-inline-error-message)
+        )
+        :is(.mino-field__input, .mino-checkbox__box) {
+        border-width: 2px;
+    }
+}

@@ -123,7 +123,7 @@ final class CheckoutFields implements Bootable
     public function renderPickupAck(): void
     {
         $checked = isset($_POST['mino_pickup_ack']) && (string) $_POST['mino_pickup_ack'] === '1';
-        echo (string) Timber::compile('components/checkout-pickup-ack.twig', ['checked' => $checked]);
+        echo (string) Timber::compile('checkout/pickup-confirmation.twig', ['checked' => $checked]);
     }
 
     public function validatePickupAck(): void

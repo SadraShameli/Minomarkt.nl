@@ -25,14 +25,14 @@ final class SlotValidator implements Bootable
     {
         $slot = PostRequest::text('mino_pickup_slot');
         if ($slot === '' || !str_contains($slot, '|')) {
-            wc_add_notice(__('Kies een afhaalmoment om af te ronden.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotMissing->noticeData());
+            wc_add_notice(__('Kies een afhaalmoment om af te ronden.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotMissing->noticeData(self::field(PostRequest::text('mino_pickup_day'))));
 
             return;
         }
 
         [$start, $end] = array_pad(explode('|', $slot, 2), 2, '');
         if (!$this->isValidDateTime($start) || !$this->isValidDateTime($end)) {
-            wc_add_notice(__('Het gekozen afhaalmoment is ongeldig.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotInvalid->noticeData());
+            wc_add_notice(__('Het gekozen afhaalmoment is ongeldig.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotInvalid->noticeData(self::field(PostRequest::text('mino_pickup_day'))));
 
             return;
         }
@@ -40,9 +40,17 @@ final class SlotValidator implements Bootable
         $availability = $this->engine->availabilityOf($start, $end);
         $notice = $availability->notice();
         if ($notice !== null) {
-            wc_add_notice($notice, 'error', ($availability->rejection() ?? CheckoutRejection::PickupSlotNotOffered)->noticeData());
+            wc_add_notice($notice, 'error', ($availability->rejection() ?? CheckoutRejection::PickupSlotNotOffered)->noticeData(self::field(substr($start, 0, 10))));
             CheckoutReload::request('slot no longer available');
         }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function field(string $date): array
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 ? ['id' => PickupDay::fieldIdFor($date)] : [];
     }
 
     private function isValidDateTime(string $candidate): bool

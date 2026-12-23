@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Product\Preorder;
 use App\Product\Product;
 
 final readonly class PreorderView
@@ -23,11 +24,16 @@ final readonly class PreorderView
             return null;
         }
 
+        return self::of($preorder, !$product->is_in_stock());
+    }
+
+    public static function of(Preorder $preorder, bool $isSoldOut = false): self
+    {
         return new self(
             pickupLabel: $preorder->pickupLabel(),
             orderUntilLabel: $preorder->orderUntilLabel(),
             isOpen: $preorder->isOpenNow(),
-            isSoldOut: !$product->is_in_stock(),
+            isSoldOut: $isSoldOut,
         );
     }
 

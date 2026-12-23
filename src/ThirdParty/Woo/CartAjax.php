@@ -18,7 +18,7 @@ final class CartAjax extends AbstractAjaxHandler
 {
     public function boot(): void
     {
-        foreach (['get', 'add', 'update', 'remove'] as $op) {
+        foreach (['get', 'add', 'update', 'remove', 'restore'] as $op) {
             add_action("wp_ajax_mino_cart_{$op}", [$this, "handle" . ucfirst($op)]);
             add_action("wp_ajax_nopriv_mino_cart_{$op}", [$this, "handle" . ucfirst($op)]);
         }
@@ -104,11 +104,23 @@ final class CartAjax extends AbstractAjaxHandler
 
         $key = PostRequest::text('cart_item_key');
 
-        if ($key === '' || !$cart->remove_cart_item($key)) {
+        if ($key === '' || !(new CartRestoration($cart))->remove([$key])) {
             $this->respond(Toast::error(__('Kan deze regel niet verwijderen.', 'minomarkt')), 400);
         }
 
         $this->respond(Toast::success(__('Verwijderd uit winkelmandje', 'minomarkt')));
+    }
+
+    public function handleRestore(): void
+    {
+        $this->verifyNonce();
+        $this->throttle();
+        $cart = $this->requireCart();
+
+        $keys = array_map(sanitize_text_field(...), array_filter(PostRequest::arr('cart_item_keys'), is_string(...)));
+        $refusal = (new CartRestoration($cart))->restore(array_values($keys), PostRequest::text('before_key'));
+
+        $this->respond($refusal === null ? null : Toast::error($refusal), $refusal === null ? 200 : 400);
     }
 
     public function lockBundleQuantities(\WC_Cart $cart): void

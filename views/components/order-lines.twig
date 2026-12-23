@@ -1,0 +1,32 @@
+<ul class="mino-order-lines">
+    {% for line in lines %}
+        <li class="mino-order-lines__line">
+            {% if line.photoId %}
+                {{ fn('wp_get_attachment_image', line.photoId, 'woocommerce_thumbnail', false, {class: 'mino-order-lines__photo', sizes: '128px'}) }}
+            {% else %}
+                <img class="mino-order-lines__photo" src="{{ line.placeholderUrl|esc_url }}" width="128" height="128" alt="" loading="lazy">
+            {% endif %}
+            <div class="mino-order-lines__body">
+                <h3 class="mino-order-lines__title">
+                    {% if line.url %}
+                        <a href="{{ line.url|esc_url }}">{{ line.quantity }} × <span class="mino-underline mino-underline--strong">{{ line.name|esc_html }}</span></a>
+                    {% else %}
+                        {{ line.quantity }} × {{ line.name|esc_html }}
+                    {% endif %}
+                </h3>
+                <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
+                {% if line.attributes %}
+                    <dl class="mino-order-lines__options">
+                        {% for attribute in line.attributes %}
+                            <div class="mino-order-lines__option">
+                                <dt class="mino-order-lines__option-label">{{ attribute.label|esc_html }}:</dt>
+                                <dd class="mino-order-lines__option-value">{{ attribute.value|esc_html }}{% if attribute.deltaHtml %} {{ attribute.deltaHtml }}{% endif %}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+            </div>
+            <span class="mino-order-lines__amount">{{ line.subtotalHtml }}</span>
+        </li>
+    {% endfor %}
+</ul>

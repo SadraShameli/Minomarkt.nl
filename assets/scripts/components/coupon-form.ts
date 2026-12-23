@@ -14,7 +14,7 @@ interface CouponResponse {
     couponsHtml: string;
     discountHtml: string;
     totalHtml: string;
-    taxLinesHtml: Partial<Record<string, string>>;
+    taxLinesHtml: string;
     loyaltyHtml: string;
 }
 
@@ -33,7 +33,7 @@ function isCouponResponse(
         typeof data.couponsHtml === 'string' &&
         typeof data.totalHtml === 'string' &&
         typeof data.loyaltyHtml === 'string' &&
-        typeof data.taxLinesHtml === 'object'
+        typeof data.taxLinesHtml === 'string'
     );
 }
 
@@ -82,8 +82,6 @@ function isBusy(container: HTMLElement): boolean {
 }
 
 function setLoading(container: HTMLElement, on: boolean): void {
-    const applyBtn = container.querySelector<HTMLButtonElement>(APPLY_SELECTOR);
-    if (applyBtn) applyBtn.disabled = on;
     if (on) {
         container.setAttribute('aria-busy', 'true');
     } else {
@@ -116,15 +114,14 @@ function replaceLoyaltySummaries(container: HTMLElement, html: string): void {
         });
 }
 
-function replaceTaxLines(taxLinesHtml: CouponResponse['taxLinesHtml']): void {
+function replaceTaxLines(html: string): void {
     document
         .querySelectorAll<HTMLElement>(SUMMARY_SELECTOR)
         .forEach((summary) => {
-            const html = taxLinesHtml[summary.dataset.minoSummary ?? ''];
             const totalLine = summary.querySelector<HTMLElement>(
                 SUMMARY_TOTAL_SELECTOR,
             );
-            if (html === undefined || !totalLine) {
+            if (!totalLine) {
                 return;
             }
 
@@ -147,8 +144,14 @@ function updateDOM(container: HTMLElement, data: CouponResponse): void {
     );
 
     if (list) {
+        const hadFocus = list.contains(document.activeElement);
         list.hidden = data.coupons.length === 0;
         list.innerHTML = data.couponsHtml;
+        if (hadFocus) {
+            container
+                .querySelector<HTMLElement>(APPLY_SELECTOR)
+                ?.focus({ preventScroll: true });
+        }
     }
     if (discountLine) {
         discountLine.hidden = !data.discountHtml;
@@ -193,6 +196,7 @@ async function applyAction(
             );
         } else {
             emit('mino:coupon:applied', {});
+            emit('mino:coupon:updated', {});
             if (clearInput) {
                 const input = getInput(container);
                 if (input) input.value = '';
@@ -215,6 +219,7 @@ async function removeAction(
             updateDOM(container, json.data);
         }
         if (json.success) {
+            emit('mino:coupon:updated', {});
             triggerWooCommerceCheckoutUpdate();
             return;
         }
@@ -239,6 +244,7 @@ function onApplyClick(button: HTMLElement): void {
     const code = getInput(container)?.value.trim() ?? '';
     if (!code) {
         showError(container, 'Voer een kortingscode in.');
+        getInput(container)?.focus({ preventScroll: true });
         return;
     }
 

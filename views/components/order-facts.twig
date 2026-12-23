@@ -1,0 +1,13 @@
+{% if facts or badges|default([]) %}
+    <ul class="mino-order-overview__facts">
+        {% for fact in facts %}
+            <li class="mino-order-overview__fact">
+                {{ fetch_svg(fact.icon) }}
+                <span>{{ fact.text|e }}{% if fact.link %} <a href="{{ fact.link.url|esc_url }}"><span class="mino-underline">{{ fact.link.title|e }}</span></a>{% endif %}</span>
+            </li>
+        {% endfor %}
+        {% for badge in badges|default([]) %}
+            <li class="mino-order-overview__fact"{% if badge.tooltip %} title="{{ badge.tooltip|e('html_attr') }}"{% endif %}>{{ fetch_svg(badge.icon|default('') ?: 'line/check') }}<span>{{ badge.label|e }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}

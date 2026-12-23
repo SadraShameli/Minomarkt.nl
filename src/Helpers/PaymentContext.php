@@ -9,13 +9,13 @@ final class PaymentContext
     /**
      * @return array{
      *     needsPayment: bool,
-     *     gateways: array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, hasFields: bool, fieldsHtml: string}>,
-     *     termsHtml: string,
+     *     gateways: array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, descriptionHtml: string, fieldsHtml: string}>,
      *     afterPaymentHtml: string,
      *     beforeSubmitHtml: string,
      *     afterSubmitHtml: string,
      *     orderButtonText: string,
      *     nonceField: string,
+     *     totalHtml: string,
      *     emptyMessage: string
      * }
      */
@@ -36,10 +36,6 @@ final class PaymentContext
         if ($needsPayment && $paymentGatewaysObj instanceof \WC_Payment_Gateways) {
             $gateways = self::gatewayViews($paymentGatewaysObj->get_available_payment_gateways());
         }
-
-        ob_start();
-        wc_get_template('checkout/terms.php');
-        $termsHtml = (string) ob_get_clean();
 
         ob_start();
         do_action('woocommerce_review_order_after_payment');
@@ -63,12 +59,12 @@ final class PaymentContext
         return [
             'needsPayment' => $needsPayment,
             'gateways' => $gateways,
-            'termsHtml' => $termsHtml,
             'afterPaymentHtml' => $afterPaymentHtml,
             'beforeSubmitHtml' => $beforeSubmitHtml,
             'afterSubmitHtml' => $afterSubmitHtml,
             'orderButtonText' => $orderButtonText,
             'nonceField' => $nonceField,
+            'totalHtml' => $cart instanceof \WC_Cart ? (string) $cart->get_total() : '',
             'emptyMessage' => self::emptyMessage(),
         ];
     }
@@ -77,23 +73,19 @@ final class PaymentContext
      * @param array<string, \WC_Payment_Gateway> $gateways
      * @return array{
      *     needsPayment: bool,
-     *     gateways: array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, hasFields: bool, fieldsHtml: string}>,
-     *     termsHtml: string,
+     *     gateways: array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, descriptionHtml: string, fieldsHtml: string}>,
      *     afterPaymentHtml: string,
      *     beforeSubmitHtml: string,
      *     afterSubmitHtml: string,
      *     orderButtonText: string,
      *     nonceField: string,
+     *     totalHtml: string,
      *     emptyMessage: string
      * }
      */
     public static function forOrder(\WC_Order $order, array $gateways, string $buttonText): array
     {
         $needsPayment = $order->needs_payment();
-
-        ob_start();
-        wc_get_template('checkout/terms.php');
-        $termsHtml = (string) ob_get_clean();
 
         ob_start();
         do_action('woocommerce_pay_order_before_submit');
@@ -106,19 +98,19 @@ final class PaymentContext
         return [
             'needsPayment' => $needsPayment,
             'gateways' => $needsPayment ? self::gatewayViews($gateways) : [],
-            'termsHtml' => $termsHtml,
             'afterPaymentHtml' => '',
             'beforeSubmitHtml' => $beforeSubmitHtml,
             'afterSubmitHtml' => $afterSubmitHtml,
             'orderButtonText' => $buttonText,
             'nonceField' => (string) wp_nonce_field('woocommerce-pay', 'woocommerce-pay-nonce', true, false),
+            'totalHtml' => (string) $order->get_formatted_order_total(),
             'emptyMessage' => self::emptyMessage(),
         ];
     }
 
     /**
      * @param iterable<mixed> $gateways
-     * @return array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, hasFields: bool, fieldsHtml: string}>
+     * @return array<int, array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, descriptionHtml: string, fieldsHtml: string}>
      */
     private static function gatewayViews(iterable $gateways): array
     {
@@ -132,15 +124,20 @@ final class PaymentContext
             $gateway->payment_fields();
             $fieldsHtml = (string) ob_get_clean();
 
+            $hasFields = $gateway->has_fields();
             $views[] = [
                 'id' => (string) $gateway->id,
                 'title' => (string) $gateway->get_title(),
                 'iconHtml' => (string) $gateway->get_icon(),
                 'chosen' => (bool) $gateway->chosen,
                 'orderButtonText' => (string) $gateway->order_button_text,
-                'hasFields' => $gateway->has_fields() || $gateway->get_description() !== '',
-                'fieldsHtml' => $fieldsHtml,
+                'descriptionHtml' => $hasFields ? '' : trim($fieldsHtml),
+                'fieldsHtml' => $hasFields ? trim($fieldsHtml) : '',
             ];
+        }
+
+        if ($views !== [] && !in_array(true, array_column($views, 'chosen'), true)) {
+            $views[0]['chosen'] = true;
         }
 
         return $views;

@@ -1,0 +1,130 @@
+<div class="mino-panels mino-thanks" data-mino-page="thanks">
+    {% if not thanks %}
+        <section class="mino-panel mino-panel--sand mino-thanks__opening">
+            {{ noticesHtml|raw }}
+            <div class="mino-thanks__introduction">
+                <h1 class="mino-thanks__title" data-mino-enter="title">{{ __('We kunnen deze bestelling hier niet tonen', 'minomarkt') }}</h1>
+                <p class="mino-thanks__message" data-mino-enter="rise">{{ __('Gebruik de originele bevestigingslink van je bestelling. Heb je die niet meer? Neem contact met ons op en houd je bestelnummer bij de hand.', 'minomarkt') }}</p>
+                <div class="mino-thanks__actions" data-mino-enter="rise">
+                    <a class="mino-action" href="{{ fn('home_url', '/contact/')|esc_url }}">{{ __('Contact', 'minomarkt') }}</a>
+                    {{ include('components/arrow-link.twig', {url: fn('wc_get_page_permalink', 'shop'), label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}
+                </div>
+            </div>
+        </section>
+    {% else %}
+        {% set receipt = thanks.receipt %}
+        <section {{ cs('mino-panel', 'mino-panel--' ~ thanks.tone.value, 'mino-thanks__opening') }}>
+            {{ noticesHtml|raw }}
+            <div class="mino-thanks__introduction">
+                <h1 class="mino-thanks__title" data-mino-enter="title">{{ thanks.title }}</h1>
+                {% if thanks.message %}
+                    <p class="mino-thanks__message" data-mino-enter="rise">{{ thanks.message }}</p>
+                {% endif %}
+                {% if thanks.payUrl or thanks.reorderUrl or thanks.refreshUrl %}
+                    <div class="mino-thanks__actions" data-mino-enter="rise">
+                        {% if thanks.refreshUrl %}
+                            <a class="mino-action" href="{{ thanks.refreshUrl|esc_url }}">{{ __('Pagina vernieuwen', 'minomarkt') }}</a>
+                        {% elseif thanks.payUrl %}
+                            <a class="mino-action mino-action--order" href="{{ thanks.payUrl|esc_url }}">{{ __('Opnieuw betalen', 'minomarkt') }}</a>
+                            {{ include('components/arrow-link.twig', {url: thanks.reorderUrl, label: __('Opnieuw bestellen', 'minomarkt')}, with_context: false) }}
+                        {% else %}
+                            <a class="mino-action mino-action--order" href="{{ thanks.reorderUrl|esc_url }}">{{ __('Opnieuw bestellen', 'minomarkt') }}</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                <dl class="mino-thanks-facts" data-mino-enter="card">
+                    {% if receipt.pickupDay %}
+                        <div class="mino-thanks-facts__fact mino-thanks-facts__fact--moment">
+                            <dt>{{ thanks.isPaid ? __('Afhaalmoment', 'minomarkt') : __('Gekozen afhaalmoment', 'minomarkt') }}</dt>
+                            <dd><span>{{ receipt.pickupDay }}</span> <span>{{ receipt.pickupTime }}</span></dd>
+                        </div>
+                    {% endif %}
+                    <div class="mino-thanks-facts__fact">
+                        <dt>{{ __('Bestelling', 'minomarkt') }}</dt>
+                        <dd>#{{ receipt.number|e }}</dd>
+                    </div>
+                    <div class="mino-thanks-facts__fact">
+                        <dt>{{ __('Geplaatst op', 'minomarkt') }}</dt>
+                        <dd>{{ receipt.placedAt }}</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="mino-thanks__drawing" aria-hidden="true" data-mino-enter="drawing" data-mino-drawing="{{ thanks.drawing.motion }}" data-mino-drawing-area>{{ fetch_svg(thanks.drawing.value) }}</div>
+        </section>
+
+        <section class="mino-panel mino-panel--light">
+            {% if thanks.progress %}
+                <div class="mino-thanks-card mino-thanks__progress" data-mino-enter="card">
+                    <h2 class="visually-hidden">{{ __('Status van je bestelling', 'minomarkt') }}</h2>
+                    <ol class="mino-thanks-steps">
+                        {% for step in thanks.progress.steps %}
+                            <li {{ cs('mino-thanks-steps__step', {'mino-thanks-steps__step--complete': step.isComplete, 'mino-thanks-steps__step--current': step.isCurrent}) }}{% if step.isCurrent %} aria-current="step"{% endif %}>{{ step.label }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            {% endif %}
+
+            <div class="mino-thanks__columns">
+                <div class="mino-thanks-card" data-mino-enter="card">
+                    <h2 class="mino-thanks-card__title">{{ __('Jouw bestelling', 'minomarkt') }}</h2>
+                    {{ include('components/order-lines.twig', {lines: receipt.lines}, with_context: false) }}
+                    <div class="mino-thanks__amounts">
+                        {{ include('checkout/order-amounts.twig', {amounts: receipt.amounts}, with_context: false) }}
+                    </div>
+                </div>
+
+                <div class="mino-thanks__side">
+                    <div class="mino-thanks-card mino-thanks-place">
+                        {{ include('components/map-card.twig', {class: 'mino-thanks-place__map', api: api, address: address, name: siteName}, with_context: false) }}
+                        <div class="mino-thanks-place__text">
+                            <p><strong>{{ thanks.address|e }}</strong></p>
+                            <p>{{ thanks.parking|e }}</p>
+                        </div>
+                    </div>
+
+                    {% if receipt.note %}
+                        <div class="mino-thanks-card" data-mino-enter="card">
+                            <h2 class="mino-thanks-card__title mino-thanks-card__title--small">{{ __('Opmerkingen', 'minomarkt') }}</h2>
+                            <p class="mino-thanks__note">{{ receipt.note|e|nl2br }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if thanks.extensionsHtml %}
+                        <div class="mino-thanks__extensions">{{ thanks.extensionsHtml|raw }}</div>
+                    {% endif %}
+
+                    {% if thanks.pendingPoints or thanks.earnedPoints or thanks.joinUrl %}
+                        <div class="mino-thanks-card" data-mino-enter="card" data-mino-drawing-area>
+                            <h2 class="mino-thanks-card__title mino-thanks-card__title--small">{{ __('Mino Punten', 'minomarkt') }}</h2>
+                            <div class="mino-thanks-points">
+                                <p>
+                                    {% if thanks.pendingPoints %}
+                                        {{ _n('Je spaart %d Mino Punt zodra deze bestelling is opgehaald.', 'Je spaart %d Mino Punten zodra deze bestelling is opgehaald.', thanks.pendingPoints, 'minomarkt')|format(thanks.pendingPoints) }}
+                                    {% elseif thanks.earnedPoints %}
+                                        {{ _n('Je hebt %d Mino Punt gespaard met deze bestelling.', 'Je hebt %d Mino Punten gespaard met deze bestelling.', thanks.earnedPoints, 'minomarkt')|format(thanks.earnedPoints) }}
+                                    {% else %}
+                                        {{ __('Met een account spaar je Mino Punten bij elke bestelling.', 'minomarkt') }}
+                                    {% endif %}
+                                </p>
+                                <span class="mino-thanks-points__coin" aria-hidden="true" data-mino-drawing="coin">{{ fetch_svg('account/coin') }}</span>
+                            </div>
+                            {% if thanks.joinUrl %}
+                                {{ include('components/arrow-link.twig', {class: 'mino-thanks-card__link', url: thanks.joinUrl, label: __('Inloggen of account aanmaken', 'minomarkt')}, with_context: false) }}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <nav class="mino-thanks-card mino-thanks__links" aria-label="{{ __('Verder', 'minomarkt')|e('html_attr') }}" data-mino-enter="card">
+                        {% if thanks.ordersUrl %}
+                            {{ include('components/arrow-link.twig', {url: thanks.ordersUrl, label: __('Bekijk mijn bestellingen', 'minomarkt')}, with_context: false) }}
+                        {% endif %}
+                        {% if thanks.reviewUrl %}
+                            {{ include('components/arrow-link.twig', {url: thanks.reviewUrl, label: __('Beoordeel ons op Google', 'minomarkt'), target: '_blank'}, with_context: false) }}
+                        {% endif %}
+                        {{ include('components/arrow-link.twig', {url: fn('wc_get_page_permalink', 'shop'), label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}
+                    </nav>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+</div>

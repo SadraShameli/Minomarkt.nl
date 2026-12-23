@@ -54,7 +54,7 @@ final class CheckoutFragments implements Bootable
 
         $cartContext = CartContext::build();
 
-        $fragments[self::SUMMARY_TOTALS_KEY] = (string) Timber::compile('components/checkout-summary-totals-lines.twig', [
+        $fragments[self::SUMMARY_TOTALS_KEY] = (string) Timber::compile('checkout/summary-lines.twig', [
             'cart' => $cartContext,
         ]);
 

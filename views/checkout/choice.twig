@@ -1,0 +1,17 @@
+{% set tag = tag|default('div') %}
+<{{ tag }} {{ cs('mino-choice', class|default('')) }}{% for name, value in data|default({}) %} data-{{ name }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <input {{ cs('mino-choice__input', input.class|default('')) }} id="{{ input.id|e('html_attr') }}" type="radio" name="{{ input.name|e('html_attr') }}" value="{{ input.value|e('html_attr') }}"{% if input.isChecked %} checked{% endif %}{% for name, value in input.data|default({}) %} data-{{ name }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <label class="mino-choice__label" for="{{ input.id|e('html_attr') }}">
+        <span class="mino-choice__mark" aria-hidden="true"></span>
+        <span class="mino-choice__title">{{ titleHtml|raw }}</span>
+        {% if iconHtml|default('') %}
+            <span class="mino-choice__icon">{{ iconHtml|raw }}</span>
+        {% endif %}
+    </label>
+    {% if textHtml|default('') %}
+        <div class="mino-choice__text">{{ textHtml|raw }}</div>
+    {% endif %}
+    {% if fieldsHtml|default('') %}
+        <div {{ cs('mino-choice__fields', fieldsClass|default('')) }}>{{ fieldsHtml|raw }}</div>
+    {% endif %}
+</{{ tag }}>

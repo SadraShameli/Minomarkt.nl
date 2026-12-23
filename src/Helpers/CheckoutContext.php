@@ -8,9 +8,8 @@ use App\Core\Config\OptionsRepository;
 use App\Customer\Customer;
 use App\Order\Order;
 use App\Order\PaymentOutcome;
-use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\AddressSection;
-use App\ThirdParty\Checkout\OrderPayGuard;
+use App\ThirdParty\Checkout\CheckoutView;
 
 final class CheckoutContext
 {
@@ -18,76 +17,52 @@ final class CheckoutContext
 
     /**
      * @return array{
-     *     isEmpty: bool,
-     *     isOrderReceived: bool,
-     *     isOrderPay: bool,
-     *     orderPayHtml: string,
-     *     orderContext: array<string, mixed>|null,
-     *     thankyou: array{state: string, title: string, message: string, iconName: string, payUrl: string, reorderUrl: string, refreshUrl: string}|null,
+     *     view: CheckoutView,
      *     cart: array<string, mixed>,
      *     billingHtml: string,
      *     pickupHtml: string,
      *     paymentHtml: string,
+     *     orderPayHtml: string,
+     *     thanks: OrderThanks|null,
      *     checkoutUrl: string,
      *     savedAddresses: array<int, array<string, mixed>>,
      *     savedAddressSelected: bool,
      *     noticesHtml: string,
-     *     thankyouExtensionsHtml: string,
      * }
      */
     public static function build(): array
     {
-        if (!function_exists('WC')) {
-            return self::emptyContext();
+        $view = CheckoutView::current();
+
+        return [...self::emptyContext($view), ...match ($view) {
+            CheckoutView::Form => self::form(),
+            CheckoutView::Pay => ['orderPayHtml' => self::captureOrderPay()],
+            CheckoutView::Received => ['thanks' => self::thanks()],
+            CheckoutView::Empty => [],
+        }, 'noticesHtml' => $view === CheckoutView::Pay ? '' : WcNotices::withoutEmptyWrapper(WcNotices::render())];
+    }
+
+    private static function thanks(): ?OrderThanks
+    {
+        $queryVars = WC()->query ? WC()->query->get_query_vars() : [];
+        $orderId = absint(apply_filters('woocommerce_thankyou_order_id', absint(get_query_var($queryVars['order-received'] ?? 'order-received'))));
+        $rawKey = $_GET['key'] ?? '';
+        $orderKey = (string) apply_filters('woocommerce_thankyou_order_key', wc_clean(wp_unslash(is_string($rawKey) ? $rawKey : '')));
+        $order = $orderId > 0 ? wc_get_order($orderId) : false;
+        if (!$order instanceof \WC_Order || !Order::from($order)->isViewableBy($orderKey, get_current_user_id())) {
+            return null;
         }
 
-        if (is_wc_endpoint_url('order-received')) {
-            $qvMap = WC()->query ? WC()->query->get_query_vars() : [];
-            $qv = 'order-received';
-            if (isset($qvMap['order-received'])) {
-                $qv = $qvMap['order-received'];
-            }
-            $orderId  = absint(apply_filters('woocommerce_thankyou_order_id', absint(get_query_var($qv))));
-            $rawKey   = $_GET['key'] ?? '';
-            $orderKey = (string) apply_filters('woocommerce_thankyou_order_key', wc_clean(wp_unslash(is_string($rawKey) ? $rawKey : '')));
-            $order    = $orderId > 0 ? wc_get_order($orderId) : false;
+        $outcome = PaymentOutcome::fromOrder($order);
 
-            $orderContext = null;
-            $thankyou = null;
-            $thankyouExtensionsHtml = '';
-            if ($order instanceof \WC_Order && Order::from($order)->isViewableBy($orderKey, get_current_user_id())) {
-                $orderContext = OrderReceiptContext::build($order);
-                $outcome = PaymentOutcome::fromOrder($order);
-                $thankyou = self::thankyouState($order, $outcome);
-                if ($outcome->firesConversionHooks()) {
-                    $thankyouExtensionsHtml = self::captureThankYouHooks($order);
-                }
-            }
-            return array_merge(self::emptyContext(), [
-                'isEmpty'        => false,
-                'isOrderReceived' => true,
-                'orderContext'   => $orderContext,
-                'thankyou'       => $thankyou,
-                'noticesHtml'    => WcNotices::render(),
-                'thankyouExtensionsHtml' => $thankyouExtensionsHtml,
-            ]);
-        }
+        return OrderThanks::of($order, $outcome, $outcome->firesConversionHooks() ? self::captureThankYouHooks($order) : '');
+    }
 
-        if (is_wc_endpoint_url('order-pay')) {
-            return array_merge(self::emptyContext(), [
-                'isEmpty'      => false,
-                'isOrderPay'   => true,
-                'orderPayHtml' => self::captureOrderPay(),
-            ]);
-        }
-
-        $cart = WC()->cart;
-        if (!$cart instanceof \WC_Cart || $cart->is_empty()) {
-            return array_merge(self::emptyContext(), [
-                'noticesHtml' => WcNotices::render(),
-            ]);
-        }
-
+    /**
+     * @return array{cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool}
+     */
+    private static function form(): array
+    {
         $checkout = WC()->checkout();
         $orderButtonText = (string) apply_filters(
             'woocommerce_order_button_text',
@@ -115,40 +90,38 @@ final class CheckoutContext
         ]);
         $paymentHtml = (string) ob_get_clean();
 
-        $showSavedAddresses = OptionsRepository::instance()->pickup()->showSavedAddresses();
-        $savedAddresses = $showSavedAddresses && is_user_logged_in()
-            ? AddressSection::getAddresses(get_current_user_id())
-            : [];
-
-        usort($savedAddresses, static fn (array $a, array $b): int => (int) $b['is_default'] <=> (int) $a['is_default']);
-
-        $customer = Customer::current();
-        if ($showSavedAddresses && $customer !== null && $customer->hasBillingAddress()) {
-            $hasDefault = array_filter($savedAddresses, static fn (array $a): bool => $a['is_default'] === true) !== [];
-            $wcDefault = $customer->billingAddress()->toAddress('wc-default', '', !$hasDefault);
-            array_unshift($savedAddresses, $wcDefault->toAcfRow());
-        }
-
-        $savedAddresses = self::markSelectedAddress($savedAddresses, $checkout);
-        $savedAddressSelected = array_filter($savedAddresses, static fn (array $a): bool => $a['is_selected'] === true) !== [];
+        $savedAddresses = self::markSelectedAddress(self::savedAddresses(), $checkout);
 
         return [
-            'isEmpty'         => false,
-            'isOrderReceived' => false,
-            'isOrderPay'      => false,
-            'orderPayHtml'    => '',
-            'orderContext'    => null,
-            'thankyou'        => null,
-            'cart'            => CartContext::build(),
-            'billingHtml'     => $billingHtml,
-            'pickupHtml'      => $pickupHtml,
-            'paymentHtml'     => $paymentHtml,
-            'checkoutUrl'     => (string) wc_get_checkout_url(),
-            'savedAddresses'  => $savedAddresses,
-            'savedAddressSelected' => $savedAddressSelected,
-            'noticesHtml'     => WcNotices::render(),
-            'thankyouExtensionsHtml' => '',
+            'cart' => CartContext::build(),
+            'billingHtml' => $billingHtml,
+            'pickupHtml' => $pickupHtml,
+            'paymentHtml' => $paymentHtml,
+            'savedAddresses' => $savedAddresses,
+            'savedAddressSelected' => array_any($savedAddresses, static fn (array $address): bool => $address['is_selected'] === true),
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private static function savedAddresses(): array
+    {
+        if (!OptionsRepository::instance()->pickup()->showSavedAddresses()) {
+            return [];
+        }
+
+        $addresses = is_user_logged_in() ? AddressSection::getAddresses(get_current_user_id()) : [];
+        usort($addresses, static fn (array $a, array $b): int => (int) $b['is_default'] <=> (int) $a['is_default']);
+
+        $customer = Customer::current();
+        if ($customer === null || !$customer->hasBillingAddress()) {
+            return $addresses;
+        }
+
+        $hasDefault = array_any($addresses, static fn (array $address): bool => $address['is_default'] === true);
+
+        return [$customer->billingAddress()->toAddress('wc-default', '', !$hasDefault)->toAcfRow(), ...$addresses];
     }
 
     /**
@@ -186,42 +159,22 @@ final class CheckoutContext
     }
 
     /**
-     * @return array{isEmpty: bool, isOrderReceived: bool, isOrderPay: bool, orderPayHtml: string, orderContext: null, thankyou: null, cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, checkoutUrl: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool, noticesHtml: string, thankyouExtensionsHtml: string}
+     * @return array{view: CheckoutView, cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, orderPayHtml: string, thanks: null, checkoutUrl: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool, noticesHtml: string}
      */
-    private static function emptyContext(): array
+    private static function emptyContext(CheckoutView $view): array
     {
         return [
-            'isEmpty'         => true,
-            'isOrderReceived' => false,
-            'isOrderPay'      => false,
-            'orderPayHtml'    => '',
-            'orderContext'    => null,
-            'thankyou'        => null,
-            'cart'            => CartContext::build(),
-            'billingHtml'     => '',
-            'pickupHtml'      => '',
-            'paymentHtml'     => '',
-            'checkoutUrl'     => function_exists('wc_get_checkout_url') ? (string) wc_get_checkout_url() : '',
-            'savedAddresses'  => [],
+            'view' => $view,
+            'cart' => [],
+            'billingHtml' => '',
+            'pickupHtml' => '',
+            'paymentHtml' => '',
+            'orderPayHtml' => '',
+            'thanks' => null,
+            'checkoutUrl' => (string) wc_get_checkout_url(),
+            'savedAddresses' => [],
             'savedAddressSelected' => false,
-            'noticesHtml'     => '',
-            'thankyouExtensionsHtml' => '',
-        ];
-    }
-
-    /**
-     * @return array{state: string, title: string, message: string, iconName: string, payUrl: string, reorderUrl: string, refreshUrl: string}
-     */
-    private static function thankyouState(\WC_Order $order, PaymentOutcome $outcome): array
-    {
-        return [
-            'state'      => $outcome->value,
-            'title'      => $outcome->title(),
-            'message'    => $outcome->message($order->get_billing_email() !== ''),
-            'iconName'   => $outcome->iconName(),
-            'payUrl'     => OrderPayGuard::canPayAgain($order) ? $order->get_checkout_payment_url() : '',
-            'reorderUrl' => $outcome->offersReorder() ? ReorderLink::url($order) : '',
-            'refreshUrl' => $order->get_checkout_order_received_url(),
+            'noticesHtml' => '',
         ];
     }
 

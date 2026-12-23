@@ -30,6 +30,7 @@ import { pointsPizza } from './points-pizza';
 import { route } from './route';
 import { roundDish, servedDish } from './served-dish';
 import { stackedBurger } from './stacked-burger';
+import { takeaway } from './takeaway';
 import { wheat } from './wheat';
 import { wrap } from './wrap';
 
@@ -67,6 +68,7 @@ export enum DrawingName {
     Route = 'route',
     ServedDish = 'served-dish',
     StackedBurger = 'stacked-burger',
+    Takeaway = 'takeaway',
     Wheat = 'wheat',
     Wrap = 'wrap',
 }
@@ -105,6 +107,7 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.Route]: route,
     [DrawingName.ServedDish]: servedDish,
     [DrawingName.StackedBurger]: stackedBurger,
+    [DrawingName.Takeaway]: takeaway,
     [DrawingName.Wheat]: wheat,
     [DrawingName.Wrap]: wrap,
 };

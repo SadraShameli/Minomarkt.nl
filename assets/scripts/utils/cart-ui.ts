@@ -24,12 +24,7 @@ export function applyCartResponse(
         });
 
     if (options.updateCartPage) {
-        const body = document.querySelector<HTMLElement>(
-            CART_PAGE_BODY_SELECTOR,
-        );
-        if (body && response.cartPageHtml) {
-            body.innerHTML = response.cartPageHtml;
-        }
+        emit('mino:cart:received', response);
     }
 
     emit('mino:cart:updated', {
@@ -38,7 +33,10 @@ export function applyCartResponse(
     });
 
     if (response.toast) {
-        emit('mino:toast', response.toast);
+        const { message, type } = response.toast;
+        const isCartPage =
+            document.querySelector(CART_PAGE_BODY_SELECTOR) !== null;
+        emit('mino:toast', isCartPage ? { message, type } : response.toast);
     }
 }
 

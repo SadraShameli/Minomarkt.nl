@@ -1,0 +1,22 @@
+<header class="mino-header-bar mino-header-bar--checkout">
+    <div class="mino-header-bar__bar">
+        <a class="mino-header-bar__logo" href="{{ homeUrl|esc_url }}" aria-label="{{ __('%s, naar de homepage', 'minomarkt')|format(siteName)|e('html_attr') }}">
+            <img class="mino-header-bar__logo-image" src="{{ fn('get_theme_file_uri', '/assets/images/logos/mino-logo-header.webp') }}" width="194" height="81" alt="" decoding="async">
+        </a>
+        {% if showsSteps %}
+            <nav class="mino-checkout-steps" aria-label="{{ __('Stappen', 'minomarkt')|e('html_attr') }}" data-mino-checkout-steps>
+                {% for step in [
+                    {part: 'details', label: __('Gegevens', 'minomarkt')},
+                    {part: 'pickup', label: __('Afhalen', 'minomarkt')},
+                    {part: 'payment', label: __('Betaling', 'minomarkt')},
+                ] %}
+                    <a class="mino-checkout-steps__step" href="#mino-checkout-{{ step.part }}" data-mino-checkout-step="{{ step.part }}"{% if loop.first %} aria-current="step"{% endif %}>
+                        <span class="mino-checkout-steps__check" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
+                        {{ step.label }}
+                        <span class="visually-hidden" data-mino-checkout-step-done hidden>{{ __('ingevuld', 'minomarkt') }}</span>
+                    </a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+    </div>
+</header>

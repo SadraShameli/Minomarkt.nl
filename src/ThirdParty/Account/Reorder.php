@@ -120,7 +120,7 @@ final class Reorder implements Bootable
             wc_add_notice(
                 sprintf(
                     /* translators: %s: comma-separated product names */
-                    __('Sommige producten zijn niet meer beschikbaar en zijn overgeslagen: %s', 'minomarkt'),
+                    __('Sommige producten zijn niet beschikbaar en zijn overgeslagen: %s', 'minomarkt'),
                     implode(', ', $skipped),
                 ),
                 'notice',

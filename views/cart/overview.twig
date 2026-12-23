@@ -1,0 +1,36 @@
+<aside class="mino-order-overview mino-cart__overview" aria-labelledby="mino-cart-overview-title" data-mino-enter="card">
+    <div class="mino-order-overview__header">
+        <h2 class="mino-order-overview__title" id="mino-cart-overview-title">{{ __('Overzicht', 'minomarkt') }}</h2>
+    </div>
+    <dl class="mino-order-overview__lines" data-mino-summary="cart">
+        <div class="mino-order-overview__line">
+            <dt>{{ __('Subtotaal', 'minomarkt') }}</dt>
+            <dd data-mino-cart-subtotal>{{ cart.subtotalHtml|raw }}</dd>
+        </div>
+        {% if cart.depositIncludedHtml %}
+            <div class="mino-order-overview__line mino-order-overview__line--tax">
+                <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
+                <dd>{{ cart.depositIncludedHtml|raw }}</dd>
+            </div>
+        {% endif %}
+        <div class="mino-order-overview__line" data-mino-coupon-discount-line{% if not cart.discountHtml %} hidden{% endif %}>
+            <dt>{{ __('Korting', 'minomarkt') }}</dt>
+            <dd data-mino-coupon-discount-amount>{{ cart.discountHtml|raw }}</dd>
+        </div>
+        {% for fee in cart.fees %}
+            <div class="mino-order-overview__line">
+                <dt>{{ fee.label|e }}</dt>
+                <dd>{{ fee.amountHtml|raw }}</dd>
+            </div>
+        {% endfor %}
+        {{ include('components/summary-tax-lines.twig', {taxLines: cart.taxLines}, with_context: false) }}
+        <div class="mino-order-overview__line mino-order-overview__line--total" data-mino-summary-total>
+            <dt>{{ __('Totaal', 'minomarkt') }}</dt>
+            <dd data-mino-cart-total>{{ cart.totalHtml|raw }}</dd>
+        </div>
+    </dl>
+    <a {{ cs('mino-action', 'mino-action--order', 'mino-action--wide', 'mino-order-overview__button') }} href="{{ checkoutUrl|esc_url }}" data-mino-cart-checkout>{{ __('Naar afrekenen', 'minomarkt') }}</a>
+    {{ include('components/order-facts.twig', {facts: cart.facts, badges: badges}, with_context: false) }}
+    {{ include('components/loyalty-summary.twig', {loyalty: cart.loyalty}, with_context: false) }}
+    {{ include('components/coupon-form.twig', {coupons: cart.coupons}, with_context: false) }}
+</aside>

@@ -1,0 +1,29 @@
+<dl class="mino-order-overview__lines">
+    <div class="mino-order-overview__line">
+        <dt>{{ __('Subtotaal', 'minomarkt') }}</dt>
+        <dd>{{ amounts.subtotalHtml|raw }}</dd>
+    </div>
+    {% if amounts.depositHtml %}
+        <div class="mino-order-overview__line mino-order-overview__line--tax">
+            <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
+            <dd>{{ amounts.depositHtml|raw }}</dd>
+        </div>
+    {% endif %}
+    {% for coupon in amounts.coupons %}
+        <div class="mino-order-overview__line">
+            <dt>{{ coupon.label|e }}</dt>
+            <dd>{{ coupon.discountHtml|raw }}</dd>
+        </div>
+    {% endfor %}
+    {% for fee in amounts.fees %}
+        <div class="mino-order-overview__line">
+            <dt>{{ fee.label|e }}</dt>
+            <dd>{{ fee.amountHtml|raw }}</dd>
+        </div>
+    {% endfor %}
+    {{ include('components/summary-tax-lines.twig', {taxLines: amounts.taxLines}, with_context: false) }}
+    <div class="mino-order-overview__line mino-order-overview__line--total">
+        <dt>{{ __('Totaal', 'minomarkt') }}</dt>
+        <dd>{{ amounts.totalHtml|raw }}</dd>
+    </div>
+</dl>

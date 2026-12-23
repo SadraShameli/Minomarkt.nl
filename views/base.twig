@@ -4,7 +4,9 @@
     {% block head %}{% endblock %}
     </head>{% endblock %}<body class="{{ body_class }}">
 
-    {{ include(showsHeaderBar ? 'header-bar.twig' : 'header.twig') }}
+    {% block header %}
+        {{ include(showsHeaderBar ? 'header-bar.twig' : 'header.twig') }}
+    {% endblock %}
 
     <main class="content-wrapper" id="content" role="main"> {% block content %}{% endblock %}
     </main>

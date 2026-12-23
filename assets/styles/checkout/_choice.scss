@@ -1,0 +1,119 @@
+.mino-choice {
+    background-color: var(--color-primary-100);
+    border: 2px solid transparent;
+    border-radius: 22px;
+    display: grid;
+    line-height: 1.35;
+    padding: 14px 18px;
+    position: relative;
+    transition: border-color 0.2s;
+
+    &:has(> :checked) {
+        border-color: var(--color-primary-700);
+    }
+
+    &:has(> :focus-visible) {
+        @include field-focus;
+    }
+
+    &__input {
+        @include visually-hidden;
+    }
+
+    &__label {
+        align-items: center;
+        cursor: pointer;
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        min-height: 36px;
+
+        &::after {
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+    }
+
+    &__mark {
+        background-color: var(--color-white);
+        border: 2px solid var(--color-primary-700);
+        border-radius: 50%;
+        display: grid;
+        height: 26px;
+        place-items: center;
+        transition: border-color 0.2s;
+        width: 26px;
+
+        &::before {
+            background-color: var(--color-primary-950);
+            border-radius: 50%;
+            content: '';
+            height: 14px;
+            scale: 0;
+            transition: scale 0.2s $storefront-ease;
+            width: 14px;
+        }
+
+        .mino-choice:hover & {
+            border-color: var(--color-primary-800);
+        }
+
+        .mino-choice__input:checked + .mino-choice__label &::before {
+            scale: 1;
+        }
+    }
+
+    &__title {
+        font-size: 19px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        gap: 6px;
+
+        img {
+            display: block;
+            height: 24px;
+            width: auto;
+        }
+    }
+
+    &__text,
+    &__fields {
+        font-size: 17px;
+        padding-left: 40px;
+    }
+
+    &__fields {
+        margin-top: 10px;
+        position: relative;
+        z-index: 1;
+
+        .mino-choice:not(:has(> :checked)) > & {
+            display: none;
+        }
+    }
+}
+
+.mino-checkout-addresses {
+    border: 0;
+    margin: 0 0 24px;
+    min-width: 0;
+    padding: 0;
+
+    &__list {
+        display: grid;
+        gap: 10px;
+
+        @include screen-desktop {
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        }
+    }
+}

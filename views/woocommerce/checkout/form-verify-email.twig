@@ -1,22 +1,17 @@
-<form method="post" action="{{ verify_url|esc_url }}" class="mino-verify-email">
+<form method="post" action="{{ verify_url|esc_url }}" class="mino-checkout-card mino-checkout-check" data-mino-form-check>
     {{ nonceField|raw }}
 
-    {% if failed_submission %}
-        {{ include('woocommerce/notices/notice.twig', {
-            type: 'error',
-            iconName: 'cross',
-            messages: [__('We konden dit e-mailadres niet bevestigen. Controleer het adres en probeer het opnieuw.', 'minomarkt')],
-        }) }}
-    {% endif %}
+    <p>{{ __('Vul het e-mailadres in waarmee je hebt besteld om verder te gaan met betalen. Heb je een account?', 'minomarkt') }} <a href="{{ loginUrl|esc_url }}"><span class="mino-underline mino-underline--always">{{ __('Log dan in', 'minomarkt') }}</span></a>.</p>
 
-    <p class="mino-verify-email__intro">
-        {{ __('Vul het e-mailadres in waarmee je hebt besteld om verder te gaan met betalen. Heb je een account?', 'minomarkt') }}
-        <a href="{{ loginUrl|esc_url }}">{{ __('Log dan in', 'minomarkt') }}</a>.
-    </p>
+    {{ include('components/field.twig', {
+        id: 'mino-verify-email-address',
+        name: 'email',
+        type: 'email',
+        label: __('E-mailadres', 'minomarkt'),
+        autocomplete: 'email',
+        required: true,
+        error: failed_submission ? __('We konden dit e-mailadres niet bevestigen. Controleer het adres en probeer het opnieuw.', 'minomarkt') : '',
+    }, with_context: false) }}
 
-    {{ include('components/field.twig', {id: 'mino-verify-email-address', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), autocomplete: 'email', required: true, hasOwnCheck: false}, with_context: false) }}
-
-    <button type="submit" class="btn btn--primary mino-verify-email__submit" name="verify" value="1">
-        {{ __('Bevestigen', 'minomarkt') }}
-    </button>
+    <button type="submit" class="mino-action" name="verify" value="1">{{ __('Bevestigen', 'minomarkt') }}</button>
 </form>

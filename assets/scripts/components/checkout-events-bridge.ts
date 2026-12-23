@@ -2,10 +2,13 @@ type JQueryEventHandler = (event: unknown, ...args: unknown[]) => void;
 
 interface MinoJQueryElement {
     on(eventName: string, handler: JQueryEventHandler): unknown;
+    stop(clearQueue: boolean): unknown;
     trigger(eventName: string, extraParameters?: unknown[]): unknown;
 }
 
-type MinoJQueryFactory = (target: Document | HTMLElement) => MinoJQueryElement;
+type MinoJQueryFactory = (
+    target: Document | HTMLElement | string,
+) => MinoJQueryElement;
 
 declare global {
     interface Window {
@@ -47,4 +50,8 @@ export function triggerWooCommerceCheckoutUpdate(): void {
     }
 
     jQueryFactory(document.body).trigger('update_checkout');
+}
+
+export function stopWooCommerceScroll(): void {
+    window.jQuery?.('html, body').stop(true);
 }

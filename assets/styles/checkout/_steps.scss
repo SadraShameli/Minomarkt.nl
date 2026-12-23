@@ -1,0 +1,128 @@
+.mino-checkout-steps {
+    display: flex;
+    isolation: isolate;
+    margin-right: 2px;
+    position: relative;
+
+    @include screen-desktop {
+        gap: 4px;
+        margin-right: 0;
+    }
+
+    &__step {
+        align-items: center;
+        border-radius: var(--radius-pill);
+        display: flex;
+        font-size: clamp(13px, 3.9vw, 16px);
+        font-weight: 700;
+        height: 48px;
+        padding: 0 clamp(7px, 2.4vw, 14px);
+        position: relative;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+
+        @include screen-desktop {
+            font-size: 19px;
+            height: 52px;
+            padding: 0 20px 0 42px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-100);
+        }
+
+        &[aria-current] {
+            --color-link: var(--color-white);
+            --color-link-hover: var(--color-white);
+        }
+    }
+
+    &:not(&--marked) &__step[aria-current],
+    &__marker {
+        background-color: var(--color-primary-950);
+    }
+
+    &--marked &__step[aria-current]:hover {
+        background: none;
+    }
+
+    &__marker {
+        border-radius: var(--radius-pill);
+        left: 0;
+        position: absolute;
+        top: 0;
+        z-index: -1;
+
+        &--moving {
+            @include motion {
+                transition:
+                    translate 0.45s $storefront-ease,
+                    width 0.45s $storefront-ease;
+            }
+        }
+    }
+
+    &__check {
+        align-items: center;
+        background-color: var(--color-primary-700);
+        border-radius: 50%;
+        color: var(--color-white);
+        display: flex;
+        height: 15px;
+        justify-content: center;
+        opacity: 0;
+        position: absolute;
+        right: 1px;
+        scale: 0.4;
+        top: 4px;
+        transition:
+            opacity 0.2s,
+            scale 0.3s $storefront-ease;
+        width: 15px;
+
+        @include screen-desktop {
+            background: none;
+            color: inherit;
+            height: 20px;
+            left: 14px;
+            top: 16px;
+            width: 20px;
+        }
+
+        svg {
+            height: 11px;
+            stroke-width: 3.4;
+            width: 11px;
+
+            @include screen-desktop {
+                height: 20px;
+                stroke-width: 2.8;
+                width: 20px;
+            }
+        }
+    }
+
+    &__step::before {
+        @include screen-desktop {
+            border: 2px solid currentcolor;
+            border-radius: 50%;
+            content: '';
+            height: 14px;
+            left: 17px;
+            position: absolute;
+            top: 19px;
+            transition: opacity 0.2s;
+            width: 14px;
+        }
+    }
+
+    &__step--done::before {
+        opacity: 0;
+    }
+
+    &__step--done &__check {
+        opacity: 1;
+        scale: 1;
+    }
+}

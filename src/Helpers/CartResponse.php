@@ -7,7 +7,7 @@ namespace App\Helpers;
 use App\Core\Http\CartAddTiming;
 use App\Core\Http\PostRequest;
 use App\Core\WooContext;
-use App\ThirdParty\ACF\Blocks\BlockCart;
+use App\Pages\CartPageContext;
 use Timber\Timber;
 
 final class CartResponse
@@ -101,16 +101,6 @@ final class CartResponse
 
     private static function renderCartPage(): string
     {
-        $partial = 'components/cart-page-body.twig';
-        $located = locate_template('views/' . $partial);
-        if ($located === '') {
-            return '';
-        }
-
-        return (string) Timber::compile($partial, [
-            'cart' => CartContext::build(),
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
-            'showTrustBadges' => true,
-        ]);
+        return (string) Timber::compile('cart/body.twig', CartPageContext::currentBody());
     }
 }

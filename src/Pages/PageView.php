@@ -9,6 +9,7 @@ use App\Core\StorefrontPage;
 enum PageView: string
 {
     case About = 'about';
+    case Cart = 'cart';
     case Catering = 'catering';
     case Contact = 'contact';
     case KnowledgeBase = 'knowledge-base';
@@ -35,6 +36,7 @@ enum PageView: string
 
         return match ($this) {
             self::About => AboutContext::build($blocks, $page),
+            self::Cart => CartPageContext::build($blocks, $page),
             self::Catering => CateringContext::build($blocks, $page),
             self::Contact => ContactContext::build($blocks, $page),
             self::KnowledgeBase => KnowledgeBaseContext::build($blocks, $page),
@@ -48,6 +50,7 @@ enum PageView: string
     {
         return match ($this) {
             self::About => StorefrontPage::About,
+            self::Cart => StorefrontPage::Cart,
             self::Catering => StorefrontPage::Catering,
             self::Contact => StorefrontPage::Contact,
             self::KnowledgeBase => StorefrontPage::KnowledgeBase,

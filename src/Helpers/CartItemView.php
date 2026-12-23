@@ -20,6 +20,7 @@ final readonly class CartItemView
         public float $qty,
         public string $priceHtml,
         public float $unitPrice,
+        public float $lineSubtotal,
         public string $lineSubtotalHtml,
         public string $image,
         public string $permalink,
@@ -63,6 +64,7 @@ final readonly class CartItemView
             qty: (float) $item['quantity'],
             priceHtml: (string) wc_price($unitPrice),
             unitPrice: $unitPrice,
+            lineSubtotal: $lineSubtotal,
             lineSubtotalHtml: (string) wc_price($lineSubtotal),
             image: $image,
             permalink: $product->is_visible() ? (string) $product->get_permalink() : '',
@@ -72,6 +74,17 @@ final readonly class CartItemView
             bundle: CartResponse::bundleData($item),
             analytics: Ga4Item::fromProduct($product, (int) $item['quantity']),
         );
+    }
+
+    public function times(int $copies): self
+    {
+        $lineSubtotal = round($this->lineSubtotal, wc_get_price_decimals()) * $copies;
+
+        return clone($this, [
+            'qty' => $this->qty * $copies,
+            'lineSubtotal' => $lineSubtotal,
+            'lineSubtotalHtml' => (string) wc_price($lineSubtotal),
+        ]);
     }
 
     /**

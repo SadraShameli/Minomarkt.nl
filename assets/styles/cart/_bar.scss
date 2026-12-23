@@ -1,0 +1,57 @@
+.mino-cart-bar {
+    justify-content: space-between;
+    padding-left: 24px;
+    transition:
+        opacity 0.25s,
+        visibility 0.25s;
+
+    @media (min-width: $storefront-desktop-min) and (max-width: 1000px) {
+        display: flex;
+        gap: 24px;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    &--passed {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    &__total {
+        font-size: 15px;
+        line-height: 1.15;
+    }
+
+    &__amount {
+        display: block;
+        font-size: 22px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    &__button {
+        font-size: 18px;
+        height: 56px;
+        padding: 0 26px;
+
+        @media (max-width: 379px) {
+            font-size: 17px;
+            padding: 0 20px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mino-cart-bar {
+        animation: mino-cart-bar 0.6s $storefront-ease 0.5s backwards;
+    }
+
+    @keyframes mino-cart-bar {
+        from {
+            translate: 0 130%;
+        }
+    }
+}

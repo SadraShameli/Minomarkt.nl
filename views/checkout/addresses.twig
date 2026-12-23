@@ -1,0 +1,24 @@
+<fieldset class="mino-checkout-addresses" data-mino-saved-addresses>
+    <legend class="mino-field__label">{{ __('Kies een opgeslagen adres', 'minomarkt') }}</legend>
+    <div class="mino-checkout-addresses__list">
+        {% for address in addresses %}
+            {% set street = (address.address_1 ~ ' ' ~ address.address_2)|trim %}
+            {% set place = (address.postcode ~ ' ' ~ address.city)|trim %}
+            {{ include('checkout/choice.twig', {
+                input: {
+                    id: 'mino-saved-address-' ~ loop.index,
+                    name: 'mino_saved_address',
+                    value: address.id,
+                    isChecked: address.is_selected,
+                    data: {'mino-first-name': address.first_name, 'mino-last-name': address.last_name, 'mino-phone': address.phone},
+                },
+                titleHtml: (address.label ?: (address.first_name ~ ' ' ~ address.last_name)|trim)|e,
+                textHtml: [street, place]|filter(line => line)|map(line => line|e)|join('<br>'),
+            }, with_context: false) }}
+        {% endfor %}
+        {{ include('checkout/choice.twig', {
+            input: {id: 'mino-saved-address-other', name: 'mino_saved_address', value: '', isChecked: isOther},
+            titleHtml: __('Ander adres', 'minomarkt'),
+        }, with_context: false) }}
+    </div>
+</fieldset>

@@ -1,0 +1,6 @@
+{% if dish.hasAllergenConflict %}
+    <p class="mino-cart-warning">{{ fetch_svg('line/alert') }}{{ __('Bevat je allergenen', 'minomarkt') }}</p>
+{% endif %}
+{% if not dish.inStock %}
+    <p class="mino-cart-warning">{{ fetch_svg('line/alert') }}{{ __('Niet op voorraad', 'minomarkt') }}</p>
+{% endif %}

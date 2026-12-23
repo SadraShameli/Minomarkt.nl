@@ -1,0 +1,11 @@
+{% if noticesHtml %}
+    <div class="mino-checkout__notices">{{ noticesHtml|raw }}</div>
+{% endif %}
+<div class="mino-checkout-empty">
+    <div>
+        <h1 class="mino-checkout__title">{{ __('Je winkelmandje is leeg', 'minomarkt') }}</h1>
+        <p class="mino-checkout-empty__text">{{ __('Voeg eerst producten toe aan je winkelmandje om af te rekenen.', 'minomarkt') }}</p>
+        <a class="mino-action" href="{{ fn('wc_get_page_permalink', 'shop')|esc_url }}">{{ __('Producten', 'minomarkt') }}</a>
+    </div>
+    <div class="mino-checkout-empty__drawing" aria-hidden="true" data-mino-enter="drawing" data-mino-drawing="takeaway" data-mino-drawing-area>{{ fetch_svg('drawings/takeaway') }}</div>
+</div>

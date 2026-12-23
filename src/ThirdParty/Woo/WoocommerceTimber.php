@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo;
 
 use App\Core\Bootable;
-use App\Core\StorefrontPage;
 use App\Customer\BillingAddress;
 use App\Customer\Customer;
 use App\Helpers\CartContext;
@@ -18,6 +17,7 @@ use App\Helpers\PaymentContext;
 use App\Helpers\PasswordFormContext;
 use App\Helpers\ToastType;
 use App\Helpers\WcNotices;
+use App\Pages\CartPageContext;
 use App\ThirdParty\ACF\Blocks\BlockCart;
 use App\ThirdParty\Account\View\PasswordFormMode;
 use Timber\Timber;
@@ -54,6 +54,7 @@ final class WoocommerceTimber implements Bootable
         $this->map('checkout/payment.php', 'woocommerce/checkout/payment.twig');
         $this->map('checkout/form-pay.php', 'woocommerce/checkout/form-pay.twig');
         $this->map('checkout/form-verify-email.php', 'woocommerce/checkout/form-verify-email.twig');
+        $this->map('global/form-login.php', 'checkout/login.twig');
         $this->map('myaccount/dashboard.php', 'blocks/account-dashboard.twig');
         $this->map('myaccount/form-login.php', 'blocks/account-dashboard.twig');
         $this->map('myaccount/form-edit-account.php', 'woocommerce/myaccount/edit-account.twig');
@@ -78,7 +79,7 @@ final class WoocommerceTimber implements Bootable
 
         $this->enrich('notices/error.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Error->value,
-            'iconName' => StorefrontPage::Account->isPresent() ? 'line/alert' : 'cross',
+            'iconName' => 'line/alert',
         ]));
         $this->enrich('notices/success.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Success->value,
@@ -93,26 +94,11 @@ final class WoocommerceTimber implements Bootable
             'iconName' => 'info',
         ]));
 
-        $this->enrich('cart/cart.php', static fn (array $args): array => array_merge($args, [
-            'heading' => __('Winkelmandje', 'minomarkt'),
-            'showTrustBadges' => true,
-            'showCrossSells' => true,
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
-            'mino_cart' => CartContext::build(),
-            'noticesHtml' => WcNotices::render(),
-        ]));
-        $this->enrich('cart/cart-empty.php', static fn (array $args): array => array_merge($args, [
-            'heading' => __('Winkelmandje', 'minomarkt'),
-            'showTrustBadges' => true,
-            'showCrossSells' => false,
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
-            'mino_cart' => CartContext::build(),
-            'noticesHtml' => WcNotices::render(),
-        ]));
+        $cartBody = static fn (array $args): array => [...$args, 'body' => CartPageContext::currentBody()];
+        $this->enrich('cart/cart.php', $cartBody);
+        $this->enrich('cart/cart-empty.php', $cartBody);
         $this->enrich('checkout/form-checkout.php', static fn (array $args): array => array_merge($args, [
             'heading' => __('Afrekenen', 'minomarkt'),
-            'showTrustBadges' => true,
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
             'checkout' => CheckoutContext::build(),
         ]));
         $this->enrich('checkout/payment.php', static fn (array $args): array => array_merge($args, [

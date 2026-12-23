@@ -45,40 +45,6 @@
     }
 }
 
-@mixin summary-card {
-    @include sticky-below-header;
-
-    background-color: var(--color-white);
-    border-radius: var(--radius-xl);
-    box-shadow: 0 4px 24px rgb(0 0 0 / 6%);
-    padding: 24px;
-
-    &__header {
-        align-items: center;
-        display: flex;
-        gap: 12px;
-        justify-content: space-between;
-        margin-bottom: 16px;
-    }
-
-    &__heading {
-        color: var(--color-primary-950);
-        font-size: 20px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    &__count {
-        background-color: var(--color-primary-50);
-        border-radius: var(--radius-pill);
-        color: var(--color-primary-900);
-        flex-shrink: 0;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 10px;
-    }
-}
-
 @mixin screen-phone {
     @media (max-width: $storefront-phone-max) {
         @content;

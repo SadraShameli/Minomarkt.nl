@@ -1,0 +1,74 @@
+.mino-cart-empty {
+    position: relative;
+
+    @include screen-desktop {
+        align-items: center;
+        display: grid;
+        gap: 32px 64px;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .mino-notices {
+        margin: 20px 0 0;
+    }
+
+    &__text {
+        margin: 16px 0 22px;
+
+        @include screen-desktop {
+            font-size: 21px;
+            margin: 22px 0 30px;
+        }
+    }
+
+    &__drawing {
+        bottom: -72px;
+        position: absolute;
+        right: 0;
+        rotate: 5deg;
+        width: 128px;
+
+        @include screen-desktop {
+            align-self: end;
+            bottom: auto;
+            margin: 0 clamp(0px, 6vw, 96px) calc(-40px - var(--panel-space)) 0;
+            position: relative;
+            width: clamp(220px, min(26vw, var(--screen-height) * 0.42), 380px);
+        }
+
+        svg {
+            height: auto;
+            width: 100%;
+        }
+    }
+}
+
+.mino-cart__opening:has(.mino-cart-empty):has(.mino-cart-undo, .mino-notices) {
+    @include screen-low {
+        --panel-space: 72px;
+
+        .mino-cart__title {
+            font-size: 76px;
+        }
+
+        .mino-cart-undo {
+            padding-block: 8px;
+        }
+
+        .mino-cart__rows {
+            margin-bottom: 14px;
+        }
+
+        .mino-notices {
+            margin-top: 12px;
+        }
+
+        .mino-cart-empty__text {
+            margin: 12px 0 16px;
+        }
+
+        .mino-cart-empty__drawing {
+            width: 200px;
+        }
+    }
+}

@@ -1,0 +1,35 @@
+.mino-cart-undo {
+    align-items: center;
+    background-color: var(--color-primary-50);
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 12px 16px;
+
+    @include screen-desktop {
+        padding: 16px 28px 16px 20px;
+    }
+
+    &__text {
+        line-height: 1.35;
+        min-width: 0;
+    }
+
+    &__name {
+        display: block;
+        font-weight: 700;
+    }
+
+    &__button {
+        border-radius: 14px;
+        flex: none;
+        font-weight: 700;
+        min-height: 44px;
+        padding: 0 8px;
+    }
+}
+
+.mino-cart__body > .mino-cart__rows {
+    margin-bottom: 28px;
+    max-width: 896px;
+}

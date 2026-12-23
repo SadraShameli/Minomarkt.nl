@@ -18,6 +18,7 @@ enum Drawing: string
     case Coins = 'drawings/coins';
     case Dinner = 'drawings/dinner';
     case Envelope = 'account/envelope';
+    case FilledBag = 'drawings/filled-bag';
     case Gathering = 'drawings/gathering';
     case Grill = 'drawings/grill';
     case Groceries = 'drawings/groceries';
@@ -26,6 +27,7 @@ enum Drawing: string
     case Phone = 'drawings/phone';
     case Pizza = 'drawings/pizza';
     case Route = 'drawings/route';
+    case Takeaway = 'drawings/takeaway';
     case Wheat = 'drawings/wheat';
     case Wrap = 'drawings/wrap';
 
@@ -67,6 +69,7 @@ enum Drawing: string
     {
         return match ($this) {
             self::Burger => 'stacked-burger',
+            self::FilledBag => 'takeaway',
             self::Pizza => 'cut-pizza',
             default => basename($this->value),
         };

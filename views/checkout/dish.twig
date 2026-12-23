@@ -1,0 +1,24 @@
+<li class="mino-checkout-dishes__dish">
+    {% if dish.photoId|default(0) %}
+        {{ fn('wp_get_attachment_image', dish.photoId, 'thumbnail', false, {class: 'mino-checkout-dishes__photo', alt: ''}) }}
+    {% else %}
+        <img class="mino-checkout-dishes__photo" src="{{ dish.photoUrl|esc_url }}" width="56" height="56" alt="">
+    {% endif %}
+    <div class="mino-checkout-dishes__text">
+        <strong class="mino-checkout-dishes__name">{{ dish.quantity }}× {{ dish.name }}</strong>
+        {% if dish.attributes %}
+            <dl class="mino-checkout-dishes__options">
+                {% for attribute in dish.attributes %}
+                    <div>
+                        <dt>{{ attribute.label|e }}:</dt>
+                        <dd>{{ attribute.value|e }}{% if attribute.deltaHtml %} <strong>{{ attribute.deltaHtml|raw }}</strong>{% endif %}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+        {% if dish.unitPriceHtml|default('') %}
+            <p class="mino-checkout-dishes__unit">{{ dish.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</p>
+        {% endif %}
+    </div>
+    <p class="mino-checkout-dishes__total">{{ dish.totalHtml|raw }}{% if dish.savingsHtml|default('') %}<small class="mino-checkout-dishes__savings">{{ __('%s korting', 'minomarkt')|format(dish.savingsHtml)|raw }}</small>{% endif %}</p>
+</li>

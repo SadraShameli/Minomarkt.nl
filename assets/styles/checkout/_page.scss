@@ -1,0 +1,234 @@
+$checkout-wide: 1001px;
+
+.mino-checkout {
+    .mino-panel:first-child {
+        padding-top: 104px;
+
+        @include screen-desktop {
+            padding-top: 132px;
+        }
+    }
+
+    &__heading {
+        align-items: end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 32px;
+        justify-content: space-between;
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            margin-bottom: 32px;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(40px, 11.5vw, 60px);
+
+        @include screen-desktop {
+            font-size: clamp(52px, 6.2vw, 88px);
+        }
+
+        &:not(.mino-checkout__heading &, .mino-checkout-empty &) {
+            margin-bottom: 24px;
+
+            @include screen-desktop {
+                margin-bottom: 36px;
+            }
+        }
+    }
+
+    &__intro {
+        flex-basis: 100%;
+        max-width: 34em;
+    }
+
+    &__layout {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
+
+        @include screen-desktop {
+            gap: 24px;
+        }
+
+        @media (min-width: $checkout-wide) {
+            align-items: start;
+            grid-template-areas: 'details summary' 'pickup summary' 'payment summary';
+            grid-template-columns: minmax(0, 1fr) clamp(380px, 31vw, 440px);
+            grid-template-rows: auto auto 1fr;
+        }
+
+        &--pay {
+            grid-template-areas: none;
+            grid-template-rows: none;
+        }
+    }
+
+    &__main {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+
+        @include screen-desktop {
+            gap: 24px;
+        }
+    }
+
+    @media (min-width: $checkout-wide) {
+        &__details {
+            grid-area: details;
+        }
+
+        &__pickup {
+            grid-area: pickup;
+        }
+
+        &__payment {
+            grid-area: payment;
+        }
+
+        &__summary {
+            position: sticky;
+            top: min(116px, calc(100vh - var(--summary-height, 0px) - 24px));
+        }
+
+        &__layout:not(&__layout--pay) &__summary {
+            grid-area: summary;
+        }
+    }
+
+    &__confirmation .checkout-inline-error-message {
+        padding-left: 42px;
+    }
+
+    &__terms {
+        font-size: 17px;
+        margin-top: 18px;
+    }
+
+    .mino-payment > &__note {
+        margin-bottom: 24px;
+    }
+
+    &__again {
+        margin-top: 20px;
+    }
+
+    .woocommerce-billing-fields {
+        > h3 {
+            display: none;
+        }
+
+        &__field-wrapper {
+            display: grid;
+            gap: 16px;
+
+            @include screen-desktop {
+                gap: 20px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    }
+
+    .mino-field__input--textarea {
+        height: 112px;
+    }
+}
+
+.mino-checkout-card {
+    background-color: var(--color-white);
+    border-radius: 28px;
+    min-width: 0;
+    padding: 24px 20px;
+    scroll-margin-top: 96px;
+
+    @include screen-desktop {
+        border-radius: 32px;
+        padding: 36px;
+        scroll-margin-top: 112px;
+    }
+
+    &__title {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            font-size: 34px;
+            margin-bottom: 24px;
+        }
+    }
+}
+
+.mino-checkout-moment {
+    &__label {
+        font-size: 17px;
+    }
+
+    &__time {
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        margin-top: 4px;
+
+        span {
+            display: inline-block;
+        }
+    }
+}
+
+.mino-checkout-check {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    max-width: 620px;
+
+    .mino-field {
+        width: 100%;
+    }
+
+    p a,
+    &__link {
+        font-weight: 700;
+    }
+}
+
+.mino-checkout-empty {
+    align-items: center;
+    display: grid;
+    gap: 32px 64px;
+
+    @include screen-desktop {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-block: 24px;
+    }
+
+    &__text {
+        margin: 16px 0 24px;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin: 22px 0 30px;
+        }
+    }
+
+    &__drawing {
+        justify-self: end;
+    }
+
+    &__drawing svg {
+        display: block;
+        height: auto;
+        width: clamp(130px, 19vw, 260px);
+
+        @include screen-desktop {
+            margin-right: 4vw;
+        }
+    }
+}

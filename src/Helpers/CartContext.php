@@ -5,20 +5,29 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Pages\PageLink;
 use App\Product\Product;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\BundleCart;
+use App\ThirdParty\Bundle\CartPackage;
+use App\ThirdParty\Pickup\PreorderCart;
 use App\ThirdParty\Pickup\SlotEngine;
 use App\ThirdParty\Woo\DepositFee;
 use App\ThirdParty\Woo\ProductOptions\OptionAttributes;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
+/**
+ * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}
+ */
 final class CartContext
 {
+    private const string PHOTO_SIZE = 'medium';
+
+    private const string CLOCK = 'line/clock';
+
     /**
      * @return array{
-     *     items: array<int, array<string, mixed>>,
-     *     rows: array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}>,
+     *     rows: list<CartRow>,
      *     count: int,
      *     subtotalHtml: string,
      *     subtotalRaw: float,
@@ -30,9 +39,8 @@ final class CartContext
      *     totalHtml: string,
      *     totalRaw: float,
      *     isEmpty: bool,
-     *     crossSells: array<int, \WC_Product>,
      *     loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string},
-     *     nextPickupLabel: string
+     *     facts: list<OrderFact>
      * }
      */
     public static function build(): array
@@ -50,12 +58,10 @@ final class CartContext
 
         $discountTotal = CouponView::cartDiscountTotal($cart);
 
-        $items = self::buildItems($cart);
         $summary = CartSummary::fromCart($cart);
 
         return [
-            'items' => $items,
-            'rows' => self::buildRows($items, $cart),
+            'rows' => self::buildRows($cart),
             'count' => $summary->count,
             'subtotalHtml' => $summary->subtotalHtml,
             'subtotalRaw' => (float) $cart->get_subtotal(),
@@ -67,9 +73,8 @@ final class CartContext
             'totalHtml' => $summary->totalHtml,
             'totalRaw' => (float) $cart->get_total('edit'),
             'isEmpty' => $isEmpty,
-            'crossSells' => self::buildCrossSells($cart),
             'loyalty' => LoyaltySummary::forCart($cart)->toArray(),
-            'nextPickupLabel' => $isEmpty ? '' : self::buildNextPickupLabel(),
+            'facts' => $isEmpty ? [] : self::buildFacts($cart),
         ];
     }
 
@@ -87,89 +92,107 @@ final class CartContext
         return $total > 0 ? (string) wc_price($total) : '';
     }
 
-    private static function buildNextPickupLabel(): string
+    /**
+     * @return list<OrderFact>
+     */
+    private static function buildFacts(\WC_Cart $cart): array
     {
+        $pickup = self::pickupFact($cart);
+
+        return [
+            ...($pickup !== null ? [$pickup] : []),
+            ...(OptionsRepository::instance()->shopping()->showsPickupNote() ? [new OrderFact('line/check', __('Geen servicekosten bij afhalen', 'minomarkt'))] : []),
+        ];
+    }
+
+    private static function pickupFact(\WC_Cart $cart): ?OrderFact
+    {
+        $preorders = PreorderCart::fromCart($cart);
+        if ($preorders->isPreorder()) {
+            $preorder = $preorders->preorder();
+
+            return $preorder !== null ? new OrderFact(self::CLOCK, sprintf(__('Afhalen op %s', 'minomarkt'), $preorder->pickupLabel())) : null;
+        }
+
         $start = (new SlotEngine(OptionsRepository::instance()))->nextAvailableSlotStart();
         if ($start === null) {
-            return __('Geen tijden beschikbaar. Neem contact op.', 'minomarkt');
+            return new OrderFact(self::CLOCK, __('Geen tijden beschikbaar.', 'minomarkt'), new PageLink(__('Neem contact op.', 'minomarkt'), home_url('/contact/')));
         }
 
-        return sprintf(__('Eerstvolgende afhaaltijd: %s', 'minomarkt'), (string) wp_date('l j F · H:i', $start->getTimestamp()));
+        return new OrderFact(self::CLOCK, sprintf(__('Eerstvolgende afhaaltijd: %s', 'minomarkt'), (string) wp_date('l j F · H:i', $start->getTimestamp())));
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<CartRow>
      */
-    private static function buildItems(\WC_Cart $cart): array
+    private static function buildRows(\WC_Cart $cart): array
     {
-        $items = [];
-
-        foreach ($cart->get_cart() as $key => $item) {
-            $items[] = CartItemView::fromCartItem((string) $key, $item, 'medium')->toContextArray();
-        }
-
-        return $items;
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $items
-     * @return array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}>
-     */
-    private static function buildRows(array $items, \WC_Cart $cart): array
-    {
-        $groups = BundleCart::computeGroups($cart);
+        $packages = CartPackage::inCart($cart);
+        $savings = BundleCart::computeGroups($cart);
         $rows = [];
 
-        $count = count($items);
-        $i = 0;
-
-        while ($i < $count) {
-            $item = $items[$i];
-            $bundle = $item['bundle'] ?? null;
-            $token = is_array($bundle) ? (string) ($bundle['token'] ?? '') : '';
-
+        foreach ($cart->get_cart() as $key => $item) {
+            $token = CartResponse::bundleData($item)['token'] ?? '';
             if ($token === '') {
-                $rows[] = [
-                    'type' => 'item',
-                    'token' => '',
-                    'title' => '',
-                    'savingsHtml' => '',
-                    'items' => [$item],
-                    'analytics' => null,
-                ];
-                $i++;
-                continue;
+                $rows[] = self::dishRow(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE));
+            } elseif (isset($packages[$token])) {
+                $rows[] = self::packageRow($token, $packages[$token], $savings[$token]['discount'] ?? 0.0);
+                unset($packages[$token]);
             }
-
-            $title = is_array($bundle) ? (string) ($bundle['title'] ?? '') : '';
-            $runItems = [];
-            while ($i < $count) {
-                $next = $items[$i];
-                $nextBundle = $next['bundle'] ?? null;
-                $nextToken = is_array($nextBundle) ? (string) ($nextBundle['token'] ?? '') : '';
-                if ($nextToken !== $token) {
-                    break;
-                }
-                $runItems[] = $next;
-                $i++;
-            }
-
-            $discount = $groups[$token]['discount'] ?? 0.0;
-            $bundleTotal = array_sum(array_map(
-                static fn (array $runItem): float => (float) $runItem['analytics']['price'] * (int) $runItem['analytics']['quantity'],
-                $runItems,
-            )) - $discount;
-            $rows[] = [
-                'type' => 'bundle',
-                'token' => $token,
-                'title' => $title,
-                'savingsHtml' => $discount > 0 ? (string) wc_price($discount) : '',
-                'items' => $runItems,
-                'analytics' => (new Ga4Item(Ga4Item::bundleId((int) $bundle['id']), $title, round($bundleTotal, wc_get_price_decimals()), 1))->toArray(),
-            ];
         }
 
         return $rows;
+    }
+
+    /**
+     * @return CartRow
+     */
+    private static function dishRow(CartItemView $dish): array
+    {
+        return [
+            'type' => 'item',
+            'token' => '',
+            'keys' => [$dish->key],
+            'title' => '',
+            'quantity' => (int) $dish->qty,
+            'unitPriceHtml' => $dish->priceHtml,
+            'savingsHtml' => '',
+            'totalHtml' => $dish->lineSubtotalHtml,
+            'items' => [$dish->toContextArray()],
+            'analytics' => null,
+        ];
+    }
+
+    /**
+     * @return CartRow
+     */
+    private static function packageRow(string $token, CartPackage $package, float $savings): array
+    {
+        $quantity = $package->quantity();
+        $savings = round($savings, wc_get_price_decimals());
+        $dishes = [];
+        foreach ($package->firstCopy() as $key => $item) {
+            $dishes[] = CartItemView::fromCartItem($key, $item, self::PHOTO_SIZE)->times($quantity);
+        }
+        $total = array_sum(array_map(static fn (CartItemView $dish): float => $dish->lineSubtotal, $dishes)) - $savings * $quantity;
+        $unitPrice = round($total / $quantity, wc_get_price_decimals());
+        $shares = $package->savingsPerLine($savings);
+
+        return [
+            'type' => 'bundle',
+            'token' => $token,
+            'keys' => $package->keysOfLast($quantity),
+            'title' => $package->title,
+            'quantity' => $quantity,
+            'unitPriceHtml' => (string) wc_price($unitPrice),
+            'savingsHtml' => $savings > 0 ? (string) wc_price($savings * $quantity) : '',
+            'totalHtml' => (string) wc_price($total),
+            'items' => array_map(static fn (CartItemView $dish, float $share): array => [
+                ...$dish->toContextArray(),
+                'savingsHtml' => $share > 0 ? (string) wc_price($share * $quantity) : '',
+            ], $dishes, $shares),
+            'analytics' => (new Ga4Item(Ga4Item::bundleId($package->bundleId), $package->title, $unitPrice, $quantity))->toArray(),
+        ];
     }
 
     /**
@@ -262,34 +285,13 @@ final class CartContext
         return $lines;
     }
 
-    /**
-     * @return array<int, \WC_Product>
-     */
-    private static function buildCrossSells(\WC_Cart $cart): array
-    {
-        $ids = $cart->get_cross_sells();
-        if ($ids === []) {
-            return [];
-        }
-
-        $products = [];
-        foreach ($ids as $id) {
-            $product = wc_get_product((int) $id);
-            if ($product instanceof \WC_Product && $product->is_visible()) {
-                $products[] = $product;
-            }
-        }
-
-        return $products;
-    }
 
     /**
-     * @return array{items: array<int, array<string, mixed>>, rows: array<int, array{type: string, token: string, title: string, savingsHtml: string, items: array<int, array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, coupons: array<int, array{code: string, label: string, discountHtml: string}>, discountHtml: string, fees: array<int, array{label: string, amountHtml: string, isDiscount: bool}>, depositIncludedHtml: string, totalHtml: string, totalRaw: float, isEmpty: bool, crossSells: array<int, \WC_Product>, loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string}, nextPickupLabel: string}
+     * @return array{rows: list<CartRow>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, coupons: array<int, array{code: string, label: string, discountHtml: string}>, discountHtml: string, fees: array<int, array{label: string, amountHtml: string, isDiscount: bool}>, depositIncludedHtml: string, totalHtml: string, totalRaw: float, isEmpty: bool, loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string}, facts: list<OrderFact>}
      */
     private static function emptyContext(): array
     {
         return [
-            'items' => [],
             'rows' => [],
             'count' => 0,
             'subtotalHtml' => '',
@@ -302,9 +304,8 @@ final class CartContext
             'totalHtml' => '',
             'totalRaw' => 0.0,
             'isEmpty' => true,
-            'crossSells' => [],
             'loyalty' => LoyaltySummary::disabled()->toArray(),
-            'nextPickupLabel' => '',
+            'facts' => [],
         ];
     }
 }

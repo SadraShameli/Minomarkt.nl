@@ -1,5 +1,5 @@
 {% if loyalty.programEnabled %}
-    <div {{ cs('mino-loyalty-summary', not loyalty.isMember ? 'mino-loyalty-summary--guest') }} data-mino-loyalty-summary tabindex="-1" aria-live="polite" aria-atomic="true">
+    <div class="mino-loyalty-summary" data-mino-loyalty-summary tabindex="-1" aria-live="polite" aria-atomic="true">
         {% if loyalty.isMember %}
             {% if loyalty.earnPoints > 0 %}
                 <p class="mino-loyalty-summary__earn">
@@ -21,14 +21,7 @@
                     <p class="mino-loyalty-summary__redeem-text">
                         {{ _n('Je hebt %1$d Mino Punt. Wissel het in voor %2$s korting.', 'Je hebt %1$d Mino Punten. Wissel ze in voor %2$s korting.', loyalty.balance, 'minomarkt')|format(loyalty.balance, loyalty.redeemValueHtml)|raw }}
                     </p>
-                    {{ include('components/button.twig', {
-                        tag: 'button',
-                        button_type: 'button',
-                        title: __('Punten inwisselen', 'minomarkt'),
-                        type: 'secondary',
-                        size: 'sm',
-                        extra: 'data-mino-loyalty-apply="' ~ loyalty.redeemCode|esc_attr ~ '"',
-                    }) }}
+                    <button {{ cs('mino-action', 'mino-action--white', 'mino-action--compact', 'mino-loyalty-summary__button') }} type="button" data-mino-loyalty-apply="{{ loyalty.redeemCode|e('html_attr') }}">{{ __('Punten inwisselen', 'minomarkt') }}</button>
                 </div>
             {% endif %}
         {% else %}
@@ -39,7 +32,7 @@
                     {{ __('Met een account spaar je Mino Punten bij elke bestelling.', 'minomarkt') }}
                 {% endif %}
             </p>
-            <a class="mino-loyalty-summary__link" href="{{ loyalty.accountUrl|esc_url }}">{{ __('Inloggen of account aanmaken', 'minomarkt') }}</a>
+            {{ include('components/arrow-link.twig', {class: 'mino-loyalty-summary__link', url: loyalty.accountUrl, label: __('Inloggen of account aanmaken', 'minomarkt')}, with_context: false) }}
         {% endif %}
     </div>
 {% endif %}

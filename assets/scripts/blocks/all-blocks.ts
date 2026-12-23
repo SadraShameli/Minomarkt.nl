@@ -1,5 +1,4 @@
 import './bundle';
-import './cart';
 import './counter';
 import './google-map';
 import './slider';

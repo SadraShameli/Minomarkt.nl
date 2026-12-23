@@ -1,6 +1,5 @@
 import './web-vitals';
 import './checkout-events-bridge';
-import './checkout-summary-details';
 import './confirm-submit';
 import './consent-banner';
 import './coupon-form';
@@ -22,7 +21,6 @@ import './qty-stepper';
 import './quick-view';
 import './search-field';
 import './search-suggestions';
-import './slot-picker';
 import './toast';
 
 if (document.querySelector('[data-mino-facet-overview]')) {
@@ -33,9 +31,6 @@ if (document.querySelector('[data-mino-form-check]')) {
 }
 if (document.querySelector('[data-mino-site-form]')) {
     void import('./site-form');
-}
-if (document.querySelector('[data-mino-checkout-addr]')) {
-    void import('./checkout-address-selector');
 }
 if (document.querySelector('[data-mino-opening-status]')) {
     void import('./opening-status');
