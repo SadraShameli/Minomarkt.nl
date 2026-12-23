@@ -18,11 +18,6 @@ final readonly class SentryOptions
         return !empty($this->data[SentryField::Enabled->value]);
     }
 
-    public function phpDsn(): string
-    {
-        return (string) ($this->data[SentryField::PhpDsn->value] ?? '');
-    }
-
     public function environment(): string
     {
         return (string) ($this->data[SentryField::Environment->value] ?? '');
