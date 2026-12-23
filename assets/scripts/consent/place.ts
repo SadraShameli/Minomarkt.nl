@@ -12,6 +12,7 @@ import { emit } from '~/scripts/utils';
 const SHEETS = '.mino-card-pile__edge';
 const MAIN_ACTIONS =
     'main .mino-action:not(.mino-action--compact, .mino-action--link, .mino-action--soft)';
+const PARTS = `${FIXED_BARS}, ${MAIN_ACTIONS}, .mino-consent`;
 const REST_MS = 150;
 const ASIDE_CLASS = 'mino-consent--aside';
 const SHOWN = { visibilityProperty: true };
@@ -43,14 +44,19 @@ export class ConsentPlace {
         private readonly fit: () => void,
         private readonly signal: AbortSignal,
     ) {
+        let isPlaced = false;
         this.floor = new Floor(root, () => {
-            this.fit();
             this.lookLater();
+            if (!isPlaced) {
+                return;
+            }
+            this.fit();
             emit('mino:consent:moved', {});
         });
         this.stand(false);
+        isPlaced = true;
         this.fit();
-        onLayoutMove(() => this.plan(), signal);
+        onLayoutMove(() => this.plan(), { parts: PARTS, signal });
     }
 
     public whenClear(run: () => void): void {
