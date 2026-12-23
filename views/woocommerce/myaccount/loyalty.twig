@@ -4,7 +4,9 @@
     {% if view %}
         <div class="mino-points">
             <div class="mino-points__balance">
-                <h1 class="mino-points__title" data-mino-enter="title"><span class="mino-points__number" data-mino-count>{{ view.balance }}</span> {{ _n('Mino Punt', 'Mino Punten', view.balance, 'minomarkt') }}</h1>
+                {% set unit = _n('Mino Punt', 'Mino Punten', view.balance, 'minomarkt') %}
+                {% set balance %}<span class="mino-points__number" data-mino-count>{{ view.balance }}</span> {{ unit }}{% endset %}
+                {{ include('components/page-title.twig', {title: view.balance ~ ' ' ~ unit, content: balance, class: 'mino-points__title'}, with_context: false) }}
                 {% if view.value %}
                     <p class="mino-points__value" data-mino-enter="rise">{{ __('Waarde ≈ %s', 'minomarkt')|format(view.value) }}</p>
                 {% endif %}

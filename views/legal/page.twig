@@ -6,7 +6,7 @@
         <section class="mino-panel mino-panel--sand mino-legal__opening" data-mino-drawing-area>
             <div class="mino-legal__heading">
                 {{ include('components/trail.twig', {links: page_trail(), enter: 'lead'}, with_context: false) }}
-                <h1 class="mino-legal__title" data-mino-enter="heading">{{ post.title }}</h1>
+                {{ include('components/page-title.twig', {title: post.title, content: post.title, class: 'mino-legal__title', data: {'mino-enter': 'heading'}}, with_context: false) }}
                 {% if document.introduction %}
                     <p class="mino-legal__introduction" data-mino-enter="lead">{{ document.introduction }}</p>
                 {% endif %}

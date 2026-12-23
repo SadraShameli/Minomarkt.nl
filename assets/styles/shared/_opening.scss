@@ -2,41 +2,12 @@
     display: flex;
     flex-direction: column;
 
-    &:first-child {
-        @include screen-short {
-            padding-top: 94px;
-        }
-
-        @include screen-low {
-            padding-top: clamp(104px, var(--screen-height) * 0.175, 112px);
-        }
-    }
-
-    &__title {
-        @include storefront-title;
-
-        font-size: clamp(42px, 12vw, 64px);
-        overflow-wrap: break-word;
-
-        @include screen-short {
-            font-size: clamp(
-                34px,
-                min(12vw, var(--screen-height) * 0.064),
-                48px
-            );
-        }
-
-        @include screen-desktop {
-            font-size: clamp(
-                52px,
-                min(8vw, var(--screen-height) * 0.13),
-                120px
-            );
-        }
-    }
-
     &__introduction {
         margin-top: 14px;
+
+        @include screen-smallest {
+            margin-top: 10px;
+        }
 
         @include screen-desktop {
             margin-top: 24px;
@@ -47,6 +18,11 @@
         max-width: 34em;
         text-wrap: pretty;
 
+        @include screen-smallest {
+            font-size: 15px;
+            line-height: 1.35;
+        }
+
         @include screen-desktop {
             font-size: 20px;
         }
@@ -55,8 +31,24 @@
     &__actions {
         margin-top: 18px;
 
+        @include screen-smallest {
+            margin-top: 14px;
+
+            .mino-action {
+                font-size: 17px;
+                height: 48px;
+                padding: 0 18px;
+            }
+        }
+
         @include screen-desktop {
             margin-top: 24px;
+        }
+
+        &.mino-page-actions {
+            @include screen-smallest {
+                column-gap: 12px;
+            }
         }
     }
 
@@ -143,12 +135,15 @@
             }
 
             @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+                display: block;
                 min-height: 0;
-                padding-bottom: 44px;
+                padding-top: 148px;
             }
         }
 
         .mino-opening__content {
+            --title-inset: 0px;
+
             container-type: inline-size;
 
             @include screen-phone {
@@ -162,7 +157,7 @@
             min-height: 0;
 
             @include screen-desktop {
-                --photo-size: min(var(--screen-height) - 260px, 47vw, 700px);
+                --photo-size: min(var(--screen-height) - 260px, 47vw, 640px);
 
                 height: var(--photo-size);
                 margin-top: 0;
@@ -170,7 +165,13 @@
             }
 
             @include screen-low {
-                --photo-size: min(var(--screen-height) - 248px, 47vw, 700px);
+                --photo-size: min(var(--screen-height) - 248px, 47vw, 640px);
+            }
+
+            @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+                height: min(80vw, var(--screen-height) - 530px);
+                margin-top: 28px;
+                width: 100%;
             }
         }
 
@@ -179,14 +180,6 @@
 
             @include screen-desktop {
                 border-radius: 44px;
-            }
-        }
-    }
-
-    &--photo-first {
-        &:first-child {
-            @include screen-phone {
-                padding-top: 0;
             }
         }
     }

@@ -1,3 +1,9 @@
+@mixin catalogue-narrow {
+    @media (max-width: 500px) and (min-height: 601px) {
+        @content;
+    }
+}
+
 .mino-catalogue-opening {
     --bag-width: clamp(170px, 16vw, 210px);
 
@@ -17,23 +23,50 @@
         --bag-width: 118px;
     }
 
+    &:has(&__title--wide):not(:has(&__intro)) {
+        @include catalogue-narrow {
+            min-height: max(
+                clamp(400px, var(--screen-height) * 0.56, 540px),
+                146px + 31vw + var(--bag-width) * 1.2
+            );
+        }
+    }
+
+    &:has(&__intro) &__moment {
+        @include catalogue-narrow {
+            margin-bottom: 1.8vw;
+        }
+    }
+
+    &:has(&__title--wide + &__intro) &__moment {
+        @include catalogue-narrow {
+            margin-bottom: max(17.5vw, 33vw - 61px);
+        }
+    }
+
+    &:has(.mino-page-title--long + &__intro) &__moment {
+        @include catalogue-narrow {
+            margin-bottom: max(12.6vw, 33vw - 81px);
+        }
+
+        @include screen-smallest {
+            margin-bottom: 20px;
+        }
+    }
+
     &.mino-panel:first-child {
         padding-bottom: 60px;
-        padding-top: 128px;
 
         @include screen-phone {
             padding-bottom: 32px;
-            padding-top: 100px;
         }
 
         @media (max-width: $storefront-phone-max) and (max-height: 600px) {
             padding-bottom: 24px;
-            padding-top: 84px;
         }
 
         @include screen-low {
             padding-bottom: 48px;
-            padding-top: 120px;
         }
 
         @include catalogue-beside {
@@ -44,28 +77,6 @@
     &__words {
         @include screen-desktop {
             padding-right: calc(var(--bag-width) + 56px);
-        }
-    }
-
-    &__title {
-        @include storefront-title;
-
-        font-size: clamp(48px, min(6.8vw, var(--screen-height) * 0.13), 100px);
-        overflow-wrap: break-word;
-
-        @include screen-phone {
-            font-size: min(
-                clamp(52px, 16.5vw, 92px),
-                calc((100vw - 40px) / (var(--longest-word) * 0.55))
-            );
-            line-height: 0.94;
-        }
-
-        @media (max-width: $storefront-phone-max) and (max-height: 600px) {
-            font-size: min(
-                42px,
-                calc((100vw - 40px) / (var(--longest-word) * 0.55))
-            );
         }
     }
 

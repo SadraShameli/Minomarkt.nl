@@ -29,22 +29,13 @@ $search-phone-smallest: 349px;
 
     &.mino-panel:first-child {
         padding-bottom: 0;
-        padding-top: 92px;
-
-        @include screen-desktop {
-            padding-top: 140px;
-        }
-
-        @include screen-low {
-            padding-top: 112px;
-        }
     }
 
     &__content {
         display: contents;
 
         @include screen-desktop {
-            align-self: center;
+            align-self: start;
             display: block;
             min-width: 0;
             padding-bottom: 88px;

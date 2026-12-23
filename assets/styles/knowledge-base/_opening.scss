@@ -1,10 +1,6 @@
 .mino-knowledge-opening {
     overflow: clip;
 
-    @include screen-desktop {
-        justify-content: center;
-    }
-
     &.mino-panel--tall {
         min-height: 0;
 

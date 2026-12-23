@@ -1,10 +1,6 @@
 <div class="mino-sign__drawing" data-mino-drawing="{{ face.drawing.motion }}"{% if entersDrawing|default(false) %} data-mino-enter="drawing"{% endif %} aria-hidden="true">{{ fetch_svg(face.drawing.value) }}</div>
 <div class="mino-sign__message">
-    {% if isPrevious|default(false) %}
-        <p class="mino-sign__title">{{ face.title|e }}</p>
-    {% else %}
-        <h1 class="mino-sign__title">{{ face.title|e }}</h1>
-    {% endif %}
+    {{ include('components/page-title.twig', {title: face.title, class: 'mino-sign__title', tag: isPrevious|default(false) ? 'p' : 'h1', data: {}}, with_context: false) }}
     <p class="mino-sign__text">{{ face.text|e }}</p>
     {{ action }}
 </div>

@@ -35,7 +35,7 @@
     border-radius: 32px;
     display: grid;
     gap: calc(10px + var(--account-room) * 0.04);
-    margin-top: calc(10px + var(--account-room) * 0.072);
+    margin-top: calc(16px + var(--account-room) * 0.052);
     padding: calc(14px + var(--account-room) * 0.04) 20px;
     position: relative;
 
@@ -48,7 +48,7 @@
         border-radius: 44px;
         gap: 40px;
         grid-template-columns: minmax(0, 1fr) auto;
-        margin-top: calc(14px + var(--account-room) * 0.09);
+        margin-top: calc(16px + var(--account-room) * 0.084);
         padding: calc(22px + var(--account-room) * 0.06) 48px
             calc(22px + var(--account-room) * 0.06) 56px;
     }
@@ -179,6 +179,10 @@
         gap: 8px;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         order: -1;
+
+        @include screen-smallest {
+            display: none;
+        }
 
         @include screen-desktop {
             gap: 12px;

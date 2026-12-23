@@ -1,6 +1,6 @@
 <div class="mino-checkout-empty">
     <div>
-        <h1 class="mino-checkout__title">{{ __('Je winkelmandje is leeg', 'minomarkt') }}</h1>
+        {{ include('components/page-title.twig', {title: __('Je winkelmandje is leeg', 'minomarkt'), class: 'mino-checkout__title', data: {}}, with_context: false) }}
         <p class="mino-checkout-empty__text">{{ __('Voeg eerst producten toe aan je winkelmandje om af te rekenen.', 'minomarkt') }}</p>
         <a class="mino-action" href="{{ fn('wc_get_page_permalink', 'shop')|esc_url }}">{{ __('Producten', 'minomarkt') }}</a>
     </div>

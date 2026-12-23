@@ -7,7 +7,7 @@
             {% if view == 'empty' %}
                 {{ include('checkout/empty.twig', with_context: false) }}
             {% elseif view == 'pay' %}
-                <h1 class="mino-checkout__title">{{ __('Betaling afronden', 'minomarkt') }}</h1>
+                {{ include('components/page-title.twig', {title: __('Betaling afronden', 'minomarkt'), class: 'mino-checkout__title', data: {}}, with_context: false) }}
                 {{ checkout.orderPayHtml|raw }}
             {% else %}
                 {{ include('checkout/form.twig', {heading: heading ?: __('Afrekenen', 'minomarkt'), intro: intro|default(''), checkout: checkout}, with_context: false) }}

@@ -23,14 +23,6 @@ $checkout-wide: 1001px;
     }
 
     &__title {
-        @include storefront-title;
-
-        font-size: clamp(40px, 11.5vw, 60px);
-
-        @include screen-desktop {
-            font-size: clamp(52px, 6.2vw, 88px);
-        }
-
         &:not(.mino-checkout__heading &, .mino-checkout-empty &) {
             margin-bottom: 24px;
 

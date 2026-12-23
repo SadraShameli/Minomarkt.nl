@@ -4,11 +4,11 @@
     {{ include('components/arrow-link.twig', {class: 'mino-order__back', url: ordersUrl, label: __('Mijn bestellingen', 'minomarkt'), back: true, data: {'mino-enter': 'rise'}}, with_context: false) }}
 
     {% if not order %}
-        <h1 class="mino-account__title" data-mino-enter="title">{{ heading.title }}</h1>
+        {{ include('components/page-title.twig', {title: heading.title, content: heading.title, class: 'mino-account__title'}, with_context: false) }}
     {% else %}
         <div class="mino-order__opening">
             <div>
-                <h1 class="mino-account__title" data-mino-enter="title">{{ heading.title }}</h1>
+                {{ include('components/page-title.twig', {title: heading.title, content: heading.title, class: 'mino-account__title'}, with_context: false) }}
                 <p class="mino-account__introduction" data-mino-enter="rise">{{ heading.description }}</p>
             </div>
             {% if order.pickup or order.payUrl %}

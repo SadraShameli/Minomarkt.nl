@@ -1,6 +1,5 @@
 {% if not account.isAuthenticated %}
     {{ include('components/account-auth.twig', {
         lostPasswordUrl: fn('wc_lostpassword_url'),
-        hasLongTitle: linkSent,
     }) }}
 {% endif %}

@@ -1,5 +1,5 @@
 <header class="mino-checkout__heading">
-    <h1 class="mino-checkout__title">{{ heading }}</h1>
+    {{ include('components/page-title.twig', {title: heading, content: heading, class: 'mino-checkout__title', data: {}}, with_context: false) }}
     {{ include('components/arrow-link.twig', {class: 'mino-checkout__back', url: fn('wc_get_cart_url'), label: __('Winkelmandje', 'minomarkt'), back: true}, with_context: false) }}
     {% if intro %}
         <p class="mino-checkout__intro">{{ intro }}</p>

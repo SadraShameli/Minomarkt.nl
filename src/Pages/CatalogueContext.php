@@ -68,7 +68,6 @@ final class CatalogueContext
                 'trail' => self::trail($catalogue->selection),
                 'title' => $title,
                 'intro' => ProductArchiveContext::intro(),
-                'longestWord' => max(array_map(mb_strlen(...), explode(' ', $title))),
                 'status' => OpeningStatus::build()?->withOrderHint(),
                 'bag' => CatalogueBag::dishesOf($catalogue->selection),
             ],

@@ -8,7 +8,7 @@
             <div class="mino-missing__content">
                 <div>
                     {% if options.error_title %}
-                        <h1 class="mino-missing__title">{{ include('components/words.twig', {text: options.error_title}, with_context: false) }}</h1>
+                        {{ include('components/page-title.twig', {title: options.error_title, content: include('components/words.twig', {text: options.error_title}, with_context: false), class: 'mino-missing__title', data: {}}, with_context: false) }}
                     {% endif %}
                     {% if options.error_description %}
                         <p class="mino-missing__text">{{ options.error_description }}</p>

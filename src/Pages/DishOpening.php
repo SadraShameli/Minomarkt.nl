@@ -29,7 +29,6 @@ final readonly class DishOpening
         public array $labels,
         public array $allergens,
         public array $conflicts,
-        public int $longestWord,
         public bool $isLong,
     ) {
     }
@@ -46,7 +45,6 @@ final readonly class DishOpening
             labels: ProductLabel::forProduct($product->get_id()),
             allergens: array_map(static fn (\WP_Term $term): string => HtmlText::plain($term->name), $window->allergens),
             conflicts: array_map(HtmlText::plain(...), array_values($window->conflictNames)),
-            longestWord: max(array_map(mb_strlen(...), explode(' ', $title))),
             isLong: mb_strlen($title) > self::LONG_NAME || mb_strlen(HtmlText::plain($text)) > self::LONG_TEXT,
         );
     }

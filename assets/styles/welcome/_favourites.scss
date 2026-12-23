@@ -8,6 +8,12 @@
         max-width: 44ch;
         text-wrap: pretty;
 
+        @include screen-short {
+            font-size: 15px;
+            line-height: 1.35;
+            margin-top: 6px;
+        }
+
         @include screen-desktop {
             font-size: 20px;
             margin-top: 20px;
@@ -22,6 +28,12 @@
         justify-content: space-between;
         margin-top: 16px;
 
+        @include screen-smallest {
+            flex-wrap: nowrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
         @include screen-desktop {
             margin-top: 32px;
         }
@@ -29,6 +41,10 @@
         .mino-arrow-link {
             @include screen-phone {
                 font-size: 17px;
+            }
+
+            @include screen-smallest {
+                font-size: 15px;
             }
         }
     }
@@ -49,6 +65,10 @@
         margin-bottom: -6px;
         margin-top: 14px;
         padding-bottom: 6px;
+
+        @include screen-smallest {
+            margin-top: 10px;
+        }
 
         @include screen-desktop {
             display: grid;

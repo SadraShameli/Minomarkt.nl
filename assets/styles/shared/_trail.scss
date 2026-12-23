@@ -9,10 +9,6 @@
         margin-bottom: 10px;
     }
 
-    @include screen-low {
-        margin-bottom: 0;
-    }
-
     &__list {
         display: flex;
         flex-wrap: wrap;
@@ -34,9 +30,5 @@
         align-items: center;
         display: flex;
         min-height: 32px;
-
-        @include screen-low {
-            min-height: 24px;
-        }
     }
 }

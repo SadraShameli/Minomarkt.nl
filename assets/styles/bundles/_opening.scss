@@ -17,16 +17,6 @@
         }
     }
 
-    .mino-opening__title {
-        @include screen-desktop {
-            font-size: clamp(
-                48px,
-                min(6.8vw, var(--screen-height) * 0.12),
-                100px
-            );
-        }
-    }
-
     .mino-opening__text {
         font-size: 17px;
         line-height: 1.4;

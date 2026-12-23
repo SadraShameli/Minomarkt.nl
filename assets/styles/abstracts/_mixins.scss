@@ -63,8 +63,26 @@
     }
 }
 
+@mixin screen-smallest {
+    @media (max-width: $storefront-phone-max) and (max-height: 600px) {
+        @content;
+    }
+
+    @media (max-width: $storefront-phone-max) and (max-height: 680px) {
+        .admin-bar & {
+            @content;
+        }
+    }
+}
+
 @mixin screen-low {
     @media (min-width: $storefront-desktop-min) and (max-height: 800px) {
+        @content;
+    }
+}
+
+@mixin screen-lowest {
+    @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
         @content;
     }
 }

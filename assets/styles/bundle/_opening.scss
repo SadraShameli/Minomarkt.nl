@@ -26,24 +26,12 @@
     }
 
     .mino-opening__content {
+        --title-inset: 0px;
+
         container-type: inline-size;
 
         @include screen-phone {
             flex: none;
-        }
-    }
-
-    .mino-opening__title {
-        font-size: min(
-            clamp(38px, min(11.8vw, var(--screen-height) * 0.07), 54px),
-            12.2cqi
-        );
-
-        @include screen-desktop {
-            font-size: min(
-                clamp(44px, min(5.7vw, var(--screen-height) * 0.115), 82px),
-                12.2cqi
-            );
         }
     }
 

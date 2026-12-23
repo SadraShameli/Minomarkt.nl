@@ -39,50 +39,12 @@
     }
 
     .mino-opening__content {
+        --title-inset: 0px;
+
         container-type: inline-size;
 
         @include screen-phone {
             flex: none;
-        }
-    }
-
-    .mino-opening__title {
-        --title-fit: calc(100cqi / (var(--longest-word, 8) * 0.6));
-
-        font-size: min(
-            clamp(34px, min(11.6vw, var(--screen-height) * 0.066), 52px),
-            var(--title-fit)
-        );
-
-        @include screen-desktop {
-            font-size: min(
-                clamp(40px, min(5vw, var(--screen-height) * 0.11), 80px),
-                var(--title-fit)
-            );
-        }
-    }
-
-    &--crowded .mino-opening__title {
-        @include screen-short {
-            font-size: min(30px, var(--title-fit));
-        }
-
-        @include screen-low {
-            font-size: min(
-                clamp(36px, var(--screen-height) * 0.075, 56px),
-                var(--title-fit)
-            );
-        }
-    }
-
-    &--long .mino-opening__title {
-        font-size: min(34px, var(--title-fit));
-
-        @include screen-desktop {
-            font-size: min(
-                clamp(34px, min(3.4vw, var(--screen-height) * 0.07), 52px),
-                var(--title-fit)
-            );
         }
     }
 

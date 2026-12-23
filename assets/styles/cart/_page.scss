@@ -1,13 +1,5 @@
 .mino-cart {
     &__title {
-        @include storefront-title;
-
-        font-size: clamp(42px, 12vw, 64px);
-
-        @include screen-desktop {
-            font-size: clamp(48px, 6.8vw, 100px);
-        }
-
         &:focus-visible {
             outline: 0;
         }

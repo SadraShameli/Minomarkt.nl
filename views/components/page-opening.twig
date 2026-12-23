@@ -3,7 +3,7 @@
         {% block before %}
             {{ include('components/trail.twig', {links: page_trail()}, with_context: false) }}
         {% endblock %}
-        <h1 class="mino-opening__title" data-mino-enter="title">{{ opening.title|e }}</h1>
+        {{ include('components/page-title.twig', {title: opening.title, class: 'mino-opening__title'}, with_context: false) }}
         <div class="mino-opening__introduction">
             {% block introduction %}
                 {% if opening.text %}

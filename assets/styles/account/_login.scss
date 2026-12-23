@@ -50,11 +50,10 @@
     }
 
     &__title {
-        margin: 0 8px calc(8px + var(--account-room) * 0.05);
+        margin: 0 8px calc(16px + var(--account-room) * 0.024);
 
         @include screen-desktop {
-            margin: 0 0 calc(14px + var(--account-room) * 0.06);
-            white-space: nowrap;
+            margin: 0 0 calc(16px + var(--account-room) * 0.054);
         }
 
         &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
@@ -66,21 +65,6 @@
         &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
             @media (min-width: $storefront-desktop-min) and (max-height: 740px) {
                 @include visually-hidden;
-            }
-        }
-
-        &--long {
-            font-size: min(
-                clamp(32px, 10.2vw, 64px),
-                32px + var(--account-room) * 0.1
-            );
-
-            @include screen-desktop {
-                font-size: min(
-                    clamp(40px, 5vw, 72px),
-                    40px + var(--account-room) * 0.11
-                );
-                white-space: normal;
             }
         }
     }
@@ -156,12 +140,21 @@
         margin: calc(8px + var(--account-room) * 0.03) 0
             calc(4px + var(--account-room) * 0.03);
         text-align: center;
+
+        @include screen-smallest {
+            font-size: 15px;
+            margin-block: 5px 0;
+        }
     }
 
     &__form {
         display: grid;
         gap: calc(10px + var(--account-room) * 0.034);
         grid-template-columns: minmax(0, 1fr);
+
+        @include screen-smallest {
+            gap: 7px;
+        }
     }
 
     &__password {
@@ -176,6 +169,10 @@
 
     &__switch {
         justify-self: start;
+
+        @include screen-smallest {
+            font-size: 15px;
+        }
     }
 
     &__options {

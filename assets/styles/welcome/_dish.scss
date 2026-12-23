@@ -10,7 +10,7 @@
     }
 
     @include screen-short {
-        width: min(76vw, 100svh - 416px);
+        width: clamp(140px, 100svh - 466px, 76vw);
     }
 
     &__media {
@@ -28,6 +28,10 @@
         object-fit: cover;
         width: 100%;
 
+        @include screen-smallest {
+            aspect-ratio: 6 / 5;
+        }
+
         @include screen-desktop {
             border-radius: 36px;
         }
@@ -43,6 +47,15 @@
         gap: 4px 12px;
         margin-top: 12px;
         min-height: 26px;
+
+        @include screen-short {
+            margin-top: 6px;
+        }
+
+        @include screen-smallest {
+            font-size: 14px;
+            min-height: 20px;
+        }
 
         @include screen-desktop {
             font-size: 17px;
@@ -86,7 +99,9 @@
         padding-top: 14px;
 
         @include screen-short {
-            column-gap: 12px;
+            column-gap: 6px;
+            flex-wrap: nowrap;
+            padding-top: 8px;
         }
     }
 
@@ -96,6 +111,10 @@
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
+
+        @include screen-short {
+            font-size: 20px;
+        }
 
         ins {
             text-decoration: none;
@@ -110,9 +129,9 @@
         z-index: 1;
 
         @include screen-short {
-            font-size: 17px;
-            height: 48px;
-            padding: 0 18px;
+            font-size: 15px;
+            height: 44px;
+            padding: 0 10px;
         }
     }
 }

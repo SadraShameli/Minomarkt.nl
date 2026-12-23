@@ -21,24 +21,6 @@
         }
     }
 
-    &__title {
-        @include storefront-title;
-
-        font-size: clamp(38px, 11.4vw, 60px);
-        overflow-wrap: break-word;
-
-        @include screen-short {
-            font-size: clamp(34px, 10vw, 42px);
-        }
-
-        @include screen-desktop {
-            font-size: min(
-                clamp(52px, 6.8vw, 100px),
-                var(--screen-height) * 0.11
-            );
-        }
-    }
-
     &__message {
         margin-top: 14px;
         max-width: 33em;

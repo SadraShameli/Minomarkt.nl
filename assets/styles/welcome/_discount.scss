@@ -13,6 +13,11 @@
         min-height: 102px;
     }
 
+    @include screen-smallest {
+        flex-basis: 72px;
+        min-height: 72px;
+    }
+
     @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
         margin-top: 40px;
     }

@@ -12,10 +12,15 @@
     margin-top: 20px;
 
     @include screen-short {
-        --drawing-size: 34px;
+        --drawing-size: 28px;
 
         gap: 6px;
-        margin-top: 14px;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        margin-top: 12px;
+    }
+
+    @include screen-smallest {
+        --drawing-size: 24px;
     }
 
     @media (min-width: 560px) and (max-width: 800px) {
@@ -45,6 +50,12 @@
         margin-top: calc(var(--drawing-size) * 0.4 + 36px);
     }
 
+    @include screen-lowest {
+        --drawing-size: 52px;
+
+        margin-top: calc(var(--drawing-size) * 0.4 + 10px);
+    }
+
     &__link {
         align-content: center;
         background-color: var(--color-white);
@@ -64,11 +75,17 @@
         }
 
         @include screen-short {
-            align-items: center;
             border-radius: 18px;
-            grid-template-columns: 40px auto minmax(0, 1fr);
-            min-height: 48px;
-            padding: 4px 14px;
+            column-gap: 8px;
+            grid-template-columns: 32px minmax(0, 1fr);
+            min-height: 54px;
+            padding: 6px 12px;
+        }
+
+        @include screen-smallest {
+            column-gap: 6px;
+            grid-template-columns: 24px minmax(0, 1fr);
+            padding-inline: 10px;
         }
 
         @include screen-desktop {
@@ -84,6 +101,10 @@
             border-radius: 28px;
             font-size: 16px;
             padding: 0 18px 20px;
+        }
+
+        @include screen-lowest {
+            padding-bottom: 18px;
         }
 
         &:hover {
@@ -103,7 +124,7 @@
             }
 
             @include screen-short {
-                min-height: 52px;
+                min-height: 54px;
             }
 
             &:hover {
@@ -124,6 +145,10 @@
         @include screen-desktop {
             align-self: start;
             margin: calc(var(--drawing-size) * -0.4) 0 20px;
+        }
+
+        @include screen-lowest {
+            margin-bottom: 8px;
         }
 
         svg {
@@ -149,7 +174,7 @@
 
         @include screen-short {
             align-self: center;
-            font-size: 19px;
+            font-size: clamp(17px, 4.7vw, 19px);
         }
 
         @include screen-desktop {
@@ -167,7 +192,7 @@
             }
 
             @include screen-short {
-                font-size: 20px;
+                font-size: clamp(17px, 4.7vw, 19px);
             }
         }
     }
@@ -176,8 +201,9 @@
         overflow-wrap: anywhere;
 
         @include screen-short {
-            font-size: 15px;
-            justify-self: end;
+            font-size: clamp(12.4px, 3.8vw, 15px);
+            grid-column: 1 / -1;
+            line-height: 1.25;
         }
 
         @include screen-desktop {
@@ -190,7 +216,7 @@
             }
 
             @include screen-short {
-                font-size: 17px;
+                font-size: clamp(12.4px, 3.8vw, 15px);
             }
         }
     }

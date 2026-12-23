@@ -2,7 +2,7 @@
 
 {% block content %}
     <div class="mino-panels mino-catering-page" data-mino-page="catering">
-        {{ include('catering/opening.twig', {opening: page.opening, start: page.start, layout: 'split', tone: 'sand', class: 'mino-opening--photo-first mino-catering-opening'}, with_context: false) }}
+        {{ include('catering/opening.twig', {opening: page.opening, start: page.start, layout: 'split', tone: 'sand', class: 'mino-catering-opening'}, with_context: false) }}
         {% if page.occasions %}
             <section class="mino-panel mino-catering-occasions">
                 {% if page.occasionsTitle %}

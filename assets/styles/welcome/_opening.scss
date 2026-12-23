@@ -13,6 +13,10 @@
         padding-bottom: 96px;
     }
 
+    @include screen-lowest {
+        padding-bottom: 56px;
+    }
+
     @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
         align-items: center;
         display: grid;
@@ -20,26 +24,14 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     }
 
+    .mino-opening__content {
+        align-self: start;
+    }
+
     .mino-opening__content,
     .mino-opening__introduction {
         @media (max-width: $storefront-phone-max), (orientation: portrait) {
             display: contents;
-        }
-    }
-
-    .mino-opening__title {
-        font-size: clamp(33px, 10vw, 46px);
-
-        @include screen-short {
-            font-size: clamp(30px, 9.2vw, 38px);
-        }
-
-        @include screen-desktop {
-            font-size: clamp(
-                44px,
-                min(5.3vw, var(--screen-height) * 0.1),
-                84px
-            );
         }
     }
 
@@ -51,6 +43,10 @@
 
         @include screen-short {
             margin-top: 16px;
+        }
+
+        @include screen-smallest {
+            margin-top: 12px;
         }
 
         @include screen-low {
@@ -74,6 +70,12 @@
         margin-top: 16px;
         order: 3;
 
+        @include screen-smallest {
+            font-size: 15px;
+            line-height: 1.35;
+            margin-top: 12px;
+        }
+
         @include screen-desktop {
             font-size: clamp(18px, 1.5vw, 21px);
             max-width: 34ch;
@@ -87,6 +89,10 @@
 
         @include screen-short {
             height: 52px;
+        }
+
+        @include screen-smallest {
+            height: 48px;
         }
     }
 }

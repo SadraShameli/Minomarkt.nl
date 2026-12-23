@@ -8,7 +8,7 @@
 
         .mino-opening__content {
             @include screen-desktop {
-                align-items: center;
+                align-items: start;
                 display: grid;
                 gap: 0 260px;
                 grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
@@ -44,6 +44,11 @@
 
             @include screen-desktop {
                 margin-top: 44px;
+            }
+
+            @include screen-lowest {
+                flex-basis: 150px;
+                margin-top: 28px;
             }
         }
 

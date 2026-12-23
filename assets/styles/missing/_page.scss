@@ -15,7 +15,7 @@
     }
 
     @media (max-width: $storefront-phone-max) and (max-height: 639px) {
-        --missing-digit: 28vw;
+        --missing-digit: 22vw;
 
         gap: 14px;
     }
@@ -98,21 +98,6 @@
         @include screen-narrow {
             column-gap: 32px;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    .mino-panels &__title {
-        @include storefront-title;
-
-        font-size: clamp(40px, 11.4vw, 56px);
-        line-height: 0.95;
-
-        @media (max-width: $storefront-phone-max) and (max-height: 639px) {
-            font-size: 8.6vw;
-        }
-
-        @include screen-desktop {
-            font-size: clamp(40px, 4.6vw, 68px);
         }
     }
 

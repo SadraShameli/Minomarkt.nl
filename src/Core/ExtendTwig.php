@@ -18,6 +18,7 @@ use App\Helpers\PaymentContext;
 use App\Helpers\PreorderView;
 use App\Helpers\ResponsiveLogo;
 use App\Core\Feedback\ToastQueue;
+use App\Pages\PageTitle;
 use App\Product\ProductRating;
 use App\Pages\NoticeLink;
 use App\Pages\PasswordPage;
@@ -133,6 +134,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('mino_site_form', SiteForm::find(...)));
         $twig->addFunction(new TwigFunction('page_toasts', $this->toasts->release(...)));
         $twig->addFunction(new TwigFunction('page_trail', PageTrail::links(...)));
+        $twig->addFunction(new TwigFunction('page_title', PageTitle::of(...)));
         $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
         $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));

@@ -44,9 +44,46 @@
         U+FEFF, U+FFFD;
 }
 
+@font-face {
+    font-family: 'Gabarito Fallback';
+    font-style: normal;
+    font-weight: 400 600;
+    size-adjust: 98%;
+    src: local('Arial'), local('Roboto');
+    unicode-range: U+20-17F;
+}
+
+@font-face {
+    font-family: 'Gabarito Fallback';
+    font-style: normal;
+    font-weight: 700 900;
+    size-adjust: 93%;
+    src: local('Arial Bold'), local('Roboto Bold');
+    unicode-range:
+        U+20-30, U+32-41, U+43-44, U+47-4A, U+4D-4F, U+51, U+54-72, U+75-17F;
+}
+
+@font-face {
+    font-family: 'Gabarito Fallback';
+    font-style: normal;
+    font-weight: 700 900;
+    size-adjust: 84%;
+    src: local('Arial Bold'), local('Roboto Bold');
+    unicode-range: U+31, U+42, U+45-46, U+4B-4C, U+50, U+52-53, U+73;
+}
+
+@font-face {
+    font-family: 'Gabarito Fallback';
+    font-style: normal;
+    font-weight: 700 900;
+    size-adjust: 118%;
+    src: local('Arial Bold'), local('Roboto Bold');
+    unicode-range: U+74;
+}
+
 $font-fallback:
     -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, oxygen-sans, ubuntu,
     cantarell, 'Helvetica Neue', sans-serif;
 
 $font-general-sans: 'General Sans', $font-fallback;
-$font-gabarito: gabarito, $font-fallback;
+$font-gabarito: gabarito, 'Gabarito Fallback', $font-fallback;

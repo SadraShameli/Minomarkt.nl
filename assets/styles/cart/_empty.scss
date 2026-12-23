@@ -8,6 +8,10 @@
         grid-template-columns: minmax(0, 1fr) auto;
     }
 
+    &__content {
+        align-self: start;
+    }
+
     &__text {
         margin: 16px 0 22px;
 
@@ -42,10 +46,6 @@
 .mino-cart__opening:has(.mino-cart-empty):has(.mino-cart-undo) {
     @include screen-low {
         --panel-space: 72px;
-
-        .mino-cart__title {
-            font-size: 76px;
-        }
 
         .mino-cart-undo {
             padding-block: 8px;

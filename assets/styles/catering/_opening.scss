@@ -2,15 +2,19 @@
     overflow: clip;
 
     &__drawing {
-        --platter: min(88vw, 400px, 100cqh - 86px);
+        --platter: min(88vw, 400px, 100cqh);
 
         container-type: size;
-        flex: 1 0 clamp(210px, 41svh, 420px);
-        margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
+        flex: 1 0 clamp(150px, 34svh, 400px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 20px;
         position: relative;
 
         @include screen-short {
-            flex-basis: 140px;
+            flex-basis: 110px;
+        }
+
+        @include screen-smallest {
+            flex-basis: 84px;
         }
 
         @include screen-desktop {
@@ -74,12 +78,6 @@
                 display: contents;
             }
 
-            .mino-trail,
-            .mino-opening__title,
-            .mino-opening__text {
-                order: 1;
-            }
-
             .mino-opening__text {
                 margin: 14px 0 20px;
 
@@ -91,11 +89,11 @@
             .mino-opening__actions {
                 justify-content: center;
                 margin-top: 16px;
-                order: 3;
+                order: 2;
             }
 
             .mino-catering-start {
-                order: 2;
+                order: 1;
             }
         }
 
@@ -106,12 +104,11 @@
 
         @include screen-low {
             padding-bottom: 24px;
-            padding-top: clamp(100px, var(--screen-height) * 0.16, 112px);
         }
 
         .mino-opening__content {
             @include screen-desktop {
-                margin-block: auto;
+                margin-bottom: auto;
                 padding-bottom: 32px;
             }
 

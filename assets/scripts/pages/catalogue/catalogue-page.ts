@@ -47,7 +47,6 @@ const STACKED_GAP = 14;
 const CART_COOKIE = 'woocommerce_cart_hash=';
 const CART_PARAMETER = '_cart';
 const STACKED_QUERY = '(max-width: 1000px)';
-const WORD_PROPERTY = '--longest-word';
 const MOMENT_TIMING = { duration: 160, easing: 'ease-out' };
 const SIDE_MARKER = {
     marked: 'mino-side-list__rows--marked',
@@ -369,13 +368,6 @@ export class CataloguePage extends LoadedList<Document> {
         this.copyText(next, PageSelector.Chosen);
 
         this.filters?.update(next);
-
-        const words = next
-            .querySelector<HTMLElement>(PageSelector.Opening)
-            ?.style.getPropertyValue(WORD_PROPERTY);
-        this.root
-            .querySelector<HTMLElement>(PageSelector.Opening)
-            ?.style.setProperty(WORD_PROPERTY, words ?? '');
         glide?.();
     }
 

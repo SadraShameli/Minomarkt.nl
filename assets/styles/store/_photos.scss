@@ -1,5 +1,17 @@
 .mino-store__photos {
+    .mino-photo-strip__text {
+        @include screen-smallest {
+            font-size: 16px;
+            line-height: 1.35;
+            margin-top: 8px;
+        }
+    }
+
     .mino-photo-strip__track {
+        @include screen-short {
+            margin-top: 16px;
+        }
+
         @include screen-desktop {
             margin-top: 40px;
         }
@@ -14,13 +26,17 @@
         height: clamp(260px, var(--screen-height) - 454px, 660px);
         width: auto;
 
+        @include screen-short {
+            height: clamp(180px, var(--screen-height) - 388px, 260px);
+        }
+
         @include screen-desktop {
             aspect-ratio: auto;
             height: clamp(300px, var(--screen-height) - 438px, 620px);
         }
 
         @include screen-low {
-            height: clamp(240px, var(--screen-height) - 416px, 620px);
+            height: clamp(200px, var(--screen-height) - 420px, 620px);
         }
     }
 }

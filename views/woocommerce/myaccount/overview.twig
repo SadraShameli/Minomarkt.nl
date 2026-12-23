@@ -7,7 +7,7 @@
 {% set loyalty = account.loyalty %}
 
 {% block opening %}
-    <h1 class="mino-account__title mino-overview__greeting" data-mino-enter="title" tabindex="-1" data-mino-form-focus>{{ heading.title|esc_html }}</h1>
+    {{ include('components/page-title.twig', {title: heading.title, content: heading.title|esc_html, class: 'mino-account__title mino-overview__greeting', isFocusable: true, data: {'mino-enter': 'title', 'mino-form-focus': ''}}, with_context: false) }}
 
     {% if pickup %}
         <article class="mino-overview-pickup mino-overview-pickup--next" data-mino-enter="card">

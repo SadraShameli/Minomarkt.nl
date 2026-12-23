@@ -1,7 +1,7 @@
 {% extends 'base.twig' %}
 
 {% block content %}
-    <article class="mino-panels mino-product post-type-{{ post.post_type }}" id="post-{{ post.ID }}" style="--longest-word: {{ productPage.opening.longestWord }}" data-mino-page="product">
+    <article class="mino-panels mino-product post-type-{{ post.post_type }}" id="post-{{ post.ID }}" data-mino-page="product">
         {{ include('product/opening.twig', {opening: productPage.opening, page: productPage, layout: 'plain', class: 'mino-product-opening' ~ (productPage.opening.isLong ? ' mino-product-opening--long' : '') ~ (productPage.opening.photos|length > 1 ? ' mino-product-opening--gallery' : '') ~ (productPage.opening.conflicts and productPage.preorder ? ' mino-product-opening--crowded' : '')}, with_context: false) }}
         {% if productPage.usage or productPage.sku %}
             {{ include('product/usage.twig', {usage: productPage.usage, sku: productPage.sku}, with_context: false) }}

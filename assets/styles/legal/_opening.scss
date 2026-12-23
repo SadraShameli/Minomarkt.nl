@@ -36,16 +36,7 @@
     }
 
     & &__title {
-        font-size: clamp(42px, 12vw, 64px);
-        font-weight: 800;
         grid-column: 1 / -1;
-        letter-spacing: -0.03em;
-        line-height: 0.92;
-        text-wrap: balance;
-
-        @include screen-desktop {
-            font-size: clamp(48px, 8vw, 120px);
-        }
     }
 
     & &__introduction {
@@ -53,6 +44,13 @@
         font-size: 17px;
         margin-top: 16px;
         max-width: 44ch;
+
+        @include screen-smallest {
+            font-size: 15px;
+            grid-column: 1 / -1;
+            line-height: 1.35;
+            margin-top: 12px;
+        }
 
         @include screen-desktop {
             font-size: 20px;
@@ -68,6 +66,11 @@
         justify-self: start;
         margin-top: 20px;
         padding: 0 24px;
+
+        @include screen-smallest {
+            height: 48px;
+            margin-top: 14px;
+        }
 
         @include screen-desktop {
             font-size: 19px;
@@ -88,6 +91,10 @@
         height: 112px;
         margin: 16px 0 -58px;
         pointer-events: none;
+
+        @include screen-smallest {
+            grid-row: 4;
+        }
 
         @include screen-desktop {
             grid-area: auto;

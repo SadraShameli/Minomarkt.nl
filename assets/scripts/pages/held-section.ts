@@ -28,7 +28,9 @@ const EDGE_CLASS = 'mino-held__edge';
 const FOOTER_SELECTOR = '.mino-footer';
 const ADMIN_BAR_PROPERTY = '--wp-admin--admin-bar--height';
 const ORDER_BAR_SELECTOR = '.mino-order-bar';
+const TITLE_SELECTOR = 'h2';
 const CLEARANCE = { bar: 128, bottom: 66, top: 112 } as const;
+const HEADER_CLEARANCE = { phone: 82, wide: 98 } as const;
 
 function visibleTarget(): HTMLElement | null {
     const target = document.getElementById(
@@ -124,6 +126,15 @@ export class HeldSection {
         }
     }
 
+    private titleOffset(): number {
+        const title = this.view.querySelector(TITLE_SELECTOR);
+
+        return title
+            ? title.getBoundingClientRect().top -
+                  this.view.getBoundingClientRect().top
+            : 0;
+    }
+
     private measure(): void {
         const height = this.view.offsetHeight;
         const clearTop =
@@ -137,10 +148,14 @@ export class HeldSection {
             document.documentElement.clientHeight -
             (showsOrderBar() ? CLEARANCE.bar : CLEARANCE.bottom);
         const room = fill - clearTop - height;
+        const header = window.matchMedia(DESKTOP_QUERY).matches
+            ? HEADER_CLEARANCE.wide
+            : HEADER_CLEARANCE.phone;
+        const leastRoom = header - CLEARANCE.top - this.titleOffset();
         this.section.style.setProperty(FILL_PROPERTY, `${String(fill)}px`);
         this.section.style.setProperty(
             TOP_PROPERTY,
-            `${String(clearTop + (room > 0 ? room / 2 : room))}px`,
+            `${String(clearTop + (room > 0 ? room / 2 : Math.max(room, leastRoom)))}px`,
         );
         this.top = parseFloat(getComputedStyle(this.view).top) || 0;
         this.length = Math.round(Math.max(0, this.lengthOf()));

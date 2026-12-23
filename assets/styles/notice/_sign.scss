@@ -74,8 +74,12 @@
         overflow: visible;
         width: 62%;
 
+        @include screen-smallest {
+            height: 16px;
+        }
+
         @include screen-desktop {
-            height: clamp(44px, calc(var(--screen-height) * 0.1), 104px);
+            height: 106px;
         }
     }
 
@@ -135,6 +139,12 @@
             padding: 12px 18px 16px;
         }
 
+        @include screen-smallest {
+            gap: 6px;
+            min-height: 0;
+            padding-block: 10px 12px;
+        }
+
         @include screen-desktop {
             align-items: center;
             border-radius: 56px;
@@ -148,6 +158,10 @@
 
         @include screen-low {
             padding: 22px 44px;
+        }
+
+        @include screen-lowest {
+            padding-block: 12px;
         }
 
         &--back {
@@ -168,6 +182,10 @@
             height: 50px;
         }
 
+        @include screen-smallest {
+            height: 34px;
+        }
+
         @include screen-desktop {
             height: clamp(100px, calc(var(--screen-height) * 0.22), 190px);
             width: clamp(110px, 14vw, 190px);
@@ -175,26 +193,10 @@
     }
 
     &__message {
+        --title-inset: 0px;
+
+        container-type: inline-size;
         width: 100%;
-    }
-
-    &__title {
-        @include storefront-title;
-
-        font-size: clamp(29px, 8.4vw, 38px);
-        line-height: 0.95;
-
-        @include screen-short {
-            font-size: clamp(27px, 8vw, 32px);
-        }
-
-        @include screen-desktop {
-            font-size: clamp(
-                36px,
-                min(4.4vw, var(--screen-height) * 0.074),
-                62px
-            );
-        }
     }
 
     &__text {
@@ -208,6 +210,12 @@
             font-size: 16px;
             line-height: 1.3;
             margin-top: 8px;
+        }
+
+        @include screen-smallest {
+            font-size: 15px;
+            line-height: 1.25;
+            margin-top: 6px;
         }
 
         @include screen-desktop {
@@ -228,6 +236,10 @@
 
         @include screen-short {
             margin-top: 12px;
+        }
+
+        @include screen-smallest {
+            margin-top: 8px;
         }
 
         @include screen-desktop {
@@ -269,10 +281,26 @@
         @include screen-short {
             height: 52px;
         }
+
+        @include screen-smallest {
+            height: 48px;
+        }
     }
 
     &__field .mino-field__error {
         text-wrap: balance;
+    }
+
+    &__field .mino-field__input {
+        @include screen-smallest {
+            height: 48px;
+        }
+    }
+
+    &__field .mino-field__toggle {
+        @include screen-smallest {
+            top: 2px;
+        }
     }
 
     &__form &__button {
