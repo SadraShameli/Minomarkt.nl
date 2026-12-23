@@ -8,6 +8,7 @@ use App\Core\Cache\EdgeCacheTag;
 use App\Homepage\Favourites;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseMenu;
+use App\ThirdParty\Bundle\Bundle;
 use Timber\MenuItem;
 
 final class HeaderBarContext
@@ -97,10 +98,14 @@ final class HeaderBarContext
     private static function prices(): array
     {
         EdgeCacheTag::ProductCatalogue->tag();
+        EdgeCacheTag::Bundles->tag();
         $products = wc_get_products(['limit' => -1, 'status' => 'publish', 'visibility' => 'search']);
         $prices = [];
         foreach (is_array($products) ? $products : [] as $product) {
             $prices[$product->get_id()] = HtmlText::plain($product->get_price_html());
+        }
+        foreach (Bundle::published() as $bundle) {
+            $prices[$bundle->id] = HtmlText::plain((string) wc_price($bundle->bundlePrice()));
         }
 
         return $prices;
