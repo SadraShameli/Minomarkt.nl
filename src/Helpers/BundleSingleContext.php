@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Listing\RowLimit;
 use App\Pages\PageLink;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
@@ -15,8 +16,6 @@ use Timber\Timber;
 
 final class BundleSingleContext
 {
-    private const int MOST_IN_ROW = 6;
-
     /**
      * @return array<string, mixed>
      */
@@ -62,6 +61,6 @@ final class BundleSingleContext
     {
         $others = array_filter(Bundle::published(), static fn (Bundle $bundle): bool => $bundle->id !== $current->id);
 
-        return BundleCard::inRow(array_slice(array_values($others), 0, self::MOST_IN_ROW));
+        return BundleCard::inRow(array_slice(array_values($others), 0, RowLimit::CARDS));
     }
 }
