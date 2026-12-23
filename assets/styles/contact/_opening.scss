@@ -56,6 +56,16 @@
             margin-top: 10px;
         }
 
+        .mino-status__text {
+            @include screen-narrow {
+                flex-basis: 100%;
+            }
+
+            @media (max-width: 349px) {
+                flex-basis: 100%;
+            }
+        }
+
         .mino-opening__text + & {
             margin-top: 14px;
 

@@ -122,12 +122,21 @@
         @include screen-desktop {
             padding-right: calc(var(--bag-width) + 56px);
         }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: 1340px) {
+            align-items: flex-start;
+            flex-flow: column nowrap;
+        }
     }
 
     &__status {
         align-items: center;
         display: flex;
         gap: 10px;
+
+        @media (min-width: $catalogue-beside) and (max-width: 1140px) {
+            min-height: 2lh;
+        }
 
         @include screen-phone {
             align-items: flex-start;
