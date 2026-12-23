@@ -6,6 +6,7 @@ namespace App\Helpers;
 
 use App\Core\Cache\EdgeCacheTag;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Bundle\BundleItem;
 
 final readonly class BundleView
 {
@@ -34,7 +35,9 @@ final readonly class BundleView
     public static function of(Bundle $bundle): self
     {
         EdgeCacheTag::Bundles->tag();
-        $savings = $bundle->savings();
+        $baseTotal = $bundle->baseTotal();
+        $savings = $bundle->savingsOn($baseTotal);
+        $needingOptions = $bundle->itemsNeedingOptions();
 
         return new self(
             id: $bundle->id,
@@ -45,22 +48,22 @@ final readonly class BundleView
             imageId: $bundle->imageId,
             permalink: (string) get_permalink($bundle->id),
             itemCount: count($bundle->items),
-            requiresConfiguration: $bundle->requiresConfiguration(),
+            requiresConfiguration: $needingOptions !== [],
             isAvailable: $bundle->isAvailable(),
-            priceHtml: (string) wc_price($bundle->bundlePrice()),
-            baseTotalHtml: (string) wc_price($bundle->baseTotal()),
+            priceHtml: (string) wc_price($bundle->priceOn($baseTotal)),
+            baseTotalHtml: (string) wc_price($baseTotal),
             savingsHtml: (string) wc_price($savings),
             hasSavings: $savings > 0,
-            items: self::items($bundle),
+            items: self::items($bundle, $needingOptions),
         );
     }
 
     /**
+     * @param array<int, BundleItem> $needingOptions
      * @return list<BundleItemView>
      */
-    private static function items(Bundle $bundle): array
+    private static function items(Bundle $bundle, array $needingOptions): array
     {
-        $needingOptions = $bundle->itemsNeedingOptions();
         $items = [];
         foreach ($bundle->items as $index => $item) {
             $view = BundleItemView::of($item, isset($needingOptions[$index]));

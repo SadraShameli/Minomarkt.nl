@@ -27,8 +27,8 @@ final readonly class BundleDiscount
 
     public static function fromBundle(Bundle $bundle, string $label, ?\WC_Customer $customer): self
     {
-        $gross = round($bundle->savings(), wc_get_price_decimals());
         $baseTotal = $bundle->baseTotal();
+        $gross = round($bundle->savingsOn($baseTotal), wc_get_price_decimals());
         $calculateTax = wc_tax_enabled() && !($customer !== null && $customer->get_is_vat_exempt());
 
         $taxes = [];
