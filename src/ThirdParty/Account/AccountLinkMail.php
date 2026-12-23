@@ -21,6 +21,10 @@ final readonly class AccountLinkMail
 
     public function send(string $address): bool
     {
+        if (!AccountMailBudget::spend()) {
+            return false;
+        }
+
         $body = (string) Timber::compile('emails/magic-link.twig', array_merge(EmailBrand::context(), [
             'heading' => $this->subject,
             'intro' => $this->introduction,

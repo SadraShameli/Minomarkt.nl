@@ -70,6 +70,11 @@ final class MagicLink implements Bootable
 
             return;
         }
+        if (AccountMailBudget::isSpent() || FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkIpDay, ClientAddress::forRateLimiting())) {
+            $this->refuse(self::spentMessage(), true);
+
+            return;
+        }
 
         $this->deferDelivery($email, $return);
         if ($return === MagicLinkReturn::Checkout) {
@@ -89,19 +94,26 @@ final class MagicLink implements Bootable
         exit;
     }
 
-    private function refuse(string $message = ''): void
+    private function refuse(string $message = '', bool $needsPassword = false): void
     {
         if (FormReply::isAwaited()) {
-            FormReply::rejected($this->piece(false), $message !== '' ? Toast::error($message) : null)->send();
+            FormReply::rejected($this->piece(false, $needsPassword), $message !== '' ? Toast::error($message) : null)->send();
         }
         if ($message !== '') {
             wc_add_notice($message, 'error');
         }
     }
 
-    private function piece(bool $isSent): string
+    private function piece(bool $isSent, bool $needsPassword = false): string
     {
-        return (string) Timber::compile('blocks/account-dashboard.twig', [...AccountLoginContext::build(), 'linkSent' => $isSent, 'piece' => 'auth']);
+        $context = AccountLoginContext::build();
+
+        return (string) Timber::compile('blocks/account-dashboard.twig', [
+            ...$context,
+            'linkSent' => $isSent,
+            'loginExpanded' => $needsPassword || $context['loginExpanded'],
+            'piece' => 'auth',
+        ]);
     }
 
     /**
@@ -341,16 +353,26 @@ final class MagicLink implements Bootable
 
     private function explainToStaff(\WP_User $user): void
     {
-        $hasGoogle = Provider::Google->instance()?->isEnabled() === true;
-
         (new AccountLinkMail(
             subject: __('Inloggen op je account', 'minomarkt'),
-            introduction: $hasGoogle
+            introduction: self::hasGoogle()
                 ? __('Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet. Log in met je wachtwoord of met Google.', 'minomarkt')
                 : __('Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet. Log in met je wachtwoord.', 'minomarkt'),
             button: __('Naar inloggen', 'minomarkt'),
             url: AccountLoginContext::passwordUrl(MagicLinkReturn::Dashboard),
         ))->send($user->user_email);
+    }
+
+    private static function spentMessage(): string
+    {
+        return self::hasGoogle()
+            ? __('We kunnen je vandaag geen inloglink mailen. Log in met je wachtwoord of met Google, of probeer het morgen opnieuw.', 'minomarkt')
+            : __('We kunnen je vandaag geen inloglink mailen. Log in met je wachtwoord, of probeer het morgen opnieuw.', 'minomarkt');
+    }
+
+    private static function hasGoogle(): bool
+    {
+        return Provider::Google->instance()?->isEnabled() === true;
     }
 
     private function withinRateLimit(string $email): bool

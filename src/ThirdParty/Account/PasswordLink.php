@@ -6,6 +6,7 @@ namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
 use App\Core\Feedback\FormReply;
+use App\Core\RateLimit\RateLimitScope;
 use App\Helpers\Toast;
 
 final class PasswordLink implements Bootable
@@ -37,6 +38,10 @@ final class PasswordLink implements Bootable
         $sentAt = (int) get_user_meta($user->ID, \WC_Form_Handler::SET_PASSWORD_RESEND_META, true);
         if ($sentAt > 0 && time() - $sentAt < \WC_Form_Handler::SET_PASSWORD_RESEND_RATE_LIMIT_SECONDS) {
             return Toast::info(__('Please wait a moment before requesting another link to change your password.', 'woocommerce'));
+        }
+
+        if (AccountMailBudget::isSpent()) {
+            return Toast::error(RateLimitScope::AccountMailTotal->message());
         }
 
         $key = get_password_reset_key($user);

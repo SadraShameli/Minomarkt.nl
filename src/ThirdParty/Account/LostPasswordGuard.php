@@ -55,6 +55,12 @@ final class LostPasswordGuard implements Bootable
             return;
         }
 
+        if (AccountMailBudget::isSpent()) {
+            $this->refuse(RateLimitScope::AccountMailTotal->message());
+
+            return;
+        }
+
         if ($this->accountExists($identifier)) {
             $this->deferRetrieval();
         }

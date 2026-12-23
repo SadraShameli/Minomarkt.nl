@@ -27,6 +27,8 @@ enum RateLimitScope: string
     case MagicLinkIp = 'magic_link_request';
     case MagicLinkEmail = 'magic_link_email';
     case EmailChange = 'email_change';
+    case MagicLinkIpDay = 'magic_link_ip_day';
+    case AccountMailTotal = 'account_mail_total';
     case ChatWebhookVolume = 'chat_webhook';
     case ChatWebhookAuthFail = 'chat_webhook_authfail';
     case ProductOptions = 'product_options';
@@ -61,6 +63,8 @@ enum RateLimitScope: string
             self::MagicLinkIp => 10,
             self::MagicLinkEmail => 5,
             self::EmailChange => 5,
+            self::MagicLinkIpDay => 10,
+            self::AccountMailTotal => 30,
             self::ChatWebhookVolume => 120,
             self::ChatWebhookAuthFail => 10,
             self::ProductOptions => 300,
@@ -93,7 +97,7 @@ enum RateLimitScope: string
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
             self::NewsletterWebhook => MINUTE_IN_SECONDS,
             self::ReorderClick => 10,
-            self::FormMailTotal, self::FormReceipt, self::EmailChange, self::NewsletterInvite => DAY_IN_SECONDS,
+            self::FormMailTotal, self::FormReceipt, self::EmailChange, self::MagicLinkIpDay, self::AccountMailTotal, self::NewsletterInvite => DAY_IN_SECONDS,
         };
     }
 
@@ -109,6 +113,8 @@ enum RateLimitScope: string
             self::MagicLinkIp,
             self::MagicLinkEmail,
             self::EmailChange,
+            self::MagicLinkIpDay,
+            self::AccountMailTotal,
             self::NewsletterInvite,
             self::ChatWebhookAuthFail,
             self::FormMailTotal,
@@ -141,6 +147,7 @@ enum RateLimitScope: string
                 __('Je hebt dit formulier net al een paar keer verstuurd. Probeer het over %d minuten opnieuw.', 'minomarkt'),
                 intdiv($this->windowSeconds(), MINUTE_IN_SECONDS),
             ),
+            self::AccountMailTotal => __('We kunnen vandaag geen mails voor accounts versturen. Probeer het morgen opnieuw.', 'minomarkt'),
             self::LoginIp, self::LoginUser => __('Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.', 'minomarkt'),
             default => __('Te veel aanvragen. Probeer het later opnieuw.', 'minomarkt'),
         };
