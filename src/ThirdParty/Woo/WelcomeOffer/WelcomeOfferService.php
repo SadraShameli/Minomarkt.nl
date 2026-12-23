@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo\WelcomeOffer;
 
 use App\Core\Bootable;
 use App\Core\WooContext;
+use App\Order\OrderQuery;
 use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final class WelcomeOfferService implements Bootable
@@ -20,6 +21,7 @@ final class WelcomeOfferService implements Bootable
         add_action('template_redirect', [$this, 'applyRemembered'], 20);
         add_action('woocommerce_add_to_cart', [$this, 'applyRemembered'], 20);
         add_action('woocommerce_after_checkout_validation', [$this, 'guardFirstOrder'], self::GUARD_PRIORITY, 2);
+        add_action('woocommerce_before_pay_action', [$this, 'guardLaterPayment'], self::GUARD_PRIORITY);
     }
 
     public function rememberOnLandingPage(): void
@@ -75,6 +77,24 @@ final class WelcomeOfferService implements Bootable
         $session->set(self::SESSION_KEY, null);
         if (!$cart->apply_coupon($code)) {
             error_log(sprintf('[Mino WelcomeOffer] Remembered coupon "%s" could not be applied to the cart', $code));
+        }
+    }
+
+    public function guardLaterPayment(\WC_Order $order): void
+    {
+        $offer = WelcomeOfferRepository::current();
+        if ($offer === null || !in_array(wc_format_coupon_code($offer->code), array_map(wc_format_coupon_code(...), $order->get_coupon_codes()), true)) {
+            return;
+        }
+
+        $paid = OrderQuery::idsOfPerson(
+            $order->get_billing_email(),
+            $order->get_customer_id(),
+            PhoneNumber::fromInput($order->get_billing_phone()),
+            OrderQuery::paidStatuses(),
+        );
+        if (array_diff($paid, [$order->get_id()]) !== []) {
+            wc_add_notice(__('De welkomstkorting geldt alleen voor je eerste online bestelling. Plaats deze bestelling opnieuw zonder de korting.', 'minomarkt'), 'error');
         }
     }
 
