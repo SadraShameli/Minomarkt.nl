@@ -20,11 +20,13 @@
     @include screen-desktop {
         align-self: start;
         border-radius: 32px;
-        max-height: calc(100dvh - 240px);
+        max-height: calc(
+            100dvh - 240px - var(--wp-admin--admin-bar--height, 0px)
+        );
         overflow: auto;
         padding: 22px 12px 14px;
         position: sticky;
-        top: 120px;
+        top: calc(120px + var(--wp-admin--admin-bar--height, 0px));
     }
 
     &__title,
