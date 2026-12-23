@@ -9,8 +9,6 @@
         border-bottom: 2px solid var(--questions-line, var(--color-primary-200));
 
         &[open]:not([data-mino-folding='closing']) > summary {
-            color: inherit;
-
             svg {
                 rotate: 180deg;
             }
@@ -28,17 +26,18 @@
         letter-spacing: -0.01em;
         line-height: 1.15;
         list-style: none;
-        padding: 18px 0;
-        transition: color 0.2s;
+        margin-inline: -14px;
+        padding: 18px 14px;
 
         @include screen-desktop {
             font-size: 24px;
             gap: 24px;
-            padding: 24px 0;
+            padding: 24px 14px;
         }
 
-        &:hover {
-            color: var(--color-primary-700);
+        &:focus-visible {
+            border-radius: 20px;
+            outline-offset: -7px;
         }
 
         &::-webkit-details-marker {

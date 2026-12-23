@@ -161,6 +161,10 @@
         outline: 3px solid var(--storefront-focus, var(--color-primary-500));
         outline-offset: 3px;
     }
+
+    @at-root :where(#{&}) :where(a, button, summary):where(:focus-visible) {
+        border-radius: 12px;
+    }
 }
 
 @mixin storefront-shadow($offset, $blur, $strength) {

@@ -405,12 +405,18 @@ $header-bar-wide: 1081px;
         letter-spacing: -0.02em;
         line-height: 1;
         list-style: none;
-        padding: 19px 0;
+        margin-inline: -12px;
+        padding: 19px 12px;
 
         @include screen-desktop {
             font-size: 32px;
             letter-spacing: -0.03em;
-            padding: 14px 0;
+            padding: 14px 12px;
+        }
+
+        &:focus-visible {
+            border-radius: 20px;
+            outline-offset: -6px;
         }
 
         &::-webkit-details-marker {
