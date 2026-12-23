@@ -5,6 +5,9 @@
         app: 'button[data-mino-quick-view], [data-mino-bundle-add], [data-mino-wishlist-toggle]',
         page: '[data-mino-qty-decrease], [data-mino-qty-increase], [data-mino-cart-remove], [data-mino-cart-bundle-remove], [data-mino-dish-add], [data-mino-dish-less], [data-mino-dish-more], [data-mino-product-order] [type="submit"], [data-mino-catalogue-filters-open], [data-mino-catalogue-sheet-open], [data-mino-catalogue-loupe], [data-mino-menu-filter]',
     };
+    const counting =
+        '[data-mino-qty-decrease], [data-mino-qty-increase], [data-mino-dish-add], [data-mino-dish-less], [data-mino-dish-more]';
+    const onlyLast = 'header';
     const followers = 'a[href], [type="submit"]';
     const longestWait = 20000;
     const waiting = new Set(Object.keys(parts));
@@ -38,6 +41,12 @@
         if (!early) return;
         event.preventDefault();
         event.stopImmediatePropagation();
+        if (!early.control.matches(counting))
+            kept = kept.filter(
+                ({ control, part }) =>
+                    control !== early.control &&
+                    (part !== early.part || part !== onlyLast),
+            );
         kept.push(early);
         if (early.control.matches('.mino-action'))
             early.control.setAttribute('aria-busy', 'true');
