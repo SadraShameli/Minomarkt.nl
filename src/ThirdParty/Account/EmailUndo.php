@@ -150,20 +150,7 @@ final class EmailUndo implements Bootable
 
     private function putBack(\WP_User $user, string $old): bool
     {
-        if (email_exists($old) !== false) {
-            return false;
-        }
-
-        add_filter('send_email_change_email', '__return_false', PHP_INT_MAX);
-        $saved = wp_update_user(['ID' => $user->ID, 'user_email' => $old]);
-        remove_filter('send_email_change_email', '__return_false', PHP_INT_MAX);
-        if (is_wp_error($saved)) {
-            return false;
-        }
-
-        EmailChange::settle($user->ID, $old);
-
-        return true;
+        return email_exists($old) === false && EmailChange::store($user->ID, $old);
     }
 
     private function askStaff(\WP_User $user, string $old): void

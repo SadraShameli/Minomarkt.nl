@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
+use App\Customer\EmailAddress;
 use App\Helpers\HtmlText;
 
 final readonly class FormField
@@ -65,6 +66,7 @@ final readonly class FormField
     {
         return match (true) {
             $value === '' => $this->isRequired ? $this->requiredMessage() : '',
+            $this->control === FormControl::Email && EmailAddress::isTooLong($value) => EmailAddress::tooLongMessage(),
             mb_strlen($value) > $this->control->longest() => sprintf(__('Gebruik maximaal %d tekens.', 'minomarkt'), $this->control->longest()),
             !$this->accepts($value) => $this->invalidMessage(),
             $this->control === FormControl::Date && $this->control->stored($value) < current_time('Y-m-d') => __('Kies een datum vanaf vandaag.', 'minomarkt'),

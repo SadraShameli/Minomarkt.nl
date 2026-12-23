@@ -11,6 +11,7 @@ use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Customer\ConfirmedEmail;
+use App\Customer\EmailAddress;
 use App\Customer\GeneratedPassword;
 use App\Customer\Identity\VerifiedCustomerIdentity;
 use App\Customer\StaffAccount;
@@ -61,6 +62,12 @@ final class MagicLink implements Bootable
         $email = sanitize_email((string) wp_unslash($_POST['username'] ?? ''));
         if (is_email($email) === false) {
             wc_add_notice(__('Vul een geldig e-mailadres in.', 'minomarkt'), 'error', ['id' => AccountLoginContext::USERNAME]);
+            $this->refuse();
+
+            return;
+        }
+        if (EmailAddress::isTooLong($email)) {
+            wc_add_notice(EmailAddress::tooLongMessage(), 'error', ['id' => AccountLoginContext::USERNAME]);
             $this->refuse();
 
             return;
@@ -161,7 +168,7 @@ final class MagicLink implements Bootable
     public function issueForEmail(string $email, MagicLinkReturn $return = MagicLinkReturn::Dashboard): void
     {
         $email = sanitize_email($email);
-        if ($email === '' || !is_email($email)) {
+        if ($email === '' || !is_email($email) || EmailAddress::isTooLong($email)) {
             return;
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Checkout;
 
 use App\Core\Bootable;
+use App\Customer\EmailAddress;
 use App\Customer\GeneratedPassword;
 use App\ThirdParty\Account\MagicLinkPurpose;
 use App\Order\Order;
@@ -39,7 +40,7 @@ final class GuestCheckout implements Bootable
         }
 
         $email = (string) $order->get_billing_email();
-        if ($email !== '' && is_email($email)) {
+        if ($email !== '' && is_email($email) && !EmailAddress::isTooLong($email)) {
             $this->attachAccount($order, $email);
         }
 

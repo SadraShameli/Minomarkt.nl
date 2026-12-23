@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
+use App\Customer\EmailAddress;
+
 enum FormControl: string
 {
     case Text = 'text';
@@ -38,7 +40,11 @@ enum FormControl: string
 
     public function longest(): int
     {
-        return $this === self::Textarea ? self::LONGEST_TEXT : self::LONGEST_LINE;
+        return match ($this) {
+            self::Textarea => self::LONGEST_TEXT,
+            self::Email => EmailAddress::LONGEST,
+            default => self::LONGEST_LINE,
+        };
     }
 
     public function stored(string $value): ?string
