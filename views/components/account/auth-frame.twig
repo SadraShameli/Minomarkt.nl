@@ -1,6 +1,6 @@
 <div class="mino-login mino-panels">
     <section class="mino-panel mino-panel--sand mino-panel--tall mino-account__opening mino-login__opening">
-        <div class="mino-turning-drawing mino-login__drawing" data-mino-enter="rise" data-mino-drawing="pizza" aria-hidden="true">{{ fetch_svg('account/pizza') }}</div>
+        {{ include('components/pizza-beside.twig', with_context: false) }}
         {% block auth %}
             <div class="mino-login__column" data-mino-form-place="auth" data-mino-form-leaves>
                 {% set title %}{% block title %}{{ __('Mijn account', 'minomarkt') }}{% endblock %}{% endset %}

@@ -91,7 +91,10 @@ export class List extends LoadedList<HTMLElement> {
         if (clear) {
             this.clearInput();
         }
-        void this.load(link.href, HistoryEntry.Push);
+        void this.load(
+            clear ? link.href : this.choose(link),
+            HistoryEntry.Push,
+        );
         if (clear) {
             (
                 this.input ??
@@ -102,6 +105,16 @@ export class List extends LoadedList<HTMLElement> {
 
     protected override prepare(): void {
         window.clearTimeout(this.typing);
+    }
+
+    protected override foresee(url: URL): void {
+        const field = this.choiceField;
+        if (field) {
+            const value = url.searchParams.get(field.name) ?? '';
+            field.value = value;
+            field.disabled = value === '';
+            this.choices?.mark(value);
+        }
     }
 
     protected override returned(): void {
@@ -162,9 +175,7 @@ export class List extends LoadedList<HTMLElement> {
                 true,
         );
 
-        const field = this.form.querySelector<HTMLInputElement>(
-            ListSelector.ChoiceField,
-        );
+        const field = this.choiceField;
         const nextField = next.querySelector<HTMLInputElement>(
             ListSelector.ChoiceField,
         );
@@ -177,6 +188,25 @@ export class List extends LoadedList<HTMLElement> {
         if (choices) {
             this.choices?.update(choices);
         }
+    }
+
+    private get choiceField(): HTMLInputElement | null {
+        return this.form.querySelector<HTMLInputElement>(
+            ListSelector.ChoiceField,
+        );
+    }
+
+    private choose(link: HTMLAnchorElement): string {
+        const url = new URL(link.href);
+        const field = this.choiceField;
+        const value = this.choices?.valueAfter(link) ?? '';
+        if (field && value !== '') {
+            url.searchParams.set(field.name, value);
+        } else if (field) {
+            url.searchParams.delete(field.name);
+        }
+
+        return url.href;
     }
 
     private changing(contents: readonly HTMLElement[]): SkeletonPlace {

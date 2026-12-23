@@ -18,6 +18,11 @@
         @include screen-low {
             padding-top: 108px;
         }
+
+        @include screen-lowest {
+            padding-bottom: 132px;
+            padding-top: 100px;
+        }
     }
 
     &__photo {
@@ -60,6 +65,10 @@
 
         @include screen-desktop {
             font-size: clamp(46px, min(7.2vw, 11.6svh), 118px);
+        }
+
+        @include screen-lowest {
+            font-size: min(7.2vw, 10.6svh);
         }
     }
 

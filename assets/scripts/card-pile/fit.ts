@@ -11,7 +11,7 @@ export interface Lean {
 }
 
 export interface Fit {
-    above: number;
+    above: readonly number[];
     lean: Lean;
     shape: PileShape;
 }
@@ -113,7 +113,6 @@ export function fitPile(card: FrontCard, room: Room): Fit {
                         landed: 1,
                         lift: 0,
                         position: index + 1,
-                        slid: 0,
                     },
                     shape,
                 ),
@@ -149,11 +148,8 @@ export function fitPile(card: FrontCard, room: Room): Fit {
             );
 
         return {
-            above: Math.max(
-                0,
-                ...outlines.map(
-                    ({ above }, index) => above - (shifts[index]?.y ?? 0),
-                ),
+            above: outlines.map(
+                ({ above }, index) => above - (shifts[index]?.y ?? 0),
             ),
             lean: {
                 down: leanInto('below'),

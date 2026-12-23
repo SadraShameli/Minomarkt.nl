@@ -21,13 +21,18 @@
     }
 
     @include screen-desktop {
+        --missing-text: 424px;
         --missing-digit: min(
             39vw,
             85svh - 207px,
-            (var(--screen-height) - 424px) / 0.75
+            (var(--screen-height) - var(--missing-text)) / 0.75
         );
 
         gap: 36px;
+    }
+
+    @include screen-narrow {
+        --missing-text: 496px;
     }
 
     @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
@@ -92,7 +97,7 @@
 
         @include screen-desktop {
             align-items: center;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+            grid-template-columns: minmax(0, 1fr) minmax(0, min(580px, 42%));
         }
 
         @include screen-narrow {

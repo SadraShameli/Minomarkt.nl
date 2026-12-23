@@ -1,13 +1,15 @@
 {% set analyticsItem = mino_analytics_item(dish.product) %}
 <article {{ cs('mino-wheel-dish', turn == 0 ? 'is-active') }} data-mino-dish{% if dish.price %} data-mino-wheel-price="{{ dish.price.digits|json_encode|e('html_attr') }}"{% endif %}{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value|e('html_attr') }}"{% endif %}>
-    <h2 class="mino-wheel-dish__title" style="--title-lines: {{ dish.title.lines|length }}; --title-length: {{ dish.title.longestLine }}">
-        <a class="mino-wheel-dish__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select>{% for line in dish.title.lines %}<span class="mino-wheel-dish__line"><span class="mino-wheel-dish__words" data-mino-wheel-line>{{ line|e }}</span></span>{{ loop.last ? '' : ' ' }}{% endfor %}</a>
-    </h2>
-    <div class="mino-wheel-dish__about" data-mino-wheel-about>
-        {% if dish.text %}
-            <p class="mino-wheel-dish__text">{{ dish.text|e }}</p>
-        {% endif %}
-        {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-wheel-dish__preorder'}, with_context: false) }}
+    <div class="mino-wheel-dish__copy">
+        <h2 class="mino-wheel-dish__title" style="--title-lines: {{ dish.title.lines|length }}; --title-length: {{ dish.title.longestLine }}">
+            <a class="mino-wheel-dish__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select>{% for line in dish.title.lines %}<span class="mino-wheel-dish__line"><span class="mino-wheel-dish__words" data-mino-wheel-line>{{ line|e }}</span></span>{{ loop.last ? '' : ' ' }}{% endfor %}</a>
+        </h2>
+        <div class="mino-wheel-dish__about" data-mino-wheel-about>
+            {% if dish.text %}
+                <p class="mino-wheel-dish__text">{{ dish.text|e }}</p>
+            {% endif %}
+            {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-wheel-dish__preorder'}, with_context: false) }}
+        </div>
     </div>
     <div class="mino-wheel-dish__order">
         <div {{ cs('mino-wheel-dish__price', dish.price ? 'mino-wheel-dish__price--rolled') }}>

@@ -99,7 +99,7 @@ export class CataloguePage extends LoadedList<Document> {
 
     private glides: readonly Animation[] = [];
 
-    private unchosen: HTMLElement | null = null;
+    private unchosen: ReadonlyMap<ListChoices, string> = new Map();
 
     private matched: string | null = null;
 
@@ -196,7 +196,7 @@ export class CataloguePage extends LoadedList<Document> {
 
     protected override loaded(next: Document): void {
         document.title = next.title;
-        this.unchosen = null;
+        this.unchosen = new Map();
         this.root.removeAttribute('aria-busy');
         emit('mino:results:replaced', {});
         syncWishlist();
@@ -210,9 +210,8 @@ export class CataloguePage extends LoadedList<Document> {
     protected override failed(): void {
         this.root.removeAttribute('aria-busy');
         this.filters?.restore();
-        if (this.unchosen) {
-            this.rows.get(PageSelector.SheetRows)?.update(this.unchosen);
-        }
+        this.unchosen.forEach((value, choices) => choices.mark(value));
+        this.unchosen = new Map();
     }
 
     protected showStart(): void {
@@ -244,8 +243,8 @@ export class CataloguePage extends LoadedList<Document> {
     }
 
     private async choose(link: HTMLAnchorElement): Promise<void> {
+        this.markChoice(link);
         if (this.sheet?.contains(link) === true) {
-            this.markChoice(link);
             this.sheet.closeAfterChoice();
             this.showListStart(this.scrolling);
         }
@@ -257,29 +256,20 @@ export class CataloguePage extends LoadedList<Document> {
     }
 
     private markChoice(link: HTMLAnchorElement): void {
-        const rows = link.closest<HTMLElement>(PageSelector.SheetRows);
-        const next = rows?.cloneNode(true);
-        const unchosen = rows?.cloneNode(true);
-        if (
-            !(next instanceof HTMLElement) ||
-            !(unchosen instanceof HTMLElement)
-        ) {
-            return;
-        }
-
-        this.unchosen = unchosen;
-        next.querySelectorAll<HTMLElement>(PageSelector.Choice).forEach(
-            (choice) => {
-                choice.toggleAttribute('aria-current', false);
-                if (
-                    choice.dataset.minoListChoice ===
-                    link.dataset.minoListChoice
-                ) {
-                    choice.setAttribute('aria-current', 'true');
+        const rows = [...this.rows.values()];
+        const lists = rows.some((choices) => choices.contains(link))
+            ? rows
+            : [this.kinds].filter((choices) => choices?.contains(link));
+        const before = new Map(this.unchosen);
+        for (const choices of lists) {
+            if (choices) {
+                if (!before.has(choices)) {
+                    before.set(choices, choices.values.join());
                 }
-            },
-        );
-        this.rows.get(PageSelector.SheetRows)?.update(next);
+                choices.mark(choices.valueAfter(link));
+            }
+        }
+        this.unchosen = before;
     }
 
     private async search(url: string): Promise<void> {

@@ -23,6 +23,7 @@ enum ConsentPlacement: string
 
     private static function isOrdering(): bool
     {
-        return StorefrontPage::Cart->isPresent() || StorefrontPage::Checkout->isPresent();
+        return StorefrontPage::Cart->isPresent()
+            || (StorefrontPage::Checkout->isPresent() && !is_order_received_page() && !is_checkout_pay_page());
     }
 }

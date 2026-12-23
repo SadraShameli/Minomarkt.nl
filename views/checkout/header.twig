@@ -10,11 +10,13 @@
                     {part: 'pickup', label: __('Afhalen', 'minomarkt')},
                     {part: 'payment', label: __('Betaling', 'minomarkt')},
                 ] %}
-                    <a class="mino-checkout-steps__step" href="#mino-checkout-{{ step.part }}" data-mino-checkout-step="{{ step.part }}"{% if loop.first %} aria-current="step"{% endif %}>
+                    {% set isDone = isPaying and not loop.last %}
+                    {% set isCurrent = isPaying ? loop.last : loop.first %}
+                    <{{ isPaying ? 'span' : 'a' }} {{ cs('mino-checkout-steps__step', isDone ? 'mino-checkout-steps__step--done') }}{% if not isPaying %} href="#mino-checkout-{{ step.part }}" data-mino-checkout-step="{{ step.part }}"{% endif %}{% if isCurrent %} aria-current="step"{% endif %}>
                         <span class="mino-checkout-steps__check" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
                         {{ step.label }}
-                        <span class="visually-hidden" data-mino-checkout-step-done hidden>{{ __('ingevuld', 'minomarkt') }}</span>
-                    </a>
+                        <span class="visually-hidden" data-mino-checkout-step-done{{ isDone ? '' : ' hidden' }}>{{ __('ingevuld', 'minomarkt') }}</span>
+                    </{{ isPaying ? 'span' : 'a' }}>
                 {% endfor %}
             </nav>
         {% endif %}

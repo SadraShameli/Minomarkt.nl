@@ -35,6 +35,10 @@ export class ConsentDeck {
         this.pile.goTo(0);
     }
 
+    public fit(): void {
+        this.pile.measure();
+    }
+
     public land(): void {
         this.pile.land();
     }

@@ -4,7 +4,7 @@
     {% if view %}
         <div class="mino-points">
             <div class="mino-points__balance">
-                {% set unit = _n('Mino Punt', 'Mino Punten', view.balance, 'minomarkt') %}
+                {% set unit = _n('punt', 'punten', view.balance, 'minomarkt') %}
                 {% set balance %}<span class="mino-points__number" data-mino-count>{{ view.balance }}</span> {{ unit }}{% endset %}
                 {{ include('components/page-title.twig', {title: view.balance ~ ' ' ~ unit, content: balance, class: 'mino-points__title'}, with_context: false) }}
                 {% if view.value %}
@@ -60,6 +60,7 @@
                 {% endfor %}
             </ul>
             <p class="mino-points-steps__conditions" data-mino-enter="rise">{{ view.rules.conditions }}</p>
+            {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
         </section>
     {% else %}
         <section class="mino-panel mino-panel--light">
@@ -68,6 +69,7 @@
                 action: {title: __('Eten bestellen', 'minomarkt'), url: orderUrl, isOrder: true},
                 drawing: 'burger',
             }, with_context: false) }}
+            {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
         </section>
     {% endif %}
 {% endblock %}

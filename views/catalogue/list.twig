@@ -5,7 +5,7 @@
             {{ include('components/list-bar.twig', {list: page.kinds, data: {'mino-enter': 'rise'}}, with_context: false) }}
         {% endif %}
     </div>
-    <div class="mino-catalogue-list__chosen" data-mino-catalogue-part="chosen">
+    <div class="mino-catalogue-list__chosen no-prefetch" data-mino-catalogue-part="chosen">
         {% if page.chosen or (page.dishes and page.list.isFiltered) %}
             <ul class="mino-catalogue-chips">
                 {% for choice in page.chosen %}

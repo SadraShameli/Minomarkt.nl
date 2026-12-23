@@ -27,6 +27,8 @@ export class StepPile extends Pile {
 
     private readonly steps: readonly Words[];
 
+    private avoided = '';
+
     private top = 0;
 
     public constructor(
@@ -60,6 +62,7 @@ export class StepPile extends Pile {
     }
 
     public land(): void {
+        this.avoided = window.scrollY > 0 ? '' : `, ${this.avoids}`;
         if (!this.isAnimated) {
             this.measure();
 
@@ -109,18 +112,18 @@ export class StepPile extends Pile {
         }
     }
 
-    private draw(): void {
-        this.layers.forEach((layer) => layer.draw(this.shape));
-    }
-
-    private measure(): void {
+    public measure(): void {
         const front = this.element.getBoundingClientRect();
         this.fit(
             front.width,
             front.height,
-            roomAround(front, `${FIXED_BARS}, ${HEADER_BAR}, ${this.avoids}`),
+            roomAround(front, `${FIXED_BARS}, ${HEADER_BAR}${this.avoided}`),
         );
         this.draw();
+    }
+
+    private draw(): void {
+        this.layers.forEach((layer) => layer.draw(this.shape));
     }
 
     private mark(): void {

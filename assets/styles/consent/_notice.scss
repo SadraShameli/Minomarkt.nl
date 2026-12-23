@@ -11,17 +11,17 @@
 .mino-consent {
     --consent-air: 28px;
     --consent-button: 54px;
-    --consent-gap: 24px;
     --consent-head: 68px;
     --consent-round: 48px;
     --consent-side: 16px;
     --pile-edge: var(--color-primary-300);
     --pile-radius: 32px;
+    --pile-rest: calc(var(--consent-side) + env(safe-area-inset-bottom, 0px));
     --pile-sheet: var(--color-primary-100);
     --pile-tint: var(--color-primary-400);
     @include storefront-root;
 
-    bottom: var(--order-bar-clearance, 16px);
+    bottom: max(var(--pile-rest), var(--pile-floor, 0px));
     color: var(--color-primary-950);
     font-size: 16px;
     line-height: 1.375;
@@ -29,6 +29,10 @@
     right: var(--consent-side);
     width: min(400px, 100vw - 2 * var(--consent-side));
     z-index: 55;
+
+    @include motion {
+        transition: opacity 0.25s;
+    }
 
     @include screen-phone {
         --consent-air: 22px;
@@ -48,10 +52,10 @@
     }
 
     @include screen-desktop {
-        bottom: calc(116px + var(--consent-gap));
+        --consent-side: 24px;
+
         font-size: 17px;
         line-height: 1.4;
-        right: var(--consent-gap);
         width: 420px;
     }
 
@@ -60,23 +64,24 @@
         width: 380px;
     }
 
-    @media (min-width: 1280px) {
-        bottom: var(--consent-gap);
+    &--waiting {
+        visibility: hidden;
+    }
+
+    &--aside {
+        opacity: 0;
+        visibility: hidden;
+
+        @include motion {
+            transition:
+                opacity 0.25s,
+                visibility 0s 0.25s;
+        }
     }
 
     &--order {
-        @include screen-desktop {
-            bottom: var(--consent-gap);
-        }
-
-        body:has(.mino-cart-bar:not([hidden])) & {
-            @media (min-width: 801px) and (max-width: 1000px) {
-                bottom: calc(116px + var(--consent-gap));
-            }
-        }
-
         @media (min-width: 1001px) {
-            left: var(--consent-gap);
+            left: var(--consent-side);
             right: auto;
         }
     }

@@ -1,7 +1,6 @@
 {% set steps = cards|length - 1 %}
 <template
     data-mino-consent
-    data-mino-consent-opens="{{ opensByItself ? 'true' : 'false' }}"
     data-mino-consent-on="{{ __('aan', 'minomarkt')|e('html_attr') }}"
     data-mino-consent-off="{{ __('uit', 'minomarkt')|e('html_attr') }}"
     data-mino-consent-title="{{ __('Je keuze', 'minomarkt')|e('html_attr') }}"
@@ -56,6 +55,3 @@
         </div>
     </section>
 </template>
-{% if canBeReopened %}
-    <button class="mino-consent-button" type="button" aria-haspopup="dialog" hidden data-mino-consent-open>{{ __('Beheer toestemming', 'minomarkt') }}</button>
-{% endif %}

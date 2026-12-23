@@ -1,14 +1,12 @@
 .mino-toasts {
     --pile-radius: 28px;
+    --pile-rest: calc(var(--toasts-side) + env(safe-area-inset-bottom, 0px));
     --toasts-side: 16px;
     @include storefront-root;
 
     background: none;
     border: 0;
-    bottom: max(
-        var(--toasts-side) + env(safe-area-inset-bottom, 0px),
-        var(--toasts-floor, 0px)
-    );
+    bottom: max(var(--pile-rest), var(--pile-floor, 0px));
     color: var(--color-primary-950);
     height: auto;
     left: auto;
@@ -212,8 +210,7 @@
             --color-link: currentcolor;
             --color-link-hover: currentcolor;
 
-            text-decoration: underline 2px;
-            text-underline-offset: 4px;
+            @include storefront-line-redraw;
         }
     }
 

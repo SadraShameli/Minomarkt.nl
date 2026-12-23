@@ -29,6 +29,8 @@ export abstract class Pile {
 
     protected readonly element = block(PileClass.Pile);
 
+    protected above: readonly number[] = [];
+
     protected lean = NO_LEAN;
 
     protected shape: PileShape = { shifts: [], strength: 1 };
@@ -69,9 +71,13 @@ export abstract class Pile {
             getComputedStyle(this.element).getPropertyValue('--pile-radius'),
         );
         const { above, lean, shape } = fitPile({ height, radius, width }, room);
+        this.above = above;
         this.lean = lean;
         this.shape = shape;
-        this.element.style.setProperty('--pile-above', `${Math.ceil(above)}px`);
+        this.element.style.setProperty(
+            '--pile-above',
+            `${Math.ceil(Math.max(0, ...above))}px`,
+        );
         this.element.style.perspectiveOrigin = `50% calc(100% - ${height / 2}px)`;
     }
 

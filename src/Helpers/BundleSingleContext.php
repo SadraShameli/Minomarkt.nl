@@ -6,7 +6,6 @@ namespace App\Helpers;
 
 use App\Pages\PageLink;
 use App\Shop\ShopFacts;
-use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleContents;
 use App\ThirdParty\Bundle\BundleHub;
@@ -39,10 +38,9 @@ final class BundleSingleContext
 
     private static function photo(Bundle $bundle): ?Image
     {
-        $square = (int) get_field(PostTypeBundle::SQUARE_IMAGE, $bundle->id);
-        $imageId = $square > 0 ? $square : (int) $bundle->imageId;
+        $imageId = $bundle->squareImageId();
 
-        return $imageId > 0 ? Timber::get_image($imageId) : null;
+        return $imageId !== null ? Timber::get_image($imageId) : null;
     }
 
     /**

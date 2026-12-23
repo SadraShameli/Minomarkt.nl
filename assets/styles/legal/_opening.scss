@@ -1,13 +1,9 @@
 .mino-legal {
     & &__content.mino-panel {
-        --panel-space: 44px;
-
-        padding-bottom: calc(45px - var(--panel-corner));
+        padding-top: calc(44px + var(--panel-corner));
 
         @include screen-desktop {
-            --panel-space: 104px;
-
-            padding-bottom: calc(132px - var(--panel-corner));
+            padding-top: calc(104px + var(--panel-corner));
         }
     }
 

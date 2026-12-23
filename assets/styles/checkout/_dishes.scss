@@ -58,11 +58,13 @@
         font-size: 16px;
         gap: 0 14px;
         grid-template-columns: 56px minmax(0, 1fr) auto;
+        grid-template-rows: repeat(3, auto) 1fr;
         line-height: 1.35;
     }
 
     &__photo {
         border-radius: 14px;
+        grid-row: 1 / -1;
         height: 56px;
         object-fit: cover;
         width: 56px;
@@ -76,7 +78,15 @@
     }
 
     &__text {
-        min-width: 0;
+        display: contents;
+
+        > * {
+            grid-column: 2 / -1;
+        }
+
+        .mino-checkout-dishes__name {
+            grid-column: 2;
+        }
     }
 
     &__options {
@@ -107,6 +117,8 @@
         font-size: 18px;
         font-variant-numeric: tabular-nums;
         font-weight: 700;
+        grid-column: -2;
+        grid-row: 1;
         text-align: right;
     }
 

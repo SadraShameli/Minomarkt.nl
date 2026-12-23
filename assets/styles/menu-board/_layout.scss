@@ -54,15 +54,17 @@ $menu-board-beside: 1001px;
     }
 
     &__panel {
-        @include menu-board-stacked {
-            padding-bottom: 170px;
-        }
-
         @include menu-board-beside {
             min-height: calc(var(--screen-height) - 280px);
             padding-right: calc(var(--storefront-gutter) + var(--receipt-room));
             padding-top: calc(var(--panel-corner) + 64px);
         }
+    }
+}
+
+.content-wrapper:has(> .mino-menu-board) ~ .mino-footer {
+    @include menu-board-stacked {
+        padding-bottom: 124px;
     }
 }
 

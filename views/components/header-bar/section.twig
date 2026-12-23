@@ -9,17 +9,16 @@
         </ul>
         {{ include('components/arrow-link.twig', {class: 'mino-header-panel__overview', url: section.url, label: section.overviewLabel}, with_context: false) }}
     </div>
-    {% if section.photos and section.layout.value != 'shop' %}
-        <div class="mino-header-panel__pictures">
-            {% for photo in section.photos %}
-                <img {{ cs('mino-header-panel__picture', loop.first ? 'mino-header-panel__picture--active') }} src="{{ photo.src('woocommerce_single')|esc_url }}" srcset="{{ photo.srcset|e('html_attr') }}" sizes="430px" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" data-mino-header-bar-picture="{{ photo.ID|e('html_attr') }}"{% if not loop.first %} hidden{% endif %}>
-            {% endfor %}
-        </div>
-    {% else %}
-        {% set photo = fn('get_theme_file_uri', '/assets/images/home/shop-') %}
-        <div>
-            <img class="mino-header-panel__photo" src="{{ photo }}800.webp" srcset="{{ photo }}800.webp 800w, {{ photo }}1400.webp 1400w" sizes="480px" width="2000" height="1125" alt="{{ __('Achter de toonbank bij Mino Grill & Toast', 'minomarkt')|e('html_attr') }}" loading="lazy" decoding="async">
+    <div>
+        {% if section.photos %}
+            <div class="mino-header-panel__pictures">
+                {% for photo in section.photos %}
+                    <img {{ cs('mino-header-panel__picture', loop.first ? 'mino-header-panel__picture--active') }} src="{{ photo.src('woocommerce_single')|esc_url }}" srcset="{{ photo.srcset|e('html_attr') }}" sizes="430px" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" data-mino-header-bar-picture="{{ photo.ID|e('html_attr') }}"{% if not loop.first %} hidden{% endif %}>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if section.layout.value == 'shop' %}
             <p class="mino-header-panel__text">{{ address }}{% if hours %}<br>{{ hours }}{% endif %}</p>
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 </div>

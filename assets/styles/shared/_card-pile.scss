@@ -1,3 +1,9 @@
+@property --pile-rest {
+    inherits: true;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
 .mino-card-pile {
     position: relative;
     touch-action: pan-y;

@@ -85,6 +85,7 @@
             border-top: 2px solid
                 color-mix(in srgb, currentcolor 22%, transparent);
             font-size: 24px;
+            gap: 12px;
             margin-top: 12px;
             padding-top: 16px;
 
@@ -97,6 +98,7 @@
                 font-weight: 800;
                 letter-spacing: -0.02em;
                 line-height: 1;
+                min-width: 3.4em;
             }
         }
 
@@ -209,6 +211,16 @@
         gap: 12px;
         padding: 0 6px 0 20px;
 
+        @media (max-width: 359px) {
+            border-radius: 22px;
+            display: grid;
+            font-size: 16px;
+            gap: 0 6px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            line-height: 1.3;
+            padding: 8px 6px 8px 16px;
+        }
+
         &[hidden] {
             display: none;
         }
@@ -227,6 +239,11 @@
         flex: none;
         font-variant-numeric: tabular-nums;
         margin-left: auto;
+
+        @media (max-width: 359px) {
+            grid-row: 2;
+            margin-left: 0;
+        }
     }
 
     &__tag-remove {
@@ -235,6 +252,11 @@
         height: 44px;
         place-items: center;
         width: 44px;
+
+        @media (max-width: 359px) {
+            grid-column: 2;
+            grid-row: 1 / 3;
+        }
 
         svg {
             height: 20px;

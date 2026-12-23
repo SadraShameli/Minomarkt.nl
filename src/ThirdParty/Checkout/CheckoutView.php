@@ -30,6 +30,11 @@ enum CheckoutView: string
 
     public function showsSteps(): bool
     {
-        return $this === self::Form;
+        return $this === self::Form || $this === self::Pay;
+    }
+
+    public function isPaying(): bool
+    {
+        return $this === self::Pay;
     }
 }

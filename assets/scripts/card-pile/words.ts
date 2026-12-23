@@ -31,14 +31,14 @@ export class Words {
         );
     }
 
-    public arrive(side: number): void {
+    public arrive(side: number, delay: number = WORDS.into.delay): void {
         this.halt();
         this.play(
             {
                 opacity: [0, 1],
                 translate: [`${-side * WORDS.from}px`, '0px'],
             },
-            { ...WORDS.into, fill: 'backwards' },
+            { ...WORDS.into, delay, fill: 'backwards' },
         );
     }
 

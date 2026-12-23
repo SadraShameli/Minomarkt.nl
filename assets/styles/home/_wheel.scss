@@ -25,10 +25,15 @@ $wheel-wide: '(min-width: 1001px)';
         --categories-top: 98px;
         --photo-top: 176px;
         --text-room: calc(var(--text-line) * var(--text-lines));
-        --copy-room: calc(
-            var(--title-room) + var(--text-room) + var(--notice-room) + 88px
+        --all-room: 34px;
+        --words-room: calc(
+            var(--title-room) + var(--text-room) + var(--notice-room) + 10px
         );
-        --photo-width: calc(100vw - var(--edge) - var(--track-room));
+        --copy-room: calc(var(--words-room) + var(--all-room) + 78px);
+        --photo-width: min(
+            100vw - var(--edge) - var(--track-room),
+            var(--photo-height) * 1.5
+        );
         --photo-height: min(
             100vw - 88px,
             var(--stage-height) - var(--photo-top) - var(--copy-room) - 122px,
@@ -56,7 +61,13 @@ $wheel-wide: '(min-width: 1001px)';
         --categories-top: 90px;
         --photo-top: 160px;
         --price-gap: 6px;
+        --all-room: 26px;
         --dot-height: 24px;
+    }
+
+    @media #{$wheel-stacked} and (max-height: 600px) {
+        --text-lines: 1;
+        --all-room: 16px;
     }
 
     @media (min-width: 801px) and (max-width: 1000px) {
@@ -78,6 +89,7 @@ $wheel-wide: '(min-width: 1001px)';
         --wheel-swing: 14deg;
         --title-size: clamp(44px, min(5vw, var(--screen-height) * 0.105), 74px);
         --title-block: calc(var(--stage-height) * 0.24);
+        --words-room: calc(var(--stage-height) * 0.605);
         --copy-left: calc(var(--storefront-gutter) + 205px);
         --copy-top: 0px;
         --copy-width: min(40vw, 640px);
@@ -100,8 +112,8 @@ $wheel-wide: '(min-width: 1001px)';
 
     @media (min-width: 1001px) and (max-width: 1240px) {
         --title-size: clamp(40px, 4.7vw, 58px);
-        --copy-left: 184px;
-        --copy-width: 35vw;
+        --copy-left: calc(var(--storefront-gutter) + 164px);
+        --copy-width: calc(35vw - 16px);
         --photo-width: clamp(
             300px,
             min(36vw, var(--screen-height) * 0.56),
@@ -163,7 +175,7 @@ $wheel-wide: '(min-width: 1001px)';
         }
 
         @media (min-width: 1001px) and (max-width: 1240px) {
-            left: 14px;
+            left: calc(var(--storefront-gutter) - 6px);
         }
 
         @media (scripting: none) {
@@ -232,19 +244,11 @@ $wheel-wide: '(min-width: 1001px)';
 
     &__copy {
         display: grid;
-        grid-template: auto auto auto / minmax(0, 1fr);
+        grid-template: var(--words-room) auto / minmax(0, 1fr);
         inset: 0;
         padding: var(--copy-top) 0 0 var(--copy-left);
         pointer-events: none;
         position: absolute;
-
-        @media #{$wheel-stacked} {
-            align-content: start;
-        }
-
-        @media #{$wheel-wide} {
-            grid-template-rows: minmax(0, 1.12fr) auto minmax(0, 1fr);
-        }
 
         @media (scripting: none) {
             display: block;
@@ -347,19 +351,20 @@ $wheel-wide: '(min-width: 1001px)';
     }
 
     &__all {
-        display: none;
+        bottom: 90px;
+        font-size: 17px;
+        left: var(--edge);
+        position: absolute;
+        z-index: 3;
 
         @media #{$wheel-wide} {
             bottom: 40px;
-            display: inline-flex;
             font-size: 20px;
             left: calc(var(--storefront-gutter) + 8px);
-            position: absolute;
-            z-index: 3;
         }
 
         @media (min-width: 1001px) and (max-width: 1240px) {
-            left: 30px;
+            left: calc(var(--storefront-gutter) + 10px);
         }
     }
 }

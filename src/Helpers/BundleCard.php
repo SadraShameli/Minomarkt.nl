@@ -20,6 +20,7 @@ final readonly class BundleCard
         public BundleCardTone $tone,
         public bool $isWide = false,
         public bool $isFlipped = false,
+        public ?int $squareImageId = null,
     ) {
     }
 
@@ -43,6 +44,11 @@ final readonly class BundleCard
         }
 
         return $cards;
+    }
+
+    public static function alone(Bundle $bundle): self
+    {
+        return new self(BundleContext::build($bundle), BundleCardTone::Sand, isWide: true, squareImageId: $bundle->squareImageId());
     }
 
     /**

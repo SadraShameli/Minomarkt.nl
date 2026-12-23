@@ -11,6 +11,10 @@
         --step-drawing: 76px;
     }
 
+    @include screen-lowest {
+        --step-drawing: 66px;
+    }
+
     &.mino-layer__panel {
         @include screen-desktop {
             display: flex;
@@ -20,6 +24,11 @@
 
         @include screen-low {
             padding-top: 108px;
+        }
+
+        @include screen-lowest {
+            padding-bottom: 132px;
+            padding-top: 100px;
         }
     }
 
@@ -35,6 +44,10 @@
         @include screen-low {
             font-size: min(8vw, 11.6svh);
         }
+
+        @include screen-lowest {
+            font-size: min(8vw, 9.2svh);
+        }
     }
 
     &__list {
@@ -47,11 +60,15 @@
             gap: 20px;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             margin: calc(clamp(20px, 3.4svh, 44px) + var(--step-drawing) * 0.36)
-                0 clamp(24px, 4svh, 56px);
+                0 clamp(24px, 3.5svh, 56px);
         }
 
         @include screen-low {
             margin: 40px 0 18px;
+        }
+
+        @include screen-lowest {
+            margin: 34px 0 14px;
         }
     }
 

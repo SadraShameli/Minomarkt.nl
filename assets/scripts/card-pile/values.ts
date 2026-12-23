@@ -34,12 +34,7 @@ export const PILE = {
     folded: { below: 14, showsAt: 0.12 },
     frame: 24,
     lean: { downwards: 0.6, reach: 460, strength: 0.2 },
-    leaving: {
-        ahead: 4,
-        sheet: { from: 0.4, over: 0.6 },
-        slide: 18,
-        words: { from: 0, over: 0.45 },
-    },
+    leaving: { ahead: 4 },
     shade: 0.06,
     swipe: { enough: 0.2, most: 24, softness: 90, speed: 0.45, start: 9 },
     tints: [0, 0.55, 0.8, 1],
@@ -50,13 +45,13 @@ export const PACE = {
     appear: glide(260, slowDown),
     come: spring(17, 0.72),
     fan: spring(12, 0.66),
-    leave: glide(240, easeBoth),
+    leave: glide(54, easeBoth),
     open: spring(9.5, 0.52),
+    thin: glide(174, easeBoth),
 } as const;
 
 export const DELAY = {
     fanNext: 28,
-    follow: 90,
     open: 170,
     openNext: 55,
 } as const;

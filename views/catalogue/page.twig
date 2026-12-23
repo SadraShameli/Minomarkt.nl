@@ -22,6 +22,6 @@
 
 {% block order_bar %}
     {{ include('components/cart-bar.twig', {count: cart.count}, with_context: false) }}
-    {{ include('catalogue/bar.twig', {bar: page.bar, fields: page.barFields, chosen: page.chosen|length}, with_context: false) }}
+    {{ include('catalogue/bar.twig', {bar: page.bar, fields: page.searchFields, chosen: page.chosen|length}, with_context: false) }}
     {{ include('catalogue/sheet.twig', {rows: page.bar.rows}, with_context: false) }}
 {% endblock %}

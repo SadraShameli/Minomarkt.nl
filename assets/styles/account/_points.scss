@@ -2,7 +2,7 @@
     align-items: center;
     display: grid;
     gap: calc(10px + var(--account-room) * 0.04) 8px;
-    grid-template-columns: minmax(0, 1fr) min(168px, 41vw);
+    grid-template-columns: minmax(0, 1fr) min(180px, 46vw);
 
     @include screen-desktop {
         gap: 0 72px;
@@ -100,7 +100,7 @@
 
     &__pizza {
         grid-area: 1 / 2;
-        width: min(204px, 130px + var(--account-room) * 0.45);
+        width: min(100%, 130px + var(--account-room) * 0.45);
 
         @include screen-desktop {
             grid-area: 1 / 2 / 3 / 3;

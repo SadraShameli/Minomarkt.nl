@@ -1,43 +1,22 @@
 .mino-login {
     &__opening.mino-panel {
         overflow: clip;
-        padding: max(
-                calc(84px + var(--account-room) * 0.075),
-                var(--screen-height) * 0.5 - 290px
-            )
-            12px calc(20px + var(--account-room) * 0.1);
+        padding: min(112px, calc(84px + var(--account-room) * 0.11)) 12px
+            calc(20px + var(--account-room) * 0.1);
 
         @include screen-desktop {
-            padding: max(
-                    calc(106px + var(--account-room) * 0.14),
-                    var(--screen-height) * 0.5 - 310px
-                )
+            padding: calc(106px + var(--account-room) * 0.14)
                 var(--storefront-gutter) calc(24px + var(--account-room) * 0.2);
         }
+
+        @media (min-width: 600px) and (orientation: portrait) {
+            min-height: 0;
+        }
+
         &:has(.mino-login__password:not([hidden])) {
             @include screen-desktop {
                 --account-room: clamp(0px, var(--screen-height) - 710px, 300px);
             }
-        }
-    }
-
-    &__drawing {
-        --login-drawing: min(54vw, 780px, var(--screen-height) - 176px);
-
-        display: none;
-        position: absolute;
-        right: max(-190px, calc(50vw - 900px));
-        top: calc((var(--screen-height) + 82px - var(--login-drawing)) / 2);
-        width: var(--login-drawing);
-
-        @include screen-desktop {
-            display: block;
-        }
-
-        @include screen-narrow {
-            --login-drawing: min(560px, var(--screen-height) - 176px);
-
-            right: -300px;
         }
     }
 
@@ -82,6 +61,10 @@
             padding: calc(18px + var(--account-room) * 0.047) 32px;
         }
 
+        @include screen-lowest {
+            padding-block: 14px 6px;
+        }
+
         .mino-action {
             height: calc(48px + var(--account-room) * 0.04);
         }
@@ -113,6 +96,11 @@
 
         @include screen-desktop {
             font-size: 32px;
+        }
+
+        @include screen-lowest {
+            font-size: 28px;
+            margin-bottom: 8px;
         }
     }
 
@@ -149,6 +137,10 @@
             font-size: 15px;
             margin-block: 5px 0;
         }
+
+        @include screen-lowest {
+            margin-block: 5px 0;
+        }
     }
 
     &__form {
@@ -157,6 +149,10 @@
         grid-template-columns: minmax(0, 1fr);
 
         @include screen-smallest {
+            gap: 7px;
+        }
+
+        @include screen-lowest {
             gap: 7px;
         }
     }

@@ -38,7 +38,7 @@ final class PostTypeBundle extends BasePostType
             ])
             ->addText('badge', [
                 'label' => 'Badge (optioneel)',
-                'instructions' => 'Bijv. "Bespaar 10%"',
+                'instructions' => 'Bijv. "Je bespaart 10%"',
             ])
             ->addImage(self::SQUARE_IMAGE, [
                 'label' => 'Vierkante foto',

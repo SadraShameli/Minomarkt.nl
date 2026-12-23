@@ -1,4 +1,4 @@
-import { isCardRow, type Span } from '~/scripts/moving-row';
+import { isCardRow, pageSpan, type Span } from '~/scripts/moving-row';
 import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
 
 interface HeldSpan {
@@ -7,6 +7,11 @@ interface HeldSpan {
 }
 
 type LengthOf = () => number;
+
+enum HoldWhen {
+    Always,
+    Fitting,
+}
 
 const SECTION_SELECTOR = '[data-mino-held]';
 const ROW_SELECTOR = '[data-mino-row]';
@@ -56,6 +61,7 @@ export class HeldSection {
         private readonly section: HTMLElement,
         private readonly view: HTMLElement,
         private readonly lengthOf: LengthOf,
+        private readonly holdWhen: HoldWhen,
     ) {
         const target = visibleTarget();
         const measure = (): void => this.measure();
@@ -69,11 +75,12 @@ export class HeldSection {
     public static around(
         view: HTMLElement,
         lengthOf: LengthOf,
+        holdWhen = HoldWhen.Always,
     ): HeldSection | null {
         const section = view.closest<HTMLElement>(SECTION_SELECTOR);
 
         return section && window.matchMedia(MOTION_QUERY).matches
-            ? new HeldSection(section, view, lengthOf)
+            ? new HeldSection(section, view, lengthOf, holdWhen)
             : null;
     }
 
@@ -158,7 +165,8 @@ export class HeldSection {
             `${String(clearTop + (room > 0 ? room / 2 : Math.max(room, leastRoom)))}px`,
         );
         this.top = parseFloat(getComputedStyle(this.view).top) || 0;
-        this.length = Math.round(Math.max(0, this.lengthOf()));
+        const holds = this.holdWhen === HoldWhen.Always || room >= leastRoom;
+        this.length = holds ? Math.round(Math.max(0, this.lengthOf())) : 0;
         this.section.classList.toggle(HOLDING_CLASS, this.isHolding);
         this.section.style.setProperty(
             LENGTH_PROPERTY,
@@ -189,14 +197,22 @@ function heldCardsSpan(
     row: HTMLElement,
 ): (() => Span) | null {
     const edges = CARD_PACE.before + CARD_PACE.after;
-    const held = HeldSection.around(row, () => {
-        const screens = cardScreens(track);
+    const held = HeldSection.around(
+        row,
+        () => {
+            const screens = cardScreens(track);
 
-        return screens > 0 ? (screens + edges) * window.innerHeight : 0;
-    });
+            return screens > 0 ? (screens + edges) * window.innerHeight : 0;
+        },
+        HoldWhen.Fitting,
+    );
 
     return held
         ? () => {
+              if (!held.isHolding) {
+                  return pageSpan(track);
+              }
+
               const hold = held.span();
               const screens = cardScreens(track);
               const screen = (hold.end - hold.start) / (screens + edges);

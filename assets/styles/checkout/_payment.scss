@@ -7,6 +7,7 @@
 .mino-checkout-order {
     display: grid;
     gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 24px;
 
     @include screen-desktop {
@@ -39,7 +40,7 @@
     }
 
     &__button {
-        min-width: 260px;
+        min-width: min(260px, 100%);
         position: relative;
 
         :is(

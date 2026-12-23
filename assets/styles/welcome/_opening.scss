@@ -26,6 +26,12 @@
 
     .mino-opening__content {
         align-self: start;
+
+        @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+            --title-inset: 0px;
+
+            container-type: inline-size;
+        }
     }
 
     .mino-opening__content,

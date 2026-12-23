@@ -4,6 +4,7 @@ import { lookOf } from './pose';
 import { now, type Pace } from './timing';
 import { Track } from './track';
 import { GROW, PILE } from './values';
+import { Words } from './words';
 
 enum CardClass {
     Card = 'mino-card-pile__card',
@@ -15,7 +16,7 @@ enum CardClass {
     Tint = 'mino-card-pile__tint',
 }
 
-type TrackName = 'fanned' | 'gone' | 'landed' | 'lift' | 'position' | 'slid';
+type TrackName = 'fanned' | 'gone' | 'landed' | 'lift' | 'position';
 
 const BARELY_VISIBLE = 0.01;
 const FADES = ['content', 'shade', 'tint', 'visible'] as const;
@@ -30,6 +31,8 @@ function layer(name: CardClass): HTMLElement {
 
 export class PiledCard {
     public readonly element = document.createElement('div');
+
+    public readonly words: null | Words;
 
     private readonly edge = layer(CardClass.Edge);
 
@@ -50,7 +53,6 @@ export class PiledCard {
         landed: new Track(1),
         lift: new Track(0),
         position: new Track(0),
-        slid: new Track(0),
     };
 
     private bend = 0;
@@ -80,6 +82,9 @@ export class PiledCard {
             clip.className = CardClass.Content;
             content.before(clip);
             clip.append(content);
+            this.words = new Words(clip);
+        } else {
+            this.words = null;
         }
         face.prepend(this.sheet);
         face.append(this.tint, this.shade);
@@ -94,6 +99,10 @@ export class PiledCard {
 
     public get end(): number {
         return Math.max(...Object.values(this.tracks).map(({ end }) => end));
+    }
+
+    public get place(): number {
+        return this.tracks.position.goal;
     }
 
     public steer(
@@ -203,7 +212,7 @@ export class PiledCard {
     }
 
     private stateAt(time: number): CardState {
-        const { fanned, gone, landed, lift, position, slid } = this.tracks;
+        const { fanned, gone, landed, lift, position } = this.tracks;
 
         return {
             bend: this.bend,
@@ -214,7 +223,6 @@ export class PiledCard {
             landed: landed.at(time),
             lift: lift.at(time),
             position: position.at(time),
-            slid: slid.at(time),
         };
     }
 }

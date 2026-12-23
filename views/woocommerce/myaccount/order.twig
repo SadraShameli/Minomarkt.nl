@@ -139,5 +139,6 @@
                 </div>
             </div>
         {% endif %}
+        {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
     </section>
 {% endblock %}

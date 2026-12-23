@@ -23,6 +23,10 @@
     transform-origin: 80% 80%;
     width: 100%;
 
+    @include screen-smallest {
+        margin-bottom: -18px;
+    }
+
     @include screen-desktop {
         margin: 0 0 -46px;
     }

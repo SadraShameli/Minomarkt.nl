@@ -1,22 +1,27 @@
-import { FIXED_BARS, HEADER_BAR, type Room } from '~/scripts/card-pile';
-import { MOTION_QUERY } from '~/scripts/utils';
+import {
+    BAR_GAP,
+    Floor,
+    floorClearOf,
+    HEADER_BAR,
+    onLayoutMove,
+    restingBox,
+    type Room,
+    sharesColumn,
+    standingBars,
+} from '~/scripts/card-pile';
+import { on } from '~/scripts/utils';
 
 const OBSTACLES = [
-    FIXED_BARS,
     '.mino-consent:not([inert]) .mino-card-pile__reach',
     '.mino-consent-button',
     '.mino-menu-receipt__action',
+    '.mino-site-form__line',
 ].join(', ');
-const LOW_FORM = '.mino-site-form__line';
 const WINDOW_OBSTACLES =
     '.mino-window__foot, .mino-catalogue-filters__foot, .mino-catalogue-bar, .mino-screen-viewer__foot';
 const OPEN_WINDOW_SELECTOR = 'dialog[open], .modal.show';
-const GAP = 12;
-const LOW_PART = 0.7;
 const ARRIVING_MS = 600;
-const SLIDE = { duration: 400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
-const VISIBILITY = { opacityProperty: true, visibilityProperty: true };
-const MOVES = ['scroll', 'resize', 'transitionend', 'animationend', 'click'];
+const VISIBILITY = { visibilityProperty: true };
 
 function openWindow(): HTMLElement | null {
     const windows = [
@@ -30,8 +35,26 @@ function openWindow(): HTMLElement | null {
     return windows.at(-1) ?? null;
 }
 
+function filledBox(element: HTMLElement): DOMRect {
+    const box = restingBox(element);
+    const parts = [...element.children]
+        .filter(
+            (part): part is HTMLElement =>
+                part instanceof HTMLElement && part.checkVisibility(VISIBILITY),
+        )
+        .map(restingBox);
+    if (parts.length === 0) {
+        return box;
+    }
+    const left = Math.min(...parts.map((part) => part.left));
+    const right = Math.max(...parts.map((part) => part.right));
+    const bottom = Math.max(...parts.map((part) => part.bottom));
+
+    return new DOMRect(left, box.top, right - left, bottom - box.top);
+}
+
 export class MessagePlace {
-    private floor = 0;
+    private readonly floor: Floor;
 
     private frame = 0;
 
@@ -39,12 +62,13 @@ export class MessagePlace {
 
     private arrivedAt = 0;
 
-    private slide: Animation | null = null;
-
     public constructor(
         private readonly region: HTMLElement,
         private readonly moved: () => void,
-    ) {}
+        private readonly closedHeight: () => number,
+    ) {
+        this.floor = new Floor(region, () => this.plan());
+    }
 
     public get height(): number {
         return this.free.above;
@@ -69,12 +93,8 @@ export class MessagePlace {
                 this.moveTo(document.body);
             }
         });
-        for (const type of MOVES) {
-            window.addEventListener(type, () => this.plan(), {
-                capture: true,
-                passive: true,
-            });
-        }
+        onLayoutMove(() => this.plan());
+        on('mino:consent:moved', () => this.plan());
         window.visualViewport?.addEventListener('resize', () => this.plan());
         new MutationObserver(() => this.plan()).observe(document.body, {
             childList: true,
@@ -124,11 +144,9 @@ export class MessagePlace {
         }
     }
 
-    private isLow(element: Element): boolean {
-        const { bottom, top } = element.getBoundingClientRect();
-
-        return (
-            bottom > window.innerHeight * LOW_PART && top < window.innerHeight
+    private shown(root: ParentNode, selector: string): HTMLElement[] {
+        return [...root.querySelectorAll<HTMLElement>(selector)].filter(
+            (element) => element.checkVisibility(VISIBILITY),
         );
     }
 
@@ -137,43 +155,39 @@ export class MessagePlace {
         const host = this.region.parentElement;
         const isInWindow = host !== null && host !== document.body;
         const { left, right } = this.region.getBoundingClientRect();
-        const rectangles = [
-            ...(isInWindow
-                ? host.querySelectorAll(WINDOW_OBSTACLES)
-                : document.querySelectorAll(
-                      `${OBSTACLES}, ${HEADER_BAR}, ${LOW_FORM}`,
-                  )),
-        ]
-            .filter(
-                (element) =>
-                    element.checkVisibility(VISIBILITY) &&
-                    (!element.matches(LOW_FORM) || this.isLow(element)),
-            )
-            .map((element) => element.getBoundingClientRect())
-            .filter(
-                (box) => box.height > 0 && box.left < right && box.right > left,
-            );
-        const lower = rectangles.filter(
-            ({ bottom, top }) => bottom > height * LOW_PART && top > GAP,
-        );
-        const upper = rectangles.filter((box) => !lower.includes(box));
+        const column = { left, right };
+        const obstacles = isInWindow
+            ? this.shown(host, WINDOW_OBSTACLES).map(filledBox)
+            : [
+                  ...this.shown(document, OBSTACLES).map(restingBox),
+                  ...standingBars(column),
+              ];
         const view = window.visualViewport;
         const keyboard = view
             ? Math.max(0, height - view.height - view.offsetTop)
             : 0;
-        const floor = Math.max(
-            keyboard > 0 ? keyboard + GAP : 0,
-            ...lower.map(({ top }) => height - top + GAP),
+        const { rest } = this.floor;
+        const floor = floorClearOf(
+            obstacles.filter((box) => sharesColumn(column, box)),
+            Math.max(rest, keyboard > 0 ? keyboard + BAR_GAP : 0),
+            this.closedHeight(),
         );
-        this.stand(Math.round(floor));
-        const bottom = parseFloat(getComputedStyle(this.region).bottom);
+        this.floor.stand(
+            floor,
+            this.region.dataset.minoToastsUsed !== undefined &&
+                performance.now() - this.arrivedAt > ARRIVING_MS,
+        );
+        const ceiling = isInWindow
+            ? 0
+            : Math.max(
+                  0,
+                  ...this.shown(document, HEADER_BAR).map(
+                      (bar) => restingBox(bar).bottom,
+                  ),
+              );
         this.free = {
-            above:
-                height -
-                Math.max(floor, Number.isNaN(bottom) ? 0 : bottom) -
-                Math.max(0, ...upper.map((box) => box.bottom)) -
-                GAP,
-            below: floor > 0 ? GAP : bottom,
+            above: height - floor - ceiling - BAR_GAP,
+            below: floor > rest ? BAR_GAP : rest,
             left,
             right: document.documentElement.clientWidth - right,
         };
@@ -181,26 +195,5 @@ export class MessagePlace {
             '--toasts-room',
             `${Math.round(this.free.above)}px`,
         );
-    }
-
-    private stand(floor: number): void {
-        if (floor === this.floor) {
-            return;
-        }
-        const old = this.region.getBoundingClientRect().bottom;
-        this.floor = floor;
-        this.slide?.cancel();
-        this.region.style.setProperty('--toasts-floor', `${floor}px`);
-        const distance = old - this.region.getBoundingClientRect().bottom;
-        if (
-            this.region.dataset.minoToastsUsed !== undefined &&
-            performance.now() - this.arrivedAt > ARRIVING_MS &&
-            window.matchMedia(MOTION_QUERY).matches
-        ) {
-            this.slide = this.region.animate(
-                { translate: [`0 ${distance}px`, '0 0'] },
-                SLIDE,
-            );
-        }
     }
 }

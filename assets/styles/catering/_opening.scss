@@ -35,10 +35,18 @@
         }
 
         @include screen-narrow {
-            --platter: min(56vw, 520px, var(--screen-height) - 200px);
+            --platter: min(42vw, var(--screen-height) - 416px);
 
-            right: -120px;
-            top: 150px;
+            @media (max-height: 800px) {
+                --platter: min(42vw, var(--screen-height) - 384px);
+            }
+
+            @media (orientation: portrait) {
+                --platter: clamp(320px, var(--screen-height) - 640px, 66vw);
+
+                bottom: 292px;
+                top: auto;
+            }
         }
 
         svg {

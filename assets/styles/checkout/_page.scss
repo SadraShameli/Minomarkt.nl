@@ -1,14 +1,6 @@
 $checkout-wide: 1001px;
 
 .mino-checkout {
-    .mino-panel:first-child {
-        padding-top: 104px;
-
-        @include screen-desktop {
-            padding-top: 132px;
-        }
-    }
-
     &__heading {
         align-items: end;
         display: flex;
@@ -180,6 +172,20 @@ $checkout-wide: 1001px;
     gap: 20px;
     justify-items: start;
     max-width: 620px;
+    position: relative;
+
+    .mino-panel:has(&) {
+        overflow: clip;
+
+        @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+            min-height: calc(var(--screen-height) - var(--panel-peek));
+        }
+
+        .woocommerce-notices-wrapper {
+            max-width: 620px;
+            position: relative;
+        }
+    }
 
     .mino-field {
         width: 100%;

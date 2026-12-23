@@ -11,6 +11,8 @@ enum LoadedListSelector {
     Entrance = '[data-mino-enter]',
 }
 
+const LONGEST_WAIT = 20_000;
+
 export enum HistoryEntry {
     None,
     Push,
@@ -96,6 +98,8 @@ export abstract class LoadedList<Next> {
 
     protected prepare(): void {}
 
+    protected foresee(_url: URL): void {}
+
     protected replace(next: Next, visit: Visit, remember: () => void): void {
         this.show(next, visit);
         remember();
@@ -154,11 +158,15 @@ export abstract class LoadedList<Next> {
         this.cancel();
         const request = new AbortController();
         this.request = request;
+        this.foresee(new URL(url, window.location.href));
         const place = this.waiting(url, visit);
         if (place) {
             this.cover(place);
         }
         let next: Next | null = null;
+        const patience = window.setTimeout(() => {
+            request.abort(new DOMException(url, 'TimeoutError'));
+        }, LONGEST_WAIT);
         try {
             const response = await fetch(url, { signal: request.signal });
             const page = response.ok
@@ -167,6 +175,7 @@ export abstract class LoadedList<Next> {
                       'text/html',
                   )
                 : null;
+            window.clearTimeout(patience);
             next = page ? this.read(page) : null;
             if (!page || next === null) {
                 window.location.assign(url);
@@ -184,8 +193,10 @@ export abstract class LoadedList<Next> {
                 this.remember(addressAfter(response.url, url), entry);
             });
         } catch (error) {
+            window.clearTimeout(patience);
             if (!isAborted(error)) {
                 await this.uncover();
+                this.foresee(new URL(this.address, window.location.href));
                 this.failed();
                 emit('mino:toast', {
                     message: window.MinoData.i18n.error,

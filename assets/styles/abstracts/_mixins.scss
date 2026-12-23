@@ -53,6 +53,12 @@
     }
 }
 
+@mixin screen-tablet {
+    @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
+        @content;
+    }
+}
+
 @mixin motion {
     @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         @content;
@@ -64,13 +70,17 @@
     --color-link-hover: currentcolor;
     --outline-width: 3px;
     --outline-offset: 3px;
-    --storefront-gutter: max(20px, calc((100vw - 1360px) / 2));
+    --storefront-gutter: 20px;
     font-family: var(--font-family-display);
     font-size: 18px;
 
     -webkit-font-smoothing: antialiased;
     font-weight: 400;
     line-height: 1.45;
+
+    @include screen-desktop {
+        --storefront-gutter: max(36px, calc((100vw - 1360px) / 2));
+    }
 
     :where(h1, h2, h3, p, ul, ol, blockquote, table, address) {
         color: inherit;
@@ -205,7 +215,7 @@
 
     background: linear-gradient(currentcolor, currentcolor) 0 100% / #{$size}
         var(--line-thickness) no-repeat;
-    transition: background-size 0.45s $storefront-ease;
+    transition: background-size 0.2s;
 }
 
 @mixin storefront-line-always {
@@ -216,7 +226,7 @@
             currentcolor 66%
         )
         100% 100% / 300% var(--line-thickness) no-repeat;
-    transition: background-position 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+    transition: background-position 0.4s;
 }
 
 @mixin storefront-line-redraw {

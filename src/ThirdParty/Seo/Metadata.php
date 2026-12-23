@@ -223,7 +223,7 @@ final class Metadata implements Bootable
                 foreach ($bundle->items as $item) {
                     $product = Product::find($item->productId);
                     if ($product !== null) {
-                        $items[] = $item->quantity . ' × ' . $product->name();
+                        $items[] = $item->quantity . '× ' . $product->name();
                     }
                 }
 

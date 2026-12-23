@@ -36,7 +36,7 @@ final class Localize implements Bootable
             'allergenNames' => AllergenConflict::userAllergenNames(),
             'i18n' => $this->i18n(),
             'analytics' => PageAnalytics::current()->toArray(),
-            'consent' => ['cookie' => ConsentChoice::COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR],
+            'consent' => ['cookie' => ConsentChoice::COOKIE, 'mapCookie' => ConsentChoice::MAP_COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR],
         ];
 
         wp_add_inline_script(

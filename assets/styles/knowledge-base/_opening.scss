@@ -1,5 +1,11 @@
 .mino-knowledge-opening {
-    overflow: clip;
+    --loupe-hang: 26px;
+
+    overflow-x: clip;
+
+    @include screen-desktop {
+        --loupe-hang: 46px;
+    }
 
     &.mino-panel--tall {
         min-height: 0;
@@ -22,20 +28,28 @@
     .mino-opening__text {
         color: var(--color-primary-200);
         max-width: 44ch;
+
+        @include screen-phone {
+            max-width: calc(44ch + 124px);
+            padding-right: 124px;
+        }
     }
 
     &__drawing {
+        aspect-ratio: 1;
+        bottom: calc(-1 * var(--loupe-hang));
+        position: absolute;
+        right: var(--storefront-gutter);
+        width: 128px;
+
         @include screen-phone {
-            display: none;
+            pointer-events: none;
         }
 
         @include screen-desktop {
-            aspect-ratio: 1;
-            bottom: 24px;
             max-width: 42vw;
-            position: absolute;
-            right: var(--storefront-gutter);
-            top: 112px;
+            top: calc(136px + var(--loupe-hang));
+            width: auto;
         }
 
         svg {

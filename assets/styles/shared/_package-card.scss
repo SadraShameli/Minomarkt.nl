@@ -62,7 +62,7 @@
         aspect-ratio: 3 / 2;
         border-radius: 22px;
         display: block;
-        height: var(--card-photo, auto);
+        height: auto;
         object-fit: cover;
         width: 100%;
 
@@ -232,6 +232,21 @@
         @include screen-desktop {
             order: 2;
             padding: 14px 14px 14px 0;
+        }
+    }
+
+    &--square {
+        --card-square: min(44vw, 500px, var(--screen-height) - 270px);
+
+        @include screen-desktop {
+            grid-template-columns: calc(var(--card-square) + 14px) minmax(
+                    0,
+                    1fr
+                );
+        }
+
+        .mino-package-card__image {
+            aspect-ratio: 1;
         }
     }
 }

@@ -11,7 +11,7 @@
     {% endif %}
     {% if list.choices %}
         <input type="hidden" name="{{ list.choices.parameter|e('html_attr') }}" value="{{ list.choices.active|e('html_attr') }}"{{ list.choices.active ? '' : ' disabled' }} data-mino-list-choice-field>
-        <div class="mino-list-bar__choices" role="group" aria-label="{{ list.choices.label|e('html_attr') }}" data-mino-list-choices{{ list.choices.isSeveral ? '="several"' : '' }}>
+        <div class="mino-list-bar__choices no-prefetch" role="group" aria-label="{{ list.choices.label|e('html_attr') }}" data-mino-list-choices{{ list.choices.isSeveral ? '="several"' : '' }}>
             {% for choice in list.choices.items %}
                 <a class="mino-list-bar__choice"{% if choice.isAvailable %} href="{{ choice.url|esc_url }}"{% else %} role="link" aria-disabled="true"{% endif %}{% if choice.isActive %} aria-current="true"{% endif %} data-mino-list-choice="{{ choice.value|e('html_attr') }}">{{ choice.label|e }}{% if choice.count is not null %} <span class="mino-list-bar__count">{{ choice.count }}</span>{% endif %}</a>
             {% endfor %}

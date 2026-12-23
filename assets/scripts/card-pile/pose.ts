@@ -9,7 +9,6 @@ export interface CardState {
     landed: number;
     lift: number;
     position: number;
-    slid: number;
 }
 
 export interface Shift {
@@ -97,7 +96,7 @@ function behindAt(position: number, strength: number): Turn {
 }
 
 export function turnOf(state: CardState, shape: PileShape): Turn {
-    const { bend, fanned, gone, isFront, landed, lift, position, slid } = state;
+    const { bend, fanned, gone, isFront, landed, lift, position } = state;
     const place = clamp(position, 0, DEEPEST);
     const shift = between(shape.shifts, place, mixShifts, NO_SHIFT);
     let turn = behindAt(place, shape.strength);
@@ -116,9 +115,8 @@ export function turnOf(state: CardState, shape: PileShape): Turn {
         turn.y += PILE.folded.below * (1 - landed) * (1 - clamp(place));
     }
     if (gone > 0) {
-        turn.z += PILE.leaving.ahead;
+        turn.z += PILE.leaving.ahead * (1 - clamp(place));
     }
-    turn.x += slid;
 
     return turn;
 }
@@ -138,16 +136,14 @@ export function lookOf(state: CardState, shape: PileShape): CardLook {
     const words = covers ? 1 - fade(landed, PILE.covering.words) : 1;
 
     return {
-        content: round(
-            fade(depth, PILE.words) * words * fade(gone, PILE.leaving.words),
-        ),
+        content: round(fade(depth, PILE.words) * words),
         shade: round(PILE.shade * depth),
         tint: round(between<number>(PILE.tints, depth, mix, 0)),
         transform: `translate3d(${round(turn.x)}px, ${round(turn.y)}px, ${round(turn.z)}px) rotate(${round(turn.rotateZ)}deg)`,
         visible: round(
             clamp(mix(inPile, 1, clamp(fanned * 4))) *
                 landedPart(state, place) *
-                fade(gone, PILE.leaving.sheet),
+                (1 - gone),
         ),
     };
 }

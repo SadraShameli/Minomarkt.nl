@@ -44,10 +44,10 @@
     }
 
     a {
+        @include storefront-line-redraw;
+
         color: inherit;
         font-weight: 700;
-        text-decoration: underline 2px;
-        text-underline-offset: 4px;
     }
 
     &:hover &__box {
@@ -61,7 +61,6 @@
 
     input:checked + &__box {
         background-color: var(--color-primary-950);
-        border-color: var(--color-primary-950);
 
         svg {
             opacity: 1;

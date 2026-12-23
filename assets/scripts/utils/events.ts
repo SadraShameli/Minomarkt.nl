@@ -43,6 +43,8 @@ export interface MinoEventMap {
         productId: number;
     };
     'mino:consent:saved': ConsentChoice;
+    'mino:consent:moved': Record<string, never>;
+    'mino:map:allowed': Record<string, never>;
     'mino:toast': ToastMessage;
     'mino:toasts:replaced': {
         messages: readonly ToastMessage[];

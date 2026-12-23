@@ -1,3 +1,9 @@
+@mixin package-row-compact {
+    @media (min-width: $storefront-desktop-min) and (max-height: 960px) {
+        @content;
+    }
+}
+
 .mino-package-more {
     --held-space: 45px;
 
@@ -71,28 +77,24 @@
     }
 
     .mino-package-card {
-        --card-photo: clamp(84px, var(--screen-height) - 706px, 240px);
         --card-title: 30px;
         --price-size: 38px;
 
         @include screen-short {
             --card-dish: 44px;
             --card-padding: 18px;
-            --card-photo: clamp(64px, var(--screen-height) - 598px, 240px);
             --card-title: 24px;
             --price-size: 32px;
         }
 
         @include screen-desktop {
             --card-padding: 28px;
-            --card-photo: clamp(100px, var(--screen-height) - 686px, 300px);
             --card-title: 36px;
         }
 
-        @include screen-low {
+        @include package-row-compact {
             --card-dish: 48px;
             --card-padding: 24px;
-            --card-photo: clamp(90px, var(--screen-height) - 602px, 200px);
             --card-title: 28px;
             --price-size: 34px;
         }
@@ -108,16 +110,6 @@
         }
     }
 
-    .mino-package-card__media {
-        @include screen-smallest {
-            display: none;
-        }
-    }
-
-    .mino-package-card__image {
-        aspect-ratio: auto;
-    }
-
     .mino-package-card__body {
         @include screen-short {
             padding-top: 14px;
@@ -127,7 +119,7 @@
             padding-top: 24px;
         }
 
-        @include screen-low {
+        @include package-row-compact {
             padding-top: 16px;
         }
     }
@@ -141,7 +133,7 @@
             height: 48px;
         }
 
-        @include screen-low {
+        @include package-row-compact {
             height: 48px;
             padding: 0 20px;
         }
