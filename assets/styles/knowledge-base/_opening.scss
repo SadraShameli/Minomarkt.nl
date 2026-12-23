@@ -35,11 +35,11 @@
 
         @include screen-desktop {
             aspect-ratio: 1;
+            bottom: 24px;
+            max-width: 42vw;
             position: absolute;
-            right: calc(var(--storefront-gutter) - 60px);
-            top: calc(50% + 32px);
-            translate: 0 -50%;
-            width: min(46vw, 620px);
+            right: var(--storefront-gutter);
+            top: 112px;
         }
 
         svg {
