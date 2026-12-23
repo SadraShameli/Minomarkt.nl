@@ -13,6 +13,7 @@ services:
         environment:
             WP_ENVIRONMENT_TYPE: development
             MINO_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
+            PHP_INI_SCAN_DIR: ":/usr/local/etc/php/tools/${MINO_PHP_TOOL:-none}"
             MINOMARKT_LOCAL_AUTH_ORIGIN: ${MINOMARKT_LOCAL_AUTH_ORIGIN:?Use the development Compose wrapper}
             MINOMARKT_VITE_PROBE_URL: http://host.docker.internal:${MINOMARKT_VITE_PORT:?Run make dev-setup}${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}@vite/client
             WP_HOME: ${MINOMARKT_DEV_URL:?Use the development Compose wrapper}
@@ -50,11 +51,13 @@ services:
             - ./development/config/php-xdebug.ini:/usr/local/etc/php/conf.d/99-php-xdebug.ini
             - ./development/config/php-performance.ini:/usr/local/etc/php/conf.d/99-php-performance.ini
             - ./development/config/opcache-recommended.ini:/usr/local/etc/php/conf.d/opcache-recommended.ini
+            - ./development/config/tools/:/usr/local/etc/php/tools/:ro
             - ./development/config/zz-error-override.ini:/usr/local/etc/php/conf.d/zz-error-override.ini
             - ./development/config/fpm-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf
             - ./development/config/wp-cli.yml:/var/www/html/wp-cli.yml
             - ./wp-config.php:/var/www/html/wp-config.php
             - ../logs:/var/www/html/wp-content/themes/minomarkt/logs
+            - ../logs/profiles:/var/www/profiles
         healthcheck:
             test: ["CMD-SHELL", "nc -z localhost 9000 || exit 1"]
             interval: 10s
@@ -106,6 +109,13 @@ services:
             nofile:
                 soft: 65535
                 hard: 65535
+        networks:
+            - default
+
+    load:
+        image: ghcr.io/hatoo/oha:1.17.0
+        profiles:
+            - load
         networks:
             - default
 

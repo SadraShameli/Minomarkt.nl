@@ -33,8 +33,12 @@ x-wordpress: &wordpress
         OPCACHE_INTERNED_STRINGS: ${OPCACHE_INTERNED_STRINGS:-256}
         OPCACHE_MAX_FILES: ${OPCACHE_MAX_FILES:-65407}
         REMOTE_UPLOADS: ${REMOTE_UPLOADS:-}
+        MINO_PROFILE_MAX_FILES: ${MINO_PROFILE_MAX_FILES:-500}
+        MINO_PROFILE_MAX_MB: ${MINO_PROFILE_MAX_MB:-50}
+        MINO_PROFILE_KEEP_DAYS: ${MINO_PROFILE_KEEP_DAYS:-14}
     volumes:
         - uploads:/usr/src/wordpress/wp-content/uploads
+        - profiles:/usr/src/profiles
     depends_on:
         db:
             condition: service_healthy
@@ -111,6 +115,7 @@ services:
 volumes:
     database:
     uploads:
+    profiles:
 
 networks:
     backend:

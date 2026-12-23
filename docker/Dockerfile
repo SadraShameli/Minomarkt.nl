@@ -7,6 +7,9 @@ ARG NGINX_VERSION=1.31.8
 ARG REDIS_EXTENSION_VERSION=6.3.0
 ARG MEMCACHED_EXTENSION_VERSION=3.4.0
 ARG XDEBUG_VERSION=3.5.3
+ARG EXCIMER_VERSION=1.2.6
+ARG SPX_VERSION=0.4.22
+ARG SPX_SHA256=6f89addd100d3d71168c094612eb8e1c06fd8062da6ee4d9df5b31bdfc4de160
 
 FROM --platform=$BUILDPLATFORM composer:${COMPOSER_VERSION} AS composer
 
@@ -29,17 +32,33 @@ FROM wordpress:${WORDPRESS_VERSION}-php${PHP_VERSION}-fpm-alpine AS development
 ARG REDIS_EXTENSION_VERSION
 ARG MEMCACHED_EXTENSION_VERSION
 ARG XDEBUG_VERSION
+ARG EXCIMER_VERSION
+ARG SPX_VERSION
+ARG SPX_SHA256
 
 WORKDIR /var/www/html
 
 RUN apk add --no-cache libzip-dev zip unzip curl libmemcached-dev zlib-dev lz4-dev \
     && apk add --no-cache --virtual .build-deps autoconf g++ make linux-headers \
-    && pecl install xdebug-${XDEBUG_VERSION} memcached-${MEMCACHED_EXTENSION_VERSION} \
+    && pecl install xdebug-${XDEBUG_VERSION} memcached-${MEMCACHED_EXTENSION_VERSION} excimer-${EXCIMER_VERSION} \
     && pecl install --configureoptions 'enable-redis-lz4="yes" with-liblz4="yes"' redis-${REDIS_EXTENSION_VERSION} \
-    && docker-php-ext-enable memcached redis \
+    && docker-php-ext-enable memcached redis excimer \
+    && curl -fsSL "https://github.com/NoiseByNorthwest/php-spx/archive/refs/tags/v${SPX_VERSION}.tar.gz" -o /tmp/spx.tar.gz \
+    && echo "${SPX_SHA256}  /tmp/spx.tar.gz" | sha256sum -c - \
+    && mkdir /tmp/spx \
+    && tar -xzf /tmp/spx.tar.gz -C /tmp/spx --strip-components=1 \
+    && (cd /tmp/spx && phpize && ./configure && make -j2 && make install) \
+    && rm -rf /tmp/spx /tmp/spx.tar.gz /tmp/pear \
     && apk del .build-deps
 
 COPY --link --from=cli /usr/local/bin/wp /usr/local/bin/wp
+
+FROM wordpress:${WORDPRESS_VERSION}-php${PHP_VERSION}-fpm AS excimer
+
+ARG EXCIMER_VERSION
+
+RUN pecl install excimer-${EXCIMER_VERSION} \
+    && install -D "$(php-config --extension-dir)/excimer.so" /extension/excimer.so
 
 FROM wordpress:${WORDPRESS_VERSION}-php${PHP_VERSION}-fpm AS runtime
 
@@ -64,8 +83,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     && rm -rf /tmp/pear wp-content/plugins wp-content/themes \
     && mkdir -p wp-content/plugins wp-content/themes/minomarkt wp-content/uploads wp-content/cache \
     && chown -R root:root . \
-    && chown www-data:www-data wp-content/uploads wp-content/cache
+    && chown www-data:www-data wp-content/uploads wp-content/cache \
+    && install -d -o www-data -g www-data -m 700 /usr/src/profiles
 
+COPY --link --from=excimer /extension/excimer.so /usr/local/lib/php/excimer.so
 COPY --link docker/production/php.ini /usr/local/etc/php/conf.d/zz-minomarkt.ini
 COPY --link docker/production/fpm.conf /usr/local/etc/php-fpm.conf
 COPY --link docker/wp-config.php ./wp-config.php
