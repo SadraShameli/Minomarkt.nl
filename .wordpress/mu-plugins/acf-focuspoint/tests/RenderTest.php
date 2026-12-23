@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }

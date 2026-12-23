@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
@@ -113,11 +115,11 @@ ob_start();
 $f->render_field( array_merge( $base, array( 'value' => array( 'id' => 500, 'top' => '30', 'left' => '30' ) ) ) );
 $html = ob_get_clean();
 ck( false !== strpos( $html, 'no-image' ) && false === strpos( $html, 'has-image' ),
-    'renders as no-image, not has-image, when wp_attachment_is_image()/wp_get_attachment_image_src() say yes but the file is not on disk -- otherwise the "Add Image" button stays permanently hidden behind CSS with no way back in' );
+    'renders as no-image, not has-image, when wp_attachment_is_image()/wp_get_attachment_image_src() say yes but the file is not on disk, otherwise the "Add Image" button stays permanently hidden behind CSS with no way back in' );
 ck( false === strpos( $html, 'active has-value' ),
     'the outer container does not get active/has-value either, for the same reason' );
 ck( false !== strpos( $html, 'value="500"' ),
-    'the stored attachment id is still preserved in the hidden input -- a missing file does not destroy the underlying data, only how it renders right now' );
+    'the stored attachment id is still preserved in the hidden input: a missing file does not destroy the underlying data, only how it renders right now' );
 ck( false !== strpos( $html, 'src=""' ),
     'the image src is left empty rather than pointing at a 404' );
 
