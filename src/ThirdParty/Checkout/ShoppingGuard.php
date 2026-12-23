@@ -20,7 +20,6 @@ final class ShoppingGuard implements Bootable
     {
         add_action('template_redirect', [$this, 'maybeRedirect']);
         add_filter('woocommerce_add_to_cart_validation', [$this, 'refuseAddition'], self::BEFORE_OTHER_CHECKS);
-        add_action('woocommerce_store_api_validate_add_to_cart', [$this, 'refuseApiAddition'], self::BEFORE_OTHER_CHECKS);
         add_action('woocommerce_check_cart_items', [$this, 'refuseOrder']);
     }
 
@@ -32,13 +31,6 @@ final class ShoppingGuard implements Bootable
         wc_add_notice(self::closedMessage(), 'error');
 
         return false;
-    }
-
-    public function refuseApiAddition(): void
-    {
-        if (!$this->options->shopping()->isShoppingEnabled()) {
-            throw new \WC_REST_Exception(CheckoutRejection::ShoppingDisabled->value, self::closedMessage(), 409);
-        }
     }
 
     public function refuseOrder(): void
