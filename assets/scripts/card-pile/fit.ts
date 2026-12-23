@@ -113,7 +113,6 @@ export function fitPile(card: FrontCard, room: Room): Fit {
                         landed: 1,
                         lift: 0,
                         position: index + 1,
-                        slid: 0,
                     },
                     shape,
                 ),

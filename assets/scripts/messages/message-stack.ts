@@ -54,6 +54,7 @@ export class MessageStack {
             stack,
             (face) => this.isOpen || face === this.cards[0]?.element,
             (face, side) => this.swipe(face, side),
+            () => this.arrange(),
         );
         region.popover = 'manual';
         region.classList.add(READY_CLASS);
@@ -130,8 +131,7 @@ export class MessageStack {
             const older = this.cards.slice(1).reverse();
             const surplus =
                 older.find(({ mayLeave }) => mayLeave) ??
-                older.find(({ isError }) => !isError) ??
-                older[0];
+                older.find(({ isError }) => !isError);
             if (surplus) {
                 this.close(surplus);
             }
@@ -173,7 +173,7 @@ export class MessageStack {
         }, duration);
 
         this.isOpen = this.isOpen && this.cards.length > 1;
-        this.arrange(true);
+        this.arrange();
         const next =
             this.cards[Math.min(position, this.cards.length - 1)]?.closeButton;
         if (!next) {
@@ -193,18 +193,26 @@ export class MessageStack {
     }
 
     private fan(isOpen: boolean): void {
-        this.isOpen = isOpen && this.cards.length > 1;
+        const opens = isOpen && this.cards.length > 1;
+        if (opens !== this.isOpen) {
+            this.pile.finishSwap();
+        }
+        this.isOpen = opens;
         this.arrange();
     }
 
-    private arrange(follows = false): void {
+    private arrange(): void {
         const [front] = this.cards;
         this.count.hidden = this.cards.length < 2;
         if (!front) {
             return;
         }
 
-        this.pile.arrange(this.cards, this.isOpen, this.place.room, follows);
+        this.pile.arrange(this.cards, this.isOpen, this.place.room);
+        this.label();
+        if (this.pile.isSwapping) {
+            return;
+        }
         front.isSeen = true;
         this.cards.forEach((card) => {
             card.isSeen ||= this.isOpen;
@@ -218,7 +226,6 @@ export class MessageStack {
             LIGHT_CLASS,
             front.isError && !this.isOpen,
         );
-        this.label();
         this.fit();
         this.time();
     }
@@ -326,6 +333,9 @@ export class MessageStack {
     }
 
     private click(target: Element): void {
+        if (this.pile.isSwapping) {
+            return;
+        }
         const card = this.cards.find(({ element }) => element.contains(target));
         if (card?.closes(target)) {
             this.close(card);
