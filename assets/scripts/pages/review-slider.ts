@@ -14,6 +14,7 @@ enum ReviewSelector {
 }
 
 const ACTIVE_CLASS = 'is-active';
+const TEXT_PROPERTY = '--review-text';
 
 function enter(item: HTMLElement | undefined): void {
     if (!item || !window.matchMedia(MOTION_QUERY).matches) {
@@ -44,6 +45,15 @@ function enter(item: HTMLElement | undefined): void {
     }
 }
 
+function measureText(slider: HTMLElement): void {
+    new ResizeObserver(() => {
+        const height =
+            slider.offsetHeight -
+            parseFloat(getComputedStyle(slider).paddingTop);
+        slider.style.setProperty(TEXT_PROPERTY, `${String(height)}px`);
+    }).observe(slider);
+}
+
 function initReviewSlider(slider: HTMLElement): void {
     const items = Array.from(
         slider.querySelectorAll<HTMLElement>(ReviewSelector.Item),
@@ -55,6 +65,8 @@ function initReviewSlider(slider: HTMLElement): void {
     if (!previous || !next) {
         return;
     }
+
+    measureText(slider);
 
     let current = 0;
     const show = (index: number): void => {

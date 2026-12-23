@@ -176,8 +176,15 @@
     }
 
     &--half {
+        --photo-height: clamp(302px, 56vw, 440px);
+        --photo-gap: 40px;
+
         @include screen-phone {
-            padding-top: calc(clamp(302px, 56vw, 440px) + 40px);
+            padding-top: calc(var(--photo-height) + var(--photo-gap));
+        }
+
+        @include screen-short {
+            --photo-gap: 24px;
         }
 
         @include screen-desktop {
@@ -187,6 +194,13 @@
             padding: calc(var(--panel-space) + var(--panel-corner))
                 calc(50vw - var(--storefront-gutter) + 36px) var(--panel-space)
                 0;
+        }
+
+        .mino-held--holding & {
+            --photo-height: max(
+                160px,
+                var(--held-fill) - var(--review-text) - var(--photo-gap)
+            );
         }
 
         &.mino-held__view {
@@ -200,15 +214,29 @@
 
         .mino-review-slider__quote {
             font-size: clamp(24px, 2.35vw, 34px);
+
+            @include screen-short {
+                font-size: 20px;
+            }
+        }
+
+        .mino-review-slider__list {
+            @include screen-short {
+                margin-top: 14px;
+            }
         }
 
         .mino-review-slider__author {
             margin-top: 20px;
+
+            @include screen-short {
+                margin-top: 12px;
+            }
         }
 
         .mino-review-slider__photo {
             border-radius: 0 0 32px 32px;
-            height: clamp(302px, 56vw, 440px);
+            height: var(--photo-height);
             left: calc(-1 * var(--storefront-gutter));
             position: absolute;
             top: 0;

@@ -13,6 +13,7 @@ const ROW_PACE = 0.95;
 const ROW_DONE = 0.88;
 const LENGTH_PROPERTY = '--held-length';
 const TOP_PROPERTY = '--held-top';
+const FILL_PROPERTY = '--held-fill';
 const NEXT_COLOR_PROPERTY = '--held-next-color';
 const HOLDING_CLASS = 'mino-held--holding';
 const EDGE_CLASS = 'mino-held__edge';
@@ -117,11 +118,9 @@ export class HeldSection {
                     ADMIN_BAR_PROPERTY,
                 ),
             ) || 0);
-        const room =
-            document.documentElement.clientHeight -
-            clearTop -
-            CLEARANCE.bottom -
-            height;
+        const fill = document.documentElement.clientHeight - CLEARANCE.bottom;
+        const room = fill - clearTop - height;
+        this.section.style.setProperty(FILL_PROPERTY, `${String(fill)}px`);
         this.section.style.setProperty(
             TOP_PROPERTY,
             `${String(clearTop + (room > 0 ? room / 2 : room))}px`,
