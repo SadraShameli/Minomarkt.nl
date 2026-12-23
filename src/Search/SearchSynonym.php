@@ -6,14 +6,17 @@ namespace App\Search;
 
 final readonly class SearchSynonym
 {
+    /**
+     * @param list<string> $found
+     */
     public function __construct(
         public string $term,
-        public string $synonym,
+        public array $found,
     ) {
     }
 
     public function id(): string
     {
-        return $this->term . '-' . $this->synonym;
+        return sanitize_title($this->term . '-' . implode('-', $this->found));
     }
 }

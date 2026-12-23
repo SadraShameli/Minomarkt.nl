@@ -11,9 +11,13 @@ enum AlgoliaAttribute: string
     case Group = 'group';
     case GroupTitle = 'groupTitle';
     case Title = 'title';
+    case DishName = 'dishName';
+    case TitleWords = 'titleWords';
     case Excerpt = 'excerpt';
+    case ExcerptWords = 'excerptWords';
     case Content = 'content';
     case Categories = 'categories';
+    case CategoryWords = 'categoryWords';
     case Url = 'url';
     case Image = 'image';
     case Weight = 'weight';
@@ -22,6 +26,11 @@ enum AlgoliaAttribute: string
     public function unordered(): string
     {
         return 'unordered(' . $this->value . ')';
+    }
+
+    public function sharingRankWith(self $other): string
+    {
+        return $this->value . ',' . $other->value;
     }
 
     public function filterOnly(): string

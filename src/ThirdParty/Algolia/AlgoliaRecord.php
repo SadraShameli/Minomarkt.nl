@@ -7,7 +7,10 @@ namespace App\ThirdParty\Algolia;
 final readonly class AlgoliaRecord
 {
     /**
+     * @param list<string> $titleWords
+     * @param list<string> $excerptWords
      * @param list<string> $categories
+     * @param list<string> $categoryWords
      */
     public function __construct(
         public string $objectId,
@@ -15,9 +18,13 @@ final readonly class AlgoliaRecord
         public string $group,
         public string $groupTitle,
         public string $title,
+        public string $dishName,
+        public array $titleWords,
         public string $excerpt,
+        public array $excerptWords,
         public string $content,
         public array $categories,
+        public array $categoryWords,
         public string $url,
         public ?string $image,
         public float $weight,
@@ -36,9 +43,13 @@ final readonly class AlgoliaRecord
             AlgoliaAttribute::Group->value => $this->group,
             AlgoliaAttribute::GroupTitle->value => $this->groupTitle,
             AlgoliaAttribute::Title->value => $this->title,
+            AlgoliaAttribute::DishName->value => $this->dishName,
+            AlgoliaAttribute::TitleWords->value => $this->titleWords,
             AlgoliaAttribute::Excerpt->value => $this->excerpt,
+            AlgoliaAttribute::ExcerptWords->value => $this->excerptWords,
             AlgoliaAttribute::Content->value => $this->content,
             AlgoliaAttribute::Categories->value => $this->categories,
+            AlgoliaAttribute::CategoryWords->value => $this->categoryWords,
             AlgoliaAttribute::Url->value => $this->url,
             AlgoliaAttribute::Image->value => $this->image,
             AlgoliaAttribute::Weight->value => $this->weight,
