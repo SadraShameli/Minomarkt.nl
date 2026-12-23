@@ -2,7 +2,6 @@
     display: grid;
     gap: 14px;
     justify-items: center;
-    order: -1;
 
     @include screen-phone {
         container-type: size;

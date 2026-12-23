@@ -1,5 +1,9 @@
 {% extends 'components/page-opening.twig' %}
 
+{% block picture_first %}
+    <img class="mino-package-opening__photo" data-mino-enter="drawing" src="{{ (opening.photo ? opening.photo.src('large') : fn('wc_placeholder_img_src', 'woocommerce_single'))|esc_url }}" {% if opening.photo %}srcset="{{ opening.photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 92vw, (max-width: 1490px) 47vw, 700px"{% endif %} width="1200" height="1200" alt="{{ ((opening.photo ? opening.photo.alt : '') ?: opening.title)|e('html_attr') }}" fetchpriority="high">
+{% endblock %}
+
 {% block introduction %}
     {{ include('components/drawing-labels.twig', {items: package.contents, label: __('In dit pakket', 'minomarkt')}, with_context: false) }}
     {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', data: {'mino-enter': 'rise'}}, with_context: false) }}
@@ -9,13 +13,14 @@
     <div class="mino-package-opening__actions" data-mino-enter="rise">
         {{ include('components/bundle-add-button.twig', {bundle: package.bundle, look: 'order', primary: true}, with_context: false) }}
     </div>
+{% endblock %}
+
+{% block picture %}{% endblock %}
+
+{% block bottom %}
     {% if package.configuration %}
         <template data-mino-modal-template="{{ package.bundle.id }}" data-mino-modal-until="{{ buyFormUntil }}">
             {{ include('components/bundle-configure-body.twig', package.configuration, with_context: false) }}
         </template>
     {% endif %}
-{% endblock %}
-
-{% block picture %}
-    <img class="mino-package-opening__photo" data-mino-enter="drawing" src="{{ (opening.photo ? opening.photo.src('large') : fn('wc_placeholder_img_src', 'woocommerce_single'))|esc_url }}" {% if opening.photo %}srcset="{{ opening.photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 92vw, (max-width: 1490px) 47vw, 700px"{% endif %} width="1200" height="1200" alt="{{ ((opening.photo ? opening.photo.alt : '') ?: opening.title)|e('html_attr') }}" fetchpriority="high">
 {% endblock %}

@@ -1,4 +1,5 @@
 <section {{ cs('mino-panel', 'mino-panel--' ~ tone|default('sand'), 'mino-panel--tall', 'mino-opening', 'mino-opening--' ~ layout, class|default('')) }}>
+    {% block picture_first %}{% endblock %}
     <div class="mino-opening__content">
         {% block before %}
             {{ include('components/trail.twig', {links: page_trail()}, with_context: false) }}
@@ -11,7 +12,9 @@
                 {% endif %}
             {% endblock %}
             {% block actions %}
-                {{ include('components/page-actions.twig', {actions: opening.actions, class: 'mino-opening__actions', data: {'mino-enter': 'rise'}}, with_context: false) }}
+                {% if opening.actions %}
+                    {{ include('components/page-actions.twig', {actions: opening.actions, class: 'mino-opening__actions', data: {'mino-enter': 'rise'}}, with_context: false) }}
+                {% endif %}
             {% endblock %}
         </div>
         {% block after %}{% endblock %}
@@ -24,5 +27,6 @@
             </div>
         {% endif %}
     {% endblock %}
+    <span hidden data-mino-opening-end></span>
     {% block bottom %}{% endblock %}
 </section>
