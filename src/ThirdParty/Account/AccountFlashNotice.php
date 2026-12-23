@@ -6,6 +6,7 @@ namespace App\ThirdParty\Account;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Feedback\SessionNotices;
 use App\Helpers\Toast;
 use App\Helpers\ToastType;
 
@@ -22,6 +23,21 @@ final class AccountFlashNotice
                 ToastType::Info => 'notice',
             }]);
         }
+    }
+
+    public static function say(Toast $toast): void
+    {
+        if (is_user_logged_in()) {
+            self::keep(get_current_user_id(), $toast);
+
+            return;
+        }
+
+        $session = WC()->session;
+        if ($session instanceof \WC_Session_Handler) {
+            $session->set_customer_session_cookie(true);
+        }
+        wc_add_notice($toast->message, $toast->type === ToastType::Error ? 'error' : 'success', SessionNotices::staying());
     }
 
     /**

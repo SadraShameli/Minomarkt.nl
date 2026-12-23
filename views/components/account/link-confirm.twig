@@ -4,6 +4,9 @@
 
 {% block card %}
     <p class="mino-login__introduction">{{ text }} <strong class="mino-login__address">{{ address|e }}</strong></p>
+    {% if explanation %}
+        <p class="mino-login__introduction">{{ explanation }}</p>
+    {% endif %}
     <form method="post" action="{{ formUrl|esc_url }}">
         {{ fields|raw }}
         <button class="mino-action mino-action--wide" type="submit">{{ button }}</button>

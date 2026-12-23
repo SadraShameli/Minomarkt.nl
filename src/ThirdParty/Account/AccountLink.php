@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
-use App\Core\Cache\Cache;
-use App\Core\Cache\CacheGroup;
-
 enum AccountLink: string
 {
     case Login = 'mino_auth';
     case Email = 'mino_email_link';
+    case Undo = 'mino_email_undo';
+
+    private const int LONGEST_COOKIE_MINUTES = 60;
 
     private const string TOKEN = '/^[a-f0-9]{64}$/D';
 
@@ -19,6 +19,7 @@ enum AccountLink: string
         return match ($this) {
             self::Login => 15,
             self::Email => 60,
+            self::Undo => 7 * 24 * 60,
         };
     }
 
@@ -27,6 +28,7 @@ enum AccountLink: string
         return match ($this) {
             self::Login => 'mino_inloggen',
             self::Email => 'mino_email_bevestigen',
+            self::Undo => 'mino_was_ik_niet',
         };
     }
 
@@ -47,7 +49,7 @@ enum AccountLink: string
     {
         $token = bin2hex(random_bytes(32));
 
-        return Cache::for(CacheGroup::MagicToken, $this->minutes() * MINUTE_IN_SECONDS)->set($this->key($token), $payload) ? $token : null;
+        return $this->store()->put($this->key($token), $payload, $this->minutes() * MINUTE_IN_SECONDS) ? $token : null;
     }
 
     public function url(string $token): string
@@ -67,7 +69,16 @@ enum AccountLink: string
             return false;
         }
 
-        return $this->writeCookie($token, time() + $this->minutes() * MINUTE_IN_SECONDS);
+        return $this->writeCookie($token, time() + min(self::LONGEST_COOKIE_MINUTES, $this->minutes()) * MINUTE_IN_SECONDS);
+    }
+
+    public function openPage(): never
+    {
+        nocache_headers();
+        header('Referrer-Policy: no-referrer');
+        $this->keepOpened();
+        wp_safe_redirect($this->pageUrl());
+        exit;
     }
 
     /**
@@ -88,7 +99,7 @@ enum AccountLink: string
         $payload = $this->payload();
         $token = self::token($_COOKIE[$this->cookie()] ?? null);
         if ($token !== null) {
-            Cache::for(CacheGroup::MagicToken)->delete($this->key($token));
+            $this->store()->forget($this->key($token));
         }
         $this->writeCookie('', time() - YEAR_IN_SECONDS);
         unset($_COOKIE[$this->cookie()]);
@@ -101,9 +112,15 @@ enum AccountLink: string
      */
     private function read(string $token): ?array
     {
-        $payload = Cache::for(CacheGroup::MagicToken)->get($this->key($token));
+        return $this->store()->get($this->key($token));
+    }
 
-        return is_array($payload) ? $payload : null;
+    private function store(): AccountLinkStore
+    {
+        return match ($this) {
+            self::Login, self::Email => new CachedLinkStore(),
+            self::Undo => new CustomerLinkStore(),
+        };
     }
 
     private function key(string $token): string

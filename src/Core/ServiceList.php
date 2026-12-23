@@ -33,6 +33,7 @@ use App\ThirdParty\Account\AccountForms;
 use App\ThirdParty\Account\ChangePasswordAddress;
 use App\ThirdParty\Account\AccountMailBudget;
 use App\ThirdParty\Account\EmailChange;
+use App\ThirdParty\Account\EmailUndo;
 use App\ThirdParty\Account\GuestOrderClaim;
 use App\ThirdParty\Account\LoginThrottle;
 use App\ThirdParty\Account\LostPasswordGuard;
@@ -205,6 +206,7 @@ final class ServiceList
             MagicLink::class,
             AccountMailBudget::class,
             EmailChange::class,
+            EmailUndo::class,
             AccountForms::class,
             LoginThrottle::class,
             LostPasswordGuard::class,

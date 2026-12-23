@@ -62,7 +62,7 @@ final class SentryService implements Bootable
 
     private static function redactToken(string $value): string
     {
-        return (string) preg_replace('/((?:mino_auth|mino_email_link)=)[^&\s]+/i', '$1[redacted]', $value);
+        return (string) preg_replace('/((?:mino_auth|mino_email_link|mino_email_undo)=)[^&\s]+/i', '$1[redacted]', $value);
     }
 
     /**

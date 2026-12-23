@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
-use App\Core\Feedback\SessionNotices;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Customer\ConfirmedEmail;
+use App\Customer\GeneratedPassword;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Helpers\Toast;
-use App\Helpers\ToastType;
 use App\ThirdParty\Account\View\LinkConfirmation;
 
 final class EmailChange implements Bootable
 {
+    public const string PASSWORD = 'mino_email_password';
+
     private const string CONFIRM = 'mino_email_confirm';
 
     private const string LATEST = 'mino_email_change';
@@ -39,7 +40,8 @@ final class EmailChange implements Bootable
 
     public function hold(\WP_Error $errors, \stdClass $changes): void
     {
-        $current = wp_get_current_user()->user_email;
+        $user = wp_get_current_user();
+        $current = $user->user_email;
         $email = is_string($changes->user_email ?? null) ? $changes->user_email : '';
         if ($email === '' || strcasecmp($email, $current) === 0) {
             return;
@@ -47,6 +49,14 @@ final class EmailChange implements Bootable
 
         $changes->user_email = $current;
         if ($errors->has_errors() || wc_notice_count('error') > 0) {
+            return;
+        }
+        if (!GeneratedPassword::isPending($user->ID) && !$this->provesPassword($user)) {
+            return;
+        }
+        if (AccountMailBudget::isSpent()) {
+            $errors->add('mino_email_change', RateLimitScope::AccountMailTotal->message());
+
             return;
         }
         if (
@@ -69,7 +79,8 @@ final class EmailChange implements Bootable
         }
 
         $request = wp_generate_uuid4();
-        $token = AccountLink::Email->create([
+        $isAnnounced = EmailUndo::announce($user, self::$requested);
+        $token = !$isAnnounced ? null : AccountLink::Email->create([
             'user_id' => $userId,
             'email' => self::$requested,
             'request' => $request,
@@ -86,15 +97,23 @@ final class EmailChange implements Bootable
 
     public function openLink(): void
     {
-        if (!AccountLink::Email->isOpened()) {
-            return;
+        if (AccountLink::Email->isOpened()) {
+            AccountLink::Email->openPage();
         }
+    }
 
-        nocache_headers();
-        header('Referrer-Policy: no-referrer');
-        AccountLink::Email->keepOpened();
-        wp_safe_redirect(AccountLink::Email->pageUrl());
-        exit;
+    public static function cancel(int $userId): void
+    {
+        delete_user_meta($userId, self::LATEST);
+    }
+
+    public static function settle(int $userId, string $email): void
+    {
+        self::cancel($userId);
+        ConfirmedEmail::record($userId, $email);
+        $customer = new \WC_Customer($userId);
+        $customer->set_billing_email($email);
+        $customer->save();
     }
 
     public function guardConfirmation(): void
@@ -176,11 +195,7 @@ final class EmailChange implements Bootable
             return Toast::error(self::failedMessage());
         }
 
-        delete_user_meta($userId, self::LATEST);
-        ConfirmedEmail::record($userId, $email);
-        $customer = new \WC_Customer($userId);
-        $customer->set_billing_email($email);
-        $customer->save();
+        self::settle($userId, $email);
 
         return Toast::success(__('Je e-mailadres is gewijzigd.', 'minomarkt'));
     }
@@ -198,17 +213,28 @@ final class EmailChange implements Bootable
 
     private function leave(Toast $toast): never
     {
-        if (is_user_logged_in()) {
-            AccountFlashNotice::keep(get_current_user_id(), $toast);
-            AccountFormGuard::sendElsewhere(MagicLinkReturn::Details->url());
+        AccountFlashNotice::say($toast);
+        AccountFormGuard::sendElsewhere(is_user_logged_in() ? MagicLinkReturn::Details->url() : (string) wc_get_page_permalink('myaccount'));
+    }
+
+    private function provesPassword(\WP_User $user): bool
+    {
+        $subject = self::PASSWORD . '|' . $user->ID;
+        $password = $_POST[self::PASSWORD] ?? '';
+        $error = match (true) {
+            FixedWindowLimiter::isLimited(RateLimitScope::LoginUser, $subject) => RateLimitScope::LoginUser->message(),
+            !is_string($password) || $password === '' => __('Vul je huidige wachtwoord in om je e-mailadres te wijzigen.', 'minomarkt'),
+            !wp_check_password($password, $user->user_pass, $user->ID) => __('Dit wachtwoord klopt niet. Probeer het opnieuw.', 'minomarkt'),
+            default => '',
+        };
+        if ($error === '') {
+            return true;
         }
 
-        $session = WC()->session;
-        if ($session instanceof \WC_Session_Handler) {
-            $session->set_customer_session_cookie(true);
-        }
-        wc_add_notice($toast->message, $toast->type === ToastType::Error ? 'error' : 'success', SessionNotices::staying());
-        AccountFormGuard::sendElsewhere((string) wc_get_page_permalink('myaccount'));
+        FixedWindowLimiter::hit(RateLimitScope::LoginUser, $subject);
+        wc_add_notice($error, 'error', ['id' => self::PASSWORD]);
+
+        return false;
     }
 
     private static function fingerprint(\WP_User $user): string

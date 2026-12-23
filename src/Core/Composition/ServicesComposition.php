@@ -11,6 +11,7 @@ use App\Core\Feedback\ToastQueue;
 use App\Core\Vite;
 use App\Customer\Privacy\AddressBookPersonalData;
 use App\Customer\Privacy\CustomerPrivacy;
+use App\Customer\Privacy\EmailHistoryPersonalData;
 use App\Customer\Privacy\LoyaltyPersonalData;
 use App\Customer\Privacy\PreferencesPersonalData;
 use App\Customer\Privacy\WishlistPersonalData;
@@ -61,6 +62,7 @@ final readonly class ServicesComposition
                 new PreferencesPersonalData(),
                 new WishlistPersonalData(),
                 new AddressBookPersonalData(),
+                new EmailHistoryPersonalData(),
                 new PersonalData(),
             ]),
             default => new $class(),

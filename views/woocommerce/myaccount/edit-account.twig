@@ -26,6 +26,18 @@
                                         error: errors[field.name]|default(''),
                                     }), false) }}
                                 {% endfor %}
+                                {% if not password.initial %}
+                                    {{ include('components/field.twig', {
+                                        id: emailPassword,
+                                        name: emailPassword,
+                                        type: 'password',
+                                        label: __('Huidig wachtwoord', 'minomarkt'),
+                                        hint: __('Alleen nodig als je je e-mailadres wijzigt.', 'minomarkt'),
+                                        autocomplete: 'current-password',
+                                        wide: true,
+                                        error: errors[emailPassword]|default(''),
+                                    }, false) }}
+                                {% endif %}
                             </div>
                         {% endblock %}
                     {% endembed %}

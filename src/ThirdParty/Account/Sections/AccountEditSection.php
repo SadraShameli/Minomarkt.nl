@@ -175,6 +175,7 @@ final class AccountEditSection extends AbstractAccountSection
             ],
             'address' => $this->enteredAddress($this->resolveAddress($userId)),
             'errors' => AccountDetailsError::take(),
+            'emailPassword' => EmailChange::PASSWORD,
             'password' => ['initial' => GeneratedPassword::isPending($userId)],
             'saveFields' => AccountFormGuard::fields(self::ACTION_SAVE, self::NONCE),
             'linkFields' => AccountFormGuard::fields(PasswordLink::ACTION),

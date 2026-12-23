@@ -16,6 +16,7 @@ final readonly class LinkConfirmation
         private string $address,
         private string $button,
         private string $action,
+        private string $explanation = '',
     ) {
     }
 
@@ -25,6 +26,7 @@ final readonly class LinkConfirmation
             'title' => $this->title,
             'text' => $this->text,
             'address' => $this->address,
+            'explanation' => $this->explanation,
             'button' => $this->button,
             'fields' => AccountFormGuard::fields($this->action),
             'formUrl' => wc_get_page_permalink('myaccount'),

@@ -13,6 +13,11 @@ final class ConfirmedEmail
         update_user_meta($userId, self::FIELD, strtolower($email));
     }
 
+    public static function forget(int $userId): void
+    {
+        delete_user_meta($userId, self::FIELD);
+    }
+
     public static function isCurrent(int $userId): bool
     {
         $email = strtolower(Customer::for($userId)?->email() ?? '');
