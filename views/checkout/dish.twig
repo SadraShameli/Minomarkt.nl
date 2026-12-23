@@ -6,6 +6,9 @@
     {% endif %}
     <div class="mino-checkout-dishes__text">
         <strong class="mino-checkout-dishes__name">{{ dish.quantity }}× {{ dish.name }}</strong>
+        {% if dish.unitPriceHtml|default('') %}
+            <p class="mino-checkout-dishes__unit">{{ dish.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</p>
+        {% endif %}
         {% if dish.attributes %}
             <dl class="mino-checkout-dishes__options">
                 {% for attribute in dish.attributes %}
@@ -15,9 +18,6 @@
                     </div>
                 {% endfor %}
             </dl>
-        {% endif %}
-        {% if dish.unitPriceHtml|default('') %}
-            <p class="mino-checkout-dishes__unit">{{ dish.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</p>
         {% endif %}
     </div>
     <p class="mino-checkout-dishes__total">{{ dish.totalHtml|raw }}{% if dish.savingsHtml|default('') %}<small class="mino-checkout-dishes__savings">{{ __('%s korting', 'minomarkt')|format(dish.savingsHtml)|raw }}</small>{% endif %}</p>

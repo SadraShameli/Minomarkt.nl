@@ -6,8 +6,8 @@
     </div>
     <div class="mino-cart-dish__text">
         <h2 class="mino-cart-dish__name">{% if hasLink %}<a class="mino-cart-dish__link" href="{{ dish.permalink|esc_url }}"><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name }}</span></a>{% else %}{{ dish.name }}{% endif %}</h2>
-        {{ include('cart/options.twig', {attributes: dish.attributes}, with_context: false) }}
         <p class="mino-cart-dish__unit">{{ dish.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</p>
+        {{ include('cart/options.twig', {attributes: dish.attributes}, with_context: false) }}
         {{ include('cart/warnings.twig', {dish: dish}, with_context: false) }}
     </div>
     <div class="mino-cart-controls">
