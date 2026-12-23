@@ -672,6 +672,8 @@
     }
 
     &__foot {
+        --stepper-size: 60px;
+
         align-items: center;
         background-color: var(--color-white);
         border-top: 2px solid var(--color-primary-100);
@@ -679,21 +681,6 @@
         flex: none;
         gap: 12px;
         padding: 16px var(--window-pad) 24px;
-
-        @include screen-narrow {
-            gap: 8px;
-        }
-
-        @include screen-phone {
-            gap: 6px;
-            padding: 10px 12px 12px;
-        }
-    }
-
-    &__stepper {
-        --stepper-size: 60px;
-
-        flex: none;
 
         @include screen-phone {
             --stepper-size: 56px;
@@ -703,9 +690,22 @@
             --stepper-size: 52px;
         }
 
+        @include screen-narrow {
+            gap: 8px;
+        }
+
+        @include screen-phone {
+            gap: 6px;
+            padding: 10px 12px 12px;
+        }
+
         @media (max-width: 379px) {
             --stepper-size: 48px;
         }
+    }
+
+    &__stepper {
+        flex: none;
     }
 
     &__foot &__submit {
@@ -732,10 +732,15 @@
         }
     }
 
-    &__foot &__back {
-        @include screen-phone {
-            height: 44px;
-            width: 44px;
+    &__foot &__round {
+        height: calc(var(--stepper-size) - 8px);
+        position: relative;
+        width: calc(var(--stepper-size) - 8px);
+
+        &::after {
+            content: '';
+            inset: -4px;
+            position: absolute;
         }
     }
 
