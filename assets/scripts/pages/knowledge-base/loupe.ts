@@ -20,6 +20,9 @@ const DRIFT: Point = { x: 85, y: -95 };
 const DRIFT_REACH = 105;
 const FIRST_REST = 1500;
 const REST_AFTER_MOUSE = 2500;
+const AWAKE = 6000;
+const CALMING = 0.02;
+const STILL = 0.5;
 const LEFT_EDGE = -20;
 
 function clamp(value: number, lowest: number, highest: number): number {
@@ -33,6 +36,10 @@ class Loupe {
 
     private driftsFrom = performance.now() + FIRST_REST;
 
+    private calmFrom = 0;
+
+    private reach = DRIFT_REACH;
+
     private frame = 0;
 
     public constructor(
@@ -42,9 +49,11 @@ class Loupe {
         private readonly image: SVGElement,
     ) {
         new IntersectionObserver(([entry]) => {
-            cancelAnimationFrame(this.frame);
             if (entry?.isIntersecting === true) {
-                this.move(performance.now());
+                this.wake();
+            } else {
+                cancelAnimationFrame(this.frame);
+                this.frame = 0;
             }
         }).observe(opening);
         opening.addEventListener('pointermove', (event) => {
@@ -52,6 +61,11 @@ class Loupe {
                 this.follow(event);
             }
         });
+    }
+
+    private wake(): void {
+        this.calmFrom = performance.now() + AWAKE;
+        this.frame ||= requestAnimationFrame((time) => this.move(time));
     }
 
     private follow({ clientX, clientY }: PointerEvent): void {
@@ -71,14 +85,17 @@ class Loupe {
             y: clamp(y - LENS.y, -200, 60),
         };
         this.driftsFrom = performance.now() + REST_AFTER_MOUSE;
+        this.wake();
     }
 
     private move(now: number): void {
+        const isCalming = now > this.calmFrom;
+        this.reach += ((isCalming ? 0 : DRIFT_REACH) - this.reach) * CALMING;
         if (now > this.driftsFrom) {
             const time = (now - this.driftsFrom) / 1000;
             this.target = {
-                x: DRIFT.x + Math.cos(time * 0.55 + 2.6) * DRIFT_REACH,
-                y: DRIFT.y + Math.sin(time * 0.8 + 1) * DRIFT_REACH,
+                x: DRIFT.x + Math.cos(time * 0.55 + 2.6) * this.reach,
+                y: DRIFT.y + Math.sin(time * 0.8 + 1) * this.reach,
             };
         }
         this.position.x += (this.target.x - this.position.x) * EASE;
@@ -86,7 +103,13 @@ class Loupe {
         const { x, y } = this.position;
         this.glass.style.translate = `${x}px ${y}px`;
         this.image.style.translate = `${-x * MAGNIFICATION}px ${-y * MAGNIFICATION}px`;
-        this.frame = requestAnimationFrame((time) => this.move(time));
+        const rests =
+            isCalming &&
+            this.reach < STILL &&
+            Math.hypot(this.target.x - x, this.target.y - y) < STILL;
+        this.frame = rests
+            ? 0
+            : requestAnimationFrame((time) => this.move(time));
     }
 }
 
