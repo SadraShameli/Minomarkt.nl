@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 export const ToastType = {
     Success: 'success',
@@ -15,12 +15,12 @@ export const ToastSource = {
 export const toastSchema = z.object({
     type: z.enum(ToastType),
     message: z.string(),
-    lines: z.array(z.string()).optional(),
-    link: z.string().optional(),
-    photo: z.string().optional(),
-    source: z.enum(ToastSource).optional(),
-    stays: z.boolean().optional(),
-    undoKeys: z.array(z.string()).optional(),
+    lines: z.optional(z.array(z.string())),
+    link: z.optional(z.string()),
+    photo: z.optional(z.string()),
+    source: z.optional(z.enum(ToastSource)),
+    stays: z.optional(z.boolean()),
+    undoKeys: z.optional(z.array(z.string())),
 });
 
 export type MinoToastType = z.infer<typeof toastSchema>['type'];

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 const STORAGE_KEY = 'mino-form-draft';
 const LONGEST_MS = 60 * 60 * 1000;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import { toastSchema } from './toast';
 
@@ -10,26 +10,26 @@ const cartItemAttributeSchema = z.object({
 const cartItemSchema = z.object({
     key: z.string(),
     productId: z.number(),
-    variationId: z.number().optional(),
-    name: z.string().optional(),
-    qty: z.number().optional(),
+    variationId: z.optional(z.number()),
+    name: z.optional(z.string()),
+    qty: z.optional(z.number()),
     unitPrice: z.number(),
-    unitPriceHtml: z.string().optional(),
-    lineSubtotalHtml: z.string().optional(),
-    image: z.string().optional(),
-    permalink: z.string().optional(),
-    attributes: z.array(cartItemAttributeSchema).optional(),
+    unitPriceHtml: z.optional(z.string()),
+    lineSubtotalHtml: z.optional(z.string()),
+    image: z.optional(z.string()),
+    permalink: z.optional(z.string()),
+    attributes: z.optional(z.array(cartItemAttributeSchema)),
 });
 
 export const cartResponseSchema = z.object({
     ok: z.boolean(),
-    cartCount: z.number().nonnegative(),
+    cartCount: z.number().check(z.nonnegative()),
     cartTotalHtml: z.string(),
     cartPageHtml: z.string(),
     items: z.array(cartItemSchema),
-    addedItemKey: z.string().nullable().optional(),
-    messages: z.array(toastSchema).optional(),
-    toast: toastSchema.nullable().optional(),
+    addedItemKey: z.optional(z.nullable(z.string())),
+    messages: z.optional(z.array(toastSchema)),
+    toast: z.optional(z.nullable(toastSchema)),
 });
 
 export type CartItem = z.infer<typeof cartItemSchema>;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import {
     MenuLabel,
@@ -42,14 +42,14 @@ const MenuProductSchema = z.object({
     toppings: z.array(ToppingSchema),
     labels: z.array(z.enum(ProductLabelKey)),
     optionGroups: z.array(ProductOptionGroupSchema),
-    image: ImageDataSchema.nullable(),
+    image: z.nullable(ImageDataSchema),
 });
 
 const MenuSubsectionSchema = z.object({
     id: z.number(),
     name: z.string(),
     description: z.string(),
-    image: ImageDataSchema.nullable(),
+    image: z.nullable(ImageDataSchema),
     metaOptions: z.array(MetaOptionGroupSchema),
     products: z.array(MenuProductSchema),
 });
@@ -64,7 +64,7 @@ const MenuSectionSchema = z.object({
 });
 
 const OpeningDaySchema = z.object({
-    weekday: z.number().int().min(1).max(7),
+    weekday: z.int().check(z.gte(1), z.lte(7)),
     open: z.string(),
     close: z.string(),
     closed: z.boolean(),
@@ -85,7 +85,7 @@ const BusinessDetailsSchema = z.object({
     city: z.string(),
     locality: z.string(),
     deliveryUrl: z.string(),
-    storePhoto: ImageDataSchema.nullable(),
+    storePhoto: z.nullable(ImageDataSchema),
     openingHours: z.array(OpeningGroupSchema),
 });
 
@@ -103,7 +103,7 @@ const LayoutValuesSchema = z.record(
         z.array(z.number()),
         z.string(),
         z.boolean(),
-        ImageDataSchema.nullable(),
+        z.nullable(ImageDataSchema),
     ]),
 );
 

@@ -1,25 +1,25 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import { JobState, PaperLayout } from '~/printing/protocol';
 
 const eventSchema = z.object({
-    at: z.number().int(),
+    at: z.int(),
     state: z.enum(JobState),
-    attempt: z.number().int(),
+    attempt: z.int(),
     message: z.string(),
 });
 const stationSchema = z.object({
     id: z.uuid(),
     name: z.string(),
     layout: z.enum(PaperLayout),
-    lastSeen: z.number().int(),
+    lastSeen: z.int(),
     enabled: z.boolean(),
     message: z.string(),
 });
 const jobSchema = z.object({
     id: z.uuid(),
     requestId: z.string(),
-    orderId: z.number().int().positive(),
+    orderId: z.int().check(z.positive()),
     number: z.string(),
     customer: z.string(),
     total: z.string(),
@@ -27,9 +27,9 @@ const jobSchema = z.object({
     paymentMethod: z.string(),
     paymentStatus: z.string(),
     printable: z.boolean(),
-    orderedAt: z.number().int(),
-    pickupAt: z.number().int().nullable(),
-    pickupEnd: z.number().int().nullable(),
+    orderedAt: z.int(),
+    pickupAt: z.nullable(z.int()),
+    pickupEnd: z.nullable(z.int()),
     editUrl: z.string(),
     previewUrl: z.string(),
     browserPrintUrl: z.string(),
@@ -37,9 +37,9 @@ const jobSchema = z.object({
     stationId: z.string(),
     status: z.enum(JobState),
     statusLabel: z.string(),
-    attempt: z.number().int(),
-    createdAt: z.number().int(),
-    updatedAt: z.number().int(),
+    attempt: z.int(),
+    createdAt: z.int(),
+    updatedAt: z.int(),
     message: z.string(),
     printerJobId: z.string(),
     history: z.array(eventSchema),
@@ -50,7 +50,7 @@ const settingsSchema = z.object({
     automatic: z.boolean(),
 });
 export const boardSchema = z.object({
-    now: z.number().int(),
+    now: z.int(),
     jobs: z.array(jobSchema),
     stations: z.array(stationSchema),
     settings: settingsSchema,
@@ -118,7 +118,7 @@ const labelsSchema = z.object({
 export const configSchema = z.object({
     restRoot: z.url(),
     testReceiptUrl: z.url(),
-    timeZone: z.string().min(1),
+    timeZone: z.string().check(z.minLength(1)),
     labels: labelsSchema,
 });
 const receiptDataSchema = z.object({
@@ -128,7 +128,7 @@ const receiptDataSchema = z.object({
     rows: z.array(z.object({ label: z.string(), value: z.string() })),
     items: z.array(
         z.object({
-            qty: z.number().int().positive(),
+            qty: z.int().check(z.positive()),
             name: z.string(),
             amount: z.string(),
             meta: z.array(z.object({ key: z.string(), value: z.string() })),
@@ -140,29 +140,29 @@ const receiptDataSchema = z.object({
     i18n: z.object({ totalLabel: z.string() }),
 });
 export const claimSchema = z.object({
-    job: z
-        .object({
+    job: z.nullable(
+        z.object({
             id: z.uuid(),
-            attempt: z.number().int().positive(),
+            attempt: z.int().check(z.positive()),
             layout: z.enum(PaperLayout),
-            leaseToken: z.string().length(64),
-            leaseUntil: z.number().int(),
-            receiptHash: z.string().length(64),
+            leaseToken: z.string().check(z.length(64)),
+            leaseUntil: z.int(),
+            receiptHash: z.string().check(z.length(64)),
             html: z.string(),
             cssUrl: z.url(),
             data: receiptDataSchema,
-        })
-        .nullable(),
+        }),
+    ),
 });
 export const pairedSchema = z.object({
     station: stationSchema,
-    key: z.string().length(64),
+    key: z.string().check(z.length(64)),
 });
 export const okSchema = z.object({ ok: z.literal(true) });
 export const requestedSchema = z.object({ id: z.uuid() });
 export const errorSchema = z.object({
     message: z.string(),
-    data: z.object({ status: z.number() }).optional(),
+    data: z.optional(z.object({ status: z.number() })),
 });
 
 export type PrintJob = z.infer<typeof jobSchema>;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 const ACTION = 'mino_form_start';
 const FIELD = '[data-mino-form-moment]';
