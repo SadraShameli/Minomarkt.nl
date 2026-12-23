@@ -24,12 +24,12 @@
         padding: 6px 0;
 
         dt {
-            color: var(--color-dark-450);
+            color: var(--color-primary-950);
             font-weight: 500;
         }
 
         dd {
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             font-weight: 600;
             margin: 0;
         }
@@ -67,7 +67,7 @@
             padding-top: 12px;
 
             dt {
-                color: var(--color-dark-500);
+                color: var(--color-primary-950);
                 font-weight: 700;
             }
 
@@ -114,7 +114,7 @@
 
     &__trust-item {
         align-items: center;
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         display: flex;
         font-size: 13px;
         font-weight: 500;

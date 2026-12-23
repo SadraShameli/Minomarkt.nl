@@ -1,5 +1,5 @@
 .mino-breadcrumbs {
-    color: var(--color-dark-500);
+    color: var(--color-primary-950);
 
     .breadcrumbs {
         align-items: center;
@@ -40,16 +40,16 @@
         }
 
         .item-current {
-            color: var(--color-dark-450);
+            color: var(--color-primary-950);
         }
 
         .bread-parent {
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             text-decoration: none !important; /* stylelint-disable-line declaration-no-important */
         }
 
         .bread-link {
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             text-decoration: none !important; /* stylelint-disable-line declaration-no-important */
         }
     }

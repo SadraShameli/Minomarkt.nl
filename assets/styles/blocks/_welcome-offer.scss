@@ -16,7 +16,7 @@
 
     &__benefit {
         align-items: flex-start;
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: flex;
         font-size: 18px;
         gap: 12px;
@@ -55,14 +55,14 @@
     }
 
     &__applied {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 600;
         margin: 0 0 8px;
     }
 
     &__code {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 15px;
         margin: 0 0 24px;
     }
@@ -70,7 +70,7 @@
     &__code-value {
         border: 2px dashed var(--color-primary-500);
         border-radius: var(--radius-sm);
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: inline-block;
         letter-spacing: 1px;
         margin-left: 6px;
@@ -83,7 +83,7 @@
     }
 
     &__conditions {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 13px;
         line-height: 150%;
         margin: 24px 0 0;

@@ -11,7 +11,7 @@
     padding: 10px 14px;
 
     &__deadline {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-weight: 400;
     }
 
@@ -22,6 +22,6 @@
 
     &--closed {
         background-color: var(--color-dark-50);
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
     }
 }

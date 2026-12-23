@@ -16,7 +16,7 @@
     }
 
     &__earn {
-        color: var(--color-black);
+        color: var(--color-primary-950);
         font-weight: 600;
         margin: 0;
     }
@@ -60,7 +60,7 @@
 
         &:hover,
         &:focus-visible {
-            color: var(--color-black);
+            color: var(--color-primary-950);
         }
     }
 

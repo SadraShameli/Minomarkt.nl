@@ -50,7 +50,7 @@
 
     &__body {
         align-items: center;
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: flex;
         flex: 1;
         flex-wrap: wrap;
@@ -62,12 +62,12 @@
     }
 
     &__action {
-        color: var(--color-black);
+        color: var(--color-primary-950);
         flex-shrink: 0;
         white-space: nowrap;
 
         &:is(:hover, :focus-visible, :active) {
-            color: var(--color-black);
+            color: var(--color-primary-950);
         }
 
         &[hidden] {
@@ -91,7 +91,7 @@
         align-self: center;
         background: none;
         border: 0;
-        color: var(--color-black);
+        color: var(--color-primary-950);
         cursor: pointer;
         flex-shrink: 0;
         line-height: 1;

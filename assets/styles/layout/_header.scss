@@ -118,7 +118,7 @@
     &__account-button,
     &__search-button {
         border-radius: var(--radius-pill);
-        color: var(--color-black);
+        color: var(--color-primary-950);
         height: 44px;
         width: 44px;
 
@@ -149,7 +149,7 @@
         }
 
         &:hover {
-            color: var(--color-black);
+            color: var(--color-primary-950);
         }
     }
 

@@ -54,7 +54,7 @@
     }
 
     &__title {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 600;
         line-height: 1.2;
@@ -66,7 +66,7 @@
     }
 
     &__subtitle {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 0.9375rem;
         margin: 0;
     }
@@ -79,7 +79,7 @@
     }
 
     &__item {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: flex;
         font-size: 0.9375rem;
         gap: 8px;
@@ -106,7 +106,7 @@
     }
 
     &__base {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         text-decoration: line-through;
     }
 
@@ -157,7 +157,7 @@
     &__title {
         @extend %page-title;
 
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-weight: 700;
         margin-bottom: 12px;
     }
@@ -165,7 +165,7 @@
     &__subtitle {
         @extend %overview-lead;
 
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
     }
 
     &__price-row {
@@ -188,7 +188,7 @@
     }
 
     &__base {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 18px;
     }
 
@@ -211,7 +211,7 @@
 
     &__description {
         border-top: 1px solid var(--color-dark-50);
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 16px;
         line-height: 1.6;
         margin-top: 28px;
@@ -252,7 +252,7 @@
     }
 
     &__fact-text {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         display: flex;
         flex-direction: column;
         font-size: 15px;
@@ -261,7 +261,7 @@
     }
 
     &__fact-title {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 700;
     }
@@ -296,7 +296,7 @@
     }
 
     &__summary-title {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 20px;
         font-weight: 700;
         margin: 0;
@@ -327,7 +327,7 @@
         }
 
         &--total {
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             font-size: 20px;
             font-weight: 700;
             margin-top: 4px;
@@ -381,7 +381,7 @@
         background: none;
         border: 0;
         box-shadow: none;
-        color: var(--color-black);
+        color: var(--color-primary-950);
         cursor: pointer;
         line-height: 1;
         padding: 0;
@@ -398,7 +398,7 @@
     }
 
     &__intro {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 0.9375rem;
         margin-bottom: 16px;
     }
@@ -546,7 +546,7 @@
 
     &__remove {
         background-color: transparent;
-        color: var(--color-black);
+        color: var(--color-primary-950);
         height: 36px;
         padding: 0;
         width: 36px;

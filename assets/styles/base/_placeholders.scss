@@ -25,7 +25,7 @@
 }
 
 %field-label {
-    color: var(--color-black);
+    color: var(--color-primary-950);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -33,7 +33,7 @@
 }
 
 %section-lead {
-    color: var(--color-dark-450);
+    color: var(--color-primary-950);
     font-size: 18px;
     line-height: 160%;
     margin: 16px 0 0;
@@ -188,7 +188,7 @@
     background-color: var(--color-primary-50);
     border-color: var(--search-input-border, transparent);
     border-radius: var(--radius-xl);
-    color: var(--color-black);
+    color: var(--color-primary-950);
     height: 60px;
     line-height: 110%;
     padding: 0 64px 0 20px;

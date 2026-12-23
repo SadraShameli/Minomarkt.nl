@@ -27,7 +27,7 @@
     }
 
     &__meta {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 14px;
         line-height: 140%;
         margin-bottom: 8px;
@@ -42,7 +42,7 @@
     }
 
     &__link {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         text-decoration: none;
 
         &::after {
@@ -63,7 +63,7 @@
     &__excerpt {
         @include line-clamp(2);
 
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 16px;
         line-height: 160%;
         margin: 0;

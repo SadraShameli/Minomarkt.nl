@@ -9,7 +9,7 @@
 
     &__summary {
         align-items: center;
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: flex;
         flex-wrap: wrap;
         gap: 8px 12px;
@@ -23,7 +23,7 @@
     }
 
     &__count {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 16px;
         line-height: 1;
     }
@@ -58,7 +58,7 @@
     }
 
     &__author {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 600;
         line-height: 1.3;
@@ -91,13 +91,13 @@
     }
 
     &__date {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 14px;
         line-height: 1.3;
     }
 
     &__body {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 16px;
         line-height: 1.6;
         margin: 0;
@@ -126,7 +126,7 @@
     }
 
     &__form-title {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 22px;
         font-weight: 700;
         margin: 0;
@@ -206,7 +206,7 @@
     }
 
     &__privacy {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 14px;
         line-height: 1.5;
         margin: 0;

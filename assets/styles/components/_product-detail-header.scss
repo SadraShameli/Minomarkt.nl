@@ -153,7 +153,7 @@
     }
 
     &__heading {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 40px;
         font-weight: 700;
         letter-spacing: -0.02em;
@@ -167,7 +167,7 @@
 
     &__rating {
         align-items: center;
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: inline-flex;
         font-size: 15px;
         font-weight: 500;
@@ -176,7 +176,7 @@
         text-decoration: none;
 
         &:is(:hover, :focus-visible) {
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             text-decoration: underline;
         }
     }
@@ -230,7 +230,7 @@
     }
 
     &__description {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 450;
         line-height: 1.6;
@@ -243,7 +243,7 @@
     }
 
     &__introduction {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 18px;
         font-weight: 500;
         line-height: 1.6;
@@ -263,18 +263,18 @@
 
         &--out {
             background-color: var(--color-primary-100);
-            color: var(--color-black);
+            color: var(--color-primary-950);
         }
     }
 
     &__sku {
-        color: var(--color-dark-300);
+        color: var(--color-primary-900);
         font-size: 13px;
         font-weight: 500;
         margin-bottom: 24px;
 
         span {
-            color: var(--color-dark-450);
+            color: var(--color-primary-950);
         }
     }
 
@@ -315,7 +315,7 @@
     }
 
     &__toppings-label {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 600;
         line-height: 1.3;
@@ -366,7 +366,7 @@
     }
 
     &__topping-name {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         flex: 1;
         font-size: 14px;
         font-weight: 500;
@@ -380,7 +380,7 @@
     }
 
     &__topping-price {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         font-size: 14px;
         font-weight: 500;
         transition:
@@ -393,7 +393,7 @@
     }
 
     &__contains-title {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-size: 16px;
         font-weight: 600;
         line-height: 1.3;
@@ -405,7 +405,7 @@
     }
 
     &__contains {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         display: flex;
         flex-direction: column;
         font-size: 16px;

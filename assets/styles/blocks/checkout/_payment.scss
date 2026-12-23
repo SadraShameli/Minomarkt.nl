@@ -41,7 +41,7 @@
 
     &__method-label {
         align-items: center;
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         cursor: pointer;
         display: flex;
         font-size: 15px;
@@ -107,7 +107,7 @@
 
     &__method-box {
         border-top: 1px solid var(--color-dark-50);
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         display: none;
         font-size: 13px;
         padding: 14px 16px;
@@ -137,7 +137,7 @@
             @extend %form-input;
 
             background-color: var(--color-primary-50);
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             margin-top: 6px;
             padding: 10px 12px;
             width: 100%;
@@ -157,7 +157,7 @@
     }
 
     &__terms {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         display: none;
         font-size: 13px;
         line-height: 1.5;
@@ -171,7 +171,7 @@
         }
 
         .woocommerce-terms-and-conditions-checkbox-text {
-            color: var(--color-dark-500);
+            color: var(--color-primary-950);
             display: inline-flex;
             font-size: 13px;
             font-weight: 500;
@@ -200,7 +200,7 @@
     }
 
     &__terms-text {
-        color: var(--color-dark-300);
+        color: var(--color-primary-900);
         font-size: 12px;
         line-height: 1.45;
         margin: -4px 0 0;

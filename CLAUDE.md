@@ -31,7 +31,7 @@ Bias to caution and correctness over speed.
 
 - **Every stylesheet is a nested-BEM `.scss` in the lint pipeline**: one root block with `&__element` / `&--modifier`, alphabetical properties, `order/order` respected. **Never ship flat or plain `.css`.** Styles co-located with React/TS are no exception: write a `.scss` partial and `import` it.
 - **Only `var(--color-*)` or `var(--bs-*)` for all colors**: no hex, no rgb literals, no named colors, and **no hex fallbacks inside `var()`** (never `var(--color-x, #fff)`). The tokens always exist on the front end; if one is missing, add the token; don't hardcode.
-- **Never red for errors, warnings, or destructive actions**: no `var(--bs-danger)` or any red. Error/warning *text* uses `var(--color-primary-700)`; destructive icon buttons (trash/remove) stay neutral (`var(--color-black)`) with **no hover/focus colour change**.
+- **Never red for errors, warnings, or destructive actions**: no `var(--bs-danger)` or any red. Error/warning *text* uses `var(--color-primary-700)`; destructive icon buttons (trash/remove) stay neutral (`var(--color-primary-950)`) with **no hover/focus colour change**.
 - Alpha transparency via `color-mix(in srgb, var(--color-*) <pct>%, transparent)` (the established pattern), never raw channel literals.
 - **No ID selectors.**
 - **No cross-importing from `abstracts/`** in component partials: only the main entry point imports abstracts.
