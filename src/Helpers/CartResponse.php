@@ -9,6 +9,7 @@ use App\Core\Http\CartAddTiming;
 use App\Core\Http\PostRequest;
 use App\Core\WooContext;
 use App\Pages\CartPageContext;
+use App\ThirdParty\Analytics\Ga4Item;
 use Timber\Timber;
 
 final class CartResponse
@@ -17,15 +18,15 @@ final class CartResponse
     private const SUMMARY_RESPONSE = 'summary';
     private const PHOTO_SIZE = 'thumbnail';
 
-    public static function send(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null, ?CartAddTiming $timing = null): never
+    public static function send(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null, ?CartAddTiming $timing = null, ?Ga4Item $addedPackage = null): never
     {
         $responseStart = $timing !== null ? microtime(true) : 0.0;
-        $payload = self::payload($toast, $status, $addedItemKey);
+        $payload = self::payload($toast, $status, $addedItemKey, $addedPackage);
         $timing?->send($responseStart);
         wp_send_json($payload, $status);
     }
 
-    private static function payload(?Toast $toast, int $status, ?string $addedItemKey): CartPayload
+    private static function payload(?Toast $toast, int $status, ?string $addedItemKey, ?Ga4Item $addedPackage): CartPayload
     {
         $cart = WooContext::cart();
         $summary = PostRequest::text(self::RESPONSE_FIELD) === self::SUMMARY_RESPONSE;
@@ -37,6 +38,7 @@ final class CartResponse
             items: self::items($cart, $addedItemKey, $summary),
             cartPageHtml: $summary ? '' : self::renderCartPage(),
             addedItemKey: $addedItemKey,
+            addedPackage: $addedPackage,
             toast: $toast,
             messages: SessionNotices::take(),
         );

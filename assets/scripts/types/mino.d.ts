@@ -36,7 +36,7 @@ export interface MinoAnalyticsItem {
     item_list_name?: string;
 }
 
-interface MinoAnalyticsBasket {
+export interface MinoAnalyticsBasket {
     value: number;
     items: MinoAnalyticsItem[];
 }

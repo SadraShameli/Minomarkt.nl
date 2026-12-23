@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Bundle;
 
+use App\ThirdParty\Woo\CartLinePrice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
@@ -55,12 +56,33 @@ final readonly class CartPackage
 
     public static function find(\WC_Cart $cart, string $token): ?self
     {
-        return array_find(self::inCart($cart), static fn (self $package): bool => isset($package->copies[$token]));
+        return array_find(self::inCart($cart), static fn (self $package): bool => $package->contains($token));
+    }
+
+    public function contains(string $token): bool
+    {
+        return isset($this->copies[$token]);
     }
 
     public function quantity(): int
     {
         return count($this->copies);
+    }
+
+    public function unitPrice(float $savings): float
+    {
+        $decimals = wc_get_price_decimals();
+        $dishes = array_map(static fn (array $item): float => round(CartLinePrice::of($item)->line, $decimals), $this->firstCopy());
+
+        return round(array_sum($dishes) - round($savings, $decimals), $decimals);
+    }
+
+    /**
+     * @param array<string, int> $lines
+     */
+    public function copiesIn(array $lines): int
+    {
+        return count(array_filter($this->copies, static fn (array $copy): bool => array_intersect_key($copy, $lines) !== []));
     }
 
     /**

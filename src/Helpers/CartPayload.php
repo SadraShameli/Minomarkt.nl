@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\ThirdParty\Analytics\Ga4Item;
+
 final readonly class CartPayload
 {
     /**
@@ -17,6 +19,7 @@ final readonly class CartPayload
         public array $items,
         public string $cartPageHtml,
         public ?string $addedItemKey,
+        public ?Ga4Item $addedPackage,
         public ?Toast $toast,
         public array $messages,
     ) {

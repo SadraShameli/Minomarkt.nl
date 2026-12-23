@@ -2,7 +2,6 @@
 <button type="button"
         {{ cs('mino-action', look == 'order' ? 'mino-action--order', class|default('')) }}
         data-mino-bundle-add="{{ bundle.id }}"
-        data-mino-analytics-item="{{ bundle.analytics|json_encode|e('html_attr') }}"
         {% if primary|default(false) and opensWindow %}data-mino-modal-primary{% endif %}
         data-mino-bundle-needs-config="{{ opensWindow ? '1' : '0' }}">
     {% if bundle.requiresConfiguration %}

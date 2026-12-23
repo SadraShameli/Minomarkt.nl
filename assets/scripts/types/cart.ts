@@ -21,6 +21,13 @@ const cartItemSchema = z.object({
     attributes: z.array(cartItemAttributeSchema).optional(),
 });
 
+const addedPackageSchema = z.object({
+    item_id: z.string(),
+    item_name: z.string(),
+    price: z.number(),
+    quantity: z.number(),
+});
+
 export const cartResponseSchema = z.object({
     ok: z.boolean(),
     cartCount: z.number().nonnegative(),
@@ -28,6 +35,7 @@ export const cartResponseSchema = z.object({
     cartPageHtml: z.string(),
     items: z.array(cartItemSchema),
     addedItemKey: z.string().nullable().optional(),
+    addedPackage: addedPackageSchema.nullable().optional(),
     messages: z.array(toastSchema).optional(),
     toast: toastSchema.nullable().optional(),
 });

@@ -34,14 +34,8 @@ final readonly class PageAnalytics
     {
         return [
             'viewedItem' => $this->viewedItem?->toArray(),
-            'checkout' => $this->checkoutItems === null ? null : [
-                'value' => $this->checkoutItems->value(),
-                'items' => $this->checkoutItems->toArray(),
-            ],
-            'cart' => $this->cartItems === null ? null : [
-                'value' => $this->cartItems->value(),
-                'items' => $this->cartItems->toArray(),
-            ],
+            'checkout' => $this->checkoutItems?->basket(),
+            'cart' => $this->cartItems?->basket(),
             'deliveryHost' => $this->deliveryHost,
             'isMeasuring' => Measuring::isOn(),
         ];
