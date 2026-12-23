@@ -81,7 +81,9 @@ final class ProductOptionsPipeline
         if (!$passed) {
             return false;
         }
-        $rawSelections = $this->readSelections($productId, $cartItemData);
+        $rawSelections = isset($cartItemData[self::CART_META_KEY])
+            ? OptionChoices::fromStored($cartItemData[self::CART_META_KEY])->input()
+            : $this->readSelections($productId, $cartItemData);
         $result = $this->validator->validate($productId, $rawSelections);
 
         if (!$result['valid']) {

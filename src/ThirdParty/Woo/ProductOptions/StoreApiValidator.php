@@ -46,17 +46,8 @@ final class StoreApiValidator
      */
     public function validate(\WC_Product $product, array $request): void
     {
-        $rawSelections = [];
-
-        $captured = $request['cart_item_data'][CapturedOptions::CART_DATA_KEY] ?? null;
         $productId = self::productId($product);
-        if ($captured instanceof CapturedOptions && $captured->productId === $productId) {
-            $rawSelections = $captured->choices->input();
-        } elseif (isset($request['extensions'][ProductOptionsPipeline::POST_KEY]) && is_array($request['extensions'][ProductOptionsPipeline::POST_KEY])) {
-            $rawSelections = $request['extensions'][ProductOptionsPipeline::POST_KEY];
-        } elseif (isset($_REQUEST[ProductOptionsPipeline::POST_KEY]) && is_array($_REQUEST[ProductOptionsPipeline::POST_KEY])) {
-            $rawSelections = wp_unslash($_REQUEST[ProductOptionsPipeline::POST_KEY]);
-        }
+        $rawSelections = OptionChoices::fromStored($request['cart_item_data'][ProductOptionsPipeline::CART_META_KEY] ?? null)->input();
 
         $result = $this->validator->validate($productId, $rawSelections);
         if ($result['valid']) {
