@@ -8,6 +8,10 @@ use App\Helpers\Toast;
 
 final class ToastQueue
 {
+    private const string FETCH_DESTINATION = 'HTTP_SEC_FETCH_DEST';
+
+    public const string FETCH_PURPOSE = 'HTTP_SEC_PURPOSE';
+
     /** @var list<Toast> */
     private array $messages = [];
 
@@ -17,8 +21,16 @@ final class ToastQueue
     }
 
     /** @return list<Toast> */
-    public function all(): array
+    public function release(): array
     {
-        return $this->messages;
+        $messages = $this->messages;
+        $this->messages = [];
+
+        return self::isSeen() ? [...$messages, ...SessionNotices::take()] : $messages;
+    }
+
+    private static function isSeen(): bool
+    {
+        return isset($_SERVER[self::FETCH_PURPOSE]) || ($_SERVER[self::FETCH_DESTINATION] ?? 'document') === 'document';
     }
 }

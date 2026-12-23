@@ -8,9 +8,9 @@
     place-items: center;
 
     @include screen-short {
-        flex-basis: 110px;
+        flex-basis: 102px;
         margin-top: 10px;
-        min-height: 110px;
+        min-height: 102px;
     }
 
     @media (min-width: $storefront-desktop-min) and (orientation: portrait) {

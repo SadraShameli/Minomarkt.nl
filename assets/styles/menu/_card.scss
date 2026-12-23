@@ -75,12 +75,6 @@ html:has(.mino-menu-page) {
     &__panels {
         grid-area: 1 / 1;
         min-width: 0;
-        transition: opacity 0.2s;
-
-        .mino-menu-card[aria-busy] & {
-            opacity: 0.55;
-            transition-delay: 0.2s;
-        }
     }
 }
 

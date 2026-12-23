@@ -22,6 +22,6 @@
             class: 'site-header__cart-button',
             extra: 'aria-label="' ~ __('Winkelmandje', 'minomarkt')|e('html_attr') ~ '"',
         }, false) }}
-        <span class="site-header__cart-count" data-cart-count="{{ cartCount }}"{% if cartCount <= 0 %} hidden{% endif %}>{{ cartCount }}</span>
+        <span class="site-header__cart-count" data-cart-count="{{ cartCount }}" data-mino-change="count"{% if cartCount <= 0 %} hidden{% endif %}>{{ cartCount }}</span>
     </div>
 {% endif %}

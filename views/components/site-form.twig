@@ -1,27 +1,16 @@
-<div {{ cs('mino-site-form', form.isInline ? 'mino-site-form--inline') }} id="{{ form.elementId }}" data-mino-site-form="{{ form.id }}">
+<div {{ cs('mino-site-form', form.isInline ? 'mino-site-form--inline') }} id="{{ form.elementId }}" data-mino-site-form="{{ form.id }}" data-mino-form-place="site-{{ form.id }}" data-mino-form-failed="{{ __('Versturen is niet gelukt. Probeer het opnieuw of bel ons.', 'minomarkt')|e('html_attr') }}">
     {% if form.isSent %}
-        {% set confirmation = form.outcome.confirmation %}
-        <div class="mino-site-form__confirmation" role="status" tabindex="-1" data-mino-form-confirmation data-mino-drawing-area>
-            {% if confirmation.drawing %}
-                <span class="mino-site-form__drawing" data-mino-drawing="{{ confirmation.drawing.motion }}" aria-hidden="true">{{ fetch_svg(confirmation.drawing.value) }}</span>
-            {% else %}
-                <span class="mino-site-form__check" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
-            {% endif %}
-            {% if confirmation.title %}
-                <p class="mino-site-form__thanks">{{ confirmation.title|e }}</p>
-            {% endif %}
-            <p class="mino-site-form__note">{{ confirmation.text|e }}</p>
-        </div>
+        {{ include('components/form-thanks.twig', {confirmation: form.outcome.confirmation}, with_context: false) }}
     {% else %}
         <form {{ cs(form.isInline ? 'mino-site-form__line' : 'mino-field-grid') }} method="post" action="#{{ form.elementId }}">
             <input type="hidden" name="{{ constant('App\\Forms\\FormRequest::ID') }}" value="{{ form.id }}">
             <input type="hidden" name="{{ constant('App\\Forms\\FormRequest::PROOF') }}" value="" data-mino-form-proof="{{ form.proof }}">
+            <input type="hidden" name="{{ constant('App\\Forms\\FormMoment::FIELD') }}" value="{{ form.moment }}">
             {{ include('components/field-trap.twig', {id: form.elementId ~ '-website', name: constant('App\\Forms\\FormRequest::TRAP')}, with_context: false) }}
             {% for field in form.fields %}
                 {{ include('components/site-form-field.twig', {form: form, field: field, labelHidden: form.isInline}, with_context: false) }}
             {% endfor %}
             <button {{ cs('mino-action', 'mino-site-form__button') }} type="submit">{{ form.button|e }}</button>
-            <p class="mino-site-form__message" role="alert" tabindex="-1" data-mino-form-message data-mino-form-failed="{{ __('Versturen is niet gelukt. Probeer het opnieuw of bel ons.', 'minomarkt')|e('html_attr') }}"{% if not form.outcome.message %} hidden{% endif %}>{{ form.outcome.message|default('')|e }}</p>
         </form>
     {% endif %}
 </div>

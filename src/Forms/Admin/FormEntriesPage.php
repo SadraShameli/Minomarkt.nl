@@ -6,6 +6,7 @@ namespace App\Forms\Admin;
 
 use App\Core\Bootable;
 use App\Forms\FormControl;
+use App\Forms\FormEntryChange;
 use App\Forms\FormEntryCriteria;
 use App\Forms\FormEntryFilter;
 use App\Forms\FormEntryOperation;
@@ -34,8 +35,10 @@ final class FormEntriesPage implements Bootable
 
     private const int MENU_POSITION = 56;
 
-    public function __construct(private readonly FormEntryStore $store = new FormEntryStore())
-    {
+    public function __construct(
+        private readonly FormEntryStore $store = new FormEntryStore(),
+        private readonly FormEntryChange $change = new FormEntryChange(),
+    ) {
     }
 
     public function boot(): void
@@ -62,6 +65,7 @@ final class FormEntriesPage implements Bootable
         $title = __('Aanvragen', 'minomarkt');
         $unread = current_user_can(self::CAPABILITY)
             ? $this->store->page(new FormEntryCriteria([FormKind::Catering, FormKind::Contact], filter: FormEntryFilter::Unread))->total
+                + $this->store->page(new FormEntryCriteria(FormKind::cases(), FormEntryStatus::Doubtful))->total
             : 0;
         $hook = add_menu_page(
             $title,
@@ -86,7 +90,7 @@ final class FormEntriesPage implements Bootable
         $changed = 0;
         foreach ((array) ($_GET[FormEntriesTable::SELECTION] ?? []) as $id) {
             $entry = $this->store->find((int) $id);
-            $changed += $entry !== null && $operation->isAllowed($entry) && $this->store->apply($entry->entryId, $operation) ? 1 : 0;
+            $changed += $entry !== null && $operation->isAllowed($entry) && $this->change->apply($entry, $operation) ? 1 : 0;
         }
 
         wp_safe_redirect(self::url([self::VIEW => FormEntriesView::requested()->value, 'gewijzigd' => $changed]));
@@ -135,7 +139,7 @@ final class FormEntriesPage implements Bootable
         $operation = FormEntryOperation::tryFrom($requested) ?? FormEntryWorkflowOperation::tryFrom($requested);
         $entry = $this->store->find($entryId);
         $isChanged = $entry !== null && match (true) {
-            $operation instanceof FormEntryOperation => $operation->isAllowed($entry) && $this->store->apply($entryId, $operation),
+            $operation instanceof FormEntryOperation => $operation->isAllowed($entry) && $this->change->apply($entry, $operation),
             $operation instanceof FormEntryWorkflowOperation => $operation->isAllowed($entry, null) && $this->store->saveWorkflow($entryId, $operation->updated($entry->workflow, null)),
             default => false,
         };

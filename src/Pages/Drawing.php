@@ -24,6 +24,7 @@ enum Drawing: string
     case Groceries = 'drawings/groceries';
     case Headset = 'drawings/headset';
     case Lock = 'drawings/lock';
+    case MenuScreen = 'drawings/menu-screen';
     case Parcel = 'drawings/parcel';
     case Phone = 'drawings/phone';
     case Pizza = 'drawings/pizza';

@@ -7,8 +7,10 @@ namespace App\ThirdParty\Account\Sections;
 use App\Customer\Customer;
 use App\Customer\Preferences;
 use App\Helpers\PanelTone;
+use App\Helpers\Toast;
 use App\ThirdParty\Account\AbstractAccountSection;
-use App\ThirdParty\Account\AccountFlashNotice;
+use App\ThirdParty\Account\AccountFormGuard;
+use App\ThirdParty\Account\MagicLinkReturn;
 use App\ThirdParty\Account\Request\PreferencesRequest;
 use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
@@ -28,6 +30,11 @@ final class PreferencesSection extends AbstractAccountSection
     public const SLUG = 'voorkeuren';
 
     public const ACTION_SAVE = 'mino_preferences_save';
+
+    private const string PLACE = 'preferences';
+
+    /** @var array{dietary: array<int, string>, pickupWindow: string, newsletter: bool}|null */
+    private ?array $refused = null;
 
     public function slug(): string
     {
@@ -51,9 +58,8 @@ final class PreferencesSection extends AbstractAccountSection
 
     public function bootstrap(): void
     {
-        add_action('admin_post_' . self::ACTION_SAVE, [$this, 'handleSave']);
+        add_action('template_redirect', [$this, 'handleSave'], 5);
         add_action('woocommerce_admin_order_data_after_billing_address', [$this, 'renderAdminPreferences']);
-        add_action('template_redirect', [$this, 'maybeFlushNotice']);
     }
 
     public function heading(): SectionHeading
@@ -87,26 +93,29 @@ final class PreferencesSection extends AbstractAccountSection
         $slotTimes = (new SlotEngine())->getTemplateSlotTimes();
 
         return $this->view('woocommerce/myaccount/preferences.twig', [
-            'preferences' => self::getPreferences($userId),
+            'preferences' => $this->refused ?? self::getPreferences($userId),
             'dietaryChoices' => self::dietaryChoices(),
             'pickupWindows' => [Preferences::PICKUP_WINDOW_ANY => __('Geen voorkeur', 'minomarkt')] + $slotTimes,
-            'formAction' => admin_url('admin-post.php'),
-            'saveAction' => self::ACTION_SAVE,
+            'saveFields' => AccountFormGuard::fields(self::ACTION_SAVE),
+            'owner' => AccountFormGuard::owner(),
             'newsletterAvailable' => NewsletterProviderResolver::isAvailable(),
         ]);
     }
 
     public function handleSave(): void
     {
-        check_admin_referer(self::ACTION_SAVE);
-
-        $customer = Customer::current();
-        if ($customer === null) {
-            wp_safe_redirect((string) wc_get_page_permalink('myaccount'));
-            exit;
+        if (!AccountFormGuard::isPosted(self::ACTION_SAVE)) {
+            return;
         }
 
         $request = PreferencesRequest::fromPost();
+        $isAdmitted = AccountFormGuard::admits(self::ACTION_SAVE, MagicLinkReturn::Preferences);
+        $customer = Customer::current();
+        if (!$isAdmitted || $customer === null) {
+            $this->refused = $request->entered();
+
+            return;
+        }
 
         $allowedDietary = array_keys(self::dietaryChoices());
         $allergenIds = [];
@@ -127,27 +136,29 @@ final class PreferencesSection extends AbstractAccountSection
         }
 
         $newsletter = $customer->preferences()->newsletter;
+        $wantsNewsletter = $request->newsletter ?? $newsletter;
         $newsletterResult = null;
         $provider = null;
-        if (!$request->newsletter) {
+        if ($request->newsletter === false) {
             try {
                 (new SignupQueue())->cancelForEmail($customer->email());
             } catch (SignupStorageUnavailable) {
-                AccountFlashNotice::error($customer->userId(), __('Je afmelding kon niet worden opgeslagen. Probeer het later opnieuw.', 'minomarkt'));
-                wp_safe_redirect(trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/');
-                exit;
+                $this->refused = $request->entered();
+                $this->refuse(self::PLACE, Toast::error(__('Je afmelding kon niet worden opgeslagen. Probeer het later opnieuw.', 'minomarkt')));
+
+                return;
             }
         }
-        if ($request->newsletter !== $newsletter) {
+        if ($wantsNewsletter !== $newsletter) {
             $provider = NewsletterProviderResolver::make();
             if ($provider !== null) {
                 $newsletterResult = $this->sendNewsletterChoice(
                     $provider,
-                    $request->newsletter,
+                    $wantsNewsletter,
                     new NewsletterContact(email: $customer->email(), firstName: $customer->firstName()),
                 );
-                $newsletter = $request->newsletter && $newsletterResult === NewsletterSyncResult::Synced;
-            } elseif (!$request->newsletter) {
+                $newsletter = $wantsNewsletter && $newsletterResult === NewsletterSyncResult::Synced;
+            } elseif (!$wantsNewsletter) {
                 $newsletter = false;
                 $newsletterResult = NewsletterSyncResult::Unavailable;
             }
@@ -159,15 +170,11 @@ final class PreferencesSection extends AbstractAccountSection
             newsletter: $newsletter,
         ));
 
-        $this->settleNewsletterOutcome($customer, $request->newsletter, $newsletter, $newsletterResult, $provider?->label());
-
-        wp_safe_redirect(trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/');
-        exit;
-    }
-
-    public function maybeFlushNotice(): void
-    {
-        AccountFlashNotice::flushIntoWcNotices(get_current_user_id());
+        $this->settle(
+            self::PLACE,
+            trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/',
+            $this->newsletterOutcome($customer, $wantsNewsletter, $newsletter, $newsletterResult, $provider?->label()),
+        );
     }
 
     private function sendNewsletterChoice(NewsletterProviderInterface $provider, bool $optIn, NewsletterContact $contact): NewsletterSyncResult
@@ -183,7 +190,7 @@ final class PreferencesSection extends AbstractAccountSection
         return $synced ? NewsletterSyncResult::Synced : NewsletterSyncResult::Failed;
     }
 
-    private function settleNewsletterOutcome(Customer $customer, bool $requested, bool $subscribed, ?NewsletterSyncResult $result, ?string $providerLabel): void
+    private function newsletterOutcome(Customer $customer, bool $requested, bool $subscribed, ?NewsletterSyncResult $result, ?string $providerLabel): Toast
     {
         if ($result !== null) {
             $this->recordNewsletterConsent($customer->userId(), $subscribed);
@@ -193,14 +200,9 @@ final class PreferencesSection extends AbstractAccountSection
             $this->reportUnsyncedOptOut($customer, $providerLabel);
         }
 
-        if ($result !== null && $requested && !$subscribed) {
-            AccountFlashNotice::error(
-                $customer->userId(),
-                __('Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw.', 'minomarkt'),
-            );
-        } else {
-            AccountFlashNotice::success($customer->userId(), __('Voorkeuren opgeslagen.', 'minomarkt'));
-        }
+        return $result !== null && $requested && !$subscribed
+            ? Toast::error(__('Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw.', 'minomarkt'))
+            : Toast::success(__('Voorkeuren opgeslagen.', 'minomarkt'));
     }
 
     private function recordNewsletterConsent(int $userId, bool $subscribed): void

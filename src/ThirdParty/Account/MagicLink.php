@@ -7,11 +7,15 @@ namespace App\ThirdParty\Account;
 use App\Core\Bootable;
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Feedback\FormReply;
+use App\Core\Feedback\SessionNotices;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Customer\GeneratedPassword;
 use App\Customer\Identity\VerifiedCustomerIdentity;
+use App\Helpers\AccountLoginContext;
+use App\Helpers\Toast;
 use App\ThirdParty\Notifications\Emails\EmailBrand;
 use Timber\Timber;
 
@@ -20,6 +24,8 @@ final class MagicLink implements Bootable
     public const QUERY_PARAM = 'mino_auth';
 
     public const string SENT_PARAM = 'mino_magic_sent';
+
+    public const string REQUEST = 'mino_magic_link_request';
 
     public const TOKEN_TTL_MINUTES = 15;
 
@@ -32,35 +38,69 @@ final class MagicLink implements Bootable
         add_action('mino_magic_link_issue', [$this, 'issueForUser'], 10, 2);
         add_action('mino_magic_link_request', [$this, 'issueForEmail'], 10, 1);
         add_action('init', [$this, 'maybeConsumeToken'], 1);
-        add_action('admin_post_nopriv_mino_magic_link_request', [$this, 'handleFormSubmit']);
-        add_action('admin_post_mino_magic_link_request', [$this, 'handleFormSubmit']);
+        add_action('template_redirect', [$this, 'handleRequest'], 5);
         add_action('woocommerce_before_customer_login_form', [$this, 'renderNotice']);
     }
 
-    public function handleFormSubmit(): void
+    public function handleRequest(): void
     {
-        check_admin_referer('mino_magic_link_request');
+        if (!AccountFormGuard::isPosted(self::REQUEST)) {
+            return;
+        }
 
         $rawReturn = $_POST['mino_magic_return'] ?? '';
         $return = MagicLinkReturn::tryFrom(is_string($rawReturn) ? sanitize_key(wp_unslash($rawReturn)) : '') ?? MagicLinkReturn::Dashboard;
-
-        $email = sanitize_email((string) wp_unslash($_POST['username'] ?? ''));
-        if ($email !== '' && !FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkIp, ClientAddress::forRateLimiting())) {
-            $this->deferIssueForEmail($email, $return);
+        if (is_user_logged_in()) {
+            AccountFormGuard::sendElsewhere($return->url());
+        }
+        if (!AccountFormGuard::isFresh(self::REQUEST)) {
+            return;
         }
 
+        $email = sanitize_email((string) wp_unslash($_POST['username'] ?? ''));
+        if (is_email($email) === false) {
+            wc_add_notice(__('Vul een geldig e-mailadres in.', 'minomarkt'), 'error', ['id' => AccountLoginContext::USERNAME]);
+            $this->refuse();
+
+            return;
+        }
+        if (FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkIp, ClientAddress::forRateLimiting()) || !$this->withinRateLimit($email)) {
+            $this->refuse(RateLimitScope::MagicLinkIp->message());
+
+            return;
+        }
+
+        $this->deferDelivery($email, $return);
         if ($return === MagicLinkReturn::Checkout) {
-            wc_load_cart();
             wc_add_notice(
                 __('Je ontvangt binnen een minuut een e-mail met een link. Open de link in deze browser, dan blijft je winkelmandje bewaard.', 'minomarkt'),
                 'success',
+                SessionNotices::staying(),
             );
-            wp_safe_redirect(wc_get_checkout_url());
-            exit;
+            AccountFormGuard::sendElsewhere(wc_get_checkout_url());
         }
 
-        wp_safe_redirect(add_query_arg(self::SENT_PARAM, '1', wc_get_page_permalink('myaccount')));
+        $url = add_query_arg(self::SENT_PARAM, '1', $return->accountUrl());
+        if (FormReply::isAwaited()) {
+            FormReply::sent($this->piece(true), $url)->send();
+        }
+        wp_safe_redirect($url, 303);
         exit;
+    }
+
+    private function refuse(string $message = ''): void
+    {
+        if (FormReply::isAwaited()) {
+            FormReply::rejected($this->piece(false), $message !== '' ? Toast::error($message) : null)->send();
+        }
+        if ($message !== '') {
+            wc_add_notice($message, 'error');
+        }
+    }
+
+    private function piece(bool $isSent): string
+    {
+        return (string) Timber::compile('blocks/account-dashboard.twig', [...AccountLoginContext::build(), 'linkSent' => $isSent, 'piece' => 'auth']);
     }
 
     /**
@@ -69,18 +109,18 @@ final class MagicLink implements Bootable
     public static function requestFormContext(MagicLinkReturn $return): array
     {
         return [
-            'actionUrl' => admin_url('admin-post.php'),
-            'nonceField' => wp_nonce_field('mino_magic_link_request', '_wpnonce', true, false),
+            'actionUrl' => $return->accountUrl(),
+            'nonceField' => wp_nonce_field(self::REQUEST, AccountFormGuard::NONCE, true, false),
             'returnTo' => $return->value,
         ];
     }
 
     public function renderNotice(): void
     {
-        $error = isset($_GET['mino_auth_error']) ? sanitize_key((string) $_GET['mino_auth_error']) : '';
+        $error = isset($_GET[AuthError::PARAMETER]) ? sanitize_key((string) $_GET[AuthError::PARAMETER]) : '';
         $authError = AuthError::tryFrom($error);
         if ($authError !== null) {
-            wc_print_notice($this->errorMessage($authError), 'error');
+            wc_add_notice($this->errorMessage($authError), $authError === AuthError::SignedOut ? 'notice' : 'error');
         }
     }
 
@@ -106,10 +146,13 @@ final class MagicLink implements Bootable
             return;
         }
 
-        if (!$this->withinRateLimit($email)) {
-            return;
+        if ($this->withinRateLimit($email)) {
+            $this->deliver($email, $return);
         }
+    }
 
+    private function deliver(string $email, MagicLinkReturn $return): void
+    {
         $user = get_user_by('email', $email);
         if ($user instanceof \WP_User) {
             $this->issueForUser((int) $user->ID, return: $return);
@@ -135,11 +178,11 @@ final class MagicLink implements Bootable
         }
     }
 
-    private function deferIssueForEmail(string $email, MagicLinkReturn $return): void
+    private function deferDelivery(string $email, MagicLinkReturn $return): void
     {
         add_action('shutdown', function () use ($email, $return): void {
             self::finishResponse();
-            $this->issueForEmail($email, $return);
+            $this->deliver($email, $return);
         });
     }
 
@@ -280,7 +323,7 @@ final class MagicLink implements Bootable
             exit;
         }
 
-        $url = add_query_arg('mino_auth_error', $code->value, wc_get_page_permalink('myaccount'));
+        $url = add_query_arg(AuthError::PARAMETER, $code->value, wc_get_page_permalink('myaccount'));
         wp_safe_redirect($url);
         exit;
     }
@@ -290,6 +333,7 @@ final class MagicLink implements Bootable
         return match ($code) {
             AuthError::Expired => __('Deze inloglink is verlopen. Vraag een nieuwe aan.', 'minomarkt'),
             AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt.', 'minomarkt'),
+            AuthError::SignedOut => __('Je was intussen uitgelogd. Log in, dan ga je verder waar je was.', 'minomarkt'),
         };
     }
 }

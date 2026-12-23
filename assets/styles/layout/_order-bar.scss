@@ -75,12 +75,4 @@ body:has(.mino-order-bar) {
             padding-bottom: calc(var(--order-bar-clearance) + 12px);
         }
     }
-
-    .cmplz-cookiebanner.cmplz-show {
-        bottom: var(--order-bar-clearance);
-    }
-
-    .cmplz-cookiebanner.mino-consent-banner--collapsed.cmplz-show {
-        bottom: var(--order-bar-clearance);
-    }
 }

@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account\Sections;
 
+use App\Core\Feedback\FormReply;
 use App\Customer\Customer;
-use App\Helpers\AccountPasswordContext;
+use App\Customer\GeneratedPassword;
 use App\Helpers\PanelTone;
+use App\Helpers\Toast;
+use App\Helpers\WcNotices;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\AccountFormGuard;
 use App\ThirdParty\Account\AccountHook;
+use App\ThirdParty\Account\MagicLinkReturn;
+use App\ThirdParty\Account\PasswordLink;
 use App\ThirdParty\Account\View\AccountDetailsError;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\NavigationLabel;
@@ -20,6 +26,18 @@ final class AccountEditSection extends AbstractAccountSection
     public const SLUG = 'bewerken';
 
     private const string ACTION_SAVE = 'save_account_details';
+
+    private const string NONCE = 'save-account-details-nonce';
+
+    private const string PASSWORD_PART = 'mino_password_form';
+
+    private const string PLACE = 'details';
+
+    private const int BEFORE_WOOCOMMERCE = 9;
+
+    private const int AFTER_WOOCOMMERCE = 11;
+
+    private bool $isRequested = false;
 
     public function slug(): string
     {
@@ -71,6 +89,67 @@ final class AccountEditSection extends AbstractAccountSection
         return SectionDrawing::Card;
     }
 
+    public function bootstrap(): void
+    {
+        add_action('template_redirect', [$this, 'prepare'], self::BEFORE_WOOCOMMERCE);
+        add_action('woocommerce_save_account_details', [$this, 'finish'], PHP_INT_MAX);
+        add_action('template_redirect', [$this, 'explain'], self::AFTER_WOOCOMMERCE);
+    }
+
+    public function prepare(): void
+    {
+        $this->isRequested = AccountFormGuard::isPosted(self::ACTION_SAVE);
+        if (!$this->isRequested || !AccountFormGuard::admits(self::ACTION_SAVE, MagicLinkReturn::Details, self::NONCE)) {
+            return;
+        }
+
+        if (!$this->isPasswordForm()) {
+            unset($_POST['password_current'], $_POST['password_1'], $_POST['password_2']);
+
+            return;
+        }
+
+        if (empty($_POST['password_1'])) {
+            wc_add_notice(sprintf(__('%s is een verplicht veld.', 'minomarkt'), __('Nieuw wachtwoord', 'minomarkt')), 'error', ['id' => 'password_1']);
+            unset($_POST['action']);
+
+            return;
+        }
+
+        $user = wp_get_current_user();
+        add_filter('woocommerce_save_account_details_required_fields', '__return_empty_array');
+        $_POST['account_first_name'] = wp_slash($this->plain((string) $user->first_name));
+        $_POST['account_last_name'] = wp_slash($this->plain((string) $user->last_name));
+        $_POST['account_display_name'] = wp_slash($this->plain((string) $user->display_name));
+        $_POST['account_email'] = wp_slash((string) $user->user_email);
+    }
+
+    public function finish(): void
+    {
+        if (!$this->isRequested || wc_notice_count('error') > 0) {
+            return;
+        }
+
+        $_POST = [];
+        $this->settle(
+            self::PLACE,
+            MagicLinkReturn::Details->url(),
+            Toast::success(html_entity_decode(__('Account details changed successfully.', 'woocommerce'), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+        );
+    }
+
+    public function explain(): void
+    {
+        if (!$this->isRequested || !FormReply::isAwaited()) {
+            return;
+        }
+
+        $piece = $this->render('')->piece(self::PLACE);
+        $message = WcNotices::firstError('');
+        wc_clear_notices();
+        FormReply::rejected($piece, $message !== '' ? Toast::error($message) : null)->send();
+    }
+
     public function render(string $subpath): AccountPage
     {
         $userId = get_current_user_id();
@@ -84,20 +163,27 @@ final class AccountEditSection extends AbstractAccountSection
                 'email' => $this->entered('account_email', (string) $current->user_email),
             ],
             'address' => $this->enteredAddress($this->resolveAddress($userId)),
-            'errors' => AccountDetailsError::byField(),
-            'formAction' => '',
-            'password' => AccountPasswordContext::build($userId),
-            'nonceField' => (string) wp_nonce_field(self::ACTION_SAVE, 'save-account-details-nonce', true, false),
+            'errors' => AccountDetailsError::take(),
+            'password' => ['initial' => GeneratedPassword::isPending($userId)],
+            'saveFields' => AccountFormGuard::fields(self::ACTION_SAVE, self::NONCE),
+            'linkFields' => AccountFormGuard::fields(PasswordLink::ACTION),
+            'passwordPart' => self::PASSWORD_PART,
+            'owner' => AccountFormGuard::owner(),
             'beforeEditAccountForm' => AccountHook::BeforeEditAccount->render(),
             'afterEditAccountForm' => AccountHook::AfterEditAccount->render(),
         ]);
+    }
+
+    private function isPasswordForm(): bool
+    {
+        return !empty($_POST[self::PASSWORD_PART]);
     }
 
     private function entered(string $field, string $stored): string
     {
         $value = $_POST[$field] ?? null;
 
-        return ($_POST['action'] ?? '') === self::ACTION_SAVE && is_string($value)
+        return ($_POST['action'] ?? '') === self::ACTION_SAVE && !$this->isPasswordForm() && is_string($value)
             ? sanitize_text_field(wp_unslash($value))
             : $stored;
     }

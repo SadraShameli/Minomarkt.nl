@@ -22,11 +22,10 @@
     </address>
 
     <div class="mino-account-address__actions" data-mino-address-actions{% if isDeleting %} hidden{% endif %}>
-        <a class="mino-action mino-action--compact" href="{{ (sectionUrl ~ '?edit=' ~ address.id|url_encode)|esc_url }}" aria-label="{{ __('Bewerk adres: %s', 'minomarkt')|format(addressName)|e('html_attr') }}">{{ __('Bewerken', 'minomarkt') }}</a>
+        <a class="mino-action mino-action--compact" href="{{ (sectionUrl ~ '?edit=' ~ address.id|url_encode)|esc_url }}" aria-label="{{ __('Bewerk adres: %s', 'minomarkt')|format(addressName)|e('html_attr') }}" data-mino-form-open>{{ __('Bewerken', 'minomarkt') }}</a>
         {% if not address.is_default %}
-            <form method="post" action="{{ formAction }}">
-                <input type="hidden" name="action" value="{{ defaultAction }}">
-                {{ fn('wp_nonce_field', defaultAction, '_wpnonce', true, false)|raw }}
+            <form method="post" action="{{ sectionUrl|esc_url }}">
+                {{ defaultFields|raw }}
                 <input type="hidden" name="address_id" value="{{ address.id|e('html_attr') }}">
                 <button class="mino-action mino-action--soft mino-action--compact" type="submit" aria-label="{{ __('Maak %s het standaardadres', 'minomarkt')|format(addressName)|e('html_attr') }}">{{ __('Maak standaard', 'minomarkt') }}</button>
             </form>
@@ -36,9 +35,8 @@
     <div class="mino-account-address__actions" role="group" aria-labelledby="mino-address-question-{{ address.id|e('html_attr') }}" data-mino-address-question{% if not isDeleting %} hidden{% endif %}>
         <strong class="mino-account-address__question" id="mino-address-question-{{ address.id|e('html_attr') }}">{{ __('Adres verwijderen?', 'minomarkt') }}</strong>
         <a class="mino-action mino-action--soft mino-action--compact" href="{{ sectionUrl|esc_url }}" data-mino-address-keep{% if isDeleting %} autofocus{% endif %}>{{ __('Annuleren', 'minomarkt') }}</a>
-        <form method="post" action="{{ formAction }}">
-            <input type="hidden" name="action" value="{{ deleteAction }}">
-            {{ fn('wp_nonce_field', deleteAction, '_wpnonce', true, false)|raw }}
+        <form method="post" action="{{ sectionUrl|esc_url }}">
+            {{ deleteFields|raw }}
             <input type="hidden" name="address_id" value="{{ address.id|e('html_attr') }}">
             <button class="mino-action mino-action--compact" type="submit">{{ __('Verwijderen', 'minomarkt') }}</button>
         </form>

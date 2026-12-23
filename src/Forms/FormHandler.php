@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Forms;
 
 use App\Core\Bootable;
+use App\Core\Feedback\FormReply;
+use App\Core\Feedback\ToastQueue;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Helpers\Toast;
 use App\ThirdParty\Newsletter\NewsletterSignup;
+use App\ThirdParty\Newsletter\SignupStatus;
 use Timber\Timber;
 
 final class FormHandler implements Bootable
@@ -16,6 +20,7 @@ final class FormHandler implements Bootable
     private const string LOG_FORMAT = '[Mino Forms] form=%d error=%s';
 
     public function __construct(
+        private readonly ToastQueue $toasts,
         private readonly FormEntryStore $store = new FormEntryStore(),
         private readonly FormSubmissionNotifier $notifier = new FormSubmissionNotifier(),
         private readonly NewsletterSignup $signup = new NewsletterSignup(),
@@ -37,21 +42,24 @@ final class FormHandler implements Bootable
         nocache_headers();
         $outcome = $this->outcome($request);
         SubmittedForm::remember($request, $outcome);
+        $form = new SiteForm($request->kind);
+        $toast = $outcome->message !== '' ? Toast::error($outcome->message) : null;
 
-        if ($request->wantsJson) {
-            wp_send_json([
-                'status' => $outcome->status->value,
-                'html' => Timber::compile('components/site-form.twig', ['form' => new SiteForm($request->kind)]),
-            ]);
+        if (FormReply::isAwaited()) {
+            $html = (string) Timber::compile('components/site-form.twig', ['form' => $form]);
+            ($outcome->confirmation !== null ? FormReply::sent($html) : FormReply::rejected($html, $toast))->send();
+        }
+        if ($outcome->confirmation !== null) {
+            wp_safe_redirect(add_query_arg(SubmittedForm::PARAMETER, SubmittedForm::keyOf($request->kind, $outcome->confirmation)) . '#' . $form->elementId(), 303);
+            exit;
+        }
+        if ($toast !== null) {
+            $this->toasts->add($toast);
         }
     }
 
     private function outcome(FormRequest $request): FormOutcome
     {
-        if (!$request->isProven && !$request->isTrapped) {
-            return FormOutcome::rejected(__('Versturen kan alleen met JavaScript aan. Zet het aan of bel ons.', 'minomarkt'));
-        }
-
         $fields = $request->kind->definition()->fields();
         $errors = [];
         $answers = [];
@@ -76,7 +84,7 @@ final class FormHandler implements Bootable
                 sourceUrl: self::sourceUrl(),
                 submittedAt: current_datetime(),
                 updatedAt: current_datetime(),
-                status: $request->isTrapped ? FormEntryStatus::Spam : FormEntryStatus::Active,
+                status: $request->status,
             ));
         } catch (FormEntryStorageUnavailable $error) {
             error_log(sprintf(self::LOG_FORMAT, $request->kind->value, $error->getMessage()));
@@ -90,7 +98,9 @@ final class FormHandler implements Bootable
     private function completed(FormSubmission $submission): FormOutcome
     {
         if ($submission->status !== FormEntryStatus::Active) {
-            return FormOutcome::sent($submission->kind->definition()->confirmation());
+            return $submission->kind === FormKind::Newsletter
+                ? SignupStatus::Pending->outcome()
+                : FormOutcome::sent($submission->kind->definition()->confirmation());
         }
 
         $this->notifier->notify($submission);

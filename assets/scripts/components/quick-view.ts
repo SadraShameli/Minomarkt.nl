@@ -13,6 +13,7 @@ import {
     applyCartResponse,
     emitCartErrorToast,
     emit,
+    isBusy,
     readAnalyticsItem,
     on,
     withLoading,
@@ -208,7 +209,7 @@ export class QuickView {
         const submitBtn =
             form.querySelector<HTMLButtonElement>(SUBMIT_SELECTOR);
         const productId = Number.parseInt(submitBtn?.value ?? '0', 10);
-        if (productId <= 0) return;
+        if (productId <= 0 || isBusy(submitBtn ?? form)) return;
 
         const invalidGroup = firstInvalidGroup(form);
         if (invalidGroup) {
@@ -272,7 +273,14 @@ export class QuickView {
                 : null;
         const form = trashBtn?.closest<HTMLFormElement>(FORM_SELECTOR) ?? null;
         const itemKey = this.getCartItemKey(form);
-        if (!form || !trashBtn || trashBtn.hidden || itemKey === '') return;
+        if (
+            !form ||
+            !trashBtn ||
+            trashBtn.hidden ||
+            itemKey === '' ||
+            isBusy(trashBtn)
+        )
+            return;
 
         event.preventDefault();
         const submitBtn =

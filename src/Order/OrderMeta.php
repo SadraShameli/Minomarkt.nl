@@ -42,6 +42,8 @@ enum OrderMeta: string
 
     case ITEM_OPTIONS = '_mino_options';
 
+    case ITEM_PACKAGE = '_mino_package';
+
     case PRINT_PENDING = '_mino_print_pending';
 
     case PRINT_SUBMITTED_AT = '_mino_printed_at';

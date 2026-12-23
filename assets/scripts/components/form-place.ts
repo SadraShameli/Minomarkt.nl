@@ -1,0 +1,323 @@
+import {
+    emit,
+    Ga4Event,
+    LOADING_CLASS,
+    MOTION_QUERY,
+    pushEvent,
+    withLoading,
+} from '~/scripts/utils';
+
+import { bindForm } from './form-check';
+import { keepDraft, restoreDraft } from './form-draft';
+import { type FormReply, FormReplyStatus, sendForm } from './form-reply';
+
+enum PlaceSelector {
+    Place = '[data-mino-form-place]',
+    Named = '[data-mino-form-name]',
+    Checked = 'form[data-mino-form-check], [data-mino-site-form] form',
+    Proof = '[data-mino-form-proof]',
+    Confirmation = '[data-mino-form-confirmation]',
+    Invalid = '[aria-invalid="true"]',
+    Focus = '[data-mino-form-focus]',
+    Submit = 'button[type="submit"]',
+    Open = 'a[data-mino-form-open]',
+    Entering = '[data-mino-enter]',
+}
+
+const GLIDE: KeyframeAnimationOptions = {
+    duration: 450,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+};
+
+function moves(): boolean {
+    return window.matchMedia(MOTION_QUERY).matches;
+}
+
+function leave(url: string): Promise<void> {
+    window.location.assign(url);
+
+    return new Promise((resolve) => {
+        window.addEventListener('pageshow', () => resolve(), { once: true });
+    });
+}
+
+class FormPlace {
+    private readonly name: string;
+
+    private readonly earlier = new Map<string, string>();
+
+    private address = window.location.href;
+
+    public constructor(private readonly place: HTMLElement) {
+        this.name = place.dataset['minoFormPlace'] ?? '';
+        this.prepare();
+        restoreDraft(place);
+        place.addEventListener('submit', (event) => this.onSubmit(event));
+        place.addEventListener('click', (event) => this.onClick(event));
+        if (place.querySelector(PlaceSelector.Open)) {
+            window.addEventListener('popstate', () => {
+                void this.return();
+            });
+        }
+    }
+
+    private prepare(): void {
+        for (const proof of this.place.querySelectorAll<HTMLInputElement>(
+            PlaceSelector.Proof,
+        )) {
+            proof.value = proof.dataset['minoFormProof'] ?? '';
+        }
+        for (const form of this.place.querySelectorAll<HTMLFormElement>(
+            'form',
+        )) {
+            if (form.matches(PlaceSelector.Checked)) {
+                bindForm(form);
+            }
+            if (form.querySelector('[data-mino-date]')) {
+                void import('./calendar').then(({ bindCalendars }) =>
+                    bindCalendars(form),
+                );
+            }
+        }
+    }
+
+    private onSubmit(event: SubmitEvent): void {
+        const { submitter, target } = event;
+        const isLeaving =
+            this.place.dataset['minoFormLeaves'] !== undefined &&
+            submitter?.dataset['minoFormStay'] === undefined;
+        if (
+            event.defaultPrevented ||
+            isLeaving ||
+            !(target instanceof HTMLFormElement)
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        const button =
+            submitter ??
+            target.querySelector<HTMLElement>(PlaceSelector.Submit);
+        if (button?.getAttribute('aria-busy') !== 'true') {
+            void this.submit(target, button);
+        }
+    }
+
+    private onClick(event: MouseEvent): void {
+        const link =
+            event.target instanceof Element
+                ? event.target.closest<HTMLAnchorElement>(PlaceSelector.Open)
+                : null;
+        if (
+            !link ||
+            event.defaultPrevented ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        void this.follow(link);
+    }
+
+    private async follow(link: HTMLAnchorElement): Promise<void> {
+        try {
+            await withLoading(link, () => this.open(link.href));
+            window.history.pushState(null, '', link.href);
+        } catch {
+            this.explainFailure();
+        }
+    }
+
+    private async return(): Promise<void> {
+        const url = window.location.href;
+        const html = this.earlier.get(url);
+        if (url === this.address) {
+            return;
+        }
+        if (html === undefined) {
+            await this.open(url);
+
+            return;
+        }
+
+        this.address = url;
+        this.replace(html);
+        this.focus(this.place.querySelector<HTMLElement>(PlaceSelector.Focus));
+    }
+
+    private async submit(
+        form: HTMLFormElement,
+        button: HTMLElement | null,
+    ): Promise<void> {
+        const position = this.submits().indexOf(button);
+        try {
+            const reply = await withLoading(button ?? form, async () => {
+                const answer = await sendForm(form, button);
+                if (answer.status === FormReplyStatus.Elsewhere) {
+                    keepDraft(this.place, form);
+                    await leave(answer.url);
+
+                    return null;
+                }
+                if (answer.html === '' && answer.url !== '') {
+                    await this.open(answer.url);
+                }
+
+                return answer;
+            });
+            if (reply) {
+                this.report(reply.status);
+                this.settle(reply, position);
+            }
+        } catch {
+            this.report(FormReplyStatus.Rejected);
+            this.explainFailure();
+        }
+    }
+
+    private explainFailure(): void {
+        emit('mino:toast', {
+            message:
+                this.place.dataset['minoFormFailed'] ??
+                window.MinoData.i18n.error,
+            type: 'error',
+        });
+    }
+
+    private settle(
+        { html, status, toast, url }: FormReply,
+        position: number,
+    ): void {
+        this.earlier.clear();
+        if (url !== '') {
+            window.history.replaceState(null, '', url);
+            this.address = window.location.href;
+        }
+        if (html !== '') {
+            const from = this.place.offsetHeight;
+            this.replace(html);
+            const same = this.submits()[position];
+            const target = this.place.querySelector<HTMLElement>(
+                PlaceSelector.Focus,
+            );
+            this.focus(
+                status === FormReplyStatus.Sent
+                    ? (target ?? same)
+                    : (same ?? target),
+            );
+            this.celebrate(from);
+        }
+        if (toast) {
+            emit('mino:toast', toast);
+        }
+    }
+
+    private submits(): (HTMLElement | null)[] {
+        return Array.from(
+            this.place.querySelectorAll<HTMLElement>(PlaceSelector.Submit),
+        );
+    }
+
+    private async open(url: string): Promise<void> {
+        const response = await fetch(url);
+        const page = await response.text();
+        this.earlier.set(this.address, this.place.outerHTML);
+        if (!response.ok || response.redirected || !this.replace(page)) {
+            await leave(url);
+        }
+        this.address = url;
+        this.focus(this.place.querySelector<HTMLElement>(PlaceSelector.Focus));
+    }
+
+    private replace(html: string): boolean {
+        const next = new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelector<HTMLElement>(
+                `[data-mino-form-place="${this.name}"]`,
+            );
+        if (!next) {
+            return false;
+        }
+
+        for (const part of next.querySelectorAll(PlaceSelector.Entering)) {
+            part.removeAttribute('data-mino-enter');
+        }
+        for (const part of next.querySelectorAll('[aria-busy]')) {
+            part.removeAttribute('aria-busy');
+            part.classList.remove(LOADING_CLASS);
+        }
+        this.place.replaceChildren(...next.childNodes);
+        this.prepare();
+        emit('mino:form:placed', { place: this.place });
+
+        return true;
+    }
+
+    private confirmation(): HTMLElement | null {
+        return this.place.querySelector<HTMLElement>(
+            PlaceSelector.Confirmation,
+        );
+    }
+
+    private focus(otherwise: HTMLElement | null | undefined): void {
+        const target =
+            this.confirmation() ??
+            this.place.querySelector<HTMLElement>(PlaceSelector.Invalid) ??
+            otherwise;
+        target?.focus({ preventScroll: true });
+        const shown = this.confirmation() ? this.place : target;
+        shown?.scrollIntoView({
+            behavior: moves() ? 'smooth' : 'instant',
+            block: 'nearest',
+        });
+    }
+
+    private celebrate(from: number): void {
+        const confirmation = this.confirmation();
+        if (!confirmation || !moves()) {
+            return;
+        }
+
+        this.glide(from);
+        void import('~/scripts/motion').then(({ playDrawings }) =>
+            playDrawings(confirmation),
+        );
+    }
+
+    private glide(from: number): void {
+        this.place.animate(
+            [
+                { height: `${String(from)}px`, overflow: 'clip' },
+                {
+                    height: `${String(this.place.offsetHeight)}px`,
+                    overflow: 'clip',
+                },
+            ],
+            GLIDE,
+        );
+    }
+
+    private report(status: FormReplyStatus): void {
+        const id = this.place.dataset['minoSiteForm'];
+        if (id === undefined) {
+            return;
+        }
+
+        const name = this.place.closest<HTMLElement>(PlaceSelector.Named)
+            ?.dataset['minoFormName'];
+        pushEvent(
+            status === FormReplyStatus.Sent
+                ? Ga4Event.GenerateLead
+                : Ga4Event.FormError,
+            { form_id: id, form_name: name ?? `form_${id}` },
+        );
+    }
+}
+
+document
+    .querySelectorAll<HTMLElement>(PlaceSelector.Place)
+    .forEach((place) => new FormPlace(place));

@@ -1,7 +1,6 @@
 <div class="mino-panels mino-thanks" data-mino-page="thanks">
     {% if not thanks %}
         <section class="mino-panel mino-panel--sand mino-thanks__opening">
-            {{ noticesHtml|raw }}
             <div class="mino-thanks__introduction">
                 <h1 class="mino-thanks__title" data-mino-enter="title">{{ __('We kunnen deze bestelling hier niet tonen', 'minomarkt') }}</h1>
                 <p class="mino-thanks__message" data-mino-enter="rise">{{ __('Gebruik de originele bevestigingslink van je bestelling. Heb je die niet meer? Neem contact met ons op en houd je bestelnummer bij de hand.', 'minomarkt') }}</p>
@@ -14,7 +13,6 @@
     {% else %}
         {% set receipt = thanks.receipt %}
         <section {{ cs('mino-panel', 'mino-panel--' ~ thanks.tone.value, 'mino-thanks__opening') }}>
-            {{ noticesHtml|raw }}
             <div class="mino-thanks__introduction">
                 <h1 class="mino-thanks__title" data-mino-enter="title">{{ thanks.title }}</h1>
                 {% if thanks.message %}

@@ -1,12 +1,4 @@
 .mino-search-section {
-    > * {
-        transition: opacity 0.2s;
-    }
-
-    .mino-search[aria-busy='true'] & > :not(.mino-search-section__filters) {
-        opacity: 0.55;
-    }
-
     &__filters {
         margin-bottom: 24px;
 
@@ -25,7 +17,7 @@
     &__title {
         @include panel-title;
 
-        margin-bottom: 20px;
+        margin-bottom: 24px;
 
         @include screen-desktop {
             margin-bottom: 32px;

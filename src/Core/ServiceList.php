@@ -16,6 +16,7 @@ use App\Core\Composition\PrintingComposition;
 use App\Catalogue\CatalogueAddresses;
 use App\Core\Cache\CacheInvalidator;
 use App\Core\Cache\CatalogCacheWarmer;
+use App\Core\Feedback\SessionNotices;
 use App\Core\Http\NonceAjax;
 use App\Customer\Privacy\CustomerPrivacy;
 use App\ThirdParty\ACF\ACF;
@@ -32,6 +33,7 @@ use App\ThirdParty\Account\GuestOrderClaim;
 use App\ThirdParty\Account\LoginThrottle;
 use App\ThirdParty\Account\LostPasswordGuard;
 use App\ThirdParty\Account\MagicLink;
+use App\ThirdParty\Account\PasswordLink;
 use App\ThirdParty\Account\Reorder;
 use App\ThirdParty\Bundle\BundleCart;
 use App\ThirdParty\Checkout\CancellationRefund;
@@ -79,6 +81,7 @@ use App\ThirdParty\Woo\CartAjax;
 use App\ThirdParty\Woo\CartFragments;
 use App\ThirdParty\Woo\CouponAjax;
 use App\ThirdParty\Woo\DepositFee;
+use App\ThirdParty\Woo\DirectOrder;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductStructuredData;
@@ -125,6 +128,7 @@ final class ServiceList
             CustomerAccounts::class,
             SocialLogin::class,
             SocialLoginNotices::class,
+            SessionNotices::class,
             Facet::class,
             Breadcrumbs::class,
             Core::class,
@@ -135,6 +139,7 @@ final class ServiceList
             CatalogCacheWarmer::class,
             Enqueues::class,
             MenuBoardPreloads::class,
+            PrivateTitle::class,
             ExtendTwig::class,
             Gutenberg::class,
             ImageQuality::class,
@@ -162,6 +167,7 @@ final class ServiceList
             CartAjax::class,
             CartFragments::class,
             CouponAjax::class,
+            DirectOrder::class,
             BundleCart::class,
             DepositFee::class,
             WelcomeOfferService::class,
@@ -195,6 +201,7 @@ final class ServiceList
             AccountForms::class,
             LoginThrottle::class,
             LostPasswordGuard::class,
+            PasswordLink::class,
             Reorder::class,
             GuestOrderClaim::class,
             OrderLedgerReconciler::class,

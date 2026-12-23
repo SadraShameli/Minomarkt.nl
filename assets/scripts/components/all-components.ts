@@ -1,7 +1,8 @@
 import './web-vitals';
 import './checkout-events-bridge';
-import './confirm-submit';
-import './consent-banner';
+import './focus-ring';
+import './form-sender';
+import './consent-notice';
 import './coupon-form';
 import './header-search';
 import './back-to-top';
@@ -25,8 +26,8 @@ import './toast';
 if (document.querySelector('[data-mino-form-check]')) {
     void import('./form-check');
 }
-if (document.querySelector('[data-mino-site-form]')) {
-    void import('./site-form');
+if (document.querySelector('[data-mino-form-place]')) {
+    void import('./form-place');
 }
 if (document.querySelector('[data-mino-opening-status]')) {
     void import('./opening-status');

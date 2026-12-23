@@ -6,10 +6,6 @@
     {% endif %}
 </header>
 
-{% if checkout.noticesHtml %}
-    <div class="mino-checkout__notices" data-mino-checkout-notices>{{ checkout.noticesHtml|raw }}</div>
-{% endif %}
-
 <form name="checkout" method="post" class="checkout woocommerce-checkout" action="{{ checkout.checkoutUrl|esc_url }}" enctype="multipart/form-data" aria-label="{{ __('Afrekenen', 'minomarkt')|e('html_attr') }}" data-mino-checkout data-mino-phone-message="{{ __('Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.', 'minomarkt')|e('html_attr') }}">
     <div class="mino-checkout__layout">
         <section class="mino-checkout-card mino-checkout__details" id="mino-checkout-details">
@@ -30,7 +26,6 @@
         <section class="mino-checkout-card mino-checkout__payment" id="mino-checkout-payment">
             <h2 class="mino-checkout-card__title">{{ __('Betaling', 'minomarkt') }}</h2>
             {{ checkout.paymentHtml|raw }}
-            <div class="mino-checkout__refusal" tabindex="-1" data-mino-checkout-refusal></div>
         </section>
     </div>
 </form>

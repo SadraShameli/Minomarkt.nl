@@ -3,7 +3,11 @@ const KEY_ATTRIBUTES = [
     'data-mino-cart-row',
     'id',
 ] as const;
-const KEPT_ATTRIBUTES = new Set(['data-mino-entered', 'style']);
+const KEPT_ATTRIBUTES = new Set([
+    'data-mino-entered',
+    'data-mino-skeleton',
+    'style',
+]);
 const KEPT_ELEMENTS = '[data-mino-wishlist-toggle]';
 
 function keyOf(node: Node): string | null {

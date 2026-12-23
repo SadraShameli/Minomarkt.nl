@@ -2,7 +2,7 @@
     {% if reviews.title %}
         <h2 class="mino-review-slider__title" data-mino-enter="title">{{ reviews.title|e }}</h2>
     {% endif %}
-    <ul class="mino-review-slider__list" aria-live="polite" data-mino-enter="rise">
+    <ul class="mino-review-slider__list" aria-live="polite" data-mino-enter="{{ layout|default('card') == 'half' ? 'unroll' : 'rise' }}">
         {% for review in reviews.items %}
             <li {{ cs('mino-review-slider__item', loop.first ? 'is-active') }} data-mino-review>
                 <blockquote class="mino-review-slider__quote">{{ review.quote|e }}</blockquote>

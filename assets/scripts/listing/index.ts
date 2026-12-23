@@ -1,4 +1,4 @@
-import { MOTION_QUERY } from '~/scripts/utils';
+import { emit, MOTION_QUERY, Skeleton } from '~/scripts/utils';
 
 import { ListChoices } from './list-choices';
 import { currentPage, markPage } from './pager-marker';
@@ -52,6 +52,8 @@ export class List {
 
     private request: AbortController | null = null;
 
+    private skeleton: Skeleton | null = null;
+
     private typing = 0;
 
     private address = window.location.search;
@@ -68,6 +70,8 @@ export class List {
         this.input?.addEventListener('input', () => {
             this.showClearSearch();
             window.clearTimeout(this.typing);
+            this.request?.abort();
+            this.cover([this.results]);
             this.typing = window.setTimeout(() => {
                 void this.search();
             }, TYPING_PAUSE);
@@ -192,7 +196,7 @@ export class List {
         this.request?.abort();
         const request = new AbortController();
         this.request = request;
-        this.results.setAttribute('aria-busy', 'true');
+        this.cover(isStill ? [] : [this.results]);
         try {
             const response = await fetch(url, { signal: request.signal });
             const next = response.ok
@@ -205,6 +209,10 @@ export class List {
 
                 return false;
             }
+            await this.skeleton?.shown;
+            if (request.signal.aborted) {
+                return false;
+            }
             if (isStill) {
                 next.querySelectorAll<HTMLElement>(
                     ListSelector.Entrance,
@@ -215,13 +223,17 @@ export class List {
             this.show(next);
         } catch (error) {
             if (!isAborted(error)) {
-                window.location.assign(url);
+                await this.uncover();
+                emit('mino:toast', {
+                    type: 'error',
+                    message: window.MinoData.i18n.error,
+                });
             }
 
             return false;
         }
 
-        this.results.removeAttribute('aria-busy');
+        void this.uncover();
         if (entry === HistoryEntry.Push) {
             window.history.pushState(null, '', url);
         } else if (entry === HistoryEntry.Replace) {
@@ -233,6 +245,19 @@ export class List {
         );
 
         return true;
+    }
+
+    private cover(contents: readonly HTMLElement[]): void {
+        this.skeleton ??= Skeleton.start({
+            contents,
+            marks: () => this.root.querySelectorAll(ListSelector.Count),
+        });
+    }
+
+    private async uncover(): Promise<void> {
+        const { skeleton } = this;
+        this.skeleton = null;
+        await skeleton?.end();
     }
 
     private show(next: HTMLElement): void {

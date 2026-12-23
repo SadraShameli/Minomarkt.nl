@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Feedback\SessionNotices;
 use App\Core\Http\CartAddTiming;
 use App\Core\Http\PostRequest;
 use App\Core\WooContext;
@@ -31,7 +32,8 @@ final class CartResponse
      *     items: array<int, array<string, mixed>>,
      *     cartPageHtml: string,
      *     addedItemKey: string|null,
-     *     toast: array{type: string, message: string, link?: string}|null
+     *     toast: array<string, mixed>|null,
+     *     messages: list<array<string, mixed>>
      * }
      */
     public static function payload(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null): array
@@ -47,6 +49,7 @@ final class CartResponse
             'cartPageHtml' => $summary ? '' : self::renderCartPage(),
             'addedItemKey' => $addedItemKey,
             'toast' => $toast?->toArray(),
+            'messages' => array_map(static fn (Toast $message): array => $message->toArray(), SessionNotices::take()),
         ];
     }
 

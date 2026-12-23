@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account\View;
 
+use App\Helpers\WcNoticeError;
 use App\Helpers\WcNotices;
 
 enum AccountDetailsError: string
@@ -29,17 +30,9 @@ enum AccountDetailsError: string
     /**
      * @return array<string, string>
      */
-    public static function byField(): array
+    public static function take(): array
     {
-        $errors = [];
-        foreach (WcNotices::errors() as $error) {
-            $field = $error->field !== '' ? $error->field : self::fromMessage($error->message)?->field();
-            if ($field !== null) {
-                $errors[$field] ??= $error->message;
-            }
-        }
-
-        return $errors;
+        return WcNotices::takeFieldErrors(static fn (WcNoticeError $error): string => $error->field !== '' ? $error->field : self::fromMessage($error->message)?->field() ?? '');
     }
 
     private static function fromMessage(string $message): ?self

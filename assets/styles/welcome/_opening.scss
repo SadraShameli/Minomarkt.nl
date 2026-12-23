@@ -50,7 +50,7 @@
         z-index: 1;
 
         @include screen-short {
-            margin-top: 12px;
+            margin-top: 16px;
         }
 
         @include screen-low {
@@ -71,7 +71,7 @@
     .mino-opening__text {
         font-size: 17px;
         line-height: 1.4;
-        margin-top: 12px;
+        margin-top: 16px;
         order: 3;
 
         @include screen-desktop {

@@ -1,45 +1,43 @@
-{% extends 'woocommerce/myaccount/account-shell.twig' %}
+{% extends piece|default('') ? 'components/form-piece.twig' : 'woocommerce/myaccount/account-shell.twig' %}
 
 {% block panels %}
     <section class="mino-panel mino-panel--light">
-        {% if isAdding or editing %}
-            {{ include('components/account/address-form.twig', {
-                editing: editing,
-                formAction: formAction,
-                saveAction: saveAction,
-                sectionUrl: sectionUrl,
-            }, false) }}
-        {% elseif addresses %}
-            <div class="mino-account-addresses">
-                <header class="mino-account-addresses__header">
-                    <div>
-                        <h2 class="mino-account-part__title" data-mino-enter="title">{{ __('Mijn adressen', 'minomarkt') }}</h2>
-                        <p class="mino-account-part__text" data-mino-enter="rise">{{ __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt') }}</p>
+        {% block addresses %}
+            <div data-mino-form-place="addresses" data-mino-form-owner="{{ owner }}">
+                {% if form %}
+                    {{ include('components/account/address-form.twig', {form: form, saveFields: saveFields, sectionUrl: sectionUrl}, false) }}
+                {% elseif addresses %}
+                    <div class="mino-account-addresses">
+                        <header class="mino-account-addresses__header">
+                            <div>
+                                <h2 class="mino-account-part__title" data-mino-enter="title" tabindex="-1" data-mino-form-focus>{{ __('Mijn adressen', 'minomarkt') }}</h2>
+                                <p class="mino-account-part__text" data-mino-enter="rise">{{ __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt') }}</p>
+                            </div>
+                            <a class="mino-action" data-mino-enter="rise" href="{{ (sectionUrl ~ '?add=1')|esc_url }}" data-mino-form-open>{{ __('Nieuw adres', 'minomarkt') }}</a>
+                        </header>
+                        <ul class="mino-account-addresses__list">
+                            {% for address in addresses %}
+                                {{ include('components/account/address-card.twig', {
+                                    address: address,
+                                    isDeleting: address.id == deletingId,
+                                    deleteFields: deleteFields,
+                                    defaultFields: defaultFields,
+                                    sectionUrl: sectionUrl,
+                                }, false) }}
+                            {% endfor %}
+                        </ul>
                     </div>
-                    <a class="mino-action" data-mino-enter="rise" href="{{ (sectionUrl ~ '?add=1')|esc_url }}">{{ __('Nieuw adres', 'minomarkt') }}</a>
-                </header>
-                <ul class="mino-account-addresses__list">
-                    {% for address in addresses %}
-                        {{ include('components/account/address-card.twig', {
-                            address: address,
-                            isDeleting: address.id == deletingId,
-                            formAction: formAction,
-                            deleteAction: deleteAction,
-                            defaultAction: defaultAction,
-                            sectionUrl: sectionUrl,
-                        }, false) }}
-                    {% endfor %}
-                </ul>
+                {% else %}
+                    {{ include('components/account/empty.twig', {
+                        title: __('Nog geen adressen', 'minomarkt'),
+                        text: __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt'),
+                        action: {title: __('Nieuw adres', 'minomarkt'), url: sectionUrl ~ '?add=1', opensForm: true},
+                        drawing: 'envelope',
+                    }, false) }}
+                {% endif %}
             </div>
-        {% else %}
-            {{ include('components/account/empty.twig', {
-                title: __('Nog geen adressen', 'minomarkt'),
-                text: __('Bewaar meerdere adressen om sneller af te rekenen.', 'minomarkt'),
-                action: {title: __('Nieuw adres', 'minomarkt'), url: sectionUrl ~ '?add=1'},
-                drawing: 'envelope',
-            }, false) }}
-        {% endif %}
-        {% if not isAdding and not editing %}
+        {% endblock %}
+        {% if not form %}
             {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, false) }}
         {% endif %}
     </section>

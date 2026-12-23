@@ -45,7 +45,11 @@
 
     &__track {
         gap: 12px;
-        margin-top: 18px;
+        margin-top: 24px;
+
+        @include screen-short {
+            margin-top: 18px;
+        }
 
         @include screen-desktop {
             gap: 20px;
@@ -63,36 +67,32 @@
     }
 
     &__overview {
-        margin-top: 8px;
-
-        @include screen-desktop {
-            margin-top: 14px;
-        }
+        margin-top: 16px;
     }
 
     .mino-package-card {
-        --card-photo: clamp(84px, var(--screen-height) - 692px, 240px);
+        --card-photo: clamp(84px, var(--screen-height) - 706px, 240px);
         --card-title: 30px;
         --price-size: 38px;
 
         @include screen-short {
             --card-dish: 44px;
             --card-padding: 18px;
-            --card-photo: clamp(72px, var(--screen-height) - 590px, 240px);
+            --card-photo: clamp(64px, var(--screen-height) - 598px, 240px);
             --card-title: 24px;
             --price-size: 32px;
         }
 
         @include screen-desktop {
             --card-padding: 28px;
-            --card-photo: clamp(100px, var(--screen-height) - 684px, 300px);
+            --card-photo: clamp(100px, var(--screen-height) - 686px, 300px);
             --card-title: 36px;
         }
 
         @include screen-low {
             --card-dish: 48px;
             --card-padding: 24px;
-            --card-photo: clamp(90px, var(--screen-height) - 600px, 200px);
+            --card-photo: clamp(90px, var(--screen-height) - 602px, 200px);
             --card-title: 28px;
             --price-size: 34px;
         }

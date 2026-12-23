@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
+use App\Core\Feedback\FormReply;
+use App\Helpers\Toast;
 use App\Order\Order;
 use App\Order\OrderHook;
 use App\ThirdParty\Loyalty\PendingPoints;
@@ -15,7 +17,7 @@ final class GuestOrderClaim implements Bootable
 
     public function boot(): void
     {
-        add_action('admin_post_' . self::ACTION, [$this, 'handle']);
+        add_action('template_redirect', [$this, 'handle'], 5);
     }
 
     /**
@@ -50,14 +52,11 @@ final class GuestOrderClaim implements Bootable
 
     public function handle(): void
     {
-        check_admin_referer(self::ACTION);
-
-        $userId = get_current_user_id();
-        if ($userId === 0) {
-            wp_safe_redirect((string) wc_get_page_permalink('myaccount'));
-            exit;
+        if (!AccountFormGuard::isPosted(self::ACTION) || !AccountFormGuard::admits(self::ACTION, MagicLinkReturn::Dashboard)) {
+            return;
         }
 
+        $userId = get_current_user_id();
         $claimed = 0;
         $earned = 0;
         $pending = 0;
@@ -71,11 +70,15 @@ final class GuestOrderClaim implements Bootable
             $pending += PendingPoints::forOrder($order);
         }
 
-        if ($claimed > 0) {
-            AccountFlashNotice::success($userId, self::claimMessage($claimed, $earned, $pending));
+        $url = trailingslashit((string) wc_get_page_permalink('myaccount'));
+        $toast = $claimed > 0 ? Toast::success(self::claimMessage($claimed, $earned, $pending)) : null;
+        if (FormReply::isAwaited()) {
+            FormReply::sent('', $url, $toast)->send();
         }
-
-        wp_safe_redirect(trailingslashit((string) wc_get_page_permalink('myaccount')));
+        if ($toast !== null) {
+            AccountFlashNotice::keep($userId, $toast);
+        }
+        wp_safe_redirect($url, 303);
         exit;
     }
 

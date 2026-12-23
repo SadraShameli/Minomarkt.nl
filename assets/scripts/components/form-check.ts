@@ -110,7 +110,13 @@ function bindToggles(form: HTMLFormElement): HTMLElement[] {
     return toggles;
 }
 
+const bound = new WeakSet<HTMLFormElement>();
+
 export function bindForm(form: HTMLFormElement): void {
+    if (bound.has(form)) {
+        return;
+    }
+    bound.add(form);
     const fields = [...form.querySelectorAll<Field>(FIELD)];
     const toggles = bindToggles(form);
     let isPressing = false;

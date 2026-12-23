@@ -84,6 +84,7 @@
 
     &__name {
         @include line-clamp(2);
+        @include clamped-link-focus;
 
         font-size: 24px;
         font-weight: 800;

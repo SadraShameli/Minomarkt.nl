@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ToastType } from './toast';
+import { toastSchema } from './toast';
 
 const cartItemAttributeSchema = z.object({
     label: z.string(),
@@ -21,12 +21,6 @@ const cartItemSchema = z.object({
     attributes: z.array(cartItemAttributeSchema).optional(),
 });
 
-const cartToastSchema = z.object({
-    type: z.enum(ToastType),
-    message: z.string(),
-    link: z.string().optional(),
-});
-
 export const cartResponseSchema = z.object({
     ok: z.boolean(),
     cartCount: z.number().nonnegative(),
@@ -34,10 +28,10 @@ export const cartResponseSchema = z.object({
     cartPageHtml: z.string(),
     items: z.array(cartItemSchema),
     addedItemKey: z.string().nullable().optional(),
-    toast: cartToastSchema.nullable().optional(),
+    messages: z.array(toastSchema).optional(),
+    toast: toastSchema.nullable().optional(),
 });
 
 export type CartItemAttribute = z.infer<typeof cartItemAttributeSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;
-export type CartToast = z.infer<typeof cartToastSchema>;
 export type CartResponse = z.infer<typeof cartResponseSchema>;

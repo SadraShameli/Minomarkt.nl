@@ -2,7 +2,13 @@ import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { ListChoices } from '~/scripts/listing/list-choices';
 import { currentPage, markPage } from '~/scripts/listing/pager-marker';
 import { initMovingRows, pageSpan } from '~/scripts/moving-row';
-import { emit, Ga4Event, MOTION_QUERY, pushEvent } from '~/scripts/utils';
+import {
+    emit,
+    Ga4Event,
+    MOTION_QUERY,
+    pushEvent,
+    Skeleton,
+} from '~/scripts/utils';
 
 enum ResultsSelector {
     Page = '[data-mino-page="search"]',
@@ -19,6 +25,7 @@ enum ResultsSelector {
 }
 
 const GROUP_FACET = 'site_type';
+const GROUP_PARAMETER = '_site_type';
 const TITLE_GAP = 32;
 
 function isPlainClick(event: MouseEvent): boolean {
@@ -35,8 +42,14 @@ function isAborted(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'AbortError';
 }
 
+function groupIn(address: string): string {
+    return new URLSearchParams(address).get(GROUP_PARAMETER) ?? '';
+}
+
 export class SearchResults {
     private request: AbortController | null = null;
+
+    private skeleton: Skeleton | null = null;
 
     private address = window.location.search;
 
@@ -134,7 +147,15 @@ export class SearchResults {
         this.request?.abort();
         const request = new AbortController();
         this.request = request;
-        this.root.setAttribute('aria-busy', 'true');
+        const changesGroup =
+            groupIn(new URL(url).search) !== groupIn(this.address);
+        this.skeleton ??= Skeleton.start({
+            contents: this.changing(),
+            marks: () =>
+                changesGroup
+                    ? this.root.querySelectorAll(ResultsSelector.Status)
+                    : [],
+        });
         try {
             const response = await fetch(url, { signal: request.signal });
             const next = response.ok
@@ -147,16 +168,24 @@ export class SearchResults {
 
                 return false;
             }
+            await this.skeleton.shown;
+            if (request.signal.aborted) {
+                return false;
+            }
             this.show(next, previousPage);
         } catch (error) {
             if (!isAborted(error)) {
-                window.location.assign(url);
+                await this.uncover();
+                emit('mino:toast', {
+                    type: 'error',
+                    message: window.MinoData.i18n.error,
+                });
             }
 
             return false;
         }
 
-        this.root.removeAttribute('aria-busy');
+        void this.uncover();
         if (isNewEntry) {
             window.history.pushState(null, '', url);
         }
@@ -165,6 +194,18 @@ export class SearchResults {
         syncWishlist();
 
         return true;
+    }
+
+    private changing(): Element[] {
+        return this.sections()
+            .flatMap((section) => [...section.children])
+            .filter((part) => !part.matches(`nav, ${ResultsSelector.Filters}`));
+    }
+
+    private async uncover(): Promise<void> {
+        const { skeleton } = this;
+        this.skeleton = null;
+        await skeleton?.end();
     }
 
     private show(next: HTMLElement, previousPage: string): void {

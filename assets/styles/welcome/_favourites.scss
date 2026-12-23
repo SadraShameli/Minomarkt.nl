@@ -18,9 +18,9 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 12px;
+        gap: 12px;
         justify-content: space-between;
-        margin-top: 14px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 32px;
@@ -46,7 +46,9 @@
 
     &__list {
         gap: 16px;
+        margin-bottom: -6px;
         margin-top: 14px;
+        padding-bottom: 6px;
 
         @include screen-desktop {
             display: grid;

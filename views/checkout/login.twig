@@ -6,9 +6,12 @@
             id: 'mino-pay-username',
             name: 'username',
             label: __('E-mailadres', 'minomarkt'),
+            value: enteredUsername|default(''),
             autocomplete: 'username',
             inputMode: 'email',
             required: true,
+            invalid: rejection|default('') != '',
+            describedBy: rejection|default('') ? 'mino-pay-password-error',
             messages: {required: __('Vul een geldig e-mailadres in.', 'minomarkt')},
         }, with_context: false) }}
         {{ include('components/field.twig', {
@@ -18,6 +21,7 @@
             type: 'password',
             autocomplete: 'current-password',
             required: true,
+            error: rejection|default(''),
         }, with_context: false) }}
         {{ include('components/checkbox.twig', {name: 'rememberme', value: 'forever', label: __('Ingelogd blijven', 'minomarkt')}, with_context: false) }}
         <button class="mino-action" type="submit" name="login" value="{{ __('Inloggen', 'minomarkt')|e('html_attr') }}">{{ __('Inloggen', 'minomarkt') }}</button>

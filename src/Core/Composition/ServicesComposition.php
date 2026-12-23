@@ -15,6 +15,7 @@ use App\Customer\Privacy\LoyaltyPersonalData;
 use App\Customer\Privacy\NewsletterContactPersonalData;
 use App\Customer\Privacy\PreferencesPersonalData;
 use App\Customer\Privacy\WishlistPersonalData;
+use App\Forms\FormHandler;
 use App\ThirdParty\Account\FederatedCustomerRegistration;
 use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
@@ -24,6 +25,7 @@ use App\ThirdParty\Nextend\PersonalData;
 use App\ThirdParty\Nextend\SocialLoginNotices;
 use App\ThirdParty\Printing\Jobs\PrintDispatcher;
 use App\ThirdParty\Printing\PrintAdminPage;
+use App\ThirdParty\Woo\Reviews\ProductReviewForm;
 
 final readonly class ServicesComposition
 {
@@ -50,6 +52,8 @@ final readonly class ServicesComposition
             MenuBoardPreloads::class => new MenuBoardPreloads($this->vite),
             PrintDispatcher::class => $this->printing->dispatcher,
             PrintAdminPage::class => new PrintAdminPage($this->printing->dispatcher->receipts),
+            FormHandler::class => new FormHandler($this->toasts),
+            ProductReviewForm::class => new ProductReviewForm($this->toasts),
             SocialLoginNotices::class => new SocialLoginNotices($this->toasts),
             CustomerAccounts::class => new CustomerAccounts($this->registration),
             MagicLink::class => new MagicLink($this->registration),

@@ -51,6 +51,11 @@
         @include screen-desktop {
             padding: 14px 14px 0;
         }
+
+        &:focus-visible {
+            border-radius: 32px 32px 0 0;
+            outline-offset: -3px;
+        }
     }
 
     &__image {

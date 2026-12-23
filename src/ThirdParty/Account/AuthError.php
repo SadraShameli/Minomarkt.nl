@@ -6,6 +6,9 @@ namespace App\ThirdParty\Account;
 
 enum AuthError: string
 {
+    public const string PARAMETER = 'mino_auth_error';
+
     case Expired = 'expired';
     case Invalid = 'invalid';
+    case SignedOut = 'signed_out';
 }

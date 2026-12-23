@@ -18,7 +18,7 @@
     }
 
     & + &,
-    & + form {
+    & + .mino-account-parts {
         margin-top: 12px;
 
         @include screen-desktop {
@@ -53,9 +53,13 @@
     }
 
     &__link {
+        background: none;
+        border: 0;
+        color: inherit;
         display: inline-block;
         font-weight: 700;
         padding: 10px 0;
+        text-align: start;
         text-decoration: none;
     }
 
@@ -83,6 +87,14 @@
             justify-content: end;
             margin-top: 32px;
         }
+    }
+}
+
+.mino-account-parts + .mino-account-parts {
+    margin-top: 32px;
+
+    @include screen-desktop {
+        margin-top: 56px;
     }
 }
 

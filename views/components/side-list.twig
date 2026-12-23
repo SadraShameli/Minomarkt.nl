@@ -4,8 +4,10 @@
         <ul class="mino-side-list__rows" data-mino-side-list>
             {% for row in rows %}
                 <li>
-                    <a {{ cs('mino-side-list__link', row.photo ? 'mino-side-list__link--pictured') }} href="{{ row.url|esc_url }}"{% if row.isActive %} aria-current="true"{% endif %} data-mino-list-choice="{{ row.value|e('html_attr') }}">
-                        {% if row.photo %}
+                    <a {{ cs('mino-side-list__link', row.photo ? 'mino-side-list__link--pictured') }} href="{{ row.url|esc_url }}"{% if row.isActive %} aria-current="true"{% endif %} data-mino-list-choice="{{ row.value|e('html_attr') }}"{% if isDrawn|default(false) %} data-mino-drawing-area{% endif %}>
+                        {% if isDrawn|default(false) and row.drawing %}
+                            {{ include('components/dish-drawing.twig', {drawing: row.drawing}, with_context: false) }}
+                        {% elseif row.photo %}
                             <img class="mino-side-list__photo" src="{{ row.photo.src('thumbnail')|esc_url }}" width="34" height="34" alt="" decoding="async">
                         {% endif %}
                         <span class="mino-side-list__name">{{ row.name|e }}</span>

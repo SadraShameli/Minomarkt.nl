@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
+use App\Core\Feedback\FormReply;
 use App\Helpers\PanelTone;
+use App\Helpers\Toast;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\NavigationLabel;
 use App\ThirdParty\Account\View\SectionDrawing;
@@ -64,6 +66,27 @@ abstract class AbstractAccountSection implements AccountSectionInterface
 
     public function bootstrap(): void
     {
+    }
+
+    protected function settle(string $place, string $url, Toast $toast): never
+    {
+        if (FormReply::isAwaited()) {
+            FormReply::sent($this->render('')->piece($place), $url, $toast)->send();
+        }
+
+        AccountFlashNotice::keep(get_current_user_id(), $toast);
+        wp_safe_redirect($url, 303);
+        exit;
+    }
+
+    protected function refuse(string $place, ?Toast $toast = null): void
+    {
+        if (FormReply::isAwaited()) {
+            FormReply::rejected($this->render('')->piece($place), $toast)->send();
+        }
+        if ($toast !== null) {
+            wc_add_notice(esc_html($toast->message), 'error');
+        }
     }
 
     /**

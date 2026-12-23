@@ -42,6 +42,7 @@
 
     &__name {
         @include line-clamp(2);
+        @include clamped-link-focus;
 
         align-self: end;
         font-size: 21px;
@@ -60,6 +61,8 @@
     }
 
     &__preorder {
+        --preorder-ground: var(--color-white);
+
         grid-column: 2;
         grid-row: 2;
         margin-top: 8px;
@@ -73,7 +76,8 @@
         align-items: center;
         align-self: start;
         display: flex;
-        gap: 12px;
+        flex-wrap: wrap;
+        gap: 8px 12px;
         grid-column: 2;
         grid-row: 3;
         justify-content: space-between;

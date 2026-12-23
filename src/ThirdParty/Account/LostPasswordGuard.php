@@ -5,38 +5,53 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
+use App\Core\Feedback\FormReply;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Helpers\PasswordFormContext;
+use App\Helpers\Toast;
+use App\ThirdParty\Account\View\AuthField;
+use App\ThirdParty\Account\View\PasswordFormMode;
+use Timber\Timber;
 
 final class LostPasswordGuard implements Bootable
 {
+    private const int GUARD_PRIORITY = 5;
+
+    private bool $isRequested = false;
+
     public function boot(): void
     {
-        add_action('wp_loaded', [$this, 'guardRequest'], 15);
-        add_action('lostpassword_post', [$this, 'guardCoreRequest'], 5, 2);
+        add_action('wp_loaded', [$this, 'claimRequest'], 15);
+        add_action('template_redirect', [$this, 'handleRequest'], 5);
+        add_action('lostpassword_post', [$this, 'guardCoreRequest'], self::GUARD_PRIORITY, 2);
     }
 
-    public function guardRequest(): void
+    public function claimRequest(): void
     {
-        if (!isset($_POST['wc_reset_password'], $_POST['user_login']) || !is_string($_POST['user_login'])) {
-            return;
+        $this->isRequested = isset($_POST['wc_reset_password'], $_POST['user_login']) && is_string($_POST['user_login']);
+        if ($this->isRequested) {
+            unset($_POST['wc_reset_password']);
         }
+    }
 
-        $nonceValue = (string) ($_REQUEST['woocommerce-lost-password-nonce'] ?? $_REQUEST['_wpnonce'] ?? '');
-        if (!wp_verify_nonce($nonceValue, 'lost_password')) {
+    public function handleRequest(): void
+    {
+        if (!$this->isRequested || !AccountFormGuard::isFresh('lost_password', 'woocommerce-lost-password-nonce')) {
             return;
         }
 
         $identifier = sanitize_user((string) wp_unslash($_POST['user_login']));
         if ($identifier === '') {
+            wc_add_notice(sprintf(__('%s is een verplicht veld.', 'minomarkt'), __('E-mailadres of gebruikersnaam', 'minomarkt')), 'error', ['id' => AuthField::Identifier->value]);
+            $this->refuse();
+
             return;
         }
-
-        unset($_POST['wc_reset_password']);
-
         if ($this->isRateLimited($identifier)) {
-            wc_add_notice(RateLimitScope::LostPasswordIp->message(), 'error');
+            $this->refuse(RateLimitScope::LostPasswordIp->message());
+
             return;
         }
 
@@ -44,8 +59,27 @@ final class LostPasswordGuard implements Bootable
             $this->deferRetrieval();
         }
 
-        wp_safe_redirect(add_query_arg('reset-link-sent', 'true', wc_get_account_endpoint_url('lost-password')));
+        $url = add_query_arg('reset-link-sent', 'true', wc_get_account_endpoint_url('lost-password'));
+        if (FormReply::isAwaited()) {
+            FormReply::sent($this->piece(PasswordFormMode::Confirmation), $url)->send();
+        }
+        wp_safe_redirect($url, 303);
         exit;
+    }
+
+    private function refuse(string $message = ''): void
+    {
+        if (FormReply::isAwaited()) {
+            FormReply::rejected($this->piece(PasswordFormMode::Request), $message !== '' ? Toast::error($message) : null)->send();
+        }
+        if ($message !== '') {
+            wc_add_notice($message, 'error');
+        }
+    }
+
+    private function piece(PasswordFormMode $mode): string
+    {
+        return (string) Timber::compile('woocommerce/myaccount/lost-password.twig', [...PasswordFormContext::build($mode), 'piece' => 'auth']);
     }
 
     public function guardCoreRequest(\WP_Error $errors, \WP_User|false $userData): void
@@ -67,6 +101,7 @@ final class LostPasswordGuard implements Bootable
 
     private function deferRetrieval(): void
     {
+        remove_action('lostpassword_post', [$this, 'guardCoreRequest'], self::GUARD_PRIORITY);
         add_action('shutdown', static function (): void {
             self::finishResponse();
             if (class_exists(\WC_Shortcode_My_Account::class)) {

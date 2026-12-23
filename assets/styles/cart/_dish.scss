@@ -103,13 +103,12 @@
         grid-column: 3;
         grid-row: 1;
         line-height: 1.1;
-        min-width: 62px;
+        min-width: 4.4em;
         text-align: right;
         white-space: nowrap;
 
         @include screen-desktop {
             font-size: 21px;
-            min-width: 92px;
         }
 
         @media (min-width: 1181px) {

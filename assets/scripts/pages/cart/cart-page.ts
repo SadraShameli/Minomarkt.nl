@@ -8,8 +8,6 @@ import { type RemovedRow, showUndo } from './removed-row';
 
 const ROW_SELECTOR = '[data-mino-cart-row]';
 const HEADING_SELECTOR = '[data-mino-cart-heading]';
-const STATUS_SELECTOR = '[data-mino-cart-status]';
-const COUNT_SELECTOR = '[data-mino-cart-count]';
 const TOTAL_SELECTOR = '[data-mino-cart-total]';
 const BAR_SELECTOR = '[data-mino-cart-bar]';
 const BAR_TOTAL_SELECTOR = '[data-mino-cart-bar-total]';
@@ -95,27 +93,6 @@ export class CartPage {
         if (barTotal && total) {
             barTotal.innerHTML = total.innerHTML;
         }
-    }
-
-    public announce(message: string): void {
-        const status = document.querySelector<HTMLElement>(STATUS_SELECTOR);
-        if (!status) {
-            return;
-        }
-        status.textContent = '';
-        window.requestAnimationFrame(() => {
-            status.textContent = message;
-        });
-    }
-
-    public announceTotals(message: string): void {
-        const count = this.body.querySelector(COUNT_SELECTOR)?.textContent;
-        const total = this.body.querySelector(TOTAL_SELECTOR);
-        this.announce(
-            count && total
-                ? `${message}: ${count.trim()}, ${total.previousElementSibling?.textContent?.trim() ?? ''} ${total.textContent?.trim() ?? ''}`
-                : message,
-        );
     }
 
     public focusHeading(): void {

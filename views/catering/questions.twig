@@ -1,6 +1,6 @@
 <section {{ cs('mino-panel', 'mino-catering-questions', photo ? 'mino-catering-questions--with-photo') }}>
     {% if photo %}
-        <img class="mino-catering-questions__photo" data-mino-enter="rise" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 50vw" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
+        <img class="mino-catering-questions__photo" data-mino-enter="unroll" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 50vw" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
     {% endif %}
     <div class="mino-catering-questions__content">
         {% if questions.title %}

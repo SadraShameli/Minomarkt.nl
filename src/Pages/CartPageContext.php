@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Pages;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Feedback\SessionNotices;
 use App\Core\WooContext;
 use App\Helpers\BundleCard;
 use App\Helpers\CartContext;
 use App\Helpers\DishTile;
 use App\Helpers\PreorderView;
 use App\Helpers\ProductSelection;
-use App\Helpers\WcNotices;
+use App\Helpers\ToastSource;
 use App\Homepage\Favourites;
 use App\ThirdParty\ACF\Blocks\BlockBundle;
 use App\ThirdParty\ACF\Blocks\BlockCart;
@@ -64,14 +65,15 @@ final class CartPageContext
      */
     private static function body(?PageBlock $block, bool $isPreview = false): array
     {
-        $noticesHtml = $isPreview ? '' : self::noticesHtml();
+        if (!$isPreview) {
+            self::checkCart();
+        }
         $title = $block?->text('heading') ?? '';
 
         return [
             'title' => $title !== '' ? $title : __('Winkelmandje', 'minomarkt'),
             'intro' => $block?->text('intro') ?? '',
             'cart' => CartContext::build(),
-            'noticesHtml' => $noticesHtml,
             'preorder' => self::preorder(),
             'badges' => $block === null || $block->isOn('show_trust_badges') ? self::badges() : [],
             'shopUrl' => BlockCart::resolveContinueShoppingUrl(),
@@ -79,13 +81,13 @@ final class CartPageContext
         ];
     }
 
-    private static function noticesHtml(): string
+    private static function checkCart(): void
     {
         if (WooContext::cart()?->is_empty() === false) {
-            do_action('woocommerce_check_cart_items');
+            SessionNotices::from(ToastSource::Cart, static function (): void {
+                do_action('woocommerce_check_cart_items');
+            });
         }
-
-        return WcNotices::withoutEmptyWrapper(WcNotices::render());
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Product\ProductTaxonomy;
 
 enum SearchDrawing: string
 {
+    case Bag = 'drawings/order-bag';
     case Baklava = 'dishes/baklava';
     case Burger = 'drawings/burger';
     case Calzone = 'dishes/calzone';

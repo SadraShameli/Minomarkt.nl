@@ -9,6 +9,7 @@ import {
 
 import { MinoCache } from './cache';
 import { CartMutationQueue } from './cart-mutation-queue';
+import { coverCart } from './cart-skeleton';
 import { emit } from './events';
 
 export class MinoApiError extends Error {
@@ -115,6 +116,23 @@ async function shouldRetryWithFreshNonce(
     }
 }
 
+async function changeCart<T>(
+    action: CartAction,
+    rowKey: string,
+    request: () => Promise<T>,
+): Promise<T> {
+    const skeleton = coverCart(action, rowKey);
+    try {
+        const result = await cartMutations.run(request);
+        window.setTimeout(() => void skeleton.end());
+
+        return result;
+    } catch (error) {
+        await skeleton.end();
+        throw error;
+    }
+}
+
 export async function ajax<T>(
     action: string,
     body: Record<
@@ -124,7 +142,11 @@ export async function ajax<T>(
     opts: ApiOptions = {},
 ): Promise<T> {
     if (CartActionPolicy.mutates(action)) {
-        return cartMutations.run(() => doAjax<T>(action, body));
+        const key = body['cart_item_key'] ?? body['bundle_token'];
+
+        return changeCart(action, typeof key === 'string' ? key : '', () =>
+            doAjax<T>(action, body),
+        );
     }
 
     if (opts.dedupe) {

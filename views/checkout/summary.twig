@@ -36,7 +36,8 @@
         </ul>
     </details>
 
-    <div aria-live="polite" aria-atomic="true" data-mino-summary="checkout">
+    <p class="visually-hidden" role="status" data-mino-cart-status></p>
+    <div data-mino-summary="checkout">
         {{ include('checkout/summary-lines.twig', {cart: cart}, with_context: false) }}
     </div>
 

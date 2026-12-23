@@ -22,32 +22,36 @@ function showError(form: HTMLFormElement, isMissing: boolean): void {
 }
 
 export function initReviewForm(root: HTMLElement): void {
-    const form = root.querySelector<HTMLFormElement>(ReviewSelector.Form);
-    if (!form) {
-        return;
-    }
-
-    form.addEventListener('change', ({ target }) => {
-        if (
-            target instanceof Element &&
-            target.matches(ReviewSelector.Rating)
-        ) {
+    root.addEventListener('change', ({ target }) => {
+        const form =
+            target instanceof Element && target.matches(ReviewSelector.Rating)
+                ? target.closest<HTMLFormElement>(ReviewSelector.Form)
+                : null;
+        if (form) {
             showError(form, false);
         }
     });
-    root.addEventListener('submit', (event) => {
-        if (event.target !== form) {
-            return;
-        }
+    root.querySelector(ReviewSelector.Form)?.parentElement?.addEventListener(
+        'submit',
+        (event) => {
+            const form = event.target;
+            if (
+                !(form instanceof HTMLFormElement) ||
+                !form.matches(ReviewSelector.Form)
+            ) {
+                return;
+            }
 
-        const stars = Array.from(
-            form.querySelectorAll<HTMLInputElement>(ReviewSelector.Rating),
-        );
-        const isMissing = !stars.some(({ checked }) => checked);
-        showError(form, isMissing);
-        if (isMissing) {
-            event.preventDefault();
-            stars[0]?.focus();
-        }
-    });
+            const stars = Array.from(
+                form.querySelectorAll<HTMLInputElement>(ReviewSelector.Rating),
+            );
+            const isMissing = !stars.some(({ checked }) => checked);
+            showError(form, isMissing);
+            if (isMissing) {
+                event.preventDefault();
+                window.setTimeout(() => stars[0]?.focus());
+            }
+        },
+        true,
+    );
 }

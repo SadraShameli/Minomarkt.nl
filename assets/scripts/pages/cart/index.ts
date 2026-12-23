@@ -1,13 +1,16 @@
 import type { CartResponse, MinoAnalyticsItem } from '~/scripts/types';
 
+import { announce, announceTotals } from '~/scripts/components/cart-status';
 import { CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    coverCart,
     emit,
     emitCartErrorToast,
     on,
     readAnalyticsItem,
+    type Skeleton,
 } from '~/scripts/utils';
 
 import { CartPage } from './cart-page';
@@ -48,6 +51,7 @@ class CartActions {
     private readonly page: CartPage | null;
 
     private readonly changes = new QuantityChanges({
+        cover: (key) => this.cover(key),
         refuse: emitCartErrorToast,
         send: (key, quantity) => this.sendQuantity(key, quantity),
         settle: (key, isRefused) => this.settle(key, isRefused),
@@ -58,7 +62,6 @@ class CartActions {
         on('mino:cart:received', (response) => this.page?.show(response));
         on('mino:coupon:updated', () => {
             this.page?.showTotal();
-            this.page?.announceTotals(window.MinoData.i18n.cartUpdated);
         });
         on('mino:qty:change', ({ key, value }) => this.want(key, value));
         root.addEventListener('click', ({ target }) => {
@@ -66,6 +69,15 @@ class CartActions {
                 this.click(target);
             }
         });
+    }
+
+    private cover(key: string): Skeleton {
+        return coverCart(
+            this.page?.row(key)?.hasAttribute(PACKAGE_ATTRIBUTE)
+                ? CartAction.BundleUpdate
+                : CartAction.Update,
+            key,
+        );
     }
 
     private want(key: string | null, value: number): void {
@@ -107,7 +119,7 @@ class CartActions {
             this.page?.showRow(row);
         }
         if (!isRefused) {
-            this.page?.announceTotals(window.MinoData.i18n.cartUpdated);
+            announceTotals(window.MinoData.i18n.cartUpdated);
         }
     }
 
@@ -147,7 +159,7 @@ class CartActions {
             );
             reportChange(item, isPackage, -quantity);
             if (response.toast) {
-                page.announce(
+                announce(
                     page.removed.name +
                         PRODUCT_NAME_SEPARATOR +
                         response.toast.message,
@@ -186,7 +198,10 @@ class CartActions {
                 cart_item_keys: removed.keys,
             });
             page.removed = null;
-            applyCartResponse(response, { updateCartPage: true });
+            applyCartResponse(
+                { ...response, toast: null },
+                { updateCartPage: true },
+            );
             const row = page.body.querySelector<HTMLElement>(
                 `[data-mino-cart-keys~="${CSS.escape(removed.keys[0] ?? '')}"]`,
             );
@@ -200,7 +215,7 @@ class CartActions {
             row?.querySelector<HTMLElement>(
                 `${REMOVE_SELECTOR}, ${PACKAGE_REMOVE_SELECTOR}`,
             )?.focus({ preventScroll: true });
-            page.announceTotals(window.MinoData.i18n.cartUpdated);
+            announceTotals(window.MinoData.i18n.cartUpdated);
         } catch (error) {
             emitCartErrorToast(error);
         } finally {

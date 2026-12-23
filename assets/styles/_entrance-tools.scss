@@ -60,11 +60,11 @@
 
 @keyframes mino-entrance-lift {
     from {
-        clip-path: inset(100% 0 0);
+        clip-path: inset(0 0 100% round 0 0 32px 32px);
     }
 
     to {
-        clip-path: inset(0);
+        clip-path: inset(0 round 0);
     }
 }
 

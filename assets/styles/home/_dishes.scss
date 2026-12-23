@@ -343,8 +343,9 @@
     }
 
     & &__preorder {
+        --preorder-ground: var(--color-white);
+
         margin-bottom: 12px;
-        padding: 6px 14px;
         width: fit-content;
     }
 

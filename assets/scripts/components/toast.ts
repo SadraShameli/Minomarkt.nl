@@ -1,45 +1,23 @@
-import { Toast } from 'bootstrap';
-
-import { type MinoToastType, ToastType } from '~/scripts/types';
-import { on } from '~/scripts/utils';
+import { MessageStack } from '~/scripts/messages';
+import {
+    type MinoToastType,
+    type ToastMessage,
+    ToastType,
+} from '~/scripts/types';
+import { emit, on } from '~/scripts/utils';
 
 export class MinoToast {
-    private static readonly CONTAINER_ID = 'mino-toast-container';
-    private static readonly TEMPLATE_ID = 'mino-toast-template';
-    private static readonly DELAY_MS = 6000;
+    private static stack: MessageStack | null = null;
 
     public static init(): void {
-        on('mino:toast', ({ type, message, link }) =>
-            MinoToast.show(type, message, link),
+        MinoToast.stack = MessageStack.find((keys) =>
+            emit('mino:cart:undo', { keys: [...keys] }),
+        );
+        on('mino:toast', (message) => MinoToast.stack?.show(message));
+        on('mino:toasts:replaced', ({ messages, source }) =>
+            MinoToast.stack?.replace(source, messages),
         );
         window.MinoToast = MinoToast;
-        MinoToast.consumeMessages();
-    }
-
-    private static consumeMessages(): void {
-        document
-            .querySelectorAll('[data-mino-toast-type]')
-            .forEach((element) => {
-                if (!(element instanceof HTMLTemplateElement)) {
-                    console.error(
-                        '[Mino Toast] Queued messages must use templates',
-                    );
-                    return;
-                }
-                const type = Object.values(ToastType).find(
-                    (type) => type === element.dataset.minoToastType,
-                );
-                if (type === undefined) {
-                    console.error('[Mino Toast] Invalid queued message type');
-                    return;
-                }
-                MinoToast.show(
-                    type,
-                    element.content.textContent?.trim() ?? '',
-                    element.dataset.minoToastLink,
-                );
-                element.remove();
-            });
     }
 
     public static success(message: string, link?: string): void {
@@ -54,67 +32,13 @@ export class MinoToast {
         MinoToast.show(ToastType.Info, message, link);
     }
 
-    private static clone(
-        type: MinoToastType,
-        message: string,
-        link?: string,
-    ): HTMLElement | null {
-        const template = document.getElementById(MinoToast.TEMPLATE_ID);
-        if (!(template instanceof HTMLTemplateElement)) {
-            return null;
-        }
-
-        const root = template.content.firstElementChild?.cloneNode(true);
-        if (!(root instanceof HTMLElement)) {
-            return null;
-        }
-
-        if (type === ToastType.Error) {
-            root.setAttribute('role', 'alert');
-            root.setAttribute('aria-live', 'assertive');
-        }
-
-        const body = root.querySelector<HTMLElement>('[data-mino-toast-body]');
-        if (body) {
-            body.textContent = message;
-        }
-
-        const action = root.querySelector<HTMLAnchorElement>(
-            '[data-mino-toast-action]',
-        );
-        if (action && link) {
-            action.href = link;
-            action.hidden = false;
-        }
-
-        return root;
-    }
-
     private static show(
         type: MinoToastType,
         message: string,
         link?: string,
     ): void {
-        if (!message) {
-            return;
-        }
-
-        const container = document.getElementById(MinoToast.CONTAINER_ID);
-        const element = MinoToast.clone(type, message, link);
-        if (!container || !element) {
-            return;
-        }
-
-        container.appendChild(element);
-
-        const toast = new Toast(element, {
-            delay: MinoToast.DELAY_MS,
-            autohide: true,
-        });
-        element.addEventListener('hidden.bs.toast', () => element.remove(), {
-            once: true,
-        });
-        toast.show();
+        const toast: ToastMessage = { message, type };
+        MinoToast.stack?.show(link ? { ...toast, link } : toast);
     }
 }
 
@@ -124,8 +48,4 @@ declare global {
     }
 }
 
-function init(): void {
-    MinoToast.init();
-}
-
-init();
+MinoToast.init();

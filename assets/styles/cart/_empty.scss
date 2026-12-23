@@ -8,10 +8,6 @@
         grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .mino-notices {
-        margin: 20px 0 0;
-    }
-
     &__text {
         margin: 16px 0 22px;
 
@@ -43,7 +39,7 @@
     }
 }
 
-.mino-cart__opening:has(.mino-cart-empty):has(.mino-cart-undo, .mino-notices) {
+.mino-cart__opening:has(.mino-cart-empty):has(.mino-cart-undo) {
     @include screen-low {
         --panel-space: 72px;
 
@@ -57,10 +53,6 @@
 
         .mino-cart__rows {
             margin-bottom: 14px;
-        }
-
-        .mino-notices {
-            margin-top: 12px;
         }
 
         .mino-cart-empty__text {

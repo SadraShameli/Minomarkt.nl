@@ -14,7 +14,7 @@ final readonly class PreferencesRequest
     public function __construct(
         public array $dietarySlugs,
         public string $pickupWindow,
-        public bool $newsletter,
+        public ?bool $newsletter,
     ) {
     }
 
@@ -28,7 +28,15 @@ final readonly class PreferencesRequest
         return new self(
             $slugs,
             sanitize_text_field((string) wp_unslash($_POST['pickup_window'] ?? Preferences::PICKUP_WINDOW_ANY)),
-            !empty($_POST['newsletter']),
+            isset($_POST['newsletter']) ? !empty($_POST['newsletter']) : null,
         );
+    }
+
+    /**
+     * @return array{dietary: array<int, string>, pickupWindow: string, newsletter: bool}
+     */
+    public function entered(): array
+    {
+        return ['dietary' => $this->dietarySlugs, 'pickupWindow' => $this->pickupWindow, 'newsletter' => $this->newsletter === true];
     }
 }

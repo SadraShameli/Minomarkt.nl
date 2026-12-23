@@ -34,45 +34,6 @@
         }
     }
 
-    &--modal-loading {
-        cursor: progress;
-        position: relative;
-
-        &::before,
-        &::after {
-            visibility: hidden;
-        }
-    }
-
-    &__loading-label {
-        align-items: inherit;
-        display: inline-flex;
-        gap: inherit;
-        opacity: 0;
-    }
-
-    &__loading-spinner {
-        @extend %spinner-motion;
-
-        display: grid;
-        height: 20px;
-        inset: 0;
-        margin: auto;
-        pointer-events: none;
-        position: absolute;
-        width: 20px;
-
-        @media (prefers-reduced-motion: reduce) {
-            animation: none;
-        }
-
-        > svg {
-            display: block;
-            height: 100%;
-            width: 100%;
-        }
-    }
-
     svg {
         height: 100%;
         width: auto;

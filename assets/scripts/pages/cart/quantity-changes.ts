@@ -1,12 +1,16 @@
+import type { Skeleton } from '~/scripts/utils';
+
 const PAUSE = 180;
 
 interface Change {
     wanted: number;
     isRefused: boolean;
     isStopped: boolean;
+    skeleton: Skeleton;
 }
 
 export interface QuantitySteps {
+    cover: (key: string) => Skeleton;
     send: (key: string, quantity: number) => Promise<void>;
     settle: (key: string, isRefused: boolean) => void;
     refuse: (error: unknown) => void;
@@ -38,6 +42,7 @@ export class QuantityChanges {
         const started = {
             isRefused: false,
             isStopped: false,
+            skeleton: this.steps.cover(key),
             wanted: quantity,
         };
         this.changes.set(key, started);
@@ -61,6 +66,7 @@ export class QuantityChanges {
             this.changes.delete(key);
             this.steps.settle(key, change.isRefused);
         }
+        await change.skeleton.end();
     }
 
     private async sendLatest(

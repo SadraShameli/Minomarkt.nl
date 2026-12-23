@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account\View;
 
+use App\Core\Feedback\FormReply;
 use App\Core\RateLimit\RateLimitScope;
+use App\Helpers\WcNoticeError;
 use App\Helpers\WcNotices;
 
 enum AuthField: string
@@ -15,7 +17,7 @@ enum AuthField: string
 
     public static function rejected(): ?self
     {
-        if (wc_notice_count('error') === 0 || self::isRateLimited()) {
+        if (wc_notice_count('error') === 0 || self::isRateLimited() || WcNotices::hasError(FormReply::expiredMessage())) {
             return null;
         }
 
@@ -25,6 +27,11 @@ enum AuthField: string
             isset($_POST['user_login']) => self::Identifier,
             default => null,
         };
+    }
+
+    public function takeError(): string
+    {
+        return WcNotices::takeFieldErrors(fn (WcNoticeError $error): string => $this->value)[$this->value] ?? '';
     }
 
     private static function isRateLimited(): bool

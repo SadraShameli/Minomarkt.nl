@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Bundle;
 
 use App\ThirdParty\Woo\ProductOptions\OptionChoices;
+use App\ThirdParty\Woo\ProductOptions\OrderedOptions;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 final readonly class PackageLine
@@ -29,5 +30,10 @@ final readonly class PackageLine
             (int) $cartItem['quantity'],
             OptionChoices::fromStored($cartItem[ProductOptionsPipeline::CART_META_KEY] ?? null)->input(),
         );
+    }
+
+    public static function fromOrderItem(\WC_Order_Item_Product $item): self
+    {
+        return new self($item->get_product_id(), (int) $item->get_quantity(), OrderedOptions::of($item)->input());
     }
 }

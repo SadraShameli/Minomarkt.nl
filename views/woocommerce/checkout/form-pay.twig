@@ -36,13 +36,22 @@
         </div>
         <ul class="mino-checkout-dishes">
             {% for line in receipt.lines %}
+                {% if line.package %}
+                    <li class="mino-checkout-dishes__package">
+                        <strong class="mino-checkout-dishes__name">{{ line.package.quantity }}× {{ line.package.title|e }}</strong>
+                        <strong class="mino-checkout-dishes__total">{{ line.package.totalHtml }}</strong>
+                        {% if line.package.savingsHtml %}
+                            <span class="mino-checkout-dishes__badge">{{ __('Je bespaart', 'minomarkt') }} {{ line.package.savingsHtml }}</span>
+                        {% endif %}
+                    </li>
+                {% endif %}
                 {{ include('checkout/dish.twig', {dish: {
                     photoId: line.photoId,
                     photoUrl: line.placeholderUrl,
                     name: line.name|e,
                     quantity: line.quantity,
                     attributes: line.attributes,
-                    unitPriceHtml: line.unitPriceHtml,
+                    unitPriceHtml: line.isInPackage ? '' : line.unitPriceHtml,
                     totalHtml: line.subtotalHtml,
                 }}, with_context: false) }}
             {% endfor %}

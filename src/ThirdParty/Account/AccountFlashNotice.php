@@ -6,24 +6,22 @@ namespace App\ThirdParty\Account;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Helpers\Toast;
+use App\Helpers\ToastType;
 
 final class AccountFlashNotice
 {
     private const TTL = 60;
 
-    public static function success(int $userId, string $message): void
+    public static function keep(int $userId, Toast $toast): void
     {
-        self::set($userId, $message, 'success');
-    }
-
-    public static function info(int $userId, string $message): void
-    {
-        self::set($userId, $message, 'notice');
-    }
-
-    public static function error(int $userId, string $message): void
-    {
-        self::set($userId, $message, 'error');
+        if ($userId > 0) {
+            Cache::for(CacheGroup::FlashNotice, self::TTL)->set((string) $userId, ['message' => $toast->message, 'type' => match ($toast->type) {
+                ToastType::Error => 'error',
+                ToastType::Success => 'success',
+                ToastType::Info => 'notice',
+            }]);
+        }
     }
 
     /**
@@ -61,14 +59,5 @@ final class AccountFlashNotice
         }
 
         wc_add_notice($notice['message'], $notice['type']);
-    }
-
-    private static function set(int $userId, string $message, string $type): void
-    {
-        if ($userId <= 0) {
-            return;
-        }
-
-        Cache::for(CacheGroup::FlashNotice, self::TTL)->set((string) $userId, ['message' => $message, 'type' => $type]);
     }
 }

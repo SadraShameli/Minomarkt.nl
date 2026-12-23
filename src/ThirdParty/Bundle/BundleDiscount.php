@@ -17,6 +17,15 @@ final readonly class BundleDiscount
     ) {
     }
 
+    public static function labelFor(string $title): string
+    {
+        return sprintf(
+            /* translators: %s: bundle title */
+            __('Pakketkorting: %s', 'minomarkt'),
+            $title,
+        );
+    }
+
     public static function fromBundle(Bundle $bundle, string $label, ?\WC_Customer $customer): self
     {
         $gross = round($bundle->savings(), wc_get_price_decimals());

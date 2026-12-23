@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Forms\FormConfirmation;
+use App\Pages\Drawing;
 use App\Product\ProductRating;
 use App\Product\ProductReview;
 use App\Product\ProductReviewQuery;
 use App\ThirdParty\Woo\Reviews\ProductReviewForm;
 use App\ThirdParty\Woo\Reviews\ReviewSubmission;
+use App\ThirdParty\Woo\Reviews\SubmittedReview;
 
 final class ProductReviewsContext
 {
@@ -21,7 +24,7 @@ final class ProductReviewsContext
      *     reviews: list<array{id: int, author: string, rating: int, body: string, dateLabel: string, dateIso: string, verified: bool}>,
      *     showVerifiedLabel: bool,
      *     googleReviewUrl: string,
-     *     form: array{isOpen: bool, action: string, postId: int, isLoggedIn: bool, userName: string, honeypotName: string, submission: array{type: string, message: string}|null, privacyUrl: string}
+     *     form: array{isOpen: bool, field: string, entered: array{rating: int, comment: string, author: string, email: string}|null, errors: array<string, string>, postId: int, isLoggedIn: bool, userName: string, honeypotName: string, submission: FormConfirmation|null, privacyUrl: string}
      * }
      */
     public static function build(\WC_Product $product): array
@@ -42,7 +45,7 @@ final class ProductReviewsContext
     }
 
     /**
-     * @return array{isOpen: bool, action: string, postId: int, isLoggedIn: bool, userName: string, honeypotName: string, submission: array{type: string, message: string}|null, privacyUrl: string}
+     * @return array{isOpen: bool, field: string, entered: array{rating: int, comment: string, author: string, email: string}|null, errors: array<string, string>, postId: int, isLoggedIn: bool, userName: string, honeypotName: string, submission: FormConfirmation|null, privacyUrl: string}
      */
     private static function form(int $productId): array
     {
@@ -50,7 +53,9 @@ final class ProductReviewsContext
 
         return [
             'isOpen' => comments_open($productId),
-            'action' => site_url('/wp-comments-post.php'),
+            'field' => ProductReviewForm::FORM_FIELD,
+            'entered' => SubmittedReview::refused()?->entered(),
+            'errors' => SubmittedReview::refused()?->errors() ?? [],
             'postId' => $productId,
             'isLoggedIn' => $isLoggedIn,
             'userName' => $isLoggedIn ? self::displayName(wp_get_current_user()) : '',
@@ -69,10 +74,7 @@ final class ProductReviewsContext
         return (string) $user->user_login;
     }
 
-    /**
-     * @return array{type: string, message: string}|null
-     */
-    private static function submission(): ?array
+    private static function submission(): ?FormConfirmation
     {
         $raw = $_GET[ProductReviewForm::QUERY_ARG] ?? null;
         if (!is_string($raw)) {
@@ -80,13 +82,7 @@ final class ProductReviewsContext
         }
 
         $submission = ReviewSubmission::tryFrom(sanitize_key(wp_unslash($raw)));
-        if ($submission === null) {
-            return null;
-        }
 
-        return [
-            'type' => $submission->value,
-            'message' => $submission->message(),
-        ];
+        return $submission !== null ? new FormConfirmation($submission->message(), drawing: Drawing::ReviewDone) : null;
     }
 }

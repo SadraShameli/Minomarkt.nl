@@ -97,7 +97,7 @@
         margin: 0 calc(-1 * var(--storefront-gutter));
         overflow-x: auto;
         overscroll-behavior-x: contain;
-        padding: 4px var(--storefront-gutter);
+        padding: 6px var(--storefront-gutter);
         position: relative;
         scrollbar-width: none;
 
@@ -236,13 +236,5 @@
 
     &__text {
         margin: 14px 0 24px;
-    }
-}
-
-[data-mino-list-results] {
-    transition: opacity 0.2s;
-
-    &[aria-busy='true'] {
-        opacity: 0.55;
     }
 }

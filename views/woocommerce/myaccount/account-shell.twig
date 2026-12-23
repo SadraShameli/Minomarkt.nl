@@ -1,4 +1,4 @@
-<div class="mino-account mino-panels">
+<div class="mino-account mino-panels"{% if wholePlace|default('') %} data-mino-form-place="{{ wholePlace }}"{% endif %}>
     <section class="mino-panel mino-panel--{{ tone }} mino-account__opening">
         <nav class="mino-account__navigation" aria-label="{{ __('Account navigatie', 'minomarkt')|e('html_attr') }}">
             <div class="mino-account__navigation-track" id="mino-account-navigation" data-mino-marked-list>
@@ -15,10 +15,6 @@
             </div>
             <a class="mino-account__logout" href="{{ navigation.logoutUrl|esc_url }}"><span class="mino-underline">{{ __('Uitloggen', 'minomarkt') }}</span></a>
         </nav>
-
-        {% if notices %}
-            <div class="mino-account__notices">{{ notices|raw }}</div>
-        {% endif %}
 
         {% block opening %}
             <h1 class="mino-account__title" data-mino-enter="title">{{ heading.title }}</h1>

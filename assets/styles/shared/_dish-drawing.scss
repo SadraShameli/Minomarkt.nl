@@ -1,0 +1,13 @@
+.mino-dish-drawing {
+    display: grid;
+    flex: none;
+    height: var(--drawing-size, 36px);
+    place-items: center;
+    width: var(--drawing-size, 36px);
+
+    svg {
+        display: block;
+        height: 100%;
+        width: 100%;
+    }
+}

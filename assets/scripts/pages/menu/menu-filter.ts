@@ -1,4 +1,10 @@
-import { emit, Ga4Event, MOTION_QUERY, pushEvent } from '~/scripts/utils';
+import {
+    emit,
+    Ga4Event,
+    MOTION_QUERY,
+    pushEvent,
+    Skeleton,
+} from '~/scripts/utils';
 
 import type { DishList } from './dish-list';
 import type { DishSearch, FoundDishes } from './dish-search';
@@ -36,6 +42,8 @@ export class MenuFilter {
     private word = '';
 
     private request = 0;
+
+    private skeleton: Skeleton | null = null;
 
     private typing = 0;
 
@@ -96,6 +104,8 @@ export class MenuFilter {
         this.input?.addEventListener('input', () => {
             this.showClearWord();
             window.clearTimeout(this.typing);
+            this.request++;
+            this.cover();
             this.typing = window.setTimeout(
                 () => void this.find(),
                 this.input?.value.trim() === '' ? 0 : TYPING_PAUSE,
@@ -166,13 +176,15 @@ export class MenuFilter {
             this.word = '';
             this.found = null;
             this.show();
+            this.uncover();
 
             return;
         }
 
-        this.card.setAttribute('aria-busy', 'true');
+        this.cover();
         try {
             const found = await this.search.find(word);
+            await this.skeleton?.shown;
             if (request !== this.request) {
                 return;
             }
@@ -181,6 +193,7 @@ export class MenuFilter {
             this.word = word;
             this.found = found;
             this.show();
+            this.uncover();
             if (isNew) {
                 emit('mino:search:performed', { term: word });
                 this.search.viewed(found);
@@ -194,7 +207,24 @@ export class MenuFilter {
             this.found = null;
             this.show();
             this.showFailure();
+            this.uncover();
         }
+    }
+
+    private cover(): void {
+        if (!this.input?.value.trim()) {
+            return;
+        }
+
+        this.skeleton ??= Skeleton.start({
+            contents: this.dishes.panels.filter(({ hidden }) => !hidden),
+            marks: () => this.card.querySelectorAll(FilterSelector.Count),
+        });
+    }
+
+    private uncover(): void {
+        void this.skeleton?.end();
+        this.skeleton = null;
     }
 
     private show(): void {
@@ -202,7 +232,6 @@ export class MenuFilter {
             ids: this.found ? new Set(this.found.ids) : null,
             labels: this.labels,
         });
-        this.card.removeAttribute('aria-busy');
         this.card.classList.remove(FAILED_CLASS);
         for (const filter of this.filters) {
             filter.setAttribute(

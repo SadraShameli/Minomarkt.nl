@@ -89,6 +89,7 @@ final class FormEntriesTable extends \WP_List_Table
     protected function get_bulk_actions(): array
     {
         $operations = match ($this->view) {
+            FormEntriesView::Doubtful => [FormEntryOperation::Restore, FormEntryOperation::Spam, FormEntryOperation::Trash],
             FormEntriesView::Spam => [FormEntryOperation::Restore, FormEntryOperation::Trash],
             FormEntriesView::Trash => [FormEntryOperation::Restore, FormEntryOperation::Delete],
             default => [FormEntryOperation::Read, FormEntryOperation::Unread, FormEntryOperation::Spam, FormEntryOperation::Trash],

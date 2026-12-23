@@ -5,28 +5,28 @@
     <dl class="mino-order-overview__lines" data-mino-summary="cart">
         <div class="mino-order-overview__line">
             <dt>{{ __('Subtotaal', 'minomarkt') }}</dt>
-            <dd data-mino-cart-subtotal>{{ cart.subtotalHtml|raw }}</dd>
+            <dd><span data-mino-change="subtotal">{{ cart.subtotalHtml|raw }}</span></dd>
         </div>
         {% if cart.depositIncludedHtml %}
             <div class="mino-order-overview__line mino-order-overview__line--tax">
                 <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
-                <dd>{{ cart.depositIncludedHtml|raw }}</dd>
+                <dd><span data-mino-change="deposit">{{ cart.depositIncludedHtml|raw }}</span></dd>
             </div>
         {% endif %}
         <div class="mino-order-overview__line" data-mino-coupon-discount-line{% if not cart.discountHtml %} hidden{% endif %}>
             <dt>{{ __('Korting', 'minomarkt') }}</dt>
-            <dd data-mino-coupon-discount-amount>{{ cart.discountHtml|raw }}</dd>
+            <dd><span data-mino-coupon-discount-amount data-mino-change="discount">{{ cart.discountHtml|raw }}</span></dd>
         </div>
         {% for fee in cart.fees %}
             <div class="mino-order-overview__line">
                 <dt>{{ fee.label|e }}</dt>
-                <dd>{{ fee.amountHtml|raw }}</dd>
+                <dd><span data-mino-change="package-discount">{{ fee.amountHtml|raw }}</span></dd>
             </div>
         {% endfor %}
         {{ include('components/summary-tax-lines.twig', {taxLines: cart.taxLines}, with_context: false) }}
         <div class="mino-order-overview__line mino-order-overview__line--total" data-mino-summary-total>
             <dt>{{ __('Totaal', 'minomarkt') }}</dt>
-            <dd data-mino-cart-total>{{ cart.totalHtml|raw }}</dd>
+            <dd><span data-mino-cart-total data-mino-change="total">{{ cart.totalHtml|raw }}</span></dd>
         </div>
     </dl>
     <a {{ cs('mino-action', 'mino-action--order', 'mino-action--wide', 'mino-order-overview__button') }} href="{{ checkoutUrl|esc_url }}" data-mino-cart-checkout>{{ __('Naar afrekenen', 'minomarkt') }}</a>

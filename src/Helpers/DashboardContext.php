@@ -7,6 +7,7 @@ namespace App\Helpers;
 use App\Customer\Customer;
 use App\Order\Order;
 use App\Order\OrderQuery;
+use App\ThirdParty\Account\AccountFormGuard;
 use App\ThirdParty\Account\GuestOrderClaim;
 use App\ThirdParty\Account\Sections\AddressSection;
 use App\ThirdParty\Account\Sections\LoyaltySection;
@@ -143,15 +144,13 @@ final class DashboardContext
     }
 
     /**
-     * @return array{count: int, action: string, field: string, nonce: string}
+     * @return array{count: int, fields: string}
      */
     private static function guestClaim(int $userId): array
     {
         return [
             'count' => count(GuestOrderClaim::pendingFor($userId)),
-            'action' => admin_url('admin-post.php'),
-            'field' => GuestOrderClaim::ACTION,
-            'nonce' => wp_create_nonce(GuestOrderClaim::ACTION),
+            'fields' => AccountFormGuard::fields(GuestOrderClaim::ACTION),
         ];
     }
 

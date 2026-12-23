@@ -1,0 +1,158 @@
+.mino-toasts--ready {
+    --toasts-peek: 11px;
+
+    @include screen-phone {
+        --toasts-peek: 9px;
+    }
+
+    .mino-toasts__stack {
+        --toasts-below: calc(var(--toasts-peek) * var(--toasts-edges));
+
+        display: block;
+        height: calc(var(--toasts-front) + var(--toasts-below));
+
+        &::before {
+            border-radius: 28px;
+            bottom: var(--toasts-below);
+            box-shadow: 0 14px 34px
+                color-mix(in srgb, var(--color-primary-950) 34%, transparent);
+            content: '';
+            height: calc(var(--toasts-front) - 20px);
+            left: 14px;
+            position: absolute;
+            right: 14px;
+
+            @include motion {
+                transition: opacity 0.2s;
+            }
+        }
+    }
+
+    .mino-toasts__stack--open {
+        height: var(--toasts-fan);
+
+        &::before {
+            opacity: 0;
+        }
+    }
+
+    .mino-toasts__count {
+        translate: 0 calc(15px - var(--toasts-front) - var(--toasts-below));
+
+        @include motion {
+            transition:
+                background-color 0.2s,
+                color 0.2s,
+                translate 0.5s $storefront-ease;
+        }
+    }
+
+    .mino-toasts__stack--open .mino-toasts__count {
+        translate: 0 calc(15px - var(--toasts-fan));
+    }
+
+    .mino-toast {
+        --toast-rest: calc(
+            var(--toasts-peek) * (var(--toast-position) - var(--toasts-edges))
+        );
+
+        bottom: 0;
+        box-shadow:
+            var(--toast-rim),
+            0 1px 5px
+                color-mix(in srgb, var(--color-primary-950) 16%, transparent);
+        height: var(--toasts-front);
+        left: 0;
+        position: absolute;
+        right: 0;
+        transform: translateY(var(--toast-rest))
+            scale(calc(1 - 0.055 * var(--toast-position)));
+        transform-origin: 50% 100%;
+        z-index: calc(5 - var(--toast-position));
+
+        @include motion {
+            transition:
+                background-color 0.3s,
+                box-shadow 0.3s,
+                height 0.5s $storefront-ease,
+                opacity 0.25s,
+                transform 0.5s $storefront-ease;
+        }
+
+        &__body {
+            opacity: 0;
+
+            @include motion {
+                transition: opacity 0.13s;
+            }
+        }
+
+        &--front .mino-toast__body {
+            opacity: 1;
+
+            @include motion {
+                transition: opacity 0.26s 0.17s;
+            }
+        }
+    }
+
+    .mino-toasts__stack:not(.mino-toasts__stack--open) {
+        .mino-toast:not(.mino-toast--front) {
+            --toast-rim: 0 0 0 0 transparent;
+
+            background-color: var(--color-primary-600);
+        }
+
+        .mino-toast[data-mino-toast-position='1'] {
+            background-color: var(--color-primary-800);
+        }
+
+        .mino-toast--buried {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    .mino-toasts__stack--light:not(.mino-toasts__stack--open) {
+        .mino-toast:not(.mino-toast--front) {
+            background-color: var(--color-primary-400);
+        }
+
+        .mino-toast[data-mino-toast-position='1'] {
+            background-color: var(--color-primary-300);
+        }
+    }
+
+    .mino-toasts__stack--open .mino-toast {
+        --toast-rest: calc(var(--toast-lift) * -1);
+
+        box-shadow:
+            var(--toast-rim),
+            0 8px 28px
+                color-mix(in srgb, var(--color-primary-950) 24%, transparent);
+        height: var(--toast-height);
+        transform: translateY(var(--toast-rest));
+
+        &__body {
+            opacity: 1;
+        }
+    }
+
+    &.mino-toasts--scrolls .mino-toast {
+        box-shadow: var(--toast-rim);
+    }
+
+    .mino-toasts__stack .mino-toast--gone {
+        opacity: 0;
+        transform: translate(-84px, var(--toast-rest)) rotate(-5deg);
+        visibility: hidden;
+        z-index: 9;
+
+        @include motion {
+            transition:
+                opacity 0.2s 0.1s,
+                transform 0.42s cubic-bezier(0.3, 0.6, 0.3, 1),
+                visibility 0.3s;
+        }
+    }
+}

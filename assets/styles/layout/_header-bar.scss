@@ -1,16 +1,6 @@
 $header-bar-compact: 1080px;
 $header-bar-wide: 1081px;
 
-@keyframes mino-header-bar-count {
-    from {
-        transform: scale(0.4);
-    }
-
-    to {
-        transform: scale(1);
-    }
-}
-
 @keyframes mino-header-bar-follow {
     to {
         top: var(--header-bar-offset);
@@ -143,7 +133,7 @@ $header-bar-wide: 1081px;
         border-radius: 50%;
         display: grid;
         flex: none;
-        height: 48px;
+        height: 46px;
         place-items: center;
         position: relative;
         transition: background-color 0.2s;
@@ -274,14 +264,6 @@ $header-bar-wide: 1081px;
         text-align: center;
         top: 2px;
         width: auto;
-
-        &.is-changed {
-            animation: mino-header-bar-count 0.5s $storefront-ease;
-
-            @media (prefers-reduced-motion: reduce) {
-                animation: none;
-            }
-        }
     }
 }
 
@@ -540,13 +522,6 @@ $header-bar-wide: 1081px;
         display: flex;
         flex: none;
 
-        .is-loading & {
-            @include motion {
-                animation: mino-header-search-wait 0.9s ease-in-out infinite
-                    alternate;
-            }
-        }
-
         svg {
             height: 28px;
             width: 28px;
@@ -714,11 +689,5 @@ $header-bar-wide: 1081px;
 
     &__all {
         justify-self: start;
-    }
-}
-
-@keyframes mino-header-search-wait {
-    to {
-        opacity: 0.25;
     }
 }

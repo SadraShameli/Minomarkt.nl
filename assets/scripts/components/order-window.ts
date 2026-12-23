@@ -1,12 +1,12 @@
 import { Modal } from 'bootstrap';
 
-import type { BuyModalContent } from '~/scripts/components/buy-modal-content';
-
 import { syncWishlist } from '~/scripts/blocks/wishlist';
+import { BuyModalContent } from '~/scripts/components/buy-modal-content';
 import {
     formatCurrency,
     prepareOptions,
 } from '~/scripts/components/product-options';
+import { Skeleton } from '~/scripts/utils';
 
 interface OrderWindowOptions {
     id: string;
@@ -21,6 +21,9 @@ const TOTAL_SELECTOR = '[data-mino-window-total]';
 const SPOKEN_SELECTOR = '[data-mino-window-spoken]';
 const QUANTITY_SELECTOR = '[data-mino-qty-input]';
 const ANIMATED_CLASS = 'fade';
+const HELD_CLASS = 'mino-window__sheet--held';
+const WAITING_SELECTOR = '[data-mino-window-waiting]';
+const WAITING_PART_SELECTOR = '[data-mino-change="window"]';
 const DETAILS_SELECTOR = '[data-mino-window-details]';
 
 function limitQuantity(input: HTMLInputElement): void {
@@ -57,10 +60,12 @@ export class OrderWindow {
         });
         element.addEventListener('hide.bs.modal', () => {
             this.closing = true;
+            BuyModalContent.cancelPendingOpen();
         });
         element.addEventListener('hidden.bs.modal', () => {
             this.closing = false;
             element.classList.remove(ANIMATED_CLASS);
+            body.classList.remove(HELD_CLASS);
             this.restoreFocus();
         });
 
@@ -85,11 +90,26 @@ export class OrderWindow {
         trigger: HTMLElement,
         prepare: () => void,
     ): Promise<void> {
-        await this.options.content.open(id, trigger, this.body, () => {
-            prepareOptions(this.body);
-            this.hideOwnLink();
-            prepare();
-            this.show(trigger);
+        let isWaiting = false;
+        await this.options.content.open(id, {
+            giveUp: () => this.hide(),
+            present: (content) => {
+                this.body.replaceChildren(content);
+                prepareOptions(this.body);
+                this.hideOwnLink();
+                prepare();
+                if (isWaiting) {
+                    syncWishlist();
+                    this.focusTitle();
+                } else {
+                    this.show(trigger);
+                }
+            },
+            wait: () => {
+                isWaiting = true;
+
+                return this.wait(trigger);
+            },
         });
     }
 
@@ -107,6 +127,20 @@ export class OrderWindow {
         this.originId = this.options.idOf(trigger);
         syncWishlist();
         this.modal.show(trigger);
+    }
+
+    private wait(trigger: HTMLElement): Skeleton {
+        const template =
+            this.element.querySelector<HTMLTemplateElement>(WAITING_SELECTOR);
+        this.body.replaceChildren(
+            ...(template ? [document.importNode(template.content, true)] : []),
+        );
+        this.body.classList.add(HELD_CLASS);
+        this.show(trigger);
+
+        return Skeleton.start({
+            marks: () => this.body.querySelectorAll(WAITING_PART_SELECTOR),
+        });
     }
 
     hide(): void {

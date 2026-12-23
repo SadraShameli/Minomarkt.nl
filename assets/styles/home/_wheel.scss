@@ -127,7 +127,7 @@ $wheel-wide: '(min-width: 1001px)';
 
     &:has(.mino-wheel-dish__preorder) {
         @media #{$wheel-stacked} {
-            --notice-room: 38px;
+            --notice-room: 60px;
         }
     }
 
@@ -141,11 +141,11 @@ $wheel-wide: '(min-width: 1001px)';
         gap: 2px;
         left: 0;
         overflow-x: auto;
-        padding: 4px 12px;
+        padding: 6px 12px;
         position: absolute;
         right: 0;
         scrollbar-width: none;
-        top: var(--categories-top);
+        top: calc(var(--categories-top) - 2px);
         z-index: 3;
 
         @media (min-width: 601px) and (max-width: 1000px) {

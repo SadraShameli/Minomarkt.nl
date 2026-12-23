@@ -26,7 +26,7 @@
                 {% endif %}
                 <a class="mino-header-bar__icon" href="{{ fn('wc_get_cart_url')|esc_url }}" aria-label="{{ __('Winkelmandje', 'minomarkt')|e('html_attr') }}" data-mino-header-bar-cart data-mino-header-bar-cart-one="{{ __('Winkelmandje, %s gerecht', 'minomarkt')|e('html_attr') }}" data-mino-header-bar-cart-many="{{ __('Winkelmandje, %s gerechten', 'minomarkt')|e('html_attr') }}">
                     {{ fetch_svg('line/cart') }}
-                    <span class="site-header__cart-count" data-cart-count="{{ cart.count }}"{% if cart.count <= 0 %} hidden{% endif %}>{{ cart.count }}</span>
+                    <span class="site-header__cart-count" data-cart-count="{{ cart.count }}" data-mino-change="count"{% if cart.count <= 0 %} hidden{% endif %}>{{ cart.count }}</span>
                 </a>
             {% endif %}
             <button class="mino-header-bar__menu" type="button" aria-expanded="false" aria-controls="mino-header-bar-menu" data-mino-header-bar-open="mino-header-bar-menu">

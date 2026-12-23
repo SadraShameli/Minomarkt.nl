@@ -4,7 +4,7 @@ import {
     clientFor,
     insightsFor,
 } from '~/scripts/search/algolia';
-import { emit, on, LOADING_CLASS } from '~/scripts/utils';
+import { emit, on, Skeleton } from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -35,6 +35,10 @@ enum SearchSuggestionsKey {
 const ACTIVE_CLASS = 'is-active';
 const DEBOUNCE_MS = 200;
 const LOADING_DELAY_MS = 150;
+const NO_PICTURE =
+    'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
+const WAITING_NAMES = [16, 11, 19, 13];
+const WAITING_ROW_ATTRIBUTE = 'data-mino-search-suggestions-option';
 const HITS_PER_PAGE = 8;
 const MOBILE_QUERY = '(max-width: 767.98px)';
 const PRODUCTS_GROUP = 'products';
@@ -149,6 +153,8 @@ export class SearchSuggestions {
 
     private loadingTimer: number | undefined;
 
+    private skeleton: Skeleton | null = null;
+
     private latestRequest = 0;
 
     private activeIndex = -1;
@@ -202,12 +208,14 @@ export class SearchSuggestions {
         });
         input.addEventListener('input', () => {
             window.clearTimeout(this.debounceTimer);
+            this.latestRequest++;
             if (this.whenTyped && this.input.value.trim() === '') {
                 this.close();
                 this.announce([], '');
 
                 return;
             }
+            this.coverOptions();
             this.debounceTimer = window.setTimeout(() => {
                 void this.fetch(this.input.value);
             }, DEBOUNCE_MS);
@@ -271,18 +279,23 @@ export class SearchSuggestions {
 
     private async fetch(query: string): Promise<void> {
         const request = ++this.latestRequest;
-        this.setLoading(true);
+        this.coverOptions();
+        window.clearTimeout(this.loadingTimer);
+        this.loadingTimer = window.setTimeout(
+            () => this.renderWaiting(),
+            LOADING_DELAY_MS,
+        );
 
         try {
             const result = await this.search(query.trim());
+            await this.skeleton?.shown;
             if (request !== this.latestRequest) {
                 return;
             }
 
-            this.setLoading(false);
-
             this.queryId = result.queryId;
             this.render(result.hits, query.trim());
+            this.uncover();
             emit('mino:search:performed', { term: query.trim() });
             this.announce(result.hits, query.trim());
             insightsFor(this.config).viewed(
@@ -291,7 +304,9 @@ export class SearchSuggestions {
             );
         } catch (error) {
             console.error('[Mino Search] Suggestions request failed', error);
-            this.close();
+            if (request === this.latestRequest) {
+                this.close();
+            }
         }
     }
 
@@ -306,17 +321,47 @@ export class SearchSuggestions {
         });
     }
 
-    private setLoading(loading: boolean): void {
-        window.clearTimeout(this.loadingTimer);
-        if (!loading) {
-            this.field.classList.remove(LOADING_CLASS);
+    private coverOptions(): void {
+        if (!this.panel.hidden) {
+            this.skeleton ??= Skeleton.start({ contents: [this.list] });
+        }
+    }
 
+    private uncover(): void {
+        window.clearTimeout(this.loadingTimer);
+        void this.skeleton?.end();
+        this.skeleton = null;
+    }
+
+    private renderWaiting(): void {
+        const template = this.template(SearchSuggestionsSelector.ItemTemplate);
+        if (this.skeleton || !template) {
             return;
         }
 
-        this.loadingTimer = window.setTimeout(() => {
-            this.field.classList.add(LOADING_CLASS);
-        }, LOADING_DELAY_MS);
+        const rows = document.createElement('div');
+        rows.inert = true;
+        rows.setAttribute('aria-hidden', 'true');
+        for (const length of WAITING_NAMES) {
+            const row = document.importNode(template.content, true);
+            const option = row.querySelector(SearchSuggestionsSelector.Option);
+            option?.removeAttribute(WAITING_ROW_ATTRIBUTE);
+            option?.removeAttribute('role');
+            row.querySelector(SearchSuggestionsSelector.Image)?.setAttribute(
+                'src',
+                NO_PICTURE,
+            );
+            row.querySelector(SearchSuggestionsSelector.Excerpt)?.remove();
+            row.querySelector(SearchSuggestionsSelector.Price)?.remove();
+            const name = row.querySelector(SearchSuggestionsSelector.Title);
+            if (name) {
+                name.textContent = 'n'.repeat(length);
+            }
+            rows.append(row);
+        }
+        this.list.replaceChildren(rows);
+        this.panel.hidden = false;
+        this.coverOptions();
     }
 
     private async search(query: string): Promise<SuggestionResult> {
@@ -643,7 +688,7 @@ export class SearchSuggestions {
 
     private close(): void {
         window.clearTimeout(this.debounceTimer);
-        this.setLoading(false);
+        this.uncover();
         this.latestRequest++;
         this.activeIndex = -1;
         this.panel.hidden = true;

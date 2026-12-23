@@ -21,7 +21,7 @@ final readonly class AccountPage
     ) {
     }
 
-    public function render(AccountNavigation $navigation, string $notices): string
+    public function render(AccountNavigation $navigation): string
     {
         return (string) Timber::compile($this->template, [
             ...$this->context,
@@ -29,7 +29,11 @@ final readonly class AccountPage
             'tone' => $this->tone->value,
             'drawing' => $this->drawing?->value,
             'navigation' => $navigation,
-            'notices' => $notices,
         ]);
+    }
+
+    public function piece(string $place): string
+    {
+        return (string) Timber::compile($this->template, [...$this->context, 'piece' => $place]);
     }
 }

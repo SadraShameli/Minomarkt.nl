@@ -27,7 +27,6 @@ final class CheckoutContext
      *     checkoutUrl: string,
      *     savedAddresses: array<int, array<string, mixed>>,
      *     savedAddressSelected: bool,
-     *     noticesHtml: string,
      * }
      */
     public static function build(): array
@@ -39,7 +38,7 @@ final class CheckoutContext
             CheckoutView::Pay => ['orderPayHtml' => self::captureOrderPay()],
             CheckoutView::Received => ['thanks' => self::thanks()],
             CheckoutView::Empty => [],
-        }, 'noticesHtml' => $view === CheckoutView::Pay ? '' : WcNotices::withoutEmptyWrapper(WcNotices::render())];
+        }];
     }
 
     private static function thanks(): ?OrderThanks
@@ -159,7 +158,7 @@ final class CheckoutContext
     }
 
     /**
-     * @return array{view: CheckoutView, cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, orderPayHtml: string, thanks: null, checkoutUrl: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool, noticesHtml: string}
+     * @return array{view: CheckoutView, cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, orderPayHtml: string, thanks: null, checkoutUrl: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool}
      */
     private static function emptyContext(CheckoutView $view): array
     {
@@ -174,7 +173,6 @@ final class CheckoutContext
             'checkoutUrl' => (string) wc_get_checkout_url(),
             'savedAddresses' => [],
             'savedAddressSelected' => false,
-            'noticesHtml' => '',
         ];
     }
 

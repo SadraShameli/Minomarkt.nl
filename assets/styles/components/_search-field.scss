@@ -71,13 +71,4 @@
             background-color: var(--color-white);
         }
     }
-
-    &.is-loading {
-        .mino-search-field__icon,
-        .mino-search-field__clear {
-            @extend %search-input-action-loading;
-
-            pointer-events: none;
-        }
-    }
 }

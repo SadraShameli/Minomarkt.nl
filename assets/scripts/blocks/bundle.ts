@@ -15,6 +15,7 @@ import {
     applyCartResponse,
     emit,
     emitCartErrorToast,
+    isBusy,
     on,
     readAnalyticsItem,
     withLoading,
@@ -80,6 +81,10 @@ async function addBundle(
     trigger: HTMLElement,
     onAdded?: () => void,
 ): Promise<void> {
+    if (isBusy(trigger)) {
+        return;
+    }
+
     await withLoading(trigger, async () => {
         try {
             const response = await ajax<CartResponse>(

@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo;
 
 use App\Core\Bootable;
-use App\Customer\BillingAddress;
-use App\Customer\Customer;
+use App\Core\Http\PostRequest;
 use App\Helpers\CartContext;
 use App\Helpers\AccountLoginContext;
-use App\Helpers\AccountPasswordContext;
 use App\Helpers\CheckoutContext;
 use App\Helpers\DashboardContext;
 use App\Helpers\OrderPayContext;
@@ -19,6 +17,7 @@ use App\Helpers\ToastType;
 use App\Helpers\WcNotices;
 use App\Pages\CartPageContext;
 use App\ThirdParty\ACF\Blocks\BlockCart;
+use App\ThirdParty\Account\View\AuthField;
 use App\ThirdParty\Account\View\PasswordFormMode;
 use Timber\Timber;
 
@@ -57,7 +56,6 @@ final class WoocommerceTimber implements Bootable
         $this->map('global/form-login.php', 'checkout/login.twig');
         $this->map('myaccount/dashboard.php', 'blocks/account-dashboard.twig');
         $this->map('myaccount/form-login.php', 'blocks/account-dashboard.twig');
-        $this->map('myaccount/form-edit-account.php', 'woocommerce/myaccount/edit-account.twig');
         foreach (PasswordFormMode::cases() as $mode) {
             $template = $mode->templatePath();
             $this->map($template, 'woocommerce/myaccount/lost-password.twig');
@@ -83,15 +81,15 @@ final class WoocommerceTimber implements Bootable
         ]));
         $this->enrich('notices/success.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Success->value,
-            'iconName' => 'check',
+            'iconName' => 'line/check',
         ]));
         $this->enrich('notices/info.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Info->value,
-            'iconName' => 'info',
+            'iconName' => 'line/info',
         ]));
         $this->enrich('notices/notice.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Info->value,
-            'iconName' => 'info',
+            'iconName' => 'line/info',
         ]));
 
         $cartBody = static fn (array $args): array => [...$args, 'body' => CartPageContext::currentBody()];
@@ -129,6 +127,7 @@ final class WoocommerceTimber implements Bootable
         $this->enrich('checkout/form-verify-email.php', static fn (array $args): array => array_merge($args, [
             'nonceField' => (string) wp_nonce_field('wc_verify_email', 'check_submission', true, false),
             'loginUrl' => (string) wc_get_page_permalink('myaccount'),
+            'enteredEmail' => PostRequest::text('email'),
         ]));
         $this->enrich('myaccount/dashboard.php', static fn (array $args): array => array_merge($args, [
             'account' => DashboardContext::build(),
@@ -136,30 +135,11 @@ final class WoocommerceTimber implements Bootable
             'intro' => '',
             'loginUrl' => (string) wc_get_page_permalink('myaccount'),
         ]));
+        $this->enrich('global/form-login.php', static fn (array $args): array => array_merge($args, [
+            'enteredUsername' => PostRequest::text(AccountLoginContext::USERNAME),
+            'rejection' => AuthField::rejected()?->takeError() ?? '',
+        ]));
         $this->enrich('myaccount/form-login.php', static fn (array $args): array => array_merge($args, AccountLoginContext::build()));
-        $this->enrich('myaccount/form-edit-account.php', static function (array $args): array {
-            $current = wp_get_current_user();
-            $billing = Customer::current()?->billingAddress() ?? BillingAddress::empty();
-            return array_merge($args, [
-                'user' => [
-                    'firstName' => (string) $current->first_name,
-                    'lastName' => (string) $current->last_name,
-                    'displayName' => (string) $current->display_name,
-                    'email' => (string) $current->user_email,
-                ],
-                'address' => [
-                    'company' => $billing->company,
-                    'address_1' => $billing->address1,
-                    'address_2' => $billing->address2,
-                    'city' => $billing->city,
-                    'postcode' => $billing->postcode,
-                    'phone' => $billing->phone,
-                ],
-                'formAction' => '',
-                'password' => AccountPasswordContext::build($current->ID),
-                'nonceField' => (string) wp_nonce_field('save_account_details', 'save-account-details-nonce', true, false),
-            ]);
-        });
     }
 
     public function map(string $wcTemplate, string $twigPartial): void

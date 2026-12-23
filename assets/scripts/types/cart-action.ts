@@ -14,7 +14,7 @@ export enum CartAction {
 export const CART_PAGE_BODY_SELECTOR = '[data-mino-cart-page-body]';
 
 export class CartActionPolicy {
-    static mutates(action: string): boolean {
+    static mutates(action: string): action is CartAction {
         return this.recognizes(action) && action !== CartAction.Get;
     }
 
@@ -26,7 +26,7 @@ export class CartActionPolicy {
         );
     }
 
-    private static recognizes(action: string): boolean {
+    private static recognizes(action: string): action is CartAction {
         return Object.values(CartAction).some(
             (candidate) => candidate === action,
         );

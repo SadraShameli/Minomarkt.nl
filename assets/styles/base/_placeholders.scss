@@ -240,11 +240,3 @@
 
     mask-image: root-asset('icons/spinner.svg');
 }
-
-%search-input-action-loading {
-    cursor: progress;
-
-    &::before {
-        @extend %spinner;
-    }
-}

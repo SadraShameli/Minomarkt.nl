@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
+use App\Core\Feedback\FormReplyStatus;
 use App\Forms\Definition\FormDefinition;
 
 final readonly class SiteForm
@@ -58,9 +59,14 @@ final readonly class SiteForm
         return FormRequest::proof($this->kind);
     }
 
+    public function moment(): string
+    {
+        return FormMoment::stamp($this->kind);
+    }
+
     public function isSent(): bool
     {
-        return $this->outcome?->status === FormOutcomeStatus::Sent;
+        return $this->outcome?->status === FormReplyStatus::Sent;
     }
 
     public function field(FormControl $control): ?FormField

@@ -77,7 +77,6 @@ final class ExtendTwig implements Bootable
         $context['cart'] = $this->cartSummary();
         $context['accountUrl'] = $this->resolveAccountUrl();
         $context['isLoggedIn'] = is_user_logged_in();
-        $context['toasts'] = $this->toasts->all();
         $context['deliveryUrl'] = $this->options->restaurant()->deliveryUrl();
         $context['currentDay'] = DayOfWeek::today()->dutchKey();
         $context['showsHeaderBar'] = StorefrontPage::showsHeaderBar();
@@ -132,6 +131,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('mino_payment_context', [$this, 'getPaymentContext']));
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
         $twig->addFunction(new TwigFunction('mino_site_form', SiteForm::find(...)));
+        $twig->addFunction(new TwigFunction('page_toasts', $this->toasts->release(...)));
         $twig->addFunction(new TwigFunction('page_trail', PageTrail::links(...)));
         $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
         $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));

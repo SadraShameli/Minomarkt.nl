@@ -20,6 +20,7 @@ use App\Admin\Screen\ChatSummary;
 use App\Admin\Screen\FormsScreen;
 use App\Admin\Screen\ScreenRoute;
 use App\Helpers\DatabaseLockLease;
+use App\Forms\FormEntryChange;
 use App\Forms\FormEntryOperation;
 use App\Forms\FormEntryQuery;
 use App\Forms\FormEntryWorkflowOperation;
@@ -133,7 +134,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
             return self::stale($failed);
         }
 
-        if (!$this->entries->store->apply($entry->entryId, $operation)) {
+        if (!(new FormEntryChange($this->entries->store))->apply($entry, $operation)) {
             return AdminActionResult::failed(ChatSummary::of(__('De wijziging is mislukt. Open de inzending opnieuw om de huidige status te controleren.', 'minomarkt')), $failed);
         }
 

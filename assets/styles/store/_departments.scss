@@ -293,7 +293,9 @@
     }
 
     &__details {
+        margin: 0 -6px -6px;
         overflow: hidden;
+        padding: 0 6px 6px;
     }
 
     &__text {

@@ -1,0 +1,339 @@
+import { MOTION_QUERY } from './media';
+
+enum Shape {
+    Text = 'text',
+    Box = 'box',
+    Gone = 'gone',
+    Dots = 'dots',
+    Contents = 'contents',
+}
+
+enum Farewell {
+    Text = 'leaving',
+    Dots = 'arriving',
+}
+
+type Cover = ReadonlyMap<Element, Shape>;
+
+const SHAPE_ATTRIBUTE = 'data-mino-skeleton';
+const WRAPPER_ATTRIBUTE = 'data-mino-skeleton-wrapper';
+const BREATHING = 'mino-skeleton';
+const SHORTEST = 400;
+const FADE_IN = 180;
+const FADE_OUT = 380;
+const ARRIVAL = 500;
+const BOXES = 'img, button, input, .mino-action';
+const ORNAMENTS = 'svg, .mino-wishlist-toggle, .mino-photo-labels';
+const LEFT_ALONE = 'nav, [hidden], .visually-hidden';
+const AMOUNTS = '.woocommerce-Price-amount';
+const BADGES = '[data-cart-count]';
+const SPOKEN = '[aria-live], [role="status"]';
+
+function isNear(element: Element): boolean {
+    const { bottom, height, top } = element.getBoundingClientRect();
+
+    return (
+        height === 0 ||
+        (bottom > -window.innerHeight && top < 2 * window.innerHeight)
+    );
+}
+
+function shapeOf(element: Element): Shape | null {
+    if (element.matches(ORNAMENTS)) {
+        return Shape.Gone;
+    }
+
+    if (element.matches(AMOUNTS)) {
+        return Shape.Text;
+    }
+
+    return element.matches(BOXES) ? Shape.Box : null;
+}
+
+function* partsOf(element: Element): Generator<readonly [ChildNode, Shape]> {
+    for (const child of element.childNodes) {
+        if (child instanceof Text && child.data.trim() !== '') {
+            yield [child, Shape.Text];
+        } else if (child instanceof Element && !child.matches(LEFT_ALONE)) {
+            const shape = shapeOf(child);
+            if (shape) {
+                yield [child, shape];
+            } else if (isNear(child)) {
+                yield* partsOf(child);
+            }
+        }
+    }
+}
+
+function wrapped(text: ChildNode): Element {
+    const cover = document.createElement('span');
+    cover.toggleAttribute(WRAPPER_ATTRIBUTE);
+    text.replaceWith(cover);
+    cover.append(text);
+
+    return cover;
+}
+
+function coverContents(contents: Element): [Element, Shape][] {
+    return [...partsOf(contents)].map(([part, shape]) => [
+        part instanceof Element ? part : wrapped(part),
+        shape,
+    ]);
+}
+
+function markShapeOf(element: Element): Shape {
+    if (element.matches(BADGES)) {
+        return Shape.Dots;
+    }
+
+    return element.hasChildNodes() ? Shape.Text : Shape.Box;
+}
+
+function moves(): boolean {
+    return window.matchMedia(MOTION_QUERY).matches;
+}
+
+const farewells = new WeakMap<Element, Animation>();
+
+function enter(element: Element, shape: Shape, isNew: boolean): void {
+    farewells.get(element)?.cancel();
+    farewells.delete(element);
+    element.setAttribute(SHAPE_ATTRIBUTE, shape);
+    if (
+        !isNew ||
+        !moves() ||
+        shape === Shape.Dots ||
+        shape === Shape.Contents
+    ) {
+        return;
+    }
+
+    element.animate(
+        [
+            shape === Shape.Text
+                ? {
+                      backgroundColor: 'transparent',
+                      opacity: 1,
+                      webkitTextFillColor: 'currentcolor',
+                  }
+                : { opacity: 1 },
+            {},
+        ],
+        { duration: FADE_IN, easing: 'ease-out' },
+    );
+}
+
+function sayGoodbye(
+    element: Element,
+    farewell: Farewell,
+    animation: Animation,
+): void {
+    element.setAttribute(SHAPE_ATTRIBUTE, farewell);
+    farewells.set(element, animation);
+    animation.addEventListener('finish', () => {
+        farewells.delete(element);
+        element.removeAttribute(SHAPE_ATTRIBUTE);
+    });
+}
+
+function leave(element: Element): void {
+    const shape = element.getAttribute(SHAPE_ATTRIBUTE);
+    if (!moves() || shape === Shape.Contents) {
+        element.removeAttribute(SHAPE_ATTRIBUTE);
+    } else if (shape === Shape.Dots) {
+        sayGoodbye(
+            element,
+            Farewell.Dots,
+            element.animate([], { duration: ARRIVAL }),
+        );
+    } else {
+        const { backgroundColor, opacity } = getComputedStyle(element);
+        const timing = { duration: FADE_OUT, easing: 'ease-in-out' };
+        if (shape === Shape.Text) {
+            sayGoodbye(
+                element,
+                Farewell.Text,
+                element.animate(
+                    [
+                        {
+                            backgroundColor,
+                            opacity,
+                            webkitTextFillColor: 'transparent',
+                        },
+                        {},
+                    ],
+                    timing,
+                ),
+            );
+        } else {
+            element.removeAttribute(SHAPE_ATTRIBUTE);
+            element.animate([{ opacity }, {}], timing);
+        }
+    }
+}
+
+interface SkeletonPlace {
+    marks?: () => Iterable<Element>;
+    contents?: readonly Element[];
+}
+
+export class Skeleton {
+    private static readonly running = new Set<Skeleton>();
+
+    private static readonly changes = new MutationObserver(() =>
+        Skeleton.show(),
+    );
+
+    private static clock: CSSNumberish | null = null;
+
+    private static silenced: readonly Element[] = [];
+
+    private readonly seen = new Promise<void>((resolve) => {
+        window.setTimeout(resolve, SHORTEST);
+    });
+
+    private readonly covered = new Map<Element, Shape>();
+
+    private constructor(private readonly marks: () => Iterable<Element>) {}
+
+    public static start({
+        contents = [],
+        marks = () => [],
+    }: SkeletonPlace): Skeleton {
+        const skeleton = new Skeleton(marks);
+        for (const element of contents) {
+            skeleton.covered.set(element, Shape.Contents);
+            for (const [part, shape] of coverContents(element)) {
+                skeleton.covered.set(part, shape);
+            }
+        }
+        if (this.running.size === 0) {
+            this.clock = document.timeline.currentTime;
+            this.changes.observe(document.body, {
+                childList: true,
+                subtree: true,
+            });
+        }
+        this.running.add(skeleton);
+        this.show(true);
+
+        return skeleton;
+    }
+
+    public static clear(): void {
+        this.running.forEach((skeleton) => skeleton.reveal());
+    }
+
+    private static show(isStart = false): void {
+        const cover = new Map<Element, Shape>();
+        for (const skeleton of this.running) {
+            skeleton.cover().forEach((shape, element) => {
+                cover.set(element, shape);
+            });
+        }
+
+        const done = [
+            ...document.querySelectorAll(`[${SHAPE_ATTRIBUTE}]`),
+        ].filter((element) => !cover.has(element) && !farewells.has(element));
+        done.forEach(leave);
+        cover.forEach((shape, element) => {
+            if (element.getAttribute(SHAPE_ATTRIBUTE) !== shape) {
+                enter(element, shape, isStart);
+            }
+        });
+        this.silence(cover);
+        this.breatheTogether();
+    }
+
+    private static silence(cover: Cover): void {
+        const spoken = new Set(
+            [...cover].flatMap(([element, shape]) =>
+                shape === Shape.Contents
+                    ? [element]
+                    : (element.closest(SPOKEN) ?? []),
+            ),
+        );
+        this.silenced
+            .filter((element) => !spoken.has(element))
+            .forEach((element) => element.removeAttribute('aria-busy'));
+        spoken.forEach((element) => element.setAttribute('aria-busy', 'true'));
+        this.silenced = [...spoken];
+    }
+
+    private static breatheTogether(): void {
+        for (const animation of document.getAnimations()) {
+            if (
+                animation instanceof CSSAnimation &&
+                animation.animationName === BREATHING
+            ) {
+                animation.startTime = this.clock;
+            }
+        }
+    }
+
+    public get shown(): Promise<void> {
+        return this.seen;
+    }
+
+    public async end(): Promise<void> {
+        await this.seen;
+        this.reveal();
+    }
+
+    private cover(): Cover {
+        const cover = new Map(
+            [...this.covered].filter(([element]) => element.isConnected),
+        );
+        for (const element of this.marks()) {
+            cover.set(element, markShapeOf(element));
+        }
+
+        return cover;
+    }
+
+    private reveal(): void {
+        if (!Skeleton.running.delete(this)) {
+            return;
+        }
+
+        if (Skeleton.running.size === 0) {
+            Skeleton.changes.disconnect();
+        }
+        Skeleton.show();
+        this.freshen();
+    }
+
+    private freshen(): void {
+        const parts = [...this.covered];
+        this.covered.clear();
+        const isReplaced = parts.some(
+            ([element, shape]) =>
+                shape !== Shape.Contents && !element.isConnected,
+        );
+        if (isReplaced && moves()) {
+            parts
+                .filter(([, shape]) => shape === Shape.Contents)
+                .forEach(([element]) => {
+                    element.animate([{ opacity: 0 }, {}], {
+                        duration: FADE_OUT,
+                        easing: 'ease-out',
+                    });
+                });
+        }
+        window.setTimeout(() => {
+            parts
+                .filter(([element]) =>
+                    element.matches(`[${WRAPPER_ATTRIBUTE}]`),
+                )
+                .forEach(([element]) => {
+                    element.replaceWith(...element.childNodes);
+                });
+        }, FADE_OUT);
+    }
+}
+
+window.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) {
+        Skeleton.clear();
+    }
+});

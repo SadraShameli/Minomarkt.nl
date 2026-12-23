@@ -145,6 +145,18 @@
         color-mix(in srgb, var(--color-primary-950) $strength, transparent);
 }
 
+@mixin clamped-link-focus {
+    :focus-visible {
+        outline: 0;
+    }
+
+    &:has(:focus-visible) {
+        border-radius: 8px;
+        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline-offset: 3px;
+    }
+}
+
 @mixin field-focus {
     border-color: var(--color-primary-700);
     outline: 4px solid

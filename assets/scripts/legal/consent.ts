@@ -1,5 +1,5 @@
 import { EntranceEffect, enterFoldContent } from '~/scripts/motion';
-import { fold, MOTION_QUERY } from '~/scripts/utils';
+import { fold, MOTION_QUERY, statisticsRefused } from '~/scripts/utils';
 
 import { initSwitchCrumbs } from './switch-crumbs';
 
@@ -8,6 +8,7 @@ const SELECTORS = {
     category: '.cmplz-category',
     description: '.cmplz-description',
     label: '.cmplz-label',
+    statistics: 'input.cmplz-statistics',
 } as const;
 
 function foldDescription(description: HTMLElement): void {
@@ -48,12 +49,24 @@ function markChoices(container: Element): void {
     }
 }
 
+function showStatisticsState(container: Element): void {
+    for (const input of container.querySelectorAll<HTMLInputElement>(
+        SELECTORS.statistics,
+    )) {
+        input.checked = !statisticsRefused();
+    }
+}
+
 export function initConsent(page: HTMLElement): void {
     const container = page.querySelector(SELECTORS.container);
     if (!container) {
         return;
     }
     markChoices(container);
+    showStatisticsState(container);
+    document.addEventListener('cmplz_manage_consent_container_loaded', () =>
+        showStatisticsState(container),
+    );
     new MutationObserver(() => markChoices(container)).observe(container, {
         childList: true,
         subtree: true,

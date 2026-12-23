@@ -2,7 +2,7 @@
     <legend class="visually-hidden">{{ __('Kies een afhaalmoment', 'minomarkt') }}</legend>
 
     {% if preorderNote %}
-        <p class="mino-slot-picker__note">{{ fetch_svg('line/clock') }}<span>{{ preorderNote|e }}</span></p>
+        <p class="mino-slot-picker__note">{{ fetch_svg('line/calendar') }}<span>{{ preorderNote|e }}</span></p>
     {% endif %}
 
     {% if not days %}

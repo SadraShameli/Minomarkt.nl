@@ -3,9 +3,6 @@
     {{ socialLoginButtons|raw }}
     <p class="mino-login__separator">{{ __('of met je e-mailadres', 'minomarkt') }}</p>
 {% endif %}
-{% if passwordNotices %}
-    <div class="mino-account__notices mino-login__notices" id="mino-login-password-notices">{{ passwordNotices|raw }}</div>
-{% endif %}
 <form method="post" class="mino-login__form" data-mino-form-check data-mino-password-login>
     {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
     {{ magicLinkForm.nonceField|raw }}
@@ -23,13 +20,14 @@
         pattern: loginExpanded ? '' : '[^\\s@]+@[^\\s@]+\\.[^\\s@]+',
         required: true,
         invalid: isRejected,
+        error: usernameError|default(''),
         messages: {
             required: __('Vul een geldig e-mailadres in.', 'minomarkt'),
             invalid: __('Vul een geldig e-mailadres in.', 'minomarkt'),
         },
-        describedBy: passwordNotices ? 'mino-login-password-notices',
+        describedBy: isRejected ? 'mino-login-password-error',
     }, false) }}
-    <button class="mino-action mino-action--wide" type="{{ loginExpanded ? 'button' : 'submit' }}" name="action" value="mino_magic_link_request" formaction="{{ magicLinkForm.actionUrl|esc_url }}" formnovalidate data-mino-login-link{% if loginExpanded %} hidden{% endif %}>{{ __('Ga verder', 'minomarkt') }}</button>
+    <button class="mino-action mino-action--wide" type="{{ loginExpanded ? 'button' : 'submit' }}" name="action" value="mino_magic_link_request" data-mino-form-stay formaction="{{ magicLinkForm.actionUrl|esc_url }}" formnovalidate data-mino-login-link{% if loginExpanded %} hidden{% endif %}>{{ __('Ga verder', 'minomarkt') }}</button>
     <div class="mino-login__password" data-mino-login-password{% if not loginExpanded %} hidden{% endif %}>
         {{ include('components/field.twig', {
             id: 'mino-login-password',
@@ -38,8 +36,7 @@
             type: 'password',
             autocomplete: 'current-password',
             required: true,
-            invalid: isRejected,
-            describedBy: passwordNotices ? 'mino-login-password-notices',
+            error: isRejected ? rejection,
         }, false) }}
         <div class="mino-login__options">
             {{ include('components/checkbox.twig', {

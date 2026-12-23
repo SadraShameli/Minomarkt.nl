@@ -5,6 +5,7 @@ import {
     countNumbers,
     fillBars,
     openPhotos,
+    PhotoOpening,
     popIn,
     rollDigits,
 } from './details';
@@ -32,6 +33,7 @@ export enum EntranceEffect {
     Text = 'text',
     Title = 'title',
     Topic = 'topic',
+    Unroll = 'unroll',
 }
 
 export enum EntranceStart {
@@ -46,6 +48,7 @@ interface Entrance {
     step: number;
     drawingDelay: number;
     isImmediate?: boolean;
+    photos?: PhotoOpening;
     start: EntranceStart;
 }
 
@@ -68,6 +71,10 @@ const rise = (element: HTMLElement, delay: number, stage: Stage): void => {
         }),
     );
     countNumbers(element, delay + 100, stage);
+};
+
+const fade = (element: HTMLElement, delay: number, stage: Stage): void => {
+    stage.add(play(element, [{ opacity: 0 }], { delay, duration: READING }));
 };
 
 const title = (element: HTMLElement, delay: number, stage: Stage): void => {
@@ -462,6 +469,13 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         start: EntranceStart.AtEdge,
         step: 30,
     },
+    [EntranceEffect.Unroll]: {
+        drawingDelay: 0,
+        enter: fade,
+        photos: PhotoOpening.Downwards,
+        start: EntranceStart.Inside,
+        step: 80,
+    },
 };
 
 export function playEntrance(
@@ -470,13 +484,13 @@ export function playEntrance(
     delay: number,
     stage: Stage,
 ): void {
-    const { drawingDelay, enter } = ENTRANCES[effect];
+    const { drawingDelay, enter, photos } = ENTRANCES[effect];
     enter(element, delay, stage);
     if (enter === title) {
         return;
     }
 
-    openPhotos(element, delay + 80, stage);
+    openPhotos(element, delay + 80, stage, photos);
     rollDigits(element, delay + 250, stage);
     fillBars(element, delay + 450, stage);
     popIn(element, delay + 700, stage);

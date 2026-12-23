@@ -33,10 +33,11 @@ final class SlotPicker implements Bootable
         $userId = get_current_user_id();
         $prefs  = $userId > 0 ? PreferencesSection::getPreferences($userId) : PreferencesSection::defaults();
         $preferenceTime = $prefs['pickupWindow'] !== Preferences::PICKUP_WINDOW_ANY ? $prefs['pickupWindow'] : null;
-        $rejection = array_find(WcNotices::errors(), static fn (WcNoticeError $error): bool => str_starts_with($error->field, PickupDay::fieldIdFor('')));
+        $rejections = WcNotices::takeFieldErrors(static fn (WcNoticeError $error): string => str_starts_with($error->field, PickupDay::fieldIdFor('')) ? $error->field : '');
+        $rejectedField = (string) array_key_first($rejections);
 
         echo (string) Timber::compile('components/slot-picker.twig', [
-            'days' => PickupDay::listOf($this->engine->getAvailableDaysForCart(), $preferenceTime, $rejection->field ?? '', $rejection->message ?? ''),
+            'days' => PickupDay::listOf($this->engine->getAvailableDaysForCart(), $preferenceTime, $rejectedField, $rejections[$rejectedField] ?? ''),
             'contactUrl' => home_url('/contact/'),
             'preorderNote' => self::preorderNote(PreorderCart::current()),
         ]);

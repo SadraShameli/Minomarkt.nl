@@ -39,7 +39,7 @@
         font-size: 17px;
         font-variant-numeric: tabular-nums;
         font-weight: 700;
-        height: 48px;
+        height: 44px;
         justify-content: center;
         min-width: 44px;
         padding: 0 8px;
@@ -47,8 +47,14 @@
             background-color 0.2s,
             color 0.2s;
 
+        @media (max-width: 349px) {
+            height: 40px;
+            min-width: 40px;
+        }
+
         @include screen-desktop {
             font-size: 18px;
+            height: 48px;
             min-width: 48px;
             padding: 0 12px;
         }

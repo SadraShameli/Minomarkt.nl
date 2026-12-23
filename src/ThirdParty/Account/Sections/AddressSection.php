@@ -8,8 +8,11 @@ use App\Customer\Address;
 use App\Customer\BillingAddress;
 use App\Customer\Customer;
 use App\Helpers\PanelTone;
+use App\Helpers\Toast;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\AccountFlashNotice;
+use App\ThirdParty\Account\AccountFormGuard;
+use App\ThirdParty\Account\MagicLinkReturn;
 use App\ThirdParty\Account\Request\AddressRequest;
 use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
@@ -25,6 +28,12 @@ final class AddressSection extends AbstractAccountSection
     public const ACTION_DELETE = 'mino_address_delete';
 
     public const ACTION_DEFAULT = 'mino_address_default';
+
+    private const string PLACE = 'addresses';
+
+    private ?AddressRequest $refused = null;
+
+    private bool $isSettled = false;
 
     public function slug(): string
     {
@@ -58,9 +67,7 @@ final class AddressSection extends AbstractAccountSection
 
     public function bootstrap(): void
     {
-        add_action('admin_post_' . self::ACTION_SAVE, [$this, 'handleSave']);
-        add_action('admin_post_' . self::ACTION_DELETE, [$this, 'handleDelete']);
-        add_action('admin_post_' . self::ACTION_DEFAULT, [$this, 'handleSetDefault']);
+        add_action('template_redirect', [$this, 'handle'], 5);
         add_action('woocommerce_save_account_details', [$this, 'saveFromAccountForm']);
         add_filter('woocommerce_checkout_get_value', [$this, 'prefillCheckout'], 10, 2);
         add_action('template_redirect', [$this, 'maybeFlushNotice']);
@@ -90,23 +97,27 @@ final class AddressSection extends AbstractAccountSection
     {
         $addresses = self::getAddresses(get_current_user_id());
         $editingId = $this->requestedId('edit');
+        $stored = array_find($addresses, static fn (array $address): bool => $address['id'] === $editingId);
 
         return $this->view('woocommerce/myaccount/address-book.twig', [
             'addresses' => $addresses,
-            'formAction' => admin_url('admin-post.php'),
-            'saveAction' => self::ACTION_SAVE,
-            'deleteAction' => self::ACTION_DELETE,
-            'defaultAction' => self::ACTION_DEFAULT,
-            'editing' => array_find($addresses, static fn (array $address): bool => $address['id'] === $editingId),
+            'saveFields' => AccountFormGuard::fields(self::ACTION_SAVE),
+            'deleteFields' => AccountFormGuard::fields(self::ACTION_DELETE),
+            'defaultFields' => AccountFormGuard::fields(self::ACTION_DEFAULT),
+            'form' => $stored !== null || $this->refused !== null || (!$this->isSettled && isset($_GET['add'])) ? [
+                'isNew' => $stored === null,
+                'values' => $this->refused?->entered() ?? $stored ?? ['id' => wp_generate_uuid4()],
+                'errors' => $this->refused?->errors() ?? [],
+            ] : null,
             'deletingId' => $this->requestedId('delete'),
-            'isAdding' => isset($_GET['add']),
             'sectionUrl' => self::sectionUrl(),
+            'owner' => AccountFormGuard::owner(),
         ]);
     }
 
     private function requestedId(string $parameter): string
     {
-        $value = $_GET[$parameter] ?? '';
+        $value = $this->isSettled ? '' : $_GET[$parameter] ?? '';
 
         return is_string($value) ? sanitize_text_field(wp_unslash($value)) : '';
     }
@@ -121,73 +132,58 @@ final class AddressSection extends AbstractAccountSection
         AccountFlashNotice::flushIntoWcNotices(get_current_user_id());
     }
 
-    public function handleSave(): void
+    public function handle(): void
     {
-        check_admin_referer(self::ACTION_SAVE);
-
-        $customer = Customer::current();
-        if ($customer === null) {
-            wp_safe_redirect((string) wc_get_page_permalink('myaccount'));
-            exit;
+        $action = array_find([self::ACTION_SAVE, self::ACTION_DELETE, self::ACTION_DEFAULT], AccountFormGuard::isPosted(...));
+        if ($action === null) {
+            return;
         }
 
         $request = AddressRequest::fromPost();
-
-        $address = new Address(
-            id: $request->id !== '' ? $request->id : wp_generate_uuid4(),
-            label: $request->label,
-            firstName: $request->firstName !== '' ? $request->firstName : $customer->firstName(),
-            lastName: $request->lastName !== '' ? $request->lastName : $customer->lastName(),
-            company: $request->company,
-            postcode: $request->postcode,
-            address1: $request->address1,
-            address2: $request->address2,
-            city: $request->city,
-            phone: $request->phone,
-            isDefault: $request->isDefault,
-        );
-
-        $customer->upsertAddress($address);
-
-        AccountFlashNotice::success($customer->userId(), __('Adres opgeslagen.', 'minomarkt'));
-        wp_safe_redirect(self::sectionUrl());
-        exit;
-    }
-
-    public function handleDelete(): void
-    {
-        check_admin_referer(self::ACTION_DELETE);
-
+        $isAdmitted = AccountFormGuard::admits($action, MagicLinkReturn::Addresses);
         $customer = Customer::current();
-        if ($customer === null) {
-            wp_safe_redirect((string) wc_get_page_permalink('myaccount'));
-            exit;
+        if (!$isAdmitted || $customer === null) {
+            $this->refused = $action === self::ACTION_SAVE ? $request : null;
+
+            return;
         }
 
-        $id = sanitize_text_field((string) wp_unslash($_POST['address_id'] ?? ''));
+        match ($action) {
+            self::ACTION_SAVE => $this->save($customer, $request),
+            self::ACTION_DELETE => $this->delete($customer, $request->id),
+            default => $this->makeDefault($customer, $request->id),
+        };
+    }
+
+    private function save(Customer $customer, AddressRequest $request): void
+    {
+        if ($request->errors() !== []) {
+            $this->refused = $request;
+            $this->refuse(self::PLACE);
+
+            return;
+        }
+
+        $customer->upsertAddress($request->toAddress($customer));
+        $this->finish(Toast::success(__('Adres opgeslagen.', 'minomarkt')));
+    }
+
+    private function delete(Customer $customer, string $id): never
+    {
         $customer->deleteAddress($id);
-
-        AccountFlashNotice::info($customer->userId(), __('Adres verwijderd.', 'minomarkt'));
-        wp_safe_redirect(self::sectionUrl());
-        exit;
+        $this->finish(Toast::info(__('Adres verwijderd.', 'minomarkt')));
     }
 
-    public function handleSetDefault(): void
+    private function makeDefault(Customer $customer, string $id): never
     {
-        check_admin_referer(self::ACTION_DEFAULT);
-
-        $customer = Customer::current();
-        if ($customer === null) {
-            wp_safe_redirect((string) wc_get_page_permalink('myaccount'));
-            exit;
-        }
-
-        $id = sanitize_text_field((string) wp_unslash($_POST['address_id'] ?? ''));
         $customer->setDefaultAddress($id);
+        $this->finish(Toast::success(__('Standaardadres bijgewerkt.', 'minomarkt')));
+    }
 
-        AccountFlashNotice::success($customer->userId(), __('Standaardadres bijgewerkt.', 'minomarkt'));
-        wp_safe_redirect(self::sectionUrl());
-        exit;
+    private function finish(Toast $toast): never
+    {
+        $this->isSettled = true;
+        $this->settle(self::PLACE, self::sectionUrl(), $toast);
     }
 
     /**

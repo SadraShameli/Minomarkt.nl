@@ -51,11 +51,9 @@ final readonly class OrderDetailView
         $deposit = DepositFee::orderIncludedTotal($order);
         $refunded = (float) $order->get_total_refunded();
 
-        $lines = [];
         $subtotal = 0.0;
         foreach ($order->get_items() as $item) {
             if ($item instanceof \WC_Order_Item_Product) {
-                $lines[] = OrderLineView::fromItem($order, $item);
                 $subtotal += (float) $order->get_line_subtotal($item, TaxDisplay::ordersIncludeTax(), false);
             }
         }
@@ -63,7 +61,7 @@ final readonly class OrderDetailView
         return new self(
             progress: OrderProgress::of($order),
             pickup: PickupMoment::of($order),
-            lines: $lines,
+            lines: OrderLineView::listOf($order),
             subtotalHtml: $coupons !== [] || $fees !== [] ? (string) wc_price($subtotal, $currency) : '',
             coupons: $coupons,
             fees: $fees,

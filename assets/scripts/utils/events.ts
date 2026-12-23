@@ -1,7 +1,9 @@
 import type {
+    CartItem,
     CartResponse,
     MinoAnalyticsItem,
-    MinoToastType,
+    MinoToastSource,
+    ToastMessage,
 } from '~/scripts/types';
 
 export interface MinoEventMap {
@@ -38,10 +40,16 @@ export interface MinoEventMap {
     'mino:wishlist:removed': {
         productId: number;
     };
-    'mino:toast': {
-        type: MinoToastType;
-        message: string;
-        link?: string;
+    'mino:toast': ToastMessage;
+    'mino:toasts:replaced': {
+        messages: readonly ToastMessage[];
+        source: MinoToastSource;
+    };
+    'mino:cart:undo': {
+        keys: string[];
+    };
+    'mino:cart:restored': {
+        item: CartItem;
     };
     'mino:product-options:change': Record<string, never>;
     'mino:qty:change': {
@@ -52,6 +60,10 @@ export interface MinoEventMap {
     'mino:coupon:applied': Record<string, never>;
     'mino:coupon:updated': Record<string, never>;
     'mino:coupon:rejected': Record<string, never>;
+    'mino:checkout:updating': Record<string, never>;
+    'mino:checkout:settled': {
+        isFailed: boolean;
+    };
     'mino:slot:selected': Record<string, never>;
     'mino:search:performed': {
         term: string;
@@ -63,6 +75,9 @@ export interface MinoEventMap {
         found: number;
     };
     'mino:results:replaced': Record<string, never>;
+    'mino:form:placed': {
+        place: HTMLElement;
+    };
     'mino:search:opening': {
         panel: HTMLElement;
         waitFor: (ready: Promise<void>) => void;

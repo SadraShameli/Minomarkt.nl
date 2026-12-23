@@ -108,7 +108,7 @@ final class CartAjax extends AbstractAjaxHandler
             $this->respond(Toast::error(__('Kan deze regel niet verwijderen.', 'minomarkt')), 400);
         }
 
-        $this->respond(Toast::success(__('Verwijderd uit winkelmandje', 'minomarkt')));
+        $this->respond(Toast::removed(__('Verwijderd uit winkelmandje', 'minomarkt'), [$key]));
     }
 
     public function handleRestore(): void
@@ -120,7 +120,11 @@ final class CartAjax extends AbstractAjaxHandler
         $keys = array_map(sanitize_text_field(...), array_filter(PostRequest::arr('cart_item_keys'), is_string(...)));
         $refusal = (new CartRestoration($cart))->restore(array_values($keys), PostRequest::text('before_key'));
 
-        $this->respond($refusal === null ? null : Toast::error($refusal), $refusal === null ? 200 : 400);
+        if ($refusal !== null) {
+            $this->respond(Toast::error($refusal), 400);
+        }
+
+        CartResponse::send(Toast::success(__('Toegevoegd aan winkelmandje', 'minomarkt'), wc_get_cart_url()), addedItemKey: array_values($keys)[0] ?? null);
     }
 
     public function lockBundleQuantities(\WC_Cart $cart): void

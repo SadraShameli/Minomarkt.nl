@@ -7,7 +7,7 @@
     @include screen-phone {
         container-type: size;
         flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
-        margin-bottom: 14px;
+        margin-bottom: 16px;
         min-height: 0;
         place-content: center;
     }

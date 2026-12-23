@@ -15,6 +15,7 @@ final readonly class ListRow
         public bool $isActive,
         public ?int $count = null,
         public ?Image $photo = null,
+        public string $drawing = '',
     ) {
     }
 }

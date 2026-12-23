@@ -11,6 +11,11 @@ enum DetailSelector {
     Pop = '[data-mino-pop]',
 }
 
+export enum PhotoOpening {
+    Downwards = '0 0 100% 0',
+    Upwards = '100% 0 0 0',
+}
+
 export const ENTER_SELECTOR = '[data-mino-enter]';
 
 export function own<T extends HTMLElement>(
@@ -28,6 +33,7 @@ export function openPhotos(
     element: HTMLElement,
     delay: number,
     stage: Stage,
+    opening: PhotoOpening = PhotoOpening.Upwards,
 ): void {
     own<HTMLImageElement>(element, 'img')
         .filter((photo) => photo.offsetWidth > 0)
@@ -37,7 +43,7 @@ export function openPhotos(
                 play(
                     photo,
                     [
-                        { clipPath: `inset(100% 0 0 0 ${round})` },
+                        { clipPath: `inset(${opening} ${round})` },
                         { clipPath: `inset(0 0 0 0 ${round})` },
                     ],
                     {

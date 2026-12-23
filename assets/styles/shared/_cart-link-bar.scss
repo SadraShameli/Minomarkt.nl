@@ -17,10 +17,13 @@
         line-height: 30px;
         min-width: 30px;
         padding: 0 8px;
+        position: relative;
         text-align: center;
     }
 }
 
-body:has(.mino-cart-link-bar [data-cart-count][hidden]) {
-    --order-bar-clearance: 16px;
+@media (min-width: 1001px) {
+    body:has(.mino-cart-link-bar [data-cart-count][hidden]) {
+        --order-bar-clearance: 16px;
+    }
 }

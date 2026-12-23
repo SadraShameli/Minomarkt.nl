@@ -1,12 +1,13 @@
 {% extends 'woocommerce/myaccount/account-shell.twig' %}
 
+{% set wholePlace = 'overview' %}
 {% set claim = account.guestClaim %}
 {% set pickup = account.nextPickup %}
 {% set latest = account.recentOrders|first %}
 {% set loyalty = account.loyalty %}
 
 {% block opening %}
-    <h1 class="mino-account__title mino-overview__greeting" data-mino-enter="title">{{ heading.title|esc_html }}</h1>
+    <h1 class="mino-account__title mino-overview__greeting" data-mino-enter="title" tabindex="-1" data-mino-form-focus>{{ heading.title|esc_html }}</h1>
 
     {% if pickup %}
         <article class="mino-overview-pickup mino-overview-pickup--next" data-mino-enter="card">
@@ -57,9 +58,8 @@
     <section class="mino-panel mino-panel--light">
         <h2 class="visually-hidden">{{ __('Account', 'minomarkt') }}</h2>
         {% if claim.count > 0 %}
-            <form class="mino-overview-claim" data-mino-enter="card" method="post" action="{{ claim.action|esc_url }}">
-                <input type="hidden" name="action" value="{{ claim.field|esc_attr }}">
-                <input type="hidden" name="_wpnonce" value="{{ claim.nonce|esc_attr }}">
+            <form class="mino-overview-claim" data-mino-enter="card" method="post">
+                {{ claim.fields|raw }}
                 <p class="mino-overview-claim__text">{{ __('We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.', 'minomarkt') }}</p>
                 <button class="mino-action" type="submit">{{ __('Voeg toe aan mijn account', 'minomarkt') }}</button>
             </form>

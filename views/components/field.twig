@@ -9,7 +9,7 @@
     {% if autocomplete %}autocomplete="{{ autocomplete|e('html_attr') }}"{% endif %}
     {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
     {% if required %}required{% endif %}
-    {% if error or invalid %}aria-invalid="true"{% endif %}
+    {% if error or invalid %}aria-invalid="true" autofocus{% endif %}
     {% if describedIds %}aria-describedby="{{ describedIds|e('html_attr') }}"{% endif %}
     {% if hasOwnCheck %}
         data-mino-check

@@ -5,10 +5,6 @@
 
         --account-room: clamp(0px, var(--screen-height) - 590px, 300px);
 
-        &:has(.mino-account__notices) {
-            --account-room: clamp(0px, var(--screen-height) - 700px, 300px);
-        }
-
         &.mino-panel {
             padding-bottom: calc(26px + var(--account-room) * 0.076);
             padding-top: calc(92px + var(--account-room) * 0.024);
@@ -274,75 +270,6 @@
             height: 100%;
             overflow: visible;
             width: auto;
-        }
-    }
-
-    &__notices {
-        display: grid;
-        gap: 12px;
-        margin-bottom: calc(8px + var(--account-room) * 0.048);
-
-        @include screen-desktop {
-            margin-bottom: calc(8px + var(--account-room) * 0.08);
-        }
-
-        .mino-notice {
-            align-items: center;
-            background-color: var(--color-white);
-            border: 0;
-            border-radius: 24px;
-            color: var(--color-primary-950);
-            display: flex;
-            font-size: 17px;
-            font-weight: 500;
-            gap: 16px;
-            line-height: 1.35;
-            margin: 0;
-            padding: 14px 18px 14px 14px;
-
-            @include screen-desktop {
-                border-radius: 28px;
-                font-size: 18px;
-                padding: 16px 24px 16px 16px;
-            }
-
-            @media (max-height: 700px) {
-                padding: 9px 20px 9px 9px;
-            }
-
-            @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-                font-size: 16px;
-                line-height: 1.25;
-                padding: 8px 16px;
-            }
-
-            &--error {
-                box-shadow: inset 0 0 0 3px var(--color-primary-700);
-
-                .mino-notice__icon {
-                    background-color: var(--color-primary-700);
-                }
-            }
-        }
-
-        .mino-notice__icon {
-            background-color: var(--color-primary-950);
-            border-radius: 50%;
-            color: var(--color-white);
-            display: grid;
-            flex: none;
-            height: 40px;
-            place-items: center;
-            width: 40px;
-
-            @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-                display: none;
-            }
-
-            svg {
-                height: 22px !important;
-                width: 22px !important;
-            }
         }
     }
 }

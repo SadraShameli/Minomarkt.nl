@@ -35,7 +35,7 @@ enum FormEntryOperation: string
         return match ($this) {
             self::Read => !$entry->isRead && $entry->status === FormEntryStatus::Active,
             self::Unread => $entry->isRead && $entry->status === FormEntryStatus::Active,
-            self::Spam => $entry->status === FormEntryStatus::Active,
+            self::Spam => in_array($entry->status, [FormEntryStatus::Active, FormEntryStatus::Doubtful], true),
             self::Trash => $entry->status !== FormEntryStatus::Trash,
             self::Restore => $entry->status !== FormEntryStatus::Active,
             self::Delete => $entry->status === FormEntryStatus::Trash,

@@ -24,14 +24,14 @@ final class CartFragments implements Bootable
         $count = $summary->count;
 
         $fragments['span.site-header__cart-count'] = sprintf(
-            '<span class="site-header__cart-count" data-cart-count="%d"%s>%d</span>',
+            '<span class="site-header__cart-count" data-cart-count="%d" data-mino-change="count"%s>%d</span>',
             $count,
             $count <= 0 ? ' hidden' : '',
             $count,
         );
 
         $fragments['[data-mino-cart-total]'] = sprintf(
-            '<dd data-mino-cart-total>%s</dd>',
+            '<span data-mino-cart-total data-mino-change="total">%s</span>',
             $summary->totalHtml,
         );
 

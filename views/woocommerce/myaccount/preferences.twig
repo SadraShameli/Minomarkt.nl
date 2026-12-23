@@ -1,10 +1,11 @@
-{% extends 'woocommerce/myaccount/account-shell.twig' %}
+{% extends piece|default('') ? 'components/form-piece.twig' : 'woocommerce/myaccount/account-shell.twig' %}
 
 {% block panels %}
     <section class="mino-panel mino-panel--light">
-        <form method="post" action="{{ formAction }}">
-            <input type="hidden" name="action" value="{{ saveAction }}">
-            {{ fn('wp_nonce_field', saveAction, '_wpnonce', true, false)|raw }}
+        {% block preferences %}
+        <div data-mino-form-place="preferences" data-mino-form-owner="{{ owner }}">
+        <form method="post">
+            {{ saveFields|raw }}
 
             {% if dietaryChoices %}
                 {% embed 'components/account/details-part.twig' with {
@@ -28,6 +29,7 @@
             {% if newsletterAvailable %}
                 {% embed 'components/account/details-part.twig' with {title: __('Communicatie', 'minomarkt')} %}
                     {% block content %}
+                        <input type="hidden" name="newsletter" value="">
                         <label class="mino-account-switch">
                             <input class="mino-account-switch__input" type="checkbox" role="switch" name="newsletter" value="1"{% if preferences.newsletter %} checked{% endif %}>
                             <span>
@@ -62,6 +64,8 @@
                 <button class="mino-action" type="submit">{{ __('Voorkeuren opslaan', 'minomarkt') }}</button>
             </div>
         </form>
+        </div>
+        {% endblock %}
         {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, false) }}
     </section>
 {% endblock %}

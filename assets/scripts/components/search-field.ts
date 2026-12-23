@@ -1,5 +1,3 @@
-import { LOADING_CLASS } from '~/scripts/utils';
-
 enum SearchFieldSelector {
     Field = '[data-mino-search-field]',
     Input = '[data-mino-search-field-input]',
@@ -15,7 +13,7 @@ function clearField({ target }: MouseEvent): void {
     const input = field?.querySelector<HTMLInputElement>(
         SearchFieldSelector.Input,
     );
-    if (!field || !input || field.classList.contains(LOADING_CLASS)) {
+    if (!input) {
         return;
     }
 

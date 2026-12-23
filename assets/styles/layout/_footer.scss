@@ -96,6 +96,10 @@ $footer-roll-ease: cubic-bezier(0.25, 0.6, 0.25, 1);
             column-gap: 8px;
         }
 
+        @media (max-width: 349px) {
+            grid-template-columns: minmax(0, 1fr) max-content;
+        }
+
         @include screen-desktop {
             column-gap: inherit;
             grid-template-columns: subgrid;

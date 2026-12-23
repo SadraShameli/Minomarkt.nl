@@ -29,20 +29,13 @@ final readonly class OrderReceipt
         $start = $wrapped->slotStart();
         $time = $wrapped->slotShortLabel();
 
-        $lines = [];
-        foreach ($order->get_items() as $item) {
-            if ($item instanceof \WC_Order_Item_Product) {
-                $lines[] = OrderLineView::fromItem($order, $item);
-            }
-        }
-
         return new self(
             $wrapped->number(),
             (string) wp_date('j F Y · H:i', (int) $order->get_date_created()?->getTimestamp()),
             $start !== null && $time !== '' ? (string) wp_date('l j F', $start->getTimestamp()) : '',
             $time,
             $wrapped->customerNote(),
-            $lines,
+            OrderLineView::listOf($order),
             OrderAmounts::of($order),
         );
     }

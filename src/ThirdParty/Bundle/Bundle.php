@@ -187,7 +187,12 @@ final readonly class Bundle
 
     public function savings(): float
     {
-        return max(0.0, $this->baseTotal() - $this->bundlePrice());
+        return $this->savingsOn($this->baseTotal());
+    }
+
+    public function savingsOn(float $baseTotal): float
+    {
+        return max(0.0, $baseTotal - $this->priceMode->apply($baseTotal, $this->priceValue));
     }
 
     public function isAvailable(): bool

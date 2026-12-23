@@ -1,5 +1,6 @@
 import { stopWooCommerceScroll } from '~/scripts/components/checkout-events-bridge';
-import { MOTION_QUERY } from '~/scripts/utils';
+import { type MinoToastType, ToastSource, ToastType } from '~/scripts/types';
+import { emit, MOTION_QUERY } from '~/scripts/utils';
 
 import { explain, hasMessage, rowOf } from './field-message';
 
@@ -7,11 +8,8 @@ enum ErrorSelector {
     Field = 'input, select, textarea',
     Invalid = ':is(input, select, textarea)[aria-invalid="true"]:not(:disabled)',
     ItemOfField = 'li[data-id]',
-    Notices = '[data-mino-checkout-notices]',
-    NoticeError = '.mino-notice--error',
     NoticeGroup = '.woocommerce-NoticeGroup',
     NoticeText = 'li, .mino-notice__message, .woocommerce-error',
-    Refusal = '[data-mino-checkout-refusal]',
 }
 
 const INVALID_CLASSES = [
@@ -32,6 +30,16 @@ function isPossiblePhone(value: string): boolean {
     );
 }
 
+function typeOf(text: Element): MinoToastType {
+    if (text.closest('.mino-notice--success')) {
+        return ToastType.Success;
+    }
+
+    return text.closest('.mino-notice--info')
+        ? ToastType.Info
+        : ToastType.Error;
+}
+
 function unmark(field: Element): void {
     field.removeAttribute('aria-invalid');
     field.removeAttribute('aria-describedby');
@@ -49,10 +57,7 @@ function bringIntoView(element: HTMLElement): void {
 }
 
 export class CheckoutErrors {
-    public constructor(
-        private readonly root: HTMLElement,
-        private readonly form: HTMLFormElement,
-    ) {}
+    public constructor(private readonly form: HTMLFormElement) {}
 
     public watch(): void {
         document.addEventListener('checkout_error', () => {
@@ -72,65 +77,80 @@ export class CheckoutErrors {
                 }
             });
         }
-        this.showArrivalError();
+        this.showFirstMistake();
     }
 
-    private showArrivalError(): void {
-        const arrival =
-            this.form.querySelector<HTMLElement>(ErrorSelector.Invalid) ??
-            this.root.querySelector<HTMLElement>(
-                `${ErrorSelector.Notices} ${ErrorSelector.NoticeError}`,
-            );
-        if (arrival?.matches(ErrorSelector.NoticeError)) {
-            arrival.tabIndex = -1;
-        }
-        if (arrival) {
-            bringIntoView(arrival);
+    private showFirstMistake(): void {
+        const mistake = this.form.querySelector<HTMLElement>(
+            ErrorSelector.Invalid,
+        );
+        if (mistake) {
+            bringIntoView(mistake);
         }
     }
 
     private report(): void {
-        const hasRefusal = this.collectRefusals();
+        this.collectRefusals();
         this.forgetUnexplained();
-
-        const target =
-            this.form.querySelector<HTMLElement>(ErrorSelector.Invalid) ??
-            (hasRefusal
-                ? this.form.querySelector<HTMLElement>(ErrorSelector.Refusal)
-                : null);
-        if (target) {
-            bringIntoView(target);
-        }
+        this.showFirstMistake();
     }
 
     private collectRefusals(): boolean {
-        const place = this.form.querySelector<HTMLElement>(
-            ErrorSelector.Refusal,
-        );
-        const group = [
+        const groups = [
             ...this.form.querySelectorAll<HTMLElement>(
                 ErrorSelector.NoticeGroup,
             ),
-        ].find((candidate) => !place?.contains(candidate));
-        if (!place || !group) {
+        ];
+        if (groups.length === 0) {
             return false;
         }
 
-        for (const item of group.querySelectorAll<HTMLElement>(
-            ErrorSelector.ItemOfField,
-        )) {
-            const field = document.getElementById(item.dataset.id ?? '');
-            if (field && hasMessage(field)) {
-                item.remove();
-            }
-        }
-        const hasText = group.querySelector(ErrorSelector.NoticeText) !== null;
-        place.replaceChildren(...(hasText ? [group] : []));
-        if (!hasText) {
-            group.remove();
-        }
+        const texts = groups
+            .flatMap((group) => [
+                ...group.querySelectorAll<HTMLElement>(
+                    ErrorSelector.NoticeText,
+                ),
+            ])
+            .filter((text) => !this.isUnderField(text))
+            .filter(({ textContent }) => textContent.trim() !== '');
+        const messages = [
+            ToastType.Success,
+            ToastType.Info,
+            ToastType.Error,
+        ].flatMap((type) => {
+            const own = texts.filter((text) => typeOf(text) === type);
 
-        return hasText;
+            return own.length === 0
+                ? []
+                : [
+                      {
+                          lines: [
+                              ...new Set(
+                                  own.map(({ innerHTML }) => innerHTML.trim()),
+                              ),
+                          ],
+                          message: own
+                              .map(({ textContent }) => textContent.trim())
+                              .join(' '),
+                          type,
+                      },
+                  ];
+        });
+        groups.forEach((group) => group.remove());
+        emit('mino:toasts:replaced', {
+            messages,
+            source: ToastSource.Checkout,
+        });
+
+        return true;
+    }
+
+    private isUnderField(text: HTMLElement): boolean {
+        const field = text.matches(ErrorSelector.ItemOfField)
+            ? document.getElementById(text.dataset.id ?? '')
+            : null;
+
+        return field !== null && hasMessage(field);
     }
 
     private forgetUnexplained(): void {

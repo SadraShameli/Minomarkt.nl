@@ -8,12 +8,6 @@
             margin: calc(var(--account-room) * -0.067) 0
                 calc(4px + var(--account-room) * 0.027);
         }
-
-        .mino-account__opening:has(.mino-account__notices) > & {
-            @media (max-height: 700px) {
-                display: none;
-            }
-        }
     }
 
     &__opening {
@@ -234,12 +228,6 @@
             font-size: 17px;
             margin-top: 6px;
         }
-
-        .mino-account__opening:has(.mino-account__notices) & {
-            @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-                display: none;
-            }
-        }
     }
 
     &__check {
@@ -289,6 +277,50 @@
             border: 0;
             padding-bottom: 0;
         }
+
+        &--packaged {
+            grid-template-columns: 48px minmax(0, 1fr) auto;
+            padding: 6px 0 18px;
+
+            @include screen-desktop {
+                column-gap: 20px;
+                grid-template-columns: 76px minmax(0, 1fr) auto;
+                padding: 8px 0 24px;
+            }
+        }
+
+        &--packaged:has(+ &--packaged) {
+            border: 0;
+            padding-bottom: 6px;
+
+            @include screen-desktop {
+                padding-bottom: 8px;
+            }
+        }
+    }
+
+    &__package {
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 18px 0 8px;
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: 28px;
+            padding: 24px 0 10px;
+        }
+    }
+
+    &__savings {
+        background-color: var(--color-primary-200);
+        border-radius: var(--radius-pill);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 10px 0 0;
+        padding: 8px 16px;
+        width: fit-content;
     }
 
     &__photo {
@@ -366,6 +398,34 @@
 
         @include screen-desktop {
             font-size: 24px;
+        }
+    }
+
+    &__line--packaged &__photo {
+        border-radius: 14px;
+        height: 48px;
+        width: 48px;
+
+        @include screen-desktop {
+            border-radius: 18px;
+            height: 76px;
+            width: 76px;
+        }
+    }
+
+    &__line--packaged &__title {
+        font-size: 18px;
+
+        @include screen-desktop {
+            font-size: 21px;
+        }
+    }
+
+    &__line--packaged &__amount {
+        font-size: 18px;
+
+        @include screen-desktop {
+            font-size: 20px;
         }
     }
 }

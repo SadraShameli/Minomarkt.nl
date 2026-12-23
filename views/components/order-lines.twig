@@ -1,20 +1,34 @@
 <ul class="mino-order-lines">
     {% for line in lines %}
-        <li class="mino-order-lines__line">
+        {% if line.package %}
+            <li class="mino-order-lines__package">
+                <div class="mino-order-lines__body">
+                    <h3 class="mino-order-lines__title">{{ line.package.quantity }} × {{ line.package.title|esc_html }}</h3>
+                    <p class="mino-order-lines__unit">{{ line.package.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
+                    {% if line.package.savingsHtml %}
+                        <p class="mino-order-lines__savings">{{ __('Je bespaart', 'minomarkt') }} {{ line.package.savingsHtml }}</p>
+                    {% endif %}
+                </div>
+                <span class="mino-order-lines__amount">{{ line.package.totalHtml }}</span>
+            </li>
+        {% endif %}
+        <li {{ cs('mino-order-lines__line', line.isInPackage ? 'mino-order-lines__line--packaged') }}>
             {% if line.photoId %}
                 {{ fn('wp_get_attachment_image', line.photoId, 'woocommerce_thumbnail', false, {class: 'mino-order-lines__photo', sizes: '128px'}) }}
             {% else %}
                 <img class="mino-order-lines__photo" src="{{ line.placeholderUrl|esc_url }}" width="128" height="128" alt="" loading="lazy">
             {% endif %}
             <div class="mino-order-lines__body">
-                <h3 class="mino-order-lines__title">
+                <{{ line.isInPackage ? 'h4' : 'h3' }} class="mino-order-lines__title">
                     {% if line.url %}
                         <a href="{{ line.url|esc_url }}">{{ line.quantity }} × <span class="mino-underline mino-underline--strong">{{ line.name|esc_html }}</span></a>
                     {% else %}
                         {{ line.quantity }} × {{ line.name|esc_html }}
                     {% endif %}
-                </h3>
-                <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
+                </{{ line.isInPackage ? 'h4' : 'h3' }}>
+                {% if not line.isInPackage %}
+                    <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
+                {% endif %}
                 {% if line.attributes %}
                     <dl class="mino-order-lines__options">
                         {% for attribute in line.attributes %}

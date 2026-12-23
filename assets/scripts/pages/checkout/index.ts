@@ -1,5 +1,6 @@
 import { CheckoutDraft } from './checkout-draft';
 import { CheckoutErrors } from './checkout-errors';
+import { coverCheckoutUpdates } from './checkout-skeleton';
 import { CheckoutSteps } from './checkout-steps';
 import { OrderContents } from './order-contents';
 import { PaymentState } from './payment-state';
@@ -25,7 +26,8 @@ export function init(root: HTMLElement): void {
     const slots = picker && new SlotPicker(picker);
     new CheckoutDraft(form, slots).keep();
     new PaymentState(form).keep();
-    new CheckoutErrors(root, form).watch();
+    coverCheckoutUpdates();
+    new CheckoutErrors(form).watch();
 
     const addresses = form.querySelector<HTMLElement>(
         CheckoutSelector.SavedAddresses,

@@ -2,9 +2,6 @@
     <div class="mino-cart-empty" data-mino-cart-part="empty">
         <div class="mino-cart-empty__content">
             <h1 class="mino-cart__title" tabindex="-1" data-mino-cart-heading data-mino-enter="title">{{ __('Je winkelmandje is leeg', 'minomarkt') }}</h1>
-            {% if noticesHtml %}
-                <div class="mino-notices">{{ noticesHtml|raw }}</div>
-            {% endif %}
             <p class="mino-cart-empty__text" data-mino-enter="rise">{{ __('Ontdek onze producten op de producten pagina.', 'minomarkt') }}</p>
             <a class="mino-action mino-cart-empty__action" href="{{ shopUrl|esc_url }}" data-mino-enter="rise">{{ __('Producten', 'minomarkt') }}</a>
         </div>
@@ -13,18 +10,15 @@
 {% else %}
     <header class="mino-cart__header" data-mino-cart-part="header">
         <h1 class="mino-cart__title" tabindex="-1" data-mino-cart-heading data-mino-enter="title">{{ title|e }}</h1>
-        <p class="mino-cart__count" data-mino-cart-count data-mino-enter="rise">{{ _n('%d artikel', '%d artikelen', cart.count, 'minomarkt')|format(cart.count) }}</p>
+        <p class="mino-cart__count" data-mino-enter="rise"><span data-mino-cart-count data-mino-change="count">{{ _n('%d artikel', '%d artikelen', cart.count, 'minomarkt')|format(cart.count) }}</span></p>
         {% if intro %}
             <p class="mino-cart__intro" data-mino-enter="rise">{{ intro|e }}</p>
         {% endif %}
     </header>
-    {% if noticesHtml or preorder %}
+    {% if preorder %}
         <div class="mino-notices" data-mino-cart-part="notices">
-            {{ noticesHtml|raw }}
-            {% if preorder %}
-                {% set pickup %}<strong>{{ __('Voorbestelling · afhalen op %s', 'minomarkt')|format(preorder.pickupLabel|e) }}</strong><br>{{ __('Bestellen kan tot %s', 'minomarkt')|format(preorder.orderUntilLabel|e) }}{% endset %}
-                {{ include('woocommerce/notices/notice.twig', {type: 'info', iconName: 'line/clock', entries: [{notice: pickup}]}, with_context: false) }}
-            {% endif %}
+            {% set pickup %}<strong>{{ __('Voorbestelling · afhalen op %s', 'minomarkt')|format(preorder.pickupLabel|e) }}</strong><br>{{ __('Bestellen kan tot %s', 'minomarkt')|format(preorder.orderUntilLabel|e) }}{% endset %}
+            {{ include('woocommerce/notices/notice.twig', {type: 'info', iconName: 'line/calendar', entries: [{notice: pickup}]}, with_context: false) }}
         </div>
     {% endif %}
     <div class="mino-cart__columns" data-mino-cart-part="columns">

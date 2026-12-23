@@ -5,6 +5,10 @@
         {% endfor %}
     </ul>
 
+    <template data-mino-coupon-waiting>
+        <li {{ cs('mino-coupon__tag', 'mino-coupon__tag--waiting') }} aria-hidden="true" data-mino-change="coupon"></li>
+    </template>
+
     <div class="mino-coupon__entry">
         {{ include('components/field.twig', {
             id: 'mino-coupon-code',

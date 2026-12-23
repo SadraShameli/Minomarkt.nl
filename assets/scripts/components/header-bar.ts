@@ -1,4 +1,4 @@
-import { foldDetails, on, ScrollLock } from '~/scripts/utils';
+import { foldDetails, ScrollLock } from '~/scripts/utils';
 
 import { followLinksWithPictures } from './header-bar-pictures';
 
@@ -20,7 +20,6 @@ enum HeaderBarKey {
 }
 
 const OPEN_CLASS = 'mino-header-bar-open';
-const COUNT_CHANGED_CLASS = 'is-changed';
 const WIDE_QUERY = '(min-width: 1081px)';
 
 interface CartLabels {
@@ -170,7 +169,6 @@ export class HeaderBarCart {
             childList: true,
             subtree: true,
         });
-        on('mino:cart:updated', () => this.animate());
     }
 
     private badge(): HTMLElement | null {
@@ -184,14 +182,6 @@ export class HeaderBarCart {
             'aria-label',
             count > 0 ? text.replace('%s', String(count)) : this.labels.empty,
         );
-    }
-
-    private animate(): void {
-        const badge = this.badge();
-        badge?.classList.remove(COUNT_CHANGED_CLASS);
-        window.requestAnimationFrame(() => {
-            badge?.classList.add(COUNT_CHANGED_CLASS);
-        });
     }
 }
 

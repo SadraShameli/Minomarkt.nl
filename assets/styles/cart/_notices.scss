@@ -1,56 +1,9 @@
 .mino-notices {
-    display: grid;
-    gap: 12px;
     margin-bottom: 20px;
 
-    .woocommerce-notices-wrapper {
-        margin: 0;
-    }
-
     .mino-notice {
-        align-items: start;
-        background-color: var(--color-white);
-        border-radius: 24px;
-        color: var(--color-primary-950);
-        font-size: 18px;
-        gap: 14px;
-        line-height: 1.4;
         max-width: none;
-        padding: 18px 20px;
         width: auto;
-
-        @include screen-desktop {
-            padding: 20px 24px;
-        }
-
-        &--error {
-            --storefront-focus: var(--color-white);
-
-            background-color: var(--color-primary-700);
-            color: var(--color-white);
-        }
-    }
-
-    .mino-notice .mino-notice__icon {
-        background: none;
-        border: 2px solid currentcolor;
-        color: inherit;
-        height: 26px;
-        margin: 0;
-        width: 26px;
-
-        svg[stroke] {
-            fill: none !important;
-        }
-    }
-
-    .mino-notice--info .mino-notice__icon {
-        border: 0;
-
-        svg {
-            height: 26px !important;
-            width: 26px !important;
-        }
     }
 
     strong {

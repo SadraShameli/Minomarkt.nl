@@ -51,6 +51,16 @@ a {
     outline-offset: 2px;
 }
 
+[data-mino-pointer] {
+    :focus-visible:not(input, select, textarea),
+    :focus-visible:not(input, select, textarea)::after,
+    :has(> :is(a, button):focus-visible),
+    :is([type='checkbox'], [type='radio']):focus-visible,
+    :is([type='checkbox'], [type='radio']):focus-visible + * {
+        outline: 0 !important;
+    }
+}
+
 strong {
     font-weight: 500;
 }

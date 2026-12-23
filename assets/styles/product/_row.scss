@@ -23,15 +23,15 @@
 
     .mino-package-card {
         @include screen-phone {
-            --card-photo: clamp(84px, var(--screen-height) - 770px, 240px);
+            --card-photo: clamp(84px, var(--screen-height) - 784px, 240px);
         }
 
         @include screen-short {
-            --card-photo: clamp(64px, var(--screen-height) - 612px, 240px);
+            --card-photo: clamp(56px, var(--screen-height) - 620px, 240px);
         }
 
         @include screen-low {
-            --card-photo: clamp(80px, var(--screen-height) - 650px, 200px);
+            --card-photo: clamp(80px, var(--screen-height) - 652px, 200px);
         }
 
         @media (min-width: $storefront-desktop-min) and (max-height: 700px) {

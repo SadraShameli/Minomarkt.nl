@@ -51,7 +51,12 @@
         color: inherit;
         font-size: inherit;
         font-weight: inherit;
+        line-height: inherit;
         padding: 0;
+
+        .mino-preorder-notice__icon {
+            display: none;
+        }
 
         .mino-preorder-notice__deadline {
             color: var(--color-primary-200);

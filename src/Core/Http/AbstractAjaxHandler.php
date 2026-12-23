@@ -6,6 +6,7 @@ namespace App\Core\Http;
 
 use App\Core\Bootable;
 use App\Core\WooContext;
+use App\Helpers\WcNotices;
 
 abstract class AbstractAjaxHandler implements Bootable
 {
@@ -35,9 +36,6 @@ abstract class AbstractAjaxHandler implements Bootable
 
     protected static function firstErrorNotice(string $fallback): string
     {
-        $notices = wc_get_notices('error');
-        $message = html_entity_decode(wp_strip_all_tags((string) ($notices[0]['notice'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-        return $message !== '' ? $message : $fallback;
+        return WcNotices::firstError($fallback);
     }
 }

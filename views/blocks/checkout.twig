@@ -1,11 +1,11 @@
 {% set view = checkout.view.value %}
 {% if view == 'received' %}
-    {{ include('checkout/thanks.twig', {thanks: checkout.thanks, noticesHtml: checkout.noticesHtml, api: options.api, address: options.address, siteName: siteName}, with_context: false) }}
+    {{ include('checkout/thanks.twig', {thanks: checkout.thanks, api: options.api, address: options.address, siteName: siteName}, with_context: false) }}
 {% else %}
     <div class="mino-panels mino-checkout" data-mino-page="checkout">
         <section class="mino-panel mino-panel--light">
             {% if view == 'empty' %}
-                {{ include('checkout/empty.twig', {noticesHtml: checkout.noticesHtml}, with_context: false) }}
+                {{ include('checkout/empty.twig', with_context: false) }}
             {% elseif view == 'pay' %}
                 <h1 class="mino-checkout__title">{{ __('Betaling afronden', 'minomarkt') }}</h1>
                 {{ checkout.orderPayHtml|raw }}

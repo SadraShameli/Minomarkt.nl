@@ -32,7 +32,7 @@
     {% set choices %}<div data-mino-cart-when="empty"{% if not isEmpty %} hidden{% endif %}>{{ parent() }}</div>{% endset %}
     {{ isEmpty ? choices }}
     <div class="mino-order-bar mino-package-bar mino-cart-bar" role="group" aria-label="{{ __('Overzicht', 'minomarkt')|e('html_attr') }}" data-mino-cart-bar{% if isEmpty %} hidden{% endif %}>
-        <p class="mino-cart-bar__total">{{ __('Totaal', 'minomarkt') }}<strong class="mino-cart-bar__amount" data-mino-cart-bar-total>{{ page.body.cart.totalHtml|raw }}</strong></p>
+        <p class="mino-cart-bar__total">{{ __('Totaal', 'minomarkt') }}<strong class="mino-cart-bar__amount"><span data-mino-cart-bar-total data-mino-change="total">{{ page.body.cart.totalHtml|raw }}</span></strong></p>
         <a {{ cs('mino-action', 'mino-action--order', 'mino-cart-bar__button') }} href="{{ page.body.checkoutUrl|esc_url }}">{{ __('Naar afrekenen', 'minomarkt') }}</a>
     </div>
     {{ isEmpty ? '' : choices }}

@@ -3,7 +3,7 @@
     display: grid;
     gap: 10px;
     grid-template-columns: minmax(0, 1fr);
-    padding: calc(var(--menu-corner) + 28px) var(--storefront-gutter) 6px
+    padding: calc(var(--menu-corner) + 28px) var(--storefront-gutter) 12px
         var(--menu-left);
 
     @include screen-desktop {

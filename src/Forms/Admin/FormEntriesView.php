@@ -12,6 +12,7 @@ enum FormEntriesView: string
     case Inbox = 'inbox';
     case Unread = 'ongelezen';
     case Handled = 'afgehandeld';
+    case Doubtful = 'te-controleren';
     case Spam = 'spam';
     case Trash = 'prullenbak';
 
@@ -33,6 +34,7 @@ enum FormEntriesView: string
     public function status(): FormEntryStatus
     {
         return match ($this) {
+            self::Doubtful => FormEntryStatus::Doubtful,
             self::Spam => FormEntryStatus::Spam,
             self::Trash => FormEntryStatus::Trash,
             default => FormEntryStatus::Active,

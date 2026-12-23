@@ -34,7 +34,7 @@
                 {% if hasPriceDetails %}
                     <p class="mino-window__price">{{ priceHtml|raw }}</p>
                 {% endif %}
-                {{ include('components/preorder-notice.twig', {preorder: preorder, class: 'mino-window__preorder'}, with_context: false) }}
+                {{ include('components/preorder-notice.twig', {preorder: preorder}, with_context: false) }}
                 {{ include('components/arrow-link.twig', {url: permalink, label: __('Bekijk volledige details', 'minomarkt'), class: 'mino-window__details', data: {'mino-window-details': ''}}, with_context: false) }}
             </div>
 

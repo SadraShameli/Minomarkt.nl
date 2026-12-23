@@ -75,6 +75,7 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
     } catch (error) {
         const status = error instanceof MinoApiError ? error.status : 0;
         emit('mino:toast', {
+            stays: status === 401,
             type: status === 401 ? 'info' : 'error',
             message:
                 status === 401

@@ -57,10 +57,7 @@
             white-space: nowrap;
         }
 
-        &:has(
-            + .mino-login__card
-                :is(.mino-login__notices, .mino-login__password:not([hidden]))
-        ) {
+        &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
             @media (max-width: $storefront-phone-max) and (max-height: 700px) {
                 @include visually-hidden;
             }
@@ -119,43 +116,6 @@
 
         .mino-field__toggle {
             top: calc((var(--login-field) - 44px) / 2);
-        }
-    }
-
-    &__notices {
-        margin-bottom: calc(8px + var(--account-room) * 0.053);
-
-        .woocommerce-notices-wrapper {
-            margin-bottom: 0;
-        }
-
-        .mino-notice {
-            background-color: var(--color-primary-100);
-            max-width: none;
-            scroll-margin-block: 96px 128px;
-            width: auto;
-
-            @include screen-low {
-                padding: 8px 16px 8px 8px;
-            }
-
-            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
-                border-radius: 18px;
-                font-size: 16px;
-                line-height: 1.25;
-                padding: 8px 14px;
-            }
-        }
-
-        .mino-notice__icon {
-            @include screen-low {
-                height: 28px;
-                width: 28px;
-            }
-
-            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
-                display: none;
-            }
         }
     }
 

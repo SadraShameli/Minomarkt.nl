@@ -15,5 +15,5 @@
         <button class="mino-cart-controls__remove" type="button" data-mino-cart-remove="{{ dish.key|e('html_attr') }}" aria-label="{{ __('Verwijder %s', 'minomarkt')|format(dish.name)|e('html_attr') }}">{{ fetch_svg('line/trash') }}</button>
         <p class="mino-cart-controls__number">{{ __('Aantal: %s', 'minomarkt')|format(dish.qty) }}</p>
     </div>
-    <p class="mino-cart-dish__total">{{ dish.lineSubtotalHtml|raw }}</p>
+    <p class="mino-cart-dish__total"><span data-mino-change="row">{{ dish.lineSubtotalHtml|raw }}</span></p>
 </li>

@@ -80,13 +80,12 @@
         grid-column: 2;
         grid-row: 1;
         line-height: 1.1;
-        min-width: 74px;
+        min-width: 4.4em;
         text-align: right;
         white-space: nowrap;
 
         @include screen-desktop {
             font-size: 21px;
-            min-width: 92px;
         }
 
         @include package-wide {
@@ -197,6 +196,7 @@
         grid-column: 3;
         grid-row: 1;
         line-height: 1.1;
+        min-width: 4.4em;
         text-align: right;
         white-space: nowrap;
 

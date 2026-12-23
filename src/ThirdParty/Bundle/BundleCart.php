@@ -10,11 +10,12 @@ use App\Core\Http\ClientAddress;
 use App\Core\Http\PostRequest;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Core\WooContext;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
+use App\Order\OrderMeta;
 use App\ThirdParty\Woo\CartRestoration;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
-use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 use Timber\Timber;
 
 final class BundleCart extends AbstractAjaxHandler
@@ -36,6 +37,8 @@ final class BundleCart extends AbstractAjaxHandler
         add_action('wp_ajax_nopriv_mino_bundle_remove', [$this, 'handleRemove']);
         add_action('woocommerce_cart_calculate_fees', [$this, 'applyDiscounts']);
         add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', [$this, 'bundleFeeTaxes'], 10, 2);
+        add_action('woocommerce_checkout_create_order_line_item', [$this, 'markOrderLine'], 10, 3);
+        add_filter('woocommerce_hidden_order_itemmeta', [$this, 'hideItemMeta']);
     }
 
     public function handleConfigure(): void
@@ -69,7 +72,7 @@ final class BundleCart extends AbstractAjaxHandler
         $validator = ProductOptions::validator();
 
         $packages = max(1, PostRequest::int('quantity', 1));
-        $unavailable = self::unavailableMessage($bundle, $packages);
+        $unavailable = PackageCart::unavailableMessage($bundle, $packages);
         if ($unavailable !== '') {
             CartResponse::send(Toast::error($unavailable), 400, timing: $timing);
         }
@@ -89,10 +92,10 @@ final class BundleCart extends AbstractAjaxHandler
         }
 
         if ($errors !== []) {
-            CartResponse::send(Toast::error(implode(' ', $errors)), 400, timing: $timing);
+            CartResponse::send(Toast::errors($errors), 400, timing: $timing);
         }
 
-        $refusal = $this->addPackages($cart, $bundle, $lines, $packages);
+        $refusal = (new PackageCart($cart))->add($bundle, $lines, $packages);
         if ($refusal !== null) {
             CartResponse::send(Toast::error($refusal), 400, timing: $timing);
         }
@@ -104,6 +107,7 @@ final class BundleCart extends AbstractAjaxHandler
                 $packages > 1 ? $packages . '× ' . $bundle->title : $bundle->title,
             ),
             wc_get_cart_url(),
+            $bundle->imageId !== null ? (string) wp_get_attachment_image_url($bundle->imageId, 'thumbnail') : null,
         ), timing: $timing);
     }
 
@@ -149,59 +153,38 @@ final class BundleCart extends AbstractAjaxHandler
     private function repeat(\WC_Cart $cart, CartPackage $package, int $times): ?string
     {
         $bundle = Bundle::find($package->bundleId);
-        $isComplete = $bundle !== null && self::isComplete($bundle, self::quantitiesOf($package->lines()));
-        if (!$isComplete) {
-            return __('Kon dit pakket niet volledig toevoegen.', 'minomarkt');
+        if ($bundle === null) {
+            return PackageCart::incompleteMessage();
         }
 
-        $unavailable = self::unavailableMessage($bundle, $package->quantity() + $times);
-
-        return $unavailable !== '' ? $unavailable : $this->addPackages($cart, $bundle, $package->lines(), $times);
+        return PackageCart::obstacle($bundle, $package->lines(), $package->quantity() + $times)
+            ?? (new PackageCart($cart))->add($bundle, $package->lines(), $times);
     }
 
     /**
-     * @param list<PackageLine> $lines
+     * @param array<string, mixed> $values
      */
-    private function addPackages(\WC_Cart $cart, Bundle $bundle, array $lines, int $times): ?string
+    public function markOrderLine(\WC_Order_Item_Product $item, string $cartItemKey, array $values): void
     {
-        $contents = $cart->get_cart_contents();
-        $removed = $cart->get_removed_cart_contents();
-        $post = $_POST;
-        wc_clear_notices();
-
-        for ($package = 0; $package < $times; ++$package) {
-            if ($this->addPackage($cart, $bundle, $lines)) {
-                continue;
-            }
-
-            array_map($cart->remove_cart_item(...), array_keys(array_diff_key($cart->get_cart_contents(), $contents)));
-            $cart->set_removed_cart_contents($removed);
-            $cart->calculate_totals();
-            $_POST = $post;
-            $refusal = self::firstErrorNotice(__('Kon dit pakket niet volledig toevoegen.', 'minomarkt'));
-            wc_clear_notices();
-
-            return $refusal;
+        $bundle = CartResponse::bundleData($values);
+        $cart = WooContext::cart();
+        if ($bundle === null || $bundle['token'] === '' || $cart === null) {
+            return;
         }
 
-        $_POST = $post;
-
-        return null;
+        $savings = self::computeGroups($cart)[$bundle['token']]['discount'] ?? 0.0;
+        (new PackageMark($bundle['id'], $bundle['token'], $bundle['title'], round($savings, wc_get_price_decimals())))->stamp($item);
     }
 
     /**
-     * @param list<PackageLine> $lines
+     * @param array<int, string> $keys
+     * @return array<int, string>
      */
-    private function addPackage(\WC_Cart $cart, Bundle $bundle, array $lines): bool
+    public function hideItemMeta(array $keys): array
     {
-        $package = ['mino_bundle' => ['id' => $bundle->id, 'token' => wp_generate_uuid4(), 'title' => $bundle->title]];
+        $keys[] = OrderMeta::ITEM_PACKAGE->value;
 
-        return array_all($lines, static function (PackageLine $line) use ($cart, $package): bool {
-            $_POST[ProductOptionsPipeline::POST_KEY] = $line->selections;
-
-            return (bool) apply_filters('woocommerce_add_to_cart_validation', true, $line->productId, $line->quantity)
-                && is_string($cart->add_to_cart($line->productId, $line->quantity, 0, [], $package));
-        });
+        return $keys;
     }
 
     public function applyDiscounts(\WC_Cart $cart): void
@@ -223,15 +206,7 @@ final class BundleCart extends AbstractAjaxHandler
                 continue;
             }
 
-            $discount = BundleDiscount::fromBundle(
-                $bundle,
-                sprintf(
-                    /* translators: %s: bundle title */
-                    __('Pakketkorting: %s', 'minomarkt'),
-                    $bundle->title,
-                ),
-                $customer,
-            );
+            $discount = BundleDiscount::fromBundle($bundle, BundleDiscount::labelFor($bundle->title), $customer);
             if ($discount->gross <= 0) {
                 continue;
             }
@@ -297,61 +272,13 @@ final class BundleCart extends AbstractAjaxHandler
             $groups[$token] = [
                 'id' => $id,
                 'title' => $bundle !== null ? $bundle->title : '',
-                'discount' => $bundle !== null && self::isComplete($bundle, $present[$token] ?? [])
+                'discount' => $bundle !== null && PackageCart::isComplete($bundle, $present[$token] ?? [])
                     ? $bundle->savings()
                     : 0.0,
             ];
         }
 
         return $groups;
-    }
-
-    /**
-     * @param array<int, int> $presentQuantities
-     */
-    private static function isComplete(Bundle $bundle, array $presentQuantities): bool
-    {
-        $expected = [];
-        foreach ($bundle->items as $item) {
-            $expected[$item->productId] = ($expected[$item->productId] ?? 0) + $item->quantity;
-        }
-
-        foreach ($expected as $productId => $quantity) {
-            if (($presentQuantities[$productId] ?? 0) < $quantity) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param list<PackageLine> $lines
-     * @return array<int, int>
-     */
-    private static function quantitiesOf(array $lines): array
-    {
-        $quantities = [];
-        foreach ($lines as $line) {
-            $quantities[$line->productId] = ($quantities[$line->productId] ?? 0) + $line->quantity;
-        }
-
-        return $quantities;
-    }
-
-    private static function unavailableMessage(Bundle $bundle, int $packages): string
-    {
-        $unavailable = array_filter($bundle->items, static fn (BundleItem $item): bool => !$item->isAvailable($packages));
-
-        return implode(' ', array_map(static function (BundleItem $item): string {
-            $product = wc_get_product($item->productId);
-
-            return sprintf(
-                /* translators: %s: product name */
-                __('"%s" is niet beschikbaar.', 'minomarkt'),
-                $product instanceof \WC_Product ? $product->get_name() : '#' . $item->productId,
-            );
-        }, $unavailable));
     }
 
     private static function throttle(RateLimitScope $scope): void

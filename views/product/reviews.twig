@@ -36,9 +36,5 @@
             <img class="mino-product-reviews__photo" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('large')|e('html_attr') }}" sizes="470px" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" data-mino-enter="drawing">
         {% endif %}
     </div>
-    {% if form.submission %}
-        {{ include('product/notice.twig', {icon: 'line/check', message: form.submission.message|e, role: 'status'}, with_context: false) }}
-    {% elseif form.isOpen %}
-        {{ include('product/review-form.twig', {form: form}, with_context: false) }}
-    {% endif %}
+    {{ include('product/review-place.twig', {form: form}, with_context: false) }}
 </section>

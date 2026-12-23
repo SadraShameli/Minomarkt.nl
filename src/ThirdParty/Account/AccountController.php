@@ -113,53 +113,7 @@ final class AccountController
         $section = $this->resolveSection($slug);
         $page = $section->render($this->resolveSubpath());
 
-        return $page->render($this->navigation($section), $this->notices());
-    }
-
-    private function notices(): string
-    {
-        $this->dedupeWcNotices();
-        ob_start();
-        if (function_exists('wc_print_notices')) {
-            wc_print_notices();
-        }
-
-        return trim((string) ob_get_clean());
-    }
-
-    private function dedupeWcNotices(): void
-    {
-        if (!function_exists('WC') || !WC()->session) {
-            return;
-        }
-
-        $notices = WC()->session->get('wc_notices', []);
-        if (!is_array($notices) || $notices === []) {
-            return;
-        }
-
-        $changed = false;
-        foreach ($notices as $type => $items) {
-            if (!is_array($items)) {
-                continue;
-            }
-            $seen = [];
-            $deduped = [];
-            foreach ($items as $item) {
-                $message = is_array($item) ? (string) ($item['notice'] ?? '') : (string) $item;
-                if (isset($seen[$message])) {
-                    $changed = true;
-                    continue;
-                }
-                $seen[$message] = true;
-                $deduped[] = $item;
-            }
-            $notices[$type] = $deduped;
-        }
-
-        if ($changed) {
-            WC()->session->set('wc_notices', $notices);
-        }
+        return $page->render($this->navigation($section));
     }
 
     public function rewriteEndpointUrl(string $url, string $endpoint, mixed $value, string $permalink): string
