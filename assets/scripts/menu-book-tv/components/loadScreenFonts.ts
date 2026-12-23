@@ -1,12 +1,22 @@
-const FAMILY_PROPERTIES = ['--font-family-body', '--font-family-heading'];
+const FAMILY_PROPERTIES = [
+    '--font-family-body',
+    '--font-family-heading',
+    '--font-family-display',
+];
+
+function familyName(value: string | undefined): string {
+    return (value ?? '').replace(/["']/g, '').trim();
+}
 
 export async function loadScreenFonts(): Promise<void> {
     const style = getComputedStyle(document.body);
-    const families = FAMILY_PROPERTIES.map((property) =>
-        style.getPropertyValue(property),
-    ).join();
+    const families = new Set(
+        FAMILY_PROPERTIES.map((property) =>
+            familyName(style.getPropertyValue(property).split(',')[0]),
+        ),
+    );
     const faces = Array.from(document.fonts).filter(({ family }) =>
-        families.includes(family.replaceAll('"', '')),
+        families.has(familyName(family)),
     );
     const results = await Promise.allSettled(faces.map((face) => face.load()));
     for (const result of results) {

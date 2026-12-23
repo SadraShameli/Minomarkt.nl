@@ -243,6 +243,11 @@ export function DesignCard({
                         </div>
                     </>
                 )}
+                {design.leftOut.length > 0 && (
+                    <p className="mino-design-card__left-out">
+                        {words.leftOut(design)}
+                    </p>
+                )}
                 <div className="mino-design-card__actions">
                     <button
                         className="mino-action mino-action--soft mino-action--compact mino-design-card__add"

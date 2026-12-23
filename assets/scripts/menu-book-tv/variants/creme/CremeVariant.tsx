@@ -15,7 +15,7 @@ import {
 import type { CremeScreenProps } from './CremeScreenProps';
 
 import { CremeConfig } from './CremeConfig';
-import { CremeList, CremeText } from './CremeField';
+import { CremeList, CremeText, TRIO_COLUMNS } from './CremeField';
 import { ExtraScreen } from './extras/ExtraScreen';
 import { ClassicPizzaScreen } from './screens/ClassicPizzaScreen';
 import { GrillScreen } from './screens/GrillScreen';
@@ -33,29 +33,17 @@ interface DesignedScreen {
 
 const TRIO_ONE: TrioFields = {
     eyebrow: CremeText.TrioOneEyebrow,
-    columns: [
-        CremeList.TrioOneLeftCategories,
-        CremeList.TrioOneMiddleCategories,
-        CremeList.TrioOneRightCategories,
-    ],
+    columns: TRIO_COLUMNS[0],
 };
 
 const TRIO_TWO: TrioFields = {
     eyebrow: CremeText.TrioTwoEyebrow,
-    columns: [
-        CremeList.TrioTwoLeftCategories,
-        CremeList.TrioTwoMiddleCategories,
-        CremeList.TrioTwoRightCategories,
-    ],
+    columns: TRIO_COLUMNS[1],
 };
 
 const TRIO_THREE: TrioFields = {
     eyebrow: CremeText.TrioThreeEyebrow,
-    columns: [
-        CremeList.TrioThreeLeftCategories,
-        CremeList.TrioThreeMiddleCategories,
-        CremeList.TrioThreeRightCategories,
-    ],
+    columns: TRIO_COLUMNS[2],
 };
 
 const DESIGNED_SCREENS: readonly DesignedScreen[] = [

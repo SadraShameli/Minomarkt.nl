@@ -1,10 +1,12 @@
 import type { MenuDesign, MenuIndex } from '~/scripts/menu-book-tv/menu';
 import type { ComposedScreen } from '~/scripts/menu-book-tv/variants/ComposedVariant';
+import type { CategoryPlacement } from '~/scripts/menu-book-tv/variants/LayoutConfig';
 
 import { ScreenFormat, ScreenPurpose } from '~/scripts/menu-book-tv/format';
 import { MenuLabel, MenuVariantKey } from '~/scripts/menu-book-tv/menu';
 import { ComposedVariant } from '~/scripts/menu-book-tv/variants/ComposedVariant';
 
+import { InsideLayout } from './InsideLayout';
 import { TrifoldInside } from './screens/TrifoldInside';
 import { TrifoldOutside } from './screens/TrifoldOutside';
 import { TrifoldConfig } from './TrifoldConfig';
@@ -39,8 +41,21 @@ export class TrifoldVariant extends ComposedVariant<TrifoldConfig> {
             {
                 key: 'binnenkant',
                 title: menu.labels.text(MenuLabel.SideInside),
-                content: <TrifoldInside config={config} menu={menu} />,
+                content: (
+                    <TrifoldInside
+                        config={config}
+                        layout={new InsideLayout(menu, config)}
+                        menu={menu}
+                    />
+                ),
             },
         ];
+    }
+
+    protected override leftoverPlacement(
+        menu: MenuIndex,
+        config: TrifoldConfig,
+    ): CategoryPlacement {
+        return new InsideLayout(menu, config);
     }
 }

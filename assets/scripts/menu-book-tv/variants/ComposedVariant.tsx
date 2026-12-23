@@ -59,7 +59,11 @@ export abstract class ComposedVariant<
         menu: MenuIndex,
         config: C,
     ): readonly ComposedScreen[] {
-        return overflowPages(menu, config, this.format).map((page, index) => {
+        return overflowPages(
+            menu,
+            this.leftoverPlacement(menu, config),
+            this.format,
+        ).map((page, index) => {
             const title = menu.title(page.categoryIds);
 
             return {
@@ -75,5 +79,12 @@ export abstract class ComposedVariant<
                 ),
             };
         });
+    }
+
+    protected leftoverPlacement(
+        _menu: MenuIndex,
+        config: C,
+    ): CategoryPlacement {
+        return config;
     }
 }

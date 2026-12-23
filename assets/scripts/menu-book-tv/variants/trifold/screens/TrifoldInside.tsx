@@ -1,4 +1,5 @@
 import type { LayoutScreenProps } from '~/scripts/menu-book-tv/variants/LayoutScreenProps';
+import type { InsideLayout } from '~/scripts/menu-book-tv/variants/trifold/InsideLayout';
 import type { TrifoldConfig } from '~/scripts/menu-book-tv/variants/trifold/TrifoldConfig';
 
 import {
@@ -26,8 +27,9 @@ import { InsideColumn } from './InsideColumn';
 
 export function TrifoldInside({
     config,
+    layout,
     menu,
-}: LayoutScreenProps<TrifoldConfig>) {
+}: LayoutScreenProps<TrifoldConfig> & { layout: InsideLayout }) {
     const left = config.list(TrifoldList.LeftCategories);
     const panelItems = menu.itemsById(
         config.list(TrifoldList.MiddlePanelProducts),
@@ -39,10 +41,10 @@ export function TrifoldInside({
     };
 
     return (
-        <KitSheet className="mino-tv-trifold">
+        <KitSheet className="mino-tv-trifold mino-tv-trifold--inside">
             <InsideColumn
                 {...shared}
-                categoryIds={left}
+                {...layout.left}
                 eyebrow={config.text(TrifoldText.LeftEyebrow)}
                 title={config.text(TrifoldText.LeftTitle)}
             >
@@ -56,7 +58,7 @@ export function TrifoldInside({
             </InsideColumn>
             <InsideColumn
                 {...shared}
-                categoryIds={config.list(TrifoldList.MiddleCategories)}
+                {...layout.middle}
                 eyebrow={config.text(TrifoldText.MiddleEyebrow)}
                 title={config.text(TrifoldText.MiddleTitle)}
             >
@@ -85,7 +87,7 @@ export function TrifoldInside({
                         title={config.text(TrifoldText.RightBoxTitle)}
                     />
                 }
-                categoryIds={config.list(TrifoldList.RightCategories)}
+                {...layout.right}
                 eyebrow={config.text(TrifoldText.RightEyebrow)}
                 title={config.text(TrifoldText.RightTitle)}
             />

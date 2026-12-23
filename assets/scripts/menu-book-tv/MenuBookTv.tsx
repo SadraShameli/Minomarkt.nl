@@ -48,10 +48,12 @@ import type { MenuPayload } from './types';
 const VIEW_PARAM = 'view';
 
 function screensOf(
+    menu: MenuIndex,
     design: MenuDesign,
     drafts: readonly ScreenDraft[],
 ): DesignScreens {
-    const { format, purpose, sizeLabel } = variantFor(design.variant);
+    const variant = variantFor(design.variant);
+    const { format, purpose, sizeLabel } = variant;
 
     return new DesignScreens(
         design,
@@ -68,6 +70,7 @@ function screensOf(
                     drafts.length,
                 ),
         ),
+        variant.leftOut(menu, design),
     );
 }
 
@@ -106,9 +109,9 @@ export function MenuBookTv({
     const addScreens = useCallback(
         (design: MenuDesign, screens: readonly ScreenDraft[]) =>
             setFound((past) =>
-                new Map(past).set(design.key, screensOf(design, screens)),
+                new Map(past).set(design.key, screensOf(menu, design, screens)),
             ),
-        [],
+        [menu],
     );
     const [job] = useState(() => new ExportJob());
     const snapshot = useSyncExternalStore(job.subscribe, job.read);

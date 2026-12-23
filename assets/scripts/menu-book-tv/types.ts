@@ -20,6 +20,7 @@ const ToppingSchema = z.object({
 const ProductOptionSchema = z.object({
     label: z.string(),
     price: z.string(),
+    surcharge: z.string(),
 });
 
 const ProductOptionGroupSchema = z.object({

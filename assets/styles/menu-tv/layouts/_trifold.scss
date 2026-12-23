@@ -54,6 +54,73 @@
         }
     }
 
+    &--inside {
+        .mino-tv-trifold__panel--inside {
+            --mino-tv-category-gap: #{scaled(24px)};
+            --mino-tv-item-padding: calc(2.4px * var(--mino-tv-kit-fit, 1));
+
+            padding: 30px 28px 24px;
+        }
+
+        .mino-tv-trifold__inside-head {
+            margin-bottom: 2px;
+            padding-bottom: 8px;
+        }
+
+        .mino-tv-trifold__heading {
+            gap: 6px;
+        }
+
+        .mino-tv-trifold__badge-photo {
+            height: 46px;
+            width: 46px;
+        }
+
+        .mino-tv-category-groups {
+            flex: 1 0 auto;
+            justify-content: space-between;
+        }
+
+        .mino-tv-item {
+            row-gap: 0;
+        }
+
+        .mino-tv-item__name,
+        .mino-tv-item__price,
+        .mino-tv-drinks__row {
+            font-size: whole(fit(28px));
+            line-height: 1.15;
+        }
+
+        .mino-tv-item__meta {
+            font-size: whole(fit(25px));
+            font-weight: 500;
+            line-height: 1.15;
+            margin-right: -5px;
+        }
+
+        .mino-tv-box__title,
+        .mino-tv-category-groups__label,
+        .mino-tv-side-surcharge,
+        .mino-tv-sizes__label {
+            font-size: whole(fit(25px));
+        }
+
+        .mino-tv-sizes {
+            align-items: baseline;
+            padding-bottom: 1px;
+
+            &__start {
+                font-size: 0;
+                line-height: 1.2;
+            }
+
+            &__labels {
+                line-height: 1.2;
+            }
+        }
+    }
+
     &__heading {
         display: flex;
         flex-direction: column;

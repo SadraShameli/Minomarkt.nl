@@ -94,6 +94,12 @@ export class MenuItem {
         return this.options(OptionGroupLabel.Size);
     }
 
+    get dearerSides(): ProductOption[] {
+        return this.options(OptionGroupLabel.Side).filter(
+            ({ surcharge }) => surcharge !== '',
+        );
+    }
+
     priceFor(size: string): string | null {
         return (
             this.sizes.find((option) => option.label === size)?.price ?? null

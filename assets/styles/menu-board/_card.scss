@@ -65,6 +65,13 @@
         white-space: pre;
     }
 
+    &__left-out {
+        font-size: 15px;
+        line-height: 1.35;
+        margin: 10px 4px 0;
+        text-wrap: pretty;
+    }
+
     &__film {
         border-radius: 12px;
         display: flex;

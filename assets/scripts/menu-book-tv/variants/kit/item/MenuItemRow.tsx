@@ -4,6 +4,7 @@ import type { MenuItem } from '~/scripts/menu-book-tv/menu';
 
 import { Html } from '~/scripts/menu-book-tv/components';
 import { ItemName } from '~/scripts/menu-book-tv/variants/kit/labels/ItemName';
+import { SideSurcharge } from '~/scripts/menu-book-tv/variants/kit/labels/SideSurcharge';
 
 import { ItemVariant } from './ItemVariant';
 
@@ -27,6 +28,7 @@ export function MenuItemRow({
                 <span className="mino-tv-item__name" data-mino-tv-fit-name>
                     <ItemName item={item} />
                 </span>
+                <SideSurcharge item={item} />
                 <span aria-hidden="true" className="mino-tv-item__dots" />
             </div>
             <span className="mino-tv-item__price">

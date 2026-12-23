@@ -41,6 +41,13 @@ export class BoardWords {
         ];
     }
 
+    leftOut({ leftOut }: DesignScreens): string {
+        return this.labels.fill(
+            MenuLabel.CardLeftOut,
+            new Intl.ListFormat('nl').format(leftOut),
+        );
+    }
+
     addAll(design: DesignScreens): string {
         const total = design.screens.length;
         if (total === 1) {

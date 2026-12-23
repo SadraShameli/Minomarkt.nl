@@ -16,6 +16,10 @@ $kit-font-files: (
     );
 }
 
+@function whole($size) {
+    @return #{'round(down, #{$size}, 1px)'};
+}
+
 @function fitted($property, $fallback) {
     @return calc(var(#{$property}, #{$fallback}) * var(--mino-tv-kit-fit, 1));
 }

@@ -12,6 +12,7 @@ export class DesignScreens {
         readonly format: ScreenFormat,
         readonly sizeLabel: MenuLabel,
         readonly screens: readonly BoardScreen[],
+        readonly leftOut: readonly string[],
     ) {}
 
     get key(): string {

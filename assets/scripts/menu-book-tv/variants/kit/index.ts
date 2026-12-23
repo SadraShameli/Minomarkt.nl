@@ -18,11 +18,13 @@ export {
 export { ItemList } from './item-list/ItemList';
 export { ItemVariant } from './item/ItemVariant';
 export { ItemName } from './labels/ItemName';
+export { SideSurcharge } from './labels/SideSurcharge';
 export { Legend } from './legend/Legend';
 export { OverflowKey, OverflowKind } from './overflow/OverflowKey';
 export { OverflowScreen } from './overflow/OverflowScreen';
 export { OverflowSectionView } from './overflow/OverflowSectionView';
 export { overflowPages } from './overflow/overflowPages';
+export { unplacedCategories } from './overflow/unplacedCategories';
 export { InkPanel } from './panel/InkPanel';
 export { PhotoCaption } from './photo/PhotoCaption';
 export { PhotoFrame } from './photo/PhotoFrame';

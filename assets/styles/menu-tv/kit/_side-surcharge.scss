@@ -1,0 +1,12 @@
+.mino-tv-side-surcharge {
+    color: var(--color-tv-muted);
+    flex: none;
+    font-size: fitted(--mino-tv-side-surcharge-size, scaled(23px));
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    & + .mino-tv-item__dots {
+        min-width: 0;
+    }
+}

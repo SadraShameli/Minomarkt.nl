@@ -7,12 +7,11 @@ import {
     CremeBody,
     CremeScreen,
 } from '~/scripts/menu-book-tv/variants/creme/components/CremeScreen';
+import { FillerPhoto } from '~/scripts/menu-book-tv/variants/creme/components/FillerPhoto';
 import { CremeText } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import {
     Legend,
     OverflowSectionView,
-    PhotoCaption,
-    ProductPhoto,
 } from '~/scripts/menu-book-tv/variants/kit';
 
 export function ExtraScreen({
@@ -28,17 +27,7 @@ export function ExtraScreen({
     photo: MenuItem | null;
     title: string;
 }) {
-    const filler = photo && (
-        <div className="mino-tv-creme__filler">
-            <ProductPhoto
-                caption
-                captionStyle={PhotoCaption.Tag}
-                className="mino-tv-creme__filler-photo"
-                item={photo}
-                rounded
-            />
-        </div>
-    );
+    const filler = photo && <FillerPhoto item={photo} />;
     const photoColumn = columns.length < ScreenFormat.Tv.overflow.columns;
 
     return (

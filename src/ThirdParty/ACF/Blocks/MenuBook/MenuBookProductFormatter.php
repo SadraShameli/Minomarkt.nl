@@ -204,16 +204,22 @@ final class MenuBookProductFormatter
     }
 
     /**
-     * @return list<array{label: string, options: list<array{label: string, price: string}>}>
+     * @return list<array{label: string, options: list<array{label: string, price: string, surcharge: string}>}>
      */
     private function buildOptionGroups(\WC_Product $product): array
     {
         $groups = [];
+        $base = CatalogPrice::base($product)->display($product)->amount;
 
         foreach (ProductOptions::registry()->getForProduct($product->get_id()) as $group) {
             $options = [];
             foreach (ProductOptions::prices()->forGroup($product, $group) as $price) {
-                $options[] = ['label' => $price->label, 'price' => $price->display($product)->html()];
+                $shown = $price->display($product);
+                $options[] = [
+                    'label' => $price->label,
+                    'price' => $shown->html(),
+                    'surcharge' => $this->surchargeHtml($shown->amount - $base),
+                ];
             }
 
             if ($options !== []) {
@@ -222,6 +228,13 @@ final class MenuBookProductFormatter
         }
 
         return $groups;
+    }
+
+    private function surchargeHtml(float $amount): string
+    {
+        $cents = (int) round($amount * 100);
+
+        return $cents > 0 ? (string) wc_price($cents / 100, ['decimals' => $cents % 100 === 0 ? 0 : 2]) : '';
     }
 
     /**

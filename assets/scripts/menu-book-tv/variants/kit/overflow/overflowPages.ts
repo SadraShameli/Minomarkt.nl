@@ -6,6 +6,7 @@ import type { OverflowPage } from './OverflowPage';
 import type { OverflowSection } from './OverflowSection';
 
 import { packColumns } from './packColumns';
+import { unplacedCategories } from './unplacedCategories';
 
 export function overflowPages(
     menu: MenuIndex,
@@ -13,15 +14,14 @@ export function overflowPages(
     format: ScreenFormat,
     compact: ReadonlySet<number> = new Set(),
 ): OverflowPage[] {
-    const sections: OverflowSection[] = menu.filledCategories
-        .filter((category) => !placement.placedCategories.has(category.id))
-        .map((category) => ({
+    const sections: OverflowSection[] = unplacedCategories(menu, placement).map(
+        (category) => ({
             categoryId: category.id,
             compact: compact.has(category.id),
             title: category.name,
             items: menu.items([category.id], placement.boxedProducts),
-        }))
-        .filter((section) => section.items.length > 0);
+        }),
+    );
 
     const { columns, columnUnits } = format.overflow;
     const packed = packColumns(sections, columnUnits);

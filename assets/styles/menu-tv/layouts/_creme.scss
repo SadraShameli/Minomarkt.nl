@@ -191,6 +191,14 @@
         }
     }
 
+    &__column--sections > .mino-tv-drinks {
+        margin-top: 0;
+
+        .mino-tv-drinks__row {
+            font-size: whole(fit(25px));
+        }
+    }
+
     &__filler {
         container-type: size;
         flex: 1 1 0%;

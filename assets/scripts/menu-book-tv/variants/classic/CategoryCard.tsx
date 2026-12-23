@@ -8,7 +8,7 @@ import type {
 
 import { Html } from '~/scripts/menu-book-tv/components';
 import { useLabels, MenuItem, MenuLabel } from '~/scripts/menu-book-tv/menu';
-import { ItemName } from '~/scripts/menu-book-tv/variants/kit';
+import { ItemName, SideSurcharge } from '~/scripts/menu-book-tv/variants/kit';
 
 import type { ClassicConfig } from './ClassicConfig';
 import type { FlowBlock } from './layout';
@@ -39,7 +39,7 @@ function ProductRow({
                             : 'mino-tv__product-name'
                     }
                 >
-                    <ItemName item={item} />
+                    <ItemName item={item} /> <SideSurcharge item={item} />
                 </h4>
                 {columns.length > 0 ? (
                     <span className="mino-tv__product-prices">

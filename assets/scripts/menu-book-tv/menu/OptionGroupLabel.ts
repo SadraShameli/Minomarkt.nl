@@ -3,6 +3,7 @@ export enum OptionGroupLabel {
     Style = 'Stijl',
     BaseSauce = 'Bodemsaus',
     Glaze = 'Glazuur',
+    Side = 'Patat of rijst',
 }
 
 export const PIZZA_FACT_GROUPS = [

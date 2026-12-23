@@ -38,6 +38,7 @@ enum MenuBoardLabel: string
     case CardRemoveScreen = 'card_remove_screen';
     case CardRemovePage = 'card_remove_page';
     case CardOnReceipt = 'card_on_receipt';
+    case CardLeftOut = 'card_left_out';
     case ReceiptTitle = 'receipt_title';
     case ReceiptEmpty = 'receipt_empty';
     case ReceiptCount = 'receipt_count';
@@ -107,6 +108,7 @@ enum MenuBoardLabel: string
     case AlsoOrderVia = 'also_order_via';
     case ChooseGlaze = 'choose_glaze';
     case PriceFrom = 'price_from';
+    case PriceWith = 'price_with';
     case LogoAlt = 'logo_alt';
     case Halal = 'halal';
     case HalalRim = 'halal_rim';
@@ -148,6 +150,7 @@ enum MenuBoardLabel: string
             self::CardRemoveScreen => __('Dit scherm eraf', 'minomarkt'),
             self::CardRemovePage => __('Deze pagina eraf', 'minomarkt'),
             self::CardOnReceipt => __('Op de bon', 'minomarkt'),
+            self::CardLeftOut => __('Staat er niet op: %s.', 'minomarkt'),
             self::ReceiptTitle => __('Jouw bon', 'minomarkt'),
             self::ReceiptEmpty => __('leeg', 'minomarkt'),
             self::ReceiptCount => __('%s gekozen', 'minomarkt'),
@@ -217,6 +220,7 @@ enum MenuBoardLabel: string
             self::AlsoOrderVia => __('Bestel ook via', 'minomarkt'),
             self::ChooseGlaze => __('Kies je glazuur', 'minomarkt'),
             self::PriceFrom => __('vanaf', 'minomarkt'),
+            self::PriceWith => __('met %1$s + %2$s', 'minomarkt'),
             self::LogoAlt => __('Mino', 'minomarkt'),
             self::Halal => __('HALAL', 'minomarkt'),
             self::HalalRim => __('100% HALAL', 'minomarkt'),
