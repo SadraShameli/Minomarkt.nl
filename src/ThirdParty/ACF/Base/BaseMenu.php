@@ -33,7 +33,7 @@ abstract class BaseMenu
 
         foreach (static::$instances as $instance) {
             $instance->registerMenu();
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
@@ -58,7 +58,8 @@ abstract class BaseMenu
         register_nav_menu(static::$menuSlug, static::$menuTitle);
     }
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Menu: ' . static::$menuTitle);
 
@@ -66,6 +67,6 @@ abstract class BaseMenu
 
         $this->fields->setLocation('nav_menu', '==', 'location/' . static::$menuSlug);
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 }
