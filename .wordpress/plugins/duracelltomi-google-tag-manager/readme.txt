@@ -4,8 +4,8 @@ Donate link: https://gtm4wp.com/
 Tags: google tag manager, tag manager, gtm, google ads, google analytics
 Requires at least: 6.3
 Requires PHP: 8.0
-Tested up to: 7.1
-Stable tag: 2.1.1
+Tested up to: 7.2
+Stable tag: 2.1.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 
@@ -105,7 +105,8 @@ Track users' interactions with any embedded media:
 * Twitch
 
 You can choose to fire data layer events when the media player loads, when the media is played, when it is paused or stopped,
-and optionally when the user reaches 10, 20, 30, ..., 90, 100% of the media duration. Each event also populates Google Tag
+and optionally when the user reaches 0, 10, 20, ..., 90% of the media duration. Completion is reported by the `ended` state,
+not by a 100% mark. Each event also populates Google Tag
 Manager's built-in Video variables (Video Status, Video URL, Video Title, Video Provider, Video Duration, Video Current Time,
 Video Percent, Video Visible).
 
@@ -307,6 +308,24 @@ file. (1.x combined its own scripts; 2.0 delegates this.)
 
 The full changelog of every version is on gtm4wp.com: https://gtm4wp.com/changelog
 
+= 2.1.2 =
+
+* Fixed: when files are missing from the plugin folder, for example after an incomplete update or upload, the site no longer stops with a fatal error. The plugin stays inactive, and an admin notice and a critical Site Health item explain how to install it again. (#488)
+* Fixed: on the block Checkout page, `add_shipping_info` and `add_payment_info` no longer fire as soon as the page loads. As on the classic checkout, they fire when the shopper changes the shipping or payment method, or when the order is placed, so expect fewer of both (#492). Thanks to @rodolphedecroix-design for the report.
+* Fixed: the `gtm4wp/replay-google-data-manager-refunds` ability accepts `references` as one comma-separated string on every WordPress version, as WordPress 7.2 does. Before, an MCP or WP-CLI call sending it that way was refused.
+* Fixed: the description of the Easy Digital Downloads **"Order statuses that trigger the purchase event"** setting now says that the default leaves out On Hold orders, which EDD uses for PayPal payments under review and for paid orders held over a used-up discount code.
+* Fixed: on block themes, a grouped product added with the Add to Cart + Options block now sends `add_to_cart` with the chosen child products. Before, nothing was sent, or the parent product was. The children now also appear in `view_item_list`. If the store refuses one child of an otherwise successful add, that child is still reported.
+* Fixed: on a grouped product page, an unticked child that can be bought only once no longer counts as one unit in `add_to_cart`.
+* Fixed: shop and cart pages no longer stop with a fatal error when the theme or another plugin hands over an empty add to cart button or cart remove link, as reported on a Woodmart store. Thanks to @marco1970 for the report.
+* Fixed: with the **CheckoutWC compatibility** option on, `add_shipping_info` and `add_payment_info` now fire when the shopper moves to the shipping and payment steps of CheckoutWC, and the fallback on order submit works too (#495). Thanks to @ignacyhologa for the report and the fix.
+* Fixed: with WPML and the default language options on, categories, tags, post terms, the primary category, and the category and brand of WooCommerce and Easy Digital Downloads items are now reported in the default language too, not only titles and names. Thanks to the WPML compatibility team for the report and the proposed fix.
+* Fixed: with WooCommerce or Easy Digital Downloads, every page stopped with a fatal error when another plugin's code on the `gtm4wp_add_global_vars_array` filter returned something other than an array. GTM4WP now starts from an empty list in that case.
+* Fixed: with Easy Digital Downloads, a cart page that reports the visitor's cart in `view_cart` now asks page caching plugins not to store it, like the purchase pages already do.
+* Fixed: the page that reports `gtm4wp.userLoggedIn` or `gtm4wp.userRegistered` now asks page caching plugins not to store it, so a cached copy cannot repeat the event for other visitors.
+* Fixed: with the cache-safe data layer on, logging out now removes the cookie that marks a logged-in visitor right away, so a logout that lands on a cached page no longer leaves it set for the next person using that browser.
+* Fixed: with the cache-safe data layer and "Reliable purchase tracking" on, an order that was still Pending payment on the order received page could be lost on block themes and some servers. It is now recovered on the next page. A theme's own thank-you page needs to be set as the "Custom order received (thank-you) page".
+* Updated: tested with WooCommerce 11.3.0.
+
 = 2.1.1 =
 
 * Fixed: some sites received an incomplete 2.1.0 package and stopped with a fatal error naming `EasyDigitalDownloadsModule`. 2.1.1 is the same code as a complete package. A site already showing the error needs the plugin folder removed and the plugin installed again.
@@ -399,35 +418,9 @@ The full changelog of every version is on gtm4wp.com: https://gtm4wp.com/changel
 * Added: the plugin registers **abilities** with the WordPress Abilities API (WordPress 6.9+; nothing changes below that), so an AI assistant connected through the WordPress MCP Adapter or another client can read the configuration, help work out why tracking is not firing, and change a setting once you have confirmed it. Eleven abilities, six of them read-only, all requiring the settings capability and returning no keys and no visitor data. `gtm4wp_abilities_enabled` and `gtm4wp_abilities_allow_write` switch the surface off or keep it read-only. **Experimental.**
 * Changed: the admin notices about a missing container ID, an incomplete environment configuration, a malformed `GTM4WP_HARDCODED_*` constant, a visitor IP header with no trusted proxies and an unusable data layer variable name now carry a separate "Open the setting" link after the message. The same checks feed `gtm4wp/get-status`, so an assistant and the screen report the same problems.
 
-= 2.0.6 =
+= 2.0.1 to 2.0.6 =
 
-* Fixed: visitors browsing in the in-app browser of an Android app such as Facebook or Instagram got no WooCommerce data layer, so their `purchase` and other e-commerce events were missing. Thanks to @sw33tr for the report (#477).
-* Fixed: on the classic cart page, re-adding a removed product with "Undo" now sends `add_to_cart`. WooCommerce restores it in the background and discarded the page part that carried the event.
-* Fixed: with "Clear ecommerce object before new event" on, the e-commerce events GTM4WP adds as the page loads (`view_item`, `view_cart`, `begin_checkout`, `purchase`, the cart "Undo" `add_to_cart`) and the Quick View `view_item` are now cleared before too, not only the events fired in the browser.
-* Fixed: the plugin conflict notice now calls Google Analytics for WooCommerce by its current name.
-* Fixed: WooCommerce Mini-Cart tracking (`remove_from_cart` from the Mini-Cart drawer) now loads only on pages that show the Mini-Cart block. Stores using the Cart or Checkout block no longer load the WordPress data scripts on every page, and stores with a classic cart now track removals from a Mini-Cart block too.
-* Fixed: a WooCommerce Product Bundles bundle reported `stockstatus` as `instock` in the e-commerce items even when one of its bundled products was out of stock and the bundle could not be bought; it now reports `outofstock`. Thanks to @KingWehsops for the report (#474).
-* Fixed: a `gtm4wp_overwrite_consent_mode_flag` filter callback returning the string `denied` set that consent signal to `granted`; the filter now also accepts `granted` and `denied`.
-* Fixed: a WooCommerce checkout total that is not a finite number no longer breaks the inline checkout script; `gtm4wp_checkout_value` is `null` then.
-* Fixed: hardened how the plugin's REST endpoints answer requests made from other pages.
-* Changed: `siteSearchTerm` carries the search term as typed; the classic data layer used to HTML-encode it while the cache-safe one did not. A GTM trigger matching the encoded form needs the plain text now.
-* Changed: `pageTitle` carries the title as the visitor reads it: WordPress's encoding of ampersands, quotes and dashes is decoded. A GTM trigger matching the encoded form needs the plain text now.
-* Changed: the Contact Form 7 tracker script is no longer loaded while Contact Form 7 is not installed.
-* Changed: for developers, `gtm4wp_datalayer_push()` returns `false` for a non-string `$js_before`/`$js_after` argument instead of printing `Array` into the page.
-* Fixed: thank-you pages that show the purchase are now kept out of page caches. The page set as "Custom order received page" is treated the same way WooCommerce treats its own order received page; a thank-you page built by a theme or page builder is excluded from page-cache plugins.
-* Fixed: on a password-protected post, the post meta, word count and reading time variables are left out of the data layer for visitors who have not entered the password.
-* Fixed: when the Contact Form 7 tracker's settings do not reach the page (for example an optimisation plugin drops inline scripts), it no longer falls back to sending the submitted form values.
-* Fixed: a PHP error when `woocommerce_thankyou` fired with an id that is not an order, or on a product page whose product could not be loaded.
-* Updated: tested with WooCommerce 11.2.0.
-
-= 2.0.5 =
-
-* Fixed: the data layer initialisation block no longer contains the word `gtag`. Since 2.0.3, a JavaScript delay plugin with `gtag` on its keyword list, such as Flying Scripts, delayed the whole block and the browser console showed `dataLayer is not defined`. The Google tag developer ID is still set.
-* Fixed: a page with no data layer variables to report no longer pushes an empty array into the data layer; `dataLayer_content` is then an empty object and is not pushed. Content that is pushed is always an object, never an array, which GTM would read as a command.
-
-= 2.0.1 to 2.0.4 =
-
-Bug fix releases of the 2.0 line. Their changes are listed in the full changelog: https://gtm4wp.com/changelog#v2-0-4
+Bug fix releases of the 2.0 line. Their changes are listed in the full changelog: https://gtm4wp.com/changelog#v2-0-6
 
 = 2.0.0 =
 
@@ -447,6 +440,9 @@ Major rewrite of the plugin. Please read the announcement post on gtm4wp.com bef
 Older releases are listed in the full changelog: https://gtm4wp.com/changelog/1-x
 
 == Upgrade Notice ==
+
+= 2.1.2 =
+Fixes fatal errors some themes and plugins could cause, add_to_cart for grouped products on block themes, default-language terms with WPML, and several page caching issues.
 
 = 2.1.1 =
 Same code as 2.1.0 in a complete package, for sites that received an incomplete 2.1.0.
