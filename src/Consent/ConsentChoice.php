@@ -14,12 +14,17 @@ final readonly class ConsentChoice
 
     public const string SEPARATOR = '.';
 
+    public const string EARLIER_COOKIE = 'cmplz_statistics';
+
+    public const string EARLIER_REFUSAL = 'deny';
+
     /**
      * @param list<string> $allowed
      */
     private function __construct(
         private bool $isMade,
         private array $allowed,
+        private bool $wasRefused,
     ) {
     }
 
@@ -29,7 +34,7 @@ final readonly class ConsentChoice
         $parts = is_string($cookie) ? explode(self::SEPARATOR, wp_unslash($cookie)) : [];
         $isMade = array_shift($parts) === (string) self::VERSION;
 
-        return new self($isMade, $isMade ? $parts : []);
+        return new self($isMade, $isMade ? $parts : [], ($_COOKIE[self::EARLIER_COOKIE] ?? null) === self::EARLIER_REFUSAL);
     }
 
     public function allows(ConsentKind $kind): bool
@@ -39,6 +44,6 @@ final readonly class ConsentChoice
 
     public function refuses(ConsentKind $kind): bool
     {
-        return $this->isMade && !$this->allows($kind);
+        return $this->isMade ? !$this->allows($kind) : $this->wasRefused && $kind === ConsentKind::Statistics;
     }
 }

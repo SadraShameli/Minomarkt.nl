@@ -45,6 +45,10 @@ final class AlgoliaConversions implements Bootable
     public function rememberAttribution(\WC_Order $order): void
     {
         if (!Measuring::isOn() || !ConsentChoice::ofVisitor()->allows(ConsentKind::Statistics)) {
+            foreach ([self::ALLOWED_META, self::ATTRIBUTION_META, self::USER_TOKEN_META] as $key) {
+                $order->delete_meta_data($key);
+            }
+
             return;
         }
 

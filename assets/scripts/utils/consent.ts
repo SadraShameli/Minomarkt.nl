@@ -10,6 +10,7 @@ export type ConsentChoice = Readonly<Record<ConsentKind, boolean>>;
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 const REPLACED_COOKIES = 'cmplz_';
 const MAP_ALLOWED = '1';
+const VISITOR_COOKIE = '_ga=';
 
 function cookies(): string[] {
     return document.cookie.split(';').map((cookie) => cookie.trim());
@@ -34,10 +35,14 @@ export function savedChoice(): ConsentChoice | null {
         : null;
 }
 
+function hasRefusedBefore(): boolean {
+    return cookies().includes(window.MinoData.consent.earlierRefusal);
+}
+
 export function currentChoice(): ConsentChoice {
     return (
         savedChoice() ?? {
-            [ConsentKind.Statistics]: true,
+            [ConsentKind.Statistics]: !hasRefusedBefore(),
             [ConsentKind.Marketing]: false,
         }
     );
@@ -48,7 +53,11 @@ export function isAllowed(kind: ConsentKind): boolean {
 }
 
 export function isRefused(kind: ConsentKind): boolean {
-    return savedChoice()?.[kind] === false;
+    const saved = savedChoice();
+
+    return saved
+        ? !saved[kind]
+        : kind === ConsentKind.Statistics && hasRefusedBefore();
 }
 
 function forgetReplacedCookies(): void {
@@ -86,7 +95,24 @@ export function allowMap(): void {
     emit('mino:map:allowed', {});
 }
 
+function withdrawOrders(): void {
+    const visitor = cookies()
+        .find((entry) => entry.startsWith(VISITOR_COOKIE))
+        ?.slice(VISITOR_COOKIE.length);
+    if (visitor) {
+        void fetch(`${window.MinoData.restRoot}measuring/refusal`, {
+            body: JSON.stringify({ visitor }),
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            method: 'POST',
+        });
+    }
+}
+
 export function saveChoice(choice: ConsentChoice): void {
+    if (!choice[ConsentKind.Statistics]) {
+        withdrawOrders();
+    }
     const { cookie, mapCookie, separator, version } = window.MinoData.consent;
     const allowed = Object.values(ConsentKind).filter((kind) => choice[kind]);
     const value = [version, ...allowed].join(separator);

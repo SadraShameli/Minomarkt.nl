@@ -40,6 +40,7 @@ enum RateLimitScope: string
     case PickupSlots = 'pickup_slots';
     case AdminInteraction = 'admin_interaction';
     case AdminPersonalData = 'admin_personal_data';
+    case MeasuringRefusal = 'measuring_refusal';
 
     public function limit(): int
     {
@@ -78,6 +79,7 @@ enum RateLimitScope: string
             self::PickupSlots => 120,
             self::AdminInteraction => 10,
             self::AdminPersonalData => 20,
+            self::MeasuringRefusal => 30,
         };
     }
 
@@ -96,6 +98,7 @@ enum RateLimitScope: string
             self::MagicLinkEmail,
             self::ProductOptions,
             self::Postcode,
+            self::MeasuringRefusal,
             self::PickupSlots => HOUR_IN_SECONDS,
             self::ChatWebhookVolume, self::AdminInteraction, self::AdminPersonalData => MINUTE_IN_SECONDS,
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
@@ -137,6 +140,7 @@ enum RateLimitScope: string
             self::FormStart,
             self::Reorder,
             self::ReorderClick,
+            self::MeasuringRefusal,
             self::ChatWebhookVolume,
             self::ProductOptions,
             self::Postcode,
