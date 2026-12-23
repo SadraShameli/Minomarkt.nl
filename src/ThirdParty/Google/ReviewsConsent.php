@@ -7,6 +7,7 @@ namespace App\ThirdParty\Google;
 use App\Consent\ConsentChoice;
 use App\Consent\ConsentKind;
 use App\Core\Bootable;
+use App\ThirdParty\Analytics\Measuring;
 
 final class ReviewsConsent implements Bootable
 {
@@ -23,7 +24,7 @@ final class ReviewsConsent implements Bootable
 
     public function waitForConsent(): void
     {
-        if (!is_order_received_page() || !ConsentChoice::ofVisitor()->allows(ConsentKind::Marketing)) {
+        if (!Measuring::isOn() || !is_order_received_page() || !ConsentChoice::ofVisitor()->allows(ConsentKind::Marketing)) {
             add_filter(self::OPTION_FILTER, '__return_empty_array');
         }
     }

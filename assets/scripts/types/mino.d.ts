@@ -46,6 +46,7 @@ interface MinoAnalytics {
     checkout: MinoAnalyticsBasket | null;
     cart: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
+    isMeasuring: boolean;
 }
 
 interface MinoConsent {

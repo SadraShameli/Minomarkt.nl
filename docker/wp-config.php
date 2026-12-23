@@ -33,6 +33,7 @@ final class ContainerConfiguration
     private const string OBJECTCACHE_TOKEN = 'OBJECTCACHE_TOKEN';
     private const string MEMORY_LIMIT = 'PHP_MEMORY_LIMIT';
     private const string CACHE_DISABLED = 'MINO_CACHE_DISABLED';
+    private const string MEASURE_HERE = 'MINO_MEASURE_HERE';
     private const array REDIS_DEFAULTS = [
         'client' => 'phpredis',
         'serializer' => 'php',
@@ -102,6 +103,7 @@ final class ContainerConfiguration
         define('WP_DEBUG_DISPLAY', false);
         define('MINO_ERROR_LOG', $this->optional(self::ERROR_LOG, '/proc/self/fd/2'));
         define('MINO_CACHE_DISABLED', $cacheDisabled);
+        define('MINO_MEASURE_HERE', $this->boolean(self::MEASURE_HERE, false));
         define('WP_CACHE', !$cacheDisabled);
         define('DISABLE_WP_CRON', true);
         define('DISALLOW_FILE_MODS', !$development);

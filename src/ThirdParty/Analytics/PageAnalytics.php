@@ -28,7 +28,7 @@ final readonly class PageAnalytics
     }
 
     /**
-     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, cart: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null}
+     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, cart: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null, isMeasuring: bool}
      */
     public function toArray(): array
     {
@@ -43,6 +43,7 @@ final readonly class PageAnalytics
                 'items' => $this->cartItems->toArray(),
             ],
             'deliveryHost' => $this->deliveryHost,
+            'isMeasuring' => Measuring::isOn(),
         ];
     }
 

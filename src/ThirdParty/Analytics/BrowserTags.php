@@ -8,22 +8,30 @@ use App\Consent\ConsentChoice;
 use App\Consent\ConsentKind;
 use App\Consent\ConsentService;
 use App\Core\Bootable;
-use App\Core\EnvironmentType;
 use App\Core\StorefrontPage;
 
 final class BrowserTags implements Bootable
 {
+    private const array BLOCKED_ELSEWHERE = [
+        'googlesitekit_ads_tag_blocked',
+        'googlesitekit_adsense_tag_blocked',
+        'googlesitekit_analytics-4_tag_blocked',
+        'googlesitekit_tagmanager_tag_blocked',
+    ];
+
     public function boot(): void
     {
         add_filter('googlesitekit_sign-in-with-google_tag_blocked', [$this, 'skipSignIn']);
         add_action('wp_footer', [$this, 'deferDashboardAnalytics'], 0);
-        if (EnvironmentType::current() !== EnvironmentType::Production || $this->containerIds() !== []) {
+        if (!Measuring::isOn()) {
+            foreach (self::BLOCKED_ELSEWHERE as $filter) {
+                add_filter($filter, '__return_true');
+            }
+            add_filter('gtm4wp_output_container', '__return_false');
+        } elseif ($this->containerIds() !== []) {
             add_filter('googlesitekit_analytics-4_tag_blocked', '__return_true');
             add_filter('gtm4wp_consent_mode_default_enabled', '__return_false');
             add_filter('gtm4wp_header_top_inline_js', [$this, 'consentDefaults']);
-            if (EnvironmentType::current() !== EnvironmentType::Production) {
-                add_filter('gtm4wp_output_container', '__return_false');
-            }
         }
     }
 
@@ -109,7 +117,7 @@ final class BrowserTags implements Bootable
         }
 
         $site = \WPMUDEV_Dashboard::$site;
-        if (!remove_action('wp_footer', [$site, 'analytics_tracking_code']) || EnvironmentType::current() !== EnvironmentType::Production) {
+        if (!remove_action('wp_footer', [$site, 'analytics_tracking_code']) || !Measuring::isOn()) {
             return;
         }
 
