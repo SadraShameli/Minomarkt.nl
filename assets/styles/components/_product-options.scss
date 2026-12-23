@@ -79,7 +79,7 @@
     &__input {
         appearance: none;
         background-color: var(--color-white);
-        border: 2px solid var(--color-dark-100);
+        border: 2px solid var(--color-primary-700);
         cursor: pointer;
         flex-shrink: 0;
         height: 1.5rem;
@@ -89,7 +89,7 @@
         width: 1.5rem;
 
         &::before {
-            background-color: var(--color-primary-500);
+            background-color: var(--color-primary-700);
             border-radius: inherit;
             content: '';
             inset: -2px;
@@ -108,7 +108,7 @@
         }
 
         &:not(:disabled):hover {
-            border-color: var(--color-primary-500);
+            border-color: var(--color-primary-800);
         }
 
         &:focus-visible {

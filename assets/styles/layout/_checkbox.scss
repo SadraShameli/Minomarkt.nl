@@ -22,7 +22,7 @@
     &__box {
         align-items: center;
         background-color: var(--color-white);
-        border: 2px solid var(--color-primary-500);
+        border: 2px solid var(--color-primary-700);
         border-radius: 9px;
         display: inline-flex;
         flex: none;
@@ -51,7 +51,7 @@
     }
 
     &:hover &__box {
-        border-color: var(--color-primary-700);
+        border-color: var(--color-primary-800);
     }
 
     input[aria-invalid='true'] + &__box {

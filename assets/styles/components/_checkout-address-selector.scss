@@ -39,7 +39,7 @@
         width: 180px;
 
         &.is-selected {
-            border-color: var(--color-primary-500);
+            border-color: var(--color-primary-700);
         }
 
         &:hover:not(.is-selected) {
@@ -61,7 +61,7 @@
             width: auto;
 
             &.is-selected {
-                border-color: var(--color-primary-500);
+                border-color: var(--color-primary-700);
                 border-style: solid;
             }
 

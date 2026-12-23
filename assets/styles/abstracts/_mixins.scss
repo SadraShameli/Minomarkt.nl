@@ -175,7 +175,7 @@
 }
 
 @mixin field-focus {
-    border-color: var(--color-primary-600);
+    border-color: var(--color-primary-700);
     outline: 4px solid
         color-mix(in srgb, var(--color-primary-500) 32%, transparent);
     outline-offset: 0;
