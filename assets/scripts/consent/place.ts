@@ -13,6 +13,7 @@ const SHEETS = '.mino-card-pile__edge';
 const MAIN_ACTIONS =
     'main .mino-action:not(.mino-action--compact, .mino-action--link, .mino-action--soft)';
 const REST_MS = 150;
+const ASIDE_CLASS = 'mino-consent--aside';
 const SHOWN = { visibilityProperty: true };
 
 function overlaps(one: DOMRect, other: DOMRect): boolean {
@@ -22,6 +23,10 @@ function overlaps(one: DOMRect, other: DOMRect): boolean {
         one.top < other.bottom + BAR_GAP &&
         one.bottom > other.top - BAR_GAP
     );
+}
+
+function isInFirstView(action: HTMLElement): boolean {
+    return restingBox(action).top + window.scrollY < window.innerHeight;
 }
 
 export class ConsentPlace {
@@ -40,6 +45,7 @@ export class ConsentPlace {
     ) {
         this.floor = new Floor(root, () => {
             this.fit();
+            this.lookLater();
             emit('mino:consent:moved', {});
         });
         this.stand(false);
@@ -56,11 +62,16 @@ export class ConsentPlace {
         this.frame ||= window.requestAnimationFrame(() => {
             this.frame = 0;
             this.stand(!this.waiting);
+            if (!this.waiting && this.isOnMainAction()) {
+                this.setAside(true);
+            }
         });
-        if (this.waiting) {
-            window.clearTimeout(this.rest);
-            this.rest = window.setTimeout(() => this.look(), REST_MS);
-        }
+        this.lookLater();
+    }
+
+    private lookLater(): void {
+        window.clearTimeout(this.rest);
+        this.rest = window.setTimeout(() => this.look(), REST_MS);
     }
 
     private stand(glides: boolean): void {
@@ -79,7 +90,15 @@ export class ConsentPlace {
     }
 
     private look(): void {
-        if (!this.waiting || this.signal.aborted || this.coversAction()) {
+        if (this.signal.aborted) {
+            return;
+        }
+        if (!this.waiting) {
+            this.setAside(this.isOnMainAction());
+
+            return;
+        }
+        if (this.coveredActions().length > 0) {
             return;
         }
         const run = this.waiting;
@@ -87,21 +106,38 @@ export class ConsentPlace {
         run();
     }
 
-    private coversAction(): boolean {
+    private isOnMainAction(): boolean {
+        return (
+            window.scrollY < window.innerHeight &&
+            !this.root.contains(document.activeElement) &&
+            this.coveredActions().some(isInFirstView)
+        );
+    }
+
+    private setAside(isAside: boolean): void {
+        if (
+            this.signal.aborted ||
+            isAside === this.root.classList.contains(ASIDE_CLASS)
+        ) {
+            return;
+        }
+        this.root.classList.toggle(ASIDE_CLASS, isAside);
+        this.root.inert = isAside;
+        emit('mino:consent:moved', {});
+    }
+
+    private coveredActions(): HTMLElement[] {
         const sheets = [...this.root.querySelectorAll(SHEETS)].map((sheet) =>
             sheet.getBoundingClientRect(),
         );
 
-        return [...document.querySelectorAll<HTMLElement>(MAIN_ACTIONS)]
-            .filter(
-                (action) =>
-                    action.checkVisibility(SHOWN) &&
-                    !action.closest(FIXED_BARS),
-            )
-            .flatMap((action) => [
-                action.getBoundingClientRect(),
-                restingBox(action),
-            ])
-            .some((box) => sheets.some((sheet) => overlaps(sheet, box)));
+        return [...document.querySelectorAll<HTMLElement>(MAIN_ACTIONS)].filter(
+            (action) =>
+                action.checkVisibility(SHOWN) &&
+                !action.closest(FIXED_BARS) &&
+                [action.getBoundingClientRect(), restingBox(action)].some(
+                    (box) => sheets.some((sheet) => overlaps(sheet, box)),
+                ),
+        );
     }
 }

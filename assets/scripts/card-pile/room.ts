@@ -85,9 +85,13 @@ export function roomAround(front: DOMRect, bars: string): Room {
         left: front.left,
         right: document.documentElement.clientWidth - front.right,
     };
-    for (const bar of document.querySelectorAll(bars)) {
-        const box = bar.getBoundingClientRect();
-        if (box.width === 0 || box.height === 0) {
+    for (const bar of document.querySelectorAll<HTMLElement>(bars)) {
+        const box = restingBox(bar);
+        if (
+            box.width === 0 ||
+            box.height === 0 ||
+            !bar.checkVisibility(STANDING)
+        ) {
             continue;
         }
         const isInColumn = box.left < front.right && box.right > front.left;
