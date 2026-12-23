@@ -174,6 +174,11 @@
     );
 }
 
+@mixin storefront-photo-shadow($offset, $blur, $strength) {
+    box-shadow: 0 $offset (2 * $blur)
+        color-mix(in srgb, var(--color-primary-950) $strength, transparent);
+}
+
 @mixin field-focus {
     border-color: var(--color-primary-700);
     outline: 4px solid

@@ -1,0 +1,13 @@
+{% set photo = item.imageId ? get_image(item.imageId) : null %}
+{% set name = '%d× %s'|format(item.quantity, item.name) %}
+<li>
+    <a class="mino-package-card__dish-link" href="{{ item.permalink|esc_url }}" title="{{ name|e('html_attr') }}" aria-label="{{ name|e('html_attr') }}">
+        <span class="mino-package-card__dish-photo">
+            <img class="mino-package-card__dish-image" src="{{ (photo ? photo.src('thumbnail') : fn('wc_placeholder_img_src', 'woocommerce_thumbnail'))|esc_url }}" width="58" height="58" alt="" loading="lazy" decoding="async">
+            {% if item.quantity > 1 %}
+                <span class="mino-package-card__dish-count">{{ item.quantity }}×</span>
+            {% endif %}
+        </span>
+        <span class="mino-package-card__dish-name"><span class="mino-underline">{{ item.name }}</span></span>
+    </a>
+</li>

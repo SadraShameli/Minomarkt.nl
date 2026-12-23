@@ -1,0 +1,132 @@
+html:has(.mino-menu-page) {
+    scroll-behavior: auto;
+}
+
+.mino-menu-page {
+    --menu-top: 82px;
+    --menu-guide: 56px;
+    --menu-corner: 32px;
+    --menu-landing: calc(var(--menu-top) + var(--menu-guide) + 20px);
+
+    @include screen-desktop {
+        --menu-top: 104px;
+        --menu-guide: 64px;
+        --menu-corner: 44px;
+        --menu-landing: calc(var(--menu-top) + var(--menu-guide) + 32px);
+    }
+
+    .admin-bar & {
+        --menu-top: calc(82px + var(--wp-admin--admin-bar--height, 32px));
+
+        @include screen-desktop {
+            --menu-top: calc(104px + var(--wp-admin--admin-bar--height, 32px));
+        }
+
+        @media (max-width: 600px) {
+            --menu-top: 82px;
+        }
+    }
+}
+
+.mino-menu-card {
+    margin-top: calc(-1 * var(--menu-corner));
+    position: relative;
+    scroll-margin-top: calc(var(--menu-top) - var(--menu-corner));
+    z-index: 9;
+
+    + .mino-panel {
+        z-index: 8;
+
+        + .mino-panel {
+            z-index: 7;
+        }
+    }
+
+    :where(a, button) {
+        scroll-margin-block: var(--menu-landing) 128px;
+    }
+
+    &__body {
+        background-color: var(--color-primary-200);
+        border-radius: 0 0 var(--menu-corner) var(--menu-corner);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__panels {
+        grid-area: 1 / 1;
+        min-width: 0;
+        transition: opacity 0.2s;
+
+        .mino-menu-card[aria-busy] & {
+            opacity: 0.55;
+            transition-delay: 0.2s;
+        }
+    }
+}
+
+.mino-menu-panel {
+    --menu-color: var(--color-primary-200);
+    --menu-ink: var(--color-primary-950);
+    --menu-quiet: var(--color-primary-900);
+    --storefront-focus: currentcolor;
+
+    background-color: var(--menu-color);
+    border-radius: 0 0 var(--menu-corner) var(--menu-corner);
+    color: var(--menu-ink);
+    margin-top: calc(-1 * var(--menu-corner));
+    padding: calc(var(--menu-corner) + 40px) var(--storefront-gutter) 45px;
+    position: relative;
+    z-index: var(--panel-order);
+
+    @include screen-desktop {
+        padding-bottom: 88px;
+        padding-top: calc(var(--menu-corner) + 72px);
+    }
+
+    .mino-menu-results + & {
+        margin-top: 0;
+        padding-top: calc(var(--menu-guide) + 32px);
+
+        @include screen-desktop {
+            padding-top: calc(var(--menu-guide) + 48px);
+        }
+    }
+
+    &--white {
+        --menu-color: var(--color-white);
+    }
+
+    &--light {
+        --menu-color: var(--color-primary-100);
+    }
+
+    &--dark {
+        --menu-color: var(--color-primary-950);
+        --menu-ink: var(--color-white);
+        --menu-quiet: var(--color-primary-200);
+    }
+
+    &--terra {
+        --menu-color: var(--color-primary-700);
+        --menu-ink: var(--color-white);
+        --menu-quiet: var(--color-primary-50);
+    }
+
+    .mino-menu-card--filtered &:not([hidden]) {
+        --menu-color: var(--color-primary-200);
+        --menu-ink: var(--color-primary-950);
+        --menu-quiet: var(--color-primary-900);
+
+        display: grid;
+        gap: 48px;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 0;
+        padding-bottom: 48px;
+        padding-top: 0;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}

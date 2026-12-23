@@ -10,7 +10,6 @@ use App\Core\Http\ClientAddress;
 use App\Core\Http\PostRequest;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
-use App\Helpers\BundleContext;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
@@ -45,7 +44,7 @@ final class BundleCart extends AbstractAjaxHandler
             wp_send_json(['ok' => false, 'error' => 'not_found'], 404);
         }
 
-        $html = (string) Timber::compile('components/bundle-configure-body.twig', BundleContext::configure($bundle));
+        $html = (string) Timber::compile('components/bundle-configure-body.twig', (new BundleWindow($bundle))->context());
 
         wp_send_json(['ok' => true, 'html' => $html]);
     }
@@ -66,20 +65,16 @@ final class BundleCart extends AbstractAjaxHandler
         $selections = PostRequest::arr('selections');
         $validator = ProductOptions::validator();
 
+        $packages = max(1, PostRequest::int('quantity', 1));
+        $unavailable = array_filter($bundle->items, static fn (BundleItem $item): bool => !$item->isAvailable($packages));
+        if ($unavailable !== []) {
+            CartResponse::send(Toast::error(implode(' ', array_map(self::unavailableMessage(...), $unavailable))), 400, timing: $timing);
+        }
+
         $errors = [];
         $perItemSelections = [];
 
         foreach ($bundle->items as $index => $item) {
-            $product = wc_get_product($item->productId);
-            if (!$product instanceof \WC_Product || !$product->is_purchasable() || !$product->is_in_stock() || !$product->has_enough_stock($item->quantity)) {
-                $errors[] = sprintf(
-                    /* translators: %s: product name */
-                    __('"%s" is niet meer beschikbaar.', 'minomarkt'),
-                    $product instanceof \WC_Product ? $product->get_name() : '#' . $item->productId,
-                );
-                continue;
-            }
-
             $rawForItem = is_array($selections[$index] ?? null) ? $selections[$index] : [];
             $result = $validator->validate($item->productId, $rawForItem);
             if (!$result['valid']) {
@@ -94,32 +89,59 @@ final class BundleCart extends AbstractAjaxHandler
             CartResponse::send(Toast::error(implode(' ', $errors)), 400, timing: $timing);
         }
 
-        $token = wp_generate_uuid4();
-        $originalPost = $_POST;
         wc_clear_notices();
 
         $addedKeys = [];
-        $failed = false;
+        for ($package = 0; $package < $packages; ++$package) {
+            $packageKeys = $this->addPackage($cart, $bundle, $perItemSelections);
+            if ($packageKeys === null) {
+                array_map($cart->remove_cart_item(...), $addedKeys);
+                $message = self::firstErrorNotice(__('Kon dit pakket niet volledig toevoegen.', 'minomarkt'));
+                wc_clear_notices();
+                CartResponse::send(Toast::error($message), 400, timing: $timing);
+            }
+
+            $addedKeys = [...$addedKeys, ...$packageKeys];
+        }
+
+        CartResponse::send(Toast::success(
+            sprintf(
+                /* translators: %s: bundle title */
+                __('%s toegevoegd aan winkelmandje', 'minomarkt'),
+                $packages > 1 ? $packages . '× ' . $bundle->title : $bundle->title,
+            ),
+            wc_get_cart_url(),
+        ), timing: $timing);
+    }
+
+    /**
+     * @param array<int, array<array-key, mixed>> $perItemSelections
+     * @return list<string>|null
+     */
+    private function addPackage(\WC_Cart $cart, Bundle $bundle, array $perItemSelections): ?array
+    {
+        $token = wp_generate_uuid4();
+        $originalPost = $_POST;
+        $addedKeys = [];
 
         foreach ($bundle->items as $index => $item) {
             $_POST[ProductOptionsPipeline::POST_KEY] = $perItemSelections[$index] ?? [];
 
-            if (!(bool) apply_filters('woocommerce_add_to_cart_validation', true, $item->productId, $item->quantity)) {
-                $failed = true;
-                break;
-            }
-
-            $key = $cart->add_to_cart(
-                $item->productId,
-                $item->quantity,
-                0,
-                [],
-                ['mino_bundle' => ['id' => $bundle->id, 'token' => $token, 'title' => $bundle->title]],
-            );
+            $key = (bool) apply_filters('woocommerce_add_to_cart_validation', true, $item->productId, $item->quantity)
+                ? $cart->add_to_cart(
+                    $item->productId,
+                    $item->quantity,
+                    0,
+                    [],
+                    ['mino_bundle' => ['id' => $bundle->id, 'token' => $token, 'title' => $bundle->title]],
+                )
+                : false;
 
             if (!is_string($key)) {
-                $failed = true;
-                break;
+                array_map($cart->remove_cart_item(...), $addedKeys);
+                $_POST = $originalPost;
+
+                return null;
             }
 
             $addedKeys[] = $key;
@@ -127,23 +149,7 @@ final class BundleCart extends AbstractAjaxHandler
 
         $_POST = $originalPost;
 
-        if ($failed) {
-            foreach ($addedKeys as $addedKey) {
-                $cart->remove_cart_item($addedKey);
-            }
-            $message = self::firstErrorNotice(__('Kon dit pakket niet volledig toevoegen.', 'minomarkt'));
-            wc_clear_notices();
-            CartResponse::send(Toast::error($message), 400, timing: $timing);
-        }
-
-        CartResponse::send(Toast::success(
-            sprintf(
-                /* translators: %s: bundle title */
-                __('%s toegevoegd aan winkelmandje', 'minomarkt'),
-                $bundle->title,
-            ),
-            wc_get_cart_url(),
-        ), timing: $timing);
+        return $addedKeys;
     }
 
     public function handleRemove(): void
@@ -295,6 +301,17 @@ final class BundleCart extends AbstractAjaxHandler
         }
 
         return true;
+    }
+
+    private static function unavailableMessage(BundleItem $item): string
+    {
+        $product = wc_get_product($item->productId);
+
+        return sprintf(
+            /* translators: %s: product name */
+            __('"%s" is niet beschikbaar.', 'minomarkt'),
+            $product instanceof \WC_Product ? $product->get_name() : '#' . $item->productId,
+        );
     }
 
     private function throttle(): void

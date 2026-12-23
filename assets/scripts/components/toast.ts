@@ -6,8 +6,7 @@ import { on } from '~/scripts/utils';
 export class MinoToast {
     private static readonly CONTAINER_ID = 'mino-toast-container';
     private static readonly TEMPLATE_ID = 'mino-toast-template';
-    private static readonly DEFAULT_DELAY_MS = 3500;
-    private static readonly ERROR_DELAY_MS = 6000;
+    private static readonly DELAY_MS = 6000;
 
     public static init(): void {
         on('mino:toast', ({ type, message, link }) =>
@@ -70,7 +69,6 @@ export class MinoToast {
             return null;
         }
 
-        root.classList.add(`mino-toast--${type}`);
         if (type === ToastType.Error) {
             root.setAttribute('role', 'alert');
             root.setAttribute('aria-live', 'assertive');
@@ -78,9 +76,7 @@ export class MinoToast {
 
         const body = root.querySelector<HTMLElement>('[data-mino-toast-body]');
         if (body) {
-            const actionOnly = type === ToastType.Success && Boolean(link);
-            body.textContent = actionOnly ? '' : message;
-            body.hidden = actionOnly;
+            body.textContent = message;
         }
 
         const action = root.querySelector<HTMLAnchorElement>(
@@ -112,10 +108,7 @@ export class MinoToast {
         container.appendChild(element);
 
         const toast = new Toast(element, {
-            delay:
-                type === ToastType.Error
-                    ? MinoToast.ERROR_DELAY_MS
-                    : MinoToast.DEFAULT_DELAY_MS,
+            delay: MinoToast.DELAY_MS,
             autohide: true,
         });
         element.addEventListener('hidden.bs.toast', () => element.remove(), {

@@ -10,7 +10,6 @@ use App\Product\ProductLabel;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleItem;
-use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 
 final class BundleContext
 {
@@ -25,6 +24,7 @@ final class BundleContext
      *     permalink: string,
      *     itemCount: int,
      *     requiresConfiguration: bool,
+     *     isAvailable: bool,
      *     priceHtml: string,
      *     analytics: array{item_id: string, item_name: string, price: float, quantity: int},
      *     baseTotalHtml: string,
@@ -62,6 +62,7 @@ final class BundleContext
             'permalink' => (string) get_permalink($bundle->id),
             'itemCount' => count($bundle->items),
             'requiresConfiguration' => $bundle->requiresConfiguration(),
+            'isAvailable' => $bundle->isAvailable(),
             'priceHtml' => (string) wc_price($bundlePrice),
             'analytics' => Ga4Item::fromBundle($bundle)->toArray(),
             'baseTotalHtml' => (string) wc_price($baseTotal),
@@ -80,55 +81,6 @@ final class BundleContext
             static fn (Bundle $bundle): array => self::build($bundle),
             Bundle::featured(),
         );
-    }
-
-    /**
-     * @return array{
-     *     id: int,
-     *     title: string,
-     *     items: array<int, array{
-     *         index: int,
-     *         productId: int,
-     *         name: string,
-     *         quantity: int,
-     *         basePrice: float,
-     *         scope: string,
-     *         groups: array<int, array<string, mixed>>
-     *     }>
-     * }
-     */
-    public static function configure(Bundle $bundle): array
-    {
-        $registry = ProductOptions::registry();
-        $items = [];
-
-        foreach ($bundle->itemsNeedingOptions() as $index => $item) {
-            $product = wc_get_product($item->productId);
-            if (!$product instanceof \WC_Product) {
-                continue;
-            }
-
-            $groups = array_map(
-                static fn ($group): array => $group->toArray(),
-                $registry->getForProduct($item->productId),
-            );
-
-            $items[] = [
-                'index' => $index,
-                'productId' => $item->productId,
-                'name' => $product->get_name(),
-                'quantity' => $item->quantity,
-                'basePrice' => (float) $product->get_price(),
-                'scope' => 'bundle-' . $index,
-                'groups' => $groups,
-            ];
-        }
-
-        return [
-            'id' => $bundle->id,
-            'title' => $bundle->title,
-            'items' => $items,
-        ];
     }
 
     /**
@@ -170,7 +122,7 @@ final class BundleContext
                 'unitPriceHtml' => (string) wc_price($unitPrice),
                 'lineHtml' => (string) wc_price($unitPrice * $item->quantity),
                 'needsOptions' => isset($needingOptions[$index]),
-                'inStock' => $product->is_in_stock(),
+                'inStock' => $item->isAvailable(),
             ];
         }
 

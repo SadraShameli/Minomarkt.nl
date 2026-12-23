@@ -44,7 +44,7 @@ export class BuyModalContent {
         private readonly parameter: 'product_id' | 'bundle_id',
     ) {
         this.cache = new MinoCache<string>({
-            namespace: action,
+            namespace: `window-${action}`,
             storage: 'session',
             defaultTtlMs: FORM_TTL_MS,
             validate: (value) => typeof value === 'string',

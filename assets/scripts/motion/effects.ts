@@ -17,6 +17,7 @@ export enum EntranceEffect {
     Card = 'card',
     Choice = 'choice',
     Contents = 'contents',
+    Dish = 'dish',
     Drawing = 'drawing',
     Fold = 'fold',
     Form = 'form',
@@ -24,6 +25,7 @@ export enum EntranceEffect {
     Item = 'item',
     Lead = 'lead',
     Map = 'map',
+    Pop = 'pop',
     Rise = 'rise',
     Row = 'row',
     Table = 'table',
@@ -47,6 +49,7 @@ interface Entrance {
     start: EntranceStart;
 }
 
+const DISH_PRICES = 'button, p';
 const LINE_GAP = 8;
 const LAST_TABLE_STEP = 12;
 const READING = 420;
@@ -227,6 +230,16 @@ const form = (element: HTMLElement, delay: number, stage: Stage): void => {
     });
 };
 
+const pop = (element: HTMLElement, delay: number, stage: Stage): void => {
+    stage.add(
+        play(
+            element,
+            [{ opacity: 0, transform: 'translateY(18px) scale(0.6)' }],
+            { delay: delay + 150, easing: Easing.Spring },
+        ),
+    );
+};
+
 const slide = (
     element: Element,
     distance: number,
@@ -268,6 +281,23 @@ const item = (element: HTMLElement, delay: number, stage: Stage): void => {
             pseudoElement: '::before',
         }),
     );
+};
+
+const dish = (element: HTMLElement, delay: number, stage: Stage): void => {
+    drawDivider(element, delay, stage);
+    const [name, prices] = element.children;
+    if (name) {
+        slide(name, -24, delay, stage);
+    }
+    prices?.querySelectorAll(DISH_PRICES).forEach((price, order) => {
+        stage.add(
+            play(price, [{ opacity: 0, transform: 'scale(0.4)' }], {
+                delay: delay + 90 + order * 45,
+                duration: READING,
+                easing: Easing.Spring,
+            }),
+        );
+    });
 };
 
 const foldingRow = (
@@ -341,6 +371,12 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         start: EntranceStart.Inside,
         step: 0,
     },
+    [EntranceEffect.Dish]: {
+        drawingDelay: 0,
+        enter: dish,
+        start: EntranceStart.AtEdge,
+        step: 35,
+    },
     [EntranceEffect.Drawing]: {
         drawingDelay: 0,
         enter: () => undefined,
@@ -383,6 +419,12 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         enter: enterMap,
         start: EntranceStart.Inside,
         step: 110,
+    },
+    [EntranceEffect.Pop]: {
+        drawingDelay: 0,
+        enter: pop,
+        start: EntranceStart.Inside,
+        step: 90,
     },
     [EntranceEffect.Rise]: {
         drawingDelay: 0,

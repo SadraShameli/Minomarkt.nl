@@ -1,0 +1,41 @@
+.mino-package-price {
+    align-items: center;
+    display: flex;
+    font-variant-numeric: tabular-nums;
+    gap: 12px;
+
+    @include screen-desktop {
+        gap: 14px;
+    }
+
+    &__amount {
+        font-size: var(--price-size, 38px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: var(--price-size, 44px);
+        }
+    }
+
+    &__compare {
+        display: grid;
+        font-size: var(--price-compare, 16px);
+        font-weight: 600;
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+}
+
+.mino-package-badge {
+    align-items: center;
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    flex: none;
+    font-size: 16px;
+    font-weight: 700;
+    height: 36px;
+    padding: 0 16px;
+}

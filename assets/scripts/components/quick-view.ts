@@ -1,8 +1,12 @@
-import { Modal } from 'bootstrap';
-
 import type { CartItem, CartResponse } from '~/scripts/types';
 
 import { BuyModalContent } from '~/scripts/components/buy-modal-content';
+import { OrderWindow } from '~/scripts/components/order-window';
+import {
+    firstInvalidGroup,
+    optionCosts,
+    showInvalidGroup,
+} from '~/scripts/components/product-options';
 import { CartAction } from '~/scripts/types';
 import {
     ajax,
@@ -15,37 +19,32 @@ import {
 } from '~/scripts/utils';
 
 const TRIGGER_SELECTOR = '[data-mino-quick-view]';
-const BODY_SELECTOR = '[data-mino-quick-view-body]';
 const FORM_SELECTOR = '[data-mino-quick-view-form]';
 const TRASH_SELECTOR = '[data-mino-cart-trash]';
 const SUBMIT_SELECTOR = 'button[name="add-to-cart"]';
 const OPTION_INPUT_SELECTOR = '[data-mino-option-input]';
-const MODAL_ID = 'mino-quick-view';
+const LABEL_SELECTOR = '[data-mino-window-label]';
+const WINDOW_ID = 'mino-quick-view';
 
 const productIdOf = (trigger: HTMLElement): number =>
     Number(trigger.dataset.minoQuickView);
-const originalBtnText = new WeakMap<HTMLElement, string>();
+const originalLabels = new WeakMap<HTMLElement, string>();
 
 export class QuickView {
-    private readonly modal: Modal;
-    private origin: HTMLElement | null = null;
-    private originIndex = 0;
+    private readonly body: HTMLElement;
     private currentProductId = 0;
     private selectionRevision = 0;
 
-    constructor(
-        private readonly modalEl: HTMLElement,
-        private readonly body: HTMLElement,
-    ) {
-        this.modal = Modal.getOrCreateInstance(modalEl);
-        modalEl.addEventListener('hidden.bs.modal', () => this.restoreFocus());
-        modalEl.addEventListener(
+    constructor(private readonly orderWindow: OrderWindow) {
+        const { body, element } = orderWindow;
+        this.body = body;
+        element.addEventListener(
             'submit',
             (event) => void this.submit(event),
             true,
         );
-        modalEl.addEventListener('click', (event) => void this.remove(event));
-        modalEl.addEventListener('change', (event) => {
+        element.addEventListener('click', (event) => void this.remove(event));
+        element.addEventListener('change', (event) => {
             if (
                 event.target instanceof HTMLElement &&
                 event.target.matches(OPTION_INPUT_SELECTOR)
@@ -55,14 +54,8 @@ export class QuickView {
             }
         });
         on('mino:cart:updated', () => this.clearCartItem(this.getForm()));
-
-        const viewport = window.visualViewport;
-        if (viewport) {
-            const updateViewport = (): void => this.updateViewport(viewport);
-            viewport.addEventListener('resize', updateViewport);
-            viewport.addEventListener('scroll', updateViewport);
-            updateViewport();
-        }
+        on('mino:product-options:change', () => this.updateTotal());
+        on('mino:qty:change', () => this.updateTotal());
     }
 
     async open(productId: number, trigger: HTMLElement): Promise<void> {
@@ -71,31 +64,32 @@ export class QuickView {
             this.getCartItemKey(this.getForm()) !== ''
         ) {
             BuyModalContent.cancelPendingOpen();
-            this.present(productId, trigger);
+            this.present(productId);
+            this.orderWindow.show(trigger);
             return;
         }
 
-        await BuyModalContent.product.open(
-            productId,
-            trigger,
-            this.body,
-            () => {
-                ++this.selectionRevision;
-                this.present(productId, trigger);
-            },
-        );
+        await this.orderWindow.open(productId, trigger, () => {
+            ++this.selectionRevision;
+            this.present(productId);
+        });
     }
 
-    private present(productId: number, trigger: HTMLElement): void {
+    private present(productId: number): void {
         this.currentProductId = productId;
-        this.origin = trigger;
-        this.originIndex = Array.from(
-            document.querySelectorAll<HTMLElement>(TRIGGER_SELECTOR),
-        ).indexOf(trigger);
         const form = this.getForm();
         this.restoreSubmitText(form);
-        this.modal.show(trigger);
+        this.updateTotal();
         this.emitViewed(productId, form);
+    }
+
+    private updateTotal(): void {
+        const form = this.getForm();
+        if (form) {
+            this.orderWindow.showTotal(
+                Number(form.dataset.minoItemPrice) + optionCosts(form),
+            );
+        }
     }
 
     private emitViewed(productId: number, form: HTMLFormElement | null): void {
@@ -114,76 +108,6 @@ export class QuickView {
             name: form.dataset.minoItemName,
             unitPrice,
         });
-    }
-
-    private updateViewport(viewport: VisualViewport): void {
-        this.modalEl.style.setProperty(
-            '--mino-quick-view-viewport-height',
-            `${viewport.height}px`,
-        );
-        this.modalEl.style.setProperty(
-            '--mino-quick-view-viewport-top',
-            `${viewport.offsetTop}px`,
-        );
-    }
-
-    private focus(element: HTMLElement | null): boolean {
-        if (
-            !element?.isConnected ||
-            element.matches(':disabled') ||
-            element.closest('[hidden], [inert]') ||
-            element.getClientRects().length === 0 ||
-            window.getComputedStyle(element).visibility === 'hidden'
-        ) {
-            return false;
-        }
-        BuyModalContent.product.restoreFocus(element);
-        return document.activeElement === element;
-    }
-
-    private restoreFocus(): void {
-        const origin = this.origin;
-        this.origin = null;
-        if (this.focus(origin)) {
-            return;
-        }
-
-        const triggers = Array.from(
-            document.querySelectorAll<HTMLElement>(TRIGGER_SELECTOR),
-        );
-        const replacement = triggers.find(
-            (trigger) =>
-                trigger.dataset.minoQuickView === String(this.currentProductId),
-        );
-        if (this.focus(replacement ?? null)) {
-            return;
-        }
-        const nearby =
-            triggers[
-                Math.max(0, Math.min(this.originIndex, triggers.length - 1))
-            ];
-        if (this.focus(nearby ?? null)) {
-            return;
-        }
-        if (triggers.some((trigger) => this.focus(trigger))) {
-            return;
-        }
-
-        const fallback =
-            document.querySelector<HTMLElement>('main, [role="main"]') ??
-            document.body;
-        const needsTabIndex = !fallback.hasAttribute('tabindex');
-        if (needsTabIndex) {
-            fallback.tabIndex = -1;
-            fallback.addEventListener(
-                'blur',
-                () => fallback.removeAttribute('tabindex'),
-                { once: true },
-            );
-        }
-        if (!this.focus(fallback) && needsTabIndex) {
-            fallback.removeAttribute('tabindex');
-        }
     }
 
     private getForm(): HTMLFormElement | null {
@@ -222,11 +146,20 @@ export class QuickView {
     }
 
     private restoreSubmitText(form: HTMLFormElement | null): void {
-        const submitBtn =
-            form?.querySelector<HTMLButtonElement>(SUBMIT_SELECTOR);
-        const text = submitBtn ? originalBtnText.get(submitBtn) : undefined;
-        if (submitBtn && text !== undefined) {
-            submitBtn.textContent = text;
+        const label = form?.querySelector<HTMLElement>(LABEL_SELECTOR);
+        const text = label ? originalLabels.get(label) : undefined;
+        if (label && text !== undefined) {
+            label.textContent = text;
+        }
+    }
+
+    private confirmSubmitText(form: HTMLFormElement): void {
+        const label = form.querySelector<HTMLElement>(LABEL_SELECTOR);
+        if (label) {
+            if (!originalLabels.has(label)) {
+                originalLabels.set(label, label.textContent ?? '');
+            }
+            label.textContent = 'Toegevoegd in winkelmandje';
         }
     }
 
@@ -265,6 +198,12 @@ export class QuickView {
         const productId = Number.parseInt(submitBtn?.value ?? '0', 10);
         if (productId <= 0) return;
 
+        const invalidGroup = firstInvalidGroup(form);
+        if (invalidGroup) {
+            showInvalidGroup(invalidGroup);
+            return;
+        }
+
         const formData = new FormData(form);
         const selectionRevision = this.selectionRevision;
         const quantity = Number.parseFloat(
@@ -286,15 +225,7 @@ export class QuickView {
                 const cartItem = response.items.find(
                     (item) => item.key === response.addedItemKey,
                 );
-                if (submitBtn) {
-                    if (!originalBtnText.has(submitBtn)) {
-                        originalBtnText.set(
-                            submitBtn,
-                            submitBtn.textContent?.trim() ?? '',
-                        );
-                    }
-                    submitBtn.textContent = 'Toegevoegd in winkelmandje';
-                }
+                this.confirmSubmitText(form);
                 if (
                     cartItem &&
                     this.body.contains(form) &&
@@ -304,7 +235,7 @@ export class QuickView {
                 }
                 BuyModalContent.product.forget(productId);
                 if (this.body.contains(form)) {
-                    this.modal.hide();
+                    this.orderWindow.hide();
                 }
                 if (cartItem) {
                     emit('mino:cart:added', {
@@ -354,7 +285,7 @@ export class QuickView {
                 const productId = Number.parseInt(submitBtn?.value ?? '0', 10);
                 if (productId > 0) BuyModalContent.product.forget(productId);
                 if (shouldRestoreFocus && this.body.contains(form)) {
-                    this.focus(submitBtn);
+                    this.orderWindow.focus(submitBtn);
                 }
             } catch (error) {
                 emitCartErrorToast(error);
@@ -364,11 +295,15 @@ export class QuickView {
 }
 
 function init(): void {
-    const modalEl = document.getElementById(MODAL_ID);
-    const body = modalEl?.querySelector<HTMLElement>(BODY_SELECTOR);
-    if (!modalEl || !body) return;
+    const orderWindow = OrderWindow.create({
+        id: WINDOW_ID,
+        content: BuyModalContent.product,
+        triggers: TRIGGER_SELECTOR,
+        idOf: productIdOf,
+    });
+    if (!orderWindow) return;
 
-    const quickView = new QuickView(modalEl, body);
+    const quickView = new QuickView(orderWindow);
     BuyModalContent.product.bindIntent(TRIGGER_SELECTOR, productIdOf);
     document.addEventListener('click', (event) => {
         const target = event.target;

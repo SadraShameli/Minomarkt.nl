@@ -1,4 +1,5 @@
-import { MOTION_QUERY } from '~/scripts/utils';
+import { isCardRow, type Span } from '~/scripts/moving-row';
+import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
 
 interface HeldSpan {
     start: number;
@@ -11,6 +12,13 @@ const SECTION_SELECTOR = '[data-mino-held]';
 const ROW_SELECTOR = '[data-mino-row]';
 const ROW_PACE = 0.95;
 const ROW_DONE = 0.88;
+const CARD_PACE = {
+    after: 0.1,
+    before: 0.05,
+    narrow: 0.35,
+    wide: 0.45,
+} as const;
+const LEAST_REACH = 8;
 const LENGTH_PROPERTY = '--held-length';
 const TOP_PROPERTY = '--held-top';
 const FILL_PROPERTY = '--held-fill';
@@ -19,7 +27,8 @@ const HOLDING_CLASS = 'mino-held--holding';
 const EDGE_CLASS = 'mino-held__edge';
 const FOOTER_SELECTOR = '.mino-footer';
 const ADMIN_BAR_PROPERTY = '--wp-admin--admin-bar--height';
-const CLEARANCE = { bottom: 128, top: 112 } as const;
+const ORDER_BAR_SELECTOR = '.mino-order-bar';
+const CLEARANCE = { bar: 128, bottom: 66, top: 112 } as const;
 
 function visibleTarget(): HTMLElement | null {
     const target = document.getElementById(
@@ -28,6 +37,12 @@ function visibleTarget(): HTMLElement | null {
     const top = target?.getBoundingClientRect().top ?? -1;
 
     return top >= 0 && top < window.innerHeight ? target : null;
+}
+
+function showsOrderBar(): boolean {
+    const bar = document.querySelector<HTMLElement>(ORDER_BAR_SELECTOR);
+
+    return bar !== null && bar.offsetHeight > 0;
 }
 
 export class HeldSection {
@@ -118,7 +133,9 @@ export class HeldSection {
                     ADMIN_BAR_PROPERTY,
                 ),
             ) || 0);
-        const fill = document.documentElement.clientHeight - CLEARANCE.bottom;
+        const fill =
+            document.documentElement.clientHeight -
+            (showsOrderBar() ? CLEARANCE.bar : CLEARANCE.bottom);
         const room = fill - clearTop - height;
         this.section.style.setProperty(FILL_PROPERTY, `${String(fill)}px`);
         this.section.style.setProperty(
@@ -135,8 +152,56 @@ export class HeldSection {
     }
 }
 
-export function heldRowSpan(track: HTMLElement): (() => HeldSpan) | null {
+function cardScreens(track: HTMLElement): number {
+    const [first, second] = Array.from(track.children);
+    const reach = track.scrollWidth - track.clientWidth;
+    if (!first || !second || reach < LEAST_REACH) {
+        return 0;
+    }
+
+    const step =
+        second.getBoundingClientRect().left -
+        first.getBoundingClientRect().left;
+    const pace = window.matchMedia(DESKTOP_QUERY).matches
+        ? CARD_PACE.wide
+        : CARD_PACE.narrow;
+
+    return (reach / step) * pace;
+}
+
+function heldCardsSpan(
+    track: HTMLElement,
+    row: HTMLElement,
+): (() => Span) | null {
+    const edges = CARD_PACE.before + CARD_PACE.after;
+    const held = HeldSection.around(row, () => {
+        const screens = cardScreens(track);
+
+        return screens > 0 ? (screens + edges) * window.innerHeight : 0;
+    });
+
+    return held
+        ? () => {
+              const hold = held.span();
+              const screens = cardScreens(track);
+              const screen = (hold.end - hold.start) / (screens + edges);
+              const start = hold.start + CARD_PACE.before * screen;
+
+              return {
+                  end: Math.max(start + 1, start + screens * screen),
+                  hold,
+                  start,
+              };
+          }
+        : null;
+}
+
+export function heldRowSpan(track: HTMLElement): (() => Span) | null {
     const row = track.closest<HTMLElement>(ROW_SELECTOR);
+    if (row && isCardRow(track)) {
+        return heldCardsSpan(track, row);
+    }
+
     const held = row
         ? HeldSection.around(
               row,

@@ -1,0 +1,113 @@
+.mino-package-opening {
+    &.mino-panel--tall {
+        @include screen-phone {
+            max-height: calc(var(--screen-height) - var(--panel-peek));
+            padding-bottom: 94px;
+            padding-top: 90px;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: clamp(28px, 4vw, 72px);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            padding-bottom: 44px;
+            padding-top: 124px;
+        }
+
+        @include screen-low {
+            padding-bottom: 36px;
+            padding-top: 112px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            min-height: 0;
+        }
+    }
+
+    .mino-opening__content {
+        container-type: inline-size;
+
+        @include screen-phone {
+            flex: none;
+        }
+    }
+
+    .mino-opening__title {
+        font-size: min(
+            clamp(38px, min(11.8vw, var(--screen-height) * 0.07), 54px),
+            12.2cqi
+        );
+
+        @include screen-desktop {
+            font-size: min(
+                clamp(44px, min(5.7vw, var(--screen-height) * 0.115), 82px),
+                12.2cqi
+            );
+        }
+    }
+
+    .mino-opening__introduction {
+        margin-top: 0;
+    }
+
+    .mino-drawing-labels {
+        @include screen-short {
+            display: none;
+        }
+    }
+
+    &__photo {
+        border-radius: 28px;
+        display: block;
+        flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
+        margin-bottom: 14px;
+        min-height: 0;
+        object-fit: cover;
+        order: -1;
+        width: 100%;
+
+        @include screen-desktop {
+            --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
+
+            border-radius: 44px;
+            height: var(--photo-size);
+            margin-bottom: 0;
+            width: var(--photo-size);
+        }
+
+        @include screen-low {
+            --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
+        }
+    }
+
+    &__price {
+        --price-size: 46px;
+        --price-compare: 17px;
+
+        margin-top: 16px;
+
+        @include screen-desktop {
+            --price-size: 60px;
+            --price-compare: 18px;
+
+            margin: 24px 0 22px;
+        }
+
+        @include screen-low {
+            --price-size: 52px;
+
+            margin: 18px 0 16px;
+        }
+
+        @include screen-narrow {
+            flex-wrap: wrap;
+        }
+    }
+
+    &__actions {
+        @include screen-phone {
+            display: none;
+        }
+    }
+}

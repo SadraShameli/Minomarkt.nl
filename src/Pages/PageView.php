@@ -12,7 +12,9 @@ enum PageView: string
     case Catering = 'catering';
     case Contact = 'contact';
     case KnowledgeBase = 'knowledge-base';
+    case Menu = 'menu';
     case Store = 'store';
+    case Welcome = 'welcome';
 
     public static function current(): ?self
     {
@@ -36,7 +38,9 @@ enum PageView: string
             self::Catering => CateringContext::build($blocks, $page),
             self::Contact => ContactContext::build($blocks, $page),
             self::KnowledgeBase => KnowledgeBaseContext::build($blocks, $page),
+            self::Menu => MenuContext::build($blocks, $page),
             self::Store => StoreContext::build($blocks, $page),
+            self::Welcome => WelcomeContext::build($blocks, $page),
         };
     }
 
@@ -47,7 +51,9 @@ enum PageView: string
             self::Catering => StorefrontPage::Catering,
             self::Contact => StorefrontPage::Contact,
             self::KnowledgeBase => StorefrontPage::KnowledgeBase,
+            self::Menu => StorefrontPage::Menu,
             self::Store => StorefrontPage::Store,
+            self::Welcome => StorefrontPage::Welcome,
         };
     }
 }

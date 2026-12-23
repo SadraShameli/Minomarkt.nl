@@ -1,0 +1,10 @@
+<nav class="mino-menu-guide" aria-label="{{ __('Menu secties', 'mino')|e('html_attr') }}" data-mino-menu-guide>
+    <div class="mino-menu-guide__row" data-mino-enter="row">
+        <button class="mino-menu-guide__index" type="button" aria-haspopup="dialog" data-mino-menu-index-open>{{ fetch_svg('line/list') }}<span class="mino-menu-guide__index-label">{{ __('Hele kaart', 'minomarkt') }}</span></button>
+        <div class="mino-menu-guide__links" data-mino-menu-links>
+            {% for category in categories %}
+                <a class="mino-menu-guide__link" href="#{{ category.anchor|e('html_attr') }}">{{ category.name|e }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</nav>

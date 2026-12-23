@@ -1,0 +1,14 @@
+<dialog class="mino-menu-index" aria-labelledby="mino-menu-index-title" data-mino-menu-index>
+    <div class="mino-menu-index__head">
+        <h2 class="mino-menu-index__title" id="mino-menu-index-title" tabindex="-1" autofocus>{{ __('Hele kaart', 'minomarkt') }}</h2>
+        <button class="mino-menu-index__close" type="button" aria-label="{{ __('Sluiten', 'minomarkt')|e('html_attr') }}" data-mino-menu-index-close>{{ fetch_svg('line/close') }}</button>
+    </div>
+    <ul class="mino-menu-index__list" style="--menu-categories: {{ categories|length }}">
+        {% for category in categories %}
+            {% set count = category.dishes|length %}
+            <li class="mino-menu-index__item" style="--item-order: {{ loop.index0 }}">
+                <a class="mino-menu-index__link" href="#{{ category.anchor|e('html_attr') }}"><span class="mino-underline mino-underline--strong">{{ category.name|e }}</span> <span class="mino-menu-index__count">{{ count }}<span class="visually-hidden"> {{ _n('gerecht', 'gerechten', count, 'minomarkt') }}</span></span></a>
+            </li>
+        {% endfor %}
+    </ul>
+</dialog>

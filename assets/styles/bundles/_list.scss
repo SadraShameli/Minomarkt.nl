@@ -1,0 +1,32 @@
+.mino-packages-list {
+    padding-top: calc(var(--panel-corner) + 24px);
+
+    @include screen-desktop {
+        padding-bottom: 132px;
+        padding-top: calc(var(--panel-corner) + 48px);
+    }
+
+    &__cards {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr);
+
+        @include media-breakpoint-up(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include screen-desktop {
+            gap: 20px;
+        }
+    }
+
+    &__item {
+        min-width: 0;
+
+        &--wide {
+            @include screen-desktop {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+}

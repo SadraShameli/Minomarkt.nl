@@ -2,7 +2,6 @@ import './bundle';
 import './cart';
 import './counter';
 import './google-map';
-import './menu-book';
 import './slider';
 import './wishlist';
 

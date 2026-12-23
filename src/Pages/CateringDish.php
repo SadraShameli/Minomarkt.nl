@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Core\Cache\EdgeCacheTag;
-use App\Helpers\PostImage;
 use Timber\Image;
 
 enum CateringDish: string
@@ -13,8 +11,6 @@ enum CateringDish: string
     case Pizza = 'mino-mix-special';
     case Platter = 'mino-mix-schotel';
     case Salad = 'mix-salade';
-
-    private const string POST_TYPE = 'product';
 
     public function title(): string
     {
@@ -36,9 +32,6 @@ enum CateringDish: string
 
     public function photo(): ?Image
     {
-        EdgeCacheTag::ProductCatalogue->tag();
-        $post = get_page_by_path($this->value, OBJECT, self::POST_TYPE);
-
-        return $post instanceof \WP_Post ? PostImage::of($post) : null;
+        return DishPhoto::of($this->value);
     }
 }

@@ -2,6 +2,7 @@ $panel-tones: (
     'light': var(--color-primary-100),
     'sand': var(--color-primary-200),
     'warm': var(--color-primary-300),
+    'terra': var(--color-primary-700),
 );
 
 .mino-panels {
@@ -83,9 +84,5 @@ $panel-tones: (
 
     &--dark {
         --panel-color: var(--color-primary-950);
-    }
-
-    &--terra {
-        --panel-color: var(--color-primary-700);
     }
 }

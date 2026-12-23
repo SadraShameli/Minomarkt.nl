@@ -1,0 +1,48 @@
+.mino-package-contents {
+    @include screen-desktop {
+        align-items: start;
+        column-gap: clamp(40px, 6vw, 100px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        padding-bottom: 96px;
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__header {
+        margin-bottom: 12px;
+
+        @include screen-desktop {
+            grid-column: 1 / -1;
+            margin-bottom: 20px;
+        }
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__summary {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin-top: 12px;
+
+        @include screen-desktop {
+            font-size: 22px;
+            margin-top: 16px;
+        }
+    }
+
+    &__text {
+        margin-top: 12px;
+        max-width: 36em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            margin-top: 16px;
+        }
+    }
+}

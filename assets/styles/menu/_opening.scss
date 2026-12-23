@@ -1,0 +1,116 @@
+.mino-menu-opening {
+    @include screen-phone {
+        align-items: start;
+        column-gap: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        .mino-opening__content {
+            display: contents;
+        }
+
+        .mino-trail,
+        .mino-opening__introduction {
+            grid-column: 1 / -1;
+        }
+
+        .mino-opening__title {
+            grid-area: 2 / 1;
+        }
+    }
+
+    @include screen-desktop {
+        align-items: center;
+        display: grid;
+        gap: 32px;
+        grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+        padding-bottom: 56px;
+    }
+
+    @include screen-low {
+        padding-bottom: 32px;
+    }
+
+    &.mino-panel--tall {
+        min-height: 0;
+
+        @include screen-desktop {
+            min-height: min(640px, var(--screen-height) * 0.82);
+        }
+    }
+
+    &.mino-panel {
+        @include screen-phone {
+            padding-bottom: 28px;
+        }
+    }
+
+    .mino-opening__title {
+        @include screen-phone {
+            font-size: clamp(48px, 15.6vw, 72px);
+            overflow-wrap: normal;
+            width: min-content;
+        }
+
+        @include screen-short {
+            font-size: clamp(44px, 13vw, 56px);
+        }
+    }
+
+    .mino-opening__text {
+        @include screen-desktop {
+            font-size: 21px;
+            max-width: 34ch;
+        }
+    }
+
+    &__photos {
+        @include screen-phone {
+            grid-area: 2 / 2;
+            width: clamp(120px, 38vw, 200px);
+        }
+
+        @include screen-short {
+            width: clamp(110px, 33vw, 140px);
+        }
+
+        @include screen-desktop {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            justify-self: end;
+            max-width: calc((var(--screen-height) - 240px) * 1.52);
+            width: 100%;
+        }
+    }
+
+    &__photo {
+        border-radius: 28px;
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+
+        &:first-child {
+            aspect-ratio: 1;
+            height: auto;
+
+            @include screen-desktop {
+                border-radius: 44px;
+                grid-row: 1 / 3;
+            }
+        }
+
+        &:not(:first-child) {
+            @include screen-phone {
+                display: none;
+            }
+
+            @include screen-desktop {
+                aspect-ratio: auto;
+                contain: size;
+                min-height: 0;
+            }
+        }
+    }
+}

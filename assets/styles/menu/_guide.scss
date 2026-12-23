@@ -1,0 +1,202 @@
+.mino-menu-guide {
+    --guide-color: var(--color-primary-200);
+    --guide-ink: var(--color-primary-950);
+    --guide-soft: color-mix(in srgb, var(--guide-ink) 11%, transparent);
+    --storefront-focus: currentcolor;
+
+    align-self: start;
+    color: var(--guide-ink);
+    grid-area: 1 / 1;
+    height: var(--menu-guide);
+    margin-bottom: calc(var(--menu-corner) + 24px);
+    min-width: 0;
+    position: sticky;
+    top: var(--menu-top);
+    z-index: 20;
+
+    &::before {
+        background-color: var(--guide-color);
+        content: '';
+        inset: calc(-1 * var(--menu-top)) 0 0;
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+
+        @media (scripting: none) {
+            opacity: 1;
+            top: 0;
+        }
+    }
+
+    &--stuck::before {
+        opacity: 1;
+    }
+
+    &[data-tone='white'] {
+        --guide-color: var(--color-white);
+    }
+
+    &[data-tone='light'] {
+        --guide-color: var(--color-primary-100);
+    }
+
+    &[data-tone='dark'] {
+        --guide-color: var(--color-primary-950);
+        --guide-ink: var(--color-white);
+    }
+
+    &[data-tone='terra'] {
+        --guide-color: var(--color-primary-700);
+        --guide-ink: var(--color-white);
+    }
+
+    .mino-menu-card--empty & {
+        visibility: hidden;
+    }
+
+    &__row {
+        align-items: center;
+        display: flex;
+        gap: 2px;
+        height: 100%;
+        padding-left: 12px;
+        position: relative;
+        transition:
+            opacity 0.2s,
+            visibility 0.2s;
+
+        @include screen-desktop {
+            gap: 6px;
+            padding-left: var(--storefront-gutter);
+        }
+
+        .mino-menu-guide--leaving & {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    &__index {
+        align-items: center;
+        background-color: var(--guide-soft);
+        border-radius: var(--radius-pill);
+        display: flex;
+        flex: none;
+        font-size: 18px;
+        font-weight: 700;
+        gap: 10px;
+        height: 48px;
+        justify-content: center;
+        transition: background-color 0.2s;
+        width: 48px;
+
+        @include screen-desktop {
+            padding: 0 20px;
+            width: auto;
+        }
+
+        @media (scripting: none) {
+            display: none;
+        }
+
+        &:hover {
+            background-color: color-mix(
+                in srgb,
+                var(--guide-ink) 20%,
+                transparent
+            );
+        }
+
+        &:focus-visible {
+            outline-offset: -3px;
+        }
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+
+    &__index-label {
+        @include screen-phone {
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
+        }
+    }
+
+    &__links {
+        display: flex;
+        gap: 4px;
+        isolation: isolate;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 8px 20px 8px 4px;
+        position: relative;
+        scrollbar-width: none;
+
+        @include screen-desktop {
+            padding-left: 0;
+            padding-right: var(--storefront-gutter);
+        }
+    }
+
+    &__link {
+        align-items: center;
+        border-radius: var(--radius-pill);
+        display: flex;
+        flex: none;
+        font-size: 17px;
+        font-weight: 700;
+        height: 48px;
+        padding: 0 16px;
+        transition:
+            background-color 0.2s,
+            color 0.3s;
+        white-space: nowrap;
+
+        @include screen-desktop {
+            font-size: 18px;
+            padding: 0 20px;
+        }
+
+        &:hover {
+            background-color: var(--guide-soft);
+        }
+
+        &:focus-visible {
+            border-radius: var(--radius-pill);
+            outline-offset: -3px;
+        }
+
+        &[aria-current] {
+            background-color: transparent;
+            color: var(--guide-color);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__marker {
+        background-color: var(--guide-ink);
+        border-radius: var(--radius-pill);
+        left: 0;
+        position: absolute;
+        top: 0;
+        z-index: -1;
+
+        &--moving {
+            @include motion {
+                transition:
+                    translate 0.4s $storefront-ease,
+                    width 0.4s $storefront-ease;
+            }
+        }
+    }
+}

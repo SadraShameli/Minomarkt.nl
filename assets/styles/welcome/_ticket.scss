@@ -1,0 +1,108 @@
+.mino-welcome-ticket {
+    background-color: var(--color-white);
+    border-radius: 28px;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px 20px;
+
+    @include screen-desktop {
+        align-items: center;
+        border-radius: 32px;
+        gap: 24px 48px;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        padding: 32px 36px;
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--used {
+        @include screen-desktop {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__offer {
+        display: grid;
+        gap: 10px;
+        justify-items: start;
+    }
+
+    &__message {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: 21px;
+        }
+    }
+
+    &__code {
+        align-items: center;
+        display: grid;
+        gap: 0 16px;
+        grid-template-columns: auto auto;
+        justify-content: start;
+
+        @include screen-desktop {
+            display: flex;
+        }
+    }
+
+    &__label {
+        font-size: 17px;
+        grid-column: 1 / -1;
+
+        @include screen-desktop {
+            font-size: 18px;
+        }
+    }
+
+    &__value {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    &__copy {
+        font-size: 17px;
+        height: 44px;
+        min-width: 132px;
+        padding: 0 18px;
+    }
+
+    &__conditions {
+        display: grid;
+        gap: 8px;
+        line-height: 1.35;
+
+        @include screen-phone {
+            font-size: 16px;
+        }
+    }
+
+    &__condition {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 22px minmax(0, 1fr);
+        text-wrap: pretty;
+    }
+
+    &__check {
+        color: var(--color-primary-600);
+        height: 22px;
+
+        svg {
+            display: block;
+            height: 22px;
+            stroke-width: 2.8;
+            width: 22px;
+        }
+    }
+}

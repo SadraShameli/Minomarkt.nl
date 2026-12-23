@@ -1,0 +1,126 @@
+.mino-package-dish {
+    align-items: center;
+    display: grid;
+    gap: 4px 16px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding: 18px 0;
+
+    @include screen-desktop {
+        gap: 4px 28px;
+        grid-template-columns: 142px minmax(0, 1fr) auto;
+        padding: 20px 0;
+    }
+
+    & + & {
+        border-top: 2px solid var(--color-primary-100);
+    }
+
+    &__media {
+        display: block;
+        grid-row: 1 / 3;
+        height: 96px;
+
+        @include screen-desktop {
+            grid-row: auto;
+            height: 142px;
+        }
+    }
+
+    &__image {
+        border-radius: 22px;
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            border-radius: 28px;
+        }
+
+        .mino-package-dish--unavailable & {
+            opacity: 0.45;
+        }
+    }
+
+    &__name {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.04;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: 30px;
+        }
+    }
+
+    &__count,
+    &__note {
+        color: var(--color-primary-700);
+    }
+
+    &__text {
+        font-size: 17px;
+        line-height: 1.35;
+        margin-top: 8px;
+
+        @include screen-desktop {
+            font-size: 18px;
+        }
+    }
+
+    &__labels {
+        gap: 8px;
+        margin: 10px 0 0;
+
+        .mino-product-labels__badge {
+            background-color: var(--color-primary-100);
+            font-size: 16px;
+            font-weight: 700;
+            height: 36px;
+            padding: 0 14px 0 10px;
+        }
+
+        .mino-product-labels__icon {
+            color: var(--color-primary-700);
+
+            svg {
+                height: 18px;
+                width: 18px;
+            }
+        }
+    }
+
+    &__price {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 16px;
+        font-weight: 600;
+        gap: 0 10px;
+        line-height: 1.25;
+
+        @include screen-desktop {
+            align-items: end;
+            flex-direction: column;
+        }
+    }
+
+    &__amount {
+        font-size: 21px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+
+        @include screen-desktop {
+            font-size: 26px;
+        }
+    }
+
+    &__note {
+        font-weight: 700;
+
+        @include screen-desktop {
+            margin-top: 4px;
+        }
+    }
+}

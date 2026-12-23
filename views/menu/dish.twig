@@ -1,0 +1,36 @@
+<li {{ cs('mino-menu-dish', dish.sizes ? 'mino-menu-dish--sized') }} data-mino-menu-dish="{{ dish.id }}" data-mino-menu-labels="{{ dish.labelValues }}" data-mino-enter="dish">
+    <div class="mino-menu-dish__body">
+        <h3 class="mino-menu-dish__name">
+            <a class="mino-menu-dish__link" href="{{ dish.url|esc_url }}"{% if dish.isOrderable %} data-mino-quick-view="{{ dish.id }}"{% endif %}><span class="mino-underline">{{ dish.name|e }}</span></a>
+            {% for label in dish.labels %}
+                <span class="mino-menu-dish__label">{{ fetch_svg(label.icon) }}{{ label.label }}</span>
+            {% endfor %}
+        </h3>
+        {% if dish.description %}
+            <p class="mino-menu-dish__text">{{ dish.description|e }}</p>
+        {% endif %}
+        {% if showsAllergens and dish.allergens %}
+            <p class="mino-menu-dish__text">{{ __('Allergenen', 'mino') }}: {{ dish.allergens }}</p>
+        {% endif %}
+    </div>
+    {% if not dish.isInStock %}
+        <p class="mino-menu-dish__status">{{ __('Tijdelijk niet beschikbaar', 'minomarkt') }}</p>
+    {% else %}
+        <div class="mino-menu-dish__prices">
+            {% for size in dish.sizes ?: [{slug: '', label: '', price: dish.price}] %}
+                {% if dish.isOrderable %}
+                    <button class="mino-menu-dish__price" type="button" data-mino-quick-view="{{ dish.id }}"{% if size.slug %} data-mino-quick-view-size="{{ size.slug|e('html_attr') }}"{% endif %}>
+                        <span class="visually-hidden">{{ __('Bestel %s', 'minomarkt')|format(dish.name)|e }}, </span>
+                        {% if size.label %}<span class="mino-menu-dish__size">{{ size.label|e }}</span>{% endif %}
+                        {{ size.price }}
+                    </button>
+                {% elseif size.price %}
+                    <p class="mino-menu-dish__price mino-menu-dish__price--plain">
+                        {% if size.label %}<span class="mino-menu-dish__size">{{ size.label|e }}</span>{% endif %}
+                        {{ size.price }}
+                    </p>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</li>

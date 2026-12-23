@@ -1,15 +1,7 @@
 <div class="mino-layer" data-mino-layer>
     <section class="mino-layer__panel mino-steps" data-mino-panel>
         <h2 class="mino-steps__title" data-mino-reveal>{{ include('components/words.twig', {text: steps.title}, with_context: false) }}</h2>
-        <ol class="mino-steps__list">
-            {% for step in steps.items %}
-                <li class="mino-steps__item" data-mino-reveal>
-                    <div class="mino-steps__drawing" data-mino-drawing-area data-mino-drawing="{{ step.drawing.motion }}">{{ fetch_svg(step.drawing.value) }}</div>
-                    <h3 class="mino-steps__name">{{ step.title }}</h3>
-                    <p class="mino-steps__text">{{ step.text }}</p>
-                </li>
-            {% endfor %}
-        </ol>
+        {{ include('components/step-list.twig', {steps: steps.items, data: {'mino-reveal': ''}, hasOwnHover: true}, with_context: false) }}
 
         {% if articles.cards %}
             {{ include('components/article-row.twig', {title: articles.title, cards: articles.cards, data: {'mino-reveal': ''}}, with_context: false) }}

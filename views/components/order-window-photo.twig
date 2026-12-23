@@ -1,0 +1,2 @@
+{% set photo = imageId ? get_image(imageId) : null %}
+<img class="{{ class }}" src="{{ (photo ? photo.src(size|default('medium')) : fn('wc_placeholder_img_src', 'woocommerce_thumbnail'))|esc_url }}" alt="" loading="lazy" decoding="async">

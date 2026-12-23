@@ -1,0 +1,86 @@
+.mino-welcome-discount {
+    container-type: size;
+    display: grid;
+    flex: 1 1 170px;
+    margin-top: 16px;
+    min-height: 150px;
+    order: 1;
+    place-items: center;
+
+    @include screen-short {
+        flex-basis: 110px;
+        margin-top: 10px;
+        min-height: 110px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+        margin-top: 40px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+        align-self: stretch;
+        justify-items: end;
+        margin-top: 0;
+    }
+
+    &__scene {
+        --scene-width: 2.14;
+        --scene-height: 1.56;
+
+        font-size: min(
+            100cqw / var(--scene-width),
+            100cqh / var(--scene-height)
+        );
+        height: calc(var(--scene-height) * 1em);
+        position: relative;
+        width: calc(var(--scene-width) * 1em);
+
+        &--plain {
+            --scene-width: 0.92;
+            --scene-height: 0.92;
+        }
+    }
+
+    &__text {
+        bottom: calc(100% - 1.16em);
+        color: var(--color-primary-200);
+        display: grid;
+        justify-items: end;
+        position: absolute;
+        right: 0;
+        white-space: nowrap;
+    }
+
+    &__amount {
+        display: block;
+        font-size: min(1em, 3.4em / var(--discount-length));
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 0.78;
+        margin-right: 0.05em;
+    }
+
+    &__word {
+        display: block;
+        font-size: 0.416em;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 0.78;
+        margin-top: 0.14em;
+    }
+
+    &__burger {
+        @include storefront-shadow(28px, 24px, 45%);
+
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        width: 0.906em;
+
+        svg {
+            display: block;
+            height: auto;
+            width: 100%;
+        }
+    }
+}

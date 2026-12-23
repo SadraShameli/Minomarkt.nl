@@ -1,27 +1,60 @@
-<p class="mino-bundle-configure__intro">{{ __('Enkele producten in dit pakket hebben opties. Maak uw keuze om verder te gaan.', 'minomarkt') }}</p>
-
-<div class="mino-bundle-configure__wizard" data-mino-bundle-configure-form data-mino-bundle-id="{{ id }}">
-    {% if items|length > 1 %}
-        <div class="mino-bundle-configure__progress">
+<form {{ cs('mino-window__form', 'mino-window__form--steps') }} method="post" novalidate data-mino-bundle-configure-form data-mino-bundle-id="{{ id }}" data-mino-bundle-price="{{ price }}">
+    {{ include('components/order-window-close.twig', with_context: false) }}
+    <div class="mino-window__columns" data-mino-window-scroll>
+        <div class="mino-window__side">
+            <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" tabindex="-1" data-mino-window-title>{{ __('Stel je pakket samen', 'minomarkt') }}</h2>
+            <div class="mino-window__overview">
+                <p>{{ __('Enkele producten in dit pakket hebben opties. Maak je keuze om verder te gaan.', 'minomarkt') }}</p>
+                <ol class="mino-window__steps">
+                    {% for item in items %}
+                        <li>
+                            <button class="mino-window__step" type="button" data-mino-bundle-goto="{{ loop.index0 }}">
+                                <span class="mino-window__step-media">
+                                    {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__step-photo'}, with_context: false) }}
+                                    <span class="mino-window__step-done" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
+                                </span>
+                                <span class="mino-window__step-text">
+                                    <span class="mino-window__step-name">{% if item.quantity > 1 %}{{ item.quantity }}× {% endif %}{{ item.name }}</span>
+                                    <span class="mino-window__step-choices" data-mino-bundle-choices data-mino-label-waiting="{{ __('Kies je opties', 'minomarkt')|e('html_attr') }}"></span>
+                                </span>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ol>
+                {% if rest %}
+                    <ul class="mino-window__rest">
+                        {% for item in rest %}
+                            <li class="mino-window__rest-item">
+                                {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__rest-photo'}, with_context: false) }}
+                                <span class="mino-window__step-name">{{ item.quantity }}× {{ item.name }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+        <div class="mino-window__main" data-mino-window-scroll>
             {% for item in items %}
-                <span class="mino-bundle-configure__progress-dot" data-mino-bundle-progress-dot></span>
+                <section class="mino-window__part" aria-label="{{ item.name|e('html_attr') }}" data-mino-bundle-item-index="{{ item.index }}" data-mino-bundle-quantity="{{ item.quantity }}" data-mino-bundle-step{% if not loop.first %} hidden{% endif %}>
+                    <div class="mino-window__head">
+                        {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__thumb'}, with_context: false) }}
+                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}× {{ item.name }}</h3>
+                    </div>
+                    {{ include('components/product-options/groups.twig', {groups: item.groups, productId: item.productId, scope: 'bundle-' ~ item.index}, with_context: false) }}
+                </section>
             {% endfor %}
         </div>
-    {% endif %}
+    </div>
 
-    {% for item in items %}
-        <div class="mino-bundle-configure__step" data-mino-bundle-item-index="{{ item.index }}" data-mino-bundle-step>
-            <p class="mino-bundle-configure__item-title">
-                <span class="mino-bundle-configure__item-qty">{{ item.quantity }}×</span>
-                {{ item.name }}
-            </p>
-
-            {{ include('components/product-options/groups.twig', {
-                groups: item.groups,
-                productId: item.productId,
-                basePrice: item.basePrice,
-                scope: item.scope,
-            }) }}
+    <div class="mino-window__foot">
+        <button type="button" {{ cs('mino-window__round', 'mino-window__back') }} aria-label="{{ __('Terug', 'minomarkt') }}" data-mino-bundle-configure-back hidden>{{ fetch_svg('line/back') }}</button>
+        <div class="mino-window__stepper">
+            {{ include('components/qty-stepper.twig', {value: 1, min: 1, max: maxPackages, label: __('Aantal pakketten', 'minomarkt')}, with_context: false) }}
         </div>
-    {% endfor %}
-</div>
+        <button type="submit" {{ cs('mino-action', 'mino-action--order', 'mino-window__submit') }} data-mino-bundle-configure-next>
+            <span data-mino-window-label data-mino-label-next="{{ __('Volgende', 'minomarkt')|e('html_attr') }}" data-mino-label-last="{{ __('Bestellen', 'minomarkt')|e('html_attr') }}"></span>
+            <span class="mino-window__amount" data-mino-window-total></span>
+        </button>
+        <p class="visually-hidden" aria-live="polite" data-mino-window-spoken></p>
+    </div>
+</form>

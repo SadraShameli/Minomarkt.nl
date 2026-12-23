@@ -1,0 +1,54 @@
+.mino-packages-opening {
+    &.mino-panel--tall {
+        min-height: 0;
+        padding-bottom: 22px;
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: 40px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+            padding-bottom: 44px;
+            padding-top: 124px;
+        }
+
+        @include screen-low {
+            padding-top: 112px;
+        }
+    }
+
+    .mino-opening__title {
+        @include screen-desktop {
+            font-size: clamp(
+                48px,
+                min(6.8vw, var(--screen-height) * 0.12),
+                100px
+            );
+        }
+    }
+
+    .mino-opening__text {
+        font-size: 17px;
+        line-height: 1.4;
+        max-width: 31em;
+
+        @include screen-desktop {
+            font-size: 18px;
+            line-height: 1.45;
+        }
+    }
+
+    &__photo {
+        aspect-ratio: 3 / 2;
+        border-radius: 44px;
+        display: block;
+        height: auto;
+        max-height: calc(var(--screen-height) - 200px);
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-phone {
+            display: none;
+        }
+    }
+}

@@ -1,0 +1,193 @@
+@keyframes mino-menu-index-name {
+    from {
+        opacity: 0;
+        translate: 0 22px;
+    }
+}
+
+.mino-menu-index {
+    --index-corner: 32px;
+    --storefront-focus: currentcolor;
+
+    background-color: var(--color-primary-200);
+    border: 0;
+    border-radius: var(--index-corner);
+    clip-path: inset(0 0 100% round var(--index-corner));
+    color: var(--color-primary-950);
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - 24px);
+    max-width: none;
+    opacity: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 24px 24px;
+    position: fixed;
+    translate: 0 -20px;
+    width: calc(100vw - 24px);
+
+    @include screen-desktop {
+        --index-corner: 44px;
+
+        max-height: calc(100dvh - 48px);
+        padding: 36px 40px 40px;
+        width: min(1120px, calc(100vw - 48px));
+    }
+
+    @include motion {
+        transition:
+            clip-path 0.3s ease-in,
+            opacity 0.3s ease-in,
+            translate 0.3s ease-in,
+            display 0.3s allow-discrete,
+            overlay 0.3s allow-discrete;
+    }
+
+    &::backdrop {
+        background-color: color-mix(
+            in srgb,
+            var(--color-primary-950) 62%,
+            transparent
+        );
+        opacity: 0;
+
+        @include motion {
+            transition:
+                opacity 0.3s,
+                display 0.3s allow-discrete,
+                overlay 0.3s allow-discrete;
+        }
+    }
+
+    &[open] {
+        clip-path: inset(0 round var(--index-corner));
+        opacity: 1;
+        translate: 0 0;
+
+        @include motion {
+            transition-duration: 0.55s, 0.2s, 0.55s, 0.55s, 0.55s;
+            transition-timing-function: $storefront-ease;
+        }
+
+        &::backdrop {
+            opacity: 1;
+        }
+    }
+
+    @starting-style {
+        &[open] {
+            clip-path: inset(0 0 100% round var(--index-corner));
+            opacity: 0;
+            translate: 0 -20px;
+
+            &::backdrop {
+                opacity: 0;
+            }
+        }
+    }
+
+    &__head {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: 28px;
+
+        @include screen-desktop {
+            font-size: 40px;
+        }
+
+        &:focus {
+            outline: 0;
+        }
+    }
+
+    &__close {
+        background-color: var(--color-primary-300);
+        border-radius: 50%;
+        display: grid;
+        flex: none;
+        height: 48px;
+        place-items: center;
+        transition: background-color 0.2s;
+        width: 48px;
+
+        &:hover {
+            background-color: var(--color-primary-400);
+        }
+
+        &:focus-visible {
+            border-radius: 50%;
+        }
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+
+    &__list {
+        display: grid;
+        gap: 0 14px;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(
+            round(up, var(--menu-categories) / 2, 1),
+            auto
+        );
+        justify-content: space-between;
+
+        @include screen-desktop {
+            gap: 0 32px;
+            grid-template-rows: repeat(
+                round(up, var(--menu-categories) / 3, 1),
+                auto
+            );
+        }
+    }
+
+    &__item {
+        .mino-menu-index[open] & {
+            @include motion {
+                animation: mino-menu-index-name 0.5s $storefront-ease
+                    calc(100ms + var(--item-order) * 20ms) backwards;
+            }
+        }
+    }
+
+    &__link {
+        align-items: baseline;
+        display: flex;
+        font-size: clamp(14px, 3.9vw, 18px);
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 20px;
+        padding: 13px 0;
+        white-space: nowrap;
+        width: fit-content;
+
+        @include screen-desktop {
+            font-size: clamp(20px, 2.7vw, 27px);
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            padding: 11px 0;
+        }
+    }
+
+    &__count {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        letter-spacing: 0;
+        margin-left: 5px;
+
+        @include screen-desktop {
+            font-size: 16px;
+            margin-left: 10px;
+        }
+    }
+}

@@ -1,0 +1,60 @@
+.mino-welcome-favourites {
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin-top: 12px;
+        max-width: 44ch;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+    }
+
+    &__footer {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        justify-content: space-between;
+        margin-top: 14px;
+
+        @include screen-desktop {
+            margin-top: 32px;
+        }
+
+        .mino-arrow-link {
+            @include screen-phone {
+                font-size: 17px;
+            }
+        }
+    }
+
+    &__buttons {
+        @include screen-desktop {
+            display: none;
+        }
+
+        .mino-step-buttons__button {
+            height: 44px;
+            width: 44px;
+        }
+    }
+
+    &__list {
+        gap: 16px;
+        margin-top: 14px;
+
+        @include screen-desktop {
+            display: grid;
+            gap: 56px 24px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 40px 0 0;
+            overflow: visible;
+            padding: 0;
+        }
+    }
+}

@@ -23,11 +23,6 @@ final class BundleHub
         return is_post_type_archive(PostTypeBundle::$postTypeName);
     }
 
-    public static function heading(): string
-    {
-        return __('Pakketten', 'minomarkt');
-    }
-
     public static function documentTitle(): string
     {
         return __('Pakketten en maaltijddeals', 'minomarkt');

@@ -42,11 +42,7 @@ export interface MinoEventMap {
         message: string;
         link?: string;
     };
-    'mino:product-options:change': {
-        total: number;
-        basePrice: number;
-        delta: number;
-    };
+    'mino:product-options:change': Record<string, never>;
     'mino:qty:change': {
         value: number;
         key: string | null;

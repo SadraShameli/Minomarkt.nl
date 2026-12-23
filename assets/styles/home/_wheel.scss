@@ -3,6 +3,7 @@ $wheel-wide: '(min-width: 1001px)';
 
 .mino-wheel {
     --stage-height: calc(var(--screen-height) - var(--layer-peek));
+    --wheel-blur: 2px;
     --wheel-drift: 0.26;
     --wheel-swing: 12deg;
     --price-size: 40px;
@@ -72,6 +73,7 @@ $wheel-wide: '(min-width: 1001px)';
             560px,
             calc(var(--screen-height) - var(--layer-peek))
         );
+        --wheel-blur: 3px;
         --wheel-drift: 0.38;
         --wheel-swing: 14deg;
         --title-size: clamp(44px, min(5vw, var(--screen-height) * 0.105), 74px);

@@ -190,6 +190,11 @@ final readonly class Bundle
         return max(0.0, $this->baseTotal() - $this->bundlePrice());
     }
 
+    public function isAvailable(): bool
+    {
+        return array_all($this->items, static fn (BundleItem $item): bool => $item->isAvailable());
+    }
+
     public function requiresConfiguration(): bool
     {
         return $this->itemsNeedingOptions() !== [];

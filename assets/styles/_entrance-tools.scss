@@ -31,7 +31,7 @@
     }
 
     to {
-        clip-path: inset(0 round var(--dish-corner));
+        clip-path: inset(-70px round calc(var(--dish-corner) + 70px));
     }
 }
 

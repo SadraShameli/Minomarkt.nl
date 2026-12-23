@@ -28,8 +28,8 @@
     {% endif %}
 
     {{ include('components/toast-container.twig') }}
-    {{ include('components/quick-view-modal.twig') }}
-    {{ include('components/bundle-configure-modal.twig') }}
+    {{ include('components/order-window.twig', {id: 'mino-quick-view'}, with_context: false) }}
+    {{ include('components/order-window.twig', {id: 'mino-bundle-configure'}, with_context: false) }}
 
     {% block footer %}
         {{ function('wp_footer') }}

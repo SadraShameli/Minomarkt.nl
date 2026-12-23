@@ -1,2 +1,13 @@
 @import 'page-tools';
-@import 'blocks/menu-book';
+@import 'page-parts';
+@import 'shared/list-bar';
+@import 'menu/opening';
+@import 'menu/card';
+@import 'menu/search';
+@import 'menu/guide';
+@import 'menu/results';
+@import 'menu/category';
+@import 'menu/dish';
+@import 'menu/index';
+@import 'menu/order';
+@import 'menu/facts';

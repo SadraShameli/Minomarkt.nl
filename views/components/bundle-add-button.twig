@@ -1,9 +1,11 @@
+{% set opensWindow = bundle.requiresConfiguration and bundle.isAvailable %}
+{% set look = look|default('') %}
 <button type="button"
-        {{ cs('btn', 'btn--primary', size|default('') ? 'btn--' ~ size, class|default('')) }}
+        {{ cs(look ? 'mino-action' : 'btn', look == 'order' ? 'mino-action--order', look ? '' : 'btn--primary', size|default('') ? 'btn--' ~ size, class|default('')) }}
         data-mino-bundle-add="{{ bundle.id }}"
         data-mino-analytics-item="{{ bundle.analytics|json_encode|e('html_attr') }}"
-        {% if primary|default(false) and bundle.requiresConfiguration %}data-mino-modal-primary{% endif %}
-        data-mino-bundle-needs-config="{{ bundle.requiresConfiguration ? '1' : '0' }}">
+        {% if primary|default(false) and opensWindow %}data-mino-modal-primary{% endif %}
+        data-mino-bundle-needs-config="{{ opensWindow ? '1' : '0' }}">
     {% if short|default(false) %}
         {{ bundle.requiresConfiguration ? __('Stel samen', 'minomarkt') : __('In winkelmandje', 'minomarkt') }}
     {% else %}

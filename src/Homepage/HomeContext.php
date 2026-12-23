@@ -24,12 +24,7 @@ final class HomeContext
 {
     private const string CATERING_PATH = 'catering';
 
-    private const string STEP_NUMBER = '/^\d+\.\s*/';
-
     private const int ALL_ARTICLES = -1;
-
-    /** @var list<Drawing> */
-    private const array STEP_DRAWINGS = [Drawing::Pizza, Drawing::Clock, Drawing::Bag];
 
     /**
      * @return array<string, mixed>|null
@@ -61,7 +56,7 @@ final class HomeContext
             'shop' => self::shop(),
             'catering' => self::catering($catering),
             'reviews' => self::reviews($blocks, $groups[0]->dishes[0]),
-            'steps' => ['title' => $steps->text('title'), 'items' => self::steps($steps)],
+            'steps' => HomeSteps::of($steps),
             'articles' => ['title' => $articles->text('title'), 'cards' => ArticleContext::latest(self::ALL_ARTICLES)],
         ];
     }
@@ -120,22 +115,5 @@ final class HomeContext
             'photo' => $dish->photo,
             'items' => $quotes !== null ? array_map(HomeReview::fromQuote(...), QuoteReviews::selected($quotes->values('selected_quotes'))) : [],
         ];
-    }
-
-    /**
-     * @return list<HomeStep>
-     */
-    private static function steps(PageBlock $block): array
-    {
-        $steps = [];
-        foreach ($block->rows('icons') as $index => $row) {
-            $drawing = self::STEP_DRAWINGS[$index] ?? null;
-            if ($drawing !== null) {
-                $title = $row->text('title');
-                $steps[] = new HomeStep(preg_replace(self::STEP_NUMBER, '', $title) ?? $title, $row->text('content'), $drawing);
-            }
-        }
-
-        return $steps;
     }
 }

@@ -5,6 +5,7 @@ import type { LayerStack } from './layers';
 enum RevealSelector {
     Entrance = '[data-mino-enter]',
     Item = '[data-mino-reveal]',
+    Last = '[data-mino-reveal-last]',
     Panel = '[data-mino-panel]',
 }
 
@@ -13,6 +14,7 @@ const REVEALED_CLASS = 'is-revealed';
 const ENTER_RATIO = 0.5;
 const ENTER_DEPTH = 150;
 const ENTER_LIMIT = 0.92;
+const LAST_EDGE = 0.2;
 
 interface RevealItem {
     element: HTMLElement;
@@ -88,7 +90,13 @@ export class Reveals {
             const visible =
                 Math.min(top + height, viewport * ENTER_LIMIT) -
                 Math.max(top, edge);
-            if (visible > Math.min(height * ENTER_RATIO, ENTER_DEPTH)) {
+            const isTooEarly =
+                element.matches(RevealSelector.Last) &&
+                edge > viewport * LAST_EDGE;
+            if (
+                !isTooEarly &&
+                visible > Math.min(height * ENTER_RATIO, ENTER_DEPTH)
+            ) {
                 show();
             } else if (top + height < edge || top > viewport) {
                 hide();

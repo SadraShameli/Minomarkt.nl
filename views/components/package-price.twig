@@ -1,0 +1,9 @@
+<div {{ cs('mino-package-price', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <span class="mino-package-price__amount">{{ bundle.priceHtml|raw }}</span>
+    {% if bundle.hasSavings %}
+        <span class="mino-package-price__compare">
+            <del>{{ bundle.baseTotalHtml|raw }}</del>
+            <span>{{ savings }} {{ bundle.savingsHtml|raw }}</span>
+        </span>
+    {% endif %}
+</div>

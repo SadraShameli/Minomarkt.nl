@@ -1,0 +1,41 @@
+.mino-menu-results {
+    padding: 0 var(--storefront-gutter);
+
+    &__status {
+        margin: 0;
+
+        .mino-menu-card:not(.mino-menu-card--filtered, .mino-menu-card--failed)
+            & {
+            clip-path: inset(50%);
+            height: 1px;
+            min-height: 0;
+            overflow: hidden;
+            position: absolute;
+            width: 1px;
+        }
+    }
+
+    &__empty {
+        margin: 12px 0 45px;
+
+        @include screen-desktop {
+            margin: 16px 0 72px;
+        }
+    }
+
+    .mino-menu-card--filtered &,
+    .mino-menu-card--failed & {
+        padding-bottom: 20px;
+        padding-top: calc(var(--menu-guide) + 16px);
+    }
+
+    .mino-menu-card--empty & {
+        padding-top: 0;
+    }
+
+    .mino-menu-card--filtered & + .mino-menu-panel,
+    .mino-menu-card--failed & + .mino-menu-panel {
+        margin-top: 0;
+        padding-top: 0;
+    }
+}

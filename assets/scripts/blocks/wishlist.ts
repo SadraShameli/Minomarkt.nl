@@ -89,8 +89,6 @@ function init(): void {
 
     on('mino:cart:updated', syncWishlist);
 
-    document.addEventListener('shown.bs.modal', syncWishlist);
-
     document.addEventListener('click', (event) => {
         const target = event.target as HTMLElement | null;
         const button = target?.closest<HTMLElement>(TOGGLE_SELECTOR);

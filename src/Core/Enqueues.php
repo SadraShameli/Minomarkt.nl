@@ -12,6 +12,7 @@ final class Enqueues implements Bootable
         StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account,
         StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal, StorefrontPage::Store, StorefrontPage::About,
         StorefrontPage::Contact, StorefrontPage::Catering, StorefrontPage::KnowledgeBase, StorefrontPage::Article,
+        StorefrontPage::Bundle, StorefrontPage::Bundles, StorefrontPage::Welcome,
     ];
     private const string APP_STYLES = 'assets/styles/app.scss';
     private const string DISPLAY_FONT = '/gabarito-';

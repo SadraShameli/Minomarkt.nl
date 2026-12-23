@@ -10,8 +10,12 @@ enum Drawing: string
     case Birthday = 'drawings/birthday';
     case Burger = 'drawings/burger';
     case Butcher = 'drawings/butcher';
+    case Calendar = 'drawings/calendar';
     case Chat = 'drawings/chat';
     case Clock = 'drawings/clock';
+    case Cloche = 'drawings/cloche';
+    case Coin = 'account/coin';
+    case Coins = 'drawings/coins';
     case Dinner = 'drawings/dinner';
     case Envelope = 'account/envelope';
     case Gathering = 'drawings/gathering';
@@ -22,6 +26,7 @@ enum Drawing: string
     case Phone = 'drawings/phone';
     case Pizza = 'drawings/pizza';
     case Route = 'drawings/route';
+    case Wheat = 'drawings/wheat';
     case Wrap = 'drawings/wrap';
 
     public static function forReview(string $quote): self
@@ -30,6 +35,17 @@ enum Drawing: string
             mb_stripos($quote, 'burger') !== false => self::Burger,
             mb_stripos($quote, 'vlees') !== false => self::Butcher,
             default => self::Wrap,
+        };
+    }
+
+    public static function forBenefit(string $benefit): ?self
+    {
+        return match (true) {
+            mb_stripos($benefit, 'servicekosten') !== false => self::Coins,
+            mb_stripos($benefit, 'afhaaltijd') !== false => self::Calendar,
+            mb_stripos($benefit, 'warm') !== false => self::Cloche,
+            mb_stripos($benefit, 'punten') !== false => self::Coin,
+            default => null,
         };
     }
 

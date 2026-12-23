@@ -9,6 +9,7 @@ use App\Product\DisplayPrice;
 use App\Product\Product;
 use App\Product\ProductLabel;
 use App\Product\ProductOrder;
+use App\ThirdParty\Woo\ProductOptions\CatalogPrice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductOptions\ResolvedOptionGroup;
 
@@ -53,7 +54,11 @@ final class MenuBookProductFormatter
                 'description' => $catalogProduct->blurb(),
                 'allergens' => is_array($allergenTerms) ? implode(', ', wp_list_pluck($allergenTerms, 'name')) : '',
                 'labels' => ProductLabel::forProduct($product->ID),
-                ...($this->storefront ? ['catalog_product' => $catalogProduct] : [
+                ...($this->storefront ? [
+                    'catalog_product' => $catalogProduct,
+                    'slug' => $product->post_name,
+                    'sizes' => $this->buildSizes($wcProduct, $sizeGroupId),
+                ] : [
                     'toppings' => $this->buildToppings($wcProduct),
                     'option_groups' => $this->buildOptionGroups($wcProduct),
                 ]),
@@ -152,6 +157,21 @@ final class MenuBookProductFormatter
         }
 
         return $sizePrices;
+    }
+
+    /**
+     * @return list<MenuSize>
+     */
+    private function buildSizes(\WC_Product $product, ?int $sizeGroupId): array
+    {
+        $sizes = [];
+        foreach ($this->resolveBoundGroup($product->get_id(), $sizeGroupId, 'formaat')->options ?? [] as $option) {
+            if ($option->available && $option->label !== '') {
+                $sizes[] = new MenuSize($option->slug, $option->label, CatalogPrice::base($product)->withOption($option, $option->label)->display($product)->html());
+            }
+        }
+
+        return $sizes;
     }
 
     private function resolveBoundGroup(int $productId, ?int $groupId, string $fallbackKey): ?ResolvedOptionGroup

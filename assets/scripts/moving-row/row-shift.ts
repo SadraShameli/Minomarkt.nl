@@ -1,6 +1,7 @@
 export interface Span {
     start: number;
     end: number;
+    hold?: { start: number; end: number };
 }
 
 export interface ShiftingRow {
@@ -14,6 +15,8 @@ const FOLLOW_SPEED = 14;
 const FIRST_FRAME = 0.016;
 const LONGEST_FRAME = 0.05;
 const RESTING = 0.3;
+const OWN_SCROLL = 2;
+const HAND_REST = 160;
 
 export class ScrollingRow implements ShiftingRow {
     public constructor(public readonly element: HTMLElement) {}
@@ -42,6 +45,8 @@ export class RowShift {
 
     private previousFrame = 0;
 
+    private rest = 0;
+
     public constructor(
         private readonly row: ShiftingRow,
         private readonly span: () => Span,
@@ -52,6 +57,9 @@ export class RowShift {
         window.addEventListener('scroll', read, { passive: true });
         window.addEventListener('resize', read);
         const { element } = this.row;
+        element.addEventListener('scroll', () => this.notice(), {
+            passive: true,
+        });
         element.addEventListener('pointerdown', () => this.release());
         element.addEventListener(
             'wheel',
@@ -63,7 +71,11 @@ export class RowShift {
             { passive: true },
         );
         element.addEventListener('focusin', ({ target }) => {
-            if (target instanceof Element && target.matches(':focus-visible')) {
+            if (
+                this.span().hold === undefined &&
+                target instanceof Element &&
+                target.matches(':focus-visible')
+            ) {
                 this.pause();
             }
         });
@@ -77,8 +89,43 @@ export class RowShift {
     }
 
     private release(): void {
+        if (this.span().hold !== undefined) {
+            return;
+        }
+
         this.pause();
         this.row.element.classList.remove(SHIFTING_CLASS);
+    }
+
+    private notice(): void {
+        const isOwn =
+            !this.paused &&
+            Math.abs(this.row.position - this.position) < OWN_SCROLL;
+        if (isOwn || this.span().hold === undefined) {
+            return;
+        }
+
+        this.pause();
+        window.clearTimeout(this.rest);
+        this.rest = window.setTimeout(() => this.resume(), HAND_REST);
+    }
+
+    private resume(): void {
+        const { end, hold, start } = this.span();
+        this.paused = false;
+        this.position = this.row.position;
+        this.target = this.position;
+        if (
+            hold &&
+            window.scrollY > hold.start &&
+            window.scrollY < hold.end &&
+            this.row.reach > 0
+        ) {
+            window.scrollTo({
+                behavior: 'instant',
+                top: start + (this.position / this.row.reach) * (end - start),
+            });
+        }
     }
 
     private read(): void {

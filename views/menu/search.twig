@@ -1,0 +1,18 @@
+{% set algolia = search.suggestions %}
+<div class="mino-menu-search" data-mino-enter="form">
+    {{ include('components/list-bar.twig', {
+        class: 'mino-menu-search__bar',
+        list: {url: search.url, search: {parameter: search.param, value: '', placeholder: search.placeholder}},
+        data: algolia ? {
+            'mino-menu-search': '',
+            'mino-algolia-app-id': algolia.appId,
+            'mino-algolia-api-key': algolia.apiKey,
+            'mino-algolia-index': algolia.indexName,
+        } : {},
+    }, with_context: false) }}
+    <div class="mino-menu-search__filters" role="group" aria-label="{{ __('Toon alleen', 'minomarkt')|e('html_attr') }}">
+        {% for label in labels %}
+            <button class="mino-menu-search__filter" type="button" aria-pressed="false" data-mino-menu-filter="{{ label.value }}">{{ fetch_svg(label.icon) }}{{ label.label }}</button>
+        {% endfor %}
+    </div>
+</div>

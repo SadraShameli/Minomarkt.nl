@@ -13,6 +13,7 @@ final readonly class WelcomeOffer
 
     public function __construct(
         public string $code,
+        public string $amount,
         public string $discount,
         public string $minimumSpend,
         public string $expires,
@@ -43,12 +44,14 @@ final readonly class WelcomeOffer
         }
 
         $minimum = (float) $coupon->get_minimum_amount();
+        $amount = $coupon->get_discount_type() === self::PERCENT_TYPE
+            ? wc_format_localized_decimal((string) $coupon->get_amount()) . '%'
+            : self::price((float) $coupon->get_amount());
 
         return new self(
             code: $code,
-            discount: $coupon->get_discount_type() === self::PERCENT_TYPE
-                ? sprintf(__('%s%% korting', 'minomarkt'), wc_format_localized_decimal((string) $coupon->get_amount()))
-                : sprintf(__('%s korting', 'minomarkt'), self::price((float) $coupon->get_amount())),
+            amount: $amount,
+            discount: sprintf(__('%s korting', 'minomarkt'), $amount),
             minimumSpend: $minimum > 0 ? self::price($minimum) : '',
             expires: $expires === null ? '' : (string) wp_date((string) get_option('date_format'), $expires->getTimestamp()),
             landingPageId: $options->landingPageId(),

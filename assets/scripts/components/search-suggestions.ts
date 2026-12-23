@@ -1,6 +1,10 @@
-import type { LiteClient } from 'algoliasearch/lite';
-
-import { AlgoliaInsights, emit, on, LOADING_CLASS } from '~/scripts/utils';
+import {
+    type AlgoliaConfig,
+    algoliaConfig,
+    clientFor,
+    insightsFor,
+} from '~/scripts/search/algolia';
+import { emit, on, LOADING_CLASS } from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -45,12 +49,6 @@ const RETRIEVED_ATTRIBUTES = [
     'image',
 ];
 
-interface SuggestionsConfig {
-    appId: string;
-    apiKey: string;
-    indexName: string;
-}
-
 interface SuggestionHit {
     objectId: string;
     title: string;
@@ -68,37 +66,7 @@ interface SuggestionResult {
     queryId: string | null;
 }
 
-const clients = new Map<string, Promise<LiteClient>>();
 const fieldsByInputId = new Map<string, SearchSuggestions>();
-const insights = new Map<string, AlgoliaInsights>();
-
-function clientFor(config: SuggestionsConfig): Promise<LiteClient> {
-    const key = `${config.appId}:${config.apiKey}`;
-    const existing = clients.get(key);
-    if (existing) {
-        return existing;
-    }
-
-    const created = import('algoliasearch/lite').then(({ liteClient }) =>
-        liteClient(config.appId, config.apiKey),
-    );
-    clients.set(key, created);
-
-    return created;
-}
-
-function insightsFor(config: SuggestionsConfig): AlgoliaInsights {
-    const key = `${config.appId}:${config.apiKey}`;
-    const existing = insights.get(key);
-    if (existing) {
-        return existing;
-    }
-
-    const created = new AlgoliaInsights(config.appId, config.apiKey);
-    insights.set(key, created);
-
-    return created;
-}
 
 function stringField(record: object, key: string): string | null {
     const value: unknown = Reflect.get(record, key);
@@ -202,7 +170,7 @@ export class SearchSuggestions {
         private readonly input: HTMLInputElement,
         private readonly panel: HTMLElement,
         private readonly list: HTMLElement,
-        private readonly config: SuggestionsConfig,
+        private readonly config: AlgoliaConfig,
     ) {
         this.contained =
             field.dataset.minoSearchSuggestionsContained !== undefined;
@@ -641,17 +609,14 @@ export class SearchSuggestions {
     }
 }
 
-function configFor(field: HTMLElement): SuggestionsConfig | null {
+function configFor(field: HTMLElement): AlgoliaConfig | null {
     const {
         minoSearchSuggestionsAppId: appId,
         minoSearchSuggestionsApiKey: apiKey,
         minoSearchSuggestionsIndex: indexName,
     } = field.dataset;
-    if (!appId || !apiKey || !indexName) {
-        return null;
-    }
 
-    return { appId, apiKey, indexName };
+    return algoliaConfig(appId, apiKey, indexName);
 }
 
 function initSearchSuggestions(): void {

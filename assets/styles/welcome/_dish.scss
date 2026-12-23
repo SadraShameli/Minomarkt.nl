@@ -1,0 +1,138 @@
+.mino-welcome-dish {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    @include screen-phone {
+        flex: none;
+        width: min(76vw, 340px);
+    }
+
+    @include screen-short {
+        width: min(76vw, 100svh - 414px);
+    }
+
+    &__media {
+        position: relative;
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 28px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            border-radius: 36px;
+        }
+    }
+
+    &__allergens {
+        background-color: var(--color-white);
+        border-radius: var(--radius-pill);
+        color: var(--color-primary-700);
+        font-size: 14px;
+        font-weight: 700;
+        left: 14px;
+        line-height: 1;
+        padding: 7px 11px;
+        position: absolute;
+        top: 14px;
+    }
+
+    &__wishlist {
+        height: 40px;
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        width: 40px;
+        z-index: 1;
+    }
+
+    &__kind {
+        align-items: center;
+        color: var(--color-primary-900);
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 16px;
+        font-weight: 600;
+        gap: 4px 12px;
+        margin-top: 12px;
+        min-height: 26px;
+
+        @include screen-desktop {
+            font-size: 17px;
+            margin-top: 18px;
+        }
+    }
+
+    &__labels {
+        margin: 0;
+    }
+
+    &__name {
+        @include line-clamp(2);
+
+        font-size: clamp(21px, 7.6cqi, 32px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.06;
+        padding-bottom: 0.12em;
+
+        @include screen-short {
+            font-size: 19px;
+        }
+    }
+
+    &__link::after {
+        content: '';
+        inset: 0;
+        position: absolute;
+    }
+
+    &__preorder {
+        margin-top: 8px;
+    }
+
+    &__order {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin-top: auto;
+        padding-top: 14px;
+
+        @include screen-short {
+            column-gap: 12px;
+        }
+    }
+
+    &__price {
+        font-size: clamp(26px, 7.6cqi, 32px);
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        ins {
+            text-decoration: none;
+        }
+    }
+
+    &__button {
+        font-size: 18px;
+        height: 54px;
+        padding: 0 26px;
+        position: relative;
+        z-index: 1;
+
+        @include screen-short {
+            font-size: 17px;
+            height: 48px;
+            padding: 0 18px;
+        }
+    }
+}

@@ -1,0 +1,21 @@
+<section class="mino-panel mino-panel--sand mino-held mino-welcome-favourites" data-mino-held>
+    <div class="mino-welcome-favourites__view mino-held__view" data-mino-row="cards">
+        <div class="mino-welcome-favourites__header">
+            <h2 class="mino-welcome-favourites__title" data-mino-enter="title">{{ favourites.title|e }}</h2>
+            {% if favourites.text %}
+                <p class="mino-welcome-favourites__text" data-mino-enter="rise">{{ favourites.text|e }}</p>
+            {% endif %}
+        </div>
+        <ul class="mino-moving-row mino-welcome-favourites__list" data-mino-row-track>
+            {% for item in favourites.dishes %}
+                {{ include('welcome/dish.twig', {item: item}, with_context: false) }}
+            {% endfor %}
+        </ul>
+        <div class="mino-welcome-favourites__footer">
+            {% if favourites.action %}
+                {{ include('components/arrow-link.twig', {url: favourites.action.link.url, label: favourites.action.link.title|e, target: favourites.action.link.target, data: {'mino-enter': 'rise'}}, with_context: false) }}
+            {% endif %}
+            {{ include('components/step-buttons.twig', {class: 'mino-welcome-favourites__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
+        </div>
+    </div>
+</section>

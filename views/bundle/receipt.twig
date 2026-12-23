@@ -1,0 +1,33 @@
+<aside class="mino-package-receipt" aria-labelledby="mino-package-receipt-title" data-mino-enter="card">
+    <div class="mino-package-receipt__header">
+        <h3 class="mino-package-receipt__title" id="mino-package-receipt-title">{{ __('Prijsoverzicht', 'minomarkt') }}</h3>
+        {% if bundle.badge %}
+            {{ include('components/package-badge.twig', {label: bundle.badge}, with_context: false) }}
+        {% endif %}
+    </div>
+    <dl class="mino-package-receipt__lines">
+        {% for item in bundle.items %}
+            <div class="mino-package-receipt__line">
+                <dt>{{ item.quantity }}× {{ item.name }}</dt>
+                <dd class="mino-package-receipt__value">{{ item.lineHtml|raw }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+    <dl class="mino-package-receipt__lines">
+        {% if bundle.hasSavings %}
+            <div class="mino-package-receipt__line">
+                <dt>{{ __('Los besteld', 'minomarkt') }}</dt>
+                <dd class="mino-package-receipt__value"><del>{{ bundle.baseTotalHtml|raw }}</del></dd>
+            </div>
+            <div {{ cs('mino-package-receipt__line', 'mino-package-receipt__line--saving') }}>
+                <dt>{{ __('Pakketvoordeel', 'minomarkt') }}</dt>
+                <dd class="mino-package-receipt__value">−{{ bundle.savingsHtml|raw }}</dd>
+            </div>
+        {% endif %}
+        <div {{ cs('mino-package-receipt__line', 'mino-package-receipt__line--total') }}>
+            <dt>{{ __('Pakketprijs', 'minomarkt') }}</dt>
+            <dd class="mino-package-receipt__value">{{ bundle.priceHtml|raw }}</dd>
+        </div>
+    </dl>
+    {{ include('components/bundle-add-button.twig', {bundle: bundle, look: 'order', class: 'mino-package-receipt__button'}, with_context: false) }}
+</aside>

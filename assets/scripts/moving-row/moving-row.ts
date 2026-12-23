@@ -10,9 +10,18 @@ enum MovingRowSelector {
     Next = '[data-mino-step="next"]',
 }
 
+const CARD_ROW = 'cards';
+
 type SpanOf = (track: HTMLElement) => (() => Span) | null;
 
 const EDGE = 4;
+
+export function isCardRow(track: HTMLElement): boolean {
+    return (
+        track.closest<HTMLElement>(MovingRowSelector.Row)?.dataset.minoRow ===
+        CARD_ROW
+    );
+}
 
 class MovingRow {
     public constructor(
@@ -40,10 +49,9 @@ class MovingRow {
         const width =
             second.getBoundingClientRect().left -
             first.getBoundingClientRect().left;
-        const count = Math.max(
-            1,
-            Math.floor(this.track.clientWidth / width) - 1,
-        );
+        const count = isCardRow(this.track)
+            ? 1
+            : Math.max(1, Math.floor(this.track.clientWidth / width) - 1);
         this.track.scrollBy({
             behavior: window.matchMedia(MOTION_QUERY).matches
                 ? 'smooth'

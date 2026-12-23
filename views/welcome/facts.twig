@@ -1,0 +1,19 @@
+<section {{ cs('mino-panel', 'mino-panel--light', 'mino-welcome-facts', photo ? 'mino-welcome-facts--with-photo') }}>
+    {% if photo %}
+        <img class="mino-welcome-facts__photo" data-mino-enter="rise" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 42vw" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
+    {% endif %}
+    <div class="mino-welcome-facts__content">
+        {% if facts.title %}
+            <h2 class="mino-welcome-facts__title" data-mino-enter="title">{{ facts.title|e }}</h2>
+        {% endif %}
+        <dl class="mino-welcome-facts__list">
+            {% for fact in facts.items %}
+                <div class="mino-welcome-facts__item" data-mino-enter="topic">
+                    <dt class="mino-welcome-facts__label">{{ fact.label|e }}</dt>
+                    <dd class="mino-welcome-facts__value">{{ fact.before|e }}{% if fact.link %}<a class="mino-welcome-facts__link" href="{{ fact.link.url|esc_url }}"{% if fact.link.target %} target="{{ fact.link.target|e('html_attr') }}" rel="noopener"{% endif %}{% if fact.isDelivery %} data-mino-delivery-link{% endif %}><span class="mino-underline mino-underline--always">{{ fact.link.title|e }}</span></a>{% endif %}{{ fact.after|e }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+        <a class="mino-action mino-action--order mino-welcome-facts__action" href="{{ order.url|esc_url }}">{{ order.title|e }}</a>
+    </div>
+</section>

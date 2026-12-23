@@ -1,0 +1,218 @@
+import { Modal } from 'bootstrap';
+
+import type { BuyModalContent } from '~/scripts/components/buy-modal-content';
+
+import { syncWishlist } from '~/scripts/blocks/wishlist';
+import {
+    formatCurrency,
+    prepareOptions,
+} from '~/scripts/components/product-options';
+
+interface OrderWindowOptions {
+    id: string;
+    content: BuyModalContent;
+    triggers: string;
+    idOf: (trigger: HTMLElement) => number;
+}
+
+const BODY_SELECTOR = '[data-mino-window-body]';
+const TITLE_SELECTOR = '[data-mino-window-title]';
+const TOTAL_SELECTOR = '[data-mino-window-total]';
+const SPOKEN_SELECTOR = '[data-mino-window-spoken]';
+const QUANTITY_SELECTOR = '[data-mino-qty-input]';
+const ANIMATED_CLASS = 'fade';
+const DETAILS_SELECTOR = '[data-mino-window-details]';
+
+function limitQuantity(input: HTMLInputElement): void {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const quantity = Math.trunc(Number(input.value));
+    input.value = String(Math.min(max, Math.max(min, quantity)));
+}
+
+export class OrderWindow {
+    private readonly modal: Modal;
+    private origin: HTMLElement | null = null;
+    private originIndex = 0;
+    private originId = 0;
+    private closing = false;
+
+    private constructor(
+        public readonly element: HTMLElement,
+        public readonly body: HTMLElement,
+        private readonly options: OrderWindowOptions,
+    ) {
+        this.modal = Modal.getOrCreateInstance(element);
+        element.addEventListener('change', ({ target }) => {
+            if (
+                target instanceof HTMLInputElement &&
+                target.matches(QUANTITY_SELECTOR)
+            ) {
+                limitQuantity(target);
+            }
+        });
+        element.addEventListener('shown.bs.modal', () => {
+            element.classList.add(ANIMATED_CLASS);
+            this.focusTitle();
+        });
+        element.addEventListener('hide.bs.modal', () => {
+            this.closing = true;
+        });
+        element.addEventListener('hidden.bs.modal', () => {
+            this.closing = false;
+            element.classList.remove(ANIMATED_CLASS);
+            this.restoreFocus();
+        });
+
+        const viewport = window.visualViewport;
+        if (viewport) {
+            const updateViewport = (): void => this.updateViewport(viewport);
+            viewport.addEventListener('resize', updateViewport);
+            viewport.addEventListener('scroll', updateViewport);
+            updateViewport();
+        }
+    }
+
+    static create(options: OrderWindowOptions): OrderWindow | null {
+        const element = document.getElementById(options.id);
+        const body = element?.querySelector<HTMLElement>(BODY_SELECTOR);
+
+        return element && body ? new OrderWindow(element, body, options) : null;
+    }
+
+    async open(
+        id: number,
+        trigger: HTMLElement,
+        prepare: () => void,
+    ): Promise<void> {
+        await this.options.content.open(id, trigger, this.body, () => {
+            prepareOptions(this.body);
+            this.hideOwnLink();
+            prepare();
+            this.show(trigger);
+        });
+    }
+
+    show(trigger: HTMLElement): void {
+        if (this.closing) {
+            this.element.addEventListener(
+                'hidden.bs.modal',
+                () => this.show(trigger),
+                { once: true },
+            );
+            return;
+        }
+        this.origin = trigger;
+        this.originIndex = this.triggers().indexOf(trigger);
+        this.originId = this.options.idOf(trigger);
+        syncWishlist();
+        this.modal.show(trigger);
+    }
+
+    hide(): void {
+        this.modal.hide();
+    }
+
+    quantity(): number {
+        const input =
+            this.body.querySelector<HTMLInputElement>(QUANTITY_SELECTOR);
+        return Number(input?.value ?? 1);
+    }
+
+    showTotal(unitPrice: number): void {
+        const total = this.body.querySelector(TOTAL_SELECTOR);
+        const spoken = this.body.querySelector(SPOKEN_SELECTOR);
+        const amount = formatCurrency(unitPrice * this.quantity());
+        if (total) {
+            total.textContent = amount;
+        }
+        if (spoken) {
+            spoken.textContent = amount;
+        }
+    }
+
+    focus(element: HTMLElement | null): boolean {
+        if (
+            !element?.isConnected ||
+            element.matches(':disabled') ||
+            element.closest('[hidden], [inert]') ||
+            element.getClientRects().length === 0 ||
+            window.getComputedStyle(element).visibility === 'hidden'
+        ) {
+            return false;
+        }
+        this.options.content.restoreFocus(element);
+        return document.activeElement === element;
+    }
+
+    private triggers(): HTMLElement[] {
+        return Array.from(
+            document.querySelectorAll<HTMLElement>(this.options.triggers),
+        );
+    }
+
+    private hideOwnLink(): void {
+        const link =
+            this.body.querySelector<HTMLAnchorElement>(DETAILS_SELECTOR);
+        if (link) {
+            link.hidden = link.pathname === window.location.pathname;
+        }
+    }
+
+    private focusTitle(): void {
+        this.focus(this.body.querySelector<HTMLElement>(TITLE_SELECTOR));
+    }
+
+    private updateViewport(viewport: VisualViewport): void {
+        this.element.style.setProperty(
+            '--window-viewport-height',
+            `${viewport.height}px`,
+        );
+        this.element.style.setProperty(
+            '--window-viewport-top',
+            `${viewport.offsetTop}px`,
+        );
+    }
+
+    private restoreFocus(): void {
+        const origin = this.origin;
+        this.origin = null;
+        if (this.focus(origin)) {
+            return;
+        }
+
+        const triggers = this.triggers();
+        const replacement = triggers.find(
+            (trigger) => this.options.idOf(trigger) === this.originId,
+        );
+        if (this.focus(replacement ?? null)) {
+            return;
+        }
+        const nearby =
+            triggers[
+                Math.max(0, Math.min(this.originIndex, triggers.length - 1))
+            ];
+        if (this.focus(nearby ?? null)) {
+            return;
+        }
+        if (triggers.some((trigger) => this.focus(trigger))) {
+            return;
+        }
+
+        const fallback =
+            document.querySelector<HTMLElement>('main, [role="main"]') ??
+            document.body;
+        const needsTabIndex = !fallback.hasAttribute('tabindex');
+        if (needsTabIndex) {
+            fallback.tabIndex = -1;
+            fallback.addEventListener(
+                'blur',
+                () => fallback.removeAttribute('tabindex'),
+                { once: true },
+            );
+        }
+        if (!this.focus(fallback) && needsTabIndex) {
+            fallback.removeAttribute('tabindex');
+        }
+    }
+}

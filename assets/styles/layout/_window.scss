@@ -1,0 +1,823 @@
+.mino-window {
+    --window-inset: 24px;
+    --window-pad: 36px;
+    @include storefront-root;
+
+    height: var(--window-viewport-height, 100dvh);
+    overflow: hidden;
+    top: var(--window-viewport-top, 0);
+
+    @include screen-phone {
+        --window-inset: 10px;
+        --window-pad: 20px;
+    }
+
+    @include screen-narrow {
+        --window-pad: 24px;
+    }
+
+    &__frame.modal-dialog {
+        display: grid;
+        grid-template-columns: minmax(0, 1120px);
+        grid-template-rows: minmax(0, 1fr);
+        height: 100%;
+        margin: 0;
+        max-width: none;
+        padding-block: max(
+            var(--window-inset),
+            env(safe-area-inset-top),
+            env(safe-area-inset-bottom)
+        );
+        padding-inline: var(--window-inset);
+        place-content: center;
+        place-items: center;
+    }
+
+    &.show &__frame {
+        @include motion {
+            animation: mino-window-in 0.45s $storefront-ease;
+        }
+    }
+
+    &.fade:not(.show) &__frame {
+        opacity: 0;
+        transform: none;
+        transition:
+            opacity 0.2s ease-in,
+            translate 0.2s ease-in;
+        translate: 0 40px;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+            translate: none;
+        }
+    }
+
+    &:focus {
+        outline: 0;
+    }
+
+    &__sheet {
+        background-color: var(--color-white);
+        border: 0;
+        border-radius: 44px;
+        color: var(--color-primary-950);
+        max-height: min(780px, 100%);
+        overflow: clip;
+
+        @include screen-phone {
+            border-radius: 32px;
+            max-height: 100%;
+        }
+    }
+
+    &__form {
+        flex: 0 1 auto;
+        margin: 0;
+        min-height: 0;
+
+        @include screen-phone {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @include screen-desktop {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        &--steps {
+            flex-basis: 780px;
+
+            @include screen-phone {
+                flex-basis: 100dvh;
+            }
+        }
+    }
+
+    &__columns {
+        @include screen-phone {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        @include screen-desktop {
+            display: contents;
+        }
+    }
+
+    &__side {
+        background-color: var(--color-primary-200);
+        min-height: 0;
+        min-width: 0;
+
+        @include screen-phone {
+            display: contents;
+        }
+
+        @include screen-desktop {
+            grid-row: 1 / span 2;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: var(--window-pad) 28px 28px;
+        }
+
+        &--photo {
+            @include screen-phone {
+                display: none;
+            }
+
+            @include screen-desktop {
+                display: grid;
+                grid-template-rows: minmax(0, 1fr);
+                overflow: hidden;
+                padding: var(--window-pad);
+                place-items: center;
+            }
+        }
+    }
+
+    &__media {
+        aspect-ratio: 1;
+        max-height: 100%;
+        position: relative;
+        width: 100%;
+
+        &--small {
+            @include screen-desktop {
+                display: none;
+            }
+        }
+    }
+
+    &__photo {
+        border-radius: 36px;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    &__wishlist {
+        background-color: var(--color-white);
+        color: var(--color-primary-500);
+        height: 44px;
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        width: 44px;
+
+        @include screen-phone {
+            height: 36px;
+            min-height: 0;
+            min-width: 0;
+            right: 10px;
+            top: 10px;
+            width: 36px;
+
+            &::after {
+                content: '';
+                inset: -6px;
+                position: absolute;
+            }
+        }
+    }
+
+    &__main {
+        min-width: 0;
+        padding: 0 var(--window-pad) 28px;
+
+        @include screen-desktop {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+    }
+
+    &__head {
+        align-items: center;
+        background-color: var(--color-white);
+        display: grid;
+        gap: 24px;
+        grid-template-columns: 150px minmax(0, 1fr);
+        padding: var(--window-pad) 72px 16px 0;
+
+        @include screen-phone {
+            gap: 16px;
+            grid-template-columns: 96px minmax(0, 1fr);
+            padding: 20px 0 16px;
+        }
+
+        @include screen-low {
+            gap: 18px;
+            grid-template-columns: 104px minmax(0, 1fr);
+            padding-top: 24px;
+        }
+
+        @include screen-desktop {
+            min-height: 92px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        @include screen-narrow {
+            gap: 16px;
+            grid-template-columns: 96px minmax(0, 1fr);
+        }
+
+        &--dish {
+            grid-template-columns: minmax(0, 1fr);
+
+            @include screen-narrow {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            @include screen-low {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            @include screen-phone {
+                grid-template-columns: clamp(96px, 29vw, 112px) minmax(0, 1fr);
+                margin-inline: calc(var(--window-pad) * -1);
+                padding: 14px 72px 14px var(--window-pad);
+                position: sticky;
+                top: 0;
+                z-index: 2;
+            }
+        }
+    }
+
+    &__thumb {
+        aspect-ratio: 1;
+        border-radius: 28px;
+        display: block;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-phone {
+            border-radius: 22px;
+        }
+    }
+
+    &__title {
+        font-size: 44px;
+        font-weight: 800;
+        hyphens: manual;
+        letter-spacing: -0.03em;
+        line-height: 0.96;
+        outline: 0;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+
+        @include screen-phone {
+            font-size: clamp(22px, 7vw, 28px);
+            line-height: 1;
+        }
+
+        @include screen-narrow {
+            font-size: 36px;
+        }
+
+        &--part {
+            font-size: 36px;
+
+            @include screen-narrow {
+                font-size: 28px;
+            }
+
+            @include screen-phone {
+                font-size: 28px;
+            }
+        }
+
+        &--steps {
+            @include screen-phone {
+                background-color: var(--color-primary-200);
+                display: grid;
+                font-size: clamp(24px, 7.2vw, 30px);
+                min-height: 76px;
+                padding: 14px 72px 8px var(--window-pad);
+                place-content: center start;
+                position: sticky;
+                top: 0;
+                z-index: 2;
+            }
+        }
+    }
+
+    &__round {
+        background-color: var(--color-primary-100);
+        border-radius: 50%;
+        color: var(--color-primary-950);
+        display: grid;
+        flex: none;
+        height: 52px;
+        min-height: 0;
+        min-width: 0;
+        place-items: center;
+        transition: background-color 0.2s;
+        width: 52px;
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-primary-200);
+            color: var(--color-primary-950);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+
+        svg {
+            height: 24px;
+            width: 24px;
+        }
+    }
+
+    &__close,
+    &__back {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-primary-700);
+            color: var(--color-white);
+        }
+    }
+
+    &__close {
+        position: absolute;
+        right: 28px;
+        top: 28px;
+        z-index: 3;
+
+        @include screen-phone {
+            height: 48px;
+            right: 14px;
+            top: 14px;
+            width: 48px;
+        }
+    }
+
+    &__text {
+        display: grid;
+        gap: 14px;
+        justify-items: start;
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    &__labels {
+        gap: 8px;
+        margin: 0;
+
+        .mino-product-labels__badge {
+            background-color: var(--color-primary-100);
+            font-size: 16px;
+            font-weight: 700;
+            height: 36px;
+            padding: 0 14px 0 10px;
+        }
+
+        .mino-product-labels__icon {
+            color: var(--color-primary-700);
+
+            svg {
+                height: 18px;
+                width: 18px;
+            }
+        }
+    }
+
+    &__notice {
+        align-items: flex-start;
+        background-color: var(--color-primary-950);
+        border-radius: 22px;
+        color: var(--color-white);
+        display: flex;
+        font-weight: 600;
+        gap: 12px;
+        line-height: 1.35;
+        padding: 14px 20px 14px 14px;
+
+        svg {
+            border: 2px solid currentcolor;
+            border-radius: 50%;
+            color: var(--color-primary-300);
+            flex: none;
+            height: 24px;
+            width: 24px;
+        }
+    }
+
+    &__description {
+        overflow-wrap: break-word;
+
+        p + p {
+            margin-top: 8px;
+        }
+    }
+
+    &__price {
+        font-size: 24px;
+        font-weight: 800;
+
+        del {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        ins {
+            text-decoration: none;
+        }
+
+        small {
+            font-size: 16px;
+            font-weight: 500;
+        }
+    }
+
+    &__preorder {
+        background-color: var(--color-primary-200);
+        border-radius: 20px;
+        color: var(--color-primary-950);
+        font-size: 17px;
+        font-weight: 700;
+        padding: 13px 18px;
+
+        .mino-preorder-notice__deadline {
+            font-size: 16px;
+            font-weight: 500;
+        }
+    }
+
+    &__details[hidden] {
+        display: none;
+    }
+
+    &__overview {
+        line-height: 1.35;
+        padding-top: 14px;
+
+        @include screen-phone {
+            background-color: var(--color-primary-200);
+            font-size: 17px;
+            padding: 0 var(--window-pad) 16px;
+        }
+    }
+
+    &__steps {
+        display: grid;
+        gap: 8px;
+        margin-top: 22px;
+
+        @include screen-phone {
+            grid-auto-columns: minmax(0, 1fr);
+            grid-auto-flow: column;
+            margin-top: 14px;
+        }
+    }
+
+    &__step {
+        align-items: center;
+        border-radius: 26px;
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 64px minmax(0, 1fr);
+        line-height: 1.2;
+        min-height: 84px;
+        padding: 8px 18px 8px 10px;
+        text-align: left;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+        width: 100%;
+
+        @include screen-phone {
+            border-radius: 20px;
+            grid-template-columns: auto;
+            justify-content: center;
+            min-height: 68px;
+            padding: 6px;
+        }
+
+        &:enabled:hover {
+            background-color: var(--color-primary-300);
+        }
+
+        &:disabled {
+            color: inherit;
+            cursor: default;
+        }
+
+        &[aria-current],
+        &[aria-current]:hover {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+        }
+    }
+
+    &__step-media {
+        display: block;
+        position: relative;
+    }
+
+    &__step-photo {
+        aspect-ratio: 1;
+        border-radius: 18px;
+        display: block;
+        object-fit: cover;
+        width: 64px;
+
+        @include screen-phone {
+            border-radius: 16px;
+            width: 56px;
+        }
+    }
+
+    &__step-done {
+        background-color: var(--color-primary-700);
+        border-radius: 50%;
+        color: var(--color-white);
+        display: grid;
+        height: 26px;
+        place-items: center;
+        position: absolute;
+        right: -10px;
+        scale: 0;
+        top: -4px;
+        transition: scale 0.35s $storefront-ease;
+        width: 26px;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        svg {
+            height: 18px;
+            stroke-width: 3;
+            width: 18px;
+        }
+    }
+
+    &__step--done &__step-done {
+        scale: 1;
+    }
+
+    &__step-text {
+        @include screen-phone {
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
+        }
+    }
+
+    &__step-name {
+        display: block;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    &__step-choices {
+        display: block;
+        font-size: 15px;
+        margin-top: 3px;
+    }
+
+    &__rest {
+        border-top: 2px solid var(--color-primary-300);
+        display: grid;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__rest-item {
+        align-items: center;
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 64px minmax(0, 1fr);
+        min-height: 64px;
+        padding: 0 10px;
+    }
+
+    &__rest-photo {
+        aspect-ratio: 1;
+        border-radius: 16px;
+        justify-self: center;
+        object-fit: cover;
+        width: 52px;
+    }
+
+    &__part {
+        --part-from: 36px;
+
+        &[hidden] {
+            display: none;
+        }
+
+        &:not([hidden]) {
+            @include motion {
+                animation: mino-window-part 0.45s $storefront-ease;
+            }
+        }
+
+        &--backward {
+            --part-from: -36px;
+        }
+
+        .mino-product-options {
+            margin-top: 0;
+        }
+    }
+
+    &__foot {
+        align-items: center;
+        background-color: var(--color-white);
+        border-top: 2px solid var(--color-primary-100);
+        display: flex;
+        flex: none;
+        gap: 12px;
+        padding: 16px var(--window-pad) 24px;
+
+        @include screen-narrow {
+            gap: 8px;
+        }
+
+        @include screen-phone {
+            gap: 6px;
+            padding: 10px 12px 12px;
+        }
+    }
+
+    &__stepper {
+        flex: none;
+
+        .mino-qty-stepper {
+            background-color: var(--color-primary-100);
+            border: 0;
+            border-radius: var(--radius-pill);
+            height: 60px;
+
+            @include screen-phone {
+                height: 56px;
+            }
+
+            &:has(.mino-qty-stepper__input:focus-visible) {
+                @include field-focus;
+            }
+        }
+
+        .mino-qty-stepper__btn {
+            background-color: transparent;
+            border-radius: var(--radius-pill);
+            font-size: 26px;
+            width: 52px;
+
+            @include screen-phone {
+                min-width: 0;
+                width: 40px;
+            }
+
+            @include screen-narrow {
+                min-width: 0;
+                width: 44px;
+            }
+
+            @media (max-width: 379px) {
+                width: 36px;
+            }
+
+            &:not(:disabled):is(:hover, :focus-visible, :active) {
+                background-color: var(--color-primary-200);
+            }
+        }
+
+        .mino-qty-stepper__input {
+            background: none;
+            border: 0;
+            color: inherit;
+            font-size: 20px;
+            font-weight: 700;
+            outline: 0;
+            padding: 0;
+            width: 34px;
+
+            @include screen-phone {
+                width: 28px;
+            }
+        }
+    }
+
+    &__foot &__submit {
+        flex: 1 1 auto;
+        line-height: 1.1;
+        min-width: 0;
+        white-space: normal;
+
+        @include screen-phone {
+            font-size: 17px;
+            gap: 7px;
+            height: 56px;
+            padding: 0 12px;
+        }
+
+        @include screen-narrow {
+            font-size: 18px;
+            gap: 8px;
+            padding: 0 12px;
+        }
+
+        @media (max-width: 379px) {
+            font-size: 16px;
+        }
+    }
+
+    &__foot &__back {
+        @include screen-phone {
+            height: 44px;
+            width: 44px;
+        }
+    }
+
+    &__amount {
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    &__amount,
+    &__sum {
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__total {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    &__sum {
+        display: block;
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+
+        @include screen-phone {
+            font-size: 28px;
+        }
+    }
+
+    ~ .modal-backdrop {
+        --bs-backdrop-bg: var(--color-primary-950);
+        --bs-backdrop-opacity: 0.62;
+
+        @include motion {
+            animation: mino-window-dim 0.3s;
+        }
+    }
+
+    &.fade:not(.show) ~ .modal-backdrop {
+        @include motion {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+    }
+}
+
+body.modal-open {
+    .cmplz-cookiebanner.cmplz-show,
+    .cmplz-btn.cmplz-manage-consent {
+        z-index: 1040;
+    }
+}
+
+@keyframes mino-window-in {
+    from {
+        opacity: 0;
+        translate: 0 40px;
+    }
+}
+
+@keyframes mino-window-dim {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes mino-window-part {
+    from {
+        opacity: 0;
+        translate: var(--part-from) 0;
+    }
+}

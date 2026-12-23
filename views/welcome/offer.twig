@@ -1,0 +1,28 @@
+<section class="mino-panel mino-panel--light mino-welcome-offer-panel" aria-label="{{ offer.discount|e('html_attr') }}">
+    <div {{ cs('mino-welcome-ticket', state == 'used' ? 'mino-welcome-ticket--used') }} data-mino-enter="fold">
+        <div class="mino-welcome-ticket__offer">
+            {% if state == 'used' %}
+                <p class="mino-welcome-ticket__message">{{ __('De welkomstkorting geldt alleen voor je eerste online bestelling.', 'minomarkt') }}</p>
+                {{ include('components/arrow-link.twig', {url: order.url, label: order.title|e}, with_context: false) }}
+            {% elseif state == 'applied' %}
+                <p class="mino-welcome-ticket__message">{{ __('De welkomstkorting zit al in je winkelmandje.', 'minomarkt') }}</p>
+                {{ include('components/arrow-link.twig', {url: cartUrl, label: __('Bekijk je winkelmandje', 'minomarkt')}, with_context: false) }}
+            {% else %}
+                <p class="mino-welcome-ticket__message">{{ __('Wordt automatisch toegepast in je winkelmandje.', 'minomarkt') }}</p>
+                <div class="mino-welcome-ticket__code" data-mino-code>
+                    <span class="mino-welcome-ticket__label">{{ __('Of gebruik de code', 'minomarkt') }}</span>
+                    <strong class="mino-welcome-ticket__value" data-mino-code-value data-mino-digits>{{ offer.code|upper|e }}</strong>
+                    <button class="mino-action mino-action--soft mino-welcome-ticket__copy" type="button" data-mino-code-copy="{{ offer.code|upper|e('html_attr') }}" data-mino-code-copied="{{ __('Gekopieerd', 'minomarkt')|e('html_attr') }}" data-mino-code-selected="{{ __('Geselecteerd', 'minomarkt')|e('html_attr') }}">{{ __('Kopieer', 'minomarkt') }}</button>
+                    <span class="visually-hidden" role="status" data-mino-code-status></span>
+                </div>
+            {% endif %}
+        </div>
+        {% if state != 'used' %}
+            <ul class="mino-welcome-ticket__conditions">
+                {% for condition in offer.conditions %}
+                    <li class="mino-welcome-ticket__condition" data-mino-enter="item"><span class="mino-welcome-ticket__check" data-mino-pop>{{ fetch_svg('line/check') }}</span>{{ condition|e }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>

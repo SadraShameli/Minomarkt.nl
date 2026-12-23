@@ -268,6 +268,8 @@
         z-index: 1;
 
         @media (max-width: 1000px) {
+            @include storefront-shadow(10px, 9px, 26%);
+
             overflow: clip;
         }
 
@@ -279,6 +281,7 @@
 
     &__photo {
         --dish-angle: calc(var(--dish-turn) * 13deg);
+        --dish-distance: max(var(--dish-turn), var(--dish-turn) * -1);
         --dish-sway: calc(clamp(-1.6, var(--dish-turn), 1.6) * -56.25deg);
         --dish-drift: calc(var(--wheel-drift) * var(--photo-width) * -1);
         --wheel-radius: calc(var(--photo-height) * 4.672);
@@ -286,6 +289,9 @@
         backface-visibility: hidden;
         background-color: var(--color-primary-300);
         border-radius: var(--photo-corner);
+        filter: blur(
+            calc(clamp(0, 2 * var(--dish-distance) - 1, 1) * var(--wheel-blur))
+        );
         height: 100%;
         overflow: hidden;
         position: relative;
@@ -298,7 +304,12 @@
             rotateY(calc(var(--wheel-swing) * sin(var(--dish-sway))));
         will-change: transform;
 
+        @media (min-width: 1001px) {
+            @include storefront-photo-shadow(22px, 20px, 34%);
+        }
+
         @media (scripting: none) {
+            filter: none;
             transform: none;
         }
 
@@ -306,10 +317,7 @@
             background-color: var(--color-primary-950);
             content: '';
             inset: 0;
-            opacity: min(
-                0.5,
-                max(var(--dish-turn), var(--dish-turn) * -1) * 0.3
-            );
+            opacity: min(0.5, var(--dish-distance) * 0.3);
             position: absolute;
 
             @media (scripting: none) {

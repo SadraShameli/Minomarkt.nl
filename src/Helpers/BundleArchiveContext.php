@@ -4,44 +4,38 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Cache\EdgeCacheTag;
+use App\Pages\BundleList;
+use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
-use App\ThirdParty\Facet\BundleFacet;
+use Timber\Image;
 
 final class BundleArchiveContext
 {
-    private const string FOCAL_CENTER = '50';
-
-    private const string OVERLAY_COLOR = 'var(--color-primary-950)';
+    private const string OPENING_BUNDLE = 'gezinspakket';
 
     /**
-     * @return array{hero: array<string, mixed>, title: string, intro: string, layout: array<string, string>, facets: array{search: string, category: string, count: string, template: string}}
+     * @return array{opening: array{title: string, text: string, photo: Image|null, actions: list<never>}, packages: BundleList}
      */
     public static function build(): array
     {
-        $shop = get_post(wc_get_page_id('shop'));
-        $imageId = $shop instanceof \WP_Post ? HeroBlockImage::firstIn($shop->post_content) : 0;
+        EdgeCacheTag::Bundles->tag();
 
         return [
-            'hero' => [
-                'fields' => [
-                    'title' => BundleHub::heading(),
-                    'media_type' => false,
-                    'image_desktop' => ['id' => $imageId > 0 ? $imageId : HomepageHero::imageId(), 'top' => self::FOCAL_CENTER, 'left' => self::FOCAL_CENTER],
-                    'overlay_type' => 'custom',
-                    'overlay_color' => self::OVERLAY_COLOR,
-                ],
-                'blockLayout' => null,
-                HeroSearch::CONTEXT_KEY => HeroSearch::SHOWN_BY_DEFAULT,
+            'opening' => [
+                'title' => BundleHub::documentTitle(),
+                'text' => BundleHub::intro(),
+                'photo' => self::photo(),
+                'actions' => [],
             ],
-            'title' => BundleHub::documentTitle(),
-            'intro' => BundleHub::intro(),
-            'layout' => BlockSpacing::VERTICAL,
-            'facets' => [
-                'search' => BundleFacet::Search->value,
-                'category' => BundleFacet::Category->value,
-                'count' => BundleFacet::Count->value,
-                'template' => BundleFacet::TEMPLATE,
-            ],
+            'packages' => BundleList::requested(),
         ];
+    }
+
+    private static function photo(): ?Image
+    {
+        $bundle = get_page_by_path(self::OPENING_BUNDLE, OBJECT, Bundle::POST_TYPE);
+
+        return $bundle instanceof \WP_Post && $bundle->post_status === 'publish' ? PostImage::of($bundle) : null;
     }
 }

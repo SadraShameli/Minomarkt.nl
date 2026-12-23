@@ -3,6 +3,7 @@ import { MOTION_QUERY } from '~/scripts/utils';
 
 const CHOICE_SELECTOR = '[data-mino-list-choice]';
 const ACTIVE_SELECTOR = '[aria-current]';
+const SEVERAL = 'several';
 const STATE_ATTRIBUTES = ['href', 'role', 'aria-current', 'aria-disabled'];
 const MARKER_CLASSES = {
     marked: 'mino-list-bar__choices--marked',
@@ -26,9 +27,10 @@ export class ListChoices {
 
     public constructor(private readonly container: HTMLElement) {
         const active = this.active;
-        this.marker = active
-            ? new ActiveMarker(container, active, MARKER_CLASSES)
-            : null;
+        this.marker =
+            active && container.dataset.minoListChoices !== SEVERAL
+                ? new ActiveMarker(container, active, MARKER_CLASSES)
+                : null;
     }
 
     private get active(): HTMLElement | null {
@@ -45,6 +47,9 @@ export class ListChoices {
 
     public update(next: HTMLElement): void {
         const choices = this.byValue(this.container);
+        const before = new Set(
+            this.container.querySelectorAll<HTMLElement>(ACTIVE_SELECTOR),
+        );
         for (const [value, choice] of this.byValue(next)) {
             const current = choices.get(value);
             if (current) {
@@ -58,7 +63,12 @@ export class ListChoices {
         const active = this.active;
         if (active) {
             this.marker?.moveTo(active);
-            this.showInRow(active);
+        }
+        const chosen = [
+            ...this.container.querySelectorAll<HTMLElement>(ACTIVE_SELECTOR),
+        ].find((choice) => !before.has(choice));
+        if (chosen) {
+            this.showInRow(chosen);
         }
     }
 

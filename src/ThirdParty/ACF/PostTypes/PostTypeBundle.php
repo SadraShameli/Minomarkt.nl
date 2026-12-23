@@ -22,6 +22,8 @@ final class PostTypeBundle extends BasePostType
 
     public static bool $publiclyQueryable = true;
 
+    public const string SQUARE_IMAGE = 'square_image';
+
     protected static bool $hasArchive = true;
 
     protected function addFieldsContent(): void
@@ -37,6 +39,12 @@ final class PostTypeBundle extends BasePostType
             ->addText('badge', [
                 'label' => 'Badge (optioneel)',
                 'instructions' => 'Bijv. "Bespaar 10%"',
+            ])
+            ->addImage(self::SQUARE_IMAGE, [
+                'label' => 'Vierkante foto',
+                'instructions' => 'Voor de opening van de pakketpagina. Leeg: de gewone foto wordt vierkant bijgesneden.',
+                'required' => 0,
+                'return_format' => 'id',
             ])
         ;
     }

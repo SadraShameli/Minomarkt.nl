@@ -47,6 +47,7 @@ enum StorefrontPage: string
     private const array HEADER_BAR_PAGES = [
         self::Home, self::Missing, self::Legal, self::Account,
         self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
+        self::Menu, self::Bundle, self::Bundles, self::Welcome,
     ];
     private const string STORE_SLUG = 'winkel';
     private const string ABOUT_SLUG = 'over-ons';
@@ -96,7 +97,7 @@ enum StorefrontPage: string
             self::Checkout => (function_exists('is_checkout') && is_checkout()) || has_block(BlockCheckout::blockTypeName()),
             self::Account => (function_exists('is_account_page') && is_account_page()) || has_block(BlockAccountDashboard::blockTypeName()),
             self::Menu => has_block(BlockMenuBook::blockTypeName()) || OrderChoicePlacement::current() === OrderChoicePlacement::Menu,
-            self::Catalogue => is_search() || is_post_type_archive(Bundle::POST_TYPE)
+            self::Catalogue => is_search()
                 || (function_exists('is_product_taxonomy') && is_product_taxonomy())
                 || OrderChoicePlacement::current() === OrderChoicePlacement::Catalogue || has_block(BlockProductOverview::blockTypeName()),
             self::Store => is_page(self::STORE_SLUG),
@@ -105,6 +106,9 @@ enum StorefrontPage: string
             self::Catering => is_page(self::CATERING_SLUG),
             self::KnowledgeBase => is_page() && has_block(BlockKnowledgeBase::blockTypeName()),
             self::Article => is_singular(PostTypeKnowledgeBase::$postTypeName),
+            self::Bundle => is_singular(Bundle::POST_TYPE),
+            self::Bundles => is_post_type_archive(Bundle::POST_TYPE),
+            self::Welcome => is_page() && has_block(BlockWelcomeOffer::blockTypeName()),
             default => false,
         };
     }

@@ -72,7 +72,7 @@ final class OptionValidator
                 if ($conflicts !== []) {
                     $groupErrors[$index][] = sprintf(
                         /* translators: 1: option label, 2: comma-separated allergens */
-                        __('%1$s bevat allergenen die u wilt vermijden: %2$s.', 'minomarkt'),
+                        __('%1$s bevat allergenen die je wilt vermijden: %2$s.', 'minomarkt'),
                         $option->label,
                         implode(', ', $conflicts),
                     );

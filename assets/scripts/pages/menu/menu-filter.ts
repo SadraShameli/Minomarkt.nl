@@ -1,0 +1,268 @@
+import { emit, Ga4Event, pushEvent } from '~/scripts/utils';
+
+import type { DishList } from './dish-list';
+import type { DishSearch, FoundDishes } from './dish-search';
+
+enum FilterSelector {
+    Input = '[data-mino-list-input]',
+    ClearWord = '[data-mino-list-clear-search]',
+    Filter = '[data-mino-menu-filter]',
+    Results = '[data-mino-menu-results]',
+    Count = '[data-mino-list-count]',
+    Clear = '[data-mino-list-clear]',
+    Empty = '[data-mino-menu-empty]',
+    Dish = '[data-mino-menu-dish]',
+    Trigger = '[data-mino-quick-view], a[href]',
+}
+
+enum FilterParameter {
+    Word = '_menu_search',
+    Labels = '_menu_labels',
+}
+
+const FAILED_CLASS = 'mino-menu-card--failed';
+const TYPING_PAUSE = 150;
+const LABEL_FACET = 'menu_label';
+
+export class MenuFilter {
+    private readonly input: HTMLInputElement | null;
+
+    private readonly filters: readonly HTMLButtonElement[];
+
+    private readonly labels = new Set<string>();
+
+    private found: FoundDishes | null = null;
+
+    private word = '';
+
+    private request = 0;
+
+    private typing = 0;
+
+    public constructor(
+        private readonly card: HTMLElement,
+        private readonly form: HTMLFormElement,
+        private readonly search: DishSearch | null,
+        private readonly dishes: DishList,
+        private readonly onChange: () => void,
+    ) {
+        this.input = form.querySelector<HTMLInputElement>(FilterSelector.Input);
+        this.filters = [
+            ...card.querySelectorAll<HTMLButtonElement>(FilterSelector.Filter),
+        ];
+        for (const filter of this.filters) {
+            filter.addEventListener('click', () => this.toggle(filter));
+        }
+        card.addEventListener('click', (event) => this.click(event));
+        if (search) {
+            this.listen(search);
+        }
+    }
+
+    public get isActive(): boolean {
+        return this.word !== '' || this.labels.size > 0;
+    }
+
+    public async restore(): Promise<void> {
+        const parameters = new URLSearchParams(window.location.search);
+        const labels = parameters.get(FilterParameter.Labels)?.split(',') ?? [];
+        for (const filter of this.filters) {
+            const label = filter.dataset.minoMenuFilter ?? '';
+            if (labels.includes(label)) {
+                this.labels.add(label);
+            }
+        }
+        const word = parameters.get(FilterParameter.Word)?.trim() ?? '';
+        if (this.input && this.search && word !== '') {
+            this.input.value = word;
+            await this.find();
+        } else if (this.labels.size > 0) {
+            this.show();
+        }
+    }
+
+    public clear(): void {
+        if (this.input) {
+            this.input.value = '';
+        }
+        this.labels.clear();
+        void this.find();
+    }
+
+    private listen(search: DishSearch): void {
+        this.input?.addEventListener('focus', () => search.prepare(), {
+            once: true,
+        });
+        this.input?.addEventListener('input', () => {
+            this.showClearWord();
+            window.clearTimeout(this.typing);
+            this.typing = window.setTimeout(
+                () => void this.find(),
+                this.input?.value.trim() === '' ? 0 : TYPING_PAUSE,
+            );
+        });
+        this.form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            this.input?.blur();
+            void this.find();
+        });
+    }
+
+    private toggle(filter: HTMLButtonElement): void {
+        const label = filter.dataset.minoMenuFilter ?? '';
+        if (this.labels.delete(label)) {
+            this.show();
+        } else {
+            this.labels.add(label);
+            this.show();
+            pushEvent(Ga4Event.FilterMenu, {
+                facet_name: LABEL_FACET,
+                facet_value: label,
+            });
+        }
+        this.dishes.animate();
+    }
+
+    private click(event: MouseEvent): void {
+        const { target } = event;
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        if (target.closest(FilterSelector.ClearWord)) {
+            if (this.input) {
+                this.input.value = '';
+            }
+            void this.find();
+            this.input?.focus({ preventScroll: true });
+        } else if (target.closest(FilterSelector.Clear)) {
+            event.preventDefault();
+            this.clear();
+            this.dishes.animate();
+            (this.input ?? this.filters[0])?.focus({ preventScroll: true });
+        } else if (target.closest(FilterSelector.Trigger)) {
+            const id = target.closest<HTMLElement>(FilterSelector.Dish)?.dataset
+                .minoMenuDish;
+            if (this.found && id !== undefined) {
+                this.search?.opened(this.found, id);
+            }
+        }
+    }
+
+    private async find(): Promise<void> {
+        window.clearTimeout(this.typing);
+        const word = this.input?.value.trim() ?? '';
+        const request = ++this.request;
+        if (word === '' || !this.search) {
+            this.word = '';
+            this.found = null;
+            this.show();
+
+            return;
+        }
+
+        this.card.setAttribute('aria-busy', 'true');
+        try {
+            const found = await this.search.find(word);
+            if (request !== this.request) {
+                return;
+            }
+
+            const isNew = word !== this.word;
+            this.word = word;
+            this.found = found;
+            this.show();
+            if (isNew) {
+                emit('mino:search:performed', { term: word });
+                this.search.viewed(found);
+            }
+        } catch (error) {
+            if (request !== this.request) {
+                return;
+            }
+            console.error('[Mino Menu] Search failed', error);
+            this.word = '';
+            this.found = null;
+            this.show();
+            this.showFailure();
+        }
+    }
+
+    private show(): void {
+        const count = this.dishes.show({
+            ids: this.found ? new Set(this.found.ids) : null,
+            labels: this.labels,
+        });
+        this.card.removeAttribute('aria-busy');
+        this.card.classList.remove(FAILED_CLASS);
+        for (const filter of this.filters) {
+            filter.setAttribute(
+                'aria-pressed',
+                String(this.labels.has(filter.dataset.minoMenuFilter ?? '')),
+            );
+        }
+        this.showClearWord();
+        this.showResults(count);
+        this.remember();
+        this.onChange();
+    }
+
+    private showResults(count: number): void {
+        const results = this.card.querySelector<HTMLElement>(
+            FilterSelector.Results,
+        );
+        const status = results?.querySelector(FilterSelector.Count);
+        if (!results || !status) {
+            return;
+        }
+
+        const { minoMenuResultsMany: many = '', minoMenuResultsOne: one = '' } =
+            results.dataset;
+        status.textContent = this.isActive
+            ? count === 1
+                ? one
+                : many.replace('%s', String(count))
+            : '';
+        results
+            .querySelector(FilterSelector.Clear)
+            ?.toggleAttribute('hidden', !this.isActive || count === 0);
+        results
+            .querySelector(FilterSelector.Empty)
+            ?.toggleAttribute('hidden', count > 0);
+    }
+
+    private showFailure(): void {
+        const results = this.card.querySelector<HTMLElement>(
+            FilterSelector.Results,
+        );
+        const status = results?.querySelector(FilterSelector.Count);
+        this.card.classList.add(FAILED_CLASS);
+        if (status) {
+            status.textContent = results?.dataset.minoMenuResultsFailed ?? '';
+        }
+    }
+
+    private showClearWord(): void {
+        this.form
+            .querySelector(FilterSelector.ClearWord)
+            ?.toggleAttribute('hidden', !this.input?.value);
+    }
+
+    private remember(): void {
+        const url = new URL(window.location.href);
+        const values: Readonly<Record<FilterParameter, string>> = {
+            [FilterParameter.Labels]: [...this.labels].join(','),
+            [FilterParameter.Word]: this.word,
+        };
+        for (const [parameter, value] of Object.entries(values)) {
+            if (value === '') {
+                url.searchParams.delete(parameter);
+            } else {
+                url.searchParams.set(parameter, value);
+            }
+        }
+        if (url.href !== window.location.href) {
+            window.history.replaceState(window.history.state, '', url);
+        }
+    }
+}

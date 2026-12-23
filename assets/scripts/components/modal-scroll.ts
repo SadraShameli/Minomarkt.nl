@@ -8,6 +8,7 @@ function initModalScroll(): void {
             return;
         }
 
+        document.body.classList.add('modal-open');
         const lock = locks.get(target) ?? new ScrollLock(target);
         locks.set(target, lock);
         lock.lock();

@@ -4,10 +4,13 @@ import { bag } from './bag';
 import { birthday } from './birthday';
 import { burger } from './burger';
 import { butcher } from './butcher';
+import { calendar } from './calendar';
 import { card } from './card';
 import { chat } from './chat';
+import { cloche } from './cloche';
 import { clock } from './clock';
 import { coin } from './coin';
+import { coins } from './coins';
 import { cookie } from './cookie';
 import { cutPizza } from './cut-pizza';
 import { envelope } from './envelope';
@@ -25,7 +28,9 @@ import { pizza } from './pizza';
 import { plate } from './plate';
 import { pointsPizza } from './points-pizza';
 import { route } from './route';
+import { roundDish, servedDish } from './served-dish';
 import { stackedBurger } from './stacked-burger';
+import { wheat } from './wheat';
 import { wrap } from './wrap';
 
 export enum DrawingName {
@@ -33,10 +38,13 @@ export enum DrawingName {
     Birthday = 'birthday',
     Burger = 'burger',
     Butcher = 'butcher',
+    Calendar = 'calendar',
     Card = 'card',
     Chat = 'chat',
+    Cloche = 'cloche',
     Clock = 'clock',
     Coin = 'coin',
+    Coins = 'coins',
     Cookie = 'cookie',
     CutPizza = 'cut-pizza',
     Dinner = 'dinner',
@@ -55,8 +63,11 @@ export enum DrawingName {
     Plate = 'plate',
     Platter = 'platter',
     PointsPizza = 'points-pizza',
+    RoundDish = 'round-dish',
     Route = 'route',
+    ServedDish = 'served-dish',
     StackedBurger = 'stacked-burger',
+    Wheat = 'wheat',
     Wrap = 'wrap',
 }
 
@@ -65,10 +76,13 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.Birthday]: birthday,
     [DrawingName.Burger]: burger,
     [DrawingName.Butcher]: butcher,
+    [DrawingName.Calendar]: calendar,
     [DrawingName.Card]: card,
     [DrawingName.Chat]: chat,
+    [DrawingName.Cloche]: cloche,
     [DrawingName.Clock]: clock,
     [DrawingName.Coin]: coin,
+    [DrawingName.Coins]: coins,
     [DrawingName.Cookie]: cookie,
     [DrawingName.CutPizza]: cutPizza,
     [DrawingName.Dinner]: plate,
@@ -87,7 +101,10 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.Plate]: plate,
     [DrawingName.Platter]: pizza,
     [DrawingName.PointsPizza]: pointsPizza,
+    [DrawingName.RoundDish]: roundDish,
     [DrawingName.Route]: route,
+    [DrawingName.ServedDish]: servedDish,
     [DrawingName.StackedBurger]: stackedBurger,
+    [DrawingName.Wheat]: wheat,
     [DrawingName.Wrap]: wrap,
 };
