@@ -31,17 +31,6 @@ final class BlockBundle extends BaseBlock
                 'elements' => ['featured_image'],
                 'return_format' => 'id',
             ])
-            ->addSelect('display', [
-                'label' => 'Weergave',
-                'choices' => [
-                    'grid' => 'Grid',
-                    'single' => 'Enkel (uitgelicht)',
-                    'slider' => 'Slider',
-                ],
-                'default_value' => 'grid',
-                'allow_null' => 0,
-                'return_format' => 'value',
-            ])
         ;
     }
 

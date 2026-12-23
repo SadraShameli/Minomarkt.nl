@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Core\Config\OptionsRepository;
 use App\Core\Feedback\SessionNotices;
 use App\Core\WooContext;
 use App\Helpers\BundleCard;
@@ -75,7 +74,6 @@ final class CartPageContext
             'intro' => $block?->text('intro') ?? '',
             'cart' => CartContext::build(),
             'preorder' => self::preorder(),
-            'badges' => $block === null || $block->isOn('show_trust_badges') ? self::badges() : [],
             'shopUrl' => BlockCart::resolveContinueShoppingUrl(),
             'checkoutUrl' => wc_get_checkout_url(),
         ];
@@ -98,17 +96,6 @@ final class CartPageContext
         $preorder = PreorderCart::current()->preorder();
 
         return $preorder !== null ? PreorderView::of($preorder)->toArray() : null;
-    }
-
-    /**
-     * @return array<array-key, mixed>
-     */
-    private static function badges(): array
-    {
-        $trust = OptionsRepository::instance()->raw()['trust'] ?? null;
-        $badges = is_array($trust) ? $trust['badges'] ?? null : null;
-
-        return is_array($badges) ? $badges : [];
     }
 
     /**

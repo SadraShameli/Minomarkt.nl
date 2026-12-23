@@ -34,6 +34,6 @@
             </ul>
             {{ include('components/arrow-link.twig', {class: 'mino-cart__continue', url: shopUrl, label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}
         </div>
-        {{ include('cart/overview.twig', {cart: cart, badges: badges, checkoutUrl: checkoutUrl}, with_context: false) }}
+        {{ include('cart/overview.twig', {cart: cart, checkoutUrl: checkoutUrl}, with_context: false) }}
     </div>
 {% endif %}

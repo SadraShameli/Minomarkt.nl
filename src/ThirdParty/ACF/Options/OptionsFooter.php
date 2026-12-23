@@ -30,7 +30,6 @@ final class OptionsFooter extends BaseOptions
                 'label' => 'Footer',
             ])
             ->addFields(ReusableFields::tabContent())
-            ->addFields(ReusableFields::image('footer_logo', 'Footer Logo'))
             ->addRelationship('footer_logos', [
                 'label' => 'Logos',
                 'post_type' => [PostTypeLogo::$postTypeName],

@@ -68,11 +68,6 @@ final class BlockCart extends BaseBlock
     protected function addFieldsSettings(): void
     {
         $this->fields
-            ->addTrueFalse('show_trust_badges', [
-                'label' => 'Toon trust badges',
-                'default_value' => 1,
-                'ui' => 1,
-            ])
             ->addTrueFalse('show_cross_sells', [
                 'label' => 'Toon cross-sells',
                 'default_value' => 1,

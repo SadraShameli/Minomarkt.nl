@@ -197,8 +197,6 @@ abstract class BaseBlock
             ->addGroup('layout', [
                 'label' => 'Layout',
             ])
-            ->addFields(ReusableFields::spacing())
-            ->addFields(ReusableFields::width())
             ->addFields(ReusableFields::anchor())
             ->endGroup()
         ;

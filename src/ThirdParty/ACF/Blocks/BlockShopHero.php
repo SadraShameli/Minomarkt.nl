@@ -9,8 +9,6 @@ use App\ThirdParty\ACF\Reusable\ReusableFields;
 
 final class BlockShopHero extends BaseBlock
 {
-    private const string FIELD_COMPACT = 'compact';
-
     public const string FIELD_IMAGE = 'image';
 
     public static string $blockName = 'shop-hero';
@@ -39,13 +37,5 @@ final class BlockShopHero extends BaseBlock
 
     protected function addFieldsSettings(): void
     {
-        $this->fields
-            ->addTrueFalse(self::FIELD_COMPACT, [
-                'label' => __('Compacte weergave', 'minomarkt'),
-                'ui' => true,
-                'default_value' => false,
-            ])
-            ->addFields(ReusableFields::search())
-        ;
     }
 }

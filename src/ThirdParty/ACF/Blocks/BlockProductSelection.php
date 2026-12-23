@@ -11,8 +11,6 @@ use App\ThirdParty\ACF\Reusable\ReusableFields;
 
 final class BlockProductSelection extends BaseBlock
 {
-    private const string FIELD_COMPACT = 'compact';
-
     public static string $blockName = 'product-selection';
 
     public static bool $searchIndexable = false;
@@ -47,12 +45,6 @@ final class BlockProductSelection extends BaseBlock
     protected function addFieldsSettings(): void
     {
         $this->fields
-            ->addTrueFalse(self::FIELD_COMPACT, [
-                'label' => __('Compacte weergave', 'minomarkt'),
-                'instructions' => __('Toon meer producten naast elkaar met kleinere afbeeldingen.', 'minomarkt'),
-                'ui' => true,
-                'default_value' => false,
-            ])
             ->addSelect(DishOpening::FIELD, [
                 'label' => __('Opening van de homepage', 'minomarkt'),
                 'instructions' => __('Zo bewegen de gerechten bovenaan de homepage. Op andere pagina\'s heeft deze keuze geen effect.', 'minomarkt'),

@@ -34,21 +34,6 @@ final class PostTypeFAQ extends BasePostType
 
     protected function addFieldsRelations(): void
     {
-        $this->fields
-            ->addRelationship('related_products', [
-                'label' => 'Related Products',
-                'instructions' => 'Products this FAQ applies to',
-                'post_type' => 'product',
-                'filters' => ['search'],
-                'elements' => ['featured_image'],
-            ])
-            ->addRelationship('related_faqs', [
-                'label' => 'Related FAQs',
-                'instructions' => 'Other related FAQs',
-                'post_type' => PostTypeFAQ::$postTypeName,
-                'filters' => ['search'],
-            ])
-        ;
     }
 
     protected function addFieldsSettings(): void

@@ -39,7 +39,6 @@ final class OptionsGeneral extends BaseOptions
                 'label' => '404 Error Description',
                 'required' => true,
             ])
-            ->addFields(ReusableFields::image('error_image', '404 Error Image'))
 
             ->addTab('contact', [
                 'label' => 'Company Info',
@@ -241,9 +240,6 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addText('google_maps_api_key', [
                 'label' => 'Google Maps API Key',
-            ])
-            ->addText('google_maps_id', [
-                'label' => 'Google Maps ID',
             ])
             ->addText('google_maps_place_id', [
                 'label' => 'Google Maps Place ID',

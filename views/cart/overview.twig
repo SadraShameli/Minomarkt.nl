@@ -30,7 +30,7 @@
         </div>
     </dl>
     <a {{ cs('mino-action', 'mino-action--order', 'mino-action--wide', 'mino-order-overview__button') }} href="{{ checkoutUrl|esc_url }}" data-mino-cart-checkout>{{ __('Naar afrekenen', 'minomarkt') }}</a>
-    {{ include('components/order-facts.twig', {facts: cart.facts, badges: badges}, with_context: false) }}
+    {{ include('components/order-facts.twig', {facts: cart.facts}, with_context: false) }}
     {{ include('components/loyalty-summary.twig', {loyalty: cart.loyalty}, with_context: false) }}
     {{ include('components/coupon-form.twig', {coupons: cart.coupons}, with_context: false) }}
 </aside>

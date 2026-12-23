@@ -143,30 +143,6 @@ final class BlockMenuBook extends BaseBlock
 
     protected function addFields(): void
     {
-        $this->fields
-            ->addTab('header', [
-                'label' => 'Header',
-            ])
-            ->addField('header_image', 'focuspoint', [
-                'label' => 'Header Image',
-                'preview_size' => 'medium',
-            ])
-            ->addTrueFalse('show_header', [
-                'label' => 'Show Header',
-                'ui' => true,
-                'default_value' => true,
-            ])
-            ->addTrueFalse('show_header_left_bg', [
-                'label' => 'Show Header Left Background',
-                'ui' => true,
-                'default_value' => true,
-            ])
-            ->addTrueFalse('show_header_right_bg', [
-                'label' => 'Show Header Right Background',
-                'ui' => true,
-                'default_value' => true,
-            ])
-        ;
     }
 
     protected function addFieldsSettings(): void

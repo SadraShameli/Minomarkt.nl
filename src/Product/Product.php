@@ -6,6 +6,8 @@ namespace App\Product;
 
 final class Product
 {
+    private const int LOW_STOCK_THRESHOLD = 5;
+
     public const FIELD_OPTION_GROUP_BINDINGS = 'option_group_bindings';
 
     public const FIELD_PREORDER_PICKUP_DATE = 'preorder_pickup_date';
@@ -116,7 +118,7 @@ final class Product
 
         $managing = $this->product->managing_stock();
         $quantity = $managing ? (int) $this->product->get_stock_quantity() : -1;
-        $threshold = ProductSettings::lowStockThreshold();
+        $threshold = self::LOW_STOCK_THRESHOLD;
 
         if ($managing && $quantity > 0 && $quantity <= $threshold) {
             return new StockInfo(StockStatus::LowStock, sprintf(__('Bijna op (%d over)', 'minomarkt'), $quantity), $quantity);

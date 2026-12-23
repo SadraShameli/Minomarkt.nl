@@ -24,12 +24,6 @@ final class BlockGoogleMap extends BaseBlock
                 'label' => 'Title',
             ])
             ->addFields(ReusableFields::wysiwyg('description'))
-            ->addRange('zoom', [
-                'label' => 'Zoom Level',
-                'min' => 1,
-                'max' => 20,
-                'default_value' => 17,
-            ])
         ;
     }
 
@@ -72,11 +66,6 @@ final class BlockGoogleMap extends BaseBlock
             ])
             ->addTrueFalse('show_email', [
                 'label' => 'Show Email Section',
-                'ui' => true,
-                'default_value' => true,
-            ])
-            ->addTrueFalse('show_directions', [
-                'label' => 'Show Get Directions Button',
                 'ui' => true,
                 'default_value' => true,
             ])

@@ -20,9 +20,6 @@ final class BlockAccordion extends BaseBlock
     protected function addFieldsContent(): void
     {
         $this->fields
-            ->addText('subtitle', [
-                'label' => 'Subtitle',
-            ])
             ->addText('title', [
                 'label' => 'Title',
             ])
