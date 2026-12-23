@@ -97,7 +97,7 @@ export function initPasswordLogin(root: ParentNode): void {
         }
 
         event.preventDefault();
-        const isShown = section.hidden;
+        const isShown = section.hidden !== false;
         change(isShown);
         const next = isShown && username.value !== '' ? password : username;
         next.focus({ preventScroll: true });
