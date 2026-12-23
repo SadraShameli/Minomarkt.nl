@@ -21,13 +21,13 @@ final class BundleSingleContext
      */
     public static function build(Bundle $bundle): array
     {
-        $detail = BundleContext::build($bundle);
+        $detail = BundleView::of($bundle);
 
         return [
             'bundle' => $detail,
             'photo' => self::photo($bundle),
             'contents' => BundleContents::drawings($bundle),
-            'configuration' => $detail['requiresConfiguration'] && $detail['isAvailable'] ? (new BundleWindow($bundle))->context() : null,
+            'configuration' => $detail->requiresConfiguration && $detail->isAvailable ? (new BundleWindow($bundle))->context() : null,
             'facts' => self::facts(),
             'steps' => PickupSteps::all(),
             'more' => self::more($bundle),

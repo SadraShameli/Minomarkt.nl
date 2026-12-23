@@ -12,11 +12,8 @@ final readonly class BundleCard
 
     private const array ROW_TONES = [BundleCardTone::Sand, BundleCardTone::Dark];
 
-    /**
-     * @param array<string, mixed> $bundle
-     */
     private function __construct(
-        public array $bundle,
+        public BundleView $bundle,
         public BundleCardTone $tone,
         public bool $isWide = false,
         public bool $isFlipped = false,
@@ -36,7 +33,7 @@ final readonly class BundleCard
         foreach ($bundles as $index => $bundle) {
             $place = $index % $group;
             $cards[] = new self(
-                BundleContext::build($bundle),
+                BundleView::of($bundle),
                 self::LIST_TONES[$place],
                 isWide: $place === 0 || ($place === 1 && $index === $last),
                 isFlipped: $index % ($group * 2) === $group,
@@ -48,7 +45,7 @@ final readonly class BundleCard
 
     public static function alone(Bundle $bundle): self
     {
-        return new self(BundleContext::build($bundle), BundleCardTone::Sand, isWide: true, squareImageId: $bundle->squareImageId());
+        return new self(BundleView::of($bundle), BundleCardTone::Sand, isWide: true, squareImageId: $bundle->squareImageId());
     }
 
     /**
@@ -60,7 +57,7 @@ final readonly class BundleCard
     {
         $cards = [];
         foreach ($bundles as $index => $bundle) {
-            $cards[] = new self(BundleContext::build($bundle), $tones[$index % count($tones)]);
+            $cards[] = new self(BundleView::of($bundle), $tones[$index % count($tones)]);
         }
 
         return $cards;

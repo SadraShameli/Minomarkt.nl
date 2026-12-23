@@ -9,6 +9,7 @@ use App\Pages\PageLink;
 use App\Product\Product;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\BundleCart;
+use App\ThirdParty\Bundle\BundleReference;
 use App\ThirdParty\Bundle\CartPackage;
 use App\ThirdParty\Pickup\PreorderCart;
 use App\ThirdParty\Pickup\SlotEngine;
@@ -17,7 +18,7 @@ use App\ThirdParty\Woo\ProductOptions\OptionAttributes;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
- * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<array<string, mixed>>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}
+ * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<CartItemView>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}
  */
 final class CartContext
 {
@@ -132,7 +133,7 @@ final class CartContext
         $rows = [];
 
         foreach ($cart->get_cart() as $key => $item) {
-            $token = CartResponse::bundleData($item)['token'] ?? '';
+            $token = BundleReference::inItem($item)->token ?? '';
             if ($token === '') {
                 $rows[] = self::dishRow(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE));
             } elseif (isset($packages[$token])) {
@@ -155,10 +156,10 @@ final class CartContext
             'keys' => [$dish->key],
             'title' => '',
             'quantity' => (int) $dish->qty,
-            'unitPriceHtml' => $dish->priceHtml,
+            'unitPriceHtml' => $dish->unitPriceHtml,
             'savingsHtml' => '',
             'totalHtml' => $dish->lineSubtotalHtml,
-            'items' => [$dish->toContextArray()],
+            'items' => [$dish],
             'analytics' => null,
         ];
     }
@@ -187,10 +188,7 @@ final class CartContext
             'unitPriceHtml' => (string) wc_price($unitPrice),
             'savingsHtml' => $savings > 0 ? (string) wc_price($savings * $quantity) : '',
             'totalHtml' => (string) wc_price($total),
-            'items' => array_map(static fn (CartItemView $dish, float $share): array => [
-                ...$dish->toContextArray(),
-                'savingsHtml' => $share > 0 ? (string) wc_price($share * $quantity) : '',
-            ], $dishes, $shares),
+            'items' => array_map(static fn (CartItemView $dish, float $share): CartItemView => $dish->withSavings($share * $quantity), $dishes, $shares),
             'analytics' => (new Ga4Item(Ga4Item::bundleId($package->bundleId), $package->title, $unitPrice, $quantity))->toArray(),
         ];
     }

@@ -165,14 +165,14 @@ final class BundleCart extends AbstractAjaxHandler
      */
     public function markOrderLine(\WC_Order_Item_Product $item, string $cartItemKey, array $values): void
     {
-        $bundle = CartResponse::bundleData($values);
+        $bundle = BundleReference::inItem($values);
         $cart = WooContext::cart();
-        if ($bundle === null || $bundle['token'] === '' || $cart === null) {
+        if ($bundle === null || $bundle->token === '' || $cart === null) {
             return;
         }
 
-        $savings = self::computeGroups($cart)[$bundle['token']]['discount'] ?? 0.0;
-        (new PackageMark($bundle['id'], $bundle['token'], $bundle['title'], round($savings, wc_get_price_decimals())))->stamp($item);
+        $savings = self::computeGroups($cart)[$bundle->token]['discount'] ?? 0.0;
+        (new PackageMark($bundle->id, $bundle->token, $bundle->title, round($savings, wc_get_price_decimals())))->stamp($item);
     }
 
     /**
@@ -247,8 +247,8 @@ final class BundleCart extends AbstractAjaxHandler
         $present = [];
 
         foreach ($cart->get_cart() as $values) {
-            $bundle = CartResponse::bundleData($values);
-            if ($bundle === null || $bundle['token'] === '') {
+            $bundle = BundleReference::inItem($values);
+            if ($bundle === null || $bundle->token === '') {
                 continue;
             }
 
@@ -257,11 +257,11 @@ final class BundleCart extends AbstractAjaxHandler
                 continue;
             }
 
-            $token = $bundle['token'];
+            $token = $bundle->token;
             $quantity = (int) $values['quantity'];
             $productId = (int) ($values['product_id'] ?? 0);
 
-            $ids[$token] ??= $bundle['id'];
+            $ids[$token] ??= $bundle->id;
             $present[$token][$productId] = ($present[$token][$productId] ?? 0) + $quantity;
         }
 
