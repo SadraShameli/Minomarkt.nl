@@ -1,4 +1,4 @@
-import { DESKTOP_QUERY } from '~/scripts/utils';
+import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
 
 import type { DishElements } from './dish-carousel';
 import type { LayerStack } from './layers';
@@ -108,7 +108,9 @@ export class DishWheel extends DishCarousel {
             this.follower.jump(chosen);
         } else {
             window.scrollTo({
-                behavior: 'smooth',
+                behavior: window.matchMedia(MOTION_QUERY).matches
+                    ? 'smooth'
+                    : 'instant',
                 top: this.start() + chosen * this.step,
             });
         }

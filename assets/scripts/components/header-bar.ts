@@ -75,6 +75,11 @@ export class HeaderBar {
         window
             .matchMedia(WIDE_QUERY)
             .addEventListener('change', () => this.close(false));
+        window.addEventListener('pageshow', ({ persisted }) => {
+            if (persisted) {
+                this.close(false);
+            }
+        });
         followLinksWithPictures(panel);
     }
 

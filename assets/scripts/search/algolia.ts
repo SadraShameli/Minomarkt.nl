@@ -30,6 +30,7 @@ export function clientFor(config: AlgoliaConfig): Promise<LiteClient> {
         liteClient(config.appId, config.apiKey),
     );
     clients.set(key, created);
+    created.catch(() => clients.delete(key));
 
     return created;
 }

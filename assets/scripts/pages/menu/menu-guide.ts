@@ -36,6 +36,8 @@ export class MenuGuide {
 
     private target: HTMLElement | null = null;
 
+    private origin: Element | null = null;
+
     private landing = 0;
 
     private frame = 0;
@@ -104,6 +106,7 @@ export class MenuGuide {
         }
 
         this.target = category;
+        this.origin = document.activeElement;
         this.activate(category);
         category.scrollIntoView({
             behavior: this.motion.matches ? 'smooth' : 'instant',
@@ -127,11 +130,19 @@ export class MenuGuide {
 
     private arrive(): void {
         window.clearTimeout(this.landing);
-        this.target
-            ?.querySelector<HTMLElement>(GuideSelector.Title)
-            ?.focus({ preventScroll: true });
+        if (!this.hasMovedOn()) {
+            this.target
+                ?.querySelector<HTMLElement>(GuideSelector.Title)
+                ?.focus({ preventScroll: true });
+        }
         this.target = null;
         this.follow();
+    }
+
+    private hasMovedOn(): boolean {
+        const { activeElement } = document;
+
+        return activeElement !== this.origin && activeElement !== document.body;
     }
 
     private schedule(): void {

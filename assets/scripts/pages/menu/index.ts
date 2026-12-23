@@ -1,3 +1,5 @@
+import { nameInHash } from '~/scripts/utils';
+
 import { DishList } from './dish-list';
 import { DishSearch } from './dish-search';
 import { MenuFilter } from './menu-filter';
@@ -28,7 +30,7 @@ function categoryOf(link: HTMLAnchorElement): string {
     const { origin, pathname } = window.location;
 
     return link.origin === origin && link.pathname === pathname
-        ? decodeURIComponent(link.hash.slice(1))
+        ? nameInHash(link.hash)
         : '';
 }
 
@@ -55,7 +57,7 @@ function followCategoryLinks(guide: MenuGuide, filter: MenuFilter): void {
         }
     });
     window.addEventListener('hashchange', () => {
-        const id = decodeURIComponent(window.location.hash.slice(1));
+        const id = nameInHash(window.location.hash);
         if (guide.has(id)) {
             goTo(id);
         }
@@ -79,7 +81,7 @@ async function landOnLinkedCategory(
     }
     await filter.restore();
     await document.fonts.ready;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = nameInHash(window.location.hash);
     if (!hasMoved && (guide?.has(id) || (id !== '' && id === card.id))) {
         guide?.land(id);
     }
