@@ -34,6 +34,7 @@ export class DishSearch {
         clientFor(this.config).catch((error: unknown) => {
             console.error('[Mino Menu] Search could not be prepared', error);
         });
+        void insightsFor(this.config);
     }
 
     public async find(word: string): Promise<FoundDishes> {

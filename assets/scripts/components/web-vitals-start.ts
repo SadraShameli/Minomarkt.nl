@@ -1,14 +1,12 @@
 import { ConsentKind, isRefused, onChoiceSaved } from '~/scripts/utils';
 
+import { whenQuiet } from './when-quiet';
+
 function measure(): void {
     if (!isRefused(ConsentKind.Statistics)) {
         void import('./web-vitals');
     }
 }
 
-if (document.readyState === 'complete') {
-    measure();
-} else {
-    window.addEventListener('load', measure, { once: true });
-}
+whenQuiet(measure);
 onChoiceSaved(measure);

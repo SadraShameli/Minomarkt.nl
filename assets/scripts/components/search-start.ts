@@ -1,3 +1,7 @@
+import { insightsCode } from '~/scripts/search/insights-code';
+
+import { whenQuiet } from './when-quiet';
+
 const SEARCH_SELECTOR =
     '[data-mino-search-suggestions], [data-mino-search-prefetch]';
 const APPROACHES = ['pointerover', 'focusin', 'touchstart'] as const;
@@ -6,9 +10,15 @@ type Suggestions = typeof import('./search-suggestions');
 
 let suggestions: Promise<Suggestions> | null = null;
 
-async function load(): Promise<Suggestions> {
+function fetchCode(): Promise<Suggestions> {
+    insightsCode()?.catch(() => null);
+
+    return import('./search-suggestions');
+}
+
+async function start(): Promise<Suggestions> {
     const [loaded] = await Promise.all([
-        import('./search-suggestions').then((loading) => {
+        fetchCode().then((loading) => {
             loading.initSearchSuggestions();
 
             return loading;
@@ -25,7 +35,7 @@ async function prepare({ target }: Event): Promise<void> {
     }
 
     try {
-        suggestions ??= load();
+        suggestions ??= start();
         (await suggestions).prefetchSuggestions(target);
     } catch (error) {
         suggestions = null;
@@ -36,5 +46,10 @@ async function prepare({ target }: Event): Promise<void> {
 for (const approach of APPROACHES) {
     document.addEventListener(approach, (event) => void prepare(event), {
         passive: true,
+    });
+}
+if (document.querySelector(SEARCH_SELECTOR)) {
+    whenQuiet(() => {
+        fetchCode().catch(() => null);
     });
 }

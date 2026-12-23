@@ -1,8 +1,8 @@
 import type { LiteClient } from 'algoliasearch/lite';
 
-import { ConsentKind, isAllowed } from '~/scripts/utils';
-
 import type { AlgoliaInsights } from './algolia-insights';
+
+import { insightsCode } from './insights-code';
 
 export interface AlgoliaConfig {
     appId: string;
@@ -38,10 +38,11 @@ export function clientFor(config: AlgoliaConfig): Promise<LiteClient> {
 }
 
 async function loadInsights(
+    code: NonNullable<ReturnType<typeof insightsCode>>,
     config: AlgoliaConfig,
 ): Promise<AlgoliaInsights | null> {
     try {
-        const { AlgoliaInsights } = await import('./algolia-insights');
+        const { AlgoliaInsights } = await code;
 
         return new AlgoliaInsights(config.appId, config.apiKey);
     } catch (error) {
@@ -59,14 +60,12 @@ export function insightsFor(
     if (existing) {
         return existing;
     }
-    if (
-        !window.MinoData.analytics.isMeasuring ||
-        !isAllowed(ConsentKind.Statistics)
-    ) {
+    const code = insightsCode();
+    if (code === null) {
         return Promise.resolve(null);
     }
 
-    const created = loadInsights(config);
+    const created = loadInsights(code, config);
     insights.set(key, created);
 
     return created;
