@@ -28,6 +28,10 @@
             @include screen-narrow {
                 column-gap: 32px;
             }
+
+            @include screen-tablet {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         .mino-opening__introduction {
