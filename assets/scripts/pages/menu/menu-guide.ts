@@ -1,6 +1,6 @@
 import type { ActiveMarkerClasses } from '~/scripts/components/active-marker';
 
-import { MOTION_QUERY } from '~/scripts/utils';
+import { AddressChange, changeAddress, MOTION_QUERY } from '~/scripts/utils';
 
 import type { DishList } from './dish-list';
 
@@ -113,7 +113,7 @@ export class MenuGuide {
         this.landing = window.setTimeout(() => this.arrive(), LONGEST_LANDING);
         const url = new URL(window.location.href);
         url.hash = id;
-        window.history.replaceState(window.history.state, '', url);
+        changeAddress(AddressChange.Replace, url.href, window.history.state);
     }
 
     public land(id: string): void {

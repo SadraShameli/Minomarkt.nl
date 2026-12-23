@@ -1,4 +1,6 @@
 import {
+    AddressChange,
+    changeAddress,
     emit,
     Ga4Event,
     MOTION_QUERY,
@@ -326,7 +328,11 @@ export class MenuFilter {
             }
         }
         if (url.href !== window.location.href) {
-            window.history.replaceState(window.history.state, '', url);
+            changeAddress(
+                AddressChange.Replace,
+                url.href,
+                window.history.state,
+            );
         }
     }
 }

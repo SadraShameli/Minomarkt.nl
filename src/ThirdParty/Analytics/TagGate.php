@@ -12,6 +12,8 @@ final class TagGate
 {
     private const string SCRIPT = __DIR__ . '/tag-gate.js';
 
+    private const array PAGE_PARAMETERS = ['s', '_paged'];
+
     public static function script(): string
     {
         $settings = wp_json_encode([
@@ -22,6 +24,7 @@ final class TagGate
             'statisticsCookies' => ConsentService::cookieNames(ConsentKind::Statistics),
             'measurementId' => Ga4Credentials::measurementId(),
             'secretParameters' => SecretAddress::parameters(),
+            'pageParameters' => self::PAGE_PARAMETERS,
         ], JSON_THROW_ON_ERROR | JSON_HEX_TAG);
 
         return sprintf("\nwindow.minoTagSettings=%s;\n%s", $settings, (string) file_get_contents(self::SCRIPT));

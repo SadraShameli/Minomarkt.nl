@@ -1,8 +1,11 @@
 import {
+    AddressChange,
+    changeAddress,
     emit,
     Ga4Event,
     LOADING_CLASS,
     MOTION_QUERY,
+    onReturn,
     pushEvent,
     withLoading,
 } from '~/scripts/utils';
@@ -63,7 +66,7 @@ class FormPlace {
         place.addEventListener('submit', (event) => this.onSubmit(event));
         place.addEventListener('click', (event) => this.onClick(event));
         if (place.querySelector(PlaceSelector.Open)) {
-            window.addEventListener('popstate', () => {
+            onReturn(() => {
                 void this.return();
             });
         }
@@ -129,7 +132,7 @@ class FormPlace {
     private async follow(link: HTMLAnchorElement): Promise<void> {
         try {
             await withLoading(link, () => this.open(link.href));
-            window.history.pushState(null, '', link.href);
+            changeAddress(AddressChange.Push, link.href);
         } catch {
             this.explainFailure();
         }
@@ -198,7 +201,7 @@ class FormPlace {
     ): void {
         this.earlier.clear();
         if (url !== '') {
-            window.history.replaceState(null, '', url);
+            changeAddress(AddressChange.Replace, url);
             this.address = window.location.href;
         }
         if (html !== '') {

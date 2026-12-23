@@ -74,6 +74,11 @@ export interface MinoData {
 
 interface MinoTags {
     hasSecretAddress: boolean;
+    changeAddress: (
+        method: 'pushState' | 'replaceState',
+        state: unknown,
+        url: string,
+    ) => void;
 }
 
 declare global {

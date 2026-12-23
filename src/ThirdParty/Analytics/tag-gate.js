@@ -5,6 +5,7 @@
         `(%3F|%26)(?:${names})%3D(?:(?!%26|%23)[^&\\s])*`,
         'gi',
     );
+    let address = location.href;
     let consent = '';
     let isGuarded = false;
     let isPageCounted = false;
@@ -138,11 +139,38 @@
         isPageCounted = isPageCounted || !isRefused;
     }
 
+    function parts(url) {
+        const { origin, pathname, searchParams } = new URL(url);
+        const chosen = (isPage) =>
+            [...searchParams]
+                .filter(
+                    ([name]) =>
+                        settings.pageParameters.includes(name) === isPage,
+                )
+                .map((entry) => entry.join('='))
+                .sort()
+                .join('&');
+        return {
+            path: origin + pathname,
+            page: chosen(true),
+            filters: chosen(false),
+        };
+    }
+
+    function isSamePage(before, after) {
+        const from = parts(before);
+        const to = parts(after);
+        return (
+            from.path === to.path &&
+            (from.filters !== to.filters || from.page === to.page)
+        );
+    }
+
     sync();
 
-    const cleanAddress = withoutSecrets(location.href);
+    const cleanAddress = withoutSecrets(address);
     const cleanReferrer = withoutSecrets(document.referrer);
-    const hasSecretAddress = cleanAddress !== location.href;
+    const hasSecretAddress = cleanAddress !== address;
     if (hasSecretAddress) {
         window.gtag('set', 'page_location', cleanAddress);
         guardRequests();
@@ -151,5 +179,28 @@
         window.gtag('set', 'page_referrer', cleanReferrer);
 
     document.addEventListener('mino:consent:saved', sync);
-    window.minoTags = { hasSecretAddress };
+    window.addEventListener('popstate', (event) => {
+        const before = address;
+        address = location.href;
+        if (!isSamePage(before, address)) return;
+        event.stopImmediatePropagation();
+        document.dispatchEvent(
+            new CustomEvent('mino:address:returned', { detail: {} }),
+        );
+    });
+    window.minoTags = {
+        hasSecretAddress,
+        changeAddress(method, state, url) {
+            const next = new URL(url, location.href).href;
+            const isQuiet =
+                isSamePage(address, next) || withoutSecrets(next) !== next;
+            (isQuiet ? History.prototype : history)[method].call(
+                history,
+                state,
+                '',
+                next,
+            );
+            address = location.href;
+        },
+    };
 })(window.minoTagSettings);

@@ -1,6 +1,9 @@
 import {
+    AddressChange,
+    changeAddress,
     emit,
     MOTION_QUERY,
+    onReturn,
     Skeleton,
     type SkeletonPlace,
 } from '~/scripts/utils';
@@ -77,7 +80,7 @@ export abstract class LoadedList<Next> {
                 this.follow(event.target, event);
             }
         });
-        window.addEventListener('popstate', () => {
+        onReturn(() => {
             if (currentAddress() !== this.address) {
                 this.returned();
             }
@@ -235,9 +238,9 @@ export abstract class LoadedList<Next> {
 
     private remember(url: string, entry: HistoryEntry): void {
         if (entry === HistoryEntry.Push) {
-            window.history.pushState(null, '', url);
+            changeAddress(AddressChange.Push, url);
         } else if (entry === HistoryEntry.Replace) {
-            window.history.replaceState(null, '', url);
+            changeAddress(AddressChange.Replace, url);
         }
         this.address = currentAddress();
     }
