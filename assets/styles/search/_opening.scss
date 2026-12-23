@@ -50,6 +50,11 @@ $search-phone-smallest: 349px;
         margin-top: 24px;
         padding-bottom: 45px;
 
+        @include screen-smallest {
+            margin-top: 14px;
+            padding-bottom: 32px;
+        }
+
         @include screen-desktop {
             margin-top: 36px;
             padding-bottom: 0;
@@ -79,6 +84,10 @@ $search-phone-smallest: 349px;
         flex-wrap: wrap;
         gap: 8px;
         margin-top: 18px;
+
+        @include screen-smallest {
+            margin-top: 12px;
+        }
 
         @include screen-desktop {
             gap: 10px;
