@@ -35,8 +35,7 @@ final class EmptyBlogArchiveRedirect implements Bootable
     {
         return $query->is_category()
             || $query->is_tag()
-            || $query->is_tax(BlogTaxonomy::Format->value)
             || $query->is_date()
-            || $query->is_home();
+            || (string) $query->get(BlogTaxonomy::Format->value) !== '';
     }
 }
