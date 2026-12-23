@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use App\Core\Config\ShopSwitch;
-
 final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
@@ -18,6 +16,19 @@ final class Enqueues implements Bootable
         StorefrontPage::Bundle, StorefrontPage::Bundles, StorefrontPage::Welcome, StorefrontPage::Product,
         StorefrontPage::Search, StorefrontPage::Notice, StorefrontPage::Display, StorefrontPage::Page,
     ];
+    /** @var list<string> */
+    private const array WOO_STYLES = [
+        'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-inline', 'select2',
+    ];
+    /** @var list<string> */
+    private const array REPLACED_WOO_SCRIPTS = [
+        'wc-add-to-cart', 'wc-cart', 'wc-single-product', 'wc-lost-password', 'wc-password-strength-meter', 'selectWoo',
+    ];
+    /** @var list<string> */
+    private const array CHECKOUT_FORM_SCRIPTS = ['woocommerce', 'wc-checkout'];
+    /** @var list<string> */
+    private const array CORE_BLOCK_STYLES = ['wp-block-library', 'global-styles'];
+    private const string CORE_BLOCK = '/<!-- wp:(?!acf\/)/';
     private const string APP_STYLES = 'assets/styles/app.scss';
     private const string DISPLAY_FONT_LATIN = '/gabarito-latin-';
     private const string DISPLAY_FONT_EXTENDED = '/gabarito-latin-ext-';
@@ -39,6 +50,7 @@ final class Enqueues implements Bootable
         add_filter('script_loader_tag', [$this, 'moduleScriptTag'], 10, 2);
         add_action('wp_head', [$this, 'preloadFonts'], 2);
         add_action('wp_enqueue_scripts', [$this, 'limitWooAssets'], 100);
+        add_action('wp_enqueue_scripts', [$this, 'limitBlockStyles'], 100);
     }
 
     /**
@@ -86,37 +98,34 @@ final class Enqueues implements Bootable
 
     public function limitWooAssets(): void
     {
-        if (!WooContext::isAvailable() || is_admin() || is_customize_preview()
-            || StorefrontPage::Account->isPresent() || has_block('woocommerce/product-collection')) {
-            return;
-        }
-        if (StorefrontPage::Cart->isPresent() || StorefrontPage::Checkout->isPresent()) {
-            if (!is_wc_endpoint_url() && !ShopSwitch::isOn('woocommerce_enable_signup_and_login_from_checkout')) {
-                wp_dequeue_script('wc-password-strength-meter');
-            }
-            if (StorefrontPage::Checkout->isPresent()) {
-                $this->dequeueWooStyles();
-            }
-
-            return;
-        }
-        $post = get_post();
-        if ($post !== null && (str_contains($post->post_content, '[woocommerce')
-            || str_contains($post->post_content, '[product') || str_contains($post->post_content, '[add_to_cart')
-            || str_contains($post->post_content, 'wp:woocommerce/'))) {
+        if (!WooContext::isAvailable() || is_admin() || is_customize_preview() || $this->hasWooContent()) {
             return;
         }
 
-        wp_dequeue_script('wc-add-to-cart');
-        wp_dequeue_script('woocommerce');
-        $this->dequeueWooStyles();
+        remove_action('wp_head', 'wc_gallery_noscript');
+        array_map(wp_dequeue_style(...), self::WOO_STYLES);
+        array_map(wp_dequeue_script(...), self::REPLACED_WOO_SCRIPTS);
+        if (!is_checkout() || is_order_received_page()) {
+            array_map(wp_dequeue_script(...), self::CHECKOUT_FORM_SCRIPTS);
+        }
     }
 
-    private function dequeueWooStyles(): void
+    private function hasWooContent(): bool
     {
-        foreach (['woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen'] as $handle) {
-            wp_dequeue_style($handle);
+        $content = is_singular() ? (string) get_post()?->post_content : '';
+
+        return str_contains($content, '[woocommerce') || str_contains($content, '[product')
+            || str_contains($content, '[add_to_cart') || str_contains($content, 'wp:woocommerce/');
+    }
+
+    public function limitBlockStyles(): void
+    {
+        if (is_admin() || (is_singular() && preg_match(self::CORE_BLOCK, (string) get_post()?->post_content) === 1)) {
+            return;
         }
+
+        array_map(wp_dequeue_style(...), self::CORE_BLOCK_STYLES);
+        remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
     }
 
     public function moduleScriptTag(string $tag, string $handle): string

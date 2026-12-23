@@ -16,11 +16,19 @@ final class SocialLogin implements Bootable
         add_action(AccountHook::PasswordlessLogin->value, [$this, 'renderLogin']);
         add_action(AccountHook::BeforeEditAccount->value, [$this, 'renderAccount']);
         add_action('login_form', [$this, 'renderLogin']);
+        add_action('template_redirect', [$this, 'removePluginAssets']);
         remove_action('profile_personal_options', ['NextendSocialLogin', 'addLinkAndUnlinkButtons']);
         add_action('profile_personal_options', [$this, 'renderProfile']);
         add_filter('nsl_disabled_login_redirect_url', [$this, 'accountUrl']);
         add_filter('nsl_disabled_register_redirect_url', [$this, 'accountUrl']);
         add_filter('nsl_autolink_error_redirect_url', [$this, 'accountUrl']);
+    }
+
+    public function removePluginAssets(): void
+    {
+        if (class_exists(\NextendSocialLogin::class, false)) {
+            \NextendSocialLogin::removeFrontendAssets();
+        }
     }
 
     public function accountUrl(): string
