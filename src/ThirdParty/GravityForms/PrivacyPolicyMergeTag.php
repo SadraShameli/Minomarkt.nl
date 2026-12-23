@@ -20,7 +20,6 @@ final class PrivacyPolicyMergeTag implements Bootable
             return;
         }
 
-        add_filter('gform_pre_render', [$this, 'replaceInForm']);
         add_filter('gform_pre_validation', [$this, 'replaceInForm']);
         add_filter('gform_pre_submission_filter', [$this, 'replaceInForm']);
         add_filter('gform_admin_pre_render', [$this, 'replaceInForm']);

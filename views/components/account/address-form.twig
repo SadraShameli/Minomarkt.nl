@@ -27,7 +27,6 @@
 
         <div class="mino-field-grid__wide">
             {{ include('components/checkbox.twig', {
-                class: 'mino-checkbox--large',
                 name: 'is_default',
                 checked: editing.is_default|default(false),
                 label: __('Gebruik als standaardadres', 'minomarkt'),

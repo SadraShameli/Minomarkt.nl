@@ -70,7 +70,7 @@ final class NewsletterFormSubscriber implements Bootable
             $status = SignupStatus::Failed;
         }
 
-        return (new SignupConfirmation((int) $form['id'], $status))->render();
+        return $status->confirmation();
     }
 
     /**

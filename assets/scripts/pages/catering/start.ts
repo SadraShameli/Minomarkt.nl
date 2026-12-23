@@ -1,10 +1,11 @@
+import { bindCalendars } from '~/scripts/components/calendar';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 enum StartSelector {
     Form = '[data-mino-catering-start]',
     Request = '[data-mino-catering-request]',
     Field = '[data-mino-start-target]',
-    FirstInput = '.gform_fields input:not([type="hidden"])',
+    FirstInput = '.mino-field input',
 }
 
 const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
@@ -40,6 +41,7 @@ export function initStart(root: HTMLElement): void {
     const fields = Array.from(
         form.querySelectorAll<StartField>(StartSelector.Field),
     );
+    bindCalendars(form);
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         fields.forEach(copy);

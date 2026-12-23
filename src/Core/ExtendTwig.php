@@ -28,6 +28,7 @@ use App\ThirdParty\Algolia\AlgoliaBrowserConfig;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Facet\FacetSelectedChoices;
+use App\ThirdParty\GravityForms\SiteFormReader;
 use Timber\Timber;
 use Twig\Environment;
 use Twig\TwigFunction;
@@ -133,6 +134,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('mino_checkout_context', [$this, 'getCheckoutContext']));
         $twig->addFunction(new TwigFunction('mino_payment_context', [$this, 'getPaymentContext']));
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
+        $twig->addFunction(new TwigFunction('mino_site_form', SiteFormReader::find(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));

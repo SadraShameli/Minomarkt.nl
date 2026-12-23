@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Forms\FormControl;
+use App\Forms\FormField;
+use App\ThirdParty\GravityForms\SiteFormReader;
+
 final readonly class CateringStart
 {
+    /** @var list<FormControl> */
+    private const array CONTROLS = [FormControl::Date, FormControl::Number, FormControl::Select];
+
     /**
-     * @param list<CateringStartField> $fields
+     * @param list<FormField> $fields
      */
     private function __construct(
         public string $title,
@@ -28,19 +35,15 @@ final readonly class CateringStart
     }
 
     /**
-     * @return list<CateringStartField>
+     * @return list<FormField>
      */
     private static function fields(int $formId): array
     {
-        $form = \GFAPI::get_form($formId);
-        $fields = [];
-        foreach (is_array($form) && is_array($form['fields'] ?? null) ? $form['fields'] : [] as $source) {
-            $field = $source instanceof \GF_Field ? CateringStartField::of($formId, $source) : null;
-            if ($field !== null) {
-                $fields[$field->type->value] ??= $field;
-            }
-        }
+        $form = SiteFormReader::find($formId);
 
-        return array_values($fields);
+        return array_values(array_filter(array_map(
+            static fn (FormControl $control): ?FormField => $form?->field($control),
+            self::CONTROLS,
+        )));
     }
 }

@@ -21,7 +21,6 @@ use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Analytics\AnalyticsFlash;
 use App\ThirdParty\Analytics\BrowserTags;
-use App\ThirdParty\GravityForms\NewsletterScripts;
 use App\ThirdParty\Analytics\Ga4OrderReporter;
 use App\ThirdParty\Analytics\OrderAnalyticsCapture;
 use App\ThirdParty\Algolia\AlgoliaConversions;
@@ -52,8 +51,9 @@ use App\ThirdParty\Complianz\ConsentBanner;
 use App\ThirdParty\Complianz\CookiePolicyStatistics;
 use App\ThirdParty\Complianz\LegalDocumentStyles;
 use App\ThirdParty\Facet\Facet;
+use App\Forms\FormHandler;
+use App\ThirdParty\Woo\WooFields;
 use App\ThirdParty\GravityForms\CateringRequestTimingValidation;
-use App\ThirdParty\GravityForms\FormAutofill;
 use App\ThirdParty\GravityForms\GravityForms;
 use App\ThirdParty\GravityForms\GravityFormsLoader;
 use App\ThirdParty\GravityForms\NotificationBranding;
@@ -132,7 +132,7 @@ final class ServiceList
             Breadcrumbs::class,
             Core::class,
             EmojiScripts::class,
-            RequiredFieldMarks::class,
+            WooFields::class,
             ChangePasswordAddress::class,
             CacheInvalidator::class,
             CatalogCacheWarmer::class,
@@ -185,7 +185,6 @@ final class ServiceList
             Ga4OrderReporter::class,
             AnalyticsFlash::class,
             BrowserTags::class,
-            NewsletterScripts::class,
             PaymentFailureFallback::class,
             OrderPayGuard::class,
             CancellationRefund::class,
@@ -215,12 +214,12 @@ final class ServiceList
             PrintAdminPage::class,
             GravityForms::class,
             GravityFormsLoader::class,
-            FormAutofill::class,
             AdminAlerts::class,
             NotificationBranding::class,
             MailLayoutWrapper::class,
             StockAlertLink::class,
             CateringRequestTimingValidation::class,
+            FormHandler::class,
             PrivacyPolicyMergeTag::class,
             ConsentBanner::class,
             CookiePolicyStatistics::class,

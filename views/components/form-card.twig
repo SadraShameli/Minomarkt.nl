@@ -1,5 +1,3 @@
 <div {{ cs('mino-form-card', class|default('')) }} data-mino-form-name="{{ form.name|e('html_attr') }}"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
-    {% apply shortcodes %}
-        [gravityform id="{{ form.id }}" title="false" description="false" ajax="true"]
-    {% endapply %}
+    {{ include('components/site-form.twig', {form: mino_site_form(form.id)}, with_context: false) }}
 </div>

@@ -20,6 +20,8 @@ final class CateringRequestTimingValidation implements Bootable
 
     private const CLOSE_MINUTES = 21 * 60;
 
+    private const STEP_MINUTES = 15;
+
     public function boot(): void
     {
         if (!class_exists(\GFAPI::class)) {
@@ -28,6 +30,19 @@ final class CateringRequestTimingValidation implements Bootable
 
         add_filter('gform_field_validation_' . self::FORM_ID . '_' . self::DATE_FIELD_ID, [$this, 'validateDate'], 10, 2);
         add_filter('gform_field_validation_' . self::FORM_ID . '_' . self::TIME_FIELD_ID, [$this, 'validateTime'], 10, 2);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function times(): array
+    {
+        $times = array_map(
+            static fn (int $minutes): string => sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60),
+            range(self::OPEN_MINUTES, self::CLOSE_MINUTES, self::STEP_MINUTES),
+        );
+
+        return array_combine($times, $times);
     }
 
     /**

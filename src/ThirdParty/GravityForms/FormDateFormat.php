@@ -26,4 +26,17 @@ enum FormDateFormat: string
             self::YearDot => __('yyyy.mm.dd', 'gravityforms'),
         };
     }
+
+    public function pattern(): string
+    {
+        return match ($this) {
+            self::MonthDaySlash => 'm/d/y',
+            self::DaySlash => 'd/m/y',
+            self::DayDash => 'd-m-y',
+            self::DayDot => 'd.m.y',
+            self::YearSlash => 'y/m/d',
+            self::YearDash => 'y-m-d',
+            self::YearDot => 'y.m.d',
+        };
+    }
 }

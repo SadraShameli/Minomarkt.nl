@@ -11,34 +11,6 @@
         display: none;
     }
 
-    &__field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    &__label {
-        color: var(--color-dark-450);
-        font-size: 13px;
-        font-weight: 600;
-        margin: 0;
-    }
-
-    &__required {
-        color: var(--color-primary-700);
-        margin-left: 4px;
-    }
-
-    &__day {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-
-        &[hidden] {
-            display: none;
-        }
-    }
-
     &__empty {
         align-items: center;
         background-color: var(--color-primary-50);

@@ -67,7 +67,7 @@
                     </div>
 
                     <fieldset class="mino-product-reviews__field">
-                        <legend class="mino-product-reviews__label">{{ __('Jouw beoordeling', 'minomarkt') }}</legend>
+                        <legend class="mino-field__label">{{ __('Jouw beoordeling', 'minomarkt') }}</legend>
                         <input type="hidden" name="rating" value="">
                         <div class="mino-product-reviews__stars-input">
                             {% for value in 5..1 %}
@@ -80,32 +80,19 @@
                         </div>
                     </fieldset>
 
-                    <div class="mino-product-reviews__field">
-                        <label class="mino-product-reviews__label" for="mino-review-comment">{{ __('Wat vond je ervan?', 'minomarkt') }} <span aria-hidden="true">*</span></label>
-                        <textarea class="mino-product-reviews__textarea" id="mino-review-comment" name="comment" rows="5" maxlength="2000" required></textarea>
-                    </div>
+                    {{ include('components/field.twig', {id: 'mino-review-comment', name: 'comment', type: 'textarea', label: __('Wat vond je ervan?', 'minomarkt'), maxlength: 2000, required: true, hasOwnCheck: false}, with_context: false) }}
 
                     {% if not form.isLoggedIn %}
-                        <div class="mino-product-reviews__fields">
-                            <div class="mino-product-reviews__field">
-                                <label class="mino-product-reviews__label" for="mino-review-author">{{ __('Naam', 'minomarkt') }} <span aria-hidden="true">*</span></label>
-                                <input class="mino-product-reviews__input" type="text" id="mino-review-author" name="author" maxlength="245" autocomplete="name" required>
-                            </div>
-
-                            <div class="mino-product-reviews__field">
-                                <label class="mino-product-reviews__label" for="mino-review-email">{{ __('E-mailadres', 'minomarkt') }} <span aria-hidden="true">*</span></label>
-                                <input class="mino-product-reviews__input" type="email" id="mino-review-email" name="email" maxlength="100" autocomplete="email" required>
-                            </div>
+                        <div class="mino-field-grid">
+                            {{ include('components/field.twig', {id: 'mino-review-author', name: 'author', label: __('Naam', 'minomarkt'), maxlength: 245, autocomplete: 'name', required: true, hasOwnCheck: false}, with_context: false) }}
+                            {{ include('components/field.twig', {id: 'mino-review-email', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), maxlength: 100, autocomplete: 'email', required: true, hasOwnCheck: false}, with_context: false) }}
                         </div>
                     {% endif %}
 
                     <input type="hidden" name="comment_post_ID" value="{{ form.postId }}">
                     <input type="hidden" name="comment_parent" value="0">
 
-                    <div class="mino-product-reviews__trap" aria-hidden="true">
-                        <label for="mino-review-hp">{{ __('Laat dit veld leeg', 'minomarkt') }}</label>
-                        <input type="text" id="mino-review-hp" name="{{ form.honeypotName|e('html_attr') }}" value="" tabindex="-1" autocomplete="off" data-1p-ignore data-bwignore="true" data-lpignore="true" data-form-type="other">
-                    </div>
+                    {{ include('components/field-trap.twig', {id: 'mino-review-hp', name: form.honeypotName}, with_context: false) }}
 
                     <p class="mino-product-reviews__privacy">
                         {% if form.isLoggedIn %}

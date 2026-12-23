@@ -130,6 +130,7 @@ export default defineConfig({
                 catalogueStyles: path.resolve('assets/styles/catalogue.scss'),
                 checkoutStyles: path.resolve('assets/styles/checkout.scss'),
                 headerBarStyles: path.resolve('assets/styles/header-bar.scss'),
+                controlStyles: path.resolve('assets/styles/controls.scss'),
                 aboutStyles: path.resolve('assets/styles/about.scss'),
                 articleStyles: path.resolve('assets/styles/article.scss'),
                 cateringStyles: path.resolve('assets/styles/catering.scss'),

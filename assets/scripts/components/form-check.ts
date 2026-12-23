@@ -1,19 +1,31 @@
 const FORM = 'form[data-mino-form-check]';
-const FIELD = 'input[data-mino-check]';
+const FIELD =
+    'input[data-mino-check], select[data-mino-check], textarea[data-mino-check]';
 const TOGGLE = '[data-mino-password-toggle]';
 const TOGGLE_LABEL = '[data-mino-password-toggle-label]';
 const COMPLETE_EMAIL = /\.\w+$/;
 
-function siblingValue(input: HTMLInputElement, name?: string): string {
+type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+function siblingValue(input: Field, name?: string): string {
     const sibling = name && input.form?.elements.namedItem(name);
 
     return sibling instanceof HTMLInputElement ? sibling.value : '';
 }
 
-function errorOf(input: HTMLInputElement): string {
+function valueOf(input: Field): string {
+    if (input instanceof HTMLInputElement && input.type === 'checkbox') {
+        return input.checked ? input.value : '';
+    }
+
+    return input.dataset.minoSecret === undefined
+        ? input.value.trim()
+        : input.value;
+}
+
+function errorOf(input: Field): string {
     const { dataset, validity } = input;
-    const isPassword = dataset.minoSecret !== undefined;
-    const value = isPassword ? input.value : input.value.trim();
+    const value = valueOf(input);
     const isRequired =
         input.required || siblingValue(input, dataset.minoRequiredWith) !== '';
 
@@ -32,25 +44,28 @@ function errorOf(input: HTMLInputElement): string {
     if (
         validity.typeMismatch ||
         validity.patternMismatch ||
+        validity.badInput ||
+        validity.rangeUnderflow ||
+        validity.rangeOverflow ||
         (input.type === 'email' && !COMPLETE_EMAIL.test(value))
     ) {
         return dataset.minoMessageInvalid ?? '';
     }
 
-    return value.length < input.minLength
+    return 'minLength' in input && value.length < input.minLength
         ? (dataset.minoMessageShort ?? '')
         : '';
 }
 
-function isShown(input: HTMLInputElement): boolean {
+function isShown(input: Field): boolean {
     return input.closest('[hidden]') === null;
 }
 
-function isInvalid(input: HTMLInputElement): boolean {
+function isInvalid(input: Field): boolean {
     return input.getAttribute('aria-invalid') === 'true';
 }
 
-function check(input: HTMLInputElement): void {
+function check(input: Field): void {
     const message = errorOf(input);
     const error = document.getElementById(`${input.id}-error`);
 
@@ -95,8 +110,8 @@ function bindToggles(form: HTMLFormElement): HTMLElement[] {
     return toggles;
 }
 
-function bindForm(form: HTMLFormElement): void {
-    const fields = [...form.querySelectorAll<HTMLInputElement>(FIELD)];
+export function bindForm(form: HTMLFormElement): void {
+    const fields = [...form.querySelectorAll<Field>(FIELD)];
     const toggles = bindToggles(form);
     let isPressing = false;
 
@@ -113,7 +128,7 @@ function bindForm(form: HTMLFormElement): void {
 
     for (const field of fields) {
         field.addEventListener('blur', () => {
-            if (!isPressing && (field.value !== '' || isInvalid(field))) {
+            if (!isPressing && (valueOf(field) !== '' || isInvalid(field))) {
                 check(field);
             }
         });

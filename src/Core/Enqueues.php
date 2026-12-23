@@ -52,6 +52,8 @@ final class Enqueues implements Bootable
             wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
         }
 
+        wp_enqueue_style('mino-controls', $this->vite->asset('assets/styles/controls.scss'), ['mino-styles'], null);
+
         foreach (self::STYLED_PAGES as $page) {
             if (is_admin() || $page->isPresent()) {
                 wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);

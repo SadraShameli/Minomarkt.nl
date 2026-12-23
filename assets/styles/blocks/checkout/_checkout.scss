@@ -106,72 +106,13 @@
             display: none;
         }
 
-        .form-row {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 16px;
+        .woocommerce-billing-fields__field-wrapper {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 20px;
 
-            &.hidden {
-                display: none;
-            }
-
-            &.mino-checkout__ack {
-                margin-bottom: 0;
-                max-width: 520px;
-
-                .mino-checkbox {
-                    display: flex;
-                    line-height: 1.5;
-                }
-            }
-
-            &.form-row-first,
-            &.form-row-last {
-                @include media-breakpoint-up(md) {
-                    display: inline-flex;
-                    width: calc(50% - 8px);
-                }
-            }
-
-            &.form-row-first {
-                @include media-breakpoint-up(md) {
-                    margin-right: 16px;
-                }
-            }
-
-            label {
-                color: var(--color-dark-450);
-                font-size: 13px;
-                font-weight: 600;
-            }
-
-            .optional {
-                display: none;
-            }
-
-            input[type='text'],
-            input[type='email'],
-            input[type='tel'],
-            input[type='number'],
-            textarea,
-            select {
-                @extend %form-input;
-
-                background-color: var(--color-primary-50);
-                color: var(--color-dark-500);
-                padding: 12px 14px;
-                width: 100%;
-            }
-
-            textarea {
-                min-height: 96px;
-                resize: vertical;
-            }
-
-            .required {
-                color: inherit;
-                text-decoration: none;
+            @include screen-desktop {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
     }

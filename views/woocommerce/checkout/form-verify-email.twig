@@ -14,10 +14,7 @@
         <a href="{{ loginUrl|esc_url }}">{{ __('Log dan in', 'minomarkt') }}</a>.
     </p>
 
-    <div class="mino-verify-email__field">
-        <label class="mino-verify-email__label" for="mino-verify-email-address">{{ __('E-mailadres', 'minomarkt') }} <span aria-hidden="true">*</span></label>
-        <input class="mino-verify-email__input" type="email" name="email" id="mino-verify-email-address" autocomplete="email" required>
-    </div>
+    {{ include('components/field.twig', {id: 'mino-verify-email-address', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), autocomplete: 'email', required: true, hasOwnCheck: false}, with_context: false) }}
 
     <button type="submit" class="btn btn--primary mino-verify-email__submit" name="verify" value="1">
         {{ __('Bevestigen', 'minomarkt') }}

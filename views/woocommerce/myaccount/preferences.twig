@@ -53,7 +53,7 @@
                                 <option value="{{ slug|e('html_attr') }}"{% if preferences.pickupWindow == slug %} selected{% endif %}>{{ label|e }}</option>
                             {% endfor %}
                         </select>
-                        <span class="mino-field__chevron" aria-hidden="true">{{ fetch_svg('line/chevron') }}</span>
+                        <span class="mino-field__icon mino-field__icon--chevron" aria-hidden="true">{{ fetch_svg('line/chevron') }}</span>
                     </div>
                 {% endblock %}
             {% endembed %}

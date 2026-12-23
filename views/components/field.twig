@@ -1,36 +1,73 @@
-{% set isPassword = type|default('text') == 'password' %}
-{% set isEmail = type|default('text') == 'email' %}
-<div {{ cs('mino-field', wide ? 'mino-field--wide') }}>
-    <label class="mino-field__label" for="{{ id }}">{{ label|e }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+{% set type = type|default('text') %}
+{% set isPassword = type == 'password' %}
+{% set isEmail = type == 'email' %}
+{% set hasOwnCheck = hasOwnCheck is defined ? hasOwnCheck : true %}
+{% set describedIds = [describedBy, hint ? id ~ '-hint', hasOwnCheck ? id ~ '-error']|filter(item => item)|join(' ') %}
+{% set shared %}
+    id="{{ id|e('html_attr') }}"
+    {% if name %}name="{{ name|e('html_attr') }}"{% endif %}
+    {% if autocomplete %}autocomplete="{{ autocomplete|e('html_attr') }}"{% endif %}
+    {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+    {% if required %}required{% endif %}
+    {% if error or invalid %}aria-invalid="true"{% endif %}
+    {% if describedIds %}aria-describedby="{{ describedIds|e('html_attr') }}"{% endif %}
+    {% if hasOwnCheck %}
+        data-mino-check
+        data-mino-message-required="{{ messages.required|default(isEmail ? __('Vul een geldig e-mailadres in.', 'minomarkt') : __('%s is een verplicht veld.', 'minomarkt')|format(label))|e('html_attr') }}"
+        {% if isEmail or messages.invalid %}data-mino-message-invalid="{{ messages.invalid|default(__('Vul een geldig e-mailadres in.', 'minomarkt'))|e('html_attr') }}"{% endif %}
+        {% if minlength %}data-mino-message-short="{{ __('Gebruik minimaal %d tekens.', 'minomarkt')|format(minlength)|e('html_attr') }}"{% endif %}
+        {% if matches %}data-mino-match="{{ matches }}" data-mino-message-match="{{ messages.match|e('html_attr') }}"{% endif %}
+        {% if requiredWith %}data-mino-required-with="{{ requiredWith }}"{% endif %}
+    {% endif %}
+    {% for attribute, attributeValue in attributes|default({}) %}
+        {{ attribute|e('html_attr') }}="{{ attributeValue|e('html_attr') }}"
+    {% endfor %}
+{% endset %}
+<div {{ cs('mino-field', wide ? 'mino-field--wide', class|default('')) }}{% if wrapperId %} id="{{ wrapperId|e('html_attr') }}"{% endif %}>
+    <label {{ cs('mino-field__label', labelHidden ? 'visually-hidden') }} for="{{ id|e('html_attr') }}">{{ label|e }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
     <div class="mino-field__control">
-        <input
-            class="mino-field__input"
-            type="{{ type|default('text') }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            {% if not isPassword %}value="{{ value|default('')|e('html_attr') }}"{% endif %}
-            {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
-            {% if autocomplete == 'username' %}autocapitalize="none" spellcheck="false"{% endif %}
-            {% if inputMode %}inputmode="{{ inputMode }}"{% endif %}
-            {% if minlength %}minlength="{{ minlength }}"{% endif %}
-            {% if pattern %}pattern="{{ pattern|e('html_attr') }}"{% endif %}
-            {% if required %}required{% endif %}
-            {% if error or invalid %}aria-invalid="true"{% endif %}
-            aria-describedby="{{ describedBy ? describedBy ~ ' ' }}{{ id }}-error"
-            data-mino-check
-            {% if isPassword %}data-mino-secret{% endif %}
-            data-mino-message-required="{{ messages.required|default(isEmail ? __('Vul een geldig e-mailadres in.', 'minomarkt') : __('%s is een verplicht veld.', 'minomarkt')|format(label))|e('html_attr') }}"
-            {% if isEmail or messages.invalid %}data-mino-message-invalid="{{ messages.invalid|default(__('Vul een geldig e-mailadres in.', 'minomarkt'))|e('html_attr') }}"{% endif %}
-            {% if minlength %}data-mino-message-short="{{ __('Gebruik minimaal %d tekens.', 'minomarkt')|format(minlength)|e('html_attr') }}"{% endif %}
-            {% if matches %}data-mino-match="{{ matches }}" data-mino-message-match="{{ messages.match|e('html_attr') }}"{% endif %}
-            {% if requiredWith %}data-mino-required-with="{{ requiredWith }}"{% endif %}
-        >
-        {% if isPassword %}
-            <button class="mino-field__toggle" type="button" data-mino-password-toggle data-mino-label-show="{{ __('Toon', 'minomarkt')|e('html_attr') }}" data-mino-label-hide="{{ __('Verberg', 'minomarkt')|e('html_attr') }}" hidden>
-                <span data-mino-password-toggle-label>{{ __('Toon', 'minomarkt') }}</span>
-                <span class="visually-hidden">{{ label|lower|e }}</span>
-            </button>
+        {% if type == 'textarea' %}
+            <textarea {{ cs('mino-field__input', 'mino-field__input--textarea', inputClass|default('')) }} {% if placeholder %}placeholder="{{ placeholder|e('html_attr') }}"{% endif %} {{ shared }}>{{ value|default('')|e }}</textarea>
+        {% elseif type == 'select' %}
+            <select {{ cs('mino-field__input', 'mino-field__input--select', inputClass|default('')) }} {{ shared }}>
+                {% if placeholder %}
+                    <option class="mino-field__placeholder" value="">{{ placeholder|e }}</option>
+                {% endif %}
+                {% for choice, choiceLabel in choices %}
+                    <option value="{{ choice|e('html_attr') }}"{% if value|default('') is same as(choice ~ '') %} selected{% endif %}>{{ choiceLabel|e }}</option>
+                {% endfor %}
+            </select>
+            <span class="mino-field__icon mino-field__icon--chevron" aria-hidden="true">{{ fetch_svg('line/chevron') }}</span>
+        {% else %}
+            <input
+                {{ cs('mino-field__input', inputClass|default('')) }}
+                type="{{ type == 'date' ? 'text' : type }}"
+                {% if not isPassword %}value="{{ value|default('')|e('html_attr') }}"{% endif %}
+                {% if placeholder %}placeholder="{{ placeholder|e('html_attr') }}"{% endif %}
+                {% if autocomplete == 'username' %}autocapitalize="none" spellcheck="false"{% endif %}
+                {% if inputMode %}inputmode="{{ inputMode }}"{% endif %}
+                {% if minlength %}minlength="{{ minlength }}"{% endif %}
+                {% if minimum is defined and minimum != '' %}min="{{ minimum|e('html_attr') }}"{% endif %}
+                {% if maximum is defined and maximum != '' %}max="{{ maximum|e('html_attr') }}"{% endif %}
+                {% if pattern %}pattern="{{ pattern|e('html_attr') }}"{% endif %}
+                {% if isPassword %}data-mino-secret{% endif %}
+                {% if type == 'date' %}data-mino-date="{{ datePattern|e('html_attr') }}"{% endif %}
+                {{ shared }}
+            >
+            {% if isPassword %}
+                <button class="mino-field__toggle" type="button" data-mino-password-toggle data-mino-label-show="{{ __('Toon', 'minomarkt')|e('html_attr') }}" data-mino-label-hide="{{ __('Verberg', 'minomarkt')|e('html_attr') }}" hidden>
+                    <span data-mino-password-toggle-label>{{ __('Toon', 'minomarkt') }}</span>
+                    <span class="visually-hidden">{{ label|lower|e }}</span>
+                </button>
+            {% elseif type == 'date' %}
+                <span class="mino-field__icon" aria-hidden="true">{{ fetch_svg('line/calendar') }}</span>
+            {% endif %}
         {% endif %}
     </div>
-    <p class="mino-field__error" id="{{ id }}-error" role="alert"{% if not error %} hidden{% endif %}>{{ error|e }}</p>
+    {% if hint %}
+        <p class="mino-field__hint" id="{{ id|e('html_attr') }}-hint">{{ hint|e }}</p>
+    {% endif %}
+    {% if hasOwnCheck %}
+        <p class="mino-field__error" id="{{ id|e('html_attr') }}-error" role="alert"{% if not error %} hidden{% endif %}>{{ error|e }}</p>
+    {% endif %}
 </div>

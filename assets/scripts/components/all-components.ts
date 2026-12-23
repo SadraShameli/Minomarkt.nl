@@ -1,12 +1,9 @@
 import './web-vitals';
-import './newsletter-scripts';
 import './checkout-events-bridge';
 import './checkout-summary-details';
 import './confirm-submit';
 import './consent-banner';
 import './coupon-form';
-import './form-analytics';
-import './date-picker';
 import './header-search';
 import './back-to-top';
 import './cart-analytics';
@@ -34,6 +31,9 @@ if (document.querySelector('[data-mino-facet-overview]')) {
 }
 if (document.querySelector('[data-mino-form-check]')) {
     void import('./form-check');
+}
+if (document.querySelector('[data-mino-site-form]')) {
+    void import('./site-form');
 }
 if (document.querySelector('[data-mino-checkout-addr]')) {
     void import('./checkout-address-selector');

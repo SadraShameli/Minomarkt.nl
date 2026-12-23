@@ -1,6 +1,4 @@
-.mino-field__input--select,
-.mino-select,
-.gform-body select {
+.mino-field__input--select {
     &::picker(select) {
         @include storefront-popover;
 
@@ -50,27 +48,8 @@
             margin-top: 2px;
         }
     }
-}
 
-.mino-field__input--select,
-.mino-select {
     &::picker-icon {
         display: none;
-    }
-}
-
-.gform-body select {
-    &::picker-icon {
-        background-color: currentcolor;
-        content: '';
-        flex: none;
-        height: 20px;
-        mask: root-asset('icons/line/chevron.svg') center / contain no-repeat;
-        transition: rotate 0.2s;
-        width: 20px;
-    }
-
-    &:open::picker-icon {
-        rotate: 180deg;
     }
 }
