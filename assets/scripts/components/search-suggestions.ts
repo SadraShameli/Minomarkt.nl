@@ -237,10 +237,7 @@ class SearchSuggestions {
             }
         });
         if (document.activeElement === input) {
-            this.focused();
-            if (input.value !== input.defaultValue) {
-                this.typed();
-            }
+            this.catchUp();
         }
     }
 
@@ -253,6 +250,15 @@ class SearchSuggestions {
         this.search('').catch((error: unknown) => {
             console.error('[Mino Search] Suggestions prefetch failed', error);
         });
+    }
+
+    private catchUp(): void {
+        if (this.input.value === this.input.defaultValue) {
+            this.focused();
+        } else {
+            this.typed();
+            this.revealField();
+        }
     }
 
     private focused(): void {
