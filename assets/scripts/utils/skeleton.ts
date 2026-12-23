@@ -27,6 +27,7 @@ const ORNAMENTS = 'svg, .mino-wishlist-toggle, .mino-photo-labels';
 const LEFT_ALONE = 'nav, [hidden], .visually-hidden';
 const AMOUNTS = '.woocommerce-Price-amount';
 const BADGES = '[data-cart-count]';
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const SPOKEN = '[aria-live], [role="status"]';
 
 function isNear(element: Element): boolean {
@@ -38,6 +39,23 @@ function isNear(element: Element): boolean {
     );
 }
 
+function badgeShapeOf(element: Element): Shape | null {
+    if (
+        element.childElementCount > 0 ||
+        element.textContent.trim() === '' ||
+        element.matches(BADGES)
+    ) {
+        return null;
+    }
+
+    const { backgroundColor, position } = getComputedStyle(element);
+    if (backgroundColor === TRANSPARENT) {
+        return null;
+    }
+
+    return position === 'absolute' ? Shape.Gone : Shape.Box;
+}
+
 function shapeOf(element: Element): Shape | null {
     if (element.matches(ORNAMENTS)) {
         return Shape.Gone;
@@ -47,17 +65,49 @@ function shapeOf(element: Element): Shape | null {
         return Shape.Text;
     }
 
-    return element.matches(BOXES) ? Shape.Box : null;
+    return element.matches(BOXES) ? Shape.Box : badgeShapeOf(element);
 }
 
-function* partsOf(element: Element): Generator<readonly [ChildNode, Shape]> {
+function isWords(node: ChildNode): boolean {
+    return (
+        node instanceof Text ||
+        (node instanceof Element && node.matches(AMOUNTS))
+    );
+}
+
+function sentencesIn(element: Element): ChildNode[][] {
+    const sentences: ChildNode[][] = [];
+    let isOpen = false;
     for (const child of element.childNodes) {
-        if (child instanceof Text && child.data.trim() !== '') {
-            yield [child, Shape.Text];
+        const isPart = isWords(child);
+        if (isPart && isOpen) {
+            sentences.at(-1)?.push(child);
+        } else {
+            sentences.push([child]);
+        }
+        isOpen = isPart;
+    }
+
+    return sentences;
+}
+
+function isSaying(node: ChildNode): boolean {
+    return node.textContent?.trim() !== '';
+}
+
+function* partsOf(
+    element: Element,
+): Generator<readonly [readonly ChildNode[], Shape]> {
+    for (const sentence of sentencesIn(element)) {
+        const [child] = sentence;
+        if (child && isWords(child)) {
+            if (sentence.some(isSaying)) {
+                yield [sentence.filter(isSaying), Shape.Text];
+            }
         } else if (child instanceof Element && !child.matches(LEFT_ALONE)) {
             const shape = shapeOf(child);
             if (shape) {
-                yield [child, shape];
+                yield [[child], shape];
             } else if (isNear(child)) {
                 yield* partsOf(child);
             }
@@ -65,18 +115,23 @@ function* partsOf(element: Element): Generator<readonly [ChildNode, Shape]> {
     }
 }
 
-function wrapped(text: ChildNode): Element {
+function wrapped(words: readonly ChildNode[]): Element {
+    const [first] = words;
+    if (words.length === 1 && first instanceof Element) {
+        return first;
+    }
+
     const cover = document.createElement('span');
     cover.toggleAttribute(WRAPPER_ATTRIBUTE);
-    text.replaceWith(cover);
-    cover.append(text);
+    first?.replaceWith(cover);
+    cover.append(...words);
 
     return cover;
 }
 
 function coverContents(contents: Element): [Element, Shape][] {
-    return [...partsOf(contents)].map(([part, shape]) => [
-        part instanceof Element ? part : wrapped(part),
+    return [...partsOf(contents)].map(([words, shape]) => [
+        wrapped(words),
         shape,
     ]);
 }

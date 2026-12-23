@@ -62,6 +62,10 @@ export class SearchResults extends LoadedList<HTMLElement> {
         return next && this.sections(next).length > 0 ? next : null;
     }
 
+    protected override foresee(url: URL): void {
+        this.choices?.mark(groupIn(url.search));
+    }
+
     protected waiting(url: string): SkeletonPlace {
         const changesGroup = groupIn(new URL(url).search) !== this.group;
 

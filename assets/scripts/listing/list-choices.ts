@@ -7,6 +7,7 @@ import { MOTION_QUERY } from '~/scripts/utils';
 const CHOICE_SELECTOR = '[data-mino-list-choice]';
 const ACTIVE_SELECTOR = '[aria-current]';
 const SEVERAL = 'several';
+const SEPARATOR = ',';
 const STATE_ATTRIBUTES = ['href', 'role', 'aria-current', 'aria-disabled'];
 const MARKER_CLASSES: ActiveMarkerClasses = {
     marked: 'mino-list-bar__choices--marked',
@@ -51,11 +52,56 @@ export class ListChoices {
         );
     }
 
-    public update(next: HTMLElement): void {
-        const choices = this.byValue(this.container);
-        const before = new Set(
+    private get activeOnes(): ReadonlySet<HTMLElement> {
+        return new Set(
             this.container.querySelectorAll<HTMLElement>(ACTIVE_SELECTOR),
         );
+    }
+
+    public get values(): readonly string[] {
+        return [...this.activeOnes].map(
+            (choice) => choice.dataset.minoListChoice ?? '',
+        );
+    }
+
+    public contains(element: Element): boolean {
+        return this.container.contains(element);
+    }
+
+    public valueAfter(choice: HTMLElement): string {
+        const value = choice.dataset.minoListChoice ?? '';
+        if (
+            value === '' ||
+            this.container.dataset.minoListChoices !== SEVERAL
+        ) {
+            return value;
+        }
+
+        const values = this.values.filter((active) => active !== '');
+
+        return (
+            values.includes(value)
+                ? values.filter((active) => active !== value)
+                : [...values, value]
+        ).join(SEPARATOR);
+    }
+
+    public mark(value: string): void {
+        const before = this.activeOnes;
+        const values = value.split(SEPARATOR);
+        for (const [name, choice] of this.byValue(this.container)) {
+            if (values.includes(name)) {
+                choice.setAttribute('aria-current', 'true');
+            } else {
+                choice.removeAttribute('aria-current');
+            }
+        }
+        this.showChange(before);
+    }
+
+    public update(next: HTMLElement): void {
+        const choices = this.byValue(this.container);
+        const before = this.activeOnes;
         for (const [value, choice] of this.byValue(next)) {
             const current = choices.get(value);
             if (current) {
@@ -66,13 +112,17 @@ export class ListChoices {
             }
         }
         choices.forEach((choice) => choice.remove());
+        this.showChange(before);
+    }
+
+    private showChange(before: ReadonlySet<HTMLElement>): void {
         const active = this.active;
         if (active) {
             this.marker?.moveTo(active);
         }
-        const chosen = [
-            ...this.container.querySelectorAll<HTMLElement>(ACTIVE_SELECTOR),
-        ].find((choice) => !before.has(choice));
+        const chosen = [...this.activeOnes].find(
+            (choice) => !before.has(choice),
+        );
         if (chosen) {
             this.showInRow(chosen);
         }
