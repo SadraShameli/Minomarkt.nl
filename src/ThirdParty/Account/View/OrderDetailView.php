@@ -21,6 +21,7 @@ final readonly class OrderDetailView
      * @param list<OrderLineView> $lines
      * @param array<int, CouponView> $coupons
      * @param array<int, FeeView> $fees
+     * @param list<array{label: string, amount: string}> $taxLines
      */
     public function __construct(
         public ?OrderProgress $progress,
@@ -30,6 +31,7 @@ final readonly class OrderDetailView
         public array $coupons,
         public array $fees,
         public string $depositHtml,
+        public array $taxLines,
         public string $totalHtml,
         public string $refundedHtml,
         public int $pendingPoints,
@@ -59,6 +61,7 @@ final readonly class OrderDetailView
             coupons: $coupons,
             fees: $fees,
             depositHtml: $deposit > 0 ? (string) wc_price($deposit, $currency) : '',
+            taxLines: OrderAmounts::taxLinesOf($order),
             totalHtml: (string) wc_price($wrapped->total(), $currency),
             refundedHtml: $refunded > 0 ? (string) wc_price(-$refunded, $currency) : '',
             pendingPoints: PendingPoints::forOrder($order),

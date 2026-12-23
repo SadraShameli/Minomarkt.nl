@@ -28,19 +28,28 @@ final readonly class OrderAmounts
         $deposit = DepositFee::orderIncludedTotal($order);
         $currency = ['currency' => $order->get_currency()];
 
-        $taxLines = [];
-        foreach ($order->get_tax_totals() as $tax) {
-            $taxLines[] = ['label' => (string) $tax->label, 'amount' => (string) wc_price((float) $tax->amount, $currency)];
-        }
-
         return new self(
             (string) wc_price(self::subtotalOf($order), $currency),
             $deposit > 0 ? (string) wc_price($deposit, $currency) : '',
             CouponView::fromOrder($order),
             FeeView::fromOrder($order),
-            $taxLines,
+            self::taxLinesOf($order),
             (string) $order->get_formatted_order_total(),
         );
+    }
+
+    /**
+     * @return list<array{label: string, amount: string}>
+     */
+    public static function taxLinesOf(\WC_Order $order): array
+    {
+        return array_values(array_map(
+            static fn (\stdClass $tax): array => [
+                'label' => (string) $tax->label,
+                'amount' => (string) wc_price((float) $tax->amount, ['currency' => $order->get_currency()]),
+            ],
+            $order->get_tax_totals(),
+        ));
     }
 
     public static function subtotalOf(\WC_Order $order): float

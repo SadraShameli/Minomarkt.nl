@@ -7,6 +7,7 @@ namespace App\Deployment;
 use App\Helpers\SecretCipher;
 use App\Helpers\WordPressAuthentication;
 use App\Legal\LegalTexts;
+use App\ThirdParty\Checkout\VatRates;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -39,6 +40,7 @@ final class HostingerDeployment
         }
 
         LegalTexts::install();
+        VatRates::installRates();
         wp_cache_flush();
         do_action('litespeed_purge_all');
     }
