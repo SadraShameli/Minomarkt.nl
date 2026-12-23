@@ -18,7 +18,8 @@ document.addEventListener(
 document.addEventListener(
     'keydown',
     ({ altKey, ctrlKey, key, metaKey }) => {
-        if (!altKey && !ctrlKey && !metaKey && !MODIFIER_KEYS.has(key)) {
+        const isShortcut = ctrlKey || metaKey || (altKey && key !== 'Tab');
+        if (!isShortcut && !MODIFIER_KEYS.has(key)) {
             root.removeAttribute(POINTER_ATTRIBUTE);
         }
     },

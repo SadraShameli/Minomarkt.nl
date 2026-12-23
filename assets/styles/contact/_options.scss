@@ -1,5 +1,5 @@
 @mixin contact-options-compact {
-    @media (max-width: 559px) and (min-height: 741px) and (max-height: 830px) {
+    @media (max-width: 559px) and (min-height: 741px) and (max-height: 870px) {
         @content;
     }
 }
