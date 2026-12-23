@@ -6,13 +6,22 @@ interface Steps {
     show: (index: number) => void;
 }
 
-const SCREENS_PER_STEP = 0.45;
+const SCREENS_PER_STEP = 0.7;
+const STEP_DURATION = 700;
 const RELEASE_EVENTS = ['scrollend', 'wheel', 'touchmove', 'keydown'] as const;
 
 export class HeldSteps {
     private readonly held: HeldSection | null;
 
     private isChosen = false;
+
+    private current = 0;
+
+    private target = 0;
+
+    private changedAt = -STEP_DURATION;
+
+    private timer = 0;
 
     public constructor(
         view: HTMLElement,
@@ -40,7 +49,8 @@ export class HeldSteps {
     }
 
     public choose(index: number): void {
-        this.steps.show(index);
+        this.target = index;
+        this.show(index);
         if (this.held?.isHolding === true) {
             this.isChosen = true;
             this.held.scrollTo((index + 0.5) / this.steps.count);
@@ -52,7 +62,34 @@ export class HeldSteps {
             return;
         }
 
-        const { count, show } = this.steps;
-        show(Math.min(count - 1, Math.floor(this.held.progress() * count)));
+        const { count } = this.steps;
+        this.target = Math.min(
+            count - 1,
+            Math.floor(this.held.progress() * count),
+        );
+        this.approach();
+    }
+
+    private approach(): void {
+        window.clearTimeout(this.timer);
+        if (this.target === this.current) {
+            return;
+        }
+
+        const wait = this.changedAt + STEP_DURATION - performance.now();
+        if (wait > 0) {
+            this.timer = window.setTimeout(() => this.approach(), wait);
+
+            return;
+        }
+
+        this.show(this.current + Math.sign(this.target - this.current));
+        this.approach();
+    }
+
+    private show(index: number): void {
+        this.current = index;
+        this.changedAt = performance.now();
+        this.steps.show(index);
     }
 }
