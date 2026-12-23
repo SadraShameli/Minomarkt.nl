@@ -20,8 +20,8 @@
                         <p class="mino-consent__text" id="mino-consent-text-{{ card.value|e('html_attr') }}" data-mino-consent-text>{{ card.explanation|e }}</p>
                         <div class="mino-consent__choices">
                             {% if loop.first %}
-                                <button class="mino-consent__button" type="button" data-mino-consent-accept>{{ __('Accepteren', 'minomarkt') }}</button>
                                 <button class="mino-consent__button" type="button" data-mino-consent-refuse>{{ __('Weiger', 'minomarkt') }}</button>
+                                <button class="mino-consent__button" type="button" data-mino-consent-accept>{{ __('Accepteren', 'minomarkt') }}</button>
                             {% elseif card.value == 'functional' %}
                                 <p class="mino-consent__fixed">{{ fetch_svg('line/check') }}{{ __('Altijd aan', 'minomarkt') }}</p>
                             {% else %}
