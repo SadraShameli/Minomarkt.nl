@@ -7,7 +7,7 @@
     border: 0;
     bottom: max(
         var(--toasts-side) + env(safe-area-inset-bottom, 0px),
-        var(--pile-floor, 0px)
+        var(--toasts-floor, 0px)
     );
     color: var(--color-primary-950);
     height: auto;
