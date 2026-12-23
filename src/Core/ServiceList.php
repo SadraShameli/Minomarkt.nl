@@ -52,7 +52,6 @@ use App\ThirdParty\Checkout\PaymentFailureFallback;
 use App\ThirdParty\Checkout\ShoppingGuard;
 use App\ThirdParty\Checkout\VatRates;
 use App\ThirdParty\Google\ReviewsConsent;
-use App\ThirdParty\Facet\Facet;
 use App\Forms\Admin\FormEntriesPage;
 use App\Forms\FormEntryPrivacy;
 use App\Forms\FormHandler;
@@ -129,7 +128,6 @@ final class ServiceList
             SocialLogin::class,
             SocialLoginNotices::class,
             SessionNotices::class,
-            Facet::class,
             Breadcrumbs::class,
             Core::class,
             EmojiScripts::class,
