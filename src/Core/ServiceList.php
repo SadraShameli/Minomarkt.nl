@@ -42,6 +42,7 @@ use App\ThirdParty\Checkout\CheckoutFields;
 use App\ThirdParty\Checkout\GuestCouponLimit;
 use App\ThirdParty\Checkout\CheckoutFragments;
 use App\ThirdParty\Checkout\CheckoutRateLimit;
+use App\ThirdParty\Checkout\ClosedOrderRoutes;
 use App\ThirdParty\Checkout\ForcePickup;
 use App\ThirdParty\Checkout\GuestCheckout;
 use App\ThirdParty\Checkout\MarketingNotice;
@@ -172,6 +173,7 @@ final class ServiceList
             ProductStructuredData::class,
 
             ShoppingGuard::class,
+            ClosedOrderRoutes::class,
             ForcePickup::class,
             VatRates::class,
             OrderStatuses::class,
