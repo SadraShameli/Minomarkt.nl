@@ -100,19 +100,11 @@
         }
 
         @include screen-desktop {
-            --opening-foot: 132px;
-
             justify-content: space-between;
             padding-bottom: 56px;
         }
 
-        @include screen-narrow {
-            --opening-foot: 210px;
-        }
-
         @include screen-low {
-            --opening-foot: 74px;
-
             padding-bottom: 24px;
             padding-top: clamp(100px, var(--screen-height) * 0.16, 112px);
         }

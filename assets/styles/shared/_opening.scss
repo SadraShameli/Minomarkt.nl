@@ -1,6 +1,4 @@
 .mino-opening {
-    --opening-foot: 0px;
-
     display: flex;
     flex-direction: column;
 
@@ -118,59 +116,74 @@
         }
     }
 
-    &--split {
+    &--split .mino-opening__content {
         @include screen-desktop {
-            --opening-foot: 72px;
+            width: calc(50vw - var(--storefront-gutter) - 36px);
+        }
+    }
 
-            justify-content: center;
-            padding-bottom: calc(var(--opening-foot) + 40px);
+    &--framed {
+        &.mino-panel--tall {
+            @include screen-phone {
+                max-height: calc(var(--screen-height) - var(--panel-peek));
+                padding-bottom: 94px;
+            }
+
+            @include screen-desktop {
+                align-items: center;
+                column-gap: clamp(28px, 4vw, 72px);
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                padding-bottom: 106px;
+                padding-top: 124px;
+            }
+
+            @include screen-low {
+                padding-top: 112px;
+            }
+
+            @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+                min-height: 0;
+                padding-bottom: 44px;
+            }
         }
 
         .mino-opening__content {
-            @include screen-desktop {
-                width: calc(50vw - var(--storefront-gutter) - 36px);
+            container-type: inline-size;
+
+            @include screen-phone {
+                flex: none;
             }
         }
 
         .mino-opening__photo {
-            flex: 1 0 clamp(230px, 43svh, 420px);
-            margin: 28px calc(-1 * var(--storefront-gutter)) 0;
-
-            @include screen-short {
-                flex-basis: 140px;
-            }
+            flex: 1 1 calc(100vw - 2 * var(--storefront-gutter));
+            margin-top: 20px;
+            min-height: 0;
 
             @include screen-desktop {
-                bottom: var(--opening-foot);
-                left: calc(50vw + 36px);
-                margin: 0;
-                position: absolute;
-                right: 0;
-                top: 0;
+                --photo-size: min(var(--screen-height) - 260px, 47vw, 700px);
+
+                height: var(--photo-size);
+                margin-top: 0;
+                width: var(--photo-size);
+            }
+
+            @include screen-low {
+                --photo-size: min(var(--screen-height) - 248px, 47vw, 700px);
             }
         }
 
         .mino-opening__image {
-            border-radius: 0 0 32px 32px;
+            border-radius: 28px;
 
             @include screen-desktop {
-                border-radius: 0 0 0 44px;
+                border-radius: 44px;
             }
         }
     }
 
     &--photo-first {
-        @include screen-phone {
-            .mino-opening__content {
-                order: 1;
-            }
-
-            .mino-opening__photo {
-                margin-bottom: 28px;
-                margin-top: 0;
-            }
-        }
-
         &:first-child {
             @include screen-phone {
                 padding-top: 0;

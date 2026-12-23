@@ -19,7 +19,7 @@
     {% block picture %}
         {% if layout != 'plain' and opening.photo %}
             <div class="mino-opening__photo">
-                <img class="mino-opening__image" src="{{ opening.photo.src('full')|esc_url }}" srcset="{{ opening.photo.srcset('full')|e('html_attr') }}" sizes="{{ sizes|default(layout == 'split' ? '(max-width: 800px) 100vw, 50vw' : '100vw') }}" width="{{ opening.photo.width }}" height="{{ opening.photo.height }}" alt="{{ (opening.photo.alt ?: opening.title)|e('html_attr') }}" fetchpriority="high">
+                <img class="mino-opening__image" src="{{ opening.photo.src('full')|esc_url }}" srcset="{{ opening.photo.srcset('full')|e('html_attr') }}" sizes="{{ sizes|default(layout == 'framed' ? '(max-width: 800px) 92vw, (max-width: 1490px) 47vw, 700px' : '100vw') }}" width="{{ opening.photo.width }}" height="{{ opening.photo.height }}" alt="{{ (opening.photo.alt ?: opening.title)|e('html_attr') }}" fetchpriority="high">
                 {% block photo %}{% endblock %}
             </div>
         {% endif %}

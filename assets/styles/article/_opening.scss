@@ -1,8 +1,4 @@
 .mino-article-opening {
-    @include screen-phone {
-        padding-bottom: 0;
-    }
-
     &__meta {
         font-size: 16px;
         font-weight: 600;
@@ -26,7 +22,7 @@
         }
 
         @include screen-desktop {
-            font-size: clamp(40px, 5vw, 72px);
+            font-size: min(clamp(40px, 5vw, 72px), 11cqi);
             line-height: 0.98;
             margin-top: 12px;
         }
