@@ -6,7 +6,6 @@ namespace App\ThirdParty\Woo\WelcomeOffer;
 
 use App\Core\Bootable;
 use App\Core\WooContext;
-use App\Order\OrderQuery;
 use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final class WelcomeOfferService implements Bootable
@@ -92,7 +91,7 @@ final class WelcomeOfferService implements Bootable
 
         $email = is_string($data['billing_email'] ?? null) ? sanitize_email($data['billing_email']) : '';
         $phone = is_string($data['billing_phone'] ?? null) ? PhoneNumber::fromInput($data['billing_phone']) : null;
-        if (!OrderQuery::hasPaidOrder($email, get_current_user_id(), $phone)) {
+        if (!$offer->isUsedBy($email, get_current_user_id(), $phone)) {
             return;
         }
 

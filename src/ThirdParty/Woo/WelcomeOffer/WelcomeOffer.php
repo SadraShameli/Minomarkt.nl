@@ -6,6 +6,9 @@ namespace App\ThirdParty\Woo\WelcomeOffer;
 
 use App\Core\Config\OptionsRepository;
 use App\Helpers\HtmlText;
+use App\Order\OrderQuery;
+use App\ThirdParty\Checkout\CouponLimitPerPerson;
+use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final readonly class WelcomeOffer
 {
@@ -69,6 +72,12 @@ final readonly class WelcomeOffer
             $this->expires !== '' ? sprintf(__('Geldig tot en met %s.', 'minomarkt'), $this->expires) : '',
             __('Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes.', 'minomarkt'),
         ]));
+    }
+
+    public function isUsedBy(string $email, int $customerId, ?PhoneNumber $phone): bool
+    {
+        return OrderQuery::idsOfPerson($email, $customerId, $phone, OrderQuery::paidStatuses()) !== []
+            || CouponLimitPerPerson::uses($this->code, $email, $customerId, $phone) > 0;
     }
 
     private static function price(float $amount): string

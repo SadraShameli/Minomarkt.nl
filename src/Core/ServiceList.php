@@ -40,7 +40,7 @@ use App\ThirdParty\Account\Reorder;
 use App\ThirdParty\Bundle\BundleCart;
 use App\ThirdParty\Checkout\CancellationRefund;
 use App\ThirdParty\Checkout\CheckoutFields;
-use App\ThirdParty\Checkout\GuestCouponLimit;
+use App\ThirdParty\Checkout\CouponLimitPerPerson;
 use App\ThirdParty\Checkout\CheckoutFragments;
 use App\ThirdParty\Checkout\CheckoutRateLimit;
 use App\ThirdParty\Checkout\ClosedOrderRoutes;
@@ -181,7 +181,7 @@ final class ServiceList
             VatRates::class,
             OrderStatuses::class,
             CheckoutFields::class,
-            GuestCouponLimit::class,
+            CouponLimitPerPerson::class,
             CheckoutFragments::class,
             GuestCheckout::class,
             MarketingNotice::class,

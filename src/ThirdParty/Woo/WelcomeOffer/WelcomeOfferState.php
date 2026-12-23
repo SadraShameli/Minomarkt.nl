@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo\WelcomeOffer;
 
-use App\Order\OrderQuery;
-
 enum WelcomeOfferState: string
 {
     case Available = 'available';
@@ -15,7 +13,7 @@ enum WelcomeOfferState: string
     public static function forVisitor(WelcomeOffer $offer): self
     {
         $user = wp_get_current_user();
-        if ($user->exists() && OrderQuery::hasPaidOrder($user->user_email, $user->ID, null)) {
+        if ($user->exists() && $offer->isUsedBy($user->user_email, $user->ID, null)) {
             return self::Used;
         }
 

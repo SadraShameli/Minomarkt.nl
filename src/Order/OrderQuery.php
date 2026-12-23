@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Order;
 
 use App\ThirdParty\Notifications\Sms\PhoneNumber;
+use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 use Automattic\WooCommerce\Utilities\OrderUtil;
 
 final class OrderQuery
@@ -261,6 +262,14 @@ final class OrderQuery
     }
 
     /**
+     * @return list<string>
+     */
+    public static function unpaidStatuses(): array
+    {
+        return [WcOrderStatus::PENDING, WcOrderStatus::ON_HOLD];
+    }
+
+    /**
      * @param list<string> $statuses
      * @return list<int>
      */
@@ -306,26 +315,24 @@ final class OrderQuery
         return is_array($orderIds) ? array_values(array_map(intval(...), $orderIds)) : [];
     }
 
-    public static function hasPaidOrder(string $email, int $customerId, ?PhoneNumber $phone): bool
+    /**
+     * @param list<string> $statuses
+     * @return list<int>
+     */
+    public static function idsOfPerson(string $email, int $customerId, ?PhoneNumber $phone, array $statuses): array
     {
-        $statuses = self::paidStatuses();
         $lookups = array_filter([
             $email !== '' ? ['billing_email' => $email] : null,
             $customerId > 0 ? ['customer_id' => $customerId] : null,
         ]);
 
+        $found = $phone !== null ? self::idsWithPhone($phone, $statuses) : [];
         foreach ($lookups as $lookup) {
-            $orderIds = wc_get_orders($lookup + [
-                'status' => $statuses,
-                'limit' => 1,
-                'return' => 'ids',
-            ]);
-            if (is_array($orderIds) && $orderIds !== []) {
-                return true;
-            }
+            $orderIds = wc_get_orders($lookup + ['status' => $statuses, 'limit' => -1, 'return' => 'ids']);
+            $found = [...$found, ...(is_array($orderIds) ? array_map(intval(...), $orderIds) : [])];
         }
 
-        return $phone !== null && self::idsWithPhone($phone, $statuses, 1) !== [];
+        return array_values(array_unique($found));
     }
 
     public static function reviewRequestSentSince(string $email, \DateTimeImmutable $since): bool
