@@ -2,7 +2,7 @@
     <div class="mino-cart-empty" data-mino-cart-part="empty">
         <div class="mino-cart-empty__content">
             {{ include('components/page-title.twig', {title: __('Je winkelmandje is leeg', 'minomarkt'), class: 'mino-cart__title', isFocusable: true, data: {'mino-cart-heading': '', 'mino-enter': 'title'}}, with_context: false) }}
-            <p class="mino-cart-empty__text" data-mino-enter="rise">{{ __('Ontdek onze producten op de producten pagina.', 'minomarkt') }}</p>
+            <p class="mino-cart-empty__text" data-mino-enter="rise">{{ __('Ontdek onze producten op de productenpagina.', 'minomarkt') }}</p>
             <a class="mino-action mino-cart-empty__action" href="{{ shopUrl|esc_url }}" data-mino-enter="rise">{{ __('Producten', 'minomarkt') }}</a>
         </div>
         <div class="mino-cart-empty__drawing" data-mino-enter="drawing" data-mino-drawing="takeaway" data-mino-drawing-area aria-hidden="true">{{ fetch_svg('drawings/takeaway') }}</div>
@@ -10,7 +10,7 @@
 {% else %}
     <header class="mino-cart__header" data-mino-cart-part="header">
         {{ include('components/page-title.twig', {title: title, class: 'mino-cart__title', isFocusable: true, data: {'mino-cart-heading': '', 'mino-enter': 'title'}}, with_context: false) }}
-        <p class="mino-cart__count" data-mino-enter="rise"><span data-mino-cart-count data-mino-change="count">{{ _n('%d artikel', '%d artikelen', cart.count, 'minomarkt')|format(cart.count) }}</span></p>
+        <p class="mino-cart__count" data-mino-enter="rise"><span data-mino-cart-count data-mino-change="count">{{ _n('%d product', '%d producten', cart.count, 'minomarkt')|format(cart.count) }}</span></p>
         {% if intro %}
             <p class="mino-cart__intro" data-mino-enter="rise">{{ intro|e }}</p>
         {% endif %}

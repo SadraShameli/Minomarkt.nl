@@ -32,7 +32,6 @@ enum Drawing: string
     case ReviewDone = 'drawings/review-done';
     case ReviewFailed = 'drawings/review-failed';
     case Route = 'drawings/route';
-    case Takeaway = 'drawings/takeaway';
     case Wheat = 'drawings/wheat';
     case Wrap = 'drawings/wrap';
 

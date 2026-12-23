@@ -224,7 +224,7 @@ final class PreferencesSection extends AbstractAccountSection
             return new Toast(ToastType::Info, __('Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan.', 'minomarkt'), stays: true);
         }
         if ($result === NewsletterSyncResult::Invited) {
-            return new Toast(ToastType::Info, __('Voorkeuren opgeslagen. Klik op de link in de mail die we je sturen om je aan te melden voor de nieuwsbrief.', 'minomarkt'), stays: true);
+            return new Toast(ToastType::Info, __('Voorkeuren opgeslagen. Klik op de link in de e-mail die we je sturen om je aan te melden voor de nieuwsbrief.', 'minomarkt'), stays: true);
         }
 
         return $result !== null && $requested && !$subscribed

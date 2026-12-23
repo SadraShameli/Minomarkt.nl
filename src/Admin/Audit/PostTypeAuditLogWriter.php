@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin\Audit;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypeAdminAction;
 
 final class PostTypeAuditLogWriter implements AuditLogWriter
@@ -12,7 +13,7 @@ final class PostTypeAuditLogWriter implements AuditLogWriter
     {
         $postId = wp_insert_post([
             'post_type' => PostTypeAdminAction::$postTypeName,
-            'post_status' => 'private',
+            'post_status' => PostStatus::Private->value,
             'post_title' => sprintf('%s · %s · %s', $entry->subject->key(), $entry->outcome->value, $entry->actor->displayName),
         ], true);
 

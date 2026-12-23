@@ -7,5 +7,4 @@ namespace App\Product;
 enum SortDirection: string
 {
     case Ascending = 'ASC';
-    case Descending = 'DESC';
 }

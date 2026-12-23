@@ -13,7 +13,7 @@ const ROWS_SELECTOR = '[data-mino-cart-rows]';
 const KEYS_ATTRIBUTE = 'data-mino-cart-keys';
 const ROW_KEYS_SELECTOR = `[${KEYS_ATTRIBUTE}]`;
 
-export function keysOf(row: Element | null): string[] {
+function keysOf(row: Element | null): string[] {
     return (row?.getAttribute(KEYS_ATTRIBUTE) ?? '')
         .split(' ')
         .filter((key) => key !== '');

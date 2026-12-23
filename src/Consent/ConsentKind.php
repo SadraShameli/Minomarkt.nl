@@ -35,6 +35,19 @@ enum ConsentKind: string
         };
     }
 
+    public function policyExplanation(): string
+    {
+        return match ($this) {
+            self::Functional => __('Nodig om de site te laten werken, zoals uw winkelmandje.', 'minomarkt'),
+            self::Statistics => sprintf(
+                __('%1$s telt tot u weigert, %2$s pas na uw toestemming.', 'minomarkt'),
+                ConsentService::GoogleAnalytics->title(),
+                wp_sprintf('%l', ConsentService::measuringAfterYes()),
+            ),
+            self::Marketing => $this->explanation(),
+        };
+    }
+
     public function isAlwaysOn(): bool
     {
         return $this === self::Functional;

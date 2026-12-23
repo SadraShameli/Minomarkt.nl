@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Content\PostStatus;
 use App\Reading\TextHeadings;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
@@ -127,7 +128,7 @@ final class ArticleContext
     {
         $posts = get_posts(array_merge([
             'post_type' => PostTypeKnowledgeBase::$postTypeName,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'orderby' => 'date',
             'order' => 'DESC',
             'no_found_rows' => true,

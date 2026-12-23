@@ -9,7 +9,7 @@ const OBJECTS_PER_PAGE = 3;
 const PNG_PREDICTOR = 15;
 const OFFSET_DIGITS = 10;
 
-export interface PdfPicture {
+interface PdfPicture {
     readonly data: Blob;
     readonly height: number;
     readonly width: number;

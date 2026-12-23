@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Algolia;
 
-use App\Product\ProductOrder;
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 
 final class AlgoliaSalesRanking
 {
@@ -61,7 +62,7 @@ final class AlgoliaSalesRanking
                 'date_created' => '>' . $since->getTimestamp(),
                 'limit' => self::ORDERS_PER_PAGE,
                 'page' => $page,
-                'type' => 'shop_order',
+                'type' => PostType::Order->value,
             ]);
             $orders = is_array($orders) ? $orders : [];
 
@@ -103,8 +104,8 @@ final class AlgoliaSalesRanking
     private function rankedProductIds(): array
     {
         return array_values(array_map('intval', get_posts([
-            'post_type' => ProductOrder::POST_TYPE,
-            'post_status' => 'any',
+            'post_type' => PostType::Product->value,
+            'post_status' => PostStatus::Any->value,
             'meta_key' => self::RANK_META,
             'fields' => 'ids',
             'posts_per_page' => -1,

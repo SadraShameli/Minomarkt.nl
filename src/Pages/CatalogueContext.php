@@ -29,6 +29,7 @@ use App\Listing\ListAddress;
 use App\Listing\Listing;
 use App\Listing\ListSearch;
 use App\Listing\Pager;
+use App\Listing\RowLimit;
 use App\Product\ProductTaxonomy;
 use App\Schema\PageTrail;
 use App\Shop\ShopFacts;
@@ -38,8 +39,6 @@ use Timber\Image;
 
 final class CatalogueContext
 {
-    private const int MOST_PACKAGES = 6;
-
     /**
      * @return array<string, mixed>
      */
@@ -177,7 +176,7 @@ final class CatalogueContext
         return [
             'title' => $block->text('title'),
             'anchor' => $block->anchor(),
-            'cards' => BundleCard::inRow(array_slice($fitting !== [] ? $fitting : $bundles, 0, self::MOST_PACKAGES), [BundleCardTone::Sand]),
+            'cards' => BundleCard::inRow(array_slice($fitting !== [] ? $fitting : $bundles, 0, RowLimit::CARDS), [BundleCardTone::Sand]),
             'overview' => new PageLink(__('Bekijk alle pakketten', 'minomarkt'), BundleHub::url()),
         ];
     }

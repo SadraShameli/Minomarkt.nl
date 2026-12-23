@@ -1,2 +1,2 @@
 {% extends 'emails/order.twig' %}
-{% set intro = __('Bedankt voor je bestelling bij Mino Markt. We hebben deze ontvangen en gaan ermee aan de slag.', 'minomarkt') %}
+{% set intro = __('Bedankt voor je bestelling bij %s. We hebben deze ontvangen en gaan ermee aan de slag.', 'minomarkt')|format(brand_name) %}

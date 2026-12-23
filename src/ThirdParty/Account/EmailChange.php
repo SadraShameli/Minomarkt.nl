@@ -13,6 +13,7 @@ use App\Customer\GeneratedPassword;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Helpers\Toast;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Account\View\LinkConfirmation;
 
 final class EmailChange implements Bootable
@@ -223,7 +224,7 @@ final class EmailChange implements Bootable
     {
         return new AccountLinkMail(
             subject: __('Bevestig je nieuwe e-mailadres', 'minomarkt'),
-            introduction: __('Klik op de knop hieronder om dit e-mailadres te gebruiken voor je Mino Markt account. Tot die tijd blijft je oude adres gelden.', 'minomarkt'),
+            introduction: sprintf(__('Klik op de knop hieronder om dit e-mailadres te gebruiken voor je account bij %s. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), ShopFacts::name()),
             button: __('E-mailadres bevestigen', 'minomarkt'),
             url: AccountLink::Email->url($token),
             footnote: AccountLinkMail::expiry(AccountLink::Email) . ' ' . __('Heb je dit niet aangevraagd? Dan hoef je niets te doen.', 'minomarkt'),

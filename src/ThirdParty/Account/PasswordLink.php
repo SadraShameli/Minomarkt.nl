@@ -37,7 +37,7 @@ final class PasswordLink implements Bootable
     {
         $sentAt = (int) get_user_meta($user->ID, \WC_Form_Handler::SET_PASSWORD_RESEND_META, true);
         if ($sentAt > 0 && time() - $sentAt < \WC_Form_Handler::SET_PASSWORD_RESEND_RATE_LIMIT_SECONDS) {
-            return Toast::info(__('Please wait a moment before requesting another link to change your password.', 'woocommerce'));
+            return Toast::info(__('We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt.', 'minomarkt'));
         }
 
         if (AccountMailBudget::isPasswordMailSpent($user)) {
@@ -46,13 +46,13 @@ final class PasswordLink implements Bootable
 
         $key = get_password_reset_key($user);
         if ($key instanceof \WP_Error) {
-            return Toast::error(__('Sorry, we were unable to resend the link. Please try again.', 'woocommerce'));
+            return Toast::error(__('De link kon niet worden verstuurd. Probeer het opnieuw.', 'minomarkt'));
         }
 
         update_user_meta($user->ID, \WC_Form_Handler::SET_PASSWORD_RESEND_META, (string) time());
         WC()->mailer();
         do_action('woocommerce_reset_password_notification', $user->user_login, $key);
 
-        return Toast::success(__('We have emailed you a new link to change your password.', 'woocommerce'));
+        return Toast::success(__('We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.', 'minomarkt'));
     }
 }

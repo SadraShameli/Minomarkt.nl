@@ -9,6 +9,7 @@ use App\Core\Config\OptionsRepository;
 use App\Helpers\BundleCard;
 use App\Helpers\PreorderView;
 use App\Helpers\ProductReviewsContext;
+use App\Listing\RowLimit;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
@@ -17,8 +18,6 @@ use App\ThirdParty\Woo\QuickViewProduct;
 
 final class ProductPageContext
 {
-    private const int MOST_IN_ROW = 6;
-
     private const int MOST_AT_ONCE = 99;
 
     private const string USAGE_FIELD = 'how_to_use';
@@ -69,7 +68,7 @@ final class ProductPageContext
      */
     private static function packages(int $productId): array
     {
-        $packages = array_slice(array_values(Bundle::containingProduct($productId)), 0, self::MOST_IN_ROW);
+        $packages = array_slice(array_values(Bundle::containingProduct($productId)), 0, RowLimit::CARDS);
 
         return count($packages) === 1 ? [BundleCard::alone($packages[0])] : BundleCard::inRow($packages);
     }

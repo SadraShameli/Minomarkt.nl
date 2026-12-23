@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\PostTypes;
 
+use App\Core\Content\PostStatus;
 use App\Customer\MarketingChannel;
 use App\ThirdParty\ACF\Base\BasePostType;
 
@@ -13,7 +14,7 @@ final class PostTypeMarketingSuppression extends BasePostType
 
     public const FIELD_CHANNEL = 'field_mino_suppression_channel';
 
-    public const POST_STATUS = 'private';
+    public const POST_STATUS = PostStatus::Private->value;
 
     public static string $postTypeName = 'mino_suppression';
 

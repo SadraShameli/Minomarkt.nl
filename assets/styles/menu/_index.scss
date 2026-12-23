@@ -9,6 +9,8 @@
     --index-corner: 32px;
     --storefront-focus: currentcolor;
 
+    @include window-backdrop;
+
     background-color: var(--color-primary-200);
     border: 0;
     border-radius: var(--index-corner);
@@ -41,22 +43,6 @@
             translate 0.3s ease-in,
             display 0.3s allow-discrete,
             overlay 0.3s allow-discrete;
-    }
-
-    &::backdrop {
-        background-color: color-mix(
-            in srgb,
-            var(--color-primary-950) 62%,
-            transparent
-        );
-        opacity: 0;
-
-        @include motion {
-            transition:
-                opacity 0.3s,
-                display 0.3s allow-discrete,
-                overlay 0.3s allow-discrete;
-        }
     }
 
     &[open] {
@@ -108,27 +94,13 @@
     }
 
     &__close {
-        background-color: var(--color-primary-300);
-        border-radius: 50%;
-        display: grid;
+        @include round-button(
+            48px,
+            var(--color-primary-400),
+            var(--color-primary-300)
+        );
+
         flex: none;
-        height: 48px;
-        place-items: center;
-        transition: background-color 0.2s;
-        width: 48px;
-
-        &:hover {
-            background-color: var(--color-primary-400);
-        }
-
-        &:focus-visible {
-            border-radius: 50%;
-        }
-
-        svg {
-            height: 22px;
-            width: 22px;
-        }
     }
 
     &__list {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\Content\PostType;
 use App\Helpers\OrderChoicePlacement;
 use App\Legal\LegalPage;
 use App\Pages\PasswordPage;
@@ -65,7 +66,7 @@ enum StorefrontPage: string
             function_exists('is_cart') && is_cart() => self::Cart,
             function_exists('is_checkout') && is_checkout() => self::Checkout,
             function_exists('is_account_page') && is_account_page() => self::Account,
-            is_singular('product') => self::Product,
+            is_singular(PostType::Product->value) => self::Product,
             $placement === OrderChoicePlacement::Catalogue => self::Catalogue,
             $placement === OrderChoicePlacement::Menu => self::Menu,
             is_singular(PostTypeKnowledgeBase::$postTypeName) => self::Article,
@@ -105,7 +106,7 @@ enum StorefrontPage: string
             self::Catering => is_page(self::CATERING_SLUG),
             self::KnowledgeBase => is_page() && has_block(BlockKnowledgeBase::blockTypeName()),
             self::Article => is_singular(PostTypeKnowledgeBase::$postTypeName),
-            self::Product => is_singular('product'),
+            self::Product => is_singular(PostType::Product->value),
             self::Bundle => is_singular(Bundle::POST_TYPE),
             self::Bundles => is_post_type_archive(Bundle::POST_TYPE),
             self::Welcome => is_page() && has_block(BlockWelcomeOffer::blockTypeName()),

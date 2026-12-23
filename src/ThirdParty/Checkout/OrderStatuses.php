@@ -45,7 +45,6 @@ final class OrderStatuses implements Bootable
                 'exclude_from_search' => false,
                 'show_in_admin_all_list' => true,
                 'show_in_admin_status_list' => true,
-                /* translators: %s: count */
                 'label_count' => _n_noop(
                     $meta['label'] . ' <span class="count">(%s)</span>',
                     $meta['label'] . ' <span class="count">(%s)</span>',

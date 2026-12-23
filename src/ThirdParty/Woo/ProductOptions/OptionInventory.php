@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo\ProductOptions;
 
 use App\Core\Cache\EdgeCacheTag;
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostType;
 use App\Core\WooContext;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockLease;
@@ -15,7 +16,6 @@ use App\Order\OrderMeta;
 use App\Order\OrderStatus;
 use App\Product\OptionBindingField;
 use App\Product\Product;
-use App\Product\ProductOrder;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\Checkout\CheckoutResumption;
 use App\ThirdParty\Pickup\PickupHold;
@@ -321,7 +321,7 @@ final class OptionInventory
         }
         $id = (int) $postId;
         $scope = match (get_post_type($id)) {
-            ProductOrder::POST_TYPE => DatabaseLockScope::OptionInventoryProduct,
+            PostType::Product->value => DatabaseLockScope::OptionInventoryProduct,
             PostTypeOptionGroup::$postTypeName => DatabaseLockScope::OptionInventoryGroup,
             default => null,
         };
@@ -374,7 +374,7 @@ final class OptionInventory
                 continue;
             }
             if (!empty($item[ProductOptionsPipeline::REQUIRES_REVIEW_KEY])) {
-                throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het artikel en kies de opties opnieuw.', 'minomarkt')]);
+                throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het product en kies de opties opnieuw.', 'minomarkt')]);
             }
             $choices = OptionChoices::fromStored($item[ProductOptionsPipeline::CART_META_KEY] ?? null);
             $demands = [...$demands, ...$this->demandsFor((int) ($item['product_id'] ?? 0), $choices, self::quantity($quantity))];
@@ -416,7 +416,7 @@ final class OptionInventory
             throw new OptionInventoryRejected(array_values($result['errors']), Product::find($productId)?->name() ?? '');
         }
         if (!$choices->sameAs(OptionChoices::fromStored($result['normalized']))) {
-            throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het artikel en kies de opties opnieuw.', 'minomarkt')], Product::find($productId)?->name() ?? '');
+            throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het product en kies de opties opnieuw.', 'minomarkt')], Product::find($productId)?->name() ?? '');
         }
         $demands = [];
         foreach ($choices->choices as $choice) {

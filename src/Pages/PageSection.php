@@ -10,6 +10,7 @@ use App\Helpers\BundleCard;
 use App\Helpers\ContactDetails;
 use App\Helpers\DishTile;
 use App\Helpers\ProductSelection;
+use App\Listing\RowLimit;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockBundle;
 use App\ThirdParty\ACF\Blocks\BlockLatestArticles;
@@ -20,8 +21,6 @@ use Timber\Image;
 
 final readonly class PageSection
 {
-    private const int MOST_PACKAGES = 6;
-
     /**
      * @param list<string> $lines
      * @param list<Image> $photos
@@ -166,7 +165,7 @@ final readonly class PageSection
 
         return $packages === [] ? null : self::plain(
             $block,
-            new SectionPart('section/packages.twig', ['cards' => BundleCard::inRow(array_slice($packages, 0, self::MOST_PACKAGES))]),
+            new SectionPart('section/packages.twig', ['cards' => BundleCard::inRow(array_slice($packages, 0, RowLimit::CARDS))]),
             actions: [PageAction::to(new PageLink(__('Bekijk alle pakketten', 'minomarkt'), BundleHub::url()), isText: true)],
         );
     }

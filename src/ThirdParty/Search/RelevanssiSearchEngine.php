@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Search;
 
+use App\Core\Content\PostStatus;
 use App\Search\SearchEngine;
 use App\Search\SearchQuery;
 
@@ -12,8 +13,6 @@ final class RelevanssiSearchEngine implements SearchEngine
     private const string QUERY_FUNCTION = 'relevanssi_do_query';
 
     private const string IDS_ONLY = 'ids';
-
-    private const string PUBLISHED = 'publish';
 
     private const int ALL_RESULTS = -1;
 
@@ -31,7 +30,7 @@ final class RelevanssiSearchEngine implements SearchEngine
         $search = new \WP_Query();
         $search->set('s', $query->keyword);
         $search->set('post_type', $query->postTypes);
-        $search->set('post_status', self::PUBLISHED);
+        $search->set('post_status', PostStatus::Publish->value);
         $search->set('posts_per_page', self::ALL_RESULTS);
         $search->set('fields', self::IDS_ONLY);
         relevanssi_do_query($search);

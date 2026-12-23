@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Order;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -13,7 +14,6 @@ use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationClaim;
 use App\Admin\Action\ConfirmationScope;
 use App\Admin\Action\ConfirmationScreenProvider;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
 use App\Admin\Screen\ChatSummary;
@@ -26,45 +26,22 @@ use App\Order\OrderQuery;
 use App\Order\OrderStatus;
 use App\Order\OrderTransition;
 
-final readonly class PickupAllAction implements AdminAction, ConfirmationScreenProvider
+final readonly class PickupAllAction extends AbstractAdminAction implements ConfirmationScreenProvider
 {
     public function __construct(private PickupAllConfirmScreen $confirmation = new PickupAllConfirmScreen())
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::PickupAllConfirm;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Medium;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::PickupAllConfirm,
+            risk: RiskLevel::Medium,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: true,
+            touchesPersonalData: false,
+        );
     }
 
     /**
@@ -163,8 +140,6 @@ final readonly class PickupAllAction implements AdminAction, ConfirmationScreenP
 
     private function expect(AdminActionInput $input): PickupAllInput
     {
-        return $input instanceof PickupAllInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(PickupAllInput::class, $input);
     }
 }

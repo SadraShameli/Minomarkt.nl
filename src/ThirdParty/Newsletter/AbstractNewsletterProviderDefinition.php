@@ -41,9 +41,4 @@ abstract class AbstractNewsletterProviderDefinition implements NewsletterProvide
             ['field' => NewsletterProviderType::FIELD_NAME, 'operator' => '==', 'value' => $this->type->value],
         ]];
     }
-
-    protected function fieldName(string $suffix): string
-    {
-        return $this->type->value . '_' . $suffix;
-    }
 }

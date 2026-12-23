@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Pickup;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -13,7 +14,6 @@ use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationClaim;
 use App\Admin\Action\ConfirmationScope;
 use App\Admin\Action\ConfirmationScreenProvider;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\LoggedToStaffChat;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
@@ -27,7 +27,7 @@ use App\Order\PickupClosureRepository;
 use App\ThirdParty\Pickup\PickupBookingLock;
 use App\ThirdParty\Pickup\SlotEngine;
 
-final readonly class PickupReopenAction implements AdminAction, ConfirmationScreenProvider, LoggedToStaffChat
+final readonly class PickupReopenAction extends AbstractAdminAction implements ConfirmationScreenProvider, LoggedToStaffChat
 {
     public function __construct(
         private PickupClosureRepository $closures,
@@ -36,39 +36,16 @@ final readonly class PickupReopenAction implements AdminAction, ConfirmationScre
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::PickupReopen;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::PickupReopen,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: true,
+            touchesPersonalData: false,
+        );
     }
 
     /** @param array<string, mixed> $data */
@@ -114,7 +91,7 @@ final readonly class PickupReopenAction implements AdminAction, ConfirmationScre
     private function reopenLocked(PickupReopenInput $input): AdminActionResult
     {
         if (!$this->isUpcoming($input) || !$this->closures->reopen($input->date, $input->postId)) {
-            return $this->refused($input, __('Deze sluiting kan niet meer worden opgeheven. Vernieuw de afhaaldag.', 'minomarkt'));
+            return $this->refused($input, __('Deze sluiting kan niet worden opgeheven. Vernieuw de afhaaldag.', 'minomarkt'));
         }
 
         Cache::flushGroup(CacheGroup::PickupSlots);
@@ -141,8 +118,6 @@ final readonly class PickupReopenAction implements AdminAction, ConfirmationScre
 
     private function expect(AdminActionInput $input): PickupReopenInput
     {
-        return $input instanceof PickupReopenInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(PickupReopenInput::class, $input);
     }
 }

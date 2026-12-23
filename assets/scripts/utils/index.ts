@@ -20,16 +20,9 @@ export {
 } from './consent';
 export { emit, type MinoEventMap, on } from './events';
 export { fold } from './fold';
-export { bringIntoFreeView, focusInFreeView } from './free-view';
+export { focusInFreeView } from './free-view';
 export { foldDetails } from './fold-details';
-export {
-    Ga4Event,
-    pushEcommerce,
-    pushEvent,
-    readAnalyticsItem,
-    type Ga4Ecommerce,
-    type Ga4EventName,
-} from './ga4';
+export { Ga4Event, pushEcommerce, pushEvent, readAnalyticsItem } from './ga4';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { ScrollLock } from './scroll-lock';

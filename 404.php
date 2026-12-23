@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Missing\MissingContext;
 use Timber\Timber;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails\Testing;
 
+use App\Core\Content\PostType;
 use App\Order\OrderMeta;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 
@@ -32,7 +33,7 @@ final readonly class TestOrderFactory
 
     public static function create(TestCustomer $customer, ?\WC_Order $source): self
     {
-        $orders = wc_get_orders(['type' => 'shop_order', 'limit' => self::SEARCHED_ORDERS, 'orderby' => 'date', 'order' => 'DESC']);
+        $orders = wc_get_orders(['type' => PostType::Order->value, 'limit' => self::SEARCHED_ORDERS, 'orderby' => 'date', 'order' => 'DESC']);
         $orders = array_values(array_filter(is_array($orders) ? $orders : [], static fn (mixed $order): bool => $order instanceof \WC_Order && $order->get_items() !== []));
 
         $source ??= self::fullest($orders);

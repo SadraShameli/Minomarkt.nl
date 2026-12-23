@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Chat;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -17,7 +18,7 @@ use App\Admin\Screen\ChatSummary;
 use App\Admin\Screen\Icon;
 use App\ThirdParty\Notifications\Chat\ChatWebhookRegistrar;
 
-final readonly class WebhookResyncAction implements AdminAction
+final readonly class WebhookResyncAction extends AbstractAdminAction
 {
     /**
      * @param list<ChatWebhookRegistrar> $registrars
@@ -26,39 +27,16 @@ final readonly class WebhookResyncAction implements AdminAction
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::WebhookResync;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Low;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::WebhookResync,
+            risk: RiskLevel::Low,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: false,
+            touchesPersonalData: false,
+        );
     }
 
     /**

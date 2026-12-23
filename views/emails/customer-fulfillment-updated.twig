@@ -1,6 +1,6 @@
 {% extends 'emails/order.twig' %}
-{% set intro = __('Some details of your shipment have recently been updated. This may include tracking information, item contents, or delivery status.', 'woocommerce') %}
+{% set intro = __('Er is iets veranderd aan je zending, bijvoorbeeld de inhoud of de status.', 'minomarkt') %}
 {% block action %}
-    {% if customer_note_html %}{{ include('emails/parts/quote.twig', {title: __('Note from the store:', 'woocommerce'), html: customer_note_html}) }}<div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>{% endif %}
-    {{ include('emails/parts/text.twig', {text: __('Here’s the latest info we have:', 'woocommerce')}) }}
+    {% if customer_note_html %}{{ include('emails/parts/quote.twig', {title: __('Bericht van de winkel:', 'minomarkt'), html: customer_note_html}) }}<div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>{% endif %}
+    {{ include('emails/parts/text.twig', {text: __('Dit zijn de nieuwste gegevens:', 'minomarkt')}) }}
 {% endblock %}

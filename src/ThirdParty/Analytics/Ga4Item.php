@@ -6,7 +6,7 @@ namespace App\ThirdParty\Analytics;
 
 use App\ThirdParty\Bundle\Bundle;
 
-final readonly class Ga4Item
+final readonly class Ga4Item implements \JsonSerializable
 {
     public function __construct(
         public string $id,
@@ -39,6 +39,14 @@ final readonly class Ga4Item
             round($bundle->bundlePrice(), wc_get_price_decimals()),
             1,
         );
+    }
+
+    /**
+     * @return array{item_id: string, item_name: string, price: float, quantity: int}
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 
     /**

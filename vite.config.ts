@@ -8,7 +8,7 @@ import { defineConfig } from 'vite';
 
 import { documentColorAsset } from './assets/build/document-colors.ts';
 
-config();
+config({ quiet: true });
 
 const folderBuild = 'dist';
 const isDevelopment = process.env.NODE_ENV === 'development';

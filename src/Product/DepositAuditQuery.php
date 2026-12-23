@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Product;
 
+use App\Core\Content\PostStatus;
+
 final readonly class DepositAuditQuery
 {
     private const CATEGORY_TAXONOMY = 'product_cat';
 
     /** @var list<string> */
-    private const STATUSES = ['publish', 'private', 'draft', 'pending', 'future'];
+    private const STATUSES = [PostStatus::Publish->value, PostStatus::Private->value, PostStatus::Draft->value, PostStatus::Pending->value, PostStatus::Future->value];
 
     public function categoryExists(string $slug): bool
     {

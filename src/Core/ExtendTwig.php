@@ -77,7 +77,7 @@ final class ExtendTwig implements Bootable
             'url' => home_url('/'),
             'param' => SearchRequest::KEYWORD_PARAM,
             'query' => SearchRequest::keyword(),
-            'placeholder' => __('Waar ben je op zoek naar?', 'minomarkt'),
+            'placeholder' => __('Waar ben je naar op zoek?', 'minomarkt'),
             'suggestions' => AlgoliaBrowserConfig::current(),
         ];
 

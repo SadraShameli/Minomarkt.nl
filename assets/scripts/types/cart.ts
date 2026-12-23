@@ -32,6 +32,5 @@ export const cartResponseSchema = z.object({
     toast: toastSchema.nullable().optional(),
 });
 
-export type CartItemAttribute = z.infer<typeof cartItemAttributeSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;
 export type CartResponse = z.infer<typeof cartResponseSchema>;

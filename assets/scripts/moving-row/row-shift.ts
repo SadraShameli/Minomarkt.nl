@@ -4,7 +4,7 @@ export interface Span {
     hold?: { start: number; end: number };
 }
 
-export interface ShiftingRow {
+interface ShiftingRow {
     readonly element: HTMLElement;
     readonly reach: number;
     position: number;

@@ -15,8 +15,8 @@
                 {% endif %}
                 <button class="mino-switches__toggle" type="button" aria-expanded="false" aria-controls="{{ text|e('html_attr') }}" aria-labelledby="{{ title|e('html_attr') }}" data-mino-switch-toggle></button>
             </div>
-            <div class="mino-switches__text" id="{{ text|e('html_attr') }}" hidden><p>{{ kind.explanation|e }}</p></div>
+            <div class="mino-switches__text" id="{{ text|e('html_attr') }}" hidden><p>{{ kind.policyExplanation|e }}</p></div>
         </div>
     {% endfor %}
 </div>
-<p class="mino-switches__without">{{ __('Zonder JavaScript kun je hier geen keuze maken.', 'minomarkt') }}</p>
+<p class="mino-switches__without">{{ __('Zonder JavaScript kunt u hier geen keuze maken.', 'minomarkt') }}</p>

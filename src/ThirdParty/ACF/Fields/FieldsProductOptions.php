@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Fields;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Base\BaseFields;
 use App\Product\Product;
 use App\Product\OptionBindingField;
@@ -12,7 +13,7 @@ final class FieldsProductOptions extends BaseFields
 {
     public static string $location = 'post_type';
 
-    public static string $locationSlug = 'product';
+    public static string $locationSlug = PostType::Product->value;
 
     public static string $locationName = 'Product Options';
 
@@ -37,7 +38,7 @@ final class FieldsProductOptions extends BaseFields
                 'ui' => 1,
             ])
             ->addRepeater(OptionBindingField::Overrides->value, [
-                'label' => 'Overrides per optie (optioneel)',
+                'label' => 'Overrides per optie',
                 'layout' => 'table',
                 'button_label' => 'Voeg override toe',
                 'instructions' => 'Verberg of overschrijf prijzen van losse opties voor dit specifieke product.',
@@ -69,7 +70,7 @@ final class FieldsProductOptions extends BaseFields
                 'step' => 1,
             ])
             ->addText('label_override', [
-                'label' => 'Label override (optioneel)',
+                'label' => 'Label override',
             ])
             ->endRepeater()
             ->endRepeater()

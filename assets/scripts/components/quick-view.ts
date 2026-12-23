@@ -31,7 +31,7 @@ const productIdOf = (trigger: HTMLElement): number =>
     Number(trigger.dataset.minoQuickView);
 const originalLabels = new WeakMap<HTMLElement, string>();
 
-export class QuickView {
+class QuickView {
     private readonly body: HTMLElement;
     private currentProductId = 0;
     private selectionRevision = 0;
@@ -172,7 +172,7 @@ export class QuickView {
             if (!originalLabels.has(label)) {
                 originalLabels.set(label, label.textContent ?? '');
             }
-            label.textContent = 'Toegevoegd in winkelmandje';
+            label.textContent = window.MinoData.i18n.cartAdded;
         }
     }
 

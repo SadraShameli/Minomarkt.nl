@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo\WelcomeOffer;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostStatus;
 use App\Helpers\HtmlText;
 use App\Order\OrderQuery;
 use App\ThirdParty\Checkout\CouponLimitPerPerson;
@@ -33,7 +34,7 @@ final readonly class WelcomeOffer
 
         $code = $options->couponCode();
         $coupon = $code === '' ? null : new \WC_Coupon($code);
-        if ($coupon === null || $coupon->get_id() === 0 || get_post_status($coupon->get_id()) !== 'publish') {
+        if ($coupon === null || $coupon->get_id() === 0 || get_post_status($coupon->get_id()) !== PostStatus::Publish->value) {
             error_log(sprintf('[Mino WelcomeOffer] Offer is enabled but coupon "%s" does not exist or is not published', $code));
 
             return null;
@@ -68,7 +69,7 @@ final readonly class WelcomeOffer
     {
         return array_values(array_filter([
             __('Geldt voor je eerste online bestelling bij Mino.', 'minomarkt'),
-            $this->minimumSpend !== '' ? sprintf(__('Vanaf %s aan gerechten.', 'minomarkt'), $this->minimumSpend) : '',
+            $this->minimumSpend !== '' ? sprintf(__('Vanaf %s aan producten.', 'minomarkt'), $this->minimumSpend) : '',
             $this->expires !== '' ? sprintf(__('Geldig tot en met %s.', 'minomarkt'), $this->expires) : '',
             __('Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes.', 'minomarkt'),
         ]));

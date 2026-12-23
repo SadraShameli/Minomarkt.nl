@@ -1,7 +1,7 @@
 import { loadDrawing } from '~/scripts/missing/drawings';
 import { DESKTOP_QUERY, whenNearViewport } from '~/scripts/utils';
 
-export interface FooterPizzaElements {
+interface FooterPizzaElements {
     roller: HTMLElement;
     dish: HTMLElement;
     links: readonly HTMLElement[];

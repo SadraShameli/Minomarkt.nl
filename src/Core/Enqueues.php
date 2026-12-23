@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\Config\ShopSwitch;
+
 final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
@@ -89,7 +91,7 @@ final class Enqueues implements Bootable
             return;
         }
         if (StorefrontPage::Cart->isPresent() || StorefrontPage::Checkout->isPresent()) {
-            if (!is_wc_endpoint_url() && 'no' === get_option('woocommerce_enable_signup_and_login_from_checkout')) {
+            if (!is_wc_endpoint_url() && !ShopSwitch::isOn('woocommerce_enable_signup_and_login_from_checkout')) {
                 wp_dequeue_script('wc-password-strength-meter');
             }
             if (StorefrontPage::Checkout->isPresent()) {

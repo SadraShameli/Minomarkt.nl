@@ -170,7 +170,7 @@ final readonly class PrintDispatcher implements Bootable
         $job = $this->connectorMutation($station, $id, $token, $attempt, function (PrintJob $job) use ($now): void {
             $order = wc_get_order($job->orderId);
             if (!$order instanceof \WC_Order || !PrintEligibility::canSubmit(Order::from($order))) {
-                $job->finish(PrintJobStatus::Failed, __('Bestelling niet meer beschikbaar voor afdrukken.', 'minomarkt'), '', $now);
+                $job->finish(PrintJobStatus::Failed, __('Bestelling niet beschikbaar voor afdrukken.', 'minomarkt'), '', $now);
 
                 return;
             }

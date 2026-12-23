@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Fields;
 
+use App\Core\Content\PostType;
 use App\Product\Product;
 use App\ThirdParty\ACF\Base\BaseFields;
 
@@ -11,7 +12,7 @@ final class FieldsProductPreorder extends BaseFields
 {
     public static string $location = 'post_type';
 
-    public static string $locationSlug = 'product';
+    public static string $locationSlug = PostType::Product->value;
 
     public static string $locationName = 'Product Preorder';
 

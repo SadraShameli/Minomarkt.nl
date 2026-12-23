@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Bundle;
 
-use App\Helpers\CartResponse;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
@@ -32,23 +31,23 @@ final readonly class CartPackage
         $copies = [];
         $labels = [];
         foreach ($cart->get_cart() as $key => $item) {
-            $bundle = CartResponse::bundleData($item);
-            if ($bundle === null || $bundle['token'] === '') {
+            $bundle = BundleReference::inItem($item);
+            if ($bundle === null || $bundle->token === '') {
                 continue;
             }
-            $copies[$bundle['token']][(string) $key] = $item;
-            $labels[$bundle['token']] ??= $bundle;
+            $copies[$bundle->token][(string) $key] = $item;
+            $labels[$bundle->token] ??= $bundle;
         }
 
         $groups = [];
         foreach ($copies as $token => $items) {
-            $groups[$labels[$token]['id'] . '#' . self::contentsOf($items)][$token] = $items;
+            $groups[$labels[$token]->id . '#' . self::contentsOf($items)][$token] = $items;
         }
 
         $packages = [];
         foreach ($groups as $group) {
             $token = (string) array_key_first($group);
-            $packages[$token] = new self($labels[$token]['id'], $labels[$token]['title'], $group);
+            $packages[$token] = new self($labels[$token]->id, $labels[$token]->title, $group);
         }
 
         return $packages;

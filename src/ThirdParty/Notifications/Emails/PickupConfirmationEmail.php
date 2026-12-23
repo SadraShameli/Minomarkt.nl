@@ -6,6 +6,7 @@ namespace App\ThirdParty\Notifications\Emails;
 
 use App\Order\Order;
 use App\Order\OrderHook;
+use App\Shop\ShopFacts;
 
 final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
 {
@@ -82,7 +83,7 @@ final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
             return '';
         }
 
-        $intro = esc_html__('Bedankt voor je bestelling bij Mino Markt. We hebben deze ontvangen en gaan ermee aan de slag.', 'minomarkt');
+        $intro = esc_html(sprintf(__('Bedankt voor je bestelling bij %s. We hebben deze ontvangen en gaan ermee aan de slag.', 'minomarkt'), ShopFacts::name()));
 
         return $this->renderPlain($order, $intro, function (\WC_Order $order): void {
             do_action('woocommerce_email_order_details', $order, false, true, $this);

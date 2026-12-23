@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Core\Content\PostStatus;
 use App\Search\SearchablePostTypes;
 use App\Search\SearchQuery;
 use App\Search\SearchResultGroup;
@@ -67,7 +68,7 @@ final readonly class SearchFindings
 
         $query = new \WP_Query([
             'post_type' => SearchablePostTypes::all(),
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'post__in' => $ids,
             'orderby' => 'post__in',
             'posts_per_page' => -1,

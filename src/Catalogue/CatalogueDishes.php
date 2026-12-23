@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Catalogue;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Product\ProductTaxonomy;
 use App\ThirdParty\ACF\Blocks\BlockProductOverview;
 
 final class CatalogueDishes
 {
-    private const string POST_TYPE = 'product';
-
     /** @var list<CatalogueDish>|null */
     private static ?array $all = null;
 
@@ -31,8 +31,8 @@ final class CatalogueDishes
             'ignore_sticky_posts' => true,
             'no_found_rows' => true,
             'orderby' => ['menu_order' => 'ASC', 'ID' => 'ASC'],
-            'post_status' => 'publish',
-            'post_type' => self::POST_TYPE,
+            'post_status' => PostStatus::Publish->value,
+            'post_type' => PostType::Product->value,
             'posts_per_page' => -1,
             'tax_query' => [[
                 'taxonomy' => 'product_visibility',

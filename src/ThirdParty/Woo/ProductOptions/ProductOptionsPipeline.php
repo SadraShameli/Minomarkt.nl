@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo\ProductOptions;
 
+use App\Core\Content\PostStatus;
 use App\Order\OrderMeta;
 use App\Order\OrderStatus;
 use App\Product\Product;
@@ -66,7 +67,7 @@ final class ProductOptionsPipeline
             return $purchasable;
         }
 
-        if ($product->get_status() !== 'publish' && !current_user_can('edit_post', $product->get_id())) {
+        if ($product->get_status() !== PostStatus::Publish->value && !current_user_can('edit_post', $product->get_id())) {
             return false;
         }
 

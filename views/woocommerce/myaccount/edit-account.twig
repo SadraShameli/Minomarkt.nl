@@ -73,8 +73,8 @@
             <div class="mino-account-parts">
                 {% embed 'components/account/details-part.twig' with {title: __('Wachtwoord instellen', 'minomarkt')} %}
                     {% block content %}
-                        <p class="mino-account-part__note">{{ __('Je hebt nog geen eigen wachtwoord gekozen. Laat ons een beveiligde instellink e-mailen.', 'minomarkt') }}</p>
-                        <button class="mino-action mino-action--soft" type="submit" form="mino-password-link">{{ __('Stuur een nieuwe instellink', 'minomarkt') }}</button>
+                        <p class="mino-account-part__note">{{ __('Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen.', 'minomarkt') }}</p>
+                        <button class="mino-action mino-action--soft" type="submit" form="mino-password-link">{{ __('Stuur de link', 'minomarkt') }}</button>
                     {% endblock %}
                 {% endembed %}
             </div>
@@ -97,7 +97,7 @@
                                     error: errors[field.name]|default(''),
                                 }), false) }}
                             {% endfor %}
-                            <p class="mino-field-grid__wide"><button class="mino-account-part__link" type="submit" form="mino-password-link"><span class="mino-underline">{{ __('Wachtwoord vergeten? Stuur een beveiligde wijzigingslink', 'minomarkt') }}</span></button></p>
+                            <p class="mino-field-grid__wide"><button class="mino-account-part__link" type="submit" form="mino-password-link"><span class="mino-underline">{{ __('Wachtwoord vergeten? Stuur een link per e-mail', 'minomarkt') }}</span></button></p>
                         </div>
                     {% endblock %}
                 {% endembed %}

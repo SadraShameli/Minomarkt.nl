@@ -26,9 +26,9 @@ export const Ga4Event = {
     WebVital: 'web_vital',
 } as const;
 
-export type Ga4EventName = (typeof Ga4Event)[keyof typeof Ga4Event];
+type Ga4EventName = (typeof Ga4Event)[keyof typeof Ga4Event];
 
-export interface Ga4Ecommerce {
+interface Ga4Ecommerce {
     value?: number;
     items: MinoAnalyticsItem[];
     item_list_name?: string;

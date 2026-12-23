@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Core\Content\PostStatus;
 use App\Product\DishKind;
 use App\Product\ProductTaxonomy;
 
@@ -68,7 +69,7 @@ enum SearchDrawing: string
      */
     public static function perProduct(): array
     {
-        $products = wc_get_products(['limit' => -1, 'status' => 'publish', 'visibility' => 'search']);
+        $products = wc_get_products(['limit' => -1, 'status' => PostStatus::Publish->value, 'visibility' => 'search']);
         $drawings = [];
         foreach (is_array($products) ? $products : [] as $product) {
             $drawings[$product->get_id()] = self::ofProduct($product)->value;

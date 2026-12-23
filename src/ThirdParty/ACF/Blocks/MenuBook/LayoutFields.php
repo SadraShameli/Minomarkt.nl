@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
+use App\Core\Content\PostType;
 use StoutLogic\AcfBuilder\FieldsBuilder;
 
 final class LayoutFields
@@ -29,7 +30,7 @@ final class LayoutFields
                 ]),
                 LayoutFieldKind::Products => $builder->addRelationship($key, [
                     'label' => $field->label(),
-                    'post_type' => ['product'],
+                    'post_type' => [PostType::Product->value],
                     'filters' => ['search', 'taxonomy'],
                     'return_format' => 'id',
                     'min' => 0,

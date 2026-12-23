@@ -16,7 +16,7 @@ function boxesOf(selector: string, column: DOMRect): DOMRect[] {
         .filter((box) => sharesColumn(column, box));
 }
 
-export function bringIntoFreeView(element: HTMLElement): void {
+function bringIntoFreeView(element: HTMLElement): void {
     const row = (element.closest(ROW) ?? element).getBoundingClientRect();
     const top =
         Math.max(0, ...boxesOf(HEADER_BAR, row).map(({ bottom }) => bottom)) +

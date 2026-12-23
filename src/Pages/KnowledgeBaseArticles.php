@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Core\Content\PostStatus;
 use App\Helpers\ArticleContext;
 use App\Listing\ListAddress;
 use App\Listing\ListChoices;
@@ -85,7 +86,7 @@ final readonly class KnowledgeBaseArticles
     {
         $query = [
             'post_type' => PostTypeKnowledgeBase::$postTypeName,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'posts_per_page' => -1,
             'orderby' => ['date' => 'DESC', 'ID' => 'ASC'],
             'no_found_rows' => true,

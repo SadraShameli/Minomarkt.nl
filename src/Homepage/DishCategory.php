@@ -24,7 +24,7 @@ enum DishCategory: string
             self::Pizza => __('Pizza', 'minomarkt'),
             self::Kapsalon => __('Kapsalon', 'minomarkt'),
             self::Platters => __('Schotels', 'minomarkt'),
-            self::Wraps => __('Döner & wraps', 'minomarkt'),
+            self::Wraps => __('Döner en wraps', 'minomarkt'),
             self::Burgers => __('Burgers', 'minomarkt'),
             self::TurkishPizza => __('Turkse pizza', 'minomarkt'),
             self::Kumpir => __('Kumpir', 'minomarkt'),

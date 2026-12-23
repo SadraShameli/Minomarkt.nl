@@ -6,7 +6,7 @@ import {
 } from '~/scripts/types';
 import { emit, on } from '~/scripts/utils';
 
-export class MinoToast {
+class MinoToast {
     private static stack: MessageStack | null = null;
 
     public static init(): void {

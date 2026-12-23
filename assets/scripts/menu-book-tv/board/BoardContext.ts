@@ -30,7 +30,7 @@ export interface BoardActions {
     ) => void;
 }
 
-export interface BoardState {
+interface BoardState {
     readonly actions: BoardActions;
     readonly board: ScreenBoard;
     readonly job: ExportSnapshot;

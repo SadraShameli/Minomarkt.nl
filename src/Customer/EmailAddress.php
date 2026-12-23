@@ -15,6 +15,6 @@ final class EmailAddress
 
     public static function tooLongMessage(): string
     {
-        return sprintf(__('Dit e-mailadres is te lang. Gebruik een adres van hoogstens %d tekens.', 'minomarkt'), self::LONGEST);
+        return sprintf(__('Dit e-mailadres is te lang. Gebruik een adres van maximaal %d tekens.', 'minomarkt'), self::LONGEST);
     }
 }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Availability;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationScope;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\LoggedToStaffChat;
 use App\Admin\Action\RefreshesSourceScreen;
 use App\Admin\Action\RiskLevel;
@@ -24,7 +24,7 @@ use App\Product\Availability\AvailabilityCatalog;
 use App\Product\Availability\AvailabilityOutcome;
 use App\Product\Availability\AvailabilitySwitch;
 
-final readonly class AvailabilityToggleAction implements AdminAction, RefreshesSourceScreen, LoggedToStaffChat
+final readonly class AvailabilityToggleAction extends AbstractAdminAction implements RefreshesSourceScreen, LoggedToStaffChat
 {
     public function __construct(
         private AvailabilityCatalog $catalog,
@@ -32,39 +32,16 @@ final readonly class AvailabilityToggleAction implements AdminAction, RefreshesS
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::AvailabilityToggle;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Medium;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::AvailabilityToggle,
+            risk: RiskLevel::Medium,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: false,
+            touchesPersonalData: false,
+        );
     }
 
     /**
@@ -152,8 +129,6 @@ final readonly class AvailabilityToggleAction implements AdminAction, RefreshesS
 
     private function expect(AdminActionInput $input): AvailabilityToggleInput
     {
-        return $input instanceof AvailabilityToggleInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(AvailabilityToggleInput::class, $input);
     }
 }

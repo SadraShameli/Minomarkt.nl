@@ -97,19 +97,7 @@
     }
 
     &__total {
-        font-size: 19px;
-        font-variant-numeric: tabular-nums;
-        font-weight: 800;
-        grid-column: 3;
-        grid-row: 1;
-        line-height: 1.1;
-        min-width: 4.4em;
-        text-align: right;
-        white-space: nowrap;
-
-        @include screen-desktop {
-            font-size: 21px;
-        }
+        @include cart-total;
 
         @media (min-width: 1181px) {
             grid-column: auto;

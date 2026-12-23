@@ -155,8 +155,8 @@ final class AccountEditSection extends AbstractAccountSection
         $email = EmailChange::requested();
 
         return $email === ''
-            ? Toast::success(html_entity_decode(__('Account details changed successfully.', 'woocommerce'), ENT_QUOTES | ENT_HTML5, 'UTF-8'))
-            : new Toast(ToastType::Info, sprintf(__('Je gegevens zijn opgeslagen. Klik op de link in de mail aan %s om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), $email), stays: true);
+            ? Toast::success(__('Je gegevens zijn opgeslagen.', 'minomarkt'))
+            : new Toast(ToastType::Info, sprintf(__('Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan %s om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), $email), stays: true);
     }
 
     public function explain(): void

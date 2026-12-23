@@ -6,6 +6,7 @@ namespace App\Order;
 
 use App\Admin\Actor\ActorChannel;
 use App\Admin\Actor\ActorIdentity;
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
 
 final class PickupClosureRepository
@@ -99,10 +100,10 @@ final class PickupClosureRepository
         $archiveName = sprintf('%s-reopened-%d', $closure->dateKey(), $postId);
         $updated = wp_update_post([
             'ID' => $postId,
-            'post_status' => 'draft',
+            'post_status' => PostStatus::Draft->value,
             'post_name' => $archiveName,
         ], true);
-        if ($updated !== $postId || get_post_status($postId) !== 'draft' || get_post_field('post_name', $postId) !== $archiveName) {
+        if ($updated !== $postId || get_post_status($postId) !== PostStatus::Draft->value || get_post_field('post_name', $postId) !== $archiveName) {
             throw new \RuntimeException(sprintf('Could not archive pickup closure %d.', $postId));
         }
 
