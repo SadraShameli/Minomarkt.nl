@@ -48,7 +48,7 @@ final class SearchVisibility implements Bootable
     public function sitemapOptions(array|false $options): array
     {
         $options = $options !== false ? $options : [];
-        foreach (self::internalTaxonomies() as $taxonomy) {
+        foreach (self::unlistedTaxonomies() as $taxonomy) {
             $options['taxonomies-' . $taxonomy . '-not_in_sitemap'] = true;
         }
 
@@ -61,7 +61,7 @@ final class SearchVisibility implements Bootable
      */
     public function sitemapTaxonomies(array $taxonomies): array
     {
-        foreach (self::internalTaxonomies() as $taxonomy) {
+        foreach (self::unlistedTaxonomies() as $taxonomy) {
             unset($taxonomies[$taxonomy]);
         }
 
@@ -118,6 +118,14 @@ final class SearchVisibility implements Bootable
     public function redirectCanonical(string|false $redirect): string|false
     {
         return $this->faqArchiveNotFound ? false : $redirect;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function unlistedTaxonomies(): array
+    {
+        return [...self::internalTaxonomies(), ...array_column(BlogTaxonomy::cases(), 'value')];
     }
 
     /**

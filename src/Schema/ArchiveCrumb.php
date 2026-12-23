@@ -30,6 +30,13 @@ final readonly class ArchiveCrumb
         return new self((string) $object->labels->name, $url);
     }
 
+    public static function forTerm(\WP_Term $term): ?self
+    {
+        $url = get_term_link($term);
+
+        return is_string($url) ? new self($term->name, $url) : null;
+    }
+
     public static function knowledgeBase(): ?self
     {
         $pageId = OptionsRepository::instance()->restaurant()->knowledgeBasePageId();
