@@ -15,7 +15,6 @@ final readonly class MenuDish
      */
     private function __construct(
         public int $id,
-        public string $slug,
         public string $name,
         public string $url,
         public string $description,
@@ -23,7 +22,6 @@ final readonly class MenuDish
         public array $labels,
         public array $sizes,
         public string $price,
-        public int $imageId,
         public bool $isOrderable,
         public bool $isInStock,
     ) {
@@ -36,7 +34,6 @@ final readonly class MenuDish
     {
         return new self(
             id: (int) $product['id'],
-            slug: (string) $product['slug'],
             name: HtmlText::plain((string) $product['title']),
             url: (string) $product['url'],
             description: HtmlText::plain((string) $product['description']),
@@ -44,7 +41,6 @@ final readonly class MenuDish
             labels: $product['labels'],
             sizes: $product['sizes'],
             price: (string) $product['price'],
-            imageId: (int) $product['image'],
             isOrderable: (bool) $product['orderable'],
             isInStock: (bool) $product['in_stock'],
         );

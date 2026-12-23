@@ -1,6 +1,6 @@
 {% set titleId = category.anchor ~ '-title' %}
 <section class="mino-menu-category mino-menu-category--{{ category.layout.value }}" id="{{ category.anchor|e('html_attr') }}" aria-labelledby="{{ titleId|e('html_attr') }}" data-mino-menu-category>
-    <div {{ cs('mino-menu-category__head', category.photo ? 'mino-menu-category__head--with-photo') }} data-mino-menu-head>
+    <div class="mino-menu-category__head" data-mino-menu-head>
         <h2 class="mino-menu-category__title" id="{{ titleId|e('html_attr') }}" tabindex="-1" data-mino-enter="heading">
             {%- if category.url -%}
                 <a href="{{ category.url|esc_url }}"><span class="mino-underline mino-underline--strong">{{ category.name|e }}</span></a>
@@ -22,9 +22,6 @@
                     </div>
                 {% endfor %}
             </dl>
-        {% endif %}
-        {% if category.photo %}
-            <img class="mino-menu-category__photo" src="{{ category.photo.src('medium')|esc_url }}" srcset="{{ category.photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 112px, 300px" width="{{ category.photo.width }}" height="{{ category.photo.height }}" alt="" loading="lazy" decoding="async" data-mino-enter="drawing">
         {% endif %}
     </div>
     <div>

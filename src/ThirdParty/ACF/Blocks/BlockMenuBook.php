@@ -9,6 +9,7 @@ use App\Core\Config\OptionsRepository;
 use App\Product\ProductLabel;
 use App\Schema\MenuSchema;
 use App\Schema\RestaurantSchema;
+use App\Listing\ListRow;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookCategoryFetcher;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookProductFormatter;
@@ -55,8 +56,9 @@ final class BlockMenuBook extends BaseBlock
     {
         $sections = $this->fetcher->sectionsFor($fields);
 
-        $categories = MenuCategory::listOf($sections, (bool) ($fields['show_images'] ?? true));
+        $categories = MenuCategory::listOf($sections);
         $context['categories'] = $categories;
+        $context['rows'] = array_map(static fn (MenuCategory $category): ListRow => $category->row(), $categories);
         $context['panels'] = MenuPanel::listOf($categories);
         $context['showsAllergens'] = (bool) ($fields['show_allergens'] ?? true);
         $context['labels'] = ProductLabel::cases();
@@ -170,11 +172,6 @@ final class BlockMenuBook extends BaseBlock
     protected function addFieldsSettings(): void
     {
         $this->fields
-            ->addTrueFalse('show_images', [
-                'label' => 'Show Product Images',
-                'ui' => true,
-                'default_value' => true,
-            ])
             ->addTrueFalse('show_ingredients', [
                 'label' => 'Show Ingredients',
                 'ui' => true,

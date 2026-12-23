@@ -1,4 +1,5 @@
 <div class="mino-menu-card"{% if blockLayout.anchor|default('') %} id="{{ blockLayout.anchor|trim('#')|e('html_attr') }}"{% endif %} data-mino-menu-card>
+    {{ include('menu/side.twig', {rows: rows}, with_context: false) }}
     {{ include('menu/search.twig', {search: search, labels: labels}, with_context: false) }}
     <div class="mino-menu-card__body">
         {{ include('menu/guide.twig', {categories: categories}, with_context: false) }}

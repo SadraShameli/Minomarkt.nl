@@ -1,15 +1,16 @@
-import {
-    ActiveMarker,
-    type ActiveMarkerClasses,
-} from '~/scripts/components/active-marker';
+import type { ActiveMarkerClasses } from '~/scripts/components/active-marker';
+
 import { MOTION_QUERY } from '~/scripts/utils';
 
 import type { DishList } from './dish-list';
 
+import { GuideRow } from './guide-row';
+
 enum GuideSelector {
     Card = '[data-mino-menu-card]',
     Links = '[data-mino-menu-links]',
-    Link = 'a[href^="#"]',
+    Side = '[data-mino-menu-side]',
+    SideRows = '[data-mino-side-list]',
     Title = 'h2',
 }
 
@@ -20,28 +21,20 @@ const MARKER_CLASSES: ActiveMarkerClasses = {
     marker: 'mino-menu-guide__marker',
     moving: 'mino-menu-guide__marker--moving',
 };
+const SIDE_MARKER_CLASSES: ActiveMarkerClasses = {
+    marked: 'mino-side-list__rows--marked',
+    marker: 'mino-side-list__marker',
+    moving: 'mino-side-list__marker--moving',
+};
 const FILTERED_TONE = 'sand';
 const LEAVING_DISTANCE = 8;
 const READING_DISTANCE = 140;
 const LONGEST_LANDING = 1600;
 
-interface Stop {
-    category: HTMLElement;
-    link: HTMLAnchorElement;
-}
-
-function isInMenu(stop: Stop): boolean {
-    return !stop.category.hidden;
-}
-
 export class MenuGuide {
-    private readonly marker: ActiveMarker;
-
     private readonly motion = window.matchMedia(MOTION_QUERY);
 
-    private active: Stop;
-
-    private target: Stop | null = null;
+    private target: HTMLElement | null = null;
 
     private landing = 0;
 
@@ -49,14 +42,10 @@ export class MenuGuide {
 
     private constructor(
         private readonly guide: HTMLElement,
-        private readonly links: HTMLElement,
+        private readonly side: HTMLElement | null,
+        private readonly rows: readonly GuideRow[],
         private readonly dishes: DishList,
-        private readonly stops: readonly Stop[],
-        first: Stop,
     ) {
-        this.active = first;
-        first.link.setAttribute('aria-current', 'true');
-        this.marker = new ActiveMarker(links, first.link, MARKER_CLASSES);
         window.addEventListener('scroll', () => this.schedule(), {
             passive: true,
         });
@@ -70,44 +59,53 @@ export class MenuGuide {
         dishes: DishList,
     ): MenuGuide | null {
         const links = guide.querySelector<HTMLElement>(GuideSelector.Links);
-        const stops = [
-            ...(links?.querySelectorAll<HTMLAnchorElement>(
-                GuideSelector.Link,
-            ) ?? []),
-        ].flatMap((link) => {
-            const category = dishes.categories.find(
-                ({ id }) => id === decodeURIComponent(link.hash.slice(1)),
-            );
+        const side =
+            guide
+                .closest(GuideSelector.Card)
+                ?.querySelector<HTMLElement>(GuideSelector.Side) ?? null;
+        const sideRows = side?.querySelector<HTMLElement>(
+            GuideSelector.SideRows,
+        );
+        const rows = [
+            ...(links ? [new GuideRow(links, links, MARKER_CLASSES)] : []),
+            ...(sideRows
+                ? [
+                      new GuideRow(
+                          sideRows,
+                          sideRows.parentElement ?? sideRows,
+                          SIDE_MARKER_CLASSES,
+                      ),
+                  ]
+                : []),
+        ];
 
-            return category ? [{ category, link }] : [];
-        });
-        const [first] = stops;
-
-        return links && first
-            ? new MenuGuide(guide, links, dishes, stops, first)
+        return rows.length > 0 && dishes.categories.length > 0
+            ? new MenuGuide(guide, side, rows, dishes)
             : null;
     }
 
     public refresh(): void {
-        for (const { category, link } of this.stops) {
-            link.hidden = category.hidden;
+        for (const row of this.rows) {
+            row.show(this.dishes.categories);
         }
         this.follow();
     }
 
     public has(id: string): boolean {
-        return this.stops.some(({ category }) => category.id === id);
+        return this.dishes.categories.some((category) => category.id === id);
     }
 
     public jumpTo(id: string): void {
-        const stop = this.stops.find(({ category }) => category.id === id);
-        if (!stop) {
+        const category = this.dishes.categories.find(
+            (candidate) => candidate.id === id,
+        );
+        if (!category) {
             return;
         }
 
-        this.target = stop;
-        this.activate(stop);
-        stop.category.scrollIntoView({
+        this.target = category;
+        this.activate(category);
+        category.scrollIntoView({
             behavior: this.motion.matches ? 'smooth' : 'instant',
             block: 'start',
         });
@@ -129,8 +127,8 @@ export class MenuGuide {
 
     private arrive(): void {
         window.clearTimeout(this.landing);
-        this.target?.category
-            .querySelector<HTMLElement>(GuideSelector.Title)
+        this.target
+            ?.querySelector<HTMLElement>(GuideSelector.Title)
             ?.focus({ preventScroll: true });
         this.target = null;
         this.follow();
@@ -153,46 +151,44 @@ export class MenuGuide {
             top <
                 parseFloat(getComputedStyle(this.guide).top) - LEAVING_DISTANCE,
         );
-        const panel = this.dishes.panels.find(
-            (candidate) =>
-                !candidate.hidden &&
-                candidate.getBoundingClientRect().bottom > bottom + 1,
-        );
-        const isFiltered = this.stops.some(({ link }) => link.hidden);
+        const isFiltered = this.dishes.categories.some(({ hidden }) => hidden);
         this.guide.dataset.tone = isFiltered
             ? FILTERED_TONE
-            : (panel?.dataset.minoMenuPanel ?? this.guide.dataset.tone);
+            : (this.toneAt(bottom + 1) ?? this.guide.dataset.tone);
+        if (this.side) {
+            this.side.dataset.tone = isFiltered
+                ? FILTERED_TONE
+                : (this.toneAt(window.innerHeight / 2) ??
+                  this.side.dataset.tone);
+        }
         if (this.target) {
             return;
         }
 
-        const stops = this.stops.filter(isInMenu);
+        const categories = this.dishes.categories.filter(
+            ({ hidden }) => !hidden,
+        );
         const current =
-            stops.findLast(
-                ({ category }) =>
+            categories.findLast(
+                (category) =>
                     category.getBoundingClientRect().top <=
                     bottom + READING_DISTANCE,
-            ) ?? stops[0];
+            ) ?? categories[0];
         if (current) {
             this.activate(current);
         }
     }
 
-    private activate(stop: Stop): void {
-        if (stop === this.active) {
-            return;
-        }
+    private toneAt(line: number): string | undefined {
+        return this.dishes.panels.find(
+            (panel) =>
+                !panel.hidden && panel.getBoundingClientRect().bottom > line,
+        )?.dataset.minoMenuPanel;
+    }
 
-        this.active.link.removeAttribute('aria-current');
-        this.active = stop;
-        const { link } = stop;
-        link.setAttribute('aria-current', 'true');
-        this.marker.moveTo(link);
-        this.links.scrollTo({
-            behavior: this.motion.matches ? 'smooth' : 'instant',
-            left:
-                link.offsetLeft -
-                (this.links.clientWidth - link.offsetWidth) / 2,
-        });
+    private activate({ id }: HTMLElement): void {
+        for (const row of this.rows) {
+            row.activate(id);
+        }
     }
 }

@@ -1,3 +1,11 @@
+$menu-beside: 1081px;
+
+@mixin menu-beside {
+    @media (min-width: $menu-beside) {
+        @content;
+    }
+}
+
 html:has(.mino-menu-page) {
     scroll-behavior: auto;
 }
@@ -15,6 +23,11 @@ html:has(.mino-menu-page) {
         --menu-landing: calc(var(--menu-top) + var(--menu-guide) + 32px);
     }
 
+    @include menu-beside {
+        --menu-guide: 0px;
+        @include side-list-room;
+    }
+
     .admin-bar & {
         --menu-top: calc(82px + var(--wp-admin--admin-bar--height, 32px));
 
@@ -29,10 +42,16 @@ html:has(.mino-menu-page) {
 }
 
 .mino-menu-card {
+    --menu-left: var(--storefront-gutter);
+
     margin-top: calc(-1 * var(--menu-corner));
     position: relative;
     scroll-margin-top: calc(var(--menu-top) - var(--menu-corner));
     z-index: 9;
+
+    @include menu-beside {
+        --menu-left: var(--side-room);
+    }
 
     ~ .mino-panel {
         z-index: 8;
@@ -75,7 +94,8 @@ html:has(.mino-menu-page) {
     border-radius: 0 0 var(--menu-corner) var(--menu-corner);
     color: var(--menu-ink);
     margin-top: calc(-1 * var(--menu-corner));
-    padding: calc(var(--menu-corner) + 40px) var(--storefront-gutter) 45px;
+    padding: calc(var(--menu-corner) + 40px) var(--storefront-gutter) 45px
+        var(--menu-left);
     position: relative;
     z-index: var(--panel-order);
 

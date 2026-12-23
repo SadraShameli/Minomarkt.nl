@@ -14,6 +14,10 @@
     top: var(--menu-top);
     z-index: 20;
 
+    @include menu-beside {
+        visibility: hidden;
+    }
+
     &::before {
         background-color: var(--guide-color);
         content: '';

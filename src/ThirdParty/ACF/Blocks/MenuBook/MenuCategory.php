@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
 use App\Helpers\HtmlText;
-use Timber\Image;
-use Timber\Timber;
+use App\Listing\ListRow;
 
 final readonly class MenuCategory
 {
@@ -23,7 +22,6 @@ final readonly class MenuCategory
         public string $summary,
         public string $details,
         public array $facts,
-        public ?Image $photo,
         public array $dishes,
         public MenuCategoryLayout $layout,
     ) {
@@ -33,7 +31,7 @@ final readonly class MenuCategory
      * @param array<int, array<string, mixed>> $sections
      * @return list<self>
      */
-    public static function listOf(array $sections, bool $showsPhotos): array
+    public static function listOf(array $sections): array
     {
         $categories = [];
         foreach ($sections as $section) {
@@ -44,7 +42,7 @@ final readonly class MenuCategory
                     continue;
                 }
 
-                $categories[] = self::of($subsection, $anchor, $dishes, $showsPhotos);
+                $categories[] = self::of($subsection, $anchor, $dishes);
                 $anchor = '';
             }
         }
@@ -52,15 +50,19 @@ final readonly class MenuCategory
         return $categories;
     }
 
+    public function row(): ListRow
+    {
+        return new ListRow($this->anchor, $this->name, '#' . $this->anchor, false, count($this->dishes));
+    }
+
     /**
      * @param array<string, mixed> $subsection
      * @param non-empty-list<MenuDish> $dishes
      */
-    private static function of(array $subsection, string $anchor, array $dishes, bool $showsPhotos): self
+    private static function of(array $subsection, string $anchor, array $dishes): self
     {
         $slug = (string) $subsection['slug'];
         $sentences = preg_split(self::SENTENCE_END, (string) $subsection['description'], 2) ?: [''];
-        $photoId = (int) $subsection['image'] ?: MenuCategoryPhoto::idFor($slug, $dishes);
 
         return new self(
             anchor: $anchor !== '' ? $anchor : MenuSectionLink::anchorFor($slug),
@@ -69,7 +71,6 @@ final readonly class MenuCategory
             summary: $sentences[0],
             details: $sentences[1] ?? '',
             facts: $subsection['meta_options'] ?? [],
-            photo: $showsPhotos && $photoId > 0 ? Timber::get_image($photoId) : null,
             dishes: $dishes,
             layout: MenuCategoryLayout::for($dishes),
         );

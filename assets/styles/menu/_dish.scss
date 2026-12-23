@@ -13,6 +13,11 @@
 
         .mino-menu-category--two-columns & {
             align-items: start;
+
+            @include menu-narrow-columns {
+                align-items: center;
+                min-height: 76px;
+            }
         }
     }
 

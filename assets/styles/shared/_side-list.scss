@@ -1,7 +1,25 @@
-@keyframes mino-side-list-row {
+@mixin side-list-room {
+    --admin-bar: var(--wp-admin--admin-bar--height, 0px);
+    --side-edge: max(16px, calc((100vw - 1400px) / 2));
+    --side-width: 290px;
+    --side-room: calc(var(--side-edge) + var(--side-width) + 36px);
+}
+
+@mixin side-list-sticky {
+    max-height: calc(var(--screen-height) - 128px);
+    pointer-events: auto;
+    position: sticky;
+    top: calc(var(--admin-bar) + 112px);
+
+    @include motion {
+        animation: mino-side-list-in 0.8s $storefront-ease 0.2s backwards;
+    }
+}
+
+@keyframes mino-side-list-in {
     from {
         opacity: 0;
-        transform: translateX(-24px);
+        transform: translateY(60px);
     }
 }
 

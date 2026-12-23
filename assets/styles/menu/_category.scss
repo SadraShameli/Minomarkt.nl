@@ -1,7 +1,13 @@
-$menu-stacked-max: 1080px;
+$menu-stacked-max: 1360px;
 
 @mixin menu-stacked {
     @media (min-width: $storefront-desktop-min) and (max-width: $menu-stacked-max) {
+        @content;
+    }
+}
+
+@mixin menu-narrow-columns {
+    @media (min-width: #{$menu-stacked-max + 1px}) {
         @content;
     }
 }
@@ -58,36 +64,12 @@ $menu-stacked-max: 1080px;
         @include menu-stacked {
             position: static;
         }
-
-        &--with-photo {
-            @include screen-phone {
-                align-items: center;
-                column-gap: 12px;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) 112px;
-
-                .mino-menu-card--filtered & {
-                    display: block;
-                }
-            }
-
-            @include menu-stacked {
-                align-content: center;
-                column-gap: 32px;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) 220px;
-
-                .mino-menu-card--filtered & {
-                    display: block;
-                }
-            }
-        }
     }
 
     &__title {
         @include storefront-title;
 
-        font-size: min(42px, (100vw - 168px) / 5.6);
+        font-size: min(46px, (100vw - 40px) / 7);
         line-height: 0.92;
 
         @include screen-desktop {
@@ -195,36 +177,6 @@ $menu-stacked-max: 1080px;
             }
         }
     }
-
-    &__photo {
-        aspect-ratio: 1;
-        border-radius: 24px;
-        display: block;
-        height: auto;
-        object-fit: cover;
-        width: 112px;
-
-        @include screen-phone {
-            grid-area: 1 / 2;
-        }
-
-        @include screen-desktop {
-            border-radius: 36px;
-            margin-top: 28px;
-            width: min(100%, 300px, 34svh);
-        }
-
-        @include menu-stacked {
-            grid-area: 1 / 2 / 5 / 3;
-            margin: 0;
-            width: 220px;
-        }
-
-        .mino-menu-card--filtered & {
-            display: none;
-        }
-    }
-
     &__sizes {
         display: none;
 
@@ -250,6 +202,10 @@ $menu-stacked-max: 1080px;
                 display: grid;
                 gap: 0 48px;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            @include menu-narrow-columns {
+                display: block;
             }
         }
     }
