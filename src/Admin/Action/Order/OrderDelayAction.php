@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Order;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationScope;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\RefreshesSourceScreen;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
@@ -31,7 +31,7 @@ use App\ThirdParty\Pickup\SlotChangeReason;
 use App\ThirdParty\Pickup\SlotEngine;
 use App\ThirdParty\Pickup\SlotRescheduler;
 
-final readonly class OrderDelayAction implements AdminAction, RefreshesSourceScreen
+final readonly class OrderDelayAction extends AbstractAdminAction implements RefreshesSourceScreen
 {
     public const DELAY_MINUTES = 15;
 
@@ -42,39 +42,16 @@ final readonly class OrderDelayAction implements AdminAction, RefreshesSourceScr
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::OrderDelay;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Medium;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::OrderDelay,
+            risk: RiskLevel::Medium,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: false,
+            touchesPersonalData: false,
+        );
     }
 
     /**
@@ -202,8 +179,6 @@ final readonly class OrderDelayAction implements AdminAction, RefreshesSourceScr
 
     private function expect(AdminActionInput $input): OrderDelayInput
     {
-        return $input instanceof OrderDelayInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(OrderDelayInput::class, $input);
     }
 }

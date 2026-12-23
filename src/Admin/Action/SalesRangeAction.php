@@ -13,41 +13,18 @@ use App\Admin\Screen\ButtonTarget;
 use App\Admin\Screen\ChatSummary;
 use App\Admin\Screen\ScreenRoute;
 
-final readonly class SalesRangeAction implements AdminAction, ProvidesInputForm, RefreshesSourceScreen
+final readonly class SalesRangeAction extends AbstractAdminAction implements ProvidesInputForm, RefreshesSourceScreen
 {
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::SalesRange;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::ReadOnly;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::SalesRange,
+            risk: RiskLevel::ReadOnly,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: false,
+            touchesPersonalData: false,
+        );
     }
 
     /** @param array<string, mixed> $data */
@@ -96,6 +73,6 @@ final readonly class SalesRangeAction implements AdminAction, ProvidesInputForm,
 
     private function expect(AdminActionInput $input): SalesRangeInput
     {
-        return $input instanceof SalesRangeInput ? $input : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(SalesRangeInput::class, $input);
     }
 }

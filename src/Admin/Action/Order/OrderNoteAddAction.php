@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Order;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationScope;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\ProvidesInputForm;
 use App\Admin\Action\RefreshesSourceScreen;
 use App\Admin\Action\RiskLevel;
@@ -26,45 +26,22 @@ use App\Admin\Screen\Icon;
 use App\Admin\Screen\ScreenRoute;
 use App\Order\Order;
 
-final readonly class OrderNoteAddAction implements AdminAction, ProvidesInputForm, RefreshesSourceScreen
+final readonly class OrderNoteAddAction extends AbstractAdminAction implements ProvidesInputForm, RefreshesSourceScreen
 {
     public const ORDER_PARAMETER = 'nummer';
 
     public const TEXT_PARAMETER = 'tekst';
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::OrderNoteAdd;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Low;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::OrderNoteAdd,
+            risk: RiskLevel::Low,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: false,
+            touchesPersonalData: true,
+        );
     }
 
     /**
@@ -138,8 +115,6 @@ final readonly class OrderNoteAddAction implements AdminAction, ProvidesInputFor
 
     private function expect(AdminActionInput $input): OrderNoteAddInput
     {
-        return $input instanceof OrderNoteAddInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(OrderNoteAddInput::class, $input);
     }
 }

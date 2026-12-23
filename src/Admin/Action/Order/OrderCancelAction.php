@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Order;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -13,7 +14,6 @@ use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationClaim;
 use App\Admin\Action\ConfirmationScope;
 use App\Admin\Action\ConfirmationScreenProvider;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
 use App\Admin\Screen\Button;
@@ -33,45 +33,22 @@ use App\Order\OrderTransition;
 use App\ThirdParty\Checkout\CancellationRefund;
 use App\ThirdParty\Checkout\RefundPreview;
 
-final readonly class OrderCancelAction implements AdminAction, ConfirmationScreenProvider
+final readonly class OrderCancelAction extends AbstractAdminAction implements ConfirmationScreenProvider
 {
     public function __construct(private OrderCancelConfirmScreen $confirmation = new OrderCancelConfirmScreen())
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::OrderCancel;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::OrderCancel,
+            risk: RiskLevel::High,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: true,
+            touchesPersonalData: true,
+        );
     }
 
     /**
@@ -180,8 +157,6 @@ final readonly class OrderCancelAction implements AdminAction, ConfirmationScree
 
     private function expect(AdminActionInput $input): OrderCancelInput
     {
-        return $input instanceof OrderCancelInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(OrderCancelInput::class, $input);
     }
 }

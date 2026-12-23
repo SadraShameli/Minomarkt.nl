@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Forms;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationScope;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\RefreshesSourceScreen;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
@@ -26,7 +26,7 @@ use App\Forms\FormEntryQuery;
 use App\Forms\FormEntryWorkflowOperation;
 use App\Forms\FormSubmission;
 
-final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSourceScreen
+final readonly class FormEntryUpdateAction extends AbstractAdminAction implements RefreshesSourceScreen
 {
     private const int LOCK_WAIT_SECONDS = 3;
 
@@ -34,39 +34,16 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::FormEntryUpdate;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::FormEntryUpdate,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: true,
+            touchesPersonalData: true,
+        );
     }
 
     /**
@@ -210,8 +187,6 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
 
     private function expect(AdminActionInput $input): FormEntryUpdateInput
     {
-        return $input instanceof FormEntryUpdateInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(FormEntryUpdateInput::class, $input);
     }
 }

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Pickup;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -13,7 +14,6 @@ use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationClaim;
 use App\Admin\Action\ConfirmationScope;
 use App\Admin\Action\ConfirmationScreenProvider;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\LoggedToStaffChat;
 use App\Admin\Action\OpensConfirmedResultScreen;
 use App\Admin\Action\RiskLevel;
@@ -31,7 +31,7 @@ use App\Order\PickupClosure;
 use App\Order\PickupClosureRepository;
 use App\ThirdParty\Pickup\PickupBookingLock;
 
-final readonly class PickupCloseAction implements AdminAction, ConfirmationScreenProvider, LoggedToStaffChat, OpensConfirmedResultScreen
+final readonly class PickupCloseAction extends AbstractAdminAction implements ConfirmationScreenProvider, LoggedToStaffChat, OpensConfirmedResultScreen
 {
     public const DATE_PARAMETER = 'datum';
 
@@ -43,39 +43,16 @@ final readonly class PickupCloseAction implements AdminAction, ConfirmationScree
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::PickupClose;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::PickupClose,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: true,
+            touchesPersonalData: true,
+        );
     }
 
     /**
@@ -175,8 +152,6 @@ final readonly class PickupCloseAction implements AdminAction, ConfirmationScree
 
     private function expect(AdminActionInput $input): PickupCloseInput
     {
-        return $input instanceof PickupCloseInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(PickupCloseInput::class, $input);
     }
 }

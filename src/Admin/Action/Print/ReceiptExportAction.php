@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Print;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -22,45 +23,22 @@ use App\Admin\Screen\OrderLines;
 use App\Order\Order;
 use App\ThirdParty\Printing\ReceiptRenderer;
 
-final readonly class ReceiptExportAction implements AdminAction
+final readonly class ReceiptExportAction extends AbstractAdminAction
 {
     public function __construct(private ReceiptRenderer $receipts, private DocumentRenderer $documents)
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::ReceiptExport;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::ReadOnly;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::ReceiptExport,
+            risk: RiskLevel::ReadOnly,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: false,
+            touchesPersonalData: true,
+        );
     }
 
     /** @param array<string, mixed> $data */

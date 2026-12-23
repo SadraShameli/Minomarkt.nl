@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Order;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationScope;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\RefreshesSourceScreen;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
@@ -23,41 +23,18 @@ use App\Order\Order;
 use App\Order\OrderHook;
 use App\Order\OrderTransition;
 
-final readonly class OrderStatusAction implements AdminAction, RefreshesSourceScreen
+final readonly class OrderStatusAction extends AbstractAdminAction implements RefreshesSourceScreen
 {
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::OrderStatusTransition;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Medium;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::OrderStatusTransition,
+            risk: RiskLevel::Medium,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: false,
+            touchesPersonalData: false,
+        );
     }
 
     /**
@@ -153,8 +130,6 @@ final readonly class OrderStatusAction implements AdminAction, RefreshesSourceSc
 
     private function expect(AdminActionInput $input): OrderStatusInput
     {
-        return $input instanceof OrderStatusInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(OrderStatusInput::class, $input);
     }
 }
