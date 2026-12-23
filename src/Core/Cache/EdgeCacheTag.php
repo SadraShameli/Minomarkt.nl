@@ -48,7 +48,10 @@ enum EdgeCacheTag: string
     public function purge(): void
     {
         if ($this === self::MenuBook) {
-            Cache::flushGroup(CacheGroup::MenuHtml);
+            StampedCache::expire(CacheGroup::MenuHtml);
+        }
+        if ($this === self::ProductCatalogue || $this === self::Bundles) {
+            StampedCache::expire(CacheGroup::SearchField);
         }
 
         do_action('litespeed_purge', $this->value);
