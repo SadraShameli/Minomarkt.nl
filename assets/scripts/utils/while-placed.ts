@@ -1,3 +1,5 @@
+const CLEANING = 'scroll';
+
 export function onWindowWhilePlaced(
     element: HTMLElement,
     types: readonly string[],
@@ -5,18 +7,19 @@ export function onWindowWhilePlaced(
     onRemoved?: () => void,
 ): void {
     const listening = new AbortController();
-    const listener = (): void => {
-        if (element.isConnected) {
-            run();
-        } else {
-            listening.abort();
-            onRemoved?.();
-        }
-    };
-    for (const type of types) {
-        window.addEventListener(type, listener, {
-            passive: true,
-            signal: listening.signal,
-        });
+    for (const type of new Set([...types, CLEANING])) {
+        const isWanted = types.includes(type);
+        window.addEventListener(
+            type,
+            () => {
+                if (!element.isConnected) {
+                    listening.abort();
+                    onRemoved?.();
+                } else if (isWanted) {
+                    run();
+                }
+            },
+            { passive: true, signal: listening.signal },
+        );
     }
 }
