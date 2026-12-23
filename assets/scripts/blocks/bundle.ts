@@ -105,7 +105,7 @@ async function addBundle(
     });
 }
 
-export class BundleWindow {
+class BundleWindow {
     private currentStep = 0;
     private reachedStep = 0;
 

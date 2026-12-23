@@ -79,7 +79,7 @@ function dayAfter({ date, day, time }: ShopTime): ShopTime {
     };
 }
 
-export class OpeningStatus {
+class OpeningStatus {
     private readonly data: OpeningStatusData;
 
     public constructor(private readonly element: HTMLElement) {

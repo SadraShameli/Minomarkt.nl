@@ -8,8 +8,6 @@ enum OrderHook: string
 {
     case STATUS_CHANGED = 'woocommerce_order_status_changed';
 
-    case STATUS_RECEIVED = 'woocommerce_order_status_processing';
-
     case STATUS_PREPARING = 'woocommerce_order_status_preparing';
 
     case STATUS_READY_PICKUP = 'woocommerce_order_status_ready-pickup';
@@ -19,8 +17,6 @@ enum OrderHook: string
     case STATUS_NO_SHOW = 'woocommerce_order_status_no-show';
 
     case STATUS_CANCELLED = 'woocommerce_order_status_cancelled';
-
-    case STATUS_REFUNDED = 'woocommerce_order_status_refunded';
 
     case PENDING_TO_PROCESSING = 'woocommerce_order_status_pending_to_processing';
 

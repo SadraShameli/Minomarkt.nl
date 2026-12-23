@@ -15,7 +15,7 @@ const LINE_CHARACTERS = 85;
 const SHORT_LIST_FROM = 8;
 const SHORT_ITEM_UNITS = 0.35;
 
-export interface InsideColumnPlan {
+interface InsideColumnPlan {
     readonly categoryIds: readonly number[];
     readonly shortLists: readonly number[];
 }

@@ -1,4 +1,4 @@
-export enum QuantityLimit {
+enum QuantityLimit {
     Least = 1,
     Most = 99,
 }

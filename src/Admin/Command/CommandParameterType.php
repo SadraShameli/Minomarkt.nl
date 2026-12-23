@@ -10,8 +10,6 @@ enum CommandParameterType
 
     case Integer;
 
-    case Decimal;
-
     case Date;
 
     case Choice;

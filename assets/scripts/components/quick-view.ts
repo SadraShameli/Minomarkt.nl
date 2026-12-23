@@ -31,7 +31,7 @@ const productIdOf = (trigger: HTMLElement): number =>
     Number(trigger.dataset.minoQuickView);
 const originalLabels = new WeakMap<HTMLElement, string>();
 
-export class QuickView {
+class QuickView {
     private readonly body: HTMLElement;
     private currentProductId = 0;
     private selectionRevision = 0;

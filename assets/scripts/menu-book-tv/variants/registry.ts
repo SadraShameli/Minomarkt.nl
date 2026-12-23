@@ -10,7 +10,7 @@ import { TrifoldVariant } from '~/scripts/menu-book-tv/variants/trifold';
 
 import type { MenuVariant } from './MenuVariant';
 
-export const MENU_VARIANTS: readonly MenuVariant[] = [
+const MENU_VARIANTS: readonly MenuVariant[] = [
     new ClassicVariant(),
     new CremeVariant(),
     new TrifoldVariant(),

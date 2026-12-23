@@ -1,4 +1,4 @@
-export type FileExtension = 'pdf' | 'png';
+type FileExtension = 'pdf' | 'png';
 
 export class FileType {
     static readonly Pdf = new FileType('pdf', true);

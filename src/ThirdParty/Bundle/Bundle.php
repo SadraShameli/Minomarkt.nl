@@ -67,40 +67,6 @@ final readonly class Bundle
     /**
      * @return array<int, self>
      */
-    public static function featured(int $limit = 2): array
-    {
-        return Cache::for(CacheGroup::Bundle, DAY_IN_SECONDS)
-            ->remember('featured_' . $limit, static fn () => self::computeFeatured($limit));
-    }
-
-    /**
-     * @return array<int, self>
-     */
-    private static function computeFeatured(int $limit): array
-    {
-        $ids = get_posts([
-            'post_type' => self::POST_TYPE,
-            'posts_per_page' => $limit,
-            'post_status' => 'publish',
-            'meta_key' => 'is_featured',
-            'meta_value' => '1',
-            'fields' => 'ids',
-        ]);
-
-        $bundles = [];
-        foreach ($ids as $id) {
-            $bundle = self::find((int) $id);
-            if ($bundle !== null) {
-                $bundles[] = $bundle;
-            }
-        }
-
-        return $bundles;
-    }
-
-    /**
-     * @return array<int, self>
-     */
     public static function containingProduct(int $productId): array
     {
         return Cache::for(CacheGroup::Bundle, DAY_IN_SECONDS)

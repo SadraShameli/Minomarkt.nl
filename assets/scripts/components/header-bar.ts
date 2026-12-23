@@ -154,7 +154,7 @@ export class HeaderBar {
     }
 }
 
-export class HeaderBarCart {
+class HeaderBarCart {
     private readonly labels: CartLabels;
 
     public constructor(private readonly link: HTMLElement) {

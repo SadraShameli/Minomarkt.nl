@@ -11,9 +11,9 @@ final class ProductOrder
     public const string FIELD = 'menu_order';
 
     /** @return array<string, 'ASC'|'DESC'> */
-    public static function query(SortDirection $direction = SortDirection::Ascending): array
+    public static function query(): array
     {
-        return [self::FIELD => $direction->value, 'ID' => SortDirection::Ascending->value];
+        return [self::FIELD => SortDirection::Ascending->value, 'ID' => SortDirection::Ascending->value];
     }
 
     /**

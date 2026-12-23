@@ -1,7 +1,7 @@
 import { PaperLayout } from '~/printing/protocol';
 import { ReceiptError } from '~/printing/ReceiptError';
 
-export class ReceiptPrinter {
+class ReceiptPrinter {
     static init(): void {
         const print = (): void => {
             void document.fonts.ready.then(() => {

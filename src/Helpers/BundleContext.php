@@ -73,17 +73,6 @@ final class BundleContext
     }
 
     /**
-     * @return array<int, array<string, mixed>>
-     */
-    public static function featured(): array
-    {
-        return array_map(
-            static fn (Bundle $bundle): array => self::build($bundle),
-            Bundle::featured(),
-        );
-    }
-
-    /**
      * @return array<int, array{
      *     productId: int,
      *     name: string,

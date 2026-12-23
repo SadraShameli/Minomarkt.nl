@@ -20,7 +20,7 @@ interface AttributionEntry {
 
 type AttributionMap = Record<string, AttributionEntry>;
 
-export interface InsightsClick {
+interface InsightsClick {
     indexName: string;
     objectId: string;
     position: number;
