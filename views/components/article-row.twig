@@ -9,7 +9,7 @@
                 <a class="mino-article-row__link" href="{{ card.url|esc_url }}">
                     <span class="mino-article-row__media">
                         {% if card.image %}
-                            <img class="mino-article-row__image" src="{{ card.image.src('medium_large')|esc_url }}" srcset="{{ card.image.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) 68vw, 260px" width="{{ card.image.width }}" height="{{ card.image.height }}" alt="" loading="lazy" decoding="async" draggable="false">
+                            {{ include('components/photo.twig', {photo: photo(card.image, 'medium_large'), class: 'mino-article-row__image', sizes: {800: '68vw', default: 'clamp(96px, 14svh, 164px)'}, shape: 1, isFixed: true}, with_context: false) }}
                         {% endif %}
                     </span>
                     <span class="mino-article-row__name"><span class="mino-underline">{{ card.title|e }}</span></span>

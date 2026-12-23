@@ -21,7 +21,7 @@
         {% if page.dishes %}
             <ul {{ cs('mino-dish-tiles', 'mino-dish-tiles--beside') }}>
                 {% for dish in page.dishes %}
-                    {{ include('components/dish-tile.twig', {dish: dish, inCart: page.inCart[loop.index0], heading: 'h2', isFirst: loop.index <= 4, showsCategory: page.showsCategory, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::Catalogue').value}, with_context: false) }}
+                    {{ include('components/dish-tile.twig', {dish: dish, inCart: page.inCart[loop.index0], heading: 'h2', isFirst: loop.first, isEarly: loop.index <= 4, showsCategory: page.showsCategory, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::Catalogue').value}, with_context: false) }}
                 {% endfor %}
             </ul>
         {% else %}

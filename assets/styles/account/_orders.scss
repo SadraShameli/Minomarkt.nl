@@ -93,10 +93,12 @@
             @include screen-narrow {
                 height: 96px;
                 width: 96px;
+            }
+        }
 
-                &:nth-child(3) {
-                    display: none;
-                }
+        .mino-photo:nth-child(3) .mino-order-photos__photo {
+            @include screen-narrow {
+                display: none;
             }
         }
     }
@@ -118,7 +120,9 @@
                 width: 100%;
             }
 
-            .mino-order-photos--3 .mino-order-photos__photo:not(:first-child) {
+            .mino-order-photos--3
+                .mino-photo:not(:first-child)
+                .mino-order-photos__photo {
                 height: 0;
             }
         }

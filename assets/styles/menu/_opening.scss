@@ -91,7 +91,7 @@
         object-fit: cover;
         width: 100%;
 
-        &:first-child {
+        .mino-photo:first-child > & {
             aspect-ratio: 1;
             height: auto;
 
@@ -102,7 +102,7 @@
             }
         }
 
-        &:not(:first-child) {
+        .mino-photo:not(:first-child) > & {
             @include screen-phone {
                 display: none;
             }
@@ -110,6 +110,7 @@
             @include screen-desktop {
                 aspect-ratio: auto;
                 contain: size;
+                contain-intrinsic-size: none;
                 min-height: 0;
             }
         }

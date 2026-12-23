@@ -1,6 +1,6 @@
 <section {{ cs('mino-panel', 'mino-panel--light', 'mino-welcome-facts', photo ? 'mino-welcome-facts--with-photo') }}>
     {% if photo %}
-        <img class="mino-welcome-facts__photo" data-mino-enter="unroll" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 42vw" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
+        {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-welcome-facts__photo', sizes: {800: ['100vw', 'clamp(302px, 76vw, 520px)'], 1180: ['38vw', '47.5vw'], default: ['42vw', '716px']}, alt: photo.alt, data: {'mino-enter': 'unroll'}}, with_context: false) }}
     {% endif %}
     <div class="mino-welcome-facts__content">
         {% if facts.title %}
