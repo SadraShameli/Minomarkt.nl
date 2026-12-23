@@ -1,10 +1,6 @@
 .mino-questions {
     border-top: 2px solid var(--questions-line, var(--color-primary-200));
 
-    [data-mino-folding] {
-        overflow: clip;
-    }
-
     &__item {
         border-bottom: 2px solid var(--questions-line, var(--color-primary-200));
 

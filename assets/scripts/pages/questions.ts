@@ -1,44 +1,11 @@
-import { fold } from '~/scripts/utils';
+import { foldDetails } from '~/scripts/utils';
 
-enum QuestionSelector {
-    Group = '[data-mino-questions]',
-    Item = 'details',
-    Question = 'summary',
-}
-
-function isOpen(item: HTMLDetailsElement): boolean {
-    return item.open && item.dataset['minoFolding'] !== 'closing';
-}
-
-function toggle(item: HTMLDetailsElement, opens: boolean): void {
-    fold({
-        box: item,
-        opens,
-        show: (visible) => {
-            item.open = visible;
-        },
-    });
-}
+const QUESTIONS_SELECTOR = '[data-mino-questions]';
 
 export function initQuestions(root: HTMLElement): void {
     for (const group of root.querySelectorAll<HTMLElement>(
-        QuestionSelector.Group,
+        QUESTIONS_SELECTOR,
     )) {
-        const items = Array.from(
-            group.querySelectorAll<HTMLDetailsElement>(QuestionSelector.Item),
-        );
-        for (const item of items) {
-            item.querySelector(QuestionSelector.Question)?.addEventListener(
-                'click',
-                (event) => {
-                    event.preventDefault();
-                    const opens = !isOpen(item);
-                    items
-                        .filter((other) => other !== item && isOpen(other))
-                        .forEach((other) => toggle(other, false));
-                    toggle(item, opens);
-                },
-            );
-        }
+        foldDetails(Array.from(group.querySelectorAll('details')));
     }
 }

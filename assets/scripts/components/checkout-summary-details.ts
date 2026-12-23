@@ -1,3 +1,5 @@
+import { foldDetails } from '~/scripts/utils';
+
 const DETAILS_SELECTOR = '[data-mino-summary-details]';
 const DESKTOP_QUERY = '(min-width: 992px)';
 
@@ -7,6 +9,7 @@ export class CheckoutSummaryDetails {
         desktop: MediaQueryList,
     ) {
         this.details.open = desktop.matches;
+        foldDetails([this.details]);
         desktop.addEventListener('change', (event) => {
             this.details.open = event.matches;
         });

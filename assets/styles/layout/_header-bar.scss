@@ -435,7 +435,7 @@ $header-bar-wide: 1081px;
         }
     }
 
-    &__group[open] &__title svg {
+    &__group[open]:not([data-mino-folding='closing']) &__title svg {
         rotate: 180deg;
     }
 

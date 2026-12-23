@@ -70,7 +70,7 @@
                                 <div class="mino-order-lines__body">
                                     <h3 class="mino-order-lines__title">
                                         {% if line.url %}
-                                            <a href="{{ line.url|esc_url }}"><span class="mino-underline mino-underline--strong">{{ line.quantity }} × {{ line.name|esc_html }}</span></a>
+                                            <a href="{{ line.url|esc_url }}">{{ line.quantity }} × <span class="mino-underline mino-underline--strong">{{ line.name|esc_html }}</span></a>
                                         {% else %}
                                             {{ line.quantity }} × {{ line.name|esc_html }}
                                         {% endif %}

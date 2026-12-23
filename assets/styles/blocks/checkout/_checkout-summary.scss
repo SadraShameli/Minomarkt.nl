@@ -43,20 +43,25 @@
             transition: rotate 0.2s;
         }
 
-        .mino-checkout-summary__details[open] & {
+        .mino-checkout-summary__details[open]:not([data-mino-folding='closing'])
+            & {
             rotate: 0deg;
         }
     }
 
     &__toggle-label {
         &--show {
-            .mino-checkout-summary__details[open] & {
+            .mino-checkout-summary__details[open]:not(
+                    [data-mino-folding='closing']
+                )
+                & {
                 display: none;
             }
         }
 
         &--hide {
-            .mino-checkout-summary__details:not([open]) & {
+            .mino-checkout-summary__details:not([open]) &,
+            .mino-checkout-summary__details[data-mino-folding='closing'] & {
                 display: none;
             }
         }

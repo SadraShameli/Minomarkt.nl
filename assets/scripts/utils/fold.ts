@@ -41,7 +41,13 @@ export function fold({ box, opens, show, settle }: Fold): void {
     show(true);
 
     box.dataset['minoFolding'] = opens ? 'opening' : 'closing';
-    const animation = box.animate([{ height: from }, { height: to }], TIMING);
+    const animation = box.animate(
+        [
+            { height: from, overflow: 'clip' },
+            { height: to, overflow: 'clip' },
+        ],
+        TIMING,
+    );
     animation.addEventListener('finish', finish);
     running.set(box, animation);
 }

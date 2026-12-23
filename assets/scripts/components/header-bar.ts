@@ -1,4 +1,4 @@
-import { on, ScrollLock } from '~/scripts/utils';
+import { foldDetails, on, ScrollLock } from '~/scripts/utils';
 
 import { followLinksWithPictures } from './header-bar-pictures';
 
@@ -51,6 +51,9 @@ export class HeaderBar {
         );
         for (const trigger of this.triggers) {
             this.bind(trigger);
+        }
+        for (const section of this.sections) {
+            foldDetails(Array.from(section.querySelectorAll('details')));
         }
 
         document
