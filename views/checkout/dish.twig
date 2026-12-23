@@ -1,6 +1,6 @@
 <li class="mino-checkout-dishes__dish">
     {% if dish.photoId|default(0) %}
-        {{ include('components/photo.twig', {photo: photo(dish.photoId, 'thumbnail'), class: 'mino-checkout-dishes__photo', sizes: {default: '56px'}, shape: 1}, with_context: false) }}
+        {{ include('components/photo.twig', {photo: photo(dish.photoId, 'thumbnail', 0, 300), class: 'mino-checkout-dishes__photo', sizes: {default: '56px'}, shape: 1}, with_context: false) }}
     {% else %}
         <img class="mino-checkout-dishes__photo" src="{{ dish.photoUrl|esc_url }}" width="56" height="56" alt="" loading="lazy">
     {% endif %}

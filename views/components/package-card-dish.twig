@@ -4,7 +4,7 @@
     <a class="mino-package-card__dish-link" href="{{ item.permalink|esc_url }}" title="{{ name|e('html_attr') }}" aria-label="{{ name|e('html_attr') }}">
         <span class="mino-package-card__dish-photo">
             {% if photo %}
-                {{ include('components/photo.twig', {photo: photo(photo, 'thumbnail'), class: 'mino-package-card__dish-image', sizes: {800: '52px', default: '58px'}, shape: 1}, with_context: false) }}
+                {{ include('components/photo.twig', {photo: photo(photo, 'thumbnail', 0, 300), class: 'mino-package-card__dish-image', sizes: {800: '52px', default: '58px'}, shape: 1}, with_context: false) }}
             {% else %}
                 <img class="mino-package-card__dish-image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" width="58" height="58" alt="" loading="lazy" decoding="async">
             {% endif %}

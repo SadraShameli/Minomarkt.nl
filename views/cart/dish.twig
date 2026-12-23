@@ -2,7 +2,7 @@
 <li class="mino-cart-dish" data-mino-cart-row="{{ dish.key|e('html_attr') }}" data-mino-cart-keys="{{ dish.key|e('html_attr') }}" data-mino-cart-name="{{ dish.name|e('html_attr') }}" data-mino-analytics-item="{{ dish.analytics|json_encode|e('html_attr') }}">
     <div class="mino-cart-dish__media">
         {% if dish.photoId %}
-            {{ include('components/photo.twig', {photo: photo(dish.photoId, 'medium'), class: 'mino-cart-dish__photo', sizes: {380: '60px', 800: '84px', 1180: '104px', default: '124px'}, shape: 1, isEarly: isFirst|default(false)}, with_context: false) }}
+            {{ include('components/photo.twig', {photo: photo(dish.photoId, 'medium'), class: 'mino-cart-dish__photo', sizes: {359: '60px', 800: '84px', 1180: '104px', default: '124px'}, shape: 1, isFirst: isFirst|default(false)}, with_context: false) }}
         {% else %}
             <img class="mino-cart-dish__photo" src="{{ dish.image|esc_url }}" width="124" height="124" alt="" loading="lazy">
         {% endif %}

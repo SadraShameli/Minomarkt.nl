@@ -56,7 +56,7 @@
             <div class="mino-product-photos__choices" role="group" aria-label="{{ __('Foto\'s', 'minomarkt')|e('html_attr') }}" data-mino-enter="rise">
                 {% for photo in opening.photos %}
                     <button class="mino-product-photos__choice" type="button" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ __('Foto %d', 'minomarkt')|format(loop.index)|e('html_attr') }}" data-mino-photo-choice>
-                        {{ include('components/photo.twig', {photo: photo(photo, 'thumbnail'), class: 'mino-product-photos__thumb', sizes: {default: '72px'}, shape: 1}, with_context: false) }}
+                        {{ include('components/photo.twig', {photo: photo(photo, 'thumbnail', 0, 300), class: 'mino-product-photos__thumb', sizes: {default: '72px'}, shape: 1}, with_context: false) }}
                     </button>
                 {% endfor %}
             </div>

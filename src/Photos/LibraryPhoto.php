@@ -9,17 +9,22 @@ use Timber\Timber;
 
 final readonly class LibraryPhoto implements Photo
 {
-    private function __construct(private Image $image, private string $size)
-    {
+    private function __construct(
+        private Image $image,
+        private string $size,
+        private Srcset $sources,
+    ) {
     }
 
-    public static function of(Image|int|null $image, string $size = 'full'): ?self
+    public static function of(Image|int|null $image, string $size = 'full', int $from = 0, int $upTo = PHP_INT_MAX): ?self
     {
         if (is_int($image)) {
             $image = $image > 0 ? Timber::get_image($image) : null;
         }
 
-        return $image instanceof Image ? new self($image, $size) : null;
+        return $image instanceof Image
+            ? new self($image, $size, Srcset::parse((string) $image->srcset($size))->between($from, $upTo))
+            : null;
     }
 
     public function src(): string
@@ -29,14 +34,14 @@ final readonly class LibraryPhoto implements Photo
 
     public function srcset(): string
     {
-        return (string) $this->image->srcset($this->size);
+        return ($this->avifSrcset() !== '' ? $this->sources->forFallback() : $this->sources)->text();
     }
 
     public function avifSrcset(): string
     {
         $record = AvifRecord::of((int) $this->image->ID);
 
-        return $record !== null && $record->isStored() ? $record->replaceIn($this->srcset() ?: $this->src()) : '';
+        return $record !== null && $record->isStored() ? $record->replaceIn($this->sources->text() ?: $this->src()) : '';
     }
 
     public function width(): int
