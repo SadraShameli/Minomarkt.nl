@@ -72,7 +72,7 @@ enum OrderStatus: string
             self::RECEIVED->value,
             self::PREPARING->value,
             self::READY_PICKUP->value,
-            self::PICKED_UP->value,
+            ...self::handedOverValues(),
             self::NO_SHOW->value,
             self::CANCELLED->value,
         ];
