@@ -66,7 +66,7 @@ final class EmailUndo implements Bootable
 
         nocache_headers();
         if (self::confirmation() === null) {
-            $this->leave(Toast::error(self::invalidMessage()));
+            $this->leave(self::deadLink());
         }
     }
 
@@ -100,8 +100,7 @@ final class EmailUndo implements Bootable
         $user = get_user_by('id', (int) ($payload[CustomerLinkStore::CUSTOMER] ?? 0));
         $old = $payload[self::OLD] ?? '';
         if ($payload === null || !$user instanceof \WP_User || !is_string($old) || is_email($old) === false) {
-            AccountLink::Undo->take();
-            $this->leave(Toast::error(self::invalidMessage()));
+            $this->leave(self::deadLink());
         }
 
         AccountFormGuard::sendElsewhere(DatabaseLock::run(
@@ -186,6 +185,11 @@ final class EmailUndo implements Bootable
     {
         AccountFlashNotice::say($toast);
         AccountFormGuard::sendElsewhere((string) wc_get_page_permalink('myaccount'));
+    }
+
+    private static function deadLink(): Toast
+    {
+        return AccountLink::Undo->wasUsed() ? Toast::info(AccountLink::usedMessage()) : Toast::error(self::invalidMessage());
     }
 
     private static function invalidMessage(): string

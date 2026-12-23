@@ -12,6 +12,8 @@ enum AccountLink: string
 
     private const int LONGEST_COOKIE_MINUTES = 60;
 
+    private const string USED = 'used-';
+
     private const string TOKEN = '/^[a-f0-9]{64}$/D';
 
     public function minutes(): int
@@ -66,10 +68,15 @@ enum AccountLink: string
     {
         $token = self::token($_GET[$this->value] ?? null);
         if ($token === null || $this->read($token) === null) {
+            if ($token === null || !$this->isMarkedUsed($token)) {
+                $this->writeCookie('', time() - YEAR_IN_SECONDS);
+                unset($_COOKIE[$this->cookie()]);
+            }
+
             return false;
         }
 
-        return $this->writeCookie($token, time() + min(self::LONGEST_COOKIE_MINUTES, $this->minutes()) * MINUTE_IN_SECONDS);
+        return $this->writeCookie($token, time() + $this->cookieSeconds());
     }
 
     public function openPage(): never
@@ -100,11 +107,33 @@ enum AccountLink: string
         $token = self::token($_COOKIE[$this->cookie()] ?? null);
         if ($token !== null) {
             $this->store()->forget($this->key($token));
+            $this->writeCookie($this->usedMark($token), time() + $this->cookieSeconds());
+            unset($_COOKIE[$this->cookie()]);
         }
-        $this->writeCookie('', time() - YEAR_IN_SECONDS);
-        unset($_COOKIE[$this->cookie()]);
 
         return $payload;
+    }
+
+    public function wasUsed(): bool
+    {
+        $held = $_COOKIE[$this->cookie()] ?? null;
+
+        return is_string($held) && str_starts_with($held, self::USED);
+    }
+
+    public static function usedMessage(): string
+    {
+        return __('Deze link is al gebruikt. Je e-mailadres staat bij je gegevens.', 'minomarkt');
+    }
+
+    private function isMarkedUsed(string $token): bool
+    {
+        return ($_COOKIE[$this->cookie()] ?? null) === $this->usedMark($token);
+    }
+
+    private function usedMark(string $token): string
+    {
+        return self::USED . substr($this->key($token), 0, 16);
     }
 
     /**
@@ -113,6 +142,11 @@ enum AccountLink: string
     private function read(string $token): ?array
     {
         return $this->store()->get($this->key($token));
+    }
+
+    private function cookieSeconds(): int
+    {
+        return min(self::LONGEST_COOKIE_MINUTES, $this->minutes()) * MINUTE_IN_SECONDS;
     }
 
     private function store(): AccountLinkStore

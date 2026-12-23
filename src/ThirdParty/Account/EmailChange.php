@@ -124,7 +124,7 @@ final class EmailChange implements Bootable
 
         nocache_headers();
         if (self::confirmation() === null) {
-            $this->leave(Toast::error(self::invalidMessage()));
+            $this->leave(self::deadLink());
         }
     }
 
@@ -153,8 +153,12 @@ final class EmailChange implements Bootable
             AccountFormGuard::sendElsewhere(AccountLink::Email->pageUrl());
         }
 
-        $payload = AccountLink::Email->take();
-        $this->leave($payload !== null ? $this->change($payload) : Toast::error(self::invalidMessage()));
+        $payload = AccountLink::Email->payload();
+        if ($payload === null) {
+            $this->leave(self::deadLink());
+        }
+        AccountLink::Email->take();
+        $this->leave($this->change($payload));
     }
 
     /**
@@ -235,6 +239,11 @@ final class EmailChange implements Bootable
         wc_add_notice($error, 'error', ['id' => self::PASSWORD]);
 
         return false;
+    }
+
+    private static function deadLink(): Toast
+    {
+        return AccountLink::Email->wasUsed() ? Toast::info(AccountLink::usedMessage()) : Toast::error(self::invalidMessage());
     }
 
     private static function fingerprint(\WP_User $user): string

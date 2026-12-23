@@ -223,7 +223,7 @@ final class MagicLink implements Bootable
         nocache_headers();
         header('Referrer-Policy: no-referrer');
         if (!AccountLink::Login->keepOpened()) {
-            $this->redirectWithError(AuthError::Invalid);
+            $this->explainDeadLink();
         }
 
         wp_safe_redirect(AccountLink::Login->pageUrl());
@@ -244,7 +244,7 @@ final class MagicLink implements Bootable
             wp_safe_redirect(MagicLinkReturn::Dashboard->url());
             exit;
         }
-        $this->redirectWithError(AuthError::Invalid);
+        $this->explainDeadLink();
     }
 
     public static function confirmation(): ?LinkConfirmation
@@ -279,8 +279,12 @@ final class MagicLink implements Bootable
             exit;
         }
 
-        $payload = AccountLink::Login->take();
-        $userId = $payload !== null ? $this->accountFor($payload) : null;
+        $payload = AccountLink::Login->payload();
+        if ($payload === null) {
+            $this->explainDeadLink();
+        }
+        AccountLink::Login->take();
+        $userId = $this->accountFor($payload);
         if ($userId === null) {
             $this->redirectWithError(AuthError::Invalid);
         }
@@ -380,6 +384,18 @@ final class MagicLink implements Bootable
         return !FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkEmail, strtolower($email));
     }
 
+    private function explainDeadLink(): never
+    {
+        if (!AccountLink::Login->wasUsed()) {
+            $this->redirectWithError(AuthError::Invalid);
+        }
+        if (is_user_logged_in()) {
+            wp_safe_redirect(MagicLinkReturn::Dashboard->url());
+            exit;
+        }
+        $this->redirectWithError(AuthError::Used);
+    }
+
     private function redirectWithError(AuthError $code): never
     {
         if (is_user_logged_in() && function_exists('wc_add_notice')) {
@@ -397,6 +413,7 @@ final class MagicLink implements Bootable
     {
         return match ($code) {
             AuthError::Expired => __('Deze inloglink is verlopen. Vraag een nieuwe aan.', 'minomarkt'),
+            AuthError::Used => __('Deze inloglink is al gebruikt. Vraag een nieuwe aan als je opnieuw wilt inloggen.', 'minomarkt'),
             AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt.', 'minomarkt'),
             AuthError::SignedOut => __('Je was intussen uitgelogd. Log in, dan ga je verder waar je was.', 'minomarkt'),
         };
