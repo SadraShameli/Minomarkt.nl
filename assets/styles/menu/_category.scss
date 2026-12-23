@@ -7,8 +7,14 @@ $menu-stacked-max: 1080px;
 }
 
 .mino-menu-category {
-    --menu-line: color-mix(in srgb, var(--menu-ink) 20%, transparent);
-    --menu-soft: color-mix(in srgb, var(--menu-ink) 9%, transparent);
+    --menu-line: var(
+        --menu-rule,
+        color-mix(in srgb, var(--menu-ink) 20%, transparent)
+    );
+    --menu-soft: var(
+        --menu-tint,
+        color-mix(in srgb, var(--menu-ink) 9%, transparent)
+    );
 
     scroll-margin-top: var(--menu-landing);
 
@@ -27,7 +33,7 @@ $menu-stacked-max: 1080px;
         display: none;
     }
 
-    + & {
+    & + & {
         margin-top: 52px;
 
         @include screen-desktop {

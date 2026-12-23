@@ -4,7 +4,7 @@
             data-mino-wishlist-toggle="{{ productId }}"
             aria-pressed="{{ pressed|default(false) ? 'true' : 'false' }}"
             aria-label="{{ __('Bewaar in verlanglijst', 'minomarkt') }}">
-        <span class="mino-wishlist-toggle__icon mino-wishlist-toggle__icon--outline">{{ fetch_svg('star') }}</span>
-        <span class="mino-wishlist-toggle__icon mino-wishlist-toggle__icon--fill">{{ fetch_svg('star-fill') }}</span>
+        <span class="mino-wishlist-toggle__icon mino-wishlist-toggle__icon--outline">{{ fetch_svg('heart') }}</span>
+        <span class="mino-wishlist-toggle__icon mino-wishlist-toggle__icon--fill">{{ fetch_svg('heart-fill') }}</span>
     </button>
 {% endif %}

@@ -64,23 +64,35 @@ export class QuickView {
             this.getCartItemKey(this.getForm()) !== ''
         ) {
             BuyModalContent.cancelPendingOpen();
-            this.present(productId);
+            this.present(productId, trigger);
             this.orderWindow.show(trigger);
             return;
         }
 
         await this.orderWindow.open(productId, trigger, () => {
             ++this.selectionRevision;
-            this.present(productId);
+            this.present(productId, trigger);
         });
     }
 
-    private present(productId: number): void {
+    private present(productId: number, trigger: HTMLElement): void {
         this.currentProductId = productId;
         const form = this.getForm();
         this.restoreSubmitText(form);
+        this.selectSize(form, trigger.dataset.minoQuickViewSize);
         this.updateTotal();
         this.emitViewed(productId, form);
+    }
+
+    private selectSize(form: HTMLFormElement | null, size = ''): void {
+        const input = Array.from(
+            form?.querySelectorAll<HTMLInputElement>(OPTION_INPUT_SELECTOR) ??
+                [],
+        ).find(({ type, value }) => type === 'radio' && value === size);
+        if (input && !input.checked) {
+            input.checked = true;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
     }
 
     private updateTotal(): void {

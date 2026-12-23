@@ -11,7 +11,7 @@
         gap: 12px;
         grid-template-columns: minmax(0, 1fr);
 
-        @include media-breakpoint-up(sm) {
+        @media (min-width: 640px) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 

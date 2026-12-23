@@ -25,6 +25,8 @@ enum HistoryEntry {
     Replace,
 }
 
+export const LIST_LOADED_EVENT = 'mino:list:loaded';
+
 const TYPING_PAUSE = 300;
 const HEADER_SELECTOR = '[data-mino-header-bar]';
 const HEADER_GAP = 24;
@@ -226,6 +228,9 @@ export class List {
             window.history.replaceState(null, '', url);
         }
         this.address = window.location.search;
+        this.root.dispatchEvent(
+            new Event(LIST_LOADED_EVENT, { bubbles: true }),
+        );
 
         return true;
     }

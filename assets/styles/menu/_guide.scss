@@ -34,6 +34,7 @@
 
     &[data-tone='white'] {
         --guide-color: var(--color-white);
+        --guide-soft: var(--color-primary-100);
     }
 
     &[data-tone='light'] {

@@ -34,10 +34,10 @@ html:has(.mino-menu-page) {
     scroll-margin-top: calc(var(--menu-top) - var(--menu-corner));
     z-index: 9;
 
-    + .mino-panel {
+    ~ .mino-panel {
         z-index: 8;
 
-        + .mino-panel {
+        ~ .mino-panel {
             z-index: 7;
         }
     }
@@ -95,6 +95,8 @@ html:has(.mino-menu-page) {
 
     &--white {
         --menu-color: var(--color-white);
+        --menu-rule: var(--color-primary-200);
+        --menu-tint: var(--color-primary-100);
     }
 
     &--light {
@@ -116,6 +118,8 @@ html:has(.mino-menu-page) {
     .mino-menu-card--filtered &:not([hidden]) {
         --menu-color: var(--color-primary-200);
         --menu-ink: var(--color-primary-950);
+        --menu-rule: initial;
+        --menu-tint: initial;
         --menu-quiet: var(--color-primary-900);
 
         display: grid;

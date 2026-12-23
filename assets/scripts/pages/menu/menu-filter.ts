@@ -1,4 +1,4 @@
-import { emit, Ga4Event, pushEvent } from '~/scripts/utils';
+import { emit, Ga4Event, MOTION_QUERY, pushEvent } from '~/scripts/utils';
 
 import type { DishList } from './dish-list';
 import type { DishSearch, FoundDishes } from './dish-search';
@@ -104,7 +104,16 @@ export class MenuFilter {
         this.form.addEventListener('submit', (event) => {
             event.preventDefault();
             this.input?.blur();
-            void this.find();
+            void this.find().then(() => this.showCard());
+        });
+    }
+
+    private showCard(): void {
+        this.card.scrollIntoView({
+            behavior: window.matchMedia(MOTION_QUERY).matches
+                ? 'smooth'
+                : 'instant',
+            block: 'start',
         });
     }
 

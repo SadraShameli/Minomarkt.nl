@@ -9,8 +9,11 @@ enum MenuSelector {
     Card = '[data-mino-menu-card]',
     Search = '[data-mino-list-form]',
     Guide = '[data-mino-menu-guide]',
+    Index = '[data-mino-menu-index]',
     DishLink = 'a[data-mino-quick-view]',
 }
+
+const MOVES = ['keydown', 'pointerdown', 'touchstart', 'wheel'] as const;
 
 function isPlainClick({
     altKey,
@@ -45,6 +48,9 @@ function followCategoryLinks(guide: MenuGuide, filter: MenuFilter): void {
         const id = link && isPlainClick(event) ? categoryOf(link) : '';
         if (guide.has(id)) {
             event.preventDefault();
+            if (link?.closest(MenuSelector.Index)) {
+                filter.clear();
+            }
             goTo(id);
         }
     });
@@ -54,6 +60,29 @@ function followCategoryLinks(guide: MenuGuide, filter: MenuFilter): void {
             goTo(id);
         }
     });
+}
+
+async function landOnLinkedCategory(
+    card: HTMLElement,
+    guide: MenuGuide | null,
+    filter: MenuFilter,
+): Promise<void> {
+    let hasMoved = false;
+    for (const name of MOVES) {
+        window.addEventListener(
+            name,
+            () => {
+                hasMoved = true;
+            },
+            { once: true, passive: true },
+        );
+    }
+    await filter.restore();
+    await document.fonts.ready;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!hasMoved && (guide?.has(id) || (id !== '' && id === card.id))) {
+        guide?.land(id);
+    }
 }
 
 export function init(root: HTMLElement): void {
@@ -87,9 +116,5 @@ export function init(root: HTMLElement): void {
             event.stopPropagation();
         }
     });
-    void filter.restore().then(() => {
-        if (filter.isActive && window.location.hash !== '') {
-            guide?.land(decodeURIComponent(window.location.hash.slice(1)));
-        }
-    });
+    void landOnLinkedCategory(card, guide, filter);
 }
