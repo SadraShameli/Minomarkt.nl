@@ -154,6 +154,7 @@
             path: origin + pathname,
             page: chosen(true),
             filters: chosen(false),
+            isNumbered: searchParams.has(settings.pageNumber),
         };
     }
 
@@ -162,7 +163,8 @@
         const to = parts(after);
         return (
             from.path === to.path &&
-            (from.filters !== to.filters || from.page === to.page)
+            (from.page === to.page ||
+                (from.filters !== to.filters && !to.isNumbered))
         );
     }
 
@@ -182,7 +184,7 @@
     window.addEventListener('popstate', (event) => {
         const before = address;
         address = location.href;
-        if (!isSamePage(before, address)) return;
+        if (!isSamePage(address, before)) return;
         event.stopImmediatePropagation();
         document.dispatchEvent(
             new CustomEvent('mino:address:returned', { detail: {} }),
