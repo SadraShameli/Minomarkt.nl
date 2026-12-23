@@ -359,12 +359,8 @@ $header-bar-wide: 1081px;
         }
     }
 
-    & &__photo {
-        border-radius: 32px;
-        display: block;
+    &--shop &__pictures {
         height: min(34vh, 320px);
-        object-fit: cover;
-        width: 100%;
     }
 
     &__text {
