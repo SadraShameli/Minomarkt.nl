@@ -11,104 +11,141 @@ const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
 const PIN_CLASS = 'mino-google-map__pin';
 
-const MAP_STYLES: google.maps.MapTypeStyle[] = [
-    { elementType: 'geometry', stylers: [{ color: '#f5ebdf' }] },
-    { elementType: 'labels.text.fill', stylers: [{ color: '#351a15' }] },
-    { elementType: 'labels.text.stroke', stylers: [{ color: '#fbf6f1' }] },
-    {
-        featureType: 'water',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#bfb0a0' }],
-    },
-    {
-        featureType: 'water',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#7a6a5a' }],
-    },
-    {
-        featureType: 'landscape',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#f5ebdf' }],
-    },
-    {
-        featureType: 'landscape',
-        elementType: 'labels',
-        stylers: [{ visibility: 'off' }],
-    },
-    {
-        featureType: 'landscape.natural',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#ead3be' }],
-    },
-    {
-        featureType: 'landscape.man_made',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#fbf6f1' }],
-    },
-    { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-    {
-        featureType: 'poi.park',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#d8c8b2' }],
-    },
-    {
-        featureType: 'road',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#ffffff' }],
-    },
-    {
-        featureType: 'road',
-        elementType: 'geometry.stroke',
-        stylers: [{ color: '#e0c9b0' }, { weight: 0.5 }],
-    },
-    {
-        featureType: 'road',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#63352b' }],
-    },
-    {
-        featureType: 'road.highway',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#ead3be' }],
-    },
-    {
-        featureType: 'road.highway',
-        elementType: 'geometry.stroke',
-        stylers: [{ color: '#c3764e' }, { weight: 1 }],
-    },
-    {
-        featureType: 'road.arterial',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#f5ebdf' }],
-    },
-    {
-        featureType: 'road.local',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#7a5a45' }],
-    },
-    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-    {
-        featureType: 'administrative',
-        elementType: 'geometry.stroke',
-        stylers: [{ color: '#c3764e' }, { weight: 0.5 }],
-    },
-    {
-        featureType: 'administrative.locality',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#351a15' }],
-    },
-    {
-        featureType: 'administrative.neighborhood',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#7a5a45' }],
-    },
-    {
-        featureType: 'administrative.land_parcel',
-        elementType: 'labels',
-        stylers: [{ visibility: 'off' }],
-    },
-];
+enum MapColor {
+    Primary50 = '--color-primary-50',
+    Primary100 = '--color-primary-100',
+    Primary200 = '--color-primary-200',
+    Primary300 = '--color-primary-300',
+    Primary500 = '--color-primary-500',
+    Primary900 = '--color-primary-900',
+    Primary950 = '--color-primary-950',
+    White = '--color-white',
+}
+
+const SHORT_HEX = /^#([\da-f])([\da-f])([\da-f])$/i;
+
+function mapColor(color: MapColor): string {
+    return getComputedStyle(document.documentElement)
+        .getPropertyValue(color)
+        .trim()
+        .replace(SHORT_HEX, '#$1$1$2$2$3$3');
+}
+
+function mapStyles(): google.maps.MapTypeStyle[] {
+    return [
+        {
+            elementType: 'geometry',
+            stylers: [{ color: mapColor(MapColor.Primary100) }],
+        },
+        {
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary950) }],
+        },
+        {
+            elementType: 'labels.text.stroke',
+            stylers: [{ color: mapColor(MapColor.Primary50) }],
+        },
+        {
+            featureType: 'water',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary300) }],
+        },
+        {
+            featureType: 'water',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        {
+            featureType: 'landscape',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary100) }],
+        },
+        {
+            featureType: 'landscape',
+            elementType: 'labels',
+            stylers: [{ visibility: 'off' }],
+        },
+        {
+            featureType: 'landscape.natural',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary200) }],
+        },
+        {
+            featureType: 'landscape.man_made',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary50) }],
+        },
+        { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+        { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+        {
+            featureType: 'poi.park',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary200) }],
+        },
+        {
+            featureType: 'road',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.White) }],
+        },
+        {
+            featureType: 'road',
+            elementType: 'geometry.stroke',
+            stylers: [
+                { color: mapColor(MapColor.Primary200) },
+                { weight: 0.5 },
+            ],
+        },
+        {
+            featureType: 'road',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        {
+            featureType: 'road.highway',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary200) }],
+        },
+        {
+            featureType: 'road.highway',
+            elementType: 'geometry.stroke',
+            stylers: [{ color: mapColor(MapColor.Primary500) }, { weight: 1 }],
+        },
+        {
+            featureType: 'road.arterial',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary100) }],
+        },
+        {
+            featureType: 'road.local',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+        {
+            featureType: 'administrative',
+            elementType: 'geometry.stroke',
+            stylers: [
+                { color: mapColor(MapColor.Primary500) },
+                { weight: 0.5 },
+            ],
+        },
+        {
+            featureType: 'administrative.locality',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary950) }],
+        },
+        {
+            featureType: 'administrative.neighborhood',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        {
+            featureType: 'administrative.land_parcel',
+            elementType: 'labels',
+            stylers: [{ visibility: 'off' }],
+        },
+    ];
+}
 
 function createMarkerContent(): HTMLElement | null {
     const template = document.querySelector<HTMLTemplateElement>(
@@ -159,7 +196,7 @@ async function initMap(el: HTMLElement): Promise<void> {
     const mapOptions: google.maps.MapOptions = {
         center: fallback,
         zoom,
-        backgroundColor: '#f5ebdf',
+        backgroundColor: mapColor(MapColor.Primary100),
         disableDefaultUI: true,
         zoomControl: false,
         mapTypeControl: false,
@@ -168,7 +205,7 @@ async function initMap(el: HTMLElement): Promise<void> {
         rotateControl: false,
         fullscreenControl: false,
         keyboardShortcuts: false,
-        styles: MAP_STYLES,
+        styles: mapStyles(),
     };
 
     if (window.matchMedia(MOUSE_QUERY).matches) {
