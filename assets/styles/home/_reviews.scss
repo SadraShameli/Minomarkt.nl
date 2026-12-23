@@ -27,7 +27,7 @@
                     0,
                     1fr
                 );
-            min-height: calc(100svh - 324px);
+            min-height: calc(var(--screen-height) - 324px);
         }
 
         @include screen-narrow {
@@ -38,7 +38,7 @@
 
         @include screen-low {
             gap: 14px 0;
-            min-height: calc(100svh - 270px);
+            min-height: calc(var(--screen-height) - 270px);
         }
     }
 

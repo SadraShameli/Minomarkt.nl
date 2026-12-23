@@ -1,16 +1,12 @@
 .mino-points {
     align-items: center;
     display: grid;
-    gap: 20px 8px;
+    gap: calc(10px + var(--account-room) * 0.04) 8px;
     grid-template-columns: minmax(0, 1fr) 168px;
-
-    @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-        gap: 12px 8px;
-    }
 
     @include screen-desktop {
         gap: 0 72px;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+        grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: auto auto;
     }
 
@@ -27,7 +23,10 @@
         line-height: 0.86;
 
         @include screen-desktop {
-            font-size: clamp(64px, 9vw, 132px);
+            font-size: min(
+                clamp(56px, 9vw, 132px),
+                56px + var(--account-room) * 0.26
+            );
         }
 
         @media (min-width: 1320px) {
@@ -45,7 +44,7 @@
 
         @include screen-desktop {
             font-size: 22px;
-            margin-top: 22px;
+            margin-top: calc(6px + var(--account-room) * 0.054);
         }
     }
 
@@ -55,7 +54,7 @@
         @include screen-desktop {
             align-self: start;
             grid-column: 1;
-            margin-top: 36px;
+            margin-top: calc(14px + var(--account-room) * 0.074);
         }
     }
 
@@ -72,7 +71,10 @@
         }
 
         @include screen-desktop {
-            font-size: clamp(26px, 2.6vw, 38px);
+            font-size: min(
+                clamp(26px, 2.6vw, 38px),
+                26px + var(--account-room) * 0.04
+            );
             margin-bottom: 10px;
         }
     }
@@ -95,23 +97,19 @@
         }
 
         @include screen-desktop {
-            margin-top: 32px;
+            margin-top: calc(14px + var(--account-room) * 0.06);
             width: auto;
         }
     }
 
     &__pizza {
         grid-area: 1 / 2;
-        width: 204px;
-
-        @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-            width: 176px;
-        }
+        width: min(204px, 130px + var(--account-room) * 0.45);
 
         @include screen-desktop {
             grid-area: 1 / 2 / 3 / 3;
             margin: -32px 0;
-            width: 100%;
+            width: min(42vw, 560px, 340px + var(--account-room) * 0.74);
         }
     }
 }

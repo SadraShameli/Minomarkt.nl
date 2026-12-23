@@ -1,26 +1,34 @@
 .mino-login {
     &__opening.mino-panel {
         overflow: clip;
-        padding: max(104px, 50svh - 290px) 12px 45px;
+        padding: max(
+                calc(84px + var(--account-room) * 0.075),
+                var(--screen-height) * 0.5 - 290px
+            )
+            12px calc(20px + var(--account-room) * 0.1);
 
         @include screen-desktop {
-            padding: max(148px, 50svh - 310px) var(--storefront-gutter) 104px;
+            padding: max(
+                    calc(106px + var(--account-room) * 0.14),
+                    var(--screen-height) * 0.5 - 310px
+                )
+                var(--storefront-gutter) calc(24px + var(--account-room) * 0.2);
         }
-
-        @media (min-width: 1181px) and (max-height: 920px) {
-            padding-bottom: 64px;
-            padding-top: 124px;
+        &:has([open], [data-mino-auth-form='register']) {
+            @include screen-desktop {
+                --account-room: clamp(0px, var(--screen-height) - 710px, 300px);
+            }
         }
     }
 
     &__drawing {
-        --login-drawing: max(480px, min(54vw, 780px, 100svh - 176px));
+        --login-drawing: min(54vw, 780px, var(--screen-height) - 176px);
 
         @include storefront-shadow(22px, 20px, 34%);
         display: none;
         position: absolute;
         right: max(-190px, calc(50vw - 900px));
-        top: max(112px, 50svh + 24px - var(--login-drawing) / 2);
+        top: calc((var(--screen-height) + 82px - var(--login-drawing)) / 2);
         width: var(--login-drawing);
 
         @include screen-desktop {
@@ -28,7 +36,7 @@
         }
 
         @include screen-narrow {
-            --login-drawing: 560px;
+            --login-drawing: min(560px, var(--screen-height) - 176px);
 
             right: -300px;
         }
@@ -56,40 +64,79 @@
     }
 
     &__title {
-        margin: 0 8px 20px;
+        margin: 0 8px calc(8px + var(--account-room) * 0.05);
 
         @include screen-desktop {
-            margin: 0 0 36px;
+            margin: 0 0 calc(14px + var(--account-room) * 0.06);
             white-space: nowrap;
         }
 
-        @media (min-width: 1181px) and (max-height: 920px) {
-            margin-bottom: 28px;
+        &:has(+ .mino-login__card :is(.mino-login__notices, [open])) {
+            @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+                @include visually-hidden;
+            }
+        }
+
+        &:has(
+            + .mino-login__card :is([open], [data-mino-auth-form='register'])
+        ) {
+            @media (min-width: $storefront-desktop-min) and (max-height: 740px) {
+                @include visually-hidden;
+            }
         }
 
         &--long {
-            font-size: clamp(40px, 10.2vw, 64px);
+            font-size: min(
+                clamp(32px, 10.2vw, 64px),
+                32px + var(--account-room) * 0.1
+            );
 
             @include screen-desktop {
-                font-size: clamp(40px, 5vw, 72px);
+                font-size: min(
+                    clamp(40px, 5vw, 72px),
+                    40px + var(--account-room) * 0.11
+                );
                 white-space: normal;
             }
         }
     }
 
     &__card {
+        --login-field: calc(48px + var(--account-room) * 0.04);
+
         background-color: var(--color-white);
         border-radius: 32px;
-        padding: 20px 20px 24px;
+        padding: calc(12px + var(--account-room) * 0.034) 20px
+            calc(12px + var(--account-room) * 0.047);
 
         @include screen-desktop {
             border-radius: 40px;
-            padding: 32px;
+            padding: calc(18px + var(--account-room) * 0.047) 32px;
+        }
+
+        .mino-action {
+            height: calc(48px + var(--account-room) * 0.04);
+        }
+
+        .mino-field__input {
+            height: var(--login-field);
+        }
+
+        .mino-field__label {
+            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
+                font-size: 16px;
+                line-height: 1.3;
+                margin-bottom: 3px;
+            }
+        }
+
+        .mino-field__toggle {
+            top: calc((var(--login-field) - 44px) / 2);
         }
     }
 
     &__notices {
-        margin-bottom: 24px;
+        margin-bottom: calc(8px + var(--account-room) * 0.053);
 
         .woocommerce-notices-wrapper {
             margin-bottom: 0;
@@ -100,30 +147,56 @@
             max-width: none;
             scroll-margin-block: 96px 128px;
             width: auto;
+
+            @include screen-low {
+                padding: 8px 16px 8px 8px;
+            }
+
+            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
+                border-radius: 18px;
+                font-size: 16px;
+                line-height: 1.25;
+                padding: 8px 14px;
+            }
+        }
+
+        .mino-notice__icon {
+            @include screen-low {
+                height: 28px;
+                width: 28px;
+            }
+
+            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
+                display: none;
+            }
         }
     }
 
     &__tabs {
         background-color: var(--color-primary-100);
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin: 0 0 20px;
+        margin: 0 0 calc(12px + var(--account-room) * 0.04);
         max-width: none;
 
-        @include screen-desktop {
-            margin-bottom: 28px;
+        @media (max-width: $storefront-phone-max) and (max-height: 860px) {
+            margin-bottom: 8px;
+            padding: 3px;
+
+            .mino-account__tab {
+                height: 44px;
+            }
         }
     }
 
     &__introduction {
         font-size: 17px;
         line-height: 1.35;
-        margin-bottom: 16px;
+        margin-bottom: calc(10px + var(--account-room) * 0.03);
         text-wrap: pretty;
 
         @include screen-desktop {
             font-size: 18px;
             line-height: 1.45;
-            margin-bottom: 20px;
         }
     }
 
@@ -135,22 +208,41 @@
 
     &__separator {
         font-size: 16px;
-        margin: 18px 0 14px;
+        line-height: 1.3;
+        margin: calc(8px + var(--account-room) * 0.03) 0
+            calc(4px + var(--account-room) * 0.03);
         text-align: center;
     }
 
     &__form {
         display: grid;
-        gap: 20px;
+        gap: calc(10px + var(--account-room) * 0.034);
         grid-template-columns: minmax(0, 1fr);
+
+        @include screen-desktop {
+            &:has(> .mino-field:only-of-type) {
+                column-gap: 16px;
+                grid-template-columns: minmax(0, 1fr) auto;
+
+                > .mino-action {
+                    margin-top: calc(17px * 1.45 + 6px);
+                }
+            }
+        }
     }
 
     &__password {
         interpolate-size: allow-keywords;
-        margin-top: 18px;
+        margin-top: calc(4px + var(--account-room) * 0.05);
 
-        @include screen-desktop {
-            margin-top: 24px;
+        .mino-login__card:has(> &[open])
+            > :is(
+                .mino-login__introduction,
+                .mino-login__google,
+                .mino-login__separator,
+                .mino-login__form
+            ) {
+            display: none;
         }
 
         &::details-content {
@@ -187,9 +279,9 @@
         font-weight: 700;
         gap: 16px;
         justify-content: space-between;
+        line-height: 1.25;
         list-style: none;
-        margin-bottom: -12px;
-        min-height: 60px;
+        min-height: 48px;
 
         @include screen-desktop {
             font-size: 18px;
@@ -232,6 +324,7 @@
 
     &__terms {
         font-size: 16px;
+        line-height: 1.3;
 
         a {
             text-decoration: none;

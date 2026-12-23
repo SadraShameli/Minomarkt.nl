@@ -5,6 +5,13 @@
     gap: 8px;
     margin-top: 20px;
 
+    @include screen-short {
+        --drawing-size: 34px;
+
+        gap: 6px;
+        margin-top: 14px;
+    }
+
     @media (min-width: 560px) and (max-width: 800px) {
         gap: 10px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -27,7 +34,7 @@
     }
 
     @include screen-low {
-        --drawing-size: 104px;
+        --drawing-size: clamp(84px, var(--screen-height) * 0.16, 104px);
 
         margin-top: calc(var(--drawing-size) * 0.4 + 36px);
     }
@@ -44,6 +51,14 @@
         min-height: 72px;
         padding: 8px 18px;
         transition: background-color 0.2s;
+
+        @include screen-short {
+            align-items: center;
+            border-radius: 18px;
+            grid-template-columns: 40px auto minmax(0, 1fr);
+            min-height: 48px;
+            padding: 4px 14px;
+        }
 
         @include screen-desktop {
             border-radius: 36px;
@@ -72,6 +87,10 @@
             color: var(--color-white);
             min-height: 84px;
 
+            @include screen-short {
+                min-height: 52px;
+            }
+
             &:hover {
                 background-color: var(--color-primary-900);
             }
@@ -82,6 +101,10 @@
         grid-row: 1 / 3;
         height: var(--drawing-size);
         place-self: center;
+
+        @include screen-short {
+            grid-row: 1;
+        }
 
         @include screen-desktop {
             align-self: start;
@@ -109,6 +132,11 @@
         letter-spacing: -0.02em;
         line-height: 1;
 
+        @include screen-short {
+            align-self: center;
+            font-size: 19px;
+        }
+
         @include screen-desktop {
             align-self: start;
             font-size: 34px;
@@ -122,11 +150,20 @@
             @include screen-phone {
                 font-size: 26px;
             }
+
+            @include screen-short {
+                font-size: 20px;
+            }
         }
     }
 
     &__text {
         overflow-wrap: anywhere;
+
+        @include screen-short {
+            font-size: 15px;
+            justify-self: end;
+        }
 
         @include screen-desktop {
             margin-top: 8px;
@@ -135,6 +172,10 @@
         .mino-contact-options__link--first & {
             @include screen-phone {
                 font-size: 19px;
+            }
+
+            @include screen-short {
+                font-size: 17px;
             }
         }
     }

@@ -8,15 +8,6 @@
 {% block opening %}
     <h1 class="mino-account__title mino-overview__greeting" data-mino-enter="title">{{ heading.title|esc_html }}</h1>
 
-    {% if claim.count > 0 %}
-        <form class="mino-overview-claim" data-mino-enter="card" method="post" action="{{ claim.action|esc_url }}">
-            <input type="hidden" name="action" value="{{ claim.field|esc_attr }}">
-            <input type="hidden" name="_wpnonce" value="{{ claim.nonce|esc_attr }}">
-            <p class="mino-overview-claim__text">{{ __('We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.', 'minomarkt') }}</p>
-            <button class="mino-action" type="submit">{{ __('Voeg toe aan mijn account', 'minomarkt') }}</button>
-        </form>
-    {% endif %}
-
     {% if pickup %}
         <article class="mino-overview-pickup mino-overview-pickup--next" data-mino-enter="card">
             <div class="mino-overview-pickup__body">
@@ -65,6 +56,14 @@
 {% block panels %}
     <section class="mino-panel mino-panel--light">
         <h2 class="visually-hidden">{{ __('Account', 'minomarkt') }}</h2>
+        {% if claim.count > 0 %}
+            <form class="mino-overview-claim" data-mino-enter="card" method="post" action="{{ claim.action|esc_url }}">
+                <input type="hidden" name="action" value="{{ claim.field|esc_attr }}">
+                <input type="hidden" name="_wpnonce" value="{{ claim.nonce|esc_attr }}">
+                <p class="mino-overview-claim__text">{{ __('We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.', 'minomarkt') }}</p>
+                <button class="mino-action" type="submit">{{ __('Voeg toe aan mijn account', 'minomarkt') }}</button>
+            </form>
+        {% endif %}
         <div {{ cs('mino-overview-tiles', {'mino-overview-tiles--without-points': not loyalty.programEnabled}) }}>
             {% if loyalty.programEnabled %}
                 {% set slices = loyalty.balance > 0 ? max(1, loyalty.progressPercent // 10) : 0 %}

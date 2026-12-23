@@ -13,6 +13,6 @@
                 {{ include('components/opening-hours.twig', {hours: shop.hours, data: {'mino-reveal': ''}}, with_context: false) }}
             {% endif %}
         </div>
-        {{ include('components/map-card.twig', {class: 'mino-visit__map', api: api, address: address, name: siteName, layered: true, data: {'mino-reveal': ''}}, with_context: false) }}
+        {{ include('components/map-card.twig', {class: 'mino-visit__map', api: api, address: address, name: siteName, layered: true}, with_context: false) }}
     </section>
 </div>

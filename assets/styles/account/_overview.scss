@@ -1,11 +1,5 @@
 .mino-overview__greeting {
     overflow-wrap: anywhere;
-
-    .mino-account__opening:has(> &) {
-        @media (min-width: 1181px) and (max-height: 920px) {
-            padding-bottom: 52px;
-        }
-    }
 }
 
 .mino-overview-claim {
@@ -14,7 +8,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    margin-top: 20px;
+    margin-bottom: 20px;
     padding: 24px;
 
     @include screen-desktop {
@@ -23,7 +17,7 @@
         flex-direction: row;
         gap: 32px;
         justify-content: space-between;
-        margin-top: 32px;
+        margin-bottom: 32px;
         padding: 20px 20px 20px 32px;
     }
 
@@ -40,16 +34,10 @@
     background-color: var(--color-white);
     border-radius: 32px;
     display: grid;
-    gap: 20px;
-    margin-top: 28px;
-    padding: 24px;
+    gap: calc(10px + var(--account-room) * 0.04);
+    margin-top: calc(10px + var(--account-room) * 0.072);
+    padding: calc(14px + var(--account-room) * 0.04) 20px;
     position: relative;
-
-    @media (max-width: 800px) and (max-height: 700px) {
-        gap: 12px;
-        margin-top: 18px;
-        padding: 18px 20px;
-    }
 
     @media (min-width: 561px) {
         grid-template-columns: minmax(0, 1fr) 270px;
@@ -60,8 +48,9 @@
         border-radius: 44px;
         gap: 40px;
         grid-template-columns: minmax(0, 1fr) auto;
-        margin-top: 48px;
-        padding: 48px 48px 48px 56px;
+        margin-top: calc(14px + var(--account-room) * 0.09);
+        padding: calc(22px + var(--account-room) * 0.06) 48px
+            calc(22px + var(--account-room) * 0.06) 56px;
     }
 
     @include screen-narrow {
@@ -74,20 +63,31 @@
     }
 
     &--new {
-        padding-top: 140px;
-
-        @media (max-width: 800px) and (max-height: 700px) {
-            padding-top: 104px;
-        }
+        padding-top: calc(104px + var(--account-room) * 0.144);
 
         @include screen-desktop {
-            padding-top: 48px;
+            padding-top: calc(22px + var(--account-room) * 0.06);
         }
     }
 
     &__body {
         position: relative;
         z-index: 1;
+
+        @media (min-width: 1181px), (min-width: 801px) and (max-height: 800px) {
+            align-items: center;
+            display: grid;
+            gap: 0 32px;
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+    }
+
+    &__moment,
+    &__title,
+    .mino-order-bars {
+        @media (min-width: 1181px), (min-width: 801px) and (max-height: 800px) {
+            grid-column: 1 / -1;
+        }
     }
 
     &__day {
@@ -98,7 +98,10 @@
         line-height: 1.1;
 
         @include screen-desktop {
-            font-size: clamp(26px, 2.6vw, 38px);
+            font-size: min(
+                clamp(26px, 2.6vw, 38px),
+                26px + var(--account-room) * 0.04
+            );
         }
     }
 
@@ -113,32 +116,34 @@
         white-space: nowrap;
 
         @include screen-desktop {
-            font-size: clamp(52px, 8.6vw, 132px);
-            margin-top: 8px;
+            font-size: min(
+                clamp(52px, 8.6vw, 132px),
+                72px + var(--account-room) * 0.2
+            );
+            margin-top: calc(2px + var(--account-room) * 0.02);
         }
     }
 
     &__title {
         @include storefront-title;
 
-        font-size: 40px;
+        font-size: calc(32px + var(--account-room) * 0.032);
         line-height: 0.95;
 
-        @media (max-width: 800px) and (max-height: 700px) {
-            font-size: 34px;
-        }
-
         @include screen-desktop {
-            font-size: clamp(40px, 5vw, 72px);
+            font-size: min(
+                clamp(40px, 5vw, 72px),
+                40px + var(--account-room) * 0.11
+            );
         }
     }
 
     .mino-order-bars {
-        margin-top: 18px;
+        margin-top: calc(12px + var(--account-room) * 0.024);
         max-width: 560px;
 
         @include screen-desktop {
-            margin-top: 32px;
+            margin-top: calc(14px + var(--account-room) * 0.06);
         }
     }
 
@@ -157,21 +162,20 @@
     }
 
     &__action {
-        margin-top: 18px;
+        height: calc(50px + var(--account-room) * 0.032);
+        margin-top: calc(10px + var(--account-room) * 0.032);
         width: 100%;
 
-        @media (max-width: 800px) and (max-height: 700px) {
-            height: 52px;
-            margin-top: 12px;
-        }
-
         @include screen-desktop {
-            margin-top: 28px;
+            height: calc(52px + var(--account-room) * 0.027);
+            margin-top: calc(12px + var(--account-room) * 0.053);
             width: auto;
         }
     }
 
     .mino-order-photos {
+        --photo-height: calc(190px + var(--account-room) * 0.55);
+
         gap: 8px;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         order: -1;
@@ -179,14 +183,16 @@
         @include screen-desktop {
             gap: 12px;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            width: clamp(300px, 34vw, 500px);
+            width: min(34vw, 500px, var(--photo-height) * 2);
 
             &--1 {
                 grid-template-columns: minmax(0, 1fr);
+                width: min(34vw, 500px, var(--photo-height));
             }
 
             &--3 {
                 grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+                width: min(34vw, 500px, var(--photo-height) * 1.5);
             }
         }
 
@@ -210,7 +216,11 @@
         }
 
         @media (max-width: 560px) and (max-height: 700px) {
-            grid-template-columns: repeat(3, 64px);
+            grid-template-columns: repeat(3, 52px);
+
+            .mino-account__opening:has(.mino-account__notices) & {
+                display: none;
+            }
         }
 
         @media (min-width: 561px) {
@@ -230,7 +240,7 @@
             align-self: stretch;
             height: auto;
             inset: auto;
-            min-height: 300px;
+            min-height: calc(190px + var(--account-room) * 0.37);
             position: relative;
             width: clamp(300px, 33vw, 480px);
         }

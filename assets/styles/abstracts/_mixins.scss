@@ -91,6 +91,12 @@
     }
 }
 
+@mixin screen-short {
+    @media (max-width: $storefront-phone-max) and (max-height: 740px) {
+        @content;
+    }
+}
+
 @mixin screen-low {
     @media (min-width: $storefront-desktop-min) and (max-height: 800px) {
         @content;

@@ -1,7 +1,7 @@
 .mino-dishes {
-    --dishes-air: clamp(14px, (100svh - 500px) * 0.06, 20px);
-    --dishes-bar: calc(100lvh - 100svh);
-    --dishes-drop: clamp(0px, (100svh - 700px) * 0.1, 18px);
+    --dishes-air: clamp(14px, (var(--screen-height) - 500px) * 0.06, 20px);
+    --dishes-bar: calc(100lvh - 100svh + var(--layer-lowered));
+    --dishes-drop: clamp(0px, (var(--screen-height) - 700px) * 0.1, 18px);
     --dishes-foot: calc(100px + var(--dishes-air) + var(--dishes-bar));
 
     background-color: var(--color-primary-200);
@@ -208,9 +208,7 @@
     }
 
     @include screen-phone {
-        @include motion {
-            grid-template-rows: minmax(0, 1fr) auto;
-        }
+        grid-template-rows: minmax(0, 1fr) auto;
     }
 
     @include screen-desktop {
@@ -218,7 +216,7 @@
 
         align-items: center;
         gap: 32px;
-        grid-template: auto / minmax(0, 5fr) minmax(0, 6fr);
+        grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr);
         padding: 0 24px;
         width: min(82vw, 1240px);
     }
@@ -298,7 +296,7 @@
         }
 
         @media (min-width: 801px) and (max-height: 700px) {
-            font-size: 52px;
+            font-size: min(52px, var(--screen-height) * 0.077);
         }
     }
 
@@ -403,15 +401,13 @@
         width: 100%;
 
         @include screen-phone {
-            @include motion {
-                align-self: end;
-                height: 90%;
-            }
+            align-self: end;
+            height: 90%;
         }
 
         @include screen-desktop {
             aspect-ratio: 1;
-            height: min(58vh, 600px, 88vh - 300px, 100%);
+            height: min(58vh, 600px, var(--screen-height) * 0.88 - 300px, 100%);
             justify-self: end;
             max-width: 100%;
             order: 0;

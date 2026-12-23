@@ -6,8 +6,14 @@
             --panel-space: 16px;
         }
 
+        @include screen-short {
+            --panel-space: 20px;
+
+            justify-content: start;
+        }
+
         @include screen-low {
-            --panel-space: 24px;
+            --panel-space: 16px;
         }
 
         .mino-opening__content {
@@ -52,6 +58,10 @@
 
     &__links {
         margin-top: 2px;
+
+        @include screen-short {
+            display: none;
+        }
 
         @include screen-desktop {
             grid-column: 1 / -1;

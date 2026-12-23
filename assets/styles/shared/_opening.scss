@@ -5,8 +5,12 @@
     flex-direction: column;
 
     &:first-child {
+        @include screen-short {
+            padding-top: 94px;
+        }
+
         @include screen-low {
-            padding-top: 112px;
+            padding-top: clamp(104px, var(--screen-height) * 0.175, 112px);
         }
     }
 
@@ -16,8 +20,20 @@
         font-size: clamp(42px, 12vw, 64px);
         overflow-wrap: break-word;
 
+        @include screen-short {
+            font-size: clamp(
+                34px,
+                min(12vw, var(--screen-height) * 0.064),
+                48px
+            );
+        }
+
         @include screen-desktop {
-            font-size: clamp(52px, min(8vw, 13svh), 120px);
+            font-size: clamp(
+                52px,
+                min(8vw, var(--screen-height) * 0.13),
+                120px
+            );
         }
     }
 
@@ -82,13 +98,18 @@
             flex: 1 0 clamp(180px, 26svh, 250px);
             margin: 52px calc(-1 * var(--storefront-gutter)) 0;
 
+            @include screen-short {
+                flex-basis: 110px;
+                margin-top: 40px;
+            }
+
             @include screen-desktop {
                 flex-basis: 240px;
                 margin-top: 56px;
             }
 
             @include screen-low {
-                flex-basis: 200px;
+                flex-basis: 170px;
             }
         }
 
@@ -114,6 +135,10 @@
         .mino-opening__photo {
             flex: 1 0 clamp(230px, 43svh, 420px);
             margin: 28px calc(-1 * var(--storefront-gutter)) 0;
+
+            @include screen-short {
+                flex-basis: 140px;
+            }
 
             @include screen-desktop {
                 bottom: var(--opening-foot);

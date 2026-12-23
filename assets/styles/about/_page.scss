@@ -38,6 +38,10 @@
             margin-top: 28px;
             overflow: clip;
 
+            @include screen-short {
+                margin-top: 24px;
+            }
+
             @include screen-desktop {
                 margin-top: 44px;
             }

@@ -5,6 +5,8 @@ $panel-tones: (
 );
 
 .mino-panels {
+    --screen-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
+
     @include storefront-root;
 
     color: var(--color-primary-950);
@@ -69,7 +71,7 @@ $panel-tones: (
     }
 
     &--tall {
-        min-height: calc(100svh - var(--panel-peek));
+        min-height: calc(var(--screen-height) - var(--panel-peek));
     }
 
     &--dark,

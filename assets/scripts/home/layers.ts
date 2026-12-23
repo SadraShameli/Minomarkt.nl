@@ -113,7 +113,10 @@ export class LayerStack {
     }
 
     public resting(element: HTMLElement): number {
-        const top = element.getBoundingClientRect().top + window.scrollY;
+        const top =
+            element.getBoundingClientRect().top +
+            window.scrollY -
+            this.stickyTop();
 
         return this.layers[0]?.element === element
             ? top
@@ -124,6 +127,7 @@ export class LayerStack {
         return (
             element.getBoundingClientRect().bottom +
             window.scrollY -
+            this.stickyTop() -
             panel.offsetHeight
         );
     }
@@ -134,17 +138,28 @@ export class LayerStack {
         );
     }
 
+    private stickyTop(): number {
+        return this.backdrop.getBoundingClientRect().top;
+    }
+
     private paint(): void {
         const shape = this.desktop.matches ? DESKTOP_SHAPE : PHONE_SHAPE;
-        const viewport = window.innerHeight;
+        const start = this.stickyTop();
+        const viewport = window.innerHeight - start;
         const full = this.backdrop.offsetHeight;
         const last = this.layers.length - 1;
-        const boxes = this.layers.map(({ element, panel }) => ({
-            panel: panel.getBoundingClientRect(),
-            top: element.getBoundingClientRect().top,
-        }));
+        const boxes = this.layers.map(({ element, panel }) => {
+            const { bottom, height, top } = panel.getBoundingClientRect();
+
+            return {
+                bottom: bottom - start,
+                height,
+                panelTop: top - start,
+                top: element.getBoundingClientRect().top - start,
+            };
+        });
         const found = boxes.findIndex(
-            ({ panel }) => panel.bottom > viewport * LIFT_START,
+            ({ bottom }) => bottom > viewport * LIFT_START,
         );
         const current = found === -1 ? last : found;
 
@@ -156,21 +171,24 @@ export class LayerStack {
                 return;
             }
 
-            const above = boxes[index - 1]?.panel.bottom ?? 0;
+            const above = boxes[index - 1]?.bottom ?? 0;
             const isNext = index === current + 1 && box.top <= 1;
             const fade = isNext
                 ? clamp((viewport - above - FADE_OFFSET) / FADE_DISTANCE)
                 : 0;
             const lift = clamp(1 - above / (viewport * LIFT_START));
             const covered =
-                box.panel.height <= full + 1 ? Math.max(0, full - viewport) : 0;
+                box.height <= full + 1 ? Math.max(0, full - viewport) : 0;
+            const lowered = index === 0 ? Math.max(0, box.panelTop) : 0;
             const shrink = clamp(
-                full - box.panel.bottom,
+                full - box.bottom,
                 0,
                 index === 0 ? shape.shrinkFirst : shape.shrinkNext,
             );
             const cut =
-                index === last ? 0 : lift * (shape.gap + covered + shrink);
+                index === last
+                    ? 0
+                    : lift * (shape.gap + covered + lowered + shrink);
             const corner = index === last ? 0 : lift * shape.corner;
 
             element.style.opacity = String(index <= current ? 1 : fade);
@@ -187,7 +205,11 @@ export class LayerStack {
         const box = target.getBoundingClientRect();
         const lowest = Math.max(
             0,
-            box.bottom - origin - (window.innerHeight - FOCUS_CLEARANCE.bottom),
+            box.bottom -
+                origin -
+                (window.innerHeight -
+                    this.stickyTop() -
+                    FOCUS_CLEARANCE.bottom),
         );
         const highest = Math.max(
             lowest,

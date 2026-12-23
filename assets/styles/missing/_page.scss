@@ -9,9 +9,9 @@
     overflow-x: clip;
 
     @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-        --missing-digit: 33vw;
+        --missing-digit: min(33vw, (var(--screen-height) - 500px) / 1.15);
 
-        gap: 22px;
+        gap: 16px;
     }
 
     @media (max-width: $storefront-phone-max) and (max-height: 639px) {
@@ -21,7 +21,11 @@
     }
 
     @include screen-desktop {
-        --missing-digit: min(39vw, 85svh - 207px, (100svh - 424px) / 0.75);
+        --missing-digit: min(
+            39vw,
+            85svh - 207px,
+            (var(--screen-height) - 424px) / 0.75
+        );
 
         gap: 36px;
     }
@@ -31,7 +35,7 @@
     }
 
     @media (min-width: $storefront-desktop-min) and (max-height: 499px) {
-        --missing-digit: min(39vw, (100svh - 250px) / 0.75);
+        --missing-digit: min(39vw, (var(--screen-height) - 250px) / 0.75);
 
         gap: 100px;
     }

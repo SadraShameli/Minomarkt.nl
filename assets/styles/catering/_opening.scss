@@ -29,6 +29,10 @@
 
             .mino-opening__text {
                 margin: 14px 0 20px;
+
+                @include screen-short {
+                    margin: 10px 0 14px;
+                }
             }
 
             .mino-opening__actions {
@@ -57,17 +61,21 @@
             --opening-foot: 74px;
 
             padding-bottom: 30px;
-            padding-top: 112px;
+            padding-top: clamp(104px, var(--screen-height) * 0.175, 112px);
         }
 
         .mino-opening__content {
             @include screen-desktop {
                 margin-block: auto;
-                padding-bottom: 40px;
+                padding-bottom: 32px;
             }
 
             @include screen-low {
-                padding-bottom: 20px;
+                padding-bottom: clamp(
+                    6px,
+                    (var(--screen-height) - 580px) * 0.33,
+                    20px
+                );
             }
         }
 

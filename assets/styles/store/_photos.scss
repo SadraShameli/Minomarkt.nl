@@ -11,16 +11,16 @@
 
     .mino-photo-strip__image {
         aspect-ratio: 4 / 5;
-        height: clamp(260px, 100svh - 446px, 660px);
+        height: clamp(260px, var(--screen-height) - 446px, 660px);
         width: auto;
 
         @include screen-desktop {
             aspect-ratio: auto;
-            height: clamp(300px, 100svh - 430px, 620px);
+            height: clamp(300px, var(--screen-height) - 430px, 620px);
         }
 
         @include screen-low {
-            height: clamp(240px, 100svh - 402px, 620px);
+            height: clamp(240px, var(--screen-height) - 402px, 620px);
         }
     }
 }

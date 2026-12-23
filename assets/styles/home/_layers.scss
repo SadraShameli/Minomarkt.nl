@@ -1,5 +1,18 @@
 html {
+    --layer-bar: var(--wp-admin--admin-bar--height, 0px);
+    --layer-lowered: 0px;
+    --screen-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
+
     overflow-anchor: none;
+
+    @media (max-width: 600px) {
+        --layer-bar: 0px;
+        --layer-lowered: var(--wp-admin--admin-bar--height, 0px);
+    }
+
+    &:has(.mino-home) {
+        scroll-padding-top: var(--layer-bar);
+    }
 }
 
 .mino-home {
@@ -15,9 +28,10 @@ html {
         display: none;
 
         @include motion {
+            background-color: var(--color-primary-950);
             display: block;
-            height: 100lvh;
-            inset: 0 0 auto;
+            height: calc(100lvh - var(--layer-bar));
+            inset: var(--layer-bar) 0 auto;
             position: fixed;
             z-index: 0;
         }
@@ -25,8 +39,10 @@ html {
 }
 
 .mino-layer {
-    --layer-height: 100lvh;
+    --layer-height: calc(100lvh - var(--layer-bar));
+    --layer-peek: 20px;
     --layer-rest: 72px;
+    --layer-round: 32px;
     --layer-pause: 0.4;
 
     position: relative;
@@ -34,7 +50,9 @@ html {
 
     @include screen-desktop {
         --layer-pause: 0.35;
+        --layer-peek: 30px;
         --layer-rest: 120px;
+        --layer-round: 44px;
     }
 
     @include screen-low {
@@ -88,7 +106,25 @@ html {
                     var(--layer-corner, 0)
             );
             position: sticky;
-            top: 0;
+            top: var(--layer-bar);
+        }
+    }
+
+    .mino-home__backdrop + & {
+        @media (prefers-reduced-motion: reduce) {
+            background-color: var(--color-primary-950);
+        }
+
+        > .mino-layer__panel {
+            --layer-corner: var(--layer-round);
+            --layer-cut: calc(
+                var(--layer-peek) + var(--layer-lowered) + 100lvh - 100dvh
+            );
+
+            clip-path: inset(
+                0 0 var(--layer-cut) round 0 0 var(--layer-corner)
+                    var(--layer-corner)
+            );
         }
     }
 
@@ -98,7 +134,7 @@ html {
         top: 0;
 
         @include motion {
-            top: 100lvh;
+            top: var(--layer-height);
         }
     }
 }
