@@ -9,6 +9,7 @@ export type ConsentChoice = Readonly<Record<ConsentKind, boolean>>;
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 const REPLACED_COOKIES = 'cmplz_';
+const MAP_ALLOWED = '1';
 
 function cookies(): string[] {
     return document.cookie.split(';').map((cookie) => cookie.trim());
@@ -61,11 +62,36 @@ function forgetReplacedCookies(): void {
     }
 }
 
+function writeCookie(name: string, value: string, seconds: number): void {
+    document.cookie = `${name}=${value}; Max-Age=${String(seconds)}; Path=/; SameSite=Lax; Secure`;
+}
+
+export function isMapAllowed(): boolean {
+    const { mapCookie } = window.MinoData.consent;
+
+    return (
+        isAllowed(ConsentKind.Marketing) ||
+        cookies().includes(`${mapCookie}=${MAP_ALLOWED}`)
+    );
+}
+
+export function allowMap(): void {
+    if (!isMapAllowed()) {
+        writeCookie(
+            window.MinoData.consent.mapCookie,
+            MAP_ALLOWED,
+            YEAR_SECONDS,
+        );
+    }
+    emit('mino:map:allowed', {});
+}
+
 export function saveChoice(choice: ConsentChoice): void {
-    const { cookie, separator, version } = window.MinoData.consent;
+    const { cookie, mapCookie, separator, version } = window.MinoData.consent;
     const allowed = Object.values(ConsentKind).filter((kind) => choice[kind]);
     const value = [version, ...allowed].join(separator);
-    document.cookie = `${cookie}=${value}; Max-Age=${String(YEAR_SECONDS)}; Path=/; SameSite=Lax; Secure`;
+    writeCookie(cookie, value, YEAR_SECONDS);
+    writeCookie(mapCookie, '', 0);
     forgetReplacedCookies();
     emit('mino:consent:saved', choice);
 }
@@ -86,4 +112,15 @@ export function whenAllowed(kind: ConsentKind, run: () => void): void {
             run();
         }
     });
+}
+
+export function whenMapAllowed(run: () => void): void {
+    whenAllowed(ConsentKind.Marketing, run);
+    if (!isAllowed(ConsentKind.Marketing)) {
+        if (isMapAllowed()) {
+            run();
+        } else {
+            on('mino:map:allowed', run);
+        }
+    }
 }

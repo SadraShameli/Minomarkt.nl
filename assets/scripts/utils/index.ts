@@ -5,15 +5,18 @@ export { MinoCache } from './cache';
 export { applyCartResponse, emitCartErrorToast } from './cart-ui';
 export { ChangingPart, coverCart, coverParts } from './cart-skeleton';
 export {
+    allowMap,
     type ConsentChoice,
     ConsentKind,
     currentChoice,
     isAllowed,
+    isMapAllowed,
     isRefused,
     onChoiceSaved,
     saveChoice,
     savedChoice,
     whenAllowed,
+    whenMapAllowed,
 } from './consent';
 export { emit, type MinoEventMap, on } from './events';
 export { fold } from './fold';

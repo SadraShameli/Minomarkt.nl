@@ -41,6 +41,7 @@ export interface MinoAnalytics {
 
 export interface MinoConsent {
     cookie: string;
+    mapCookie: string;
     version: string;
     separator: string;
 }

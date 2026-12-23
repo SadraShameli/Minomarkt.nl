@@ -1,9 +1,9 @@
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 
 import {
-    ConsentKind,
+    allowMap,
     markBusy,
-    whenAllowed,
+    whenMapAllowed,
     whenNearViewport,
 } from '~/scripts/utils';
 
@@ -259,7 +259,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? afterFirstScroll(loadWhenNear)
                 : loadWhenNear();
 
-        show?.addEventListener('click', startMap);
-        whenAllowed(ConsentKind.Marketing, loadMap);
+        show?.addEventListener('click', () => {
+            startMap();
+            allowMap();
+        });
+        whenMapAllowed(loadMap);
     });
 });

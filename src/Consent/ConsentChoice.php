@@ -8,6 +8,8 @@ final readonly class ConsentChoice
 {
     public const string COOKIE = 'mino_consent';
 
+    public const string MAP_COOKIE = 'mino_map';
+
     public const int VERSION = 1;
 
     public const string SEPARATOR = '.';

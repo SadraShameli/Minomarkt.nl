@@ -1,6 +1,7 @@
 import {
     ConsentKind,
     emit,
+    isMapAllowed,
     isRefused,
     onChoiceSaved,
     savedChoice,
@@ -48,5 +49,8 @@ window.addEventListener('pageshow', ({ persisted }) => {
     const choice = persisted ? savedChoice() : null;
     if (choice) {
         emit('mino:consent:saved', choice);
+    }
+    if (persisted && isMapAllowed()) {
+        emit('mino:map:allowed', {});
     }
 });
