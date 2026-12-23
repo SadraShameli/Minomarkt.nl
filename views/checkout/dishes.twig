@@ -11,6 +11,7 @@
         {% endif %}
         {% for item in row.items %}
             {{ include('checkout/dish.twig', {dish: {
+                photoId: item.photoId,
                 photoUrl: item.image,
                 name: item.name,
                 quantity: item.qty|number_format(0),

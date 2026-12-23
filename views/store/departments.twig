@@ -9,7 +9,7 @@
                 {% set id = 'mino-department-' ~ loop.index %}
                 <li {{ cs('mino-departments__item', loop.first ? 'is-open') }} data-mino-enter="card" data-mino-drawing-area data-mino-department>
                     {% if department.photo %}
-                        <img class="mino-departments__photo" src="{{ department.photo.url|esc_url }}" srcset="{{ department.photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 60vw" width="{{ department.photo.width }}" height="{{ department.photo.height }}" alt="{{ department.photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
+                        {{ include('components/photo.twig', {photo: department.photo, class: 'mino-departments__photo', sizes: {800: ['calc(100vw - 40px)', '58vw'], default: ['50vw', 'clamp(380px, 100svh - 353px, 640px)']}, alt: department.photo.alt}, with_context: false) }}
                     {% elseif item.drawing %}
                         <div class="mino-departments__scene">
                             <div class="mino-departments__drawing" data-mino-drawing="{{ item.drawing.motion }}">{{ fetch_svg(item.drawing.value) }}</div>

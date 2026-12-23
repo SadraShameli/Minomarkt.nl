@@ -1,7 +1,7 @@
-{% set photo = fn('get_theme_file_uri', '/assets/images/home/catering-') %}
+{% set photo = constant('App\\Photos\\ThemePhoto::Catering') %}
 <div class="mino-layer" data-mino-layer>
     <section class="mino-layer__panel mino-catering" data-mino-panel>
-        <img class="mino-catering__photo" data-mino-reveal src="{{ photo }}800.webp" srcset="{{ photo }}800.webp 800w, {{ photo }}1350.webp 1350w" sizes="(max-width: 800px) 100vw, 50vw" width="1350" height="1800" alt="{{ __('Döner aan de spit bij %s', 'minomarkt')|format(siteName)|e('html_attr') }}" loading="lazy" decoding="async">
+        {{ include('components/photo.twig', {photo: photo, class: 'mino-catering__photo', sizes: {800: ['100vw', '46svh'], default: ['50vw', '100svh - 144px']}, alt: photo.alt, data: {'mino-reveal': ''}}, with_context: false) }}
         <div class="mino-catering__content">
             <h2 class="mino-catering__title" data-mino-reveal>{{ include('components/words.twig', {text: catering.title}, with_context: false) }}</h2>
             <p class="mino-catering__text" data-mino-reveal>{{ catering.text }}</p>

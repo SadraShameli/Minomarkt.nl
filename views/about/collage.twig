@@ -9,7 +9,7 @@
     </div>
     {% for photo in gallery.photos %}
         <div {{ cs('mino-collage__frame', loop.first ? 'mino-collage__frame--left', loop.last ? 'mino-collage__frame--right') }} data-mino-collage-frame>
-            <img class="mino-collage__photo" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 100vw, 60vw" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ (photo.alt ?: gallery.title)|e('html_attr') }}" loading="lazy" decoding="async">
+            {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-collage__photo', sizes: loop.first or loop.last ? {800: ['50vw', '74vw'], 1180: ['25vw', '583px'], default: ['29vw', '717px']} : {800: ['calc(100vw - 40px)', '54vw'], 1180: ['47vw', '270px'], default: ['38.5vw', '270px']}, alt: photo.alt ?: gallery.title}, with_context: false) }}
         </div>
     {% endfor %}
 </div>

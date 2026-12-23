@@ -19,7 +19,7 @@
     {% block picture %}
         {% if layout != 'plain' and opening.photo %}
             <div class="mino-opening__photo">
-                <img class="mino-opening__image" src="{{ opening.photo.src('full')|esc_url }}" srcset="{{ opening.photo.srcset('full')|e('html_attr') }}" sizes="{{ sizes|default(layout == 'framed' ? '(max-width: 800px) 92vw, (max-width: 1490px) 47vw, 700px' : '100vw') }}" width="{{ opening.photo.width }}" height="{{ opening.photo.height }}" alt="{{ (opening.photo.alt ?: opening.title)|e('html_attr') }}" fetchpriority="high">
+                {{ include('components/photo.twig', {photo: photo(opening.photo), class: 'mino-opening__image', sizes: sizes|default(layout == 'framed' ? {480: ['calc(100vw - 40px)', '50.5svh'], 800: ['calc(100vw - 40px)', '64svh'], 1080: ['100vw - 72px', '52svh'], default: ['min(47vw, 640px)', 'min(47vw, 640px)']} : {480: ['100vw', '45svh'], 800: ['100vw', '63svh'], default: ['100vw', '60svh']}), alt: opening.photo.alt ?: opening.title, isFirst: true}, with_context: false) }}
                 {% block photo %}{% endblock %}
             </div>
         {% endif %}

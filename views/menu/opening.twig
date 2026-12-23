@@ -5,7 +5,7 @@
 {% block picture %}
     <div class="mino-menu-opening__photos">
         {% for photo in photos %}
-            <img class="mino-menu-opening__photo" src="{{ photo.src('medium_large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="{{ loop.first ? '(max-width: 800px) 38vw, 28vw' : '14vw' }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" {{ loop.first ? 'fetchpriority="high"' : 'loading="lazy"' }} data-mino-enter="drawing">
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium_large'), class: 'mino-menu-opening__photo', sizes: loop.first ? {800: 'clamp(110px, 38vw, 200px)', default: 'min(30vw - 38px, 393px)'} : {default: 'min(15vw - 18px, 197px)'}, shape: 1, isFirst: loop.first, data: {'mino-enter': 'drawing'}}, with_context: false) }}
         {% endfor %}
     </div>
 {% endblock %}

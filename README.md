@@ -68,6 +68,19 @@ After the first release with the double opt-in, run `wp mino newsletter template
 
 When a deploy stops halfway, the shop stays closed on purpose. Run the deploy again, or go back as described below. To open the shop by hand, delete `public_html/.maintenance` on the server.
 
+### Photos
+
+Every photo is offered as AVIF first, with the normal WebP, JPEG or PNG behind it, through `<picture>` in `views/components/photo.twig`. The server never chooses by the `Accept` header, so a CDN or page cache cannot mix them up. The copies are in `wp-content/uploads/mino-avif`, apart from the files of Smush and LiteSpeed.
+
+After the first release with this, make the copies of the existing photos once on the server:
+
+1. `wp mino photos make --dry-run` counts what is missing and estimates the disk space.
+2. `wp mino photos make --seconds=300` works for five minutes. Run it again until it says that all photos are ready. It may be stopped at any moment. At the end of each run it empties the page cache.
+
+New and replaced photos wait in a queue. `wp mino schedule run` makes their copies within five minutes; until then visitors get the normal file. A file whose AVIF would not be smaller keeps the normal file.
+
+To switch AVIF off at once, delete the folder `wp-content/uploads/mino-avif` and empty the page cache. Photos then use the normal files. `wp mino photos make` makes the folder again. Keep AVIF and WebP off in Smush and LiteSpeed, otherwise the same work is done twice.
+
 ### Way back
 
 Restoring the database also removes every order, account and form entry made after the backup. Only do step 3 when the data itself is broken, and write down the newer orders first.

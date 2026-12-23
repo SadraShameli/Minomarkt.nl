@@ -29,7 +29,7 @@
                     <li data-mino-enter="rise">
                         <a class="mino-search-categories__link" href="{{ category.url|esc_url }}">
                             {% if category.photo %}
-                                <img class="mino-search-categories__photo" src="{{ category.photo.src('thumbnail')|esc_url }}" width="76" height="76" alt="" loading="lazy" decoding="async">
+                                {{ include('components/photo.twig', {photo: photo(category.photo, 'thumbnail', 0, 300), class: 'mino-search-categories__photo', sizes: {599: '52px', default: '76px'}, shape: 1}, with_context: false) }}
                             {% endif %}
                             <span class="mino-search-categories__name"><span class="mino-underline">{{ category.title|e }}</span><span class="mino-search-categories__count">{{ category.count|e }}</span></span>
                         </a>
