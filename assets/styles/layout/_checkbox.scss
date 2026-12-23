@@ -61,7 +61,6 @@
 
     input:checked + &__box {
         background-color: var(--color-primary-950);
-        border-color: var(--color-primary-950);
 
         svg {
             opacity: 1;
