@@ -14,6 +14,8 @@ const MAIN_ACTIONS =
     'main .mino-action:not(.mino-action--compact, .mino-action--link, .mino-action--soft)';
 const PARTS = `${FIXED_BARS}, ${MAIN_ACTIONS}, .mino-consent`;
 const REST_MS = 150;
+const ENTERING =
+    '[data-mino-first]:not([data-mino-entered="shown"]), [data-mino-entered="waiting"]';
 const ASIDE_CLASS = 'mino-consent--aside';
 const SHOWN = { visibilityProperty: true };
 
@@ -24,6 +26,14 @@ function overlaps(one: DOMRect, other: DOMRect): boolean {
         one.top < other.bottom + BAR_GAP &&
         one.bottom > other.top - BAR_GAP
     );
+}
+
+function boxesOf(action: HTMLElement): DOMRect[] {
+    const resting = restingBox(action);
+
+    return action.closest(ENTERING)
+        ? [resting]
+        : [action.getBoundingClientRect(), resting];
 }
 
 function isInFirstView(action: HTMLElement): boolean {
@@ -141,8 +151,8 @@ export class ConsentPlace {
             (action) =>
                 action.checkVisibility(SHOWN) &&
                 !action.closest(FIXED_BARS) &&
-                [action.getBoundingClientRect(), restingBox(action)].some(
-                    (box) => sheets.some((sheet) => overlaps(sheet, box)),
+                boxesOf(action).some((box) =>
+                    sheets.some((sheet) => overlaps(sheet, box)),
                 ),
         );
     }
