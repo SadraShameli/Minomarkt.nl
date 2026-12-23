@@ -79,6 +79,7 @@ use App\ThirdParty\Woo\AllergenCartValidator;
 use App\ThirdParty\Woo\CartAjax;
 use App\ThirdParty\Woo\CartFragments;
 use App\ThirdParty\Woo\CouponAjax;
+use App\ThirdParty\Woo\CouponErrorTexts;
 use App\ThirdParty\Woo\DepositFee;
 use App\ThirdParty\Woo\DirectOrder;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
@@ -164,6 +165,7 @@ final class ServiceList
             CartAjax::class,
             CartFragments::class,
             CouponAjax::class,
+            CouponErrorTexts::class,
             DirectOrder::class,
             BundleCart::class,
             DepositFee::class,
