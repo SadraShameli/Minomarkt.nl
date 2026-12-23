@@ -45,6 +45,7 @@ interface MinoAnalytics {
     viewedItem: MinoAnalyticsItem | null;
     checkout: MinoAnalyticsBasket | null;
     cart: MinoAnalyticsBasket | null;
+    reordered: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
     isMeasuring: boolean;
 }

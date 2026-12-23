@@ -149,7 +149,7 @@ enum ConsentService
             self::GoogleAnalytics => [
                 new ConsentCookie('_ga', __('2 jaar', 'minomarkt'), __('Herkent een bezoeker aan een willekeurig nummer', 'minomarkt')),
                 new ConsentCookie('_ga_*', __('2 jaar', 'minomarkt'), __('Houdt een bezoek bij elkaar', 'minomarkt')),
-                new ConsentCookie(AnalyticsFlash::COOKIE, __('2 minuten', 'minomarkt'), __('Telt dat inloggen of aanmelden is gelukt', 'minomarkt')),
+                new ConsentCookie(AnalyticsFlash::COOKIE, __('2 minuten', 'minomarkt'), __('Telt dat inloggen, aanmelden, beoordelen of opnieuw bestellen is gelukt', 'minomarkt')),
             ],
             self::OrderOrigin => [
                 new ConsentCookie('sbjs_*', __('tot u de browser sluit, sbjs_session 30 minuten', 'minomarkt'), __('Onthoudt via welke site u kwam', 'minomarkt')),

@@ -8,10 +8,15 @@ use App\Consent\ConsentChoice;
 use App\Consent\ConsentKind;
 use App\Core\Bootable;
 use App\Core\Content\PostType;
+use App\Core\WooContext;
 
 final class AnalyticsFlash implements Bootable
 {
     public const string COOKIE = 'mino_analytics_flash';
+
+    public const string REORDERED_HOOK = 'mino_order_repeated';
+
+    private const string SESSION_REORDERED = 'mino_analytics_reordered';
 
     private const string SEPARATOR = ',';
 
@@ -31,6 +36,29 @@ final class AnalyticsFlash implements Bootable
         add_action('woocommerce_created_customer', [$this, 'signedUp']);
         add_action('set_logged_in_cookie', [$this, 'loggedIn'], 10, 4);
         add_action('comment_post', [$this, 'reviewed'], 10, 2);
+        add_action(self::REORDERED_HOOK, [$this, 'reordered']);
+    }
+
+    /**
+     * @param array<string, int> $lines
+     */
+    public function reordered(array $lines): void
+    {
+        if ($lines !== [] && $this->flash(FlashEvent::AddToCart)) {
+            WooContext::session()?->set(self::SESSION_REORDERED, $lines);
+        }
+    }
+
+    public static function takeReordered(\WC_Cart $cart): ?Ga4Items
+    {
+        $session = WooContext::session();
+        $lines = $session?->get(self::SESSION_REORDERED);
+        if (!is_array($lines)) {
+            return null;
+        }
+        $session->set(self::SESSION_REORDERED, null);
+
+        return Ga4Items::addedToCart($cart, array_filter($lines, is_int(...)));
     }
 
     public function signedUp(): void
@@ -64,14 +92,15 @@ final class AnalyticsFlash implements Bootable
         $this->flash(FlashEvent::ReviewSubmit);
     }
 
-    private function flash(FlashEvent $event): void
+    private function flash(FlashEvent $event): bool
     {
         if (ConsentChoice::ofVisitor()->refuses(ConsentKind::Statistics) || headers_sent()) {
-            return;
+            return false;
         }
 
         $this->events[] = $event;
-        setcookie(self::COOKIE, implode(self::SEPARATOR, array_map(static fn (FlashEvent $flashed): string => $flashed->value, $this->events)), [
+
+        return setcookie(self::COOKIE, implode(self::SEPARATOR, array_map(static fn (FlashEvent $flashed): string => $flashed->value, $this->events)), [
             'expires' => time() + self::LIFETIME_SECONDS,
             'path' => '/',
             'secure' => is_ssl(),
