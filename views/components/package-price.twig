@@ -3,7 +3,7 @@
     {% if bundle.hasSavings %}
         <span class="mino-package-price__compare">
             <del>{{ bundle.baseTotalHtml|raw }}</del>
-            <span>{{ savings }} {{ bundle.savingsHtml|raw }}</span>
+            <span>{{ __('Je bespaart', 'minomarkt') }} {{ bundle.savingsHtml|raw }}</span>
         </span>
     {% endif %}
 </div>

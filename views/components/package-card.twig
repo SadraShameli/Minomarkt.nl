@@ -1,7 +1,8 @@
 {% set bundle = card.bundle %}
-{% set photo = bundle.imageId ? get_image(bundle.imageId) : null %}
+{% set photoId = card.squareImageId ?: bundle.imageId %}
+{% set photo = photoId ? get_image(photoId) : null %}
 {% set heading = heading|default('h3') %}
-<article {{ cs('mino-package-card', 'mino-package-card--' ~ card.tone.value, card.isWide ? 'mino-package-card--wide', card.isFlipped ? 'mino-package-card--flipped') }}>
+<article {{ cs('mino-package-card', 'mino-package-card--' ~ card.tone.value, card.isWide ? 'mino-package-card--wide', card.isFlipped ? 'mino-package-card--flipped', card.squareImageId ? 'mino-package-card--square') }}>
     <a class="mino-package-card__media" href="{{ bundle.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
         {% if photo %}
             <img class="mino-package-card__image" src="{{ photo.src('medium_large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="{{ sizes|default(card.isWide ? '(max-width: 800px) 92vw, 55vw' : '(max-width: 640px) 92vw, 46vw') }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async">
@@ -20,7 +21,7 @@
             {% endfor %}
         </ul>
         <div class="mino-package-card__order">
-            {{ include('components/package-price.twig', {bundle: bundle, savings: __('Bespaar', 'minomarkt')}, with_context: false) }}
+            {{ include('components/package-price.twig', {bundle: bundle}, with_context: false) }}
             {{ include('components/bundle-add-button.twig', {bundle: bundle, short: true, look: card.tone.value == 'terra' ? 'dark' : 'order'}, with_context: false) }}
         </div>
     </div>

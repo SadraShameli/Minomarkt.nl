@@ -2,7 +2,7 @@
 
 {% block introduction %}
     {{ include('components/drawing-labels.twig', {items: package.contents, label: __('In dit pakket', 'minomarkt')}, with_context: false) }}
-    {{ include('components/package-price.twig', {bundle: package.bundle, savings: __('Je bespaart', 'minomarkt'), class: 'mino-package-opening__price', data: {'mino-enter': 'rise'}}, with_context: false) }}
+    {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', data: {'mino-enter': 'rise'}}, with_context: false) }}
 {% endblock %}
 
 {% block actions %}

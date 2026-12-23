@@ -71,7 +71,7 @@ final class ProductPageContext
     {
         $packages = array_slice(array_values(Bundle::containingProduct($productId)), 0, self::MOST_IN_ROW);
 
-        return count($packages) === 1 ? BundleCard::inList($packages) : BundleCard::inRow($packages);
+        return count($packages) === 1 ? [BundleCard::alone($packages[0])] : BundleCard::inRow($packages);
     }
 
     /**

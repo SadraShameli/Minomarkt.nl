@@ -6,6 +6,7 @@ namespace App\ThirdParty\Bundle;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 
 final readonly class Bundle
@@ -165,6 +166,13 @@ final readonly class Bundle
             priceMode: BundlePriceMode::fromValue((string) (get_field('price_mode', $post->ID) ?: 'sum')),
             priceValue: (float) get_field('price_value', $post->ID),
         );
+    }
+
+    public function squareImageId(): ?int
+    {
+        $square = (int) get_field(PostTypeBundle::SQUARE_IMAGE, $this->id);
+
+        return $square > 0 ? $square : $this->imageId;
     }
 
     public function baseTotal(): float

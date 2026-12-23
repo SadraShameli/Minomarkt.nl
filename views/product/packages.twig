@@ -11,7 +11,7 @@
     {% block cards %}
         {% for card in cards %}
             <li {{ cs('mino-package-more__item', 'mino-product-packages__item') }} data-mino-enter="card">
-                {{ include('components/package-card.twig', {card: card, sizes: cards|length == 1 ? '(max-width: 800px) 92vw, 55vw' : '(max-width: 800px) 82vw, 34vw'}, with_context: false) }}
+                {{ include('components/package-card.twig', {card: card, sizes: cards|length == 1 ? '(max-width: 800px) 92vw, 500px' : '(max-width: 800px) 82vw, 34vw'}, with_context: false) }}
             </li>
         {% endfor %}
     {% endblock %}

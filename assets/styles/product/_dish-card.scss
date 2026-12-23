@@ -13,11 +13,11 @@
     flex-direction: column;
     padding: 12px;
     position: relative;
-    width: min(74vw, 300px);
+    width: min(74vw, 300px, max(230px, var(--screen-height) - 556px));
 
     @include screen-desktop {
         border-radius: 36px;
-        width: clamp(290px, 23vw, 330px);
+        width: min(clamp(290px, 23vw, 330px), var(--screen-height) - 486px);
     }
 
     @include dish-card-lying {
@@ -59,17 +59,11 @@
         border-radius: 22px;
         display: block;
         height: auto;
-        max-height: calc(var(--screen-height) - 580px);
         object-fit: cover;
         width: 100%;
 
         @include screen-desktop {
             border-radius: 26px;
-            max-height: calc(var(--screen-height) - 510px);
-        }
-
-        @include dish-card-lying {
-            max-height: none;
         }
     }
 
