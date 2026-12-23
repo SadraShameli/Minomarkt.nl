@@ -264,10 +264,11 @@ final class OrderQuery
      * @param list<string> $statuses
      * @return list<int>
      */
-    public static function idsWithPhone(PhoneNumber $phone, array $statuses, int $limit = -1): array
+    public static function idsWithPhone(PhoneNumber $phone, array $statuses, int $limit = -1, ?int $customerId = null): array
     {
         $hpos = OrderUtil::custom_orders_table_usage_is_enabled();
         $orderIds = wc_get_orders([
+            ...($customerId !== null ? ['customer_id' => $customerId] : []),
             'status' => $statuses,
             'limit' => $limit,
             'return' => 'ids',
@@ -281,6 +282,14 @@ final class OrderQuery
         ]);
 
         return is_array($orderIds) ? array_values(array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $orderIds)) : [];
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function guestIdsWithPhone(PhoneNumber $phone): array
+    {
+        return self::idsWithPhone($phone, array_keys(wc_get_order_statuses()), customerId: 0);
     }
 
     /**

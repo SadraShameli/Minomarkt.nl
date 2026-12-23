@@ -20,6 +20,7 @@ use App\Core\Cache\CatalogCacheWarmer;
 use App\Core\Feedback\SessionNotices;
 use App\Core\Http\NonceAjax;
 use App\Customer\Privacy\CustomerPrivacy;
+use App\Customer\Privacy\GuestOrderDataPage;
 use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Analytics\AnalyticsFlash;
@@ -210,6 +211,7 @@ final class ServiceList
             LoyaltyCouponGuard::class,
             ReviewRequestOptOut::class,
             CustomerPrivacy::class,
+            GuestOrderDataPage::class,
             NewsletterOrderSync::class,
             NewsletterWebhookSecret::class,
 

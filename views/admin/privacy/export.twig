@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="nl">
+    <head>
+        <meta charset="utf-8">
+        <title>{{ __('Klantgegevens', 'minomarkt') }}</title>
+    </head>
+    <body>
+        <h1>{{ __('Gegevens bij %s', 'minomarkt')|format(phone)|e }}</h1>
+        {{ include('admin/privacy/order-data.twig', {items: items}, with_context: false) }}
+    </body>
+</html>
