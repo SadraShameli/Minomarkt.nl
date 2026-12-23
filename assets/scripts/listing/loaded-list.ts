@@ -253,7 +253,10 @@ export abstract class LoadedList<Next> {
             });
         } catch (error) {
             if (!running.signal.aborted) {
-                await this.fail(error, visit);
+                await this.uncover();
+            }
+            if (!running.signal.aborted) {
+                this.fail(error, visit);
             }
 
             return false;
@@ -283,8 +286,7 @@ export abstract class LoadedList<Next> {
         return this.read(page);
     }
 
-    private async fail(error: unknown, visit: Visit): Promise<void> {
-        await this.uncover();
+    private fail(error: unknown, visit: Visit): void {
         if (visit.isStill) {
             this.failed(visit);
 
