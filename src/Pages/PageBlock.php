@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Helpers\HtmlText;
+
 /**
  * @phpstan-type ParsedBlock array{blockName: string|null, attrs: array<string, mixed>, innerBlocks: array<array<string, mixed>>, innerHTML: string, innerContent: array<string|null>}
  */
@@ -12,6 +14,9 @@ final readonly class PageBlock extends FieldReader
     private const string PREFIX = 'acf/block-';
 
     private const string ANCHOR_FIELD = 'layout_anchor';
+
+    /** @var list<string> */
+    private const array TEXT_BLOCKS = ['', 'core/paragraph'];
 
     public string $name;
 
@@ -33,7 +38,7 @@ final readonly class PageBlock extends FieldReader
 
     public function isEmpty(): bool
     {
-        return $this->name === '' && trim($this->source['innerHTML']) === '';
+        return in_array($this->name, self::TEXT_BLOCKS, true) && HtmlText::plain($this->source['innerHTML']) === '';
     }
 
     public function anchor(): string
