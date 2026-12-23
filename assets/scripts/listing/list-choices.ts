@@ -35,9 +35,13 @@ export class ListChoices {
     ) {
         const active = this.active;
         this.marker =
-            active && container.dataset.minoListChoices !== SEVERAL
+            active && !this.isSeveral
                 ? new ActiveMarker(container, active, markerClasses)
                 : null;
+    }
+
+    private get isSeveral(): boolean {
+        return this.container.dataset.minoListChoices === SEVERAL;
     }
 
     private get active(): HTMLElement | null {
@@ -70,10 +74,7 @@ export class ListChoices {
 
     public valueAfter(choice: HTMLElement): string {
         const value = choice.dataset.minoListChoice ?? '';
-        if (
-            value === '' ||
-            this.container.dataset.minoListChoices !== SEVERAL
-        ) {
+        if (value === '' || !this.isSeveral) {
             return value;
         }
 
@@ -88,7 +89,7 @@ export class ListChoices {
 
     public mark(value: string): void {
         const before = this.activeOnes;
-        const values = value.split(SEPARATOR);
+        const values = this.isSeveral ? value.split(SEPARATOR) : [value];
         for (const [name, choice] of this.byValue(this.container)) {
             if (values.includes(name)) {
                 choice.setAttribute('aria-current', 'true');

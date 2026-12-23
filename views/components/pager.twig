@@ -1,6 +1,6 @@
 {% if pager.items|default([]) %}
     <nav {{ cs('mino-pager', class|default('')) }} aria-label="{{ label|e('html_attr') }}"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
-        <ol class="mino-pager__list" data-mino-pager-list>
+        <ol class="mino-pager__list no-prefetch" data-mino-pager-list>
             <li>
                 <a class="mino-pager__step mino-pager__step--previous"{% if pager.previousUrl %} href="{{ pager.previousUrl|esc_url }}" rel="prev" data-mino-list-page{% else %} role="link" aria-disabled="true"{% endif %} aria-label="{{ __('Vorige pagina', 'minomarkt')|e('html_attr') }}">{{ fetch_svg('line/back') }}<span class="mino-pager__label">{{ __('Vorige', 'minomarkt') }}</span></a>
             </li>
