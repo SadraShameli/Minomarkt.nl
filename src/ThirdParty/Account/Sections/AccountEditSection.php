@@ -9,10 +9,12 @@ use App\Customer\Customer;
 use App\Customer\GeneratedPassword;
 use App\Helpers\PanelTone;
 use App\Helpers\Toast;
+use App\Helpers\ToastType;
 use App\Helpers\WcNotices;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\AccountFormGuard;
 use App\ThirdParty\Account\AccountHook;
+use App\ThirdParty\Account\EmailChange;
 use App\ThirdParty\Account\MagicLinkReturn;
 use App\ThirdParty\Account\PasswordLink;
 use App\ThirdParty\Account\View\AccountDetailsError;
@@ -134,8 +136,17 @@ final class AccountEditSection extends AbstractAccountSection
         $this->settle(
             self::PLACE,
             MagicLinkReturn::Details->url(),
-            Toast::success(html_entity_decode(__('Account details changed successfully.', 'woocommerce'), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+            self::savedToast(),
         );
+    }
+
+    private static function savedToast(): Toast
+    {
+        $email = EmailChange::requested();
+
+        return $email === ''
+            ? Toast::success(html_entity_decode(__('Account details changed successfully.', 'woocommerce'), ENT_QUOTES | ENT_HTML5, 'UTF-8'))
+            : new Toast(ToastType::Info, sprintf(__('Je gegevens zijn opgeslagen. Klik op de link in de mail aan %s om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), $email), stays: true);
     }
 
     public function explain(): void

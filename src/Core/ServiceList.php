@@ -31,6 +31,7 @@ use App\ThirdParty\Algolia\AlgoliaConversions;
 use App\ThirdParty\Algolia\AlgoliaSync;
 use App\ThirdParty\Account\AccountForms;
 use App\ThirdParty\Account\ChangePasswordAddress;
+use App\ThirdParty\Account\EmailChange;
 use App\ThirdParty\Account\GuestOrderClaim;
 use App\ThirdParty\Account\LoginThrottle;
 use App\ThirdParty\Account\LostPasswordGuard;
@@ -200,6 +201,7 @@ final class ServiceList
             PickupSlotMetaBox::class,
             PreorderGuard::class,
             MagicLink::class,
+            EmailChange::class,
             AccountForms::class,
             LoginThrottle::class,
             LostPasswordGuard::class,

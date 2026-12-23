@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails\Testing;
 
+use App\ThirdParty\Account\EmailChange;
 use App\ThirdParty\Account\FederatedCustomerRegistration;
 use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\Account\MagicLinkPurpose;
@@ -13,6 +14,8 @@ use Automattic\WooCommerce\Internal\CustomerEmailVerification\EmailVerificationS
 final readonly class AccountTestMails implements TestMailSource
 {
     private const string NEW_EMAIL = 'nieuw.adres@example.com';
+
+    private const string SAMPLE_TOKEN = 'voorbeeld';
 
     public function __construct(private \WP_User $user)
     {
@@ -36,6 +39,7 @@ final readonly class AccountTestMails implements TestMailSource
                 wc_get_container()->get(EmailVerificationService::class)->build_verification_url($user->ID),
             )),
             new TestMail('inloglink', 'Inloglink', static fn () => (new MagicLink(new FederatedCustomerRegistration()))->issueForUser($user->ID)),
+            new TestMail('e-mailadres-nieuw-bevestigen', 'Nieuw e-mailadres bevestigen', static fn (): bool => EmailChange::mail(self::SAMPLE_TOKEN)->send($user->user_email)),
             new TestMail('inloglink-nieuw-account', 'Inloglink na afrekenen', static fn () => (new MagicLink(new FederatedCustomerRegistration()))->issueForUser($user->ID, MagicLinkPurpose::CheckoutAccount->value)),
             new TestMail('wordpress-nieuw-account', 'WordPress: inloggegevens', static fn () => wp_new_user_notification($user->ID, null, 'user')),
             new TestMail('wordpress-wachtwoord', 'WordPress: nieuw wachtwoord', static fn () => retrieve_password($user->user_login)),

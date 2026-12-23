@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ThirdParty\Account;
+
+use App\Core\Bootable;
+use App\Core\Feedback\SessionNotices;
+use App\Core\RateLimit\FixedWindowLimiter;
+use App\Core\RateLimit\RateLimitScope;
+use App\Customer\ConfirmedEmail;
+use App\Helpers\DatabaseLock;
+use App\Helpers\DatabaseLockScope;
+use App\Helpers\Toast;
+use App\Helpers\ToastType;
+use App\ThirdParty\Account\View\LinkConfirmation;
+
+final class EmailChange implements Bootable
+{
+    private const string CONFIRM = 'mino_email_confirm';
+
+    private const string LATEST = 'mino_email_change';
+
+    private static string $requested = '';
+
+    public function boot(): void
+    {
+        add_action('woocommerce_save_account_details_errors', [$this, 'hold'], PHP_INT_MAX, 2);
+        add_action('woocommerce_save_account_details', [$this, 'sendLink']);
+        add_action('init', [$this, 'openLink'], 1);
+        add_action('template_redirect', [$this, 'guardConfirmation'], 5);
+        add_action('template_redirect', [$this, 'confirm'], 5);
+    }
+
+    public static function requested(): string
+    {
+        return self::$requested;
+    }
+
+    public function hold(\WP_Error $errors, \stdClass $changes): void
+    {
+        $current = wp_get_current_user()->user_email;
+        $email = is_string($changes->user_email ?? null) ? $changes->user_email : '';
+        if ($email === '' || strcasecmp($email, $current) === 0) {
+            return;
+        }
+
+        $changes->user_email = $current;
+        if ($errors->has_errors() || wc_notice_count('error') > 0) {
+            return;
+        }
+        if (
+            FixedWindowLimiter::tooManyRequests(RateLimitScope::EmailChange, (string) get_current_user_id())
+            || FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkEmail, strtolower($email))
+        ) {
+            $errors->add('mino_email_change', RateLimitScope::EmailChange->message());
+
+            return;
+        }
+
+        self::$requested = $email;
+    }
+
+    public function sendLink(int $userId): void
+    {
+        $user = get_user_by('id', $userId);
+        if (self::$requested === '' || !$user instanceof \WP_User) {
+            return;
+        }
+
+        $request = wp_generate_uuid4();
+        $token = AccountLink::Email->create([
+            'user_id' => $userId,
+            'email' => self::$requested,
+            'request' => $request,
+            'account' => self::fingerprint($user),
+        ]);
+        update_user_meta($userId, self::LATEST, $request);
+        if ($token !== null && self::mail($token)->send(self::$requested)) {
+            return;
+        }
+
+        self::$requested = '';
+        wc_add_notice(__('We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.', 'minomarkt'), 'error');
+    }
+
+    public function openLink(): void
+    {
+        if (!AccountLink::Email->isOpened()) {
+            return;
+        }
+
+        nocache_headers();
+        header('Referrer-Policy: no-referrer');
+        AccountLink::Email->keepOpened();
+        wp_safe_redirect(AccountLink::Email->pageUrl());
+        exit;
+    }
+
+    public function guardConfirmation(): void
+    {
+        if (!AccountLink::Email->isPageRequested() || !is_account_page()) {
+            return;
+        }
+
+        nocache_headers();
+        if (self::confirmation() === null) {
+            $this->leave(Toast::error(self::invalidMessage()));
+        }
+    }
+
+    public static function confirmation(): ?LinkConfirmation
+    {
+        $payload = AccountLink::Email->isPageRequested() ? AccountLink::Email->payload() : null;
+        $email = $payload['email'] ?? '';
+
+        return is_string($email) && $email !== ''
+            ? new LinkConfirmation(
+                title: __('E-mailadres bevestigen', 'minomarkt'),
+                text: __('Dit wordt het nieuwe e-mailadres van je account:', 'minomarkt'),
+                address: $email,
+                button: __('Bevestigen', 'minomarkt'),
+                action: self::CONFIRM,
+            )
+            : null;
+    }
+
+    public function confirm(): void
+    {
+        if (!AccountFormGuard::isPosted(self::CONFIRM)) {
+            return;
+        }
+        if (!AccountFormGuard::isFresh(self::CONFIRM)) {
+            AccountFormGuard::sendElsewhere(AccountLink::Email->pageUrl());
+        }
+
+        $payload = AccountLink::Email->take();
+        $this->leave($payload !== null ? $this->change($payload) : Toast::error(self::invalidMessage()));
+    }
+
+    /**
+     * @param array<mixed> $payload
+     */
+    private function change(array $payload): Toast
+    {
+        $user = get_user_by('id', (int) ($payload['user_id'] ?? 0));
+        $email = $payload['email'] ?? '';
+        if (
+            !$user instanceof \WP_User
+            || !is_string($email)
+            || is_email($email) === false
+            || !hash_equals((string) get_user_meta($user->ID, self::LATEST, true), (string) ($payload['request'] ?? ''))
+            || !hash_equals(self::fingerprint($user), (string) ($payload['account'] ?? ''))
+        ) {
+            return Toast::error(self::invalidMessage());
+        }
+
+        return DatabaseLock::run(
+            DatabaseLockScope::CustomerEmail,
+            strtolower($email),
+            static fn (): Toast => self::save($user->ID, $email),
+            static fn (): Toast => Toast::error(self::failedMessage()),
+        );
+    }
+
+    private static function save(int $userId, string $email): Toast
+    {
+        if (email_exists($email) !== false) {
+            return Toast::error(__('Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.', 'minomarkt'));
+        }
+
+        $saved = wp_update_user(['ID' => $userId, 'user_email' => $email]);
+        if (is_wp_error($saved)) {
+            error_log(sprintf('[Mino account] e-mail change of user %d failed: %s', $userId, $saved->get_error_code()));
+
+            return Toast::error(self::failedMessage());
+        }
+
+        delete_user_meta($userId, self::LATEST);
+        ConfirmedEmail::record($userId, $email);
+        $customer = new \WC_Customer($userId);
+        $customer->set_billing_email($email);
+        $customer->save();
+
+        return Toast::success(__('Je e-mailadres is gewijzigd.', 'minomarkt'));
+    }
+
+    public static function mail(string $token): AccountLinkMail
+    {
+        return new AccountLinkMail(
+            subject: __('Bevestig je nieuwe e-mailadres', 'minomarkt'),
+            introduction: __('Klik op de knop hieronder om dit e-mailadres te gebruiken voor je Mino Markt account. Tot die tijd blijft je oude adres gelden.', 'minomarkt'),
+            button: __('E-mailadres bevestigen', 'minomarkt'),
+            url: AccountLink::Email->url($token),
+            footnote: AccountLinkMail::expiry(AccountLink::Email) . ' ' . __('Heb je dit niet aangevraagd? Dan hoef je niets te doen.', 'minomarkt'),
+        );
+    }
+
+    private function leave(Toast $toast): never
+    {
+        if (is_user_logged_in()) {
+            AccountFlashNotice::keep(get_current_user_id(), $toast);
+            AccountFormGuard::sendElsewhere(MagicLinkReturn::Details->url());
+        }
+
+        $session = WC()->session;
+        if ($session instanceof \WC_Session_Handler) {
+            $session->set_customer_session_cookie(true);
+        }
+        wc_add_notice($toast->message, $toast->type === ToastType::Error ? 'error' : 'success', SessionNotices::staying());
+        AccountFormGuard::sendElsewhere((string) wc_get_page_permalink('myaccount'));
+    }
+
+    private static function fingerprint(\WP_User $user): string
+    {
+        return wp_hash($user->user_email . '|' . $user->user_pass);
+    }
+
+    private static function invalidMessage(): string
+    {
+        return __('Deze bevestigingslink is ongeldig of al gebruikt. Vul je nieuwe e-mailadres opnieuw in bij je gegevens.', 'minomarkt');
+    }
+
+    private static function failedMessage(): string
+    {
+        return __('Je e-mailadres kon niet worden gewijzigd. Probeer het later opnieuw.', 'minomarkt');
+    }
+}

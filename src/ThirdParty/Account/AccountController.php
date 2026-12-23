@@ -106,7 +106,7 @@ final class AccountController
             return $this->renderLostPasswordForm();
         }
 
-        $confirmation = MagicLink::confirmation();
+        $confirmation = MagicLink::confirmation() ?? EmailChange::confirmation();
         if ($confirmation !== null) {
             return $confirmation->render();
         }

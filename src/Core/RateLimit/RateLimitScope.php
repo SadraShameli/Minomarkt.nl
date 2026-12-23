@@ -26,6 +26,7 @@ enum RateLimitScope: string
     case ReorderClick = 'reorder_click';
     case MagicLinkIp = 'magic_link_request';
     case MagicLinkEmail = 'magic_link_email';
+    case EmailChange = 'email_change';
     case ChatWebhookVolume = 'chat_webhook';
     case ChatWebhookAuthFail = 'chat_webhook_authfail';
     case ProductOptions = 'product_options';
@@ -58,6 +59,7 @@ enum RateLimitScope: string
             self::ReorderClick => 1,
             self::MagicLinkIp => 10,
             self::MagicLinkEmail => 5,
+            self::EmailChange => 5,
             self::ChatWebhookVolume => 120,
             self::ChatWebhookAuthFail => 10,
             self::ProductOptions => 300,
@@ -89,7 +91,7 @@ enum RateLimitScope: string
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
             self::NewsletterWebhook => MINUTE_IN_SECONDS,
             self::ReorderClick => 10,
-            self::FormMailTotal, self::FormReceipt => DAY_IN_SECONDS,
+            self::FormMailTotal, self::FormReceipt, self::EmailChange => DAY_IN_SECONDS,
         };
     }
 
@@ -104,6 +106,7 @@ enum RateLimitScope: string
             self::GoogleSignInIp,
             self::MagicLinkIp,
             self::MagicLinkEmail,
+            self::EmailChange,
             self::ChatWebhookAuthFail,
             self::FormMailTotal,
             self::FormReceipt,
