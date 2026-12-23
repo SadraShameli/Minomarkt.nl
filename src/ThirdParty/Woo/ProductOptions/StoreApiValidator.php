@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo\ProductOptions;
 
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
+
 final class StoreApiValidator
 {
     public function __construct(private readonly OptionValidator $validator, private readonly OptionInventory $inventory)
@@ -28,7 +30,7 @@ final class StoreApiValidator
         $raw = is_array($extensions) && is_array($extensions[ProductOptionsPipeline::POST_KEY] ?? null) ? $extensions[ProductOptionsPipeline::POST_KEY] : [];
         $result = $this->validator->validate($productId, $raw);
         if (!$result['valid']) {
-            throw new \WC_REST_Exception(OptionErrorCode::Invalid->value, implode(' ', $result['errors']), OptionErrorCode::Invalid->status());
+            throw new RouteException(OptionErrorCode::Invalid->value, implode(' ', $result['errors']), OptionErrorCode::Invalid->status());
         }
         $cartData = is_array($data['cart_item_data'] ?? null) ? $data['cart_item_data'] : [];
         $cartData[CapturedOptions::CART_DATA_KEY] = new CapturedOptions($productId, OptionChoices::fromStored($result['normalized']));
@@ -62,13 +64,13 @@ final class StoreApiValidator
             } catch (OptionInventoryRejected|OptionInventoryStorageUnavailable|OptionInventoryBusy $error) {
                 $code = OptionErrorCode::forFailure($error);
 
-                throw new \WC_REST_Exception($code->value, $error->getMessage(), $code->status());
+                throw new RouteException($code->value, $error->getMessage(), $code->status());
             }
 
             return;
         }
 
-        throw new \WC_REST_Exception(
+        throw new RouteException(
             OptionErrorCode::Invalid->value,
             (string) ($result['errors'][0] ?? __('Ongeldige productopties.', 'minomarkt')),
             OptionErrorCode::Invalid->status(),

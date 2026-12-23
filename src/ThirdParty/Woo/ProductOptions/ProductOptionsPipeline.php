@@ -7,6 +7,7 @@ namespace App\ThirdParty\Woo\ProductOptions;
 use App\Order\OrderMeta;
 use App\Order\OrderStatus;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 
 final class ProductOptionsPipeline
 {
@@ -343,7 +344,7 @@ final class ProductOptionsPipeline
         } catch (OptionInventoryRejected|OptionInventoryStorageUnavailable|OptionInventoryBusy $error) {
             $code = OptionErrorCode::forFailure($error);
 
-            throw new \WC_REST_Exception($code->value, $error->getMessage(), $code->status());
+            throw new RouteException($code->value, $error->getMessage(), $code->status());
         }
     }
 
