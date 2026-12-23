@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect } from 'react';
 
+import type { ScreenDraft } from '~/scripts/menu-book-tv/board';
 import type { MenuDesign, MenuIndex } from '~/scripts/menu-book-tv/menu';
-
-import { ScreenFrame } from '~/scripts/menu-book-tv/board';
 
 import type { CategoryPlacement } from './LayoutConfig';
 
@@ -12,35 +11,41 @@ import {
     OverflowScreen,
     overflowPages,
 } from './kit';
-import { MenuVariant } from './MenuVariant';
+import { MenuVariant, type ScreensListener } from './MenuVariant';
 
-export interface ComposedScreen {
-    key: string;
-    title: string;
-    content: ReactNode;
+export type ComposedScreen = ScreenDraft;
+
+function ScreensReport({
+    onScreens,
+    screens,
+}: {
+    onScreens: ScreensListener;
+    screens: readonly ScreenDraft[];
+}) {
+    useLayoutEffect(() => onScreens(screens), [onScreens, screens]);
+
+    return null;
 }
 
 export abstract class ComposedVariant<
     C extends CategoryPlacement,
 > extends MenuVariant {
-    render(menu: MenuIndex, design: MenuDesign): ReactNode {
+    render(
+        menu: MenuIndex,
+        design: MenuDesign,
+        onScreens: ScreensListener,
+    ): ReactNode {
         const config = this.config(design);
-        const screens = [
-            ...this.screens(menu, config),
-            ...this.leftoverScreens(menu, config),
-        ];
 
-        return screens.map(({ content, key, title }, index) => (
-            <ScreenFrame
-                design={design}
-                format={this.format}
-                key={key}
-                screenKey={key}
-                title={`${design.title} ${index + 1}/${screens.length} · ${title}`}
-            >
-                {content}
-            </ScreenFrame>
-        ));
+        return (
+            <ScreensReport
+                onScreens={onScreens}
+                screens={[
+                    ...this.screens(menu, config),
+                    ...this.leftoverScreens(menu, config),
+                ]}
+            />
+        );
     }
 
     protected abstract config(design: MenuDesign): C;

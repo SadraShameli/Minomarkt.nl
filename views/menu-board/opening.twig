@@ -1,0 +1,11 @@
+{% extends 'components/page-opening.twig' %}
+
+{% block introduction %}
+    <p class="mino-opening__text" data-mino-enter="rise">{{ __('Kies een ontwerp en download het voor de tv of de printer. Altijd met de prijzen van nu.', 'minomarkt') }}</p>
+{% endblock %}
+
+{% block bottom %}
+    <div class="mino-menu-board-opening__drawing" aria-hidden="true" data-mino-enter="drawing" data-mino-drawing-area>
+        <span data-mino-drawing="{{ drawing.motion }}">{{ fetch_svg(drawing.value) }}</span>
+    </div>
+{% endblock %}

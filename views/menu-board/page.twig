@@ -1,0 +1,14 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-menu-board" data-mino-page="menu-board">
+        {{ include('menu-board/opening.twig', {opening: page.opening, drawing: page.drawing, layout: 'plain', tone: 'dark', class: 'mino-menu-board-opening'}, with_context: false) }}
+        <aside class="mino-menu-board__side" data-mino-menu-book-tv-receipt></aside>
+        <section class="mino-panel mino-menu-board__panel">
+            {{ page.board.render }}
+        </section>
+        {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'light'}, with_context: false) }}
+    </div>
+{% endblock %}
+
+{% block order_bar %}{% endblock %}

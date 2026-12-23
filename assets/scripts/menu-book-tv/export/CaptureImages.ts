@@ -68,10 +68,11 @@ export class CaptureImages {
             return known;
         }
 
+        image.loading = 'eager';
         try {
             await image.decode();
         } catch {
-            throw new ImageNotLoadedError(source);
+            throw new ImageNotLoadedError(source, image.alt);
         }
         if (image.naturalWidth === 0 || image.naturalHeight === 0) {
             throw new ImageWithoutSizeError(source);

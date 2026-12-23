@@ -1,4 +1,5 @@
-import { FileType } from './FileType';
+import { MenuLabel } from '~/scripts/menu-book-tv/menu';
+
 import { OverflowCapacity } from './OverflowCapacity';
 import { PrintPage } from './PrintPage';
 
@@ -13,6 +14,7 @@ export class ScreenFormat {
         2,
         null,
         new OverflowCapacity(3, 14),
+        MenuLabel.SizeTv,
     );
 
     static readonly A4Landscape = new ScreenFormat(
@@ -22,6 +24,7 @@ export class ScreenFormat {
         PRINT_DPI / CSS_DPI,
         PrintPage.A4Landscape,
         new OverflowCapacity(3, 16),
+        MenuLabel.SizeA4Landscape,
     );
 
     static readonly A4Portrait = new ScreenFormat(
@@ -31,6 +34,7 @@ export class ScreenFormat {
         PRINT_DPI / CSS_DPI,
         PrintPage.A4Portrait,
         new OverflowCapacity(2, 30),
+        MenuLabel.SizeA4Portrait,
     );
 
     static readonly A5Portrait = new ScreenFormat(
@@ -40,6 +44,7 @@ export class ScreenFormat {
         PRINT_DPI / CSS_DPI,
         PrintPage.A5Portrait,
         new OverflowCapacity(1, 28),
+        MenuLabel.SizeA5Portrait,
     );
 
     private constructor(
@@ -49,26 +54,10 @@ export class ScreenFormat {
         readonly exportScale: number,
         readonly page: PrintPage | null,
         readonly overflow: OverflowCapacity,
+        readonly sizeLabel: MenuLabel,
     ) {}
 
-    get fileType(): FileType {
-        return this.page === null ? FileType.Png : FileType.Pdf;
-    }
-
-    get fileTypes(): readonly FileType[] {
-        return this.page === null
-            ? [FileType.Png]
-            : [FileType.Pdf, FileType.Png];
-    }
-
-    static fromKey(key: string | undefined): ScreenFormat | null {
-        return (
-            [
-                ScreenFormat.Tv,
-                ScreenFormat.A4Landscape,
-                ScreenFormat.A4Portrait,
-                ScreenFormat.A5Portrait,
-            ].find((format) => format.key === key) ?? null
-        );
+    get isWide(): boolean {
+        return this.width > this.height;
     }
 }

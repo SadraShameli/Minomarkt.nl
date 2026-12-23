@@ -1,305 +1,271 @@
-import clsx from 'clsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    useSyncExternalStore,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 import {
-    BoardMode,
+    type BoardActions,
+    BoardContext,
+    BoardScreen,
     BoardTheme,
     BoardThemeContext,
+    BoardWords,
+    DesignGroups,
+    DesignScreens,
+    ExportStage,
+    MenuReceipt,
     ScreenBoard,
-    ScreenBoardContext,
-    type QueryBinding,
-    type ScreenPreview,
-    ScreenPreviewContext,
-    ScreenPreviewDialog,
-    useBoardState,
+    type ScreenDraft,
+    ScreenViewer,
+    useBoardThemeState,
+    useLastDownload,
+    usePrintTypes,
+    useSelection,
+    type ViewedScreens,
 } from '~/scripts/menu-book-tv/board';
-import { ScreenCapture, ScreenExport } from '~/scripts/menu-book-tv/export';
+import {
+    ExportFile,
+    ExportJob,
+    ExportPhase,
+    type ExportSnapshot,
+} from '~/scripts/menu-book-tv/export';
 import {
     LabelsContext,
+    type MenuDesign,
     MenuIndex,
     MenuLabel,
 } from '~/scripts/menu-book-tv/menu';
-import { crossfade } from '~/scripts/ui/crossfade';
+import { variantFor } from '~/scripts/menu-book-tv/variants';
+import { ToastType } from '~/scripts/types';
+import { emit } from '~/scripts/utils';
 
 import type { MenuPayload } from './types';
 
-import { DesignBoard } from './DesignBoard';
-
-const VIEW_KEY = 'mino-tv-view';
-const SELECTION_KEY = 'mino-tv-selection';
-const THEME_KEY = 'mino-tv-theme';
 const VIEW_PARAM = 'view';
-const SELECTION_PARAM = 'selection';
-const THEME_PARAM = 'theme';
 
-const THEME_LABELS: Record<BoardTheme, MenuLabel> = {
-    [BoardTheme.Light]: MenuLabel.BoardThemeLight,
-    [BoardTheme.Dark]: MenuLabel.BoardThemeDark,
-};
+function screensOf(
+    design: MenuDesign,
+    drafts: readonly ScreenDraft[],
+): DesignScreens {
+    const { format, purpose, sizeLabel } = variantFor(design.variant);
 
-function parseSelection(raw: unknown): ReadonlySet<string> | null {
-    return Array.isArray(raw) &&
-        raw.every((entry): entry is string => typeof entry === 'string')
-        ? new Set(raw)
-        : null;
+    return new DesignScreens(
+        design,
+        purpose,
+        format,
+        sizeLabel,
+        drafts.map(
+            (draft, index) =>
+                new BoardScreen(
+                    design,
+                    format,
+                    draft,
+                    index + 1,
+                    drafts.length,
+                ),
+        ),
+    );
 }
 
-function serializeView(view: string): string {
-    return view;
+function DesignSource({
+    design,
+    menu,
+    onScreens,
+}: {
+    design: MenuDesign;
+    menu: MenuIndex;
+    onScreens: (design: MenuDesign, screens: readonly ScreenDraft[]) => void;
+}) {
+    const report = useCallback(
+        (screens: readonly ScreenDraft[]) => onScreens(design, screens),
+        [design, onScreens],
+    );
+
+    return useMemo(
+        () => variantFor(design.variant).render(menu, design, report),
+        [design, menu, report],
+    );
 }
 
-function parseTheme(raw: unknown): BoardTheme | null {
-    return Object.values(BoardTheme).find((theme) => theme === raw) ?? null;
-}
-
-function serializeTheme(theme: BoardTheme): string {
-    return theme;
-}
-
-function serializeSelection(selection: ReadonlySet<string>): string[] {
-    return Array.from(selection);
-}
-
-const EMPTY_SELECTION: ReadonlySet<string> = new Set();
-
-const SELECTION_QUERY: QueryBinding<ReadonlySet<string>> = {
-    param: SELECTION_PARAM,
-    encode: (selection) => serializeSelection(selection).sort().join(','),
-    decode: (raw) => new Set(raw.split(',').filter(Boolean)),
-};
-
-const THEME_QUERY: QueryBinding<BoardTheme> = {
-    param: THEME_PARAM,
-    encode: serializeTheme,
-    decode: parseTheme,
-};
-
-export function MenuBookTv({ payload }: { payload: MenuPayload }) {
+export function MenuBookTv({
+    payload,
+    receiptRoot,
+}: {
+    payload: MenuPayload;
+    receiptRoot: HTMLElement | null;
+}) {
     const menu = useMemo(() => new MenuIndex(payload), [payload]);
-    const parseView = useCallback(
-        (raw: unknown): string | null =>
-            typeof raw === 'string' &&
-            [
-                BoardMode.All,
-                BoardMode.Selection,
-                ...menu.designs.map((design) => design.key),
-            ].includes(raw)
-                ? raw
-                : null,
-        [menu],
+    const words = useMemo(() => new BoardWords(menu.labels), [menu]);
+    const [found, setFound] = useState<ReadonlyMap<string, DesignScreens>>(
+        new Map(),
     );
-    const rootRef = useRef<HTMLDivElement>(null);
-    const screenExport = useMemo(() => new ScreenExport(menu.labels), [menu]);
-    const [preview, setPreview] = useState<ScreenPreview | null>(null);
-    const previewRequest = useRef(0);
-    const previewUrl = preview?.url ?? null;
-
-    useEffect(
-        () => () => {
-            if (previewUrl !== null) {
-                URL.revokeObjectURL(previewUrl);
-            }
-        },
-        [previewUrl],
+    const addScreens = useCallback(
+        (design: MenuDesign, screens: readonly ScreenDraft[]) =>
+            setFound((past) =>
+                new Map(past).set(design.key, screensOf(design, screens)),
+            ),
+        [],
     );
-
-    const showPreview = useCallback(
-        (capture: ScreenCapture, title: string) => {
-            const request = ++previewRequest.current;
-            const fileType = capture.format.fileType;
-            setPreview({ fileType, title, url: null });
-            void screenExport.preview(capture).then((url) => {
-                if (request !== previewRequest.current) {
-                    if (url !== null) {
-                        URL.revokeObjectURL(url);
-                    }
-                    return;
-                }
-                setPreview(url === null ? null : { fileType, title, url });
-            });
-        },
-        [screenExport],
-    );
-
-    const closePreview = useCallback(() => {
-        previewRequest.current++;
-        setPreview(null);
-    }, []);
-    const viewQuery = useMemo(
-        () => ({
-            param: VIEW_PARAM,
-            encode: serializeView,
-            decode: parseView,
-        }),
-        [parseView],
-    );
-    const [view, setView] = useBoardState<string>(
-        VIEW_KEY,
-        BoardMode.All,
-        parseView,
-        serializeView,
-        viewQuery,
-    );
-    const [selection, setSelection] = useBoardState<ReadonlySet<string>>(
-        SELECTION_KEY,
-        EMPTY_SELECTION,
-        parseSelection,
-        serializeSelection,
-        SELECTION_QUERY,
-    );
-    const [theme, setTheme] = useBoardState<BoardTheme>(
-        THEME_KEY,
-        BoardTheme.Light,
-        parseTheme,
-        serializeTheme,
-        THEME_QUERY,
-    );
-
-    const toggle = useCallback(
-        (id: string) => {
-            const next = new Set(selection);
-            if (!next.delete(id)) {
-                next.add(id);
-            }
-            setSelection(next);
-        },
-        [selection, setSelection],
-    );
-
-    const [eager, setEager] = useState(false);
-    const [known, setKnown] = useState<ReadonlySet<string>>(new Set());
-
-    const register = useCallback((id: string) => {
-        setKnown((current) => new Set(current).add(id));
-        return () =>
-            setKnown((current) => {
-                const next = new Set(current);
-                next.delete(id);
-                return next;
-            });
-    }, []);
+    const [job] = useState(() => new ExportJob());
+    const snapshot = useSyncExternalStore(job.subscribe, job.read);
+    const reset = useCallback(() => job.reset(), [job]);
+    const selection = useSelection(reset);
+    const [theme, setTheme] = useBoardThemeState();
+    const [printTypes, togglePrintType] = usePrintTypes();
+    const [lastDownload, rememberDownload] = useLastDownload();
+    const [viewed, setViewed] = useState<ViewedScreens | null>(null);
 
     const board = useMemo(
         () =>
-            new ScreenBoard({
-                eager,
-                known,
-                onRegister: register,
-                onToggle: toggle,
-                selection,
-                view,
-            }),
-        [view, selection, toggle, eager, known, register],
+            new ScreenBoard(
+                menu.designs.flatMap((design) => found.get(design.key) ?? []),
+                selection.ids,
+            ),
+        [found, menu, selection.ids],
+    );
+    const isComplete = board.designs.length === menu.designs.length;
+
+    useEffect(() => {
+        const key = new URLSearchParams(window.location.search).get(VIEW_PARAM);
+        if (isComplete && key !== null) {
+            document
+                .querySelector(`[data-mino-design="${CSS.escape(key)}"]`)
+                ?.scrollIntoView({ behavior: 'instant', block: 'center' });
+        }
+    }, [isComplete]);
+
+    const tell = useCallback(
+        ({ download, failures, phase, saved }: ExportSnapshot): void => {
+            const { labels } = menu;
+            if (phase === ExportPhase.Failed) {
+                emit('mino:toast', {
+                    message: [
+                        labels.text(MenuLabel.ScreenCaptureFailed),
+                        ...failures.map(({ cause, screen }) =>
+                            words.failure(screen, cause),
+                        ),
+                    ].join(' '),
+                    type: ToastType.Error,
+                });
+            }
+            if (phase === ExportPhase.Stopped && saved.length === 0) {
+                emit('mino:toast', {
+                    message: labels.text(MenuLabel.DownloadStopped),
+                    type: ToastType.Info,
+                });
+            }
+            if (saved.length > 0) {
+                emit('mino:toast', {
+                    message:
+                        saved.length === 1
+                            ? labels.fill(MenuLabel.DownloadDone, download)
+                            : labels.fill(
+                                  MenuLabel.DownloadDoneMany,
+                                  saved.length,
+                                  download,
+                              ),
+                    type: ToastType.Success,
+                });
+            }
+        },
+        [menu, words],
     );
 
-    const downloadVisible = async (): Promise<void> => {
-        flushSync(() => setEager(true));
-        await document.fonts.ready;
-        await new Promise<void>((resolve) =>
-            requestAnimationFrame(() => resolve()),
-        );
-        const captures = Array.from(
-            rootRef.current?.querySelectorAll<HTMLElement>(
-                '.mino-tv__frame-wrap:not([hidden]) [data-mino-tv-capture]',
-            ) ?? [],
-        ).map((element) => ScreenCapture.fromElement(element));
-        await screenExport.downloadAll(captures);
-    };
+    const isDark = theme === BoardTheme.Dark;
+    const { add } = selection;
+    const actions = useMemo<BoardActions>(() => {
+        const repeatable = board.existing(lastDownload);
+        const run = (files: readonly ExportFile[]): Promise<void> =>
+            job.run(files).then(tell);
 
-    const tabs = [
-        { key: BoardMode.All, label: menu.labels.text(MenuLabel.BoardAll) },
-        ...menu.designs.map((design) => ({
-            key: design.key,
-            label: design.title,
-        })),
-        {
-            key: BoardMode.Selection,
-            label: `${menu.labels.text(MenuLabel.BoardCombination)} (${board.selectedCount})`,
-        },
-    ];
+        return {
+            download: () => {
+                const { chosen, screens } = board;
+                void run(
+                    ExportFile.of(
+                        chosen.length > 0 ? chosen : screens,
+                        printTypes,
+                        isDark,
+                    ),
+                );
+                if (chosen.length > 0) {
+                    rememberDownload(chosen.map(({ id }) => id));
+                }
+            },
+            downloadScreen: (screen, types) =>
+                void run(
+                    types.map((type) =>
+                        ExportFile.single(screen, type, isDark),
+                    ),
+                ),
+            repeat: repeatable.length > 0 ? () => add(repeatable) : null,
+            reset,
+            retry: () => void job.retry().then(tell),
+            setTheme: (next) => {
+                reset();
+                setTheme(next);
+            },
+            stop: () => job.stop(),
+            togglePrintType: (type) => {
+                reset();
+                togglePrintType(type);
+            },
+            view: (screens, first) => setViewed({ first, screens }),
+        };
+    }, [
+        add,
+        board,
+        isDark,
+        job,
+        lastDownload,
+        printTypes,
+        rememberDownload,
+        reset,
+        setTheme,
+        tell,
+        togglePrintType,
+    ]);
+
+    const state = useMemo(
+        () => ({
+            actions,
+            board,
+            job: snapshot,
+            printTypes,
+            selection,
+            theme,
+        }),
+        [actions, board, printTypes, selection, snapshot, theme],
+    );
+    const receipt = <MenuReceipt />;
 
     return (
-        <div className="mino-tv" ref={rootRef}>
-            <div className="mino-tv__nav" data-mino-tv-toolbar>
-                <div className="mino-tv__tabs" role="tablist">
-                    {tabs.map((tab) => (
-                        <button
-                            aria-selected={view === tab.key}
-                            className={clsx(
-                                'mino-tv__tab',
-                                view === tab.key && 'mino-tv__tab--active',
-                            )}
-                            key={tab.key}
-                            onClick={() => crossfade(() => setView(tab.key))}
-                            role="tab"
-                            type="button"
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-            </div>
-            <div className="mino-tv__actions" data-mino-tv-toolbar>
-                <div
-                    aria-label={menu.labels.text(MenuLabel.BoardTheme)}
-                    className="mino-tv__tabs mino-tv__tabs--inline"
-                    role="group"
-                >
-                    {Object.values(BoardTheme).map((value) => (
-                        <button
-                            aria-pressed={theme === value}
-                            className={clsx(
-                                'mino-tv__tab',
-                                theme === value && 'mino-tv__tab--active',
-                            )}
-                            key={value}
-                            onClick={() => crossfade(() => setTheme(value))}
-                            type="button"
-                        >
-                            {menu.labels.text(THEME_LABELS[value])}
-                        </button>
-                    ))}
-                </div>
-                <button
-                    className="mino-tv__btn mino-tv__btn--strong"
-                    onClick={() => void downloadVisible()}
-                    type="button"
-                >
-                    {menu.labels.text(MenuLabel.BoardDownloadVisible)}
-                </button>
-            </div>
-
-            {view === BoardMode.Selection && board.selectedCount === 0 && (
-                <p className="mino-tv__empty">
-                    {menu.labels.text(MenuLabel.BoardSelectionEmpty)}
-                </p>
-            )}
-
-            <LabelsContext.Provider value={menu.labels}>
-                <BoardThemeContext.Provider value={theme}>
-                    <ScreenBoardContext.Provider value={board}>
-                        <ScreenPreviewContext.Provider value={showPreview}>
-                            <div
-                                className={clsx(
-                                    'mino-tv__board',
-                                    view !== BoardMode.All &&
-                                        'mino-tv__board--flat',
-                                )}
-                            >
-                                {menu.designs.map((design) => (
-                                    <DesignBoard
-                                        design={design}
-                                        key={design.key}
-                                        menu={menu}
-                                    />
-                                ))}
-                            </div>
-                        </ScreenPreviewContext.Provider>
-                    </ScreenBoardContext.Provider>
-                </BoardThemeContext.Provider>
-                <ScreenPreviewDialog onClose={closePreview} preview={preview} />
-            </LabelsContext.Provider>
-        </div>
+        <LabelsContext.Provider value={menu.labels}>
+            <BoardThemeContext.Provider value={theme}>
+                {menu.designs.map((design) => (
+                    <DesignSource
+                        design={design}
+                        key={design.key}
+                        menu={menu}
+                        onScreens={addScreens}
+                    />
+                ))}
+                <BoardContext.Provider value={state}>
+                    <DesignGroups />
+                    {receiptRoot ? createPortal(receipt, receiptRoot) : receipt}
+                    {viewed && (
+                        <ScreenViewer
+                            onClose={() => setViewed(null)}
+                            viewed={viewed}
+                        />
+                    )}
+                </BoardContext.Provider>
+                <ExportStage job={job} />
+            </BoardThemeContext.Provider>
+        </LabelsContext.Provider>
     );
 }

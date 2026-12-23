@@ -108,6 +108,7 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
 
         refit();
         document.fonts.addEventListener('loadingdone', refit);
+        root.addEventListener('load', refit, true);
         observer.observe(root, {
             characterData: true,
             childList: true,
@@ -120,6 +121,7 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
             observer.disconnect();
             resizeObserver.disconnect();
             document.fonts.removeEventListener('loadingdone', refit);
+            root.removeEventListener('load', refit, true);
         };
     }, [rootRef]);
 }

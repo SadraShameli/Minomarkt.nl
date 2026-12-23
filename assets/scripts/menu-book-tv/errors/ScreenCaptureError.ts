@@ -5,12 +5,6 @@ export abstract class ScreenCaptureError extends Error {
     }
 }
 
-export class UnreadableCaptureError extends ScreenCaptureError {
-    constructor() {
-        super('a capture element lacks its file name, document or format');
-    }
-}
-
 export class UnprintableScreenError extends ScreenCaptureError {
     constructor(filename: string) {
         super(`${filename} has no print page`);
@@ -18,7 +12,10 @@ export class UnprintableScreenError extends ScreenCaptureError {
 }
 
 export class ImageNotLoadedError extends ScreenCaptureError {
-    constructor(source: string) {
+    constructor(
+        source: string,
+        readonly photo: string,
+    ) {
         super(`the image ${source} did not load`);
     }
 }

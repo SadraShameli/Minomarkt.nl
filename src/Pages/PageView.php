@@ -14,6 +14,7 @@ enum PageView: string
     case Contact = 'contact';
     case KnowledgeBase = 'knowledge-base';
     case Menu = 'menu';
+    case MenuBoard = 'menu-board';
     case Store = 'store';
     case Welcome = 'welcome';
 
@@ -41,6 +42,7 @@ enum PageView: string
             self::Contact => ContactContext::build($blocks, $page),
             self::KnowledgeBase => KnowledgeBaseContext::build($blocks, $page),
             self::Menu => MenuContext::build($blocks, $page),
+            self::MenuBoard => MenuBoardContext::build($blocks, $page),
             self::Store => StoreContext::build($blocks, $page),
             self::Welcome => WelcomeContext::build($blocks, $page),
         };
@@ -55,6 +57,7 @@ enum PageView: string
             self::Contact => StorefrontPage::Contact,
             self::KnowledgeBase => StorefrontPage::KnowledgeBase,
             self::Menu => StorefrontPage::Menu,
+            self::MenuBoard => StorefrontPage::Display,
             self::Store => StorefrontPage::Store,
             self::Welcome => StorefrontPage::Welcome,
         };

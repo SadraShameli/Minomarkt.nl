@@ -22,6 +22,7 @@ import { heart } from './heart';
 import { heartPizza } from './heart-pizza';
 import { house } from './house';
 import { lock } from './lock';
+import { menuScreen } from './menu-screen';
 import { parcel } from './parcel';
 import { phone } from './phone';
 import { pizza } from './pizza';
@@ -59,6 +60,7 @@ export enum DrawingName {
     HeartPizza = 'heart-pizza',
     House = 'house',
     Lock = 'lock',
+    MenuScreen = 'menu-screen',
     Parcel = 'parcel',
     Phone = 'phone',
     Pizza = 'pizza',
@@ -99,6 +101,7 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.HeartPizza]: heartPizza,
     [DrawingName.House]: house,
     [DrawingName.Lock]: lock,
+    [DrawingName.MenuScreen]: menuScreen,
     [DrawingName.Parcel]: parcel,
     [DrawingName.Phone]: phone,
     [DrawingName.Pizza]: pizza,

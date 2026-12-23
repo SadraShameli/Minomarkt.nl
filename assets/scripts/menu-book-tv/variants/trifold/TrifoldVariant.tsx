@@ -1,7 +1,7 @@
 import type { MenuDesign, MenuIndex } from '~/scripts/menu-book-tv/menu';
 import type { ComposedScreen } from '~/scripts/menu-book-tv/variants/ComposedVariant';
 
-import { ScreenFormat } from '~/scripts/menu-book-tv/format';
+import { ScreenFormat, ScreenPurpose } from '~/scripts/menu-book-tv/format';
 import { MenuLabel, MenuVariantKey } from '~/scripts/menu-book-tv/menu';
 import { ComposedVariant } from '~/scripts/menu-book-tv/variants/ComposedVariant';
 
@@ -13,6 +13,14 @@ export class TrifoldVariant extends ComposedVariant<TrifoldConfig> {
     readonly key = MenuVariantKey.Trifold;
 
     readonly format = ScreenFormat.A4Landscape;
+
+    override get purpose(): ScreenPurpose {
+        return ScreenPurpose.Fold;
+    }
+
+    override get sizeLabel(): MenuLabel {
+        return MenuLabel.SizeA4Folded;
+    }
 
     protected config(design: MenuDesign): TrifoldConfig {
         return new TrifoldConfig(design.values);

@@ -13,7 +13,7 @@ export {
     ImageNotLoadedError,
     ImageWithoutSizeError,
     UnprintableScreenError,
-    UnreadableCaptureError,
 } from './ScreenCaptureError';
-export { MissingPreviewError } from './MissingPreviewError';
+export { MissingBoardError } from './MissingBoardError';
+export { MissingStageError } from './MissingStageError';
 export { UnknownVariantError } from './UnknownVariantError';
