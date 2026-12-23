@@ -71,6 +71,7 @@ export interface MinoEventMap {
     'mino:checkout:updating': Record<string, never>;
     'mino:checkout:settled': {
         isFailed: boolean;
+        isTooSlow: boolean;
     };
     'mino:slot:selected': Record<string, never>;
     'mino:search:performed': {

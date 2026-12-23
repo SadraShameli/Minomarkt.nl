@@ -29,6 +29,7 @@ const BRIDGED_EVENTS = ['updated_checkout', 'checkout_error'] as const;
 const UPDATE_EVENT = 'update_checkout';
 const UPDATE_REQUEST = 'update_order_review';
 const ABORTED = 'abort';
+const TOO_SLOW = 'timeout';
 const FORM_SELECTOR = 'form.checkout';
 const PAYMENT_SELECTOR = '.woocommerce-checkout-payment';
 
@@ -79,7 +80,10 @@ function bridgeUpdates(jQueryFactory: MinoJQueryFactory): void {
             if (isFailed) {
                 jQueryFactory(PAYMENT_SELECTOR).unblock?.();
             }
-            emit('mino:checkout:settled', { isFailed });
+            emit('mino:checkout:settled', {
+                isFailed,
+                isTooSlow: textIn(request, 'statusText') === TOO_SLOW,
+            });
         },
     );
 }
