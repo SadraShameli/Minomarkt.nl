@@ -11,6 +11,7 @@ use App\Notification\NotificationEvent;
 use App\Order\Order;
 use App\Order\OrderHook;
 use App\Order\OrderQuery;
+use App\Order\OrderStatus;
 
 final class ChatOrderDispatcher
 {
@@ -27,7 +28,9 @@ final class ChatOrderDispatcher
         add_action(OrderHook::STATUS_PREPARING->value, [$this, 'onOrderPreparing'], 30, 2);
         add_action(OrderHook::STATUS_READY_PICKUP->value, [$this, 'onOrderReady'], 30, 2);
         add_action(OrderHook::STATUS_CANCELLED->value, [$this, 'onOrderCancelled'], 30, 2);
-        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'onOrderPickedUp'], 30, 2);
+        foreach (OrderHook::handedOver() as $hook) {
+            add_action($hook->value, [$this, 'onOrderHandedOver'], 30, 3);
+        }
         add_action(OrderHook::STATUS_NO_SHOW->value, [$this, 'onOrderNoShow'], 30, 2);
         add_action(OrderHook::SLOT_CHANGED->value, [$this, 'onSlotChanged'], 30, 2);
         add_action(OrderHook::CARD_STALE->value, [$this, 'onCardStale'], 30, 1);
@@ -54,9 +57,13 @@ final class ChatOrderDispatcher
         $this->queue($orderId, NotificationEvent::ORDER_CANCELLED);
     }
 
-    public function onOrderPickedUp(int $orderId, ?\WC_Order $order = null): void
+    /**
+     * @param array{from?: string, ...} $transition
+     */
+    public function onOrderHandedOver(int $orderId, ?\WC_Order $order = null, array $transition = []): void
     {
-        $this->queue($orderId, NotificationEvent::ORDER_PICKED_UP);
+        $wasHandedOver = in_array($transition['from'] ?? '', OrderStatus::handedOverValues(), true);
+        $this->queue($orderId, $wasHandedOver ? null : NotificationEvent::ORDER_PICKED_UP);
     }
 
     public function onOrderNoShow(int $orderId, ?\WC_Order $order = null): void

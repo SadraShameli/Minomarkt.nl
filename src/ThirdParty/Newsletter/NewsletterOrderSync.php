@@ -21,10 +21,12 @@ final class NewsletterOrderSync implements Bootable
 
     public function boot(): void
     {
-        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'queuePickedUp'], 30, 2);
+        foreach (OrderHook::handedOver() as $hook) {
+            add_action($hook->value, [$this, 'queueHandedOver'], 30, 2);
+        }
     }
 
-    public function queuePickedUp(int $orderId, ?\WC_Order $order = null): void
+    public function queueHandedOver(int $orderId, ?\WC_Order $order = null): void
     {
         $order = $order instanceof \WC_Order ? $order : wc_get_order($orderId);
         if (!$order instanceof \WC_Order) {
@@ -89,7 +91,7 @@ final class NewsletterOrderSync implements Bootable
 
         $result = wc_get_orders([
             'customer_id' => $userId,
-            'status' => [OrderStatus::PICKED_UP->value],
+            'status' => OrderStatus::handedOverValues(),
             'orderby' => 'date',
             'order' => 'DESC',
             'limit' => 1,

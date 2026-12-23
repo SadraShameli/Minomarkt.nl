@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Composition;
 
+use App\Rest\FreshAnswers;
 use App\Rest\MeasuringRefusalController;
 use App\Rest\NewsletterWebhookController;
 use App\Rest\PickupSlotsController;
@@ -21,6 +22,7 @@ final class RestModule extends Module
 
     public function boot(): void
     {
+        (new FreshAnswers())->boot();
         (new MeasuringRefusalController())->boot();
         (new NewsletterWebhookController())->boot();
         (new PickupSlotsController())->boot();

@@ -37,7 +37,6 @@ final class PickupSlotsController extends BaseController
      */
     public function listSlots(\WP_REST_Request $request): array
     {
-        do_action('litespeed_control_set_nocache', 'mino pickup times');
         $days = max(1, min(30, (int) $request->get_param('days')));
 
         return Cache::for(CacheGroup::PickupSlots, MINUTE_IN_SECONDS)

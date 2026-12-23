@@ -19,7 +19,9 @@ final class OrderStatuses implements Bootable
         add_filter('woocommerce_order_is_paid_statuses', [$this, 'addPickupStatesAsPaid']);
         add_filter('bulk_actions-edit-shop_order', [$this, 'addBulkActions']);
         add_filter('bulk_actions-woocommerce_page_wc-orders', [$this, 'addBulkActions']);
-        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'markAdminBulkClose'], 5, 2);
+        foreach (OrderHook::handedOver() as $hook) {
+            add_action($hook->value, [$this, 'markAdminBulkClose'], 5, 2);
+        }
         add_action('admin_print_styles-edit.php', [$this, 'statusStyles']);
     }
 
@@ -98,8 +100,8 @@ final class OrderStatuses implements Bootable
         return array_values(array_unique(array_merge($statuses, [
             OrderStatus::PREPARING->value,
             OrderStatus::READY_PICKUP->value,
-            OrderStatus::PICKED_UP->value,
             OrderStatus::NO_SHOW->value,
+            ...OrderStatus::handedOverValues(),
         ])));
     }
 
@@ -119,7 +121,7 @@ final class OrderStatuses implements Bootable
 
     public function markAdminBulkClose(int $orderId, ?\WC_Order $order = null): void
     {
-        if (!is_admin() || !self::isPickedUpBulkRequest()) {
+        if (!is_admin() || !self::isHandedOverBulkRequest()) {
             return;
         }
 
@@ -132,12 +134,12 @@ final class OrderStatuses implements Bootable
         $order->save();
     }
 
-    private static function isPickedUpBulkRequest(): bool
+    private static function isHandedOverBulkRequest(): bool
     {
-        $expected = 'mark_' . str_replace('wc-', '', OrderStatus::PICKED_UP->wcKey());
+        $expected = array_map(static fn (string $status): string => 'mark_' . $status, OrderStatus::handedOverValues());
         foreach (['action', 'action2'] as $field) {
             $raw = $_REQUEST[$field] ?? null;
-            if (is_string($raw) && sanitize_key(wp_unslash($raw)) === $expected) {
+            if (is_string($raw) && in_array(sanitize_key(wp_unslash($raw)), $expected, true)) {
                 return true;
             }
         }

@@ -11,7 +11,7 @@ use App\Core\RateLimit\RateLimitScope;
 
 abstract class BaseController implements Bootable
 {
-    protected const NAMESPACE = 'mino/v1';
+    public const string NAMESPACE = 'mino/v1';
 
     public function boot(): void
     {
