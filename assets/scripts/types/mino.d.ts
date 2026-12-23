@@ -60,7 +60,6 @@ interface MinoCart {
 interface MinoConsent {
     cookie: string;
     mapCookie: string;
-    earlierRefusal: string;
     version: string;
     separator: string;
 }

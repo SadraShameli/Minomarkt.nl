@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Product;
 
-use Automattic\WooCommerce\Enums\ProductStatus;
+use App\Core\Content\PostStatus;
 
 final class Product
 {
@@ -40,7 +40,17 @@ final class Product
     {
         $product = self::find($productId);
 
-        return $product?->wc()->get_status() === ProductStatus::PUBLISH ? $product : null;
+        return $product?->wc()->get_status() === PostStatus::Publish->value ? $product : null;
+    }
+
+    public static function isOpenToVisitor(int $productId): bool
+    {
+        return self::published($productId) !== null || current_user_can('edit_post', $productId);
+    }
+
+    public static function unavailableMessage(): string
+    {
+        return __('Dit product is niet beschikbaar.', 'minomarkt');
     }
 
     public function wc(): \WC_Product

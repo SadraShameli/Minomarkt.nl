@@ -10,14 +10,17 @@ use App\Customer\MarketingChannel;
 use App\Order\Order;
 use App\Order\OrderMeta;
 use App\Order\OrderQuery;
-use App\Order\OrderStatus;
 
 final class ReviewRequestEligibility
 {
     public static function skipReason(\WC_Order $order, ReviewOptions $options, \DateTimeImmutable $now): ?ReviewRequestOutcome
     {
-        if ($order->get_status() !== OrderStatus::PICKED_UP->value) {
+        if (!Order::from($order)->isHandedOver()) {
             return ReviewRequestOutcome::NotPickedUp;
+        }
+
+        if (!CompletedOrderStart::admits($order)) {
+            return ReviewRequestOutcome::CompletedEarlier;
         }
 
         $email = is_email((string) $order->get_billing_email());

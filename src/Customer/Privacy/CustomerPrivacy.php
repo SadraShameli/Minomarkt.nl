@@ -101,6 +101,7 @@ final class CustomerPrivacy implements Bootable
             foreach ($this->sources as $source) {
                 $result = $result->merge($source->erase($userId));
             }
+            $result = $result->merge(self::accountLeft($userId));
         }
 
         return $result->toArray();
@@ -152,6 +153,18 @@ final class CustomerPrivacy implements Bootable
         $meta[AttributionMeta::USER_AGENT->value] = 'text';
 
         return $meta;
+    }
+
+    private static function accountLeft(int $userId): ErasureResult
+    {
+        $openOrders = OrderQuery::activeForCustomer($userId) !== [];
+
+        return new ErasureResult(false, true, [
+            __('Het account zelf bestaat nog, met de naam, het e-mailadres en de gebruikersnaam.', 'minomarkt'),
+            $openOrders
+                ? __('Er is nog een open bestelling. Wacht tot die is opgehaald, verwijder de gegevens dan opnieuw en verwijder daarna het account.', 'minomarkt')
+                : __('Verwijder het account bij Gebruikers: zoek op het e-mailadres en kies Verwijderen. Bestellingen blijven zonder naam bewaard.', 'minomarkt'),
+        ]);
     }
 
     private function userIdFor(string $emailAddress): ?int

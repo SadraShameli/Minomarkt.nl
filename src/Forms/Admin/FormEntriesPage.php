@@ -11,6 +11,7 @@ use App\Forms\FormEntryCriteria;
 use App\Forms\FormEntryFilter;
 use App\Forms\FormEntryOperation;
 use App\Forms\FormEntryStatus;
+use App\Forms\FormEntryStorageUnavailable;
 use App\Forms\FormEntryStore;
 use App\Forms\FormEntryWorkflowOperation;
 use App\Forms\FormKind;
@@ -34,6 +35,8 @@ final class FormEntriesPage implements Bootable
     private const string OPERATION = 'operation';
 
     private const int MENU_POSITION = 56;
+
+    private const string LOG_FORMAT = '[Mino Forms] %s %s';
 
     public function __construct(
         private readonly FormEntryStore $store = new FormEntryStore(),
@@ -63,10 +66,7 @@ final class FormEntriesPage implements Bootable
     public function register(): void
     {
         $title = __('Aanvragen', 'minomarkt');
-        $unread = current_user_can(self::CAPABILITY)
-            ? $this->store->page(new FormEntryCriteria([FormKind::Catering, FormKind::Contact], filter: FormEntryFilter::Unread))->total
-                + $this->store->page(new FormEntryCriteria(FormKind::cases(), FormEntryStatus::Doubtful))->total
-            : 0;
+        $unread = current_user_can(self::CAPABILITY) ? $this->unread() : 0;
         $hook = add_menu_page(
             $title,
             $title . ($unread > 0 ? sprintf(' <span class="awaiting-mod"><span aria-hidden="true">%1$d</span><span class="screen-reader-text">%2$s</span></span>', $unread, esc_html(sprintf(_n('%d ongelezen', '%d ongelezen', $unread, 'minomarkt'), $unread))) : ''),
@@ -77,6 +77,23 @@ final class FormEntriesPage implements Bootable
             self::MENU_POSITION,
         );
         add_action('load-' . $hook, [$this, 'load']);
+    }
+
+    private function unread(): int
+    {
+        global $wpdb;
+
+        $showedErrors = $wpdb->suppress_errors();
+        try {
+            return $this->store->count(new FormEntryCriteria([FormKind::Catering, FormKind::Contact], filter: FormEntryFilter::Unread))
+                + $this->store->count(new FormEntryCriteria(FormKind::cases(), FormEntryStatus::Doubtful));
+        } catch (FormEntryStorageUnavailable $error) {
+            error_log(sprintf(self::LOG_FORMAT, $error->getMessage(), $wpdb->last_error));
+
+            return 0;
+        } finally {
+            $wpdb->suppress_errors($showedErrors);
+        }
     }
 
     public function load(): void
@@ -98,6 +115,18 @@ final class FormEntriesPage implements Bootable
     }
 
     public function render(): void
+    {
+        global $wpdb;
+
+        try {
+            $this->renderRequested();
+        } catch (FormEntryStorageUnavailable $error) {
+            error_log(sprintf(self::LOG_FORMAT, $error->getMessage(), $wpdb->last_error));
+            echo (string) Timber::compile('admin/forms/unavailable.twig', ['title' => __('Aanvragen', 'minomarkt')]);
+        }
+    }
+
+    private function renderRequested(): void
     {
         $entryId = $_GET[self::ENTRY] ?? null;
         if (is_numeric($entryId)) {

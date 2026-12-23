@@ -3,6 +3,7 @@ import {
     changeAddress,
     emit,
     failureText,
+    focusInFreeView,
     Ga4Event,
     LOADING_CLASS,
     MOTION_QUERY,
@@ -291,10 +292,17 @@ class FormPlace {
     }
 
     private focus(otherwise: HTMLElement | null | undefined): void {
-        const target =
-            this.confirmation() ??
-            this.place.querySelector<HTMLElement>(PlaceSelector.Invalid) ??
-            otherwise;
+        const confirmation = this.confirmation();
+        const refused = this.place.querySelector<HTMLElement>(
+            PlaceSelector.Invalid,
+        );
+        if (!confirmation && refused) {
+            focusInFreeView(refused);
+
+            return;
+        }
+
+        const target = confirmation ?? otherwise;
         target?.focus({ preventScroll: true });
         const fits = this.place.offsetHeight < window.innerHeight - BARS_HEIGHT;
         (fits ? this.place : target)?.scrollIntoView({

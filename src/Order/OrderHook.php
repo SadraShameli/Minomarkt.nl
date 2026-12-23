@@ -14,6 +14,8 @@ enum OrderHook: string
 
     case STATUS_PICKED_UP = 'woocommerce_order_status_picked-up';
 
+    case STATUS_COMPLETED = 'woocommerce_order_status_completed';
+
     case STATUS_NO_SHOW = 'woocommerce_order_status_no-show';
 
     case STATUS_CANCELLED = 'woocommerce_order_status_cancelled';
@@ -37,6 +39,14 @@ enum OrderHook: string
     public function notification(): string
     {
         return $this->value . '_notification';
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function handedOver(): array
+    {
+        return [self::STATUS_PICKED_UP, self::STATUS_COMPLETED];
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Notifications\Emails\Testing;
 
 use App\Forms\FormControl;
+use App\Forms\FormEntryStatus;
 use App\Forms\FormField;
 use App\Forms\FormKind;
 use App\Forms\FormReceiptMailer;
@@ -31,20 +32,22 @@ final readonly class FormTestMails implements TestMailSource
             $slug = sanitize_title($kind->title());
             $submission = $this->submission($kind);
             $mails[] = new TestMail('formulier-' . $slug, sprintf('Formulier %s: bevestiging aan inzender', $kind->title()), static fn (): bool => new FormReceiptMailer()->send($submission));
+            $doubtful = $this->submission($kind, FormEntryStatus::Doubtful);
             $mails[] = new TestMail('beheer-formulier-' . $slug, sprintf('Beheer: formulier %s', $kind->title()), static fn (): bool => new FormSubmissionMailer()->send($submission));
+            $mails[] = new TestMail('beheer-te-controleren-' . $slug, sprintf('Beheer: formulier %s, te controleren', $kind->title()), static fn (): bool => new FormSubmissionMailer()->send($doubtful));
         }
 
         return $mails;
     }
 
-    private function submission(FormKind $kind): FormSubmission
+    private function submission(FormKind $kind, FormEntryStatus $status = FormEntryStatus::Active): FormSubmission
     {
         $answers = [];
         foreach ($kind->definition()->fields() as $field) {
             $answers[$field->id] = $this->answer($field);
         }
 
-        return new FormSubmission($kind, $answers, home_url('/'), current_datetime(), current_datetime());
+        return new FormSubmission($kind, $answers, home_url('/'), current_datetime(), current_datetime(), status: $status);
     }
 
     private function answer(FormField $field): string

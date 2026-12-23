@@ -48,6 +48,7 @@ final class ImportFormEntriesCommand extends Command
             ++$copied;
         }
 
+        $this->store->finishImport();
         \WP_CLI::success(sprintf('Copied %d entries, skipped %d that were already there.', $copied, $skipped));
     }
 

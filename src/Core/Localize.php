@@ -39,7 +39,7 @@ final class Localize implements Bootable
             'i18n' => $this->i18n(),
             'analytics' => PageAnalytics::current()->toArray(),
             'cart' => ['countCookie' => CartCount::COOKIE, 'hashCookie' => CartCount::HASH_COOKIE, 'pages' => $this->cartPages()],
-            'consent' => ['cookie' => ConsentChoice::COOKIE, 'mapCookie' => ConsentChoice::MAP_COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR, 'earlierRefusal' => ConsentChoice::EARLIER_COOKIE . '=' . ConsentChoice::EARLIER_REFUSAL],
+            'consent' => ['cookie' => ConsentChoice::COOKIE, 'mapCookie' => ConsentChoice::MAP_COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR],
         ];
 
         wp_add_inline_script(
