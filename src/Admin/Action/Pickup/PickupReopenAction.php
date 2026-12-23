@@ -21,8 +21,6 @@ use App\Admin\Screen\ChatSummary;
 use App\Admin\Screen\PickupReopenConfirmScreen;
 use App\Admin\Screen\PlainText;
 use App\Admin\Screen\Screen;
-use App\Core\Cache\Cache;
-use App\Core\Cache\CacheGroup;
 use App\Order\PickupClosureRepository;
 use App\ThirdParty\Pickup\PickupBookingLock;
 use App\ThirdParty\Pickup\SlotEngine;
@@ -94,7 +92,6 @@ final readonly class PickupReopenAction extends AbstractAdminAction implements C
             return $this->refused($input, __('Deze sluiting kan niet worden opgeheven. Vernieuw de afhaaldag.', 'minomarkt'));
         }
 
-        Cache::flushGroup(CacheGroup::PickupSlots);
         $window = $this->slots->pickupWindow($input->date);
         $message = $window === null
             ? __('De botsluiting op %1$s is opgeheven. De ingestelde afhaaluren houden deze dag gesloten.', 'minomarkt')

@@ -97,13 +97,14 @@ final class FormHandler implements Bootable
 
     private function completed(FormSubmission $submission): FormOutcome
     {
+        if ($submission->status !== FormEntryStatus::Spam) {
+            $this->notifier->notify($submission);
+        }
         if ($submission->status !== FormEntryStatus::Active) {
             return $submission->kind === FormKind::Newsletter
                 ? SignupStatus::Pending->outcome()
                 : FormOutcome::sent($submission->kind->definition()->confirmation());
         }
-
-        $this->notifier->notify($submission);
 
         return $submission->kind === FormKind::Newsletter
             ? $this->signup->subscribe($submission)->outcome()

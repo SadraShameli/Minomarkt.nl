@@ -14,7 +14,6 @@ use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\OrdersSection;
 use App\ThirdParty\Checkout\OrderPayGuard;
 use App\ThirdParty\Loyalty\PendingPoints;
-use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 
 final readonly class OrderThanks
 {
@@ -84,6 +83,6 @@ final readonly class OrderThanks
 
     private static function isPastPreparing(\WC_Order $order): bool
     {
-        return $order->has_status([OrderStatus::READY_PICKUP->value, OrderStatus::PICKED_UP->value, OrderStatus::NO_SHOW->value, WcOrderStatus::COMPLETED]);
+        return $order->has_status([OrderStatus::READY_PICKUP->value, OrderStatus::NO_SHOW->value, ...OrderStatus::handedOverValues()]);
     }
 }

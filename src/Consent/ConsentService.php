@@ -140,7 +140,7 @@ enum ConsentService
                 new ConsentCookie('wordpress_test_cookie', $session, __('Kijkt of cookies geplaatst kunnen worden', 'minomarkt')),
             ],
             self::LiteSpeed => [
-                new ConsentCookie('_lscache_vary', __('2 dagen, ingelogd hoogstens 14 dagen', 'minomarkt'), __('Voorkomt dat u een pagina van een ander ziet', 'minomarkt')),
+                new ConsentCookie('_lscache_vary', __('2 dagen, ingelogd maximaal 14 dagen', 'minomarkt'), __('Voorkomt dat u een pagina van een ander ziet', 'minomarkt')),
             ],
             self::GoogleSignIn => [
                 new ConsentCookie('SESSnsl', $session, __('Houdt het inloggen met Google bij elkaar', 'minomarkt')),

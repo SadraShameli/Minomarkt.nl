@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Order;
 
 use App\Listing\SearchWords;
+use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 
 final readonly class CustomerOrders
 {
@@ -28,7 +29,15 @@ final readonly class CustomerOrders
     {
         $active = $this->ids(OrderStatus::activeValues());
 
-        return [...$active, ...array_values(array_diff($this->ids(array_keys(wc_get_order_statuses())), $active))];
+        return [...$active, ...array_values(array_diff($this->ids(self::visibleStatuses()), $active))];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function visibleStatuses(): array
+    {
+        return array_values(array_diff(array_keys(wc_get_order_statuses()), [WcOrderStatus::CHECKOUT_DRAFT, 'wc-' . WcOrderStatus::CHECKOUT_DRAFT]));
     }
 
     /**

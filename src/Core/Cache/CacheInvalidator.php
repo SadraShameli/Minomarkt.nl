@@ -13,6 +13,7 @@ use App\Product\ProductTaxonomy;
 use App\Shop\PriceSetting;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
+use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Woo\ProductOptions\OptionGroupRegistry;
 
@@ -28,6 +29,7 @@ final class CacheInvalidator implements Bootable
         add_action('woocommerce_variation_set_stock_status', [$this, 'onStockStatusChanged'], 20, 0);
         add_action('save_post_page', [$this, 'onPageSaved'], 20, 1);
         add_action('save_post_' . PostTypeMenuDesign::$postTypeName, [$this, 'onPageSaved'], 20, 1);
+        add_action('save_post_' . PostTypePickupClosure::$postTypeName, [$this, 'onPickupDaysChanged'], 20, 0);
         add_action('created_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
         add_action('edited_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
         add_action('delete_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
@@ -70,6 +72,8 @@ final class CacheInvalidator implements Bootable
     {
         if ($post->post_type === PostType::Page->value && has_block(BlockMenuBook::blockTypeName(), $post)) {
             $this->onMenuSectionsChanged();
+        } elseif ($post->post_type === PostTypePickupClosure::$postTypeName) {
+            $this->onPickupDaysChanged();
         } elseif ($post->post_type === PostTypeOptionGroup::$postTypeName) {
             $this->onOptionGroupSaved($postId);
         } elseif ($post->post_type === Bundle::POST_TYPE) {
@@ -159,6 +163,7 @@ final class CacheInvalidator implements Bootable
     {
         if (in_array($postId, ['option', 'options'], true)) {
             $this->onMenuSectionsChanged();
+            $this->onPickupDaysChanged();
         } elseif (!is_numeric($postId)) {
             return;
         } elseif (get_post_type((int) $postId) === PostTypeMenuDesign::$postTypeName) {
@@ -180,6 +185,10 @@ final class CacheInvalidator implements Bootable
         if (str_starts_with($name, 'options_shopping_') || PriceSetting::tryFrom($name) !== null) {
             $this->onPricesChanged();
         }
+        if (str_starts_with($name, 'options_opening_times') || str_starts_with($name, 'options_pickup_')
+            || in_array($name, ['timezone_string', 'gmt_offset'], true)) {
+            $this->onPickupDaysChanged();
+        }
     }
 
     public function onPricesChanged(): void
@@ -193,6 +202,12 @@ final class CacheInvalidator implements Bootable
         EdgeCacheTag::BundleNavigation->purge();
         $this->invalidateMenuNavigation();
         EdgeCacheTag::purgeProductOptions();
+    }
+
+    public function onPickupDaysChanged(): void
+    {
+        Cache::flushGroup(CacheGroup::PickupSlots);
+        EdgeCacheTag::OpeningHours->purge();
     }
 
     public function onBundleSaved(int $postId): void

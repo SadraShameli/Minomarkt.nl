@@ -102,7 +102,7 @@ final class OrderStatsCompiler
                 $revenue += $total;
             }
 
-            if ($status === OrderStatus::PICKED_UP->value) {
+            if ($order->isHandedOver()) {
                 $pickedUp++;
             }
 

@@ -33,7 +33,7 @@ final class SlotEngine
      */
     private static function activeStatuses(): array
     {
-        return [WcOrderStatus::ON_HOLD, WcOrderStatus::PROCESSING, WcOrderStatus::COMPLETED, ...OrderStatus::activeValues()];
+        return [WcOrderStatus::ON_HOLD, ...OrderStatus::activeValues()];
     }
 
     /**

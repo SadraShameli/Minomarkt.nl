@@ -192,7 +192,7 @@ final class OrderQuery
     public static function awaitingReviewRequest(\DateTimeImmutable $from, \DateTimeImmutable $until): array
     {
         $orders = wc_get_orders([
-            'status' => [OrderStatus::PICKED_UP->value],
+            'status' => OrderStatus::handedOverValues(),
             'limit' => -1,
             'meta_query' => [
                 'relation' => 'AND',

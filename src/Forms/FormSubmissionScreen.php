@@ -30,8 +30,13 @@ final readonly class FormSubmissionScreen
 
         return new Screen(
             route: ScreenRoute::Confirm,
-            title: sprintf('%s · %s', PlainText::truncate($submission->title(), self::MAX_LABEL_CHARS), sprintf(__('inzending #%d', 'minomarkt'), $submission->entryId)),
+            title: implode(' · ', [
+                ...($submission->isDoubtful() ? [$submission->status->label()] : []),
+                PlainText::truncate($submission->title(), self::MAX_LABEL_CHARS),
+                sprintf(__('inzending #%d', 'minomarkt'), $submission->entryId),
+            ]),
             sections: [
+                ...($submission->isDoubtful() ? [new ScreenSection(null, [ScreenLine::text($submission->reviewNote(), Icon::Warning)])] : []),
                 new ScreenSection(null, [ScreenLine::text(sprintf(__('Ingediend op %s', 'minomarkt'), PlainText::dateTime($submission->submittedAt)), Icon::Time)]),
                 new ScreenSection(__('Antwoorden', 'minomarkt'), $lines !== []
                     ? $lines

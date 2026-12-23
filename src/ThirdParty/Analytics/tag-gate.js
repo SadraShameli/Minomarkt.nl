@@ -111,9 +111,7 @@
     function sync() {
         const allowed = allowedKinds();
         const wasRefused = isRefused;
-        isRefused = allowed
-            ? !allowed.includes('statistics')
-            : cookies().includes(settings.earlierRefusal);
+        isRefused = allowed !== null && !allowed.includes('statistics');
         if (isRefused || wasRefused) window[optOut] = isRefused;
         if (isRefused) {
             if (consent) guardRequests();
@@ -154,6 +152,7 @@
             path: origin + pathname,
             page: chosen(true),
             filters: chosen(false),
+            isNumbered: searchParams.has(settings.pageNumber),
         };
     }
 
@@ -162,7 +161,8 @@
         const to = parts(after);
         return (
             from.path === to.path &&
-            (from.filters !== to.filters || from.page === to.page)
+            (from.page === to.page ||
+                (from.filters !== to.filters && !to.isNumbered))
         );
     }
 
@@ -182,7 +182,7 @@
     window.addEventListener('popstate', (event) => {
         const before = address;
         address = location.href;
-        if (!isSamePage(before, address)) return;
+        if (!isSamePage(address, before)) return;
         event.stopImmediatePropagation();
         document.dispatchEvent(
             new CustomEvent('mino:address:returned', { detail: {} }),

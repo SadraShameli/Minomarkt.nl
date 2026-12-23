@@ -161,7 +161,7 @@ final class OptionInventory
 
                 return;
             }
-            if (!in_array($status, [WcOrderStatus::PROCESSING, WcOrderStatus::ON_HOLD, WcOrderStatus::COMPLETED, ...OrderStatus::activeValues()], true)) {
+            if (!in_array($status, [WcOrderStatus::ON_HOLD, ...OrderStatus::activeValues(), ...OrderStatus::handedOverValues()], true)) {
                 return;
             }
             if ($allocations === []) {
@@ -406,7 +406,9 @@ final class OptionInventory
         $this->freshProducts([$productId]);
         $product = Product::find($productId);
         if ($product === null || !$product->wc()->is_in_stock() || !$product->wc()->is_purchasable()) {
-            throw new OptionInventoryRejected([], $product?->name() ?? '');
+            throw Product::isOpenToVisitor($productId)
+                ? new OptionInventoryRejected([], $product?->name() ?? '')
+                : new OptionInventoryRejected([Product::unavailableMessage()]);
         }
         $result = $this->validator->validate($productId, $choices->input());
         if (!$result['valid']) {

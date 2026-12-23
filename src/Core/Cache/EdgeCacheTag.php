@@ -14,6 +14,8 @@ enum EdgeCacheTag: string
 
     case BuyForms = 'mino_buy_forms';
 
+    case OpeningHours = 'mino_opening_hours';
+
     private const BUY_FORM_TTL_MINUTES = 30;
 
     public static function tagBuyForm(?int $deadline = null): int
@@ -26,7 +28,7 @@ enum EdgeCacheTag: string
             nocache_headers();
             do_action('litespeed_control_set_nocache', 'mino personalized buy form');
         } else {
-            do_action('litespeed_control_set_ttl', max(1, $expiresAt - $now), 'mino buy form freshness');
+            EdgeCacheLifetime::endBy($expiresAt, 'mino buy form freshness');
         }
 
         return $expiresAt;
