@@ -16,6 +16,7 @@ use App\Customer\Privacy\LoyaltyPersonalData;
 use App\Customer\Privacy\PreferencesPersonalData;
 use App\Customer\Privacy\WishlistPersonalData;
 use App\Forms\FormHandler;
+use App\Schema\SchemaJsonLd;
 use App\ThirdParty\Account\FederatedCustomerRegistration;
 use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
@@ -48,6 +49,7 @@ final readonly class ServicesComposition
         return match ($class) {
             GoogleOAuthController::class => new GoogleOAuthController($this->google->authorizationClient(...)),
             ExtendTwig::class => new ExtendTwig(OptionsRepository::instance(), $this->toasts),
+            SchemaJsonLd::class => new SchemaJsonLd(OptionsRepository::instance()),
             Enqueues::class => new Enqueues($this->vite),
             MenuBoardPreloads::class => new MenuBoardPreloads($this->vite),
             PrintDispatcher::class => $this->printing->dispatcher,

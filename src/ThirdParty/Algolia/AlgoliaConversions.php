@@ -77,8 +77,12 @@ final class AlgoliaConversions implements Bootable
 
     public function pushPending(): void
     {
+        if ($this->pending === [] || !Measuring::isOn()) {
+            return;
+        }
+
         $options = OptionsRepository::instance()->algolia();
-        if ($this->pending === [] || !Measuring::isOn() || !$options->canSearch()) {
+        if (!$options->canSearch()) {
             return;
         }
 
