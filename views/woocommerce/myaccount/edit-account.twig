@@ -16,7 +16,7 @@
                         {% for field in [
                             {name: 'account_first_name', label: __('Voornaam', 'minomarkt'), value: user.firstName, autocomplete: 'given-name'},
                             {name: 'account_last_name', label: __('Achternaam', 'minomarkt'), value: user.lastName, autocomplete: 'family-name'},
-                            {name: 'account_display_name', label: __('Weergavenaam', 'minomarkt'), value: user.displayName, wide: true},
+                            {name: 'account_display_name', label: __('Weergavenaam', 'minomarkt'), value: user.displayName, autocomplete: 'nickname', wide: true},
                             {name: 'account_email', label: __('E-mailadres', 'minomarkt'), value: user.email, autocomplete: 'email', type: 'email', wide: true},
                         ] %}
                             {{ include('components/field.twig', field|merge({
@@ -39,10 +39,11 @@
             {% else %}
                 {% embed 'components/account/details-part.twig' with {title: __('Wachtwoord wijzigen', 'minomarkt')} %}
                     {% block content %}
+                        <input type="text" value="{{ user.email|e('html_attr') }}" autocomplete="username" readonly hidden>
                         <div class="mino-field-grid">
                             {% for field in [
                                 {name: 'password_current', label: __('Huidig wachtwoord', 'minomarkt'), autocomplete: 'current-password', wide: true, requiredWith: 'password_1', messages: {required: __('Vul je huidige wachtwoord in.', 'minomarkt')}},
-                                {name: 'password_1', label: __('Nieuw wachtwoord', 'minomarkt'), autocomplete: 'new-password', requiredWith: 'password_current'},
+                                {name: 'password_1', label: __('Nieuw wachtwoord', 'minomarkt'), autocomplete: 'new-password'},
                                 {name: 'password_2', label: __('Bevestig nieuw wachtwoord', 'minomarkt'), autocomplete: 'new-password', matches: 'password_1', messages: {match: __('De nieuwe wachtwoorden komen niet overeen.', 'minomarkt')}},
                             ] %}
                                 {{ include('components/field.twig', field|merge({
@@ -69,7 +70,7 @@
                             {name: 'mino_addr_address_1', label: __('Straat', 'minomarkt'), value: address.address_1, autocomplete: 'address-line1'},
                             {name: 'mino_addr_address_2', label: __('Huisnummer en toevoeging', 'minomarkt'), value: address.address_2, autocomplete: 'address-line2'},
                             {name: 'mino_addr_postcode', label: __('Postcode', 'minomarkt'), value: address.postcode, autocomplete: 'postal-code'},
-                            {name: 'mino_addr_city', label: __('Stad', 'minomarkt'), value: address.city, autocomplete: 'address-level2'},
+                            {name: 'mino_addr_city', label: __('Plaats', 'minomarkt'), value: address.city, autocomplete: 'address-level2'},
                         ] %}
                             {{ include('components/field.twig', field|merge({id: field.name}), false) }}
                         {% endfor %}

@@ -42,6 +42,10 @@ function errorOf(input: HTMLInputElement): string {
         : '';
 }
 
+function isShown(input: HTMLInputElement): boolean {
+    return input.closest('[hidden]') === null;
+}
+
 function isInvalid(input: HTMLInputElement): boolean {
     return input.getAttribute('aria-invalid') === 'true';
 }
@@ -123,8 +127,9 @@ function bindForm(form: HTMLFormElement): void {
     }
 
     form.addEventListener('submit', (event) => {
-        fields.forEach(check);
-        const firstInvalid = fields.find(isInvalid);
+        const shown = fields.filter(isShown);
+        shown.forEach(check);
+        const firstInvalid = shown.find(isInvalid);
         if (firstInvalid !== undefined) {
             event.preventDefault();
             firstInvalid.focus();

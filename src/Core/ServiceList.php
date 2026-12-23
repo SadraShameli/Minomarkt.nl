@@ -27,6 +27,7 @@ use App\ThirdParty\Analytics\OrderAnalyticsCapture;
 use App\ThirdParty\Algolia\AlgoliaConversions;
 use App\ThirdParty\Algolia\AlgoliaSync;
 use App\ThirdParty\Account\AccountForms;
+use App\ThirdParty\Account\ChangePasswordAddress;
 use App\ThirdParty\Account\GuestOrderClaim;
 use App\ThirdParty\Account\LoginThrottle;
 use App\ThirdParty\Account\LostPasswordGuard;
@@ -52,6 +53,7 @@ use App\ThirdParty\Complianz\CookiePolicyStatistics;
 use App\ThirdParty\Complianz\LegalDocumentStyles;
 use App\ThirdParty\Facet\Facet;
 use App\ThirdParty\GravityForms\CateringRequestTimingValidation;
+use App\ThirdParty\GravityForms\FormAutofill;
 use App\ThirdParty\GravityForms\GravityForms;
 use App\ThirdParty\GravityForms\GravityFormsLoader;
 use App\ThirdParty\GravityForms\NotificationBranding;
@@ -131,6 +133,7 @@ final class ServiceList
             Core::class,
             EmojiScripts::class,
             RequiredFieldMarks::class,
+            ChangePasswordAddress::class,
             CacheInvalidator::class,
             CatalogCacheWarmer::class,
             Enqueues::class,
@@ -212,6 +215,7 @@ final class ServiceList
             PrintAdminPage::class,
             GravityForms::class,
             GravityFormsLoader::class,
+            FormAutofill::class,
             AdminAlerts::class,
             NotificationBranding::class,
             MailLayoutWrapper::class,

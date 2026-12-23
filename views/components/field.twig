@@ -10,6 +10,8 @@
             name="{{ name }}"
             {% if not isPassword %}value="{{ value|default('')|e('html_attr') }}"{% endif %}
             {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+            {% if autocomplete == 'username' %}autocapitalize="none" spellcheck="false"{% endif %}
+            {% if inputMode %}inputmode="{{ inputMode }}"{% endif %}
             {% if minlength %}minlength="{{ minlength }}"{% endif %}
             {% if pattern %}pattern="{{ pattern|e('html_attr') }}"{% endif %}
             {% if required %}required{% endif %}
