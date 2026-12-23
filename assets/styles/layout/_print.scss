@@ -1,0 +1,14 @@
+@media print {
+    body {
+        .mino-catalogue-bar,
+        .mino-consent,
+        .mino-consent-button,
+        .mino-footer,
+        .mino-header-bar,
+        .mino-header-dim,
+        .mino-order-bar,
+        .mino-toasts {
+            display: none;
+        }
+    }
+}

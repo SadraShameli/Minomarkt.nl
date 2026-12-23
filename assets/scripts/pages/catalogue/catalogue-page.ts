@@ -9,7 +9,14 @@ import { currentPage, markPage } from '~/scripts/listing/pager-marker';
 import { elementsAfter, glideEdge, play } from '~/scripts/motion';
 import { initMovingRows, pageSpan } from '~/scripts/moving-row';
 import { heldRowSpan } from '~/scripts/pages/held-section';
-import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
+import {
+    cartHash,
+    emit,
+    Ga4Event,
+    on,
+    pushEvent,
+    type SkeletonPlace,
+} from '~/scripts/utils';
 
 import { CatalogueBar } from './catalogue-bar';
 import { CategorySheet } from './category-sheet';
@@ -44,8 +51,8 @@ enum PageSelector {
 
 const HEADER_GAP = 24;
 const STACKED_GAP = 14;
-const CART_COOKIE = 'woocommerce_cart_hash=';
 const CART_PARAMETER = '_cart';
+const PAGE_PARAMETER = '_paged';
 const STACKED_QUERY = '(max-width: 1000px)';
 const MOMENT_TIMING = { duration: 160, easing: 'ease-out' };
 const SIDE_MARKER = {
@@ -68,15 +75,6 @@ function groupOf(choices: Element | null): string {
     return (
         choices?.querySelector<HTMLElement>(PageSelector.Choice)?.dataset
             .minoListChoice ?? ''
-    );
-}
-
-function cartInBrowser(): string {
-    return (
-        document.cookie
-            .split('; ')
-            .find((cookie) => cookie.startsWith(CART_COOKIE))
-            ?.slice(CART_COOKIE.length) ?? ''
     );
 }
 
@@ -119,11 +117,13 @@ export class CataloguePage extends LoadedList<Document> {
             opened: () => this.showListStart(this.scrolling),
         });
         this.bag = OrderBag.mount(root);
-        this.fields = new SearchFields((url) => void this.search(url));
+        this.fields = new SearchFields(
+            (url, field) => void this.search(url, field),
+        );
         this.filters = FilterWindow.mount({
             changed: (url, isFirst) => {
                 void this.load(
-                    url,
+                    this.withFilters(url),
                     isFirst ? HistoryEntry.Push : HistoryEntry.Replace,
                 );
             },
@@ -150,11 +150,7 @@ export class CataloguePage extends LoadedList<Document> {
         new DishCounts(root, () => void this.refresh());
         void this.matchCart(root.dataset.minoCartHash);
         this.stacked.addEventListener('change', () => void this.refresh());
-        window.addEventListener('pageshow', ({ persisted }) => {
-            if (persisted) {
-                void this.refresh();
-            }
-        });
+        on('mino:cart:elsewhere', () => void this.refresh());
     }
 
     public static mount(root: HTMLElement): CataloguePage | null {
@@ -164,8 +160,10 @@ export class CataloguePage extends LoadedList<Document> {
         return list && results ? new CataloguePage(root, list, results) : null;
     }
 
-    protected override prepare(): void {
-        this.fields.stopWaiting();
+    protected override prepare({ isStill }: Visit): void {
+        if (!isStill) {
+            this.fields.stopWaiting();
+        }
         this.root.setAttribute('aria-busy', 'true');
     }
 
@@ -207,8 +205,11 @@ export class CataloguePage extends LoadedList<Document> {
         );
     }
 
-    protected override failed(): void {
+    protected override failed({ isStill }: Visit): void {
         this.root.removeAttribute('aria-busy');
+        if (isStill) {
+            return;
+        }
         this.filters?.restore();
         this.unchosen.forEach((value, choices) => choices.mark(value));
         this.unchosen = new Map();
@@ -248,7 +249,7 @@ export class CataloguePage extends LoadedList<Document> {
             this.sheet.closeAfterChoice();
             this.showListStart(this.scrolling);
         }
-        if (await this.load(link.href, HistoryEntry.Push)) {
+        if (await this.load(this.withRest(link.href), HistoryEntry.Push)) {
             this.showListStart(
                 this.stacked.matches ? this.scrolling : 'instant',
             );
@@ -272,9 +273,58 @@ export class CataloguePage extends LoadedList<Document> {
         this.unchosen = before;
     }
 
-    private async search(url: string): Promise<void> {
+    private withFilters(url: string): string {
+        const address = this.pendingAddress;
+        if (!address) {
+            return url;
+        }
+
+        this.takeFilters(address, new URL(url));
+        address.searchParams.delete(PAGE_PARAMETER);
+
+        return address.href;
+    }
+
+    private withRest(url: string): string {
+        const address = new URL(url);
+        const pending = this.pendingAddress;
+        const { field, isWaiting, typed } = this.fields;
+        if (field && (isWaiting || pending)) {
+            const word = isWaiting
+                ? typed
+                : (pending?.searchParams.get(field.name) ?? '');
+            address.searchParams.delete(field.name);
+            if (word !== '') {
+                address.searchParams.set(field.name, word);
+            }
+        }
+        if (pending) {
+            this.takeFilters(address, pending);
+        }
+
+        return address.href;
+    }
+
+    private takeFilters(address: URL, { searchParams }: URL): void {
+        for (const name of this.filters?.parameters ?? []) {
+            const value = searchParams.get(name);
+            if (value === null) {
+                address.searchParams.delete(name);
+            } else {
+                address.searchParams.set(name, value);
+            }
+        }
+    }
+
+    private async search(url: URL, field: HTMLInputElement): Promise<void> {
+        const address = this.pendingAddress ?? url;
+        address.searchParams.delete(PAGE_PARAMETER);
+        address.searchParams.delete(field.name);
+        if (field.value.trim() !== '') {
+            address.searchParams.set(field.name, field.value.trim());
+        }
         if (
-            (await this.load(url, HistoryEntry.Replace)) &&
+            (await this.load(address.href, this.entryOfWord(field))) &&
             this.bar?.isSearching === true
         ) {
             this.showListStart('instant');
@@ -282,18 +332,25 @@ export class CataloguePage extends LoadedList<Document> {
     }
 
     private async matchCart(shown: string | undefined): Promise<void> {
-        const cart = cartInBrowser();
+        const cart = cartHash();
         if (!this.stacked.matches || shown === cart || this.matched === cart) {
             return;
         }
 
         this.matched = cart;
+        await this.idle();
         const url = new URL(window.location.href);
         url.searchParams.set(CART_PARAMETER, cart);
-        await this.load(url.href, HistoryEntry.None, { isStill: true });
+        const isLoaded = await this.load(url.href, HistoryEntry.None, {
+            isStill: true,
+        });
+        if (!isLoaded && this.matched === cart) {
+            this.matched = null;
+        }
     }
 
     private async refresh(): Promise<void> {
+        await this.idle();
         if (this.stacked.matches) {
             await this.load(window.location.href, HistoryEntry.None, {
                 isStill: true,
@@ -303,7 +360,10 @@ export class CataloguePage extends LoadedList<Document> {
 
     private async takeAway(link: HTMLAnchorElement): Promise<void> {
         const isInWindow = this.filters?.contains(link) === true;
-        if (!(await this.load(link.href, HistoryEntry.Push)) || isInWindow) {
+        const isLoaded = await this.load(link.href, HistoryEntry.Push, {
+            keepsTyped: false,
+        });
+        if (!isLoaded || isInWindow) {
             return;
         }
 
@@ -336,11 +396,11 @@ export class CataloguePage extends LoadedList<Document> {
         }
     }
 
-    protected show(next: Document, { entry }: Visit): void {
+    protected show(next: Document, { keepsTyped }: Visit): void {
         const glide = this.openingGlide();
         const previousPage = currentPage(this.results);
         this.bag?.update(next);
-        this.fields.update(next, entry === HistoryEntry.Replace);
+        this.fields.update(next, keepsTyped);
         this.bar?.update(next);
         this.rows.forEach((choices, selector) => {
             const row = next.querySelector<HTMLElement>(selector);

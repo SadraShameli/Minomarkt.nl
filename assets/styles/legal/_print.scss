@@ -1,13 +1,8 @@
 @media print {
     body:has(.mino-legal) {
-        .mino-header-bar,
-        .mino-order-bar,
-        .mino-footer,
         .mino-contents,
         .mino-legal__drawing,
-        .mino-legal__consent,
-        .mino-consent-button,
-        .mino-consent {
+        .mino-legal__consent {
             display: none;
         }
     }

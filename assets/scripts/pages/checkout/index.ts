@@ -1,3 +1,6 @@
+import { updateWooCommerceCheckout } from '~/scripts/components/checkout-events-bridge';
+import { on } from '~/scripts/utils';
+
 import { CheckoutDraft } from './checkout-draft';
 import { CheckoutErrors } from './checkout-errors';
 import { coverCheckoutUpdates } from './checkout-skeleton';
@@ -43,6 +46,8 @@ export function init(root: HTMLElement): void {
     if (summary && contents) {
         new OrderContents(summary, contents);
     }
+
+    on('mino:cart:elsewhere', () => void updateWooCommerceCheckout());
 
     const steps = document.querySelector<HTMLElement>(CheckoutSelector.Steps);
     if (steps) {

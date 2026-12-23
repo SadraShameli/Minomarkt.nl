@@ -5,19 +5,26 @@ import { CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    cartHash,
     coverCart,
     emit,
     emitCartErrorToast,
     on,
     readAnalyticsItem,
+    refreshCart,
     type Skeleton,
 } from '~/scripts/utils';
 
 import { CartPage } from './cart-page';
 import { QuantityChanges } from './quantity-changes';
-import { allowedQuantity, confirmedQuantity } from './quantity-field';
+import {
+    allowedQuantity,
+    confirmedQuantity,
+    typedQuantity,
+} from './quantity-field';
 import { type RemovedRow, removedRowOf } from './removed-row';
 
+const ROW_SELECTOR = '[data-mino-cart-row]';
 const REMOVE_SELECTOR = '[data-mino-cart-remove]';
 const PACKAGE_REMOVE_SELECTOR = '[data-mino-cart-bundle-remove]';
 const RESTORE_SELECTOR = '[data-mino-cart-restore]';
@@ -60,6 +67,7 @@ class CartActions {
     public constructor(root: HTMLElement) {
         this.page = CartPage.find(root, (key) => this.changes.wanted(key));
         on('mino:cart:received', (response) => this.page?.show(response));
+        on('mino:cart:elsewhere', () => void this.follow());
         on('mino:coupon:updated', () => {
             this.page?.showTotal();
         });
@@ -69,6 +77,29 @@ class CartActions {
                 this.click(target);
             }
         });
+    }
+
+    public async start(root: HTMLElement): Promise<void> {
+        this.catchUp(root);
+        const shown = this.page?.body.dataset.minoCartHash;
+        if (shown !== undefined && shown !== cartHash()) {
+            await this.follow();
+        }
+    }
+
+    private catchUp(root: HTMLElement): void {
+        for (const row of root.querySelectorAll<HTMLElement>(ROW_SELECTOR)) {
+            const typed = typedQuantity(row);
+            if (typed !== confirmedQuantity(row)) {
+                this.want(row.dataset.minoCartRow ?? null, typed);
+            }
+        }
+    }
+
+    private async follow(): Promise<void> {
+        const skeleton = coverCart(CartAction.Get);
+        await refreshCart().catch(() => undefined);
+        await skeleton.end();
     }
 
     private cover(key: string): Skeleton {
@@ -224,6 +255,6 @@ class CartActions {
     }
 }
 
-export function init(root: HTMLElement): void {
-    new CartActions(root);
+export function init(root: HTMLElement): Promise<void> {
+    return new CartActions(root).start(root);
 }

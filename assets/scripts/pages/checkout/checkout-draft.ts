@@ -1,3 +1,5 @@
+import { forgetTab, readTab, writeTab } from '~/scripts/utils';
+
 import type { SlotPicker } from './slot-picker';
 
 const STORAGE_KEY = 'mino-checkout';
@@ -12,9 +14,7 @@ const TYPED = [
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 function stored(): Map<string, string> {
-    const saved: unknown = JSON.parse(
-        sessionStorage.getItem(STORAGE_KEY) ?? '{}',
-    );
+    const saved: unknown = JSON.parse(readTab(STORAGE_KEY) ?? '{}');
 
     return new Map(
         Object.entries(saved ?? {}).filter(
@@ -24,7 +24,7 @@ function stored(): Map<string, string> {
 }
 
 export function forgetDraft(): void {
-    sessionStorage.removeItem(STORAGE_KEY);
+    forgetTab(STORAGE_KEY);
 }
 
 export class CheckoutDraft {
@@ -75,9 +75,6 @@ export class CheckoutDraft {
         if (this.slots) {
             this.values.set(SLOT, this.slots.value);
         }
-        sessionStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(Object.fromEntries(this.values)),
-        );
+        writeTab(STORAGE_KEY, JSON.stringify(Object.fromEntries(this.values)));
     }
 }

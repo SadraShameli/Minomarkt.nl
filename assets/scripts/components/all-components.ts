@@ -1,7 +1,10 @@
+import type { ScriptPart } from '~/scripts/types';
+
 import './web-vitals';
 import './checkout-events-bridge';
 import './focus-ring';
 import './form-sender';
+import './cart-links';
 import './consent-gate';
 import './consent-notice';
 import './coupon-form';
@@ -22,6 +25,18 @@ import './search-field';
 import './search-suggestions';
 import './toast';
 
+async function loadedPart(
+    part: ScriptPart,
+    script: Promise<unknown> | null,
+): Promise<void> {
+    try {
+        await script;
+    } finally {
+        window.minoEarlyClicks?.ready(part);
+    }
+}
+
+void loadedPart('app', null);
 if (document.querySelector('[data-mino-form-check]')) {
     void import('./form-check');
 }
@@ -31,9 +46,10 @@ if (document.querySelector('[data-mino-form-place]')) {
 if (document.querySelector('[data-mino-opening-status]')) {
     void import('./opening-status');
 }
-if (document.querySelector('[data-mino-header-bar]')) {
-    void import('./header-bar');
-}
+void loadedPart(
+    'header',
+    document.querySelector('[data-mino-header-bar]') && import('./header-bar'),
+);
 if (document.querySelector('[data-mino-missing-dish]')) {
     void import('~/scripts/missing');
 }
@@ -51,9 +67,10 @@ if (
     void import('~/scripts/account');
 }
 const page = document.querySelector<HTMLElement>('[data-mino-page]');
-if (page) {
-    void import('~/scripts/pages').then(({ initPage }) => initPage(page));
-}
+void loadedPart(
+    'page',
+    page && import('~/scripts/pages').then(({ initPage }) => initPage(page)),
+);
 if (document.querySelector('[data-mino-home]')) {
     void import('~/scripts/home');
 } else if (document.querySelector('[data-mino-order-bar]')) {

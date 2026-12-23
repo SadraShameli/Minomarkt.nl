@@ -34,11 +34,17 @@ class WishlistPage {
         on('mino:wishlist:removed', ({ productId }) => {
             void this.remove(productId);
         });
-        on('mino:wishlist:added', () => {
-            this.root.hidden = false;
-            this.empty.hidden = true;
+        on('mino:wishlist:added', () => this.follow());
+        on('mino:wishlist:elsewhere', () => this.follow());
+    }
+
+    private follow(): void {
+        const isEmpty = window.MinoData.wishlistIds.length === 0;
+        this.root.hidden = isEmpty;
+        this.empty.hidden = !isEmpty;
+        if (!isEmpty) {
             void this.list.refresh();
-        });
+        }
     }
 
     private get items(): HTMLElement[] {
@@ -65,8 +71,13 @@ class WishlistPage {
                 item.contains(focused));
         if (window.MinoData.wishlistIds.length === 0) {
             this.showEmpty(movesFocus);
-        } else if ((await this.list.refresh()) && movesFocus) {
-            this.focusAt(place);
+        } else {
+            if (!(await this.list.refresh())) {
+                item?.remove();
+            }
+            if (movesFocus) {
+                this.focusAt(place);
+            }
         }
     }
 

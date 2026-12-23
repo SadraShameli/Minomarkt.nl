@@ -1,3 +1,5 @@
+import { request } from '~/scripts/utils';
+
 const TOKEN = 'input[type="hidden"][name$="nonce"]';
 
 export function writeTokens(
@@ -17,9 +19,10 @@ export function hasTokens(form: HTMLFormElement): boolean {
 }
 
 export async function renewTokens(form: HTMLFormElement): Promise<void> {
-    const response = await fetch(window.location.href.split('#')[0] ?? '');
     const page = new DOMParser().parseFromString(
-        await response.text(),
+        await request(window.location.href.split('#')[0] ?? '', (response) =>
+            response.text(),
+        ),
         'text/html',
     );
     writeTokens(

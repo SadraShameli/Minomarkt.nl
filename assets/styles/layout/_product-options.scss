@@ -155,11 +155,24 @@
         opacity: 0;
         position: absolute;
         width: 100%;
+
+        @supports not selector(:has(*)) {
+            accent-color: var(--color-primary-950);
+            flex: none;
+            height: 22px;
+            opacity: 1;
+            position: static;
+            width: 22px;
+        }
     }
 
     &__sign {
         display: grid;
         flex: none;
+
+        @supports not selector(:has(*)) {
+            display: none;
+        }
 
         svg {
             grid-area: 1 / 1;

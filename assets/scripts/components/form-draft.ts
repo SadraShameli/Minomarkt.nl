@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { forgetTab, readTab, writeTab } from '~/scripts/utils';
+
 const STORAGE_KEY = 'mino-form-draft';
 const LONGEST_MS = 60 * 60 * 1000;
 const SKIPPED_TYPES = new Set(['hidden', 'password', 'submit', 'button']);
@@ -29,7 +31,7 @@ function isToggle(control: Control): control is HTMLInputElement {
 
 function read(): Draft | null {
     const draft = draftSchema.safeParse(
-        JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null'),
+        JSON.parse(readTab(STORAGE_KEY) ?? 'null'),
     );
 
     return draft.success && Date.now() - draft.data.savedAt < LONGEST_MS
@@ -57,7 +59,7 @@ export function keepDraft(place: HTMLElement, form: HTMLFormElement): void {
         savedAt: Date.now(),
         values,
     };
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    writeTab(STORAGE_KEY, JSON.stringify(draft));
 }
 
 export function restoreDraft(place: HTMLElement): void {
@@ -67,7 +69,7 @@ export function restoreDraft(place: HTMLElement): void {
         return;
     }
     if (draft.owner !== owner) {
-        sessionStorage.removeItem(STORAGE_KEY);
+        forgetTab(STORAGE_KEY);
 
         return;
     }
@@ -77,7 +79,7 @@ export function restoreDraft(place: HTMLElement): void {
         return;
     }
 
-    sessionStorage.removeItem(STORAGE_KEY);
+    forgetTab(STORAGE_KEY);
     for (const control of controls(place)) {
         const values = draft.values
             .filter(([name]) => name === control.name)

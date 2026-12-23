@@ -1,4 +1,4 @@
-import { emit, on } from '~/scripts/utils';
+import { emit, on, Patience } from '~/scripts/utils';
 
 type JQueryEventHandler = (event: unknown, ...args: unknown[]) => void;
 
@@ -9,9 +9,15 @@ interface MinoJQueryElement {
     unblock?(): unknown;
 }
 
-type MinoJQueryFactory = (
-    target: Document | HTMLElement | string,
-) => MinoJQueryElement;
+interface MinoJQueryRequest {
+    timeout?: number;
+    url?: string;
+}
+
+interface MinoJQueryFactory {
+    (target: Document | HTMLElement | string): MinoJQueryElement;
+    ajaxPrefilter?: (limit: (request: MinoJQueryRequest) => void) => void;
+}
 
 declare global {
     interface Window {
@@ -23,6 +29,7 @@ const BRIDGED_EVENTS = ['updated_checkout', 'checkout_error'] as const;
 const UPDATE_EVENT = 'update_checkout';
 const UPDATE_REQUEST = 'update_order_review';
 const ABORTED = 'abort';
+const TOO_SLOW = 'timeout';
 const FORM_SELECTOR = 'form.checkout';
 const PAYMENT_SELECTOR = '.woocommerce-checkout-payment';
 
@@ -73,7 +80,10 @@ function bridgeUpdates(jQueryFactory: MinoJQueryFactory): void {
             if (isFailed) {
                 jQueryFactory(PAYMENT_SELECTOR).unblock?.();
             }
-            emit('mino:checkout:settled', { isFailed });
+            emit('mino:checkout:settled', {
+                isFailed,
+                isTooSlow: textIn(request, 'statusText') === TOO_SLOW,
+            });
         },
     );
 }
@@ -84,6 +94,11 @@ function init(): void {
         return;
     }
 
+    jQueryFactory.ajaxPrefilter?.((request) => {
+        if (request.url?.includes(UPDATE_REQUEST)) {
+            request.timeout = Patience.Usual;
+        }
+    });
     const body = jQueryFactory(document.body);
     BRIDGED_EVENTS.forEach((name) => bridgeEvent(body, name));
     bridgeUpdates(jQueryFactory);
