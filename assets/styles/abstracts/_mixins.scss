@@ -296,3 +296,191 @@
         font-size: clamp(40px, 5vw, 72px);
     }
 }
+
+@mixin panel-text {
+    margin-top: 14px;
+    max-width: 34em;
+    text-wrap: pretty;
+
+    @include screen-desktop {
+        font-size: 20px;
+        margin-top: 20px;
+    }
+}
+
+@mixin panel-columns($gap, $wide-gap, $columns: repeat(2, minmax(0, 1fr))) {
+    display: grid;
+    gap: $gap;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        align-items: center;
+        gap: $wide-gap;
+        grid-template-columns: $columns;
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@mixin sliding-marker(
+    $background,
+    $duration: 0.45s,
+    $transition: (
+        translate $duration $storefront-ease,
+        width $duration $storefront-ease
+    )
+) {
+    background-color: $background;
+    border-radius: var(--radius-pill);
+    left: 0;
+    position: absolute;
+    top: 0;
+    z-index: -1;
+
+    &--moving {
+        @include motion {
+            transition: $transition;
+        }
+    }
+}
+
+@mixin pressed-pill {
+    &:hover {
+        background-color: var(--color-primary-300);
+    }
+
+    &[aria-pressed='true'] {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+}
+
+@mixin window-backdrop($duration: 0.3s) {
+    &::backdrop {
+        background-color: color-mix(
+            in srgb,
+            var(--color-primary-950) 62%,
+            transparent
+        );
+        opacity: 0;
+
+        @include motion {
+            transition:
+                opacity $duration,
+                display $duration allow-discrete,
+                overlay $duration allow-discrete;
+        }
+    }
+}
+
+@mixin round-button($size, $hover, $background: null) {
+    background-color: $background;
+    border-radius: 50%;
+    display: grid;
+    height: $size;
+    place-items: center;
+    transition: background-color 0.2s;
+    width: $size;
+
+    &:hover {
+        background-color: $hover;
+    }
+
+    &:focus-visible {
+        border-radius: 50%;
+    }
+
+    svg {
+        height: 22px;
+        width: 22px;
+    }
+}
+
+@mixin label-icon {
+    .mino-product-labels__icon {
+        color: var(--color-primary-700);
+
+        svg {
+            height: 18px;
+            width: 18px;
+        }
+    }
+}
+
+@mixin label-badges {
+    @include label-icon;
+    gap: 8px;
+
+    .mino-product-labels__badge {
+        background-color: var(--color-primary-100);
+        font-size: 16px;
+        font-weight: 700;
+        height: 36px;
+        padding: 0 14px 0 10px;
+    }
+}
+
+@mixin cart-total {
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    grid-column: 3;
+    grid-row: 1;
+    line-height: 1.1;
+    min-width: 4.4em;
+    text-align: right;
+    white-space: nowrap;
+
+    @include screen-desktop {
+        font-size: 21px;
+    }
+}
+
+@mixin photo-opening-frame {
+    &.mino-panel--tall {
+        @include screen-phone {
+            max-height: calc(var(--screen-height) - var(--panel-peek));
+            padding-bottom: 94px;
+            padding-top: 90px;
+
+            @content;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: clamp(28px, 4vw, 72px);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            padding-bottom: 44px;
+            padding-top: 124px;
+        }
+
+        @include screen-low {
+            padding-bottom: 36px;
+            padding-top: 112px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            min-height: 0;
+            padding-top: 148px;
+        }
+    }
+}
+
+@mixin photo-opening-words {
+    .mino-opening__content {
+        --title-inset: 0px;
+
+        container-type: inline-size;
+
+        @include screen-phone {
+            flex: none;
+        }
+    }
+
+    .mino-opening__introduction {
+        margin-top: 0;
+    }
+}

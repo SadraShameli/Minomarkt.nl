@@ -9,7 +9,7 @@ interface Change {
     skeleton: Skeleton;
 }
 
-export interface QuantitySteps {
+interface QuantitySteps {
     cover: (key: string) => Skeleton;
     send: (key: string, quantity: number) => Promise<void>;
     settle: (key: string, isRefused: boolean) => void;

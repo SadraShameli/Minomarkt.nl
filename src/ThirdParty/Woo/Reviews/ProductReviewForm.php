@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo\Reviews;
 
 use App\Core\Bootable;
+use App\Core\Content\PostType;
 use App\Core\Feedback\FormReply;
 use App\Core\Feedback\ToastQueue;
 use App\Core\Http\ClientAddress;
@@ -21,8 +22,6 @@ final class ProductReviewForm implements Bootable
     public const QUERY_ARG = 'mino_review';
 
     public const string FORM_FIELD = 'mino_review_form';
-
-    private const PRODUCT_POST_TYPE = 'product';
 
     private const MODERATOR_CAPABILITY = 'moderate_comments';
 
@@ -174,7 +173,7 @@ final class ProductReviewForm implements Bootable
 
     private function isProduct(int $postId): bool
     {
-        return $postId > 0 && get_post_type($postId) === self::PRODUCT_POST_TYPE;
+        return $postId > 0 && get_post_type($postId) === PostType::Product->value;
     }
 
     private function isHoneypotFilled(): bool

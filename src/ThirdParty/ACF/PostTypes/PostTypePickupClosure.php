@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\PostTypes;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\Base\BasePostType;
 
 final class PostTypePickupClosure extends BasePostType
@@ -18,7 +19,7 @@ final class PostTypePickupClosure extends BasePostType
 
     public const FIELD_CLOSED_AT = 'field_mino_pickup_closure_closed_at';
 
-    public const POST_STATUS = 'private';
+    public const POST_STATUS = PostStatus::Private->value;
 
     private const READ_CAPABILITY = 'manage_woocommerce';
 

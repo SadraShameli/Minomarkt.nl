@@ -99,6 +99,10 @@ function applyConditions(root: HTMLElement): void {
     }
 }
 
+function limitText(text: string, limit: number, label: string): string {
+    return text.replace('%1$d', String(limit)).replace('%2$s', () => label);
+}
+
 function validateGroup(group: HTMLElement): GroupValidation {
     if (group.matches(':disabled')) {
         return { valid: true };
@@ -112,29 +116,40 @@ function validateGroup(group: HTMLElement): GroupValidation {
     const label =
         group.querySelector(LABEL_SELECTOR)?.textContent?.trim() ?? '';
 
+    const { i18n } = window.MinoData;
+
     if (isRequired && checked.length === 0) {
-        return { valid: false, error: `Maak een keuze voor: ${label}` };
+        return {
+            valid: false,
+            error: i18n.optionMissing.replace('%s', () => label),
+        };
     }
 
     const effectiveMin = Math.max(isRequired ? 1 : 0, min);
     if (checked.length > 0 && checked.length < effectiveMin) {
         return {
             valid: false,
-            error: `Selecteer minimaal ${effectiveMin} optie(s) voor: ${label}`,
+            error: limitText(
+                effectiveMin === 1
+                    ? i18n.optionTooFewOne
+                    : i18n.optionTooFewMany,
+                effectiveMin,
+                label,
+            ),
         };
     }
 
-    if (max > 0 && checked.length > max) {
+    const effectiveMax = selectionType === 'single' ? 1 : max;
+    if (effectiveMax > 0 && checked.length > effectiveMax) {
         return {
             valid: false,
-            error: `Selecteer maximaal ${max} optie(s) voor: ${label}`,
-        };
-    }
-
-    if (selectionType === 'single' && checked.length > 1) {
-        return {
-            valid: false,
-            error: `Slechts één keuze toegestaan: ${label}`,
+            error: limitText(
+                effectiveMax === 1
+                    ? i18n.optionTooManyOne
+                    : i18n.optionTooManyMany,
+                effectiveMax,
+                label,
+            ),
         };
     }
 
@@ -328,7 +343,10 @@ function markAllergenConflicts(root: HTMLElement): void {
                 .map((id) => allergenNames[String(id)])
                 .filter((name): name is string => Boolean(name));
             if (reason && labels.length > 0) {
-                reason.textContent = `Bevat ${labels.join(', ')}`;
+                reason.textContent =
+                    window.MinoData.i18n.optionAllergens.replace('%s', () =>
+                        labels.join(', '),
+                    );
                 reason.hidden = false;
             }
             if (input) {

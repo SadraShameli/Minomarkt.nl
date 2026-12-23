@@ -1,4 +1,4 @@
-export interface MinoCurrency {
+interface MinoCurrency {
     code: string;
     symbol: string;
     position: string;
@@ -7,14 +7,23 @@ export interface MinoCurrency {
     thousandSep: string;
 }
 
-export interface MinoNonces {
+interface MinoNonces {
     mino: string;
 }
 
-export interface MinoI18n {
+interface MinoI18n {
+    cartAdded: string;
     cartUpdated: string;
+    couponMissing: string;
     error: string;
+    optionAllergens: string;
+    optionMissing: string;
+    optionTooFewMany: string;
+    optionTooFewOne: string;
+    optionTooManyMany: string;
+    optionTooManyOne: string;
     wishlistAdded: string;
+    wishlistLogin: string;
     wishlistRemoved: string;
 }
 
@@ -27,19 +36,19 @@ export interface MinoAnalyticsItem {
     item_list_name?: string;
 }
 
-export interface MinoAnalyticsBasket {
+interface MinoAnalyticsBasket {
     value: number;
     items: MinoAnalyticsItem[];
 }
 
-export interface MinoAnalytics {
+interface MinoAnalytics {
     viewedItem: MinoAnalyticsItem | null;
     checkout: MinoAnalyticsBasket | null;
     cart: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
 }
 
-export interface MinoConsent {
+interface MinoConsent {
     cookie: string;
     mapCookie: string;
     version: string;

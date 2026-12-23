@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Pickup;
 
 use App\Core\Bootable;
+use App\Core\Content\PostType;
 use App\Product\Product;
 use App\ThirdParty\Checkout\CheckoutRejection;
 
@@ -41,7 +42,7 @@ final class PreorderGuard implements Bootable
     public function warnUncappedStock(): void
     {
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-        if ($screen === null || $screen->base !== 'post' || $screen->post_type !== 'product') {
+        if ($screen === null || $screen->base !== 'post' || $screen->post_type !== PostType::Product->value) {
             return;
         }
 

@@ -1,31 +1,12 @@
 .mino-store-visit {
-    display: grid;
-    gap: 28px;
-    grid-template-columns: minmax(0, 1fr);
-
-    @include screen-desktop {
-        align-items: center;
-        gap: 48px 64px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include screen-narrow {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    @include panel-columns(28px, 48px 64px);
 
     &__title {
         @include panel-title;
     }
 
     &__text {
-        margin-top: 14px;
-        max-width: 34em;
-        text-wrap: pretty;
-
-        @include screen-desktop {
-            font-size: 20px;
-            margin-top: 20px;
-        }
+        @include panel-text;
     }
 
     &__details {

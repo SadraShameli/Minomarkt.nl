@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Product;
 
+use App\Shop\ShopFacts;
+
 enum ProductTaxonomy: string
 {
     case Category = 'product_cat';
@@ -33,7 +35,7 @@ enum ProductTaxonomy: string
     public function description(string $name): string
     {
         return match ($this) {
-            self::Category => sprintf(__('Bekijk ons assortiment %s. Bestel online en haal je bestelling op bij Mino Markt in Alkmaar.', 'minomarkt'), mb_strtolower($name)),
+            self::Category => sprintf(__('Bekijk ons assortiment %1$s. Bestel online en haal je bestelling op bij %2$s in Alkmaar.', 'minomarkt'), mb_strtolower($name), ShopFacts::name()),
             self::Ingredient => sprintf(__('Bekijk gerechten waarbij %s als ingrediënt is vermeld. Controleer per product de ingrediënten en beschikbare opties.', 'minomarkt'), mb_strtolower($name)),
             self::Allergen => sprintf(__('Bij deze gerechten is %s als allergeen geregistreerd. Neem bij een allergie vóór het bestellen contact met ons op.', 'minomarkt'), mb_strtolower($name)),
             self::Diet => sprintf(__('Bekijk gerechten die zijn ingedeeld bij %s. Bespreek specifieke dieetwensen vóór het bestellen met ons.', 'minomarkt'), mb_strtolower($name)),

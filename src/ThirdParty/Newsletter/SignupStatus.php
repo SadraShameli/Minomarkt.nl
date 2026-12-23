@@ -21,7 +21,7 @@ enum SignupStatus: string
     {
         return match ($this) {
             self::Accepted => __('Aangemeld', 'minomarkt'),
-            self::Confirming => __('Wacht op klik in de mail', 'minomarkt'),
+            self::Confirming => __('Wacht op klik in de e-mail', 'minomarkt'),
             self::Pending, self::Processing => __('Wordt verwerkt', 'minomarkt'),
             self::Failed => __('Aanmelden mislukt', 'minomarkt'),
             self::Cancelled => __('Geannuleerd', 'minomarkt'),
@@ -33,7 +33,7 @@ enum SignupStatus: string
         return match ($this) {
             self::Accepted, self::Confirming => FormOutcome::sent(FormKind::Newsletter->definition()->confirmation()),
             self::Pending, self::Processing => FormOutcome::sent(new FormConfirmation(
-                __('Je aanmelding is ontvangen. De mail met de link om hem te bevestigen komt later. Op een drukke dag is dat morgen.', 'minomarkt'),
+                __('Je aanmelding is ontvangen. De e-mail met de link om hem te bevestigen komt later. Op een drukke dag is dat morgen.', 'minomarkt'),
                 isPending: true,
             )),
             self::Failed => FormOutcome::rejected(__('Aanmelden is niet gelukt. Probeer het later opnieuw.', 'minomarkt')),

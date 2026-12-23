@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuFragment;
 use App\Core\Config\OptionsRepository;
 use App\Product\ProductLabel;
@@ -127,7 +128,7 @@ final class BlockMenuBook extends BaseBlock
             ])
             ->addRelationship('products', [
                 'label' => 'Products',
-                'post_type' => ['product'],
+                'post_type' => [PostType::Product->value],
                 'filters' => ['search', 'taxonomy'],
                 'return_format' => 'id',
                 'min' => 0,

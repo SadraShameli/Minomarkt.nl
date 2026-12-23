@@ -102,11 +102,11 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
             $googleReviewUrl = OptionsRepository::instance()->reviews()->googleReviewUrl();
             if ($googleReviewUrl !== '') {
                 echo esc_html__('Wil je je ervaring ook op Google delen? Dat helpt anderen ons te vinden.', 'minomarkt') . "\n";
-                echo esc_html__('Schrijf een Google-review:', 'minomarkt') . ' ' . esc_url($googleReviewUrl) . "\n\n";
+                echo esc_html__('Schrijf een beoordeling op Google:', 'minomarkt') . ' ' . esc_url($googleReviewUrl) . "\n\n";
             }
 
             echo esc_html__('Bestel dit opnieuw:', 'minomarkt') . ' ' . esc_url(ReorderLink::url($order)) . "\n\n";
-            echo esc_html__('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Geen beoordelingsverzoeken meer?', 'minomarkt') . "\n";
+            echo esc_html__('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Wil je geen beoordelingsverzoeken?', 'minomarkt') . "\n";
             echo esc_html__('Afmelden:', 'minomarkt') . ' ' . esc_url(ReviewRequestOptOut::urlFor($order)) . "\n";
         });
     }

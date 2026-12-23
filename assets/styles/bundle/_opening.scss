@@ -1,44 +1,7 @@
 .mino-package-opening {
-    &.mino-panel--tall {
-        @include screen-phone {
-            max-height: calc(var(--screen-height) - var(--panel-peek));
-            padding-bottom: 94px;
-            padding-top: 90px;
-        }
+    @include photo-opening-frame;
 
-        @include screen-desktop {
-            align-items: center;
-            column-gap: clamp(28px, 4vw, 72px);
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            padding-bottom: 44px;
-            padding-top: 124px;
-        }
-
-        @include screen-low {
-            padding-bottom: 36px;
-            padding-top: 112px;
-        }
-
-        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            min-height: 0;
-            padding-top: 148px;
-        }
-    }
-
-    .mino-opening__content {
-        --title-inset: 0px;
-
-        container-type: inline-size;
-
-        @include screen-phone {
-            flex: none;
-        }
-    }
-
-    .mino-opening__introduction {
-        margin-top: 0;
-    }
+    @include photo-opening-words;
 
     .mino-drawing-labels {
         @include screen-short {

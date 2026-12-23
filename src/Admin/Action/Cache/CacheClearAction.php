@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Cache;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -21,7 +22,7 @@ use App\Cli\Cache\EdgeCacheFlusher;
 use App\Cli\Cache\OriginCacheFlusher;
 use App\Cli\Cache\PageCacheFlusher;
 
-final readonly class CacheClearAction implements AdminAction, LoggedToStaffChat
+final readonly class CacheClearAction extends AbstractAdminAction implements LoggedToStaffChat
 {
     /** @var list<CacheFlusher> */
     private array $flushers;
@@ -34,39 +35,16 @@ final readonly class CacheClearAction implements AdminAction, LoggedToStaffChat
         $this->flushers = $flushers ?? [new OriginCacheFlusher(), new PageCacheFlusher(), new EdgeCacheFlusher()];
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::CacheClear;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Medium;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::CacheClear,
+            risk: RiskLevel::Medium,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: true,
+            touchesPersonalData: false,
+        );
     }
 
     /**

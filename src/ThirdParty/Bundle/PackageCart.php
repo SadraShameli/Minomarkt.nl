@@ -80,7 +80,6 @@ final readonly class PackageCart
             $product = wc_get_product($item->productId);
 
             return sprintf(
-                /* translators: %s: product name */
                 __('"%s" is niet beschikbaar.', 'minomarkt'),
                 $product instanceof \WC_Product ? $product->get_name() : '#' . $item->productId,
             );
@@ -108,7 +107,7 @@ final readonly class PackageCart
      */
     private function addOne(Bundle $bundle, array $lines): bool
     {
-        $package = ['mino_bundle' => ['id' => $bundle->id, 'token' => wp_generate_uuid4(), 'title' => $bundle->title]];
+        $package = (new BundleReference($bundle->id, wp_generate_uuid4(), $bundle->title))->toCartData();
 
         return array_all($lines, function (PackageLine $line) use ($package): bool {
             $_POST[ProductOptionsPipeline::POST_KEY] = $line->selections;

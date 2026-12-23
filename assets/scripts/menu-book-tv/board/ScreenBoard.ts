@@ -3,7 +3,7 @@ import { ScreenPurpose } from '~/scripts/menu-book-tv/format';
 import type { BoardScreen } from './BoardScreen';
 import type { DesignScreens } from './DesignScreens';
 
-export interface DesignGroup {
+interface DesignGroup {
     readonly purpose: ScreenPurpose;
     readonly designs: readonly DesignScreens[];
 }

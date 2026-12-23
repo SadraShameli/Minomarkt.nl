@@ -214,22 +214,16 @@
     }
 
     &__marker {
-        background-color: var(--account-marker);
-        border-radius: var(--radius-pill);
-        left: 0;
-        pointer-events: none;
-        position: absolute;
-        top: 0;
-        z-index: -1;
+        @include sliding-marker(
+            var(--account-marker),
+            $transition: (
+                height 0.4s $storefront-ease,
+                translate 0.4s $storefront-ease,
+                width 0.4s $storefront-ease
+            )
+        );
 
-        &--moving {
-            @include motion {
-                transition:
-                    height 0.4s $storefront-ease,
-                    translate 0.4s $storefront-ease,
-                    width 0.4s $storefront-ease;
-            }
-        }
+        pointer-events: none;
     }
 
     &__marked {

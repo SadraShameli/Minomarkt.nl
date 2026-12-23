@@ -19,7 +19,7 @@ export interface DishElements {
     digits: readonly HTMLElement[];
 }
 
-export interface DishTexts {
+interface DishTexts {
     label: string;
     one: string;
     many: string;

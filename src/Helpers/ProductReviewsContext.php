@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Config\ShopSwitch;
 use App\Forms\FormConfirmation;
 use App\Pages\Drawing;
 use App\Product\ProductRating;
@@ -38,7 +39,7 @@ final class ProductReviewsContext
                 static fn (ProductReview $review): array => $review->toArray(),
                 ProductReviewQuery::latestApproved($productId, self::LIST_LIMIT),
             ),
-            'showVerifiedLabel' => get_option('woocommerce_review_rating_verification_label') === 'yes',
+            'showVerifiedLabel' => ShopSwitch::isOn('woocommerce_review_rating_verification_label'),
             'googleReviewUrl' => $reviewOptions->googleReviewUrl(),
             'form' => self::form($productId),
         ];

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails\Testing;
 
+use App\Core\Content\PostType;
+
 final readonly class TestCustomer
 {
     private const string FALLBACK_PHONE = '06 12345678';
@@ -25,7 +27,7 @@ final readonly class TestCustomer
             return null;
         }
 
-        $orders = wc_get_orders(['customer_id' => $user->ID, 'type' => 'shop_order', 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC']);
+        $orders = wc_get_orders(['customer_id' => $user->ID, 'type' => PostType::Order->value, 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC']);
         $order = is_array($orders) && ($orders[0] ?? null) instanceof \WC_Order ? $orders[0] : null;
 
         $billing = $order !== null ? array_map(strval(...), $order->get_address('billing')) : [];

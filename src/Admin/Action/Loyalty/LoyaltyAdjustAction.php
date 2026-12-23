@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Loyalty;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -29,7 +30,7 @@ use App\Customer\CustomerDirectory;
 use App\Customer\Points\PointsAdjuster;
 use App\Customer\Points\PointsAdjustmentStatus;
 
-final readonly class LoyaltyAdjustAction implements AdminAction, ProvidesInputForm, ConfirmationScreenProvider, LoggedToStaffChat
+final readonly class LoyaltyAdjustAction extends AbstractAdminAction implements ProvidesInputForm, ConfirmationScreenProvider, LoggedToStaffChat
 {
     public const CUSTOMER_PARAMETER = 'klant';
 
@@ -47,39 +48,16 @@ final readonly class LoyaltyAdjustAction implements AdminAction, ProvidesInputFo
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::LoyaltyAdjust;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::LoyaltyAdjust,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: true,
+            touchesPersonalData: true,
+        );
     }
 
     /**
@@ -208,8 +186,6 @@ final readonly class LoyaltyAdjustAction implements AdminAction, ProvidesInputFo
 
     private function expect(AdminActionInput $input): LoyaltyAdjustInput
     {
-        return $input instanceof LoyaltyAdjustInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(LoyaltyAdjustInput::class, $input);
     }
 }

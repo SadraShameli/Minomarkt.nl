@@ -95,6 +95,7 @@ use App\ThirdParty\Sentry\SentryService;
 use App\ThirdParty\Search\RelevanssiSearch;
 use App\ThirdParty\Search\RelevanssiSettings;
 use App\ThirdParty\Seo\CataloguePagination;
+use App\ThirdParty\Seo\EmptyBlogArchiveRedirect;
 use App\ThirdParty\Seo\KnowledgeBaseTopicArchiveRedirect;
 use App\ThirdParty\Seo\LlmsText;
 use App\ThirdParty\Seo\Metadata;
@@ -155,6 +156,7 @@ final class ServiceList
             CataloguePagination::class,
             LlmsText::class,
             KnowledgeBaseTopicArchiveRedirect::class,
+            EmptyBlogArchiveRedirect::class,
             RelevanssiSearch::class,
             RelevanssiSettings::class,
             AlgoliaSync::class,

@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo\Reviews;
 
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\Section\ReviewOptions;
+use App\Core\Content\PostType;
 use App\Order\OrderQuery;
 use App\ThirdParty\Notifications\Emails\ReviewRequestEmail;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestEligibility;
@@ -19,8 +20,6 @@ final readonly class ReviewStatusQuery
     private const array REVIEW_COMMENT_TYPES = ['review', 'comment'];
 
     private const HOLD_STATUS = 'hold';
-
-    private const PRODUCT_POST_TYPE = 'product';
 
     /**
      * @return array<int, \WC_Order>
@@ -75,7 +74,7 @@ final readonly class ReviewStatusQuery
         $count = get_comments([
             'type__in' => self::REVIEW_COMMENT_TYPES,
             'status' => self::HOLD_STATUS,
-            'post_type' => self::PRODUCT_POST_TYPE,
+            'post_type' => PostType::Product->value,
             'count' => true,
         ]);
 

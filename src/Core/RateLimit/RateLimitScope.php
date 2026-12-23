@@ -153,7 +153,7 @@ enum RateLimitScope: string
                 __('Je hebt dit formulier net al een paar keer verstuurd. Probeer het over %d minuten opnieuw.', 'minomarkt'),
                 intdiv($this->windowSeconds(), MINUTE_IN_SECONDS),
             ),
-            self::AccountMailTotal => __('We kunnen vandaag geen mails voor accounts versturen. Probeer het morgen opnieuw.', 'minomarkt'),
+            self::AccountMailTotal => __('We kunnen vandaag geen e-mails voor accounts versturen. Probeer het morgen opnieuw.', 'minomarkt'),
             self::LoginIp, self::LoginUser => __('Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.', 'minomarkt'),
             default => __('Te veel aanvragen. Probeer het later opnieuw.', 'minomarkt'),
         };

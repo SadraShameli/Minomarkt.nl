@@ -8,6 +8,7 @@ use App\Consent\ConsentChoice;
 use App\Customer\Customer;
 use App\Helpers\AllergenConflict;
 use App\ThirdParty\Analytics\PageAnalytics;
+use App\ThirdParty\Woo\ProductOptions\OptionTexts;
 
 final class Localize implements Bootable
 {
@@ -81,9 +82,18 @@ final class Localize implements Bootable
     private function i18n(): array
     {
         return [
+            'cartAdded' => __('Toegevoegd aan winkelmandje', 'minomarkt'),
             'cartUpdated' => __('Winkelmandje bijgewerkt', 'minomarkt'),
+            'couponMissing' => __('Voer een kortingscode in.', 'minomarkt'),
             'error' => __('Er ging iets mis. Probeer het opnieuw.', 'minomarkt'),
+            'optionAllergens' => __('Bevat %s', 'minomarkt'),
+            'optionMissing' => OptionTexts::choose(),
+            'optionTooFewMany' => OptionTexts::tooFew(2),
+            'optionTooFewOne' => OptionTexts::tooFew(1),
+            'optionTooManyMany' => OptionTexts::tooMany(2),
+            'optionTooManyOne' => OptionTexts::tooMany(1),
             'wishlistAdded' => __('Toegevoegd aan verlanglijst', 'minomarkt'),
+            'wishlistLogin' => __('Log in om je verlanglijst te gebruiken.', 'minomarkt'),
             'wishlistRemoved' => __('Verwijderd uit verlanglijst', 'minomarkt'),
         ];
     }

@@ -18,22 +18,6 @@ final readonly class SentryOptions
         return !empty($this->data[SentryField::Enabled->value]);
     }
 
-    public function phpDsn(): string
-    {
-        return (string) ($this->data[SentryField::PhpDsn->value] ?? '');
-    }
-
-    public function browserDsn(): string
-    {
-        $browserDsn = (string) ($this->data[SentryField::BrowserDsn->value] ?? '');
-
-        if ($browserDsn === '') {
-            return $this->phpDsn();
-        }
-
-        return $browserDsn;
-    }
-
     public function environment(): string
     {
         return (string) ($this->data[SentryField::Environment->value] ?? '');

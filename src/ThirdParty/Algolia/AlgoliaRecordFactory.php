@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Algolia;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\HtmlText;
 use App\Helpers\PostImage;
-use App\Product\ProductOrder;
 use App\Search\DishWords;
 use App\Search\SearchablePostTypes;
 use App\Search\SearchableTaxonomies;
@@ -18,8 +19,6 @@ use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 
 final class AlgoliaRecordFactory
 {
-    private const string PUBLISHED = 'publish';
-
     private const string BLOCK_NAME_KEY = 'blockName';
 
     private const string IMAGE_SIZE = 'thumbnail';
@@ -65,11 +64,11 @@ final class AlgoliaRecordFactory
 
     private function isIndexable(\WP_Post $post): bool
     {
-        if ($post->post_status !== self::PUBLISHED || $post->post_password !== '' || !in_array($post->post_type, SearchablePostTypes::all(), true)) {
+        if ($post->post_status !== PostStatus::Publish->value || $post->post_password !== '' || !in_array($post->post_type, SearchablePostTypes::all(), true)) {
             return false;
         }
 
-        if ($post->post_type !== ProductOrder::POST_TYPE) {
+        if ($post->post_type !== PostType::Product->value) {
             return true;
         }
 

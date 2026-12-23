@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\ThirdParty\Analytics\Ga4Item;
+use App\ThirdParty\Bundle\BundleReference;
 
 final readonly class CartItemView
 {
     /**
      * @param array<int, array{label: string, value: string, deltaHtml: string}> $attributes
-     * @param array{id: int, token: string, title: string}|null $bundle
      */
     public function __construct(
         public string $key,
@@ -18,7 +18,7 @@ final readonly class CartItemView
         public int $variationId,
         public string $name,
         public float $qty,
-        public string $priceHtml,
+        public string $unitPriceHtml,
         public float $unitPrice,
         public float $lineSubtotal,
         public string $lineSubtotalHtml,
@@ -27,8 +27,9 @@ final readonly class CartItemView
         public array $attributes,
         public bool $inStock,
         public bool $hasAllergenConflict,
-        public ?array $bundle,
+        public ?BundleReference $bundle,
         public Ga4Item $analytics,
+        public string $savingsHtml = '',
     ) {
     }
 
@@ -62,7 +63,7 @@ final readonly class CartItemView
             variationId: (int) ($item['variation_id'] ?? 0),
             name: (string) $product->get_name(),
             qty: (float) $item['quantity'],
-            priceHtml: (string) wc_price($unitPrice),
+            unitPriceHtml: (string) wc_price($unitPrice),
             unitPrice: $unitPrice,
             lineSubtotal: $lineSubtotal,
             lineSubtotalHtml: (string) wc_price($lineSubtotal),
@@ -71,7 +72,7 @@ final readonly class CartItemView
             attributes: CartContext::buildItemAttributes($item, $product),
             inStock: $product->is_in_stock(),
             hasAllergenConflict: $hasAllergenConflict,
-            bundle: CartResponse::bundleData($item),
+            bundle: BundleReference::inItem($item),
             analytics: Ga4Item::fromProduct($product, (int) $item['quantity']),
         );
     }
@@ -87,49 +88,8 @@ final readonly class CartItemView
         ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function toContextArray(): array
+    public function withSavings(float $savings): self
     {
-        return [
-            'key' => $this->key,
-            'productId' => $this->productId,
-            'variationId' => $this->variationId,
-            'name' => $this->name,
-            'qty' => $this->qty,
-            'unitPriceHtml' => $this->priceHtml,
-            'lineSubtotalHtml' => $this->lineSubtotalHtml,
-            'image' => $this->image,
-            'permalink' => $this->permalink,
-            'attributes' => $this->attributes,
-            'inStock' => $this->inStock,
-            'hasAllergenConflict' => $this->hasAllergenConflict,
-            'bundle' => $this->bundle,
-            'analytics' => $this->analytics->toArray(),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function toResponseArray(): array
-    {
-        return [
-            'key' => $this->key,
-            'productId' => $this->productId,
-            'variationId' => $this->variationId,
-            'name' => $this->name,
-            'qty' => $this->qty,
-            'priceHtml' => $this->priceHtml,
-            'unitPrice' => $this->unitPrice,
-            'lineSubtotal' => $this->lineSubtotalHtml,
-            'image' => $this->image,
-            'permalink' => $this->permalink,
-            'attributes' => $this->attributes,
-            'hasAllergenConflict' => $this->hasAllergenConflict,
-            'inStock' => $this->inStock,
-            'bundle' => $this->bundle,
-        ];
+        return clone($this, ['savingsHtml' => $savings > 0 ? (string) wc_price($savings) : '']);
     }
 }

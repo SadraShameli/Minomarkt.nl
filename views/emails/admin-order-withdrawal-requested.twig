@@ -1,13 +1,13 @@
 {% extends 'emails/layout.twig' %}
-{% set preheader = __('A customer submitted an order withdrawal request.', 'woocommerce') %}
+{% set preheader = __('Een klant wil een bestelling herroepen.', 'minomarkt') %}
 {% block content %}
     {{ include('emails/parts/text.twig', {text: preheader}) }}
-    {{ include('emails/parts/text.twig', {text: matched_order ? __('WooCommerce matched this request to an order and added an order note.', 'woocommerce') : __('WooCommerce could not match this request to an order automatically, so no order note was added.', 'woocommerce')}) }}
+    {{ include('emails/parts/text.twig', {text: matched_order ? __('Het verzoek is aan een bestelling gekoppeld. Er staat een notitie bij die bestelling.', 'minomarkt') : __('Het verzoek kon niet aan een bestelling worden gekoppeld. Zoek de bestelling zelf op.', 'minomarkt')}) }}
     {{ include('emails/parts/rows.twig', {rows: withdrawal_rows}) }}
     {% if matched_order %}
         {% if outside_withdrawal_window %}{{ include('emails/parts/text.twig', {html: '<strong>' ~ withdrawal_window_warning|e ~ '</strong>'}) }}{% endif %}
-        {{ include('emails/parts/text.twig', {text: __('Matched order ID: %d', 'woocommerce')|format(matched_order_id)}) }}
-        {% if matched_order_url %}{{ include('emails/parts/button.twig', {url: matched_order_url, label: __('View matched order', 'woocommerce')}) }}{% endif %}
+        {{ include('emails/parts/text.twig', {text: __('Bestelling: #%d', 'minomarkt')|format(matched_order_id)}) }}
+        {% if matched_order_url %}{{ include('emails/parts/button.twig', {url: matched_order_url, label: __('Bestelling bekijken', 'minomarkt')}) }}{% endif %}
     {% endif %}
     {{ include('emails/parts/additional.twig') }}
 {% endblock %}

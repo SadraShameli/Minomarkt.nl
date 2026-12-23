@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Product;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Order\Order;
 use App\Order\OrderQuery;
 use App\Order\OrderStatus;
 
 final readonly class PreorderCatalog
 {
-    private const PRODUCT_POST_TYPE = 'product';
-
-    private const PUBLISHED = 'publish';
-
     /**
      * @return list<PreorderWindow>
      */
@@ -23,8 +21,8 @@ final readonly class PreorderCatalog
         $today = $now->setTime(0, 0);
 
         $productIds = get_posts([
-            'post_type' => self::PRODUCT_POST_TYPE,
-            'post_status' => self::PUBLISHED,
+            'post_type' => PostType::Product->value,
+            'post_status' => PostStatus::Publish->value,
             'posts_per_page' => -1,
             'fields' => 'ids',
             'no_found_rows' => true,

@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 import { JobState, PaperLayout } from '~/printing/protocol';
 
-export const eventSchema = z.object({
+const eventSchema = z.object({
     at: z.number().int(),
     state: z.enum(JobState),
     attempt: z.number().int(),
     message: z.string(),
 });
-export const stationSchema = z.object({
+const stationSchema = z.object({
     id: z.uuid(),
     name: z.string(),
     layout: z.enum(PaperLayout),
@@ -16,7 +16,7 @@ export const stationSchema = z.object({
     enabled: z.boolean(),
     message: z.string(),
 });
-export const jobSchema = z.object({
+const jobSchema = z.object({
     id: z.uuid(),
     requestId: z.string(),
     orderId: z.number().int().positive(),
@@ -44,7 +44,7 @@ export const jobSchema = z.object({
     printerJobId: z.string(),
     history: z.array(eventSchema),
 });
-export const settingsSchema = z.object({
+const settingsSchema = z.object({
     layout: z.enum(PaperLayout),
     stationId: z.string(),
     automatic: z.boolean(),
@@ -55,7 +55,7 @@ export const boardSchema = z.object({
     stations: z.array(stationSchema),
     settings: settingsSchema,
 });
-export const labelsSchema = z.object({
+const labelsSchema = z.object({
     queue: z.string(),
     sound: z.string(),
     soundUnavailable: z.string(),
@@ -121,7 +121,7 @@ export const configSchema = z.object({
     timeZone: z.string().min(1),
     labels: labelsSchema,
 });
-export const receiptDataSchema = z.object({
+const receiptDataSchema = z.object({
     brand: z.string(),
     number: z.string(),
     createdLabel: z.string(),
@@ -172,4 +172,3 @@ export type PrintSettings = z.infer<typeof settingsSchema>;
 export type PrintConfig = z.infer<typeof configSchema>;
 export type PrintLabels = z.infer<typeof labelsSchema>;
 export type ClaimedJob = NonNullable<z.infer<typeof claimSchema>['job']>;
-export type ReceiptData = z.infer<typeof receiptDataSchema>;

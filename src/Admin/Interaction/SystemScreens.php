@@ -152,15 +152,15 @@ final class SystemScreens
 
         $text = match ($notice->kind) {
             ChatSystemNoticeKind::ConversationMigrated => sprintf(
-                __('De %1$s-groep %2$s heeft na omzetting naar een supergroep het nieuwe chat-ID %3$s. Pas de ontvangers aan in wp-admin onder Notificaties. Bestelkaarten die al in de groep staan, worden niet meer bijgewerkt.', 'minomarkt'),
+                __('De %1$s-groep %2$s heeft na omzetting naar een supergroep het nieuwe chat-ID %3$s. Pas de ontvangers aan in wp-admin onder Notificaties. Bestelkaarten die al in de groep staan, worden niet bijgewerkt.', 'minomarkt'),
                 $conversation->platform->label(),
                 $conversation->conversationId,
                 $notice->replacementConversationId ?? '?',
             ),
             ChatSystemNoticeKind::BotRemoved => sprintf(
                 $conversation->isGroup
-                    ? __('De bot is uit de %1$s-groep %2$s verwijderd. Bestellingen komen daar niet meer binnen.', 'minomarkt')
-                    : __('Ontvanger %2$s heeft de %1$s-bot geblokkeerd en krijgt geen meldingen meer.', 'minomarkt'),
+                    ? __('De bot is uit de %1$s-groep %2$s verwijderd. Bestellingen komen daar niet binnen.', 'minomarkt')
+                    : __('Ontvanger %2$s heeft de %1$s-bot geblokkeerd en krijgt geen meldingen.', 'minomarkt'),
                 $conversation->platform->label(),
                 $conversation->conversationId,
             ),

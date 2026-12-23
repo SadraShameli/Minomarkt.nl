@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-final readonly class Toast
+final readonly class Toast implements \JsonSerializable
 {
     /**
      * @param list<string> $lines
@@ -53,6 +53,14 @@ final readonly class Toast
     public static function removed(string $message, array $undoKeys): self
     {
         return new self(ToastType::Success, $message, undoKeys: $undoKeys);
+    }
+
+    /**
+     * @return array<string, bool|string|list<string>>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 
     /**

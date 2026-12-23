@@ -12,7 +12,7 @@ final readonly class PickupReopenConfirmScreen
     public function build(PickupReopenInput $input, bool $available, ConfirmationClaim $claim, string $token): Screen
     {
         $buttons = [Button::cancel(__('Annuleren', 'minomarkt'), $token)];
-        $lines = [ScreenLine::text(__('Deze sluiting kan niet meer worden opgeheven.', 'minomarkt'), Icon::Warning)];
+        $lines = [ScreenLine::text(__('Deze sluiting kan niet worden opgeheven.', 'minomarkt'), Icon::Warning)];
         if ($available) {
             $buttons[] = Button::confirm(__('Ja, hef de sluiting op', 'minomarkt'), $token);
             $lines = [

@@ -13,7 +13,7 @@ import {
 const source = path.resolve('assets/styles/abstracts/_colors.scss');
 const filename = 'document-colors.json';
 
-export async function documentColors(): Promise<string> {
+async function documentColors(): Promise<string> {
     const colors: Record<string, readonly [number, number, number]> = {};
     await compileStringAsync(
         "@use 'colors'; $exported: collect-colors(colors.$mino-colors);",

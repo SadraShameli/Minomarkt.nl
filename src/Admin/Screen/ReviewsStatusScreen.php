@@ -33,7 +33,7 @@ final class ReviewsStatusScreen extends AbstractMenuScreen
             ScreenLine::text(sprintf(__('Laatste %1$d dagen: %2$d', 'minomarkt'), ReviewStatusQuery::MAX_AGE_DAYS, $status->sentThisWeek)),
         ];
 
-        $requests[] = new ScreenLine([new TextSpan(__('Geschikt voor een reviewverzoek: ', 'minomarkt')), TextSpan::bold((string) $status->eligible)], Icon::Time);
+        $requests[] = new ScreenLine([new TextSpan(__('Geschikt voor een beoordelingsverzoek: ', 'minomarkt')), TextSpan::bold((string) $status->eligible)], Icon::Time);
         if ($status->skipped !== []) {
             $requests[] = ScreenLine::text(sprintf(__('Overgeslagen: %s', 'minomarkt'), implode(self::SEPARATOR, array_map(
                 static fn (ReviewOutcomeTally $tally): string => sprintf('%d %s', $tally->count, $tally->outcome->staffLabel()),
@@ -51,11 +51,11 @@ final class ReviewsStatusScreen extends AbstractMenuScreen
 
         return $this->menu(
             Icon::Review,
-            sprintf('%s · %s', __('Beoordelingen en reviewverzoeken', 'minomarkt'), PlainText::date($now)),
+            sprintf('%s · %s', __('Beoordelingen en beoordelingsverzoeken', 'minomarkt'), PlainText::date($now)),
             [
-                new ScreenSection(__('Automatische reviewverzoeken', 'minomarkt'), $requests),
+                new ScreenSection(__('Automatische beoordelingsverzoeken', 'minomarkt'), $requests),
                 new ScreenSection(__('Beoordelingen', 'minomarkt'), [$moderation]),
-                new ScreenSection(null, [new ScreenLine([TextSpan::italic(__('Reviewverzoeken worden automatisch verstuurd. Open wp-admin om beoordelingen te bekijken of te controleren.', 'minomarkt'))])]),
+                new ScreenSection(null, [new ScreenLine([TextSpan::italic(__('Beoordelingsverzoeken worden automatisch verstuurd. Open wp-admin om beoordelingen te bekijken of te controleren.', 'minomarkt'))])]),
             ],
             [new ButtonRow([Button::url(Icon::Link->label(__('Te controleren in wp-admin', 'minomarkt')), add_query_arg('comment_status', self::MODERATION_FILTER, Reviews::get_reviews_page_url()))])],
             $this->refreshRow($request, ScreenRoute::Stats),

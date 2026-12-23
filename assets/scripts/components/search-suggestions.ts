@@ -148,7 +148,7 @@ function appendHighlighted(container: HTMLElement, highlighted: string): void {
     }
 }
 
-export class SearchSuggestions {
+class SearchSuggestions {
     private debounceTimer: number | undefined;
 
     private loadingTimer: number | undefined;

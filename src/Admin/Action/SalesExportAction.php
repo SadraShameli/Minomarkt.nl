@@ -10,45 +10,22 @@ use App\Admin\Report\DocumentRenderer;
 use App\Admin\Report\SalesReportSnapshot;
 use App\Admin\Screen\ChatSummary;
 
-final readonly class SalesExportAction implements AdminAction
+final readonly class SalesExportAction extends AbstractAdminAction
 {
     public function __construct(private DocumentRenderer $renderer)
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::SalesExport;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::ReadOnly;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Staff;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return false;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::SalesExport,
+            risk: RiskLevel::ReadOnly,
+            role: AdminRole::Staff,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: false,
+            touchesPersonalData: false,
+        );
     }
 
     /** @param array<string, mixed> $data */
@@ -81,7 +58,7 @@ final readonly class SalesExportAction implements AdminAction
 
         $snapshot = SalesReportSnapshot::load($input->token, $context->actor);
         if ($snapshot === null) {
-            return AdminActionResult::failed(ChatSummary::of(__('Deze download is niet meer beschikbaar. Vernieuw de verkoopcijfers en probeer het opnieuw.', 'minomarkt')), $input);
+            return AdminActionResult::failed(ChatSummary::of(__('Deze download is niet beschikbaar. Vernieuw de verkoopcijfers en probeer het opnieuw.', 'minomarkt')), $input);
         }
 
         try {

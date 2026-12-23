@@ -6,6 +6,7 @@ namespace App\ThirdParty\ACF\PostTypes;
 
 use App\Admin\Action\RiskLevel;
 use App\Admin\Audit\AuditOutcome;
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\Base\BasePostType;
 
 final class PostTypeAdminAction extends BasePostType
@@ -32,7 +33,7 @@ final class PostTypeAdminAction extends BasePostType
 
     public const OUTCOME_META = 'outcome';
 
-    public const POST_STATUS = 'private';
+    public const POST_STATUS = PostStatus::Private->value;
 
     private const MANAGE_CAPABILITY = 'manage_options';
 

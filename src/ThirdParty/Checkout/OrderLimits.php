@@ -101,18 +101,18 @@ final class OrderLimits implements Bootable
         $messages = [];
 
         if ($totalItems > $maxItems) {
-            $messages[] = sprintf(__('Maximum %d artikelen per bestelling.', 'minomarkt'), $maxItems);
+            $messages[] = sprintf(__('Maximaal %d producten per bestelling.', 'minomarkt'), $maxItems);
         }
 
         if ($totalWeight > $maxWeight) {
-            $messages[] = sprintf(__('Maximum %d kg per bestelling.', 'minomarkt'), $maxWeight);
+            $messages[] = sprintf(__('Maximaal %d kg per bestelling.', 'minomarkt'), $maxWeight);
         }
 
         foreach ($perProduct as $productId => $qty) {
             if ($qty > $maxPerProduct) {
                 $product = wc_get_product($productId);
                 $name = $product ? $product->get_name() : __('Product', 'minomarkt');
-                $messages[] = sprintf(__('Maximum %1$d× %2$s per bestelling.', 'minomarkt'), $maxPerProduct, $name);
+                $messages[] = sprintf(__('Maximaal %1$d× %2$s per bestelling.', 'minomarkt'), $maxPerProduct, $name);
             }
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Deployment;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostStatus;
 use App\Helpers\AddToCartEligibility;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
@@ -68,7 +69,7 @@ final class StorefrontCheck
 
     private function plainDish(): \WC_Product
     {
-        $products = wc_get_products(['status' => 'publish', 'type' => 'simple', 'stock_status' => 'instock', 'limit' => -1]);
+        $products = wc_get_products(['status' => PostStatus::Publish->value, 'type' => 'simple', 'stock_status' => 'instock', 'limit' => -1]);
         $dish = array_find(
             is_array($products) ? $products : [],
             static fn (mixed $product): bool => $product instanceof \WC_Product

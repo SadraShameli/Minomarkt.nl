@@ -195,25 +195,8 @@ body:has(.mino-catalogue-bar) {
     }
 
     &__close {
-        border-radius: 50%;
-        display: grid;
+        @include round-button(44px, var(--color-primary-200));
+
         flex: none;
-        height: 44px;
-        place-items: center;
-        transition: background-color 0.2s;
-        width: 44px;
-
-        &:hover {
-            background-color: var(--color-primary-200);
-        }
-
-        &:focus-visible {
-            border-radius: 50%;
-        }
-
-        svg {
-            height: 22px;
-            width: 22px;
-        }
     }
 }

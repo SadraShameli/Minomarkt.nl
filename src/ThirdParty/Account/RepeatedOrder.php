@@ -31,7 +31,6 @@ final class RepeatedOrder
             : esc_html($item->get_name());
 
         $this->remarks[] = sprintf(
-            /* translators: 1: dish, 2: reason */
             __('%1$s is niet toegevoegd. %2$s', 'minomarkt'),
             $name,
             esc_html($reason),
@@ -41,7 +40,6 @@ final class RepeatedOrder
     public function packageRefused(string $title, int $missing, int $ordered, string $reason): void
     {
         $this->remarks[] = sprintf(
-            /* translators: 1: package, 2: reason */
             __('%1$s is niet toegevoegd. %2$s', 'minomarkt'),
             esc_html($ordered > 1 ? $missing . '× ' . $title : $title),
             esc_html($reason),
@@ -52,14 +50,12 @@ final class RepeatedOrder
     {
         $this->remarks[] = implode(' ', array_filter([
             $reason === null ? '' : sprintf(
-                /* translators: 1: package, 2: reason */
                 __('%1$s kan niet als pakket worden toegevoegd. %2$s', 'minomarkt'),
                 esc_html($title),
                 esc_html($reason),
             ),
             sprintf(
-                /* translators: %s: package */
-                __('De gerechten uit %s staan los in je winkelmandje, zonder pakketkorting.', 'minomarkt'),
+                __('De producten uit %s staan los in je winkelmandje, zonder pakketkorting.', 'minomarkt'),
                 esc_html($title),
             ),
             $bundle !== null
@@ -81,7 +77,6 @@ final class RepeatedOrder
         if ($this->unavailable !== []) {
             wc_add_notice(
                 sprintf(
-                    /* translators: %s: comma-separated product names */
                     __('Sommige producten zijn niet beschikbaar en zijn overgeslagen: %s', 'minomarkt'),
                     implode(', ', $this->unavailable),
                 ),
@@ -92,7 +87,6 @@ final class RepeatedOrder
 
         wc_add_notice(
             sprintf(
-                /* translators: %d: count */
                 _n('%d product opnieuw toegevoegd.', '%d producten opnieuw toegevoegd.', $this->added, 'minomarkt'),
                 $this->added,
             ),

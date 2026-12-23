@@ -14,7 +14,7 @@
 </table>
 {% if order_note_html %}
     <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
-    {{ include('emails/parts/quote.twig', {title: __('Customer note', 'woocommerce'), html: order_note_html}) }}
+    {{ include('emails/parts/quote.twig', {title: __('Opmerking van de klant', 'minomarkt'), html: order_note_html}) }}
 {% endif %}
 {{ after_table }}
 </div>

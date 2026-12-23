@@ -23,7 +23,7 @@ export class MinoApiError extends Error {
     }
 }
 
-export interface ApiOptions {
+interface ApiOptions {
     dedupe?: boolean;
 }
 
@@ -95,7 +95,7 @@ async function requestNonce(): Promise<string> {
     return payload.nonce;
 }
 
-export function refreshNonce(): Promise<string> {
+function refreshNonce(): Promise<string> {
     return nonceRefreshCache.dedupe(NONCE_ACTION, requestNonce);
 }
 

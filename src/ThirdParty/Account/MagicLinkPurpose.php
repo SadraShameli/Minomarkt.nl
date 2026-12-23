@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
+use App\Shop\ShopFacts;
+
 enum MagicLinkPurpose: string
 {
     case Login = 'login_request';
@@ -21,7 +23,7 @@ enum MagicLinkPurpose: string
     public function introduction(): string
     {
         return match ($this) {
-            self::Login => __('Klik op de knop hieronder om in te loggen op je Mino Markt account.', 'minomarkt'),
+            self::Login => sprintf(__('Klik op de knop hieronder om in te loggen op je account bij %s.', 'minomarkt'), ShopFacts::name()),
             self::CheckoutAccount => __('Welkom! We hebben een account voor je aangemaakt. Klik op de knop hieronder om in te loggen.', 'minomarkt'),
             self::NewAccount => __('Welkom! Klik op de knop hieronder om je account aan te maken. Je bent dan meteen ingelogd.', 'minomarkt'),
         };

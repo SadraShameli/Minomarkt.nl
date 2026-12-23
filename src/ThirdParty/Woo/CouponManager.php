@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\ThirdParty\Loyalty\LoyaltyCouponCode;
@@ -15,11 +17,7 @@ final readonly class CouponManager
 
     private const MIN_USAGE_LIMIT = 1;
 
-    private const POST_TYPE = 'shop_coupon';
-
-    public const PUBLISHED = 'publish';
-
-    private const INACTIVE = 'draft';
+    private const POST_TYPE = PostType::Coupon->value;
 
     private const LOG_FORMAT = '[Mino coupon] %s: %s';
 
@@ -89,7 +87,7 @@ final readonly class CouponManager
     public function findById(int $id): ?CouponSummary
     {
         $post = $id > 0 ? get_post($id) : null;
-        if (!$post instanceof \WP_Post || $post->post_type !== self::POST_TYPE || !in_array($post->post_status, [self::PUBLISHED, self::INACTIVE], true)) {
+        if (!$post instanceof \WP_Post || $post->post_type !== self::POST_TYPE || !in_array($post->post_status, [PostStatus::Publish->value, PostStatus::Draft->value], true)) {
             return null;
         }
 
@@ -119,10 +117,10 @@ final readonly class CouponManager
                 }
 
                 $coupon = new \WC_Coupon($id);
-                $coupon->set_status(self::INACTIVE);
+                $coupon->set_status(PostStatus::Draft->value);
                 $coupon->save();
 
-                return get_post_status($id) === self::INACTIVE ? CouponDeactivateStatus::Deactivated : CouponDeactivateStatus::Failed;
+                return get_post_status($id) === PostStatus::Draft->value ? CouponDeactivateStatus::Deactivated : CouponDeactivateStatus::Failed;
             },
             static fn (): CouponDeactivateStatus => CouponDeactivateStatus::Failed,
         );
@@ -131,7 +129,7 @@ final readonly class CouponManager
     /** @return list<CouponSummary> */
     public function browse(?\DateTimeImmutable $activeAt = null): array
     {
-        $statuses = $activeAt === null ? [self::PUBLISHED, self::INACTIVE] : [self::PUBLISHED];
+        $statuses = $activeAt === null ? [PostStatus::Publish->value, PostStatus::Draft->value] : [PostStatus::Publish->value];
         $coupons = $this->listed($statuses, -1);
 
         return $activeAt === null
@@ -144,7 +142,7 @@ final readonly class CouponManager
      */
     public function list(int $limit = 20): array
     {
-        return $this->listed([self::PUBLISHED], max(1, $limit));
+        return $this->listed([PostStatus::Publish->value], max(1, $limit));
     }
 
     /**

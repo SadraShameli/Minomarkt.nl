@@ -3,7 +3,7 @@
         <section class="mino-panel mino-panel--sand mino-thanks__opening">
             <div class="mino-thanks__introduction">
                 {{ include('components/page-title.twig', {title: __('Bestelling niet te zien', 'minomarkt'), class: 'mino-thanks__title'}, with_context: false) }}
-                <p class="mino-thanks__message" data-mino-enter="rise">{{ __('Gebruik de originele bevestigingslink van je bestelling. Heb je die niet meer? Neem contact met ons op en houd je bestelnummer bij de hand.', 'minomarkt') }}</p>
+                <p class="mino-thanks__message" data-mino-enter="rise">{{ __('Gebruik de originele bevestigingslink van je bestelling. Heb je die niet? Neem contact met ons op en houd je bestelnummer bij de hand.', 'minomarkt') }}</p>
                 <div class="mino-thanks__actions" data-mino-enter="rise">
                     <a class="mino-action" href="{{ fn('home_url', '/contact/')|esc_url }}">{{ __('Contact', 'minomarkt') }}</a>
                     {{ include('components/arrow-link.twig', {url: fn('wc_get_page_permalink', 'shop'), label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}

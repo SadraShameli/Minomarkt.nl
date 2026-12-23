@@ -51,7 +51,6 @@ final class CancellationRefund implements Bootable
             $order->delete_meta_data(self::REFUNDED_META);
             $order->add_order_note(
                 sprintf(
-                    /* translators: %s: error message */
                     __('Automatische terugbetaling mislukt: %s. Controleer handmatig.', 'minomarkt'),
                     $refund->get_error_message(),
                 ),
@@ -65,7 +64,6 @@ final class CancellationRefund implements Bootable
 
         $order->add_order_note(
             sprintf(
-                /* translators: %s: refunded amount */
                 __('Automatisch terugbetaald: %s.', 'minomarkt'),
                 wp_strip_all_tags((string) wc_price($remaining)),
             ),

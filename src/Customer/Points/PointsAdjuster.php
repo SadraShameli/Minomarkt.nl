@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Points;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypeLoyaltyEntry;
 use App\ThirdParty\Loyalty\LedgerEntryType;
 use App\ThirdParty\Loyalty\LoyaltyAccount;
@@ -40,7 +41,7 @@ final readonly class PointsAdjuster
 
         $ids = get_posts([
             'post_type' => PostTypeLoyaltyEntry::$postTypeName,
-            'post_status' => 'any',
+            'post_status' => PostStatus::Any->value,
             'meta_key' => PostTypeLoyaltyEntry::REFERENCE_META,
             'meta_value' => $reference,
             'posts_per_page' => 1,

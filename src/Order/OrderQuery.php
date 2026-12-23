@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Order;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\Notifications\Sms\PhoneNumber;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 use Automattic\WooCommerce\Utilities\OrderUtil;
@@ -38,7 +39,7 @@ final class OrderQuery
     public static function recent(int $limit = self::RECENT_LIMIT): array
     {
         $orders = wc_get_orders([
-            'type' => 'shop_order',
+            'type' => PostType::Order->value,
             'status' => OrderStatus::reportableValues(),
             'limit' => $limit,
             'orderby' => 'date',
@@ -56,7 +57,7 @@ final class OrderQuery
         $page = 1;
         do {
             $orders = wc_get_orders([
-                'type' => 'shop_order',
+                'type' => PostType::Order->value,
                 'status' => self::statisticsStatuses(),
                 'limit' => self::HISTORY_PAGE_SIZE,
                 'page' => $page,

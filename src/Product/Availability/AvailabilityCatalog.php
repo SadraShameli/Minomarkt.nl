@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Product\Availability;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 
 final readonly class AvailabilityCatalog
@@ -13,8 +15,6 @@ final readonly class AvailabilityCatalog
     public const OPTIONS_FIELD = 'options';
 
     public const AVAILABLE_FIELD = 'available';
-
-    public const PRODUCT_POST_TYPE = 'product';
 
     /**
      * @return list<AvailabilityTarget>
@@ -58,12 +58,12 @@ final readonly class AvailabilityCatalog
     public function find(AvailabilityKind $kind, int $postId, int $row): ?AvailabilityTarget
     {
         $post = $postId > 0 ? get_post($postId) : null;
-        if (!$post instanceof \WP_Post || $post->post_status !== 'publish') {
+        if (!$post instanceof \WP_Post || $post->post_status !== PostStatus::Publish->value) {
             return null;
         }
 
         return match ($kind) {
-            AvailabilityKind::Product => $post->post_type === self::PRODUCT_POST_TYPE && $row === 0
+            AvailabilityKind::Product => $post->post_type === PostType::Product->value && $row === 0
                 ? $this->productTarget($post)
                 : null,
             AvailabilityKind::Option => $post->post_type === PostTypeOptionGroup::$postTypeName
@@ -95,7 +95,7 @@ final readonly class AvailabilityCatalog
     {
         $targets = [];
 
-        foreach ($this->publishedPosts(self::PRODUCT_POST_TYPE) as $post) {
+        foreach ($this->publishedPosts(PostType::Product->value) as $post) {
             $target = $this->productTarget($post);
             if ($target !== null) {
                 $targets[] = $target;
@@ -118,7 +118,7 @@ final readonly class AvailabilityCatalog
     {
         return get_posts([
             'post_type' => $postType,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'posts_per_page' => -1,
             'orderby' => 'title',
             'order' => 'ASC',

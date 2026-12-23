@@ -1,6 +1,6 @@
 import type { ClaimedJob } from '~/printing/contracts';
 
-export interface PrinterSubmission {
+interface PrinterSubmission {
     printerJobId: string;
     message: string;
 }

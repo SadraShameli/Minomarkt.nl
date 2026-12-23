@@ -130,7 +130,7 @@ final class LostPasswordGuard implements Bootable
 
     private static function spentMessage(): string
     {
-        return __('We kunnen vandaag bijna geen mails voor accounts versturen. Komt er geen mail, probeer het dan morgen opnieuw.', 'minomarkt');
+        return __('We kunnen vandaag bijna geen e-mails voor accounts versturen. Komt er geen e-mail, probeer het dan morgen opnieuw.', 'minomarkt');
     }
 
     private static function mailShopLink(): void

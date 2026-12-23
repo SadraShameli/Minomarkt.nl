@@ -79,7 +79,7 @@
                         <p style="margin:0 0 4px;">
                             {% if brand_phone %}<span class="mail-static">{{ brand_phone|e }}</span>{% endif %}{% if brand_phone and brand_email %} &middot; {% endif %}{% if brand_email %}<a href="mailto:{{ brand_email|e }}" style="color:{{ color_primary900 }};text-decoration:underline;">{{ brand_email|e }}</a>{% endif %}
                         </p>
-                        {% if brand_kvk %}<p class="mail-static" style="margin:0;">KVK {{ brand_kvk|e }}</p>{% endif %}
+                        {% if brand_kvk %}<p class="mail-static" style="margin:0;">{{ __('KvK', 'minomarkt') }} {{ brand_kvk|e }}</p>{% endif %}
                     </td>
                 </tr>
             </table>

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Pickup;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -14,7 +15,6 @@ use App\Admin\Action\ConfirmationClaim;
 use App\Admin\Action\ConfirmationScope;
 use App\Admin\Action\ConfirmationScreenProvider;
 use App\Admin\Action\DateArgument;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\LoggedToStaffChat;
 use App\Admin\Action\OffersSelectionScreen;
 use App\Admin\Action\ProvidesInputForm;
@@ -38,7 +38,7 @@ use App\ThirdParty\Pickup\SlotChangeReason;
 use App\ThirdParty\Pickup\SlotEngine;
 use App\ThirdParty\Pickup\SlotRescheduler;
 
-final readonly class PickupRescheduleAction implements AdminAction, ProvidesInputForm, ConfirmationScreenProvider, LoggedToStaffChat, OffersSelectionScreen
+final readonly class PickupRescheduleAction extends AbstractAdminAction implements ProvidesInputForm, ConfirmationScreenProvider, LoggedToStaffChat, OffersSelectionScreen
 {
     public const ORDER_PARAMETER = 'nummer';
 
@@ -58,39 +58,16 @@ final readonly class PickupRescheduleAction implements AdminAction, ProvidesInpu
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::PickupReschedule;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::Medium;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::PickupReschedule,
+            risk: RiskLevel::Medium,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: true,
+            touchesPersonalData: false,
+        );
     }
 
     /**
@@ -196,7 +173,7 @@ final readonly class PickupRescheduleAction implements AdminAction, ProvidesInpu
         }
 
         if (!in_array($order->status(), OrderStatus::activeValues(), true)) {
-            return PickupRescheduleAssessment::refused($order, sprintf(__('Je kunt deze bestelling niet meer verzetten. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel()));
+            return PickupRescheduleAssessment::refused($order, sprintf(__('Je kunt deze bestelling niet verzetten. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel()));
         }
 
         if ($input->start <= new \DateTimeImmutable('now', wp_timezone())) {
@@ -293,8 +270,6 @@ final readonly class PickupRescheduleAction implements AdminAction, ProvidesInpu
 
     private function expect(AdminActionInput $input): PickupRescheduleInput
     {
-        return $input instanceof PickupRescheduleInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(PickupRescheduleInput::class, $input);
     }
 }

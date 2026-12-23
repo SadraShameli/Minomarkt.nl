@@ -42,11 +42,11 @@ final class FulfillmentEmailTables
         $number = (string) $fulfillment->get_meta('_tracking_number');
         $provider = FulfillmentUtils::get_provider_display_name($fulfillment);
 
-        return OrderEmailTables::heading($order, $sentToAdmin, __('Fulfillment summary', 'woocommerce'), true) + [
+        return OrderEmailTables::heading($order, $sentToAdmin, __('Je zending', 'minomarkt'), true) + [
             'is_deleted' => $fulfillment->get_date_deleted() !== null,
             'tracking_rows' => [
-                ...($number !== '' ? [new MailRow(__('Tracking Number', 'woocommerce') . ':', $number)] : []),
-                ...($provider !== '' ? [new MailRow(__('Shipment Provider', 'woocommerce') . ':', $provider)] : []),
+                ...($number !== '' ? [new MailRow(__('Volgnummer', 'minomarkt') . ':', $number)] : []),
+                ...($provider !== '' ? [new MailRow(__('Bezorgdienst', 'minomarkt') . ':', $provider)] : []),
             ],
             'tracking_url' => (string) $fulfillment->get_meta('_tracking_url'),
             'orders_url' => wc_get_account_endpoint_url('orders'),

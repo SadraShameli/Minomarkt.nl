@@ -1,30 +1,11 @@
 .mino-contact-message {
-    display: grid;
-    gap: 24px;
-    grid-template-columns: minmax(0, 1fr);
-
-    @include screen-desktop {
-        align-items: center;
-        gap: 40px 80px;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    }
-
-    @include screen-narrow {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    @include panel-columns(24px, 40px 80px, minmax(0, 1fr) minmax(0, 1.5fr));
 
     &__title {
         @include panel-title;
     }
 
     &__text {
-        margin-top: 14px;
-        max-width: 34em;
-        text-wrap: pretty;
-
-        @include screen-desktop {
-            font-size: 20px;
-            margin-top: 20px;
-        }
+        @include panel-text;
     }
 }

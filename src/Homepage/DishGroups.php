@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Homepage;
 
 use App\Core\Cache\EdgeCacheTag;
+use App\Core\Content\PostStatus;
 use App\Helpers\ProductCardContext;
 use App\Helpers\ProductSelection;
 
@@ -43,7 +44,7 @@ final class DishGroups
             'limit' => -1,
             'order' => 'ASC',
             'orderby' => 'menu_order',
-            'status' => 'publish',
+            'status' => PostStatus::Publish->value,
             'stock_status' => 'instock',
             'visibility' => 'catalog',
         ]);

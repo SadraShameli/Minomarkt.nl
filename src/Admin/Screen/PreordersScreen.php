@@ -64,7 +64,7 @@ final class PreordersScreen extends AbstractMenuScreen
             sprintf(_n('%d stuk besteld', '%d stuks besteld', $window->purchased, 'minomarkt'), $window->purchased),
             sprintf(_n('%d stuk te bereiden', '%d stuks te bereiden', $window->toPrepare, 'minomarkt'), $window->toPrepare),
             match (true) {
-                !$window->isOpen => __('Je kunt niet meer bestellen', 'minomarkt'),
+                !$window->isOpen => __('Bestellen is gesloten', 'minomarkt'),
                 !$window->inStock => __('Uitverkocht', 'minomarkt'),
                 default => sprintf(__('Te bestellen tot %s', 'minomarkt'), PlainText::dateTime($window->preorder->orderUntil)),
             },

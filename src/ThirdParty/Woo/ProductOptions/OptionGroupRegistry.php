@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo\ProductOptions;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Content\PostStatus;
 use App\Product\Product;
 use App\Product\OptionBindingField;
 
@@ -198,7 +199,7 @@ final class OptionGroupRegistry
     private function resolve(int $groupId, array $overrides, array $productIngredientIds): ?ResolvedOptionGroup
     {
         $post = get_post($groupId);
-        if (!$post instanceof \WP_Post || $post->post_status !== 'publish') {
+        if (!$post instanceof \WP_Post || $post->post_status !== PostStatus::Publish->value) {
             return null;
         }
 

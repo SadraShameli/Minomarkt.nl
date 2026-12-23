@@ -13,14 +13,7 @@
     }
 
     &__text {
-        margin-top: 14px;
-        max-width: 34em;
-        text-wrap: pretty;
-
-        @include screen-desktop {
-            font-size: 20px;
-            margin-top: 20px;
-        }
+        @include panel-text;
     }
 
     &__buttons {

@@ -138,7 +138,7 @@ final class CommandCatalog
             new CommandDescriptor(CommandKey::Admin, 'beheer', 'Open het beheermenu voor de eigenaar.', CommandSection::Admin, AdminRole::Owner, CommandTarget::screen(ScreenRoute::Admin)),
             new CommandDescriptor(CommandKey::PickupClose, 'sluiten', 'Sluit afhalen op een gekozen datum. Je kunt een reden invullen.', CommandSection::Admin, AdminRole::Owner, CommandTarget::action(AdminActionKey::PickupClose), [
                 new CommandParameter(PickupCloseAction::DATE_PARAMETER, CommandParameterType::Date, true, [], 'vandaag, morgen of 2026-10-03'),
-                new CommandParameter(PickupCloseAction::REASON_PARAMETER, CommandParameterType::Text, false, [], 'Reden (optioneel)'),
+                new CommandParameter(PickupCloseAction::REASON_PARAMETER, CommandParameterType::Text, false, [], 'Reden'),
             ]),
             new CommandDescriptor(CommandKey::CacheClear, 'cache', 'Leeg de caches van de website na bevestiging.', CommandSection::Admin, AdminRole::Owner, CommandTarget::action(AdminActionKey::CacheClear)),
             new CommandDescriptor(CommandKey::WebhookResync, 'webhook', 'Vernieuw de botverbinding en de lijst met opdrachten.', CommandSection::Admin, AdminRole::Owner, CommandTarget::action(AdminActionKey::WebhookResync)),
@@ -161,7 +161,7 @@ final class CommandCatalog
             ], true, ['reschedule']),
             new CommandDescriptor(CommandKey::Printer, 'printer', 'Bekijk de wachtrij of stuur een bon opnieuw naar de printer.', CommandSection::Admin, AdminRole::Staff, CommandTarget::screen(ScreenRoute::Print), [], true, [], [
                 new CommandSubcommand('status', 'Bekijk de wachtrij, recent verzonden bonnen of één bestelling.', CommandTarget::screen(ScreenRoute::Print), [
-                    new CommandParameter('nummer', CommandParameterType::Integer, false, [], 'Bestelnummer (optioneel)'),
+                    new CommandParameter('nummer', CommandParameterType::Integer, false, [], 'Bestelnummer'),
                 ]),
                 new CommandSubcommand('opnieuw', 'Zet een bestelbon opnieuw in de wachtrij.', CommandTarget::action(AdminActionKey::PrintRequeue), [self::orderNumber(PrintRequeueAction::ORDER_PARAMETER)]),
             ]),
@@ -172,7 +172,7 @@ final class CommandCatalog
             new CommandDescriptor(CommandKey::Deposit, 'statiegeld', 'Bekijk statiegeld per product of filter op productcategorie.', CommandSection::Stock, AdminRole::Staff, CommandTarget::screen(ScreenRoute::Deposit), [
                 new CommandParameter('categorie', CommandParameterType::Text, false, [], 'Slug van een productcategorie, bijv. dranken'),
             ]),
-            new CommandDescriptor(CommandKey::Reviews, 'reviews', 'Bekijk reviewverzoeken en beoordelingen die op controle wachten.', CommandSection::Reports, AdminRole::Staff, CommandTarget::screen(ScreenRoute::Reviews)),
+            new CommandDescriptor(CommandKey::Reviews, 'reviews', 'Bekijk beoordelingsverzoeken en beoordelingen die op controle wachten.', CommandSection::Reports, AdminRole::Staff, CommandTarget::screen(ScreenRoute::Reviews)),
             new CommandDescriptor(CommandKey::PointsStats, 'puntenstats', 'Bekijk hoeveel punten klanten sparen, inwisselen en nog hebben.', CommandSection::Reports, AdminRole::Owner, CommandTarget::screen(ScreenRoute::PointsStats), [
                 new CommandParameter('dagen', CommandParameterType::Integer, false, [], 'Aantal dagen terug, 1 tot 365'),
             ]),

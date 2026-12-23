@@ -33,7 +33,7 @@ final class PrintJob
     public function activate(string $stationId, ReceiptLayout $layout, int $now, bool $confirmUncertain): void
     {
         if (!in_array($this->status, [PrintJobStatus::Held, PrintJobStatus::Failed, PrintJobStatus::Uncertain], true) || $stationId === '' || ($this->status === PrintJobStatus::Uncertain && !$confirmUncertain)) {
-            throw new PrintJobConflict(__('Controleer eerst de printer voordat u een onzekere taak opnieuw verstuurt.', 'minomarkt'));
+            throw new PrintJobConflict(__('Controleer eerst de printer voordat je een onzekere taak opnieuw verstuurt.', 'minomarkt'));
         }
         if ($this->attempt > 0 && ($layout !== $this->layout || $stationId !== $this->stationId)) {
             throw new PrintJobConflict(__('Een herpoging gebruikt dezelfde printer en hetzelfde bonformaat.', 'minomarkt'));
@@ -70,7 +70,7 @@ final class PrintJob
     public function authorize(#[\SensitiveParameter] string $token, int $attempt): void
     {
         if ($this->leaseHash === '' || !hash_equals($this->leaseHash, hash('sha256', $token)) || $this->attempt !== $attempt) {
-            throw new PrintJobConflict(__('Deze reservering is niet meer geldig.', 'minomarkt'));
+            throw new PrintJobConflict(__('Deze reservering is niet geldig.', 'minomarkt'));
         }
     }
 
@@ -116,7 +116,7 @@ final class PrintJob
         $this->record(
             $this->status === PrintJobStatus::Submitting ? PrintJobStatus::Uncertain : PrintJobStatus::Failed,
             $now,
-            __('Connector niet meer bereikbaar. Geen automatische herdruk.', 'minomarkt'),
+            __('Connector niet bereikbaar. Geen automatische herdruk.', 'minomarkt'),
         );
         $this->leaseUntil = 0;
 

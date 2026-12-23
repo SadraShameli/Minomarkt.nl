@@ -1,27 +1,3 @@
 <dl class="mino-order-overview__lines" data-mino-summary-fragment="checkout">
-    <div class="mino-order-overview__line">
-        <dt>{{ __('Subtotaal', 'minomarkt') }}</dt>
-        <dd><span data-mino-change="subtotal">{{ cart.subtotalHtml|raw }}</span></dd>
-    </div>
-    {% if cart.depositIncludedHtml %}
-        <div class="mino-order-overview__line mino-order-overview__line--tax">
-            <dt>{{ __('waarvan statiegeld', 'minomarkt') }}</dt>
-            <dd><span data-mino-change="deposit">{{ cart.depositIncludedHtml|raw }}</span></dd>
-        </div>
-    {% endif %}
-    <div class="mino-order-overview__line" data-mino-coupon-discount-line{% if not cart.discountHtml %} hidden{% endif %}>
-        <dt>{{ __('Korting', 'minomarkt') }}</dt>
-        <dd><span data-mino-coupon-discount-amount data-mino-change="discount">{{ cart.discountHtml|raw }}</span></dd>
-    </div>
-    {% for fee in cart.fees %}
-        <div class="mino-order-overview__line">
-            <dt>{{ fee.label|e }}</dt>
-            <dd><span data-mino-change="package-discount">{{ fee.amountHtml|raw }}</span></dd>
-        </div>
-    {% endfor %}
-    {{ include('components/summary-tax-lines.twig', {taxLines: cart.taxLines}, with_context: false) }}
-    <div class="mino-order-overview__line mino-order-overview__line--total" data-mino-summary-total>
-        <dt>{{ __('Totaal', 'minomarkt') }}</dt>
-        <dd><span data-mino-cart-total data-mino-change="total">{{ cart.totalHtml|raw }}</span></dd>
-    </div>
+    {{ include('components/amount-lines.twig', {cart: cart}, with_context: false) }}
 </dl>

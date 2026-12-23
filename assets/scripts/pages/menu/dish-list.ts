@@ -8,7 +8,7 @@ enum DishSelector {
 const FILTERED_CLASS = 'mino-menu-card--filtered';
 const EMPTY_CLASS = 'mino-menu-card--empty';
 
-export interface DishChoice {
+interface DishChoice {
     ids: ReadonlySet<string> | null;
     labels: ReadonlySet<string>;
 }

@@ -7,6 +7,7 @@ namespace App\ThirdParty\Notifications;
 use App\Helpers\DeferredSideEffects;
 use App\Order\Order;
 use App\Order\OrderHook;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Notifications\Sms\CustomerSmsNotifier;
 use App\ThirdParty\Notifications\Sms\SmsPurpose;
 
@@ -34,9 +35,10 @@ final class OrderReadyDispatcher
         }
 
         $message = sprintf(
-            __('Hi %1$s! Je bestelling %2$s bij Mino Markt staat klaar om opgehaald te worden.', 'minomarkt'),
+            __('Hallo %1$s! Je bestelling %2$s bij %3$s staat klaar om opgehaald te worden.', 'minomarkt'),
             $o->effectiveCollectorName(),
             $o->number(),
+            ShopFacts::name(),
         );
 
         if ($this->sms->send($o, $message, SmsPurpose::Ready)->isSent()) {

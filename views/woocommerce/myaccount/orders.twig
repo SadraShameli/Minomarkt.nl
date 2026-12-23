@@ -29,7 +29,7 @@
                                     </div>
                                     <p class="mino-orders__amount">
                                         <strong class="mino-orders__total">{{ order.totalHtml }}</strong>
-                                        <span class="mino-orders__count">{{ _n('%d artikel', '%d artikelen', order.itemsCount, 'minomarkt')|format(order.itemsCount) }}</span>
+                                        <span class="mino-orders__count">{{ _n('%d product', '%d producten', order.itemsCount, 'minomarkt')|format(order.itemsCount) }}</span>
                                     </p>
                                     {% if order.isActive %}
                                         <div class="mino-orders__progress">

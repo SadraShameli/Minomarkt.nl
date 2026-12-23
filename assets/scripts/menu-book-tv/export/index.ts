@@ -1,6 +1,5 @@
 export { ExportFile } from './ExportFile';
 export {
-    type ExportFailure,
     ExportJob,
     ExportPhase,
     type ExportSnapshot,
