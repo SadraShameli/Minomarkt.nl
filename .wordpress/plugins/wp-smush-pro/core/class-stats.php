@@ -464,7 +464,7 @@ class Stats {
 	 * Returns an array that can be consumed by the JS
 	 *
 	 * TODO: When we have rewritten the frontend of the plugin we can directly use {@see Global_Stats::to_array()} instead
-	 *
+	 * 
 	 * @return array
 	 */
 	public function get_global_stats() {

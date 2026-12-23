@@ -65,7 +65,7 @@ class Url_Utils {
 	public function guess_dimensions_from_image_url( $url ) {
 		$width_height_string = array();
 
-		if ( preg_match( '#-(\d+)x(\d+)\.(?:jpe?g|png|gif|webp|svg)#i', $url, $width_height_string ) ) {
+		if ( preg_match( '#-(\d+)x(\d+)\.(?:jpe?g|png|gif|webp|svg|avif)#i', $url, $width_height_string ) ) {
 			$width  = (int) $width_height_string[1];
 			$height = (int) $width_height_string[2];
 

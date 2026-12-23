@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Smush Pro 4.3.3\n"
+"Project-Id-Version: Smush Pro 4.4\n"
 "Report-Msgid-Bugs-To: https://wpmudev.com\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-15T14:03:49+00:00\n"
+"POT-Creation-Date: 2026-11-23T14:07:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-smushit\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: wp-smush.php
 #: core/bulk/class-mail.php:65
-#: core/frontend/class-frontend-controller.php:311
+#: core/frontend/class-frontend-controller.php:315
 #: _src/smush-ui/pages/settings/components/general/SmushInfoCard.jsx:8
 msgid "Smush Pro"
 msgstr ""
@@ -34,7 +34,7 @@ msgstr ""
 
 #. Author of the plugin
 #: wp-smush.php
-#: _src/smush-ui/layout/PageHeader.jsx:144
+#: _src/smush-ui/layout/PageHeader.jsx:149
 msgid "WPMU DEV"
 msgstr ""
 
@@ -84,6 +84,7 @@ msgstr ""
 #: app/class-admin.php:465
 #: core/cache/class-cache-controller.php:67
 #: core/class-core.php:289
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:198
 #: _src/smush-ui/layout/GlobalNotices/PluginConflictNotice.jsx:49
 #: _src/smush-ui/pages/settings/components/integrations/S3SupportNotice.jsx:101
 #: _src/smush-ui/pages/settings/components/integrations/S3SupportNotice.jsx:140
@@ -162,15 +163,15 @@ msgstr ""
 #: app/class-admin.php:540
 #: app/class-admin.php:583
 #: app/class-admin.php:616
-#: core/frontend/class-frontend-controller.php:1502
-#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:106
+#: core/frontend/class-frontend-controller.php:1469
+#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:124
 msgid "Rate Smush"
 msgstr ""
 
 #: app/class-admin.php:541
 #: app/class-admin.php:584
 #: app/class-admin.php:617
-#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:115
+#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:133
 msgid "Remind me later"
 msgstr ""
 
@@ -203,7 +204,7 @@ msgid "Smush restore"
 msgstr ""
 
 #. translators: 1: opening strong tag, 2: restored count, 3: total count, 4: closing strong tag
-#: app/class-media-library.php:218
+#: app/class-media-library.php:229
 #, php-format
 msgid "%1$s%2$d/%3$d image was restored successfully%4$s."
 msgid_plural "%1$s%2$d/%3$d images were restored successfully%4$s."
@@ -211,19 +212,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %1$d: restored count, %2$d: total count
-#: app/class-media-library.php:234
+#: app/class-media-library.php:245
 #, php-format
 msgid "All selected images were restored successfully (%1$d/%2$d)."
 msgstr ""
 
 #. translators: 1: link start tag, 2: link end tag
-#: app/class-media-library.php:242
+#: app/class-media-library.php:253
 #, php-format
 msgid "Ensure %1$sBackup original images%2$s is enabled to keep copies of your originals."
 msgstr ""
 
 #. translators: %d: number of images
-#: app/class-media-library.php:252
+#: app/class-media-library.php:263
 #, php-format
 msgid "%d image couldn't be restored as no backup exists"
 msgid_plural "%d images couldn't be restored as no backup exists"
@@ -231,7 +232,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of images
-#: app/class-media-library.php:267
+#: app/class-media-library.php:278
 #, php-format
 msgid "%d image couldn't be restored due to a backup copy error"
 msgid_plural "%d images couldn't be restored due to a backup copy error"
@@ -239,58 +240,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: first failure clause, 2: second failure clause
-#: app/class-media-library.php:281
+#: app/class-media-library.php:292
 #, php-format
 msgid "%1$s, and %2$s."
 msgstr ""
 
-#: app/class-media-library.php:527
+#: app/class-media-library.php:538
 msgid "Filter by Smush status"
 msgstr ""
 
-#: app/class-media-library.php:530
-#: core/frontend/class-frontend-controller.php:604
+#: app/class-media-library.php:541
+#: core/frontend/class-frontend-controller.php:608
 msgid "Smush: All images"
 msgstr ""
 
-#: app/class-media-library.php:531
-#: core/frontend/class-frontend-controller.php:605
+#: app/class-media-library.php:542
+#: core/frontend/class-frontend-controller.php:609
 msgid "Smush: Not processed"
 msgstr ""
 
-#: app/class-media-library.php:532
-#: core/frontend/class-frontend-controller.php:606
+#: app/class-media-library.php:543
+#: core/frontend/class-frontend-controller.php:610
 msgid "Smush: Bulk ignored"
 msgstr ""
 
-#: app/class-media-library.php:533
-#: core/frontend/class-frontend-controller.php:607
+#: app/class-media-library.php:544
+#: core/frontend/class-frontend-controller.php:611
 msgid "Smush: Failed Processing"
 msgstr ""
 
-#: app/class-media-library.php:589
-#: app/class-media-library.php:591
+#: app/class-media-library.php:600
+#: app/class-media-library.php:602
 #: core/class-core.php:277
 msgid "Smushing..."
 msgstr ""
 
-#: app/class-media-library.php:589
-#: app/class-media-library.php:591
+#: app/class-media-library.php:600
+#: app/class-media-library.php:602
 msgid "Optimizing..."
 msgstr ""
 
-#: app/class-media-library.php:590
+#: app/class-media-library.php:601
 #: core/class-core.php:276
 msgid "Restoring image..."
 msgstr ""
 
-#: app/class-media-library.php:592
+#: app/class-media-library.php:603
 #: core/class-core.php:286
 msgid "Ignored"
 msgstr ""
 
-#: app/class-media-library.php:593
-#: app/class-media-library.php:834
+#: app/class-media-library.php:604
+#: app/class-media-library.php:846
 #: core/class-core.php:287
 #: core/class-error-handler.php:264
 #: core/class-rest.php:82
@@ -299,58 +300,60 @@ msgstr ""
 msgid "Not processed"
 msgstr ""
 
-#: app/class-media-library.php:657
+#: app/class-media-library.php:668
 msgid "Smushing in progress..."
 msgstr ""
 
-#: app/class-media-library.php:658
+#: app/class-media-library.php:669
 msgid "Smush Now!"
 msgstr ""
 
-#: app/class-media-library.php:689
+#: app/class-media-library.php:700
 msgid "Unlock 2X Smush instantly!"
 msgstr ""
 
 #. translators: %s - strong tags
-#: app/class-media-library.php:694
+#: app/class-media-library.php:705
 #, php-format
 msgid "Connect your site to WPMU DEV for %1$sfree%2$s and start Smushing with Super 2X—takes just a few seconds, no credit card or API key needed."
 msgstr ""
 
-#: app/class-media-library.php:702
+#: app/class-media-library.php:713
 msgid "Connect my site"
 msgstr ""
 
-#: app/class-media-library.php:704
+#: app/class-media-library.php:715
 msgid "I'm happy with 1X Smush"
 msgstr ""
 
-#: app/class-media-library.php:765
-#: core/backups/class-backups-controller.php:147
-#: core/backups/class-backups-controller.php:187
+#: app/class-media-library.php:777
+#: core/backups/class-backups-controller.php:150
+#: core/backups/class-backups-controller.php:190
 #: core/bulk/class-background-bulk-smush-controller.php:185
 #: core/bulk/class-bulk-smush-session-savings.php:50
 #: core/cache/class-cache-controller.php:45
-#: core/class-hub-connector.php:655
-#: core/class-hub-connector.php:692
-#: core/class-settings.php:837
-#: core/frontend/class-frontend-controller.php:111
-#: core/frontend/class-frontend-controller.php:124
-#: core/frontend/class-frontend-controller.php:1307
-#: core/frontend/class-frontend-controller.php:1544
-#: core/frontend/class-frontend-controller.php:1581
+#: core/cdn/class-cdn-controller.php:80
+#: core/class-hub-connector.php:656
+#: core/class-hub-connector.php:694
+#: core/class-settings.php:833
+#: core/frontend/class-frontend-controller.php:115
+#: core/frontend/class-frontend-controller.php:128
+#: core/frontend/class-frontend-controller.php:1320
+#: core/frontend/class-frontend-controller.php:1511
+#: core/frontend/class-frontend-controller.php:1548
+#: core/lcp/class-lcp-admin-controller.php:132
 #: core/membership/class-membership-controller.php:23
-#: core/modules/class-dir.php:201
-#: core/modules/class-dir.php:218
-#: core/modules/class-dir.php:243
-#: core/modules/class-dir.php:274
-#: core/modules/class-dir.php:550
-#: core/modules/class-dir.php:561
-#: core/modules/class-dir.php:570
-#: core/modules/class-dir.php:577
-#: core/modules/class-dir.php:833
-#: core/modules/class-dir.php:950
-#: core/modules/class-dir.php:1389
+#: core/modules/class-dir.php:204
+#: core/modules/class-dir.php:224
+#: core/modules/class-dir.php:252
+#: core/modules/class-dir.php:286
+#: core/modules/class-dir.php:565
+#: core/modules/class-dir.php:576
+#: core/modules/class-dir.php:585
+#: core/modules/class-dir.php:592
+#: core/modules/class-dir.php:848
+#: core/modules/class-dir.php:968
+#: core/modules/class-dir.php:1409
 #: core/rating-notification/class-rating-notification-controller.php:28
 #: core/rating-notification/class-rating-notification-controller.php:48
 #: core/rating-notification/class-rating-notification-controller.php:67
@@ -360,28 +363,28 @@ msgid "Unauthorized"
 msgstr ""
 
 #. translators: %s: number of thumbnails
-#: app/class-media-library.php:787
+#: app/class-media-library.php:799
 #, php-format
 msgid "When you upload an image to WordPress it automatically creates %s thumbnail sizes that are commonly used in your pages. WordPress also stores the original full-size image, but because these are not usually embedded on your site we don’t Smush them. Pro users can override this."
 msgstr ""
 
-#: app/class-media-library.php:793
+#: app/class-media-library.php:805
 msgid "Image couldn't be smushed as it exceeded the 5Mb size limit, Pro users can smush images without any size restriction."
 msgstr ""
 
-#: app/class-media-library.php:800
+#: app/class-media-library.php:812
 msgid "PRO"
 msgstr ""
 
-#: app/class-media-library.php:834
+#: app/class-media-library.php:846
 msgid "Image not found!"
 msgstr ""
 
-#: app/class-media-library.php:850
+#: app/class-media-library.php:862
 msgid "Show in bulk optimization"
 msgstr ""
 
-#: app/class-media-library.php:852
+#: app/class-media-library.php:864
 #: core/class-core.php:278
 #: core/media-library/class-media-library-row.php:217
 msgid "Ignore"
@@ -390,11 +393,11 @@ msgstr ""
 #: app/views/deactivation-survey.php:33
 #: core/bulk/class-mail.php:65
 #: core/class-configs.php:128
-#: core/class-installer.php:349
-#: core/frontend/class-frontend-controller.php:311
+#: core/class-installer.php:353
 #: core/frontend/class-frontend-controller.php:315
-#: core/frontend/class-frontend-controller.php:318
-#: core/frontend/class-frontend-controller.php:603
+#: core/frontend/class-frontend-controller.php:319
+#: core/frontend/class-frontend-controller.php:322
+#: core/frontend/class-frontend-controller.php:607
 #: core/media-library/class-media-library-row.php:725
 #: core/smush/class-smush-optimization.php:102
 #: _src/smush-ui/layout/PageHeader.jsx:51
@@ -504,40 +507,34 @@ msgstr ""
 msgid "The WPMU DEV Team."
 msgstr ""
 
-#: app/views/email/ultra-upsell.php:44
-#: core/frontend/class-frontend-controller.php:1608
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:407
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:104
-#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:152
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:402
-msgid "Unlimited sites · $4.99/m"
-msgstr ""
-
-#: app/views/email/ultra-upsell.php:53
+#: app/views/email/ultra-upsell.php:40
 msgid "Upgrade to Pro."
 msgstr ""
 
-#: app/views/email/ultra-upsell.php:55
+#: app/views/email/ultra-upsell.php:42
 msgid "Save up to 60% more with Ultra 5X compression."
 msgstr ""
 
-#: app/views/email/ultra-upsell.php:67
-#: core/frontend/class-frontend-controller.php:1606
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:412
+#: app/views/email/ultra-upsell.php:54
+#: core/frontend/class-frontend-controller.php:1573
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:79
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:399
 #: _src/smush-ui/core-ui/components/SelectorToggleCard/SelectorToggleCard.jsx:154
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:114
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:114
-#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:157
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:407
-#: _src/smush-ui/pages/lazy-preload/components/preload/FeatureModal.jsx:87
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:100
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:256
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:97
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:113
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:144
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:144
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:393
+#: _src/smush-ui/pages/lazy-preload/components/preload/FeatureModal.jsx:85
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:99
 #: _src/smush-ui/pages/settings/components/tools/AutoResizeUpsellModal.jsx:82
 msgid "Upgrade"
 msgstr ""
 
-#: app/views/email/ultra-upsell.php:69
-#: core/frontend/class-frontend-controller.php:316
-#: core/frontend/class-frontend-controller.php:1607
+#: app/views/email/ultra-upsell.php:56
+#: core/frontend/class-frontend-controller.php:320
+#: core/frontend/class-frontend-controller.php:1574
 #: _src/smush-ui/core-ui/components/MemberStatusBadge/MemberStatusBadge.jsx:26
 #: _src/smush-ui/core-ui/components/SelectorToggleCard/SelectorToggleCard.jsx:155
 #: _src/smush-ui/layout/PageHeader.jsx:74
@@ -566,10 +563,10 @@ msgstr ""
 #: core/avif/class-avif-optimization.php:77
 #: core/class-configs-pro.php:123
 #: core/class-configs.php:745
-#: core/class-settings.php:1405
+#: core/class-settings.php:1031
 #: _src/smush-ui/pages/cdn/components/FormatOptions.jsx:9
 #: _src/smush-ui/pages/cdn/components/Maincontent.jsx:24
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:60
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:59
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:189
 msgid "AVIF"
 msgstr ""
@@ -592,35 +589,29 @@ msgstr ""
 msgid "Image not restored, nonce verification failed."
 msgstr ""
 
-#: core/backups/class-backups-controller.php:65
-#: core/class-optimization-controller.php:96
+#: core/backups/class-backups-controller.php:68
+#: core/class-optimization-controller.php:101
 #: core/media/class-media-item-controller.php:29
-#: core/media/class-media-item-controller.php:56
+#: core/media/class-media-item-controller.php:62
 msgid "You don't have permission to work with uploaded files."
 msgstr ""
 
-#: core/backups/class-backups-controller.php:84
+#: core/backups/class-backups-controller.php:87
 msgid "Unable to restore image"
 msgstr ""
 
 #. translators: %s: Error message
-#: core/backups/class-backups-controller.php:157
+#: core/backups/class-backups-controller.php:160
 #, php-format
 msgid "Image not restored. %s"
 msgstr ""
 
-#: core/backups/class-backups-controller.php:170
+#: core/backups/class-backups-controller.php:173
 msgid "Error getting file name"
 msgstr ""
 
-#: core/bulk/class-ajax-bulk-smush-controller.php:47
-#: core/class-settings.php:946
-#: core/media/class-media-item-controller.php:80
-msgid "You don't have permission to do this."
-msgstr ""
-
 #: core/bulk/class-background-bulk-smush-controller.php:105
-#: core/class-optimization-controller.php:102
+#: core/class-optimization-controller.php:107
 msgid "A WPMU DEV Hub connection is required to optimize images."
 msgstr ""
 
@@ -665,7 +656,7 @@ msgid "Bulk Smush"
 msgstr ""
 
 #: core/bulk/class-mail.php:136
-#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:103
+#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:126
 msgid "Check failed images"
 msgstr ""
 
@@ -710,7 +701,7 @@ msgid "Images failed to optimize"
 msgstr ""
 
 #: core/bulk/class-mail.php:175
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:91
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:99
 msgid "Smush Savings"
 msgstr ""
 
@@ -734,12 +725,11 @@ msgstr ""
 msgid "Next-Gen conversion method has been updated.<br/>If you have a page caching plugin or server caching, please clear it to ensure everything works as expected."
 msgstr ""
 
-#: core/cdn/class-cdn-controller.php:115
+#: core/cdn/class-cdn-controller.php:124
 msgid "Too many requests, please try again in a moment."
 msgstr ""
 
-#: core/cdn/class-cdn-controller.php:155
-#: core/webp/class-webp-controller.php:172
+#: core/cdn/class-cdn-controller.php:164
 msgid "User can not modify options"
 msgstr ""
 
@@ -748,9 +738,9 @@ msgid "Serve background images from the CDN"
 msgstr ""
 
 #: core/cdn/class-cdn-settings-ui-controller.php:41
-#: core/class-configs.php:764
+#: core/class-configs.php:763
 #: _src/smush-ui/pages/cdn/components/Settings.jsx:52
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:216
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:215
 msgid "Background Images"
 msgstr ""
 
@@ -787,9 +777,9 @@ msgid "Enable REST API support"
 msgstr ""
 
 #: core/cdn/class-cdn-settings-ui-controller.php:56
-#: core/class-configs.php:767
+#: core/class-configs.php:766
 #: _src/smush-ui/pages/cdn/components/Settings.jsx:88
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:219
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:218
 msgid "REST API"
 msgstr ""
 
@@ -829,9 +819,9 @@ msgstr ""
 
 #: core/class-activity-log-controller.php:125
 #: core/class-activity-log-controller.php:155
-#: core/frontend/class-frontend-controller.php:260
-#: core/frontend/class-frontend-controller.php:271
-#: core/frontend/class-frontend-controller.php:1224
+#: core/frontend/class-frontend-controller.php:264
+#: core/frontend/class-frontend-controller.php:275
+#: core/frontend/class-frontend-controller.php:1237
 msgid "Insufficient permissions"
 msgstr ""
 
@@ -843,28 +833,28 @@ msgstr ""
 msgid "Failed to save notification."
 msgstr ""
 
-#: core/class-activity-log-controller.php:171
+#: core/class-activity-log-controller.php:170
 #: _src/smush-ui/pages/onboarding-wizard/components/GetStarted.jsx:151
 msgid "Welcome to Smush"
 msgstr ""
 
-#: core/class-activity-log-controller.php:191
+#: core/class-activity-log-controller.php:192
 msgid "Scan completed."
 msgstr ""
 
-#: core/class-activity-log-controller.php:206
+#: core/class-activity-log-controller.php:207
 msgid "Scan failed."
 msgstr ""
 
-#: core/class-activity-log-controller.php:220
+#: core/class-activity-log-controller.php:221
 msgid "Bulk Optimization completed."
 msgstr ""
 
-#: core/class-activity-log-controller.php:235
+#: core/class-activity-log-controller.php:236
 msgid "Bulk Optimization failed."
 msgstr ""
 
-#: core/class-activity-log-controller.php:249
+#: core/class-activity-log-controller.php:250
 msgid "CDN setup complete."
 msgstr ""
 
@@ -875,7 +865,7 @@ msgstr ""
 #: core/class-configs-pro.php:75
 #: core/class-configs-pro.php:137
 #: core/class-configs.php:631
-#: core/class-configs.php:882
+#: core/class-configs.php:881
 msgid "Active"
 msgstr ""
 
@@ -884,14 +874,14 @@ msgstr ""
 #: core/class-configs-pro.php:120
 #: core/class-configs-pro.php:137
 #: core/class-configs.php:631
-#: core/class-configs.php:816
-#: core/class-configs.php:882
-#: core/class-configs.php:888
+#: core/class-configs.php:815
+#: core/class-configs.php:881
+#: core/class-configs.php:887
 msgid "Inactive"
 msgstr ""
 
 #: core/class-configs-pro.php:104
-#: core/class-configs.php:893
+#: core/class-configs.php:892
 #: _src/smush-ui/pages/dashboard/components/LazyloadCard.jsx:29
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/LazyloadCard.jsx:61
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/LazyloadSettings.jsx:20
@@ -903,41 +893,41 @@ msgid "Lazy Load"
 msgstr ""
 
 #: core/class-configs-pro.php:109
-#: core/class-configs.php:898
+#: core/class-configs.php:897
 msgid "Preload Critical Images"
 msgstr ""
 
 #: core/class-configs-pro.php:123
 #: core/class-configs.php:744
-#: core/class-settings.php:1404
+#: core/class-settings.php:1030
 #: core/webp/class-webp-configuration.php:54
 #: core/webp/class-webp-optimization.php:81
 #: _src/smush-ui/pages/cdn/components/FormatOptions.jsx:10
 #: _src/smush-ui/pages/cdn/components/Maincontent.jsx:23
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:54
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:53
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:188
 msgid "WebP"
 msgstr ""
 
 #: core/class-configs-pro.php:125
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:507
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:554
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:523
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:570
 msgid "Direct Conversion"
 msgstr ""
 
 #: core/class-configs-pro.php:125
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:528
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:544
 msgid "Server Configuration"
 msgstr ""
 
 #: core/class-configs-pro.php:128
-#: core/frontend/class-frontend-controller.php:894
+#: core/frontend/class-frontend-controller.php:925
 #: _src/smush-ui/pages/dashboard/components/NextgenCard.jsx:100
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:266
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:265
 #: _src/smush-ui/pages/settings/components/Maincontent.jsx:50
 #: _src/smush-ui/pages/settings/components/Maincontent.jsx:51
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:77
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:104
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:78
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:105
 #: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:381
 msgid "Next-Gen Formats"
 msgstr ""
@@ -1087,229 +1077,225 @@ msgstr ""
 
 #: core/class-configs.php:761
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:213
-msgid "Single location"
-msgstr ""
-
-#: core/class-configs.php:762
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:214
 msgid "CDN network"
 msgstr ""
 
-#: core/class-configs.php:763
+#: core/class-configs.php:762
 #, php-format
 msgid "Supported Media Types: %s"
 msgstr ""
 
-#: core/class-configs.php:765
+#: core/class-configs.php:764
 msgid "Dynamic resizing"
 msgstr ""
 
-#: core/class-configs.php:766
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:218
+#: core/class-configs.php:765
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:217
 msgid "CDN file format"
 msgstr ""
 
-#: core/class-configs.php:770
-#: core/class-settings.php:321
+#: core/class-configs.php:769
+#: core/class-settings.php:319
 msgid "Automatic compression"
 msgstr ""
 
-#: core/class-configs.php:771
-#: core/class-settings.php:336
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:227
+#: core/class-configs.php:770
+#: core/class-settings.php:334
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:226
 msgid "Metadata"
 msgstr ""
 
-#: core/class-configs.php:772
-#: core/class-settings.php:350
+#: core/class-configs.php:771
+#: core/class-settings.php:348
 #: _src/smush-ui/pages/onboarding-wizard/components/DefaultSettings.jsx:173
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:228
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:227
 #: _src/smush-ui/pages/settings/components/tools/General.jsx:56
 msgid "Optimize original images"
 msgstr ""
 
-#: core/class-configs.php:773
-#: core/class-settings.php:355
+#: core/class-configs.php:772
+#: core/class-settings.php:353
 #: _src/smush-ui/core-ui/components/BulkSmushStatusCard/BulkSmushStatusCard.jsx:274
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:229
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:228
 msgid "Backup original images"
 msgstr ""
 
-#: core/class-configs.php:774
+#: core/class-configs.php:773
 msgid "Automatic resizing"
 msgstr ""
 
-#: core/class-configs.php:775
+#: core/class-configs.php:774
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/ImageSizing.jsx:46
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:231
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:230
 #: _src/smush-ui/pages/settings/components/tools/AutoResize.jsx:68
 msgid "Set image dimensions"
 msgstr ""
 
-#: core/class-configs.php:776
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:232
+#: core/class-configs.php:775
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:231
 #: _src/smush-ui/pages/settings/components/tools/ImageSize.jsx:80
 msgid "Image sizes"
 msgstr ""
 
-#: core/class-configs.php:777
-#: core/class-settings.php:340
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:233
+#: core/class-configs.php:776
+#: core/class-settings.php:338
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:232
 #: _src/smush-ui/pages/settings/components/tools/LargeImage.jsx:68
 msgid "Resize large images"
 msgstr ""
 
-#: core/class-configs.php:778
-#: core/class-settings.php:345
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:234
+#: core/class-configs.php:777
+#: core/class-settings.php:343
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:233
 #: _src/smush-ui/pages/settings/components/tools/LargeImage.jsx:139
 msgid "Disable scaled images"
 msgstr ""
 
-#: core/class-configs.php:779
-#: core/class-settings.php:361
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:235
+#: core/class-configs.php:778
+#: core/class-settings.php:359
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:234
 msgid "PNG to JPEG Conversion"
 msgstr ""
 
-#: core/class-configs.php:780
-#: core/class-settings.php:312
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:236
+#: core/class-configs.php:779
+#: core/class-settings.php:310
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:235
 #: _src/smush-ui/pages/settings/components/tools/Others.jsx:48
 msgid "Email Notification"
 msgstr ""
 
-#: core/class-configs.php:783
-#: core/class-settings.php:408
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:243
+#: core/class-configs.php:782
+#: core/class-settings.php:406
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:242
 #: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:41
 msgid "Gutenberg Support"
 msgstr ""
 
-#: core/class-configs.php:784
-#: core/class-settings.php:403
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:244
+#: core/class-configs.php:783
+#: core/class-settings.php:401
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:243
 #: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:54
 msgid "WPBakery Page Builder"
 msgstr ""
 
-#: core/class-configs.php:785
-#: core/class-settings.php:398
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:245
+#: core/class-configs.php:784
+#: core/class-settings.php:396
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:244
 #: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:67
 msgid "Gravity Forms"
 msgstr ""
 
-#: core/class-configs.php:786
-#: core/class-configs.php:837
-#: core/class-settings.php:386
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:246
+#: core/class-configs.php:785
+#: core/class-configs.php:836
+#: core/class-settings.php:384
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:245
 #: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:76
 msgid "Amazon S3"
 msgstr ""
 
-#: core/class-configs.php:789
+#: core/class-configs.php:788
 msgid "Usage tracking"
 msgstr ""
 
-#: core/class-configs.php:838
-#: core/frontend/class-frontend-controller.php:848
-#: core/frontend/class-frontend-controller.php:893
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:86
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:87
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:142
+#: core/class-configs.php:837
+#: core/frontend/class-frontend-controller.php:863
+#: core/frontend/class-frontend-controller.php:924
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:87
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:88
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:163
 #: _src/smush-ui/pages/dashboard/components/CdnCard.jsx:95
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:57
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:57
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:210
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:278
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:277
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:54
 msgid "CDN"
 msgstr ""
 
-#: core/class-configs.php:839
+#: core/class-configs.php:838
 msgid "Keep Data On Uninstall"
 msgstr ""
 
-#: core/class-configs.php:917
-#: core/class-configs.php:984
+#: core/class-configs.php:916
+#: core/class-configs.php:983
 msgid "Media Types"
 msgstr ""
 
-#: core/class-configs.php:918
+#: core/class-configs.php:917
 msgid "Output Locations"
 msgstr ""
 
-#: core/class-configs.php:919
+#: core/class-configs.php:918
 msgid "Auto Resizing"
 msgstr ""
 
-#: core/class-configs.php:920
-#: core/class-settings.php:376
+#: core/class-configs.php:919
+#: core/class-settings.php:374
 msgid "Add Missing Image Dimensions"
 msgstr ""
 
-#: core/class-configs.php:921
+#: core/class-configs.php:920
 msgid "Included Post Types"
 msgstr ""
 
-#: core/class-configs.php:922
+#: core/class-configs.php:921
 msgid "Display And Animation"
 msgstr ""
 
-#: core/class-configs.php:923
+#: core/class-configs.php:922
 msgid "Load Scripts In Footer"
 msgstr ""
 
-#: core/class-configs.php:924
+#: core/class-configs.php:923
 msgid "Native Lazy Load Enabled"
 msgstr ""
 
-#: core/class-configs.php:925
+#: core/class-configs.php:924
 msgid "Noscript Tag"
 msgstr ""
 
-#: core/class-configs.php:955
+#: core/class-configs.php:954
 msgid "Selected: "
 msgstr ""
 
-#: core/class-configs.php:957
+#: core/class-configs.php:956
 msgid ". Fade in duration: "
 msgstr ""
 
-#: core/class-configs.php:958
+#: core/class-configs.php:957
 msgid ". Fade in delay: "
 msgstr ""
 
-#: core/class-configs.php:962
-#: core/class-configs.php:1004
+#: core/class-configs.php:961
+#: core/class-configs.php:1003
 msgid "Yes"
 msgstr ""
 
-#: core/class-configs.php:962
-#: core/class-configs.php:1000
+#: core/class-configs.php:961
+#: core/class-configs.php:999
 msgid "No"
 msgstr ""
 
-#: core/class-configs.php:973
-#: core/class-configs.php:989
+#: core/class-configs.php:972
+#: core/class-configs.php:988
 msgid "none"
 msgstr ""
 
-#: core/class-configs.php:998
+#: core/class-configs.php:997
 msgid "Embedded Content"
 msgstr ""
 
-#: core/class-configs.php:1007
+#: core/class-configs.php:1006
 msgid "Replace Video Embed with preview images"
 msgstr ""
 
-#: core/class-configs.php:1023
+#: core/class-configs.php:1022
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:17
 msgid "All"
 msgstr ""
 
-#: core/class-configs.php:1023
-#: core/class-settings.php:1403
+#: core/class-configs.php:1022
+#: core/class-settings.php:1029
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/DisplayAnimation/DisplayAnimation.jsx:17
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/DisplayAnimation/DisplayAnimation.jsx:66
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:16
@@ -1363,12 +1349,12 @@ msgstr ""
 #: _src/smush-ui/layout/GlobalNotices/DashboardRequiredModal.jsx:77
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:211
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:224
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:337
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:366
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:376
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:353
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:382
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:392
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigStatus.jsx:204
 #: _src/smush-ui/pages/settings/components/general/OtherSettings.jsx:217
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:592
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:608
 #: _src/smush-ui/pages/settings/components/tools/ToolsSettings.jsx:261
 msgid "Cancel"
 msgstr ""
@@ -1405,7 +1391,7 @@ msgid "Skipped with wp_smush_image filter"
 msgstr ""
 
 #: core/class-error-handler.php:262
-#: core/smush/class-smusher.php:262
+#: core/smush/class-smusher.php:278
 msgid "File path is empty"
 msgstr ""
 
@@ -1428,7 +1414,7 @@ msgstr ""
 #. translators: %s: Directory path
 #. translators: %s: directory name
 #: core/class-error-handler.php:270
-#: core/smush/class-smusher.php:281
+#: core/smush/class-smusher.php:297
 #, php-format
 msgid "%s is not writable"
 msgstr ""
@@ -1439,8 +1425,8 @@ msgstr ""
 #: core/class-error-handler.php:272
 #: core/media/class-media-item.php:831
 #: core/media/class-media-item.php:837
-#: core/smush/class-smusher.php:271
-#: core/smush/class-smusher.php:292
+#: core/smush/class-smusher.php:287
+#: core/smush/class-smusher.php:308
 #, php-format
 msgid "Skipped (%s). File not found."
 msgstr ""
@@ -1498,95 +1484,95 @@ msgstr ""
 msgid "Note: disconnecting your site from WPMU DEV will disable other services that rely on this connection."
 msgstr ""
 
-#: core/class-hub-connector.php:708
+#: core/class-hub-connector.php:710
 msgid "Site disconnected successfully."
 msgstr ""
 
 #. translators: %s Account detail URL.
-#: core/class-hub-connector.php:906
+#: core/class-hub-connector.php:908
 #, php-format
 msgid "You are currently using your Google account as your preferred login method. If you wish to login with your WPMU DEV email & password instead, please change the <strong>Login Method</strong> in <a href=\"%s\" target=\"_blank\">your WPMU DEV account</a>."
 msgstr ""
 
 #. translators: %s Account detail URL.
-#: core/class-hub-connector.php:916
+#: core/class-hub-connector.php:918
 #, php-format
 msgid "You are currently using your WPMU DEV email & password as your preferred login method. If you wish to login with your Google account instead, please change the <strong>Login Method</strong> in <a href=\"%s\" target=\"_blank\">your WPMU DEV account</a>."
 msgstr ""
 
 #. translators: %1$s Account detail URL, %2$s Reset URL.
-#: core/class-hub-connector.php:926
+#: core/class-hub-connector.php:928
 #, php-format
 msgid "Due to security improvements, you will need to re-link your Google account in The Hub. Please log in with your WPMU DEV email & password for now, then set up your preferred <strong>Login Method</strong> in <a href=\"%1$s\" target=\"_blank\">your WPMU DEV account</a>. Forgot your password? You can <a href=\"%2$s\" target=\"_blank\"><strong>reset it here</strong></a>."
 msgstr ""
 
-#: core/class-hub-connector.php:938
+#: core/class-hub-connector.php:940
 msgid "Your login details were incorrect. Please make sure you're using your WPMU DEV email and password and try again."
 msgstr ""
 
-#: core/class-hub-connector.php:940
+#: core/class-hub-connector.php:942
 msgid "Forgot your password?"
 msgstr ""
 
 #. translators: %1$s Rest URL, %2$s Upgrade URL, %3$s Trial URL.
-#: core/class-hub-connector.php:951
+#: core/class-hub-connector.php:953
 #, php-format
 msgid "This domain has previously been registered with us by the user %1$s. To use WPMU DEV on this domain, you can either log in with the original account (you can <a target=\"_blank\" href=\"%2$s\"><strong>reset your password</strong></a>) or <a target=\"_blank\" href=\"%3$s\">upgrade your trial</a> to a full membership. Trial accounts can't use previously registered domains - <a target=\"_blank\" href=\"%4$s\">here's why</a>."
 msgstr ""
 
-#: core/class-hub-connector.php:961
+#: core/class-hub-connector.php:963
 msgid "Contact support if you need further assistance &raquo;"
 msgstr ""
 
 #. translators: %1$d Account name, %2$s Security info, %3$s Hub URL, %4$s Support URL.
-#: core/class-hub-connector.php:967
+#: core/class-hub-connector.php:969
 #, php-format
 msgid "This site is currently registered to %1$s. For <a target=\"_blank\" href=\"%2$s\">security reasons</a> they will need to go to the <a target=\"_blank\" href=\"%3$s\">WPMU DEV Hub</a> and remove this domain before you can log in. If you do not have access to that account, and have no way of contacting that user, please <a target=\"_blank\" href=\"%4$s\">contact support for assistance</a>."
 msgstr ""
 
-#: core/class-hub-connector.php:971
+#: core/class-hub-connector.php:973
 msgid "a different user"
 msgstr ""
 
 #. translators: %s Support URL.
-#: core/class-hub-connector.php:981
+#: core/class-hub-connector.php:983
 #, php-format
 msgid "This domain cannot be registered to your WPMU DEV account.<br><a href=\"%s\">Contact Accounts & Billing if you need further assistance »</a>"
 msgstr ""
 
 #. translators: %1$s Hub Account URL, %2$s: Switch to Free URL.
-#: core/class-hub-connector.php:988
+#: core/class-hub-connector.php:990
 #, php-format
 msgid "Login failed — your WPMU DEV membership has expired. Renew now to regain full access, or switch to our free plan to continue managing all your site in The Hub.<br/><br/><a class=\"sui-button sui-button-blue\" href=\"%1$s\" target=\"_blank\">Renew Membership</a>&nbsp;<a class=\"sui-button sui-button-ghost\" href=\"%2$s\" target=\"_blank\">Switch to Free</a>"
 msgstr ""
 
-#: core/class-hub-connector.php:1000
+#: core/class-hub-connector.php:1002
 msgid "Google login failed. Please try again."
 msgstr ""
 
-#: core/class-hub-connector.php:1004
+#: core/class-hub-connector.php:1006
 msgid "Unknown error. Please update the WPMU DEV Dashboard plugin and try again."
 msgstr ""
 
-#: core/class-hub-connector.php:1012
+#: core/class-hub-connector.php:1014
 msgid "Your server had a problem connecting to WPMU DEV. Please try again."
 msgstr ""
 
-#: core/class-hub-connector.php:1013
+#: core/class-hub-connector.php:1015
 msgid "If this problem continues, please contact your host with this error message and ask:"
 msgstr ""
 
 #. translators: url to API.
-#: core/class-hub-connector.php:1016
+#: core/class-hub-connector.php:1018
 #, php-format
 msgid "\"Is PHP on my server properly configured to be able to contact %s with a POST HTTP request via fsockopen or CURL?\""
 msgstr ""
 
-#: core/class-hub-connector.php:1022
+#: core/class-hub-connector.php:1024
 msgid "Your API Key was invalid. Please try again."
 msgstr ""
 
-#: core/class-hub-connector.php:1061
+#: core/class-hub-connector.php:1063
 msgid "Authentication required. Please log in."
 msgstr ""
 
@@ -1595,7 +1581,6 @@ msgid "No attachment ID was provided."
 msgstr ""
 
 #: core/class-optimization-controller.php:90
-#: core/webp/class-webp-controller.php:164
 msgid "Nonce verification failed"
 msgstr ""
 
@@ -1608,198 +1593,191 @@ msgid "Smushing in progress"
 msgstr ""
 
 #. translators: %s Email address
-#: core/class-settings.php:306
+#: core/class-settings.php:304
 #, php-format
 msgid "Be notified via email about the bulk smush status when the process has completed. You'll receive an email at %s."
 msgstr ""
 
-#: core/class-settings.php:311
+#: core/class-settings.php:309
 msgid "Enable email notification"
 msgstr ""
 
-#: core/class-settings.php:316
+#: core/class-settings.php:314
 msgid "Image Sizes"
 msgstr ""
 
-#: core/class-settings.php:317
+#: core/class-settings.php:315
 msgid "WordPress creates multiple thumbnails for each uploaded image. Select which sizes to include in bulk smushing."
 msgstr ""
 
-#: core/class-settings.php:320
+#: core/class-settings.php:318
 msgid "Automatically compress my images on upload"
 msgstr ""
 
-#: core/class-settings.php:322
+#: core/class-settings.php:320
 #: _src/smush-ui/pages/settings/components/tools/General.jsx:37
 msgid "When you upload images to your site, we will automatically optimize and compress them for you."
 msgstr ""
 
-#: core/class-settings.php:325
+#: core/class-settings.php:323
 msgid "Choose Compression Level"
 msgstr ""
 
-#: core/class-settings.php:326
+#: core/class-settings.php:324
 msgid "Smush Mode"
 msgstr ""
 
 #. translators: 1: Opening <strong> 2: Closing </strong>
-#: core/class-settings.php:329
+#: core/class-settings.php:327
 #, php-format
 msgid "Choose the level of compression that suits your needs. We recommend %1$sUltra%2$s for faster sites and impressive image quality."
 msgstr ""
 
-#: core/class-settings.php:335
+#: core/class-settings.php:333
 msgid "Remove image metadata"
 msgstr ""
 
-#: core/class-settings.php:337
+#: core/class-settings.php:335
 msgid "Photos can include camera settings, date or location. Removing this EXIF data reduces the file size."
 msgstr ""
 
-#: core/class-settings.php:341
+#: core/class-settings.php:339
 #: _src/smush-ui/pages/settings/components/tools/LargeImage.jsx:58
 msgid "Large Image Resizing"
 msgstr ""
 
-#: core/class-settings.php:342
+#: core/class-settings.php:340
 msgid "WordPress scales large images (over 2560px) and keeps the originals as a backup. You can adjust the size limit or turn scaling off entirely."
 msgstr ""
 
-#: core/class-settings.php:346
+#: core/class-settings.php:344
 msgid "Disable Scaled Images"
 msgstr ""
 
-#: core/class-settings.php:347
+#: core/class-settings.php:345
 msgid "When enabled, WordPress won’t create scaled versions of large images; only your original upload is kept."
 msgstr ""
 
-#: core/class-settings.php:351
+#: core/class-settings.php:349
 msgid "Original Images"
 msgstr ""
 
-#: core/class-settings.php:352
+#: core/class-settings.php:350
 msgid "Control how Smush processes your original image files when running bulk smush."
 msgstr ""
 
-#: core/class-settings.php:356
+#: core/class-settings.php:354
 msgid "Backup Original Images"
 msgstr ""
 
-#: core/class-settings.php:357
+#: core/class-settings.php:355
 msgid "Keep a backup of your original images so you can restore them anytime. Be aware this may increase the size of your uploads folder."
 msgstr ""
 
-#: core/class-settings.php:360
+#: core/class-settings.php:358
 msgid "Auto-convert PNGs to JPEGs (lossy)"
 msgstr ""
 
-#: core/class-settings.php:362
+#: core/class-settings.php:360
 msgid "When you compress a PNG, Smush will check if converting it to JPEG could further reduce its size."
 msgstr ""
 
-#: core/class-settings.php:365
+#: core/class-settings.php:363
 msgid "Enable high contrast mode"
 msgstr ""
 
-#: core/class-settings.php:366
+#: core/class-settings.php:364
 msgid "Color Accessibility"
 msgstr ""
 
-#: core/class-settings.php:367
+#: core/class-settings.php:365
 msgid "Increase the visibility and accessibility of elements and components to meet WCAG AAA requirements."
 msgstr ""
 
-#: core/class-settings.php:370
+#: core/class-settings.php:368
 msgid "Allow usage tracking"
 msgstr ""
 
-#: core/class-settings.php:371
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:253
+#: core/class-settings.php:369
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:252
 msgid "Usage Tracking"
 msgstr ""
 
-#: core/class-settings.php:372
+#: core/class-settings.php:370
 msgid "Help make Smush better by letting our designers learn how you’re using the plugin."
 msgstr ""
 
-#: core/class-settings.php:375
+#: core/class-settings.php:373
 msgid "Automatically add missing image dimensions"
 msgstr ""
 
-#: core/class-settings.php:377
+#: core/class-settings.php:375
 msgid "Automatically add width and height attributes to images missing dimensions for better layout stability and performance."
 msgstr ""
 
-#: core/class-settings.php:380
+#: core/class-settings.php:378
 msgid "Enable NextGen Gallery integration"
 msgstr ""
 
-#: core/class-settings.php:381
+#: core/class-settings.php:379
 msgid "NextGen Gallery"
 msgstr ""
 
-#: core/class-settings.php:382
+#: core/class-settings.php:380
 msgid "Allow smushing images directly through NextGen Gallery settings."
 msgstr ""
 
-#: core/class-settings.php:385
+#: core/class-settings.php:383
 msgid "Enable Amazon S3 support"
 msgstr ""
 
 #. translators: %1$s - <a>, %2$s - </a>
-#: core/class-settings.php:388
+#: core/class-settings.php:386
 #, php-format
 msgid "Storing your image on S3 buckets using %1$sWP Offload Media%2$s? Smush can detect and smush those assets for you, including when you're removing files from your host server."
 msgstr ""
 
-#: core/class-settings.php:397
+#: core/class-settings.php:395
 msgid "Enable Gravity Forms integration"
 msgstr ""
 
-#: core/class-settings.php:399
+#: core/class-settings.php:397
 #: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:70
 msgid "Allow compressing images uploaded with Gravity Forms."
 msgstr ""
 
-#: core/class-settings.php:402
+#: core/class-settings.php:400
 msgid "Enable WPBakery Page Builder integration"
 msgstr ""
 
-#: core/class-settings.php:404
+#: core/class-settings.php:402
 msgid "Allow smushing images resized in WPBakery Page Builder editor."
 msgstr ""
 
-#: core/class-settings.php:407
+#: core/class-settings.php:405
 msgid "Show Smush stats in Gutenberg blocks"
 msgstr ""
 
-#: core/class-settings.php:409
+#: core/class-settings.php:407
 msgid "Add statistics and the manual smush button to Gutenberg blocks that display images."
 msgstr ""
 
-#: core/class-settings.php:960
-msgid "The page these settings belong to is missing."
-msgstr ""
-
-#: core/class-settings.php:1029
-msgid "The tab these settings belong to is missing."
-msgstr ""
-
-#: core/class-settings.php:1518
+#: core/class-settings.php:1144
 #: _src/smush-ui/core-ui/components/BulkSmushStatusCard/SelectCompression/SelectCompression.jsx:26
 #: _src/smush-ui/layout/ProFeaturesPopup.jsx:22
 #: _src/smush-ui/layout/ProFeaturesPopup.jsx:26
 msgid "Basic"
 msgstr ""
 
-#: core/class-settings.php:1519
+#: core/class-settings.php:1145
 #: _src/smush-ui/core-ui/components/BulkSmushStatusCard/SelectCompression/SelectCompression.jsx:37
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:54
 msgid "Super"
 msgstr ""
 
-#: core/class-settings.php:1520
+#: core/class-settings.php:1146
 #: _src/smush-ui/core-ui/components/BulkSmushStatusCard/SelectCompression/SelectCompression.jsx:48
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:61
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:60
 msgid "Ultra"
 msgstr ""
@@ -2004,69 +1982,77 @@ msgid ", and "
 msgstr ""
 
 #. translators: %s is the admin page title (e.g. "Dashboard", "Settings").
-#: core/frontend/class-frontend-controller.php:189
+#: core/frontend/class-frontend-controller.php:193
 #, php-format
 msgid "Smush - %s"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:204
+#: core/frontend/class-frontend-controller.php:208
 msgid "Security verification failed."
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:293
+#: core/frontend/class-frontend-controller.php:297
 msgid "No handler found for the provided settings context"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:300
+#: core/frontend/class-frontend-controller.php:304
 msgid "Settings saved successfully"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:609
+#: core/frontend/class-frontend-controller.php:613
 msgid "Smush Stats"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:610
+#: core/frontend/class-frontend-controller.php:614
 msgid "Select an image to view Smush stats."
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:611
+#: core/frontend/class-frontend-controller.php:615
 #: core/media-library/class-media-library-row.php:666
 msgid "Image size"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:612
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:28
+#: core/frontend/class-frontend-controller.php:616
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:24
 msgid "Savings"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:804
-#: core/frontend/class-frontend-controller.php:1477
+#: core/frontend/class-frontend-controller.php:819
+#: core/frontend/class-frontend-controller.php:1444
 msgid "Dashboard"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:826
+#: core/frontend/class-frontend-controller.php:841
 #: _src/smush-ui/pages/onboarding-wizard/components/DefaultSettings.jsx:155
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:56
 msgid "Lazy Load & Preload"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:883
+#: core/frontend/class-frontend-controller.php:870
 #: _src/smush-ui/pages/directory-smush/components/DirectoryWelcomeModal.jsx:55
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:57
 msgid "Directory Optimization"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:883
+#: core/frontend/class-frontend-controller.php:871
 #: _src/smush-ui/pages/directory-smush/components/DirectoryWelcomeModal.jsx:55
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:57
 msgid "Directory Smush"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:891
+#: core/frontend/class-frontend-controller.php:915
+#: _src/smush-ui/core-ui/components/SettingsDisplayCard/SettingsDisplayCard.jsx:118
+#: _src/smush-ui/pages/cdn/components/Settings.jsx:24
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:249
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:278
+msgid "Settings"
+msgstr ""
+
+#: core/frontend/class-frontend-controller.php:922
 msgid "Lazyload"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:892
+#: core/frontend/class-frontend-controller.php:923
 #: _src/smush-ui/layout/ProFeaturesPopup.jsx:35
 #: _src/smush-ui/layout/ProFeaturesPopup.jsx:58
 #: _src/smush-ui/pages/lazy-preload/components/Maincontent.jsx:20
@@ -2077,82 +2063,75 @@ msgstr ""
 msgid "Preload"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:895
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:240
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:276
+#: core/frontend/class-frontend-controller.php:926
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:239
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:275
 #: _src/smush-ui/pages/settings/components/Maincontent.jsx:57
 #: _src/smush-ui/pages/settings/components/Maincontent.jsx:58
 #: _src/smush-ui/pages/settings/components/permissions/PermissionsSettings.jsx:55
 msgid "Integrations"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:896
+#: core/frontend/class-frontend-controller.php:927
 #: _src/smush-ui/pages/settings/components/tools/General.jsx:24
 msgid "General"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:897
+#: core/frontend/class-frontend-controller.php:928
 msgid "Data & Settings"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:898
+#: core/frontend/class-frontend-controller.php:929
 #: _src/smush-ui/pages/settings/components/general/Accessibility.jsx:48
 msgid "Accessibility"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:968
-#: _src/smush-ui/pages/cdn/components/Settings.jsx:24
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:250
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:279
-msgid "Settings"
-msgstr ""
-
-#: core/frontend/class-frontend-controller.php:1454
-#: core/frontend/class-frontend-controller.php:1603
+#: core/frontend/class-frontend-controller.php:1421
+#: core/frontend/class-frontend-controller.php:1570
 msgid "Upgrade to Smush Pro"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1455
-msgid "Get Smush Pro · Unlimited sites · $4.99/m"
+#: core/frontend/class-frontend-controller.php:1422
+msgid "Get Smush Pro"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1457
-#: core/frontend/class-frontend-controller.php:1458
+#: core/frontend/class-frontend-controller.php:1424
+#: core/frontend/class-frontend-controller.php:1425
 msgid "Renew Membership"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1472
+#: core/frontend/class-frontend-controller.php:1439
 msgid "View Smush Documentation"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1472
+#: core/frontend/class-frontend-controller.php:1439
 msgid "Docs"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1477
+#: core/frontend/class-frontend-controller.php:1444
 msgid "Go to Smush Dashboard"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1503
+#: core/frontend/class-frontend-controller.php:1470
 #: _src/smush-ui/layout/PageFooter.jsx:69
-#: _src/smush-ui/layout/PageHeader.jsx:243
+#: _src/smush-ui/layout/PageHeader.jsx:249
 msgid "Support"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1508
+#: core/frontend/class-frontend-controller.php:1475
 msgid "View details"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1512
+#: core/frontend/class-frontend-controller.php:1479
 msgid "Premium Support"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1526
+#: core/frontend/class-frontend-controller.php:1493
 #: _src/smush-ui/layout/PageFooter.jsx:58
 msgid "Roadmap"
 msgstr ""
 
-#: core/frontend/class-frontend-controller.php:1527
+#: core/frontend/class-frontend-controller.php:1494
 msgid "Rate our plugin"
 msgstr ""
 
@@ -2192,23 +2171,23 @@ msgstr ""
 msgid "Thumbnail URL not found."
 msgstr ""
 
-#: core/lcp/class-lcp-admin-controller.php:124
+#: core/lcp/class-lcp-admin-controller.php:126
 msgid "Nonce verification failed."
 msgstr ""
 
-#: core/lcp/class-lcp-controller.php:84
+#: core/lcp/class-lcp-controller.php:88
 msgid "Error in processing LCP data, nonce verification failed."
 msgstr ""
 
-#: core/lcp/class-lcp-controller.php:109
+#: core/lcp/class-lcp-controller.php:114
 msgid "LCP element is not an image."
 msgstr ""
 
-#: core/lcp/class-lcp-controller.php:113
+#: core/lcp/class-lcp-controller.php:118
 msgid "Error in processing LCP data, fields empty."
 msgstr ""
 
-#: core/lcp/class-lcp-controller.php:119
+#: core/lcp/class-lcp-controller.php:124
 msgid "LCP data is already up to date"
 msgstr ""
 
@@ -2217,7 +2196,7 @@ msgid "Background scan is already in processing."
 msgstr ""
 
 #: core/media-library/class-background-media-library-scanner.php:156
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:163
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:174
 msgid "No scans yet"
 msgstr ""
 
@@ -2312,9 +2291,9 @@ msgstr ""
 
 #: core/media-library/class-media-library-row.php:329
 #: _src/smush-ui/core-ui/components/SelectorToggleCard/SelectorToggleCard.jsx:32
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:149
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:170
 #: _src/smush-ui/pages/dashboard/components/SmushUpdateNotification/SmushUpdateNotification.jsx:87
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:388
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:389
 #: _src/smush-ui/pages/settings/components/tools/AutoResizeUpsellCard.jsx:38
 msgid "Learn more"
 msgstr ""
@@ -2400,7 +2379,16 @@ msgstr ""
 msgid "Detailed stats for all the image sizes"
 msgstr ""
 
-#: core/media/class-media-item-controller.php:86
+#: core/media/class-media-item-controller.php:41
+#: core/media/class-media-item-controller.php:74
+msgid "You don't have permission to work with this attachment."
+msgstr ""
+
+#: core/media/class-media-item-controller.php:93
+msgid "You don't have permission to do this."
+msgstr ""
+
+#: core/media/class-media-item-controller.php:99
 msgid "Not found any failed items."
 msgstr ""
 
@@ -2430,31 +2418,31 @@ msgstr ""
 msgid "Skipped with %s filter."
 msgstr ""
 
-#: core/modules/class-dir.php:292
+#: core/modules/class-dir.php:304
 msgid "Incorrect image id"
 msgstr ""
 
-#: core/modules/class-dir.php:308
+#: core/modules/class-dir.php:320
 msgid "Potential Phar PHP Object Injection detected"
 msgstr ""
 
-#: core/modules/class-dir.php:329
+#: core/modules/class-dir.php:341
 msgid "Image couldn't be optimized"
 msgstr ""
 
-#: core/modules/class-dir.php:757
+#: core/modules/class-dir.php:772
 msgid "There was a problem getting the selected directories"
 msgstr ""
 
-#: core/modules/class-dir.php:958
+#: core/modules/class-dir.php:976
 msgid "Empty Directory Path"
 msgstr ""
 
-#: core/modules/class-dir.php:973
+#: core/modules/class-dir.php:991
 msgid "We could not find any images in the selected directory."
 msgstr ""
 
-#: core/modules/class-dir.php:1314
+#: core/modules/class-dir.php:1332
 msgid "Directory smushing requires custom tables and it seems there was an error creating tables. For help, please contact our team on the support forums."
 msgstr ""
 
@@ -2557,53 +2545,59 @@ msgstr ""
 msgid "We can see you have WP Offload Media installed. If you want to optimize your S3 images you'll need to %3$supgrade to Smush Pro%4$s"
 msgstr ""
 
+#. translators: %s: file name.
+#: core/smush/class-smush-request-guzzle-multiple.php:255
+#, php-format
+msgid "Could not read the file: %s"
+msgstr ""
+
 #. translators: %s: file path
-#: core/smush/class-smusher.php:305
+#: core/smush/class-smusher.php:321
 #, php-format
 msgid "Skipped (%s). File size limit of 5MB exceeded"
 msgstr ""
 
-#. translators: %s: Error message.
-#: core/smush/class-smusher.php:359
-#, php-format
-msgid "Smush was successful but we were unable to save from URL: %s."
-msgstr ""
-
 #. translators: %s: File path.
-#: core/smush/class-smusher.php:375
+#: core/smush/class-smusher.php:388
 #, php-format
 msgid "Smush was successful but we were unable to save the file due to a file system error: [%s]."
 msgstr ""
 
-#: core/smush/class-smusher.php:590
+#. translators: %s: Error message.
+#: core/smush/class-smusher.php:423
+#, php-format
+msgid "Smush was successful but we were unable to save from URL: %s."
+msgstr ""
+
+#: core/smush/class-smusher.php:621
 msgid "Skipped due to a timeout error. You can increase the request timeout to make sure Smush has enough time to process larger files. define('WP_SMUSH_TIMEOUT', 150);"
 msgstr ""
 
 #. translators: %s: Error message.
-#: core/smush/class-smusher.php:602
+#: core/smush/class-smusher.php:633
 #, php-format
 msgid "Error posting to API: %s"
 msgstr ""
 
-#: core/smush/class-smusher.php:623
+#: core/smush/class-smusher.php:654
 msgid "The request is taking longer than expected. Please check back in a few moments."
 msgstr ""
 
 #. translators: 1: Error code, 2: Error message.
-#: core/smush/class-smusher.php:635
+#: core/smush/class-smusher.php:666
 #, php-format
 msgid "Error posting to API: %1$s %2$s"
 msgstr ""
 
-#: core/smush/class-smusher.php:653
+#: core/smush/class-smusher.php:684
 msgid "Image couldn't be smushed"
 msgstr ""
 
-#: core/smush/class-smusher.php:665
+#: core/smush/class-smusher.php:696
 msgid "Unknown API error"
 msgstr ""
 
-#: core/smush/class-smusher.php:689
+#: core/smush/class-smusher.php:720
 msgid "Smush data corrupted, try again."
 msgstr ""
 
@@ -2615,11 +2609,12 @@ msgstr ""
 msgid "We were unable to automatically remove the rules. We recommend trying to remove the rules manually. If you don’t have access to the .htaccess file to remove it manually, please consult with your hosting provider to change the configuration on the server."
 msgstr ""
 
+#: core/webp/class-webp-controller.php:170
 #: core/webp/class-webp-controller.php:191
 msgid "Either the nonce expired or you can't modify options. Please reload the page and try again."
 msgstr ""
 
-#: core/webp/class-webp-controller.php:232
+#: core/webp/class-webp-controller.php:215
 msgid "This user can not delete all WebP images."
 msgstr ""
 
@@ -2672,11 +2667,11 @@ msgstr ""
 msgid "Your site is running an outdated version of PHP that is no longer supported or receiving security updates. Please update PHP to at least version %1$s at your hosting provider in order to activate Smush, or consider switching to <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">WPMU DEV Hosting</a>."
 msgstr ""
 
-#: _src/smush-ui/context/BulkSmushProgress.jsx:89
+#: _src/smush-ui/context/BulkSmushProgress.jsx:90
 msgid "Bulk Optimization started."
 msgstr ""
 
-#: _src/smush-ui/context/BulkSmushProgress.jsx:130
+#: _src/smush-ui/context/BulkSmushProgress.jsx:132
 msgid "Bulk Optimization cancelled."
 msgstr ""
 
@@ -2713,7 +2708,7 @@ msgid "Scan cancelled."
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/BulkSmushStatusCard/BulkSmushStatusCard.jsx:89
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:128
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:133
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:22
 #: _src/smush-ui/hooks/useSmushToast.js:58
 #: _src/smush-ui/hooks/useSmushToast.js:116
@@ -2739,9 +2734,9 @@ msgid "<link><strong>Optimize original images</strong></link> is off. Backing up
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/BulkSmushStatusCard/BulkSmushStatusCard.jsx:164
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:61
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:62
 #: _src/smush-ui/pages/dashboard/components/CdnCard.jsx:55
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:56
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:57
 msgid "Ok"
 msgstr ""
 
@@ -2807,20 +2802,26 @@ msgstr ""
 #: _src/smush-ui/hooks/useSmushScanAndBulk.js:126
 #: _src/smush-ui/hooks/useSmushScanAndBulk.js:158
 #: _src/smush-ui/hooks/useSmushScanAndBulk.js:204
-#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:92
+#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:115
 #: _src/smush-ui/pages/dashboard/components/NextgenCard.jsx:69
 #: _src/smush-ui/pages/dashboard/components/RequiredFunctionNotification/RequiredFunctionNotification.jsx:51
 #: _src/smush-ui/pages/directory-smush/lib/hooks/useDirectorySmush.js:230
 msgid "OK"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/BulkSmushStatusCard/SelectCompression/SelectCompression.jsx:155
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:186
+#: _src/smush-ui/core-ui/components/BulkSmushStatusCard/SelectCompression/SelectCompression.jsx:112
+msgid "Select compression level"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/BulkSmushStatusCard/SelectCompression/SelectCompression.jsx:176
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:242
+#: _src/smush-ui/pages/dashboard/components/NextgenCard.jsx:108
 #: _src/smush-ui/pages/settings/components/configs/Configs.jsx:134
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:398
 msgid "Try Now"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/ColorPicker/ColorPicker.jsx:252
+#: _src/smush-ui/core-ui/components/ColorPicker/ColorPicker.jsx:261
 msgid "Hex color value"
 msgstr ""
 
@@ -2835,7 +2836,7 @@ msgstr ""
 #: _src/smush-ui/core-ui/components/SlideInModal/SlideInModal.jsx:92
 #: _src/smush-ui/core-ui/components/SlideInModal/SlideInModal.jsx:96
 #: _src/smush-ui/layout/GlobalNotices/HubConnectionFlow/HubConnectionFlow.jsx:59
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:43
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:39
 #: _src/smush-ui/pages/shared/components/SlideModal.jsx:296
 msgid "Close"
 msgstr ""
@@ -2895,18 +2896,18 @@ msgstr ""
 msgid "Error Encountered!"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:44
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:45
 #: _src/smush-ui/pages/onboarding-wizard/components/GetStarted.jsx:167
 msgid "Scan site"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:144
-msgid "Media library"
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:145
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:225
+msgid "Upload"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:188
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:218
-msgid "Upload"
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboard.jsx:155
+msgid "Media library"
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:26
@@ -2930,7 +2931,7 @@ msgstr ""
 msgid "Backup original images disabled."
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:292
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:298
 #: _src/smush-ui/hooks/useSmushScanAndBulk.js:228
 #, js-format
 msgid "You have <number>%d</number> image ready to optimize."
@@ -2938,12 +2939,12 @@ msgid_plural "You have <number>%d</number> images ready to optimize."
 msgstr[0] ""
 msgstr[1] ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:309
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:315
 #: _src/smush-ui/pages/directory-smush/components/DirectoryWelcomeModal.jsx:32
 msgid "Optimize images"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:310
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/MediaLibraryDashboardContainer.jsx:316
 msgid "Not Now"
 msgstr ""
 
@@ -2959,13 +2960,53 @@ msgstr ""
 msgid "Scan failed!"
 msgstr ""
 
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:33
+msgid "Maximum file size reduction"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:34
+msgid "Achieve up to 5X compression than Super optimization."
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:37
+msgid "Maintain image quality"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:38
+msgid "Reduce file size while keeping images looking sharp."
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:41
+msgid "Optimize existing images"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:42
+msgid "Recompress optimized images for extra savings."
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:45
+msgid "Faster page loads"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:46
+msgid "Smaller images help page load quicker."
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:59
+msgid "Unlock Ultra compression"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraCompressionUpsellModal.jsx:60
+msgid "Compress images up to 5X more while keeping them sharp and high-quality."
+msgstr ""
+
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:50
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:50
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:49
 msgid "No compression"
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:69
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:69
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:68
 msgid "Sample 1"
 msgstr ""
 
@@ -2978,7 +3019,7 @@ msgid "51.32% smaller"
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:85
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:85
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:84
 msgid "Sample 2"
 msgstr ""
 
@@ -2991,7 +3032,7 @@ msgid "71.7% smaller"
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:101
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:101
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:100
 msgid "Sample 3"
 msgstr ""
 
@@ -3004,7 +3045,7 @@ msgid "50.3% smaller"
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:117
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:117
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:116
 msgid "Sample 4"
 msgstr ""
 
@@ -3017,7 +3058,7 @@ msgid "66.55% smaller"
 msgstr ""
 
 #: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:133
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:133
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:132
 msgid "Sample 5"
 msgstr ""
 
@@ -3045,10 +3086,11 @@ msgstr ""
 msgid "Compress images up to 5X while maintaining sharp quality."
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:420
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:123
-#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:162
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:415
+#: _src/smush-ui/core-ui/components/MediaLibraryDashboard/UltraTryNowPopup.jsx:406
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:105
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:148
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:148
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:400
 msgid "30-day money back guarantee"
 msgstr ""
 
@@ -3087,30 +3129,42 @@ msgstr ""
 msgid "Sign in"
 msgstr ""
 
+#: _src/smush-ui/core-ui/components/ProfileMenu/ProfileMenu.jsx:214
+msgid "Open profile menu"
+msgstr ""
+
 #: _src/smush-ui/core-ui/components/ProgressBar/ProgressBar.jsx:17
 #: _src/smush-ui/layout/GlobalNotices/GlobalProgressOverlays.jsx:61
 msgid "Scanning"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:122
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:130
 #: _src/smush-ui/pages/onboarding-wizard/components/ScanCompleted.jsx:133
 msgid "Images to optimize"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:124
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:132
 msgid "The total amount of space saved by optimizing your images."
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:137
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:27
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:145
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:23
 msgid "Images optimized"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:161
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:170
+msgid "Failed to optimize"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:212
+msgid "Review"
+msgstr ""
+
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:220
 msgid "Ready to save more?"
 msgstr ""
 
-#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:164
+#: _src/smush-ui/core-ui/components/StatsCard/StatsCard.jsx:223
 msgid "Ultra saves up to 60% per image."
 msgstr ""
 
@@ -3123,7 +3177,7 @@ msgstr ""
 #: _src/smush-ui/hooks/useSmushToast.js:117
 #: _src/smush-ui/layout/GlobalNotices/HubConnectNotice.jsx:48
 #: _src/smush-ui/pages/dashboard/components/SmushUpdateNotification/SmushUpdateNotification.jsx:95
-#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:52
+#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:62
 #: _src/smush-ui/pages/settings/components/configs/Configs.jsx:126
 #: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:189
 msgid "Not now"
@@ -3275,7 +3329,7 @@ msgid "Contact support"
 msgstr ""
 
 #. translators: 1: number of optimized images, 2: total bytes saved in human readable form.
-#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:47
+#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:63
 #, js-format
 msgid "You've optimized <count>%1$s image</count> successfully and saved <size>%2$s</size> in total."
 msgid_plural "You've optimized <count>%1$s images</count> successfully and saved <size>%2$s</size> in total."
@@ -3283,7 +3337,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of optimized images, 2: total bytes saved in human readable form.
-#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:58
+#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:74
 #, js-format
 msgid "You've optimized <count>%1$s image</count> and saved <size>%2$s</size> in total."
 msgid_plural "You've optimized <count>%1$s images</count> and saved <size>%2$s</size> in total."
@@ -3291,14 +3345,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of images that failed to optimize.
-#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:71
+#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:87
 #, js-format
 msgid "<count>%d image</count> failed to be optimized."
 msgid_plural "<count>%d images</count> failed to be optimized."
 msgstr[0] ""
 msgstr[1] ""
 
-#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:110
+#: _src/smush-ui/layout/GlobalNotices/BulkSmushCompletedModal/BulkSmushCompletedModal.jsx:133
 #: _src/smush-ui/pages/directory-smush/lib/hooks/useDirectorySmush.js:182
 msgid "Optimization complete!"
 msgstr ""
@@ -3363,11 +3417,11 @@ msgstr ""
 msgid "Smush Free was deactivated. You have Smush Pro active!"
 msgstr ""
 
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:51
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:47
 msgid "Optimization Complete"
 msgstr ""
 
-#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:85
+#: _src/smush-ui/layout/GlobalNotices/UltraUpsellPopup/UltraUpsellPopup.jsx:81
 msgid "Upgrade to Pro. <highlight>Save up to 60% more with Ultra 5X compression</highlight>"
 msgstr ""
 
@@ -3410,10 +3464,10 @@ msgid "Plus, you're getting more than ever with %s:"
 msgstr ""
 
 #: _src/smush-ui/layout/GlobalNotices/WhatsNewModal/WhatsNewModal.jsx:56
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:116
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:122
 #: _src/smush-ui/pages/directory-smush/components/DirectoryWelcomeModal.jsx:69
-#: _src/smush-ui/pages/lazy-preload/components/preload/FeatureModal.jsx:89
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:102
+#: _src/smush-ui/pages/lazy-preload/components/preload/FeatureModal.jsx:94
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:108
 msgid "Get started"
 msgstr ""
 
@@ -3483,40 +3537,40 @@ msgstr ""
 msgid "Changes were not saved. Reload and retry."
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:161
 #: _src/smush-ui/layout/PageHeader.jsx:166
+#: _src/smush-ui/layout/PageHeader.jsx:171
 msgid "Help & Support"
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:179
 #: _src/smush-ui/layout/PageHeader.jsx:184
-#: _src/smush-ui/layout/PageHeader.jsx:185
-#: _src/smush-ui/layout/PageHeader.jsx:248
+#: _src/smush-ui/layout/PageHeader.jsx:189
+#: _src/smush-ui/layout/PageHeader.jsx:190
+#: _src/smush-ui/layout/PageHeader.jsx:254
 msgid "Documentation"
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:203
+#: _src/smush-ui/layout/PageHeader.jsx:208
 #: _src/smush-ui/layout/Sidecontent.jsx:98
 msgid "Activity Log"
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:212
+#: _src/smush-ui/layout/PageHeader.jsx:218
 msgid "Hide Activity Log"
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:212
+#: _src/smush-ui/layout/PageHeader.jsx:218
 msgid "Show Activity Log"
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:253
+#: _src/smush-ui/layout/PageHeader.jsx:259
 msgid "Product Roadmap"
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:297
+#: _src/smush-ui/layout/PageHeader.jsx:303
 msgid "Changes were not saved. Reload and retry. If the issue continues, <link>contact support</link>."
 msgstr ""
 
-#: _src/smush-ui/layout/PageHeader.jsx:315
+#: _src/smush-ui/layout/PageHeader.jsx:321
 msgid "Pro Features"
 msgstr ""
 
@@ -3649,59 +3703,59 @@ msgstr ""
 msgid "Add one keyword per line. E.g. <strong>#image-id</strong> or <strong>.image-class</strong> or <strong>logo_image</strong> or <strong>go_imag</strong> or <strong>x.com/</strong> or <strong>@url-keyword</strong>."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:49
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:50
 msgid "150+ Tbps Tier-1 network"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:50
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:51
 msgid "Reliable, high-speed delivery on a global network."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:53
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:54
 msgid "Smart global routing"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:54
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:55
 msgid "Routes visitors to the nearest edge for lower latency."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:57
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:58
 msgid "NVMe+ SSD edge servers"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:58
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:59
 msgid "High-performance hardware built to deliver images faster."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:61
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:62
 msgid "WebP and AVIF support"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:62
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:63
 msgid "Modern formats with automatic fallbacks."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:65
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:66
 msgid "Built-in DDoS protection"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:66
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:67
 msgid "Block attacks quickly and keep every request encrypted."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:69
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:70
 msgid "Reduced server load"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:70
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:71
 msgid "Combines duplicate requests so your server handles less traffic."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:83
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:84
 msgid "Images load faster"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:84
+#: _src/smush-ui/pages/cdn/components/FeatureModal.jsx:85
 msgid "Serve images from 119 CDN locations worldwide."
 msgstr ""
 
@@ -3721,21 +3775,21 @@ msgstr ""
 msgid "CDN file format changed to"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:69
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:70
 #: _src/smush-ui/pages/dashboard/components/CdnCard.jsx:63
 msgid "CDN Status Changed"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:70
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:71
 #: _src/smush-ui/pages/dashboard/components/CdnCard.jsx:64
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:65
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:66
 msgid "If you’re using page or server caching, clear it to ensure everything works properly."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:90
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:91
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/LazyloadSettings.jsx:23
 #: _src/smush-ui/pages/lazy-preload/components/preload/PreloadSettings.jsx:24
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:109
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:110
 msgid "Do you want to turn it on?"
 msgstr ""
 
@@ -3744,16 +3798,21 @@ msgstr ""
 msgid "Serve your images from %d global locations."
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:149
-#: _src/smush-ui/pages/dashboard/components/CdnCard.jsx:103
-msgid "Learn how it works"
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:118
+#, js-format
+msgid "Serve your images from %d global locations. <moreLink>%s</moreLink>"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:166
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:120
+#: _src/smush-ui/pages/dashboard/components/CdnCard.jsx:103
+msgid "How it Works"
+msgstr ""
+
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:188
 msgid "Global CDN map"
 msgstr ""
 
-#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:182
+#: _src/smush-ui/pages/cdn/components/Maincontent.jsx:204
 msgid "Preferred CDN file format"
 msgstr ""
 
@@ -3787,7 +3846,7 @@ msgid "REST API support disabled."
 msgstr ""
 
 #: _src/smush-ui/pages/cdn/components/Settings.jsx:35
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:416
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:432
 msgid "Supported media types"
 msgstr ""
 
@@ -3811,7 +3870,7 @@ msgid "Serve background images from CDN."
 msgstr ""
 
 #: _src/smush-ui/pages/cdn/components/Settings.jsx:65
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:217
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:216
 msgid "Dynamic Resizing"
 msgstr ""
 
@@ -3832,58 +3891,74 @@ msgstr ""
 msgid "Serve your images from %d global locations"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:72
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:72
 #, js-format
 msgid "Powering 50,000+ websites across %d global locations, with 24ms average latency and 250+ Tbps network capacity."
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:80
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:80
 msgid "Without CDN"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:83
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:83
 msgid "Slower delivery"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:84
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:84
 msgid "Without CDN map comparison"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:85
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:85
 msgid "Images are delivered directly from your website server."
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:94
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:94
 msgid "With CDN"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:104
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:104
 msgid "Fast delivery"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:105
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:105
 msgid "With CDN map comparison"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:106
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:106
 msgid "Images are delivered from locations closer to your visitors."
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:114
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:114
 msgid "Website server"
 msgstr ""
 
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:118
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:118
 msgid "Visitor"
+msgstr ""
+
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:122
+msgid "CDN locations"
+msgstr ""
+
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkModal/CdnHowItWorkPopup.jsx:137
+#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:137
+msgid "Make every image faster, everywhere"
 msgstr ""
 
 #: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:122
 #, js-format
 msgid "%d CDN locations"
-msgstr ""
-
-#: _src/smush-ui/pages/dashboard/components/CdnHowItWorkPopup/CdnHowItWorkPopup.jsx:137
-msgid "Make every image faster, everywhere"
 msgstr ""
 
 #: _src/smush-ui/pages/dashboard/components/HubConnectInfoModal/HubConnectInfoModal.jsx:49
@@ -3911,12 +3986,12 @@ msgid "Loads images when needed, speeding up your site"
 msgstr ""
 
 #: _src/smush-ui/pages/dashboard/components/NextgenCard.jsx:22
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:83
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:84
 msgid "Next-Gen Formats enabled."
 msgstr ""
 
 #: _src/smush-ui/pages/dashboard/components/NextgenCard.jsx:22
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:83
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:84
 msgid "Next-Gen Formats disabled."
 msgstr ""
 
@@ -3940,84 +4015,79 @@ msgstr ""
 msgid "Convert your images to modern & fast formats"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextgenCard.jsx:108
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:388
-msgid "Try now"
-msgstr ""
-
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:49
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:48
 msgid "Original (JPEG)"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:55
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:54
 msgid "Most compatible"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:61
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:60
 msgid "Best compression"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:79
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:78
 msgid "74.73% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:80
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:79
 msgid "78.34% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:95
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:94
 msgid "84.83% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:96
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:95
 msgid "86.50% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:111
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:110
 msgid "55.71% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:112
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:111
 msgid "56.58% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:127
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:126
 msgid "61.48% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:128
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:127
 msgid "66.5% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:143
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:142
 msgid "63.49% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:144
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:143
 msgid "64.31% smaller"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:274
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:273
 msgid "Compare Formats"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:380
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:379
 msgid "Serve lighter images automatically"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:387
+#: _src/smush-ui/pages/dashboard/components/NextGenTryNowPopup/NextGenTryNowPopup.jsx:386
 msgid "Create next-gen image formats and serve the best one for every visitor."
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:124
+#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:142
 msgid "No thanks"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:130
+#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:148
 msgid "Enjoying Smush?"
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:132
+#: _src/smush-ui/pages/dashboard/components/RatingNotification/RatingNotification.jsx:150
 msgid "We love developing free plugins, <span>and a five-star review helps us improve.</span>"
 msgstr ""
 
@@ -4040,7 +4110,7 @@ msgid " Visit our <troubleshootingGuideLink>troubleshooting guide</troubleshooti
 msgstr ""
 
 #: _src/smush-ui/pages/dashboard/components/ScanCancelConfirmModal/ScanCancelConfirmModal.jsx:65
-#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:51
+#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:73
 #: _src/smush-ui/pages/shared/components/BulkSmushCancelConfirmModal.jsx:67
 msgid "Resume"
 msgstr ""
@@ -4066,11 +4136,11 @@ msgstr ""
 msgid "Update now for the latest improvements."
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:46
+#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:48
 msgid "Welcome to Smush."
 msgstr ""
 
-#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:47
+#: _src/smush-ui/pages/dashboard/components/useSkipWizardFlow.js:49
 msgid "Resume set up wizard?"
 msgstr ""
 
@@ -4171,11 +4241,11 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: _src/smush-ui/pages/directory-smush/components/TreeItem.jsx:72
+#: _src/smush-ui/pages/directory-smush/components/TreeItem.jsx:162
 msgid "Folder Locked"
 msgstr ""
 
-#: _src/smush-ui/pages/directory-smush/components/TreeItem.jsx:80
+#: _src/smush-ui/pages/directory-smush/components/TreeItem.jsx:170
 msgid "This directory is locked"
 msgstr ""
 
@@ -4243,17 +4313,25 @@ msgstr ""
 msgid "Directory Smush cancelled."
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/ImageSelection.jsx:37
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/ImageSelection.jsx:97
 msgid "Select or upload an icon"
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/ImageSelection.jsx:38
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/ImageSelection.jsx:98
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/DisplayAnimation/PlaceholderPanel.jsx:72
 msgid "Select icon"
 msgstr ""
 
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/ImageSelection.jsx:132
+msgid "Image selection"
+msgstr ""
+
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/UploadedImageItem.jsx:8
 msgid "Custom icon"
+msgstr ""
+
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/components/ImageSelection/UploadedImageItem.jsx:12
+msgid "Remove custom icon"
 msgstr ""
 
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/components/PreviewBox/PreviewBox.jsx:18
@@ -4401,13 +4479,13 @@ msgid "Lazy loading excluded for All post types."
 msgstr ""
 
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/Exclusions.jsx:67
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:35
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:36
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/OutputLocations.jsx:32
 msgid "Lazy loading included for"
 msgstr ""
 
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/Exclusions.jsx:68
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:36
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:37
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/OutputLocations.jsx:33
 msgid "Lazy loading excluded for"
 msgstr ""
@@ -4463,7 +4541,7 @@ msgid "Automatically resize, add dimensions, and generate dynamic sizes to ensur
 msgstr ""
 
 #: _src/smush-ui/pages/lazy-preload/components/lazyload/ImageSizing.jsx:36
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:230
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:229
 #: _src/smush-ui/pages/settings/components/tools/AutoResize.jsx:49
 msgid "Automatic Resizing"
 msgstr ""
@@ -4489,35 +4567,35 @@ msgstr ""
 msgid "The following plugins include Lazy Load functionality. To avoid conflicts, use only one Lazy Load at a time:"
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:16
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:17
 msgid "Choose lazy load options for videos and iframes."
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:28
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:29
 msgid "Media types to lazy load updated."
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:44
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:45
 msgid "YouTube / Vimeo preview images enabled."
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:45
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:46
 msgid "YouTube / Vimeo preview images disabled."
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:85
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:86
 msgid "Media types to lazy load"
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:92
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:93
 msgid "All media types"
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:120
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:121
 msgid "YouTube / Vimeo preview images"
 msgstr ""
 
-#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:121
+#: _src/smush-ui/pages/lazy-preload/components/lazyload/MediaTypes.jsx:122
 msgid "This can significantly improve loading time if there are a lot of embedded videos on a page."
 msgstr ""
 
@@ -4737,7 +4815,7 @@ msgid "Optimize images up to 5x more than Super compression with our professiona
 msgstr ""
 
 #: _src/smush-ui/pages/onboarding-wizard/components/DefaultSettings.jsx:142
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:226
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:225
 #: _src/smush-ui/pages/settings/components/tools/General.jsx:34
 msgid "Automatic Compression"
 msgstr ""
@@ -4918,7 +4996,7 @@ msgstr ""
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:147
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:192
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:377
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:306
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:322
 msgid "Note"
 msgstr ""
 
@@ -4947,13 +5025,13 @@ msgid "Add Note"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:203
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:330
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:346
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigStatus.jsx:201
 msgid "Saving…"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:203
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:330
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:346
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigStatus.jsx:201
 msgid "Save"
 msgstr ""
@@ -4963,7 +5041,7 @@ msgid "Delete Note"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:222
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:374
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:390
 msgid "Delete this config?"
 msgstr ""
 
@@ -4972,7 +5050,7 @@ msgid "This action will permanently remove the selected item and can't be undone
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:236
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:389
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:405
 msgid "Confirm"
 msgstr ""
 
@@ -4983,7 +5061,7 @@ msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:271
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:353
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:192
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:199
 msgid "Download"
 msgstr ""
 
@@ -4999,7 +5077,7 @@ msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:315
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigAction.jsx:362
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:193
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:200
 msgid "Delete"
 msgstr ""
 
@@ -5029,45 +5107,45 @@ msgstr ""
 msgid "Failed to upload config file."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:144
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:151
 msgid "Failed to delete configs."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:192
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:199
 msgid "Download all"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:193
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:200
 msgid "Delete all"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:212
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:219
 msgid "Select all"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:221
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:228
 msgid "Save New"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:288
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:304
 msgid "Save config"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:294
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:320
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:310
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:336
 #: _src/smush-ui/pages/settings/components/configs/Components/ConfigStatus.jsx:186
 msgid "Config name"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:321
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:337
 msgid " is required."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:333
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:349
 msgid "Save your current settings. Download and apply them to your other sites."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:375
+#: _src/smush-ui/pages/settings/components/configs/Components/ConfigList.jsx:391
 msgid "This will permanently remove the selected items. Default configurations cannot be deleted."
 msgstr ""
 
@@ -5112,17 +5190,17 @@ msgid "Manage and apply configs to multiple sites from The Hub"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:175
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:273
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:272
 msgid "Compression Level"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:184
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:274
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:273
 msgid "Image Format / Type"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:193
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:277
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:276
 msgid "Image Loading"
 msgstr ""
 
@@ -5130,55 +5208,55 @@ msgstr ""
 msgid "Lazy Loading Appearance"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:223
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:275
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:222
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:274
 msgid "Image Optimization Tools"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:447
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:446
 #, js-format
 msgid "%s saved."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:470
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:469
 #, js-format
 msgid "%1$s applied."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:519
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:518
 #, js-format
 msgid "%1$s saved."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:558
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:557
 #, js-format
 msgid "%1$s edited."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:561
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:560
 #, js-format
 msgid "%1$s note saved."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:563
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:562
 #, js-format
 msgid "%1$s note edited."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:565
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:564
 #, js-format
 msgid "%1$s note deleted."
 msgstr ""
 
 #. translators: 1: first few config names, 2: number of remaining configs
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:602
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:601
 #, js-format
 msgid "%1$s and %2$d more deleted."
 msgstr ""
 
 #. translators: %s: comma-separated config names
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:608
-#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:614
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:607
+#: _src/smush-ui/pages/settings/components/configs/ConfigsContext.jsx:613
 #, js-format
 msgid "%s deleted."
 msgstr ""
@@ -5272,6 +5350,10 @@ msgstr ""
 
 #: _src/smush-ui/pages/settings/components/general/Accessibility.jsx:50
 msgid "Choose your preferred accessibility mode"
+msgstr ""
+
+#: _src/smush-ui/pages/settings/components/general/Accessibility.jsx:53
+msgid "Accessibility mode"
 msgstr ""
 
 #: _src/smush-ui/pages/settings/components/general/OtherSettings.jsx:20
@@ -5456,7 +5538,7 @@ msgstr ""
 msgid "<link>Next-Gen Formats</link> only processes local images, not offloaded images. Disable it if all images are offloaded."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:161
+#: _src/smush-ui/pages/settings/components/integrations/IntegrationsSettings.jsx:160
 msgid "Not in use"
 msgstr ""
 
@@ -5530,43 +5612,43 @@ msgstr ""
 msgid "Your site is already serving %s images via CDN. Disable <CDNSettingsLink>CDN</CDNSettingsLink> if you prefer to use NextGen Formats instead."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:48
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:49
 msgid "One-click conversion"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:49
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:50
 msgid "Fix PageSpeed’s next-gen image recommendation without touching code."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:52
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:53
 msgid "Native WebP and AVIF serving"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:53
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:54
 msgid "Deliver lighter image files from your server for faster page loads."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:56
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:57
 msgid "Smart browser fallbacks"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:57
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:58
 msgid "Show WebP or AVIF when supported, then fall back to JPEG or PNG when needed."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:60
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:61
 msgid "No server setup required"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:61
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:62
 msgid "Complex Nginx or Apache rules not needed. Smush handles delivery inside your existing WordPress setup."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:74
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:75
 msgid "Smarter image formats"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:75
+#: _src/smush-ui/pages/settings/components/next-gen-formats/FeatureModal.jsx:76
 msgid "Serve WebP or AVIF automatically, when supported."
 msgstr ""
 
@@ -5764,8 +5846,8 @@ msgstr ""
 msgid "JavaScript fallback disabled."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:88
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:95
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:89
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:96
 #: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:224
 msgid "Next-Gen Formats Status Changed"
 msgstr ""
@@ -5836,84 +5918,89 @@ msgstr ""
 msgid "Your server is correctly serving WebP images. To generate WebP files for existing images, run Bulk Optimization on each subsite."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:392
-msgid "Automatically convert JPEG and PNG images to WebP or AVIF, reducing file size while preserving fidelity."
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:394
+msgid "Automatically convert JPG and PNG images to WebP or AVIF, reducing file size while preserving fidelity."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:409
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:397
+#, js-format
+msgid "Automatically convert JPG and PNG images to WebP or AVIF, reducing file size while preserving fidelity. <moreLink>%s</moreLink>"
+msgstr ""
+
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:425
 #: _src/smush-ui/pages/settings/components/tools/Others.jsx:25
 msgid "Others"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:417
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:433
 msgid "Image formats that will be converted."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:428
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:444
 msgid "JavaScript fallback"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:429
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:445
 msgid "Enable JavaScript fallback for browser compatibility"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:447
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:463
 msgid "Revert Conversion"
 msgstr ""
 
 #. translators: %s: selected next-gen image format label (WebP or AVIF).
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:452
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:468
 #, js-format
 msgid "Remove generated %s files to reclaim server space. Originals will revert to PNG or JPEG. CDN-converted WebP/AVIF files are unaffected."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:466
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:600
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:482
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:616
 msgid "Delete files"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:482
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:498
 msgid "Format / Type"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:484
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:500
 msgid "Select format type and conversion method."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:508
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:555
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:524
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:571
 msgid "Convert images directly on upload."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:509
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:525
 msgid "Recommended"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:529
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:545
 msgid "Configure server to serve converted images."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:532
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:548
 msgid "Open WebP Setup Wizard"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:576
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:592
 msgid "Delete all AVIF files?"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:576
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:592
 msgid "Delete all WebP files?"
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:581
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:597
 msgid "This will permanently delete all generated AVIF files. Your original images will not be affected."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:582
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:598
 msgid "This will permanently delete all generated WebP files. Your original images will not be affected."
 msgstr ""
 
-#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:600
+#: _src/smush-ui/pages/settings/components/next-gen-formats/NextGenFormats.jsx:616
 msgid "Deleting..."
 msgstr ""
 
