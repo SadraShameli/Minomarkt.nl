@@ -12,6 +12,7 @@ services:
             - ../.env
         environment:
             WP_ENVIRONMENT_TYPE: development
+            MINO_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
             MINOMARKT_LOCAL_AUTH_ORIGIN: ${MINOMARKT_LOCAL_AUTH_ORIGIN:?Use the development Compose wrapper}
             MINOMARKT_VITE_PROBE_URL: http://host.docker.internal:${MINOMARKT_VITE_PORT:?Run make dev-setup}${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}@vite/client
             WP_HOME: ${MINOMARKT_DEV_URL:?Use the development Compose wrapper}
@@ -77,6 +78,7 @@ services:
             MINOMARKT_VITE_PORT: ${MINOMARKT_VITE_PORT:?Run make dev-setup}
             MINOMARKT_VITE_PATH: ${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}
             MINOMARKT_TLS_REVISION: ${MINOMARKT_TLS_REVISION:?Use the development Compose wrapper}
+            MINOMARKT_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
             NGINX_ENVSUBST_FILTER: ^MINOMARKT_
         depends_on:
             wordpress:
@@ -129,6 +131,8 @@ services:
         image: redis:8.10.3-alpine
         restart: unless-stopped
         command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+        environment:
+            MINO_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
             interval: 10s

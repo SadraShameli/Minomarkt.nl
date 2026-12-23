@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\Cache\CacheBackend;
 use App\Core\Config\OptionsRepository;
 use App\Helpers\AddToCartEligibility;
 use App\Helpers\CartContext;
@@ -57,7 +58,7 @@ final class ExtendTwig implements Bootable
      */
     public function configureEnvironment(array $options): array
     {
-        $options['cache'] = WP_CONTENT_DIR . self::COMPILE_CACHE_DIRECTORY;
+        $options['cache'] = CacheBackend::isCacheDisabled() ? false : WP_CONTENT_DIR . self::COMPILE_CACHE_DIRECTORY;
         $options['auto_reload'] = true;
 
         return $options;

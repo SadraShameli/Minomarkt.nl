@@ -21,4 +21,13 @@ enum CacheGroup: string
     case ChatBotIdentity = 'mino_chat_bot_identity';
     case SiteSearch = 'mino_site_search';
     case Analytics = 'mino_analytics';
+
+    public function holdsState(): bool
+    {
+        return match ($this) {
+            self::RateLimit, self::MagicToken, self::FlashNotice, self::AdminConfirm, self::ChatUpdateDedup => true,
+            self::Postcode, self::PickupSlots, self::Bundle, self::OptionGroups, self::MenuSections, self::MenuHtml,
+            self::BlockFields, self::ChatBotIdentity, self::SiteSearch, self::Analytics => false,
+        };
+    }
 }

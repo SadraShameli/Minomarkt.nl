@@ -13,7 +13,7 @@ enum CacheBackend
 
     public static function detect(CacheConfig $config): self
     {
-        if (defined('MINO_CACHE_DISABLED') && constant('MINO_CACHE_DISABLED') === true) {
+        if (self::isCacheDisabled() && !$config->group->holdsState()) {
             return self::Null;
         }
 
@@ -40,6 +40,11 @@ enum CacheBackend
             self::Object => self::supportsAtomicObjectCacheIncrement() ? new ObjectCacheCounter($config) : new DatabaseCounter($config),
             self::Transient, self::Memory, self::Null => new DatabaseCounter($config),
         };
+    }
+
+    public static function isCacheDisabled(): bool
+    {
+        return defined('MINO_CACHE_DISABLED') && constant('MINO_CACHE_DISABLED') === true;
     }
 
     private static function supportsAtomicObjectCacheIncrement(): bool

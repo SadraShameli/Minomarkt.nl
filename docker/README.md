@@ -24,6 +24,8 @@ subsequent starts of a healthy stack do not need it. A reboot, stopped stack, ch
 port reset can require administrator access to restore forwarding. Linux uses its
 existing loopback range. Automatic host setup supports macOS and Linux.
 
+All caches are off locally: the Nginx page cache, Redis object cache, compiled Twig templates, the theme's own data caches and long browser caching of assets. Set `MINO_CACHE_DISABLED=false` in `.env` and run `make up` to test with caches. Login links, flash notices and rate limits keep working either way.
+
 Run `make up` separately before `bun dev`, which starts only Vite on its saved loopback port.
 Nginx proxies Vite assets and its secure WebSocket under `https://minomarktnl.test/__vite/`,
 so HTTPS pages never load development scripts over HTTP.
