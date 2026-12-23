@@ -546,7 +546,7 @@
              */
             function saveAjaxOrder()
                 {
-                    global $wpdb;
+                    global $wpdb;  
 
                     $post_type = isset( $_POST['post_type'] )
                         ? sanitize_key( wp_unslash( $_POST['post_type'] ) )
@@ -581,6 +581,77 @@
                         }
 
                     parse_str( sanitize_text_field( wp_unslash( $_POST['order'] ) ) , $data );
+                    
+                    // Collect and validate every submitted item ID in one database query.
+                    // This avoids one get_post()/get_post_type() lookup per interface item.
+                    $submitted_ids = array();
+
+                    if ( is_array( $data ) )
+                        {
+                            foreach ( $data as $key => $values )
+                                {
+                                    if ( ! is_array( $values ) )
+                                        {
+                                            wp_send_json_error(
+                                                array( 'message' => __( 'Invalid order data.', 'post-types-order' ) ),
+                                                400
+                                            );
+                                        }
+
+                                    foreach ( $values as $id )
+                                        {
+                                            $id = absint( $id );
+
+                                            if ( $id < 1 )
+                                                {
+                                                    wp_send_json_error(
+                                                        array( 'message' => __( 'Invalid item ID.', 'post-types-order' ) ),
+                                                        400
+                                                    );
+                                                }
+
+                                            $submitted_ids[] = $id;
+                                        }
+                                }
+                        }
+
+                    $submitted_ids = array_values( array_unique( $submitted_ids ) );
+
+                    if ( empty( $submitted_ids ) )
+                        {
+                            wp_send_json_error(
+                                array( 'message' => __( 'No items were submitted.', 'post-types-order' ) ),
+                                400
+                            );
+                        }
+
+                    $placeholders = implode( ',', array_fill( 0, count( $submitted_ids ), '%d' ) );
+
+                    $valid_ids = $wpdb->get_col(
+                        $wpdb->prepare(
+                            "SELECT ID
+                             FROM {$wpdb->posts}
+                             WHERE post_type = %s
+                             AND ID IN ($placeholders)",
+                            array_merge( array( $post_type ), $submitted_ids )
+                        )
+                    );
+
+                    $valid_ids = array_map( 'intval', $valid_ids );
+                    sort( $valid_ids );
+
+                    $expected_ids = $submitted_ids;
+                    sort( $expected_ids );
+
+                    if ( $valid_ids !== $expected_ids )
+                        {
+                            wp_send_json_error(
+                                array( 'message' => __( 'One or more items do not belong to this post type.', 'post-types-order' ) ),
+                                400
+                            );
+                        }
+                    
+                    
                     
                     $processed_ids  =   array();
                     
