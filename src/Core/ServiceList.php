@@ -128,7 +128,6 @@ final class ServiceList
             SocialLogin::class,
             SocialLoginNotices::class,
             SessionNotices::class,
-            Breadcrumbs::class,
             Core::class,
             EmojiScripts::class,
             WooFields::class,
