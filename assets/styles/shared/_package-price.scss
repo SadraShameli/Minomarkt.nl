@@ -1,11 +1,12 @@
 .mino-package-price {
     align-items: center;
     display: flex;
+    flex-wrap: wrap;
     font-variant-numeric: tabular-nums;
-    gap: 12px;
+    gap: 4px 12px;
 
     @include screen-desktop {
-        gap: 14px;
+        column-gap: 14px;
     }
 
     &__amount {
