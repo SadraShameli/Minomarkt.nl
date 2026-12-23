@@ -7,15 +7,7 @@ const TODAY_CLASS = 'mino-hours__day--today';
 const OPEN_ATTRIBUTE = 'data-mino-open';
 const LONG_TEXT_LENGTH = 20;
 const REFRESH_MS = 60_000;
-const ISO_DAYS: Readonly<Record<string, number>> = {
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
-    Sun: 7,
-};
+const SUNDAY = 7;
 
 interface OpeningDay {
     open: string;
@@ -28,8 +20,14 @@ interface OrderHint {
     tomorrowText: string;
 }
 
+interface ShopClock {
+    changesAt: number | null;
+    offset: number;
+    offsetAfterChange: number;
+}
+
 interface OpeningStatusData {
-    timeZone: string;
+    clock: ShopClock;
     days: Record<string, OpeningDay | undefined>;
     exceptions: Record<string, OpeningDay | null | undefined>;
     openText: string;
@@ -46,27 +44,22 @@ interface ShopTime {
     time: string;
 }
 
-function shopTime(timeZone: string): ShopTime {
-    const parts = new Map<string, string>(
-        new Intl.DateTimeFormat('en-GB', {
-            day: '2-digit',
-            hour: '2-digit',
-            hourCycle: 'h23',
-            minute: '2-digit',
-            month: '2-digit',
-            timeZone,
-            weekday: 'short',
-            year: 'numeric',
-        })
-            .formatToParts(new Date())
-            .map(({ type, value }) => [type, value]),
+function shopTime({
+    changesAt,
+    offset,
+    offsetAfterChange,
+}: ShopClock): ShopTime {
+    const now = Date.now();
+    const isChanged = changesAt !== null && now >= changesAt * 1000;
+    const local = new Date(
+        now + (isChanged ? offsetAfterChange : offset) * 1000,
     );
-    const part = (type: string): string => parts.get(type) ?? '';
+    const text = local.toISOString();
 
     return {
-        date: `${part('year')}-${part('month')}-${part('day')}`,
-        day: ISO_DAYS[part('weekday')] ?? 0,
-        time: `${part('hour')}:${part('minute')}`,
+        date: text.slice(0, 10),
+        day: local.getUTCDay() || SUNDAY,
+        time: text.slice(11, 16),
     };
 }
 
@@ -91,7 +84,7 @@ class OpeningStatus {
     }
 
     public update(): void {
-        const now = shopTime(this.data.timeZone);
+        const now = shopTime(this.data.clock);
         const isOpen = this.isOpen(now);
         const text = this.text(now, isOpen);
         this.element.toggleAttribute(OPEN_ATTRIBUTE, isOpen);
