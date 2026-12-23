@@ -14,16 +14,16 @@
 
     &.mino-panel {
         @include screen-phone {
-            padding-top: var(--panel-corner);
+            padding-top: 0;
         }
 
         @include screen-narrow {
-            padding-top: var(--panel-corner);
+            padding-top: 0;
         }
     }
 
     &__front {
-        height: 56vw;
+        height: calc(56vw + var(--panel-corner));
         margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
 
         @include screen-desktop {
@@ -35,7 +35,7 @@
         }
 
         @include screen-narrow {
-            height: 340px;
+            height: calc(340px + var(--panel-corner));
             margin: 0 calc(-1 * var(--storefront-gutter)) 40px;
             min-height: 0;
         }

@@ -1,3 +1,9 @@
+@mixin contact-options-compact {
+    @media (max-width: 559px) and (min-height: 741px) and (max-height: 830px) {
+        @content;
+    }
+}
+
 .mino-contact-options {
     --drawing-size: 46px;
 
@@ -52,6 +58,11 @@
         padding: 8px 18px;
         transition: background-color 0.2s;
 
+        @include contact-options-compact {
+            min-height: 60px;
+            padding: 4px 18px;
+        }
+
         @include screen-short {
             align-items: center;
             border-radius: 18px;
@@ -86,6 +97,10 @@
             background-color: var(--color-primary-950);
             color: var(--color-white);
             min-height: 84px;
+
+            @include contact-options-compact {
+                min-height: 66px;
+            }
 
             @include screen-short {
                 min-height: 52px;
