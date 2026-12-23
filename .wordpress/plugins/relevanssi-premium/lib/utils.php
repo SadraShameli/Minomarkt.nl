@@ -1335,6 +1335,7 @@ function relevanssi_stripos( $haystack, $needle, int $offset = 0 ) {
 		return false;
 	}
 
+	$pos = false;
 	if ( preg_match( '/[\?\*]/', $needle ) ) {
 		// There's a ? or an * in the string, which means it's a wildcard search
 		// query (a Premium feature) and requires some extra steps.
@@ -1728,6 +1729,30 @@ function relevanssi_user_agent_is_bot(): bool {
 }
 
 /**
+ * The 'relation' parameter in WP_Date_Query can be used for SQL injection.
+ *
+ * This function makes sure each "relation" value in the query set is either OR
+ * or AND. If the value is something else, it's set to OR.
+ *
+ * @param array &$queries The date query set, passed as reference.
+ */
+function relevanssi_validate_date_query_relation( array &$queries ) {
+	array_walk_recursive(
+		$queries,
+		function (
+			&$v,
+			$k
+		) {
+			if ( 'relation' === $k ) {
+				if ( ! in_array( strtolower( $v ), array( 'and', 'or' ), true ) ) {
+					$v = 'OR';
+				}
+			}
+		}
+	);
+}
+
+/**
  * Validates that the parameter is a valid taxonomy type.
  *
  * @param string $taxonomy The taxonomy to validate.
@@ -1740,4 +1765,19 @@ function relevanssi_validate_taxonomy( $taxonomy ) {
 		return $taxonomy;
 	}
 	return '';
+}
+
+/**
+ * Generates a request-local ID on WordPress versions that predate wp_unique_id().
+ *
+ * @param string $prefix Optional prefix to distinguish elements.
+ * @return string Generated ID.
+ */
+function relevanssi_unique_id( string $prefix = '' ): string {
+	if ( function_exists( 'wp_unique_id' ) ) {
+		return wp_unique_id( $prefix );
+	}
+
+	static $id = 0;
+	return $prefix . ( ++$id );
 }
