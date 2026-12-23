@@ -102,6 +102,7 @@ use App\ThirdParty\Seo\SchemaGraphCleanup;
 use App\ThirdParty\Seo\SearchVisibility;
 use App\ThirdParty\Woo\QuickView;
 use App\ThirdParty\Woo\Reviews\ProductReviewForm;
+use App\ThirdParty\Woo\WelcomeOffer\SecondWelcomeOrderNote;
 use App\ThirdParty\Woo\WelcomeOffer\WelcomeOfferService;
 use App\ThirdParty\Woo\WoocommerceTimber;
 
@@ -176,6 +177,7 @@ final class ServiceList
             BundleCart::class,
             DepositFee::class,
             WelcomeOfferService::class,
+            SecondWelcomeOrderNote::class,
             HiddenDefaultProductCategory::class,
             ProductStructuredData::class,
 
