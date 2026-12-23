@@ -109,6 +109,7 @@
     padding: 0;
 
     &__list {
+        clear: left;
         display: grid;
         gap: 10px;
 

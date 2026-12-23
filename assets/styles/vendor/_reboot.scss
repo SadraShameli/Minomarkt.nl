@@ -320,10 +320,6 @@ legend {
     margin-bottom: $legend-margin-bottom;
     padding: 0;
     width: 100%;
-
-    + * {
-        clear: left;
-    }
 }
 
 ::-webkit-datetime-edit-fields-wrapper,
