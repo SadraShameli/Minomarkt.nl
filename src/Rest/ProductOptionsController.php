@@ -6,6 +6,7 @@ namespace App\Rest;
 
 use App\Core\RateLimit\RateLimitScope;
 use App\Helpers\AllergenConflict;
+use App\Product\Product;
 use App\ThirdParty\Woo\ProductOptions\OptionGroupRegistry;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 
@@ -44,8 +45,8 @@ final class ProductOptionsController extends BaseController
     public function getOptions(\WP_REST_Request $request)
     {
         $productId = (int) $request->get_param('id');
-        $product = wc_get_product($productId);
-        if (!$product instanceof \WC_Product) {
+        $product = Product::published($productId);
+        if ($product === null) {
             return $this->error('not_found', __('Product niet gevonden.', 'minomarkt'), 404);
         }
 
@@ -56,7 +57,7 @@ final class ProductOptionsController extends BaseController
 
         return new \WP_REST_Response([
             'productId' => $productId,
-            'basePrice' => (float) $product->get_price(),
+            'basePrice' => (float) $product->wc()->get_price(),
             'groups' => $groups,
             'userAllergenIds' => AllergenConflict::userAllergenIds(),
         ]);

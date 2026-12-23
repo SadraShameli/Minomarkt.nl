@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Product;
 
+use Automattic\WooCommerce\Enums\ProductStatus;
+
 final class Product
 {
     private const int LOW_STOCK_THRESHOLD = 5;
@@ -34,6 +36,13 @@ final class Product
         $product = wc_get_product($productId);
 
         return $product instanceof \WC_Product ? new self($product) : null;
+    }
+
+    public static function published(int $productId): ?self
+    {
+        $product = self::find($productId);
+
+        return $product?->wc()->get_status() === ProductStatus::PUBLISH ? $product : null;
     }
 
     public function wc(): \WC_Product
