@@ -52,7 +52,7 @@
 .mino-sign {
     --sign-frame: 9px;
 
-    margin: 0 -8px -36px;
+    margin: 0 -8px calc(-1 * var(--sign-overhang));
     perspective: 1800px;
     position: relative;
 
@@ -63,12 +63,8 @@
     @include screen-desktop {
         --sign-frame: 14px;
 
-        margin: 0 auto -54px;
+        margin: 0 auto calc(-1 * var(--sign-overhang));
         max-width: 900px;
-    }
-
-    @include screen-low {
-        margin-bottom: -40px;
     }
 
     &__cord {

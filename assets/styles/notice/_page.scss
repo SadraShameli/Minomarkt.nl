@@ -1,4 +1,20 @@
 .mino-notice-page {
+    --sign-overhang: 36px;
+
+    @include screen-desktop {
+        --sign-overhang: 54px;
+    }
+
+    @include screen-low {
+        --sign-overhang: 40px;
+    }
+
+    &__opening + .mino-panel {
+        padding-top: calc(
+            var(--panel-space) + var(--panel-corner) + var(--sign-overhang)
+        );
+    }
+
     &__opening.mino-panel {
         display: flow-root;
         overflow-x: clip;
