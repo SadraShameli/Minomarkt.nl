@@ -14,6 +14,8 @@ use App\Core\WooContext;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
 use App\Order\OrderMeta;
+use App\ThirdParty\Analytics\Ga4Items;
+use App\ThirdParty\Woo\CartAdditions;
 use App\ThirdParty\Woo\CartRestoration;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use Timber\Timber;
@@ -95,6 +97,7 @@ final class BundleCart extends AbstractAjaxHandler
             CartResponse::send(Toast::errors($errors), 400, timing: $timing);
         }
 
+        $before = CartAdditions::quantities($cart);
         $refusal = (new PackageCart($cart))->add($bundle, $lines, $packages);
         if ($refusal !== null) {
             CartResponse::send(Toast::error($refusal), 400, timing: $timing);
@@ -102,13 +105,12 @@ final class BundleCart extends AbstractAjaxHandler
 
         CartResponse::send(Toast::success(
             sprintf(
-                /* translators: %s: bundle title */
                 __('%s toegevoegd aan winkelmandje', 'minomarkt'),
                 $packages > 1 ? $packages . '× ' . $bundle->title : $bundle->title,
             ),
             wc_get_cart_url(),
             $bundle->imageId !== null ? (string) wp_get_attachment_image_url($bundle->imageId, 'thumbnail') : null,
-        ), timing: $timing);
+        ), timing: $timing, addedPackage: Ga4Items::addedToCart($cart, CartAdditions::since($cart, $before))->first());
     }
 
     public function handleUpdate(): void
@@ -166,14 +168,14 @@ final class BundleCart extends AbstractAjaxHandler
      */
     public function markOrderLine(\WC_Order_Item_Product $item, string $cartItemKey, array $values): void
     {
-        $bundle = CartResponse::bundleData($values);
+        $bundle = BundleReference::inItem($values);
         $cart = WooContext::cart();
-        if ($bundle === null || $bundle['token'] === '' || $cart === null) {
+        if ($bundle === null || $bundle->token === '' || $cart === null) {
             return;
         }
 
-        $savings = self::computeGroups($cart)[$bundle['token']]['discount'] ?? 0.0;
-        (new PackageMark($bundle['id'], $bundle['token'], $bundle['title'], round($savings, wc_get_price_decimals())))->stamp($item);
+        $savings = self::computeGroups($cart)[$bundle->token]['discount'] ?? 0.0;
+        (new PackageMark($bundle->id, $bundle->token, $bundle->title, round($savings, wc_get_price_decimals())))->stamp($item);
     }
 
     /**
@@ -248,8 +250,8 @@ final class BundleCart extends AbstractAjaxHandler
         $present = [];
 
         foreach ($cart->get_cart() as $values) {
-            $bundle = CartResponse::bundleData($values);
-            if ($bundle === null || $bundle['token'] === '') {
+            $bundle = BundleReference::inItem($values);
+            if ($bundle === null || $bundle->token === '') {
                 continue;
             }
 
@@ -258,11 +260,11 @@ final class BundleCart extends AbstractAjaxHandler
                 continue;
             }
 
-            $token = $bundle['token'];
+            $token = $bundle->token;
             $quantity = (int) $values['quantity'];
             $productId = (int) ($values['product_id'] ?? 0);
 
-            $ids[$token] ??= $bundle['id'];
+            $ids[$token] ??= $bundle->id;
             $present[$token][$productId] = ($present[$token][$productId] ?? 0) + $quantity;
         }
 

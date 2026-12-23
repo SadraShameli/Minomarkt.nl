@@ -24,13 +24,18 @@ final readonly class Ga4Credentials
     public static function fromConstants(): ?self
     {
         $secret = defined(self::API_SECRET_CONSTANT) ? constant(self::API_SECRET_CONSTANT) : '';
-        if (!is_string($secret) || $secret === '') {
+        if (!is_string($secret) || $secret === '' || !Measuring::isOn()) {
             return null;
         }
 
-        $measurementId = defined(self::MEASUREMENT_ID_CONSTANT) ? constant(self::MEASUREMENT_ID_CONSTANT) : self::DEFAULT_MEASUREMENT_ID;
+        return new self(self::measurementId(), $secret);
+    }
 
-        return new self(is_string($measurementId) && $measurementId !== '' ? $measurementId : self::DEFAULT_MEASUREMENT_ID, $secret);
+    public static function measurementId(): string
+    {
+        $measurementId = defined(self::MEASUREMENT_ID_CONSTANT) ? constant(self::MEASUREMENT_ID_CONSTANT) : '';
+
+        return is_string($measurementId) && $measurementId !== '' ? $measurementId : self::DEFAULT_MEASUREMENT_ID;
     }
 
     public function collectUrl(): string

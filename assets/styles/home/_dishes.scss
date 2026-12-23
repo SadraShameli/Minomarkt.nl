@@ -48,6 +48,7 @@
     }
 
     &__category {
+        @include pressed-pill;
         border-radius: var(--radius-pill);
         flex: none;
         font-size: 18px;
@@ -57,15 +58,6 @@
         transition:
             background-color 0.2s,
             color 0.2s;
-
-        &:hover {
-            background-color: var(--color-primary-300);
-        }
-
-        &[aria-pressed='true'] {
-            background-color: var(--color-primary-950);
-            color: var(--color-white);
-        }
     }
 
     &__categories--marked &__category[aria-pressed='true'] {
@@ -73,21 +65,9 @@
     }
 
     &__marker {
-        background-color: var(--color-primary-950);
-        border-radius: var(--radius-pill);
-        left: 0;
-        pointer-events: none;
-        position: absolute;
-        top: 0;
-        z-index: -1;
+        @include sliding-marker(var(--color-primary-950), 0.4s);
 
-        &--moving {
-            @include motion {
-                transition:
-                    translate 0.4s $storefront-ease,
-                    width 0.4s $storefront-ease;
-            }
-        }
+        pointer-events: none;
     }
 
     &__track {
@@ -101,7 +81,7 @@
         @include motion {
             overflow: visible;
             scroll-snap-type: none;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
             user-select: none;
             will-change: transform;
         }

@@ -1,9 +1,4 @@
-export {
-    type BoardActions,
-    BoardContext,
-    type BoardState,
-    useBoard,
-} from './BoardContext';
+export { type BoardActions, BoardContext, useBoard } from './BoardContext';
 export { BoardScreen, type ScreenDraft } from './BoardScreen';
 export { BoardTheme } from './BoardTheme';
 export { BoardThemeContext, useBoardTheme } from './BoardThemeContext';

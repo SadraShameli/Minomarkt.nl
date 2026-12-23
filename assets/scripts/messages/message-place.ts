@@ -10,7 +10,7 @@ import {
     sharesColumn,
     standingBars,
 } from '~/scripts/card-pile';
-import { on } from '~/scripts/utils';
+import { isVisible, keyboardHeight, on } from '~/scripts/utils';
 
 const OBSTACLES = [
     '.mino-consent:not([inert]) .mino-card-pile__reach',
@@ -23,7 +23,7 @@ const WINDOW_OBSTACLES =
 const WINDOW_SHEET = '.mino-window__sheet';
 const OPEN_WINDOW_SELECTOR = 'dialog[open], .modal.show';
 const ARRIVING_MS = 600;
-const VISIBILITY = { visibilityProperty: true };
+const OPEN_POPOVER = ':popover-open';
 
 export interface PileOnPlace {
     readonly closedHeight: number;
@@ -59,7 +59,7 @@ function filledBox(element: HTMLElement): DOMRect {
     const parts = [...element.children]
         .filter(
             (part): part is HTMLElement =>
-                part instanceof HTMLElement && part.checkVisibility(VISIBILITY),
+                part instanceof HTMLElement && isVisible(part),
         )
         .map(restingBox);
     if (parts.length === 0) {
@@ -82,6 +82,8 @@ function sheetsOf(opened: HTMLElement): DOMRect[] {
 
 export class MessagePlace {
     private readonly floor: Floor;
+
+    private readonly hasPopover = 'popover' in HTMLElement.prototype;
 
     private frame = 0;
 
@@ -167,19 +169,25 @@ export class MessagePlace {
     public hide(): void {
         this.stands = false;
         this.isLeaving = false;
-        if (this.region.matches(':popover-open')) {
+        if (this.hasPopover && this.region.matches(OPEN_POPOVER)) {
             this.region.hidePopover();
         }
     }
 
     public plan(): void {
-        if (this.frame === 0 && this.region.matches(':popover-open')) {
+        if (this.frame === 0 && this.isShown) {
             this.frame = window.requestAnimationFrame(() => {
                 this.frame = 0;
                 this.measure();
                 this.pile.moved();
             });
         }
+    }
+
+    private get isShown(): boolean {
+        return this.hasPopover
+            ? this.region.matches(OPEN_POPOVER)
+            : this.stands;
     }
 
     private settle(): void {
@@ -194,7 +202,7 @@ export class MessagePlace {
             this.pile.silence();
             host.append(this.region);
         }
-        if (isUsed && !this.region.matches(':popover-open')) {
+        if (isUsed && this.hasPopover && !this.region.matches(OPEN_POPOVER)) {
             this.region.showPopover();
         }
         if (isMoved && isUsed) {
@@ -206,14 +214,13 @@ export class MessagePlace {
 
     private shown(root: ParentNode, selector: string): HTMLElement[] {
         return [...root.querySelectorAll<HTMLElement>(selector)].filter(
-            (element) => element.checkVisibility(VISIBILITY),
+            isVisible,
         );
     }
 
     private reach(column: Column): Reach {
         const host = this.region.parentElement;
         const openedWindow = host === document.body ? null : host;
-        const view = window.visualViewport;
         const boxes = openedWindow
             ? this.shown(openedWindow, WINDOW_OBSTACLES).map(filledBox)
             : [
@@ -224,9 +231,7 @@ export class MessagePlace {
         return {
             boxes: boxes.filter((box) => sharesColumn(column, box)),
             height: window.innerHeight,
-            keyboard: view
-                ? Math.max(0, window.innerHeight - view.height - view.offsetTop)
-                : 0,
+            keyboard: keyboardHeight(),
             window: openedWindow,
         };
     }

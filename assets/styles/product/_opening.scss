@@ -1,56 +1,20 @@
 .mino-product-opening {
     --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
 
+    @include photo-opening-words;
+
     @include screen-low {
         --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
     }
 
-    &.mino-panel--tall {
-        @include screen-phone {
-            max-height: calc(var(--screen-height) - var(--panel-peek));
-            min-height: 0;
-            padding-bottom: 94px;
-            padding-top: 90px;
-        }
-
-        @include screen-desktop {
-            align-items: center;
-            column-gap: clamp(28px, 4vw, 72px);
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            padding-bottom: 44px;
-            padding-top: 124px;
-        }
-
-        @include screen-low {
-            padding-bottom: 36px;
-            padding-top: 112px;
-        }
-
-        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            min-height: 0;
-            padding-top: 148px;
-        }
+    @include photo-opening-frame {
+        min-height: 0;
     }
 
     &--long.mino-panel--tall {
         @include screen-phone {
             max-height: none;
         }
-    }
-
-    .mino-opening__content {
-        --title-inset: 0px;
-
-        container-type: inline-size;
-
-        @include screen-phone {
-            flex: none;
-        }
-    }
-
-    .mino-opening__introduction {
-        margin-top: 0;
     }
 
     &__rating {
@@ -122,6 +86,7 @@
     }
 
     &__labels {
+        @include label-icon;
         gap: 8px;
         margin: 0;
 
@@ -135,15 +100,6 @@
             @include screen-desktop {
                 font-size: 16px;
                 height: 36px;
-            }
-        }
-
-        .mino-product-labels__icon {
-            color: var(--color-primary-700);
-
-            svg {
-                height: 18px;
-                width: 18px;
             }
         }
     }

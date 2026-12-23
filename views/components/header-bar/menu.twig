@@ -8,7 +8,7 @@
                         <a {{ cs('mino-header-menu__link', section.layout.value == 'dishes' ? 'mino-header-menu__link--dish') }} href="{{ link.url|esc_url }}"{% if link.target %} target="{{ link.target|e('html_attr') }}"{% endif %}{% if link.current %} aria-current="page"{% endif %}>
                             <span class="mino-underline">{{ link.title }}</span>
                             {% if section.layout.value == 'dishes' and link.photo %}
-                                <img class="mino-header-menu__image" src="{{ link.photo.src('thumbnail')|esc_url }}" width="{{ link.photo.width }}" height="{{ link.photo.height }}" alt="" loading="lazy" decoding="async">
+                                {{ include('components/photo.twig', {photo: photo(link.photo, 'thumbnail', 0, 300), class: 'mino-header-menu__image', sizes: {800: '46px', default: '58px'}, shape: 1}, with_context: false) }}
                             {% endif %}
                         </a>
                     </li>

@@ -10,9 +10,25 @@ use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final class CouponLimitPerPerson implements Bootable
 {
+    private const string WOOCOMMERCE_LIMIT = 'woocommerce_coupon_get_usage_limit_per_user';
+
     public function boot(): void
     {
+        add_filter('woocommerce_checkout_posted_data', [$this, 'leaveNamelessGuests'], PHP_INT_MAX);
         add_action('woocommerce_after_checkout_validation', [$this, 'validate'], 20, 2);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    public function leaveNamelessGuests(array $data): array
+    {
+        if (!is_user_logged_in() && ($data['billing_email'] ?? '') === '') {
+            add_filter(self::WOOCOMMERCE_LIMIT, '__return_zero');
+        }
+
+        return $data;
     }
 
     /**
@@ -29,7 +45,7 @@ final class CouponLimitPerPerson implements Bootable
         $phone = is_string($data['billing_phone'] ?? null) ? PhoneNumber::fromInput($data['billing_phone']) : null;
         foreach ($cart->get_applied_coupons() as $code) {
             $coupon = new \WC_Coupon((string) $code);
-            $limit = $coupon->get_usage_limit_per_user();
+            $limit = $coupon->get_usage_limit_per_user('edit');
             if ($limit > 0 && self::uses($coupon->get_code(), $email, get_current_user_id(), $phone) >= $limit) {
                 $errors->add(
                     'coupon_usage_limit',

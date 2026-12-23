@@ -1,2 +1,6 @@
 {% set photo = imageId ? get_image(imageId) : null %}
-<img class="{{ class }}" src="{{ (photo ? photo.src(size|default('medium')) : fn('wc_placeholder_img_src', 'woocommerce_thumbnail'))|esc_url }}" alt="" loading="lazy" decoding="async">
+{% if photo %}
+    {{ include('components/photo.twig', {photo: photo(photo, size|default('medium')), class: class, sizes: sizes, shape: 1}, with_context: false) }}
+{% else %}
+    <img class="{{ class }}" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" alt="" loading="lazy" decoding="async">
+{% endif %}

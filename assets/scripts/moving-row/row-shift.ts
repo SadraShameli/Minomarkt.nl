@@ -1,10 +1,12 @@
+import { onWindowWhilePlaced } from '~/scripts/utils';
+
 export interface Span {
     start: number;
     end: number;
     hold?: { start: number; end: number };
 }
 
-export interface ShiftingRow {
+interface ShiftingRow {
     readonly element: HTMLElement;
     readonly reach: number;
     position: number;
@@ -54,9 +56,10 @@ export class RowShift {
 
     public start(): void {
         const read = (): void => this.read();
-        window.addEventListener('scroll', read, { passive: true });
-        window.addEventListener('resize', read);
         const { element } = this.row;
+        onWindowWhilePlaced(element, ['scroll', 'resize'], read, () =>
+            this.pause(),
+        );
         element.addEventListener('scroll', () => this.notice(), {
             passive: true,
         });

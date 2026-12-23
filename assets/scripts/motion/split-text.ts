@@ -11,7 +11,7 @@ export enum SplitUnit {
     Character,
 }
 
-export interface SplitText {
+interface SplitText {
     copy: HTMLElement;
     pieces: readonly HTMLElement[];
     restore: () => void;

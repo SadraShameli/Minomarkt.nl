@@ -45,7 +45,7 @@ final class PostcodeLookup
         $apiKey = $this->apiKey();
         $apiSecret = $this->apiSecret();
         if ($apiKey === '' || $apiSecret === '') {
-            return new \WP_Error('not_configured', __('Postcode-API is niet geconfigureerd.', 'minomarkt'), ['status' => 503]);
+            return new \WP_Error('not_configured', __('Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.', 'minomarkt'), ['status' => 503]);
         }
 
         $url = sprintf(
@@ -71,11 +71,11 @@ final class PostcodeLookup
         }
 
         if (!$result->isSuccess()) {
-            return new \WP_Error('upstream_error', __('Postcode-service is niet beschikbaar.', 'minomarkt'), ['status' => 502]);
+            return new \WP_Error('upstream_error', __('Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.', 'minomarkt'), ['status' => 502]);
         }
 
         if ($result->body === []) {
-            return new \WP_Error('invalid_response', __('Onverwacht antwoord van postcode-service.', 'minomarkt'), ['status' => 502]);
+            return new \WP_Error('invalid_response', __('Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.', 'minomarkt'), ['status' => 502]);
         }
 
         $normalized = $this->normalizeResult($result->body, $postcode, $cleanNumber, $houseNumberSuffix);

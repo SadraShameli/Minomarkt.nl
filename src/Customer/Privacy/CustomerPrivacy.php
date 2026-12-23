@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Customer\Privacy;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
 use App\Order\AttributionMeta;
 use App\Order\OrderMeta;
 use App\Order\OrderQuery;
@@ -30,7 +31,7 @@ final class CustomerPrivacy implements Bootable
     {
         add_filter('wp_privacy_personal_data_exporters', [$this, 'registerExporter']);
         add_filter('wp_privacy_personal_data_erasers', [$this, 'registerEraser'], self::AFTER_WOOCOMMERCE);
-        add_filter('pre_option_woocommerce_erasure_request_removes_order_data', static fn (): string => 'yes');
+        add_filter('pre_option_woocommerce_erasure_request_removes_order_data', static fn (): string => ShopSwitch::On->value);
         add_filter('woocommerce_privacy_export_order_personal_data_meta', [$this, 'exportOrderMeta']);
         add_filter('woocommerce_privacy_remove_order_personal_data_meta', [$this, 'removeOrderMeta']);
         add_filter('woocommerce_privacy_remove_order_personal_data_props', [$this, 'removeOrderFields']);
@@ -43,7 +44,7 @@ final class CustomerPrivacy implements Bootable
     public function registerExporter(array $exporters): array
     {
         $exporters[self::ID] = [
-            'exporter_friendly_name' => __('Minomarkt-klantgegevens', 'minomarkt'),
+            'exporter_friendly_name' => __('Klantgegevens van de website', 'minomarkt'),
             'callback' => [$this, 'export'],
         ];
 
@@ -57,7 +58,7 @@ final class CustomerPrivacy implements Bootable
     public function registerEraser(array $erasers): array
     {
         $own = [self::ID => [
-            'eraser_friendly_name' => __('Minomarkt-klantgegevens', 'minomarkt'),
+            'eraser_friendly_name' => __('Klantgegevens van de website', 'minomarkt'),
             'callback' => [$this, 'erase'],
         ]];
         $orders = [self::ORDER_ERASER => [
@@ -100,6 +101,7 @@ final class CustomerPrivacy implements Bootable
             foreach ($this->sources as $source) {
                 $result = $result->merge($source->erase($userId));
             }
+            $result = $result->merge(self::accountLeft($userId));
         }
 
         return $result->toArray();
@@ -151,6 +153,18 @@ final class CustomerPrivacy implements Bootable
         $meta[AttributionMeta::USER_AGENT->value] = 'text';
 
         return $meta;
+    }
+
+    private static function accountLeft(int $userId): ErasureResult
+    {
+        $openOrders = OrderQuery::activeForCustomer($userId) !== [];
+
+        return new ErasureResult(false, true, [
+            __('Het account zelf bestaat nog, met de naam, het e-mailadres en de gebruikersnaam.', 'minomarkt'),
+            $openOrders
+                ? __('Er is nog een open bestelling. Wacht tot die is opgehaald, verwijder de gegevens dan opnieuw en verwijder daarna het account.', 'minomarkt')
+                : __('Verwijder het account bij Gebruikers: zoek op het e-mailadres en kies Verwijderen. Bestellingen blijven zonder naam bewaard.', 'minomarkt'),
+        ]);
     }
 
     private function userIdFor(string $emailAddress): ?int

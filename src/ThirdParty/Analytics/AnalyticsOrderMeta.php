@@ -16,6 +16,13 @@ enum AnalyticsOrderMeta: string
 
     case PURCHASE_SENT = '_mino_ga_purchase_sent';
 
+    public static function forgetVisitor(\WC_Order $order): void
+    {
+        foreach ([self::CLIENT_ID, self::SESSION_ID, self::CONSENT_GRANTED] as $meta) {
+            $order->delete_meta_data($meta->value);
+        }
+    }
+
     public static function sentFlag(Ga4Event $event): self
     {
         return match ($event) {

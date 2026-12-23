@@ -1,10 +1,9 @@
-export const PageOrientation = {
+const PageOrientation = {
     Landscape: 'landscape',
     Portrait: 'portrait',
 } as const;
 
-export type PageOrientation =
-    (typeof PageOrientation)[keyof typeof PageOrientation];
+type PageOrientation = (typeof PageOrientation)[keyof typeof PageOrientation];
 
 export class PrintPage {
     static readonly A4Landscape = new PrintPage(297, 210);

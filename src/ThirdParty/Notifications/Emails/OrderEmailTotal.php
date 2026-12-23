@@ -43,7 +43,7 @@ final readonly class OrderEmailTotal
             && $value === $meta
             && (bool) apply_filters('woocommerce_email_order_shipping_show_free_label', $order->has_shipping_method('free_shipping'), $order)
         ) {
-            $value = __('Free!', 'woocommerce');
+            $value = __('Gratis', 'minomarkt');
         }
 
         return new self(

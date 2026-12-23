@@ -2,7 +2,7 @@ import {
     ActiveMarker,
     type ActiveMarkerClasses,
 } from '~/scripts/components/active-marker';
-import { MOTION_QUERY } from '~/scripts/utils';
+import { MOTION_QUERY, nameInHash } from '~/scripts/utils';
 
 const LINK_SELECTOR = 'a[href^="#"]';
 const LIST_ITEM_SELECTOR = 'li';
@@ -23,7 +23,7 @@ export class GuideRow {
     ) {
         this.links = new Map(
             [...row.querySelectorAll<HTMLAnchorElement>(LINK_SELECTOR)].map(
-                (link) => [decodeURIComponent(link.hash.slice(1)), link],
+                (link) => [nameInHash(link.hash), link],
             ),
         );
     }

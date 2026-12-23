@@ -20,7 +20,7 @@ interface AttributionEntry {
 
 type AttributionMap = Record<string, AttributionEntry>;
 
-export interface InsightsClick {
+interface InsightsClick {
     indexName: string;
     objectId: string;
     position: number;
@@ -152,7 +152,9 @@ export class AlgoliaInsights {
     }
 
     private followChoice(): void {
-        const isMeasuring = isAllowed(ConsentKind.Statistics);
+        const isMeasuring =
+            window.MinoData.analytics.isMeasuring &&
+            isAllowed(ConsentKind.Statistics);
         if (isMeasuring && !this.initialized) {
             aa('init', {
                 appId: this.appId,

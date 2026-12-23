@@ -20,7 +20,7 @@ final class OrderEmailTables
         $email = $args['email'] ?? null;
         $customerNote = (string) $order->get_customer_note();
 
-        $heading = (string) apply_filters('woocommerce_email_order_details_heading', __('Order summary', 'woocommerce'), $order, $email);
+        $heading = (string) apply_filters('woocommerce_email_order_details_heading', __('Overzicht van de bestelling', 'minomarkt'), $order, $email);
         $showNumber = (bool) apply_filters('woocommerce_email_display_order_number', true, $order, $email);
 
         return self::heading($order, $sentToAdmin, $heading, $showNumber) + [
@@ -48,7 +48,7 @@ final class OrderEmailTables
 
         return [
             'overview_heading' => $heading,
-            'order_label' => $showNumber ? sprintf(__('Order #%s', 'woocommerce'), $order->get_order_number()) : '',
+            'order_label' => $showNumber ? sprintf(__('Bestelling #%s', 'minomarkt'), $order->get_order_number()) : '',
             'order_url' => $sentToAdmin ? $order->get_edit_order_url() : '',
             'order_date' => $createdAt instanceof \WC_DateTime ? wc_format_datetime($createdAt) : '',
         ];
@@ -88,8 +88,8 @@ final class OrderEmailTables
         $sentToAdmin = (bool) ($args['sent_to_admin'] ?? false);
         $billing = (string) $order->get_formatted_billing_address();
         $addresses = [new OrderEmailAddress(
-            __('Billing address', 'woocommerce'),
-            wp_kses_post($billing !== '' ? $billing : esc_html__('N/A', 'woocommerce')),
+            __('Factuuradres', 'minomarkt'),
+            wp_kses_post($billing !== '' ? $billing : esc_html__('Niet ingevuld', 'minomarkt')),
             (string) $order->get_billing_phone(),
             (string) $order->get_billing_email(),
             self::hook('woocommerce_email_customer_address_section', self::BILLING, $order, $sentToAdmin, false),
@@ -98,7 +98,7 @@ final class OrderEmailTables
         $shipping = (string) $order->get_formatted_shipping_address();
         if (!wc_ship_to_billing_address_only() && $order->needs_shipping_address() && $shipping !== '') {
             $addresses[] = new OrderEmailAddress(
-                __('Shipping address', 'woocommerce'),
+                __('Verzendadres', 'minomarkt'),
                 wp_kses_post($shipping),
                 (string) $order->get_shipping_phone(),
                 '',

@@ -110,11 +110,19 @@ export class DishCounts {
 
         const response = await this.request(id, line, quantity);
         applyCartResponse(response);
+        const inCart = this.inCart(response) ?? quantity;
         this.lines.set(id, {
             key: quantity === 0 ? '' : (response.addedItemKey ?? line.key),
-            quantity,
+            quantity: inCart,
         });
+        this.changes.correct(id, inCart - quantity);
         this.report(id, quantity - line.quantity);
+    }
+
+    private inCart({ addedItemKey, items }: CartResponse): number | undefined {
+        return addedItemKey
+            ? items.find(({ key }) => key === addedItemKey)?.qty
+            : undefined;
     }
 
     private request(

@@ -1,7 +1,10 @@
 import {
+    AddressChange,
+    changeAddress,
     emit,
     Ga4Event,
     MOTION_QUERY,
+    onReturn,
     pushEvent,
     Skeleton,
 } from '~/scripts/utils';
@@ -72,6 +75,7 @@ export class MenuFilter {
         if (search) {
             this.listen(search);
         }
+        onReturn(() => void this.returned());
     }
 
     public get isActive(): boolean {
@@ -79,21 +83,48 @@ export class MenuFilter {
     }
 
     public async restore(): Promise<void> {
-        const parameters = new URLSearchParams(window.location.search);
-        const labels = parameters.get(FilterParameter.Labels)?.split(',') ?? [];
-        for (const filter of this.filters) {
-            const label = filter.dataset.minoMenuFilter ?? '';
-            if (labels.includes(label)) {
-                this.labels.add(label);
-            }
-        }
-        const word = parameters.get(FilterParameter.Word)?.trim() ?? '';
+        const { labels, word } = this.inAddress;
+        labels.forEach((label) => this.labels.add(label));
         if (this.input && this.search && word !== '') {
             this.input.value = word;
             await this.find();
         } else if (this.labels.size > 0) {
             this.calm.now();
         }
+    }
+
+    private get inAddress(): { labels: readonly string[]; word: string } {
+        const parameters = new URLSearchParams(window.location.search);
+        const labels = parameters.get(FilterParameter.Labels)?.split(',') ?? [];
+
+        return {
+            labels: this.filters
+                .map((filter) => filter.dataset.minoMenuFilter ?? '')
+                .filter((label) => labels.includes(label)),
+            word: parameters.get(FilterParameter.Word)?.trim() ?? '',
+        };
+    }
+
+    private async returned(): Promise<void> {
+        const { labels, word } = this.inAddress;
+        if (
+            word === this.word &&
+            labels.length === this.labels.size &&
+            labels.every((label) => this.labels.has(label))
+        ) {
+            return;
+        }
+
+        this.labels.clear();
+        this.forgetWord();
+        if (this.input) {
+            this.input.value = word;
+        }
+        await this.restore();
+        if (word === '' && labels.length === 0) {
+            this.calm.now();
+        }
+        this.uncover();
     }
 
     public clear(): void {
@@ -326,7 +357,13 @@ export class MenuFilter {
             }
         }
         if (url.href !== window.location.href) {
-            window.history.replaceState(window.history.state, '', url);
+            const { labels, word } = this.inAddress;
+            const isFirst = this.isActive && labels.length === 0 && word === '';
+            changeAddress(
+                isFirst ? AddressChange.Push : AddressChange.Replace,
+                url.href,
+                window.history.state,
+            );
         }
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\ContactChannels;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use Timber\Image;
@@ -49,7 +51,7 @@ final class CateringContext
     {
         $article = get_page_by_path(self::AMOUNTS_ARTICLE, OBJECT, PostTypeKnowledgeBase::$postTypeName);
 
-        return $article instanceof \WP_Post && $article->post_status === 'publish'
+        return $article instanceof \WP_Post && $article->post_status === PostStatus::Publish->value
             ? new PageLink(html_entity_decode(get_the_title($article), ENT_QUOTES | ENT_HTML5), (string) get_permalink($article))
             : null;
     }
@@ -57,8 +59,8 @@ final class CateringContext
     private static function questionsPhoto(): ?Image
     {
         $photos = get_posts([
-            'post_type' => 'attachment',
-            'post_status' => 'inherit',
+            'post_type' => PostType::Attachment->value,
+            'post_status' => PostStatus::Inherit->value,
             'name' => self::QUESTIONS_PHOTO,
             'posts_per_page' => 1,
         ]);

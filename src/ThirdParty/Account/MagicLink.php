@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
 use App\Core\Feedback\FormReply;
 use App\Core\Feedback\SessionNotices;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Customer\ConfirmedEmail;
+use App\Customer\EmailAddress;
 use App\Customer\GeneratedPassword;
 use App\Customer\Identity\VerifiedCustomerIdentity;
 use App\Customer\StaffAccount;
@@ -61,6 +63,12 @@ final class MagicLink implements Bootable
         $email = sanitize_email((string) wp_unslash($_POST['username'] ?? ''));
         if (is_email($email) === false) {
             wc_add_notice(__('Vul een geldig e-mailadres in.', 'minomarkt'), 'error', ['id' => AccountLoginContext::USERNAME]);
+            $this->refuse();
+
+            return;
+        }
+        if (EmailAddress::isTooLong($email)) {
+            wc_add_notice(EmailAddress::tooLongMessage(), 'error', ['id' => AccountLoginContext::USERNAME]);
             $this->refuse();
 
             return;
@@ -161,7 +169,7 @@ final class MagicLink implements Bootable
     public function issueForEmail(string $email, MagicLinkReturn $return = MagicLinkReturn::Dashboard): void
     {
         $email = sanitize_email($email);
-        if ($email === '' || !is_email($email)) {
+        if ($email === '' || !is_email($email) || EmailAddress::isTooLong($email)) {
             return;
         }
 
@@ -185,7 +193,7 @@ final class MagicLink implements Bootable
     private function offerAccount(string $email, MagicLinkReturn $return): void
     {
         if (
-            get_option('woocommerce_enable_myaccount_registration') !== 'yes'
+            !ShopSwitch::isOn('woocommerce_enable_myaccount_registration')
             || FixedWindowLimiter::tooManyRequests(RateLimitScope::RegisterIp, ClientAddress::forRateLimiting())
         ) {
             return;
@@ -223,7 +231,7 @@ final class MagicLink implements Bootable
         nocache_headers();
         header('Referrer-Policy: no-referrer');
         if (!AccountLink::Login->keepOpened()) {
-            $this->redirectWithError(AuthError::Invalid);
+            $this->explainDeadLink();
         }
 
         wp_safe_redirect(AccountLink::Login->pageUrl());
@@ -244,7 +252,7 @@ final class MagicLink implements Bootable
             wp_safe_redirect(MagicLinkReturn::Dashboard->url());
             exit;
         }
-        $this->redirectWithError(AuthError::Invalid);
+        $this->explainDeadLink();
     }
 
     public static function confirmation(): ?LinkConfirmation
@@ -279,8 +287,12 @@ final class MagicLink implements Bootable
             exit;
         }
 
-        $payload = AccountLink::Login->take();
-        $userId = $payload !== null ? $this->accountFor($payload) : null;
+        $payload = AccountLink::Login->payload();
+        if ($payload === null) {
+            $this->explainDeadLink();
+        }
+        AccountLink::Login->take();
+        $userId = $this->accountFor($payload);
         if ($userId === null) {
             $this->redirectWithError(AuthError::Invalid);
         }
@@ -380,6 +392,18 @@ final class MagicLink implements Bootable
         return !FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkEmail, strtolower($email));
     }
 
+    private function explainDeadLink(): never
+    {
+        if (!AccountLink::Login->wasUsed()) {
+            $this->redirectWithError(AuthError::Invalid);
+        }
+        if (is_user_logged_in()) {
+            wp_safe_redirect(MagicLinkReturn::Dashboard->url());
+            exit;
+        }
+        $this->redirectWithError(AuthError::Used);
+    }
+
     private function redirectWithError(AuthError $code): never
     {
         if (is_user_logged_in() && function_exists('wc_add_notice')) {
@@ -397,6 +421,7 @@ final class MagicLink implements Bootable
     {
         return match ($code) {
             AuthError::Expired => __('Deze inloglink is verlopen. Vraag een nieuwe aan.', 'minomarkt'),
+            AuthError::Used => __('Deze inloglink is al gebruikt. Vraag een nieuwe aan als je opnieuw wilt inloggen.', 'minomarkt'),
             AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt.', 'minomarkt'),
             AuthError::SignedOut => __('Je was intussen uitgelogd. Log in, dan ga je verder waar je was.', 'minomarkt'),
         };

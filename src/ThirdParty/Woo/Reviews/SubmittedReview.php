@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo\Reviews;
 
+use App\Customer\EmailAddress;
+
 final class SubmittedReview
 {
     private const int FEWEST_STARS = 1;
@@ -54,7 +56,12 @@ final class SubmittedReview
                 default => '',
             },
             'author' => $isGuest && $this->author === '' ? __('Vul je naam in.', 'minomarkt') : '',
-            'email' => $isGuest && is_email($this->email) === false ? __('Vul een geldig e-mailadres in.', 'minomarkt') : '',
+            'email' => match (true) {
+                !$isGuest => '',
+                is_email($this->email) === false => __('Vul een geldig e-mailadres in.', 'minomarkt'),
+                EmailAddress::isTooLong($this->email) => EmailAddress::tooLongMessage(),
+                default => '',
+            },
         ]);
     }
 

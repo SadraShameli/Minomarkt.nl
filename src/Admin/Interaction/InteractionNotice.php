@@ -29,7 +29,7 @@ enum InteractionNotice
             self::InvalidAction => __('Ik kan deze opdracht of knop niet verwerken.', 'minomarkt'),
             self::NotAvailable => __('Deze actie is hier niet beschikbaar. Open /menu voor de beschikbare opties.', 'minomarkt'),
             self::NotAllowed => __('Je hebt geen rechten voor deze actie. Vraag de eigenaar om hulp als je deze actie nodig hebt.', 'minomarkt'),
-            self::ConfirmationInvalid => __('Deze bevestiging is verlopen of is niet meer geldig. Open de actie opnieuw als je verder wilt.', 'minomarkt'),
+            self::ConfirmationInvalid => __('Deze bevestiging is verlopen of ongeldig. Open de actie opnieuw als je verder wilt.', 'minomarkt'),
             self::Cancelled => __('Je hebt deze actie geannuleerd.', 'minomarkt'),
             self::RateLimited => __('Er kwamen te veel opdrachten kort na elkaar binnen. Wacht even en probeer het opnieuw.', 'minomarkt'),
             self::Failed => __('Er ging iets mis tijdens deze actie. Controleer de huidige status via /menu voordat je het opnieuw probeert.', 'minomarkt'),

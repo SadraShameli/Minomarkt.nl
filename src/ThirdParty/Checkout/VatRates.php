@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Checkout;
 
+use App\Core\Config\ShopSwitch;
+
 final class VatRates
 {
     public function __construct()
@@ -21,8 +23,8 @@ final class VatRates
 
         self::installRates();
 
-        update_option('woocommerce_calc_taxes', 'yes', false);
-        update_option('woocommerce_prices_include_tax', 'yes', false);
+        update_option('woocommerce_calc_taxes', ShopSwitch::On->value, false);
+        update_option('woocommerce_prices_include_tax', ShopSwitch::On->value, false);
         update_option('woocommerce_tax_display_shop', 'incl', false);
         update_option('woocommerce_tax_display_cart', 'incl', false);
     }

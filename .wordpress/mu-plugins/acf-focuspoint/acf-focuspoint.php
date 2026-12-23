@@ -12,6 +12,8 @@ Fork of the archived https://github.com/ooksanen/acf-focuspoint (v1.2.0, last re
 Rebuilt on the ACF 6.x field API so the field initialises in ACF Blocks V2 and V3.
 */
 
+declare(strict_types=1);
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

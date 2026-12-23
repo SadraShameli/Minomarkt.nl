@@ -2,6 +2,8 @@
     --filters-corner: 32px;
     --filters-pad: 20px;
 
+    @include window-backdrop(0.25s);
+
     background-color: var(--color-white);
     border: 0;
     border-radius: var(--filters-corner);
@@ -33,22 +35,6 @@
             translate 0.25s ease-in,
             display 0.25s allow-discrete,
             overlay 0.25s allow-discrete;
-    }
-
-    &::backdrop {
-        background-color: color-mix(
-            in srgb,
-            var(--color-primary-950) 62%,
-            transparent
-        );
-        opacity: 0;
-
-        @include motion {
-            transition:
-                opacity 0.25s,
-                display 0.25s allow-discrete,
-                overlay 0.25s allow-discrete;
-        }
     }
 
     &[open] {

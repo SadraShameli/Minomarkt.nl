@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\AddToCartEligibility;
 use App\Product\DisplayPrice;
 use App\Product\Product;
@@ -29,7 +31,7 @@ final class MenuBookProductFormatter
 
         foreach (ProductOrder::sortIds($productIds) as $productId) {
             $product = get_post($productId);
-            if (!$product || $product->post_type !== 'product' || $product->post_status !== 'publish') {
+            if (!$product || $product->post_type !== PostType::Product->value || $product->post_status !== PostStatus::Publish->value) {
                 continue;
             }
 

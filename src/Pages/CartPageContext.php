@@ -13,6 +13,7 @@ use App\Helpers\PreorderView;
 use App\Helpers\ProductSelection;
 use App\Helpers\ToastSource;
 use App\Homepage\Favourites;
+use App\Listing\RowLimit;
 use App\ThirdParty\ACF\Blocks\BlockBundle;
 use App\ThirdParty\ACF\Blocks\BlockCart;
 use App\ThirdParty\Bundle\Bundle;
@@ -21,8 +22,6 @@ use App\ThirdParty\Pickup\PreorderCart;
 
 final class CartPageContext
 {
-    private const int MOST_PACKAGES = 6;
-
     /**
      * @return array<string, mixed>
      */
@@ -33,6 +32,7 @@ final class CartPageContext
 
         return [
             'body' => self::body($cart),
+            'cartHash' => WooContext::cart()?->get_cart_hash() ?? '',
             'favourites' => Favourites::tiles(),
             'crossSells' => $cart === null || $cart->isOn('show_cross_sells') ? self::crossSells() : [],
             'dishesOverview' => new PageLink(__('Bekijk alle gerechten', 'minomarkt'), BlockCart::resolveContinueShoppingUrl()),
@@ -109,7 +109,7 @@ final class CartPageContext
 
         return [
             'title' => $title !== '' ? $title : __('Bekijk onze pakketten', 'minomarkt'),
-            'cards' => BundleCard::inRow(array_slice($packages, 0, self::MOST_PACKAGES)),
+            'cards' => BundleCard::inRow(array_slice($packages, 0, RowLimit::CARDS)),
             'overview' => new PageLink(__('Bekijk alle pakketten', 'minomarkt'), BundleHub::url()),
         ];
     }

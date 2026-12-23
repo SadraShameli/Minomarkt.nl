@@ -8,6 +8,8 @@ use App\Core\Bootable;
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
 use App\Core\Cache\EdgeCacheTag;
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use Automattic\WooCommerce\Enums\ProductStockStatus;
@@ -190,7 +192,7 @@ final class AvailabilitySwitch implements Bootable
         }
 
         $product = new \WC_Product_Simple($target->postId);
-        if ($product->get_id() !== $target->postId || $product->get_status('edit') !== 'publish') {
+        if ($product->get_id() !== $target->postId || $product->get_status('edit') !== PostStatus::Publish->value) {
             return AvailabilityOutcome::Stale;
         }
 
@@ -225,7 +227,7 @@ final class AvailabilitySwitch implements Bootable
 
         Cache::flushGroup(CacheGroup::OptionGroups);
         EdgeCacheTag::purgeProductOptions();
-        do_action('litespeed_purge_posttype', AvailabilityCatalog::PRODUCT_POST_TYPE);
+        do_action('litespeed_purge_posttype', PostType::Product->value);
 
         return AvailabilityOutcome::Changed;
     }

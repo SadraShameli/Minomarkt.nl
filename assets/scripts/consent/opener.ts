@@ -1,14 +1,14 @@
 import { onLayoutMove } from '~/scripts/card-pile';
+import { isVisible } from '~/scripts/utils';
 
 const TWINS =
     '[data-mino-legal] a.mino-legal__consent, [data-mino-consent-switches], .mino-footer';
 const CONTENT = '.mino-contents, .mino-order-bar';
 const ASIDE_CLASS = 'mino-consent-button--aside';
-const SHOWN = { visibilityProperty: true };
 
 function boxesOf(selector: string): DOMRect[] {
     return [...document.querySelectorAll(selector)]
-        .filter((element) => element.checkVisibility(SHOWN))
+        .filter(isVisible)
         .map((element) => element.getBoundingClientRect());
 }
 
@@ -39,7 +39,7 @@ export class ConsentOpener {
     }
 
     public focus(): boolean {
-        if (!this.button.checkVisibility(SHOWN)) {
+        if (!isVisible(this.button)) {
             return false;
         }
         this.button.focus({ preventScroll: true });

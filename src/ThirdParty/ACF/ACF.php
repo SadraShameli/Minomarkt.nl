@@ -11,6 +11,7 @@ use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\ACF\Base\BaseOptions;
 use App\ThirdParty\ACF\Base\BasePostType;
 use App\ThirdParty\ACF\Base\BaseTaxonomy;
+use App\ThirdParty\ACF\Base\FieldGroups;
 
 final class ACF implements Bootable
 {
@@ -47,5 +48,6 @@ final class ACF implements Bootable
         BasePostType::register();
         BaseTaxonomy::register();
         BaseFields::register();
+        FieldGroups::save();
     }
 }

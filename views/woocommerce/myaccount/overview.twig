@@ -19,7 +19,7 @@
                 {{ include('components/account/order-bars.twig', {progress: pickup.progress}) }}
                 <p class="mino-overview-pickup__details">
                     <strong>{{ pickup.statusLabel }}</strong><br>
-                    #{{ pickup.number }} · {{ _n('%d artikel', '%d artikelen', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount) }} · {{ pickup.totalHtml }}
+                    #{{ pickup.number }} · {{ _n('%d product', '%d producten', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount) }} · {{ pickup.totalHtml }}
                 </p>
                 <a class="mino-action mino-action--white mino-overview-pickup__action" href="{{ pickup.url|esc_url }}">{{ __('Volg bestelling', 'minomarkt') }}</a>
             </div>
@@ -117,7 +117,7 @@
                         {% if order.photoIds %}
                             <div class="mino-overview-order__photos" aria-hidden="true">
                                 {% for photoId in order.photoIds|slice(0, 2) %}
-                                    {{ fn('wp_get_attachment_image', photoId, 'woocommerce_thumbnail', false, {class: 'mino-overview-order__photo', alt: '', sizes: '(min-width: 1181px) 210px, 130px'}) }}
+                                    {{ include('components/photo.twig', {photo: photo(photoId, 'woocommerce_thumbnail'), class: 'mino-overview-order__photo', sizes: {1180: '130px', default: '210px'}, shape: 1}, with_context: false) }}
                                 {% endfor %}
                             </div>
                         {% endif %}

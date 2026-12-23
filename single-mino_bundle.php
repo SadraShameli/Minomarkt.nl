@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Core\Cache\EdgeCacheTag;
 use App\Helpers\BundleSingleContext;
 use App\ThirdParty\Bundle\Bundle;

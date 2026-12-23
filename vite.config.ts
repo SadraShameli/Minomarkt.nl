@@ -8,9 +8,10 @@ import { defineConfig } from 'vite';
 
 import { documentColorAsset } from './assets/build/document-colors.ts';
 
-config();
+config({ quiet: true });
 
 const folderBuild = 'dist';
+const oldestBrowsers = ['chrome111', 'edge111', 'firefox114', 'safari16.0'];
 const isDevelopment = process.env.NODE_ENV === 'development';
 
 if (!fs.existsSync(folderBuild)) {
@@ -121,6 +122,7 @@ export default defineConfig({
         manifest: 'manifest.json',
         sourcemap: isDevelopment,
         outDir: folderBuild,
+        target: oldestBrowsers,
         rolldownOptions: {
             input: {
                 appScripts: path.resolve(`assets/scripts/app.ts`),

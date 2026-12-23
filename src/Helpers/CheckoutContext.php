@@ -5,40 +5,27 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Customer\Address;
 use App\Customer\Customer;
 use App\Order\Order;
 use App\Order\PaymentOutcome;
-use App\ThirdParty\Account\Sections\AddressSection;
 use App\ThirdParty\Checkout\CheckoutView;
 
 final class CheckoutContext
 {
     private const ORDER_DETAILS_PRIORITY = 10;
 
-    /**
-     * @return array{
-     *     view: CheckoutView,
-     *     cart: array<string, mixed>,
-     *     billingHtml: string,
-     *     pickupHtml: string,
-     *     paymentHtml: string,
-     *     orderPayHtml: string,
-     *     thanks: OrderThanks|null,
-     *     checkoutUrl: string,
-     *     savedAddresses: array<int, array<string, mixed>>,
-     *     savedAddressSelected: bool,
-     * }
-     */
-    public static function build(): array
+    public static function build(): CheckoutPage
     {
         $view = CheckoutView::current();
+        $url = (string) wc_get_checkout_url();
 
-        return [...self::emptyContext($view), ...match ($view) {
-            CheckoutView::Form => self::form(),
-            CheckoutView::Pay => ['orderPayHtml' => self::captureOrderPay()],
-            CheckoutView::Received => ['thanks' => self::thanks()],
-            CheckoutView::Empty => [],
-        }];
+        return match ($view) {
+            CheckoutView::Form => self::form($url),
+            CheckoutView::Pay => new CheckoutPage($view, $url, orderPayHtml: self::captureOrderPay()),
+            CheckoutView::Received => new CheckoutPage($view, $url, thanks: self::thanks()),
+            CheckoutView::Empty => new CheckoutPage($view, $url),
+        };
     }
 
     private static function thanks(): ?OrderThanks
@@ -57,10 +44,7 @@ final class CheckoutContext
         return OrderThanks::of($order, $outcome, $outcome->firesConversionHooks() ? self::captureThankYouHooks($order) : '');
     }
 
-    /**
-     * @return array{cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool}
-     */
-    private static function form(): array
+    private static function form(string $url): CheckoutPage
     {
         $checkout = WC()->checkout();
         $orderButtonText = (string) apply_filters(
@@ -89,91 +73,83 @@ final class CheckoutContext
         ]);
         $paymentHtml = (string) ob_get_clean();
 
-        $savedAddresses = self::markSelectedAddress(self::savedAddresses(), $checkout);
+        $savedAddresses = self::savedAddresses($checkout);
 
-        return [
-            'cart' => CartContext::build(),
-            'billingHtml' => $billingHtml,
-            'pickupHtml' => $pickupHtml,
-            'paymentHtml' => $paymentHtml,
-            'savedAddresses' => $savedAddresses,
-            'savedAddressSelected' => array_any($savedAddresses, static fn (array $address): bool => $address['is_selected'] === true),
-        ];
+        return new CheckoutPage(
+            CheckoutView::Form,
+            $url,
+            cart: CartContext::build(),
+            billingHtml: $billingHtml,
+            pickupHtml: $pickupHtml,
+            paymentHtml: $paymentHtml,
+            savedAddresses: $savedAddresses,
+            savedAddressSelected: array_any($savedAddresses, static fn (SavedAddress $saved): bool => $saved->isSelected),
+        );
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<SavedAddress>
      */
-    private static function savedAddresses(): array
+    private static function savedAddresses(\WC_Checkout $checkout): array
     {
-        if (!OptionsRepository::instance()->pickup()->showSavedAddresses()) {
+        $entered = self::enteredAddress($checkout);
+        $isFound = false;
+        $saved = [];
+        foreach (self::addresses() as $address) {
+            $isSelected = !$isFound && self::comparable($address) === $entered;
+            $isFound = $isFound || $isSelected;
+            $saved[] = new SavedAddress($address, $isSelected);
+        }
+
+        return $saved;
+    }
+
+    /**
+     * @return list<Address>
+     */
+    private static function addresses(): array
+    {
+        $customer = Customer::current();
+        if ($customer === null || !OptionsRepository::instance()->pickup()->showSavedAddresses()) {
             return [];
         }
 
-        $addresses = is_user_logged_in() ? AddressSection::getAddresses(get_current_user_id()) : [];
-        usort($addresses, static fn (array $a, array $b): int => (int) $b['is_default'] <=> (int) $a['is_default']);
-
-        $customer = Customer::current();
-        if ($customer === null || !$customer->hasBillingAddress()) {
+        $addresses = array_values($customer->addressBook());
+        usort($addresses, static fn (Address $a, Address $b): int => $b->isDefault <=> $a->isDefault);
+        if (!$customer->hasBillingAddress()) {
             return $addresses;
         }
 
-        $hasDefault = array_any($addresses, static fn (array $address): bool => $address['is_default'] === true);
+        $hasDefault = array_any($addresses, static fn (Address $address): bool => $address->isDefault);
 
-        return [$customer->billingAddress()->toAddress('wc-default', '', !$hasDefault)->toAcfRow(), ...$addresses];
+        return [$customer->billingAddress()->toAddress('wc-default', '', !$hasDefault), ...$addresses];
     }
 
     /**
-     * @param array<int, array<string, mixed>> $addresses
-     * @return array<int, array<string, mixed>>
+     * @return list<string>
      */
-    private static function markSelectedAddress(array $addresses, \WC_Checkout $checkout): array
+    private static function enteredAddress(\WC_Checkout $checkout): array
     {
-        $fields = ['first_name', 'last_name', 'company', 'address_1', 'address_2', 'city', 'postcode', 'phone'];
+        return array_map(
+            static fn (string $field): string => self::normalizeAddressValue($checkout->get_value('billing_' . $field)),
+            ['first_name', 'last_name', 'company', 'address_1', 'address_2', 'city', 'postcode', 'phone'],
+        );
+    }
 
-        $current = [];
-        foreach ($fields as $field) {
-            $current[$field] = self::normalizeAddressValue($checkout->get_value('billing_' . $field));
-        }
-
-        $hasSelection = false;
-        foreach ($addresses as $index => $address) {
-            $matches = !$hasSelection;
-            foreach ($fields as $field) {
-                if (!$matches) {
-                    break;
-                }
-                $matches = self::normalizeAddressValue($address[$field] ?? '') === $current[$field];
-            }
-            $addresses[$index]['is_selected'] = $matches;
-            $hasSelection = $hasSelection || $matches;
-        }
-
-        return $addresses;
+    /**
+     * @return list<string>
+     */
+    private static function comparable(Address $address): array
+    {
+        return array_map(
+            self::normalizeAddressValue(...),
+            [$address->firstName, $address->lastName, $address->company, $address->address1, $address->address2, $address->city, $address->postcode, $address->phone],
+        );
     }
 
     private static function normalizeAddressValue(mixed $value): string
     {
         return is_scalar($value) ? strtolower((string) preg_replace('/\s+/', '', (string) $value)) : '';
-    }
-
-    /**
-     * @return array{view: CheckoutView, cart: array<string, mixed>, billingHtml: string, pickupHtml: string, paymentHtml: string, orderPayHtml: string, thanks: null, checkoutUrl: string, savedAddresses: array<int, array<string, mixed>>, savedAddressSelected: bool}
-     */
-    private static function emptyContext(CheckoutView $view): array
-    {
-        return [
-            'view' => $view,
-            'cart' => [],
-            'billingHtml' => '',
-            'pickupHtml' => '',
-            'paymentHtml' => '',
-            'orderPayHtml' => '',
-            'thanks' => null,
-            'checkoutUrl' => (string) wc_get_checkout_url(),
-            'savedAddresses' => [],
-            'savedAddressSelected' => false,
-        ];
     }
 
     private static function captureOrderPay(): string

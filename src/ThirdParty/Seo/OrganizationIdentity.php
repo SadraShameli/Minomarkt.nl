@@ -6,6 +6,7 @@ namespace App\ThirdParty\Seo;
 
 use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostStatus;
 use App\Schema\SchemaNode;
 use App\Shop\BrandName;
 use App\Shop\ShopFacts;
@@ -110,7 +111,7 @@ final readonly class OrganizationIdentity implements Bootable
     {
         $references = [SchemaNode::Restaurant->summary(ShopFacts::name(), $this->homeUrl())];
         $storePageId = OptionsRepository::instance()->restaurant()->storePageId();
-        $storeUrl = $storePageId > 0 && get_post_status($storePageId) === 'publish' ? get_permalink($storePageId) : false;
+        $storeUrl = $storePageId > 0 && get_post_status($storePageId) === PostStatus::Publish->value ? get_permalink($storePageId) : false;
         if (is_string($storeUrl)) {
             $references[] = SchemaNode::Store->summary(BrandName::MinoMarkt->value, $storeUrl);
         }

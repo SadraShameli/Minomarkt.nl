@@ -7,7 +7,7 @@
         {% for category in categories %}
             {% set count = category.dishes|length %}
             <li class="mino-menu-index__item" style="--item-order: {{ loop.index0 }}">
-                <a class="mino-menu-index__link" href="#{{ category.anchor|e('html_attr') }}"><span class="mino-underline mino-underline--strong">{{ category.name|e }}</span> <span class="mino-menu-index__count">{{ count }}<span class="visually-hidden"> {{ _n('gerecht', 'gerechten', count, 'minomarkt') }}</span></span></a>
+                <a class="mino-menu-index__link" href="#{{ category.anchor|e('html_attr') }}"><span class="mino-underline mino-underline--strong">{{ category.name|e }}</span> <span class="mino-menu-index__count">{{ count }}<span class="visually-hidden"> {{ _n('product', 'producten', count, 'minomarkt') }}</span></span></a>
             </li>
         {% endfor %}
     </ul>

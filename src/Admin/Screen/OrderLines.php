@@ -185,7 +185,7 @@ final class OrderLines
 
         if ($hidden > 0) {
             $lines[] = new ScreenLine([TextSpan::italic(sprintf(
-                _n('Bekijk het overige artikel in wp-admin (%d).', 'Bekijk de overige %d artikelen in wp-admin.', $hidden, 'minomarkt'),
+                _n('Bekijk het overige product in wp-admin (%d).', 'Bekijk de overige %d producten in wp-admin.', $hidden, 'minomarkt'),
                 $hidden,
             ))]);
         }

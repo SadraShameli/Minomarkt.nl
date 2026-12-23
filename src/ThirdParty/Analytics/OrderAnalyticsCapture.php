@@ -19,6 +19,8 @@ final class OrderAnalyticsCapture implements Bootable
     {
         $credentials = Ga4Credentials::fromConstants();
         if ($credentials === null || ConsentChoice::ofVisitor()->refuses(ConsentKind::Statistics)) {
+            AnalyticsOrderMeta::forgetVisitor($order);
+
             return;
         }
 

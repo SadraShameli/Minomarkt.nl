@@ -234,6 +234,7 @@
         aspect-ratio: 1;
         border-radius: 28px;
         display: block;
+        height: auto;
         object-fit: cover;
         width: 100%;
 
@@ -352,25 +353,9 @@
     }
 
     &__labels {
-        gap: 8px;
+        @include label-badges;
+
         margin: 0;
-
-        .mino-product-labels__badge {
-            background-color: var(--color-primary-100);
-            font-size: 16px;
-            font-weight: 700;
-            height: 36px;
-            padding: 0 14px 0 10px;
-        }
-
-        .mino-product-labels__icon {
-            color: var(--color-primary-700);
-
-            svg {
-                height: 18px;
-                width: 18px;
-            }
-        }
     }
 
     &__notice {
@@ -496,6 +481,7 @@
         aspect-ratio: 1;
         border-radius: 18px;
         display: block;
+        height: auto;
         object-fit: cover;
         width: 64px;
 
@@ -582,6 +568,7 @@
     &__rest-photo {
         aspect-ratio: 1;
         border-radius: 16px;
+        height: auto;
         justify-self: center;
         object-fit: cover;
         width: 52px;

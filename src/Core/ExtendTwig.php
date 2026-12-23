@@ -18,12 +18,15 @@ use App\Core\Feedback\ToastQueue;
 use App\Pages\PageTitle;
 use App\Pages\NoticeLink;
 use App\Pages\PasswordPage;
+use App\Photos\LibraryPhoto;
+use App\Photos\PhotoSizes;
 use App\Schema\PageTrail;
 use App\Search\SearchRequest;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Algolia\AlgoliaBrowserConfig;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\Analytics\Ga4Item;
+use App\ThirdParty\Woo\CartCount;
 use App\Forms\SiteForm;
 use Timber\Timber;
 use Twig\Environment;
@@ -33,6 +36,9 @@ use Twig\TwigTest;
 final class ExtendTwig implements Bootable
 {
     private const COMPILE_CACHE_DIRECTORY = '/cache/timber';
+
+    /** @var array<string, string> */
+    private static array $drawings = [];
 
     public function __construct(
         private readonly OptionsRepository $options,
@@ -77,7 +83,7 @@ final class ExtendTwig implements Bootable
             'url' => home_url('/'),
             'param' => SearchRequest::KEYWORD_PARAM,
             'query' => SearchRequest::keyword(),
-            'placeholder' => __('Waar ben je op zoek naar?', 'minomarkt'),
+            'placeholder' => __('Waar ben je naar op zoek?', 'minomarkt'),
             'suggestions' => AlgoliaBrowserConfig::current(),
         ];
 
@@ -106,6 +112,8 @@ final class ExtendTwig implements Bootable
     public function addToTwig(Environment $twig): Environment
     {
         $twig->addFunction(new TwigFunction('cs', [$this, 'classNames']));
+        $twig->addFunction(new TwigFunction('cart_count_cookie', static fn (): string => CartCount::COOKIE));
+        $twig->addFunction(new TwigFunction('cart_count_script', CartCount::script(...)));
         $twig->addFunction(new TwigFunction('header_bar_context', [HeaderBarContext::class, 'build']));
         $twig->addFunction(new TwigFunction('footer_context', [FooterContext::class, 'build']));
         $twig->addFunction(new TwigFunction('order_bar_choices', [OrderChoicesContext::class, 'forOrderBar']));
@@ -120,6 +128,8 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('page_title', PageTitle::of(...)));
         $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
         $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));
+        $twig->addFunction(new TwigFunction('photo', LibraryPhoto::of(...)));
+        $twig->addFunction(new TwigFunction('photo_sizes', PhotoSizes::of(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));
@@ -194,6 +204,11 @@ final class ExtendTwig implements Bootable
             return '';
         }
 
+        return self::$drawings[(string) $filename] ??= self::readSvg((string) $filename);
+    }
+
+    private static function readSvg(string $filename): string
+    {
         if ('svg' !== pathinfo($filename, PATHINFO_EXTENSION)) {
             $filename .= '.svg';
         }

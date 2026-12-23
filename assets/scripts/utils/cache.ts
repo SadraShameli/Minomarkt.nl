@@ -1,6 +1,6 @@
-export type CacheStorage = 'memory' | 'session';
+type CacheStorage = 'memory' | 'session';
 
-export interface MinoCacheOptions {
+interface MinoCacheOptions {
     namespace: string;
     storage?: CacheStorage;
     defaultTtlMs?: number;

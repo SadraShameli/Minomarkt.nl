@@ -43,7 +43,7 @@ abstract class BaseOptions
 
         foreach (static::$instances as $instance) {
             $instance->registerOptions();
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
@@ -66,7 +66,8 @@ abstract class BaseOptions
         ]);
     }
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Options: ' . static::$menuTitle);
 
@@ -78,6 +79,6 @@ abstract class BaseOptions
             $this->fields->setLocation('options_page', '==', 'acf-options-' . static::$menuSlug);
         }
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 }

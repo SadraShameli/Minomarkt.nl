@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\ProductSelection;
 use App\Homepage\DishOpening;
 use App\ThirdParty\ACF\Base\BaseBlock;
@@ -27,8 +29,8 @@ final class BlockProductSelection extends BaseBlock
             ->addRelationship('selected_products', [
                 'label' => 'Products',
                 'instructions' => 'Kies producten en sleep ze in de gewenste volgorde. Alleen zichtbare producten die op voorraad zijn worden getoond.',
-                'post_type' => 'product',
-                'post_status' => 'publish',
+                'post_type' => PostType::Product->value,
+                'post_status' => PostStatus::Publish->value,
                 'filters' => ['search', 'taxonomy'],
                 'elements' => ['featured_image'],
                 'return_format' => 'id',

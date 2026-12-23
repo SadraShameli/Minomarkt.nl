@@ -8,25 +8,19 @@ import {
 } from '~/scripts/types';
 
 import { ajax, MinoApiError } from './api';
+import { showCartCount } from './cart-count';
 import { emit, on } from './events';
+import { failureText } from './request';
 
 interface ApplyCartResponseOptions {
     updateCartPage?: boolean;
 }
 
-const CART_COUNT_SELECTOR = '[data-cart-count]';
-
 export function applyCartResponse(
     response: CartResponse,
     options: ApplyCartResponseOptions = {},
 ): void {
-    document
-        .querySelectorAll<HTMLElement>(CART_COUNT_SELECTOR)
-        .forEach((node) => {
-            node.textContent = String(response.cartCount);
-            node.dataset.cartCount = String(response.cartCount);
-            node.hidden = response.cartCount <= 0;
-        });
+    showCartCount(response.cartCount);
 
     if (options.updateCartPage) {
         emit('mino:cart:received', response);
@@ -98,7 +92,7 @@ export function emitCartErrorToast(error: unknown): void {
             return;
         }
     }
-    emit('mino:toast', { type: 'error', message: window.MinoData.i18n.error });
+    emit('mino:toast', { type: 'error', message: failureText(error) });
 }
 
 on('mino:cart:undo', ({ keys }) => void putBack(keys));

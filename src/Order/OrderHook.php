@@ -8,19 +8,17 @@ enum OrderHook: string
 {
     case STATUS_CHANGED = 'woocommerce_order_status_changed';
 
-    case STATUS_RECEIVED = 'woocommerce_order_status_processing';
-
     case STATUS_PREPARING = 'woocommerce_order_status_preparing';
 
     case STATUS_READY_PICKUP = 'woocommerce_order_status_ready-pickup';
 
     case STATUS_PICKED_UP = 'woocommerce_order_status_picked-up';
 
+    case STATUS_COMPLETED = 'woocommerce_order_status_completed';
+
     case STATUS_NO_SHOW = 'woocommerce_order_status_no-show';
 
     case STATUS_CANCELLED = 'woocommerce_order_status_cancelled';
-
-    case STATUS_REFUNDED = 'woocommerce_order_status_refunded';
 
     case PENDING_TO_PROCESSING = 'woocommerce_order_status_pending_to_processing';
 
@@ -41,6 +39,14 @@ enum OrderHook: string
     public function notification(): string
     {
         return $this->value . '_notification';
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function handedOver(): array
+    {
+        return [self::STATUS_PICKED_UP, self::STATUS_COMPLETED];
     }
 
     /**

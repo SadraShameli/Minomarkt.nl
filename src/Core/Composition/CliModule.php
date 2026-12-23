@@ -33,6 +33,8 @@ use App\Cli\LegalTextsCommand;
 use App\Cli\NewsletterSignupsCommand;
 use App\Cli\NewsletterTemplateCommand;
 use App\Cli\OptionStockReconcileCommand;
+use App\Cli\PhotosMakeCommand;
+use App\Cli\PhotosQueueCommand;
 use App\Cli\PickupCloseCommand;
 use App\Cli\PickupReminderCommand;
 use App\Cli\PickupRescheduleCommand;
@@ -65,6 +67,8 @@ final class CliModule extends Module
     private const int NEWSLETTER_SIGNUP_INTERVAL_MINUTES = 5;
 
     private const int OPTION_STOCK_RECONCILE_INTERVAL_MINUTES = 5;
+
+    private const int PHOTO_QUEUE_INTERVAL_MINUTES = 5;
 
     private const int REVIEW_REQUEST_HOUR = 11;
 
@@ -130,6 +134,8 @@ final class CliModule extends Module
             ->register(new ProfileReportCommand())
             ->register(new ProfileExportCommand())
             ->register(new ProfileCleanCommand(), new DailySchedule(self::PROFILE_CLEANUP_HOUR))
+            ->register(new PhotosMakeCommand())
+            ->register(new PhotosQueueCommand(), new IntervalSchedule(self::PHOTO_QUEUE_INTERVAL_MINUTES))
             ->register(new ScheduleRunCommand($commands))
             ->register(new ScheduleListCommand($commands))
             ->boot();

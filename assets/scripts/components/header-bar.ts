@@ -75,6 +75,11 @@ export class HeaderBar {
         window
             .matchMedia(WIDE_QUERY)
             .addEventListener('change', () => this.close(false));
+        window.addEventListener('pageshow', ({ persisted }) => {
+            if (persisted) {
+                this.close(false);
+            }
+        });
         followLinksWithPictures(panel);
     }
 
@@ -154,7 +159,7 @@ export class HeaderBar {
     }
 }
 
-export class HeaderBarCart {
+class HeaderBarCart {
     private readonly labels: CartLabels;
 
     public constructor(private readonly link: HTMLElement) {

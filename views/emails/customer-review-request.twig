@@ -18,10 +18,10 @@
     {% endif %}
     {% if google_review_url %}
         {{ include('emails/parts/text.twig', {text: __('Wil je je ervaring ook op Google delen? Dat helpt anderen ons te vinden.', 'minomarkt')}) }}
-        {{ include('emails/parts/button.twig', {url: google_review_url, label: __('Schrijf een Google-review', 'minomarkt')}) }}
+        {{ include('emails/parts/button.twig', {url: google_review_url, label: __('Schrijf een beoordeling op Google', 'minomarkt')}) }}
     {% endif %}
     {{ include('emails/reorder-link.twig') }}
     {{ include('emails/parts/additional.twig') }}
     <div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div>
-    {{ include('emails/parts/text.twig', {html: __('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Geen beoordelingsverzoeken meer?', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: unsubscribe_url, label: __('Afmelden', 'minomarkt')})}) }}
+    {{ include('emails/parts/text.twig', {html: __('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Wil je geen beoordelingsverzoeken?', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: unsubscribe_url, label: __('Afmelden', 'minomarkt')})}) }}
 {% endblock %}

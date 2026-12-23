@@ -6,6 +6,7 @@ namespace App\Order;
 
 use App\Admin\Actor\ActorChannel;
 use App\Admin\Actor\ActorIdentity;
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
 
 final class PickupClosureRepository
@@ -15,9 +16,12 @@ final class PickupClosureRepository
     /** @var array<string, PickupClosure>|null */
     private static ?array $cache = null;
 
+    private static bool $readsStoredQuery = true;
+
     public static function clearCache(): void
     {
         self::$cache = null;
+        self::$readsStoredQuery = false;
     }
 
     public function close(\DateTimeImmutable $date, string $reason, ActorIdentity $by): PickupClosure
@@ -99,10 +103,10 @@ final class PickupClosureRepository
         $archiveName = sprintf('%s-reopened-%d', $closure->dateKey(), $postId);
         $updated = wp_update_post([
             'ID' => $postId,
-            'post_status' => 'draft',
+            'post_status' => PostStatus::Draft->value,
             'post_name' => $archiveName,
         ], true);
-        if ($updated !== $postId || get_post_status($postId) !== 'draft' || get_post_field('post_name', $postId) !== $archiveName) {
+        if ($updated !== $postId || get_post_status($postId) !== PostStatus::Draft->value || get_post_field('post_name', $postId) !== $archiveName) {
             throw new \RuntimeException(sprintf('Could not archive pickup closure %d.', $postId));
         }
 
@@ -154,6 +158,7 @@ final class PickupClosureRepository
             'orderby' => 'name',
             'order' => 'ASC',
             'no_found_rows' => true,
+            'cache_results' => self::$readsStoredQuery,
         ]);
 
         $closures = [];

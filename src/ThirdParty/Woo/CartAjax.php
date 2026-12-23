@@ -13,6 +13,7 @@ use App\Core\RateLimit\RateLimitScope;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Bundle\BundleReference;
 
 final class CartAjax extends AbstractAjaxHandler
 {
@@ -74,7 +75,7 @@ final class CartAjax extends AbstractAjaxHandler
             $this->respond(Toast::error(__('Regel niet gevonden.', 'minomarkt')), 404);
         }
 
-        if (CartResponse::bundleData($cart->get_cart_item($key)) !== null) {
+        if (BundleReference::inItem($cart->get_cart_item($key)) !== null) {
             $this->respond(Toast::error(__('Het aantal in een pakket ligt vast. Verwijder het pakket om het te wijzigen.', 'minomarkt')), 400);
         }
 
@@ -137,13 +138,13 @@ final class CartAjax extends AbstractAjaxHandler
         $lines = [];
 
         foreach ($cart->get_cart() as $key => $values) {
-            $bundle = CartResponse::bundleData($values);
-            if ($bundle === null || $bundle['token'] === '') {
+            $bundle = BundleReference::inItem($values);
+            if ($bundle === null || $bundle->token === '') {
                 continue;
             }
 
-            $bundleIds[$bundle['token']] ??= $bundle['id'];
-            $lines[$bundle['token']][(int) ($values['product_id'] ?? 0)][(string) $key] = (int) $values['quantity'];
+            $bundleIds[$bundle->token] ??= $bundle->id;
+            $lines[$bundle->token][(int) ($values['product_id'] ?? 0)][(string) $key] = (int) $values['quantity'];
         }
 
         foreach ($bundleIds as $token => $bundleId) {

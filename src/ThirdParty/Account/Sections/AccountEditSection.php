@@ -107,6 +107,7 @@ final class AccountEditSection extends AbstractAccountSection
 
         if (!$this->isPasswordForm()) {
             unset($_POST['password_current'], $_POST['password_1'], $_POST['password_2']);
+            $this->keepOwnAddress();
 
             return;
         }
@@ -124,6 +125,15 @@ final class AccountEditSection extends AbstractAccountSection
         $_POST['account_last_name'] = wp_slash($this->plain((string) $user->last_name));
         $_POST['account_display_name'] = wp_slash($this->plain((string) $user->display_name));
         $_POST['account_email'] = wp_slash((string) $user->user_email);
+    }
+
+    private function keepOwnAddress(): void
+    {
+        $email = $_POST['account_email'] ?? '';
+        $stored = (string) wp_get_current_user()->user_email;
+        if (is_string($email) && strcasecmp(trim((string) wp_unslash($email)), $stored) === 0) {
+            $_POST['account_email'] = wp_slash($stored);
+        }
     }
 
     public function finish(): void
@@ -145,8 +155,8 @@ final class AccountEditSection extends AbstractAccountSection
         $email = EmailChange::requested();
 
         return $email === ''
-            ? Toast::success(html_entity_decode(__('Account details changed successfully.', 'woocommerce'), ENT_QUOTES | ENT_HTML5, 'UTF-8'))
-            : new Toast(ToastType::Info, sprintf(__('Je gegevens zijn opgeslagen. Klik op de link in de mail aan %s om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), $email), stays: true);
+            ? Toast::success(__('Je gegevens zijn opgeslagen.', 'minomarkt'))
+            : new Toast(ToastType::Info, sprintf(__('Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan %s om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), $email), stays: true);
     }
 
     public function explain(): void

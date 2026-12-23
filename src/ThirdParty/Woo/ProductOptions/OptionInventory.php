@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo\ProductOptions;
 
 use App\Core\Cache\EdgeCacheTag;
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostType;
 use App\Core\WooContext;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockLease;
@@ -13,9 +14,7 @@ use App\Helpers\DatabaseLockScope;
 use App\Order\Order;
 use App\Order\OrderMeta;
 use App\Order\OrderStatus;
-use App\Product\OptionBindingField;
 use App\Product\Product;
-use App\Product\ProductOrder;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\Checkout\CheckoutResumption;
 use App\ThirdParty\Pickup\PickupHold;
@@ -45,7 +44,6 @@ final class OptionInventory
 
     public function validateAddition(int $productId, OptionChoices $choices, int|float $quantity): void
     {
-        $this->refreshed = [];
         $demands = $this->cartDemands();
         $demands = [...$demands, ...$this->demandsFor($productId, $choices, self::quantity($quantity))];
         $this->assertCapacity($demands, CheckoutResumption::current()?->orderId() ?? 0);
@@ -56,13 +54,11 @@ final class OptionInventory
         if ($quantity <= 0) {
             return;
         }
-        $this->refreshed = [];
         $this->assertCapacity($this->cartDemands($cartKey, self::quantity($quantity)), CheckoutResumption::current()?->orderId() ?? 0);
     }
 
     public function validateCart(): void
     {
-        $this->refreshed = [];
         $this->assertCapacity($this->cartDemands(), CheckoutResumption::current()?->orderId() ?? 0);
     }
 
@@ -165,7 +161,7 @@ final class OptionInventory
 
                 return;
             }
-            if (!in_array($status, [WcOrderStatus::PROCESSING, WcOrderStatus::ON_HOLD, WcOrderStatus::COMPLETED, ...OrderStatus::activeValues()], true)) {
+            if (!in_array($status, [WcOrderStatus::ON_HOLD, ...OrderStatus::activeValues(), ...OrderStatus::handedOverValues()], true)) {
                 return;
             }
             if ($allocations === []) {
@@ -321,7 +317,7 @@ final class OptionInventory
         }
         $id = (int) $postId;
         $scope = match (get_post_type($id)) {
-            ProductOrder::POST_TYPE => DatabaseLockScope::OptionInventoryProduct,
+            PostType::Product->value => DatabaseLockScope::OptionInventoryProduct,
             PostTypeOptionGroup::$postTypeName => DatabaseLockScope::OptionInventoryGroup,
             default => null,
         };
@@ -368,13 +364,15 @@ final class OptionInventory
     private function cartDemands(?string $changedKey = null, ?int $changedQuantity = null): array
     {
         $demands = [];
-        foreach (WooContext::cart()?->get_cart() ?? [] as $key => $item) {
+        $contents = WooContext::cart()?->get_cart() ?? [];
+        $this->freshProducts(array_values(array_map(static fn (array $item): int => (int) ($item['product_id'] ?? 0), $contents)));
+        foreach ($contents as $key => $item) {
             $quantity = $key === $changedKey ? $changedQuantity : (float) ($item['quantity'] ?? 0);
             if ($quantity === null || $quantity <= 0) {
                 continue;
             }
             if (!empty($item[ProductOptionsPipeline::REQUIRES_REVIEW_KEY])) {
-                throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het artikel en kies de opties opnieuw.', 'minomarkt')]);
+                throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het product en kies de opties opnieuw.', 'minomarkt')]);
             }
             $choices = OptionChoices::fromStored($item[ProductOptionsPipeline::CART_META_KEY] ?? null);
             $demands = [...$demands, ...$this->demandsFor((int) ($item['product_id'] ?? 0), $choices, self::quantity($quantity))];
@@ -390,6 +388,7 @@ final class OptionInventory
     private function orderDemands(\WC_Order $order, ?array $onlyItems = null): array
     {
         $demands = [];
+        $this->freshProducts(self::productIds($order));
         foreach ($order->get_items() as $item) {
             if (!$item instanceof \WC_Order_Item_Product || ($onlyItems !== null && !in_array((int) $item->get_id(), $onlyItems, true)) || (float) $item->get_quantity() <= 0) {
                 continue;
@@ -404,17 +403,19 @@ final class OptionInventory
     /** @return list<OptionStockDemand> */
     private function demandsFor(int $productId, OptionChoices $choices, int $quantity, int $itemId = 0): array
     {
-        $this->freshProduct($productId);
+        $this->freshProducts([$productId]);
         $product = Product::find($productId);
         if ($product === null || !$product->wc()->is_in_stock() || !$product->wc()->is_purchasable()) {
-            throw new OptionInventoryRejected([], $product?->name() ?? '');
+            throw Product::isOpenToVisitor($productId)
+                ? new OptionInventoryRejected([], $product?->name() ?? '')
+                : new OptionInventoryRejected([Product::unavailableMessage()]);
         }
         $result = $this->validator->validate($productId, $choices->input());
         if (!$result['valid']) {
             throw new OptionInventoryRejected(array_values($result['errors']), Product::find($productId)?->name() ?? '');
         }
         if (!$choices->sameAs(OptionChoices::fromStored($result['normalized']))) {
-            throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het artikel en kies de opties opnieuw.', 'minomarkt')], Product::find($productId)?->name() ?? '');
+            throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het product en kies de opties opnieuw.', 'minomarkt')], Product::find($productId)?->name() ?? '');
         }
         $demands = [];
         foreach ($choices->choices as $choice) {
@@ -539,7 +540,7 @@ final class OptionInventory
 
     private function requireStockTarget(OptionStockKey $key): void
     {
-        $this->freshProduct($key->productId);
+        $this->freshProducts([$key->productId]);
         foreach ($this->registry->getForProduct($key->productId) as $group) {
             if ($group->id === $key->groupId && $this->registry->findOption($key->productId, $group->key, $key->slug) !== null) {
                 return;
@@ -573,30 +574,14 @@ final class OptionInventory
             }
             $this->store->install();
             $allocations = $this->store->forOrder($orderId);
-            $products = [];
-            foreach ($fresh->get_items() as $item) {
-                if ($item instanceof \WC_Order_Item_Product && (int) $item->get_product_id() > 0) {
-                    $products[] = (int) $item->get_product_id();
-                }
-            }
+            $products = self::productIds($fresh);
             foreach ($allocations as $allocation) {
                 $products[] = $allocation->key->productId;
             }
             $products = array_values(array_unique($products));
             sort($products, SORT_NUMERIC);
             $this->withLocks(DatabaseLockScope::OptionInventoryProduct, $products, function () use ($products, $fresh, $orderId, $work): void {
-                $groups = [];
-                foreach ($products as $productId) {
-                    wp_cache_delete($productId, 'post_meta');
-                    acf_get_store('values')->reset();
-                    foreach (Product::find($productId)?->optionGroupBindings() ?? [] as $binding) {
-                        $groupId = (int) ($binding[OptionBindingField::Group->value] ?? 0);
-                        if ($groupId > 0) {
-                            $groups[] = $groupId;
-                        }
-                    }
-                }
-                $groups = array_values(array_unique($groups));
+                $groups = OptionGroupRegistry::reloadGroupIds($products);
                 sort($groups, SORT_NUMERIC);
                 $this->withLocks(DatabaseLockScope::OptionInventoryGroup, $groups, function () use ($products, $fresh, $orderId, $work): void {
                     $this->refreshed = [];
@@ -707,7 +692,7 @@ final class OptionInventory
                 continue;
             }
             $productId = (int) $item->get_product_id();
-            $this->freshProduct($productId);
+            $this->freshProducts([$productId]);
             foreach ($this->choicesForItem($item)->choices as $choice) {
                 $group = $this->registry->getByKey($productId, $choice->group);
                 if ($group === null || OptionStockField::load(new OptionStockKey($productId, $group->id, $choice->slug))->quantity !== null) {
@@ -732,12 +717,28 @@ final class OptionInventory
         return OptionChoices::fromStored($raw);
     }
 
-    private function freshProduct(int $productId): void
+    /** @param list<int> $productIds */
+    private function freshProducts(array $productIds): void
     {
-        if (!isset($this->refreshed[$productId])) {
-            $this->registry->freshForProduct($productId);
-            $this->refreshed[$productId] = true;
+        $unread = array_values(array_unique(array_filter($productIds, fn (int $productId): bool => $productId > 0 && !isset($this->refreshed[$productId]))));
+        if ($unread === []) {
+            return;
         }
+        $this->registry->refresh($unread);
+        $this->refreshed += array_fill_keys($unread, true);
+    }
+
+    /** @return list<int> */
+    private static function productIds(\WC_Order $order): array
+    {
+        $productIds = [];
+        foreach ($order->get_items() as $item) {
+            if ($item instanceof \WC_Order_Item_Product && (int) $item->get_product_id() > 0) {
+                $productIds[] = (int) $item->get_product_id();
+            }
+        }
+
+        return $productIds;
     }
 
     private function allocationIdentity(int $itemId, OptionStockKey $key): string

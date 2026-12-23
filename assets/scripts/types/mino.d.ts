@@ -1,4 +1,4 @@
-export interface MinoCurrency {
+interface MinoCurrency {
     code: string;
     symbol: string;
     position: string;
@@ -7,14 +7,24 @@ export interface MinoCurrency {
     thousandSep: string;
 }
 
-export interface MinoNonces {
+interface MinoNonces {
     mino: string;
 }
 
-export interface MinoI18n {
+interface MinoI18n {
+    cartAdded: string;
     cartUpdated: string;
+    couponMissing: string;
     error: string;
+    optionAllergens: string;
+    optionMissing: string;
+    optionTooFewMany: string;
+    optionTooFewOne: string;
+    optionTooManyMany: string;
+    optionTooManyOne: string;
+    tooSlow: string;
     wishlistAdded: string;
+    wishlistLogin: string;
     wishlistRemoved: string;
 }
 
@@ -32,14 +42,22 @@ export interface MinoAnalyticsBasket {
     items: MinoAnalyticsItem[];
 }
 
-export interface MinoAnalytics {
+interface MinoAnalytics {
     viewedItem: MinoAnalyticsItem | null;
     checkout: MinoAnalyticsBasket | null;
     cart: MinoAnalyticsBasket | null;
+    reordered: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
+    isMeasuring: boolean;
 }
 
-export interface MinoConsent {
+interface MinoCart {
+    countCookie: string;
+    hashCookie: string;
+    pages: string[];
+}
+
+interface MinoConsent {
     cookie: string;
     mapCookie: string;
     version: string;
@@ -58,13 +76,31 @@ export interface MinoData {
     allergenNames: Record<string, string>;
     i18n: MinoI18n;
     analytics: MinoAnalytics;
+    cart: MinoCart;
     consent: MinoConsent;
+}
+
+export type ScriptPart = 'app' | 'header' | 'page';
+
+interface MinoEarlyClicks {
+    ready: (part: ScriptPart) => void;
+}
+
+interface MinoTags {
+    hasSecretAddress: boolean;
+    changeAddress: (
+        method: 'pushState' | 'replaceState',
+        state: unknown,
+        url: string,
+    ) => void;
 }
 
 declare global {
     interface Window {
         MinoData: MinoData;
         dataLayer?: Array<Record<string, unknown>>;
+        minoEarlyClicks?: MinoEarlyClicks;
+        minoTags?: MinoTags;
     }
 }
 

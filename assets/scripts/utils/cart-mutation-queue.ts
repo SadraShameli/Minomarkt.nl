@@ -1,3 +1,5 @@
+import { failureText } from './request';
+
 export class CartMutationQueue {
     private tail: Promise<void> = Promise.resolve();
     private synchronized = true;
@@ -26,6 +28,14 @@ export class CartMutationQueue {
         return result;
     }
 
+    refreshNow(): Promise<void> {
+        this.synchronized = false;
+        const result = this.tail.then(() => this.refresh());
+        this.tail = result.catch(() => undefined);
+
+        return result;
+    }
+
     private async refresh(): Promise<void> {
         try {
             await this.synchronize();
@@ -38,7 +48,7 @@ export class CartMutationQueue {
 
 class CartSynchronizationError extends Error {
     constructor(cause: unknown) {
-        super(window.MinoData.i18n.error, { cause });
+        super(failureText(cause), { cause });
         this.name = 'CartSynchronizationError';
     }
 }

@@ -1,3 +1,5 @@
+import { isZoomedIn } from './visible-view';
+
 enum ScrollAxis {
     Horizontal = 'horizontal',
     Vertical = 'vertical',
@@ -75,7 +77,7 @@ export class ScrollLock {
     }
 
     private onWheel(event: WheelEvent): void {
-        if (!event.ctrlKey) {
+        if (!event.ctrlKey && !isZoomedIn()) {
             this.hold(event, this.move(event.deltaX, event.deltaY));
         }
     }
@@ -91,6 +93,7 @@ export class ScrollLock {
             !touch ||
             !this.touch ||
             event.touches.length > 1 ||
+            isZoomedIn() ||
             this.isWithin(event, EDITABLE_SELECTOR)
         ) {
             return;

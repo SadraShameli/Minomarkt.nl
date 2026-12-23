@@ -29,9 +29,9 @@
         {% if form.isLoggedIn %}
             {{ __('Je plaatst als <strong>%s</strong>.', 'minomarkt')|format(form.userName|e)|raw }}
         {% endif %}
-        {{ __('Door een beoordeling te plaatsen ga je akkoord met onze', 'minomarkt') }}
+        {{ __('Door een beoordeling te plaatsen ga je akkoord met ons', 'minomarkt') }}
         {% if form.privacyUrl %}
-            <a href="{{ form.privacyUrl|esc_url }}" target="_blank" rel="noopener"><span {{ cs('mino-underline', 'mino-underline--always') }}>{{ __('privacyverklaring', 'minomarkt') }}</span></a>.
+            <a href="{{ form.privacyUrl|esc_url }}" target="_blank" rel="noopener"><span {{ cs('mino-underline', 'mino-underline--always') }}>{{ __('privacybeleid', 'minomarkt') }}</span></a>.
         {% endif %}
     </p>
     <button class="mino-action" type="submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>

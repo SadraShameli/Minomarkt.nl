@@ -7,7 +7,7 @@
         <ul {{ cs('mino-package-more__track', 'mino-moving-row') }} data-mino-row-track tabindex="0" aria-label="{{ __('Meer pakketten', 'minomarkt')|e('html_attr') }}">
             {% for card in cards %}
                 <li class="mino-package-more__item" data-mino-enter="card">
-                    {{ include('components/package-card.twig', {card: card, sizes: '(max-width: 800px) 82vw, 34vw'}, with_context: false) }}
+                    {{ include('components/package-card.twig', {card: card, sizes: {800: 'min(82vw - 20px, 340px)', default: 'clamp(292px, 34vw - 28px, 442px)'}}, with_context: false) }}
                 </li>
             {% endfor %}
         </ul>

@@ -11,7 +11,7 @@ enum ModalRead {
     Bundle = 'mino_bundle_configure',
 }
 
-export interface OpeningSteps {
+interface OpeningSteps {
     wait: () => Skeleton;
     present: (content: DocumentFragment) => void;
     giveUp: () => void;

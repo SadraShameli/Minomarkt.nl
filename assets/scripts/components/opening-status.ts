@@ -31,9 +31,11 @@ interface OrderHint {
 interface OpeningStatusData {
     timeZone: string;
     days: Record<string, OpeningDay | undefined>;
-    closedDates: string[];
+    exceptions: Record<string, OpeningDay | null | undefined>;
     openText: string;
     todayText: string;
+    tomorrowText: string;
+    pastText: string;
     closedText: string;
     orderHint: OrderHint | null;
 }
@@ -79,7 +81,7 @@ function dayAfter({ date, day, time }: ShopTime): ShopTime {
     };
 }
 
-export class OpeningStatus {
+class OpeningStatus {
     private readonly data: OpeningStatusData;
 
     public constructor(private readonly element: HTMLElement) {
@@ -114,9 +116,11 @@ export class OpeningStatus {
     }
 
     private today(now: ShopTime): OpeningDay | undefined {
-        return this.data.closedDates.includes(now.date)
-            ? undefined
-            : this.data.days[now.day];
+        const exception = this.data.exceptions[now.date];
+
+        return exception === undefined
+            ? this.data.days[now.day]
+            : (exception ?? undefined);
     }
 
     private isOpen(now: ShopTime): boolean {
@@ -135,18 +139,30 @@ export class OpeningStatus {
             return this.data.closedText;
         }
 
-        const status = this.withHours(
-            isOpen ? this.data.openText : this.data.todayText,
-            today,
+        return this.withOrderHint(
+            now.time < today.close
+                ? this.withHours(
+                      isOpen ? this.data.openText : this.data.todayText,
+                      today,
+                  )
+                : this.afterClosing(now),
+            now,
         );
+    }
 
-        return this.withOrderHint(status, now);
+    private afterClosing(now: ShopTime): string {
+        const tomorrow = this.today(dayAfter(now));
+
+        return tomorrow
+            ? this.withHours(this.data.tomorrowText, tomorrow)
+            : this.data.pastText;
     }
 
     private withOrderHint(status: string, now: ShopTime): string {
         const hint = this.data.orderHint;
         const limit = hint?.days[now.day];
-        if (!hint || !limit || now.time < limit.from) {
+        const isException = this.data.exceptions[now.date] !== undefined;
+        if (!hint || !limit || isException || now.time < limit.from) {
             return status;
         }
         if (now.time < limit.until) {

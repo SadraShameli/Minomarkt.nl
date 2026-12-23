@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Notifications\Emails;
 
 use App\Core\Config\OptionsRepository;
-use App\Order\OrderStatus;
+use App\Order\Order;
 use App\ThirdParty\Account\ReorderLink;
+use App\ThirdParty\Notifications\ReviewRequest\CompletedOrderStart;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewableProducts;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 
@@ -37,7 +38,7 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
 
     protected function shouldSend(\WC_Order $order): bool
     {
-        return $order->get_status() === OrderStatus::PICKED_UP->value;
+        return Order::from($order)->isHandedOver() && CompletedOrderStart::admits($order);
     }
 
     public function get_default_subject(): string
@@ -102,11 +103,11 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
             $googleReviewUrl = OptionsRepository::instance()->reviews()->googleReviewUrl();
             if ($googleReviewUrl !== '') {
                 echo esc_html__('Wil je je ervaring ook op Google delen? Dat helpt anderen ons te vinden.', 'minomarkt') . "\n";
-                echo esc_html__('Schrijf een Google-review:', 'minomarkt') . ' ' . esc_url($googleReviewUrl) . "\n\n";
+                echo esc_html__('Schrijf een beoordeling op Google:', 'minomarkt') . ' ' . esc_url($googleReviewUrl) . "\n\n";
             }
 
             echo esc_html__('Bestel dit opnieuw:', 'minomarkt') . ' ' . esc_url(ReorderLink::url($order)) . "\n\n";
-            echo esc_html__('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Geen beoordelingsverzoeken meer?', 'minomarkt') . "\n";
+            echo esc_html__('Je krijgt deze e-mail omdat je bij ons een bestelling hebt afgehaald. Wil je geen beoordelingsverzoeken?', 'minomarkt') . "\n";
             echo esc_html__('Afmelden:', 'minomarkt') . ' ' . esc_url(ReviewRequestOptOut::urlFor($order)) . "\n";
         });
     }

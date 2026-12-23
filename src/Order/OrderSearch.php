@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Order;
 
+use App\Core\Content\PostType;
+
 final class OrderSearch
 {
     public const MAX_RESULTS = 24;
@@ -84,7 +86,7 @@ final class OrderSearch
     {
         $matches = wc_get_orders([
             's' => $term,
-            'type' => 'shop_order',
+            'type' => PostType::Order->value,
             'status' => OrderStatus::reportableValues(),
             'limit' => self::MAX_CANDIDATES,
             'orderby' => 'date',

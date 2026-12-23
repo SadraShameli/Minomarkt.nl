@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
 $blocks = CataloguePage::blocks();
 
 if ($blocks === null) {
-    wc_get_template('archive-product.php');
+    include WC()->plugin_path() . '/templates/archive-product.php';
     return;
 }
 

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Product;
 
-use Automattic\WooCommerce\Enums\ProductStatus;
+use App\Core\Content\PostStatus;
 
 final class Product
 {
-    private const int LOW_STOCK_THRESHOLD = 5;
-
     public const FIELD_OPTION_GROUP_BINDINGS = 'option_group_bindings';
 
     public const FIELD_PREORDER_PICKUP_DATE = 'preorder_pickup_date';
@@ -42,7 +40,17 @@ final class Product
     {
         $product = self::find($productId);
 
-        return $product?->wc()->get_status() === ProductStatus::PUBLISH ? $product : null;
+        return $product?->wc()->get_status() === PostStatus::Publish->value ? $product : null;
+    }
+
+    public static function isOpenToVisitor(int $productId): bool
+    {
+        return self::published($productId) !== null || current_user_can('edit_post', $productId);
+    }
+
+    public static function unavailableMessage(): string
+    {
+        return __('Dit product is niet beschikbaar.', 'minomarkt');
     }
 
     public function wc(): \WC_Product
@@ -117,22 +125,5 @@ final class Product
     public function depositClass(): DepositClass
     {
         return DepositClass::tryFrom((string) get_field(self::FIELD_DEPOSIT_CLASS, $this->id())) ?? DepositClass::None;
-    }
-
-    public function stockStatus(): StockInfo
-    {
-        if (!$this->product->is_in_stock()) {
-            return new StockInfo(StockStatus::OutOfStock, __('Niet op voorraad', 'minomarkt'), 0);
-        }
-
-        $managing = $this->product->managing_stock();
-        $quantity = $managing ? (int) $this->product->get_stock_quantity() : -1;
-        $threshold = self::LOW_STOCK_THRESHOLD;
-
-        if ($managing && $quantity > 0 && $quantity <= $threshold) {
-            return new StockInfo(StockStatus::LowStock, sprintf(__('Bijna op (%d over)', 'minomarkt'), $quantity), $quantity);
-        }
-
-        return new StockInfo(StockStatus::InStock, __('Op voorraad', 'minomarkt'), $quantity);
     }
 }

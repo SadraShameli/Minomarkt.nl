@@ -55,7 +55,7 @@ final readonly class OrderPayGuard implements Bootable
             $allowed = false;
         }
         if (!$allowed) {
-            wc_add_notice(__('Dit afhaalmoment is niet meer beschikbaar. Bestel opnieuw om een nieuw moment te kiezen.', 'minomarkt'), 'error');
+            wc_add_notice(__('Dit afhaalmoment is niet beschikbaar. Bestel opnieuw om een nieuw moment te kiezen.', 'minomarkt'), 'error');
         }
     }
 

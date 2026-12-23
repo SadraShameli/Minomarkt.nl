@@ -57,7 +57,7 @@ abstract class BasePostType
 
         foreach (static::$instances as $instance) {
             $instance->registerPostType();
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
@@ -141,7 +141,8 @@ abstract class BasePostType
         register_post_type($postTypeName, $args);
     }
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('CPT: ' . static::$pluralName);
 
@@ -161,7 +162,7 @@ abstract class BasePostType
 
         $this->fields->setLocation('post_type', '==', static::$postTypeName);
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 
     private function addFieldsContentDefault(): void

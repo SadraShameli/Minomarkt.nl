@@ -36,20 +36,31 @@ function followOrderOrigin(): void {
     }
 }
 
-for (const kind of Object.values(ConsentKind)) {
-    whenAllowed(kind, () => releaseScripts(kind));
+whenAllowed(ConsentKind.Marketing, () => releaseScripts(ConsentKind.Marketing));
+if (!window.minoTags?.hasSecretAddress) {
+    whenAllowed(ConsentKind.Statistics, () => {
+        releaseScripts(ConsentKind.Statistics);
+        (window.dataLayer ??= []).push({ event: TAG_MANAGER_STATISTICS_EVENT });
+    });
 }
-whenAllowed(ConsentKind.Statistics, () => {
-    (window.dataLayer ??= []).push({ event: TAG_MANAGER_STATISTICS_EVENT });
-});
 onChoiceSaved(followOrderOrigin);
 followOrderOrigin();
 
-window.addEventListener('pageshow', ({ persisted }) => {
-    const choice = persisted ? savedChoice() : null;
-    if (choice) {
+let knownChoice = JSON.stringify(savedChoice());
+onChoiceSaved(() => {
+    knownChoice = JSON.stringify(savedChoice());
+});
+
+function followOtherTabs(): void {
+    const choice = savedChoice();
+    if (choice && JSON.stringify(choice) !== knownChoice) {
         emit('mino:consent:saved', choice);
     }
+}
+
+document.addEventListener('visibilitychange', followOtherTabs);
+window.addEventListener('pageshow', ({ persisted }) => {
+    followOtherTabs();
     if (persisted && isMapAllowed()) {
         emit('mino:map:allowed', {});
     }

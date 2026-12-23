@@ -8,6 +8,7 @@ use App\Consent\ConsentChoice;
 use App\Consent\ConsentKind;
 use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
+use App\ThirdParty\Analytics\Measuring;
 
 final class AlgoliaConversions implements Bootable
 {
@@ -43,7 +44,11 @@ final class AlgoliaConversions implements Bootable
 
     public function rememberAttribution(\WC_Order $order): void
     {
-        if (!ConsentChoice::ofVisitor()->allows(ConsentKind::Statistics)) {
+        if (!Measuring::isOn() || !ConsentChoice::ofVisitor()->allows(ConsentKind::Statistics)) {
+            foreach ([self::ALLOWED_META, self::ATTRIBUTION_META, self::USER_TOKEN_META] as $key) {
+                $order->delete_meta_data($key);
+            }
+
             return;
         }
 
@@ -72,8 +77,12 @@ final class AlgoliaConversions implements Bootable
 
     public function pushPending(): void
     {
+        if ($this->pending === [] || !Measuring::isOn()) {
+            return;
+        }
+
         $options = OptionsRepository::instance()->algolia();
-        if ($this->pending === [] || !$options->canSearch()) {
+        if (!$options->canSearch()) {
             return;
         }
 

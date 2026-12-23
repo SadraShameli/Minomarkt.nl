@@ -1,6 +1,6 @@
 import { stopWooCommerceScroll } from '~/scripts/components/checkout-events-bridge';
 import { type MinoToastType, ToastSource, ToastType } from '~/scripts/types';
-import { emit, MOTION_QUERY } from '~/scripts/utils';
+import { emit, focusInFreeView } from '~/scripts/utils';
 
 import { explain, hasMessage, rowOf } from './field-message';
 
@@ -46,16 +46,6 @@ function unmark(field: Element): void {
     rowOf(field)?.classList.remove(...INVALID_CLASSES);
 }
 
-function bringIntoView(element: HTMLElement): void {
-    element.focus({ preventScroll: true });
-    element.scrollIntoView({
-        behavior: window.matchMedia(MOTION_QUERY).matches
-            ? 'smooth'
-            : 'instant',
-        block: 'center',
-    });
-}
-
 export class CheckoutErrors {
     public constructor(private readonly form: HTMLFormElement) {}
 
@@ -85,7 +75,7 @@ export class CheckoutErrors {
             ErrorSelector.Invalid,
         );
         if (mistake) {
-            bringIntoView(mistake);
+            focusInFreeView(mistake);
         }
     }
 

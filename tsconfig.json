@@ -34,5 +34,11 @@
         "**/*.mjs",
         "**/*.js"
     ],
-    "exclude": ["vendor", "node_modules", "dist", ".wordpress"]
+    "exclude": [
+        "vendor",
+        "node_modules",
+        "dist",
+        ".wordpress",
+        "src/ThirdParty/Analytics/tag-gate.js"
+    ]
 }

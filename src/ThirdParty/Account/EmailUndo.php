@@ -10,6 +10,7 @@ use App\Customer\GeneratedPassword;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Helpers\Toast;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Account\View\LinkConfirmation;
 use App\ThirdParty\Nextend\Provider;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
@@ -44,7 +45,7 @@ final class EmailUndo implements Bootable
     {
         return new AccountLinkMail(
             subject: __('Je e-mailadres wordt gewijzigd', 'minomarkt'),
-            introduction: sprintf(__('Er is gevraagd om het e-mailadres van je Mino Markt account te wijzigen in %s. Was jij dit? Dan hoef je niets te doen.', 'minomarkt'), $email),
+            introduction: sprintf(__('Er is gevraagd om het e-mailadres van je account bij %1$s te wijzigen in %2$s. Was jij dit? Dan hoef je niets te doen.', 'minomarkt'), ShopFacts::name(), $email),
             button: __('Dit was ik niet', 'minomarkt'),
             url: AccountLink::Undo->url($token),
             footnote: __('Met deze knop zet je je oude e-mailadres terug, ook als het al is gewijzigd. De knop werkt 7 dagen en eenmalig.', 'minomarkt'),
@@ -66,7 +67,7 @@ final class EmailUndo implements Bootable
 
         nocache_headers();
         if (self::confirmation() === null) {
-            $this->leave(Toast::error(self::invalidMessage()));
+            $this->leave(self::deadLink());
         }
     }
 
@@ -100,8 +101,7 @@ final class EmailUndo implements Bootable
         $user = get_user_by('id', (int) ($payload[CustomerLinkStore::CUSTOMER] ?? 0));
         $old = $payload[self::OLD] ?? '';
         if ($payload === null || !$user instanceof \WP_User || !is_string($old) || is_email($old) === false) {
-            AccountLink::Undo->take();
-            $this->leave(Toast::error(self::invalidMessage()));
+            $this->leave(self::deadLink());
         }
 
         AccountFormGuard::sendElsewhere(DatabaseLock::run(
@@ -151,20 +151,7 @@ final class EmailUndo implements Bootable
 
     private function putBack(\WP_User $user, string $old): bool
     {
-        if (email_exists($old) !== false) {
-            return false;
-        }
-
-        add_filter('send_email_change_email', '__return_false', PHP_INT_MAX);
-        $saved = wp_update_user(['ID' => $user->ID, 'user_email' => $old]);
-        remove_filter('send_email_change_email', '__return_false', PHP_INT_MAX);
-        if (is_wp_error($saved)) {
-            return false;
-        }
-
-        EmailChange::settle($user->ID, $old);
-
-        return true;
+        return email_exists($old) === false && EmailChange::store($user->ID, $old);
     }
 
     private function askStaff(\WP_User $user, string $old): void
@@ -186,6 +173,11 @@ final class EmailUndo implements Bootable
     {
         AccountFlashNotice::say($toast);
         AccountFormGuard::sendElsewhere((string) wc_get_page_permalink('myaccount'));
+    }
+
+    private static function deadLink(): Toast
+    {
+        return AccountLink::Undo->wasUsed() ? Toast::info(AccountLink::usedMessage()) : Toast::error(self::invalidMessage());
     }
 
     private static function invalidMessage(): string

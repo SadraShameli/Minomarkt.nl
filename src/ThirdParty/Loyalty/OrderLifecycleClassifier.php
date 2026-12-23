@@ -63,7 +63,7 @@ final class OrderLifecycleClassifier
     private static function state(string $status, bool $isPaid): OrderLifecycleState
     {
         return match ($status) {
-            OrderStatus::PICKED_UP->value, WcOrderStatus::COMPLETED => OrderLifecycleState::Fulfilled,
+            OrderStatus::PICKED_UP->value, OrderStatus::COMPLETED->value => OrderLifecycleState::Fulfilled,
             OrderStatus::NO_SHOW->value => $isPaid ? OrderLifecycleState::NoShowPaid : OrderLifecycleState::NoShowUnpaid,
             OrderStatus::CANCELLED->value => $isPaid ? OrderLifecycleState::Open : OrderLifecycleState::EndedUnpaid,
             WcOrderStatus::REFUNDED => OrderLifecycleState::Refunded,

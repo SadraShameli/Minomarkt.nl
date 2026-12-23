@@ -14,6 +14,6 @@
         </div>
     </div>
     <div class="mino-dish__frame">
-        <img class="mino-dish__image" src="{{ dish.photo.src('medium_large')|esc_url }}" srcset="{{ dish.photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 82vw, (max-width: 1512px) 37vw, 600px" width="{{ dish.photo.width }}" height="{{ dish.photo.height }}" alt="{{ dish.name|e('html_attr') }}" draggable="false" decoding="async"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+        {{ include('components/photo.twig', {photo: photo(dish.photo, 'medium_large'), class: 'mino-dish__image', sizes: {800: '82vw', 1512: '37vw', default: '600px'}, shape: 1, alt: dish.name, isFirst: eager, isFixed: true}, with_context: false) }}
     </div>
 </article>

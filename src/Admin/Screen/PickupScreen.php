@@ -108,7 +108,7 @@ final class PickupScreen extends AbstractMenuScreen
         }
 
         if ($page->items === []) {
-            $lines[] = ScreenLine::text(__('Er zijn geen boekbare afhaalmomenten meer voor deze dag.', 'minomarkt'));
+            $lines[] = ScreenLine::text(__('Er zijn geen boekbare afhaalmomenten voor deze dag.', 'minomarkt'));
         }
 
         return new ScreenSection($title, $lines);

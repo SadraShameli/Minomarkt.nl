@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Reviews;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypeQuote;
 
 final class QuoteReviews
@@ -41,7 +42,7 @@ final class QuoteReviews
         $args = [
             'post_type' => PostTypeQuote::$postTypeName,
             'posts_per_page' => -1,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'orderby' => 'menu_order',
             'order' => 'ASC',
         ];

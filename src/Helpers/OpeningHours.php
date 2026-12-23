@@ -20,7 +20,13 @@ final class OpeningHours
      */
     public static function pickupDays(): array
     {
-        return self::$pickupDays ??= self::indexDays(self::pickupGroup(OptionsRepository::instance()->openingTimesRaw()));
+        if (self::$pickupDays === null) {
+            $groups = self::groups();
+            $pickup = array_find($groups, static fn (OpeningHoursGroup $group): bool => $group->isPickup) ?? array_first($groups);
+            self::$pickupDays = $pickup->days ?? [];
+        }
+
+        return self::$pickupDays;
     }
 
     /**
@@ -28,7 +34,7 @@ final class OpeningHours
      */
     public static function shopDays(): array
     {
-        return self::$shopDays ??= self::indexDays(self::shopGroup(OptionsRepository::instance()->openingTimesRaw()));
+        return self::$shopDays ??= array_find(self::groups(), static fn (OpeningHoursGroup $group): bool => !$group->isPickup)->days ?? [];
     }
 
     public static function dailyPickup(): ?OpeningHoursDay
@@ -68,65 +74,10 @@ final class OpeningHours
     }
 
     /**
-     * @param array<int, array<string, mixed>> $groups
-     * @return array<string, mixed>
+     * @return list<OpeningHoursGroup>
      */
-    private static function pickupGroup(array $groups): array
+    private static function groups(): array
     {
-        foreach ($groups as $group) {
-            if (!empty($group['is_pickup_hours'])) {
-                return $group;
-            }
-        }
-
-        return $groups[0] ?? [];
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $groups
-     * @return array<string, mixed>
-     */
-    private static function shopGroup(array $groups): array
-    {
-        foreach ($groups as $group) {
-            if (empty($group['is_pickup_hours'])) {
-                return $group;
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * @param array<string, mixed> $group
-     * @return array<string, OpeningHoursDay>
-     */
-    private static function indexDays(array $group): array
-    {
-        $rows = $group['days'] ?? [];
-        if (!is_array($rows)) {
-            return [];
-        }
-
-        $days = [];
-        foreach ($rows as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-
-            $day = DayOfWeek::fromDutchKey((string) ($row['day'] ?? ''));
-            if ($day === null) {
-                continue;
-            }
-
-            $days[$day->dutchKey()] = new OpeningHoursDay(
-                $day,
-                (string) ($row['open'] ?? ''),
-                (string) ($row['close'] ?? ''),
-                !empty($row['closed']),
-            );
-        }
-
-        return $days;
+        return OpeningHoursGroup::listOf(OptionsRepository::instance()->openingTimesRaw());
     }
 }

@@ -1,4 +1,4 @@
-import { Ga4Event, pushEvent } from '~/scripts/utils';
+import { Ga4Event, pushEcommerce, pushEvent } from '~/scripts/utils';
 
 enum Flash {
     Cookie = 'mino_analytics_flash',
@@ -34,6 +34,10 @@ function reportFlash(): void {
 
     document.cookie = `${Flash.Cookie}=; Max-Age=0; path=/`;
     flash.split(Flash.Separator).forEach((name) => {
+        const { reordered } = window.MinoData.analytics;
+        if (name === Ga4Event.AddToCart && reordered) {
+            pushEcommerce(Ga4Event.AddToCart, reordered);
+        }
         const event = FLASH_EVENTS.get(name);
         if (event !== undefined) {
             pushEvent(event, {});

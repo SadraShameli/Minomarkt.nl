@@ -23,7 +23,7 @@ export enum ScreenProgress {
     Failed = 'failed',
 }
 
-export interface ExportFailure {
+interface ExportFailure {
     readonly screen: BoardScreen;
     readonly cause: unknown;
 }
@@ -37,7 +37,7 @@ export interface ExportSnapshot {
     readonly download: string;
 }
 
-export type ScreenRenderer = (
+type ScreenRenderer = (
     screen: BoardScreen,
     signal: AbortSignal,
 ) => Promise<Blob>;

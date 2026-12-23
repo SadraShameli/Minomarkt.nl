@@ -24,12 +24,12 @@ enum ReviewOptOutState: string
         return match ($this) {
             self::Confirm => new NoticeFace(
                 strtr(__('Afmelden voor beoordelingsverzoeken', 'minomarkt'), self::LINE_BREAKS),
-                __('Wil je geen beoordelingsverzoeken meer van ons ontvangen? Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt'),
+                __('Wil je geen beoordelingsverzoeken van ons ontvangen? Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt'),
                 Drawing::Review,
             ),
             self::Done => new NoticeFace(
                 __('Je bent afgemeld', 'minomarkt'),
-                __('We sturen je geen beoordelingsverzoeken meer. Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt'),
+                __('We sturen je geen beoordelingsverzoeken. Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt'),
                 Drawing::ReviewDone,
             ),
             self::Failed => new NoticeFace(

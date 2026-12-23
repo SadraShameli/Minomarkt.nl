@@ -8,10 +8,12 @@ use App\Core\Bootable;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Customer\ConfirmedEmail;
+use App\Customer\EmailAddress;
 use App\Customer\GeneratedPassword;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Helpers\Toast;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Account\View\LinkConfirmation;
 
 final class EmailChange implements Bootable
@@ -49,6 +51,11 @@ final class EmailChange implements Bootable
 
         $changes->user_email = $current;
         if ($errors->has_errors() || wc_notice_count('error') > 0) {
+            return;
+        }
+        if (EmailAddress::isTooLong($email)) {
+            wc_add_notice(EmailAddress::tooLongMessage(), 'error', ['id' => 'account_email']);
+
             return;
         }
         if (!GeneratedPassword::isPending($user->ID) && !$this->provesPassword($user)) {
@@ -107,13 +114,29 @@ final class EmailChange implements Bootable
         delete_user_meta($userId, self::LATEST);
     }
 
-    public static function settle(int $userId, string $email): void
+    public static function store(int $userId, string $email): bool
     {
+        add_filter('send_email_change_email', '__return_false', PHP_INT_MIN);
+        try {
+            $saved = wp_update_user(['ID' => $userId, 'user_email' => $email]);
+        } finally {
+            remove_filter('send_email_change_email', '__return_false', PHP_INT_MIN);
+        }
+        clean_user_cache($userId);
+        $user = get_userdata($userId);
+        if (is_wp_error($saved) || !$user instanceof \WP_User || strcasecmp($user->user_email, $email) !== 0) {
+            error_log(sprintf('[Mino account] e-mail change of user %d was not saved: %s', $userId, is_wp_error($saved) ? $saved->get_error_code() : 'other value'));
+
+            return false;
+        }
+
         self::cancel($userId);
         ConfirmedEmail::record($userId, $email);
         $customer = new \WC_Customer($userId);
         $customer->set_billing_email($email);
         $customer->save();
+
+        return true;
     }
 
     public function guardConfirmation(): void
@@ -124,7 +147,7 @@ final class EmailChange implements Bootable
 
         nocache_headers();
         if (self::confirmation() === null) {
-            $this->leave(Toast::error(self::invalidMessage()));
+            $this->leave(self::deadLink());
         }
     }
 
@@ -153,8 +176,12 @@ final class EmailChange implements Bootable
             AccountFormGuard::sendElsewhere(AccountLink::Email->pageUrl());
         }
 
-        $payload = AccountLink::Email->take();
-        $this->leave($payload !== null ? $this->change($payload) : Toast::error(self::invalidMessage()));
+        $payload = AccountLink::Email->payload();
+        if ($payload === null) {
+            $this->leave(self::deadLink());
+        }
+        AccountLink::Email->take();
+        $this->leave($this->change($payload));
     }
 
     /**
@@ -188,23 +215,16 @@ final class EmailChange implements Bootable
             return Toast::error(__('Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.', 'minomarkt'));
         }
 
-        $saved = wp_update_user(['ID' => $userId, 'user_email' => $email]);
-        if (is_wp_error($saved)) {
-            error_log(sprintf('[Mino account] e-mail change of user %d failed: %s', $userId, $saved->get_error_code()));
-
-            return Toast::error(self::failedMessage());
-        }
-
-        self::settle($userId, $email);
-
-        return Toast::success(__('Je e-mailadres is gewijzigd.', 'minomarkt'));
+        return self::store($userId, $email)
+            ? Toast::success(__('Je e-mailadres is gewijzigd.', 'minomarkt'))
+            : Toast::error(self::failedMessage());
     }
 
     public static function mail(string $token): AccountLinkMail
     {
         return new AccountLinkMail(
             subject: __('Bevestig je nieuwe e-mailadres', 'minomarkt'),
-            introduction: __('Klik op de knop hieronder om dit e-mailadres te gebruiken voor je Mino Markt account. Tot die tijd blijft je oude adres gelden.', 'minomarkt'),
+            introduction: sprintf(__('Klik op de knop hieronder om dit e-mailadres te gebruiken voor je account bij %s. Tot die tijd blijft je oude adres gelden.', 'minomarkt'), ShopFacts::name()),
             button: __('E-mailadres bevestigen', 'minomarkt'),
             url: AccountLink::Email->url($token),
             footnote: AccountLinkMail::expiry(AccountLink::Email) . ' ' . __('Heb je dit niet aangevraagd? Dan hoef je niets te doen.', 'minomarkt'),
@@ -235,6 +255,11 @@ final class EmailChange implements Bootable
         wc_add_notice($error, 'error', ['id' => self::PASSWORD]);
 
         return false;
+    }
+
+    private static function deadLink(): Toast
+    {
+        return AccountLink::Email->wasUsed() ? Toast::info(AccountLink::usedMessage()) : Toast::error(self::invalidMessage());
     }
 
     private static function fingerprint(\WP_User $user): string

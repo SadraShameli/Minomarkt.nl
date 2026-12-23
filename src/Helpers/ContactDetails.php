@@ -53,7 +53,7 @@ final class ContactDetails
     {
         $email = self::option('email');
 
-        return $email === '' ? null : new ContactDetail(__('Email', 'minomarkt'), [$email], 'mailto:' . $email);
+        return $email === '' ? null : new ContactDetail(__('E-mail', 'minomarkt'), [$email], 'mailto:' . $email);
     }
 
     private static function registration(string $label, string $key): ?ContactDetail

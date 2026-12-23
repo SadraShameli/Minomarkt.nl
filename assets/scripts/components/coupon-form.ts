@@ -1,5 +1,12 @@
 import { CartAction } from '~/scripts/types';
-import { ajax, coverCart, emit, fold, withLoading } from '~/scripts/utils';
+import {
+    ajax,
+    coverCart,
+    emit,
+    failureText,
+    fold,
+    withLoading,
+} from '~/scripts/utils';
 
 import { announceTotals } from './cart-status';
 import { updateWooCommerceCheckout } from './checkout-events-bridge';
@@ -249,11 +256,11 @@ async function change(
         announceTotals(window.MinoData.i18n.cartUpdated);
 
         return null;
-    } catch {
+    } catch (error) {
         restoreRoom();
         await skeleton.end();
 
-        return window.MinoData.i18n.error;
+        return failureText(error);
     }
 }
 
@@ -311,7 +318,7 @@ async function applyTyped(container: HTMLElement): Promise<void> {
 
     const code = input.value.trim();
     if (!code) {
-        showError(container, 'Voer een kortingscode in.');
+        showError(container, window.MinoData.i18n.couponMissing);
         input.focus({ preventScroll: true });
 
         return;

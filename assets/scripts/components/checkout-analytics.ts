@@ -1,6 +1,13 @@
-import { Ga4Event, on, pushEcommerce, pushEvent } from '~/scripts/utils';
+import {
+    Ga4Event,
+    on,
+    pushEcommerce,
+    pushEvent,
+    readAnalyticsBasket,
+} from '~/scripts/utils';
 
 enum CheckoutSelector {
+    Basket = '[data-mino-analytics-basket]',
     Form = 'form.checkout',
     SelectedPayment = 'input[name="payment_method"]:checked',
     ReasonTag = '[data-reason]',
@@ -27,7 +34,10 @@ function beginCheckout(): void {
 }
 
 function addPaymentInfo(form: HTMLFormElement): void {
-    const { checkout } = window.MinoData.analytics;
+    const shown = document.querySelector<HTMLElement>(CheckoutSelector.Basket);
+    const checkout =
+        (shown && readAnalyticsBasket(shown)) ??
+        window.MinoData.analytics.checkout;
     if (checkout === null) {
         return;
     }

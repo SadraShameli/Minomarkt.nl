@@ -17,7 +17,6 @@ import {
     emitCartErrorToast,
     isBusy,
     on,
-    readAnalyticsItem,
     withLoading,
 } from '~/scripts/utils';
 
@@ -37,16 +36,6 @@ const GOTO_SELECTOR = '[data-mino-bundle-goto]';
 const CHOICES_SELECTOR = '[data-mino-bundle-choices]';
 const DONE_CLASS = 'mino-window__step--done';
 const BACKWARD_CLASS = 'mino-window__part--backward';
-
-function reportBundleAdded(bundleId: number, quantity: number): void {
-    const trigger = document.querySelector<HTMLElement>(
-        `${ADD_SELECTOR}[data-mino-bundle-add="${bundleId}"]`,
-    );
-    const item = trigger === null ? null : readAnalyticsItem(trigger);
-    if (item !== null) {
-        emit('mino:bundle:added', { item: { ...item, quantity } });
-    }
-}
 
 function collectSelections(scope: HTMLElement): Record<string, string> {
     const flat: Record<string, string> = {};
@@ -98,14 +87,16 @@ async function addBundle(
             );
             onAdded?.();
             applyCartResponse(response, { updateCartPage: true });
-            reportBundleAdded(bundleId, quantity);
+            if (response.addedPackage) {
+                emit('mino:bundle:added', { item: response.addedPackage });
+            }
         } catch (error) {
             emitCartErrorToast(error);
         }
     });
 }
 
-export class BundleWindow {
+class BundleWindow {
     private currentStep = 0;
     private reachedStep = 0;
 

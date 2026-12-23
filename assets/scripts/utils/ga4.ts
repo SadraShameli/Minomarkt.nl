@@ -1,4 +1,4 @@
-import type { MinoAnalyticsItem } from '~/scripts/types';
+import type { MinoAnalyticsBasket, MinoAnalyticsItem } from '~/scripts/types';
 
 export const Ga4Event = {
     AddToCart: 'add_to_cart',
@@ -26,9 +26,9 @@ export const Ga4Event = {
     WebVital: 'web_vital',
 } as const;
 
-export type Ga4EventName = (typeof Ga4Event)[keyof typeof Ga4Event];
+type Ga4EventName = (typeof Ga4Event)[keyof typeof Ga4Event];
 
-export interface Ga4Ecommerce {
+interface Ga4Ecommerce {
     value?: number;
     items: MinoAnalyticsItem[];
     item_list_name?: string;
@@ -48,21 +48,41 @@ function isAnalyticsItem(value: unknown): value is MinoAnalyticsItem {
     );
 }
 
-export function readAnalyticsItem(
-    element: HTMLElement,
-): MinoAnalyticsItem | null {
-    const raw = element.dataset.minoAnalyticsItem;
-    if (!raw) {
-        return null;
+function isAnalyticsBasket(value: unknown): value is MinoAnalyticsBasket {
+    if (typeof value !== 'object' || value === null) {
+        return false;
     }
+    const items: unknown = Reflect.get(value, 'items');
 
+    return (
+        typeof Reflect.get(value, 'value') === 'number' &&
+        Array.isArray(items) &&
+        items.every(isAnalyticsItem)
+    );
+}
+
+function parse(raw: string | undefined): unknown {
     try {
-        const parsed: unknown = JSON.parse(raw);
-
-        return isAnalyticsItem(parsed) ? parsed : null;
+        return raw ? JSON.parse(raw) : null;
     } catch {
         return null;
     }
+}
+
+export function readAnalyticsItem(
+    element: HTMLElement,
+): MinoAnalyticsItem | null {
+    const item = parse(element.dataset.minoAnalyticsItem);
+
+    return isAnalyticsItem(item) ? item : null;
+}
+
+export function readAnalyticsBasket(
+    element: HTMLElement,
+): MinoAnalyticsBasket | null {
+    const basket = parse(element.dataset.minoAnalyticsBasket);
+
+    return isAnalyticsBasket(basket) ? basket : null;
 }
 
 function dataLayer(): Array<Record<string, unknown>> {

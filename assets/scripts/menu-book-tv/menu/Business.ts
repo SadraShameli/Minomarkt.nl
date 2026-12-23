@@ -18,7 +18,7 @@ const WEEK = [
     MenuLabel.Sunday,
 ] as const;
 
-export interface OpeningRow {
+interface OpeningRow {
     days: string;
     hours: string;
 }

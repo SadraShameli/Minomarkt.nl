@@ -12,7 +12,7 @@ final class AlgoliaSyncCommand extends AlgoliaCommand
 
     protected string $name = 'mino algolia sync';
 
-    protected string $shortDesc = 'Stuur alleen gewijzigde items naar Algolia en verwijder items die niet meer zichtbaar zijn. --post=<id> synchroniseert één bericht.';
+    protected string $shortDesc = 'Stuur alleen gewijzigde items naar Algolia en verwijder items die niet zichtbaar zijn. --post=<id> synchroniseert één bericht.';
 
     protected function run(AlgoliaIndexer $indexer, string $indexName, array $assoc): void
     {

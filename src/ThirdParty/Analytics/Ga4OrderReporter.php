@@ -21,7 +21,9 @@ final class Ga4OrderReporter implements Bootable
     public function boot(): void
     {
         add_action('woocommerce_checkout_order_processed', [$this, 'reportPlaced'], 20);
-        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'reportPickedUp'], 40);
+        foreach (OrderHook::handedOver() as $hook) {
+            add_action($hook->value, [$this, 'reportHandedOver'], 40);
+        }
     }
 
     public function reportPlaced(int $orderId): void
@@ -29,7 +31,7 @@ final class Ga4OrderReporter implements Bootable
         $this->afterResponse($orderId, Ga4Event::OrderPlaced);
     }
 
-    public function reportPickedUp(int $orderId): void
+    public function reportHandedOver(int $orderId): void
     {
         $this->afterResponse($orderId, Ga4Event::Purchase);
     }
@@ -62,15 +64,16 @@ final class Ga4OrderReporter implements Bootable
         $order->update_meta_data($sentFlag->value, self::SENT);
         $order->save_meta_data();
 
+        $items = Ga4Items::fromOrder($order);
         $sent = $this->client->send($credentials, new Ga4Hit(
             event: $event,
             clientId: $clientId,
             sessionId: (string) $order->get_meta(AnalyticsOrderMeta::SESSION_ID->value),
             transactionId: (string) $order->get_order_number(),
             currency: $order->get_currency(),
-            value: round((float) $order->get_total(), wc_get_price_decimals()),
+            value: $items->value(),
             paymentType: $order->get_payment_method(),
-            items: Ga4Items::fromOrder($order),
+            items: $items,
         ));
 
         if (!$sent) {

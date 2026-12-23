@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Loyalty;
 
+use App\Core\Content\PostStatus;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\ThirdParty\ACF\PostTypes\PostTypeLoyaltyEntry;
@@ -102,7 +103,7 @@ final class LoyaltyAccount
         $posts = get_posts([
             'post_type' => PostTypeLoyaltyEntry::$postTypeName,
             'author' => $userId,
-            'post_status' => 'any',
+            'post_status' => PostStatus::Any->value,
             'posts_per_page' => -1,
             'no_found_rows' => true,
         ]);

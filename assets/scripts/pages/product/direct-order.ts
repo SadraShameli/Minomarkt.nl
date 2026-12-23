@@ -109,6 +109,8 @@ export class DirectOrder {
                 emitCartErrorToast(error);
             }
         });
-        submit?.focus({ preventScroll: true });
+        if (document.activeElement === document.body) {
+            submit?.focus({ preventScroll: true });
+        }
     }
 }

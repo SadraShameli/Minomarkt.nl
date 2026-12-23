@@ -1,4 +1,4 @@
-import { MOTION_QUERY } from '~/scripts/utils';
+import { MOTION_QUERY, onWindowWhilePlaced } from '~/scripts/utils';
 
 import { keepFocusInView } from './row-focus';
 import { RowShift, ScrollingRow, type Span } from './row-shift';
@@ -35,7 +35,7 @@ class MovingRow {
         const update = (): void => this.update();
         track.addEventListener('scroll', update, { passive: true });
         keepFocusInView(track);
-        window.addEventListener('resize', update);
+        onWindowWhilePlaced(track, ['resize'], update);
         update();
     }
 

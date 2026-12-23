@@ -125,6 +125,7 @@ final class MarketingSuppressionList
             'posts_per_page' => 1,
             'fields' => 'ids',
             'no_found_rows' => true,
+            'cache_results' => false,
         ]);
 
         return $ids === [] ? null : (int) $ids[0];

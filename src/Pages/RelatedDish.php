@@ -8,6 +8,7 @@ use App\Helpers\HtmlText;
 use App\Helpers\PostImage;
 use App\Helpers\ProductCardContext;
 use App\Helpers\RelatedProducts;
+use App\Listing\RowLimit;
 use App\Product\ProductLabel;
 use Timber\Image;
 
@@ -16,8 +17,6 @@ use Timber\Image;
  */
 final readonly class RelatedDish
 {
-    private const int MOST_IN_ROW = 6;
-
     /**
      * @param list<ProductLabel> $labels
      */
@@ -38,7 +37,7 @@ final readonly class RelatedDish
     {
         $dishes = array_filter(array_map(self::fromCard(...), RelatedProducts::cards($productId)));
 
-        return array_slice(array_values($dishes), 0, self::MOST_IN_ROW);
+        return array_slice(array_values($dishes), 0, RowLimit::CARDS);
     }
 
     /**
