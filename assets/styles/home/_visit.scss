@@ -1,6 +1,12 @@
 .mino-visit {
+    --visit-rise: 96px;
+
     background-color: var(--color-primary-950);
     color: var(--color-white);
+
+    @include screen-narrow {
+        --visit-rise: 136px;
+    }
 
     &.mino-layer__panel {
         @include screen-phone {
@@ -29,7 +35,7 @@
 
         @include screen-desktop {
             border-radius: 0 0 0 44px;
-            height: calc(100% - 144px);
+            height: calc(100% - var(--visit-rise) - 48px);
             margin: 0;
             position: absolute;
             right: 0;
@@ -85,7 +91,7 @@
 
         @include screen-desktop {
             font-size: 20px;
-            margin: clamp(12px, 2.2svh, 22px) 0 clamp(14px, 2.4svh, 24px);
+            margin: clamp(12px, 1.8svh, 22px) 0 clamp(14px, 2svh, 24px);
         }
 
         @include screen-low {
@@ -99,7 +105,7 @@
     }
 
     &__facts {
-        margin-bottom: clamp(18px, 3.6svh, 40px);
+        margin-bottom: clamp(18px, 3svh, 40px);
         margin-top: calc(var(--fact-size) * 0.36 + clamp(16px, 3.4svh, 38px));
 
         @include screen-phone {
@@ -125,6 +131,12 @@
                 width: 48px;
             }
         }
+
+        @include screen-tablet {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            row-gap: calc(var(--fact-size) * 0.36 + 10px);
+        }
     }
 
     &__map {
@@ -132,11 +144,11 @@
         margin-top: 16px;
 
         @include screen-desktop {
-            bottom: 96px;
+            bottom: var(--visit-rise);
             margin-top: 0;
             position: absolute;
             right: var(--storefront-gutter);
-            width: clamp(236px, min(28vw, 42svh), 380px);
+            width: clamp(296px, min(28vw, 42svh), 380px);
         }
     }
 }

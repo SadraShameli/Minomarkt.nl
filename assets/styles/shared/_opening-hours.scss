@@ -17,6 +17,10 @@
         font-size: 16px;
     }
 
+    @include screen-tablet {
+        font-size: 15px;
+    }
+
     th,
     td {
         font-weight: 500;
@@ -29,6 +33,10 @@
         @include screen-desktop {
             height: 58px;
             padding: 0 10px;
+        }
+
+        @include screen-tablet {
+            padding: 0 6px;
         }
 
         @include screen-low {
@@ -49,6 +57,11 @@
 
             @include screen-narrow {
                 padding-left: 18px;
+            }
+
+            @include screen-tablet {
+                padding-right: 0;
+                width: 36%;
             }
         }
 

@@ -53,6 +53,12 @@
     }
 }
 
+@mixin screen-tablet {
+    @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
+        @content;
+    }
+}
+
 @mixin motion {
     @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         @content;
