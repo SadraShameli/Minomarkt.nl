@@ -13,7 +13,12 @@ const ROW_PACE = 0.95;
 const ROW_DONE = 0.88;
 const LENGTH_PROPERTY = '--held-length';
 const TOP_PROPERTY = '--held-top';
-const CLEARANCE = { bottom: 128, top: 104 } as const;
+const NEXT_COLOR_PROPERTY = '--held-next-color';
+const HOLDING_CLASS = 'mino-held--holding';
+const EDGE_CLASS = 'mino-held__edge';
+const FOOTER_SELECTOR = '.mino-footer';
+const ADMIN_BAR_PROPERTY = '--wp-admin--admin-bar--height';
+const CLEARANCE = { bottom: 128, top: 112 } as const;
 
 function visibleTarget(): HTMLElement | null {
     const target = document.getElementById(
@@ -36,6 +41,7 @@ export class HeldSection {
     ) {
         const target = visibleTarget();
         const measure = (): void => this.measure();
+        this.addEdge();
         window.addEventListener('resize', measure);
         new ResizeObserver(measure).observe(view);
         measure();
@@ -85,19 +91,44 @@ export class HeldSection {
         });
     }
 
+    private addEdge(): void {
+        const edge = document.createElement('div');
+        edge.className = EDGE_CLASS;
+        edge.setAttribute('aria-hidden', 'true');
+        this.section.append(edge);
+
+        const next =
+            this.section.nextElementSibling ??
+            document.querySelector(FOOTER_SELECTOR);
+        if (next) {
+            this.section.style.setProperty(
+                NEXT_COLOR_PROPERTY,
+                getComputedStyle(next).backgroundColor,
+            );
+        }
+    }
+
     private measure(): void {
         const height = this.view.offsetHeight;
+        const clearTop =
+            CLEARANCE.top +
+            (parseFloat(
+                getComputedStyle(this.section).getPropertyValue(
+                    ADMIN_BAR_PROPERTY,
+                ),
+            ) || 0);
         const room =
             document.documentElement.clientHeight -
-            CLEARANCE.top -
+            clearTop -
             CLEARANCE.bottom -
             height;
         this.section.style.setProperty(
             TOP_PROPERTY,
-            `${String(CLEARANCE.top + (room > 0 ? room / 2 : room))}px`,
+            `${String(clearTop + (room > 0 ? room / 2 : room))}px`,
         );
         this.top = parseFloat(getComputedStyle(this.view).top) || 0;
         this.length = Math.round(Math.max(0, this.lengthOf()));
+        this.section.classList.toggle(HOLDING_CLASS, this.isHolding);
         this.section.style.setProperty(
             LENGTH_PROPERTY,
             `${String(this.length)}px`,

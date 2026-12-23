@@ -1,8 +1,10 @@
 .mino-catering-reviews {
-    overflow: clip;
+    overflow-x: clip;
     padding-top: 0;
 
     @include screen-desktop {
+        --held-space: 0px;
+
         padding-bottom: 0;
     }
 }

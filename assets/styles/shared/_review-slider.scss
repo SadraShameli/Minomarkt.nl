@@ -78,6 +78,16 @@
             @include screen-phone {
                 margin-top: 8px;
             }
+
+            @include screen-low {
+                margin-top: 20px;
+            }
+        }
+
+        .mino-review-slider__footer {
+            @include screen-low {
+                margin-top: 8px;
+            }
         }
 
         .mino-review-slider__item {
@@ -119,6 +129,14 @@
                 letter-spacing: -0.02em;
                 line-height: 1.12;
             }
+
+            @include screen-low {
+                font-size: clamp(
+                    22px,
+                    min(3.1vw, var(--screen-height) * 0.042),
+                    34px
+                );
+            }
         }
 
         .mino-review-slider__author {
@@ -129,6 +147,11 @@
                 font-size: 19px;
                 grid-area: 3 / 1;
                 margin-top: 24px;
+            }
+
+            @include screen-low {
+                font-size: 17px;
+                margin-top: 14px;
             }
         }
 
@@ -141,7 +164,11 @@
             @include screen-desktop {
                 border-radius: 44px;
                 grid-area: 1 / 2 / 5 / 3;
-                height: clamp(300px, 31vw, 440px);
+                height: clamp(
+                    190px,
+                    min(31vw, var(--screen-height) - 440px),
+                    440px
+                );
                 place-self: center;
                 width: 100%;
             }
@@ -165,7 +192,7 @@
         &.mino-held__view {
             @include screen-desktop {
                 @include motion {
-                    min-height: max(700px, var(--screen-height));
+                    min-height: max(700px, 100svh - var(--panel-peek));
                     top: 0;
                 }
             }

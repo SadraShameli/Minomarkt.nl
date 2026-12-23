@@ -19,12 +19,12 @@
             container-type: inline-size;
             display: flex;
             gap: var(--department-gap);
-            height: clamp(380px, var(--screen-height) - 345px, 640px);
+            height: clamp(380px, var(--screen-height) - 353px, 640px);
             margin-top: 48px;
         }
 
         @include screen-low {
-            height: clamp(360px, var(--screen-height) - 306px, 640px);
+            height: clamp(360px, var(--screen-height) - 320px, 640px);
             margin-top: 28px;
         }
 
