@@ -1,3 +1,3 @@
-{% set size = page_title(title) %}
+{% set measure = page_title(title) %}
 {% set tag = tag|default('h1') %}
-<{{ tag }} {{ cs('mino-page-title', size.isLong ? 'mino-page-title--long', class|default('')) }} style="--longest-word: {{ size.longestWord }}"{% if isFocusable|default(false) %} tabindex="-1"{% endif %}{% for key, value in data ?? {'mino-enter': 'title'} %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>{{ content|default(title|e) }}</{{ tag }}>
+<{{ tag }} {{ cs('mino-page-title', 'mino-page-title--' ~ measure.size.value, class|default('')) }} style="--longest-word: {{ measure.longestWord }}"{% if isFocusable|default(false) %} tabindex="-1"{% endif %}{% for key, value in data ?? {'mino-enter': 'title'} %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>{{ content|default(title|e) }}</{{ tag }}>

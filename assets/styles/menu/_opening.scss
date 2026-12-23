@@ -52,7 +52,6 @@
     .mino-opening__title {
         @include screen-phone {
             overflow-wrap: normal;
-            width: min-content;
         }
     }
 

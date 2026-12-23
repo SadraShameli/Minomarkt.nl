@@ -17,9 +17,14 @@
     );
     overflow-wrap: break-word;
 
-    &--long {
+    &--long,
+    &--longest {
         @include page-title-size-long;
 
         line-height: 0.95;
+    }
+
+    &--longest {
+        --word-width: 10.4;
     }
 }
