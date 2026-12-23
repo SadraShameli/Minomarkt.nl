@@ -12,11 +12,10 @@ final readonly class FormSubmissionMailer
 {
     public function send(FormSubmission $submission): bool
     {
-        $subject = sprintf(__('Nieuw formulier: %s', 'minomarkt'), $submission->title());
-
         $html = (string) Timber::compile('emails/staff-form-submission.twig', array_merge(EmailBrand::context(), [
-            'heading' => sprintf(__('Nieuw formulier: %s', 'minomarkt'), $submission->title()),
+            'heading' => $submission->headline(),
             'form_title' => $submission->title(),
+            'review_note' => $submission->reviewNote(),
             'submitted_at' => (string) wp_date('j F Y · H:i', $submission->submittedAt->getTimestamp()),
             'source_url' => esc_url($submission->sourceUrl),
             'source_label' => MailLink::label($submission->sourceUrl),
@@ -29,6 +28,6 @@ final readonly class FormSubmissionMailer
             $headers[] = 'Reply-To: ' . $submission->replyTo;
         }
 
-        return wp_mail((string) get_option('admin_email'), $subject, $html, $headers);
+        return wp_mail((string) get_option('admin_email'), $submission->headline(), $html, $headers);
     }
 }

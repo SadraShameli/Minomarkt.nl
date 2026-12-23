@@ -15,6 +15,7 @@ enum RateLimitScope: string
     case SiteForm = 'site_form';
     case FormStart = 'form_start';
     case FormMailTotal = 'form_mail_total';
+    case DoubtfulFormMail = 'doubtful_form_mail';
     case FormReceipt = 'form_receipt';
     case LoginIp = 'login_ip';
     case LoginUser = 'login_user';
@@ -53,6 +54,7 @@ enum RateLimitScope: string
             self::SiteForm => 5,
             self::FormStart => 120,
             self::FormMailTotal => 30,
+            self::DoubtfulFormMail => 10,
             self::FormReceipt => 1,
             self::LoginIp => 20,
             self::LoginUser => 5,
@@ -101,7 +103,7 @@ enum RateLimitScope: string
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
             self::NewsletterWebhook => MINUTE_IN_SECONDS,
             self::ReorderClick => 10,
-            self::FormMailTotal, self::FormReceipt, self::EmailChange, self::MagicLinkIpDay, self::AccountMailTotal, self::StaffPasswordMail, self::NewsletterInvite, self::NewsletterInviteTotal => DAY_IN_SECONDS,
+            self::FormMailTotal, self::DoubtfulFormMail, self::FormReceipt, self::EmailChange, self::MagicLinkIpDay, self::AccountMailTotal, self::StaffPasswordMail, self::NewsletterInvite, self::NewsletterInviteTotal => DAY_IN_SECONDS,
         };
     }
 
@@ -124,6 +126,7 @@ enum RateLimitScope: string
             self::NewsletterInviteTotal,
             self::ChatWebhookAuthFail,
             self::FormMailTotal,
+            self::DoubtfulFormMail,
             self::FormReceipt,
             self::AdminInteraction,
             self::AdminPersonalData => RateLimitFailureMode::Closed,
