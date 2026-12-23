@@ -163,20 +163,7 @@
     }
 
     &__marker {
-        background-color: var(--color-primary-950);
-        border-radius: var(--radius-pill);
-        left: 0;
-        position: absolute;
-        top: 0;
-        z-index: -1;
-
-        &--moving {
-            @include motion {
-                transition:
-                    translate 0.45s $storefront-ease,
-                    width 0.45s $storefront-ease;
-            }
-        }
+        @include sliding-marker(var(--color-primary-950));
     }
 }
 
