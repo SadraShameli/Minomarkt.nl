@@ -30,7 +30,10 @@ enum SignupStatus: string
     {
         return match ($this) {
             self::Accepted => FormOutcome::sent(FormKind::Newsletter->definition()->confirmation()),
-            self::Pending, self::Processing => FormOutcome::sent(new FormConfirmation(__('Gelukt! Je aanmelding is binnen.', 'minomarkt'))),
+            self::Pending, self::Processing => FormOutcome::sent(new FormConfirmation(
+                __('Je aanmelding is ontvangen. We verwerken je inschrijving; dit kan even duren.', 'minomarkt'),
+                isPending: true,
+            )),
             self::Failed => FormOutcome::rejected(__('Aanmelden is niet gelukt. Probeer het later opnieuw.', 'minomarkt')),
             self::Cancelled => FormOutcome::rejected(__('Je aanmelding is niet verwerkt. Neem contact met ons op als je je wilt aanmelden.', 'minomarkt')),
         };

@@ -9,7 +9,7 @@ export { DrawingName } from './drawings';
 export { EntranceEffect } from './effects';
 export { enterFoldContent } from './fold-content';
 export { playDrawings } from './play-drawings';
-export { Easing, play, whenEnded } from './timing';
+export { Easing, play, type Timing, whenEnded } from './timing';
 export { entranceOf, type Entrances } from './entrances';
 
 export function initEntrances(root: HTMLElement): Entrances | null {

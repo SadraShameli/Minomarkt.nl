@@ -1,9 +1,9 @@
 <div class="mino-menu-card"{% if blockLayout.anchor|default('') %} id="{{ blockLayout.anchor|trim('#')|e('html_attr') }}"{% endif %} data-mino-menu-card>
     {{ include('menu/side.twig', {rows: rows}, with_context: false) }}
     {{ include('menu/search.twig', {search: search, labels: labels}, with_context: false) }}
-    <div class="mino-menu-card__body">
+    <div class="mino-menu-card__body" data-mino-menu-body>
         {{ include('menu/guide.twig', {categories: categories}, with_context: false) }}
-        <div class="mino-menu-card__panels">
+        <div class="mino-menu-card__panels" data-mino-menu-panels>
             {{ include('menu/results.twig', {searchUrl: search.url}, with_context: false) }}
             {% for panel in panels %}
                 <div class="mino-menu-panel mino-menu-panel--{{ panel.tone.value }}" style="--panel-order: {{ loop.revindex }}" data-mino-menu-panel="{{ panel.tone.value }}">

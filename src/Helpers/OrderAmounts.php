@@ -25,13 +25,6 @@ final readonly class OrderAmounts
 
     public static function of(\WC_Order $order): self
     {
-        $subtotal = 0.0;
-        foreach ($order->get_items() as $item) {
-            if ($item instanceof \WC_Order_Item_Product) {
-                $subtotal += (float) $order->get_line_subtotal($item, TaxDisplay::ordersIncludeTax(), false);
-            }
-        }
-
         $deposit = DepositFee::orderIncludedTotal($order);
         $currency = ['currency' => $order->get_currency()];
 
@@ -41,12 +34,20 @@ final readonly class OrderAmounts
         }
 
         return new self(
-            (string) wc_price($subtotal, $currency),
+            (string) wc_price(self::subtotalOf($order), $currency),
             $deposit > 0 ? (string) wc_price($deposit, $currency) : '',
             CouponView::fromOrder($order),
             FeeView::fromOrder($order),
             $taxLines,
             (string) $order->get_formatted_order_total(),
         );
+    }
+
+    public static function subtotalOf(\WC_Order $order): float
+    {
+        return array_sum(array_map(
+            static fn (\WC_Order_Item $item): float => (float) $order->get_line_subtotal($item, TaxDisplay::ordersIncludeTax()),
+            $order->get_items(),
+        ));
     }
 }

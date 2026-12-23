@@ -10,10 +10,23 @@
         top: calc(var(--menu-corner) + 48px);
         width: var(--side-width);
         z-index: 21;
+
+        @include motion {
+            transition:
+                opacity 0.3s,
+                visibility 0.3s;
+        }
+
+        .mino-menu-card--empty & {
+            opacity: 0;
+            visibility: hidden;
+        }
     }
 
     &__list {
         @include side-list-sticky;
+
+        overflow: clip;
 
         transition: background-color 0.3s;
 

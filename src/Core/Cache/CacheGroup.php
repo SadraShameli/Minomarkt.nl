@@ -10,6 +10,7 @@ enum CacheGroup: string
     case Postcode = 'mino_postcode';
     case MagicToken = 'mino_magic';
     case FlashNotice = 'mino_notice';
+    case FormStart = 'mino_form_start';
     case PickupSlots = 'mino_pickup_slots';
     case Bundle = 'mino_bundle_cache';
     case OptionGroups = 'mino_option_groups';
@@ -25,7 +26,7 @@ enum CacheGroup: string
     public function holdsState(): bool
     {
         return match ($this) {
-            self::RateLimit, self::MagicToken, self::FlashNotice, self::AdminConfirm, self::ChatUpdateDedup => true,
+            self::RateLimit, self::MagicToken, self::FlashNotice, self::FormStart, self::AdminConfirm, self::ChatUpdateDedup => true,
             self::Postcode, self::PickupSlots, self::Bundle, self::OptionGroups, self::MenuSections, self::MenuHtml,
             self::BlockFields, self::ChatBotIdentity, self::SiteSearch, self::Analytics => false,
         };

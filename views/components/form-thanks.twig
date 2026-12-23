@@ -2,7 +2,7 @@
     {% if confirmation.drawing %}
         <span class="mino-site-form__drawing" data-mino-drawing="{{ confirmation.drawing.motion }}" aria-hidden="true">{{ fetch_svg(confirmation.drawing.value) }}</span>
     {% else %}
-        <span class="mino-site-form__check" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
+        <span {{ cs('mino-site-form__check', confirmation.isPending ? 'mino-site-form__check--pending') }} aria-hidden="true">{{ fetch_svg(confirmation.isPending ? 'line/info' : 'line/check') }}</span>
     {% endif %}
     {% if confirmation.title %}
         <p class="mino-site-form__thanks">{{ confirmation.title|e }}</p>

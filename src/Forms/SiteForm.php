@@ -54,14 +54,9 @@ final readonly class SiteForm
         return $this->outcome->errors[$field->id] ?? '';
     }
 
-    public function proof(): string
+    public function startUrl(): string
     {
-        return FormRequest::proof($this->kind);
-    }
-
-    public function moment(): string
-    {
-        return FormMoment::stamp($this->kind);
+        return FormStart::url();
     }
 
     public function isSent(): bool

@@ -9,6 +9,8 @@ import {
 import type { DishList } from './dish-list';
 import type { DishSearch, FoundDishes } from './dish-search';
 
+import { CalmChange } from './calm-change';
+
 enum FilterSelector {
     Input = '[data-mino-list-input]',
     ClearWord = '[data-mino-list-clear-search]',
@@ -43,9 +45,13 @@ export class MenuFilter {
 
     private request = 0;
 
+    private hasFailed = false;
+
     private skeleton: Skeleton | null = null;
 
     private typing = 0;
+
+    private readonly calm: CalmChange;
 
     public constructor(
         private readonly card: HTMLElement,
@@ -54,6 +60,7 @@ export class MenuFilter {
         private readonly dishes: DishList,
         private readonly onChange: () => void,
     ) {
+        this.calm = new CalmChange(card, () => this.show());
         this.input = form.querySelector<HTMLInputElement>(FilterSelector.Input);
         this.filters = [
             ...card.querySelectorAll<HTMLButtonElement>(FilterSelector.Filter),
@@ -85,7 +92,7 @@ export class MenuFilter {
             this.input.value = word;
             await this.find();
         } else if (this.labels.size > 0) {
-            this.show();
+            this.calm.now();
         }
     }
 
@@ -94,7 +101,16 @@ export class MenuFilter {
             this.input.value = '';
         }
         this.labels.clear();
-        void this.find();
+        this.forgetWord();
+        this.calm.now();
+        this.uncover();
+    }
+
+    private forgetWord(): void {
+        window.clearTimeout(this.typing);
+        this.request++;
+        this.word = '';
+        this.found = null;
     }
 
     private listen(search: DishSearch): void {
@@ -129,17 +145,15 @@ export class MenuFilter {
 
     private toggle(filter: HTMLButtonElement): void {
         const label = filter.dataset.minoMenuFilter ?? '';
-        if (this.labels.delete(label)) {
-            this.show();
-        } else {
+        if (!this.labels.delete(label)) {
             this.labels.add(label);
-            this.show();
             pushEvent(Ga4Event.FilterMenu, {
                 facet_name: LABEL_FACET,
                 facet_value: label,
             });
         }
-        this.dishes.animate();
+        this.showLabels();
+        void this.calm.run();
     }
 
     private click(event: MouseEvent): void {
@@ -156,8 +170,12 @@ export class MenuFilter {
             this.input?.focus({ preventScroll: true });
         } else if (target.closest(FilterSelector.Clear)) {
             event.preventDefault();
-            this.clear();
-            this.dishes.animate();
+            if (this.input) {
+                this.input.value = '';
+            }
+            this.labels.clear();
+            this.showLabels();
+            void this.find();
             (this.input ?? this.filters[0])?.focus({ preventScroll: true });
         } else if (target.closest(FilterSelector.Trigger)) {
             const id = target.closest<HTMLElement>(FilterSelector.Dish)?.dataset
@@ -173,9 +191,9 @@ export class MenuFilter {
         const word = this.input?.value.trim() ?? '';
         const request = ++this.request;
         if (word === '' || !this.search) {
-            this.word = '';
-            this.found = null;
-            this.show();
+            this.forgetWord();
+            this.showClearWord();
+            await this.calm.run();
             this.uncover();
 
             return;
@@ -192,7 +210,7 @@ export class MenuFilter {
             const isNew = word !== this.word;
             this.word = word;
             this.found = found;
-            this.show();
+            await this.calm.run();
             this.uncover();
             if (isNew) {
                 emit('mino:search:performed', { term: word });
@@ -205,8 +223,8 @@ export class MenuFilter {
             console.error('[Mino Menu] Search failed', error);
             this.word = '';
             this.found = null;
-            this.show();
-            this.showFailure();
+            this.hasFailed = true;
+            await this.calm.run();
             this.uncover();
         }
     }
@@ -233,16 +251,24 @@ export class MenuFilter {
             labels: this.labels,
         });
         this.card.classList.remove(FAILED_CLASS);
+        this.showLabels();
+        this.showClearWord();
+        this.showResults(count);
+        if (this.hasFailed) {
+            this.hasFailed = false;
+            this.showFailure();
+        }
+        this.remember();
+        this.onChange();
+    }
+
+    private showLabels(): void {
         for (const filter of this.filters) {
             filter.setAttribute(
                 'aria-pressed',
                 String(this.labels.has(filter.dataset.minoMenuFilter ?? '')),
             );
         }
-        this.showClearWord();
-        this.showResults(count);
-        this.remember();
-        this.onChange();
     }
 
     private showResults(count: number): void {

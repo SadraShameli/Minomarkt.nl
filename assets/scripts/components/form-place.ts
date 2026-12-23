@@ -9,13 +9,14 @@ import {
 
 import { bindForm } from './form-check';
 import { keepDraft, restoreDraft } from './form-draft';
+import { startMoment, writeMoment } from './form-moment';
 import { type FormReply, FormReplyStatus, sendForm } from './form-reply';
 
 enum PlaceSelector {
     Place = '[data-mino-form-place]',
     Named = '[data-mino-form-name]',
     Checked = 'form[data-mino-form-check], [data-mino-site-form] form',
-    Proof = '[data-mino-form-proof]',
+    Moment = '[data-mino-form-moment]',
     Confirmation = '[data-mino-form-confirmation]',
     Invalid = '[aria-invalid="true"]',
     Focus = '[data-mino-form-focus]',
@@ -23,6 +24,8 @@ enum PlaceSelector {
     Open = 'a[data-mino-form-open]',
     Entering = '[data-mino-enter]',
 }
+
+const BARS_HEIGHT = 272;
 
 const GLIDE: KeyframeAnimationOptions = {
     duration: 450,
@@ -52,6 +55,11 @@ class FormPlace {
         this.name = place.dataset['minoFormPlace'] ?? '';
         this.prepare();
         restoreDraft(place);
+        if (place.querySelector(PlaceSelector.Moment)) {
+            place.addEventListener('focusin', () => void startMoment(), {
+                once: true,
+            });
+        }
         place.addEventListener('submit', (event) => this.onSubmit(event));
         place.addEventListener('click', (event) => this.onClick(event));
         if (place.querySelector(PlaceSelector.Open)) {
@@ -62,11 +70,6 @@ class FormPlace {
     }
 
     private prepare(): void {
-        for (const proof of this.place.querySelectorAll<HTMLInputElement>(
-            PlaceSelector.Proof,
-        )) {
-            proof.value = proof.dataset['minoFormProof'] ?? '';
-        }
         for (const form of this.place.querySelectorAll<HTMLFormElement>(
             'form',
         )) {
@@ -156,6 +159,7 @@ class FormPlace {
         const position = this.submits().indexOf(button);
         try {
             const reply = await withLoading(button ?? form, async () => {
+                await writeMoment(form);
                 const answer = await sendForm(form, button);
                 if (answer.status === FormReplyStatus.Elsewhere) {
                     keepDraft(this.place, form);
@@ -269,8 +273,8 @@ class FormPlace {
             this.place.querySelector<HTMLElement>(PlaceSelector.Invalid) ??
             otherwise;
         target?.focus({ preventScroll: true });
-        const shown = this.confirmation() ? this.place : target;
-        shown?.scrollIntoView({
+        const fits = this.place.offsetHeight < window.innerHeight - BARS_HEIGHT;
+        (fits ? this.place : target)?.scrollIntoView({
             behavior: moves() ? 'smooth' : 'instant',
             block: 'nearest',
         });

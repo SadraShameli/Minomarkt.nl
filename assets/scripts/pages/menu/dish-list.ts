@@ -1,6 +1,3 @@
-import { Easing, play } from '~/scripts/motion';
-import { MOTION_QUERY } from '~/scripts/utils';
-
 enum DishSelector {
     Panel = '[data-mino-menu-panel]',
     Category = '[data-mino-menu-category]',
@@ -10,7 +7,6 @@ enum DishSelector {
 
 const FILTERED_CLASS = 'mino-menu-card--filtered';
 const EMPTY_CLASS = 'mino-menu-card--empty';
-const APPEAR_STEP = 30;
 
 export interface DishChoice {
     ids: ReadonlySet<string> | null;
@@ -79,25 +75,6 @@ export class DishList {
         }
 
         return count;
-    }
-
-    public animate(): void {
-        if (!window.matchMedia(MOTION_QUERY).matches) {
-            return;
-        }
-
-        this.dishes
-            .filter(({ element }) => {
-                const { bottom, height, top } = element.getBoundingClientRect();
-
-                return height > 0 && bottom > 0 && top < window.innerHeight;
-            })
-            .forEach(({ element }, order) => {
-                play(element, [{ opacity: 0, transform: 'translateY(22px)' }], {
-                    delay: order * APPEAR_STEP,
-                    easing: Easing.Soft,
-                });
-            });
     }
 
     private skipEntrances(): void {

@@ -57,6 +57,7 @@ use App\ThirdParty\Facet\Facet;
 use App\Forms\Admin\FormEntriesPage;
 use App\Forms\FormEntryPrivacy;
 use App\Forms\FormHandler;
+use App\Forms\FormStart;
 use App\ThirdParty\Woo\WooFields;
 use App\ThirdParty\Loyalty\LoyaltyCouponGuard;
 use App\ThirdParty\Loyalty\LoyaltyRedemption;
@@ -220,6 +221,7 @@ final class ServiceList
             MailLayoutWrapper::class,
             StockAlertLink::class,
             FormHandler::class,
+            FormStart::class,
             FormEntryPrivacy::class,
             FormEntriesPage::class,
             ConsentBanner::class,

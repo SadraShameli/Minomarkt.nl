@@ -6,9 +6,9 @@ namespace App\ThirdParty\Account\View;
 
 use App\Helpers\CouponView;
 use App\Helpers\FeeView;
+use App\Helpers\OrderAmounts;
 use App\Helpers\OrderProgress;
 use App\Helpers\PickupMoment;
-use App\Helpers\TaxDisplay;
 use App\Order\Order;
 use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Checkout\OrderPayGuard;
@@ -51,18 +51,11 @@ final readonly class OrderDetailView
         $deposit = DepositFee::orderIncludedTotal($order);
         $refunded = (float) $order->get_total_refunded();
 
-        $subtotal = 0.0;
-        foreach ($order->get_items() as $item) {
-            if ($item instanceof \WC_Order_Item_Product) {
-                $subtotal += (float) $order->get_line_subtotal($item, TaxDisplay::ordersIncludeTax(), false);
-            }
-        }
-
         return new self(
             progress: OrderProgress::of($order),
             pickup: PickupMoment::of($order),
             lines: OrderLineView::listOf($order),
-            subtotalHtml: $coupons !== [] || $fees !== [] ? (string) wc_price($subtotal, $currency) : '',
+            subtotalHtml: $coupons !== [] || $fees !== [] ? (string) wc_price(OrderAmounts::subtotalOf($order), $currency) : '',
             coupons: $coupons,
             fees: $fees,
             depositHtml: $deposit > 0 ? (string) wc_price($deposit, $currency) : '',

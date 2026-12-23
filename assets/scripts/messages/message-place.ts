@@ -5,6 +5,7 @@ const OBSTACLES = [
     '.mino-consent-button',
     '.mino-menu-receipt__action',
 ].join(', ');
+const LOW_FORM = '.mino-site-form__line';
 const WINDOW_OBSTACLES =
     '.mino-window__foot, .mino-catalogue-filters__foot, .mino-catalogue-bar, .mino-screen-viewer__foot';
 const HEADER_SELECTOR = '.mino-header-bar__bar';
@@ -100,6 +101,14 @@ export class MessagePlace {
         }
     }
 
+    private isLow(element: Element): boolean {
+        const { bottom, top } = element.getBoundingClientRect();
+
+        return (
+            bottom > window.innerHeight * LOW_PART && top < window.innerHeight
+        );
+    }
+
     private measure(): void {
         const height = window.innerHeight;
         const host = this.region.parentElement;
@@ -109,10 +118,14 @@ export class MessagePlace {
             ...(isInWindow
                 ? host.querySelectorAll(WINDOW_OBSTACLES)
                 : document.querySelectorAll(
-                      `${OBSTACLES}, ${HEADER_SELECTOR}`,
+                      `${OBSTACLES}, ${HEADER_SELECTOR}, ${LOW_FORM}`,
                   )),
         ]
-            .filter((element) => element.checkVisibility(VISIBILITY))
+            .filter(
+                (element) =>
+                    element.checkVisibility(VISIBILITY) &&
+                    (!element.matches(LOW_FORM) || this.isLow(element)),
+            )
             .map((element) => element.getBoundingClientRect())
             .filter(
                 (box) => box.height > 0 && box.left < right && box.right > left,

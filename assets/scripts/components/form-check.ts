@@ -154,6 +154,7 @@ export function bindForm(form: HTMLFormElement): void {
         if (firstInvalid !== undefined) {
             event.preventDefault();
             firstInvalid.focus();
+            firstInvalid.scrollIntoView({ block: 'nearest' });
             return;
         }
         for (const toggle of toggles) {

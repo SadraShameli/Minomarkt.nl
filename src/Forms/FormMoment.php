@@ -8,29 +8,29 @@ final class FormMoment
 {
     public const string FIELD = 'mino_moment';
 
+    public const int FASTEST_SECONDS = 3;
+
     private const string SEPARATOR = '-';
 
-    private const int FASTEST_SECONDS = 4;
+    private const int LONGEST_SECONDS = DAY_IN_SECONDS;
 
-    private const int LONGEST_SECONDS = 30 * DAY_IN_SECONDS;
-
-    public static function stamp(FormKind $kind): string
+    public static function stamp(): string
     {
         $now = (string) time();
 
-        return $now . self::SEPARATOR . self::signature($kind, $now);
+        return $now . self::SEPARATOR . self::signature($now);
     }
 
-    public static function isPlausible(FormKind $kind, string $stamp): bool
+    public static function isPlausible(string $stamp): bool
     {
         [$moment, $signature] = array_pad(explode(self::SEPARATOR, $stamp, 2), 2, '');
         $age = time() - (int) $moment;
 
-        return hash_equals(self::signature($kind, $moment), $signature) && $age >= self::FASTEST_SECONDS && $age <= self::LONGEST_SECONDS;
+        return hash_equals(self::signature($moment), $signature) && $age >= self::FASTEST_SECONDS && $age <= self::LONGEST_SECONDS;
     }
 
-    private static function signature(FormKind $kind, string $moment): string
+    private static function signature(string $moment): string
     {
-        return wp_hash(self::FIELD . '|' . $kind->value . '|' . $moment);
+        return wp_hash(self::FIELD . '|' . $moment);
     }
 }

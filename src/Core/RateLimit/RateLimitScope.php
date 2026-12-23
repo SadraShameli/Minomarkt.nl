@@ -13,6 +13,7 @@ enum RateLimitScope: string
     case CheckoutSubmit = 'checkout_submit';
     case ProductReview = 'product_review';
     case SiteForm = 'site_form';
+    case FormStart = 'form_start';
     case LoginIp = 'login_ip';
     case LoginUser = 'login_user';
     case LostPasswordIp = 'lost_password_ip';
@@ -42,6 +43,7 @@ enum RateLimitScope: string
             self::CheckoutSubmit => 5,
             self::ProductReview => 5,
             self::SiteForm => 5,
+            self::FormStart => 120,
             self::LoginIp => 20,
             self::LoginUser => 5,
             self::LostPasswordIp => 5,
@@ -66,7 +68,7 @@ enum RateLimitScope: string
     public function windowSeconds(): int
     {
         return match ($this) {
-            self::AjaxNonce, self::AjaxBundle, self::AjaxCoupon, self::AjaxCart => 10 * MINUTE_IN_SECONDS,
+            self::AjaxNonce, self::AjaxBundle, self::AjaxCoupon, self::AjaxCart, self::FormStart => 10 * MINUTE_IN_SECONDS,
             self::CheckoutSubmit => 30 * MINUTE_IN_SECONDS,
             self::SiteForm, self::LoginIp, self::LoginUser, self::GoogleSignInIp => 15 * MINUTE_IN_SECONDS,
             self::ProductReview,
@@ -107,6 +109,7 @@ enum RateLimitScope: string
             self::CheckoutSubmit,
             self::ProductReview,
             self::SiteForm,
+            self::FormStart,
             self::Reorder,
             self::ReorderClick,
             self::ChatWebhookVolume,

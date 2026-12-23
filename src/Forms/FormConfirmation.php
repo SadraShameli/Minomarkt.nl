@@ -12,6 +12,7 @@ final readonly class FormConfirmation
         public string $text,
         public string $title = '',
         public ?Drawing $drawing = null,
+        public bool $isPending = false,
     ) {
     }
 }
