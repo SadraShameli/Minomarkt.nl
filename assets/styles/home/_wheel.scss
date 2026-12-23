@@ -30,7 +30,10 @@ $wheel-wide: '(min-width: 1001px)';
             var(--title-room) + var(--text-room) + var(--notice-room) + 10px
         );
         --copy-room: calc(var(--words-room) + var(--all-room) + 78px);
-        --photo-width: calc(100vw - var(--edge) - var(--track-room));
+        --photo-width: min(
+            100vw - var(--edge) - var(--track-room),
+            var(--photo-height) * 1.5
+        );
         --photo-height: min(
             100vw - 88px,
             var(--stage-height) - var(--photo-top) - var(--copy-room) - 122px,
