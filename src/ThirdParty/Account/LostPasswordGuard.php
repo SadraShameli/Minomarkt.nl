@@ -9,6 +9,7 @@ use App\Core\Feedback\FormReply;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Customer\StaffAccount;
 use App\Helpers\PasswordFormContext;
 use App\Helpers\Toast;
 use App\ThirdParty\Account\View\AuthField;
@@ -55,14 +56,18 @@ final class LostPasswordGuard implements Bootable
             return;
         }
 
+        $user = $this->accountFor($identifier);
         if (AccountMailBudget::isSpent()) {
-            $this->refuse(RateLimitScope::AccountMailTotal->message());
+            if ($this->isStaffWithMail($user)) {
+                $this->deferRetrieval(self::mailShopLink(...));
+            }
+            $this->refuse(self::spentMessage());
 
             return;
         }
 
-        if ($this->accountExists($identifier)) {
-            $this->deferRetrieval();
+        if ($user !== null) {
+            $this->deferRetrieval(self::mailShopLink(...));
         }
 
         $url = add_query_arg('reset-link-sent', 'true', wc_get_account_endpoint_url('lost-password'));
@@ -96,7 +101,20 @@ final class LostPasswordGuard implements Bootable
 
         if ($identifier !== '' && $this->isRateLimited($identifier)) {
             $errors->add('mino_lost_password_locked', RateLimitScope::LostPasswordIp->message());
+
+            return;
         }
+        if ($identifier === '' || !AccountMailBudget::isSpent()) {
+            return;
+        }
+
+        $user = $userData instanceof \WP_User ? $userData : null;
+        if ($user !== null && $this->isStaffWithMail($user)) {
+            $this->deferRetrieval(static function () use ($user): void {
+                retrieve_password($user->user_login);
+            });
+        }
+        $errors->add('mino_account_mail_total', self::spentMessage());
     }
 
     private function isRateLimited(string $identifier): bool
@@ -105,14 +123,32 @@ final class LostPasswordGuard implements Bootable
             || FixedWindowLimiter::tooManyRequests(RateLimitScope::LostPasswordIdentifier, strtolower($identifier));
     }
 
-    private function deferRetrieval(): void
+    private function isStaffWithMail(?\WP_User $user): bool
+    {
+        return $user !== null && StaffAccount::is($user) && !AccountMailBudget::isPasswordMailSpent($user);
+    }
+
+    private static function spentMessage(): string
+    {
+        return __('We kunnen vandaag bijna geen mails voor accounts versturen. Komt er geen mail, probeer het dan morgen opnieuw.', 'minomarkt');
+    }
+
+    private static function mailShopLink(): void
+    {
+        if (class_exists(\WC_Shortcode_My_Account::class)) {
+            \WC_Shortcode_My_Account::retrieve_password();
+        }
+    }
+
+    /**
+     * @param \Closure(): void $send
+     */
+    private function deferRetrieval(\Closure $send): void
     {
         remove_action('lostpassword_post', [$this, 'guardCoreRequest'], self::GUARD_PRIORITY);
-        add_action('shutdown', static function (): void {
+        add_action('shutdown', static function () use ($send): void {
             self::finishResponse();
-            if (class_exists(\WC_Shortcode_My_Account::class)) {
-                \WC_Shortcode_My_Account::retrieve_password();
-            }
+            $send();
         });
     }
 
@@ -125,12 +161,13 @@ final class LostPasswordGuard implements Bootable
         }
     }
 
-    private function accountExists(string $identifier): bool
+    private function accountFor(string $identifier): ?\WP_User
     {
-        if (get_user_by('login', $identifier) instanceof \WP_User) {
-            return true;
+        $user = get_user_by('login', $identifier);
+        if (!$user instanceof \WP_User && is_email($identifier) !== false) {
+            $user = get_user_by('email', $identifier);
         }
 
-        return is_email($identifier) !== false && get_user_by('email', $identifier) instanceof \WP_User;
+        return $user instanceof \WP_User ? $user : null;
     }
 }

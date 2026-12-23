@@ -7,6 +7,7 @@ namespace App\ThirdParty\Account;
 use App\Core\Bootable;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Customer\StaffAccount;
 
 final class AccountMailBudget implements Bootable
 {
@@ -16,7 +17,7 @@ final class AccountMailBudget implements Bootable
 
     public function boot(): void
     {
-        add_filter('allow_password_reset', [$this, 'allowPasswordMail'], PHP_INT_MAX);
+        add_filter('allow_password_reset', [$this, 'allowPasswordMail'], PHP_INT_MAX, 2);
         add_action('retrieve_password_key', [$this, 'countPasswordMail']);
         add_action('woocommerce_created_customer_notification', [$this, 'limitWelcomeMail'], 1);
         foreach (['send_email_change_email', 'send_password_change_email'] as $notice) {
@@ -28,6 +29,13 @@ final class AccountMailBudget implements Bootable
     public static function isSpent(): bool
     {
         return FixedWindowLimiter::isLimited(RateLimitScope::AccountMailTotal, self::EVERYBODY);
+    }
+
+    public static function isPasswordMailSpent(\WP_User $user): bool
+    {
+        return StaffAccount::is($user)
+            ? FixedWindowLimiter::isLimited(RateLimitScope::StaffPasswordMail, (string) $user->ID)
+            : self::isSpent();
     }
 
     public static function spend(): bool
@@ -55,18 +63,28 @@ final class AccountMailBudget implements Bootable
         }
     }
 
-    public function allowPasswordMail(bool|\WP_Error $isAllowed): bool|\WP_Error
+    public function allowPasswordMail(bool|\WP_Error $isAllowed, int $userId): bool|\WP_Error
     {
-        return $isAllowed === true && !self::$isPaused && self::isSpent()
+        $user = get_user_by('id', $userId);
+
+        return $isAllowed === true && !self::$isPaused && $user instanceof \WP_User && self::isPasswordMailSpent($user)
             ? new \WP_Error('mino_account_mail_total', RateLimitScope::AccountMailTotal->message())
             : $isAllowed;
     }
 
-    public function countPasswordMail(): void
+    public function countPasswordMail(string $login): void
     {
-        if (!self::$isPaused) {
-            self::spend();
+        if (self::$isPaused) {
+            return;
         }
+
+        $user = get_user_by('login', $login);
+        if ($user instanceof \WP_User && StaffAccount::is($user)) {
+            FixedWindowLimiter::hit(RateLimitScope::StaffPasswordMail, (string) $user->ID);
+
+            return;
+        }
+        self::spend();
     }
 
     public function limitWelcomeMail(): void

@@ -29,6 +29,7 @@ enum RateLimitScope: string
     case EmailChange = 'email_change';
     case MagicLinkIpDay = 'magic_link_ip_day';
     case AccountMailTotal = 'account_mail_total';
+    case StaffPasswordMail = 'staff_password_mail';
     case ChatWebhookVolume = 'chat_webhook';
     case ChatWebhookAuthFail = 'chat_webhook_authfail';
     case ProductOptions = 'product_options';
@@ -66,6 +67,7 @@ enum RateLimitScope: string
             self::EmailChange => 5,
             self::MagicLinkIpDay => 10,
             self::AccountMailTotal => 30,
+            self::StaffPasswordMail => 5,
             self::ChatWebhookVolume => 120,
             self::ChatWebhookAuthFail => 10,
             self::ProductOptions => 300,
@@ -99,7 +101,7 @@ enum RateLimitScope: string
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
             self::NewsletterWebhook => MINUTE_IN_SECONDS,
             self::ReorderClick => 10,
-            self::FormMailTotal, self::FormReceipt, self::EmailChange, self::MagicLinkIpDay, self::AccountMailTotal, self::NewsletterInvite, self::NewsletterInviteTotal => DAY_IN_SECONDS,
+            self::FormMailTotal, self::FormReceipt, self::EmailChange, self::MagicLinkIpDay, self::AccountMailTotal, self::StaffPasswordMail, self::NewsletterInvite, self::NewsletterInviteTotal => DAY_IN_SECONDS,
         };
     }
 
@@ -117,6 +119,7 @@ enum RateLimitScope: string
             self::EmailChange,
             self::MagicLinkIpDay,
             self::AccountMailTotal,
+            self::StaffPasswordMail,
             self::NewsletterInvite,
             self::NewsletterInviteTotal,
             self::ChatWebhookAuthFail,

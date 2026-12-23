@@ -40,7 +40,7 @@ final class PasswordLink implements Bootable
             return Toast::info(__('Please wait a moment before requesting another link to change your password.', 'woocommerce'));
         }
 
-        if (AccountMailBudget::isSpent()) {
+        if (AccountMailBudget::isPasswordMailSpent($user)) {
             return Toast::error(RateLimitScope::AccountMailTotal->message());
         }
 
