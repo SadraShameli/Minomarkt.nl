@@ -17,7 +17,7 @@ final readonly class CateringStartField
         public CateringStartType $type,
         public string $minimum,
         public string $placeholder,
-        public string $pattern,
+        public ?FormDateFormat $dateFormat,
         public array $choices,
     ) {
     }
@@ -29,15 +29,15 @@ final readonly class CateringStartField
             return null;
         }
 
-        $format = $type === CateringStartType::Date ? FormDateFormat::tryFrom((string) $field->dateFormat) ?? FormDateFormat::MonthDaySlash : null;
+        $dateFormat = $type === CateringStartType::Date ? FormDateFormat::tryFrom((string) $field->dateFormat) ?? FormDateFormat::MonthDaySlash : null;
 
         return new self(
             sprintf('input_%d_%d', $formId, $field->id),
             (string) $field->label,
             $type,
             (string) $field->rangeMin,
-            (string) $field->placeholder,
-            $format?->pattern() ?? '',
+            (string) $field->placeholder ?: $dateFormat?->placeholder() ?? '',
+            $dateFormat,
             self::choices($field),
         );
     }

@@ -1,0 +1,76 @@
+.mino-field__input--select,
+.mino-select,
+.gform-body select {
+    &::picker(select) {
+        @include storefront-popover;
+
+        appearance: base-select;
+        color: var(--color-primary-950);
+        font-family: var(--font-family-display);
+        font-size: 17px;
+        font-weight: 500;
+        margin-block: 8px;
+        max-height: 352px;
+        padding: 10px;
+    }
+
+    option {
+        align-items: center;
+        border-radius: 16px;
+        cursor: pointer;
+        display: flex;
+        min-height: 48px;
+        padding: 8px 14px;
+        transition: background-color 0.2s;
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-primary-100);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: -2px;
+        }
+
+        &:checked {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+        }
+
+        &:disabled {
+            color: var(--color-primary-400);
+            cursor: default;
+        }
+
+        &::checkmark {
+            display: none;
+        }
+
+        + option {
+            margin-top: 2px;
+        }
+    }
+}
+
+.mino-field__input--select,
+.mino-select {
+    &::picker-icon {
+        display: none;
+    }
+}
+
+.gform-body select {
+    &::picker-icon {
+        background-color: currentcolor;
+        content: '';
+        flex: none;
+        height: 20px;
+        mask: root-asset('icons/line/chevron.svg') center / contain no-repeat;
+        transition: rotate 0.2s;
+        width: 20px;
+    }
+
+    &:open::picker-icon {
+        rotate: 180deg;
+    }
+}

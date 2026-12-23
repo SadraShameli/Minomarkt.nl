@@ -6,7 +6,7 @@ import './confirm-submit';
 import './consent-banner';
 import './coupon-form';
 import './form-analytics';
-import './gravity-forms-datepicker';
+import './date-picker';
 import './header-search';
 import './back-to-top';
 import './cart-analytics';

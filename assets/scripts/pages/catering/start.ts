@@ -11,24 +11,6 @@ const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
 type StartField = HTMLInputElement | HTMLSelectElement;
 
-function today(): string {
-    const now = new Date();
-
-    return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-        .map((part) => String(part).padStart(2, '0'))
-        .join('-');
-}
-
-function answer({ dataset, value }: StartField): string {
-    const pattern = dataset['minoStartPattern'];
-    const [year, month, day] = value.split('-');
-    if (!pattern || !year || !month || !day) {
-        return value;
-    }
-
-    return pattern.replace('d', day).replace('m', month).replace('y', year);
-}
-
 function copy(field: StartField): void {
     const target = document.getElementById(
         field.dataset['minoStartTarget'] ?? '',
@@ -43,7 +25,7 @@ function copy(field: StartField): void {
         return;
     }
 
-    target.value = answer(field);
+    target.value = field.value;
     target.dispatchEvent(new Event('input', { bubbles: true }));
     target.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -58,11 +40,6 @@ export function initStart(root: HTMLElement): void {
     const fields = Array.from(
         form.querySelectorAll<StartField>(StartSelector.Field),
     );
-    for (const field of fields) {
-        if (field.type === 'date' && field instanceof HTMLInputElement) {
-            field.min = today();
-        }
-    }
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         fields.forEach(copy);

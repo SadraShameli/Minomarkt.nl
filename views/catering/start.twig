@@ -13,7 +13,7 @@
                     </select>
                     <span class="mino-field__chevron" aria-hidden="true">{{ fetch_svg('line/chevron') }}</span>
                 {% else %}
-                    <input class="mino-field__input" id="{{ id }}" type="{{ field.type.value }}"{% if field.minimum %} min="{{ field.minimum|e('html_attr') }}" inputmode="numeric"{% endif %} data-mino-start-target="{{ field.target|e('html_attr') }}"{% if field.pattern %} data-mino-start-pattern="{{ field.pattern|e('html_attr') }}"{% endif %}>
+                    <input {{ cs('mino-field__input', field.dateFormat ? 'gform-datepicker ' ~ field.dateFormat.value) }} id="{{ id }}" type="{{ field.dateFormat ? 'text' : field.type.value }}"{% if field.dateFormat %} placeholder="{{ field.placeholder|e('html_attr') }}" autocomplete="off"{% endif %}{% if field.minimum %} min="{{ field.minimum|e('html_attr') }}" inputmode="numeric"{% endif %} data-mino-start-target="{{ field.target|e('html_attr') }}">
                 {% endif %}
             </div>
         </div>
