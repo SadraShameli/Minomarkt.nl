@@ -2,7 +2,7 @@
 
 {% block content %}
     <div class="mino-panels mino-about" data-mino-page="about">
-        {{ include('components/page-opening.twig', {opening: page.opening, layout: 'wide', class: 'mino-about__opening', sizes: '(max-width: 800px) 160vw, 100vw'}, with_context: false) }}
+        {{ include('components/page-opening.twig', {opening: page.opening, layout: 'wide', class: 'mino-about__opening', sizes: {430: ['100vw', '72svh'], 560: ['100vw', '84svh'], 800: ['100vw', '105svh'], default: ['100vw', '51svh']}}, with_context: false) }}
         {% if page.offer %}
             <section class="mino-panel">
                 {% if page.offerTitle %}

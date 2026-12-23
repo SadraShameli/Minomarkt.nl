@@ -28,7 +28,7 @@
                     {% if row.type == 'bundle' %}
                         {{ include('cart/package.twig', {package: row}, with_context: false) }}
                     {% else %}
-                        {{ include('cart/dish.twig', {dish: row.items[0]}, with_context: false) }}
+                        {{ include('cart/dish.twig', {dish: row.items[0], isFirst: loop.first}, with_context: false) }}
                     {% endif %}
                 {% endfor %}
             </ul>

@@ -14,6 +14,7 @@ enum ReviewSelector {
 }
 
 const ACTIVE_CLASS = 'is-active';
+const NEAR_CLASS = 'is-near';
 const TEXT_PROPERTY = '--review-text';
 
 function enter(item: HTMLElement | undefined): void {
@@ -77,6 +78,9 @@ function initReviewSlider(slider: HTMLElement): void {
         current = index;
         items.forEach((item, position) => {
             item.classList.toggle(ACTIVE_CLASS, position === index);
+            if (position <= index + 1) {
+                item.classList.add(NEAR_CLASS);
+            }
         });
         previous.disabled = index === 0;
         next.disabled = index === items.length - 1;

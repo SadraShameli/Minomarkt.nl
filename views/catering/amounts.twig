@@ -6,7 +6,7 @@
             {% if photo %}
                 <li class="mino-catering-amounts__item">
                     <div class="mino-catering-amounts__plate" data-mino-serving>
-                        <img class="mino-catering-amounts__photo" src="{{ photo.src('medium_large')|esc_url }}" srcset="{{ photo.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) 40vw, 33vw" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" data-mino-serving-dish>
+                        {{ include('components/photo.twig', {photo: photo(photo, 'medium_large'), class: 'mino-catering-amounts__photo', sizes: {800: 'calc(40vw - 23px)', 1180: 'calc(33.4vw - 37px)', default: 'min(32vw - 28px, 432px)'}, shape: 1, data: {'mino-serving-dish': ''}}, with_context: false) }}
                         <span class="mino-catering-amounts__dome" hidden data-mino-serving-dome>{{ fetch_svg('drawings/dome') }}</span>
                     </div>
                     <h3 class="mino-catering-amounts__name" data-mino-enter="rise">{{ dish.title }}</h3>

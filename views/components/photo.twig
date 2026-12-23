@@ -1,0 +1,16 @@
+{%- if photo -%}
+    {%- set isFirst = isFirst|default(false) -%}
+    {%- set isEarly = isFirst or isEarly|default(false) -%}
+    {%- set hint = photo_sizes(photo, sizes, shape|default(0), not isEarly) -%}
+    {%- set srcset = photo.srcset -%}
+    {%- set avif = photo.avifSrcset -%}
+    <picture class="mino-photo">
+        {%- if hiddenUpTo|default(0) -%}
+            <source media="(max-width: {{ hiddenUpTo }}px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+        {%- endif -%}
+        {%- if avif -%}
+            <source type="image/avif" srcset="{{ avif|esc_attr }}" sizes="{{ hint|esc_attr }}">
+        {%- endif -%}
+        <img class="{{ class }}" src="{{ photo.src|esc_url }}"{% if srcset %} srcset="{{ srcset|esc_attr }}" sizes="{{ hint|esc_attr }}"{% endif %} width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ alt|default('')|e('html_attr') }}" loading="{{ isEarly ? 'eager' : 'lazy' }}"{% if isFirst %} fetchpriority="high"{% endif %} decoding="async"{% if isFixed|default(false) %} draggable="false"{% endif %}{% if isHidden|default(false) %} hidden{% endif %}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    </picture>
+{%- endif -%}

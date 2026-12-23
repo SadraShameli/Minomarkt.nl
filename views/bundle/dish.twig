@@ -1,7 +1,11 @@
 {% set photo = item.imageId ? get_image(item.imageId) : null %}
 <li {{ cs('mino-package-dish', not item.inStock ? 'mino-package-dish--unavailable') }} data-mino-enter="row">
     <a class="mino-package-dish__media" href="{{ item.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
-        <img class="mino-package-dish__image" src="{{ (photo ? photo.src('medium') : fn('wc_placeholder_img_src', 'woocommerce_thumbnail'))|esc_url }}" alt="" loading="lazy" decoding="async">
+        {% if photo %}
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium'), class: 'mino-package-dish__image', sizes: {800: '96px', default: '142px'}, shape: 1}, with_context: false) }}
+        {% else %}
+            <img class="mino-package-dish__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" alt="" loading="lazy" decoding="async">
+        {% endif %}
     </a>
     <div class="mino-package-dish__content">
         <h3 class="mino-package-dish__name"><a href="{{ item.permalink|esc_url }}"><span class="mino-package-dish__count">{{ item.quantity }}×</span> <span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ item.name }}</span></a></h3>

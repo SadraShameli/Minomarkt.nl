@@ -6,7 +6,7 @@
     <ul {{ cs('mino-search-packages', 'mino-moving-row') }} data-mino-row-track tabindex="0" aria-label="{{ title|e('html_attr') }}">
         {% for card in cards %}
             <li class="mino-search-packages__item" data-mino-enter="card">
-                {{ include('components/package-card.twig', {card: card, sizes: '(max-width: 800px) 78vw, 400px'}, with_context: false) }}
+                {{ include('components/package-card.twig', {card: card, sizes: {800: 'min(78vw - 20px, 380px)', default: '372px'}}, with_context: false) }}
             </li>
         {% endfor %}
     </ul>

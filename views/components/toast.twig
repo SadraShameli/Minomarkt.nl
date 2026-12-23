@@ -2,7 +2,7 @@
 <div class="mino-toast mino-toast--{{ type }}" data-mino-toast="{{ type }}"{% if not isBlank %} data-mino-toast-source="{{ toast.source.value }}"{% if toast.stays %} data-mino-toast-stays{% endif %}{% endif %}>
     <div class="mino-toast__body" data-mino-toast-body>
         {% if isBlank or toast.photo %}
-            <img class="mino-toast__photo"{% if not isBlank %} src="{{ toast.photo|esc_url }}"{% endif %} width="52" height="52" alt="" decoding="async" data-mino-toast-photo{% if isBlank %} hidden{% endif %}>
+            <img class="mino-toast__photo"{% if not isBlank %} src="{{ toast.photo|esc_url }}"{% endif %} width="52" height="52" alt="" loading="eager" decoding="async" data-mino-toast-photo{% if isBlank %} hidden{% endif %}>
         {% endif %}
         {% if isBlank or not toast.photo %}
             <span class="mino-toast__mark" aria-hidden="true" data-mino-toast-mark>{{ fetch_svg({success: 'line/check', error: 'line/alert', info: 'line/info'}[type]) }}</span>
