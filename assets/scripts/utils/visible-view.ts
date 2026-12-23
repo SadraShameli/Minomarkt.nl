@@ -1,4 +1,5 @@
 const ZOOMED = 1.01;
+const ZOOMED_CLASS = 'mino-zoomed-in';
 
 let keyboard = 0;
 
@@ -17,3 +18,7 @@ export function keyboardHeight(): number {
 
     return keyboard;
 }
+
+window.visualViewport?.addEventListener('resize', () => {
+    document.documentElement.classList.toggle(ZOOMED_CLASS, isZoomedIn());
+});
