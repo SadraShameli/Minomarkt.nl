@@ -215,7 +215,7 @@
 
     background: linear-gradient(currentcolor, currentcolor) 0 100% / #{$size}
         var(--line-thickness) no-repeat;
-    transition: background-size 0.45s $storefront-ease;
+    transition: background-size 0.2s;
 }
 
 @mixin storefront-line-always {
@@ -226,7 +226,7 @@
             currentcolor 66%
         )
         100% 100% / 300% var(--line-thickness) no-repeat;
-    transition: background-position 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+    transition: background-position 0.4s;
 }
 
 @mixin storefront-line-redraw {

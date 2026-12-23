@@ -31,7 +31,7 @@
                                         {% if can_add_to_cart(product) %}
                                             <button class="mino-action mino-action--order mino-wishlist__order" type="button" data-mino-quick-view="{{ product.get_id() }}">{{ __('Bestellen', 'minomarkt') }}<span class="visually-hidden"> {{ name }}</span></button>
                                         {% endif %}
-                                        <button class="mino-wishlist__remove" type="button" data-mino-wishlist-toggle="{{ product.get_id() }}" aria-pressed="true"><span class="mino-underline mino-underline--always">{{ __('Verwijderen', 'minomarkt') }}</span><span class="visually-hidden"> {{ name }}</span></button>
+                                        <button class="mino-wishlist__remove" type="button" data-mino-wishlist-toggle="{{ product.get_id() }}" aria-pressed="true"><span class="mino-underline">{{ __('Verwijderen', 'minomarkt') }}</span><span class="visually-hidden"> {{ name }}</span></button>
                                     </div>
                                 </li>
                             {% endfor %}

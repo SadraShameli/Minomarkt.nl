@@ -44,7 +44,7 @@
                 value: 'forever',
                 label: __('Ingelogd blijven', 'minomarkt'),
             }, false) }}
-            <a class="mino-login__link" href="{{ lostPasswordUrl|esc_url }}"><span class="mino-underline mino-underline--always">{{ __('Wachtwoord vergeten?', 'minomarkt') }}</span></a>
+            <a class="mino-login__link" href="{{ lostPasswordUrl|esc_url }}"><span class="mino-underline">{{ __('Wachtwoord vergeten?', 'minomarkt') }}</span></a>
         </div>
         <button class="mino-action mino-action--wide" type="submit" name="login" value="{{ __('Inloggen', 'minomarkt')|e('html_attr') }}">{{ __('Inloggen', 'minomarkt') }}</button>
     </div>
