@@ -27,8 +27,6 @@ final class ProfileExportCommand extends ProfileRunCommand
         $stacks = array_filter($stacks);
         if ($stacks === []) {
             \WP_CLI::error('Deze meting heeft alleen functies en geen paden, dus geen vlamgrafiek. Gebruik "wp mino profile report".');
-
-            return;
         }
 
         fwrite(STDOUT, SpeedscopeFile::encode($stacks));

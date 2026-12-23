@@ -26,8 +26,6 @@ final class ProfileStartCommand extends Command
         $engine = EngineKey::available();
         if ($engine === null) {
             \WP_CLI::error('Deze server heeft geen meetmodule (excimer of tideways_xhprof). Er is niets aangezet.');
-
-            return;
         }
 
         $rawKind = (string) \WP_CLI\Utils\get_flag_value($assoc, 'kind', '');
@@ -35,8 +33,6 @@ final class ProfileStartCommand extends Command
         $clock = ProfileClock::tryFrom((string) \WP_CLI\Utils\get_flag_value($assoc, 'clock', ProfileClock::Wall->value));
         if ($clock === null || ($rawKind !== '' && $kind === null)) {
             \WP_CLI::error(sprintf('Kies --clock=wall of cpu, en --kind=%s.', implode(', ', array_column(RequestKind::cases(), 'value'))));
-
-            return;
         }
 
         $session = ProfileSession::open(
@@ -54,8 +50,6 @@ final class ProfileStartCommand extends Command
             $this->switch->start($session);
         } catch (ProfileStorageFailed $error) {
             \WP_CLI::error('De map voor de metingen is niet bruikbaar: ' . $error->getMessage());
-
-            return;
         }
 
         \WP_CLI::success(sprintf('De meting %s loopt tot %s voor %s%% van de aanvragen, met %s.', $session->run, (string) wp_date('d-m-Y H:i', $session->endsAt), $session->share, $engine->value));

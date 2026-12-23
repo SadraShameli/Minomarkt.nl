@@ -32,8 +32,6 @@ final class ProfileReportCommand extends ProfileRunCommand
         $top = filter_var(\WP_CLI\Utils\get_flag_value($assoc, 'top', (string) self::DEFAULT_TOP), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if (!is_int($top)) {
             \WP_CLI::error('--top moet een getal boven 0 zijn.');
-
-            return;
         }
 
         $store = ProfileStore::fromEnvironment();

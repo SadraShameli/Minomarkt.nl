@@ -23,8 +23,6 @@ abstract class PhotosCommand extends Command
     {
         if (!Avif::canBeMade()) {
             \WP_CLI::error('Imagick op deze server kan geen AVIF maken.');
-
-            return;
         }
 
         DatabaseLock::run(

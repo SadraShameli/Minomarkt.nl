@@ -20,8 +20,6 @@ final class ProfileCleanCommand extends Command
         $run = $args[0] ?? '';
         if ($run !== '' && !RunName::isValid($run)) {
             \WP_CLI::error('Deze naam is geen meting. Bekijk de namen met "wp mino profile status".');
-
-            return;
         }
 
         if ($run === '' && !(bool) \WP_CLI\Utils\get_flag_value($assoc, 'all', false)) {

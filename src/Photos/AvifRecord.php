@@ -64,6 +64,9 @@ final readonly class AvifRecord
         return $record;
     }
 
+    /**
+     * @param positive-int $photoId
+     */
     public static function withdraw(int $photoId): void
     {
         delete_post_meta($photoId, self::META_KEY);

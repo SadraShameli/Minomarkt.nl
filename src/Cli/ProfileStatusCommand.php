@@ -20,10 +20,6 @@ final class ProfileStatusCommand extends Command
     public function handle(array $args, array $assoc): void
     {
         $format = TableFormat::fromAssoc($assoc);
-        if ($format === null) {
-            return;
-        }
-
         $store = ProfileStore::fromEnvironment();
         if ($format->isHumanReadable()) {
             $session = (new SessionStore())->current();
