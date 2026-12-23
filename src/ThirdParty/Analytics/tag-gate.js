@@ -111,9 +111,7 @@
     function sync() {
         const allowed = allowedKinds();
         const wasRefused = isRefused;
-        isRefused = allowed
-            ? !allowed.includes('statistics')
-            : cookies().includes(settings.earlierRefusal);
+        isRefused = allowed !== null && !allowed.includes('statistics');
         if (isRefused || wasRefused) window[optOut] = isRefused;
         if (isRefused) {
             if (consent) guardRequests();

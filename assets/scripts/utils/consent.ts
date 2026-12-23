@@ -35,14 +35,10 @@ export function savedChoice(): ConsentChoice | null {
         : null;
 }
 
-function hasRefusedBefore(): boolean {
-    return cookies().includes(window.MinoData.consent.earlierRefusal);
-}
-
 export function currentChoice(): ConsentChoice {
     return (
         savedChoice() ?? {
-            [ConsentKind.Statistics]: !hasRefusedBefore(),
+            [ConsentKind.Statistics]: true,
             [ConsentKind.Marketing]: false,
         }
     );
@@ -53,11 +49,7 @@ export function isAllowed(kind: ConsentKind): boolean {
 }
 
 export function isRefused(kind: ConsentKind): boolean {
-    const saved = savedChoice();
-
-    return saved
-        ? !saved[kind]
-        : kind === ConsentKind.Statistics && hasRefusedBefore();
+    return savedChoice()?.[kind] === false;
 }
 
 function forgetReplacedCookies(): void {

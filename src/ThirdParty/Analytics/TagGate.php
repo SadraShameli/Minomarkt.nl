@@ -22,7 +22,6 @@ final class TagGate
             'cookie' => ConsentChoice::COOKIE,
             'version' => (string) ConsentChoice::VERSION,
             'separator' => ConsentChoice::SEPARATOR,
-            'earlierRefusal' => ConsentChoice::EARLIER_COOKIE . '=' . ConsentChoice::EARLIER_REFUSAL,
             'statisticsCookies' => ConsentService::cookieNames(ConsentKind::Statistics),
             'measurementId' => Ga4Credentials::measurementId(),
             'secretParameters' => SecretAddress::parameters(),
