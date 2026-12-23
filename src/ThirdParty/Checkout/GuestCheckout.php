@@ -6,6 +6,7 @@ namespace App\ThirdParty\Checkout;
 
 use App\Core\Bootable;
 use App\Customer\GeneratedPassword;
+use App\ThirdParty\Account\MagicLinkPurpose;
 use App\Order\Order;
 use App\Order\OrderHook;
 use App\Order\OrderMeta;
@@ -78,6 +79,6 @@ final class GuestCheckout implements Bootable
         $order->set_customer_id((int) $userId);
         $order->save();
 
-        do_action('mino_magic_link_issue', (int) $userId, 'account_created_at_checkout');
+        do_action('mino_magic_link_issue', (int) $userId, MagicLinkPurpose::CheckoutAccount->value);
     }
 }

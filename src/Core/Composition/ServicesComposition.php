@@ -15,8 +15,8 @@ use App\Customer\Privacy\LoyaltyPersonalData;
 use App\Customer\Privacy\NewsletterContactPersonalData;
 use App\Customer\Privacy\PreferencesPersonalData;
 use App\Customer\Privacy\WishlistPersonalData;
-use App\ThirdParty\Account\AccountForms;
 use App\ThirdParty\Account\FederatedCustomerRegistration;
+use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
 use App\ThirdParty\Nextend\CustomerAccounts;
@@ -52,7 +52,7 @@ final readonly class ServicesComposition
             PrintAdminPage::class => new PrintAdminPage($this->printing->dispatcher->receipts),
             SocialLoginNotices::class => new SocialLoginNotices($this->toasts),
             CustomerAccounts::class => new CustomerAccounts($this->registration),
-            AccountForms::class => new AccountForms($this->registration),
+            MagicLink::class => new MagicLink($this->registration),
             CustomerPrivacy::class => new CustomerPrivacy([
                 new LoyaltyPersonalData(),
                 new PreferencesPersonalData(),

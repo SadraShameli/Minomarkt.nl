@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails\Testing;
 
+use App\ThirdParty\Account\FederatedCustomerRegistration;
 use App\ThirdParty\Account\MagicLink;
+use App\ThirdParty\Account\MagicLinkPurpose;
 use Automattic\WooCommerce\Internal\CustomerEmailVerification\Emails\CustomerVerifyEmail;
 use Automattic\WooCommerce\Internal\CustomerEmailVerification\EmailVerificationService;
 
@@ -33,8 +35,8 @@ final readonly class AccountTestMails implements TestMailSource
                 $user->ID,
                 wc_get_container()->get(EmailVerificationService::class)->build_verification_url($user->ID),
             )),
-            new TestMail('inloglink', 'Inloglink', static fn () => (new MagicLink())->issueForUser($user->ID, 'login_request')),
-            new TestMail('inloglink-nieuw-account', 'Inloglink na afrekenen', static fn () => (new MagicLink())->issueForUser($user->ID, 'account_created_at_checkout')),
+            new TestMail('inloglink', 'Inloglink', static fn () => (new MagicLink(new FederatedCustomerRegistration()))->issueForUser($user->ID)),
+            new TestMail('inloglink-nieuw-account', 'Inloglink na afrekenen', static fn () => (new MagicLink(new FederatedCustomerRegistration()))->issueForUser($user->ID, MagicLinkPurpose::CheckoutAccount->value)),
             new TestMail('wordpress-nieuw-account', 'WordPress: inloggegevens', static fn () => wp_new_user_notification($user->ID, null, 'user')),
             new TestMail('wordpress-wachtwoord', 'WordPress: nieuw wachtwoord', static fn () => retrieve_password($user->user_login)),
         ];

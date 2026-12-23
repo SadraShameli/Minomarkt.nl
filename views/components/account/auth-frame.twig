@@ -2,8 +2,8 @@
     <section class="mino-panel mino-panel--sand mino-panel--tall mino-account__opening mino-login__opening">
         <div class="mino-login__drawing" data-mino-enter="rise" data-mino-drawing="pizza" aria-hidden="true">{{ fetch_svg('account/pizza') }}</div>
         <div class="mino-login__column">
-            <h1 {{ cs('mino-account__title', 'mino-login__title', hasLongTitle ? 'mino-login__title--long') }} data-mino-enter="title">{% block title %}{{ __('Mijn account', 'minomarkt') }}{% endblock %}</h1>
-            <div class="mino-login__card" data-mino-enter="form">
+            <h1 {{ cs('mino-account__title', 'mino-login__title', hasLongTitle ? 'mino-login__title--long') }} data-mino-login-title data-mino-enter="title">{% block title %}{{ __('Mijn account', 'minomarkt') }}{% endblock %}</h1>
+            <div class="mino-login__card" data-mino-login-card data-mino-enter="form">
                 {% if loginNotices %}
                     <div class="mino-account__notices mino-login__notices" id="mino-login-notices">{{ loginNotices|raw }}</div>
                 {% endif %}

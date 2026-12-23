@@ -10,8 +10,6 @@ use App\Helpers\WcNotices;
 enum AuthField: string
 {
     case Credentials = 'credentials';
-    case Email = 'email';
-    case PasswordConfirmation = 'confirm_password';
     case Identifier = 'user_login';
     case NewPasswordConfirmation = 'password_2';
 
@@ -23,7 +21,6 @@ enum AuthField: string
 
         return match (true) {
             isset($_POST['login']) => self::Credentials,
-            isset($_POST['register']) => self::hasMatchingPasswords() ? self::Email : self::PasswordConfirmation,
             isset($_POST['password_2']) => self::NewPasswordConfirmation,
             isset($_POST['user_login']) => self::Identifier,
             default => null,
@@ -33,15 +30,8 @@ enum AuthField: string
     private static function isRateLimited(): bool
     {
         return array_any(
-            [RateLimitScope::LoginIp, RateLimitScope::RegisterIp, RateLimitScope::LostPasswordIp],
+            [RateLimitScope::LoginIp, RateLimitScope::LostPasswordIp],
             static fn (RateLimitScope $scope): bool => WcNotices::hasError($scope->message()),
         );
-    }
-
-    private static function hasMatchingPasswords(): bool
-    {
-        $password = $_POST['password'] ?? '';
-
-        return $password !== '' && $password === ($_POST['confirm_password'] ?? '');
     }
 }

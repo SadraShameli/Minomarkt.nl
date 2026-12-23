@@ -1,31 +1,36 @@
 {% set isRejected = invalidField == 'credentials' %}
-<p class="mino-login__introduction">{{ socialLoginButtons ? __('Log eenvoudig in met Google of ontvang een inloglink per e-mail.', 'minomarkt') : __('Ontvang een inloglink per e-mail en log in zonder wachtwoord.', 'minomarkt') }}</p>
 {% if socialLoginButtons %}
     {{ socialLoginButtons|raw }}
-    <p class="mino-login__separator">{{ __('of via e-mail', 'minomarkt') }}</p>
+    <p class="mino-login__separator">{{ __('of met je e-mailadres', 'minomarkt') }}</p>
 {% endif %}
-{{ include('components/magic-link-request.twig', magicLinkForm|merge({submitLabel: __('Stuur mij een inloglink', 'minomarkt')}), false) }}
-
-<details class="mino-login__password"{% if loginExpanded %} open{% endif %}>
-    <summary class="mino-login__password-summary">{{ __('Liever inloggen met een wachtwoord?', 'minomarkt') }}{{ fetch_svg('line/chevron') }}</summary>
-    {% if passwordNotices %}
-        <div class="mino-account__notices mino-login__notices" id="mino-login-password-notices">{{ passwordNotices|raw }}</div>
+{% if passwordNotices %}
+    <div class="mino-account__notices mino-login__notices" id="mino-login-password-notices">{{ passwordNotices|raw }}</div>
+{% endif %}
+<form method="post" class="mino-login__form" data-mino-form-check data-mino-password-login>
+    {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
+    {{ magicLinkForm.nonceField|raw }}
+    <input type="hidden" name="mino_magic_return" value="{{ magicLinkForm.returnTo|e('html_attr') }}">
+    {% if returnTo %}
+        <input type="hidden" name="{{ returnField|e('html_attr') }}" value="{{ returnTo|e('html_attr') }}">
     {% endif %}
-    <form method="post" class="mino-login__form" data-mino-auth-form="login" data-mino-form-check>
-        {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
-        {% if returnTo %}
-            <input type="hidden" name="{{ returnField|e('html_attr') }}" value="{{ returnTo|e('html_attr') }}">
-        {% endif %}
-        {{ include('components/field.twig', {
-            id: 'mino-login-username',
-            name: 'username',
-            label: __('Gebruikersnaam of e-mailadres', 'minomarkt'),
-            value: enteredUsername,
-            autocomplete: 'username',
-            required: true,
-            invalid: isRejected,
-            describedBy: passwordNotices ? 'mino-login-password-notices',
-        }, false) }}
+    {{ include('components/field.twig', {
+        id: 'mino-login-username',
+        name: 'username',
+        label: __('E-mailadres', 'minomarkt'),
+        value: enteredUsername,
+        autocomplete: 'username',
+        inputMode: 'email',
+        pattern: loginExpanded ? '' : '[^\\s@]+@[^\\s@]+\\.[^\\s@]+',
+        required: true,
+        invalid: isRejected,
+        messages: {
+            required: __('Vul een geldig e-mailadres in.', 'minomarkt'),
+            invalid: __('Vul een geldig e-mailadres in.', 'minomarkt'),
+        },
+        describedBy: passwordNotices ? 'mino-login-password-notices',
+    }, false) }}
+    <button class="mino-action mino-action--wide" type="{{ loginExpanded ? 'button' : 'submit' }}" name="action" value="mino_magic_link_request" formaction="{{ magicLinkForm.actionUrl|esc_url }}" formnovalidate data-mino-login-link{% if loginExpanded %} hidden{% endif %}>{{ __('Ga verder', 'minomarkt') }}</button>
+    <div class="mino-login__password" data-mino-login-password{% if not loginExpanded %} hidden{% endif %}>
         {{ include('components/field.twig', {
             id: 'mino-login-password',
             name: 'password',
@@ -46,6 +51,8 @@
             <a class="mino-login__link" href="{{ lostPasswordUrl|esc_url }}"><span class="mino-underline mino-underline--always">{{ __('Wachtwoord vergeten?', 'minomarkt') }}</span></a>
         </div>
         <button class="mino-action mino-action--wide" type="submit" name="login" value="{{ __('Inloggen', 'minomarkt')|e('html_attr') }}">{{ __('Inloggen', 'minomarkt') }}</button>
-    </form>
-    {{ afterLoginForm|default('')|raw }}
-</details>
+    </div>
+    {% set switchLabels = {password: __('Liever inloggen met een wachtwoord?', 'minomarkt'), link: __('Liever een link per e-mail?', 'minomarkt')} %}
+    <a class="mino-login__link mino-login__switch" href="{{ (loginExpanded ? loginUrl : passwordUrl)|esc_url }}" data-mino-login-switch data-mino-label-password="{{ switchLabels.password|e('html_attr') }}" data-mino-label-link="{{ switchLabels.link|e('html_attr') }}"><span class="mino-underline">{{ loginExpanded ? switchLabels.link : switchLabels.password }}</span></a>
+</form>
+{{ afterLoginForm|default('')|raw }}

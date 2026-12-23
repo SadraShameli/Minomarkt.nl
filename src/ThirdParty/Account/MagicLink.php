@@ -10,6 +10,8 @@ use App\Core\Cache\CacheGroup;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Customer\GeneratedPassword;
+use App\Customer\Identity\VerifiedCustomerIdentity;
 use App\ThirdParty\Notifications\Emails\EmailBrand;
 use Timber\Timber;
 
@@ -20,6 +22,10 @@ final class MagicLink implements Bootable
     public const string SENT_PARAM = 'mino_magic_sent';
 
     public const TOKEN_TTL_MINUTES = 15;
+
+    public function __construct(private readonly FederatedCustomerRegistration $registration)
+    {
+    }
 
     public function boot(): void
     {
@@ -38,15 +44,15 @@ final class MagicLink implements Bootable
         $rawReturn = $_POST['mino_magic_return'] ?? '';
         $return = MagicLinkReturn::tryFrom(is_string($rawReturn) ? sanitize_key(wp_unslash($rawReturn)) : '') ?? MagicLinkReturn::Dashboard;
 
-        $email = sanitize_email((string) wp_unslash($_POST['mino_magic_email'] ?? ''));
+        $email = sanitize_email((string) wp_unslash($_POST['username'] ?? ''));
         if ($email !== '' && !FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkIp, ClientAddress::forRateLimiting())) {
-            $this->deferIssueForEmail($email, 'login_request', $return);
+            $this->deferIssueForEmail($email, $return);
         }
 
         if ($return === MagicLinkReturn::Checkout) {
             wc_load_cart();
             wc_add_notice(
-                __('Als dit e-mailadres bij ons bekend is, ontvang je binnen een minuut een inloglink. Open de link in deze browser, dan blijft je winkelmandje bewaard.', 'minomarkt'),
+                __('Je ontvangt binnen een minuut een e-mail met een link. Open de link in deze browser, dan blijft je winkelmandje bewaard.', 'minomarkt'),
                 'success',
             );
             wp_safe_redirect(wc_get_checkout_url());
@@ -78,22 +84,22 @@ final class MagicLink implements Bootable
         }
     }
 
-    public function issueForUser(int $userId, string $reason = 'manual', MagicLinkReturn $return = MagicLinkReturn::Dashboard): void
+    public function issueForUser(int $userId, string $purpose = MagicLinkPurpose::Login->value, MagicLinkReturn $return = MagicLinkReturn::Dashboard): void
     {
         $user = get_user_by('id', $userId);
         if (!$user instanceof \WP_User) {
             return;
         }
 
-        $token = $this->createToken($userId, $reason, $return);
+        $token = $this->createToken(['user_id' => $userId], $return);
         if ($token === null) {
             return;
         }
 
-        $this->sendEmail($user, $token, $reason);
+        $this->sendEmail($user->user_email, $token, MagicLinkPurpose::tryFrom($purpose) ?? MagicLinkPurpose::Login);
     }
 
-    public function issueForEmail(string $email, string $reason = 'login_request', MagicLinkReturn $return = MagicLinkReturn::Dashboard): void
+    public function issueForEmail(string $email, MagicLinkReturn $return = MagicLinkReturn::Dashboard): void
     {
         $email = sanitize_email($email);
         if ($email === '' || !is_email($email)) {
@@ -105,18 +111,35 @@ final class MagicLink implements Bootable
         }
 
         $user = get_user_by('email', $email);
-        if (!$user instanceof \WP_User) {
+        if ($user instanceof \WP_User) {
+            $this->issueForUser((int) $user->ID, return: $return);
+
             return;
         }
 
-        $this->issueForUser((int) $user->ID, $reason, $return);
+        $this->offerAccount($email, $return);
     }
 
-    private function deferIssueForEmail(string $email, string $reason, MagicLinkReturn $return): void
+    private function offerAccount(string $email, MagicLinkReturn $return): void
     {
-        add_action('shutdown', function () use ($email, $reason, $return): void {
+        if (
+            get_option('woocommerce_enable_myaccount_registration') !== 'yes'
+            || FixedWindowLimiter::tooManyRequests(RateLimitScope::RegisterIp, ClientAddress::forRateLimiting())
+        ) {
+            return;
+        }
+
+        $token = $this->createToken(['email' => $email], $return);
+        if ($token !== null) {
+            $this->sendEmail($email, $token, MagicLinkPurpose::NewAccount);
+        }
+    }
+
+    private function deferIssueForEmail(string $email, MagicLinkReturn $return): void
+    {
+        add_action('shutdown', function () use ($email, $return): void {
             self::finishResponse();
-            $this->issueForEmail($email, $reason, $return);
+            $this->issueForEmail($email, $return);
         });
     }
 
@@ -147,12 +170,12 @@ final class MagicLink implements Bootable
         $store = Cache::for(CacheGroup::MagicToken);
         $suffix = hash('sha256', $token);
         $payload = $store->get($suffix);
-        if (!is_array($payload) || empty($payload['user_id'])) {
+        $store->delete($suffix);
+        $userId = is_array($payload) ? $this->accountFor($payload) : null;
+        if ($userId === null) {
             $this->redirectWithError(AuthError::Invalid);
             return;
         }
-
-        $store->delete($suffix);
 
         $rawReturn = $payload['return'] ?? '';
         $return = MagicLinkReturn::tryFrom(is_string($rawReturn) ? $rawReturn : '') ?? MagicLinkReturn::Dashboard;
@@ -164,8 +187,8 @@ final class MagicLink implements Bootable
             WC()->session->destroy_session();
         }
 
-        wp_set_current_user((int) $payload['user_id']);
-        wp_set_auth_cookie((int) $payload['user_id'], false);
+        wp_set_current_user($userId);
+        wp_set_auth_cookie($userId, false);
 
         $redirect = $return === MagicLinkReturn::Dashboard
             ? add_query_arg('mino_auth_ok', '1', $return->url())
@@ -175,34 +198,59 @@ final class MagicLink implements Bootable
         exit;
     }
 
-    private function createToken(int $userId, string $reason, MagicLinkReturn $return): ?string
+    /**
+     * @param array<mixed> $payload
+     */
+    private function accountFor(array $payload): ?int
+    {
+        $userId = (int) ($payload['user_id'] ?? 0);
+        if ($userId > 0) {
+            return $userId;
+        }
+
+        $email = $payload['email'] ?? '';
+        if (!is_string($email) || !is_email($email)) {
+            return null;
+        }
+
+        $existing = get_user_by('email', $email);
+        if ($existing instanceof \WP_User) {
+            return (int) $existing->ID;
+        }
+
+        $created = $this->registration->create(new VerifiedCustomerIdentity($email, '', ''));
+        if ($created instanceof \WP_Error) {
+            return null;
+        }
+        GeneratedPassword::record($created);
+
+        return $created;
+    }
+
+    /**
+     * @param array{user_id: int}|array{email: string} $owner
+     */
+    private function createToken(array $owner, MagicLinkReturn $return): ?string
     {
         $token = bin2hex(random_bytes(32));
 
         $stored = Cache::for(CacheGroup::MagicToken, self::TOKEN_TTL_MINUTES * MINUTE_IN_SECONDS)->set(
             hash('sha256', $token),
-            [
-                'user_id' => $userId,
-                'reason' => substr($reason, 0, 64),
-                'return' => $return->value,
-            ],
+            [...$owner, 'return' => $return->value],
         );
 
         return $stored ? $token : null;
     }
 
-    private function sendEmail(\WP_User $user, string $token, string $reason): void
+    private function sendEmail(string $address, string $token, MagicLinkPurpose $purpose): void
     {
         $url = add_query_arg(self::QUERY_PARAM, $token, home_url('/'));
-        $subject = __('Je inloglink', 'minomarkt');
-
-        $intro = $reason === 'account_created_at_checkout'
-            ? __('Welkom! We hebben een account voor je aangemaakt. Klik op de knop hieronder om in te loggen.', 'minomarkt')
-            : __('Klik op de knop hieronder om in te loggen op je Mino Markt account.', 'minomarkt');
 
         $body = (string) Timber::compile('emails/magic-link.twig', array_merge(EmailBrand::context(), [
-            'heading' => __('Je inloglink', 'minomarkt'),
-            'intro' => $intro,
+            'heading' => $purpose->subject(),
+            'intro' => $purpose->introduction(),
+            'button_label' => $purpose->buttonLabel(),
+            'privacy_url' => $purpose->asksConsent() ? get_privacy_policy_url() : '',
             'url' => esc_url($url),
             'expiry_notice' => sprintf(
                 /* translators: %d: token TTL in minutes */
@@ -212,8 +260,8 @@ final class MagicLink implements Bootable
         ]));
 
         wp_mail(
-            $user->user_email,
-            $subject,
+            $address,
+            $purpose->subject(),
             $body,
             ['Content-Type: text/html; charset=UTF-8'],
         );

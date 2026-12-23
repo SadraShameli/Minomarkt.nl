@@ -5,15 +5,11 @@
 {% block card %}
     {% if linkSent %}
         {{ include('components/account/auth-sent.twig', {
-            text: __('Als dit e-mailadres bij ons bekend is ontvang je binnen een minuut een inloglink.', 'minomarkt'),
+            text: __('Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.', 'minomarkt'),
             loginUrl: loginUrl,
         }, false) }}
     {% else %}
-        <nav class="mino-account__tabs mino-login__tabs" id="mino-login-tabs" aria-label="{{ __('Mijn account', 'minomarkt')|e('html_attr') }}" data-mino-marked-list>
-            {% for tab in tabs %}
-                <a {{ cs('mino-account__tab', {'is-active': tab.isActive}) }} href="{{ tab.url|esc_url }}"{% if tab.isActive %} aria-current="page"{% endif %}>{{ tab.label }}</a>
-            {% endfor %}
-        </nav>
-        {{ include(isRegistering ? 'components/account/register-form.twig' : 'components/account/login-form.twig') }}
+        <h2 class="mino-login__card-title">{{ __('Inloggen of account aanmaken', 'minomarkt') }}</h2>
+        {{ include('components/account/login-form.twig') }}
     {% endif %}
 {% endblock %}
