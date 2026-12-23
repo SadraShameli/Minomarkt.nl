@@ -3,16 +3,13 @@
 <li class="mino-welcome-dish" data-mino-enter="card"{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value|e('html_attr') }}"{% endif %}>
     <div class="mino-welcome-dish__media">
         <img class="mino-welcome-dish__photo" src="{{ dish.photo.src('medium_large')|esc_url }}" srcset="{{ dish.photo.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) 76vw, (max-width: 1440px) 31vw, 440px" width="{{ dish.photo.width }}" height="{{ dish.photo.height }}" alt="" loading="lazy" decoding="async" draggable="false">
-        {% if item.hasAllergenConflict %}
-            <span class="mino-welcome-dish__allergens" role="img" aria-label="{{ __('Bevat uw allergenen', 'minomarkt')|e('html_attr') }}">{{ __('Allergie', 'minomarkt') }}</span>
-        {% endif %}
+        {{ include('components/photo-labels.twig', {hasAllergenConflict: item.hasAllergenConflict, labels: item.labels}, with_context: false) }}
         {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), onPhoto: true}, with_context: false) }}
     </div>
     <div class="mino-welcome-dish__kind">
         {% if item.category %}
             <span>{{ item.category|e }}</span>
         {% endif %}
-        {{ include('components/product-labels.twig', {labels: item.labels, compact: true, class: 'mino-welcome-dish__labels'}, with_context: false) }}
     </div>
     <h3 class="mino-welcome-dish__name"><a class="mino-welcome-dish__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span class="mino-underline mino-underline--strong">{{ dish.name|e }}</span></a></h3>
     {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-welcome-dish__preorder'}, with_context: false) }}

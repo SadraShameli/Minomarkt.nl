@@ -1,0 +1,10 @@
+{% if hasAllergenConflict or labels %}
+    <ul class="mino-photo-labels">
+        {% if hasAllergenConflict %}
+            <li class="mino-photo-labels__label mino-photo-labels__label--allergy">{{ fetch_svg('line/alert') }}<span aria-hidden="true">{{ __('Allergie', 'minomarkt') }}</span><span class="visually-hidden">{{ __('Bevat je allergenen', 'minomarkt') }}</span></li>
+        {% endif %}
+        {% for label in labels %}
+            <li class="mino-photo-labels__label">{{ fetch_svg(label.icon) }}<span class="mino-photo-labels__text">{{ label.label }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}

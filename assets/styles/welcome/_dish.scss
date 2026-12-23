@@ -14,6 +14,7 @@
     }
 
     &__media {
+        --photo-labels-gap: 14px;
         --wishlist-gap: 14px;
 
         position: relative;
@@ -32,19 +33,6 @@
         }
     }
 
-    &__allergens {
-        background-color: var(--color-white);
-        border-radius: var(--radius-pill);
-        color: var(--color-primary-700);
-        font-size: 14px;
-        font-weight: 700;
-        left: 14px;
-        line-height: 1;
-        padding: 7px 11px;
-        position: absolute;
-        top: 14px;
-    }
-
     &__kind {
         align-items: center;
         color: var(--color-primary-900);
@@ -60,10 +48,6 @@
             font-size: 17px;
             margin-top: 18px;
         }
-    }
-
-    &__labels {
-        margin: 0;
     }
 
     &__name {
