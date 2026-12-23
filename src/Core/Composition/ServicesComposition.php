@@ -12,7 +12,6 @@ use App\Core\Vite;
 use App\Customer\Privacy\AddressBookPersonalData;
 use App\Customer\Privacy\CustomerPrivacy;
 use App\Customer\Privacy\LoyaltyPersonalData;
-use App\Customer\Privacy\NewsletterContactPersonalData;
 use App\Customer\Privacy\PreferencesPersonalData;
 use App\Customer\Privacy\WishlistPersonalData;
 use App\Forms\FormHandler;
@@ -60,7 +59,6 @@ final readonly class ServicesComposition
             CustomerPrivacy::class => new CustomerPrivacy([
                 new LoyaltyPersonalData(),
                 new PreferencesPersonalData(),
-                new NewsletterContactPersonalData(),
                 new WishlistPersonalData(),
                 new AddressBookPersonalData(),
                 new PersonalData(),

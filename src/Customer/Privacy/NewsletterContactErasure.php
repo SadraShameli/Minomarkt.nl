@@ -4,25 +4,18 @@ declare(strict_types=1);
 
 namespace App\Customer\Privacy;
 
-use App\Customer\Customer;
 use App\ThirdParty\Newsletter\NewsletterProviderResolver;
 use App\ThirdParty\Newsletter\SignupQueue;
 use App\ThirdParty\Newsletter\SignupStorageUnavailable;
 
-final class NewsletterContactPersonalData implements PersonalDataSource
+final class NewsletterContactErasure
 {
-    public function export(int $userId): array
+    public function erase(string $email): ErasureResult
     {
-        return [];
-    }
-
-    public function erase(int $userId): ErasureResult
-    {
-        $provider = NewsletterProviderResolver::makeForErasure();
-        $email = Customer::for($userId)?->email() ?? '';
         if ($email === '') {
             return ErasureResult::none();
         }
+        $provider = NewsletterProviderResolver::makeForErasure();
         try {
             $cancelled = (new SignupQueue())->cancelForEmail($email);
         } catch (SignupStorageUnavailable) {

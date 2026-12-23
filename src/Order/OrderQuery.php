@@ -283,6 +283,20 @@ final class OrderQuery
         return is_array($orderIds) ? array_values(array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $orderIds)) : [];
     }
 
+    /**
+     * @return list<int>
+     */
+    public static function idsOfCustomer(string $email, int $customerId): array
+    {
+        $orderIds = wc_get_orders([
+            'customer' => array_values(array_filter([$email, $customerId], static fn (string|int $key): bool => $key !== '' && $key !== 0)),
+            'limit' => -1,
+            'return' => 'ids',
+        ]);
+
+        return is_array($orderIds) ? array_values(array_map(intval(...), $orderIds)) : [];
+    }
+
     public static function hasPaidOrder(string $email, int $customerId, ?PhoneNumber $phone): bool
     {
         $statuses = self::paidStatuses();
