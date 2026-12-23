@@ -2,13 +2,13 @@
     @include screen-desktop {
         display: grid;
         gap: 0 32px;
-        grid-template-columns: 240px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 240px;
         justify-content: space-between;
     }
 
     @media (min-width: 1081px) {
         gap: 0 72px;
-        grid-template-columns: minmax(0, 400px) minmax(0, 800px);
+        grid-template-columns: minmax(0, 800px) minmax(0, 400px);
     }
 }
 
@@ -23,6 +23,7 @@
         max-height: calc(
             100dvh - 240px - var(--wp-admin--admin-bar--height, 0px)
         );
+        order: 1;
         overflow: auto;
         padding: 22px 12px 14px;
         position: sticky;

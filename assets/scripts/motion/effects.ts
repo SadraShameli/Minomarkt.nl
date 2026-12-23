@@ -345,9 +345,9 @@ const choice = (element: HTMLElement, delay: number, stage: Stage): void => {
 };
 
 const contents = (element: HTMLElement, delay: number, stage: Stage): void => {
-    slide(element, -40, delay, stage, 500);
+    slide(element, 20, delay, stage, 500);
     element.querySelectorAll('nav li').forEach((entry, order) => {
-        slide(entry, -20, delay + 60 + order * 28, stage);
+        slide(entry, 20, delay + 60 + order * 28, stage);
     });
 };
 
