@@ -76,7 +76,7 @@ final class OrderDetailSection extends AbstractAccountSection
                     (string) $order->get_order_number(),
                 ) . ' · ' . wp_date('j F Y · H:i', (int) $order->get_date_created()?->getTimestamp()),
             ),
-            $orderId > 0 => new SectionHeading(__('Bestelling niet gevonden.', 'minomarkt')),
+            $orderId > 0 => new SectionHeading(__('Bestelling niet gevonden', 'minomarkt')),
             default => new SectionHeading($this->label()),
         }, $order === null ? SectionDrawing::Bag : null);
     }
