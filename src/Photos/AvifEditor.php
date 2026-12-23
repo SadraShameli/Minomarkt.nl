@@ -18,8 +18,7 @@ final class AvifEditor extends \WP_Image_Editor_Imagick
     {
         $editor = new self($source);
         self::check($source, $editor->load());
-        $current = $editor->get_size();
-        if ($current['width'] !== $size->width || $current['height'] !== $size->height) {
+        if (wp_basename($source) !== $size->name) {
             self::check($source, $editor->resize($size->width, $size->height, true));
         }
         self::check($source, $editor->save($target, Avif::MIME_TYPE));

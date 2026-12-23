@@ -57,6 +57,17 @@ final readonly class StoredPhoto
         return $files;
     }
 
+    public function originOf(PhotoFile $file): ?string
+    {
+        $size = wp_getimagesize($this->source);
+        if (is_array($size) && $file->width < $size[0] && $file->height <= $size[1]) {
+            return $this->source;
+        }
+        $own = path_join(dirname($this->source), $file->name);
+
+        return is_file($own) ? $own : null;
+    }
+
     public function addWidth(PhotoWidth $width): self
     {
         $editor = wp_get_image_editor($this->source);

@@ -53,13 +53,18 @@ final readonly class PhotoCopier
 
     private function write(StoredPhoto $photo, AvifRecord $record, PhotoFile $file): int
     {
+        $origin = $photo->originOf($file);
+        if ($origin === null) {
+            return 0;
+        }
+
         $target = $record->path($file->name);
         if (!wp_mkdir_p(dirname($target))) {
             throw PhotoCopyFailed::notWritable(dirname($target));
         }
 
         $unfinished = $target . self::UNFINISHED;
-        $bytes = AvifEditor::write($photo->source, $unfinished, $file);
+        $bytes = AvifEditor::write($origin, $unfinished, $file);
         if ($file->bytes > 0 && $bytes >= $file->bytes) {
             wp_delete_file($unfinished);
 
