@@ -8,6 +8,7 @@ use App\Cli\Cache\EdgeCacheFlusher;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Photos\Avif;
+use App\Photos\AvifFolders;
 use App\Photos\PhotoCopier;
 use App\Photos\PhotoCopyFailed;
 use App\Photos\PhotoQueue;
@@ -53,6 +54,7 @@ abstract class PhotosCommand extends Command
     {
         if ($made->files() > 0) {
             (new EdgeCacheFlusher())->flush();
+            AvifFolders::removeUnused();
         }
     }
 

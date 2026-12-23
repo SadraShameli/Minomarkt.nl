@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Photos;
 
+use App\Cli\Cache\EdgeCacheFlusher;
 use App\Core\Bootable;
 
 final class PhotoLibrary implements Bootable
@@ -36,7 +37,8 @@ final class PhotoLibrary implements Bootable
 
         $record = AvifRecord::of($photoId);
         if ($record !== null && !$record->isFor($source)) {
-            $record->forget();
+            AvifRecord::withdraw($photoId);
+            (new EdgeCacheFlusher())->flush();
         }
         PhotoQueue::add($photoId);
 
@@ -45,7 +47,7 @@ final class PhotoLibrary implements Bootable
 
     public function forget(int $photoId): void
     {
-        AvifRecord::of($photoId)?->forget();
+        AvifFolders::removeAllOf($photoId);
     }
 
     public function offerAvif(string $image, string $context, int $photoId): string

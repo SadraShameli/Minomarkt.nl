@@ -12,7 +12,7 @@ final readonly class AvifRecord
 
     private const string FILES = 'files';
 
-    private const string FOLDER = '/mino-avif/%d-%s';
+    private const string FOLDER = AvifFolders::ROOT . '/%d-%s';
 
     private const string EXTENSION = '.avif';
 
@@ -42,12 +42,8 @@ final readonly class AvifRecord
     {
         $record = self::of($photoId);
         $version = self::versionOf($source);
-        if ($record !== null && $record->version === $version) {
-            return $record->isStored() ? $record : new self($photoId, $version, []);
-        }
-        $record?->forget();
 
-        return new self($photoId, $version, []);
+        return $record !== null && $record->version === $version && $record->isStored() ? $record : new self($photoId, $version, []);
     }
 
     public function isFor(string $source): bool
@@ -68,18 +64,19 @@ final readonly class AvifRecord
         return $record;
     }
 
-    public function forget(): void
+    public static function withdraw(int $photoId): void
     {
-        delete_post_meta($this->photoId, self::META_KEY);
-        if ($this->isStored()) {
-            array_map(wp_delete_file(...), glob($this->folder() . '/*' . self::EXTENSION) ?: []);
-            rmdir($this->folder());
-        }
+        delete_post_meta($photoId, self::META_KEY);
     }
 
     public function isStored(): bool
     {
         return is_dir($this->folder());
+    }
+
+    public function isIn(string $folder): bool
+    {
+        return $this->folder() === $folder;
     }
 
     public function count(): int
