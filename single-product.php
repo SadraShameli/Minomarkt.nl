@@ -9,7 +9,7 @@ $context = Timber::context();
 $product = wc_get_product(get_the_ID() ?: 0);
 
 if (!$product instanceof WC_Product) {
-    Timber::render(['single.twig'], $context);
+    require __DIR__ . '/single.php';
 
     return;
 }

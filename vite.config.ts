@@ -147,6 +147,7 @@ export default defineConfig({
                 bundlesStyles: path.resolve('assets/styles/bundles.scss'),
                 welcomeStyles: path.resolve('assets/styles/welcome_offer.scss'),
                 missingStyles: path.resolve('assets/styles/404.scss'),
+                pageStyles: path.resolve('assets/styles/page.scss'),
                 noticeStyles: path.resolve('assets/styles/notice.scss'),
                 adminScripts: path.resolve(`assets/admin/admin-script.ts`),
                 adminStyles: path.resolve(`assets/admin/admin-style.scss`),

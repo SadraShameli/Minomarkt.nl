@@ -81,10 +81,6 @@ export interface MinoEventMap {
     'mino:form:placed': {
         place: HTMLElement;
     };
-    'mino:search:opening': {
-        panel: HTMLElement;
-        waitFor: (ready: Promise<void>) => void;
-    };
 }
 
 export function emit<K extends keyof MinoEventMap>(

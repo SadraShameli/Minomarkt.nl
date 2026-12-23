@@ -11,6 +11,7 @@ final class PrivateTitle implements Bootable
     public function boot(): void
     {
         add_filter('private_title_format', [$this, 'format']);
+        add_filter('protected_title_format', [$this, 'format']);
     }
 
     public function format(string $format): string

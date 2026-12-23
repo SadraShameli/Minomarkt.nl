@@ -195,11 +195,6 @@ export class SearchSuggestions {
         field.addEventListener('pointerenter', () => {
             this.prefetch();
         });
-        on('mino:search:opening', ({ panel, waitFor }) => {
-            if (panel.contains(this.field)) {
-                waitFor(this.preload());
-            }
-        });
         input.addEventListener('focus', () => {
             if (this.panel.hidden && !this.whenTyped) {
                 void this.fetch(this.input.value);
@@ -269,12 +264,6 @@ export class SearchSuggestions {
         this.search('').catch((error: unknown) => {
             console.error('[Mino Search] Suggestions prefetch failed', error);
         });
-    }
-
-    private preload(): Promise<void> {
-        return this.panel.hidden
-            ? this.fetch(this.input.value)
-            : Promise.resolve();
     }
 
     private async fetch(query: string): Promise<void> {

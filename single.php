@@ -1,17 +1,14 @@
 <?php
 
+use App\Pages\PlainPageContext;
 use Timber\Timber;
 
 $context = Timber::context();
-$templates = [
-    'single-' . $context['post']->ID . '.twig',
-    'single-' . $context['post']->post_type . '.twig',
-    'single-' . $context['post']->slug . '.twig',
-    'single.twig',
-];
+$post = get_post();
 
-if (post_password_required($context['post']->ID)) {
+if (!$post instanceof WP_Post || post_password_required($post)) {
     Timber::render('password.twig', $context);
 } else {
-    Timber::render($templates, $context);
+    $context['page'] = PlainPageContext::build($post, (string) $context['post']->content());
+    Timber::render('plain/page.twig', $context);
 }

@@ -19,6 +19,11 @@ final readonly class PageOpening
     ) {
     }
 
+    public static function plain(string $title, string $text = '', ?Image $photo = null): self
+    {
+        return new self($title, $text, $photo, []);
+    }
+
     public static function of(?PageBlock $hero, \WP_Post $page): self
     {
         $title = $hero?->text('title') ?? '';

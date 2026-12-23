@@ -1,0 +1,50 @@
+.mino-plain-opening {
+    &.mino-panel--tall {
+        min-height: 0;
+        padding-bottom: 40px;
+
+        @include screen-desktop {
+            min-height: 400px;
+            padding-bottom: 64px;
+        }
+    }
+
+    .mino-opening__content {
+        @include screen-desktop {
+            padding-right: 320px;
+        }
+    }
+
+    .mino-opening__introduction {
+        min-height: 44px;
+        padding-right: 116px;
+
+        @include screen-desktop {
+            padding-right: 0;
+        }
+    }
+
+    &__drawing {
+        bottom: -26px;
+        pointer-events: none;
+        position: absolute;
+        right: var(--storefront-gutter);
+        width: 104px;
+
+        @include screen-desktop {
+            bottom: -40px;
+            width: clamp(200px, 19vw, 280px);
+        }
+
+        span,
+        svg {
+            display: block;
+        }
+
+        svg {
+            height: auto;
+            overflow: visible;
+            width: 100%;
+        }
+    }
+}

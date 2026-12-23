@@ -1,0 +1,191 @@
+.mino-article__content {
+    :is(h4, h5, h6) {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+
+        @include screen-desktop {
+            font-size: 21px;
+        }
+    }
+
+    :is(img, video, iframe) {
+        border-radius: 28px;
+        display: block;
+        height: auto;
+        max-width: 100%;
+    }
+
+    iframe {
+        aspect-ratio: 16 / 9;
+        border: 0;
+        width: 100%;
+    }
+
+    figure {
+        margin-bottom: 0;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    > * + :is(figure, blockquote, table) {
+        margin-top: 26px;
+    }
+
+    > :is(figure, blockquote, table) + :is(p, ul, ol) {
+        margin-top: 26px;
+    }
+
+    figcaption {
+        color: var(--color-primary-900);
+        font-size: 16px;
+        line-height: 1.4;
+        margin-left: 0;
+        margin-top: 10px;
+    }
+
+    .aligncenter {
+        display: table;
+        margin-inline: auto;
+    }
+
+    .alignleft,
+    .alignright {
+        max-width: 50%;
+
+        @include screen-phone {
+            float: none;
+            margin-inline: 0;
+            max-width: none;
+        }
+    }
+
+    blockquote {
+        background-color: var(--color-primary-100);
+        border-radius: 28px;
+        font-size: 1.1em;
+        font-weight: 700;
+        line-height: 1.35;
+        padding: 24px;
+
+        @include screen-desktop {
+            padding: 32px 36px;
+        }
+
+        p {
+            color: inherit;
+        }
+
+        p + p {
+            margin-top: 10px;
+        }
+
+        cite {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+    }
+
+    hr {
+        background-color: var(--color-primary-200);
+        border: 0;
+        border-radius: var(--radius-pill);
+        height: 2px;
+        margin-block: 36px;
+        opacity: 1;
+    }
+
+    .wp-block-table {
+        overflow-x: auto;
+    }
+
+    table {
+        background-color: var(--color-primary-100);
+        border: 0;
+        border-collapse: separate;
+        border-radius: 24px;
+        border-spacing: 0;
+        font-size: 17px;
+        line-height: 1.35;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .wp-block-table :is(thead, tfoot, tr) {
+        border: 0;
+    }
+
+    .wp-block-table :is(th, td),
+    :is(th, td) {
+        border: 0;
+        padding: 13px 14px;
+        text-align: left;
+        vertical-align: top;
+
+        &:first-child {
+            padding-left: 22px;
+        }
+
+        &:last-child {
+            padding-right: 22px;
+        }
+    }
+
+    thead th {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+        font-weight: 700;
+    }
+
+    tbody tr + tr :is(th, td) {
+        border-top: 2px solid var(--color-white);
+    }
+
+    .wp-block-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .wp-block-button__link {
+        @include storefront-button;
+        @include storefront-button-colors(
+            var(--color-primary-950),
+            var(--color-white),
+            var(--color-primary-900)
+        );
+
+        text-decoration: none;
+    }
+
+    .is-style-outline .wp-block-button__link {
+        @include storefront-button-colors(
+            var(--color-primary-200),
+            var(--color-primary-950),
+            var(--color-primary-300)
+        );
+
+        border: 0;
+        padding: 0 30px;
+    }
+
+    .wp-block-columns {
+        gap: 24px 40px;
+    }
+
+    .wp-block-column > * + * {
+        margin-top: 14px;
+    }
+
+    .wp-block-gallery {
+        gap: 12px;
+    }
+
+    summary {
+        cursor: pointer;
+        font-weight: 700;
+    }
+}

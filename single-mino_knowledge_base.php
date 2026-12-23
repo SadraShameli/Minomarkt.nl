@@ -9,7 +9,7 @@ $context = Timber::context();
 $post = get_post();
 
 if (!$post instanceof WP_Post) {
-    Timber::render(['single.twig'], $context);
+    require __DIR__ . '/single.php';
 
     return;
 }

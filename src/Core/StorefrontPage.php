@@ -47,22 +47,10 @@ enum StorefrontPage: string
     case Page = 'page';
     case Other = 'other';
 
-    /** @var list<self> */
-    private const array HEADER_BAR_PAGES = [
-        self::Home, self::Missing, self::Legal, self::Account,
-        self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
-        self::Menu, self::Product, self::Bundle, self::Bundles, self::Welcome,
-        self::Cart, self::Checkout, self::Search, self::Catalogue, self::Notice, self::Display,
-    ];
     private const string STORE_SLUG = 'winkel';
     private const string ABOUT_SLUG = 'over-ons';
     private const string CONTACT_SLUG = 'contact';
     private const string CATERING_SLUG = 'catering';
-
-    public static function showsHeaderBar(): bool
-    {
-        return array_any(self::HEADER_BAR_PAGES, static fn (self $page): bool => $page->isPresent());
-    }
 
     public static function current(): self
     {
@@ -121,6 +109,7 @@ enum StorefrontPage: string
             self::Bundles => is_post_type_archive(Bundle::POST_TYPE),
             self::Welcome => is_page() && has_block(BlockWelcomeOffer::blockTypeName()),
             self::Display => is_page() && has_block(BlockMenuBoard::blockTypeName()),
+            self::Page => !array_any(self::cases(), static fn (self $page): bool => $page !== self::Page && $page->isPresent()),
             default => false,
         };
     }

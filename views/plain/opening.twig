@@ -1,0 +1,9 @@
+{% extends 'components/page-opening.twig' %}
+
+{% block bottom %}
+    {% if not opening.photo %}
+        <div class="mino-plain-opening__drawing" aria-hidden="true" data-mino-enter="drawing" data-mino-drawing-area>
+            <span data-mino-drawing="{{ drawing.motion }}">{{ fetch_svg(drawing.value) }}</span>
+        </div>
+    {% endif %}
+{% endblock %}

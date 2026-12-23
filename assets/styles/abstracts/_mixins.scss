@@ -5,46 +5,6 @@
     overflow: hidden;
 }
 
-@mixin sticky-offsets($gap: 24px, $prefix: 'body') {
-    #{$prefix}.admin-bar & {
-        top: calc(var(--admin-bar-height) + #{$gap});
-    }
-
-    #{$prefix}:has(.site-header--sticky) & {
-        top: calc(var(--header-height) + #{$gap});
-    }
-}
-
-@mixin sticky-offsets-at($breakpoint, $gap: 24px, $prefix: 'body') {
-    #{$prefix}.admin-bar & {
-        @include media-breakpoint-up($breakpoint) {
-            top: calc(var(--admin-bar-height) + #{$gap});
-        }
-    }
-
-    #{$prefix}:has(.site-header--sticky) & {
-        @include media-breakpoint-up($breakpoint) {
-            top: calc(var(--header-height) + #{$gap});
-        }
-    }
-}
-
-@mixin sticky-below-header($gap: 24px) {
-    @include sticky-offsets($gap);
-
-    position: sticky;
-    top: $gap;
-}
-
-@mixin sticky-below-header-at($breakpoint, $gap: 24px, $prefix: 'body') {
-    @include sticky-offsets-at($breakpoint, $gap, $prefix);
-
-    @include media-breakpoint-up($breakpoint) {
-        position: sticky;
-        top: $gap;
-    }
-}
-
 @mixin screen-phone {
     @media (max-width: $storefront-phone-max) {
         @content;

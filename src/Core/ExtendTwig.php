@@ -11,12 +11,9 @@ use App\Helpers\CartSummary;
 use App\Helpers\FooterContext;
 use App\Helpers\HeaderBarContext;
 use App\Helpers\HtmlText;
-use App\Helpers\NavigationOverview;
-use App\Helpers\NavigationPanelContext;
 use App\Helpers\OrderChoicesContext;
 use App\Helpers\PaymentContext;
 use App\Helpers\PreorderView;
-use App\Helpers\ResponsiveLogo;
 use App\Core\Feedback\ToastQueue;
 use App\Pages\PageTitle;
 use App\Product\ProductRating;
@@ -77,9 +74,7 @@ final class ExtendTwig implements Bootable
         $context['cart'] = $this->cartSummary();
         $context['accountUrl'] = $this->resolveAccountUrl();
         $context['isLoggedIn'] = is_user_logged_in();
-        $context['deliveryUrl'] = $this->options->restaurant()->deliveryUrl();
         $context['currentDay'] = DayOfWeek::today()->dutchKey();
-        $context['showsHeaderBar'] = StorefrontPage::showsHeaderBar();
         $context['siteName'] = HtmlText::plain((string) get_bloginfo('name'));
         $context['search'] = [
             'url' => home_url('/'),
@@ -114,8 +109,6 @@ final class ExtendTwig implements Bootable
     public function addToTwig(Environment $twig): Environment
     {
         $twig->addFunction(new TwigFunction('cs', [$this, 'classNames']));
-        $twig->addFunction(new TwigFunction('navigation_overview_label', [NavigationOverview::class, 'label']));
-        $twig->addFunction(new TwigFunction('navigation_panel', [NavigationPanelContext::class, 'build']));
         $twig->addFunction(new TwigFunction('header_bar_context', [HeaderBarContext::class, 'build']));
         $twig->addFunction(new TwigFunction('footer_context', [FooterContext::class, 'build']));
         $twig->addFunction(new TwigFunction('order_choices', [OrderChoicesContext::class, 'build']));
@@ -123,7 +116,6 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('block_layout', [$this, 'getBlockLayout']));
         $twig->addFunction(new TwigFunction('fetch_svg', [$this, 'fetchSvg']));
         $twig->addFunction(new TwigFunction('get_image_focal', [$this, 'getImageFocal']));
-        $twig->addFunction(new TwigFunction('responsive_logo', [ResponsiveLogo::class, 'build']));
         $twig->addFunction(new TwigFunction('get_link_directions', [$this, 'getLinkDirections']));
         $twig->addFunction(new TwigFunction('can_add_to_cart', [$this, 'canAddToCart']));
         $twig->addFunction(new TwigFunction('product_rating', [$this, 'productRating']));

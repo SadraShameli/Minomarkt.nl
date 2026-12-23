@@ -5,28 +5,20 @@
     </head>{% endblock %}<body class="{{ body_class }}">
 
     {% block header %}
-        {{ include(showsHeaderBar ? 'header-bar.twig' : 'header.twig') }}
+        {{ include('header-bar.twig') }}
     {% endblock %}
 
     <main class="content-wrapper" id="content" role="main"> {% block content %}{% endblock %}
     </main>
 
     {% block order_bar %}
-        {% if showsHeaderBar %}
-            {{ include('components/order-bar.twig', {choices: order_bar_choices()}, with_context: false) }}
-        {% endif %}
+        {{ include('components/order-bar.twig', {choices: order_bar_choices()}, with_context: false) }}
     {% endblock %}
 
     {% if home %}
         <div class="mino-layer mino-layer--last" data-mino-layer>{{ include('footer.twig', {layered: true}) }}</div>
     {% else %}
         {{ include('footer.twig') }}
-
-        {% if not showsHeaderBar %}
-            <button class="back-to-top" aria-label="{{ __('Scroll naar boven', 'mino') }}">
-                {{ fetch_svg('arrow-up') }}
-            </button>
-        {% endif %}
     {% endif %}
 
     {{ include('components/toast-container.twig') }}

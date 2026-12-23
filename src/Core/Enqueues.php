@@ -13,10 +13,9 @@ final class Enqueues implements Bootable
         StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal, StorefrontPage::Store, StorefrontPage::About,
         StorefrontPage::Contact, StorefrontPage::Catering, StorefrontPage::KnowledgeBase, StorefrontPage::Article,
         StorefrontPage::Bundle, StorefrontPage::Bundles, StorefrontPage::Welcome, StorefrontPage::Product,
-        StorefrontPage::Search, StorefrontPage::Notice, StorefrontPage::Display,
+        StorefrontPage::Search, StorefrontPage::Notice, StorefrontPage::Display, StorefrontPage::Page,
     ];
     private const string APP_STYLES = 'assets/styles/app.scss';
-    private const string DISPLAY_FONT = '/gabarito-';
     private const string DISPLAY_FONT_LATIN = '/gabarito-latin-';
     private const string DISPLAY_FONT_EXTENDED = '/gabarito-latin-ext-';
 
@@ -50,7 +49,7 @@ final class Enqueues implements Bootable
 
         $filename = $this->vite->asset(self::APP_STYLES);
         wp_enqueue_style('mino-styles', $filename, [], null);
-        if (!is_admin() && StorefrontPage::showsHeaderBar()) {
+        if (!is_admin()) {
             wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
         }
 
@@ -77,10 +76,6 @@ final class Enqueues implements Bootable
 
     private function isFirstScreenFont(string $href): bool
     {
-        if (!StorefrontPage::showsHeaderBar()) {
-            return !str_contains($href, self::DISPLAY_FONT);
-        }
-
         return str_contains($href, self::DISPLAY_FONT_LATIN) && !str_contains($href, self::DISPLAY_FONT_EXTENDED);
     }
 

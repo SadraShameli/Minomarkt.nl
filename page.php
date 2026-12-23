@@ -3,14 +3,11 @@
 use App\Core\StorefrontPage;
 use App\Legal\LegalContext;
 use App\Pages\PageView;
+use App\Pages\PlainPageContext;
 use App\ThirdParty\Checkout\CheckoutView;
 use Timber\Timber;
 
 $context = Timber::context();
-$templates = [
-    'page-' . $context['post']->post_name . '.twig',
-    'page.twig',
-];
 
 if (post_password_required($context['post']->ID)) {
     Timber::render('password.twig', $context);
@@ -25,9 +22,8 @@ if (post_password_required($context['post']->ID)) {
 } else {
     $page = get_post();
     $view = PageView::current();
-    if ($view !== null && $page instanceof WP_Post) {
-        $context['page'] = $view->context($page);
-        array_unshift($templates, $view->template());
+    if ($page instanceof WP_Post) {
+        $context['page'] = $view?->context($page) ?? PlainPageContext::build($page, (string) $context['post']->content());
+        Timber::render($view?->template() ?? 'plain/page.twig', $context);
     }
-    Timber::render($templates, $context);
 }

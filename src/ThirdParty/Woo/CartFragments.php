@@ -23,8 +23,8 @@ final class CartFragments implements Bootable
         $summary = CartSummary::current();
         $count = $summary->count;
 
-        $fragments['span.site-header__cart-count'] = sprintf(
-            '<span class="site-header__cart-count" data-cart-count="%d" data-mino-change="count"%s>%d</span>',
+        $fragments['span.mino-header-bar__count'] = sprintf(
+            '<span class="mino-header-bar__count" data-cart-count="%d" data-mino-change="count"%s>%d</span>',
             $count,
             $count <= 0 ? ' hidden' : '',
             $count,

@@ -5,8 +5,6 @@ import './form-sender';
 import './consent-gate';
 import './consent-notice';
 import './coupon-form';
-import './header-search';
-import './back-to-top';
 import './cart-analytics';
 import './checkout-analytics';
 import './delivery-analytics';

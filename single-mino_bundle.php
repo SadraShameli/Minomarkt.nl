@@ -13,7 +13,7 @@ $postId = get_the_ID() ?: 0;
 $bundle = Bundle::find($postId);
 
 if ($bundle === null) {
-    Timber::render(['single.twig'], $context);
+    require __DIR__ . '/single.php';
 
     return;
 }
