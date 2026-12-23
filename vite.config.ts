@@ -138,6 +138,7 @@ export default defineConfig({
                 knowledgeBaseStyles: path.resolve('assets/styles/knowledge_base.scss'),
                 searchStyles: path.resolve('assets/styles/search.scss'),
                 storeStyles: path.resolve('assets/styles/store.scss'),
+                pagePartsStyles: path.resolve('assets/styles/page-parts.scss'),
                 homeStyles: path.resolve('assets/styles/home.scss'),
                 legalStyles: path.resolve('assets/styles/legal.scss'),
                 menuStyles: path.resolve('assets/styles/menu.scss'),

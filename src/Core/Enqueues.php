@@ -8,6 +8,11 @@ final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
     public const string SECTION_STYLES = 'mino-sections';
+    private const string PAGE_PARTS = 'mino-page-parts';
+    /** @var list<StorefrontPage> */
+    private const array PAGES_WITHOUT_PARTS = [
+        StorefrontPage::Account, StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal, StorefrontPage::Notice,
+    ];
     /** @var list<StorefrontPage> */
     private const array STYLED_PAGES = [
         StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account,
@@ -67,9 +72,11 @@ final class Enqueues implements Bootable
         wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
         wp_enqueue_style('mino-controls', $this->vite->asset('assets/styles/controls.scss'), ['mino-styles'], null);
 
+        wp_register_style(self::PAGE_PARTS, $this->vite->asset('assets/styles/page-parts.scss'), ['mino-styles', 'mino-header-bar', 'mino-controls'], null);
         foreach (self::STYLED_PAGES as $page) {
             if (is_admin() || $page->isPresent()) {
-                wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
+                $needed = in_array($page, self::PAGES_WITHOUT_PARTS, true) ? 'mino-styles' : self::PAGE_PARTS;
+                wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), [$needed], null);
             }
         }
 
