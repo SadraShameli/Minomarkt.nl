@@ -34,6 +34,8 @@ interface OpeningStatusData {
     closedDates: string[];
     openText: string;
     todayText: string;
+    tomorrowText: string;
+    pastText: string;
     closedText: string;
     orderHint: OrderHint | null;
 }
@@ -135,12 +137,23 @@ class OpeningStatus {
             return this.data.closedText;
         }
 
-        const status = this.withHours(
-            isOpen ? this.data.openText : this.data.todayText,
-            today,
+        return this.withOrderHint(
+            now.time < today.close
+                ? this.withHours(
+                      isOpen ? this.data.openText : this.data.todayText,
+                      today,
+                  )
+                : this.afterClosing(now),
+            now,
         );
+    }
 
-        return this.withOrderHint(status, now);
+    private afterClosing(now: ShopTime): string {
+        const tomorrow = this.today(dayAfter(now));
+
+        return tomorrow
+            ? this.withHours(this.data.tomorrowText, tomorrow)
+            : this.data.pastText;
     }
 
     private withOrderHint(status: string, now: ShopTime): string {

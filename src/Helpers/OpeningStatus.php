@@ -51,7 +51,7 @@ final readonly class OpeningStatus implements \JsonSerializable
     }
 
     /**
-     * @return array{timeZone: string, days: array<int, array{open: string, close: string}>, closedDates: list<string>, openText: string, todayText: string, closedText: string, orderHint: OrderHint|null}
+     * @return array{timeZone: string, days: array<int, array{open: string, close: string}>, closedDates: list<string>, openText: string, todayText: string, tomorrowText: string, pastText: string, closedText: string, orderHint: OrderHint|null}
      */
     public function jsonSerialize(): array
     {
@@ -64,6 +64,8 @@ final readonly class OpeningStatus implements \JsonSerializable
             'closedDates' => $this->closedDates,
             'openText' => __('Nu open tot %2$s', 'minomarkt'),
             'todayText' => $this->todayText(),
+            'tomorrowText' => __('Morgen open van %1$s tot %2$s', 'minomarkt'),
+            'pastText' => __('Nu gesloten', 'minomarkt'),
             'closedText' => $this->closedText(),
             'orderHint' => $this->orderHint,
         ];
