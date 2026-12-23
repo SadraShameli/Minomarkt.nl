@@ -81,9 +81,9 @@ function FailedAction() {
 
 export function ReceiptExtra({ className }: { className: string }) {
     const labels = useLabels();
-    const { actions, board, selection } = useBoard();
+    const { actions, board } = useBoard();
     const isEmpty = board.chosen.length === 0;
-    const onClick = isEmpty ? actions.repeat : selection.clear;
+    const onClick = isEmpty ? actions.repeat : actions.clear;
 
     return (
         onClick !== null && (

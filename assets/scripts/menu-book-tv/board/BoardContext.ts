@@ -11,11 +11,13 @@ import type { ScreenBoard } from './ScreenBoard';
 import type { Selection } from './useSelection';
 
 export interface BoardActions {
+    readonly clear: () => void;
     readonly download: () => void;
     readonly downloadScreen: (
         screen: BoardScreen,
         types: readonly FileType[],
     ) => void;
+    readonly remove: (screens: readonly BoardScreen[], name: string) => void;
     readonly repeat: (() => void) | null;
     readonly reset: () => void;
     readonly retry: () => void;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 
 export interface QueryBinding<T> {
     param: string;
@@ -53,7 +53,7 @@ export function useBoardState<T>(
     fallback: T,
     query: QueryBinding<T>,
     storageKey: string | null = null,
-): [T, (value: T) => void] {
+): [T, Dispatch<SetStateAction<T>>] {
     const [value, setValue] = useState<T>(() => {
         const stored = storageKey === null ? null : readStored(storageKey);
 

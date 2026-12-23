@@ -25,4 +25,6 @@ export const toastSchema = z.object({
 
 export type MinoToastType = z.infer<typeof toastSchema>['type'];
 export type MinoToastSource = (typeof ToastSource)[keyof typeof ToastSource];
-export type ToastMessage = z.infer<typeof toastSchema>;
+export type ToastMessage = z.infer<typeof toastSchema> & {
+    undo?: () => void;
+};

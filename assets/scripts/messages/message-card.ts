@@ -52,6 +52,7 @@ export class MessageCard {
         public readonly source: MinoToastSource,
         private readonly stays: boolean,
         public readonly undoKeys: readonly string[],
+        public readonly undo?: () => void,
     ) {
         this.text = textOf(element.querySelector(CardSelector.Message));
     }
@@ -84,7 +85,7 @@ export class MessageCard {
         }
         const undo = element.querySelector<HTMLElement>(CardSelector.Undo);
         const undoKeys = message.undoKeys ?? [];
-        if (undo && undoKeys.length > 0) {
+        if (undo && (undoKeys.length > 0 || message.undo)) {
             undo.hidden = false;
         }
         const photo = element.querySelector<HTMLImageElement>(
@@ -102,6 +103,7 @@ export class MessageCard {
             message.source ?? ToastSource.Page,
             message.stays ?? false,
             undoKeys,
+            message.undo,
         );
     }
 

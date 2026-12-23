@@ -5,6 +5,7 @@ import { EmptyCaptureError } from '~/scripts/menu-book-tv/errors';
 import { CaptureImages } from './CaptureImages';
 import { PngStream } from './PngStream';
 import { TiledPng } from './TiledPng';
+import { UsedStyles } from './UsedStyles';
 
 const EXPORT_BACKGROUND = '#ffffff';
 
@@ -27,6 +28,7 @@ export class ScreenCapture {
         const options = {
             backgroundColor: EXPORT_BACKGROUND,
             imagePlaceholder: EMPTY_IMAGE,
+            includeStyleProperties: UsedStyles.collect(this.element),
         };
 
         return new CaptureImages(this.element).embed(async () => {

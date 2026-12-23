@@ -169,7 +169,7 @@ export function ScreenViewer({
                         checked={board.isChosen(current)}
                         onChange={() =>
                             board.isChosen(current)
-                                ? selection.remove([current.id])
+                                ? actions.remove([current], current.name)
                                 : selection.add([current.id])
                         }
                     >

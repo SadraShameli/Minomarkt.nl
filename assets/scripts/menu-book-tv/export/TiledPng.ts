@@ -4,7 +4,9 @@ import type { ScreenFormat } from '~/scripts/menu-book-tv/format';
 
 import { CanvasUnavailableError } from '~/scripts/menu-book-tv/errors';
 
+import { DisposableImage } from './DisposableImage';
 import { PngStream } from './PngStream';
+import { releaseBytes } from './releaseBytes';
 
 const STRIP_PIXELS = 2_000_000;
 
@@ -16,25 +18,47 @@ export class TiledPng {
     ) {}
 
     async render(signal: AbortSignal): Promise<Blob> {
-        const { exportScale, height, width } = this.format;
-        const pixelWidth = Math.floor(width * exportScale);
-        const pixelHeight = Math.floor(height * exportScale);
+        const { height, pixelHeight, pixelWidth, width } = this.format;
         const stripRows = Math.max(1, Math.floor(STRIP_PIXELS / pixelWidth));
-        const picture = await this.picture();
+        const url = await this.svg();
         const png = new PngStream(pixelWidth, pixelHeight);
+        const picture = new DisposableImage(width, height);
+        try {
+            await picture.load(url);
+            for (let top = 0; top < pixelHeight; top += stripRows) {
+                signal.throwIfAborted();
+                const rows = Math.min(stripRows, pixelHeight - top);
+                const { data } = this.strip(picture.element, top, rows);
+                await png.addRows(data, rows);
+                releaseBytes(data);
+            }
+
+            return await png.finish();
+        } catch (error) {
+            await png.cancel();
+            throw error;
+        } finally {
+            picture.dispose();
+        }
+    }
+
+    private strip(
+        picture: HTMLImageElement,
+        top: number,
+        rows: number,
+    ): ImageData {
+        const { exportScale, height, pixelWidth } = this.format;
         const canvas = document.createElement('canvas');
         canvas.width = pixelWidth;
-        canvas.height = stripRows;
-        const context = canvas.getContext('2d', { willReadFrequently: true });
+        canvas.height = rows;
+        const context = canvas.getContext('2d');
         if (context === null) {
             throw new CanvasUnavailableError();
         }
 
-        for (let top = 0; top < pixelHeight; top += stripRows) {
-            signal.throwIfAborted();
-            const rows = Math.min(stripRows, pixelHeight - top);
+        try {
             context.fillStyle = this.options.backgroundColor;
-            context.fillRect(0, 0, pixelWidth, stripRows);
+            context.fillRect(0, 0, pixelWidth, rows);
             context.drawImage(
                 picture,
                 0,
@@ -42,29 +66,23 @@ export class TiledPng {
                 pixelWidth,
                 height * exportScale,
             );
-            await png.addRows(
-                context.getImageData(0, 0, pixelWidth, rows).data,
-                rows,
-            );
-        }
-        canvas.width = 0;
-        canvas.height = 0;
 
-        return png.finish();
+            return context.getImageData(0, 0, pixelWidth, rows);
+        } finally {
+            canvas.width = 0;
+            canvas.height = 0;
+        }
     }
 
-    private async picture(): Promise<HTMLImageElement> {
+    private async svg(): Promise<string> {
         const { height, width } = this.format;
         const { getFontEmbedCSS, toSvg } = await import('html-to-image');
-        const picture = new Image(width, height);
-        picture.src = await toSvg(this.element, {
+
+        return toSvg(this.element, {
             ...this.options,
             fontEmbedCSS: await getFontEmbedCSS(this.element, this.options),
             height,
             width,
         });
-        await picture.decode();
-
-        return picture;
     }
 }

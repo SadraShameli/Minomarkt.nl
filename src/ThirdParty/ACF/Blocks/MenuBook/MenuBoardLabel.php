@@ -45,7 +45,9 @@ enum MenuBoardLabel: string
     case ReceiptWhole = 'receipt_whole';
     case ReceiptPart = 'receipt_part';
     case ReceiptRemove = 'receipt_remove';
+    case ReceiptRemoved = 'receipt_removed';
     case ReceiptClear = 'receipt_clear';
+    case ReceiptCleared = 'receipt_cleared';
     case ReceiptAgain = 'receipt_again';
     case ReceiptFormats = 'receipt_formats';
     case DownloadAll = 'download_all';
@@ -153,7 +155,9 @@ enum MenuBoardLabel: string
             self::ReceiptWhole => __('alle %s', 'minomarkt'),
             self::ReceiptPart => __('%1$s van %2$s', 'minomarkt'),
             self::ReceiptRemove => __('%s van de bon halen', 'minomarkt'),
+            self::ReceiptRemoved => __('%s van de bon gehaald', 'minomarkt'),
             self::ReceiptClear => __('Bon leegmaken', 'minomarkt'),
+            self::ReceiptCleared => __('Bon leeggemaakt', 'minomarkt'),
             self::ReceiptAgain => __('Zelfde als vorige keer', 'minomarkt'),
             self::ReceiptFormats => __('Printen als', 'minomarkt'),
             self::DownloadAll => __('Download alles (%s)', 'minomarkt'),

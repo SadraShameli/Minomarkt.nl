@@ -176,13 +176,29 @@ export function MenuBookTv({
     );
 
     const isDark = theme === BoardTheme.Dark;
-    const { add } = selection;
+    const { add, clear, remove } = selection;
     const actions = useMemo<BoardActions>(() => {
         const repeatable = board.existing(lastDownload);
         const run = (files: readonly ExportFile[]): Promise<void> =>
             job.run(files).then(tell);
+        const offerBack = (
+            screens: readonly BoardScreen[],
+            message: string,
+        ): void =>
+            emit('mino:toast', {
+                message,
+                type: ToastType.Success,
+                undo: () => add(screens.map(({ id }) => id)),
+            });
 
         return {
+            clear: () => {
+                clear();
+                offerBack(
+                    board.chosen,
+                    menu.labels.text(MenuLabel.ReceiptCleared),
+                );
+            },
             download: () => {
                 const { chosen, screens } = board;
                 void run(
@@ -202,6 +218,13 @@ export function MenuBookTv({
                         ExportFile.single(screen, type, isDark),
                     ),
                 ),
+            remove: (screens, name) => {
+                remove(screens.map(({ id }) => id));
+                offerBack(
+                    screens,
+                    menu.labels.fill(MenuLabel.ReceiptRemoved, name),
+                );
+            },
             repeat: repeatable.length > 0 ? () => add(repeatable) : null,
             reset,
             retry: () => void job.retry().then(tell),
@@ -219,11 +242,14 @@ export function MenuBookTv({
     }, [
         add,
         board,
+        clear,
         isDark,
         job,
         lastDownload,
+        menu,
         printTypes,
         rememberDownload,
+        remove,
         reset,
         setTheme,
         tell,

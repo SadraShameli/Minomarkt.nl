@@ -7,3 +7,4 @@ export {
     ScreenProgress,
 } from './ExportJob';
 export { ScreenCapture } from './ScreenCapture';
+export { whenLoaded } from './whenLoaded';

@@ -19,8 +19,8 @@ export interface Selection {
 
 export function useSelection(changed: () => void): Selection {
     const [ids, setIds] = useBoardState(NOTHING, SELECTION_QUERY);
-    const replace = useCallback(
-        (next: ReadonlySet<string>) => {
+    const change = useCallback(
+        (next: (past: ReadonlySet<string>) => ReadonlySet<string>) => {
             changed();
             setIds(next);
         },
@@ -29,16 +29,19 @@ export function useSelection(changed: () => void): Selection {
 
     return useMemo(
         () => ({
-            add: (added) => replace(new Set([...ids, ...added])),
-            clear: () => replace(NOTHING),
+            add: (added) => change((past) => new Set([...past, ...added])),
+            clear: () => change(() => NOTHING),
             ids,
             remove: (removed) =>
-                replace(
-                    new Set(
-                        Array.from(ids).filter((id) => !removed.includes(id)),
-                    ),
+                change(
+                    (past) =>
+                        new Set(
+                            Array.from(past).filter(
+                                (id) => !removed.includes(id),
+                            ),
+                        ),
                 ),
         }),
-        [ids, replace],
+        [change, ids],
     );
 }

@@ -328,7 +328,11 @@ export class MessageStack {
             this.close(card);
         } else if (card?.undoes(target)) {
             this.close(card);
-            this.undo(card.undoKeys);
+            if (card.undo) {
+                card.undo();
+            } else {
+                this.undo(card.undoKeys);
+            }
         } else if (
             this.count.contains(target) ||
             (!this.isOpen && !target.closest('a, button'))

@@ -20,12 +20,6 @@ export class ImageNotLoadedError extends ScreenCaptureError {
     }
 }
 
-export class ImageWithoutSizeError extends ScreenCaptureError {
-    constructor(source: string) {
-        super(`the image ${source} has no size`);
-    }
-}
-
 export class ImageBlockedError extends ScreenCaptureError {
     constructor(source: string) {
         super(

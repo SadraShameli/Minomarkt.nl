@@ -74,19 +74,18 @@ export class ZipFile {
     }
 
     async add(filename: string, file: Blob): Promise<void> {
-        const data = new Uint8Array(await file.arrayBuffer());
         const entry: ZipEntry = {
-            crc: Crc32.of(data),
+            crc: await Crc32.ofBlob(file),
             name: new TextEncoder().encode(filename),
             offset: this.length,
-            size: data.length,
+            size: file.size,
         };
         const header = this.describe(
             new HeaderWriter(LOCAL_LENGTH).long(LOCAL_HEADER).short(VERSION),
             entry,
         );
         this.entries.push(entry);
-        this.write(header.bytes, entry.name, data);
+        this.write(header.bytes, entry.name, file);
     }
 
     finish(): Blob {
@@ -120,10 +119,10 @@ export class ZipFile {
             .short(entry.name.length, 0);
     }
 
-    private write(...parts: readonly Bytes[]): void {
+    private write(...parts: readonly (Blob | Bytes)[]): void {
         for (const part of parts) {
             this.parts.push(part);
-            this.length += part.length;
+            this.length += part instanceof Blob ? part.size : part.length;
         }
     }
 }

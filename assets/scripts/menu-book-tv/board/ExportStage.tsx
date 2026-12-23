@@ -2,25 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 
 import { EmptyCaptureError } from '~/scripts/menu-book-tv/errors';
-import { type ExportJob, ScreenCapture } from '~/scripts/menu-book-tv/export';
+import {
+    type ExportJob,
+    ScreenCapture,
+    whenLoaded,
+} from '~/scripts/menu-book-tv/export';
 
 import type { BoardScreen } from './BoardScreen';
 
 const PAINT_MS = 30;
-
-function settled(image: HTMLImageElement): Promise<void> {
-    image.loading = 'eager';
-
-    return new Promise((resolve) => {
-        if (image.complete) {
-            resolve();
-            return;
-        }
-        const finish = (): void => resolve();
-        image.addEventListener('load', finish, { once: true });
-        image.addEventListener('error', finish, { once: true });
-    });
-}
 
 export function ExportStage({ job }: { job: ExportJob }) {
     const elementRef = useRef<HTMLDivElement>(null);
@@ -35,8 +25,8 @@ export function ExportStage({ job }: { job: ExportJob }) {
                     if (!element) {
                         throw new EmptyCaptureError(next.stem);
                     }
-                    await Promise.all(
-                        Array.from(element.querySelectorAll('img'), settled),
+                    await Promise.allSettled(
+                        Array.from(element.querySelectorAll('img'), whenLoaded),
                     );
                     await new Promise((resolve) => {
                         window.setTimeout(resolve, PAINT_MS);

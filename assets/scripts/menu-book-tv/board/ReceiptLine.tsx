@@ -38,7 +38,7 @@ function progressOf(
 export function ReceiptLine({ design, screens }: ChosenDesign) {
     const labels = useLabels();
     const words = new BoardWords(labels);
-    const { actions, board, job, printTypes, selection } = useBoard();
+    const { actions, board, job, printTypes } = useBoard();
     const progress = progressOf(screens, job);
 
     return (
@@ -75,9 +75,7 @@ export function ReceiptLine({ design, screens }: ChosenDesign) {
                     className="mino-menu-receipt__remove"
                     icon="close"
                     label={labels.fill(MenuLabel.ReceiptRemove, design.title)}
-                    onClick={() =>
-                        selection.remove(design.screens.map(({ id }) => id))
-                    }
+                    onClick={() => actions.remove(screens, design.title)}
                 />
             ) : (
                 <ProgressMark progress={progress} />

@@ -4,6 +4,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { MenuLabel, useLabels } from '~/scripts/menu-book-tv/menu';
 import { MOTION_QUERY } from '~/scripts/utils';
 
+import type { BoardScreen } from './BoardScreen';
 import type { DesignScreens } from './DesignScreens';
 
 import { useBoard } from './BoardContext';
@@ -116,13 +117,9 @@ export function DesignCard({
                 ?.focus({ preventScroll: true });
         }
     };
-    const toggle = (ids: readonly string[], isRemoving: boolean): void => {
-        if (isRemoving) {
-            selection.remove(ids);
-        } else {
-            flyToReceipt(cardRef.current);
-            selection.add(ids);
-        }
+    const add = (added: readonly BoardScreen[]): void => {
+        flyToReceipt(cardRef.current);
+        selection.add(added.map(({ id }) => id));
     };
     const isCurrentChosen = board.isChosen(current);
 
@@ -250,10 +247,9 @@ export function DesignCard({
                     <button
                         className="mino-action mino-action--soft mino-action--compact mino-design-card__add"
                         onClick={() =>
-                            toggle(
-                                screens.map(({ id }) => id),
-                                isWhole,
-                            )
+                            isWhole
+                                ? actions.remove(screens, design.title)
+                                : add(screens)
                         }
                         type="button"
                     >
@@ -265,7 +261,9 @@ export function DesignCard({
                         <button
                             className="mino-action mino-action--link mino-design-card__one"
                             onClick={() =>
-                                toggle([current.id], isCurrentChosen)
+                                isCurrentChosen
+                                    ? actions.remove([current], current.name)
+                                    : add([current])
                             }
                             type="button"
                         >

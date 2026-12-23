@@ -57,6 +57,14 @@ export class ScreenFormat {
         readonly sizeLabel: MenuLabel,
     ) {}
 
+    get pixelWidth(): number {
+        return Math.floor(this.width * this.exportScale);
+    }
+
+    get pixelHeight(): number {
+        return Math.floor(this.height * this.exportScale);
+    }
+
     get isWide(): boolean {
         return this.width > this.height;
     }

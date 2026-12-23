@@ -11,7 +11,6 @@ export {
     EmptyCaptureError,
     ImageBlockedError,
     ImageNotLoadedError,
-    ImageWithoutSizeError,
     UnprintableScreenError,
 } from './ScreenCaptureError';
 export { MissingBoardError } from './MissingBoardError';
