@@ -100,8 +100,8 @@ $wheel-wide: '(min-width: 1001px)';
 
     @media (min-width: 1001px) and (max-width: 1240px) {
         --title-size: clamp(40px, 4.7vw, 58px);
-        --copy-left: 184px;
-        --copy-width: 35vw;
+        --copy-left: calc(var(--storefront-gutter) + 164px);
+        --copy-width: calc(35vw - 16px);
         --photo-width: clamp(
             300px,
             min(36vw, var(--screen-height) * 0.56),
@@ -163,7 +163,7 @@ $wheel-wide: '(min-width: 1001px)';
         }
 
         @media (min-width: 1001px) and (max-width: 1240px) {
-            left: 14px;
+            left: calc(var(--storefront-gutter) - 6px);
         }
 
         @media (scripting: none) {
@@ -359,7 +359,7 @@ $wheel-wide: '(min-width: 1001px)';
         }
 
         @media (min-width: 1001px) and (max-width: 1240px) {
-            left: 30px;
+            left: calc(var(--storefront-gutter) + 10px);
         }
     }
 }
