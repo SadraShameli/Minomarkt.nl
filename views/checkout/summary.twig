@@ -1,7 +1,7 @@
 <aside class="mino-order-overview mino-checkout__summary" aria-labelledby="mino-checkout-summary-title" data-mino-checkout-summary>
     <div class="mino-order-overview__header">
         <h2 class="mino-order-overview__title" id="mino-checkout-summary-title">{{ __('Jouw bestelling', 'minomarkt') }}</h2>
-        <span class="mino-order-overview__count">{{ cart.count }} {{ cart.count == 1 ? __('product', 'minomarkt') : __('producten', 'minomarkt') }}</span>
+        {{ include('checkout/count.twig', {cart: cart}, with_context: false) }}
     </div>
 
     <details class="mino-checkout-contents" data-mino-summary-details>
@@ -10,30 +10,7 @@
             <span class="mino-checkout-contents__label mino-checkout-contents__label--show">{{ __('Producten bekijken', 'minomarkt') }}</span>
             <span class="mino-checkout-contents__label mino-checkout-contents__label--hide">{{ __('Producten verbergen', 'minomarkt') }}</span>
         </summary>
-        <ul class="mino-checkout-dishes">
-            {% for row in cart.rows %}
-                {% if row.type == 'bundle' %}
-                    <li class="mino-checkout-dishes__package">
-                        <strong class="mino-checkout-dishes__name">{{ row.quantity }}× {{ row.title|e }}</strong>
-                        <strong class="mino-checkout-dishes__total">{{ row.totalHtml|raw }}</strong>
-                        {% if row.savingsHtml %}
-                            <span class="mino-checkout-dishes__badge">{{ __('Je bespaart', 'minomarkt') }} {{ row.savingsHtml|raw }}</span>
-                        {% endif %}
-                    </li>
-                {% endif %}
-                {% for item in row.items %}
-                    {{ include('checkout/dish.twig', {dish: {
-                        photoUrl: item.image,
-                        name: item.name,
-                        quantity: item.qty|number_format(0),
-                        attributes: item.attributes,
-                        unitPriceHtml: row.type == 'bundle' ? '' : item.unitPriceHtml,
-                        totalHtml: item.lineSubtotalHtml,
-                        savingsHtml: item.savingsHtml|default(''),
-                    }}, with_context: false) }}
-                {% endfor %}
-            {% endfor %}
-        </ul>
+        {{ include('checkout/dishes.twig', {cart: cart}, with_context: false) }}
     </details>
 
     <p class="visually-hidden" role="status" data-mino-cart-status></p>

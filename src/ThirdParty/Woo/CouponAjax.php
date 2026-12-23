@@ -103,6 +103,7 @@ final class CouponAjax extends AbstractAjaxHandler
             return ['coupons' => [], 'couponsHtml' => '', 'discountHtml' => '', 'totalHtml' => '', 'taxLinesHtml' => '', 'loyaltyHtml' => ''];
         }
 
+        CartCount::send();
         $coupons = [];
         $couponsHtml = '';
         foreach (CouponView::fromCart($cart) as $couponView) {
