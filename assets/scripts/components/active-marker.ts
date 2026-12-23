@@ -4,13 +4,34 @@ export interface ActiveMarkerClasses {
     marked: string;
 }
 
+interface Offset {
+    left: number;
+    top: number;
+}
+
+function offsetWithin(container: HTMLElement, item: HTMLElement): Offset {
+    const offset = { left: item.offsetLeft, top: item.offsetTop };
+    let parent = item.offsetParent;
+    while (
+        parent instanceof HTMLElement &&
+        parent !== container &&
+        container.contains(parent)
+    ) {
+        offset.left += parent.offsetLeft;
+        offset.top += parent.offsetTop;
+        parent = parent.offsetParent;
+    }
+
+    return offset;
+}
+
 export class ActiveMarker {
     private readonly marker = document.createElement('span');
 
     private active: HTMLElement;
 
     constructor(
-        container: HTMLElement,
+        private readonly container: HTMLElement,
         active: HTMLElement,
         private readonly classes: ActiveMarkerClasses,
     ) {
@@ -39,11 +60,11 @@ export class ActiveMarker {
     }
 
     private place(): void {
-        const { offsetLeft, offsetTop, offsetWidth, offsetHeight } =
-            this.active;
+        const { offsetWidth, offsetHeight } = this.active;
+        const { left, top } = offsetWithin(this.container, this.active);
         Object.assign(this.marker.style, {
             height: `${String(offsetHeight)}px`,
-            translate: `${String(offsetLeft)}px ${String(offsetTop)}px`,
+            translate: `${String(left)}px ${String(top)}px`,
             width: `${String(offsetWidth)}px`,
         });
     }
