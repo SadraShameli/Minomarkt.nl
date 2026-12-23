@@ -4,7 +4,7 @@ import {
     play,
     playDrawings,
 } from '~/scripts/motion';
-import { MOTION_QUERY } from '~/scripts/utils';
+import { keyboardHeight, MOTION_QUERY } from '~/scripts/utils';
 
 enum BarSelector {
     Bar = '[data-mino-catalogue-bar]',
@@ -157,13 +157,9 @@ export class CatalogueBar {
     }
 
     private riseAboveKeyboard(): void {
-        const view = window.visualViewport;
-        if (view) {
-            const covered = window.innerHeight - view.height - view.offsetTop;
-            this.bar.style.setProperty(
-                KEYBOARD_PROPERTY,
-                `${String(Math.max(0, Math.round(covered)))}px`,
-            );
-        }
+        this.bar.style.setProperty(
+            KEYBOARD_PROPERTY,
+            `${String(Math.round(keyboardHeight()))}px`,
+        );
     }
 }
