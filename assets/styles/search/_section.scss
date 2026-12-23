@@ -33,7 +33,7 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-primary-800);
+        --step-disabled: var(--color-primary-400);
 
         margin-bottom: 32px;
 
@@ -56,10 +56,6 @@
             &:hover {
                 background-color: var(--color-primary-200);
             }
-        }
-
-        .mino-step-buttons__button:disabled {
-            color: var(--color-primary-300);
         }
     }
 
