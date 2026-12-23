@@ -21,6 +21,7 @@ final class TagGate
             'earlierRefusal' => ConsentChoice::EARLIER_COOKIE . '=' . ConsentChoice::EARLIER_REFUSAL,
             'statisticsCookies' => ConsentService::cookieNames(ConsentKind::Statistics),
             'measurementId' => Ga4Credentials::measurementId(),
+            'secretParameters' => SecretAddress::parameters(),
         ], JSON_THROW_ON_ERROR | JSON_HEX_TAG);
 
         return sprintf("\nwindow.minoTagSettings=%s;\n%s", $settings, (string) file_get_contents(self::SCRIPT));

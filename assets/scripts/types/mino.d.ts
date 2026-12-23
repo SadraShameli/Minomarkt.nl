@@ -72,10 +72,15 @@ export interface MinoData {
     consent: MinoConsent;
 }
 
+interface MinoTags {
+    hasSecretAddress: boolean;
+}
+
 declare global {
     interface Window {
         MinoData: MinoData;
         dataLayer?: Array<Record<string, unknown>>;
+        minoTags?: MinoTags;
     }
 }
 
