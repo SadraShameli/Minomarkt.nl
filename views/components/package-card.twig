@@ -5,7 +5,7 @@
 <article {{ cs('mino-package-card', 'mino-package-card--' ~ card.tone.value, card.isWide ? 'mino-package-card--wide', card.isFlipped ? 'mino-package-card--flipped', card.squareImageId ? 'mino-package-card--square') }}>
     <a class="mino-package-card__media" href="{{ bundle.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
         {% if photo %}
-            <img class="mino-package-card__image" src="{{ photo.src('medium_large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="{{ sizes|default(card.isWide ? '(max-width: 800px) 92vw, 55vw' : '(max-width: 640px) 92vw, 46vw') }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async">
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium_large'), class: 'mino-package-card__image', sizes: sizes|default({640: 'calc(100vw - 60px)', 800: 'calc(50vw - 46px)', default: card.isWide ? (card.isFlipped ? 'min(42.7vw - 45px, 565px)' : 'min(57.4vw - 54px, 768px)') : 'min(50vw - 74px, 642px)'}), shape: card.squareImageId ? 1 : 1.5, isFirst: isFirst|default(false)}, with_context: false) }}
         {% else %}
             <img class="mino-package-card__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_single')|esc_url }}" alt="" loading="lazy" decoding="async">
         {% endif %}

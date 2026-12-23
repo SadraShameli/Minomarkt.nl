@@ -18,6 +18,8 @@ use App\Core\Feedback\ToastQueue;
 use App\Pages\PageTitle;
 use App\Pages\NoticeLink;
 use App\Pages\PasswordPage;
+use App\Photos\LibraryPhoto;
+use App\Photos\PhotoSizes;
 use App\Schema\PageTrail;
 use App\Search\SearchRequest;
 use App\Shop\ShopFacts;
@@ -123,6 +125,8 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('page_title', PageTitle::of(...)));
         $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
         $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));
+        $twig->addFunction(new TwigFunction('photo', LibraryPhoto::of(...)));
+        $twig->addFunction(new TwigFunction('photo_sizes', PhotoSizes::of(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));

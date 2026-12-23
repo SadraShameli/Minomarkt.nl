@@ -16,7 +16,7 @@
     {% if section.photos %}
         <div {{ cs('mino-section__photos', section.photos|length > 1 ? 'mino-section__photos--more') }}>
             {% for photo in section.photos %}
-                <img class="mino-section__photo" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 92vw, 800px" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ (photo.alt ?: section.title)|e('html_attr') }}" loading="lazy" decoding="async">
+                {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-section__photo', sizes: {800: '92vw', default: '800px'}, alt: photo.alt ?: section.title}, with_context: false) }}
             {% endfor %}
         </div>
     {% endif %}

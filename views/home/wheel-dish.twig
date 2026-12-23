@@ -24,7 +24,7 @@
     </div>
     <div class="mino-wheel-dish__window" style="--dish-turn: {{ turn }}" data-mino-wheel-window>
         <div class="mino-wheel-dish__photo" data-mino-analytics-view>
-            <img class="mino-wheel-dish__image" src="{{ dish.photo.src('medium_large')|esc_url }}" srcset="{{ dish.photo.srcset|e('html_attr') }}" sizes="(max-width: 600px) calc(100vw - 88px), (max-width: 1000px) min(100vw - 168px, 680px), min(37vw, 540px)" width="{{ dish.photo.width }}" height="{{ dish.photo.height }}" alt="{{ dish.name|e('html_attr') }}" draggable="false" decoding="async"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+            {{ include('components/photo.twig', {photo: photo(dish.photo, 'medium_large'), class: 'mino-wheel-dish__image', sizes: {600: 'calc(100vw - 88px)', 1000: 'min(100vw - 168px, 680px)', default: 'min(37vw, 522px)'}, shape: 1, alt: dish.name, isFirst: eager, isFixed: true}, with_context: false) }}
         </div>
     </div>
 </article>
