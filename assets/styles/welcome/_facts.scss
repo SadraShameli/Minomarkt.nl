@@ -37,6 +37,10 @@
         }
 
         @include screen-narrow {
+            border-radius: 44px 0 0 44px;
+            bottom: 0;
+            height: 47.5vw;
+            margin-block: auto;
             width: 38vw;
         }
     }
