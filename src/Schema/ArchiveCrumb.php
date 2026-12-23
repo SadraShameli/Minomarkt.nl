@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Schema;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 
 final readonly class ArchiveCrumb
@@ -41,7 +42,7 @@ final readonly class ArchiveCrumb
     {
         $pageId = OptionsRepository::instance()->restaurant()->knowledgeBasePageId();
         $url = $pageId > 0 ? get_permalink($pageId) : false;
-        if (!is_string($url) || get_post_status($pageId) !== 'publish') {
+        if (!is_string($url) || get_post_status($pageId) !== PostStatus::Publish->value) {
             return null;
         }
 

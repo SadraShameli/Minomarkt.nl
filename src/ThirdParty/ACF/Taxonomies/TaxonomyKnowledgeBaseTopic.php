@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Taxonomies;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Base\BaseTaxonomy;
 
 final class TaxonomyKnowledgeBaseTopic extends BaseTaxonomy
@@ -16,7 +17,7 @@ final class TaxonomyKnowledgeBaseTopic extends BaseTaxonomy
 
     public static string $slug = 'kennisbank-onderwerp';
 
-    public static array|string $postType = 'mino_knowledge_base';
+    public static array|string $postType = PostType::KnowledgeBase->value;
 
     protected function addFieldsContent(): void
     {

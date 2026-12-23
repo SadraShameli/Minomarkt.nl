@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\PostTypes;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\Base\BasePostType;
 use App\ThirdParty\Loyalty\LedgerEntryType;
 use App\ThirdParty\Loyalty\LoyaltyAccount;
@@ -25,7 +26,7 @@ final class PostTypeLoyaltyEntry extends BasePostType
 
     public const REFERENCE_META = 'reference';
 
-    public const POST_STATUS = 'private';
+    public const POST_STATUS = PostStatus::Private->value;
 
     private const MANAGE_CAPABILITY = 'manage_options';
 
@@ -33,7 +34,7 @@ final class PostTypeLoyaltyEntry extends BasePostType
 
     private const AUTO_DRAFT_STATUS = 'auto-draft';
 
-    private const PUBLISHED_STATUSES = ['publish', 'future'];
+    private const PUBLISHED_STATUSES = [PostStatus::Publish->value, PostStatus::Future->value];
 
     public static string $postTypeName = 'mino_loyalty_entry';
 
@@ -247,7 +248,7 @@ final class PostTypeLoyaltyEntry extends BasePostType
         $postIds = get_posts([
             'post_type' => self::$postTypeName,
             'author' => $userId,
-            'post_status' => 'any',
+            'post_status' => PostStatus::Any->value,
             'posts_per_page' => -1,
             'fields' => 'ids',
             'no_found_rows' => true,

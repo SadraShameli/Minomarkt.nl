@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
+
 final class ArticleDishes
 {
     private const int LIMIT = 4;
@@ -33,7 +36,7 @@ final class ArticleDishes
     {
         $ids = [];
         foreach (self::slugs(self::PRODUCT_LINK, $content) as $slug) {
-            $product = get_page_by_path($slug, OBJECT, 'product');
+            $product = get_page_by_path($slug, OBJECT, PostType::Product->value);
             if ($product instanceof \WP_Post) {
                 $ids[] = $product->ID;
             }
@@ -54,7 +57,7 @@ final class ArticleDishes
         }
 
         $ids = wc_get_products([
-            'status' => 'publish',
+            'status' => PostStatus::Publish->value,
             'visibility' => 'catalog',
             'stock_status' => 'instock',
             'category' => $categories,

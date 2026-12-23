@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\ReviewRequest;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
+
 final class ReviewableProducts
 {
     private const MAX = 5;
-
-    private const PRODUCT_POST_TYPE = 'product';
-
-    private const PUBLISHED = 'publish';
 
     /**
      * @return list<int>
@@ -39,8 +38,8 @@ final class ReviewableProducts
 
     private static function isReviewable(int $productId): bool
     {
-        return get_post_type($productId) === self::PRODUCT_POST_TYPE
-            && get_post_status($productId) === self::PUBLISHED
+        return get_post_type($productId) === PostType::Product->value
+            && get_post_status($productId) === PostStatus::Publish->value
             && comments_open($productId);
     }
 }

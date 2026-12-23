@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo;
 
+use App\Core\Content\PostStatus;
+
 final readonly class CouponSummary
 {
     public function __construct(
@@ -37,7 +39,7 @@ final readonly class CouponSummary
             expiresAt: $expires instanceof \WC_DateTime ? (new \DateTimeImmutable('@' . $expires->getTimestamp()))->setTimezone(wp_timezone()) : null,
             minimumSpend: $minimum > 0 ? $minimum : null,
             createdAt: $created instanceof \WC_DateTime ? \DateTimeImmutable::createFromInterface($created) : null,
-            published: $coupon->get_status('edit') === CouponManager::PUBLISHED,
+            published: $coupon->get_status('edit') === PostStatus::Publish->value,
         );
     }
 

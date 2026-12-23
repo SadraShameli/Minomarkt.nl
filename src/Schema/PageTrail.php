@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Schema;
 
+use App\Core\Content\PostType;
 use App\Pages\PageLink;
 use App\Product\ProductTaxonomy;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
@@ -36,7 +37,7 @@ final class PageTrail
             is_front_page() => null,
             $bundle !== null => BreadcrumbSchema::forBundle($bundle),
             is_post_type_archive(Bundle::POST_TYPE) => BreadcrumbSchema::forArchive(ArchiveCrumb::forPostType(Bundle::POST_TYPE)),
-            is_singular('product') => BreadcrumbSchema::forProduct((int) get_queried_object_id()),
+            is_singular(PostType::Product->value) => BreadcrumbSchema::forProduct((int) get_queried_object_id()),
             $object instanceof \WP_Term => ProductTaxonomy::tryFrom($object->taxonomy) !== null
                 ? BreadcrumbSchema::forProductTerm($object)
                 : BreadcrumbSchema::forArchive(ArchiveCrumb::forTerm($object)),

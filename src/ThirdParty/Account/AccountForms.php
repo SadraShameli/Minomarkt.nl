@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
 
 final class AccountForms implements Bootable
 {
@@ -16,7 +17,7 @@ final class AccountForms implements Bootable
 
     public function boot(): void
     {
-        add_filter('pre_option_woocommerce_registration_generate_username', static fn (): string => 'yes');
+        add_filter('pre_option_woocommerce_registration_generate_username', static fn (): string => ShopSwitch::On->value);
         add_filter('option_users_can_register', '__return_false');
         remove_action('wp_loaded', [\WC_Form_Handler::class, 'process_registration'], self::REGISTRATION_PRIORITY);
         add_action('wp_loaded', [$this, 'explainExpired'], self::BEFORE_WOOCOMMERCE);

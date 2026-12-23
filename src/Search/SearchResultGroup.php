@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Product\ProductOrder;
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\Bundle\Bundle;
 
@@ -15,12 +15,10 @@ enum SearchResultGroup: string
     case Articles = 'articles';
     case Pages = 'pages';
 
-    private const string PAGE_POST_TYPE = 'page';
-
     public static function forPost(\WP_Post $post): self
     {
         return match ($post->post_type) {
-            ProductOrder::POST_TYPE => self::Products,
+            PostType::Product->value => self::Products,
             Bundle::POST_TYPE => self::Bundles,
             PostTypeKnowledgeBase::$postTypeName => self::Articles,
             default => self::Pages,
@@ -35,10 +33,10 @@ enum SearchResultGroup: string
     public function postType(): string
     {
         return match ($this) {
-            self::Products => ProductOrder::POST_TYPE,
+            self::Products => PostType::Product->value,
             self::Bundles => Bundle::POST_TYPE,
             self::Articles => PostTypeKnowledgeBase::$postTypeName,
-            self::Pages => self::PAGE_POST_TYPE,
+            self::Pages => PostType::Page->value,
         };
     }
 

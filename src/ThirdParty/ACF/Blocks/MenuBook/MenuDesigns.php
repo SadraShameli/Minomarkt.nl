@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
 
 final class MenuDesigns
@@ -15,7 +16,7 @@ final class MenuDesigns
     {
         $posts = get_posts([
             'post_type' => PostTypeMenuDesign::$postTypeName,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'orderby' => ['menu_order' => 'ASC', 'title' => 'ASC'],
             'numberposts' => -1,
             'suppress_filters' => false,

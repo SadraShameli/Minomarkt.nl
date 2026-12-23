@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
 use App\Core\Feedback\FormReply;
 use App\Core\Feedback\SessionNotices;
 use App\Core\Http\ClientAddress;
@@ -185,7 +186,7 @@ final class MagicLink implements Bootable
     private function offerAccount(string $email, MagicLinkReturn $return): void
     {
         if (
-            get_option('woocommerce_enable_myaccount_registration') !== 'yes'
+            !ShopSwitch::isOn('woocommerce_enable_myaccount_registration')
             || FixedWindowLimiter::tooManyRequests(RateLimitScope::RegisterIp, ClientAddress::forRateLimiting())
         ) {
             return;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Options;
 
 use App\Core\Config\Section\WelcomeOfferOptions;
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Base\BaseOptions;
 
 final class OptionsWelcomeOffer extends BaseOptions
@@ -38,7 +39,7 @@ final class OptionsWelcomeOffer extends BaseOptions
             ->addPostObject(WelcomeOfferOptions::FIELD_PAGE, [
                 'label' => 'Welkomstpagina',
                 'instructions' => 'De pagina waar de QR-codes op de tasjes en kaartjes naartoe linken.',
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
                 'allow_null' => 1,
             ])

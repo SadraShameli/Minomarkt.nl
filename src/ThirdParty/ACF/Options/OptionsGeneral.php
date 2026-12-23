@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Options;
 
+use App\Core\Content\PostType;
 use App\Product\DepositMode;
 use App\ThirdParty\ACF\Base\BaseOptions;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
@@ -313,7 +314,7 @@ final class OptionsGeneral extends BaseOptions
                 'label' => 'Product Overview Page',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'object',
             ])
             ->addPostObject('menu_page', [
@@ -321,7 +322,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina met het menu, voor schema.org (hasMenu).',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
             ->addPostObject('store_page', [
@@ -329,7 +330,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina over de supermarkt, voor schema.org (GroceryStore).',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
             ->addPostObject('catering_page', [
@@ -337,7 +338,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina over catering, voor schema.org (Service).',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
             ->addPostObject('knowledge_base_page', [
@@ -345,7 +346,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina met het Knowledge Base-blok. Artikelen tonen deze pagina in hun kruimelpad.',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
         ;

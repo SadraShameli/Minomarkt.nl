@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Customer;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostType;
 use App\Order\Order;
 use App\Order\OrderSearch;
 use App\Order\OrderStatus;
@@ -294,7 +295,7 @@ final readonly class CustomerDirectory
     {
         $page = max(0, $page);
         $result = wc_get_orders($criteria + [
-            'type' => 'shop_order',
+            'type' => PostType::Order->value,
             'status' => OrderStatus::reportableValues(),
             'orderby' => 'date',
             'order' => 'DESC',

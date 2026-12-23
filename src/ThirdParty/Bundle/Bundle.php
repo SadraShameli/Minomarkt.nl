@@ -6,12 +6,14 @@ namespace App\ThirdParty\Bundle;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 
 final readonly class Bundle
 {
-    public const POST_TYPE = 'mino_bundle';
+    public const POST_TYPE = PostType::Bundle->value;
 
     /**
      * @param array<int, BundleItem> $items
@@ -32,7 +34,7 @@ final readonly class Bundle
     public static function find(int $id): ?self
     {
         $post = get_post($id);
-        if (!$post instanceof \WP_Post || $post->post_type !== self::POST_TYPE || $post->post_status !== 'publish') {
+        if (!$post instanceof \WP_Post || $post->post_type !== self::POST_TYPE || $post->post_status !== PostStatus::Publish->value) {
             return null;
         }
 
@@ -47,7 +49,7 @@ final readonly class Bundle
         $ids = get_posts([
             'post_type' => self::POST_TYPE,
             'posts_per_page' => -1,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'orderby' => 'menu_order',
             'order' => 'ASC',
             'fields' => 'ids',
@@ -81,7 +83,7 @@ final readonly class Bundle
         $ids = get_posts([
             'post_type' => self::POST_TYPE,
             'posts_per_page' => -1,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'fields' => 'ids',
         ]);
 

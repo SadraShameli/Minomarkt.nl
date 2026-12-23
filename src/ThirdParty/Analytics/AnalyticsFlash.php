@@ -7,14 +7,13 @@ namespace App\ThirdParty\Analytics;
 use App\Consent\ConsentChoice;
 use App\Consent\ConsentKind;
 use App\Core\Bootable;
+use App\Core\Content\PostType;
 
 final class AnalyticsFlash implements Bootable
 {
     public const string COOKIE = 'mino_analytics_flash';
 
     private const string SEPARATOR = ',';
-
-    private const string REVIEW_POST_TYPE = 'product';
 
     private const string REVIEW_COMMENT_TYPE = 'review';
 
@@ -56,7 +55,7 @@ final class AnalyticsFlash implements Bootable
             || !$comment instanceof \WP_Comment
             || (int) $comment->comment_parent !== 0
             || $comment->comment_type !== self::REVIEW_COMMENT_TYPE
-            || get_post_type((int) $comment->comment_post_ID) !== self::REVIEW_POST_TYPE
+            || get_post_type((int) $comment->comment_post_ID) !== PostType::Product->value
             || user_can((int) $comment->user_id, self::STAFF_CAPABILITY)
         ) {
             return;

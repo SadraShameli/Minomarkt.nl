@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Cache\EdgeCacheTag;
+use App\Core\Content\PostStatus;
 use App\Homepage\Favourites;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseMenu;
@@ -99,7 +100,7 @@ final class HeaderBarContext
     {
         EdgeCacheTag::ProductCatalogue->tag();
         EdgeCacheTag::Bundles->tag();
-        $products = wc_get_products(['limit' => -1, 'status' => 'publish', 'visibility' => 'search']);
+        $products = wc_get_products(['limit' => -1, 'status' => PostStatus::Publish->value, 'visibility' => 'search']);
         $prices = [];
         foreach (is_array($products) ? $products : [] as $product) {
             $prices[$product->get_id()] = HtmlText::plain($product->get_price_html());

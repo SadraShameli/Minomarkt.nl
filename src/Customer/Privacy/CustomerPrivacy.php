@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Customer\Privacy;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
 use App\Order\AttributionMeta;
 use App\Order\OrderMeta;
 use App\Order\OrderQuery;
@@ -30,7 +31,7 @@ final class CustomerPrivacy implements Bootable
     {
         add_filter('wp_privacy_personal_data_exporters', [$this, 'registerExporter']);
         add_filter('wp_privacy_personal_data_erasers', [$this, 'registerEraser'], self::AFTER_WOOCOMMERCE);
-        add_filter('pre_option_woocommerce_erasure_request_removes_order_data', static fn (): string => 'yes');
+        add_filter('pre_option_woocommerce_erasure_request_removes_order_data', static fn (): string => ShopSwitch::On->value);
         add_filter('woocommerce_privacy_export_order_personal_data_meta', [$this, 'exportOrderMeta']);
         add_filter('woocommerce_privacy_remove_order_personal_data_meta', [$this, 'removeOrderMeta']);
         add_filter('woocommerce_privacy_remove_order_personal_data_props', [$this, 'removeOrderFields']);

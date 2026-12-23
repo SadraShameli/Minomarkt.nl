@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Content\PostStatus;
+
 /**
  * @phpstan-import-type ProductCard from ProductCardContext
  */
@@ -16,7 +18,7 @@ final class RelatedProducts
     {
         $related = wc_get_related_products($productId, ProductSelection::MAX_PRODUCTS);
         $popular = wc_get_products([
-            'status' => 'publish',
+            'status' => PostStatus::Publish->value,
             'visibility' => 'catalog',
             'stock_status' => 'instock',
             'orderby' => 'popularity',

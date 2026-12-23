@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\ThirdParty\Seo;
 
 use App\Core\Bootable;
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
 use App\Product\ProductTaxonomy;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyFAQCategories;
 
 final class SearchVisibility implements Bootable
 {
-    private const string PAGE_POST_TYPE = 'page';
-
     private bool $faqArchiveNotFound = false;
 
     public function boot(): void
@@ -90,7 +89,7 @@ final class SearchVisibility implements Bootable
      */
     public function sitemapPostsQuery(array $args, string $postType): array
     {
-        if ($postType !== self::PAGE_POST_TYPE) {
+        if ($postType !== PostType::Page->value) {
             return $args;
         }
 
