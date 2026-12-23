@@ -112,7 +112,7 @@ final class OrderLimits implements Bootable
             if ($qty > $maxPerProduct) {
                 $product = wc_get_product($productId);
                 $name = $product ? $product->get_name() : __('Product', 'minomarkt');
-                $messages[] = sprintf(__('Maximum %1$d × %2$s per bestelling.', 'minomarkt'), $maxPerProduct, $name);
+                $messages[] = sprintf(__('Maximum %1$d× %2$s per bestelling.', 'minomarkt'), $maxPerProduct, $name);
             }
         }
 

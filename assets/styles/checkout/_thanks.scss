@@ -2,7 +2,10 @@
     &__opening.mino-panel {
         @include screen-short {
             padding-bottom: 28px;
-            padding-top: 92px;
+        }
+
+        @include screen-smallest {
+            padding-bottom: 20px;
         }
 
         @include screen-desktop {
@@ -13,7 +16,6 @@
             grid-template-columns: minmax(0, 1fr) clamp(200px, 31vw, 440px);
 
             padding-bottom: var(--opening-foot);
-            padding-top: clamp(108px, var(--screen-height) * 0.15, 140px);
         }
 
         > .woocommerce-notices-wrapper {
@@ -32,6 +34,12 @@
             margin-top: 10px;
         }
 
+        @include screen-smallest {
+            font-size: 16px;
+            line-height: 1.3;
+            margin-top: 6px;
+        }
+
         @include screen-desktop {
             font-size: 20px;
             margin-top: clamp(14px, var(--screen-height) * 0.025, 22px);
@@ -44,6 +52,15 @@
         flex-wrap: wrap;
         gap: 8px 28px;
         margin-top: clamp(14px, var(--screen-height) * 0.03, 26px);
+
+        @include screen-smallest {
+            margin-top: 10px;
+
+            .mino-action {
+                font-size: 17px;
+                height: 48px;
+            }
+        }
     }
 
     &__drawing {
@@ -65,6 +82,7 @@
     &__columns {
         display: grid;
         gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
         margin-top: 16px;
 
         @include screen-desktop {
@@ -85,6 +103,7 @@
     &__side {
         display: grid;
         gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
 
         @include screen-desktop {
             gap: 24px;
@@ -168,6 +187,12 @@
         padding: 14px 18px;
     }
 
+    @include screen-smallest {
+        gap: 4px 20px;
+        margin-top: 12px;
+        padding: 12px 16px;
+    }
+
     @include screen-desktop {
         border-radius: 32px;
         gap: 16px 48px;
@@ -180,6 +205,11 @@
         dt {
             font-size: 16px;
             font-weight: 400;
+
+            @include screen-smallest {
+                font-size: 15px;
+                line-height: 1.3;
+            }
         }
 
         dd {
@@ -199,6 +229,10 @@
 
             dd {
                 font-size: clamp(25px, 7.4vw, 32px);
+
+                @include screen-smallest {
+                    font-size: 22px;
+                }
 
                 @include screen-desktop {
                     font-size: min(
@@ -287,7 +321,7 @@
 
     &__map {
         border-radius: 0;
-        height: 250px;
+        height: 300px;
     }
 
     &__text {

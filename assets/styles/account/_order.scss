@@ -266,6 +266,10 @@
         grid-template-columns: 64px minmax(0, 1fr) auto;
         padding: 18px 0;
 
+        @include screen-phone {
+            grid-template-rows: repeat(3, auto) 1fr;
+        }
+
         @include screen-desktop {
             align-items: center;
             column-gap: 28px;
@@ -312,6 +316,20 @@
         }
     }
 
+    &__line &__body {
+        @include screen-phone {
+            display: contents;
+
+            > * {
+                grid-column: 2 / -1;
+            }
+
+            .mino-order-lines__title {
+                grid-column: 2;
+            }
+        }
+    }
+
     &__savings {
         background-color: var(--color-primary-200);
         border-radius: var(--radius-pill);
@@ -328,6 +346,10 @@
         height: 64px;
         object-fit: cover;
         width: 64px;
+
+        @include screen-phone {
+            grid-row: 1 / -1;
+        }
 
         @include screen-desktop {
             border-radius: 26px;
@@ -389,13 +411,14 @@
 
     &__option-value {
         display: inline;
-        font-weight: 700;
         margin: 0;
     }
 
     &__amount {
         font-size: 20px;
         font-weight: 800;
+        grid-column: -2;
+        grid-row: 1;
         letter-spacing: -0.02em;
         line-height: 1.1;
 

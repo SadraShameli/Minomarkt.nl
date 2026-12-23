@@ -85,6 +85,7 @@
             border-top: 2px solid
                 color-mix(in srgb, currentcolor 22%, transparent);
             font-size: 24px;
+            gap: 12px;
             margin-top: 12px;
             padding-top: 16px;
 
@@ -97,6 +98,7 @@
                 font-weight: 800;
                 letter-spacing: -0.02em;
                 line-height: 1;
+                min-width: 3.4em;
             }
         }
 

@@ -3,7 +3,7 @@
         {% if line.package %}
             <li class="mino-order-lines__package">
                 <div class="mino-order-lines__body">
-                    <h3 class="mino-order-lines__title">{{ line.package.quantity }} × {{ line.package.title|esc_html }}</h3>
+                    <h3 class="mino-order-lines__title">{{ line.package.quantity }}× {{ line.package.title|esc_html }}</h3>
                     <p class="mino-order-lines__unit">{{ line.package.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
                     {% if line.package.savingsHtml %}
                         <p class="mino-order-lines__savings">{{ __('Je bespaart', 'minomarkt') }} {{ line.package.savingsHtml }}</p>
@@ -21,9 +21,9 @@
             <div class="mino-order-lines__body">
                 <{{ line.isInPackage ? 'h4' : 'h3' }} class="mino-order-lines__title">
                     {% if line.url %}
-                        <a href="{{ line.url|esc_url }}">{{ line.quantity }} × <span class="mino-underline mino-underline--strong">{{ line.name|esc_html }}</span></a>
+                        <a href="{{ line.url|esc_url }}">{{ line.quantity }}× <span class="mino-underline mino-underline--strong">{{ line.name|esc_html }}</span></a>
                     {% else %}
-                        {{ line.quantity }} × {{ line.name|esc_html }}
+                        {{ line.quantity }}× {{ line.name|esc_html }}
                     {% endif %}
                 </{{ line.isInPackage ? 'h4' : 'h3' }}>
                 {% if not line.isInPackage %}
