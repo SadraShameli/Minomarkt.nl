@@ -48,6 +48,9 @@ final readonly class SignupQueue
                     return null;
                 }
                 $submission = $this->entries->find($entryId);
+                if ($submission === null && $this->entries->isAwaitingImport($entryId)) {
+                    return $this->awaitImport($job);
+                }
                 $request = $submission !== null ? SignupRequest::fromSubmission($submission) : null;
                 if ($request === null || $job->status === SignupStatus::Cancelled) {
                     $this->store->save($job->cancelled());
@@ -111,6 +114,18 @@ final readonly class SignupQueue
             fn (): int => $this->store->cancelContact($hash),
             static fn (): never => throw new SignupStorageUnavailable(),
         );
+    }
+
+    private function awaitImport(SignupJob $job): SignupStatus
+    {
+        if (!$job->due($this->timestamp())) {
+            return $job->status;
+        }
+        error_log('[Mino Newsletter] Signups wait: run "wp mino form-entries import" first.');
+        $waiting = $job->postponed($this->timestamp());
+        $this->store->save($waiting);
+
+        return $waiting->status;
     }
 
     private function finish(SignupRequest $request): NewsletterConfirmationState

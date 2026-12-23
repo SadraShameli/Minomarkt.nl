@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Analytics;
 
-use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Bundle\CartPackage;
+use App\ThirdParty\Bundle\OrderedPackage;
+use App\ThirdParty\Woo\CartLinePrice;
 
 final readonly class Ga4Item implements \JsonSerializable
 {
@@ -26,19 +28,40 @@ final readonly class Ga4Item implements \JsonSerializable
         );
     }
 
-    public static function bundleId(int $bundleId): string
+    /**
+     * @param array<string, mixed> $item
+     */
+    public static function fromCartItem(array $item, int $quantity): self
     {
-        return 'bundle_' . $bundleId;
+        /** @var \WC_Product $product */
+        $product = $item['data'];
+
+        return new self((string) $item['product_id'], $product->get_name(), CartLinePrice::of($item)->unit, max(1, $quantity));
     }
 
-    public static function fromBundle(Bundle $bundle): self
+    public static function fromPackage(CartPackage $package, float $savings, int $quantity): self
     {
-        return new self(
-            self::bundleId($bundle->id),
-            $bundle->title,
-            round($bundle->bundlePrice(), wc_get_price_decimals()),
-            1,
+        return new self(self::packageId($package->bundleId), $package->title, $package->unitPrice($savings), max(1, $quantity));
+    }
+
+    public static function fromOrderedPackage(OrderedPackage $package, \WC_Order $order): self
+    {
+        $dishes = array_map(
+            static fn (\WC_Order_Item_Product $line): float => (float) $order->get_line_total($line, true),
+            $package->copies[0],
         );
+
+        return new self(
+            self::packageId($package->bundleId),
+            $package->title,
+            round(array_sum($dishes) - $package->savings, wc_get_price_decimals()),
+            $package->quantity(),
+        );
+    }
+
+    private static function packageId(int $bundleId): string
+    {
+        return 'bundle_' . $bundleId;
     }
 
     /**

@@ -22,6 +22,7 @@ interface MinoI18n {
     optionTooFewOne: string;
     optionTooManyMany: string;
     optionTooManyOne: string;
+    tooSlow: string;
     wishlistAdded: string;
     wishlistLogin: string;
     wishlistRemoved: string;
@@ -36,7 +37,7 @@ export interface MinoAnalyticsItem {
     item_list_name?: string;
 }
 
-interface MinoAnalyticsBasket {
+export interface MinoAnalyticsBasket {
     value: number;
     items: MinoAnalyticsItem[];
 }
@@ -45,14 +46,20 @@ interface MinoAnalytics {
     viewedItem: MinoAnalyticsItem | null;
     checkout: MinoAnalyticsBasket | null;
     cart: MinoAnalyticsBasket | null;
+    reordered: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
     isMeasuring: boolean;
+}
+
+interface MinoCart {
+    countCookie: string;
+    hashCookie: string;
+    pages: string[];
 }
 
 interface MinoConsent {
     cookie: string;
     mapCookie: string;
-    earlierRefusal: string;
     version: string;
     separator: string;
 }
@@ -69,13 +76,31 @@ export interface MinoData {
     allergenNames: Record<string, string>;
     i18n: MinoI18n;
     analytics: MinoAnalytics;
+    cart: MinoCart;
     consent: MinoConsent;
+}
+
+export type ScriptPart = 'app' | 'header' | 'page';
+
+interface MinoEarlyClicks {
+    ready: (part: ScriptPart) => void;
+}
+
+interface MinoTags {
+    hasSecretAddress: boolean;
+    changeAddress: (
+        method: 'pushState' | 'replaceState',
+        state: unknown,
+        url: string,
+    ) => void;
 }
 
 declare global {
     interface Window {
         MinoData: MinoData;
         dataLayer?: Array<Record<string, unknown>>;
+        minoEarlyClicks?: MinoEarlyClicks;
+        minoTags?: MinoTags;
     }
 }
 

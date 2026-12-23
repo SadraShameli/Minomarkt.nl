@@ -20,6 +20,12 @@ export function confirmedQuantity(row: Element): number {
     return Number.parseInt(input?.defaultValue ?? '', 10) || 0;
 }
 
+export function typedQuantity(row: Element): number {
+    const input = row.querySelector<HTMLInputElement>(INPUT_SELECTOR);
+
+    return Number.parseInt(input?.value ?? '', 10) || confirmedQuantity(row);
+}
+
 function switchButton(row: Element, selector: string, disabled: boolean): void {
     const button = row.querySelector<HTMLButtonElement>(selector);
     if (!button || button.disabled === disabled) {

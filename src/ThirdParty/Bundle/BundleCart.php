@@ -14,6 +14,8 @@ use App\Core\WooContext;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
 use App\Order\OrderMeta;
+use App\ThirdParty\Analytics\Ga4Items;
+use App\ThirdParty\Woo\CartAdditions;
 use App\ThirdParty\Woo\CartRestoration;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use Timber\Timber;
@@ -95,6 +97,7 @@ final class BundleCart extends AbstractAjaxHandler
             CartResponse::send(Toast::errors($errors), 400, timing: $timing);
         }
 
+        $before = CartAdditions::quantities($cart);
         $refusal = (new PackageCart($cart))->add($bundle, $lines, $packages);
         if ($refusal !== null) {
             CartResponse::send(Toast::error($refusal), 400, timing: $timing);
@@ -107,7 +110,7 @@ final class BundleCart extends AbstractAjaxHandler
             ),
             wc_get_cart_url(),
             $bundle->imageId !== null ? (string) wp_get_attachment_image_url($bundle->imageId, 'thumbnail') : null,
-        ), timing: $timing);
+        ), timing: $timing, addedPackage: Ga4Items::addedToCart($cart, CartAdditions::since($cart, $before))->first());
     }
 
     public function handleUpdate(): void

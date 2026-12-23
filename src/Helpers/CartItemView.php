@@ -6,6 +6,7 @@ namespace App\Helpers;
 
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\BundleReference;
+use App\ThirdParty\Woo\CartLinePrice;
 
 final readonly class CartItemView
 {
@@ -23,6 +24,7 @@ final readonly class CartItemView
         public float $lineSubtotal,
         public string $lineSubtotalHtml,
         public string $image,
+        public int $photoId,
         public string $permalink,
         public array $attributes,
         public bool $inStock,
@@ -50,12 +52,7 @@ final readonly class CartItemView
         $hasAllergenConflict = !is_wp_error($productAllergenIds)
             && AllergenConflict::conflictingIds($productAllergenIds) !== [];
 
-        $unitPrice = (float) wc_get_price_to_display($product);
-        $lineSubtotal = (float) $item['line_subtotal'];
-        $cart = WC()->cart;
-        if ($cart instanceof \WC_Cart && $cart->display_prices_including_tax()) {
-            $lineSubtotal += (float) ($item['line_subtotal_tax'] ?? 0.0);
-        }
+        $price = CartLinePrice::of($item);
 
         return new self(
             key: $key,
@@ -63,17 +60,18 @@ final readonly class CartItemView
             variationId: (int) ($item['variation_id'] ?? 0),
             name: (string) $product->get_name(),
             qty: (float) $item['quantity'],
-            unitPriceHtml: (string) wc_price($unitPrice),
-            unitPrice: $unitPrice,
-            lineSubtotal: $lineSubtotal,
-            lineSubtotalHtml: (string) wc_price($lineSubtotal),
+            unitPriceHtml: (string) wc_price($price->unit),
+            unitPrice: $price->unit,
+            lineSubtotal: $price->line,
+            lineSubtotalHtml: (string) wc_price($price->line),
             image: $image,
+            photoId: (int) $imageId,
             permalink: $product->is_visible() ? (string) $product->get_permalink() : '',
             attributes: CartContext::buildItemAttributes($item, $product),
             inStock: $product->is_in_stock(),
             hasAllergenConflict: $hasAllergenConflict,
             bundle: BundleReference::inItem($item),
-            analytics: Ga4Item::fromProduct($product, (int) $item['quantity']),
+            analytics: Ga4Item::fromCartItem($item, (int) $item['quantity']),
         );
     }
 

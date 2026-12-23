@@ -1,6 +1,6 @@
 import type { ActiveMarkerClasses } from '~/scripts/components/active-marker';
 
-import { MOTION_QUERY } from '~/scripts/utils';
+import { AddressChange, changeAddress, MOTION_QUERY } from '~/scripts/utils';
 
 import type { DishList } from './dish-list';
 
@@ -35,6 +35,8 @@ export class MenuGuide {
     private readonly motion = window.matchMedia(MOTION_QUERY);
 
     private target: HTMLElement | null = null;
+
+    private origin: Element | null = null;
 
     private landing = 0;
 
@@ -104,6 +106,7 @@ export class MenuGuide {
         }
 
         this.target = category;
+        this.origin = document.activeElement;
         this.activate(category);
         category.scrollIntoView({
             behavior: this.motion.matches ? 'smooth' : 'instant',
@@ -113,7 +116,7 @@ export class MenuGuide {
         this.landing = window.setTimeout(() => this.arrive(), LONGEST_LANDING);
         const url = new URL(window.location.href);
         url.hash = id;
-        window.history.replaceState(window.history.state, '', url);
+        changeAddress(AddressChange.Replace, url.href, window.history.state);
     }
 
     public land(id: string): void {
@@ -127,11 +130,19 @@ export class MenuGuide {
 
     private arrive(): void {
         window.clearTimeout(this.landing);
-        this.target
-            ?.querySelector<HTMLElement>(GuideSelector.Title)
-            ?.focus({ preventScroll: true });
+        if (!this.hasMovedOn()) {
+            this.target
+                ?.querySelector<HTMLElement>(GuideSelector.Title)
+                ?.focus({ preventScroll: true });
+        }
         this.target = null;
         this.follow();
+    }
+
+    private hasMovedOn(): boolean {
+        const { activeElement } = document;
+
+        return activeElement !== this.origin && activeElement !== document.body;
     }
 
     private schedule(): void {

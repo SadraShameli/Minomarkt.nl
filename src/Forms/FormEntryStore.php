@@ -16,6 +16,8 @@ final class FormEntryStore extends ManagedTable
 
     private const int FIRST_ID = 1000;
 
+    private const string IMPORTED_OPTION = 'mino_form_entries_imported';
+
     private const string DATE_FORMAT = 'Y-m-d H:i:s';
 
     public function add(FormSubmission $submission): FormSubmission
@@ -50,7 +52,17 @@ final class FormEntryStore extends ManagedTable
         $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', $this->table(), $entryId), ARRAY_A);
         $this->guard();
 
-        return is_array($row) ? FormSubmission::fromRow($row) : null;
+        return is_array($row) ? self::submission($row) : null;
+    }
+
+    public function isAwaitingImport(int $entryId): bool
+    {
+        return $entryId < self::FIRST_ID && get_option(self::IMPORTED_OPTION) === false;
+    }
+
+    public function finishImport(): void
+    {
+        update_option(self::IMPORTED_OPTION, time(), false);
     }
 
     public function page(FormEntryCriteria $criteria): FormEntryPage
@@ -61,10 +73,8 @@ final class FormEntryStore extends ManagedTable
             return new FormEntryPage([], 0, 0, $criteria->perPage);
         }
 
-        $this->install();
+        $total = $this->count($criteria);
         $where = $this->where($criteria);
-        $total = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i', $this->table()) . $where);
-        $this->guard();
 
         $page = max(0, min($criteria->page, (int) ceil($total / $criteria->perPage) - 1));
         $rows = $wpdb->get_results(
@@ -75,6 +85,17 @@ final class FormEntryStore extends ManagedTable
         $this->guard();
 
         return new FormEntryPage(self::submissions($rows), $page, $total, $criteria->perPage);
+    }
+
+    public function count(FormEntryCriteria $criteria): int
+    {
+        global $wpdb;
+
+        $this->install();
+        $total = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i', $this->table()) . $this->where($criteria));
+        $this->guard();
+
+        return $total;
     }
 
     /**
@@ -209,7 +230,19 @@ final class FormEntryStore extends ManagedTable
      */
     private static function submissions(mixed $rows): array
     {
-        return array_values(array_map(FormSubmission::fromRow(...), array_filter(is_array($rows) ? $rows : [], is_array(...))));
+        return array_values(array_map(self::submission(...), array_filter(is_array($rows) ? $rows : [], is_array(...))));
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function submission(array $row): FormSubmission
+    {
+        try {
+            return FormSubmission::fromRow($row);
+        } catch (\JsonException|\ValueError|\DateMalformedStringException) {
+            throw new FormEntryStorageUnavailable(sprintf('row %s', $row['id'] ?? ''));
+        }
     }
 
     /**

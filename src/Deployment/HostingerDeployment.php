@@ -8,6 +8,7 @@ use App\Helpers\SecretCipher;
 use App\Helpers\WordPressAuthentication;
 use App\Legal\LegalTexts;
 use App\ThirdParty\Checkout\VatRates;
+use App\ThirdParty\Notifications\ReviewRequest\CompletedOrderStart;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -41,6 +42,7 @@ final class HostingerDeployment
 
         LegalTexts::install();
         VatRates::installRates();
+        CompletedOrderStart::fix();
         wp_cache_flush();
         do_action('litespeed_purge_all');
     }

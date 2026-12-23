@@ -7,7 +7,7 @@
             <ul class="mino-packages-list__cards">
                 {% for card in packages.cards %}
                     <li {{ cs('mino-packages-list__item', card.isWide ? 'mino-packages-list__item--wide') }} data-mino-enter="card">
-                        {{ include('components/package-card.twig', {card: card, heading: 'h2'}, with_context: false) }}
+                        {{ include('components/package-card.twig', {card: card, heading: 'h2', isFirst: loop.first}, with_context: false) }}
                     </li>
                 {% endfor %}
             </ul>

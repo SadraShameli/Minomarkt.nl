@@ -19,7 +19,11 @@
     <ul class="mino-cart-package__dishes">
         {% for dish in package.items %}
             <li class="mino-cart-package__dish">
-                <img class="mino-cart-package__photo" src="{{ dish.image|esc_url }}" width="76" height="76" alt="">
+                {% if dish.photoId %}
+                    {{ include('components/photo.twig', {photo: photo(dish.photoId, 'medium'), class: 'mino-cart-package__photo', sizes: {800: '56px', default: '76px'}, shape: 1}, with_context: false) }}
+                {% else %}
+                    <img class="mino-cart-package__photo" src="{{ dish.image|esc_url }}" width="76" height="76" alt="" loading="lazy">
+                {% endif %}
                 <div class="mino-cart-package__dish-text">
                     <h3 class="mino-cart-package__name">
                         {% set name %}<span aria-hidden="true"><span data-mino-change="row">{{ dish.qty }}×</span> </span><span class="visually-hidden">{{ __('Aantal: %s', 'minomarkt')|format(dish.qty) }} </span><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name }}</span>{% endset %}

@@ -1,4 +1,5 @@
 import { emit, on } from './events';
+import { request } from './request';
 
 export enum ConsentKind {
     Statistics = 'statistics',
@@ -35,14 +36,10 @@ export function savedChoice(): ConsentChoice | null {
         : null;
 }
 
-function hasRefusedBefore(): boolean {
-    return cookies().includes(window.MinoData.consent.earlierRefusal);
-}
-
 export function currentChoice(): ConsentChoice {
     return (
         savedChoice() ?? {
-            [ConsentKind.Statistics]: !hasRefusedBefore(),
+            [ConsentKind.Statistics]: true,
             [ConsentKind.Marketing]: false,
         }
     );
@@ -53,11 +50,7 @@ export function isAllowed(kind: ConsentKind): boolean {
 }
 
 export function isRefused(kind: ConsentKind): boolean {
-    const saved = savedChoice();
-
-    return saved
-        ? !saved[kind]
-        : kind === ConsentKind.Statistics && hasRefusedBefore();
+    return savedChoice()?.[kind] === false;
 }
 
 function forgetReplacedCookies(): void {
@@ -100,12 +93,16 @@ function withdrawOrders(): void {
         .find((entry) => entry.startsWith(VISITOR_COOKIE))
         ?.slice(VISITOR_COOKIE.length);
     if (visitor) {
-        void fetch(`${window.MinoData.restRoot}measuring/refusal`, {
-            body: JSON.stringify({ visitor }),
-            headers: { 'Content-Type': 'application/json' },
-            keepalive: true,
-            method: 'POST',
-        });
+        void request(
+            `${window.MinoData.restRoot}measuring/refusal`,
+            () => Promise.resolve(),
+            {
+                body: JSON.stringify({ visitor }),
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                method: 'POST',
+            },
+        );
     }
 }
 

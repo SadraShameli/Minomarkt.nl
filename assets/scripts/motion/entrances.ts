@@ -83,7 +83,19 @@ export class Entrances {
         }, options);
     }
 
+    private forgetRemoved(): void {
+        for (const [element, entrance] of this.entrances) {
+            if (!element.isConnected) {
+                this.entrances.delete(element);
+                this.queue.delete(entrance);
+                this.view.unobserve(element);
+                this.edgeView.unobserve(element);
+            }
+        }
+    }
+
     private collect(): void {
+        this.forgetRemoved();
         for (const element of this.root.querySelectorAll<HTMLElement>(
             ENTER_SELECTOR,
         )) {

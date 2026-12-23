@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Cache\EdgeCacheTag;
-use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\Bundle;
 
 final readonly class BundleView
@@ -25,7 +24,6 @@ final readonly class BundleView
         public bool $requiresConfiguration,
         public bool $isAvailable,
         public string $priceHtml,
-        public Ga4Item $analytics,
         public string $baseTotalHtml,
         public string $savingsHtml,
         public bool $hasSavings,
@@ -50,7 +48,6 @@ final readonly class BundleView
             requiresConfiguration: $bundle->requiresConfiguration(),
             isAvailable: $bundle->isAvailable(),
             priceHtml: (string) wc_price($bundle->bundlePrice()),
-            analytics: Ga4Item::fromBundle($bundle),
             baseTotalHtml: (string) wc_price($bundle->baseTotal()),
             savingsHtml: (string) wc_price($savings),
             hasSavings: $savings > 0,

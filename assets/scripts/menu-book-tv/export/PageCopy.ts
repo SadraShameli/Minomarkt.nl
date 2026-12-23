@@ -129,7 +129,7 @@ function keepLines(root: HTMLElement): void {
         start.parentNode?.insertBefore(document.createElement('br'), start);
     }
     for (const { breaks, node } of pieces) {
-        for (const index of breaks.toReversed()) {
+        for (const index of [...breaks].reverse()) {
             node.splitText(index).before(document.createElement('br'));
         }
     }

@@ -234,6 +234,7 @@
         aspect-ratio: 1;
         border-radius: 28px;
         display: block;
+        height: auto;
         object-fit: cover;
         width: 100%;
 
@@ -480,6 +481,7 @@
         aspect-ratio: 1;
         border-radius: 18px;
         display: block;
+        height: auto;
         object-fit: cover;
         width: 64px;
 
@@ -566,6 +568,7 @@
     &__rest-photo {
         aspect-ratio: 1;
         border-radius: 16px;
+        height: auto;
         justify-self: center;
         object-fit: cover;
         width: 52px;

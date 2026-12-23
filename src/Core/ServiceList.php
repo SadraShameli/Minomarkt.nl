@@ -21,12 +21,14 @@ use App\Core\Feedback\SessionNotices;
 use App\Core\Http\NonceAjax;
 use App\Customer\Privacy\CustomerPrivacy;
 use App\Customer\Privacy\GuestOrderDataPage;
+use App\Photos\PhotoLibrary;
 use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Analytics\AnalyticsFlash;
 use App\ThirdParty\Analytics\BrowserTags;
 use App\ThirdParty\Analytics\Ga4OrderReporter;
 use App\ThirdParty\Analytics\OrderAnalyticsCapture;
+use App\ThirdParty\Analytics\SecretAddress;
 use App\ThirdParty\Algolia\AlgoliaConversions;
 use App\ThirdParty\Algolia\AlgoliaSync;
 use App\ThirdParty\Account\AccountForms;
@@ -83,11 +85,12 @@ use App\ThirdParty\Printing\PrintAdminPage;
 use App\Schema\SchemaJsonLd;
 use App\ThirdParty\Woo\AllergenCartValidator;
 use App\ThirdParty\Woo\CartAjax;
-use App\ThirdParty\Woo\CartFragments;
+use App\ThirdParty\Woo\CartCount;
 use App\ThirdParty\Woo\CouponAjax;
 use App\ThirdParty\Woo\CouponTexts;
 use App\ThirdParty\Woo\DepositFee;
 use App\ThirdParty\Woo\DirectOrder;
+use App\ThirdParty\Woo\FreshCartPages;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductStructuredData;
@@ -128,6 +131,7 @@ final class ServiceList
     {
         return [
             ThemeSupports::class,
+            EarlyClicks::class,
 
             ACF::class,
             GoogleOAuthController::class,
@@ -151,6 +155,7 @@ final class ServiceList
             ExtendTwig::class,
             Gutenberg::class,
             ImageQuality::class,
+            PhotoLibrary::class,
             SchemaJsonLd::class,
             CatalogueAddresses::class,
             CataloguePagination::class,
@@ -174,7 +179,8 @@ final class ServiceList
             AllergenCartValidator::class,
             ProductReviewForm::class,
             CartAjax::class,
-            CartFragments::class,
+            CartCount::class,
+            FreshCartPages::class,
             CouponAjax::class,
             CouponTexts::class,
             DirectOrder::class,
@@ -201,6 +207,7 @@ final class ServiceList
             Ga4OrderReporter::class,
             AnalyticsFlash::class,
             BrowserTags::class,
+            SecretAddress::class,
             PaymentFailureFallback::class,
             OrderPayGuard::class,
             CancellationRefund::class,

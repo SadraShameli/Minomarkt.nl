@@ -8,6 +8,7 @@ use App\Core\Config\OptionsRepository;
 use App\Pages\PageLink;
 use App\Product\Product;
 use App\ThirdParty\Analytics\Ga4Item;
+use App\ThirdParty\Analytics\Ga4Items;
 use App\ThirdParty\Bundle\BundleCart;
 use App\ThirdParty\Bundle\BundleReference;
 use App\ThirdParty\Bundle\CartPackage;
@@ -41,7 +42,8 @@ final class CartContext
      *     totalRaw: float,
      *     isEmpty: bool,
      *     loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string},
-     *     facts: list<OrderFact>
+     *     facts: list<OrderFact>,
+     *     analytics: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null
      * }
      */
     public static function build(): array
@@ -76,6 +78,7 @@ final class CartContext
             'isEmpty' => $isEmpty,
             'loyalty' => LoyaltySummary::forCart($cart)->toArray(),
             'facts' => $isEmpty ? [] : self::buildFacts($cart),
+            'analytics' => Ga4Items::fromCart($cart)->basket(),
         ];
     }
 
@@ -175,8 +178,7 @@ final class CartContext
         foreach ($package->firstCopy() as $key => $item) {
             $dishes[] = CartItemView::fromCartItem($key, $item, self::PHOTO_SIZE)->times($quantity);
         }
-        $total = array_sum(array_map(static fn (CartItemView $dish): float => $dish->lineSubtotal, $dishes)) - $savings * $quantity;
-        $unitPrice = round($total / $quantity, wc_get_price_decimals());
+        $unitPrice = $package->unitPrice($savings);
         $shares = $package->savingsPerLine($savings);
 
         return [
@@ -187,9 +189,9 @@ final class CartContext
             'quantity' => $quantity,
             'unitPriceHtml' => (string) wc_price($unitPrice),
             'savingsHtml' => $savings > 0 ? (string) wc_price($savings * $quantity) : '',
-            'totalHtml' => (string) wc_price($total),
+            'totalHtml' => (string) wc_price($unitPrice * $quantity),
             'items' => array_map(static fn (CartItemView $dish, float $share): CartItemView => $dish->withSavings($share * $quantity), $dishes, $shares),
-            'analytics' => (new Ga4Item(Ga4Item::bundleId($package->bundleId), $package->title, $unitPrice, $quantity))->toArray(),
+            'analytics' => Ga4Item::fromPackage($package, $savings, $quantity)->toArray(),
         ];
     }
 
@@ -285,7 +287,7 @@ final class CartContext
 
 
     /**
-     * @return array{rows: list<CartRow>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, coupons: array<int, array{code: string, label: string, discountHtml: string}>, discountHtml: string, fees: array<int, array{label: string, amountHtml: string, isDiscount: bool}>, depositIncludedHtml: string, totalHtml: string, totalRaw: float, isEmpty: bool, loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string}, facts: list<OrderFact>}
+     * @return array{rows: list<CartRow>, count: int, subtotalHtml: string, subtotalRaw: float, taxLines: array<int, array{label: string, amount: string}>, coupons: array<int, array{code: string, label: string, discountHtml: string}>, discountHtml: string, fees: array<int, array{label: string, amountHtml: string, isDiscount: bool}>, depositIncludedHtml: string, totalHtml: string, totalRaw: float, isEmpty: bool, loyalty: array{programEnabled: bool, isMember: bool, balance: int, balanceValueHtml: string, earnPoints: int, earnValueHtml: string, pointsToReward: int, rewardPoints: int, rewardValueHtml: string, progressPercent: int, canRedeem: bool, redeemValueHtml: string, redeemApplied: bool, redeemCode: string, accountUrl: string}, facts: list<OrderFact>, analytics: null}
      */
     private static function emptyContext(): array
     {
@@ -304,6 +306,7 @@ final class CartContext
             'isEmpty' => true,
             'loyalty' => LoyaltySummary::disabled()->toArray(),
             'facts' => [],
+            'analytics' => null,
         ];
     }
 }

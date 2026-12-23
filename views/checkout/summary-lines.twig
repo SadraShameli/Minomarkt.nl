@@ -1,3 +1,3 @@
-<dl class="mino-order-overview__lines" data-mino-summary-fragment="checkout">
+<dl class="mino-order-overview__lines" data-mino-summary-fragment="checkout" data-mino-analytics-basket="{{ cart.analytics|json_encode|e('html_attr') }}">
     {{ include('components/amount-lines.twig', {cart: cart}, with_context: false) }}
 </dl>

@@ -5,5 +5,5 @@
     overview: overview,
     cards: cards,
     itemClass: 'mino-product-packages__item',
-    sizes: cards|length == 1 ? '(max-width: 800px) 92vw, 500px' : '',
+    sizes: cards|length == 1 ? {800: 'calc(100vw - 60px)', default: 'min(44vw, 500px)'} : null,
 }, with_context: false) }}

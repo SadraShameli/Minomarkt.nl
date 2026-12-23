@@ -8,7 +8,7 @@ const KEPT_ATTRIBUTES = new Set([
     'data-mino-skeleton',
     'style',
 ]);
-const KEPT_ELEMENTS = '[data-mino-wishlist-toggle]';
+const KEPT_ELEMENTS = '[data-mino-wishlist-toggle], a[aria-busy="true"]';
 
 function keyOf(node: Node): string | null {
     if (!(node instanceof Element)) {

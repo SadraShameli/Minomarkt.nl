@@ -4,7 +4,7 @@ import {
     clientFor,
     insightsFor,
 } from '~/scripts/search/algolia';
-import { emit, on, Skeleton } from '~/scripts/utils';
+import { emit, MOTION_QUERY, on, Skeleton } from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -407,7 +407,7 @@ class SearchSuggestions {
         const hits = rawHits
             .map((hit, index) => toHit(hit, index))
             .filter((hit): hit is SuggestionHit => hit !== null)
-            .toSorted(
+            .sort(
                 (first, second) =>
                     favourites.indexOf(first.objectId) -
                     favourites.indexOf(second.objectId),
@@ -659,7 +659,12 @@ class SearchSuggestions {
             return;
         }
 
-        this.field.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.field.scrollIntoView({
+            behavior: window.matchMedia(MOTION_QUERY).matches
+                ? 'smooth'
+                : 'instant',
+            block: 'start',
+        });
     }
 
     private scrollOption(option: HTMLAnchorElement): void {

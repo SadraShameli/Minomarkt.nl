@@ -1,5 +1,11 @@
 (function (settings) {
     const optOut = `ga-disable-${settings.measurementId}`;
+    const names = settings.secretParameters.join('|');
+    const sentSecret = new RegExp(
+        `(%3F|%26)(?:${names})%3D(?:(?!%26|%23)[^&\\s])*`,
+        'gi',
+    );
+    let address = location.href;
     let consent = '';
     let isGuarded = false;
     let isPageCounted = false;
@@ -32,6 +38,16 @@
         return parts.shift() === settings.version ? parts : null;
     }
 
+    function withoutSecrets(url) {
+        if (!url) return url;
+        const cleaned = new URL(url);
+        const secrets = settings.secretParameters.filter((name) =>
+            cleaned.searchParams.has(name),
+        );
+        secrets.forEach((name) => cleaned.searchParams.delete(name));
+        return secrets.length > 0 ? cleaned.href : url;
+    }
+
     function isMeasurement(url) {
         const { hostname, pathname } = new URL(url, location.href);
         return (
@@ -39,24 +55,38 @@
         );
     }
 
+    function cleanHit(content) {
+        return typeof content === 'string'
+            ? content.replace(sentSecret, '$1')
+            : content;
+    }
+
     function guardRequests() {
         if (isGuarded) return;
         isGuarded = true;
         const send = window.fetch;
         const beacon = navigator.sendBeacon;
-        window.fetch = function (request) {
+        window.fetch = function (request, options) {
             const url = String(
                 request instanceof Request ? request.url : request,
             );
             if (!isMeasurement(url)) return send.apply(window, arguments);
-            return isRefused
-                ? Promise.resolve(new Response(null, { status: 204 }))
-                : send.apply(window, arguments);
+            if (isRefused)
+                return Promise.resolve(new Response(null, { status: 204 }));
+            return request instanceof Request
+                ? send.apply(window, arguments)
+                : send.call(
+                      window,
+                      cleanHit(url),
+                      options && { ...options, body: cleanHit(options.body) },
+                  );
         };
-        navigator.sendBeacon = function (url) {
-            return isRefused && isMeasurement(url)
-                ? true
-                : beacon.apply(navigator, arguments);
+        navigator.sendBeacon = function (url, body) {
+            if (!isMeasurement(url)) return beacon.apply(navigator, arguments);
+            return (
+                isRefused ||
+                beacon.call(navigator, cleanHit(String(url)), cleanHit(body))
+            );
         };
     }
 
@@ -81,9 +111,7 @@
     function sync() {
         const allowed = allowedKinds();
         const wasRefused = isRefused;
-        isRefused = allowed
-            ? !allowed.includes('statistics')
-            : cookies().includes(settings.earlierRefusal);
+        isRefused = allowed !== null && !allowed.includes('statistics');
         if (isRefused || wasRefused) window[optOut] = isRefused;
         if (isRefused) {
             if (consent) guardRequests();
@@ -109,6 +137,70 @@
         isPageCounted = isPageCounted || !isRefused;
     }
 
+    function parts(url) {
+        const { origin, pathname, searchParams } = new URL(url);
+        const chosen = (isPage) =>
+            [...searchParams]
+                .filter(
+                    ([name]) =>
+                        settings.pageParameters.includes(name) === isPage,
+                )
+                .map((entry) => entry.join('='))
+                .sort()
+                .join('&');
+        return {
+            path: origin + pathname,
+            page: chosen(true),
+            filters: chosen(false),
+            isNumbered: searchParams.has(settings.pageNumber),
+        };
+    }
+
+    function isSamePage(before, after) {
+        const from = parts(before);
+        const to = parts(after);
+        return (
+            from.path === to.path &&
+            (from.page === to.page ||
+                (from.filters !== to.filters && !to.isNumbered))
+        );
+    }
+
     sync();
+
+    const cleanAddress = withoutSecrets(address);
+    const cleanReferrer = withoutSecrets(document.referrer);
+    const hasSecretAddress = cleanAddress !== address;
+    if (hasSecretAddress) {
+        window.gtag('set', 'page_location', cleanAddress);
+        guardRequests();
+    }
+    if (cleanReferrer !== document.referrer)
+        window.gtag('set', 'page_referrer', cleanReferrer);
+
     document.addEventListener('mino:consent:saved', sync);
+    window.addEventListener('popstate', (event) => {
+        const before = address;
+        address = location.href;
+        if (!isSamePage(address, before)) return;
+        event.stopImmediatePropagation();
+        document.dispatchEvent(
+            new CustomEvent('mino:address:returned', { detail: {} }),
+        );
+    });
+    window.minoTags = {
+        hasSecretAddress,
+        changeAddress(method, state, url) {
+            const next = new URL(url, location.href).href;
+            const isQuiet =
+                isSamePage(address, next) || withoutSecrets(next) !== next;
+            (isQuiet ? History.prototype : history)[method].call(
+                history,
+                state,
+                '',
+                next,
+            );
+            address = location.href;
+        },
+    };
 })(window.minoTagSettings);

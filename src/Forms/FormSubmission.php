@@ -63,6 +63,25 @@ final readonly class FormSubmission
         return $this->kind->title();
     }
 
+    public function isDoubtful(): bool
+    {
+        return $this->status === FormEntryStatus::Doubtful;
+    }
+
+    public function headline(): string
+    {
+        return $this->isDoubtful()
+            ? sprintf('%s: %s', $this->status->label(), $this->title())
+            : sprintf(__('Nieuw formulier: %s', 'minomarkt'), $this->title());
+    }
+
+    public function reviewNote(): string
+    {
+        return $this->isDoubtful()
+            ? __('We konden niet automatisch controleren of deze inzending echt is. De afzender kreeg geen bevestiging per e-mail. Is de inzending echt? Kies dan Terug naar inbox. Anders kies je Spam.', 'minomarkt')
+            : '';
+    }
+
     public function sender(): string
     {
         return $this->first(FormControl::Text) ?? $this->replyTo ?? '';

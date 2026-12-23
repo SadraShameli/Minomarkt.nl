@@ -67,6 +67,11 @@ export function insightsFor(
 
     const created = loadInsights(code, config);
     insights.set(key, created);
+    void created.then((loaded) => {
+        if (loaded === null) {
+            insights.delete(key);
+        }
+    });
 
     return created;
 }

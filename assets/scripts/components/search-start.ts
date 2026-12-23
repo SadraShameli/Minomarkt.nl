@@ -4,7 +4,7 @@ import { whenQuiet } from './when-quiet';
 
 const SEARCH_SELECTOR =
     '[data-mino-search-suggestions], [data-mino-search-prefetch]';
-const APPROACHES = ['pointerover', 'focusin', 'touchstart'] as const;
+const APPROACHES = ['pointerover', 'focusin', 'touchstart', 'input'] as const;
 
 type Suggestions = typeof import('./search-suggestions');
 

@@ -37,10 +37,12 @@ function followOrderOrigin(): void {
 }
 
 whenAllowed(ConsentKind.Marketing, () => releaseScripts(ConsentKind.Marketing));
-whenAllowed(ConsentKind.Statistics, () => {
-    releaseScripts(ConsentKind.Statistics);
-    (window.dataLayer ??= []).push({ event: TAG_MANAGER_STATISTICS_EVENT });
-});
+if (!window.minoTags?.hasSecretAddress) {
+    whenAllowed(ConsentKind.Statistics, () => {
+        releaseScripts(ConsentKind.Statistics);
+        (window.dataLayer ??= []).push({ event: TAG_MANAGER_STATISTICS_EVENT });
+    });
+}
 onChoiceSaved(followOrderOrigin);
 followOrderOrigin();
 

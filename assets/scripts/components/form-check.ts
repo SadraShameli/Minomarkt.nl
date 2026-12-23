@@ -1,4 +1,7 @@
+import { focusInFreeView } from '~/scripts/utils';
+
 const FORM = 'form[data-mino-form-check]';
+const REFUSED = `${FORM} [aria-invalid="true"]`;
 const FIELD =
     'input[data-mino-check], select[data-mino-check], textarea[data-mino-check]';
 const TOGGLE = '[data-mino-password-toggle]';
@@ -153,8 +156,7 @@ export function bindForm(form: HTMLFormElement): void {
         const firstInvalid = shown.find(isInvalid);
         if (firstInvalid !== undefined) {
             event.preventDefault();
-            firstInvalid.focus();
-            firstInvalid.scrollIntoView({ block: 'nearest' });
+            focusInFreeView(firstInvalid);
             return;
         }
         for (const toggle of toggles) {
@@ -164,3 +166,16 @@ export function bindForm(form: HTMLFormElement): void {
 }
 
 document.querySelectorAll<HTMLFormElement>(FORM).forEach(bindForm);
+
+function showRefused(): void {
+    const field = document.querySelector<HTMLElement>(REFUSED);
+    if (field) {
+        window.requestAnimationFrame(() => focusInFreeView(field));
+    }
+}
+
+if (document.readyState === 'complete') {
+    showRefused();
+} else {
+    window.addEventListener('load', showRefused, { once: true });
+}

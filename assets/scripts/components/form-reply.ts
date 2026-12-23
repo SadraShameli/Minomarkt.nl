@@ -1,6 +1,7 @@
 import * as z from 'zod/mini';
 
 import { ToastType } from '~/scripts/types';
+import { Patience, requestJson } from '~/scripts/utils';
 
 import { writeTokens } from './form-tokens';
 
@@ -43,13 +44,14 @@ async function post(
         body.append(submitter.name, submitter.value);
     }
 
-    const response = await fetch(address, {
+    const { payload } = await requestJson(address, {
         body,
         headers: { Accept: 'application/json' },
         method: 'POST',
+        patience: Patience.Form,
     });
 
-    return replySchema.parse(await response.json());
+    return replySchema.parse(payload);
 }
 
 export async function sendForm(

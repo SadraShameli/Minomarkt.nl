@@ -27,7 +27,7 @@ final readonly class FormSubmissionNotifier
 
     public function notify(FormSubmission $submission): void
     {
-        if ($submission->kind !== FormKind::Newsletter && $this->mayMail($submission)) {
+        if ($this->isForMailbox($submission) && $this->mayMail($submission)) {
             $this->attempt($submission, FormSubmissionMailer::class, fn (): bool => $this->mailer->send($submission));
         }
         if ($submission->kind->definition()->receiptSubject() !== null && $this->mayMailSender($submission)) {
@@ -38,9 +38,17 @@ final readonly class FormSubmissionNotifier
         }
     }
 
+    private function isForMailbox(FormSubmission $submission): bool
+    {
+        return $submission->isDoubtful()
+            ? $this->isWithin($submission, RateLimitScope::DoubtfulFormMail, self::EVERY_FORM)
+            : $submission->kind !== FormKind::Newsletter;
+    }
+
     private function mayMailSender(FormSubmission $submission): bool
     {
-        return $submission->replyTo !== null
+        return !$submission->isDoubtful()
+            && $submission->replyTo !== null
             && $this->isWithin($submission, RateLimitScope::FormReceipt, strtolower($submission->replyTo))
             && $this->mayMail($submission);
     }

@@ -142,7 +142,7 @@ export class Magnifier {
         }
 
         return (
-            [...counts].toSorted(
+            [...counts].sort(
                 ([, first], [, second]) => second - first,
             )[0]?.[0] ?? PLATTER
         );

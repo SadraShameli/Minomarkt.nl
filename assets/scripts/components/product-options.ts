@@ -18,13 +18,18 @@ const NAME_SELECTOR = '[data-mino-option-name]';
 const MORE_SELECTOR = '[data-mino-option-more]';
 const OPEN_CLASS = 'mino-product-options__group--open';
 
+const THOUSANDS = /\B(?=(\d{3})+$)/g;
+
 let pressedChoice: HTMLInputElement | null = null;
 
 export function formatCurrency(value: number): string {
     const { currency } = window.MinoData;
-    const formatted = value
-        .toFixed(currency.decimals)
-        .replace('.', currency.decimalSep);
+    const [whole = '', cents] = value.toFixed(currency.decimals).split('.');
+    const thousands = whole.replace(THOUSANDS, currency.thousandSep);
+    const formatted =
+        cents === undefined
+            ? thousands
+            : thousands + currency.decimalSep + cents;
     return currency.position === 'left'
         ? `${currency.symbol}${formatted}`
         : `${formatted}${currency.symbol}`;

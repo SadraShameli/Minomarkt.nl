@@ -91,6 +91,11 @@ final class Order
         return OrderStatus::tryFrom($this->status());
     }
 
+    public function isHandedOver(): bool
+    {
+        return $this->order->has_status(OrderStatus::handedOverValues());
+    }
+
     public function statusLabel(): string
     {
         return wc_get_order_status_name($this->status());

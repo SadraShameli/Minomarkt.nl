@@ -13,6 +13,8 @@ use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Order\OrderMeta;
 use App\Order\OrderSource;
+use App\ThirdParty\Analytics\AnalyticsFlash;
+use App\ThirdParty\Woo\CartAdditions;
 
 final class Reorder implements Bootable
 {
@@ -86,11 +88,13 @@ final class Reorder implements Bootable
         }
 
         $cart->get_cart();
+        $before = CartAdditions::quantities($cart);
         $result = OrderRepeater::repeat($order, $cart);
         $session = WC()->session;
         if ($result->added > 0 && $session instanceof \WC_Session) {
             $session->set(self::SESSION_ORIGIN, time());
             $session->set(self::SESSION_CART_TOTALS, null);
+            do_action(AnalyticsFlash::REORDERED_HOOK, CartAdditions::since($cart, $before));
         }
         $result->announce();
     }

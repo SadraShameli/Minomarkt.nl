@@ -30,6 +30,7 @@ final class BrowserTags implements Bootable
             add_filter('googlesitekit_analytics-4_tag_blocked', '__return_true');
             add_filter('gtm4wp_consent_mode_default_enabled', '__return_false');
             add_filter('gtm4wp_header_top_inline_js', [$this, 'consentDefaults']);
+            add_filter('woocommerce_gla_gtag_consent', '__return_empty_string');
         }
     }
 

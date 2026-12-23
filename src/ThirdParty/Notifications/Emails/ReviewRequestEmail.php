@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Notifications\Emails;
 
 use App\Core\Config\OptionsRepository;
-use App\Order\OrderStatus;
+use App\Order\Order;
 use App\ThirdParty\Account\ReorderLink;
+use App\ThirdParty\Notifications\ReviewRequest\CompletedOrderStart;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewableProducts;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 
@@ -37,7 +38,7 @@ final class ReviewRequestEmail extends AbstractCustomerOrderEmail
 
     protected function shouldSend(\WC_Order $order): bool
     {
-        return $order->get_status() === OrderStatus::PICKED_UP->value;
+        return Order::from($order)->isHandedOver() && CompletedOrderStart::admits($order);
     }
 
     public function get_default_subject(): string

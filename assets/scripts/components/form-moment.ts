@@ -1,5 +1,7 @@
 import * as z from 'zod/mini';
 
+import { requestJson } from '~/scripts/utils';
+
 const ACTION = 'mino_form_start';
 const FIELD = '[data-mino-form-moment]';
 const SHORTEST_MS = 3600;
@@ -18,8 +20,8 @@ async function request(): Promise<Start | null> {
     const address = new URL(window.MinoData.ajaxUrl, window.location.href);
     address.searchParams.set('action', ACTION);
     try {
-        const response = await fetch(address);
-        const { stamp } = replySchema.parse(await response.json());
+        const { payload } = await requestJson(address);
+        const { stamp } = replySchema.parse(payload);
 
         return { at: Date.now(), stamp };
     } catch {

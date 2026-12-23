@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Photos\ThemePhoto;
 use App\Helpers\FooterPartner;
 
 final readonly class StoreDepartment
@@ -13,7 +14,7 @@ final readonly class StoreDepartment
      */
     private function __construct(
         public PageItem $item,
-        public ?DepartmentPhoto $photo,
+        public ?ThemePhoto $photo,
         public array $partners,
     ) {
     }
@@ -26,7 +27,7 @@ final readonly class StoreDepartment
     {
         return array_map(static fn (PageItem $item): self => new self(
             $item,
-            DepartmentPhoto::forDrawing($item->drawing),
+            ThemePhoto::forDrawing($item->drawing),
             $item->drawing === Drawing::Parcel ? $partners : [],
         ), PageItem::listOf($block));
     }

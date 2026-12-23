@@ -150,6 +150,16 @@ export class FilterWindow {
         }
     }
 
+    public get parameters(): ReadonlySet<string> {
+        return new Set(
+            [
+                ...this.form.querySelectorAll<HTMLInputElement>(
+                    `input[name$="${LIST_MARK}"]`,
+                ),
+            ].map(({ name }) => name.slice(0, -LIST_MARK.length)),
+        );
+    }
+
     private open(): void {
         this.hasChanged = false;
         this.dialog.showModal();

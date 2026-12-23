@@ -200,7 +200,7 @@
     &__message {
         max-height: 40dvh;
         overflow-y: auto;
-        touch-action: pan-y;
+        touch-action: pan-y pinch-zoom;
 
         p + p {
             margin-top: 8px;

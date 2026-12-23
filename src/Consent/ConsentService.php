@@ -7,6 +7,7 @@ namespace App\Consent;
 use App\ThirdParty\Account\AccountLink;
 use App\ThirdParty\Algolia\AlgoliaClickAttribution;
 use App\ThirdParty\Analytics\AnalyticsFlash;
+use App\ThirdParty\Woo\CartCount;
 
 enum ConsentService
 {
@@ -122,11 +123,13 @@ enum ConsentService
             self::Shop => [
                 new ConsentCookie(ConsentChoice::COOKIE, __('1 jaar', 'minomarkt'), __('Onthoudt uw keuze voor cookies', 'minomarkt')),
                 new ConsentCookie('woocommerce_items_in_cart', $session, __('Onthoudt of er iets in uw winkelmandje ligt', 'minomarkt')),
+                new ConsentCookie(CartCount::COOKIE, __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Toont hoeveel er in uw winkelmandje ligt', 'minomarkt')),
                 new ConsentCookie('woocommerce_cart_hash', $session, __('Merkt dat uw winkelmandje is veranderd', 'minomarkt')),
                 new ConsentCookie('wp_woocommerce_session_*', __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Bewaart uw winkelmandje', 'minomarkt')),
                 new ConsentCookie('mino-checkout', $tab, __('Bewaart wat u bij het afrekenen invult', 'minomarkt')),
                 new ConsentCookie('mino-form-draft', $tab, __('Bewaart wat u in een formulier invult', 'minomarkt')),
                 new ConsentCookie('mino_account_tab*', $tab, __('Onthoudt waar u was in uw account', 'minomarkt')),
+                new ConsentCookie('mino-wishlist', __('tot u uitlogt', 'minomarkt'), __('Houdt de hartjes op uw verlanglijst overal gelijk', 'minomarkt')),
                 new ConsentCookie('mino:cache:*', $tab, __('Laat gerechten sneller openen', 'minomarkt')),
             ],
             self::WordPress => [
@@ -140,7 +143,7 @@ enum ConsentService
                 new ConsentCookie('wordpress_test_cookie', $session, __('Kijkt of cookies geplaatst kunnen worden', 'minomarkt')),
             ],
             self::LiteSpeed => [
-                new ConsentCookie('_lscache_vary', __('2 dagen, ingelogd hoogstens 14 dagen', 'minomarkt'), __('Voorkomt dat u een pagina van een ander ziet', 'minomarkt')),
+                new ConsentCookie('_lscache_vary', __('2 dagen, ingelogd maximaal 14 dagen', 'minomarkt'), __('Voorkomt dat u een pagina van een ander ziet', 'minomarkt')),
             ],
             self::GoogleSignIn => [
                 new ConsentCookie('SESSnsl', $session, __('Houdt het inloggen met Google bij elkaar', 'minomarkt')),
@@ -149,7 +152,7 @@ enum ConsentService
             self::GoogleAnalytics => [
                 new ConsentCookie('_ga', __('2 jaar', 'minomarkt'), __('Herkent een bezoeker aan een willekeurig nummer', 'minomarkt')),
                 new ConsentCookie('_ga_*', __('2 jaar', 'minomarkt'), __('Houdt een bezoek bij elkaar', 'minomarkt')),
-                new ConsentCookie(AnalyticsFlash::COOKIE, __('2 minuten', 'minomarkt'), __('Telt dat inloggen of aanmelden is gelukt', 'minomarkt')),
+                new ConsentCookie(AnalyticsFlash::COOKIE, __('2 minuten', 'minomarkt'), __('Telt dat inloggen, aanmelden, beoordelen of opnieuw bestellen is gelukt', 'minomarkt')),
             ],
             self::OrderOrigin => [
                 new ConsentCookie('sbjs_*', __('tot u de browser sluit, sbjs_session 30 minuten', 'minomarkt'), __('Onthoudt via welke site u kwam', 'minomarkt')),
