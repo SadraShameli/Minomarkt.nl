@@ -149,14 +149,26 @@
     }
 
     &--half {
-        position: static;
-
         @include screen-phone {
             padding-top: calc(clamp(302px, 56vw, 440px) + 40px);
         }
 
         @include screen-desktop {
-            width: calc(50vw - var(--storefront-gutter) - 36px);
+            align-content: center;
+            display: grid;
+            min-height: 700px;
+            padding: calc(var(--panel-space) + var(--panel-corner))
+                calc(50vw - var(--storefront-gutter) + 36px) var(--panel-space)
+                0;
+        }
+
+        &.mino-held__view {
+            @include screen-desktop {
+                @include motion {
+                    min-height: max(700px, var(--screen-height));
+                    top: 0;
+                }
+            }
         }
 
         .mino-review-slider__quote {
@@ -170,16 +182,16 @@
         .mino-review-slider__photo {
             border-radius: 0 0 32px 32px;
             height: clamp(302px, 56vw, 440px);
-            left: 0;
+            left: calc(-1 * var(--storefront-gutter));
             position: absolute;
             top: 0;
-            width: 100%;
+            width: 100vw;
 
             @include screen-desktop {
                 border-radius: 0 0 0 44px;
                 bottom: 0;
                 height: 100%;
-                left: calc(50vw + 36px);
+                left: calc(50vw - var(--storefront-gutter) + 36px);
                 width: calc(50vw - 36px);
             }
         }

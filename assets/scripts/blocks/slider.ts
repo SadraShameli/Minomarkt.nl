@@ -1,10 +1,17 @@
-import type { SwiperOptions } from 'swiper/types';
+import type { Swiper as SwiperSlider, SwiperOptions } from 'swiper/types';
 
-import { SwiperLayout, SwiperLoader, whenNearViewport } from '~/scripts/utils';
+import { pageSpan, RowShift, type ShiftingRow } from '~/scripts/moving-row';
+import {
+    MOTION_QUERY,
+    SwiperLayout,
+    SwiperLoader,
+    whenNearViewport,
+} from '~/scripts/utils';
 
 interface SliderConfig {
     selector: string;
     delayRange?: [number, number];
+    followsScroll?: boolean;
     options?: SwiperOptions;
 }
 
@@ -17,10 +24,12 @@ const CATALOG_SLIDER_OPTIONS: SwiperOptions = {
 const SLIDERS: SliderConfig[] = [
     {
         selector: '[data-mino-product-selection]',
+        followsScroll: true,
         options: CATALOG_SLIDER_OPTIONS,
     },
     {
         selector: '[data-mino-bundle-slider]',
+        followsScroll: true,
         options: CATALOG_SLIDER_OPTIONS,
     },
     {
@@ -53,6 +62,27 @@ const SLIDERS: SliderConfig[] = [
     },
 ];
 
+class SwiperRow implements ShiftingRow {
+    public constructor(
+        public readonly element: HTMLElement,
+        private readonly swiper: SwiperSlider,
+    ) {}
+
+    public get reach(): number {
+        return this.swiper.minTranslate() - this.swiper.maxTranslate();
+    }
+
+    public get position(): number {
+        return this.swiper.minTranslate() - this.swiper.translate;
+    }
+
+    public set position(position: number) {
+        if (this.reach > 0) {
+            this.swiper.setProgress(position / this.reach, 0);
+        }
+    }
+}
+
 function randomDelay(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -69,7 +99,7 @@ async function initSlider(
 
     const { autoplay, ...rest } = config.options ?? {};
 
-    new Swiper(slider, {
+    const swiper = new Swiper(slider, {
         modules: [Navigation, Autoplay],
         loop: slideCount > 1,
         ...rest,
@@ -94,6 +124,14 @@ async function initSlider(
             prevEl: slider.querySelector<HTMLElement>('.js-swiper-button-prev'),
         },
     });
+    if (
+        config.followsScroll === true &&
+        window.matchMedia(MOTION_QUERY).matches
+    ) {
+        new RowShift(new SwiperRow(slider, swiper), () =>
+            pageSpan(slider),
+        ).start();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function () {

@@ -19,7 +19,7 @@
             {{ include('catering/questions.twig', {questions: page.questions, photo: page.questionsPhoto}, with_context: false) }}
         {% endif %}
         {% if page.reviews %}
-            <section class="mino-panel mino-panel--sand mino-catering-reviews">
+            <section class="mino-panel mino-panel--sand mino-held mino-catering-reviews" data-mino-held>
                 {{ include('components/review-slider.twig', {reviews: page.reviews, layout: 'half'}, with_context: false) }}
             </section>
         {% endif %}

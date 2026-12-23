@@ -3,12 +3,33 @@ export interface Span {
     end: number;
 }
 
+export interface ShiftingRow {
+    readonly element: HTMLElement;
+    readonly reach: number;
+    position: number;
+}
+
 const SHIFTING_CLASS = 'mino-moving-row--shifting';
-const LARGEST_PACE = 1.2;
 const FOLLOW_SPEED = 14;
 const FIRST_FRAME = 0.016;
 const LONGEST_FRAME = 0.05;
 const RESTING = 0.3;
+
+export class ScrollingRow implements ShiftingRow {
+    public constructor(public readonly element: HTMLElement) {}
+
+    public get reach(): number {
+        return this.element.scrollWidth - this.element.clientWidth;
+    }
+
+    public get position(): number {
+        return this.element.scrollLeft;
+    }
+
+    public set position(position: number) {
+        this.element.scrollLeft = position;
+    }
+}
 
 export class RowShift {
     private paused = false;
@@ -22,7 +43,7 @@ export class RowShift {
     private previousFrame = 0;
 
     public constructor(
-        private readonly row: HTMLElement,
+        private readonly row: ShiftingRow,
         private readonly span: () => Span,
     ) {}
 
@@ -30,8 +51,9 @@ export class RowShift {
         const read = (): void => this.read();
         window.addEventListener('scroll', read, { passive: true });
         window.addEventListener('resize', read);
-        this.row.addEventListener('pointerdown', () => this.release());
-        this.row.addEventListener(
+        const { element } = this.row;
+        element.addEventListener('pointerdown', () => this.release());
+        element.addEventListener(
             'wheel',
             ({ deltaX, deltaY }) => {
                 if (Math.abs(deltaX) > Math.abs(deltaY)) {
@@ -40,7 +62,7 @@ export class RowShift {
             },
             { passive: true },
         );
-        this.row.addEventListener('focusin', ({ target }) => {
+        element.addEventListener('focusin', ({ target }) => {
             if (target instanceof Element && target.matches(':focus-visible')) {
                 this.pause();
             }
@@ -56,7 +78,7 @@ export class RowShift {
 
     private release(): void {
         this.pause();
-        this.row.classList.remove(SHIFTING_CLASS);
+        this.row.element.classList.remove(SHIFTING_CLASS);
     }
 
     private read(): void {
@@ -70,20 +92,15 @@ export class RowShift {
 
         if (this.paused) {
             this.paused = false;
-            this.position = this.row.scrollLeft;
+            this.position = this.row.position;
         }
 
-        const distance = end - start;
-        const reach = Math.min(
-            this.row.scrollWidth - this.row.clientWidth,
-            distance * LARGEST_PACE,
-        );
         const progress = Math.min(
             1,
-            Math.max(0, (window.scrollY - start) / distance),
+            Math.max(0, (window.scrollY - start) / (end - start)),
         );
-        this.target = progress * reach;
-        this.row.classList.add(SHIFTING_CLASS);
+        this.target = progress * this.row.reach;
+        this.row.element.classList.add(SHIFTING_CLASS);
         if (this.target !== this.position && this.frame === 0) {
             this.previousFrame = 0;
             this.frame = window.requestAnimationFrame((now) => this.tick(now));
@@ -103,7 +120,7 @@ export class RowShift {
         if (resting) {
             this.position = this.target;
         }
-        this.row.scrollLeft = this.position;
+        this.row.position = this.position;
         this.frame = resting
             ? 0
             : window.requestAnimationFrame((next) => this.tick(next));

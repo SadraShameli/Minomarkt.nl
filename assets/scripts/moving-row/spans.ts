@@ -2,15 +2,23 @@ import type { Layer, LayerStack } from '~/scripts/home/layers';
 
 import type { Span } from './row-shift';
 
+const ROW_SELECTOR = '[data-mino-row]';
 const ENTER_LINE = 0.75;
-const LEAVE_LINE = 0.35;
+const LEAVE_LINE = 0.18;
+
+function whole(track: HTMLElement): Element {
+    return track.closest(ROW_SELECTOR) ?? track;
+}
 
 export function pageSpan(track: HTMLElement): Span {
     const viewport = window.innerHeight;
-    const top = track.getBoundingClientRect().top + window.scrollY;
+    const top = whole(track).getBoundingClientRect().top + window.scrollY;
 
     return {
-        end: top + track.offsetHeight - viewport * LEAVE_LINE,
+        end: Math.min(
+            top - viewport * LEAVE_LINE,
+            document.documentElement.scrollHeight - viewport,
+        ),
         start: Math.max(0, top - viewport * ENTER_LINE),
     };
 }
@@ -23,12 +31,12 @@ export function layerSpan(
     const viewport = window.innerHeight;
     const release = layers.release(layer);
     const top =
-        track.getBoundingClientRect().top -
+        whole(track).getBoundingClientRect().top -
         layer.panel.getBoundingClientRect().top;
     const late = top - viewport * ENTER_LINE;
 
     return {
-        end: release + top + track.offsetHeight - viewport * LEAVE_LINE,
+        end: release + top - viewport * LEAVE_LINE,
         start: late > 0 ? release + late : layers.resting(layer.element),
     };
 }

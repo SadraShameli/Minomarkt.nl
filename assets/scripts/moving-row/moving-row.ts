@@ -1,7 +1,7 @@
 import { MOTION_QUERY } from '~/scripts/utils';
 
 import { keepFocusInView } from './row-focus';
-import { RowShift, type Span } from './row-shift';
+import { RowShift, ScrollingRow, type Span } from './row-shift';
 
 enum MovingRowSelector {
     Row = '[data-mino-row]',
@@ -72,7 +72,9 @@ export function initMovingRows(root: HTMLElement, spanOf: SpanOf): void {
         );
         if (track && previous && next) {
             const span = spanOf(track);
-            const shift = span ? new RowShift(track, span) : null;
+            const shift = span
+                ? new RowShift(new ScrollingRow(track), span)
+                : null;
             new MovingRow(track, previous, next, shift);
             shift?.start();
         }

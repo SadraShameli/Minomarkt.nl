@@ -9,7 +9,8 @@ type LengthOf = () => number;
 
 const SECTION_SELECTOR = '[data-mino-held]';
 const ROW_SELECTOR = '[data-mino-row]';
-const ROW_PACE = 0.85;
+const ROW_PACE = 0.95;
+const ROW_DONE = 0.88;
 const LENGTH_PROPERTY = '--held-length';
 const TOP_PROPERTY = '--held-top';
 const CLEARANCE = { bottom: 128, top: 104 } as const;
@@ -91,9 +92,12 @@ export class HeldSection {
             CLEARANCE.top -
             CLEARANCE.bottom -
             height;
-        this.top = CLEARANCE.top + (room > 0 ? room / 2 : room);
+        this.section.style.setProperty(
+            TOP_PROPERTY,
+            `${String(CLEARANCE.top + (room > 0 ? room / 2 : room))}px`,
+        );
+        this.top = parseFloat(getComputedStyle(this.view).top) || 0;
         this.length = Math.round(Math.max(0, this.lengthOf()));
-        this.section.style.setProperty(TOP_PROPERTY, `${String(this.top)}px`);
         this.section.style.setProperty(
             LENGTH_PROPERTY,
             `${String(this.length)}px`,
@@ -110,5 +114,11 @@ export function heldRowSpan(track: HTMLElement): (() => HeldSpan) | null {
           )
         : null;
 
-    return held ? () => held.span() : null;
+    return held
+        ? () => {
+              const { end, start } = held.span();
+
+              return { end: start + (end - start) * ROW_DONE, start };
+          }
+        : null;
 }

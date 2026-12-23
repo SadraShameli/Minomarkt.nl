@@ -1,6 +1,8 @@
 import { Easing, play } from '~/scripts/motion/timing';
 import { MOTION_QUERY } from '~/scripts/utils';
 
+import { HeldSteps } from './held-steps';
+
 enum ReviewSelector {
     Slider = '[data-mino-review-slider]',
     Item = '[data-mino-review]',
@@ -46,21 +48,36 @@ function initReviewSlider(slider: HTMLElement): void {
     const items = Array.from(
         slider.querySelectorAll<HTMLElement>(ReviewSelector.Item),
     );
-    let current = 0;
-    const move = (step: number): void => {
-        current = (current + step + items.length) % items.length;
-        items.forEach((item, index) => {
-            item.classList.toggle(ACTIVE_CLASS, index === current);
-        });
-        enter(items[current]);
-    };
+    const previous = slider.querySelector<HTMLButtonElement>(
+        ReviewSelector.Previous,
+    );
+    const next = slider.querySelector<HTMLButtonElement>(ReviewSelector.Next);
+    if (!previous || !next) {
+        return;
+    }
 
-    slider
-        .querySelector(ReviewSelector.Previous)
-        ?.addEventListener('click', () => move(-1));
-    slider
-        .querySelector(ReviewSelector.Next)
-        ?.addEventListener('click', () => move(1));
+    let current = 0;
+    const show = (index: number): void => {
+        if (index === current) {
+            return;
+        }
+
+        current = index;
+        items.forEach((item, position) => {
+            item.classList.toggle(ACTIVE_CLASS, position === index);
+        });
+        previous.disabled = index === 0;
+        next.disabled = index === items.length - 1;
+        enter(items[index]);
+    };
+    const steps = new HeldSteps(slider, {
+        count: items.length,
+        isStepping: () => previous.offsetWidth > 0,
+        show,
+    });
+
+    previous.addEventListener('click', () => steps.choose(current - 1));
+    next.addEventListener('click', () => steps.choose(current + 1));
 }
 
 export function initReviewSliders(root: HTMLElement): void {
