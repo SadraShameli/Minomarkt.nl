@@ -32,34 +32,3 @@
         }
     }
 }
-
-.mino-article-trail {
-    font-size: 17px;
-    font-weight: 700;
-
-    @include screen-desktop {
-        font-size: 18px;
-    }
-
-    &__list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 10px;
-    }
-
-    &__item {
-        align-items: center;
-        display: flex;
-        gap: 10px;
-
-        & + &::before {
-            content: '/';
-        }
-    }
-
-    &__link {
-        align-items: center;
-        display: flex;
-        min-height: 44px;
-    }
-}

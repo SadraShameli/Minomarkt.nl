@@ -15,6 +15,14 @@ final class BreadcrumbSchema
     {
     }
 
+    /**
+     * @return list<array{name: string, url: string}>
+     */
+    public function crumbs(): array
+    {
+        return array_values($this->crumbs);
+    }
+
     public static function forProduct(int $productId): self
     {
         $crumbs = [self::homeCrumb(), ...self::shopCrumbs()];

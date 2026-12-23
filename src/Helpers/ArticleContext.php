@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\Pages\PageLink;
-use App\Schema\ArchiveCrumb;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
@@ -26,8 +24,6 @@ final class ArticleContext
      */
     public static function build(\WP_Post $post, string $content): array
     {
-        $archive = ArchiveCrumb::forPostType(PostTypeKnowledgeBase::$postTypeName);
-
         return [
             'opening' => [
                 'title' => self::title($post),
@@ -35,10 +31,6 @@ final class ArticleContext
                 'photo' => PostImage::of($post),
                 'actions' => [],
             ],
-            'trail' => array_values(array_filter([
-                new PageLink(__('Home', 'minomarkt'), home_url('/')),
-                $archive !== null ? new PageLink($archive->name, $archive->url) : null,
-            ])),
             'readingTime' => self::readingTime($post),
             'published' => self::publishedDate($post),
             'publishedIso' => (string) get_post_time('c', false, $post),

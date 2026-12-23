@@ -1,15 +1,5 @@
 {% extends 'components/page-opening.twig' %}
 
-{% block before %}
-    <nav class="mino-article-trail" aria-label="{{ __('Kruimelpad', 'minomarkt')|e('html_attr') }}" data-mino-enter="rise">
-        <ol class="mino-article-trail__list">
-            {% for link in article.trail %}
-                <li class="mino-article-trail__item"><a class="mino-article-trail__link" href="{{ link.url|esc_url }}"><span class="mino-underline">{{ link.title|e }}</span></a></li>
-            {% endfor %}
-        </ol>
-    </nav>
-{% endblock %}
-
 {% block introduction %}
     <p class="mino-article-opening__meta" data-mino-enter="rise">
         <time datetime="{{ article.publishedIso|e('html_attr') }}">{{ article.published|e }}</time>

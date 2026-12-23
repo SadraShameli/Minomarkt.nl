@@ -97,4 +97,19 @@
             line-height: 1.45;
         }
     }
+
+    .mino-arrow-link {
+        @include screen-phone {
+            display: inline-block;
+            line-height: 1.35;
+        }
+
+        svg {
+            @include screen-phone {
+                display: inline-block;
+                margin-left: 0.4em;
+                vertical-align: -0.12em;
+            }
+        }
+    }
 }

@@ -2,8 +2,9 @@
     overflow: clip;
 
     &__drawing {
-        --platter: min(88vw, 400px);
+        --platter: min(88vw, 400px, 100cqh - 86px);
 
+        container-type: size;
         flex: 1 0 clamp(210px, 41svh, 420px);
         margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
         position: relative;
@@ -13,8 +14,9 @@
         }
 
         @include screen-desktop {
-            --platter: min(42vw, 640px, var(--screen-height) - 270px);
+            --platter: min(42vw, 640px, var(--screen-height) - 346px);
 
+            container-type: normal;
             margin: 0;
             position: absolute;
             right: var(--storefront-gutter);
@@ -23,7 +25,7 @@
         }
 
         @include screen-low {
-            --platter: min(42vw, var(--screen-height) - 200px);
+            --platter: min(42vw, var(--screen-height) - 306px);
 
             top: 100px;
         }
@@ -72,6 +74,7 @@
                 display: contents;
             }
 
+            .mino-trail,
             .mino-opening__title,
             .mino-opening__text {
                 order: 1;
@@ -100,7 +103,7 @@
             --opening-foot: 132px;
 
             justify-content: space-between;
-            padding-bottom: 72px;
+            padding-bottom: 56px;
         }
 
         @include screen-narrow {
@@ -110,8 +113,8 @@
         @include screen-low {
             --opening-foot: 74px;
 
-            padding-bottom: 30px;
-            padding-top: clamp(104px, var(--screen-height) * 0.175, 112px);
+            padding-bottom: 24px;
+            padding-top: clamp(100px, var(--screen-height) * 0.16, 112px);
         }
 
         .mino-opening__content {
@@ -131,7 +134,7 @@
 
         .mino-opening__introduction {
             @include screen-low {
-                margin-top: 16px;
+                margin-top: 10px;
             }
         }
 

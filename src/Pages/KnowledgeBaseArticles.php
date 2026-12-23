@@ -54,7 +54,7 @@ final readonly class KnowledgeBaseArticles
                 url: $address->url,
                 count: sprintf(_n('%d artikel', '%d artikelen', count($chosen), 'minomarkt'), count($chosen)),
                 isFiltered: $keyword !== '' || $topic !== null,
-                search: new ListSearch(KnowledgeBaseParameter::Search->value, $keyword, __('Zoek een artikel, bijv. kapsalon of halal', 'minomarkt')),
+                search: new ListSearch(KnowledgeBaseParameter::Search->value, $keyword, __('Zoek een artikel', 'minomarkt')),
                 choices: self::choices($topics, $topic, $found, $address),
                 pager: Pager::of($slice->page, $slice->pages, $address),
             ),

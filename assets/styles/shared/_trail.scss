@@ -1,0 +1,42 @@
+.mino-trail {
+    font-size: 15px;
+    font-weight: 700;
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+
+    @include screen-desktop {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    @include screen-low {
+        margin-bottom: 0;
+    }
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 10px;
+    }
+
+    &__item {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+
+        & + &::before {
+            content: '/';
+        }
+    }
+
+    &__link,
+    &__current {
+        align-items: center;
+        display: flex;
+        min-height: 32px;
+
+        @include screen-low {
+            min-height: 24px;
+        }
+    }
+}

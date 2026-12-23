@@ -22,6 +22,7 @@ use App\Helpers\ResponsiveLogo;
 use App\Core\Feedback\ToastQueue;
 use App\Product\ProductRating;
 use App\Schema\DayOfWeek;
+use App\Schema\PageTrail;
 use App\Search\SearchRequest;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Algolia\AlgoliaBrowserConfig;
@@ -135,6 +136,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('mino_payment_context', [$this, 'getPaymentContext']));
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
         $twig->addFunction(new TwigFunction('mino_site_form', SiteForm::find(...)));
+        $twig->addFunction(new TwigFunction('page_trail', PageTrail::links(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));

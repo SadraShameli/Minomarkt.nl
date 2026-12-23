@@ -51,7 +51,7 @@
     & &__consent {
         font-size: 17px;
         grid-column: 1;
-        grid-row: 3;
+        grid-row: 4;
         height: 52px;
         justify-self: start;
         margin-top: 20px;
@@ -72,7 +72,7 @@
 
     & &__drawing {
         align-self: end;
-        grid-area: 2 / 2 / 4 / 3;
+        grid-area: 3 / 2 / 5 / 3;
         height: 112px;
         margin: 16px 0 -58px;
         pointer-events: none;
