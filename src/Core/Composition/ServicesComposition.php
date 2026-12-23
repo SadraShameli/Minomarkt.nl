@@ -21,6 +21,9 @@ use App\ThirdParty\Account\FederatedCustomerRegistration;
 use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
+use App\ThirdParty\Loyalty\LoyaltyCouponGuard;
+use App\ThirdParty\Loyalty\LoyaltyRedemption;
+use App\ThirdParty\Loyalty\OrderLedgerReconciler;
 use App\ThirdParty\Nextend\CustomerAccounts;
 use App\ThirdParty\Nextend\PersonalData;
 use App\ThirdParty\Nextend\SocialLoginNotices;
@@ -50,6 +53,9 @@ final readonly class ServicesComposition
             GoogleOAuthController::class => new GoogleOAuthController($this->google->authorizationClient(...)),
             ExtendTwig::class => new ExtendTwig(OptionsRepository::instance(), $this->toasts),
             SchemaJsonLd::class => new SchemaJsonLd(OptionsRepository::instance()),
+            LoyaltyCouponGuard::class => new LoyaltyCouponGuard(OptionsRepository::instance()),
+            LoyaltyRedemption::class => new LoyaltyRedemption(OptionsRepository::instance()),
+            OrderLedgerReconciler::class => new OrderLedgerReconciler(OptionsRepository::instance()),
             Enqueues::class => new Enqueues($this->vite),
             MenuBoardPreloads::class => new MenuBoardPreloads($this->vite),
             PrintDispatcher::class => $this->printing->dispatcher,
