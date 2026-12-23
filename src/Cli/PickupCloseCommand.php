@@ -40,8 +40,6 @@ final class PickupCloseCommand extends AdminActionCommand
             );
         } catch (InvalidAdminActionInput) {
             \WP_CLI::error('Geef een geldige datum van vandaag of later, bijv. --date=2026-12-24, --date=morgen of --date=24-12.');
-
-            return;
         }
 
         $this->perform(AdminActionKey::PickupClose, $input, $assoc, function () use ($input): void {

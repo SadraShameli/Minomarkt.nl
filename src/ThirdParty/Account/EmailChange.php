@@ -105,7 +105,9 @@ final class EmailChange implements Bootable
 
     public static function cancel(int $userId): void
     {
-        delete_user_meta($userId, self::LATEST);
+        if ($userId > 0) {
+            delete_user_meta($userId, self::LATEST);
+        }
     }
 
     public static function settle(int $userId, string $email): void

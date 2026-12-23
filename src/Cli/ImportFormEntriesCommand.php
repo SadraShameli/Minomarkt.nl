@@ -32,8 +32,6 @@ final class ImportFormEntriesCommand extends Command
         $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM %i ORDER BY id', $wpdb->prefix . 'gf_entry'), ARRAY_A);
         if (!is_array($rows) || $wpdb->last_error !== '') {
             \WP_CLI::error('The entries of Gravity Forms could not be read.');
-
-            return;
         }
 
         $copied = 0;

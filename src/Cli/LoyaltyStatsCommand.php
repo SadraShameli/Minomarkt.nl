@@ -20,8 +20,6 @@ final class LoyaltyStatsCommand extends ScreenCommand
         $days = (string) \WP_CLI\Utils\get_flag_value($assoc, self::DAYS_FLAG, (string) PointsStatsScreen::DEFAULT_DAYS);
         if (!ctype_digit($days) || (int) $days < 1) {
             \WP_CLI::error(sprintf('--days moet een getal van 1 tot %d zijn.', PointsStatsScreen::MAX_DAYS));
-
-            return;
         }
 
         $this->show(ScreenRoute::PointsStats, (string) PointsStatsScreen::clampDays((int) $days), $assoc);

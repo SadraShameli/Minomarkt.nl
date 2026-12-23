@@ -62,15 +62,9 @@ final class CouponCommand extends AdminActionCommand
 
         if ($mode !== self::CREATE) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s | %s --code= --type=percent|fixed --amount= [...]', $this->name, self::LIST, self::CREATE));
-
-            return;
         }
 
         $input = $this->input($assoc);
-        if ($input === null) {
-            return;
-        }
-
         $this->perform(AdminActionKey::CouponCreate, $input, $assoc, function () use ($input): void {
             \WP_CLI::log(sprintf('Code: %s', $input->code));
             \WP_CLI::log(sprintf('Korting: %s (%s)', CouponLines::discount($input->type, $input->amount), $input->type->label()));
@@ -87,13 +81,11 @@ final class CouponCommand extends AdminActionCommand
     /**
      * @param array<string, string|bool> $assoc
      */
-    private function input(array $assoc): ?CouponCreateInput
+    private function input(array $assoc): CouponCreateInput
     {
         $type = self::type((string) \WP_CLI\Utils\get_flag_value($assoc, self::TYPE_FLAG, ''));
         if ($type === null) {
             \WP_CLI::error('Geef --type=percent of --type=fixed.');
-
-            return null;
         }
 
         $amount = rtrim(trim((string) \WP_CLI\Utils\get_flag_value($assoc, self::AMOUNT_FLAG, '')), self::PERCENT_SUFFIX);
@@ -107,16 +99,12 @@ final class CouponCommand extends AdminActionCommand
 
         if ($submission instanceof FormField) {
             \WP_CLI::error(sprintf('Ongeldig: %s (%s).', $submission->label, $submission->hint()));
-
-            return null;
         }
 
         try {
             return CouponCreateInput::fromForm($submission);
         } catch (InvalidAdminActionInput $e) {
             \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ', ' . $e->reason() : ''));
-
-            return null;
         }
     }
 

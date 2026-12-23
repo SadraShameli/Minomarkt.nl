@@ -15,7 +15,9 @@ final class ConfirmedEmail
 
     public static function forget(int $userId): void
     {
-        delete_user_meta($userId, self::FIELD);
+        if ($userId > 0) {
+            delete_user_meta($userId, self::FIELD);
+        }
     }
 
     public static function isCurrent(int $userId): bool

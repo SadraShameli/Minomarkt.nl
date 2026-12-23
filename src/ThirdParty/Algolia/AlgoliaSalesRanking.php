@@ -31,7 +31,7 @@ final class AlgoliaSalesRanking
         $changed = [];
 
         foreach ($this->rankedProductIds() as $productId) {
-            if (!isset($ranks[$productId])) {
+            if ($productId > 0 && !isset($ranks[$productId])) {
                 delete_post_meta($productId, self::RANK_META);
                 $changed[] = $productId;
             }

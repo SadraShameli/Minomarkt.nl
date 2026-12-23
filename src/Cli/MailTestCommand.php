@@ -34,16 +34,12 @@ final class MailTestCommand extends Command
         $customer = $to !== '' ? TestCustomer::forEmail($to) : null;
         if ($customer === null) {
             \WP_CLI::error('Geef met --to het e-mailadres van een bestaand account op.');
-
-            return;
         }
 
         $orderId = (int) \WP_CLI\Utils\get_flag_value($assoc, self::ORDER_FLAG, 0);
         $source = $orderId > 0 ? wc_get_order($orderId) : null;
         if ($orderId > 0 && !$source instanceof \WC_Order) {
             \WP_CLI::error(sprintf('Bestelling %d bestaat niet.', $orderId));
-
-            return;
         }
 
         $catalog = TestMailCatalog::for($customer, $source instanceof \WC_Order ? $source : null);
@@ -59,15 +55,11 @@ final class MailTestCommand extends Command
         $unknown = array_diff($only, $catalog->keys());
         if ($unknown !== []) {
             \WP_CLI::error(sprintf('Onbekende e-mail: %s. Gebruik --list voor alle namen.', implode(', ', $unknown)));
-
-            return;
         }
 
         $export = (bool) \WP_CLI\Utils\get_flag_value($assoc, self::EXPORT_FLAG, false);
         if (!$export && EnvironmentType::current()->isLocalDevelopment()) {
             \WP_CLI::error('Deze omgeving kan zelf geen e-mail bezorgen. Gebruik: make mails.');
-
-            return;
         }
 
         $this->run($only !== [] ? $catalog->only($only) : $catalog, $customer->user->user_email, $export);
@@ -102,8 +94,6 @@ final class MailTestCommand extends Command
 
                 if (!$message->send()) {
                     \WP_CLI::error(sprintf('Verzenden gestopt bij %s: de mailserver weigerde het bericht.', $message->subject));
-
-                    return;
                 }
                 ++$sent;
                 \WP_CLI::log($message->subject);
@@ -113,8 +103,6 @@ final class MailTestCommand extends Command
 
         if ($failed !== []) {
             \WP_CLI::error('Niet gemaakt: ' . implode('; ', $failed));
-
-            return;
         }
 
         if (!$export) {

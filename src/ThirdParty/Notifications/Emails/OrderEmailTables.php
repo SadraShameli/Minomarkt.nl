@@ -115,7 +115,7 @@ final class OrderEmailTables
     public static function hook(string $action, mixed ...$args): string
     {
         return MailMarkup::capture(static function () use ($action, $args): void {
-            do_action($action, ...$args);
+            do_action($action, ...array_values($args));
         });
     }
 }

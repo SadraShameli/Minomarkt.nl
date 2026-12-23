@@ -9,6 +9,7 @@ use StoutLogic\AcfBuilder\FieldsBuilder;
 
 abstract class BaseTaxonomy
 {
+    /** @var lowercase-string&non-falsy-string */
     public static string $taxonomyName;
 
     public static string $pluralName;
