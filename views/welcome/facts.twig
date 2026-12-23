@@ -10,7 +10,7 @@
             {% for fact in facts.items %}
                 <div class="mino-welcome-facts__item" data-mino-enter="topic">
                     <dt class="mino-welcome-facts__label">{{ fact.label|e }}</dt>
-                    <dd class="mino-welcome-facts__value">{{ fact.before|e }}{% if fact.link %}<a class="mino-welcome-facts__link" href="{{ fact.link.url|esc_url }}"{% if fact.link.target %} target="{{ fact.link.target|e('html_attr') }}" rel="noopener"{% endif %}{% if fact.isDelivery %} data-mino-delivery-link{% endif %}><span {{ cs('mino-underline', fact.before or fact.after ? 'mino-underline--always') }}>{{ fact.link.title|e }}</span></a>{% endif %}{{ fact.after|e }}</dd>
+                    <dd class="mino-welcome-facts__value">{{ fact.before|e }}{% if fact.link %}<a class="mino-welcome-facts__link" href="{{ fact.link.url|esc_url }}"{% if fact.link.target %} target="{{ fact.link.target|e('html_attr') }}" rel="noopener"{% endif %}{% if fact.isDelivery %} data-mino-delivery-link data-mino-delivery-placement="welcome"{% endif %}><span {{ cs('mino-underline', fact.before or fact.after ? 'mino-underline--always') }}>{{ fact.link.title|e }}</span></a>{% endif %}{{ fact.after|e }}</dd>
                 </div>
             {% endfor %}
         </dl>
