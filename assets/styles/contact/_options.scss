@@ -75,7 +75,7 @@
     @include screen-lowest {
         --drawing-size: 52px;
 
-        margin-top: calc(var(--drawing-size) * 0.4 + 10px);
+        margin-top: calc(var(--drawing-size) * 0.4 + 2px);
     }
 
     &__link {
@@ -133,7 +133,7 @@
         }
 
         @include screen-lowest {
-            padding-bottom: 18px;
+            padding-bottom: 12px;
         }
 
         &:hover {
@@ -237,6 +237,10 @@
 
         @include screen-desktop {
             margin-top: 8px;
+        }
+
+        @include screen-lowest {
+            margin-top: 3px;
         }
 
         .mino-contact-options__link--first & {

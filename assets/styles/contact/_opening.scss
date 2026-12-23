@@ -101,6 +101,10 @@
             margin-top: 20px;
         }
 
+        @include screen-lowest {
+            margin-top: 2px;
+        }
+
         [href*='#'] > svg {
             rotate: 90deg;
         }
