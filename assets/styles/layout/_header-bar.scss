@@ -193,11 +193,11 @@ $header-bar-wide: 1081px;
             var(--color-primary-900)
         );
 
-        margin-left: 4px;
+        margin-left: clamp(4px, 20vw - 60px, 12px);
 
         @include screen-desktop {
             font-size: 19px;
-            margin-left: 6px;
+            margin-left: 14px;
             padding: 0 24px;
         }
 
@@ -270,7 +270,7 @@ $header-bar-wide: 1081px;
         line-height: 22px;
         min-width: 22px;
         padding: 0 6px;
-        right: 0;
+        right: 2px;
         text-align: center;
         top: 2px;
         width: auto;
