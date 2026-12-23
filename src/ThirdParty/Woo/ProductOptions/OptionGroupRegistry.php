@@ -33,26 +33,49 @@ final class OptionGroupRegistry
         acf_get_store('values')->reset();
     }
 
-    /** @return array<int, ResolvedOptionGroup> */
-    public function freshForProduct(int $productId): array
+    /** @param list<int> $productIds */
+    public function refresh(array $productIds): void
     {
-        $this->invalidate($productId);
-        self::clearPostCache($productId);
+        $groupIds = self::reloadGroupIds($productIds);
+        self::reloadPosts($groupIds);
+        $store = Cache::for(CacheGroup::OptionGroups, DAY_IN_SECONDS);
+        foreach ($productIds as $productId) {
+            $key = self::cacheKey($productId);
+            $stored = $store->get($key);
+            $this->cache[$productId] = $this->computeForProduct($productId);
+            if ($stored !== null && $stored != $this->cache[$productId]) {
+                $store->delete($key);
+            }
+        }
+    }
+
+    /**
+     * @param list<int> $productIds
+     * @return list<int>
+     */
+    public static function reloadGroupIds(array $productIds): array
+    {
+        self::reloadPosts($productIds);
         acf_get_store('values')->reset();
-        foreach (Product::find($productId)?->optionGroupBindings() ?? [] as $binding) {
-            $groupId = (int) ($binding[OptionBindingField::Group->value] ?? 0);
-            if ($groupId > 0) {
-                self::clearPostCache($groupId);
+        $groupIds = [];
+        foreach ($productIds as $productId) {
+            foreach (Product::find($productId)?->optionGroupBindings() ?? [] as $binding) {
+                $groupIds[] = (int) ($binding[OptionBindingField::Group->value] ?? 0);
             }
         }
 
-        return $this->cache[$productId] = $this->computeForProduct($productId);
+        return array_values(array_unique(array_filter($groupIds, static fn (int $groupId): bool => $groupId > 0)));
     }
 
-    private static function clearPostCache(int $postId): void
+    /** @param list<int> $postIds */
+    private static function reloadPosts(array $postIds): void
     {
-        wp_cache_delete($postId, 'post_meta');
-        wp_cache_delete($postId, 'posts');
+        if ($postIds === []) {
+            return;
+        }
+        wp_cache_delete_multiple($postIds, 'post_meta');
+        wp_cache_delete_multiple($postIds, 'posts');
+        _prime_post_caches($postIds);
     }
 
     /**

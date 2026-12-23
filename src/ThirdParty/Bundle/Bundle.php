@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Bundle;
 
-use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Cache\StampedCache;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
@@ -46,6 +46,14 @@ final readonly class Bundle
      */
     public static function published(): array
     {
+        return StampedCache::open(CacheGroup::Bundle, DAY_IN_SECONDS)->remember('published', self::readPublished(...));
+    }
+
+    /**
+     * @return list<self>
+     */
+    private static function readPublished(): array
+    {
         $ids = get_posts([
             'post_type' => self::POST_TYPE,
             'posts_per_page' => -1,
@@ -71,7 +79,7 @@ final readonly class Bundle
      */
     public static function containingProduct(int $productId): array
     {
-        return Cache::for(CacheGroup::Bundle, DAY_IN_SECONDS)
+        return StampedCache::open(CacheGroup::Bundle, DAY_IN_SECONDS)
             ->remember('by_product_' . $productId, static fn () => self::computeContainingProduct($productId));
     }
 
@@ -158,7 +166,12 @@ final readonly class Bundle
 
     public function bundlePrice(): float
     {
-        return $this->priceMode->apply($this->baseTotal(), $this->priceValue);
+        return $this->priceOn($this->baseTotal());
+    }
+
+    public function priceOn(float $baseTotal): float
+    {
+        return $this->priceMode->apply($baseTotal, $this->priceValue);
     }
 
     public function savings(): float
@@ -168,7 +181,7 @@ final readonly class Bundle
 
     public function savingsOn(float $baseTotal): float
     {
-        return max(0.0, $baseTotal - $this->priceMode->apply($baseTotal, $this->priceValue));
+        return max(0.0, $baseTotal - $this->priceOn($baseTotal));
     }
 
     public function isAvailable(): bool
