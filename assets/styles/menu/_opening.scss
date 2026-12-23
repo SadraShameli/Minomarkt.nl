@@ -37,6 +37,10 @@
         @include screen-desktop {
             min-height: min(640px, var(--screen-height) * 0.82);
         }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            min-height: 0;
+        }
     }
 
     &.mino-panel {
