@@ -211,6 +211,10 @@
         margin-top: 3px;
         pointer-events: none;
 
+        @media (max-width: 349px) {
+            padding: 0 20px;
+        }
+
         .is-active & {
             pointer-events: auto;
         }
