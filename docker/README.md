@@ -84,24 +84,24 @@ checked-in extension configuration.
 
 `docker/compose.yaml` provides Nginx, PHP-FPM, MySQL, Redis, uploads storage, and an opt-in scheduler. `docker/compose.standalone.yaml` adds a loopback HTTP port. `docker/compose.staging.yaml` keeps MySQL and Redis on an internal network and gives PHP and the optional scheduler a separate network for outbound internet access.
 
-Versions verified on 2026-10-29:
+Versions verified on 2026-12-23:
 
 | Component | Version |
 | --- | --- |
-| WordPress | 7.1.4 |
-| PHP | 8.5, currently 8.5.12 in the official WordPress image |
-| Nginx | 1.31.8 |
-| Composer | 2.11.0 |
-| Bun | 1.4.4 |
-| WP-CLI | 2.12.0 |
+| WordPress | 7.2.0 |
+| PHP | 8.5, currently 8.5.14 in the official WordPress image |
+| Nginx | 1.31.11 |
+| Composer | 2.11.4 |
+| Bun | 1.5.0 |
+| WP-CLI | 3.0.1 |
 | MySQL | 26.10.0 |
-| Redis server | 8.10.3 |
-| PhpRedis extension | 6.3.0 |
-| Object Cache Pro | 1.25.6 |
+| Redis server | 8.12.2 |
+| PhpRedis extension | 6.4.0 |
+| Object Cache Pro | 1.26.1 |
 | Development phpMyAdmin | 5.2.3 |
 | Development Xdebug / memcached extension | 3.5.3 / 3.4.0 |
 
-Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP 8.6 release candidates are excluded. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
+Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP stays on 8.5: the stable Xdebug 3.5.3 does not support 8.6, the PHP 8.6 images no longer contain `pecl`, and the live host runs 8.5. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
 
 The asset build runs on the builder's native platform, avoiding Bun emulation during cross-platform builds. Independent `COPY --link` layers and separate Nginx layers for core, plugins, and themes let unchanged files stay cached when runtime configuration or theme code changes.
 

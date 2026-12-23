@@ -70,7 +70,7 @@ services:
             - backend
 
     nginx:
-        image: nginx:1.31.8-alpine
+        image: nginx:1.31.11-alpine
         restart: unless-stopped
         environment:
             MINOMARKT_HTTP_PORT: ${MINOMARKT_HTTP_PORT:?Run make dev-setup}
@@ -129,7 +129,7 @@ services:
             - backend
 
     redis:
-        image: redis:8.10.3-alpine
+        image: redis:8.12.2-alpine
         restart: unless-stopped
         command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
         environment:

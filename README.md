@@ -30,7 +30,7 @@ Minomarkt.nl is the website and online ordering storefront for Mino Markt, a Tur
 
 ## Local development
 
-Use macOS or Linux with Make, PHP 8.5, Composer 2, Bun, Docker with Compose v2 and BuildKit, and `mkcert`. The deployment workflow uses Bun 1.4.4. The [Docker guide](docker/README.md) covers HTTPS and the host setup that may require administrator access.
+Use macOS or Linux with Make, PHP 8.5, Composer 2, Bun, Docker with Compose v2 and BuildKit, and `mkcert`. The deployment workflow uses Bun 1.5.0. The [Docker guide](docker/README.md) covers HTTPS and the host setup that may require administrator access.
 
 From the repository root, copy the example configuration, start the stack and install dependencies, then start Vite for live reload.
 
