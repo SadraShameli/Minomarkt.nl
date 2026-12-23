@@ -22,6 +22,12 @@ export function entranceOf(
     return effect === undefined ? null : new Entrance(element, effect, onRest);
 }
 
+function isInWindow(element: HTMLElement): boolean {
+    const { height, top } = element.getBoundingClientRect();
+
+    return height > 0 && top < window.innerHeight;
+}
+
 function isHeld(element: HTMLElement): boolean {
     return element
         .getAnimations()
@@ -84,33 +90,33 @@ export class Entrances {
     }
 
     private collect(): void {
-        for (const element of this.root.querySelectorAll<HTMLElement>(
-            ENTER_SELECTOR,
-        )) {
-            if (this.entrances.has(element)) {
-                continue;
-            }
+        const found = [
+            ...this.root.querySelectorAll<HTMLElement>(ENTER_SELECTOR),
+        ].flatMap((element) => {
+            const entrance = this.entrances.has(element)
+                ? null
+                : entranceOf(element, (rested) => {
+                      this.resetBelow(rested);
+                  });
 
-            const entrance = entranceOf(element, (rested) => {
-                this.resetBelow(rested);
-            });
-            if (!entrance) {
-                continue;
-            }
-
-            this.entrances.set(element, entrance);
-            const { height, top } = element.getBoundingClientRect();
-            const isSeen = height > 0 && top < window.innerHeight;
-            if (
-                (isSeen && !isHeld(element)) ||
-                element.contains(document.activeElement)
-            ) {
+            return entrance ? [entrance] : [];
+        });
+        const shown = new Set(
+            found.filter(
+                ({ element }) =>
+                    (isInWindow(element) && !isHeld(element)) ||
+                    element.contains(document.activeElement),
+            ),
+        );
+        for (const entrance of found) {
+            this.entrances.set(entrance.element, entrance);
+            if (shown.has(entrance)) {
                 entrance.show();
             } else {
                 entrance.wait();
             }
             (entrance.startsAtEdge ? this.edgeView : this.view).observe(
-                element,
+                entrance.element,
             );
         }
     }
