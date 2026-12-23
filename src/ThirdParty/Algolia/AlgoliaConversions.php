@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Algolia;
 
+use App\Consent\ConsentChoice;
+use App\Consent\ConsentKind;
 use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
 
@@ -12,6 +14,10 @@ final class AlgoliaConversions implements Bootable
     private const string ATTRIBUTION_META = '_mino_algolia_attribution';
 
     private const string USER_TOKEN_META = '_mino_algolia_user_token';
+
+    private const string ALLOWED_META = '_mino_algolia_measuring_allowed';
+
+    private const string ALLOWED = '1';
 
     private const string SENT_META = '_mino_algolia_conversion_sent';
 
@@ -37,6 +43,11 @@ final class AlgoliaConversions implements Bootable
 
     public function rememberAttribution(\WC_Order $order): void
     {
+        if (!ConsentChoice::ofVisitor()->allows(ConsentKind::Statistics)) {
+            return;
+        }
+
+        $order->update_meta_data(self::ALLOWED_META, self::ALLOWED);
         $attributions = AlgoliaClickAttribution::fromCookie();
         if ($attributions !== []) {
             $order->update_meta_data(self::ATTRIBUTION_META, array_values(array_map(
@@ -53,7 +64,8 @@ final class AlgoliaConversions implements Bootable
 
     public function queuePaidOrder(int $orderId, string $from, string $to, \WC_Order $order): void
     {
-        if (in_array($to, wc_get_is_paid_statuses(), true) && $order->get_meta(self::SENT_META) !== self::SENT) {
+        if ($order->get_meta(self::ALLOWED_META) === self::ALLOWED
+            && in_array($to, wc_get_is_paid_statuses(), true) && $order->get_meta(self::SENT_META) !== self::SENT) {
             $this->pending[] = $order;
         }
     }

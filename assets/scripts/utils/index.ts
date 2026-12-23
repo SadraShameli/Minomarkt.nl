@@ -4,6 +4,17 @@ export { isBusy } from './busy';
 export { MinoCache } from './cache';
 export { applyCartResponse, emitCartErrorToast } from './cart-ui';
 export { ChangingPart, coverCart, coverParts } from './cart-skeleton';
+export {
+    type ConsentChoice,
+    ConsentKind,
+    currentChoice,
+    isAllowed,
+    isRefused,
+    onChoiceSaved,
+    saveChoice,
+    savedChoice,
+    whenAllowed,
+} from './consent';
 export { emit, type MinoEventMap, on } from './events';
 export { fold } from './fold';
 export { foldDetails } from './fold-details';
@@ -12,7 +23,6 @@ export {
     pushEcommerce,
     pushEvent,
     readAnalyticsItem,
-    statisticsRefused,
     type Ga4Ecommerce,
     type Ga4EventName,
 } from './ga4';

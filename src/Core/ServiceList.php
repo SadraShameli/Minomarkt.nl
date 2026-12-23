@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Consent\ConsentNotice;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
 use App\ThirdParty\Nextend\CustomerAccounts;
 use App\ThirdParty\Nextend\EncryptedCredentials;
@@ -50,9 +51,7 @@ use App\ThirdParty\Checkout\OrderStatuses;
 use App\ThirdParty\Checkout\PaymentFailureFallback;
 use App\ThirdParty\Checkout\ShoppingGuard;
 use App\ThirdParty\Checkout\VatRates;
-use App\ThirdParty\Complianz\ConsentBanner;
-use App\ThirdParty\Complianz\CookiePolicyStatistics;
-use App\ThirdParty\Complianz\LegalDocumentStyles;
+use App\ThirdParty\Google\ReviewsConsent;
 use App\ThirdParty\Facet\Facet;
 use App\Forms\Admin\FormEntriesPage;
 use App\Forms\FormEntryPrivacy;
@@ -224,9 +223,8 @@ final class ServiceList
             FormStart::class,
             FormEntryPrivacy::class,
             FormEntriesPage::class,
-            ConsentBanner::class,
-            CookiePolicyStatistics::class,
-            LegalDocumentStyles::class,
+            ConsentNotice::class,
+            ReviewsConsent::class,
             SentryService::class,
         ];
     }

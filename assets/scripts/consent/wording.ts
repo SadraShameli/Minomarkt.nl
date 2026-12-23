@@ -1,4 +1,4 @@
-import type { ConsentChoice } from './complianz';
+import type { ConsentChoice } from '~/scripts/utils';
 
 function text(template: HTMLTemplateElement, name: string): string {
     const value = template.dataset[name];

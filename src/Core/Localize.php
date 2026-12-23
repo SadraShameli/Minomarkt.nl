@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Consent\ConsentChoice;
 use App\Core\Config\OptionsRepository;
 use App\Customer\Customer;
 use App\Helpers\AllergenConflict;
@@ -46,6 +47,7 @@ final class Localize implements Bootable
             'allergenNames' => AllergenConflict::userAllergenNames(),
             'i18n' => $this->i18n(),
             'analytics' => PageAnalytics::current()->toArray(),
+            'consent' => ['cookie' => ConsentChoice::COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR],
         ];
 
         wp_add_inline_script(

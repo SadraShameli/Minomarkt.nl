@@ -1,31 +1,27 @@
+{% set retention = __('Bewaartermijn', 'minomarkt') %}
+{% set purpose = __('Functie', 'minomarkt') %}
 <div class="mino-cookies">
-    <h4>{{ table.title }}</h4>
-    {% if table.described %}
+    <h4>{{ __('Cookies', 'minomarkt') }}</h4>
+    {% if cookies %}
         <table class="mino-cookies__table">
             <thead>
                 <tr>
-                    <th scope="col">{{ table.nameLabel }}</th>
-                    <th scope="col">{{ table.retentionLabel }}</th>
-                    <th scope="col">{{ table.purposeLabel }}</th>
+                    <th scope="col">{{ __('Naam', 'minomarkt') }}</th>
+                    <th scope="col">{{ retention }}</th>
+                    <th scope="col">{{ purpose }}</th>
                 </tr>
             </thead>
             <tbody>
-                {% for row in table.described %}
+                {% for cookie in cookies %}
                     <tr>
-                        <th scope="row">{{ row.name }}</th>
-                        <td data-label="{{ table.retentionLabel }}">{{ row.retention }}</td>
-                        <td data-label="{{ table.purposeLabel }}">{{ row.purpose }}</td>
+                        <th scope="row">{{ cookie.name|e }}</th>
+                        <td data-label="{{ retention|e('html_attr') }}">{{ cookie.retention|e }}</td>
+                        <td data-label="{{ purpose|e('html_attr') }}">{{ cookie.purpose|e }}</td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
-    {% endif %}
-    {% if table.undescribed %}
-        <h4>{{ table.nameLabel }}</h4>
-        <ul class="mino-cookies__names">
-            {% for row in table.undescribed %}
-                <li>{{ row.name }}</li>
-            {% endfor %}
-        </ul>
+    {% else %}
+        <p>{{ __('Deze dienst plaatst geen cookies op onze site.', 'minomarkt') }}</p>
     {% endif %}
 </div>

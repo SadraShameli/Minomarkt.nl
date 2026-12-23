@@ -1,85 +1,83 @@
-import { EntranceEffect, enterFoldContent } from '~/scripts/motion';
-import { fold, MOTION_QUERY, statisticsRefused } from '~/scripts/utils';
+import { enterFoldContent } from '~/scripts/motion';
+import {
+    ConsentKind,
+    currentChoice,
+    emit,
+    fold,
+    MOTION_QUERY,
+    onChoiceSaved,
+    saveChoice,
+} from '~/scripts/utils';
 
 import { initSwitchCrumbs } from './switch-crumbs';
 
 const SELECTORS = {
-    container: '.cmplz-manage-consent-container',
-    category: '.cmplz-category',
-    description: '.cmplz-description',
-    label: '.cmplz-label',
-    statistics: 'input.cmplz-statistics',
+    switches: '[data-mino-consent-switches]',
+    input: '[data-mino-consent-switch]',
+    item: '[data-mino-switch-item]',
+    toggle: '[data-mino-switch-toggle]',
 } as const;
 
-function foldDescription(description: HTMLElement): void {
-    const box = description.closest<HTMLElement>(SELECTORS.category);
-    if (!box) {
-        return;
-    }
-    const opens = !description.hidden;
+function foldText(item: HTMLElement, toggle: Element, text: HTMLElement): void {
+    const opens = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(opens));
     fold({
-        box,
+        box: item,
         opens,
         show: (visible) => {
-            description.style.setProperty(
-                'display',
-                visible ? 'block' : 'none',
-                'important',
-            );
-        },
-        settle: () => {
-            description.style.removeProperty('display');
+            text.hidden = !visible;
         },
     });
     if (opens && window.matchMedia(MOTION_QUERY).matches) {
-        enterFoldContent([...description.children]);
+        enterFoldContent([...text.children]);
     }
 }
 
-function markChoices(container: Element): void {
-    for (const category of container.querySelectorAll<HTMLElement>(
-        `${SELECTORS.category}:not([data-mino-enter])`,
-    )) {
-        category.dataset.minoEnter = EntranceEffect.Choice;
-        for (const label of category.querySelectorAll<HTMLElement>(
-            SELECTORS.label,
-        )) {
-            label.dataset.minoSwitch = '';
+function initTexts(switches: HTMLElement): void {
+    for (const item of switches.querySelectorAll<HTMLElement>(SELECTORS.item)) {
+        const toggle = item.querySelector(SELECTORS.toggle);
+        const text = item.querySelector<HTMLElement>('[hidden]');
+        if (toggle && text) {
+            toggle.addEventListener('click', () =>
+                foldText(item, toggle, text),
+            );
         }
-    }
-}
-
-function showStatisticsState(container: Element): void {
-    for (const input of container.querySelectorAll<HTMLInputElement>(
-        SELECTORS.statistics,
-    )) {
-        input.checked = !statisticsRefused();
     }
 }
 
 export function initConsent(page: HTMLElement): void {
-    const container = page.querySelector(SELECTORS.container);
-    if (!container) {
+    const switches = page.querySelector<HTMLElement>(SELECTORS.switches);
+    if (!switches) {
         return;
     }
-    markChoices(container);
-    showStatisticsState(container);
-    document.addEventListener('cmplz_manage_consent_container_loaded', () =>
-        showStatisticsState(container),
-    );
-    new MutationObserver(() => markChoices(container)).observe(container, {
-        childList: true,
-        subtree: true,
-    });
-    initSwitchCrumbs(container);
-    new MutationObserver((changes) => {
-        for (const { target } of changes) {
-            if (
-                target instanceof HTMLElement &&
-                target.matches(SELECTORS.description)
-            ) {
-                foldDescription(target);
+    const inputs = [
+        ...switches.querySelectorAll<HTMLInputElement>(SELECTORS.input),
+    ];
+    const isOn = (kind: ConsentKind): boolean =>
+        inputs.some((input) => input.value === String(kind) && input.checked);
+    const show = (): void => {
+        const choice = currentChoice();
+        for (const kind of Object.values(ConsentKind)) {
+            for (const input of inputs) {
+                if (input.value === String(kind)) {
+                    input.checked = choice[kind];
+                }
             }
         }
-    }).observe(container, { attributeFilter: ['hidden'], subtree: true });
+    };
+
+    show();
+    onChoiceSaved(show);
+    initTexts(switches);
+    initSwitchCrumbs(switches);
+    switches.addEventListener('change', () => {
+        saveChoice({
+            [ConsentKind.Statistics]: isOn(ConsentKind.Statistics),
+            [ConsentKind.Marketing]: isOn(ConsentKind.Marketing),
+        });
+        emit('mino:toast', {
+            type: 'success',
+            message: switches.dataset.minoConsentSaved ?? '',
+        });
+    });
 }

@@ -6,6 +6,8 @@ import type {
     ToastMessage,
 } from '~/scripts/types';
 
+import type { ConsentChoice } from './consent';
+
 export interface MinoEventMap {
     'mino:cart:synchronized': CartResponse;
     'mino:cart:received': CartResponse;
@@ -40,6 +42,7 @@ export interface MinoEventMap {
     'mino:wishlist:removed': {
         productId: number;
     };
+    'mino:consent:saved': ConsentChoice;
     'mino:toast': ToastMessage;
     'mino:toasts:replaced': {
         messages: readonly ToastMessage[];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Helpers\OrderChoicePlacement;
+use App\Legal\LegalPage;
 use App\Pages\PasswordPage;
 use App\ThirdParty\ACF\Blocks\BlockAccountDashboard;
 use App\ThirdParty\ACF\Blocks\BlockCart;
@@ -57,7 +58,6 @@ enum StorefrontPage: string
     private const string ABOUT_SLUG = 'over-ons';
     private const string CONTACT_SLUG = 'contact';
     private const string CATERING_SLUG = 'catering';
-    private const string LEGAL_DOCUMENT_BLOCK = 'complianz/document';
 
     public static function showsHeaderBar(): bool
     {
@@ -102,7 +102,7 @@ enum StorefrontPage: string
         return match ($this) {
             self::Home => is_front_page(),
             self::Missing => is_404(),
-            self::Legal => is_page() && has_block(self::LEGAL_DOCUMENT_BLOCK),
+            self::Legal => LegalPage::isAnyPresent(),
             self::Cart => (function_exists('is_cart') && is_cart()) || has_block(BlockCart::blockTypeName()),
             self::Checkout => (function_exists('is_checkout') && is_checkout()) || has_block(BlockCheckout::blockTypeName()),
             self::Account => (function_exists('is_account_page') && is_account_page()) || has_block(BlockAccountDashboard::blockTypeName()),

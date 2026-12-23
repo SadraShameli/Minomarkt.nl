@@ -29,6 +29,7 @@ use App\Cli\LoyaltyStatsCommand;
 use App\Cli\MailTestCommand;
 use App\Cli\OrdersListCommand;
 use App\Cli\ImportFormEntriesCommand;
+use App\Cli\LegalTextsCommand;
 use App\Cli\NewsletterSignupsCommand;
 use App\Cli\OptionStockReconcileCommand;
 use App\Cli\PickupCloseCommand;
@@ -109,6 +110,7 @@ final class CliModule extends Module
             ->register(new AdminAuditCommand($runtime->printer, $services->auditLog))
             ->register(new AlgoliaConfigureCommand())
             ->register(new AlgoliaReindexCommand())
+            ->register(new LegalTextsCommand())
             ->register(new AlgoliaSyncCommand(), new DailySchedule(self::ALGOLIA_SYNC_HOUR))
             ->register(new AlgoliaRankingCommand(), new DailySchedule(self::ALGOLIA_RANKING_HOUR))
             ->register(new GoogleMenuSyncCommand($this->google->menuSynchronizer(...)), new IntervalSchedule(self::GOOGLE_MENU_SYNC_INTERVAL_MINUTES))

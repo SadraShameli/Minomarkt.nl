@@ -2,6 +2,7 @@ import './web-vitals';
 import './checkout-events-bridge';
 import './focus-ring';
 import './form-sender';
+import './consent-gate';
 import './consent-notice';
 import './coupon-form';
 import './header-search';

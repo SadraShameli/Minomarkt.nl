@@ -52,9 +52,6 @@
             {% endfor %}
         </div>
         <button class="mino-consent__round mino-consent__close" type="button" aria-label="{{ __('Sluiten', 'minomarkt')|e('html_attr') }}" data-mino-consent-close>{{ fetch_svg('line/close') }}</button>
-        <div class="mino-consent__plugin" aria-hidden="true">
-            {{ include('legal/consent-plugin.twig', with_context: false) }}
-        </div>
     </section>
 </template>
 {% if canBeReopened %}

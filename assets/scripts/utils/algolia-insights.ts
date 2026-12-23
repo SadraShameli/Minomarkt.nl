@@ -1,11 +1,12 @@
 import aa from 'search-insights';
 
+import { ConsentKind, isAllowed, onChoiceSaved } from './consent';
+
 enum InsightsEventName {
     Viewed = 'Result Viewed',
     Clicked = 'Result Clicked',
 }
 
-const CONSENT_CATEGORY = 'statistics';
 const USER_TOKEN_COOKIE = '_ALGOLIA';
 const ATTRIBUTION_COOKIE = 'mino_algolia_attribution';
 const ATTRIBUTION_TTL_SECONDS = 14 * 24 * 60 * 60;
@@ -93,12 +94,8 @@ export class AlgoliaInsights {
         private readonly appId: string,
         private readonly apiKey: string,
     ) {
-        document.addEventListener('cmplz_enable_category', (event) => {
-            if (event.detail.category === CONSENT_CATEGORY) {
-                this.init();
-            }
-        });
-        this.init();
+        onChoiceSaved(() => this.followChoice());
+        this.followChoice();
     }
 
     public userToken(): string | undefined {
@@ -154,15 +151,15 @@ export class AlgoliaInsights {
         }
     }
 
-    private init(): void {
-        if (
-            this.initialized ||
-            window.cmplz_has_consent?.(CONSENT_CATEGORY) !== true
-        ) {
-            return;
+    private followChoice(): void {
+        const isMeasuring = isAllowed(ConsentKind.Statistics);
+        if (isMeasuring && !this.initialized) {
+            aa('init', {
+                appId: this.appId,
+                apiKey: this.apiKey,
+                useCookie: true,
+            });
         }
-
-        aa('init', { appId: this.appId, apiKey: this.apiKey, useCookie: true });
-        this.initialized = true;
+        this.initialized = isMeasuring;
     }
 }

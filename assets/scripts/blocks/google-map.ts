@@ -1,6 +1,11 @@
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 
-import { whenNearViewport } from '~/scripts/utils';
+import {
+    ConsentKind,
+    markBusy,
+    whenAllowed,
+    whenNearViewport,
+} from '~/scripts/utils';
 
 const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
@@ -235,46 +240,6 @@ function afterFirstScroll(callback: () => void): void {
 
 let optionsConfigured = false;
 
-const MAPS_CONSENT_CATEGORY = 'marketing';
-
-function hasMarketingConsent(): boolean {
-    return window.cmplz_has_consent?.(MAPS_CONSENT_CATEGORY) === true;
-}
-
-function showConsentPlaceholder(el: HTMLElement, load: () => void): void {
-    const placeholder = el.querySelector<HTMLElement>(
-        '[data-mino-map-consent]',
-    );
-    if (!placeholder) {
-        return;
-    }
-
-    placeholder.classList.add('mino-google-map__consent--visible');
-
-    let loaded = false;
-    const trigger = (): void => {
-        if (loaded) {
-            return;
-        }
-        loaded = true;
-        placeholder.classList.remove('mino-google-map__consent--visible');
-        load();
-    };
-
-    placeholder
-        .querySelector<HTMLElement>('[data-mino-map-consent-load]')
-        ?.addEventListener('click', trigger);
-
-    document.addEventListener('cmplz_enable_category', (event) => {
-        if (
-            event.detail.category === MAPS_CONSENT_CATEGORY ||
-            hasMarketingConsent()
-        ) {
-            trigger();
-        }
-    });
-}
-
 document.addEventListener('DOMContentLoaded', () => {
     initOpeningTimesSelect();
 
@@ -289,7 +254,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const show = el.querySelector<HTMLElement>('[data-mino-map-show]');
+        let isStarted = false;
         const startMap = (): void => {
+            if (isStarted) {
+                return;
+            }
+            isStarted = true;
+            const release = show ? markBusy(show) : null;
             if (!optionsConfigured) {
                 setOptions({
                     key: apiKey,
@@ -300,8 +272,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             importLibrary('maps')
-                .then(() => initMap(el))
-                .catch(() => {});
+                .then(() => {
+                    if (el.contains(document.activeElement)) {
+                        el.tabIndex = -1;
+                        el.focus({ preventScroll: true });
+                    }
+
+                    return initMap(el);
+                })
+                .catch(() => {
+                    isStarted = false;
+                })
+                .finally(() => release?.());
         };
         const loadWhenNear = (): void => whenNearViewport(el, startMap);
         const loadMap = (): void =>
@@ -309,12 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? afterFirstScroll(loadWhenNear)
                 : loadWhenNear();
 
-        const requireConsent = el.dataset.minoMapRequireConsent === '1';
-        if (!requireConsent || hasMarketingConsent()) {
-            loadMap();
-            return;
-        }
-
-        showConsentPlaceholder(el, loadMap);
+        show?.addEventListener('click', startMap);
+        whenAllowed(ConsentKind.Marketing, loadMap);
     });
 });

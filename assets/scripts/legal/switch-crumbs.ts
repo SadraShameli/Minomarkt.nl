@@ -1,8 +1,7 @@
 import { play, whenEnded } from '~/scripts/motion';
 import { MOTION_QUERY } from '~/scripts/utils';
 
-const CHECKBOX = '.cmplz-consent-checkbox';
-const CRUMB_CLASS = 'mino-legal__crumb';
+const CRUMB_CLASS = 'mino-switches__crumb';
 const START = 12;
 const ANGLES = [-150, -110, -75, -40, -10, 160] as const;
 
@@ -40,7 +39,6 @@ export function initSwitchCrumbs(container: Element): void {
     container.addEventListener('change', ({ target }) => {
         if (
             target instanceof HTMLInputElement &&
-            target.matches(CHECKBOX) &&
             target.checked &&
             target.parentElement &&
             window.matchMedia(MOTION_QUERY).matches

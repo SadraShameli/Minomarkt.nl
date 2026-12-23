@@ -92,16 +92,8 @@
             }
         }
 
-        .cmplz-document > :first-child {
+        > :first-child {
             margin-top: 0;
-        }
-
-        .cmplz-document > p:empty:first-child + * {
-            margin-top: 0;
-        }
-
-        .cmplz-obfuscate span {
-            display: none;
         }
     }
 }

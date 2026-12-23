@@ -1,0 +1,10 @@
+{% for service in services %}
+    <details>
+        <summary>{{ service.title|e }}<span class="mino-legal__kind">{{ service.kind.label|e }}</span></summary>
+        <h4>{{ __('Gebruik', 'minomarkt') }}</h4>
+        <p>{{ service.usage|e }}</p>
+        <h4>{{ __('Delen van gegevens', 'minomarkt') }}</h4>
+        <p>{{ service.sharing|e }}</p>
+        {{ include('legal/cookie-table.twig', {cookies: service.cookies}, with_context: false) }}
+    </details>
+{% endfor %}

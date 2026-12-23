@@ -26,7 +26,6 @@ final readonly class PageVisit
         public ?OpeningStatus $pickupStatus,
         public ?OpeningStatus $shopStatus,
         public bool $hasMap,
-        public bool $requiresConsent,
     ) {
     }
 
@@ -46,7 +45,6 @@ final readonly class PageVisit
             $showsHours ? OpeningStatus::build() : null,
             $showsHours ? OpeningStatus::build(OpeningService::Shop) : null,
             $map->isOn('show_map'),
-            $map->isOn('require_cookie_consent'),
         );
     }
 }

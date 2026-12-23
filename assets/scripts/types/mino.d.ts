@@ -54,6 +54,12 @@ export interface MinoAnalytics {
     deliveryHost: string | null;
 }
 
+export interface MinoConsent {
+    cookie: string;
+    version: string;
+    separator: string;
+}
+
 export interface MinoData {
     ajaxUrl: string;
     restRoot: string;
@@ -69,6 +75,7 @@ export interface MinoData {
     allergenNames: Record<string, string>;
     i18n: MinoI18n;
     analytics: MinoAnalytics;
+    consent: MinoConsent;
 }
 
 declare global {

@@ -91,12 +91,6 @@ final class BlockGoogleMap extends BaseBlock
                 'ui' => true,
                 'default_value' => true,
             ])
-            ->addTrueFalse('require_cookie_consent', [
-                'label' => 'Require Marketing Cookie Consent',
-                'instructions' => 'When on, the map only loads after the visitor accepts marketing cookies.',
-                'ui' => true,
-                'default_value' => false,
-            ])
         ;
     }
 }

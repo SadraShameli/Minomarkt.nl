@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Analytics;
 
+use App\Consent\ConsentChoice;
+use App\Consent\ConsentKind;
 use App\Core\Bootable;
 
 final class AnalyticsFlash implements Bootable
 {
-    private const string COOKIE = 'mino_analytics_flash';
+    public const string COOKIE = 'mino_analytics_flash';
 
     private const string SEPARATOR = ',';
 
@@ -65,7 +67,7 @@ final class AnalyticsFlash implements Bootable
 
     private function flash(FlashEvent $event): void
     {
-        if (!AnalyticsConsent::granted() || headers_sent()) {
+        if (ConsentChoice::ofVisitor()->refuses(ConsentKind::Statistics) || headers_sent()) {
             return;
         }
 

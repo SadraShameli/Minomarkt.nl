@@ -11,7 +11,7 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 }
 
 .mino-legal__text {
-    .cmplz-dropdown {
+    details {
         --service-inset: 18px;
 
         background-color: var(--color-primary-100);
@@ -25,7 +25,7 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
             margin-top: 18px;
         }
 
-        + .cmplz-dropdown {
+        + details {
             margin-top: 10px;
         }
 
@@ -42,77 +42,39 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
         }
 
         > summary {
+            align-items: center;
             border-radius: 24px;
             cursor: pointer;
-            display: block;
+            display: flex;
+            font-size: 18px;
+            font-weight: 800;
+            gap: 6px 14px;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
             list-style: none;
+            min-height: 64px;
+            padding: 12px 16px 12px 18px;
             transition: background-color 0.2s;
 
             @include screen-desktop {
                 border-radius: 28px;
+                font-size: 21px;
+                min-height: 76px;
+                padding: 14px 22px 14px 26px;
             }
 
             &::-webkit-details-marker {
                 display: none;
             }
 
-            > div {
-                align-items: center;
-                display: flex;
-                gap: 6px 14px;
-                min-height: 64px;
-                padding: 12px 16px 12px 18px;
+            &::after {
+                @include legal-chevron;
 
-                @include screen-desktop {
-                    min-height: 76px;
-                    padding: 14px 22px 14px 26px;
-                }
-
-                &::after {
-                    @include legal-chevron;
-                }
+                margin-left: auto;
             }
 
-            h3 {
-                flex: 1;
-                font-size: 18px;
-                margin: 0;
-                min-width: 0;
-
-                @include screen-desktop {
-                    font-size: 21px;
-                }
-            }
-
-            p {
-                font-size: 15px;
-                margin: 0;
-
-                @include screen-desktop {
-                    font-size: 16px;
-                }
-            }
-
-            label {
-                clip-path: inset(50%);
-                height: 1px;
-                overflow: hidden;
-                position: absolute;
-                white-space: nowrap;
-                width: 1px;
-            }
-
-            input {
-                accent-color: var(--color-primary-950);
-                flex: none;
-                height: 24px;
-                margin: 0;
-                width: 24px;
-
-                &.cmplz-hidden,
-                &[data-category='functional'] {
-                    display: none;
-                }
+            &:has(.mino-legal__kind)::after {
+                margin-left: 0;
             }
         }
 
@@ -121,7 +83,7 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
             background-color: var(--color-primary-200);
         }
 
-        &[open]:not([data-mino-folding='closing']) > summary > div::after {
+        &[open]:not([data-mino-folding='closing']) > summary::after {
             rotate: 180deg;
         }
 
@@ -138,14 +100,13 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
         }
 
         > summary + h3,
-        > summary + * > h4:first-child {
+        > summary + h4 {
             margin-top: 6px;
         }
 
         > p,
         > ul li,
-        .cmplz-service-description p,
-        .cmplz-sharing-data p {
+        .mino-cookies p {
             font-size: 16px;
             line-height: 1.5;
             margin-top: 0;
@@ -158,13 +119,16 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
         > ul {
             margin-top: 0;
         }
+    }
 
-        .cmplz-service-description:has(> p:empty) {
-            display: none;
+    .mino-legal__kind {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: normal;
+        margin-left: auto;
 
-            + .cmplz-sharing-data > h4 {
-                margin-top: 6px;
-            }
+        @include screen-desktop {
+            font-size: 16px;
         }
     }
 }

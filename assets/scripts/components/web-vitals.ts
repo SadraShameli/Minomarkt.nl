@@ -2,13 +2,19 @@ import type { MetricType } from 'web-vitals';
 
 import { onCLS, onINP, onLCP, onTTFB } from 'web-vitals';
 
-import { Ga4Event, pushEvent, statisticsRefused } from '~/scripts/utils';
+import {
+    ConsentKind,
+    Ga4Event,
+    isRefused,
+    onChoiceSaved,
+    pushEvent,
+} from '~/scripts/utils';
 
 const pending = new Map<string, MetricType>();
 const reported = new Map<string, number>();
 
 function flush(): void {
-    if (statisticsRefused()) return;
+    if (isRefused(ConsentKind.Statistics)) return;
 
     for (const metric of pending.values()) {
         pushEvent(Ga4Event.WebVital, {
@@ -40,9 +46,7 @@ const deviceType = window.matchMedia('(max-width: 767.98px)').matches
       ? 'tablet'
       : 'desktop';
 
-document.addEventListener('cmplz_enable_category', flush);
-document.addEventListener('cmplz_cookie_warning_loaded', flush);
-document.addEventListener('cmplz_status_change', flush);
+onChoiceSaved(flush);
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
         pending.clear();

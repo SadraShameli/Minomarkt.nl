@@ -1,14 +1,13 @@
-import { MOTION_QUERY } from '~/scripts/utils';
+import {
+    type ConsentChoice,
+    ConsentKind,
+    currentChoice,
+    MOTION_QUERY,
+    saveChoice,
+} from '~/scripts/utils';
 
 import type { ConsentWording } from './wording';
 
-import {
-    acceptAll,
-    type ConsentChoice,
-    currentChoice,
-    refuseAll,
-    saveChoice,
-} from './complianz';
 import { ConsentDeck } from './deck';
 
 const HEADING = '[data-mino-consent-heading]';
@@ -21,6 +20,14 @@ const REFUSE = '[data-mino-consent-refuse]';
 const OTHER_LAYER =
     'body.modal-open, [data-mino-header-bar] [aria-expanded="true"]';
 const MANAGED_CLASS = 'mino-consent--managed';
+const EVERYTHING: ConsentChoice = {
+    [ConsentKind.Statistics]: true,
+    [ConsentKind.Marketing]: true,
+};
+const NOTHING: ConsentChoice = {
+    [ConsentKind.Statistics]: false,
+    [ConsentKind.Marketing]: false,
+};
 const NEXT = 'next';
 const LEAVING = { duration: 200, easing: 'ease-in' };
 
@@ -89,11 +96,11 @@ export class ConsentNotice {
                 this.deck.previous();
             }
         } else if (target.closest(ACCEPT)) {
-            acceptAll(this.root);
+            saveChoice(EVERYTHING);
         } else if (target.closest(REFUSE)) {
-            refuseAll(this.root);
+            saveChoice(NOTHING);
         } else if (target.closest(SAVE)) {
-            saveChoice(this.root, this.picked());
+            saveChoice(this.picked());
         } else if (target.closest(CLOSE)) {
             this.close();
         }
@@ -116,8 +123,8 @@ export class ConsentNotice {
     };
 
     private show(choice: ConsentChoice): void {
-        this.radio('statistics', choice.statistics).checked = true;
-        this.radio('marketing', choice.marketing).checked = true;
+        this.radio(ConsentKind.Statistics, choice.statistics).checked = true;
+        this.radio(ConsentKind.Marketing, choice.marketing).checked = true;
         if (this.isManaged) {
             part(this.root, HEADING).textContent = this.wording.title;
             part(this.root, TEXT).textContent = this.wording.state(choice);
@@ -126,12 +133,14 @@ export class ConsentNotice {
 
     private picked(): ConsentChoice {
         return {
-            statistics: this.radio('statistics', true).checked,
-            marketing: this.radio('marketing', true).checked,
+            [ConsentKind.Statistics]: this.radio(ConsentKind.Statistics, true)
+                .checked,
+            [ConsentKind.Marketing]: this.radio(ConsentKind.Marketing, true)
+                .checked,
         };
     }
 
-    private radio(kind: keyof ConsentChoice, isOn: boolean): HTMLInputElement {
+    private radio(kind: ConsentKind, isOn: boolean): HTMLInputElement {
         return part(
             this.root,
             `input[name="mino-consent-${kind}"][value="${isOn ? '1' : '0'}"]`,

@@ -6,6 +6,7 @@ namespace App\Deployment;
 
 use App\Helpers\SecretCipher;
 use App\Helpers\WordPressAuthentication;
+use App\Legal\LegalTexts;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -37,6 +38,7 @@ final class HostingerDeployment
             throw new RuntimeException('The managed Hostinger object cache is not active.');
         }
 
+        LegalTexts::install();
         wp_cache_flush();
         do_action('litespeed_purge_all');
     }

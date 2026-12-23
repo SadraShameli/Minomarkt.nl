@@ -12,6 +12,6 @@
         {% endif %}
     </div>
     {% if visit.hasMap %}
-        {{ include('components/map-card.twig', {class: 'mino-about-visit__map', api: api, address: address, name: siteName, requireConsent: visit.requiresConsent}, with_context: false) }}
+        {{ include('components/map-card.twig', {class: 'mino-about-visit__map', api: api, address: address, name: siteName}, with_context: false) }}
     {% endif %}
 </section>

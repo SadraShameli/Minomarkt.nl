@@ -10,7 +10,7 @@ final readonly class TextHeadings
 
     private const string TOPIC_TAG = 'H3';
 
-    private const string CONSENT_CONTAINER = 'cmplz-manage-consent-container';
+    private const string CONSENT_SWITCHES = 'data-mino-consent-switches';
 
     /**
      * @param array<int, TextSection> $sections
@@ -45,7 +45,7 @@ final readonly class TextHeadings
                 $used[] = $section->id;
                 $sections[$position] = $section;
                 $topic = null;
-            } elseif ($topic !== null && $processor->get_attribute('id') === self::CONSENT_CONTAINER) {
+            } elseif ($topic !== null && $processor->get_attribute(self::CONSENT_SWITCHES) !== null) {
                 $consent = self::section($topic, $used);
                 $consentPosition = $position;
             }

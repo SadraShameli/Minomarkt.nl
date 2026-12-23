@@ -51,7 +51,7 @@ collection. Thuisbezorgd and in-store sales need their own reports.
 
 Use the existing GTM container as the owner of browser GA4 events. Confirm which tag sends each
 event in Tag Assistant and GA4 DebugView, then remove overlapping sends to the same destination.
-Keep Complianz consent in the path. Restrict production events to the canonical production
+Keep the visitor consent (`src/Consent`) in the path. Restrict production events to the canonical production
 hostname and send dev and sandbox activity to a test property.
 
 | Event | When to record it |

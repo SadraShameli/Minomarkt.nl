@@ -1,6 +1,6 @@
 import '~/styles/consent.scss';
+import { currentChoice, onChoiceSaved } from '~/scripts/utils';
 
-import { currentChoice, onChoiceSaved } from './complianz';
 import { ConsentNotice } from './notice';
 import { ConsentWording } from './wording';
 
