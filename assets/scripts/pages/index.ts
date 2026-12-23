@@ -13,7 +13,7 @@ interface PageScript {
 
 const PAGE_SCRIPTS = import.meta.glob<PageScript>('./*/index.ts');
 
-export function initPage(root: HTMLElement): void {
+export async function initPage(root: HTMLElement): Promise<void> {
     const moves = window.matchMedia(MOTION_QUERY).matches;
 
     initEntrances(root);
@@ -25,7 +25,7 @@ export function initPage(root: HTMLElement): void {
     initReviewSliders(root);
     initLists(root);
 
-    void PAGE_SCRIPTS[`./${root.dataset.minoPage ?? ''}/index.ts`]?.().then(
-        ({ init }) => init(root),
-    );
+    const script =
+        await PAGE_SCRIPTS[`./${root.dataset.minoPage ?? ''}/index.ts`]?.();
+    script?.init(root);
 }

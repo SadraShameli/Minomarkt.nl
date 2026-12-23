@@ -84,7 +84,7 @@ use App\ThirdParty\Printing\PrintAdminPage;
 use App\Schema\SchemaJsonLd;
 use App\ThirdParty\Woo\AllergenCartValidator;
 use App\ThirdParty\Woo\CartAjax;
-use App\ThirdParty\Woo\CartFragments;
+use App\ThirdParty\Woo\CartCount;
 use App\ThirdParty\Woo\CouponAjax;
 use App\ThirdParty\Woo\CouponTexts;
 use App\ThirdParty\Woo\DepositFee;
@@ -129,6 +129,7 @@ final class ServiceList
     {
         return [
             ThemeSupports::class,
+            EarlyClicks::class,
 
             ACF::class,
             GoogleOAuthController::class,
@@ -175,7 +176,7 @@ final class ServiceList
             AllergenCartValidator::class,
             ProductReviewForm::class,
             CartAjax::class,
-            CartFragments::class,
+            CartCount::class,
             CouponAjax::class,
             CouponTexts::class,
             DirectOrder::class,
