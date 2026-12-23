@@ -1,6 +1,7 @@
 import { Easing, play, type Timing, whenEnded } from '~/scripts/motion/timing';
 
 interface PartTiming extends Timing {
+    box?: 'fill-box' | 'view-box';
     origin?: string;
 }
 
@@ -16,12 +17,14 @@ function part(svg: SVGSVGElement, index: number): SVGElement | null {
 export function moveWhole(
     svg: SVGSVGElement,
     keyframes: readonly Keyframe[],
-    { origin, ...timing }: PartTiming,
+    { origin, ...timing }: Omit<PartTiming, 'box'>,
 ): Animation[] {
     svg.style.transformOrigin = origin ?? '';
     const animation = play(svg, keyframes, timing);
     whenEnded(animation, () => {
-        svg.style.transformOrigin = '';
+        if (svg.getAnimations().length === 0) {
+            svg.style.transformOrigin = '';
+        }
     });
 
     return [animation];
@@ -31,7 +34,7 @@ export function moveParts(
     svg: SVGSVGElement,
     indexes: readonly number[],
     keyframes: readonly Keyframe[],
-    { origin, ...timing }: PartTiming,
+    { box = 'fill-box', origin, ...timing }: PartTiming,
 ): Animation[] {
     return indexes.flatMap((index) => {
         const element = part(svg, index);
@@ -44,7 +47,7 @@ export function moveParts(
             return [animation];
         }
 
-        element.style.transformBox = 'fill-box';
+        element.style.transformBox = box;
         element.style.transformOrigin = origin;
         whenEnded(animation, () => {
             element.style.transformBox = '';
@@ -130,7 +133,7 @@ export function hop(
 export function sway(
     svg: SVGSVGElement,
     turns: readonly number[],
-    timing: PartTiming,
+    timing: Omit<PartTiming, 'box'>,
 ): Animation[] {
     return moveWhole(
         svg,

@@ -26,7 +26,7 @@ final class LegalContext
         return [
             'document' => new LegalDocument(
                 $introduction,
-                self::withCookieTables($headings->mark($body)),
+                LegalEntrances::mark(self::withCookieTables($headings->mark($body))),
                 array_values($headings->sections),
                 $headings->consent,
                 $headings->consent === null ? LegalDrawing::Lock : LegalDrawing::Cookie,

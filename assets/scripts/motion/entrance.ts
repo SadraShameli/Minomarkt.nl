@@ -1,5 +1,10 @@
 import { DrawingHover } from './drawing-hover';
-import { type EntranceEffect, ENTRANCES, playEntrance } from './effects';
+import {
+    type EntranceEffect,
+    ENTRANCES,
+    EntranceStart,
+    playEntrance,
+} from './effects';
 import { Stage } from './stage';
 
 enum EntranceState {
@@ -24,6 +29,14 @@ export class Entrance {
 
     public get step(): number {
         return ENTRANCES[this.effect].step;
+    }
+
+    public get isImmediate(): boolean {
+        return ENTRANCES[this.effect].isImmediate === true;
+    }
+
+    public get startsAtEdge(): boolean {
+        return ENTRANCES[this.effect].start === EntranceStart.AtEdge;
     }
 
     public get isWaiting(): boolean {

@@ -17,6 +17,14 @@
         line-height: 1;
         margin-top: 4px;
 
+        @include screen-short {
+            font-size: clamp(
+                32px,
+                min(10.4vw, var(--screen-height) * 0.06),
+                42px
+            );
+        }
+
         @include screen-desktop {
             font-size: clamp(40px, 5vw, 72px);
             line-height: 0.98;

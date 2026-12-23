@@ -1,15 +1,14 @@
-import { Easing, play } from '~/scripts/motion/timing';
+import { Easing, play } from '~/scripts/motion';
+import { readShare } from '~/scripts/reading';
 import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
 
 enum ProgressSelector {
     Body = '[data-mino-article-body]',
     Plate = '[data-mino-article-plate]',
     Pizza = '[data-mino-article-pizza]',
-    Bar = '[data-mino-article-bar]',
 }
 
 interface ProgressParts {
-    bar: HTMLElement;
     body: HTMLElement;
     pizza: HTMLElement;
     plate: HTMLElement;
@@ -20,7 +19,6 @@ const SLICES = 8;
 const SLICE_ANGLE = 360 / SLICES;
 const SLICE_PACE = SLICES + 0.5;
 const READING_LINE = 0.6;
-const LAST_SCREEN = 0.3;
 const LEAVING_LINE = 0.35;
 const TURN = '14deg';
 const TURN_DURATION = 450;
@@ -49,9 +47,8 @@ export class ReadingProgress {
         const pizza = document.querySelector<HTMLElement>(
             ProgressSelector.Pizza,
         );
-        const bar = document.querySelector<HTMLElement>(ProgressSelector.Bar);
-        if (body && plate && pizza && bar) {
-            new ReadingProgress({ bar, body, pizza, plate });
+        if (body && plate && pizza) {
+            new ReadingProgress({ body, pizza, plate });
         }
     }
 
@@ -67,23 +64,15 @@ export class ReadingProgress {
     }
 
     private update(): void {
-        const { bar, body, plate } = this.parts;
-        const { bottom, height, top } = body.getBoundingClientRect();
+        const { body, plate } = this.parts;
+        const { bottom, top } = body.getBoundingClientRect();
         const screen = window.innerHeight;
-        const read = Math.min(
-            1,
-            Math.max(
-                0,
-                (screen * READING_LINE - top) / (height - screen * LAST_SCREEN),
-            ),
-        );
 
         plate.classList.toggle(
             SHOWN_CLASS,
             top < screen * READING_LINE && bottom > screen * LEAVING_LINE,
         );
-        bar.style.transform = `scaleX(${bottom < 0 ? 0 : read})`;
-        this.eat(Math.min(SLICES, Math.floor(read * SLICE_PACE)));
+        this.eat(Math.min(SLICES, Math.floor(readShare(body) * SLICE_PACE)));
     }
 
     private eat(slices: number): void {

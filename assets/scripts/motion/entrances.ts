@@ -13,6 +13,15 @@ const EFFECTS = new Map<string, EntranceEffect>(
     Object.values(EntranceEffect).map((effect) => [effect, effect]),
 );
 
+export function entranceOf(
+    element: HTMLElement,
+    onRest: (entrance: Entrance) => void,
+): Entrance | null {
+    const effect = EFFECTS.get(element.dataset.minoEnter ?? '');
+
+    return effect === undefined ? null : new Entrance(element, effect, onRest);
+}
+
 function isHeld(element: HTMLElement): boolean {
     return element
         .getAnimations()
@@ -39,14 +48,9 @@ export class Entrances {
 
     private frame = 0;
 
-    private readonly view = new IntersectionObserver(
-        (entries) => {
-            for (const entry of entries) {
-                this.see(entry);
-            }
-        },
-        { rootMargin: VIEW_MARGIN },
-    );
+    private readonly view = this.watch({ rootMargin: VIEW_MARGIN });
+
+    private readonly edgeView = this.watch();
 
     public constructor(private readonly root: HTMLElement) {}
 
@@ -64,18 +68,36 @@ export class Entrances {
         });
     }
 
+    public replay(element: Element): void {
+        const entrance = this.entrances.get(element);
+        if (entrance && !entrance.isWaiting && this.motion.matches) {
+            entrance.play(0);
+        }
+    }
+
+    private watch(options?: IntersectionObserverInit): IntersectionObserver {
+        return new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                this.see(entry);
+            }
+        }, options);
+    }
+
     private collect(): void {
         for (const element of this.root.querySelectorAll<HTMLElement>(
             ENTER_SELECTOR,
         )) {
-            const effect = EFFECTS.get(element.dataset.minoEnter ?? '');
-            if (effect === undefined || this.entrances.has(element)) {
+            if (this.entrances.has(element)) {
                 continue;
             }
 
-            const entrance = new Entrance(element, effect, (rested) => {
+            const entrance = entranceOf(element, (rested) => {
                 this.resetBelow(rested);
             });
+            if (!entrance) {
+                continue;
+            }
+
             this.entrances.set(element, entrance);
             const { height, top } = element.getBoundingClientRect();
             const isSeen = height > 0 && top < window.innerHeight;
@@ -87,7 +109,9 @@ export class Entrances {
             } else {
                 entrance.wait();
             }
-            this.view.observe(element);
+            (entrance.startsAtEdge ? this.edgeView : this.view).observe(
+                element,
+            );
         }
     }
 
@@ -139,7 +163,7 @@ export class Entrances {
                 entrance.show();
                 continue;
             }
-            entrance.play(delay);
+            entrance.play(entrance.isImmediate ? 0 : delay);
             delay = Math.min(delay + entrance.step, LONGEST_WAIT);
         }
     }

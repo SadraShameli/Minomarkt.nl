@@ -7,11 +7,19 @@ import { onMouseArrival } from './pointer';
 
 export { DrawingName } from './drawings';
 export { EntranceEffect } from './effects';
+export { enterFoldContent } from './fold-content';
+export { Easing, play, whenEnded } from './timing';
+export { entranceOf, type Entrances } from './entrances';
 
-export function initEntrances(root: HTMLElement): void {
-    if (window.matchMedia(MOTION_QUERY).matches) {
-        new Entrances(root).start();
+export function initEntrances(root: HTMLElement): Entrances | null {
+    if (!window.matchMedia(MOTION_QUERY).matches) {
+        return null;
     }
+
+    const entrances = new Entrances(root);
+    entrances.start();
+
+    return entrances;
 }
 
 export function initDrawingHovers(root: HTMLElement): void {

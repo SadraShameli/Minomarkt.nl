@@ -76,6 +76,22 @@
         z-index: 1;
     }
 
+    .mino-legal__crumb {
+        background-color: var(--color-primary-500);
+        border-radius: 50% 42% 55% 46%;
+        height: 7px;
+        left: 50%;
+        margin: -3.5px;
+        pointer-events: none;
+        position: absolute;
+        top: 50%;
+        width: 7px;
+
+        &:nth-of-type(odd) {
+            background-color: var(--color-primary-700);
+        }
+    }
+
     .cmplz-consent-checkbox {
         cursor: pointer;
         height: 100%;

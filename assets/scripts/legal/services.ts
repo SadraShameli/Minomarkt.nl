@@ -1,4 +1,5 @@
-import { fold } from '~/scripts/utils';
+import { enterFoldContent } from '~/scripts/motion';
+import { fold, MOTION_QUERY } from '~/scripts/utils';
 
 const SERVICE = 'details.cmplz-dropdown';
 
@@ -12,15 +13,18 @@ export function initServices(page: HTMLElement): void {
                 return;
             }
             event.preventDefault();
+            const opens =
+                !service.open || service.dataset['minoFolding'] === 'closing';
             fold({
                 box: service,
-                opens:
-                    !service.open ||
-                    service.dataset['minoFolding'] === 'closing',
+                opens,
                 show: (visible) => {
                     service.open = visible;
                 },
             });
+            if (opens && window.matchMedia(MOTION_QUERY).matches) {
+                enterFoldContent([...service.children].slice(1));
+            }
         });
     }
 }

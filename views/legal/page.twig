@@ -5,19 +5,19 @@
     <div class="mino-legal mino-panels" data-mino-legal>
         <section class="mino-panel mino-panel--sand mino-legal__opening" data-mino-drawing-area>
             <div class="mino-legal__heading">
-                <h1 class="mino-legal__title">{{ post.title }}</h1>
+                <h1 class="mino-legal__title" data-mino-enter="heading">{{ post.title }}</h1>
                 {% if document.introduction %}
-                    <p class="mino-legal__introduction">{{ document.introduction }}</p>
+                    <p class="mino-legal__introduction" data-mino-enter="lead">{{ document.introduction }}</p>
                 {% endif %}
                 {% if document.consent %}
-                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}">{{ __('Beheer toestemming', 'mino') }}</a>
+                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}" data-mino-enter="lead">{{ __('Beheer toestemming', 'mino') }}</a>
                 {% endif %}
             </div>
-            <div class="mino-legal__drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>
+            <div class="mino-legal__drawing" data-mino-enter="drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>
         </section>
         <div class="mino-panel mino-legal__content">
             {% if document.sections %}
-                <aside class="mino-legal__contents" data-mino-legal-contents>
+                <aside class="mino-legal__contents" data-mino-enter="contents" data-mino-legal-contents>
                     <p class="mino-legal__contents-title">{{ __('Inhoud', 'mino') }}</p>
                     <button
                         class="mino-legal__contents-toggle"
@@ -38,9 +38,10 @@
                     </nav>
                 </aside>
             {% endif %}
-            <div class="mino-legal__text">
+            <div class="mino-legal__text" data-mino-legal-text>
                 {{ document.body }}
             </div>
         </div>
     </div>
+    <span class="mino-reading-bar" aria-hidden="true" data-mino-reading-bar></span>
 {% endblock %}

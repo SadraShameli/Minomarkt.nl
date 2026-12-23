@@ -8,17 +8,33 @@ import {
     popIn,
     rollDigits,
 } from './details';
+import { enterMap } from './map';
 import { enterDrawings } from './play-drawings';
 import { SplitUnit, splitText } from './split-text';
 import { Easing, play } from './timing';
 
 export enum EntranceEffect {
     Card = 'card',
+    Choice = 'choice',
+    Contents = 'contents',
+    Drawing = 'drawing',
+    Fold = 'fold',
     Form = 'form',
+    Heading = 'heading',
+    Item = 'item',
+    Lead = 'lead',
+    Map = 'map',
     Rise = 'rise',
     Row = 'row',
     Table = 'table',
+    Text = 'text',
     Title = 'title',
+    Topic = 'topic',
+}
+
+export enum EntranceStart {
+    AtEdge,
+    Inside,
 }
 
 type Enter = (element: HTMLElement, delay: number, stage: Stage) => void;
@@ -27,10 +43,14 @@ interface Entrance {
     enter: Enter;
     step: number;
     drawingDelay: number;
+    isImmediate?: boolean;
+    start: EntranceStart;
 }
 
 const LINE_GAP = 8;
 const LAST_TABLE_STEP = 12;
+const READING = 420;
+const SWITCH = '[data-mino-switch]';
 const FIELDS =
     'label, input:not([type="hidden"]), select, textarea, button, a, legend';
 
@@ -203,13 +223,199 @@ const form = (element: HTMLElement, delay: number, stage: Stage): void => {
     });
 };
 
+const slide = (
+    element: Element,
+    distance: number,
+    delay: number,
+    stage: Stage,
+    duration = READING,
+): void => {
+    stage.add(
+        play(
+            element,
+            [{ opacity: 0, transform: `translateX(${String(distance)}px)` }],
+            { delay, duration },
+        ),
+    );
+};
+
+const climb = (
+    element: HTMLElement,
+    distance: number,
+    delay: number,
+    stage: Stage,
+): void => {
+    stage.add(
+        play(
+            element,
+            [{ opacity: 0, transform: `translateY(${String(distance)}px)` }],
+            { delay, duration: READING },
+        ),
+    );
+};
+
+const item = (element: HTMLElement, delay: number, stage: Stage): void => {
+    slide(element, 22, delay, stage);
+    stage.add(
+        play(element, [{ scale: 0 }, { scale: 1 }], {
+            delay: delay + 60,
+            duration: READING,
+            easing: Easing.Spring,
+            pseudoElement: '::before',
+        }),
+    );
+};
+
+const foldingRow = (
+    element: HTMLElement,
+    delay: number,
+    stage: Stage,
+): void => {
+    const round = `round ${getComputedStyle(element).borderRadius}`;
+    stage.add(
+        play(
+            element,
+            [
+                { clipPath: `inset(0 100% 0 0 ${round})` },
+                { clipPath: `inset(0 0 0 0 ${round})` },
+            ],
+            { delay, duration: 480, easing: Easing.Glide },
+        ),
+    );
+    element.querySelectorAll('summary > div > *').forEach((part, order) => {
+        slide(part, -20, delay + 80 + order * 40, stage);
+    });
+};
+
+const choice = (element: HTMLElement, delay: number, stage: Stage): void => {
+    climb(element, 26, delay, stage);
+    for (const knob of element.querySelectorAll(SWITCH)) {
+        stage.add(
+            play(
+                knob,
+                [
+                    { composite: 'add', translate: '0' },
+                    { composite: 'add', offset: 0.35, translate: '9px' },
+                    { composite: 'add', offset: 0.7, translate: '-2px' },
+                    { composite: 'add', translate: '0' },
+                ],
+                {
+                    delay: delay + 160,
+                    duration: 520,
+                    easing: 'ease-in-out',
+                    pseudoElement: '::before',
+                },
+            ),
+        );
+    }
+};
+
+const contents = (element: HTMLElement, delay: number, stage: Stage): void => {
+    slide(element, -40, delay, stage, 500);
+    element.querySelectorAll('nav li').forEach((entry, order) => {
+        slide(entry, -20, delay + 60 + order * 28, stage);
+    });
+};
+
 export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
-    [EntranceEffect.Card]: { drawingDelay: 260, enter: card, step: 110 },
-    [EntranceEffect.Form]: { drawingDelay: 260, enter: form, step: 80 },
-    [EntranceEffect.Rise]: { drawingDelay: 0, enter: rise, step: 80 },
-    [EntranceEffect.Row]: { drawingDelay: 80, enter: row, step: 130 },
-    [EntranceEffect.Table]: { drawingDelay: 80, enter: table, step: 80 },
-    [EntranceEffect.Title]: { drawingDelay: 0, enter: title, step: 80 },
+    [EntranceEffect.Card]: {
+        drawingDelay: 260,
+        enter: card,
+        start: EntranceStart.Inside,
+        step: 110,
+    },
+    [EntranceEffect.Choice]: {
+        drawingDelay: 0,
+        enter: choice,
+        start: EntranceStart.AtEdge,
+        step: 50,
+    },
+    [EntranceEffect.Contents]: {
+        drawingDelay: 0,
+        enter: contents,
+        isImmediate: true,
+        start: EntranceStart.Inside,
+        step: 0,
+    },
+    [EntranceEffect.Drawing]: {
+        drawingDelay: 0,
+        enter: () => undefined,
+        isImmediate: true,
+        start: EntranceStart.Inside,
+        step: 0,
+    },
+    [EntranceEffect.Fold]: {
+        drawingDelay: 0,
+        enter: foldingRow,
+        start: EntranceStart.AtEdge,
+        step: 40,
+    },
+    [EntranceEffect.Form]: {
+        drawingDelay: 260,
+        enter: form,
+        start: EntranceStart.Inside,
+        step: 80,
+    },
+    [EntranceEffect.Heading]: {
+        drawingDelay: 0,
+        enter: title,
+        start: EntranceStart.AtEdge,
+        step: 40,
+    },
+    [EntranceEffect.Item]: {
+        drawingDelay: 0,
+        enter: item,
+        start: EntranceStart.AtEdge,
+        step: 35,
+    },
+    [EntranceEffect.Lead]: {
+        drawingDelay: 0,
+        enter: rise,
+        start: EntranceStart.Inside,
+        step: 40,
+    },
+    [EntranceEffect.Map]: {
+        drawingDelay: 0,
+        enter: enterMap,
+        start: EntranceStart.Inside,
+        step: 110,
+    },
+    [EntranceEffect.Rise]: {
+        drawingDelay: 0,
+        enter: rise,
+        start: EntranceStart.Inside,
+        step: 80,
+    },
+    [EntranceEffect.Row]: {
+        drawingDelay: 80,
+        enter: row,
+        start: EntranceStart.Inside,
+        step: 130,
+    },
+    [EntranceEffect.Table]: {
+        drawingDelay: 80,
+        enter: table,
+        start: EntranceStart.Inside,
+        step: 80,
+    },
+    [EntranceEffect.Text]: {
+        drawingDelay: 0,
+        enter: (element, delay, stage) => climb(element, 22, delay, stage),
+        start: EntranceStart.AtEdge,
+        step: 30,
+    },
+    [EntranceEffect.Title]: {
+        drawingDelay: 0,
+        enter: title,
+        start: EntranceStart.Inside,
+        step: 80,
+    },
+    [EntranceEffect.Topic]: {
+        drawingDelay: 0,
+        enter: (element, delay, stage) => slide(element, -26, delay, stage),
+        start: EntranceStart.AtEdge,
+        step: 30,
+    },
 };
 
 export function playEntrance(
@@ -220,7 +426,7 @@ export function playEntrance(
 ): void {
     const { drawingDelay, enter } = ENTRANCES[effect];
     enter(element, delay, stage);
-    if (effect === EntranceEffect.Title) {
+    if (enter === title) {
         return;
     }
 

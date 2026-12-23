@@ -1,3 +1,5 @@
+import type { Entrances } from '~/scripts/motion';
+
 import { ActiveMarker } from '~/scripts/components/active-marker';
 import { fold } from '~/scripts/utils';
 
@@ -16,6 +18,7 @@ const MARKER_CLASSES = {
 
 const READING_LINE = 200;
 const LIST_MARGIN = 14;
+const LONGEST_LANDING = 1500;
 
 interface LegalEntry {
     link: HTMLAnchorElement;
@@ -42,14 +45,20 @@ export class LegalContents {
 
     private active: LegalEntry;
 
+    private chosen: LegalEntry | null = null;
+
+    private landing = 0;
+
     private constructor(
         private readonly contents: HTMLElement,
         private readonly toggle: HTMLButtonElement,
         navigation: HTMLElement,
         private readonly entries: LegalEntry[],
         private readonly first: LegalEntry,
+        private readonly text: HTMLElement,
+        private readonly entrances: Entrances | null,
     ) {
-        this.active = this.current();
+        this.active = this.passed() ?? first;
         this.active.link.setAttribute('aria-current', 'true');
         this.marker = new ActiveMarker(
             navigation,
@@ -72,11 +81,15 @@ export class LegalContents {
                 },
             });
         });
-        for (const { link } of entries) {
-            link.addEventListener('click', () => {
+        for (const entry of entries) {
+            entry.link.addEventListener('click', () => {
                 this.expand(false);
+                this.choose(entry);
             });
         }
+        window.addEventListener('scrollend', () => {
+            this.land();
+        });
         window.addEventListener(
             'scroll',
             () => {
@@ -84,9 +97,12 @@ export class LegalContents {
             },
             { passive: true },
         );
+        window.addEventListener('resize', () => {
+            this.follow();
+        });
     }
 
-    public static mount(): void {
+    public static mount(text: HTMLElement, entrances: Entrances | null): void {
         const contents = document.querySelector<HTMLElement>(
             SELECTORS.contents,
         );
@@ -102,7 +118,15 @@ export class LegalContents {
         const entries = readEntries(navigation);
         const [first] = entries;
         if (first) {
-            new LegalContents(contents, toggle, navigation, entries, first);
+            new LegalContents(
+                contents,
+                toggle,
+                navigation,
+                entries,
+                first,
+                text,
+                entrances,
+            );
         }
     }
 
@@ -110,21 +134,44 @@ export class LegalContents {
         this.toggle.setAttribute('aria-expanded', String(open));
     }
 
-    private current(): LegalEntry {
-        const page = document.documentElement;
-        const atEnd =
-            window.innerHeight + window.scrollY >= page.scrollHeight - 2;
-        const passed = atEnd
-            ? this.entries.at(-1)
-            : this.entries.findLast(
-                  ({ heading }) =>
-                      heading.getBoundingClientRect().top < READING_LINE,
-              );
-        return passed ?? this.first;
+    private choose(entry: LegalEntry): void {
+        this.chosen = entry;
+        window.clearTimeout(this.landing);
+        this.landing = window.setTimeout(() => {
+            this.landing = 0;
+        }, LONGEST_LANDING);
+        this.follow();
+    }
+
+    private land(): void {
+        if (this.landing === 0) {
+            return;
+        }
+        window.clearTimeout(this.landing);
+        this.landing = 0;
+        if (this.chosen) {
+            this.entrances?.replay(this.chosen.heading);
+        }
+    }
+
+    private passed(): LegalEntry | undefined {
+        const screen = window.innerHeight;
+        const left = this.text.getBoundingClientRect().bottom - screen;
+        const line = Math.min(
+            screen,
+            READING_LINE + Math.max(0, screen - READING_LINE - left),
+        );
+
+        return this.entries.findLast(
+            ({ heading }) => heading.getBoundingClientRect().top < line,
+        );
     }
 
     private follow(): void {
-        const current = this.current();
+        if (this.landing === 0) {
+            this.chosen = null;
+        }
+        const current = this.chosen ?? this.passed() ?? this.first;
         if (current === this.active) {
             return;
         }

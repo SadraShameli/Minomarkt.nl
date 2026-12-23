@@ -19,7 +19,11 @@ interface FoundDrawing {
 
 function drawingsIn(area: HTMLElement): FoundDrawing[] {
     return [area, ...area.querySelectorAll<HTMLElement>(DRAWING_SELECTOR)]
-        .filter((wrapper) => wrapper.closest(OWNER_SELECTOR) === area)
+        .filter(
+            (wrapper) =>
+                wrapper === area ||
+                wrapper.parentElement?.closest(OWNER_SELECTOR) === area,
+        )
         .flatMap((wrapper) => {
             const name = NAMES.get(wrapper.dataset.minoDrawing ?? '');
             const svg = wrapper.querySelector('svg');
