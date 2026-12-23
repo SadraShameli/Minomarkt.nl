@@ -2,7 +2,6 @@
     padding-top: calc(var(--panel-corner) + 24px);
 
     @include screen-desktop {
-        padding-bottom: 132px;
         padding-top: calc(var(--panel-corner) + 48px);
     }
 
