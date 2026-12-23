@@ -20,7 +20,6 @@ final readonly class BundleDiscount
     public static function labelFor(string $title): string
     {
         return sprintf(
-            /* translators: %s: bundle title */
             __('Pakketkorting: %s', 'minomarkt'),
             $title,
         );

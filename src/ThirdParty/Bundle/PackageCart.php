@@ -80,7 +80,6 @@ final readonly class PackageCart
             $product = wc_get_product($item->productId);
 
             return sprintf(
-                /* translators: %s: product name */
                 __('"%s" is niet beschikbaar.', 'minomarkt'),
                 $product instanceof \WC_Product ? $product->get_name() : '#' . $item->productId,
             );

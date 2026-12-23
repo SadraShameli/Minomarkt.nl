@@ -18,7 +18,7 @@ enum FormKind: int
     public function title(): string
     {
         return match ($this) {
-            self::Catering => __('Catering aanvraag', 'minomarkt'),
+            self::Catering => __('Cateringaanvraag', 'minomarkt'),
             self::Contact => __('Contact', 'minomarkt'),
             self::Newsletter => __('Nieuwsbrief', 'minomarkt'),
         };

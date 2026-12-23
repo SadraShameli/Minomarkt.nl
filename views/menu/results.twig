@@ -1,6 +1,6 @@
-<div class="mino-menu-results" data-mino-menu-results data-mino-menu-results-one="{{ __('1 gerecht', 'minomarkt')|e('html_attr') }}" data-mino-menu-results-many="{{ __('%s gerechten', 'minomarkt')|e('html_attr') }}" data-mino-menu-results-failed="{{ __('Zoeken lukt nu even niet. Probeer het zo opnieuw.', 'minomarkt')|e('html_attr') }}">
+<div class="mino-menu-results" data-mino-menu-results data-mino-menu-results-one="{{ __('1 product', 'minomarkt')|e('html_attr') }}" data-mino-menu-results-many="{{ __('%s producten', 'minomarkt')|e('html_attr') }}" data-mino-menu-results-failed="{{ __('Zoeken lukt nu even niet. Probeer het zo opnieuw.', 'minomarkt')|e('html_attr') }}">
     {{ include('components/list-status.twig', {class: 'mino-menu-results__status', list: {url: '#menukaart', count: '', isFiltered: false}}, with_context: false) }}
     <div hidden data-mino-menu-empty>
-        {{ include('components/list-empty.twig', {class: 'mino-menu-results__empty', heading: 'h2', url: '#menukaart', title: __('Geen gerechten gevonden', 'minomarkt'), text: __('Probeer een ander woord, zoals döner of pizza.', 'minomarkt')}, with_context: false) }}
+        {{ include('components/list-empty.twig', {class: 'mino-menu-results__empty', heading: 'h2', url: '#menukaart', title: __('Geen producten gevonden', 'minomarkt'), text: __('Probeer een ander woord, zoals döner of pizza.', 'minomarkt')}, with_context: false) }}
     </div>
 </div>

@@ -39,7 +39,6 @@ final class DashboardSection extends AbstractAccountSection
 
         return new SectionHeading(
             sprintf(
-                /* translators: %s: customer display name */
                 __('Hi, %s', 'minomarkt'),
                 (string) $user->display_name,
             ),

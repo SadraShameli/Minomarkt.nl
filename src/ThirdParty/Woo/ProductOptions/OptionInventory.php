@@ -374,7 +374,7 @@ final class OptionInventory
                 continue;
             }
             if (!empty($item[ProductOptionsPipeline::REQUIRES_REVIEW_KEY])) {
-                throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het artikel en kies de opties opnieuw.', 'minomarkt')]);
+                throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het product en kies de opties opnieuw.', 'minomarkt')]);
             }
             $choices = OptionChoices::fromStored($item[ProductOptionsPipeline::CART_META_KEY] ?? null);
             $demands = [...$demands, ...$this->demandsFor((int) ($item['product_id'] ?? 0), $choices, self::quantity($quantity))];
@@ -414,7 +414,7 @@ final class OptionInventory
             throw new OptionInventoryRejected(array_values($result['errors']), Product::find($productId)?->name() ?? '');
         }
         if (!$choices->sameAs(OptionChoices::fromStored($result['normalized']))) {
-            throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het artikel en kies de opties opnieuw.', 'minomarkt')], Product::find($productId)?->name() ?? '');
+            throw new OptionInventoryRejected([__('De productopties zijn gewijzigd. Verwijder het product en kies de opties opnieuw.', 'minomarkt')], Product::find($productId)?->name() ?? '');
         }
         $demands = [];
         foreach ($choices->choices as $choice) {

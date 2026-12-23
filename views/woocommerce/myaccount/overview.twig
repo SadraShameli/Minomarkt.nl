@@ -19,7 +19,7 @@
                 {{ include('components/account/order-bars.twig', {progress: pickup.progress}) }}
                 <p class="mino-overview-pickup__details">
                     <strong>{{ pickup.statusLabel }}</strong><br>
-                    #{{ pickup.number }} · {{ _n('%d artikel', '%d artikelen', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount) }} · {{ pickup.totalHtml }}
+                    #{{ pickup.number }} · {{ _n('%d product', '%d producten', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount) }} · {{ pickup.totalHtml }}
                 </p>
                 <a class="mino-action mino-action--white mino-overview-pickup__action" href="{{ pickup.url|esc_url }}">{{ __('Volg bestelling', 'minomarkt') }}</a>
             </div>

@@ -41,7 +41,7 @@ enum DepartmentPhoto: string
     public function alt(): string
     {
         return match ($this) {
-            self::Groceries => __('Schappen vol boodschappen in Mino Markt', 'minomarkt'),
+            self::Groceries => __('Schappen vol boodschappen in onze winkel', 'minomarkt'),
             self::Butcher => __('Vers vlees in de vitrine van de slager', 'minomarkt'),
         };
     }

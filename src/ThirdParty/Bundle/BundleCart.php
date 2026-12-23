@@ -102,7 +102,6 @@ final class BundleCart extends AbstractAjaxHandler
 
         CartResponse::send(Toast::success(
             sprintf(
-                /* translators: %s: bundle title */
                 __('%s toegevoegd aan winkelmandje', 'minomarkt'),
                 $packages > 1 ? $packages . '× ' . $bundle->title : $bundle->title,
             ),

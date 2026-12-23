@@ -18,7 +18,7 @@ enum NewsletterConfirmationState: string
         return match ($this) {
             self::Done => new NoticeFace(
                 __('Je bent aangemeld', 'minomarkt'),
-                __('Leuk dat je erbij bent! Vanaf nu krijg je onze nieuwsbrief. Afmelden kan altijd, onderaan elke mail.', 'minomarkt'),
+                __('Leuk dat je erbij bent! Vanaf nu krijg je onze nieuwsbrief. Afmelden kan altijd, onderaan elke e-mail.', 'minomarkt'),
                 Drawing::Envelope,
             ),
             self::Failed => new NoticeFace(
@@ -28,7 +28,7 @@ enum NewsletterConfirmationState: string
             ),
             self::Unavailable => new NoticeFace(
                 __('Even geduld', 'minomarkt'),
-                __('We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de mail.', 'minomarkt'),
+                __('We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de e-mail.', 'minomarkt'),
                 Drawing::Envelope,
             ),
         };

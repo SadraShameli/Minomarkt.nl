@@ -71,7 +71,6 @@ final class OrderDetailSection extends AbstractAccountSection
             $order !== null => new SectionHeading(
                 (string) wc_get_order_status_name($order->get_status()),
                 sprintf(
-                    /* translators: %s: order number */
                     __('Bestelling #%s', 'minomarkt'),
                     (string) $order->get_order_number(),
                 ) . ' · ' . wp_date('j F Y · H:i', (int) $order->get_date_created()?->getTimestamp()),

@@ -26,7 +26,7 @@ final readonly class NewsletterForm implements FormDefinition
 
     public function confirmation(): FormConfirmation
     {
-        return new FormConfirmation(__('Bijna klaar! Klik op de link in de mail die we je sturen. Sta je al op de lijst? Dan krijg je geen mail en hoef je niets te doen.', 'minomarkt'));
+        return new FormConfirmation(__('Bijna klaar! Klik op de link in de e-mail die we je sturen. Sta je al op de lijst? Dan krijg je geen e-mail en hoef je niets te doen.', 'minomarkt'));
     }
 
     public function receiptSubject(): null
