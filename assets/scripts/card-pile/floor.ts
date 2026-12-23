@@ -32,6 +32,10 @@ export class Floor {
         private readonly moved: () => void,
     ) {}
 
+    public get current(): number {
+        return Math.max(this.height, this.rest);
+    }
+
     public get rest(): number {
         return (
             parseFloat(

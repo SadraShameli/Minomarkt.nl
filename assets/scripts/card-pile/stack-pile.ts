@@ -30,6 +30,8 @@ export class StackPile extends Pile {
 
     private isStepping = false;
 
+    private isStill = false;
+
     private swap: null | Swap = null;
 
     public constructor(
@@ -58,6 +60,14 @@ export class StackPile extends Pile {
                 }
             },
         });
+    }
+
+    protected override get isAnimated(): boolean {
+        return !this.isStill && super.isAnimated;
+    }
+
+    public get frontHeight(): number {
+        return this.front;
     }
 
     public get height(): number {
@@ -94,6 +104,21 @@ export class StackPile extends Pile {
             card.land(this.pace(PACE.appear));
             card.draw(this.shape);
         });
+    }
+
+    public withoutMotion(run: () => void): void {
+        this.isStill = true;
+        run();
+        this.isStill = false;
+    }
+
+    public dropLeaving(): void {
+        const kept = new Set<Element>(
+            [...this.piled.values()].map(({ element }) => element),
+        );
+        [...this.cards.children]
+            .filter((card) => !kept.has(card))
+            .forEach((card) => card.remove());
     }
 
     public remove(face: HTMLElement): void {

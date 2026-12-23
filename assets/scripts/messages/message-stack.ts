@@ -1,6 +1,7 @@
 import type { MinoToastSource, ToastMessage } from '~/scripts/types';
 
 import { StackPile } from '~/scripts/card-pile';
+import { MOTION_QUERY } from '~/scripts/utils';
 
 import { MessageCard } from './message-card';
 import { MessagePlace } from './message-place';
@@ -21,6 +22,10 @@ const LIGHT_CLASS = 'mino-toasts--light';
 const MOST_CARDS = 4;
 const CLOSE_FAN_MS = 180;
 const SPEAK_MS = 100;
+const FADE = {
+    away: { duration: 180, easing: 'ease-in' },
+    back: { duration: 240, easing: 'ease-out' },
+} as const;
 
 export class MessageStack {
     private readonly cards: MessageCard[] = [];
@@ -37,6 +42,14 @@ export class MessageStack {
 
     private isPointedAt = false;
 
+    private fading: Animation | null = null;
+
+    private isFading = false;
+
+    private leaving: readonly MessageCard[] = [];
+
+    private waiting: MessageCard[] = [];
+
     private readonly pile: StackPile;
 
     private readonly place: MessagePlace;
@@ -49,17 +62,28 @@ export class MessageStack {
         private readonly undo: (keys: readonly string[]) => void,
     ) {
         const printed = stack.querySelectorAll<HTMLElement>(StackSelector.Card);
-        this.place = new MessagePlace(
-            region,
-            () => this.arrange(),
-            () => this.pile.closedHeight,
-        );
-        this.pile = new StackPile(
+        const pile = new StackPile(
             stack,
             (face) => this.isOpen || face === this.cards[0]?.element,
             (face, side) => this.swipe(face, side),
             () => this.arrange(),
         );
+        const { cards } = this;
+        this.pile = pile;
+        this.place = new MessagePlace(region, {
+            get closedHeight() {
+                return pile.closedHeight;
+            },
+            get frontHeight() {
+                return pile.frontHeight;
+            },
+            get hasConfirmations() {
+                return cards.some(({ onlyConfirms }) => onlyConfirms);
+            },
+            leave: (confirmationsToo) => this.fadeAway(confirmationsToo),
+            moved: () => this.arrange(),
+            silence: () => this.silence(),
+        });
         region.popover = 'manual';
         region.classList.add(READY_CLASS);
         this.place.watch();
@@ -113,6 +137,14 @@ export class MessageStack {
     }
 
     private add(card: MessageCard): void {
+        this.region.dataset.minoToastsUsed = '';
+        this.place.show();
+        if (this.isFading) {
+            this.waiting.push(card);
+
+            return;
+        }
+
         const same = this.cards.find(
             ({ isError, text, undoKeys }) =>
                 text === card.text &&
@@ -125,10 +157,13 @@ export class MessageStack {
         }
 
         this.cards.unshift(card);
-        this.region.dataset.minoToastsUsed = '';
+        const isAlone = this.cards.length === 1;
         this.pile.add(card);
-        this.place.show();
         this.sizes.observe(card.body);
+        this.arrange();
+        if (this.place.stand(isAlone) && isAlone) {
+            this.pile.dropLeaving();
+        }
         this.arrange();
         this.speak(card);
         if (this.cards.length > MOST_CARDS) {
@@ -140,6 +175,72 @@ export class MessageStack {
                 this.close(surplus);
             }
         }
+    }
+
+    private fadeAway(confirmationsToo: boolean): void {
+        this.isFading = true;
+        this.leaving = confirmationsToo
+            ? this.cards.filter(({ onlyConfirms }) => onlyConfirms)
+            : [];
+        this.region.inert = true;
+        this.time();
+        const { opacity } = getComputedStyle(this.region);
+        this.fading?.cancel();
+        this.region.style.opacity = '0';
+        if (window.matchMedia(MOTION_QUERY).matches) {
+            this.fading = this.region.animate(
+                { opacity: [opacity, '0'] },
+                FADE.away,
+            );
+        }
+        window.setTimeout(() => this.comeBack(), FADE.away.duration);
+    }
+
+    private comeBack(): void {
+        this.place.hide();
+        this.silence();
+        this.leaving
+            .filter((card) => this.cards.includes(card))
+            .forEach((card) => {
+                this.forget(card);
+                this.pile.remove(card.element);
+            });
+        this.leaving = [];
+        this.isFading = false;
+        this.isOpen = false;
+        this.isPointedAt = false;
+        this.hasFocus = false;
+        this.region.inert = false;
+        this.region.style.opacity = '';
+        this.pile.finishSwap();
+        this.pile.dropLeaving();
+        if (this.cards.length > 0) {
+            this.pile.withoutMotion(() => {
+                this.place.show();
+                this.arrange();
+                this.place.comeBack();
+                this.arrange();
+            });
+            if (window.matchMedia(MOTION_QUERY).matches) {
+                this.fading = this.region.animate(
+                    { opacity: [0, 1] },
+                    FADE.back,
+                );
+            }
+        } else {
+            this.count.hidden = true;
+        }
+        this.waiting.splice(0).forEach((card) => this.add(card));
+    }
+
+    private silence(): void {
+        this.region
+            .querySelectorAll(
+                `${StackSelector.Polite}, ${StackSelector.Urgent}`,
+            )
+            .forEach((voice) => {
+                voice.textContent = '';
+            });
     }
 
     private speak({ isError, text }: MessageCard): void {
@@ -171,7 +272,7 @@ export class MessageStack {
         this.forget(card);
         const duration = this.pile.leave(card.element, side);
         window.setTimeout(() => {
-            if (this.cards.length === 0) {
+            if (this.cards.length === 0 && !this.isFading) {
                 this.place.hide();
             }
         }, duration);
@@ -261,7 +362,11 @@ export class MessageStack {
 
     private time(): void {
         const isHeld =
-            this.isOpen || this.isPointedAt || this.hasFocus || document.hidden;
+            this.isFading ||
+            this.isOpen ||
+            this.isPointedAt ||
+            this.hasFocus ||
+            document.hidden;
         this.cards.forEach((card) => {
             if (isHeld) {
                 card.hold();

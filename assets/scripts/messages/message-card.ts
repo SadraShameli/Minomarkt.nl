@@ -136,6 +136,14 @@ export class MessageCard {
         return !this.isError && !this.stays;
     }
 
+    public get onlyConfirms(): boolean {
+        return (
+            this.mayLeave &&
+            this.undoKeys.length === 0 &&
+            this.undo === undefined
+        );
+    }
+
     public closes(target: Element): boolean {
         return target.closest(CardSelector.Close) !== null;
     }
