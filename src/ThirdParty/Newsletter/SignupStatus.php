@@ -33,7 +33,7 @@ enum SignupStatus: string
         return match ($this) {
             self::Accepted, self::Confirming => FormOutcome::sent(FormKind::Newsletter->definition()->confirmation()),
             self::Pending, self::Processing => FormOutcome::sent(new FormConfirmation(
-                __('Je aanmelding is ontvangen. We sturen je een mail met een link om hem te bevestigen. Dit kan even duren.', 'minomarkt'),
+                __('Je aanmelding is ontvangen. De mail met de link om hem te bevestigen komt later. Op een drukke dag is dat morgen.', 'minomarkt'),
                 isPending: true,
             )),
             self::Failed => FormOutcome::rejected(__('Aanmelden is niet gelukt. Probeer het later opnieuw.', 'minomarkt')),

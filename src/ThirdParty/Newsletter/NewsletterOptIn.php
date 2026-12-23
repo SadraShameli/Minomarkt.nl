@@ -9,8 +9,15 @@ use App\Core\RateLimit\RateLimitScope;
 
 final readonly class NewsletterOptIn
 {
+    private const string EVERYBODY = 'all';
+
     public function __construct(private NewsletterProviderInterface $provider)
     {
+    }
+
+    public function isFull(): bool
+    {
+        return FixedWindowLimiter::isLimited(RateLimitScope::NewsletterInviteTotal, self::EVERYBODY);
     }
 
     public function complete(NewsletterContact $contact): bool
@@ -33,6 +40,10 @@ final readonly class NewsletterOptIn
         }
         if (FixedWindowLimiter::tooManyRequests(RateLimitScope::NewsletterInvite, strtolower($contact->email))) {
             return new SubscriptionResult(SubscriptionDisposition::Invited);
+        }
+
+        if (FixedWindowLimiter::tooManyRequests(RateLimitScope::NewsletterInviteTotal, self::EVERYBODY)) {
+            return new SubscriptionResult(SubscriptionDisposition::Busy);
         }
 
         return $this->provider->invite($contact, $reference->url());

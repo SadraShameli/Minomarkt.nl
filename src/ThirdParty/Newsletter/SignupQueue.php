@@ -149,8 +149,11 @@ final readonly class SignupQueue
         }
 
         $provider = $this->provider ?? NewsletterProviderResolver::make();
-        if ($provider !== null && !$provider->isReadyToInvite()) {
-            error_log('[Mino Newsletter] Signups wait: run "wp mino newsletter template" first.');
+        $isFull = $provider !== null && (new NewsletterOptIn($provider))->isFull();
+        if ($provider !== null && ($isFull || !$provider->isReadyToInvite())) {
+            error_log($isFull
+                ? '[Mino Newsletter] Signups wait: the daily total of confirmation mails is reached.'
+                : '[Mino Newsletter] Signups wait: run "wp mino newsletter template" first.');
             $waiting = $job->postponed($this->timestamp());
             $this->store->save($waiting);
 

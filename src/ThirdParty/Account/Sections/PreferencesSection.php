@@ -205,6 +205,7 @@ final class PreferencesSection extends AbstractAccountSection
         return match ((new NewsletterOptIn($provider))->request($contact, $reference, ConfirmedEmail::isCurrent($userId))->disposition) {
             SubscriptionDisposition::Accepted => NewsletterSyncResult::Synced,
             SubscriptionDisposition::Invited => NewsletterSyncResult::Invited,
+            SubscriptionDisposition::Busy => NewsletterSyncResult::Busy,
             SubscriptionDisposition::Retryable, SubscriptionDisposition::Rejected => NewsletterSyncResult::Failed,
         };
     }
@@ -219,6 +220,9 @@ final class PreferencesSection extends AbstractAccountSection
             $this->reportUnsyncedOptOut($customer, $providerLabel);
         }
 
+        if ($result === NewsletterSyncResult::Busy) {
+            return new Toast(ToastType::Info, __('Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan.', 'minomarkt'), stays: true);
+        }
         if ($result === NewsletterSyncResult::Invited) {
             return new Toast(ToastType::Info, __('Voorkeuren opgeslagen. Klik op de link in de mail die we je sturen om je aan te melden voor de nieuwsbrief.', 'minomarkt'), stays: true);
         }

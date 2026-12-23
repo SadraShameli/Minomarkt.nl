@@ -53,6 +53,9 @@ final readonly class SignupJob
         if ($result->disposition === SubscriptionDisposition::Invited) {
             return $this->transition(SignupStatus::Confirming, 0, $this->attempts, $result->httpStatus, $this->destination);
         }
+        if ($result->disposition === SubscriptionDisposition::Busy) {
+            return $this->transition(SignupStatus::Pending, $now + self::POSTPONED_SECONDS, max(0, $this->attempts - 1), null, $this->destination);
+        }
         if ($result->disposition === SubscriptionDisposition::Rejected || $this->attempts >= self::MAX_ATTEMPTS) {
             return $this->transition(SignupStatus::Failed, 0, $this->attempts, $result->httpStatus, $this->destination);
         }
