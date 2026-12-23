@@ -1,15 +1,65 @@
 .mino-catering-opening {
-    --opening-focus: 50% 62%;
+    overflow: clip;
+
+    &__drawing {
+        --platter: min(88vw, 400px);
+
+        flex: 1 0 clamp(210px, 41svh, 420px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
+        position: relative;
+
+        @include screen-short {
+            flex-basis: 140px;
+        }
+
+        @include screen-desktop {
+            --platter: min(42vw, 640px, var(--screen-height) - 270px);
+
+            margin: 0;
+            position: absolute;
+            right: var(--storefront-gutter);
+            top: 104px;
+            width: var(--platter);
+        }
+
+        @include screen-low {
+            --platter: min(42vw, var(--screen-height) - 200px);
+
+            top: 100px;
+        }
+
+        @include screen-narrow {
+            --platter: min(56vw, 520px, var(--screen-height) - 200px);
+
+            right: -120px;
+            top: 150px;
+        }
+
+        svg {
+            @include screen-phone {
+                bottom: 0;
+                left: calc(50% - var(--platter) / 2);
+                position: absolute;
+                width: var(--platter);
+            }
+        }
+    }
 
     &__action {
         @include screen-phone {
-            width: 100%;
+            display: none;
         }
 
         @include screen-low {
             font-size: 17px;
             height: 48px;
             padding: 0 24px;
+        }
+    }
+
+    &__link {
+        @include screen-desktop {
+            display: none;
         }
     }
 
@@ -36,8 +86,8 @@
             }
 
             .mino-opening__actions {
-                gap: 10px;
-                margin-top: 10px;
+                justify-content: center;
+                margin-top: 14px;
                 order: 3;
             }
 

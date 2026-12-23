@@ -24,7 +24,6 @@
     &__drawing {
         --login-drawing: min(54vw, 780px, var(--screen-height) - 176px);
 
-        @include storefront-shadow(22px, 20px, 34%);
         display: none;
         position: absolute;
         right: max(-190px, calc(50vw - 900px));
@@ -39,19 +38,6 @@
             --login-drawing: min(560px, var(--screen-height) - 176px);
 
             right: -300px;
-        }
-
-        svg {
-            display: block;
-            height: auto;
-            width: 100%;
-
-            @include motion {
-                @supports (animation-timeline: scroll()) {
-                    animation: mino-login-turn linear both;
-                    animation-timeline: scroll();
-                }
-            }
         }
     }
 
@@ -340,11 +326,5 @@
             font-size: 34px;
             margin-bottom: 10px;
         }
-    }
-}
-
-@keyframes mino-login-turn {
-    to {
-        rotate: 50deg;
     }
 }

@@ -5,10 +5,15 @@
     {% if actions %}
         <div class="mino-page-actions mino-opening__actions" data-mino-enter="rise">
             {% for action in actions %}
-                <a {{ cs('mino-action', action.isText ? 'mino-action--white', 'mino-catering-opening__action') }} href="{{ action.link.url|esc_url }}"{% if action.link.target %} target="{{ action.link.target|e('html_attr') }}" rel="noopener"{% endif %}>{{ action.link.title|e }}</a>
+                <a class="mino-action mino-catering-opening__action" href="{{ action.link.url|esc_url }}"{% if action.link.target %} target="{{ action.link.target|e('html_attr') }}" rel="noopener"{% endif %}>{{ action.link.title|e }}</a>
+                {{ include('components/arrow-link.twig', {class: 'mino-catering-opening__link', url: action.link.url, label: action.link.title|e, target: action.link.target}, with_context: false) }}
             {% endfor %}
         </div>
     {% endif %}
+{% endblock %}
+
+{% block picture %}
+    <div class="mino-turning-drawing mino-catering-opening__drawing" data-mino-enter="rise" data-mino-drawing="platter" aria-hidden="true">{{ fetch_svg('drawings/platter') }}</div>
 {% endblock %}
 
 {% block bottom %}

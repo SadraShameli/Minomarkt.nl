@@ -1,0 +1,22 @@
+.mino-turning-drawing {
+    @include storefront-shadow(22px, 20px, 34%);
+
+    svg {
+        display: block;
+        height: auto;
+        width: 100%;
+
+        @include motion {
+            @supports (animation-timeline: scroll()) {
+                animation: mino-turning-drawing linear both;
+                animation-timeline: scroll();
+            }
+        }
+    }
+}
+
+@keyframes mino-turning-drawing {
+    to {
+        rotate: 50deg;
+    }
+}

@@ -13,8 +13,7 @@ final class CateringContext
 {
     private const string AMOUNTS_ARTICLE = 'catering-hoeveel-eten-per-persoon';
 
-    /** @var list<string> */
-    private const array QUESTIONS_PHOTOS = ['catering-grillbuffet', 'dsc01145'];
+    private const string QUESTIONS_PHOTO = 'dsc01145';
 
     /**
      * @return array<string, mixed>
@@ -40,7 +39,7 @@ final class CateringContext
             'steps' => $request !== null ? CateringSteps::of($request) : null,
             'phoneUrl' => ContactChannels::current()->phoneUrl,
             'questions' => PageQuestions::of($questions),
-            'questionsPhoto' => self::questionsPhoto($opening->photo),
+            'questionsPhoto' => self::questionsPhoto(),
             'reviews' => PageReviews::of($reviews),
             'rest' => $blocks->except($hero, $occasions, $form, $questions, $reviews),
         ];
@@ -55,14 +54,12 @@ final class CateringContext
             : null;
     }
 
-    private static function questionsPhoto(?Image $openingPhoto): ?Image
+    private static function questionsPhoto(): ?Image
     {
         $photos = get_posts([
             'post_type' => 'attachment',
             'post_status' => 'inherit',
-            'post_name__in' => self::QUESTIONS_PHOTOS,
-            'orderby' => 'post_name__in',
-            'post__not_in' => $openingPhoto !== null ? [$openingPhoto->ID] : [],
+            'name' => self::QUESTIONS_PHOTO,
             'posts_per_page' => 1,
         ]);
         $photo = $photos[0] ?? null;
