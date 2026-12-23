@@ -78,6 +78,13 @@ jobs:
                   known_hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
                   if_key_exists: replace
 
+            - name: Deploy maintenance screen to server
+              run: |
+                  rsync -avz \
+                    -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \
+                    .wordpress/maintenance.php \
+                    "$SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/maintenance.php"
+
             - name: Enable maintenance
               run: |
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode activate || php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html maintenance-mode is-active"

@@ -1,0 +1,78 @@
+.mino-notice-links {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+
+    @include screen-desktop {
+        gap: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 32px;
+    }
+
+    &__link {
+        align-items: center;
+        background-color: var(--color-primary-100);
+        border-radius: 26px;
+        display: flex;
+        gap: 18px;
+        height: 100%;
+        min-height: 88px;
+        padding: 12px 20px;
+        transition: background-color 0.2s;
+
+        @include screen-desktop {
+            border-radius: 32px;
+            gap: 24px;
+            min-height: 136px;
+            padding: 20px 28px;
+        }
+
+        @include screen-narrow {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+    }
+
+    &__drawing {
+        flex: none;
+        height: 60px;
+        width: 60px;
+
+        @include screen-desktop {
+            height: 88px;
+            width: 92px;
+        }
+
+        svg {
+            height: 100%;
+            width: 100%;
+        }
+    }
+
+    &__title {
+        --arrow-size: 0.8em;
+
+        @include storefront-arrow;
+
+        align-items: center;
+        display: flex;
+        font-size: 23px;
+        font-weight: 800;
+        gap: 10px;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__link:is(:hover, :focus-visible) &__title > svg {
+        translate: 0.25em 0;
+    }
+}

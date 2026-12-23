@@ -1,0 +1,11 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-notice-page" data-mino-page="notice">
+        <section class="mino-panel mino-panel--sand mino-notice-page__opening">
+            {{ include('components/trail.twig', {links: trail, class: 'mino-notice-page__trail', enter: isAnswer ? '' : 'rise'}, with_context: false) }}
+            {% block sign %}{% endblock %}
+        </section>
+        {{ include('notice/links.twig', {links: notice_links(), enters: not isAnswer}, with_context: false) }}
+    </div>
+{% endblock %}

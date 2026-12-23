@@ -105,6 +105,7 @@ COPY --link views ./wp-content/themes/minomarkt/views
 COPY --link woocommerce ./wp-content/themes/minomarkt/woocommerce
 COPY --link .wordpress/plugins ./wp-content/plugins
 COPY --link .wordpress/mu-plugins ./wp-content/mu-plugins
+COPY --link .wordpress/maintenance.php ./wp-content/maintenance.php
 COPY --link .wordpress/mu-plugins/object-cache-pro/stubs/object-cache.php ./wp-content/object-cache.php
 COPY --link docker/production/staging-guard.php ./wp-content/mu-plugins/minomarkt-staging-guard.php
 COPY --link --from=dependencies /build/vendor ./wp-content/themes/minomarkt/vendor

@@ -44,6 +44,7 @@ services:
             - ../.wordpress/plugins/:/var/www/html/wp-content/plugins/
             - ../.wordpress/mu-plugins/:/var/www/html/wp-content/mu-plugins/
             - ../.wordpress/mu-plugins/object-cache-pro/stubs/object-cache.php:/var/www/html/wp-content/object-cache.php:ro
+            - ../.wordpress/maintenance.php:/var/www/html/wp-content/maintenance.php:ro
             - ../.wordpress/uploads/:/var/www/html/wp-content/uploads/
             - ./development/config/php-custom.ini:/usr/local/etc/php/conf.d/99-php-custom.ini
             - ./development/config/php-xdebug.ini:/usr/local/etc/php/conf.d/99-php-xdebug.ini

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Helpers\OrderChoicePlacement;
+use App\Pages\PasswordPage;
 use App\ThirdParty\ACF\Blocks\BlockAccountDashboard;
 use App\ThirdParty\ACF\Blocks\BlockCart;
 use App\ThirdParty\ACF\Blocks\BlockCheckout;
@@ -16,6 +17,7 @@ use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\ThirdParty\ACF\Blocks\BlockProductOverview;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 
 enum StorefrontPage: string
 {
@@ -40,6 +42,7 @@ enum StorefrontPage: string
     case Contact = 'contact';
     case Catering = 'catering';
     case Missing = '404';
+    case Notice = 'notice';
     case Page = 'page';
     case Other = 'other';
 
@@ -48,7 +51,7 @@ enum StorefrontPage: string
         self::Home, self::Missing, self::Legal, self::Account,
         self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
         self::Menu, self::Product, self::Bundle, self::Bundles, self::Welcome,
-        self::Cart, self::Checkout, self::Search, self::Catalogue,
+        self::Cart, self::Checkout, self::Search, self::Catalogue, self::Notice,
     ];
     private const string STORE_SLUG = 'winkel';
     private const string ABOUT_SLUG = 'over-ons';
@@ -66,6 +69,7 @@ enum StorefrontPage: string
         $placement = OrderChoicePlacement::current();
 
         return match (true) {
+            self::Notice->isPresent() => self::Notice,
             is_404() => self::Missing,
             is_front_page() => self::Home,
             is_search() => self::Search,
@@ -90,6 +94,11 @@ enum StorefrontPage: string
 
     public function isPresent(): bool
     {
+        $isNotice = ReviewRequestOptOut::isRequested() || PasswordPage::isShown();
+        if ($isNotice || $this === self::Notice) {
+            return $isNotice && $this === self::Notice;
+        }
+
         return match ($this) {
             self::Home => is_front_page(),
             self::Missing => is_404(),

@@ -23,9 +23,13 @@ enum Drawing: string
     case Grill = 'drawings/grill';
     case Groceries = 'drawings/groceries';
     case Headset = 'drawings/headset';
+    case Lock = 'drawings/lock';
     case Parcel = 'drawings/parcel';
     case Phone = 'drawings/phone';
     case Pizza = 'drawings/pizza';
+    case Review = 'drawings/review';
+    case ReviewDone = 'drawings/review-done';
+    case ReviewFailed = 'drawings/review-failed';
     case Route = 'drawings/route';
     case Takeaway = 'drawings/takeaway';
     case Wheat = 'drawings/wheat';
@@ -71,6 +75,7 @@ enum Drawing: string
             self::Burger => 'stacked-burger',
             self::FilledBag => 'takeaway',
             self::Pizza => 'cut-pizza',
+            self::ReviewDone, self::ReviewFailed => 'review',
             default => basename($this->value),
         };
     }

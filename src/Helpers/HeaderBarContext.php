@@ -72,7 +72,7 @@ final class HeaderBarContext
         };
     }
 
-    private static function contactUrl(): string
+    public static function contactUrl(): string
     {
         $page = get_page_by_path(self::CONTACT_PATH);
 

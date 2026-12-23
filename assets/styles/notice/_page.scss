@@ -1,0 +1,56 @@
+.mino-notice-page {
+    &__opening.mino-panel {
+        display: flow-root;
+        overflow-x: clip;
+        padding-bottom: 0;
+        padding-top: 82px;
+
+        @include screen-short {
+            padding-top: 78px;
+        }
+
+        @include screen-desktop {
+            padding-top: 92px;
+        }
+    }
+
+    & &__trail {
+        @include screen-short {
+            margin-bottom: 0;
+        }
+
+        @include screen-desktop {
+            left: var(--storefront-gutter);
+            margin-bottom: 0;
+            max-width: 32%;
+            position: absolute;
+            top: 106px;
+
+            .mino-trail__list {
+                flex-wrap: nowrap;
+            }
+
+            .mino-trail__current {
+                display: block;
+                line-height: 32px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .mino-trail__item {
+                flex: none;
+                max-width: 100%;
+
+                &:last-child {
+                    flex: 0 1 auto;
+                    min-width: 0;
+                }
+            }
+        }
+    }
+
+    &__heading {
+        @include panel-title;
+    }
+}

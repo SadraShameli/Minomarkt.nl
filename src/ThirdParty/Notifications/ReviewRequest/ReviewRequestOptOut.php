@@ -25,6 +25,11 @@ final class ReviewRequestOptOut implements Bootable
         );
     }
 
+    public static function isRequested(): bool
+    {
+        return isset($_REQUEST[self::QUERY_ARG]) && !is_admin();
+    }
+
     public function boot(): void
     {
         add_action('template_redirect', [$this, 'maybeHandle'], 1);
@@ -32,7 +37,7 @@ final class ReviewRequestOptOut implements Bootable
 
     public function maybeHandle(): void
     {
-        if (!isset($_REQUEST[self::QUERY_ARG])) {
+        if (!self::isRequested()) {
             return;
         }
 
@@ -50,9 +55,12 @@ final class ReviewRequestOptOut implements Bootable
             default => $this->optOut($order) ? ReviewOptOutState::Done : ReviewOptOutState::Failed,
         };
 
+        $title = static fn (): string => $state->documentTitle();
+        add_filter('smartcrawl_get_meta_title', $title, 20);
+        add_filter('document_title_parts', static fn (array $parts): array => [...$parts, 'title' => $title()], 20);
+
         $context = Timber::context();
-        $context['state'] = $state->value;
-        $context['formAction'] = $order instanceof \WC_Order ? self::urlFor($order) : '';
+        $context['optOut'] = ReviewOptOutPage::build($state, $isPost, $order instanceof \WC_Order ? self::urlFor($order) : '');
 
         Timber::render('review-optout.twig', $context);
         exit;

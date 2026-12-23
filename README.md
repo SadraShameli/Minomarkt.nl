@@ -22,6 +22,7 @@ Minomarkt.nl is the website and online ordering storefront for Mino Markt, a Tur
 | `views/`, `woocommerce/` | Twig templates and WooCommerce template overrides. |
 | `assets/` | Frontend and admin scripts, styles and static assets. |
 | `.wordpress/plugins/`, `.wordpress/mu-plugins/` | Bundled WordPress plugins and must-use plugins. |
+| `.wordpress/maintenance.php` | Page WordPress shows with status 503 while the site is being updated. |
 | `content/` | Branding and product imagery. |
 | `docker/`, `Makefile` | Container configuration and local development commands. |
 | `.github/workflows/`, `deployment/` | Deployment workflow and WP-CLI helpers. |
@@ -55,7 +56,7 @@ Feature behaviour is checked manually in a browser. See [CLAUDE.md](CLAUDE.md) f
 
 ## Deployment
 
-The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. It runs on tag pushes or manual dispatch. For tag runs, the tagged commit must be in the history of `release`. The workflow syncs standard plugins on manual runs or when it detects plugin changes. It also syncs must-use plugins, with Object Cache Pro excluded from that sync.
+The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. It runs on tag pushes or manual dispatch. For tag runs, the tagged commit must be in the history of `release`. The workflow syncs standard plugins on manual runs or when it detects plugin changes. It also syncs must-use plugins, with Object Cache Pro excluded from that sync. The maintenance screen goes to `wp-content/maintenance.php` before maintenance mode starts.
 
 The workflow uses the GitHub Actions secrets `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_DOMAIN`, `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`, and the repository variable `HOSTINGER_DEPLOY_HANDOFF`.
 

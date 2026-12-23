@@ -27,6 +27,7 @@ import { phone } from './phone';
 import { pizza } from './pizza';
 import { plate } from './plate';
 import { pointsPizza } from './points-pizza';
+import { review } from './review';
 import { route } from './route';
 import { roundDish, servedDish } from './served-dish';
 import { stackedBurger } from './stacked-burger';
@@ -65,6 +66,7 @@ export enum DrawingName {
     Platter = 'platter',
     PointsPizza = 'points-pizza',
     RoundDish = 'round-dish',
+    Review = 'review',
     Route = 'route',
     ServedDish = 'served-dish',
     StackedBurger = 'stacked-burger',
@@ -104,6 +106,7 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.Platter]: pizza,
     [DrawingName.PointsPizza]: pointsPizza,
     [DrawingName.RoundDish]: roundDish,
+    [DrawingName.Review]: review,
     [DrawingName.Route]: route,
     [DrawingName.ServedDish]: servedDish,
     [DrawingName.StackedBurger]: stackedBurger,

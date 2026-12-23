@@ -9,7 +9,7 @@ use Timber\Timber;
 $context = Timber::context();
 
 if (post_password_required($context['post']->ID)) {
-    Timber::render('single-password.twig', $context);
+    Timber::render('password.twig', $context);
 } else {
     $templates = [
         'page-content.twig',

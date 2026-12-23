@@ -19,6 +19,8 @@ use App\Helpers\PreorderView;
 use App\Helpers\ResponsiveLogo;
 use App\Core\Feedback\ToastQueue;
 use App\Product\ProductRating;
+use App\Pages\NoticeLink;
+use App\Pages\PasswordPage;
 use App\Schema\DayOfWeek;
 use App\Schema\PageTrail;
 use App\Search\SearchRequest;
@@ -131,6 +133,8 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
         $twig->addFunction(new TwigFunction('mino_site_form', SiteForm::find(...)));
         $twig->addFunction(new TwigFunction('page_trail', PageTrail::links(...)));
+        $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
+        $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));
