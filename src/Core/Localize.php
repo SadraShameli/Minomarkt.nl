@@ -9,6 +9,7 @@ use App\Customer\Customer;
 use App\Helpers\AllergenConflict;
 use App\ThirdParty\Analytics\PageAnalytics;
 use App\ThirdParty\Woo\CartCount;
+use App\ThirdParty\Woo\FreshCartPages;
 use App\ThirdParty\Woo\ProductOptions\OptionTexts;
 
 final class Localize implements Bootable
@@ -38,7 +39,7 @@ final class Localize implements Bootable
             'allergenNames' => AllergenConflict::userAllergenNames(),
             'i18n' => $this->i18n(),
             'analytics' => PageAnalytics::current()->toArray(),
-            'cart' => ['countCookie' => CartCount::COOKIE, 'hashCookie' => CartCount::HASH_COOKIE, 'pages' => $this->cartPages()],
+            'cart' => ['countCookie' => CartCount::COOKIE, 'hashCookie' => CartCount::HASH_COOKIE, 'pages' => FreshCartPages::addresses()],
             'consent' => ['cookie' => ConsentChoice::COOKIE, 'mapCookie' => ConsentChoice::MAP_COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR],
         ];
 
@@ -50,14 +51,6 @@ final class Localize implements Bootable
             ),
             'before',
         );
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function cartPages(): array
-    {
-        return function_exists('wc_get_cart_url') ? [wc_get_cart_url(), wc_get_checkout_url()] : [];
     }
 
     /**

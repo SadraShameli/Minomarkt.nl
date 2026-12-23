@@ -89,6 +89,7 @@ use App\ThirdParty\Woo\CouponAjax;
 use App\ThirdParty\Woo\CouponTexts;
 use App\ThirdParty\Woo\DepositFee;
 use App\ThirdParty\Woo\DirectOrder;
+use App\ThirdParty\Woo\FreshCartPages;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductStructuredData;
@@ -177,6 +178,7 @@ final class ServiceList
             ProductReviewForm::class,
             CartAjax::class,
             CartCount::class,
+            FreshCartPages::class,
             CouponAjax::class,
             CouponTexts::class,
             DirectOrder::class,
