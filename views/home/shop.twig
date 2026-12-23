@@ -1,8 +1,8 @@
-{% set photo = fn('get_theme_file_uri', '/assets/images/home/shop-') %}
+{% set photo = constant('App\\Photos\\ThemePhoto::Shop') %}
 <div class="mino-layer" data-mino-layer>
     <span class="mino-layer__anchor" id="onze-winkel" data-mino-layer-anchor></span>
     <section class="mino-layer__panel mino-visit" data-mino-panel>
-        <img class="mino-visit__photo" data-mino-reveal src="{{ photo }}1400.webp" srcset="{{ photo }}800.webp 800w, {{ photo }}1400.webp 1400w, {{ photo }}2000.webp 2000w" sizes="(max-width: 800px) 180vw, 100vw" width="2000" height="1125" alt="{{ __('Achter de toonbank bij Mino Grill & Toast', 'minomarkt')|e('html_attr') }}" loading="lazy" decoding="async">
+        {{ include('components/photo.twig', {photo: photo, class: 'mino-visit__photo', sizes: {800: ['100vw', '46svh'], 1180: ['50vw', '100svh - 184px'], default: ['50vw', '100svh - 113px']}, alt: photo.alt, data: {'mino-reveal': ''}}, with_context: false) }}
         <div class="mino-visit__content">
             {% if shop.status %}
                 <h2 {{ cs('mino-visit__title', shop.status.text|length > 20 ? 'mino-visit__title--long') }} data-mino-reveal data-mino-opening-status="{{ shop.status|json_encode|e('html_attr') }}" data-mino-opening-status-long="mino-visit__title--long">{{ shop.status.text }}</h2>

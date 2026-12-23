@@ -8,7 +8,7 @@
                         {% if isDrawn|default(false) and row.drawing %}
                             {{ include('components/dish-drawing.twig', {drawing: row.drawing}, with_context: false) }}
                         {% elseif row.photo %}
-                            <img class="mino-side-list__photo" src="{{ row.photo.src('thumbnail')|esc_url }}" width="34" height="34" alt="" decoding="async">
+                            {{ include('components/photo.twig', {photo: photo(row.photo, 'thumbnail'), class: 'mino-side-list__photo', sizes: {default: '34px'}, shape: 1}, with_context: false) }}
                         {% endif %}
                         <span class="mino-side-list__name">{{ row.name|e }}</span>
                         {% if row.count is not null %}

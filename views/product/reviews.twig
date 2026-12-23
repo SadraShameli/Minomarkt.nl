@@ -33,7 +33,7 @@
             {{ include('components/arrow-link.twig', {url: reviews.googleReviewUrl, label: __('Beoordeel ons op Google', 'minomarkt'), target: '_blank', data: {'mino-enter': 'rise'}}, with_context: false) }}
         {% endif %}
         {% if not reviews.reviews and photo %}
-            <img class="mino-product-reviews__photo" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('large')|e('html_attr') }}" sizes="470px" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" data-mino-enter="drawing">
+            {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-product-reviews__photo', sizes: {default: '470px'}, shape: 1, data: {'mino-enter': 'drawing'}}, with_context: false) }}
         {% endif %}
     </div>
     {{ include('product/review-place.twig', {form: form}, with_context: false) }}

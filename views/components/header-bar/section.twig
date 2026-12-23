@@ -13,7 +13,7 @@
         {% if section.photos %}
             <div class="mino-header-panel__pictures">
                 {% for photo in section.photos %}
-                    <img {{ cs('mino-header-panel__picture', loop.first ? 'mino-header-panel__picture--active') }} src="{{ photo.src('woocommerce_single')|esc_url }}" srcset="{{ photo.srcset|e('html_attr') }}" sizes="430px" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" data-mino-header-bar-picture="{{ photo.ID|e('html_attr') }}"{% if not loop.first %} hidden{% endif %}>
+                    {{ include('components/photo.twig', {photo: photo(photo, 'woocommerce_single'), class: 'mino-header-panel__picture' ~ (loop.first ? ' mino-header-panel__picture--active' : ''), sizes: {default: ['min(34vw, 486px)', 'min(46vh, 430px)']}, isHidden: not loop.first, data: {'mino-header-bar-picture': photo.ID}}, with_context: false) }}
                 {% endfor %}
             </div>
         {% endif %}

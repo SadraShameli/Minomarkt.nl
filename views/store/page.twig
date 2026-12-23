@@ -8,7 +8,7 @@
         {% endif %}
         {% if page.gallery %}
             <section class="mino-panel mino-panel--dark mino-held" data-mino-held>
-                {{ include('components/photo-strip.twig', {class: 'mino-held__view mino-store__photos', gallery: page.gallery}, with_context: false) }}
+                {{ include('components/photo-strip.twig', {class: 'mino-held__view mino-store__photos', gallery: page.gallery, sizes: {800: ['0px', 'clamp(260px, 100svh - 454px, 660px)'], default: ['0px', 'clamp(300px, 100svh - 438px, 620px)']}}, with_context: false) }}
             </section>
         {% endif %}
         {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'warm'}, with_context: false) }}

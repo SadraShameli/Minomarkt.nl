@@ -11,7 +11,7 @@
                     <span class="mino-reviews__label" data-mino-reveal>{{ include('components/words.twig', {text: reviews.rating.label}, with_context: false) }}</span>
                 </h2>
             {% endif %}
-            <img class="mino-reviews__photo" data-mino-reveal src="{{ reviews.photo.src('medium_large')|esc_url }}" srcset="{{ reviews.photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 90vw, 40vw" width="{{ reviews.photo.width }}" height="{{ reviews.photo.height }}" alt="" loading="lazy" decoding="async">
+            {{ include('components/photo.twig', {photo: photo(reviews.photo, 'medium_large'), class: 'mino-reviews__photo', sizes: {800: ['calc(100vw - 40px)', '78vw'], 1180: ['calc(31.2vw - 49px)', 'calc(39vw - 61px)'], default: ['min(41vw - 55px, 535px)', 'min(66svh, 620px)']}, data: {'mino-reveal': ''}}, with_context: false) }}
             <ul class="mino-reviews__list">
                 {% for review in reviews.items %}
                     <li class="mino-reviews__item" data-mino-reveal data-mino-drawing-area data-mino-drawing="{{ review.drawing.motion }}">

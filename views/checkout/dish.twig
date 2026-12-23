@@ -1,8 +1,8 @@
 <li class="mino-checkout-dishes__dish">
     {% if dish.photoId|default(0) %}
-        {{ fn('wp_get_attachment_image', dish.photoId, 'thumbnail', false, {class: 'mino-checkout-dishes__photo', alt: ''}) }}
+        {{ include('components/photo.twig', {photo: photo(dish.photoId, 'thumbnail'), class: 'mino-checkout-dishes__photo', sizes: {default: '56px'}, shape: 1}, with_context: false) }}
     {% else %}
-        <img class="mino-checkout-dishes__photo" src="{{ dish.photoUrl|esc_url }}" width="56" height="56" alt="">
+        <img class="mino-checkout-dishes__photo" src="{{ dish.photoUrl|esc_url }}" width="56" height="56" alt="" loading="lazy">
     {% endif %}
     <div class="mino-checkout-dishes__text">
         <strong class="mino-checkout-dishes__name">{{ dish.quantity }}× {{ dish.name }}</strong>
