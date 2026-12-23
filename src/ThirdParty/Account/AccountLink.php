@@ -128,7 +128,7 @@ enum AccountLink: string
         return hash('sha256', $this->value . $token);
     }
 
-    private function cookie(): string
+    public function cookie(): string
     {
         return $this->value . '_held';
     }

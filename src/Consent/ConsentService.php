@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Consent;
 
+use App\ThirdParty\Account\AccountLink;
 use App\ThirdParty\Algolia\AlgoliaClickAttribution;
 use App\ThirdParty\Analytics\AnalyticsFlash;
 
@@ -131,10 +132,15 @@ enum ConsentService
             self::WordPress => [
                 new ConsentCookie('wordpress_logged_in_*', __('tot je de browser sluit, of 14 dagen', 'minomarkt'), __('Houdt je ingelogd', 'minomarkt')),
                 new ConsentCookie('wordpress_sec_*', __('tot je de browser sluit, of 14 dagen', 'minomarkt'), __('Beveiligt het inloggen', 'minomarkt')),
+                new ConsentCookie('wp-postpass_*', __('10 dagen', 'minomarkt'), __('Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld', 'minomarkt')),
+                new ConsentCookie('wp-resetpass-*', $session, __('Houdt het kiezen van een nieuw wachtwoord bij elkaar', 'minomarkt')),
+                new ConsentCookie(AccountLink::Login->cookie(), __('15 minuten', 'minomarkt'), __('Bewaart de inloglink uit je mail tot je op de knop klikt', 'minomarkt')),
+                new ConsentCookie(AccountLink::Email->cookie(), __('1 uur', 'minomarkt'), __('Bewaart de link om je nieuwe e-mailadres te bevestigen', 'minomarkt')),
+                new ConsentCookie(AccountLink::Undo->cookie(), __('1 uur', 'minomarkt'), __('Bewaart de link om een nieuw e-mailadres terug te draaien', 'minomarkt')),
                 new ConsentCookie('wordpress_test_cookie', $session, __('Kijkt of cookies geplaatst kunnen worden', 'minomarkt')),
             ],
             self::LiteSpeed => [
-                new ConsentCookie('_lscache_vary', __('2 dagen', 'minomarkt'), __('Voorkomt dat je een pagina van een ander ziet', 'minomarkt')),
+                new ConsentCookie('_lscache_vary', __('2 dagen, ingelogd hoogstens 14 dagen', 'minomarkt'), __('Voorkomt dat je een pagina van een ander ziet', 'minomarkt')),
             ],
             self::GoogleSignIn => [
                 new ConsentCookie('SESSnsl', $session, __('Houdt het inloggen met Google bij elkaar', 'minomarkt')),
@@ -161,7 +167,10 @@ enum ConsentService
                 new ConsentCookie('_pk_ses*', __('30 minuten', 'minomarkt'), __('Houdt een bezoek bij elkaar', 'minomarkt')),
                 new ConsentCookie('_pk_ref*', __('6 maanden', 'minomarkt'), __('Onthoudt via welke site je kwam', 'minomarkt')),
             ],
-            self::GoogleMaps, self::GoogleReviews => [],
+            self::GoogleMaps => [
+                new ConsentCookie(ConsentChoice::MAP_COOKIE, __('1 jaar', 'minomarkt'), __('Onthoudt dat u de kaart wilt zien', 'minomarkt')),
+            ],
+            self::GoogleReviews => [],
         };
     }
 
