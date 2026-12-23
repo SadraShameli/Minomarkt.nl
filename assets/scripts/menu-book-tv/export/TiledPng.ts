@@ -76,11 +76,10 @@ export class TiledPng {
 
     private async svg(): Promise<string> {
         const { height, width } = this.format;
-        const { getFontEmbedCSS, toSvg } = await import('html-to-image');
+        const { toSvg } = await import('html-to-image');
 
         return toSvg(this.element, {
             ...this.options,
-            fontEmbedCSS: await getFontEmbedCSS(this.element, this.options),
             height,
             width,
         });

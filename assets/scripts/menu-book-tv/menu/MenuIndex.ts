@@ -107,21 +107,16 @@ export class MenuIndex {
         );
     }
 
-    optionLabels(
-        categoryIds: readonly number[],
-        group: OptionGroupLabel,
-    ): string[] {
-        return MenuItem.optionLabels(this.items(categoryIds), group);
-    }
-
     facts(
         categoryIds: readonly number[],
         groups: readonly OptionGroupLabel[],
     ): Fact[] {
+        const items = this.items(categoryIds);
+
         return groups
             .map((group) => ({
                 label: group,
-                values: this.optionLabels(categoryIds, group),
+                values: MenuItem.optionValues(items, group),
             }))
             .filter((fact) => fact.values.length > 0);
     }

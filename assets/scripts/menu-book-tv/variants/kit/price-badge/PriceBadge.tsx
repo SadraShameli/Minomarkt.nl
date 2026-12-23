@@ -16,9 +16,10 @@ export function PriceBadge({
 }) {
     const labels = useLabels();
     const [cheapest] = item.sizes;
+    const isLowest = item.sizes.length > 1 || item.dearerSides.length > 0;
     const label = [
         named ? item.title : '',
-        item.sizes.length > 1 ? labels.text(MenuLabel.PriceFrom) : '',
+        isLowest ? labels.text(MenuLabel.PriceFrom) : '',
     ]
         .filter((part) => part !== '')
         .join(' ');

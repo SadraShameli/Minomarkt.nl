@@ -3,6 +3,7 @@ import type { ScreenFormat } from '~/scripts/menu-book-tv/format';
 import { EmptyCaptureError } from '~/scripts/menu-book-tv/errors';
 
 import { CaptureImages } from './CaptureImages';
+import { COPY_RULES, copyAsShown } from './PageCopy';
 import { PngStream } from './PngStream';
 import { TiledPng } from './TiledPng';
 import { UsedStyles } from './UsedStyles';
@@ -25,22 +26,39 @@ export class ScreenCapture {
         }
 
         await document.fonts.ready;
-        const options = {
+        const copy = await copyAsShown(this.element);
+        try {
+            return await this.draw(copy, signal);
+        } finally {
+            copy.remove();
+        }
+    }
+
+    private async draw(
+        element: HTMLElement,
+        signal: AbortSignal,
+    ): Promise<Blob> {
+        const { getFontEmbedCSS, toBlob } = await import('html-to-image');
+        const drawing = {
             backgroundColor: EXPORT_BACKGROUND,
             imagePlaceholder: EMPTY_IMAGE,
-            includeStyleProperties: UsedStyles.collect(this.element),
+            includeStyleProperties: UsedStyles.collect(element),
+        };
+        const fontCss = await getFontEmbedCSS(element, drawing);
+        const options = {
+            ...drawing,
+            fontEmbedCSS: `${fontCss}\n${COPY_RULES}`,
         };
 
-        return new CaptureImages(this.element).embed(async () => {
+        return new CaptureImages(element).embed(async () => {
             signal.throwIfAborted();
             if (PngStream.supported) {
-                return new TiledPng(this.element, this.format, options).render(
+                return new TiledPng(element, this.format, options).render(
                     signal,
                 );
             }
 
-            const { toBlob } = await import('html-to-image');
-            const blob = await toBlob(this.element, {
+            const blob = await toBlob(element, {
                 ...options,
                 pixelRatio: this.format.exportScale,
                 canvasWidth: this.format.width,

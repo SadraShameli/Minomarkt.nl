@@ -88,22 +88,21 @@
         .mino-tv-item__name,
         .mino-tv-item__price,
         .mino-tv-drinks__row {
-            font-size: whole(fit(28px));
+            font-size: fit(28px);
             line-height: 1.15;
         }
 
         .mino-tv-item__meta {
-            font-size: whole(fit(25px));
+            font-size: fit(25px);
             font-weight: 500;
             line-height: 1.15;
-            margin-right: -5px;
         }
 
         .mino-tv-box__title,
         .mino-tv-category-groups__label,
         .mino-tv-side-surcharge,
         .mino-tv-sizes__label {
-            font-size: whole(fit(25px));
+            font-size: fit(25px);
         }
 
         .mino-tv-sizes {

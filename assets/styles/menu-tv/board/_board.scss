@@ -6,7 +6,7 @@
 
     &__measure {
         font-family: var(--font-family-display);
-        font-size: whole(calc(20px * var(--mino-tv-scale, 1)));
+        font-size: calc(20px * var(--mino-tv-scale, 1));
         left: -99999px;
         position: absolute;
         top: 0;
@@ -30,7 +30,7 @@
         display: flex;
         flex-direction: column;
         font-family: var(--font-family-display);
-        font-size: whole(calc(20px * var(--mino-tv-scale, 1)));
+        font-size: calc(20px * var(--mino-tv-scale, 1));
         height: 1080px;
         overflow: hidden;
         position: relative;
@@ -114,7 +114,7 @@
     &__subsection-title {
         color: var(--color-tv-board-ink);
         font-family: inherit;
-        font-size: whole(calc(26px * var(--mino-tv-scale, 1)));
+        font-size: calc(26px * var(--mino-tv-scale, 1));
         font-weight: 700;
         margin: 0;
     }
@@ -136,7 +136,7 @@
         color: var(--color-tv-board-ink);
         flex: 1;
         font-family: inherit;
-        font-size: whole(calc(20px * var(--mino-tv-scale, 1)));
+        font-size: calc(20px * var(--mino-tv-scale, 1));
         font-weight: 600;
         margin: 0;
         min-width: 0;
@@ -188,7 +188,7 @@
 
     &__product-price {
         color: var(--color-tv-board-accent);
-        font-size: whole(calc(20px * var(--mino-tv-scale, 1)));
+        font-size: calc(20px * var(--mino-tv-scale, 1));
         font-variant-numeric: tabular-nums;
         font-weight: 700;
         text-align: right;
@@ -198,7 +198,7 @@
 
     &__product-meta {
         color: var(--color-tv-board-muted);
-        font-size: whole(calc(15px * var(--mino-tv-scale, 1)));
+        font-size: calc(15px * var(--mino-tv-scale, 1));
         margin: 0;
     }
 

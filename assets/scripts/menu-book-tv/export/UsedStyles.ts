@@ -1,3 +1,5 @@
+import { LETTER_SIZE } from './PageCopy';
+
 const HIDDEN_FRAME =
     'height:0;left:0;position:fixed;top:0;visibility:hidden;width:0';
 const PSEUDO_ELEMENTS = ['::before', '::after'];
@@ -45,7 +47,7 @@ export class UsedStyles {
 
     private static candidates(root: HTMLElement): Set<string> {
         const names = Array.from(getComputedStyle(root)).filter(
-            (name) => !name.startsWith('--'),
+            (name) => !name.startsWith('--') && name !== LETTER_SIZE,
         );
         const variables = root.innerHTML.match(VARIABLE) ?? [];
         const used = new Set(UsedStyles.used);

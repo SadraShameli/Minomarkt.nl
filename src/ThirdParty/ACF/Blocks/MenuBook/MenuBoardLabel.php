@@ -109,6 +109,7 @@ enum MenuBoardLabel: string
     case ChooseGlaze = 'choose_glaze';
     case PriceFrom = 'price_from';
     case PriceWith = 'price_with';
+    case PriceExtra = 'price_extra';
     case LogoAlt = 'logo_alt';
     case Halal = 'halal';
     case HalalRim = 'halal_rim';
@@ -221,6 +222,7 @@ enum MenuBoardLabel: string
             self::ChooseGlaze => __('Kies je glazuur', 'minomarkt'),
             self::PriceFrom => __('vanaf', 'minomarkt'),
             self::PriceWith => __('met %1$s + %2$s', 'minomarkt'),
+            self::PriceExtra => __('%1$s + %2$s', 'minomarkt'),
             self::LogoAlt => __('Mino', 'minomarkt'),
             self::Halal => __('HALAL', 'minomarkt'),
             self::HalalRim => __('100% HALAL', 'minomarkt'),

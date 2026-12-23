@@ -1,5 +1,5 @@
 export { Business } from './Business';
-export { type Fact } from './Fact';
+export { type Fact, type FactValue } from './Fact';
 export { Labels } from './Labels';
 export { LabelsContext, useLabels } from './LabelsContext';
 export { MenuDesign } from './MenuDesign';

@@ -5,6 +5,7 @@ export { ChipList } from './chips/ChipList';
 export { DrinksBox } from './drinks/DrinksBox';
 export { Eyebrow } from './eyebrow/Eyebrow';
 export { Facts } from './facts/Facts';
+export { FactValues } from './facts/FactValues';
 export { BoardFooter } from './footer/BoardFooter';
 export { OpeningHours } from './hours/OpeningHours';
 export {

@@ -102,6 +102,7 @@ export enum MenuLabel {
     ChooseGlaze = 'choose_glaze',
     PriceFrom = 'price_from',
     PriceWith = 'price_with',
+    PriceExtra = 'price_extra',
     LogoAlt = 'logo_alt',
     Halal = 'halal',
     HalalRim = 'halal_rim',
