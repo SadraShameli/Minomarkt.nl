@@ -77,22 +77,6 @@
         }
     }
 
-    .mino-slider-logo & {
-        --mino-slider-gap: 16px;
-    }
-
-    .mino-slider-featured & {
-        --mino-slider-gap: 16px;
-
-        @include media-breakpoint-up(sm) {
-            --mino-slider-slides: 2;
-        }
-
-        @include media-breakpoint-up(lg) {
-            --mino-slider-slides: 3;
-        }
-    }
-
     .mino-slider-quote & {
         --mino-slider-gap: 24px;
 
@@ -103,32 +87,6 @@
             )
         ) {
             --mino-slider-slides: 1.4;
-        }
-    }
-
-    .mino-testimonial__content & {
-        --mino-slider-gap: 24px;
-
-        @include media-breakpoint-up(md) {
-            --mino-slider-gap: 32px;
-            --mino-slider-slides: 2;
-        }
-
-        @include media-breakpoint-up(lg) {
-            --mino-slider-gap: 40px;
-        }
-    }
-
-    .mino-slider-media & {
-        --mino-slider-gap: 24px;
-
-        @include media-breakpoint-up(sm) {
-            --mino-slider-slides: 2.75;
-        }
-
-        @include media-breakpoint-up(lg) {
-            --mino-slider-gap: 32px;
-            --mino-slider-slides: 3.75;
         }
     }
 }

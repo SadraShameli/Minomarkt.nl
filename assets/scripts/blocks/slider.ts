@@ -33,23 +33,7 @@ const SLIDERS: SliderConfig[] = [
         options: CATALOG_SLIDER_OPTIONS,
     },
     {
-        selector: '.mino-slider-logo .swiper',
-        delayRange: [1200, 2500],
-        options: {
-            speed: 600,
-            effect: 'slide',
-            autoplay: {
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-            },
-        },
-    },
-    {
         selector: '.mino-slider-quote .swiper',
-        delayRange: [2500, 5000],
-    },
-    {
-        selector: '.mino-testimonial__content .swiper',
         delayRange: [2500, 5000],
     },
 ];
