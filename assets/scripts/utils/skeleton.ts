@@ -172,7 +172,7 @@ function leave(element: Element): void {
     }
 }
 
-interface SkeletonPlace {
+export interface SkeletonPlace {
     marks?: () => Iterable<Element>;
     contents?: readonly Element[];
 }

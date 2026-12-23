@@ -30,7 +30,7 @@ export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { ScrollLock } from './scroll-lock';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
-export { Skeleton } from './skeleton';
+export { Skeleton, type SkeletonPlace } from './skeleton';
 export { SwiperLoader } from './swiper';
 export { SwiperLayout } from './swiper-layout';
 export { whenNearViewport } from './viewport';

@@ -6,6 +6,7 @@ import { AREA_SELECTOR } from './play-drawings';
 import { onMouseArrival } from './pointer';
 
 export { DrawingName } from './drawings';
+export { elementsAfter, GLIDE_TIMING, glideEdge } from './edge-glide';
 export { EntranceEffect } from './effects';
 export { enterFoldContent } from './fold-content';
 export { playDrawings } from './play-drawings';

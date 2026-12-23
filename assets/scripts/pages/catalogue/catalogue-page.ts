@@ -1,15 +1,15 @@
 import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { ListChoices } from '~/scripts/listing/list-choices';
+import {
+    HistoryEntry,
+    LoadedList,
+    type Visit,
+} from '~/scripts/listing/loaded-list';
 import { currentPage, markPage } from '~/scripts/listing/pager-marker';
+import { elementsAfter, glideEdge, play } from '~/scripts/motion';
 import { initMovingRows, pageSpan } from '~/scripts/moving-row';
 import { heldRowSpan } from '~/scripts/pages/held-section';
-import {
-    emit,
-    Ga4Event,
-    MOTION_QUERY,
-    pushEvent,
-    Skeleton,
-} from '~/scripts/utils';
+import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
 
 import { CatalogueBar } from './catalogue-bar';
 import { CategorySheet } from './category-sheet';
@@ -21,6 +21,8 @@ import { SearchFields } from './search-fields';
 enum PageSelector {
     Page = '[data-mino-page="catalogue"]',
     Opening = '[data-mino-catalogue-opening]',
+    Moment = '[data-mino-catalogue-opening] > [data-mino-enter]',
+    Bag = '[data-mino-catalogue-bag]',
     List = '[data-mino-catalogue-list]',
     Part = '[data-mino-catalogue-part]',
     Results = '[data-mino-catalogue-part="results"]',
@@ -33,20 +35,11 @@ enum PageSelector {
     Count = '[data-mino-catalogue-count]',
     Chosen = '[data-mino-catalogue-chosen]',
     FiltersCount = '[data-mino-catalogue-filters-count]',
-    Entrance = '[data-mino-enter]',
     Choice = '[data-mino-list-choice][href]',
-    PagerLink = '[data-mino-list-page][href]',
     Remove = '[data-mino-catalogue-remove]',
     Clear = '[data-mino-list-clear]',
     FiltersOpen = '[data-mino-catalogue-filters-open]',
     CardLink = 'h2 a[href]',
-    HeaderBar = '[data-mino-header-bar]',
-}
-
-enum HistoryEntry {
-    None,
-    Push,
-    Replace,
 }
 
 const HEADER_GAP = 24;
@@ -55,28 +48,12 @@ const CART_COOKIE = 'woocommerce_cart_hash=';
 const CART_PARAMETER = '_cart';
 const STACKED_QUERY = '(max-width: 1000px)';
 const WORD_PROPERTY = '--longest-word';
+const MOMENT_TIMING = { duration: 160, easing: 'ease-out' };
 const SIDE_MARKER = {
     marked: 'mino-side-list__rows--marked',
     marker: 'mino-side-list__marker',
     moving: 'mino-side-list__marker--moving',
 };
-function isPlainClick(event: MouseEvent): boolean {
-    return !(
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        event.button !== 0
-    );
-}
-
-function isAborted(error: unknown): boolean {
-    return error instanceof DOMException && error.name === 'AbortError';
-}
-
-function currentAddress(): string {
-    return window.location.pathname + window.location.search;
-}
 
 function packageLinks(section: Element | null): string {
     return [
@@ -104,9 +81,7 @@ function cartInBrowser(): string {
     );
 }
 
-export class CataloguePage {
-    private readonly motion = window.matchMedia(MOTION_QUERY);
-
+export class CataloguePage extends LoadedList<Document> {
     private readonly stacked = window.matchMedia(STACKED_QUERY);
 
     private readonly bar: CatalogueBar | null;
@@ -123,15 +98,11 @@ export class CataloguePage {
 
     private kinds: ListChoices | null;
 
-    private request: AbortController | null = null;
-
-    private skeleton: Skeleton | null = null;
+    private glides: readonly Animation[] = [];
 
     private unchosen: HTMLElement | null = null;
 
     private matched: string | null = null;
-
-    private address = currentAddress();
 
     private chosen: ReadonlyMap<string, string>;
 
@@ -142,6 +113,7 @@ export class CataloguePage {
         private readonly list: HTMLElement,
         private readonly results: HTMLElement,
     ) {
+        super(document);
         this.sheet = CategorySheet.mount();
         this.bar = CatalogueBar.mount({
             cleared: (search) => this.fields.send(search),
@@ -184,12 +156,6 @@ export class CataloguePage {
                 void this.refresh();
             }
         });
-        document.addEventListener('click', (event) => this.click(event));
-        window.addEventListener('popstate', () => {
-            if (currentAddress() !== this.address) {
-                void this.load(window.location.href, HistoryEntry.None);
-            }
-        });
     }
 
     public static mount(root: HTMLElement): CataloguePage | null {
@@ -199,20 +165,69 @@ export class CataloguePage {
         return list && results ? new CataloguePage(root, list, results) : null;
     }
 
-    private get scrolling(): ScrollBehavior {
-        return this.motion.matches ? 'smooth' : 'instant';
+    protected override prepare(): void {
+        this.fields.stopWaiting();
+        this.root.setAttribute('aria-busy', 'true');
     }
 
-    private click(event: MouseEvent): void {
-        const { target } = event;
-        if (!(target instanceof Element) || !isPlainClick(event)) {
-            return;
-        }
+    protected read(page: Document): Document | null {
+        return page.querySelector(PageSelector.Page) ? page : null;
+    }
 
+    protected waiting(_url: string, { isStill }: Visit): SkeletonPlace | null {
+        return isStill
+            ? null
+            : {
+                  contents: [this.results],
+                  marks: () =>
+                      document.querySelectorAll(
+                          `${PageSelector.Count}, ${PageSelector.FiltersCount}`,
+                      ),
+              };
+    }
+
+    protected override replace(
+        next: Document,
+        visit: Visit,
+        remember: () => void,
+    ): void {
+        remember();
+        this.show(next, visit);
+    }
+
+    protected override loaded(next: Document): void {
+        document.title = next.title;
+        this.unchosen = null;
+        this.root.removeAttribute('aria-busy');
+        emit('mino:results:replaced', {});
+        syncWishlist();
+        this.report();
+        void this.matchCart(
+            next.querySelector<HTMLElement>(PageSelector.Page)?.dataset
+                .minoCartHash,
+        );
+    }
+
+    protected override failed(): void {
+        this.root.removeAttribute('aria-busy');
+        this.filters?.restore();
+        if (this.unchosen) {
+            this.rows.get(PageSelector.SheetRows)?.update(this.unchosen);
+        }
+    }
+
+    protected showStart(): void {
+        this.showListStart(this.scrolling);
+    }
+
+    protected firstLink(): HTMLElement | null {
+        return this.results.querySelector<HTMLElement>(PageSelector.CardLink);
+    }
+
+    protected click(target: Element, event: MouseEvent): void {
         const link = target.closest<HTMLAnchorElement>(
             [
                 PageSelector.Choice,
-                PageSelector.PagerLink,
                 PageSelector.Remove,
                 PageSelector.Clear,
             ].join(),
@@ -222,9 +237,7 @@ export class CataloguePage {
         }
 
         event.preventDefault();
-        if (link.matches(PageSelector.PagerLink)) {
-            void this.turnTo(link.href);
-        } else if (link.matches(PageSelector.Choice)) {
+        if (link.matches(PageSelector.Choice)) {
             void this.choose(link);
         } else {
             void this.takeAway(link);
@@ -288,24 +301,15 @@ export class CataloguePage {
         this.matched = cart;
         const url = new URL(window.location.href);
         url.searchParams.set(CART_PARAMETER, cart);
-        await this.load(url.href, HistoryEntry.None, true);
+        await this.load(url.href, HistoryEntry.None, { isStill: true });
     }
 
     private async refresh(): Promise<void> {
         if (this.stacked.matches) {
-            await this.load(window.location.href, HistoryEntry.None, true);
+            await this.load(window.location.href, HistoryEntry.None, {
+                isStill: true,
+            });
         }
-    }
-
-    private async turnTo(url: string): Promise<void> {
-        if (!(await this.load(url, HistoryEntry.Push))) {
-            return;
-        }
-
-        this.showListStart(this.scrolling);
-        this.results
-            .querySelector<HTMLElement>(PageSelector.CardLink)
-            ?.focus({ preventScroll: true });
     }
 
     private async takeAway(link: HTMLAnchorElement): Promise<void> {
@@ -324,125 +328,30 @@ export class CataloguePage {
         this.showListStart('instant');
     }
 
-    private showListStart(behavior: ScrollBehavior): void {
-        const header =
-            document
-                .querySelector(PageSelector.HeaderBar)
-                ?.getBoundingClientRect().bottom ?? 0;
-        const start =
+    private get listStart(): number {
+        return (
             this.list.getBoundingClientRect().top +
-            parseFloat(getComputedStyle(this.list).paddingTop);
+            parseFloat(getComputedStyle(this.list).paddingTop)
+        );
+    }
+
+    private showListStart(behavior: ScrollBehavior): void {
+        const header = this.headerBottom;
+        const start = this.listStart;
         if (this.stacked.matches || start < header) {
-            const gap = this.stacked.matches ? STACKED_GAP : HEADER_GAP;
-            window.scrollTo({
+            this.scrollBelowHeader(
+                start,
+                this.stacked.matches ? STACKED_GAP : HEADER_GAP,
                 behavior,
-                top: window.scrollY + start - header - gap,
-            });
+            );
         }
     }
 
-    private cover(): void {
-        this.skeleton ??= Skeleton.start({
-            contents: [this.results],
-            marks: () =>
-                document.querySelectorAll(
-                    `${PageSelector.Count}, ${PageSelector.FiltersCount}`,
-                ),
-        });
-    }
-
-    private restore(): void {
-        this.root.removeAttribute('aria-busy');
-        this.filters?.restore();
-        if (this.unchosen) {
-            this.rows.get(PageSelector.SheetRows)?.update(this.unchosen);
-        }
-        emit('mino:toast', {
-            message: window.MinoData.i18n.error,
-            type: 'error',
-        });
-    }
-
-    private async uncover(): Promise<void> {
-        const { skeleton } = this;
-        this.skeleton = null;
-        await skeleton?.end();
-    }
-
-    private async load(
-        url: string,
-        entry: HistoryEntry,
-        isStill = false,
-    ): Promise<boolean> {
-        this.fields.stopWaiting();
-        this.request?.abort();
-        const request = new AbortController();
-        this.request = request;
-        let shownCart: string | undefined;
-        this.root.setAttribute('aria-busy', 'true');
-        if (!isStill) {
-            this.cover();
-        }
-        try {
-            const response = await fetch(url, { signal: request.signal });
-            const next = response.ok
-                ? new DOMParser().parseFromString(
-                      await response.text(),
-                      'text/html',
-                  )
-                : null;
-            if (!next?.querySelector(PageSelector.Page)) {
-                window.location.assign(url);
-
-                return false;
-            }
-
-            await this.skeleton?.shown;
-            if (request.signal.aborted) {
-                return false;
-            }
-
-            if (entry === HistoryEntry.Push) {
-                window.history.pushState(null, '', response.url);
-            } else if (entry === HistoryEntry.Replace) {
-                window.history.replaceState(null, '', response.url);
-            }
-            this.address = currentAddress();
-            document.title = next.title;
-            if (isStill) {
-                next.querySelectorAll<HTMLElement>(
-                    PageSelector.Entrance,
-                ).forEach((element) => {
-                    element.dataset.minoEntered = 'shown';
-                });
-            }
-            this.show(next, entry === HistoryEntry.Replace);
-            shownCart = next.querySelector<HTMLElement>(PageSelector.Page)
-                ?.dataset.minoCartHash;
-        } catch (error) {
-            if (!isAborted(error)) {
-                await this.uncover();
-                this.restore();
-            }
-
-            return false;
-        }
-
-        this.unchosen = null;
-        void this.uncover();
-        this.root.removeAttribute('aria-busy');
-        emit('mino:results:replaced', {});
-        syncWishlist();
-        this.report();
-        void this.matchCart(shownCart);
-
-        return true;
-    }
-
-    private show(next: Document, keepsTyped: boolean): void {
+    protected show(next: Document, { entry }: Visit): void {
+        const glide = this.openingGlide();
         const previousPage = currentPage(this.results);
         this.bag?.update(next);
-        this.fields.update(next, keepsTyped);
+        this.fields.update(next, entry === HistoryEntry.Replace);
         this.bar?.update(next);
         this.rows.forEach((choices, selector) => {
             const row = next.querySelector<HTMLElement>(selector);
@@ -467,6 +376,61 @@ export class CataloguePage {
         this.root
             .querySelector<HTMLElement>(PageSelector.Opening)
             ?.style.setProperty(WORD_PROPERTY, words ?? '');
+        glide?.();
+    }
+
+    private openingGlide(): (() => void) | null {
+        const opening = this.root.querySelector<HTMLElement>(
+            PageSelector.Opening,
+        );
+        if (
+            !opening ||
+            this.stacked.matches ||
+            !this.motion.matches ||
+            this.listStart < this.headerBottom
+        ) {
+            return null;
+        }
+
+        const before = opening.getBoundingClientRect().bottom;
+
+        return () => {
+            this.glides.forEach((glide) => glide.cancel());
+            const distance = before - opening.getBoundingClientRect().bottom;
+            this.glides =
+                distance === 0 || this.listStart < this.headerBottom
+                    ? []
+                    : [
+                          ...glideEdge(opening, {
+                              after: [
+                                  this.list,
+                                  ...elementsAfter(this.list),
+                                  ...this.openingParts(PageSelector.Bag),
+                              ],
+                              before,
+                              beneath: this.list,
+                          }),
+                          ...this.openingParts(PageSelector.Moment).map(
+                              (moment) =>
+                                  play(
+                                      moment,
+                                      [
+                                          {
+                                              translate: `0 ${String(distance)}px`,
+                                          },
+                                          { translate: '0 0' },
+                                      ],
+                                      MOMENT_TIMING,
+                                  ),
+                          ),
+                      ];
+        };
+    }
+
+    private openingParts(
+        selector: PageSelector.Bag | PageSelector.Moment,
+    ): HTMLElement[] {
+        return [...this.root.querySelectorAll<HTMLElement>(selector)];
     }
 
     private showActiveRow(behavior: ScrollBehavior): void {

@@ -1,4 +1,4 @@
-import { Easing, play, type Timing } from '~/scripts/motion';
+import { elementsAfter, GLIDE_TIMING, glideEdge, play } from '~/scripts/motion';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 enum CalmSelector {
@@ -6,13 +6,10 @@ enum CalmSelector {
     Fading = '[data-mino-menu-panels], [data-mino-side-list], [data-mino-menu-links]',
     Panels = '[data-mino-menu-panels]',
     Side = '[data-mino-menu-side] > *',
-    Footer = '[data-mino-footer]',
 }
 
 const LEAVE = 160;
 const ENTER = 340;
-const GLIDE = 460;
-const SHADOW_STEPS = 3;
 
 function nextPaint(): Promise<void> {
     return new Promise((resolve) => {
@@ -20,18 +17,6 @@ function nextPaint(): Promise<void> {
             window.requestAnimationFrame(() => resolve());
         });
     });
-}
-
-function elementsAfter(card: HTMLElement): HTMLElement[] {
-    const found: HTMLElement[] = [];
-    let next = card.nextElementSibling;
-    while (next instanceof HTMLElement) {
-        found.push(next);
-        next = next.nextElementSibling;
-    }
-    const footer = document.querySelector<HTMLElement>(CalmSelector.Footer);
-
-    return footer ? [...found, footer] : found;
 }
 
 function lowest(element: HTMLElement): number {
@@ -157,29 +142,12 @@ export class CalmChange {
             return;
         }
 
-        const timing: Timing = { duration: GLIDE, easing: Easing.Glide };
-        const view = window.innerHeight;
-        const now = lowest(this.body);
-        const from = Math.min(before, view);
-        const to = Math.min(now, view);
-        if (from !== to) {
-            const after = elementsAfter(this.card);
-            this.glides.push(
-                ...after.map((element) =>
-                    play(
-                        element,
-                        [
-                            { translate: `0 ${String(from - now)}px` },
-                            { translate: `0 ${String(to - now)}px` },
-                        ],
-                        timing,
-                    ),
-                ),
-                from > to
-                    ? this.shrink(this.body, from - now, timing)
-                    : this.grow(this.body, now - from, now - to, timing),
-            );
-        }
+        this.glides.push(
+            ...glideEdge(this.body, {
+                after: elementsAfter(this.card),
+                before,
+            }),
+        );
 
         const height = this.side?.offsetHeight ?? 0;
         if (this.side && height > 0 && height !== sideHeight) {
@@ -190,46 +158,9 @@ export class CalmChange {
                         { height: `${String(sideHeight)}px` },
                         { height: `${String(height)}px` },
                     ],
-                    timing,
+                    GLIDE_TIMING,
                 ),
             );
         }
-    }
-
-    private shrink(
-        body: HTMLElement,
-        distance: number,
-        timing: Timing,
-    ): Animation {
-        const { backgroundColor } = getComputedStyle(body);
-        const shadows = (length: number): string =>
-            Array.from(
-                { length: SHADOW_STEPS },
-                (_, step) =>
-                    `0 ${String((length * (step + 1)) / SHADOW_STEPS)}px 0 0 ${backgroundColor}`,
-            ).join(', ');
-
-        return play(
-            body,
-            [{ boxShadow: shadows(distance) }, { boxShadow: shadows(0) }],
-            timing,
-        );
-    }
-
-    private grow(
-        body: HTMLElement,
-        from: number,
-        to: number,
-        timing: Timing,
-    ): Animation {
-        const corner = getComputedStyle(body).borderBottomLeftRadius;
-        const clip = (length: number): string =>
-            `inset(0 0 ${String(length)}px 0 round 0 0 ${corner} ${corner})`;
-
-        return play(
-            body,
-            [{ clipPath: clip(from) }, { clipPath: clip(to) }],
-            timing,
-        );
     }
 }
