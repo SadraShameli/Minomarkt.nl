@@ -31,7 +31,8 @@ const { settingsData } = storeToRefs(useSettingsStore());
 const {
 	siteUrl,
 	llmstxtFileUrl,
-	llmstxtFileUserGenerated
+	llmstxtFileUserGenerated,
+	llmsTxtDescriptionMaxLength
 } = useGeneralStoreData();
 
 const WORDPRESS_UPDATE_LINK = getBaseUrl(location.href) + "update-core.php";
@@ -181,6 +182,23 @@ const llmsSection = computed(() => {
 					variant: "outline" as const
 				}
 			]
+		},
+		{
+			id: SECTION_ID.LLMS_TXT_DESCRIPTION,
+			title: translate("hostinger_tools_llms_txt_custom_description_title"),
+			description: translate("hostinger_tools_llms_txt_custom_description_text"),
+			isVisible: true,
+			isDisabled:
+				!settingsData.value?.enableLlmsTxt || hasExternalLlmsTxt.value,
+			textArea: {
+				value: settingsData.value?.llmsTxtDescription ?? "",
+				placeholder: translate(
+					"hostinger_tools_llms_txt_custom_description_placeholder"
+				),
+				maxLength: llmsTxtDescriptionMaxLength,
+				saveText: translate("hostinger_tools_llms_txt_custom_description_save"),
+				onSave: onSaveLlmsTxtDescription
+			}
 		},
 		{
 			id: SECTION_ID.OPTIN_MCP,
@@ -399,6 +417,12 @@ const onUpdateSettings = async (
 	}
 
 	return success;
+};
+
+const onSaveLlmsTxtDescription = async (llmsTxtDescription: string) => {
+	if (!settingsData.value) return;
+
+	await updateSettingsData({ ...settingsData.value, llmsTxtDescription });
 };
 
 const onClearCache = async () => {

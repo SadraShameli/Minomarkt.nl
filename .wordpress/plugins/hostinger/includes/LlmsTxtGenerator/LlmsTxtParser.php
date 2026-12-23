@@ -13,6 +13,7 @@ class LlmsTxtParser {
     protected const LINE_BREAK_PATTERN         = '/[\s\p{Z}\p{Cc}]+/u';
     protected const ASCII_LINE_BREAK_PATTERN   = '/[\s\x00-\x1F\x7F]+/';
     protected const MARKDOWN_SPECIAL_CHARACTER = '/([\\\\\[\]<>])/';
+    protected const MARKDOWN_HEADING_MARKER    = '/^([ \t]*)(#|[=-]+[ \t]*$)/m';
 
     protected LlmsTxtSummaryProvider $summary_provider;
 
@@ -59,6 +60,12 @@ class LlmsTxtParser {
         return $description ? "> $description\n\n" : '';
     }
 
+    public function inject_custom_description( string $description ): string {
+        $description = $this->escape_markdown_block( $description );
+
+        return $description === '' ? '' : "$description\n\n";
+    }
+
     public function inject_title(): string {
         $title = get_bloginfo( 'name' ) ? get_bloginfo( 'name' ) : site_url();
 
@@ -83,7 +90,7 @@ class LlmsTxtParser {
             return '';
         }
 
-        $content  = "\n## $title\n\n";
+        $content  = self::get_section_header( $title );
         $content .= $this->get_items( $items );
 
         return $content;
@@ -93,11 +100,29 @@ class LlmsTxtParser {
         $output = '';
 
         if ( ! empty( $entries ) ) {
-            $output  = "\n## Optional\n\n";
+            $output  = self::get_section_header( 'Optional' );
             $output .= implode( "\n", $entries );
         }
 
         return $output;
+    }
+
+    /**
+     * The leading line break is what LlmsTxtInjectContentJob matches on, so an escaped
+     * heading inside the custom description is never taken for a section.
+     */
+    public static function get_section_header( string $title ): string {
+        return "\n## $title\n\n";
+    }
+
+    /**
+     * Keeps multi-line user text as paragraphs and links, but stops any line from
+     * becoming a heading that would split or reorder the generated sections.
+     */
+    protected function escape_markdown_block( string $text ): string {
+        $text = trim( str_replace( array( "\r\n", "\r" ), "\n", $text ) );
+
+        return preg_replace( self::MARKDOWN_HEADING_MARKER, '$1\\\\$2', $text );
     }
 
     /**

@@ -13,6 +13,7 @@ use Hostinger\Cdn\SoftwareIdResolver;
 use Hostinger\LlmsTxtGenerator\LlmsTxtFileHelper;
 use Hostinger\LlmsTxtGenerator\LlmsTxtHeadLink;
 use Hostinger\LlmsTxtGenerator\LlmsTxtParser;
+use Hostinger\LlmsTxtGenerator\LlmsTxtRequestHandler;
 use Hostinger\LlmsTxtGenerator\LlmsTxtSummaryProvider;
 use Hostinger\Rest\CacheRoutes;
 use Hostinger\Rest\Routes;
@@ -32,12 +33,10 @@ class Bootstrap {
 
     protected Loader $loader;
     protected Utils $utils;
-    protected Config $config;
 
     public function __construct() {
         $this->loader = new Loader();
         $this->utils  = new Utils();
-        $this->config = new Config();
     }
 
     public function run(): void {
@@ -88,9 +87,11 @@ class Bootstrap {
             )
         );
 
-        $llms_txt_parser = new LlmsTxtParser( new LlmsTxtSummaryProvider() );
+        $llms_txt_parser  = new LlmsTxtParser( new LlmsTxtSummaryProvider() );
+        $hosting_platform = new HostingPlatform();
+        $this->loader->add_action( 'init', $hosting_platform, 'remember' );
 
-        new JobInitializer( new Proxy( $client, $this->utils ), $llms_txt_parser );
+        new JobInitializer( new Proxy( $client, $this->utils, $hosting_platform ), $llms_txt_parser );
         new Hooks();
 
         $plugin_settings      = new PluginSettings();
@@ -102,7 +103,10 @@ class Bootstrap {
         $llms_txt_head_link = new LlmsTxtHeadLink( $plugin_settings, $llms_txt_file_helper );
         $this->loader->add_action( 'wp_head', $llms_txt_head_link, 'render' );
 
-        $cache_purger = $this->build_cache_purger( $client );
+        $llms_txt_request_handler = new LlmsTxtRequestHandler( $plugin_settings, $llms_txt_file_helper );
+        $this->loader->add_action( 'parse_request', $llms_txt_request_handler, 'serve' );
+
+        $cache_purger = $this->build_cache_purger( $client, $hosting_platform );
 
         new LiteSpeedHooks( $cache_purger, $this->utils );
 
@@ -112,11 +116,12 @@ class Bootstrap {
         $routes->init();
     }
 
-    private function build_cache_purger( Client $client ): CachePurger {
+    private function build_cache_purger( Client $client, HostingPlatform $hosting_platform ): CachePurger {
         return new CachePurger(
             new CacheClient( $client ),
             new SoftwareIdResolver( $client ),
-            $this->utils
+            $this->utils,
+            $hosting_platform
         );
     }
 }
