@@ -80,6 +80,7 @@ use App\ThirdParty\Woo\CouponAjax;
 use App\ThirdParty\Woo\DepositFee;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
+use App\ThirdParty\Woo\ProductStructuredData;
 use App\ThirdParty\Sentry\SentryService;
 use App\ThirdParty\Search\RelevanssiSearch;
 use App\ThirdParty\Search\RelevanssiSettings;
@@ -165,6 +166,7 @@ final class ServiceList
             DepositFee::class,
             WelcomeOfferService::class,
             HiddenDefaultProductCategory::class,
+            ProductStructuredData::class,
 
             ShoppingGuard::class,
             ForcePickup::class,
