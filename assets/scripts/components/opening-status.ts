@@ -31,7 +31,7 @@ interface OrderHint {
 interface OpeningStatusData {
     timeZone: string;
     days: Record<string, OpeningDay | undefined>;
-    closedDates: string[];
+    exceptions: Record<string, OpeningDay | null | undefined>;
     openText: string;
     todayText: string;
     tomorrowText: string;
@@ -116,9 +116,11 @@ class OpeningStatus {
     }
 
     private today(now: ShopTime): OpeningDay | undefined {
-        return this.data.closedDates.includes(now.date)
-            ? undefined
-            : this.data.days[now.day];
+        const exception = this.data.exceptions[now.date];
+
+        return exception === undefined
+            ? this.data.days[now.day]
+            : (exception ?? undefined);
     }
 
     private isOpen(now: ShopTime): boolean {
@@ -159,7 +161,8 @@ class OpeningStatus {
     private withOrderHint(status: string, now: ShopTime): string {
         const hint = this.data.orderHint;
         const limit = hint?.days[now.day];
-        if (!hint || !limit || now.time < limit.from) {
+        const isException = this.data.exceptions[now.date] !== undefined;
+        if (!hint || !limit || isException || now.time < limit.from) {
             return status;
         }
         if (now.time < limit.until) {

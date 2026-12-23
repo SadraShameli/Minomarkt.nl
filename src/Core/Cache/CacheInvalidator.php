@@ -12,6 +12,7 @@ use App\Product\Product;
 use App\Product\ProductTaxonomy;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
+use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Woo\ProductOptions\OptionGroupRegistry;
 
@@ -27,6 +28,7 @@ final class CacheInvalidator implements Bootable
         add_action('woocommerce_variation_set_stock_status', [$this, 'onStockStatusChanged'], 20, 0);
         add_action('save_post_page', [$this, 'onPageSaved'], 20, 1);
         add_action('save_post_' . PostTypeMenuDesign::$postTypeName, [$this, 'onPageSaved'], 20, 1);
+        add_action('save_post_' . PostTypePickupClosure::$postTypeName, [$this, 'onPickupDaysChanged'], 20, 0);
         add_action('created_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
         add_action('edited_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
         add_action('delete_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
@@ -65,6 +67,8 @@ final class CacheInvalidator implements Bootable
     {
         if ($post->post_type === PostType::Page->value && has_block(BlockMenuBook::blockTypeName(), $post)) {
             $this->onMenuSectionsChanged();
+        } elseif ($post->post_type === PostTypePickupClosure::$postTypeName) {
+            $this->onPickupDaysChanged();
         } elseif ($post->post_type === PostTypeOptionGroup::$postTypeName) {
             $this->onOptionGroupSaved($postId);
         } elseif (in_array($post->post_type, [PostType::Product->value, PostType::ProductVariation->value, PostType::Attachment->value, PostTypeMenuDesign::$postTypeName], true)) {
@@ -147,6 +151,7 @@ final class CacheInvalidator implements Bootable
     {
         if (in_array($postId, ['option', 'options'], true)) {
             $this->onMenuSectionsChanged();
+            $this->onPickupDaysChanged();
         } elseif (!is_numeric($postId)) {
             return;
         } elseif (get_post_type((int) $postId) === PostTypeMenuDesign::$postTypeName) {
@@ -165,6 +170,16 @@ final class CacheInvalidator implements Bootable
             || in_array($name, ['blogname', 'woocommerce_currency', 'woocommerce_prices_include_tax'], true)) {
             EdgeCacheTag::MenuBook->purge();
         }
+        if (str_starts_with($name, 'options_opening_times') || str_starts_with($name, 'options_pickup_')
+            || in_array($name, ['timezone_string', 'gmt_offset'], true)) {
+            $this->onPickupDaysChanged();
+        }
+    }
+
+    public function onPickupDaysChanged(): void
+    {
+        Cache::flushGroup(CacheGroup::PickupSlots);
+        EdgeCacheTag::OpeningHours->purge();
     }
 
     public function onBundleSaved(int $postId): void

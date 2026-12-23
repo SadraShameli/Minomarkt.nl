@@ -24,8 +24,6 @@ use App\Admin\Screen\Icon;
 use App\Admin\Screen\PickupCloseConfirmScreen;
 use App\Admin\Screen\Screen;
 use App\Admin\Screen\ScreenRoute;
-use App\Core\Cache\Cache;
-use App\Core\Cache\CacheGroup;
 use App\Order\Order;
 use App\Order\PickupClosure;
 use App\Order\PickupClosureRepository;
@@ -127,7 +125,6 @@ final readonly class PickupCloseAction extends AbstractAdminAction implements Co
         }
 
         $this->closures->close($input->date, $input->reason, $context->actor);
-        Cache::flushGroup(CacheGroup::PickupSlots);
 
         $text = Icon::Calendar->label(sprintf(__('Op %s is afhalen gesloten. Klanten kunnen die datum niet kiezen.', 'minomarkt'), $this->day($input)));
         if ($booked !== []) {
