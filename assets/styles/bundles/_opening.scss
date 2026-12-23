@@ -15,6 +15,10 @@
         @include screen-low {
             padding-top: 112px;
         }
+
+        @include screen-narrow {
+            padding-top: 148px;
+        }
     }
 
     .mino-opening__text {
