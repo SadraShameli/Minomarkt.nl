@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Forms\Definition;
 
+use App\Forms\FormConfirmation;
 use App\Forms\FormConsent;
 use App\Forms\FormControl;
 use App\Forms\FormField;
+use App\Pages\Drawing;
 
 final readonly class CateringForm implements FormDefinition
 {
@@ -36,9 +38,13 @@ final readonly class CateringForm implements FormDefinition
         return __('Aanvraag versturen', 'minomarkt');
     }
 
-    public function confirmation(): string
+    public function confirmation(): FormConfirmation
     {
-        return __('Bedankt! We nemen zo snel mogelijk contact met je op.', 'minomarkt');
+        return new FormConfirmation(
+            text: __('We nemen zo snel mogelijk contact met je op.', 'minomarkt'),
+            title: __('Bedankt!', 'minomarkt'),
+            drawing: Drawing::Dinner,
+        );
     }
 
     public function receiptSubject(): string

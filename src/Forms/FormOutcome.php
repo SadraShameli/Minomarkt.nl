@@ -11,12 +11,13 @@ final readonly class FormOutcome
      */
     private function __construct(
         public FormOutcomeStatus $status,
+        public ?FormConfirmation $confirmation = null,
         public string $message = '',
         public array $errors = [],
     ) {
     }
 
-    public static function sent(string $confirmation): self
+    public static function sent(FormConfirmation $confirmation): self
     {
         return new self(FormOutcomeStatus::Sent, $confirmation);
     }
@@ -26,6 +27,6 @@ final readonly class FormOutcome
      */
     public static function rejected(string $message, array $errors = []): self
     {
-        return new self(FormOutcomeStatus::Rejected, $message, $errors);
+        return new self(FormOutcomeStatus::Rejected, message: $message, errors: $errors);
     }
 }

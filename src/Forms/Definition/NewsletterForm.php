@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms\Definition;
 
+use App\Forms\FormConfirmation;
 use App\Forms\FormControl;
 use App\Forms\FormField;
 
@@ -23,9 +24,9 @@ final readonly class NewsletterForm implements FormDefinition
         return __('Aanmelden', 'minomarkt');
     }
 
-    public function confirmation(): string
+    public function confirmation(): FormConfirmation
     {
-        return __('Bedankt! Je bent aangemeld voor de nieuwsbrief.', 'minomarkt');
+        return new FormConfirmation(__('Bedankt! Je bent aangemeld voor de nieuwsbrief.', 'minomarkt'));
     }
 
     public function receiptSubject(): null

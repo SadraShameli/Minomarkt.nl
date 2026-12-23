@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Newsletter;
 
+use App\Forms\FormConfirmation;
+use App\Forms\FormKind;
+use App\Forms\FormOutcome;
+
 enum SignupStatus: string
 {
     case Pending = 'pending';
@@ -22,13 +26,13 @@ enum SignupStatus: string
         };
     }
 
-    public function confirmation(): string
+    public function outcome(): FormOutcome
     {
         return match ($this) {
-            self::Accepted => __('Bedankt! Je bent aangemeld voor de nieuwsbrief.', 'minomarkt'),
-            self::Pending, self::Processing => __('Je aanmelding is ontvangen. We verwerken je inschrijving; dit kan even duren.', 'minomarkt'),
-            self::Failed => __('Aanmelden is niet gelukt. Probeer het later opnieuw.', 'minomarkt'),
-            self::Cancelled => __('Je aanmelding is niet verwerkt. Neem contact met ons op als je je wilt aanmelden.', 'minomarkt'),
+            self::Accepted => FormOutcome::sent(FormKind::Newsletter->definition()->confirmation()),
+            self::Pending, self::Processing => FormOutcome::sent(new FormConfirmation(__('Gelukt! Je aanmelding is binnen.', 'minomarkt'))),
+            self::Failed => FormOutcome::rejected(__('Aanmelden is niet gelukt. Probeer het later opnieuw.', 'minomarkt')),
+            self::Cancelled => FormOutcome::rejected(__('Je aanmelding is niet verwerkt. Neem contact met ons op als je je wilt aanmelden.', 'minomarkt')),
         };
     }
 }

@@ -1,6 +1,5 @@
-import type { Stage } from './stage';
-
 import { DrawingName, DRAWINGS } from './drawings';
+import { Stage } from './stage';
 import { isLoop } from './timing';
 
 const DRAWING_SELECTOR = '[data-mino-drawing]';
@@ -57,6 +56,12 @@ export function enterDrawings(
         showOutside(svg, stage);
         stage.add(...(DRAWINGS[name].enter?.(svg, delay, isLooping) ?? []));
     }
+}
+
+export function playDrawings(area: HTMLElement): void {
+    const stage = new Stage();
+    enterDrawings(area, 0, stage);
+    void stage.settled();
 }
 
 export function hoverDrawings(area: HTMLElement, stage: Stage): void {

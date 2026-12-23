@@ -330,12 +330,29 @@ $footer-roll-ease: cubic-bezier(0.25, 0.6, 0.25, 1);
     &__newsletter-text {
         color: var(--color-primary-200);
         font-size: 17px;
+        interpolate-size: allow-keywords;
         margin-top: 4px;
+        overflow: clip;
         text-wrap: balance;
 
         @include screen-desktop {
             margin-top: 2px;
         }
+
+        @include motion {
+            transition:
+                height 0.4s $storefront-ease,
+                margin 0.4s $storefront-ease,
+                opacity 0.2s,
+                visibility 0.4s;
+        }
+    }
+
+    &__newsletter:has([data-mino-form-confirmation]) &__newsletter-text {
+        height: 0;
+        margin-top: 0;
+        opacity: 0;
+        visibility: hidden;
     }
 
     &__form {

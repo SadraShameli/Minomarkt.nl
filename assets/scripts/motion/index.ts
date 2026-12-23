@@ -8,6 +8,7 @@ import { onMouseArrival } from './pointer';
 export { DrawingName } from './drawings';
 export { EntranceEffect } from './effects';
 export { enterFoldContent } from './fold-content';
+export { playDrawings } from './play-drawings';
 export { Easing, play, whenEnded } from './timing';
 export { entranceOf, type Entrances } from './entrances';
 

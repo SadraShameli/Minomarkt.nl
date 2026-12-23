@@ -14,12 +14,18 @@ enum FormSelector {
     Message = '[data-mino-form-message]',
     Confirmation = '[data-mino-form-confirmation]',
     Invalid = '[aria-invalid="true"]',
+    Refusal = '[data-mino-form-message]:not([hidden])',
 }
 
 enum FormStatus {
     Sent = 'sent',
     Rejected = 'rejected',
 }
+
+const GLIDE: KeyframeAnimationOptions = {
+    duration: 450,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+};
 
 interface FormReply {
     html: string;
@@ -101,18 +107,42 @@ class SiteForm {
         const next = new DOMParser()
             .parseFromString(html, 'text/html')
             .querySelector(FormSelector.Place);
+        const moves = window.matchMedia(MOTION_QUERY).matches;
+        const from = this.place.offsetHeight;
         this.place.replaceChildren(...(next?.childNodes ?? []));
         this.bind();
-        const news = this.place.querySelector<HTMLElement>(
-            `${FormSelector.Confirmation}, ${FormSelector.Invalid}`,
+        const confirmation = this.place.querySelector<HTMLElement>(
+            FormSelector.Confirmation,
         );
+        if (confirmation && moves) {
+            this.glide(from);
+            void import('~/scripts/motion').then(({ playDrawings }) =>
+                playDrawings(confirmation),
+            );
+        }
+        const news =
+            confirmation ??
+            this.place.querySelector<HTMLElement>(
+                `${FormSelector.Invalid}, ${FormSelector.Refusal}`,
+            );
         news?.focus({ preventScroll: true });
         news?.scrollIntoView({
-            behavior: window.matchMedia(MOTION_QUERY).matches
-                ? 'smooth'
-                : 'instant',
+            behavior: moves ? 'smooth' : 'instant',
             block: 'center',
         });
+    }
+
+    private glide(from: number): void {
+        this.place.animate(
+            [
+                { height: `${String(from)}px`, overflow: 'clip' },
+                {
+                    height: `${String(this.place.offsetHeight)}px`,
+                    overflow: 'clip',
+                },
+            ],
+            GLIDE,
+        );
     }
 
     private fail(form: HTMLFormElement): void {

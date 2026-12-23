@@ -84,20 +84,20 @@ final class FormHandler implements Bootable
             return FormOutcome::rejected(__('Versturen is niet gelukt. Probeer het opnieuw of bel ons.', 'minomarkt'));
         }
 
-        return FormOutcome::sent($this->confirmation($submission));
+        return $this->completed($submission);
     }
 
-    private function confirmation(FormSubmission $submission): string
+    private function completed(FormSubmission $submission): FormOutcome
     {
         if ($submission->status !== FormEntryStatus::Active) {
-            return $submission->kind->definition()->confirmation();
+            return FormOutcome::sent($submission->kind->definition()->confirmation());
         }
 
         $this->notifier->notify($submission);
 
         return $submission->kind === FormKind::Newsletter
-            ? $this->signup->subscribe($submission)->confirmation()
-            : $submission->kind->definition()->confirmation();
+            ? $this->signup->subscribe($submission)->outcome()
+            : FormOutcome::sent($submission->kind->definition()->confirmation());
     }
 
     private static function sourceUrl(): string
