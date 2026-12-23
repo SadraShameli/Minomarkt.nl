@@ -51,8 +51,11 @@ const LINE_GAP = 8;
 const LAST_TABLE_STEP = 12;
 const READING = 420;
 const SWITCH = '[data-mino-switch]';
-const FIELDS =
-    'label, input:not([type="hidden"]), select, textarea, button, a, legend';
+const FIELD_PART = '[data-mino-field-part]';
+const FIELDS = `${FIELD_PART}, label, input:not([type="hidden"]), select, textarea, button, a, legend`;
+const WHOLE_FIELDS = `${FIELD_PART}, label, button, a`;
+const FIELD_STEP = 55;
+const FIELDS_TIME = 450;
 
 const rise = (element: HTMLElement, delay: number, stage: Stage): void => {
     stage.add(
@@ -212,12 +215,13 @@ const form = (element: HTMLElement, delay: number, stage: Stage): void => {
     const fields = [...element.querySelectorAll<HTMLElement>(FIELDS)].filter(
         (field) =>
             field.offsetWidth > 0 &&
-            field.parentElement?.closest('label, button, a') === null,
+            field.parentElement?.closest(WHOLE_FIELDS) === null,
     );
+    const step = Math.min(FIELD_STEP, FIELDS_TIME / fields.length);
     fields.forEach((field, order) => {
         stage.add(
             play(field, [{ opacity: 0, transform: 'translateY(18px)' }], {
-                delay: delay + 260 + order * 55,
+                delay: delay + 260 + order * step,
             }),
         );
     });
