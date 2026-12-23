@@ -365,6 +365,11 @@ $footer-roll-ease: cubic-bezier(0.25, 0.6, 0.25, 1);
             grid-template-columns: var(--footer-column) minmax(0, 1fr);
             justify-content: normal;
         }
+
+        @media (min-width: 801px) and (max-width: 900px) {
+            gap: 20px;
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     &__legal {
@@ -389,8 +394,10 @@ $footer-roll-ease: cubic-bezier(0.25, 0.6, 0.25, 1);
         }
 
         @media (min-width: 801px) and (max-width: 900px) {
+            display: grid;
             font-size: 15px;
-            white-space: normal;
+            gap: 6px 16px;
+            grid-area: auto;
         }
 
         p {
@@ -426,6 +433,10 @@ $footer-roll-ease: cubic-bezier(0.25, 0.6, 0.25, 1);
             grid-area: 1 / 1;
             height: auto;
             width: min(366px, var(--footer-column) - 36px);
+        }
+
+        @media (min-width: 801px) and (max-width: 900px) {
+            width: 240px;
         }
     }
 
