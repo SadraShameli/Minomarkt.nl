@@ -115,7 +115,12 @@ final class EmailChange implements Bootable
 
     public static function store(int $userId, string $email): bool
     {
-        $saved = wp_update_user(['ID' => $userId, 'user_email' => $email]);
+        add_filter('send_email_change_email', '__return_false', PHP_INT_MIN);
+        try {
+            $saved = wp_update_user(['ID' => $userId, 'user_email' => $email]);
+        } finally {
+            remove_filter('send_email_change_email', '__return_false', PHP_INT_MIN);
+        }
         clean_user_cache($userId);
         $user = get_userdata($userId);
         if (is_wp_error($saved) || !$user instanceof \WP_User || strcasecmp($user->user_email, $email) !== 0) {
