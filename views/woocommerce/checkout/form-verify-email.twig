@@ -1,3 +1,4 @@
+{{ include('components/pizza-beside.twig', with_context: false) }}
 <form method="post" action="{{ verify_url|esc_url }}" class="mino-checkout-card mino-checkout-check" data-mino-form-check>
     {{ nonceField|raw }}
 

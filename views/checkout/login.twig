@@ -1,4 +1,5 @@
 {% if not hidden and not fn('is_user_logged_in') %}
+    {{ include('components/pizza-beside.twig', with_context: false) }}
     <form class="mino-checkout-card mino-checkout-check" method="post" data-mino-form-check>
         {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
         <input type="hidden" name="redirect" value="{{ redirect|esc_url }}">
