@@ -231,7 +231,12 @@ import SitemapTroubleshoot from './components/sitemaps/sitemap-troubleshoot';
 				action: 'wds-deactivate-sitemap-module',
 				_wds_nonce: Wds.get('sitemaps', 'nonce'),
 			},
-			() => {
+			(response) => {
+				if (response && response.data && response.data.redirect_url) {
+					window.location.href = response.data.redirect_url;
+					return;
+				}
+
 				window.location.reload();
 			},
 			'json'

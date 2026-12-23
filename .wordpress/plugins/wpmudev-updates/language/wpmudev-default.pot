@@ -2,17 +2,17 @@
 # This file is distributed under the same license as the WPMU DEV Dashboard plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPMU DEV Dashboard 5.0.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T09:17:44+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-08T15:04:38+00:00\n"
+"Project-Id-Version: WPMU DEV Dashboard 5.0.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "X-Domain: wpmudev\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #: src/layout/Wrapper/Wrapper.tsx:117
 #: src/pages/dashboard/modules/resources-list/list.tsx:7
@@ -519,7 +519,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: src/pages/plugins/modals/bulk-actions/bulk-actions.tsx:114
 #: src/pages/support/tabs/system-information.tsx:47
-#: update-notifications.php
+#: update-notifications.php:3
 #: includes/class-wpmudev-dashboard-ui.php:1148
 #: includes/class-wpmudev-dashboard-ui.php:1161
 msgid "WPMU DEV Dashboard"
@@ -1640,23 +1640,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Plugin URI of the plugin
-#: update-notifications.php
+#: update-notifications.php:4
 msgid "https://wpmudev.com/project/wpmu-dev-dashboard/"
 msgstr ""
 
 #. Description of the plugin
-#: update-notifications.php
+#: update-notifications.php:5
 msgid "Brings the powers of WPMU DEV directly to you. It will revolutionize how you use WordPress. Activate now!"
 msgstr ""
 
 #. Author of the plugin
-#: update-notifications.php
+#: update-notifications.php:6
 #: includes/class-wpmudev-dashboard-ui.php:1149
 msgid "WPMU DEV"
 msgstr ""
 
 #. Author URI of the plugin
-#: update-notifications.php
+#: update-notifications.php:8
 msgid "https://wpmudev.com/"
 msgstr ""
 
@@ -1832,14 +1832,14 @@ msgid "Nonce check failed"
 msgstr ""
 
 #: includes/class-wpmudev-dashboard-remote.php:958
-#: includes/class-wpmudev-dashboard-upgrader.php:1989
+#: includes/class-wpmudev-dashboard-upgrader.php:1999
 msgid "Plugin could not be deleted."
 msgstr ""
 
 #: includes/class-wpmudev-dashboard-remote.php:1000
-#: includes/class-wpmudev-dashboard-upgrader.php:1085
-#: includes/class-wpmudev-dashboard-upgrader.php:1485
-#: includes/class-wpmudev-dashboard-upgrader.php:1920
+#: includes/class-wpmudev-dashboard-upgrader.php:1095
+#: includes/class-wpmudev-dashboard-upgrader.php:1495
+#: includes/class-wpmudev-dashboard-upgrader.php:1930
 msgid "Unable to connect to the filesystem. Please confirm your credentials."
 msgstr ""
 
@@ -2031,115 +2031,115 @@ msgstr ""
 msgid "WPMU DEV Settings"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:654
+#: includes/class-wpmudev-dashboard-upgrader.php:664
 msgid "Project not installed"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:662
+#: includes/class-wpmudev-dashboard-upgrader.php:672
 msgid "Project information not found"
 msgstr ""
 
 #. translators: %s: Incompatible reason.
-#: includes/class-wpmudev-dashboard-upgrader.php:669
-#: includes/class-wpmudev-dashboard-upgrader.php:1264
+#: includes/class-wpmudev-dashboard-upgrader.php:679
+#: includes/class-wpmudev-dashboard-upgrader.php:1274
 #, php-format
 msgid "Incompatible: %s"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:749
-#: includes/class-wpmudev-dashboard-upgrader.php:879
-#: includes/class-wpmudev-dashboard-upgrader.php:1309
-#: includes/class-wpmudev-dashboard-upgrader.php:1451
+#: includes/class-wpmudev-dashboard-upgrader.php:759
+#: includes/class-wpmudev-dashboard-upgrader.php:889
+#: includes/class-wpmudev-dashboard-upgrader.php:1319
+#: includes/class-wpmudev-dashboard-upgrader.php:1461
 msgid "Invalid upgrade call"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:785
+#: includes/class-wpmudev-dashboard-upgrader.php:795
 msgid "Unable to connect to the filesystem. Please confirm your credentials"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:834
-#: includes/class-wpmudev-dashboard-upgrader.php:989
+#: includes/class-wpmudev-dashboard-upgrader.php:844
+#: includes/class-wpmudev-dashboard-upgrader.php:999
 msgid "Update failed for an unknown reason"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:886
-#: includes/class-wpmudev-dashboard-upgrader.php:1061
-#: includes/class-wpmudev-dashboard-upgrader.php:1317
-#: includes/class-wpmudev-dashboard-upgrader.php:1530
-#: includes/class-wpmudev-dashboard-upgrader.php:1879
+#: includes/class-wpmudev-dashboard-upgrader.php:896
+#: includes/class-wpmudev-dashboard-upgrader.php:1071
+#: includes/class-wpmudev-dashboard-upgrader.php:1327
+#: includes/class-wpmudev-dashboard-upgrader.php:1540
+#: includes/class-wpmudev-dashboard-upgrader.php:1889
 msgid "Insufficient filesystem permissions"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1055
+#: includes/class-wpmudev-dashboard-upgrader.php:1065
 msgid "WPMU DEV translations up to date"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1100
-#: includes/class-wpmudev-dashboard-upgrader.php:1703
+#: includes/class-wpmudev-dashboard-upgrader.php:1110
+#: includes/class-wpmudev-dashboard-upgrader.php:1713
 msgid "Update failed for an unknown reason."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1207
+#: includes/class-wpmudev-dashboard-upgrader.php:1217
 msgid "Invalid package signature"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1244
+#: includes/class-wpmudev-dashboard-upgrader.php:1254
 msgid "Already installed"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1253
+#: includes/class-wpmudev-dashboard-upgrader.php:1263
 msgid "Invalid project"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1278
-#: includes/class-wpmudev-dashboard-upgrader.php:1298
+#: includes/class-wpmudev-dashboard-upgrader.php:1288
+#: includes/class-wpmudev-dashboard-upgrader.php:1308
 msgid "Package URL is not allowed"
 msgstr ""
 
 #. translators: %s: Support link.
-#: includes/class-wpmudev-dashboard-upgrader.php:1557
-#: includes/class-wpmudev-dashboard-upgrader.php:1653
+#: includes/class-wpmudev-dashboard-upgrader.php:1567
+#: includes/class-wpmudev-dashboard-upgrader.php:1663
 #, php-format
 msgid "You have disabled automatic core updates via define( 'WP_AUTO_UPDATE_CORE', false ); in your wp-config.php or a filter. Remove that code to allow updating core by Automate or disable \"WordPress Core\" in your Automate settings. %1$sContact support%2$s if you need further assistance."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1572
+#: includes/class-wpmudev-dashboard-upgrader.php:1582
 msgid "Could not access filesystem."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1578
+#: includes/class-wpmudev-dashboard-upgrader.php:1588
 msgid "Automatic core updates are disabled when WordPress is checked out from version control."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1601
+#: includes/class-wpmudev-dashboard-upgrader.php:1611
 msgid "No WordPress core updates appear available."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1615
+#: includes/class-wpmudev-dashboard-upgrader.php:1625
 msgid "The new version of WordPress is incompatible with your PHP or MySQL version."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1640
+#: includes/class-wpmudev-dashboard-upgrader.php:1650
 msgid "There was a previous failure with this update. Please update manually instead."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1868
+#: includes/class-wpmudev-dashboard-upgrader.php:1878
 msgid "Plugin not installed"
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1897
+#: includes/class-wpmudev-dashboard-upgrader.php:1907
 msgid "This plugin is active on a subsite. Try again after deactivating it there."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1899
+#: includes/class-wpmudev-dashboard-upgrader.php:1909
 msgid "This plugin is active. Try again after deactivating it."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1906
+#: includes/class-wpmudev-dashboard-upgrader.php:1916
 msgid "This plugin is network-active. Try again after deactivating it."
 msgstr ""
 
-#: includes/class-wpmudev-dashboard-upgrader.php:1963
+#: includes/class-wpmudev-dashboard-upgrader.php:1973
 msgid "Plugin Uninstall hook could not be removed."
 msgstr ""
 

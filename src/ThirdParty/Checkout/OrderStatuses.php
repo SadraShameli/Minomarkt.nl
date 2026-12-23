@@ -26,7 +26,7 @@ final class OrderStatuses implements Bootable
     }
 
     /**
-     * @return array<string, array{label: string, color: string}>
+     * @return array<lowercase-string&non-falsy-string, array{label: literal-string&non-falsy-string, color: string}>
      */
     private static function statuses(): array
     {

@@ -57,7 +57,7 @@ abstract class AbstractNewsletterProvider implements NewsletterProviderInterface
      */
     protected function decodeWebhookItems(\WP_REST_Request $request): array
     {
-        $body = $request->get_body();
+        $body = (string) $request->get_body();
         if (strlen($body) > static::MAX_BODY_BYTES) {
             return [];
         }

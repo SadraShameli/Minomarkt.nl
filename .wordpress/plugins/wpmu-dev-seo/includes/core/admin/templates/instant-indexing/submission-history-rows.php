@@ -12,7 +12,12 @@ if ( ! empty( $paged_submissions ) ) : ?>
 		$message     = IndexNow_API::get()->get_error_message( $submission['status'] );
 		$extra_count = count( $submission['url'] ) - 1; ?>
 		<tr>
-			<td colspan="2"><?php echo esc_html( date( 'j, F, Y', $submission['time'] ) ); ?></td>
+			<td colspan="2">
+				<?php
+				$date_format = get_option( 'date_format' );
+				echo esc_html( wp_date( $date_format, $submission['time'] ) );
+				?>
+			</td>
 			<td class="sui-table-item-title" colspan="4">
 				<?php echo esc_url( $submission['url'][0] ); ?>
 				<?php if ( $extra_count > 0 ) : ?>

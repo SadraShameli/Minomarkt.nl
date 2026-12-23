@@ -57,8 +57,6 @@ class Lazy_Load_Helper {
 				$this->is_excluded_wp_location();
 	}
 
-
-
 	/**
 	 * @return mixed|null
 	 */
@@ -173,7 +171,7 @@ class Lazy_Load_Helper {
 
 		$ext = strtolower( $ext );
 
-		if ( ! in_array( $ext, array( 'jpg', 'jpeg', 'gif', 'png', 'svg', 'webp' ), true ) ) {
+		if ( ! in_array( $ext, array( 'jpg', 'jpeg', 'gif', 'png', 'svg', 'webp', 'avif' ), true ) ) {
 			return false;
 		}
 

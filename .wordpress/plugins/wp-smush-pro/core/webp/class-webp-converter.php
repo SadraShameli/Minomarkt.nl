@@ -35,10 +35,10 @@ class Webp_Converter extends Smusher {
 		return $webp_file_path;
 	}
 
-	protected function save_from_resource( $input_stream, $target_file_path, $file_md5, $chunk_size ) {
+	protected function save_from_temp_file( $temp_name, $target_file_path, $file_md5 ) {
 		$webp_file_path = $this->webp_helper->get_webp_file_path( $target_file_path, true );
 
-		return parent::save_from_resource( $input_stream, $webp_file_path, $file_md5, $chunk_size );
+		return parent::save_from_temp_file( $temp_name, $webp_file_path, $file_md5 );
 	}
 
 	protected function get_type_label() {

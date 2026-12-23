@@ -143,6 +143,12 @@ final class ListTracking {
 	 * @return string The link HTML, with product data added for standalone buttons.
 	 */
 	public function add_to_cart_link_filter( $link, $product = null ) {
+		// Another callback on this filter can hand over a non-string (null on a
+		// Woodmart store); pass it on untouched instead of a TypeError.
+		if ( ! is_string( $link ) ) {
+			return $link;
+		}
+
 		// Inside a product loop the list markup already carries the product data.
 		if ( doing_action( 'woocommerce_after_shop_loop_item' ) ) {
 			return $link;
@@ -228,6 +234,11 @@ final class ListTracking {
 	 * @return string The updated remove product from cart link with product data added in data attributes.
 	 */
 	public function cart_item_remove_link_filter( $remove_from_cart_link ) {
+		// Same guard as add_to_cart_link_filter(): another callback may return a non-string.
+		if ( ! is_string( $remove_from_cart_link ) ) {
+			return $remove_from_cart_link;
+		}
+
 		$gtm4wp_cart_item_proddata = $GLOBALS['gtm4wp_cart_item_proddata'] ?? null;
 
 		if ( ! isset( $gtm4wp_cart_item_proddata ) ) {
@@ -717,6 +728,33 @@ final class ListTracking {
 			);
 
 		return $labelvalue;
+	}
+
+	/**
+	 * Executed during render_block_woocommerce/add-to-cart-with-options-grouped-product-item-selector.
+	 * The Add to Cart + Options block (block themes) renders grouped children
+	 * without the classic column label filter, so the same hidden span is added
+	 * to each child row here (D58, U211).
+	 *
+	 * @param string $block_content The rendered quantity selector of one child row.
+	 * @param array  $parsed_block  The parsed block (unused).
+	 * @param mixed  $instance      The block instance; its postId context is the child.
+	 * @return string The content with the child's product data span appended.
+	 */
+	public function grouped_product_block_item_data( $block_content, $parsed_block = array(), $instance = null ) {
+		if ( ! is_string( $block_content ) || '' === $block_content || ! $instance instanceof \WP_Block ) {
+			return $block_content;
+		}
+
+		$product = wc_get_product( (int) ( $instance->context['postId'] ?? 0 ) );
+
+		// Core renders the inner blocks once with the parent's context before the
+		// item block re-renders each child row; that pass is thrown away.
+		if ( ! $product instanceof \WC_Product || $product->is_type( 'grouped' ) ) {
+			return $block_content;
+		}
+
+		return $block_content . $this->grouped_product_list_column_label( '', $product );
 	}
 
 	/**

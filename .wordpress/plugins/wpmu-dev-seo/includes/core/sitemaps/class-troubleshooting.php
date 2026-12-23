@@ -36,18 +36,25 @@ class Troubleshooting extends Controllers\Controller {
 	const ERRORS_FOUND_OPTION_ID       = 'wds_sitemap_errors_found';
 
 	/**
-	 * Sub sitemap URL.
-	 *
-	 * @var string
-	 */
-	private $sub_sitemap_url;
-
-	/**
 	 * WP Error object.
 	 *
 	 * @var \WP_Error|null
 	 */
 	private $wp_error = null;
+
+	/**
+	 * XML body of the sitemap index from the latest validity check.
+	 *
+	 * @var string
+	 */
+	private $index_sitemap_xml = '';
+
+	/**
+	 * Child sitemap chosen from the index for troubleshooting.
+	 *
+	 * @var array
+	 */
+	private $representative_child_sitemap = array();
 
 	/**
 	 * Determines if the troubleshooting should run.
@@ -512,6 +519,10 @@ class Troubleshooting extends Controllers\Controller {
 	private function prime_all_sitemap_caches() {
 		$sitemap_urls = $this->get_sitemap_urls();
 
+		if ( ! empty( $this->representative_child_sitemap ) ) {
+			array_splice( $sitemap_urls, 1, 0, array( $this->representative_child_sitemap ) );
+		}
+
 		foreach ( $sitemap_urls as $sitemap_url ) {
 			wp_remote_get(
 				$sitemap_url['pretty'],
@@ -529,7 +540,31 @@ class Troubleshooting extends Controllers\Controller {
 	 * @return array|int[]
 	 */
 	private function check_all_sitemaps() {
-		return $this->check_sitemaps( $this->get_sitemap_urls() );
+		$this->index_sitemap_xml            = '';
+		$this->representative_child_sitemap = array();
+
+		$sitemap_urls = $this->get_sitemap_urls();
+		$index_url    = array_shift( $sitemap_urls );
+		$index_result = $this->check_sitemaps( array( $index_url ) );
+		$index_status = (int) \smartcrawl_get_array_value( $index_result, 'status' );
+
+		if ( self::SITEMAP_VALID !== $index_status ) {
+			return $index_result;
+		}
+
+		$child_sitemap = $this->get_representative_child_sitemap( $this->index_sitemap_xml );
+		if ( ! empty( $child_sitemap ) ) {
+			$this->representative_child_sitemap = $child_sitemap;
+			array_unshift( $sitemap_urls, $child_sitemap );
+		}
+
+		if ( empty( $sitemap_urls ) ) {
+			return array(
+				'status' => self::SITEMAP_VALID,
+			);
+		}
+
+		return $this->check_sitemaps( $sitemap_urls );
 	}
 
 	/**
@@ -543,10 +578,6 @@ class Troubleshooting extends Controllers\Controller {
 				'pretty' => \smartcrawl_get_sitemap_url(),
 				'plain'  => \smartcrawl_get_plain_sitemap_url(),
 			),
-			array(
-				'pretty' => home_url( 'post-sitemap1.xml' ),
-				'plain'  => \smartcrawl_get_plain_sitemap_url( 'post' ),
-			),
 		);
 
 		$news_sitemap_enabled = Utils::get_sitemap_option( 'enable-news-sitemap' );
@@ -558,6 +589,123 @@ class Troubleshooting extends Controllers\Controller {
 		}
 
 		return $sitemap_urls;
+	}
+
+	/**
+	 * Picks one child sitemap listed in the index.
+	 *
+	 * @param string $index_xml Sitemap index XML.
+	 *
+	 * @return array Pretty and plain URLs, or an empty array when the index has no children.
+	 */
+	private function get_representative_child_sitemap( $index_xml ) {
+		$locations = $this->get_index_sitemap_locations( $index_xml );
+		if ( empty( $locations ) ) {
+			return array();
+		}
+
+		$chosen = '';
+		foreach ( $locations as $location ) {
+			if ( $this->is_post_sitemap_location( $location ) ) {
+				$chosen = $location;
+				break;
+			}
+		}
+
+		if ( '' === $chosen ) {
+			$chosen = $locations[0];
+		}
+
+		$type = $this->get_child_sitemap_type( $chosen );
+		if ( '' === $type ) {
+			return array();
+		}
+
+		return array(
+			'pretty' => $chosen,
+			'plain'  => \smartcrawl_get_plain_sitemap_url( $type ),
+		);
+	}
+
+	/**
+	 * Reads child sitemap URLs from an index document.
+	 *
+	 * @param string $index_xml Sitemap index XML.
+	 *
+	 * @return string[]
+	 */
+	private function get_index_sitemap_locations( $index_xml ) {
+		if ( ! is_string( $index_xml ) || '' === $index_xml ) {
+			return array();
+		}
+
+		$pattern = '#<sitemap>\s*<loc>\s*([^<]+?)\s*</loc>#i';
+		if ( ! preg_match_all( $pattern, $index_xml, $matches ) ) {
+			return array();
+		}
+
+		$locations = array();
+		foreach ( $matches[1] as $location ) {
+			$location = html_entity_decode( trim( $location ), ENT_QUOTES, 'UTF-8' );
+			$location = esc_url_raw( $location );
+			if ( '' === $location ) {
+				continue;
+			}
+
+			$locations[] = $location;
+		}
+
+		return $locations;
+	}
+
+	/**
+	 * Whether a sitemap URL is a posts sitemap.
+	 *
+	 * @param string $sitemap_url Sitemap URL.
+	 *
+	 * @return bool
+	 */
+	private function is_post_sitemap_location( $sitemap_url ) {
+		$name = $this->get_sitemap_name( $sitemap_url );
+
+		return is_string( $name ) && (bool) preg_match( '/^post-sitemap\d*\.xml$/i', $name );
+	}
+
+	/**
+	 * Reads the sitemap type from a child sitemap URL.
+	 *
+	 * @param string $sitemap_url Sitemap URL.
+	 *
+	 * @return string
+	 */
+	private function get_child_sitemap_type( $sitemap_url ) {
+		$name = $this->get_sitemap_name( $sitemap_url );
+		if ( ! is_string( $name ) ) {
+			return '';
+		}
+
+		$name_parts = explode( '?', $name, 2 );
+		$name       = $name_parts[0];
+
+		if ( ! preg_match( '/^(.+)-sitemap\d*\.xml$/i', $name, $matches ) ) {
+			return '';
+		}
+
+		return $matches[1];
+	}
+
+	/**
+	 * Whether the URL is the sitemap index.
+	 *
+	 * @param string $sitemap_url Sitemap URL.
+	 *
+	 * @return bool
+	 */
+	private function is_index_sitemap_request( $sitemap_url ) {
+		$index_name   = $this->get_sitemap_name( \smartcrawl_get_sitemap_url() );
+		$request_name = $this->get_sitemap_name( $sitemap_url );
+
+		return $index_name === $request_name;
 	}
 
 	/**
@@ -646,9 +794,15 @@ class Troubleshooting extends Controllers\Controller {
 		$sitemap_xml = $this->get_sitemap_xml( $sitemap_response );
 		$xml_valid   = $this->is_xml_valid( $sitemap_xml );
 		if ( $xml_valid ) {
-			return $this->is_foreign_sitemap( $sitemap_xml )
-				? self::SITEMAP_FOREIGN
-				: self::SITEMAP_VALID;
+			if ( $this->is_foreign_sitemap( $sitemap_xml ) ) {
+				return self::SITEMAP_FOREIGN;
+			}
+
+			if ( $this->is_index_sitemap_request( $pretty_url ) ) {
+				$this->index_sitemap_xml = $sitemap_xml;
+			}
+
+			return self::SITEMAP_VALID;
 		} elseif ( $this->xml_has_whitespace( $sitemap_xml ) ) {
 			return self::SITEMAP_HAS_WHITESPACE;
 		} else {

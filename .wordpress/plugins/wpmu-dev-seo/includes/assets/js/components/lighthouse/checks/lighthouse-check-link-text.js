@@ -224,9 +224,7 @@ export default class LighthouseCheckLinkText extends React.Component {
 						<div className="wds-lh-highlight wds-lh-highlight-success">
 							<LighthouseTag tag="p">
 								{createInterpolateElement(
-									__(
-										'Check out all of our <a>basketball videos</a>.'
-									),
+									__('Check out all of our <a>basketball videos</a>.', 'wds'),
 									{
 										a: (
 											<LighthouseTag

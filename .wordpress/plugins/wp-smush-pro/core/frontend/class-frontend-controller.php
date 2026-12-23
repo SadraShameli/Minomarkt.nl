@@ -41,6 +41,11 @@ class Frontend_Controller extends Controller {
 	 */
 	private $global_stats;
 
+	/**
+	 * @var Admin_page[]|null
+	 */
+	private $admin_pages;
+
 	public static function get_instance() {
 		if ( is_null( self::$instance ) ) {
 			self::$instance = new Frontend_Controller_Pro();
@@ -85,7 +90,6 @@ class Frontend_Controller extends Controller {
 		$this->register_action( 'admin_footer', array( $this, 'render_deactivate_survey_modal' ) );
 
 		$this->register_filter( 'pre_load_script_translations', array( $this, 'provide_script_translations' ), 10, 4 );
-		$this->register_filter( 'all_plugins', array( $this, 'maybe_whitelabel_plugin_name_in_plugins_list' ) );
 		$this->register_filter( 'plugin_action_links_' . WP_SMUSH_BASENAME, array( $this, 'plugin_action_links' ) );
 		$this->register_filter( 'network_admin_plugin_action_links_' . WP_SMUSH_BASENAME, array( $this, 'plugin_action_links' ) );
 		$this->register_filter( 'plugin_row_meta', array( $this, 'add_plugin_meta_links' ), 10, 2 );
@@ -764,6 +768,17 @@ class Frontend_Controller extends Controller {
 	 * @return Admin_Page[]
 	 */
 	protected function get_admin_pages() {
+		if ( ! $this->admin_pages ) {
+			$this->admin_pages = $this->prepare_admin_pages();
+		}
+
+		return apply_filters( 'wp_smush_pages', $this->admin_pages );
+	}
+
+	/**
+	 * @return Admin_Page[]
+	 */
+	private function prepare_admin_pages() {
 		$pages = array();
 
 		// Dashboard page
@@ -781,7 +796,7 @@ class Frontend_Controller extends Controller {
 		// Settings page
 		$pages[] = $this->create_settings_page();
 
-		return apply_filters( 'wp_smush_pages', $pages );
+		return $pages;
 	}
 
 	private function create_dashboard_page() {
@@ -851,7 +866,18 @@ class Frontend_Controller extends Controller {
 	}
 
 	private function create_directory_page() {
-		$stats    = \WP_Smush::get_instance()->core()->mod->dir->total_stats();
+		$title = $this->whitelabel->is_whitelabel_enabled()
+			? '<span style="white-space: nowrap">' . __( 'Directory Optimization', 'wp-smushit' ) . '</span>'
+			: __( 'Directory Smush', 'wp-smushit' );
+
+		$page = ( new Admin_Page() )
+			->set_slug( self::PAGE_DIRECTORY )
+			->set_title( $title );
+
+		if ( self::PAGE_DIRECTORY !== $this->get_current_page() ) {
+			return $page;
+		}
+
 		$dir_list = \WP_Smush::get_instance()->core()->mod->dir->get_directory_list();
 
 		$script = ( new Script() )
@@ -878,15 +904,20 @@ class Frontend_Controller extends Controller {
 			->set_dependencies( array() )
 			->set_version( WP_SMUSH_VERSION );
 
-		return ( new Admin_Page() )
-			->set_slug( self::PAGE_DIRECTORY )
-			->set_title( $this->whitelabel->is_whitelabel_enabled() ? '<span style="white-space: nowrap">' . __( 'Directory Optimization', 'wp-smushit' ) . '</span>' : __( 'Directory Smush', 'wp-smushit' ) )
+		return $page
 			->set_scripts( array( $script ) )
 			->set_styles( array( $style ) );
 	}
 
 	private function create_settings_page() {
-		// Get current tab from URL (view parameter)
+		$page = ( new Admin_Page() )
+			->set_slug( self::PAGE_SETTINGS )
+			->set_title( __( 'Settings', 'wp-smushit' ) );
+
+		if ( self::PAGE_SETTINGS !== $this->get_current_page() ) {
+			return $page;
+		}
+
 		$tabs = array(
 			'lazyload'      => __( 'Lazyload', 'wp-smushit' ),
 			'preload'       => __( 'Preload', 'wp-smushit' ),
@@ -921,7 +952,7 @@ class Frontend_Controller extends Controller {
 			}
 		}
 
-		$restore_ids = $this->get_restore_ids();
+		$restore_ids = ( new Backups() )->get_attachments_with_backups();
 
 		$script = ( new Script() )
 			->set_handle( 'smush-ui-settings' )
@@ -963,27 +994,9 @@ class Frontend_Controller extends Controller {
 			->set_dependencies( array() )
 			->set_version( WP_SMUSH_VERSION );
 
-		return ( new Admin_Page() )
-			->set_slug( self::PAGE_SETTINGS )
-			->set_title( __( 'Settings', 'wp-smushit' ) )
+		return $page
 			->set_scripts( array( $script ) )
 			->set_styles( array( $style ) );
-	}
-
-	/**
-	 * Get the attachment IDs that have a backup available for restoring.
-	 *
-	 * The restore list is only consumed by the settings page UI, so the backup
-	 * lookup (a full postmeta scan) is skipped on every other wp-admin page.
-	 *
-	 * @return array
-	 */
-	private function get_restore_ids() {
-		if ( self::PAGE_SETTINGS !== $this->get_current_page() ) {
-			return array();
-		}
-
-		return ( new Backups() )->get_attachments_with_backups();
 	}
 
 	public function smush_body_classes( $classes ) {
@@ -1385,52 +1398,6 @@ class Frontend_Controller extends Controller {
 	}
 
 	/**
-	 * White-label the plugin name as displayed on the Plugins screen (`plugins.php`).
-	 *
-	 * This only affects display (the plugin file/slug stays the same).
-	 *
-	 * @param array $plugins All plugins.
-	 *
-	 * @return array
-	 */
-	public function maybe_whitelabel_plugin_name_in_plugins_list( $plugins ) {
-		if ( ! is_array( $plugins ) || ! defined( 'WP_SMUSH_BASENAME' ) || empty( $plugins[ WP_SMUSH_BASENAME ] ) ) {
-			return $plugins;
-		}
-
-		if ( ! $this->whitelabel->is_whitelabel_enabled() ) {
-			return $plugins;
-		}
-
-		$whitelabel_keys = array(
-			'Name',
-			'Title',
-		);
-
-		// Whitelabel the plugin name and title.
-		foreach ( $whitelabel_keys as $key ) {
-			if ( isset( $plugins[ WP_SMUSH_BASENAME ][ $key ] ) ) {
-				$plugins[ WP_SMUSH_BASENAME ][ $key ] = $this->whitelabel->replace_branding_terms( $plugins[ WP_SMUSH_BASENAME ][ $key ] );
-			}
-		}
-
-		// Whitelabel the plugin description.
-		$whitelabel_description                      = $this->whitelabel->replace_branding_terms(
-			$this->whitelabel->remove_brand_links( $plugins[ WP_SMUSH_BASENAME ]['Description'] )
-		);
-		$plugins[ WP_SMUSH_BASENAME ]['Description'] = $whitelabel_description;
-
-		// Whitelabel the plugin author.
-		if ( $this->whitelabel->hide_doc_link() ) {
-			$plugins[ WP_SMUSH_BASENAME ]['Author']    = '';
-			$plugins[ WP_SMUSH_BASENAME ]['PluginURI'] = '';
-		}
-
-		return $plugins;
-	}
-
-
-	/**
 	 * Adds action links on plugin page.
 	 *
 	 * @param array $links Current links.
@@ -1452,7 +1419,7 @@ class Frontend_Controller extends Controller {
 			$using_free_version = 'wp-smush-pro/wp-smush.php' !== WP_SMUSH_BASENAME;
 			if ( $using_free_version ) {
 				$label = __( 'Upgrade to Smush Pro', 'wp-smushit' );
-				$text  = __( 'Get Smush Pro · Unlimited sites · $4.99/m', 'wp-smushit' );
+				$text  = __( 'Get Smush Pro', 'wp-smushit' );
 			} else {
 				$label = __( 'Renew Membership', 'wp-smushit' );
 				$text  = __( 'Renew Membership', 'wp-smushit' );
@@ -1602,13 +1569,12 @@ class Frontend_Controller extends Controller {
 			self::PAGE_DASHBOARD,
 			__( 'Upgrade to Smush Pro', 'wp-smushit' ),
 			sprintf(
-				'<span class="smush-admin-menu-upgrade-title">%1$s</span><span class="smush-admin-menu-upgrade-pro-tag">%2$s</span><span class="smush-admin-menu-upgrade-icon" aria-hidden="true"></span><span class="smush-admin-menu-upgrade-subtitle">%3$s</span>',
+				'<span class="smush-admin-menu-upgrade-title">%1$s</span><span class="smush-admin-menu-upgrade-pro-tag">%2$s</span><span class="smush-admin-menu-upgrade-icon" aria-hidden="true"></span>',
 				__( 'Upgrade', 'wp-smushit' ),
-				__( 'Pro', 'wp-smushit' ),
-				__( 'Unlimited sites · $4.99/m', 'wp-smushit' )
+				__( 'Pro', 'wp-smushit' )
 			),
 			$this->get_permission_level_for_menus(),
-			esc_url( 'https://wpmudev.com/project/wp-smush-pro/?utm_source=smush&utm_medium=plugin&utm_campaign=smush_new-submenu_upsell#dev-pricing' )
+			esc_url( 'https://wpmudev.com/project/wp-smush-pro/?utm_source=smush&utm_medium=plugin&utm_campaign=smush_new-submenu_upsell#dev-hero' )
 		);
 	}
 }

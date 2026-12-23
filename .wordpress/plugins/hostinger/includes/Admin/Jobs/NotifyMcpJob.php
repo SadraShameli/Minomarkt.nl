@@ -3,7 +3,7 @@
 namespace Hostinger\Admin\Jobs;
 use Hostinger\Mcp\EventHandlerFactory;
 use Hostinger\Mcp\Handlers\EventHandler;
-use PHPUnit\Exception;
+use Exception;
 
 class NotifyMcpJob extends AbstractJob implements JobInterface {
 

@@ -101,7 +101,7 @@ services:
             - backend
 
     redis:
-        image: redis:8.10.3-alpine
+        image: redis:8.12.2-alpine
         restart: unless-stopped
         command: ["redis-server", "--maxmemory", "${REDIS_MAX_MEMORY:-256mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
         healthcheck:

@@ -221,8 +221,18 @@ class WPMUDEV_Dashboard_Upgrader {
 	 * Reset PHP opcache
 	 *
 	 * @since 4.9.3
+	 * @since 5.0.4 Introduce `wpmudev_dashboard_upgrader_opcache_reset` filter hook, allowing external process to disable, or do their own opcache reset.
+	 *
+	 * @param string $file Related file that trigger this function.
+	 * @param string $type Related type ( plugin / theme ) that trigger this function.
 	 */
-	public function wp_opcache_reset() {
+	public function wp_opcache_reset( $file = '', $type = '' ) {
+		// short-circuit.
+		$dash_opcache_reset = apply_filters( 'wpmudev_dashboard_upgrader_opcache_reset', true, $file, $type );
+		if ( ! $dash_opcache_reset ) {
+			return;
+		}
+
 		if ( ! function_exists( 'opcache_reset' ) ) {
 			return;
 		}
@@ -752,7 +762,7 @@ class WPMUDEV_Dashboard_Upgrader {
 		}
 
 		// Reset cache.
-		$this->wp_opcache_reset();
+		$this->wp_opcache_reset( $file, $type );
 
 		// Set the upgrade log.
 		$response['log'] = $skin->get_upgrade_messages();

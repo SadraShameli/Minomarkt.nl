@@ -13,19 +13,19 @@ const LinkControl = __experimentalLinkControl;
 const customLinkControlSettings = [
 	{
 		id: 'opensInNewTab',
-		title: __('Open in new tab'),
+		title: __('Open in new tab', 'wds'),
 	},
 	{
 		id: 'relSponsored',
-		title: __('Sponsored link'),
+		title: __('Sponsored link', 'wds'),
 	},
 	{
 		id: 'relUgc',
-		title: __('User generated content'),
+		title: __('User generated content', 'wds'),
 	},
 	{
 		id: 'relNofollow',
-		title: __('Nofollow'),
+		title: __('Nofollow', 'wds'),
 	},
 ];
 
@@ -126,15 +126,13 @@ function InlineLinkUI({
 
 		if (!isValidHref(newUrl)) {
 			speak(
-				__(
-					'Warning: the link has been inserted but may have errors. Please test it.'
-				),
+				__('Warning: the link has been inserted but may have errors. Please test it.', 'wds'),
 				'assertive'
 			);
 		} else if (isActive) {
-			speak(__('Link edited.'), 'assertive');
+			speak(__('Link edited.', 'wds'), 'assertive');
 		} else {
-			speak(__('Link inserted.'), 'assertive');
+			speak(__('Link inserted.', 'wds'), 'assertive');
 		}
 	}
 

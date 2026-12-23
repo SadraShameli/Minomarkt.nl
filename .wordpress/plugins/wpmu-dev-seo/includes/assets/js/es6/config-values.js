@@ -37,6 +37,7 @@ class ConfigValues {
 				'title_max_length',
 				'metadesc_min_length',
 				'metadesc_max_length',
+				'enforce_limits',
 				'meta_title',
 				'meta_desc',
 				'post_url',

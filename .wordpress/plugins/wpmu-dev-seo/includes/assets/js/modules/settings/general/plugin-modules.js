@@ -80,7 +80,10 @@ export default class PluginModules extends React.Component {
 													!isMember && (
 														<span
 															className="sui-tag sui-tag-pro sui-tooltip"
-															data-tooltip="Upgrade to SmartCrawl Pro"
+															data-tooltip={__(
+																'Upgrade to SmartCrawl Pro',
+																'wds'
+															)}
 														>
 															{__(
 																'Pro',

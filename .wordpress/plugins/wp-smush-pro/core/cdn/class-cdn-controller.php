@@ -72,6 +72,15 @@ class CDN_Controller extends Controller {
 	}
 
 	public function ajax_update_stats() {
+		check_ajax_referer( 'wp-smush-ajax' );
+		$capatibility = is_multisite() ? 'manage_network' : 'manage_options';
+
+		if ( ! Helper::is_user_allowed( $capatibility ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Unauthorized', 'wp-smushit' ),
+			), 403 );
+		}
+
 		$status = $this->cdn_helper->get_cdn_status_setting();
 		$smush  = WP_Smush::get_instance();
 		if ( isset( $status->cdn_enabling ) && $status->cdn_enabling ) {
@@ -150,7 +159,7 @@ class CDN_Controller extends Controller {
 	public function ajax_toggle_cdn() {
 		check_ajax_referer( 'wp-smush-ajax' );
 
-		if ( ! Helper::is_user_allowed() ) {
+		if ( ! Helper::is_user_allowed() || ! $this->settings->has_cdn_page() ) {
 			wp_send_json_error( array(
 				'message' => __( 'User can not modify options', 'wp-smushit' ),
 			), 403 );
@@ -241,8 +250,8 @@ class CDN_Controller extends Controller {
 
 	/**
 	 * Convert CDN status to React props.
-	 * @param mixed $cdn_status
-	 * @return array
+	 * @param mixed $cdn_status 
+	 * @return array 
 	 */
 	private function cdn_settings_to_react_props( $cdn_status ) {
 		$cdn_status_dto        = CDN_Status::from_setting( $cdn_status );

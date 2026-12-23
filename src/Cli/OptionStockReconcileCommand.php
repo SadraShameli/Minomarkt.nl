@@ -33,8 +33,6 @@ final class OptionStockReconcileCommand extends Command
             $next = $pending === [] ? 0 : max($pending);
             if (!update_option(self::CURSOR_OPTION, $next, false) && (int) get_option(self::CURSOR_OPTION, 0) !== $next) {
                 \WP_CLI::error('Could not persist the option inventory reconciliation cursor.');
-
-                return;
             }
             $review = wc_get_orders([
                 'limit' => self::BATCH_SIZE,
@@ -60,8 +58,6 @@ final class OptionStockReconcileCommand extends Command
         }
         if ($failed !== []) {
             \WP_CLI::error(sprintf('Option inventory still requires review for orders #%s.', implode(', #', $failed)));
-
-            return;
         }
         \WP_CLI::success(sprintf('Reconciled %d option inventory orders.', count($ids)));
     }

@@ -222,7 +222,13 @@ class Seo extends Service {
 		$timestamp          = $this->get_last_run_timestamp();
 		$cooldown_remaining = get_option( self::OPTION_COOLDOWN_REMAINING, 0 );
 
-		$seconds = $cooldown_remaining - time() + $timestamp + 5;
+		$time_difference = time() - $timestamp;
+
+		if ( $time_difference >= 0 && $time_difference <= 60 ) {
+			$seconds = 3600; // If it's less than 60 seconds then we can set the cooldown time as an hour.
+		} else {
+			$seconds = $cooldown_remaining - time() + $timestamp + 5;
+		}
 
 		if ( $seconds < 0 ) {
 			return false;

@@ -23,8 +23,6 @@ final class DigestMorningCommand extends Command
     {
         if (!$this->digest->sendMorning()) {
             \WP_CLI::error('Morning digest: no chat received it.');
-
-            return;
         }
 
         ScheduleState::markDelivery(self::COMMAND);

@@ -19,6 +19,7 @@
         "moduleResolution": "Bundler",
         "jsx": "react-jsx",
         "incremental": true,
+        "types": ["bun", "google.maps"],
         "paths": {
             "~/*": ["./assets/*"]
         }

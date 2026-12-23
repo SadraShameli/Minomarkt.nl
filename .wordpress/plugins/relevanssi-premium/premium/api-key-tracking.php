@@ -315,12 +315,14 @@ function relevanssi_premium_schedule_api_key_tracking( string $trigger, int $del
 
 	return (bool) relevanssi_premium_api_key_tracking_on_cron_site(
 		function () use ( $timestamp, $trigger, $blog_id ) {
-			return wp_schedule_single_event(
-				$timestamp,
-				RELEVANSSI_API_KEY_TRACKING_CRON_HOOK,
-				array( $trigger, $blog_id ),
-				true
-			);
+			$arguments = array( $trigger, $blog_id );
+			$scheduled = wp_schedule_single_event( $timestamp, RELEVANSSI_API_KEY_TRACKING_CRON_HOOK, $arguments, true );
+
+			// Older WordPress versions return no value after scheduling successfully.
+			if ( null === $scheduled ) {
+				return $timestamp === wp_next_scheduled( RELEVANSSI_API_KEY_TRACKING_CRON_HOOK, $arguments );
+			}
+			return true === $scheduled;
 		},
 		$blog_id
 	);

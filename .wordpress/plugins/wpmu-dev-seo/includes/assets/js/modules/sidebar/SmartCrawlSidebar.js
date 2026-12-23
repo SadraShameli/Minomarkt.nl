@@ -60,6 +60,14 @@ const SIDEBAR_TABS = ALL_SIDEBAR_TABS.filter((tab) => {
 		}
 	}
 
+	// Match metabox: SEO tab only when Title & Meta and/or SEO Analysis is on.
+	if (tab.key === 'seo') {
+		return (
+			ConfigValues.get_bool('onpage_active', 'sidebar') ||
+			ConfigValues.get_bool('seo_active', 'sidebar')
+		);
+	}
+
 	if (tab.key === 'readability') {
 		return ConfigValues.get_bool('readability_active', 'sidebar');
 	}

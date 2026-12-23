@@ -2,6 +2,55 @@ Plugin Name: SmartCrawl SEO
 
 Change Log:
 ----------------------------------------------------------------------
+3.17.2 - 2026-11-17
+----------------------------------------------------------------------
+- Enhancement: Miscellaneous code improvements
+
+----------------------------------------------------------------------
+3.17.1 - 2026-10-14
+----------------------------------------------------------------------
+Fix: Require post and SEO metabox capabilities on analysis AJAX handlers
+Fix: Sitemap Troubleshoot shows an unknown error when post-sitemap.xml is missing
+Fix: PHP fatal error when saving the static homepage with OpenGraph disabled
+Fix: Undefined array key warnings in the Advanced Autolinks controller
+
+----------------------------------------------------------------------
+3.17.0 - 2026-10-05
+----------------------------------------------------------------------
+- Fix: LinkedIn sharing images not being set correctly when using oEmbed tags.
+- Fix: Missing images in SmartCrawl sitemaps.
+- Fix: IndexNow submission dates not matching the date format configured in WordPress settings.
+- Fix: Sitemap link count on the first page exceeding the configured limit by one.
+- Fix: WooCommerce SEO not appearing in the Dashboard.
+- Fix: Incorrect page numbering on the first SmartCrawl sitemap file.
+- Fix: Errors when navigating to other pages while an SEO Health test was running.
+- Fix: Warnings appearing when visiting nonexistent WooCommerce pages.
+- Fix: Conflict between SmartCrawl and Avada Off Canvas.
+- Fix: Empty SEO tabs appearing on post/page edit screens when relevant modules are inactive.
+- Fix: Incorrect cooling-down period displayed after running a scan.
+- Fix: Redirects UI breaking when corrupted GeoIP redirect rule data is stored in the database.
+- Fix: "You are not allowed to access this page" error when disabling Schema or other modules.
+- Fix: Empty keyphrases not displaying a validation error.
+- Fix: Validation inconsistency between the Redirect To and Redirect From fields in Advanced Tools > URL Redirection.
+- Fix: Sitemap crawl listing the homepage as missing when there is only one page and no posts.
+- Fix: Enforce Meta Tag Character Limits not working as expected.
+- Fix: LinkedIn OG title not matching the SEO title.
+- Fix: Enable/disable options displayed for post types that are not publicly viewable in sitemaps.
+- Fix: Activate WooCommerce SEO button not working in the WooCommerce SEO top notice.
+- Fix: Schema markup linking to twitter.com instead of x.com.
+- Fix: WPMU DEV email address being added when setting up regular URL crawls.
+- Fix: SmartCrawl icon still shown on saved configs when White Label is enabled.
+- Fix: Sitemap Widget being visible to non-administrators.
+- Fix: Dynamic macros not appearing in Meta Title and Description previews.
+- Fix: Missing og:image metadata on author pages.
+- Fix: Incorrect internal and external link counts in Content Analysis when the Wide setting is selected.
+- Fix: Yoast Importer adding empty images to post social data.
+- Fix: SmartCrawl settings not being translated in SEO Audit, the Post/Page Editor, and the Dashboard.
+- Fix: Issues when selecting a Page in Schema Types Builder rules.
+- Fix: Open Graph and X card image checkboxes in Title & Meta not saving correctly.
+- Fix: Media post type included in Automatic Linking exclusion options.
+
+----------------------------------------------------------------------
 3.16.4 - 2026-08-18
 ----------------------------------------------------------------------
 - Fix: SEO Health scans timing out in some cases.
@@ -1631,6 +1680,3 @@ exist yet
 1.0 - 01/08/2010
 ----------------------------------------------------------------------
 - Initial Release.
-
-
-930216-1789389672-au

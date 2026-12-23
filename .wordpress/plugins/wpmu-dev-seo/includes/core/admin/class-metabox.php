@@ -98,10 +98,14 @@ class Metabox extends Controllers\Controller {
 	/**
 	 * Save opengraph meta.
 	 *
-	 * @param int   $post_id Post ID.
-	 * @param array $input   Input.
+	 * @param int        $post_id Post ID.
+	 * @param array|null $input   Input.
 	 */
 	public function save_opengraph_meta( $post_id, $input ) {
+		if ( ! is_array( $input ) ) {
+			return;
+		}
+
 		$result = $this->get_social_meta( $input );
 
 		if ( empty( $result ) ) {
@@ -114,10 +118,14 @@ class Metabox extends Controllers\Controller {
 	/**
 	 * Save twitter meta.
 	 *
-	 * @param int   $post_id Post ID.
-	 * @param array $input   Input.
+	 * @param int        $post_id Post ID.
+	 * @param array|null $input   Input.
 	 */
 	public function save_twitter_post_meta( $post_id, $input ) {
+		if ( ! is_array( $input ) ) {
+			return;
+		}
+
 		$twitter = $this->get_social_meta( $input );
 
 		if ( empty( $twitter ) ) {

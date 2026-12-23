@@ -198,7 +198,6 @@ export default defineConfig({
                 api: 'modern-compiler' as const,
                 quietDeps: true,
                 silenceDeprecations: [
-                    'color-functions',
                     'global-builtin',
                     'import',
                 ],

@@ -185,8 +185,15 @@ export default class Metabox extends React.Component {
 		const { previewTitle, previewDesc, focusKeywords, seo, loading } =
 			this.state;
 
-		const tabs = {
-			seo: {
+		const tabs = {};
+		const isSeoActive = ConfigValues.get_bool('seo_active', 'metabox');
+		const isOnpageActive = ConfigValues.get_bool(
+			'onpage_active',
+			'metabox'
+		);
+
+		if (isSeoActive || isOnpageActive) {
+			tabs.seo = {
 				label: (
 					<React.Fragment>
 						{__('SEO', 'wds')}
@@ -208,8 +215,8 @@ export default class Metabox extends React.Component {
 						onRefresh={() => this.handleAutosave()}
 					/>
 				),
-			},
-		};
+			};
+		}
 
 		const { readability } = this.state;
 
@@ -252,6 +259,11 @@ export default class Metabox extends React.Component {
 	}
 
 	render() {
+		const tabs = this.generateTabs();
+		const selectedTab = tabs[this.state.selectedTab]
+			? this.state.selectedTab
+			: Object.keys(tabs)[0];
+
 		return (
 			<React.Fragment>
 				<NonceField
@@ -260,8 +272,8 @@ export default class Metabox extends React.Component {
 					referer={ConfigValues.get('referer', 'metabox')}
 				/>
 				<Tabs
-					tabs={this.generateTabs()}
-					value={this.state.selectedTab}
+					tabs={tabs}
+					value={selectedTab}
 					onChange={(tab) => this.handleTabChange(tab)}
 				/>
 			</React.Fragment>

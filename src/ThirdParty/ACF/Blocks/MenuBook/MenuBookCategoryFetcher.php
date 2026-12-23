@@ -69,9 +69,6 @@ final class MenuBookCategoryFetcher
     {
         $menus = [];
         foreach ($blocks as $block) {
-            if (!$block instanceof \WP_Block) {
-                continue;
-            }
             if ($block->name === BlockMenuBook::blockTypeName()) {
                 $menus[] = $block;
             }

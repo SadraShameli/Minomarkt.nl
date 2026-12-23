@@ -457,7 +457,7 @@ class Utils {
 
 		$twitter_username = $this->get_social_option( 'twitter_username' );
 		if ( $twitter_username ) {
-			$urls[] = "https://twitter.com/$twitter_username";
+			$urls[] = "https://x.com/$twitter_username";
 		}
 
 		return $urls;

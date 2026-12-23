@@ -65,8 +65,8 @@ final readonly class CustomerDirectory
 
         $accounts = [];
         foreach ($query->get_results() as $user) {
-            if ($user instanceof \WP_User) {
-                $id = (int) $user->ID;
+            if ($user instanceof \WP_User && $user->ID > 0) {
+                $id = $user->ID;
                 $name = self::nameOf($user);
                 $accounts[] = new CustomerAccount($id, is_email($name) === false ? $name : '', (new Customer($id))->memberSince());
             }

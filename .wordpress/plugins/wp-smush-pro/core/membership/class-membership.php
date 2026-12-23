@@ -115,8 +115,8 @@ class Membership {
 	/**
 	 * Get the value for guests.
 	 *
-	 * @param bool $value
-	 * @param mixed $alt
+	 * @param bool $value 
+	 * @param mixed $alt 
 	 */
 	public function get_guest_value( $value = true, $alt = null ) {
 		return $this->get_member_value( $alt, $value );
@@ -125,8 +125,8 @@ class Membership {
 	/**
 	 * Get the value for members.
 	 *
-	 * @param bool $value
-	 * @param mixed $alt
+	 * @param bool $value 
+	 * @param mixed $alt 
 	 */
 	public function get_member_value( $value = true, $alt = null ) {
 		return $alt;

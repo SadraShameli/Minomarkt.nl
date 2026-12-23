@@ -232,6 +232,9 @@ final class PreferencesSection extends AbstractAccountSection
             : Toast::success(__('Voorkeuren opgeslagen.', 'minomarkt'));
     }
 
+    /**
+     * @param positive-int $userId
+     */
     private function recordNewsletterConsent(int $userId, bool $subscribed): void
     {
         if ($subscribed) {

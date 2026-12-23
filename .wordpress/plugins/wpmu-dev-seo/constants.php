@@ -9,8 +9,8 @@
 /**
  * Internal constants, not to be overridden
  */
-const SMARTCRAWL_VERSION     = '3.16.4';
-const SMARTCRAWL_BUILD       = '1787039100923';
+const SMARTCRAWL_VERSION     = '3.17.2';
+const SMARTCRAWL_BUILD       = '1794926135139';
 const SMARTCRAWL_BUILD_TYPE  = 'full';
 const SMARTCRAWL_SUI_VERSION = '2.12.23';
 const SMARTCRAWL_PACKAGE_ID  = 167;

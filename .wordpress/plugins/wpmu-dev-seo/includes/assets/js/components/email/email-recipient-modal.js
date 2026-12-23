@@ -17,7 +17,7 @@ const RecipientNameField = fieldWithValidation(TextInputField, [
 ]);
 const recipientEmailValidator = new Validator(
 	isEmailValid,
-	__('Email is invalid.', 'wds-texdomain')
+	__('Email is invalid.', 'wds')
 );
 const RecipientEmailField = fieldWithValidation(TextInputField, [
 	isNonEmpty,
@@ -51,10 +51,10 @@ export default class EmailRecipientModal extends React.Component {
 		return (
 			<Modal
 				id={id}
-				title={__('Add Recipient', 'wds-texdomain')}
+				title={__('Add Recipient', 'wds')}
 				description={__(
 					'Add as many recipients as you like, they will receive email reports as per the schedule you set.',
-					'wds-texdomain'
+					'wds'
 				)}
 				small={true}
 				onEnter={() => this.handleSubmit()}
@@ -65,13 +65,13 @@ export default class EmailRecipientModal extends React.Component {
 						<Button
 							className="wds-cancel-button"
 							ghost={true}
-							text={__('Cancel', 'wds-texdomain')}
+							text={__('Cancel', 'wds')}
 							onClick={onClose}
 						/>
 						<div className="sui-actions-right">
 							<Button
 								id="wds-add-email-recipient"
-								text={__('Add', 'wds-texdomain')}
+								text={__('Add', 'wds')}
 								onClick={() => this.handleSubmit()}
 								disabled={disabled}
 							/>
@@ -81,8 +81,8 @@ export default class EmailRecipientModal extends React.Component {
 			>
 				<RecipientNameField
 					id="wds-recipient-name"
-					label={__('First name', 'wds-texdomain')}
-					placeholder={__('E.g. John', 'wds-texdomain')}
+					label={__('First name', 'wds')}
+					placeholder={__('E.g. John', 'wds')}
 					value={name}
 					onChange={(value, isValid) =>
 						this.handleChangeName(value, isValid)
@@ -91,8 +91,8 @@ export default class EmailRecipientModal extends React.Component {
 				/>
 				<RecipientEmailField
 					id="wds-recipient-email"
-					label={__('Email address', 'wds-texdomain')}
-					placeholder={__('E.g. john@doe.com', 'wds-texdomain')}
+					label={__('Email address', 'wds')}
+					placeholder={__('E.g. john@doe.com', 'wds')}
 					value={email}
 					onChange={(value, isValid) =>
 						this.handleChangeEmail(value, isValid)

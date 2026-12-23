@@ -72,7 +72,7 @@ class LlmsTxtInjectContentJob extends AbstractBatchedJob {
     public function inject_content( $post_type, $new_content ): void {
         $content         = $this->llms_txt_file_helper->get_content();
         $section         = LlmsTxtGenerator::HOSTINGER_LLMSTXT_SUPPORTED_POST_TYPES[ $post_type ];
-        $header          = "## $section\n\n";
+        $header          = LlmsTxtParser::get_section_header( $section );
         $header_position = strpos( $content, $header );
         $header_length   = strlen( $header );
         if ( $header_position === false ) {

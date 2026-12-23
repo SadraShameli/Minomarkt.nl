@@ -36,6 +36,7 @@ const titleMinLength = ConfigValues.get('title_min_length', 'metabox');
 const titleMaxLength = ConfigValues.get('title_max_length', 'metabox');
 const descMinLength = ConfigValues.get('metadesc_min_length', 'metabox');
 const descMaxLength = ConfigValues.get('metadesc_max_length', 'metabox');
+const enforceLimits = ConfigValues.get_bool('enforce_limits', 'metabox');
 
 export default class SidebarGooglePreview extends Component {
 	static defaultProps = {
@@ -257,7 +258,7 @@ export default class SidebarGooglePreview extends Component {
 						id="wds-sidebar-edit-meta-button"
 						icon="sui-icon-pencil"
 						color="ghost"
-						text={__('Edit Meta', 'wds-text-domain')}
+						text={__('Edit Meta', 'wds')}
 						onClick={() => this.setState({ openForm: true })}
 					></Button>
 
@@ -291,6 +292,7 @@ export default class SidebarGooglePreview extends Component {
 									previewDesc={previewDesc}
 									phTitle={phTitle}
 									phDesc={phDesc}
+									enforceLimits={enforceLimits}
 								/>
 							</Modal>
 						)}

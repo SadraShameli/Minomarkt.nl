@@ -332,9 +332,9 @@ class Query extends Sitemaps\Query {
 	 * @param string $type The type of the item.
 	 * @param int    $sitemap_num The sitemap number.
 	 *
-	 * @return string|void The URL for the index item.
+	 * @return string The URL for the index item.
 	 */
 	protected function get_index_item_url( $type, $sitemap_num ) {
-		return home_url( "/news-$type-sitemap$sitemap_num.xml" );
+		return parent::get_index_item_url( "news-{$type}", $sitemap_num );
 	}
 }

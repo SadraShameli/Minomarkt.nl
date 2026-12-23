@@ -49,19 +49,17 @@ class MetaboxOnpage extends EventTarget {
 			);
 			$(categories).each(function (index, element) {
 				const id = $(element).find('input[type="checkbox"]').val();
+				const makePrimaryLabel = __(
+					'Make Primary',
+					'wds'
+				);
 				const showPrimaryLabel = `<span class="primary_controller">
 					<span class="wds-primary-show-label">${__('Primary', 'wds')}</span>
-					<button type="button" class="wds-make-primary-term hidden" aria-label="Make Primary">${__(
-						'Make Primary',
-						'wds'
-					)}</button>
+					<button type="button" class="wds-make-primary-term hidden" aria-label="${makePrimaryLabel}">${makePrimaryLabel}</button>
 					</span>`;
 				const showMakePrimaryLabel = `<span class="primary_controller">
 					<span class="wds-primary-show-label hidden"> ${__('Primary', 'wds')} </span>
-					<button type="button" class="wds-make-primary-term" aria-label="Make Primary">${__(
-						'Make Primary',
-						'wds'
-					)}</button>
+					<button type="button" class="wds-make-primary-term" aria-label="${makePrimaryLabel}">${makePrimaryLabel}</button>
 					</span>`;
 				if (
 					$(element)

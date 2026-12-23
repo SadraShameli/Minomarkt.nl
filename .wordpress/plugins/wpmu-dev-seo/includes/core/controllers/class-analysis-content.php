@@ -216,8 +216,100 @@ class Analysis_Content extends Controller {
 	 */
 	private function remove_redundant_tags( $content ) {
 		$redundant_tags = array( 'header', 'nav', 'footer', 'aside', 'script', 'style' );
+		$content        = Html::remove_tags( $content, $redundant_tags );
 
-		return Html::remove_tags( $content, $redundant_tags );
+		return $this->remove_utility_links( $content );
+	}
+
+	/**
+	 * Removes theme utility chrome that is not editorial content.
+	 *
+	 * @param string $content Content to be analyzed.
+	 *
+	 * @return string
+	 */
+	private function remove_utility_links( $content ) {
+		if ( empty( $content ) ) {
+			return $content;
+		}
+
+		if ( ! class_exists( '\simple_html_dom' ) ) {
+			require_once SMARTCRAWL_PLUGIN_DIR . 'external/simple_html_dom.php';
+		}
+
+		$dom = new \simple_html_dom();
+		$dom->load( $content );
+
+		$always_remove = array(
+			'a.skip-link',
+			'a.post-edit-link',
+			'a#cancel-comment-reply-link',
+			'#wpadminbar',
+		);
+
+		foreach ( $always_remove as $selector ) {
+			$nodes = $dom->find( $selector );
+			if ( empty( $nodes ) ) {
+				continue;
+			}
+			foreach ( $nodes as $node ) {
+				$node->outertext = '';
+			}
+		}
+
+		$chrome_outside_content = array(
+			'.wp-block-comments',
+			'.comments-area',
+			'#comments',
+			'.comment-respond',
+			'#respond',
+			'.wp-block-query',
+			'.wp-block-post-author-name',
+			'.wp-block-post-author',
+			'.wp-block-post-terms',
+			'.wp-block-post-date',
+			'.wp-block-post-navigation',
+			'.post-navigation',
+		);
+
+		foreach ( $chrome_outside_content as $selector ) {
+			$nodes = $dom->find( $selector );
+			if ( empty( $nodes ) ) {
+				continue;
+			}
+			foreach ( $nodes as $node ) {
+				if ( $this->is_inside_post_content( $node ) ) {
+					continue;
+				}
+				$node->outertext = '';
+			}
+		}
+
+		return $dom->save();
+	}
+
+	/**
+	 * Whether a DOM node sits inside the post body container.
+	 *
+	 * @param object $node simple_html_dom_node.
+	 *
+	 * @return bool
+	 */
+	private function is_inside_post_content( $node ) {
+		$parent = isset( $node->parent ) ? $node->parent : null;
+		while ( $parent ) {
+			$class = isset( $parent->class ) ? (string) $parent->class : '';
+			if (
+				false !== strpos( $class, 'entry-content' )
+				|| false !== strpos( $class, 'wp-block-post-content' )
+				|| false !== strpos( $class, 'wds-frontend-content-check' )
+			) {
+				return true;
+			}
+			$parent = isset( $parent->parent ) ? $parent->parent : null;
+		}
+
+		return false;
 	}
 
 	/**

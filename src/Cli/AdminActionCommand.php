@@ -37,8 +37,6 @@ abstract class AdminActionCommand extends Command
         $action = $this->actions->get($key);
         if ($action === null) {
             \WP_CLI::error(sprintf('De actie "%s" is niet geregistreerd.', $key->value));
-
-            return null;
         }
 
         $dryRun = (bool) \WP_CLI\Utils\get_flag_value($assoc, self::DRY_RUN_FLAG, false);
@@ -47,8 +45,6 @@ abstract class AdminActionCommand extends Command
         if (!$this->permissions->can($action, $actor)) {
             $this->executor->record(AuditLogEntry::forOutcome(AuditSubject::action($action), $actor, AuditOutcome::Denied, $action->describe($input)->plainText()));
             \WP_CLI::error(sprintf('%s mag "%s" niet uitvoeren (vereist: %s).', $actor->displayName, $key->value, $action->requiredRole()->label()));
-
-            return null;
         }
 
         \WP_CLI::log($action->describe($input)->plainText());
@@ -65,8 +61,6 @@ abstract class AdminActionCommand extends Command
 
         if ($action->requiresConfirmation() && !(bool) \WP_CLI\Utils\get_flag_value($assoc, self::CONFIRM_FLAG, false)) {
             \WP_CLI::error('Deze actie vraagt om bevestiging. Bekijk eerst het effect met --dry-run en voer daarna uit met --confirm.');
-
-            return null;
         }
 
         $result = $this->executor->run($action, $actor, $input);

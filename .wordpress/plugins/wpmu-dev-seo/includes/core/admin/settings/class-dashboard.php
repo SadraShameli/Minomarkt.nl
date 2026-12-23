@@ -118,12 +118,33 @@ class Dashboard extends Admin_Settings {
 
 		$box_id = array_unique( $box_id );
 
+		$this->load_translations_for_box_reload( \smartcrawl_get_array_value( $data, 'locale' ) );
+
 		foreach ( $box_id as $id ) {
 			$result[ $id ] = $this->load_box_markup( $id );
 		}
 
 		$result['success'] = true;
 		wp_send_json( $result );
+	}
+
+	/**
+	 * Reload plugin translations before rendering box HTML on admin-ajax.
+	 *
+	 * @param mixed $posted_locale Locale from the dashboard page.
+	 *
+	 * @return void
+	 */
+	private function load_translations_for_box_reload( $posted_locale ) {
+		$locale = is_string( $posted_locale ) ? str_replace( '-', '_', $posted_locale ) : '';
+		$locale = sanitize_locale_name( $locale );
+
+		if ( ! $locale ) {
+			$locale = get_user_locale();
+		}
+
+		switch_to_locale( $locale );
+		\smartcrawl_load_translations_for_locale( $locale );
 	}
 
 	/**

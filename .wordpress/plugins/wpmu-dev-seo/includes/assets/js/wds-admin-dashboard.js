@@ -9,6 +9,7 @@
 			{
 				action: 'wds-reload-box',
 				box_id: boxId,
+				locale: _wds_dashboard.locale || '',
 				// eslint-disable-next-line camelcase
 				_wds_nonce: _wds_dashboard.nonce,
 			},

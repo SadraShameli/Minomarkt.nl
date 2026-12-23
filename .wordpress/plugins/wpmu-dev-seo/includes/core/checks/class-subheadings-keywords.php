@@ -91,3 +91,4 @@ class Subheadings_Keywords extends Check {
 		);
 	}
 }
+

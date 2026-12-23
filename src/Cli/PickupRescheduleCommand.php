@@ -40,8 +40,6 @@ final class PickupRescheduleCommand extends AdminActionCommand
                 $this->name,
                 $e->reason() !== '' ? ' (' . $e->field() . ': ' . $e->reason() . ')' : '',
             ));
-
-            return;
         }
 
         if ((bool) \WP_CLI\Utils\get_flag_value($assoc, self::FORCE_FLAG, false)) {

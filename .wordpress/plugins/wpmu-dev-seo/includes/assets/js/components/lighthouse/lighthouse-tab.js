@@ -7,13 +7,12 @@ import ConfigValues from '../../es6/config-values';
 export default class LighthouseTab extends React.Component {
 	render() {
 		const report = ConfigValues.get('report', 'lighthouse');
+		const startTime = ConfigValues.get('start_time', 'lighthouse');
 
-		if (report.no_data) {
+		// In-progress scans must resume even if a transient Hub error was stored.
+		if (startTime || report.no_data) {
 			return (
-				<LighthouseNoData
-					startTime={ConfigValues.get('start_time', 'lighthouse')}
-					image={report.image}
-				/>
+				<LighthouseNoData startTime={startTime} image={report.image} />
 			);
 		}
 
@@ -21,10 +20,6 @@ export default class LighthouseTab extends React.Component {
 			return <LighthouseError message={report.message} />;
 		}
 
-		return (
-			<LighthouseReport
-				startTime={ConfigValues.get('start_time', 'lighthouse')}
-			/>
-		);
+		return <LighthouseReport startTime={startTime} />;
 	}
 }

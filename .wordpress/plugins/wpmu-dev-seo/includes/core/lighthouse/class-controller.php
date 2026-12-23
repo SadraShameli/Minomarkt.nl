@@ -180,6 +180,7 @@ class Controller extends Controllers\Controller {
 			wp_send_json_success( array( 'finished' => true ) );
 		}
 
+		// Still waiting on Hub (result not ready yet / transient network issue).
 		wp_send_json_success( array( 'finished' => false ) );
 	}
 

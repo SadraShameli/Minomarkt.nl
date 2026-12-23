@@ -651,7 +651,8 @@ class Hub_Connector extends Controller {
 	public function ajax_check_hub_sync_status() {
 		check_ajax_referer( 'auth_nonce', 'nonce' );
 
-		if ( ! Helper::is_user_allowed( 'manage_options' ) ) {
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
+		if ( ! Helper::is_user_allowed( $capability ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'wp-smushit' ) ), 403 );
 		}
 
@@ -687,8 +688,9 @@ class Hub_Connector extends Controller {
 	public function ajax_disconnect_site() {
 		check_ajax_referer( 'wp-smush-ajax' );
 
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
 		// Check capability.
-		if ( ! Helper::is_user_allowed( 'manage_options' ) ) {
+		if ( ! Helper::is_user_allowed( $capability ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'wp-smushit' ), 403 );
 		}
 
@@ -755,12 +757,12 @@ class Hub_Connector extends Controller {
 	/**
 	 * Generate the Hub URL.
 	 *
-	 * @param mixed $hub_base_url
-	 * @param array $query_params
-	 * @param string $current_page
+	 * @param mixed $hub_base_url 
+	 * @param array $query_params 
+	 * @param string $current_page 
 	 * @param string $utm_campaign
 	 *
-	 * @return string
+	 * @return string 
 	 */
 	private static function generate_hub_url( $hub_base_url, $query_params = array(), $current_page = 'smush', $utm_campaign = 'smush_bulk_smush_connect' ) {
 		// Get the hub connection URL (includes page, nonce, page_action, utm_campaign).

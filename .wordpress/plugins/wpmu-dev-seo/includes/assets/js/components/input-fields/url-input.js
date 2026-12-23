@@ -3,13 +3,14 @@ import $ from 'jQuery';
 import ConfigValues from '../../es6/config-values';
 import classnames from 'classnames';
 import { __ } from '@wordpress/i18n';
-import { isUrlValid } from '../../utils/validators';
+import { isUrlValid, isValuePlainText } from '../../utils/validators';
 
 const restURL = ConfigValues.get('rest_url', 'admin');
 const postTypes = ConfigValues.get('post_types', 'admin');
 
 export default class UrlInput extends React.Component {
 	static defaultProps = {
+		onChange: () => false,
 		onSelect: () => false,
 	};
 
@@ -23,9 +24,11 @@ export default class UrlInput extends React.Component {
 			selected: this.props.value,
 			loading: false,
 			showResults: false,
+			searchError: false,
 		};
 
 		this.componentRef = React.createRef();
+		this.searchRequestId = 0;
 	}
 
 	componentDidMount() {
@@ -34,8 +37,30 @@ export default class UrlInput extends React.Component {
 	}
 
 	componentWillUnmount() {
+		this.abortSearch();
 		document.removeEventListener('click', this.handleClickOutside);
+		document.removeEventListener('keydown', this.handleKeydownOutside);
 	}
+
+	abortSearch = () => {
+		this.searchRequestId += 1;
+
+		if (this.xhr && this.xhr.abort) {
+			this.xhr.abort();
+		}
+
+		this.xhr = null;
+	};
+
+	resetSearch = () => {
+		this.abortSearch();
+		this.setState({
+			loading: false,
+			results: [],
+			showResults: false,
+			searchError: false,
+		});
+	};
 
 	handleClickOutside = (event) => {
 		if (!this.componentRef.current) {
@@ -52,16 +77,16 @@ export default class UrlInput extends React.Component {
 			return;
 		}
 
-		this.xhr.abort();
-
-		this.setState({ loading: false });
+		this.resetSearch();
 		this.setSelected(this.state.temp);
 	};
 
 	handleBtnClick() {
-		this.xhr.abort();
+		if (!isUrlValid(this.state.value)) {
+			return;
+		}
 
-		this.setState({ loading: false });
+		this.resetSearch();
 		this.setSelected({
 			type: 'URL',
 			url: encodeURI(this.state.value),
@@ -75,32 +100,31 @@ export default class UrlInput extends React.Component {
 
 		e.stopPropagation();
 
-		this.xhr.abort();
-
-		this.setState({ loading: false });
-
 		if (e.key === 'Escape') {
+			this.resetSearch();
 			this.setSelected(this.state.temp);
 		} else {
-			this.setSelected({
-				type: 'URL',
-				url: encodeURI(this.state.value),
-			});
+			this.handleBtnClick();
 		}
 	}
 
 	handleChange(value) {
 		this.setState({ value });
+		this.props.onChange(value);
+		this.abortSearch();
 
-		if (value.length < 2) {
+		if (value.length < 2 || !isValuePlainText(value)) {
+			this.setState({
+				loading: false,
+				results: [],
+				showResults: false,
+				searchError: false,
+			});
 			return;
 		}
 
-		this.setState({ loading: true, results: [] });
-
-		if (this.xhr) {
-			this.xhr.abort();
-		}
+		const requestId = this.searchRequestId;
+		this.setState({ loading: true, results: [], searchError: false });
 
 		this.xhr = $.ajax({
 			url: restURL + 'wp/v2/search',
@@ -115,7 +139,11 @@ export default class UrlInput extends React.Component {
 				xhr.setRequestHeader('Accept', 'application/json,*.*;q=0.1');
 			},
 			success: (data) => {
-				const results = data.map((d) => {
+				if (requestId !== this.searchRequestId) {
+					return;
+				}
+
+				const results = (Array.isArray(data) ? data : []).map((d) => {
 					return {
 						id: d.id,
 						type: postTypes[d.subtype],
@@ -134,6 +162,18 @@ export default class UrlInput extends React.Component {
 
 				this.setState({ results, showResults: true, loading: false });
 			},
+			error: (_xhr, textStatus) => {
+				if (requestId !== this.searchRequestId || textStatus === 'abort') {
+					return;
+				}
+
+				this.setState({
+					loading: false,
+					results: [],
+					showResults: true,
+					searchError: true,
+				});
+			},
 		});
 	}
 
@@ -142,7 +182,15 @@ export default class UrlInput extends React.Component {
 	}
 
 	setSelected(selected) {
-		this.setState({ selected, temp: false, value: '' });
+		this.setState({
+			selected,
+			temp: false,
+			value: '',
+			results: [],
+			showResults: false,
+			searchError: false,
+		});
+		this.props.onChange('');
 		this.props.onSelect(selected);
 	}
 
@@ -156,6 +204,7 @@ export default class UrlInput extends React.Component {
 
 	unsetSelected() {
 		this.setState({ selected: false });
+		this.props.onChange('');
 		this.props.onSelect('');
 	}
 
@@ -240,7 +289,7 @@ export default class UrlInput extends React.Component {
 				/>
 				<button
 					className="wds-url-input-btn sui-button-icon"
-					disabled={!value}
+					disabled={!isUrlValid(value)}
 					onClick={() => this.handleBtnClick()}
 				>
 					<svg
@@ -276,10 +325,23 @@ export default class UrlInput extends React.Component {
 			);
 		}
 
-		const { value, showResults } = this.state;
+		const { value, showResults, searchError } = this.state;
 
 		if (value.length < 2 || !showResults) {
 			return '';
+		}
+
+		if (searchError) {
+			return (
+				<div className="wds-url-search-results">
+					<p className="wds-url-search-no-result">
+						{__(
+							'Unable to search for pages or posts. Please try again.',
+							'wds'
+						)}
+					</p>
+				</div>
+			);
 		}
 
 		const { results } = this.state;

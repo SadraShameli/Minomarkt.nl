@@ -161,7 +161,6 @@ class Activity_Log_Controller extends Controller {
 	}
 
 	private function get_notifications_for_ui() {
-		$this->enforce_notification_limit();
 		$notifications = $this->get_notifications();
 
 		if ( empty( $notifications ) ) {
@@ -172,6 +171,8 @@ class Activity_Log_Controller extends Controller {
 				)
 			);
 			$notifications = $this->get_notifications();
+		} else {
+			$this->enforce_notification_limit( $notifications );
 		}
 
 		return array_map( array( $this, 'sanitize_notification_for_ui' ), $notifications );
@@ -335,9 +336,7 @@ class Activity_Log_Controller extends Controller {
 	 *
 	 * @return void
 	 */
-	private function enforce_notification_limit() {
-		$notifications = $this->get_notifications();
-
+	private function enforce_notification_limit( &$notifications ) {
 		if ( count( $notifications ) <= self::$max_notification ) {
 			return;
 		}

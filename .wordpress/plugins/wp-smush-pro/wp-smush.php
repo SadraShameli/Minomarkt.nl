@@ -13,7 +13,7 @@
  * Plugin Name:       Smush Pro
  * Plugin URI:        http://wpmudev.com/project/wp-smush-pro/
  * Description:       Reduce image file sizes, improve performance and boost your SEO using the <a href="https://wpmudev.com/">WPMU DEV</a> WordPress Smush API.
- * Version:           4.3.3
+ * Version:           4.4.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            WPMU DEV
@@ -54,10 +54,10 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 if ( ! defined( 'WP_SMUSH_VERSION' ) ) {
-	define( 'WP_SMUSH_VERSION', '4.3.3' );
+	define( 'WP_SMUSH_VERSION', '4.4.0' );
 }
 if ( ! defined( 'WP_SMUSH_RELEASE_DATE' ) ) {
-	define( 'WP_SMUSH_RELEASE_DATE', '2026-09-15' );
+	define( 'WP_SMUSH_RELEASE_DATE', '2026-11-23' );
 }
 // Used to define body class.
 if ( ! defined( 'WP_SHARED_UI_VERSION' ) ) {
@@ -324,6 +324,7 @@ if ( ! class_exists( 'WP_Smush' ) ) {
 
 			// The dash-notification actions are hooked into "init" with a priority of 10.
 			add_action( 'init', array( $this, 'register_pro_modules' ), 5 );
+			add_action( 'init', array( $this, 'load_blackfriday_module' ), 5 );
 
 			add_action( 'init', array( $this, 'do_plugin_activated_action' ) );
 
@@ -574,6 +575,22 @@ if ( ! class_exists( 'WP_Smush' ) ) {
 		}
 
 		/**
+		 * Loads the Black Friday campaign module.
+		 */
+		public function load_blackfriday_module() {
+			if ( self::is_pro() || class_exists( '\WPMUDEV\Modules\BlackFriday\Campaign' ) ) {
+				return;
+			}
+
+			$black_friday_path = WP_SMUSH_DIR . 'core/external/wpmudev-blackfriday/campaign.php';
+
+			if ( file_exists( $black_friday_path ) ) {
+				require_once $black_friday_path;
+				new \WPMUDEV\Modules\BlackFriday\Campaign();
+			}
+		}
+
+		/**
 		 * Determines the menu position for the Cross-Sell module based on multisite and network access settings.
 		 *
 		 * @return int Menu position for the admin menu.
@@ -616,7 +633,7 @@ if ( ! class_exists( 'WP_Smush' ) ) {
 			global $wpmudev_notices;
 			$wpmudev_notices[] = array(
 				'id'      => 912164,
-				'name'    => 'WP Smush Pro',
+				'name'    => 'Smush Pro',
 				'screens' => array(
 					'upload',
 				),

@@ -9,6 +9,7 @@ use StoutLogic\AcfBuilder\FieldsBuilder;
 
 abstract class BasePostType
 {
+    /** @var non-falsy-string */
     public static string $postTypeName;
 
     public static string $pluralName;
@@ -103,7 +104,6 @@ abstract class BasePostType
         static::$supports = array_merge(static::$supports, ['title', 'thumbnail', 'custom-fields']);
 
         $postTypeName = strtolower(static::$postTypeName);
-        assert($postTypeName !== '');
 
         $args = [
             'exclude_from_search' => static::$excludeFromSearch,
