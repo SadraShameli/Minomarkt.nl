@@ -64,6 +64,8 @@ The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs th
 4. Syncs the theme, the plugins when needed, and the must-use plugins (without Object Cache Pro and without deleting files of the host).
 5. Verifies the credentials and the object cache, opens the shop, then tries the homepage, Eten bestellen, the cart and the checkout with a dish in a test cart. No order is placed.
 
+After the first release with the double opt-in, run `wp mino newsletter template` once on the server. It puts the confirmation mail in Brevo and can be run again after a change to that mail. Until then newsletter signups are kept and wait; nobody is added without a click.
+
 When a deploy stops halfway, the shop stays closed on purpose. Run the deploy again, or go back as described below. To open the shop by hand, delete `public_html/.maintenance` on the server.
 
 ### Way back

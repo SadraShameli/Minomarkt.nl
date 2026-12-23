@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ThirdParty\Newsletter;
+
+use App\Core\Bootable;
+use App\Customer\Customer;
+use App\Pages\PageLink;
+use Timber\Timber;
+
+final class NewsletterConfirmation implements Bootable
+{
+    public function __construct(private readonly SignupQueue $queue = new SignupQueue())
+    {
+    }
+
+    public function boot(): void
+    {
+        add_action('template_redirect', [$this, 'handle'], 1);
+    }
+
+    public function handle(): void
+    {
+        if (!NewsletterReference::isRequested()) {
+            return;
+        }
+
+        nocache_headers();
+        do_action('litespeed_control_set_nocache', 'mino newsletter confirmation');
+        header('Referrer-Policy: no-referrer');
+        header('X-Robots-Tag: noindex, nofollow');
+
+        $reference = NewsletterReference::fromRequest();
+        $state = $reference !== null && $this->complete($reference) ? NewsletterConfirmationState::Done : NewsletterConfirmationState::Failed;
+        $title = static fn (): string => $state->face()->title;
+        add_filter('smartcrawl_get_meta_title', $title, 20);
+        add_filter('document_title_parts', static fn (array $parts): array => [...$parts, 'title' => $title()], 20);
+
+        Timber::render('newsletter-confirmed.twig', [...Timber::context(), 'face' => $state->face(), 'trail' => [
+            new PageLink(__('Home', 'minomarkt'), home_url('/')),
+            new PageLink(__('Nieuwsbrief', 'minomarkt'), ''),
+        ]]);
+        exit;
+    }
+
+    private function complete(NewsletterReference $reference): bool
+    {
+        try {
+            return match ($reference->kind) {
+                NewsletterReferenceKind::Entry => $this->queue->confirm($reference),
+                NewsletterReferenceKind::Account => $this->completeAccount($reference),
+            };
+        } catch (\Throwable $error) {
+            error_log(sprintf('[Mino Newsletter] Confirmation %s %d failed: %s.', $reference->kind->value, $reference->id, $error::class));
+
+            return false;
+        }
+    }
+
+    private function completeAccount(NewsletterReference $reference): bool
+    {
+        $customer = Customer::for($reference->id);
+        if ($customer === null || !$reference->belongsTo($customer->email())) {
+            return false;
+        }
+
+        $account = new AccountSubscription($customer);
+        if (!$account->isInvited()) {
+            return $account->isActive();
+        }
+
+        NewsletterProviderResolver::make()?->subscribe(new NewsletterContact($customer->email(), $customer->firstName()));
+        $account->activate();
+
+        return true;
+    }
+}

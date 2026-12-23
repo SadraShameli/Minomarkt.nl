@@ -32,6 +32,7 @@ enum RateLimitScope: string
     case ProductOptions = 'product_options';
     case Postcode = 'postcode';
     case NewsletterWebhook = 'newsletter_webhook';
+    case NewsletterInvite = 'newsletter_invite';
     case PickupSlots = 'pickup_slots';
     case AdminInteraction = 'admin_interaction';
     case AdminPersonalData = 'admin_personal_data';
@@ -65,6 +66,7 @@ enum RateLimitScope: string
             self::ProductOptions => 300,
             self::Postcode => 30,
             self::NewsletterWebhook => 60,
+            self::NewsletterInvite => 3,
             self::PickupSlots => 120,
             self::AdminInteraction => 10,
             self::AdminPersonalData => 20,
@@ -91,7 +93,7 @@ enum RateLimitScope: string
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
             self::NewsletterWebhook => MINUTE_IN_SECONDS,
             self::ReorderClick => 10,
-            self::FormMailTotal, self::FormReceipt, self::EmailChange => DAY_IN_SECONDS,
+            self::FormMailTotal, self::FormReceipt, self::EmailChange, self::NewsletterInvite => DAY_IN_SECONDS,
         };
     }
 
@@ -107,6 +109,7 @@ enum RateLimitScope: string
             self::MagicLinkIp,
             self::MagicLinkEmail,
             self::EmailChange,
+            self::NewsletterInvite,
             self::ChatWebhookAuthFail,
             self::FormMailTotal,
             self::FormReceipt,

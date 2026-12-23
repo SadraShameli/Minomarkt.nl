@@ -63,6 +63,7 @@ use App\ThirdParty\Woo\WooFields;
 use App\ThirdParty\Loyalty\LoyaltyCouponGuard;
 use App\ThirdParty\Loyalty\LoyaltyRedemption;
 use App\ThirdParty\Loyalty\OrderLedgerReconciler;
+use App\ThirdParty\Newsletter\NewsletterConfirmation;
 use App\ThirdParty\Newsletter\NewsletterOrderSync;
 use App\ThirdParty\Newsletter\NewsletterWebhookSecret;
 use App\ThirdParty\Notifications\AdminAlerts;
@@ -214,6 +215,7 @@ final class ServiceList
             ReviewRequestOptOut::class,
             CustomerPrivacy::class,
             GuestOrderDataPage::class,
+            NewsletterConfirmation::class,
             NewsletterOrderSync::class,
             NewsletterWebhookSecret::class,
 

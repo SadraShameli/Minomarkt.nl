@@ -14,6 +14,8 @@ final readonly class SignupJob
 
     private const int PROCESSING_SECONDS = 120;
 
+    private const int POSTPONED_SECONDS = 600;
+
     public function __construct(
         public int $entryId,
         public int $formId,
@@ -48,6 +50,9 @@ final readonly class SignupJob
         if ($result->isAccepted()) {
             return $this->transition(SignupStatus::Accepted, 0, $this->attempts, $result->httpStatus, $this->destination);
         }
+        if ($result->disposition === SubscriptionDisposition::Invited) {
+            return $this->transition(SignupStatus::Confirming, 0, $this->attempts, $result->httpStatus, $this->destination);
+        }
         if ($result->disposition === SubscriptionDisposition::Rejected || $this->attempts >= self::MAX_ATTEMPTS) {
             return $this->transition(SignupStatus::Failed, 0, $this->attempts, $result->httpStatus, $this->destination);
         }
@@ -56,6 +61,11 @@ final readonly class SignupJob
         $delay = max($backoff, min(PHP_INT_MAX - $now, $result->retryAfterSeconds ?? 0));
 
         return $this->transition(SignupStatus::Pending, $now + $delay, $this->attempts, $result->httpStatus, $this->destination);
+    }
+
+    public function postponed(int $now): self
+    {
+        return $this->transition(SignupStatus::Pending, $now + self::POSTPONED_SECONDS, $this->attempts, $this->httpStatus, $this->destination);
     }
 
     public function cancelled(): self

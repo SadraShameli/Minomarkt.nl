@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Newsletter;
 
-use App\Customer\EmailOptOutList;
 use App\Forms\FormEntryStore;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
@@ -67,6 +66,22 @@ final readonly class SignupQueue
         );
     }
 
+    public function confirm(NewsletterReference $reference): bool
+    {
+        $submission = $this->entries->find($reference->id);
+        $request = $submission !== null ? SignupRequest::fromSubmission($submission) : null;
+        if ($request === null || !$reference->belongsTo($request->email)) {
+            return false;
+        }
+
+        return DatabaseLock::run(
+            DatabaseLockScope::NewsletterContact,
+            $request->contactHash(),
+            fn (): bool => $this->finish($request),
+            static fn (): never => throw new SignupStorageUnavailable($request->entryId),
+        );
+    }
+
     public function processDue(): SignupBatchResult
     {
         $processed = [];
@@ -98,6 +113,21 @@ final readonly class SignupQueue
         );
     }
 
+    private function finish(SignupRequest $request): bool
+    {
+        $job = $this->store->find($request->entryId);
+        if ($job === null || $job->status !== SignupStatus::Confirming) {
+            return $job?->status === SignupStatus::Accepted;
+        }
+
+        $account = AccountSubscription::withEmail($request->email);
+        ($this->provider ?? NewsletterProviderResolver::make())?->subscribe(new NewsletterContact($request->email, ''));
+        $this->store->save($job->accepted($job->destination));
+        $account?->activate();
+
+        return true;
+    }
+
     private function deliver(int $entryId, SignupRequest $request, bool $retry): ?SignupStatus
     {
         $job = $this->store->find($entryId);
@@ -110,23 +140,33 @@ final readonly class SignupQueue
         if (!$job->due($this->timestamp())) {
             return $job->status;
         }
-        if (EmailOptOutList::contains($request->email) || $request->contactHash() !== $job->contactHash) {
+        if ($request->contactHash() !== $job->contactHash) {
             $this->store->save($job->cancelled());
 
             return SignupStatus::Cancelled;
         }
 
         $provider = $this->provider ?? NewsletterProviderResolver::make();
+        if ($provider !== null && !$provider->isReadyToInvite()) {
+            error_log('[Mino Newsletter] Signups wait: run "wp mino newsletter template" first.');
+            $waiting = $job->postponed($this->timestamp());
+            $this->store->save($waiting);
+
+            return $waiting->status;
+        }
         $destination = $provider?->destinationKey() ?? '';
         if ($job->attempts >= SignupJob::MAX_ATTEMPTS || ($job->destination !== '' && $destination !== '' && $job->destination !== $destination)) {
             $finished = $job->finished(new SubscriptionResult(SubscriptionDisposition::Rejected), $this->timestamp());
-        } elseif ($provider !== null && $this->store->alreadyAccepted($job->contactHash, $destination)) {
-            $finished = $job->accepted($destination);
         } else {
             $job = $job->claimed($destination, $this->timestamp());
             $this->store->save($job);
             try {
-                $result = $provider?->subscribe(new NewsletterContact($request->email, '')) ?? new SubscriptionResult(SubscriptionDisposition::Retryable);
+                $result = $provider !== null
+                    ? (new NewsletterOptIn($provider))->request(
+                        new NewsletterContact($request->email, ''),
+                        NewsletterReference::of(NewsletterReferenceKind::Entry, $entryId, $request->email),
+                    )
+                    : new SubscriptionResult(SubscriptionDisposition::Retryable);
             } catch (\Throwable $error) {
                 error_log(sprintf('[Mino Newsletter] Entry %d provider exception: %s.', $entryId, $error::class));
                 $result = new SubscriptionResult(SubscriptionDisposition::Retryable);

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account\Sections;
 
+use App\Customer\ConfirmedEmail;
 use App\Customer\Customer;
 use App\Customer\Preferences;
 use App\Helpers\PanelTone;
 use App\Helpers\Toast;
+use App\Helpers\ToastType;
 use App\ThirdParty\Account\AbstractAccountSection;
 use App\ThirdParty\Account\AccountFormGuard;
 use App\ThirdParty\Account\MagicLinkReturn;
@@ -16,12 +18,17 @@ use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
+use App\ThirdParty\Newsletter\AccountSubscription;
 use App\ThirdParty\Newsletter\NewsletterContact;
+use App\ThirdParty\Newsletter\NewsletterOptIn;
 use App\ThirdParty\Newsletter\NewsletterProviderInterface;
 use App\ThirdParty\Newsletter\NewsletterProviderResolver;
+use App\ThirdParty\Newsletter\NewsletterReference;
+use App\ThirdParty\Newsletter\NewsletterReferenceKind;
 use App\ThirdParty\Newsletter\NewsletterSyncResult;
 use App\ThirdParty\Newsletter\SignupQueue;
 use App\ThirdParty\Newsletter\SignupStorageUnavailable;
+use App\ThirdParty\Newsletter\SubscriptionDisposition;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
 use App\ThirdParty\Pickup\SlotEngine;
 
@@ -139,7 +146,9 @@ final class PreferencesSection extends AbstractAccountSection
         $wantsNewsletter = $request->newsletter ?? $newsletter;
         $newsletterResult = null;
         $provider = null;
-        if ($request->newsletter === false) {
+        $subscription = new AccountSubscription($customer);
+        if ($request->newsletter === false && $newsletter) {
+            $subscription->forgetInvitation();
             try {
                 (new SignupQueue())->cancelForEmail($customer->email());
             } catch (SignupStorageUnavailable) {
@@ -155,9 +164,13 @@ final class PreferencesSection extends AbstractAccountSection
                 $newsletterResult = $this->sendNewsletterChoice(
                     $provider,
                     $wantsNewsletter,
+                    $customer->userId(),
                     new NewsletterContact(email: $customer->email(), firstName: $customer->firstName()),
                 );
                 $newsletter = $wantsNewsletter && $newsletterResult === NewsletterSyncResult::Synced;
+                if ($newsletterResult === NewsletterSyncResult::Invited) {
+                    $subscription->expectConfirmation();
+                }
             } elseif (!$wantsNewsletter) {
                 $newsletter = false;
                 $newsletterResult = NewsletterSyncResult::Unavailable;
@@ -177,17 +190,23 @@ final class PreferencesSection extends AbstractAccountSection
         );
     }
 
-    private function sendNewsletterChoice(NewsletterProviderInterface $provider, bool $optIn, NewsletterContact $contact): NewsletterSyncResult
+    private function sendNewsletterChoice(NewsletterProviderInterface $provider, bool $optIn, int $userId, NewsletterContact $contact): NewsletterSyncResult
     {
         if ($contact->email === '') {
             return NewsletterSyncResult::Unavailable;
         }
 
-        $synced = $optIn
-            ? $provider->subscribe($contact)->isAccepted()
-            : $provider->unsubscribe($contact->email);
+        if (!$optIn) {
+            return $provider->unsubscribe($contact->email) ? NewsletterSyncResult::Synced : NewsletterSyncResult::Failed;
+        }
 
-        return $synced ? NewsletterSyncResult::Synced : NewsletterSyncResult::Failed;
+        $reference = NewsletterReference::of(NewsletterReferenceKind::Account, $userId, $contact->email);
+
+        return match ((new NewsletterOptIn($provider))->request($contact, $reference, ConfirmedEmail::isCurrent($userId))->disposition) {
+            SubscriptionDisposition::Accepted => NewsletterSyncResult::Synced,
+            SubscriptionDisposition::Invited => NewsletterSyncResult::Invited,
+            SubscriptionDisposition::Retryable, SubscriptionDisposition::Rejected => NewsletterSyncResult::Failed,
+        };
     }
 
     private function newsletterOutcome(Customer $customer, bool $requested, bool $subscribed, ?NewsletterSyncResult $result, ?string $providerLabel): Toast
@@ -198,6 +217,10 @@ final class PreferencesSection extends AbstractAccountSection
 
         if (!$requested && $result === NewsletterSyncResult::Failed && $providerLabel !== null) {
             $this->reportUnsyncedOptOut($customer, $providerLabel);
+        }
+
+        if ($result === NewsletterSyncResult::Invited) {
+            return new Toast(ToastType::Info, __('Voorkeuren opgeslagen. Klik op de link in de mail die we je sturen om je aan te melden voor de nieuwsbrief.', 'minomarkt'), stays: true);
         }
 
         return $result !== null && $requested && !$subscribed

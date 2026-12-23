@@ -18,6 +18,7 @@ use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\ThirdParty\ACF\Blocks\BlockProductOverview;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Newsletter\NewsletterReference;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 
 enum StorefrontPage: string
@@ -82,7 +83,7 @@ enum StorefrontPage: string
 
     public function isPresent(): bool
     {
-        $isNotice = ReviewRequestOptOut::isRequested() || PasswordPage::isShown();
+        $isNotice = ReviewRequestOptOut::isRequested() || NewsletterReference::isRequested() || PasswordPage::isShown();
         if ($isNotice || $this === self::Notice) {
             return $isNotice && $this === self::Notice;
         }

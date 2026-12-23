@@ -31,6 +31,7 @@ use App\Cli\OrdersListCommand;
 use App\Cli\ImportFormEntriesCommand;
 use App\Cli\LegalTextsCommand;
 use App\Cli\NewsletterSignupsCommand;
+use App\Cli\NewsletterTemplateCommand;
 use App\Cli\OptionStockReconcileCommand;
 use App\Cli\PickupCloseCommand;
 use App\Cli\PickupReminderCommand;
@@ -88,6 +89,7 @@ final class CliModule extends Module
             ->register(new LoyaltyExpireCommand(), new DailySchedule(self::LOYALTY_EXPIRY_HOUR))
             ->register(new NewsletterSignupsCommand(), new IntervalSchedule(self::NEWSLETTER_SIGNUP_INTERVAL_MINUTES))
             ->register(new OptionStockReconcileCommand(ProductOptions::inventory()), new IntervalSchedule(self::OPTION_STOCK_RECONCILE_INTERVAL_MINUTES))
+            ->register(new NewsletterTemplateCommand())
             ->register(new ImportFormEntriesCommand())
             ->register(new CacheCommand($runtime->actions, $services->executor))
             ->register(new DepositAuditCommand($runtime->printer, $services->deposits))

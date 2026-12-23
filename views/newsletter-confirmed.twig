@@ -1,0 +1,13 @@
+{% extends 'notice/layout.twig' %}
+
+{% set isAnswer = false %}
+
+{% block sign %}
+    {% set action %}
+        <div class="mino-sign__actions">
+            <a {{ cs('mino-action', 'mino-sign__button') }} href="{{ site.url|esc_url }}">{{ __('Terug naar de homepagina', 'minomarkt') }}</a>
+        </div>
+    {% endset %}
+    {% set current %}{{ include('notice/face.twig', {face: face, entersDrawing: true, action: action}, with_context: false) }}{% endset %}
+    {{ include('notice/sign.twig', {current: current}, with_context: false) }}
+{% endblock %}

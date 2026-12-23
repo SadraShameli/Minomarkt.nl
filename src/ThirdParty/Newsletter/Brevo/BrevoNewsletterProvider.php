@@ -6,10 +6,13 @@ namespace App\ThirdParty\Newsletter\Brevo;
 
 use App\Core\Http\JsonHttpClient;
 use App\Core\Http\JsonHttpRequest;
+use App\Core\Http\JsonHttpResponse;
 use App\ThirdParty\Newsletter\AbstractNewsletterProvider;
+use App\ThirdParty\Newsletter\ContactStanding;
 use App\ThirdParty\Newsletter\NewsletterContact;
 use App\ThirdParty\Newsletter\NewsletterProviderType;
 use App\ThirdParty\Newsletter\NewsletterWebhookEvent;
+use App\ThirdParty\Newsletter\SubscriptionDisposition;
 use App\ThirdParty\Newsletter\SubscriptionResult;
 
 final class BrevoNewsletterProvider extends AbstractNewsletterProvider
@@ -33,7 +36,7 @@ final class BrevoNewsletterProvider extends AbstractNewsletterProvider
 
     public function subscribe(NewsletterContact $contact): SubscriptionResult
     {
-        $body = ['email' => $contact->email, 'updateEnabled' => true];
+        $body = ['email' => $contact->email, 'updateEnabled' => true, 'emailBlacklisted' => false];
         if ($this->settings->listId > 0) {
             $body['listIds'] = [$this->settings->listId];
         }
@@ -49,6 +52,56 @@ final class BrevoNewsletterProvider extends AbstractNewsletterProvider
             headers: $this->headers(),
             body: $body,
         )));
+    }
+
+    public function standing(string $email): ?ContactStanding
+    {
+        $response = $this->http->send(new JsonHttpRequest(method: 'GET', url: $this->contactUrl($email), headers: $this->headers()));
+        if ($response instanceof JsonHttpResponse && $response->status === 404) {
+            return ContactStanding::Unknown;
+        }
+        if (!$this->ok($response) || !$response instanceof JsonHttpResponse) {
+            return null;
+        }
+
+        $lists = $response->body['listIds'] ?? null;
+
+        return is_array($lists) && in_array($this->settings->listId, $lists, true) && ($response->body['emailBlacklisted'] ?? null) === false
+            ? ContactStanding::Subscribed
+            : ContactStanding::Unsubscribed;
+    }
+
+    public function isReadyToInvite(): bool
+    {
+        return $this->template()->id() > 0;
+    }
+
+    public function invite(NewsletterContact $contact, string $confirmedUrl): SubscriptionResult
+    {
+        $body = [
+            'email' => $contact->email,
+            'includeListIds' => [$this->settings->listId],
+            'templateId' => $this->template()->id(),
+            'redirectionUrl' => $confirmedUrl,
+        ];
+        $attributes = $this->attributes($contact);
+        if ($attributes !== []) {
+            $body['attributes'] = $attributes;
+        }
+
+        $result = $this->subscriptionResult($this->http->send(new JsonHttpRequest(
+            method: 'POST',
+            url: self::BASE . '/contacts/doubleOptinConfirmation',
+            headers: $this->headers(),
+            body: $body,
+        )));
+
+        return $result->isAccepted() ? new SubscriptionResult(SubscriptionDisposition::Invited, $result->httpStatus) : $result;
+    }
+
+    public function prepareInvitation(): int
+    {
+        return $this->template()->install();
     }
 
     public function updateContact(NewsletterContact $contact): bool
@@ -117,6 +170,11 @@ final class BrevoNewsletterProvider extends AbstractNewsletterProvider
         }
 
         return $attributes;
+    }
+
+    private function template(): BrevoInvitationTemplate
+    {
+        return new BrevoInvitationTemplate($this->http, self::BASE . '/smtp/templates', $this->headers());
     }
 
     private function contactUrl(string $email): string

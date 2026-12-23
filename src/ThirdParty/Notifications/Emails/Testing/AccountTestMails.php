@@ -8,6 +8,7 @@ use App\ThirdParty\Account\EmailChange;
 use App\ThirdParty\Account\FederatedCustomerRegistration;
 use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\Account\MagicLinkPurpose;
+use App\ThirdParty\Newsletter\NewsletterInvitation;
 use Automattic\WooCommerce\Internal\CustomerEmailVerification\Emails\CustomerVerifyEmail;
 use Automattic\WooCommerce\Internal\CustomerEmailVerification\EmailVerificationService;
 
@@ -40,6 +41,7 @@ final readonly class AccountTestMails implements TestMailSource
             )),
             new TestMail('inloglink', 'Inloglink', static fn () => (new MagicLink(new FederatedCustomerRegistration()))->issueForUser($user->ID)),
             new TestMail('e-mailadres-nieuw-bevestigen', 'Nieuw e-mailadres bevestigen', static fn (): bool => EmailChange::mail(self::SAMPLE_TOKEN)->send($user->user_email)),
+            new TestMail('nieuwsbrief-bevestigen', 'Nieuwsbrief: aanmelding bevestigen (live verstuurt Brevo deze)', static fn (): bool => wp_mail($user->user_email, NewsletterInvitation::subject(), NewsletterInvitation::html(home_url('/')), ['Content-Type: text/html; charset=UTF-8'])),
             new TestMail('inloglink-nieuw-account', 'Inloglink na afrekenen', static fn () => (new MagicLink(new FederatedCustomerRegistration()))->issueForUser($user->ID, MagicLinkPurpose::CheckoutAccount->value)),
             new TestMail('wordpress-nieuw-account', 'WordPress: inloggegevens', static fn () => wp_new_user_notification($user->ID, null, 'user')),
             new TestMail('wordpress-wachtwoord', 'WordPress: nieuw wachtwoord', static fn () => retrieve_password($user->user_login)),

@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ThirdParty\Newsletter;
+
+use App\Core\RateLimit\FixedWindowLimiter;
+use App\Core\RateLimit\RateLimitScope;
+
+final readonly class NewsletterOptIn
+{
+    public function __construct(private NewsletterProviderInterface $provider)
+    {
+    }
+
+    public function request(NewsletterContact $contact, NewsletterReference $reference, bool $isConfirmed = false): SubscriptionResult
+    {
+        $standing = $this->provider->standing($contact->email);
+        if ($standing === ContactStanding::Subscribed) {
+            return new SubscriptionResult(SubscriptionDisposition::Accepted);
+        }
+        if ($standing === ContactStanding::Unknown && $isConfirmed) {
+            return $this->provider->subscribe($contact);
+        }
+        if ($standing === null || !$this->provider->isReadyToInvite()) {
+            return new SubscriptionResult(SubscriptionDisposition::Retryable);
+        }
+        if (FixedWindowLimiter::tooManyRequests(RateLimitScope::NewsletterInvite, strtolower($contact->email))) {
+            return new SubscriptionResult(SubscriptionDisposition::Invited);
+        }
+
+        return $this->provider->invite($contact, $reference->url());
+    }
+}
