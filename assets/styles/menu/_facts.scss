@@ -47,6 +47,10 @@
             grid-template-columns: minmax(0, 1fr) 84px;
             padding: 20px 16px 10px 22px;
         }
+
+        .mino-panel--light & {
+            background-color: var(--color-white);
+        }
     }
 
     &__drawing {

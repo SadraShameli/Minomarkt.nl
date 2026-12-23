@@ -20,16 +20,6 @@ enum ProductTaxonomy: string
         };
     }
 
-    public function facetName(): ?string
-    {
-        return match ($this) {
-            self::Category => 'product_category',
-            self::Ingredient => 'product_ingredients',
-            self::Allergen => 'product_allergens',
-            self::Tag, self::Diet => null,
-        };
-    }
-
     public function heading(string $name): string
     {
         return match ($this) {

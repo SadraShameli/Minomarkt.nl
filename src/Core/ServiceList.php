@@ -13,6 +13,7 @@ use App\ThirdParty\Nextend\SocialLoginNotices;
 use App\Core\Composition\GoogleComposition;
 use App\Core\Composition\ServicesComposition;
 use App\Core\Composition\PrintingComposition;
+use App\Catalogue\CatalogueAddresses;
 use App\Core\Cache\CacheInvalidator;
 use App\Core\Cache\CatalogCacheWarmer;
 use App\Core\Http\NonceAjax;
@@ -91,7 +92,6 @@ use App\ThirdParty\Seo\Metadata;
 use App\ThirdParty\Seo\OrganizationIdentity;
 use App\ThirdParty\Seo\SchemaGraphCleanup;
 use App\ThirdParty\Seo\SearchVisibility;
-use App\ThirdParty\Seo\ServerPager;
 use App\ThirdParty\Woo\QuickView;
 use App\ThirdParty\Woo\Reviews\ProductReviewForm;
 use App\ThirdParty\Woo\WelcomeOffer\WelcomeOfferService;
@@ -139,6 +139,7 @@ final class ServiceList
             Gutenberg::class,
             ImageQuality::class,
             SchemaJsonLd::class,
+            CatalogueAddresses::class,
             CataloguePagination::class,
             LlmsText::class,
             KnowledgeBaseTopicArchiveRedirect::class,
@@ -151,7 +152,6 @@ final class ServiceList
             OrganizationIdentity::class,
             SchemaGraphCleanup::class,
             SearchVisibility::class,
-            ServerPager::class,
 
             Localize::class,
             NonceAjax::class,

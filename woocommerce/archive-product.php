@@ -1,23 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Catalogue\CataloguePage;
+use App\Pages\CatalogueContext;
 use Timber\Timber;
 
 defined('ABSPATH') || exit;
 
-$overviewPage = get_field('product_overview_page', 'option');
+$blocks = CataloguePage::blocks();
 
-if (!$overviewPage instanceof WP_Post) {
+if ($blocks === null) {
     wc_get_template('archive-product.php');
     return;
 }
 
 $context = Timber::context();
-$context['post'] = Timber::get_post($overviewPage->ID);
+$context['page'] = CatalogueContext::build($blocks);
 
-Timber::render(
-    [
-        'page-' . $overviewPage->post_name . '.twig',
-        'page.twig',
-    ],
-    $context,
-);
+Timber::render('catalogue/page.twig', $context);

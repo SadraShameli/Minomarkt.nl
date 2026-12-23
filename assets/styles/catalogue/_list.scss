@@ -1,0 +1,63 @@
+.mino-catalogue-list {
+    scroll-margin-top: calc(var(--admin-bar) + 24px);
+
+    &.mino-panel {
+        padding-top: calc(var(--panel-corner) + 28px);
+
+        @include screen-desktop {
+            padding-top: calc(var(--panel-corner) + 44px);
+        }
+
+        @include catalogue-beside {
+            padding-left: var(--side-room);
+        }
+    }
+
+    &__head {
+        display: grid;
+        gap: 8px;
+
+        @include screen-desktop {
+            align-items: center;
+            gap: 24px;
+            grid-template-columns: minmax(0, 440px) auto;
+            justify-content: start;
+        }
+
+        @include catalogue-beside {
+            display: none;
+        }
+    }
+
+    &__count {
+        font-size: 16px;
+        font-weight: 600;
+        padding-left: 2px;
+    }
+
+    &__pizzas:not(:empty) {
+        &:has(form) {
+            margin-bottom: 12px;
+
+            @include screen-desktop {
+                margin-bottom: 24px;
+            }
+        }
+    }
+
+    &__chosen:has(ul) {
+        margin-bottom: 14px;
+
+        @include screen-desktop {
+            margin-bottom: 20px;
+        }
+    }
+
+    &__results {
+        transition: opacity 0.2s;
+    }
+
+    .mino-catalogue[aria-busy='true'] &__results {
+        opacity: 0.55;
+    }
+}

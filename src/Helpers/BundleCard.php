@@ -47,13 +47,14 @@ final readonly class BundleCard
 
     /**
      * @param list<Bundle> $bundles
+     * @param non-empty-list<BundleCardTone> $tones
      * @return list<self>
      */
-    public static function inRow(array $bundles): array
+    public static function inRow(array $bundles, array $tones = self::ROW_TONES): array
     {
         $cards = [];
         foreach ($bundles as $index => $bundle) {
-            $cards[] = new self(BundleContext::build($bundle), self::ROW_TONES[$index % count(self::ROW_TONES)]);
+            $cards[] = new self(BundleContext::build($bundle), $tones[$index % count($tones)]);
         }
 
         return $cards;

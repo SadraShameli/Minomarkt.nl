@@ -1,11 +1,14 @@
-import { ActiveMarker } from '~/scripts/components/active-marker';
+import {
+    ActiveMarker,
+    type ActiveMarkerClasses,
+} from '~/scripts/components/active-marker';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 const CHOICE_SELECTOR = '[data-mino-list-choice]';
 const ACTIVE_SELECTOR = '[aria-current]';
 const SEVERAL = 'several';
 const STATE_ATTRIBUTES = ['href', 'role', 'aria-current', 'aria-disabled'];
-const MARKER_CLASSES = {
+const MARKER_CLASSES: ActiveMarkerClasses = {
     marked: 'mino-list-bar__choices--marked',
     marker: 'mino-list-bar__marker',
     moving: 'mino-list-bar__marker--moving',
@@ -25,11 +28,14 @@ function copyAttributes(from: HTMLElement, to: HTMLElement): void {
 export class ListChoices {
     private readonly marker: ActiveMarker | null;
 
-    public constructor(private readonly container: HTMLElement) {
+    public constructor(
+        private readonly container: HTMLElement,
+        markerClasses = MARKER_CLASSES,
+    ) {
         const active = this.active;
         this.marker =
             active && container.dataset.minoListChoices !== SEVERAL
-                ? new ActiveMarker(container, active, MARKER_CLASSES)
+                ? new ActiveMarker(container, active, markerClasses)
                 : null;
     }
 

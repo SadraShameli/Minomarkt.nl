@@ -1,4 +1,5 @@
 $dish-tiles-four: 1001px;
+$dish-tiles-beside: 1181px;
 $dish-tiles-five: 1241px;
 
 .mino-dish-tiles {
@@ -22,6 +23,16 @@ $dish-tiles-five: 1241px;
 
     @media (min-width: $dish-tiles-five) {
         grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    &--beside {
+        @media (min-width: $dish-tiles-four) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @media (min-width: $dish-tiles-beside) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
     }
 
     &--row {

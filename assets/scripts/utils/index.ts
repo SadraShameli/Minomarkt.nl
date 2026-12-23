@@ -2,7 +2,7 @@ export { AlgoliaInsights } from './algolia-insights';
 export { ajax, MinoApiError, rest } from './api';
 export { MinoCache } from './cache';
 export { applyCartResponse, emitCartErrorToast } from './cart-ui';
-export { emit, FACETS_LOADED_EVENT, type MinoEventMap, on } from './events';
+export { emit, type MinoEventMap, on } from './events';
 export { fold } from './fold';
 export { foldDetails } from './fold-details';
 export {

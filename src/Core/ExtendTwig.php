@@ -26,7 +26,6 @@ use App\Shop\ShopFacts;
 use App\ThirdParty\Algolia\AlgoliaBrowserConfig;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use App\ThirdParty\Analytics\Ga4Item;
-use App\ThirdParty\Facet\FacetSelectedChoices;
 use App\Forms\SiteForm;
 use Timber\Timber;
 use Twig\Environment;
@@ -123,7 +122,6 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('get_fields', [$this, 'getFields']));
         $twig->addFunction(new TwigFunction('block_layout', [$this, 'getBlockLayout']));
         $twig->addFunction(new TwigFunction('fetch_svg', [$this, 'fetchSvg']));
-        $twig->addFunction(new TwigFunction('facet_selected_choices', [FacetSelectedChoices::class, 'forFacet']));
         $twig->addFunction(new TwigFunction('get_image_focal', [$this, 'getImageFocal']));
         $twig->addFunction(new TwigFunction('responsive_logo', [ResponsiveLogo::class, 'build']));
         $twig->addFunction(new TwigFunction('get_link_directions', [$this, 'getLinkDirections']));

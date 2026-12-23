@@ -1,0 +1,47 @@
+.mino-catalogue-chips {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 17px;
+    font-weight: 700;
+    gap: 8px;
+
+    @include screen-desktop {
+        font-size: 18px;
+    }
+
+    &__chip {
+        align-items: center;
+        background-color: var(--color-primary-200);
+        border-radius: var(--radius-pill);
+        display: flex;
+        gap: 8px;
+        height: 44px;
+        padding: 0 12px 0 18px;
+        transition: background-color 0.2s;
+
+        &:hover {
+            background-color: var(--color-primary-300);
+        }
+
+        &:focus-visible {
+            border-radius: var(--radius-pill);
+        }
+
+        svg {
+            height: 18px;
+            width: 18px;
+        }
+    }
+
+    &__clear {
+        align-items: center;
+        display: flex;
+        min-height: 44px;
+        padding: 0 8px;
+
+        li:first-child > & {
+            padding-left: 0;
+        }
+    }
+}

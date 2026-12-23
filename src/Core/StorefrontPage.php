@@ -48,7 +48,7 @@ enum StorefrontPage: string
         self::Home, self::Missing, self::Legal, self::Account,
         self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
         self::Menu, self::Product, self::Bundle, self::Bundles, self::Welcome,
-        self::Cart, self::Checkout, self::Search,
+        self::Cart, self::Checkout, self::Search, self::Catalogue,
     ];
     private const string STORE_SLUG = 'winkel';
     private const string ABOUT_SLUG = 'over-ons';

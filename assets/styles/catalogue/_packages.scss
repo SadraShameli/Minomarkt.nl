@@ -1,0 +1,22 @@
+.mino-catalogue-packages .mino-package-card {
+    --card-photo: clamp(72px, var(--screen-height) - 752px, 240px);
+
+    @include screen-short {
+        --card-photo: clamp(64px, var(--screen-height) - 612px, 240px);
+    }
+
+    @include screen-desktop {
+        --card-photo: clamp(100px, var(--screen-height) - 744px, 260px);
+    }
+
+    @include screen-low {
+        --card-photo: clamp(72px, var(--screen-height) - 660px, 200px);
+    }
+
+    @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
+        --card-dish: 40px;
+        --card-padding: 18px;
+        --card-title: 24px;
+        --price-size: 30px;
+    }
+}

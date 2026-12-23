@@ -1,0 +1,205 @@
+.mino-catalogue-filters {
+    --filters-corner: 32px;
+    --filters-pad: 20px;
+
+    background-color: var(--color-white);
+    border: 0;
+    border-radius: var(--filters-corner);
+    color: var(--color-primary-950);
+    height: calc(100dvh - 20px);
+    inset: 0;
+    margin: 10px;
+    max-height: none;
+    max-width: none;
+    opacity: 0;
+    overflow: clip;
+    padding: 0;
+    position: fixed;
+    translate: 60px 0;
+    width: calc(100vw - 20px);
+
+    @include screen-desktop {
+        --filters-corner: 44px;
+        --filters-pad: 36px;
+
+        height: calc(100dvh - 48px);
+        margin: 24px 24px 24px auto;
+        width: min(620px, calc(100vw - 48px));
+    }
+
+    @include motion {
+        transition:
+            opacity 0.25s ease-in,
+            translate 0.25s ease-in,
+            display 0.25s allow-discrete,
+            overlay 0.25s allow-discrete;
+    }
+
+    &::backdrop {
+        background-color: color-mix(
+            in srgb,
+            var(--color-primary-950) 62%,
+            transparent
+        );
+        opacity: 0;
+
+        @include motion {
+            transition:
+                opacity 0.25s,
+                display 0.25s allow-discrete,
+                overlay 0.25s allow-discrete;
+        }
+    }
+
+    &[open] {
+        opacity: 1;
+        translate: 0 0;
+
+        @include motion {
+            transition-duration: 0.3s, 0.5s, 0.5s, 0.5s;
+            transition-timing-function: $storefront-ease;
+        }
+
+        &::backdrop {
+            opacity: 1;
+        }
+    }
+
+    @starting-style {
+        &[open] {
+            opacity: 0;
+            translate: 60px 0;
+
+            &::backdrop {
+                opacity: 0;
+            }
+        }
+    }
+
+    @media (scripting: none) {
+        display: block;
+        height: auto;
+        margin: 0 auto;
+        opacity: 1;
+        padding: 45px 0;
+        position: static;
+        translate: none;
+        width: min(1360px, 100%);
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        margin: 0;
+    }
+
+    &__head {
+        align-items: center;
+        display: flex;
+        flex: none;
+        justify-content: space-between;
+        padding: 16px 14px 4px var(--filters-pad);
+
+        @include screen-desktop {
+            padding: 26px 28px 6px var(--filters-pad);
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: 34px;
+
+        @include screen-desktop {
+            font-size: 44px;
+        }
+
+        &:focus {
+            outline: 0;
+        }
+    }
+
+    &__close {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-primary-700);
+            color: var(--color-white);
+        }
+
+        &:focus-visible {
+            border-radius: 50%;
+        }
+
+        @media (scripting: none) {
+            display: none;
+        }
+    }
+
+    &__body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 var(--filters-pad) 28px;
+
+        @media (scripting: none) {
+            overflow: visible;
+        }
+    }
+
+    .mino-product-options__group
+        .mino-product-options__item--folded:not(:has(:checked)) {
+        @media (scripting: none) {
+            display: flex;
+        }
+    }
+
+    .mino-product-options__more {
+        @media (scripting: none) {
+            display: none;
+        }
+    }
+
+    &__foot {
+        align-items: center;
+        border-top: 2px solid var(--color-primary-100);
+        display: flex;
+        flex: none;
+        gap: 12px;
+        padding: 10px 14px 14px;
+
+        @include screen-desktop {
+            padding: 16px 28px;
+        }
+    }
+
+    &__clear {
+        align-items: center;
+        display: flex;
+        flex: none;
+        font-weight: 700;
+        min-height: 48px;
+        padding: 0 12px;
+    }
+
+    &__show {
+        flex: 1;
+    }
+
+    &__plain {
+        display: none;
+
+        @media (scripting: none) {
+            display: inline;
+        }
+    }
+
+    &__count {
+        @media (scripting: none) {
+            display: none;
+        }
+    }
+}

@@ -1,7 +1,6 @@
 import type { MinoAnalyticsItem } from '~/scripts/types';
 
 import {
-    FACETS_LOADED_EVENT,
     Ga4Event,
     on,
     pushEcommerce,
@@ -158,8 +157,7 @@ function init(): void {
         subtree: true,
     });
     document.addEventListener('click', onClick);
-    document.addEventListener(FACETS_LOADED_EVENT, () => reported.clear());
-    on('mino:search:results', () => reported.clear());
+    on('mino:results:replaced', () => reported.clear());
 }
 
 if (document.readyState !== 'loading') {

@@ -1,4 +1,4 @@
-<section {{ cs('mino-panel', 'mino-panel--' ~ tone, 'mino-held', 'mino-package-more', 'mino-product-row', class) }} data-mino-held>
+<section {{ cs('mino-panel', 'mino-panel--' ~ tone, 'mino-held', 'mino-package-more', 'mino-product-row', class) }}{% if anchor|default('') %} id="{{ anchor|e('html_attr') }}"{% endif %} data-mino-held>
     <div class="mino-held__view" data-mino-row="cards">
         <div class="mino-package-more__header">
             <h2 class="mino-package-more__title" data-mino-enter="title">{{ title|e }}</h2>

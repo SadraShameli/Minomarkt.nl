@@ -22,6 +22,12 @@ interface OpeningDay {
     close: string;
 }
 
+interface OrderHint {
+    days: Record<string, { from: string; until: string } | undefined>;
+    todayText: string;
+    tomorrowText: string;
+}
+
 interface OpeningStatusData {
     timeZone: string;
     days: Record<string, OpeningDay | undefined>;
@@ -29,6 +35,7 @@ interface OpeningStatusData {
     openText: string;
     todayText: string;
     closedText: string;
+    orderHint: OrderHint | null;
 }
 
 interface ShopTime {
@@ -58,6 +65,17 @@ function shopTime(timeZone: string): ShopTime {
         date: `${part('year')}-${part('month')}-${part('day')}`,
         day: ISO_DAYS[part('weekday')] ?? 0,
         time: `${part('hour')}:${part('minute')}`,
+    };
+}
+
+function dayAfter({ date, day, time }: ShopTime): ShopTime {
+    const next = new Date(`${date}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+
+    return {
+        date: next.toISOString().slice(0, date.length),
+        day: (day % 7) + 1,
+        time,
     };
 }
 
@@ -117,9 +135,31 @@ export class OpeningStatus {
             return this.data.closedText;
         }
 
-        return (isOpen ? this.data.openText : this.data.todayText)
-            .replace('%1$s', today.open)
-            .replace('%2$s', today.close);
+        const status = this.withHours(
+            isOpen ? this.data.openText : this.data.todayText,
+            today,
+        );
+
+        return this.withOrderHint(status, now);
+    }
+
+    private withOrderHint(status: string, now: ShopTime): string {
+        const hint = this.data.orderHint;
+        const limit = hint?.days[now.day];
+        if (!hint || !limit || now.time < limit.from) {
+            return status;
+        }
+        if (now.time < limit.until) {
+            return `${status}. ${hint.todayText.replace('%s', limit.until)}`;
+        }
+
+        const tomorrow = this.today(dayAfter(now));
+
+        return tomorrow ? this.withHours(hint.tomorrowText, tomorrow) : status;
+    }
+
+    private withHours(text: string, { close, open }: OpeningDay): string {
+        return text.replace('%1$s', open).replace('%2$s', close);
     }
 }
 

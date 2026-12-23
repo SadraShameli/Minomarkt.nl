@@ -1,0 +1,18 @@
+<section {{ cs('mino-panel', 'mino-panel--sand', 'mino-catalogue-opening') }} style="--longest-word: {{ opening.longestWord }}" data-mino-catalogue-opening>
+    <div class="mino-catalogue-opening__words" data-mino-catalogue-part="words" data-mino-catalogue-key="{{ opening.title|e('html_attr') }}">
+        {{ include('components/trail.twig', {links: opening.trail}, with_context: false) }}
+        <h1 class="mino-catalogue-opening__title" data-mino-enter="title">{{ opening.title|e }}</h1>
+        {% if opening.intro %}
+            <p class="mino-catalogue-opening__intro" data-mino-enter="rise">{{ opening.intro|e }}</p>
+        {% endif %}
+    </div>
+    <div class="mino-catalogue-opening__moment" data-mino-enter="rise">
+        {% if opening.status %}
+            <p class="mino-catalogue-opening__status">{{ fetch_svg('line/clock') }}<span data-mino-opening-status="{{ opening.status|json_encode|e('html_attr') }}">{{ opening.status.text|e }}</span></p>
+        {% endif %}
+        {% if delivery %}
+            <a class="mino-catalogue-opening__delivery" href="{{ delivery.link.url|esc_url }}" target="{{ delivery.link.target|e('html_attr') }}" rel="noopener" data-mino-delivery-link data-mino-delivery-placement="catalogue"><span class="mino-underline">{{ delivery.link.title|e }}</span>{{ fetch_svg('line/outward') }}</a>
+        {% endif %}
+    </div>
+    {{ include('catalogue/bag.twig', {dishes: opening.bag}, with_context: false) }}
+</section>

@@ -8,7 +8,6 @@ import './back-to-top';
 import './cart-analytics';
 import './checkout-analytics';
 import './delivery-analytics';
-import './facet-analytics';
 import './flash-analytics';
 import './list-analytics';
 import './modal-scroll';
@@ -23,9 +22,6 @@ import './search-field';
 import './search-suggestions';
 import './toast';
 
-if (document.querySelector('[data-mino-facet-overview]')) {
-    void import('./catalogue');
-}
 if (document.querySelector('[data-mino-form-check]')) {
     void import('./form-check');
 }

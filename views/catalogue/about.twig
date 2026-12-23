@@ -1,0 +1,11 @@
+<section class="mino-panel mino-panel--sand mino-catalogue-about" data-mino-catalogue-part="about" data-mino-catalogue-key="{{ about.title|e('html_attr') }}">
+    <div class="mino-catalogue-about__words">
+        <h2 class="mino-catalogue-about__title" data-mino-enter="title">{{ about.title|e }}</h2>
+        <div class="mino-catalogue-about__text" data-mino-enter="rise">{{ about.text }}</div>
+    </div>
+    {% if about.photo %}
+        <div class="mino-catalogue-about__media" data-mino-enter="drawing">
+            <img class="mino-catalogue-about__photo" src="{{ about.photo.src('medium_large')|esc_url }}" srcset="{{ about.photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 92vw, 540px" width="{{ about.photo.width }}" height="{{ about.photo.height }}" alt="{{ about.photo.alt|e('html_attr') }}" loading="lazy" decoding="async">
+        </div>
+    {% endif %}
+</section>

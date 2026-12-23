@@ -1,0 +1,208 @@
+.mino-catalogue-rail {
+    --rail-photo: 52px;
+
+    height: 126px;
+    margin: 8px calc(-1 * var(--storefront-gutter)) 16px;
+    pointer-events: none;
+    position: sticky;
+    top: 74px;
+    z-index: 10;
+
+    @media (min-width: 601px) {
+        top: calc(var(--admin-bar) + 74px);
+    }
+
+    @include screen-desktop {
+        --rail-photo: 76px;
+
+        height: 160px;
+        margin-bottom: 24px;
+        top: calc(var(--admin-bar) + 92px);
+    }
+
+    @include catalogue-beside {
+        display: none;
+    }
+
+    &__bar {
+        background-color: var(--color-white);
+        border-radius: 0 0 32px 32px;
+        display: flex;
+        gap: 2px;
+        padding: 6px 0 12px 12px;
+        pointer-events: auto;
+        position: relative;
+        transition: box-shadow 0.2s;
+
+        &::before {
+            background-color: var(--color-white);
+            content: '';
+            inset: -120px 0 100%;
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+    }
+
+    &--stuck &__bar {
+        box-shadow: 0 10px 24px
+            color-mix(in srgb, var(--color-primary-950) 14%, transparent);
+        padding-bottom: 6px;
+
+        &::before {
+            opacity: 1;
+        }
+    }
+
+    &__row {
+        display: flex;
+        flex: 1;
+        gap: 4px;
+        isolation: isolate;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 2px 12px 2px 0;
+        position: relative;
+        scrollbar-width: none;
+    }
+
+    &__tile {
+        border-radius: 22px;
+        display: grid;
+        flex: none;
+        font-size: 15px;
+        font-weight: 700;
+        grid-template-rows: auto 32px;
+        line-height: 16px;
+        padding: 6px 2px 8px;
+        place-items: center;
+        position: relative;
+        text-align: center;
+        text-wrap: balance;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+        width: 88px;
+
+        @include screen-desktop {
+            font-size: 16px;
+            width: 104px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-100);
+        }
+
+        &:focus-visible {
+            border-radius: 22px;
+            outline-offset: -3px;
+        }
+
+        &[aria-current] {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+        }
+
+        &--filters {
+            margin: 2px 0;
+            width: 72px;
+
+            @media (scripting: none) {
+                display: none;
+            }
+        }
+    }
+
+    &__row--marked &__tile[aria-current] {
+        background-color: transparent;
+    }
+
+    &__marker {
+        background-color: var(--color-primary-950);
+        border-radius: 22px;
+        left: 0;
+        position: absolute;
+        top: 0;
+        z-index: -1;
+
+        &--moving {
+            @include motion {
+                transition:
+                    translate 0.45s $storefront-ease,
+                    width 0.45s $storefront-ease;
+            }
+        }
+    }
+
+    &__row:not(:has([aria-current])) &__marker {
+        opacity: 0;
+    }
+
+    &__photo {
+        border-radius: 16px;
+        object-fit: cover;
+    }
+
+    &__photo,
+    .mino-catalogue__filter-icon {
+        height: var(--rail-photo);
+        margin-bottom: 6px;
+        width: var(--rail-photo);
+
+        @include motion {
+            transition:
+                height 0.35s $storefront-ease,
+                margin 0.35s $storefront-ease,
+                opacity 0.2s;
+        }
+    }
+
+    .mino-catalogue__filter-icon {
+        display: grid;
+        place-items: center;
+
+        svg {
+            background-color: var(--color-primary-100);
+            border-radius: 50%;
+            height: 44px;
+            padding: 11px;
+            transition: background-color 0.2s;
+            width: 44px;
+        }
+    }
+
+    &__tile--filters:hover svg {
+        background-color: var(--color-white);
+    }
+
+    .mino-catalogue__filter-count {
+        position: absolute;
+        right: 6px;
+        top: 0;
+    }
+
+    &--stuck &__photo,
+    &--stuck .mino-catalogue__filter-icon {
+        height: 0;
+        margin: 0;
+        opacity: 0;
+    }
+
+    &--stuck &__tile--filters {
+        background-color: var(--color-primary-100);
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+    }
+
+    &--stuck &__tile {
+        padding-bottom: 6px;
+    }
+
+    &--stuck .mino-catalogue__filter-count {
+        right: -4px;
+        top: -7px;
+    }
+}

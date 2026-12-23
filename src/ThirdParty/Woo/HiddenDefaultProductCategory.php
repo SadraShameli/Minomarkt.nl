@@ -10,8 +10,6 @@ final class HiddenDefaultProductCategory implements Bootable
 {
     private const TAXONOMY = 'product_cat';
 
-    private const FACET_SOURCE = 'tax/product_cat';
-
     private const ADMIN_PATH = '/wp-admin/';
 
     private static ?\WP_Term $defaultTerm = null;
@@ -20,8 +18,6 @@ final class HiddenDefaultProductCategory implements Bootable
 
     public function boot(): void
     {
-        add_filter('facetwp_index_row', [$this, 'skipFacetRow']);
-
         if (!self::isFrontendRequest()) {
             return;
         }
@@ -30,18 +26,6 @@ final class HiddenDefaultProductCategory implements Bootable
         add_filter('wp_get_object_terms', [$this, 'filterObjectTerms'], 10, 4);
         add_filter('get_terms_args', [$this, 'excludeFromTermQueries'], 10, 2);
         add_action('template_redirect', [$this, 'redirectArchive']);
-    }
-
-    public function skipFacetRow(mixed $params): mixed
-    {
-        if (!is_array($params) || ($params['facet_source'] ?? '') !== self::FACET_SOURCE) {
-            return $params;
-        }
-
-        $default = self::defaultTerm();
-        $termId = $params['term_id'] ?? 0;
-
-        return $default !== null && is_numeric($termId) && (int) $termId === $default->term_id ? false : $params;
     }
 
     public function filterPostTerms(mixed $terms, mixed $postId, mixed $taxonomy): mixed

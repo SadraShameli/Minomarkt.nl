@@ -1,0 +1,51 @@
+<section class="mino-panel mino-catalogue-list" id="{{ constant('App\\Helpers\\OrderChoicePlacement::DISHES_ANCHOR') }}" aria-label="{{ __('Gerechten', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-list>
+    <div class="mino-catalogue-list__head" data-mino-enter="rise">
+        {{ include('components/list-bar.twig', {list: page.list, fields: page.searchFields, class: 'mino-catalogue-search'}, with_context: false) }}
+        <p class="mino-catalogue-list__count" role="status" data-mino-catalogue-count>{{ page.list.count|e }}</p>
+    </div>
+    <div class="mino-catalogue-rail" data-mino-catalogue-rail>
+        <div class="mino-catalogue-rail__bar">
+            {{ include('catalogue/filter-button.twig', {class: 'mino-catalogue-rail__tile mino-catalogue-rail__tile--filters', count: page.chosen|length}, with_context: false) }}
+            <nav class="mino-catalogue-rail__row" aria-label="{{ __('Categorie', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-rail-row>
+                {% for row in page.rows %}
+                    <a class="mino-catalogue-rail__tile" href="{{ row.url|esc_url }}"{% if row.isActive %} aria-current="true"{% endif %} data-mino-list-choice="{{ row.value|e('html_attr') }}">
+                        {% if row.photo %}
+                            <img class="mino-catalogue-rail__photo" src="{{ row.photo.src('thumbnail')|esc_url }}" width="76" height="76" alt="" decoding="async">
+                        {% endif %}
+                        <span>{{ row.name|e }}</span>
+                    </a>
+                {% endfor %}
+            </nav>
+        </div>
+    </div>
+    <div class="mino-catalogue-list__pizzas" data-mino-catalogue-part="pizzas">
+        {% if page.pizzas %}
+            {{ include('components/list-bar.twig', {list: page.pizzas, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
+    </div>
+    <div class="mino-catalogue-list__chosen" data-mino-catalogue-part="chosen">
+        {% if page.chosen or (page.dishes and page.list.isFiltered) %}
+            <ul class="mino-catalogue-chips">
+                {% for choice in page.chosen %}
+                    <li><a class="mino-catalogue-chips__chip" href="{{ choice.url|esc_url }}" aria-label="{{ __('Verwijder filter %s', 'minomarkt')|format(choice.label)|e('html_attr') }}" data-mino-catalogue-remove>{{ choice.label|e }}{{ fetch_svg('line/close') }}</a></li>
+                {% endfor %}
+                {% if page.dishes %}
+                    <li><a class="mino-catalogue-chips__clear" href="{{ page.everythingUrl|esc_url }}" data-mino-list-clear><span class="mino-underline">{{ __('Wis filters', 'minomarkt') }}</span></a></li>
+                {% endif %}
+            </ul>
+        {% endif %}
+    </div>
+    <div class="mino-catalogue-list__results" data-mino-catalogue-part="results">
+        {% if page.dishes %}
+            <ul {{ cs('mino-dish-tiles', 'mino-dish-tiles--beside') }}>
+                {% for dish in page.dishes %}
+                    {{ include('components/dish-tile.twig', {dish: dish, heading: 'h2', isFirst: loop.index <= 4, showsCategory: page.showsCategory, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::Catalogue').value}, with_context: false) }}
+                {% endfor %}
+            </ul>
+        {% else %}
+            {{ include('components/list-empty.twig', {heading: 'h2', title: page.notice.title, text: page.notice.text, url: page.everythingUrl}, with_context: false) }}
+        {% endif %}
+        {{ include('components/pager.twig', {pager: page.list.pager, label: __('Paginering van producten', 'minomarkt')}, with_context: false) }}
+    </div>
+    {{ include('catalogue/filters.twig', {page: page}, with_context: false) }}
+</section>

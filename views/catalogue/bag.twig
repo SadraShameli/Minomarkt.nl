@@ -1,0 +1,11 @@
+<div class="mino-catalogue-bag" aria-hidden="true" data-mino-catalogue-bag>
+    <div class="mino-catalogue-bag__whole" data-mino-catalogue-bag-whole>
+        {{ fetch_svg('drawings/order-bag-back') }}
+        <div class="mino-catalogue-bag__dishes" data-mino-catalogue-bag-dishes="{{ dishes|map(dish => dish.value)|join(' ')|e('html_attr') }}">
+            {% for dish in dishes %}
+                <span {{ cs('mino-catalogue-bag__dish', 'mino-catalogue-bag__dish--' ~ loop.index ~ '-of-' ~ loop.length) }}>{{ fetch_svg(dish.value) }}</span>
+            {% endfor %}
+        </div>
+        {{ fetch_svg('drawings/order-bag-front') }}
+    </div>
+</div>

@@ -17,6 +17,7 @@ final readonly class OpeningStatus implements \JsonSerializable
         public OpeningService $service,
         private array $days,
         private array $closedDates,
+        private ?OrderHint $orderHint = null,
     ) {
     }
 
@@ -34,6 +35,11 @@ final readonly class OpeningStatus implements \JsonSerializable
         return new self($service, $days, $service->closedDates());
     }
 
+    public function withOrderHint(): self
+    {
+        return new self($this->service, $this->days, $this->closedDates, OrderHint::build($this->days));
+    }
+
     public function text(): string
     {
         $today = $this->days[DayOfWeek::today()->isoNumber()] ?? null;
@@ -45,7 +51,7 @@ final readonly class OpeningStatus implements \JsonSerializable
     }
 
     /**
-     * @return array{timeZone: string, days: array<int, array{open: string, close: string}>, closedDates: list<string>, openText: string, todayText: string, closedText: string}
+     * @return array{timeZone: string, days: array<int, array{open: string, close: string}>, closedDates: list<string>, openText: string, todayText: string, closedText: string, orderHint: OrderHint|null}
      */
     public function jsonSerialize(): array
     {
@@ -59,6 +65,7 @@ final readonly class OpeningStatus implements \JsonSerializable
             'openText' => __('Nu open tot %2$s', 'minomarkt'),
             'todayText' => $this->todayText(),
             'closedText' => $this->closedText(),
+            'orderHint' => $this->orderHint,
         ];
     }
 

@@ -161,7 +161,7 @@ export class SearchResults {
             window.history.pushState(null, '', url);
         }
         this.address = window.location.search;
-        emit('mino:search:results', {});
+        emit('mino:results:replaced', {});
         syncWishlist();
 
         return true;

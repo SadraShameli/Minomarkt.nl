@@ -54,19 +54,12 @@ final class ProductArchiveContext
             }
         }
 
-        if (function_exists('FWP')) {
-            $uri = FWP()->facet->http_params['uri'] ?? null;
-            if (is_string($uri) && $uri !== '') {
-                return self::fromPath($uri);
-            }
-        }
-
         $uri = $_SERVER['REQUEST_URI'] ?? '';
 
         return is_string($uri) ? self::fromPath($uri) : null;
     }
 
-    public static function fromPath(string $uri): ?\WP_Term
+    private static function fromPath(string $uri): ?\WP_Term
     {
         $parsed = wp_parse_url($uri, PHP_URL_PATH);
         if (!is_string($parsed) || $parsed === '') {
@@ -99,20 +92,5 @@ final class ProductArchiveContext
         }
 
         return null;
-    }
-
-    /**
-     * @return array{taxonomy: string, field: string, terms: list<int>, include_children: bool}
-     */
-    public static function constraint(\WP_Term $term): array
-    {
-        $taxonomy = get_taxonomy($term->taxonomy);
-
-        return [
-            'taxonomy' => $term->taxonomy,
-            'field' => 'term_id',
-            'terms' => [$term->term_id],
-            'include_children' => $taxonomy instanceof \WP_Taxonomy && $taxonomy->hierarchical,
-        ];
     }
 }
