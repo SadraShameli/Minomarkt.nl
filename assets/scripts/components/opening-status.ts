@@ -89,7 +89,9 @@ class OpeningStatus {
         const isOpen = this.isOpen(now);
         const text = this.text(now, isOpen);
         this.element.toggleAttribute(OPEN_ATTRIBUTE, isOpen);
-        this.element.toggleAttribute(KNOWN_ATTRIBUTE, true);
+        if (this.element.getAnimations().length > 0) {
+            this.element.toggleAttribute(KNOWN_ATTRIBUTE, true);
+        }
         if (this.element.textContent !== text) {
             this.element.textContent = text;
         }
