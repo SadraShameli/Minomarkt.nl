@@ -23,7 +23,7 @@
                     {% if footer.status %}
                         <p data-mino-opening-status="{{ footer.status|json_encode|e('html_attr') }}">{{ footer.status.text }}</p>
                     {% endif %}
-                    {{ include('components/arrow-link.twig', {class: 'mino-footer__contact-link mino-footer__contact-link--route', url: get_link_directions(), label: __('Routebeschrijving', 'mino'), target: '_blank'}, with_context: false) }}
+                    {{ include('components/arrow-link.twig', {class: 'mino-footer__contact-link mino-footer__contact-link--route', url: get_link_directions(), label: __('Routebeschrijving', 'minomarkt'), target: '_blank'}, with_context: false) }}
                 </address>
             {% endif %}
 

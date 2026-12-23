@@ -26,8 +26,8 @@ final class ContactDetails
     public static function company(): array
     {
         return array_values(array_filter([
-            self::registration(__('KvK', 'mino'), 'kvk'),
-            self::registration(__('BTW', 'mino'), 'vat'),
+            self::registration(__('KvK', 'minomarkt'), 'kvk'),
+            self::registration(__('BTW', 'minomarkt'), 'vat'),
         ]));
     }
 
@@ -39,21 +39,21 @@ final class ContactDetails
             trim(($address['postcode'] ?? '') . ' ' . ($address['city'] ?? '')),
         ])) : [];
 
-        return $lines === [] ? null : new ContactDetail(__('Adres', 'mino'), $lines);
+        return $lines === [] ? null : new ContactDetail(__('Adres', 'minomarkt'), $lines);
     }
 
     private static function phone(): ?ContactDetail
     {
         $channels = ContactChannels::current();
 
-        return $channels->phone === '' ? null : new ContactDetail(__('Telefoon', 'mino'), [$channels->phone], $channels->phoneUrl);
+        return $channels->phone === '' ? null : new ContactDetail(__('Telefoon', 'minomarkt'), [$channels->phone], $channels->phoneUrl);
     }
 
     private static function email(): ?ContactDetail
     {
         $email = self::option('email');
 
-        return $email === '' ? null : new ContactDetail(__('Email', 'mino'), [$email], 'mailto:' . $email);
+        return $email === '' ? null : new ContactDetail(__('Email', 'minomarkt'), [$email], 'mailto:' . $email);
     }
 
     private static function registration(string $label, string $key): ?ContactDetail

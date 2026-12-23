@@ -10,7 +10,7 @@
             <p class="mino-menu-dish__text">{{ dish.description|e }}</p>
         {% endif %}
         {% if showsAllergens and dish.allergens %}
-            <p class="mino-menu-dish__text">{{ __('Allergenen', 'mino') }}: {{ dish.allergens }}</p>
+            <p class="mino-menu-dish__text">{{ __('Allergenen', 'minomarkt') }}: {{ dish.allergens }}</p>
         {% endif %}
     </div>
     {% if not dish.isInStock %}

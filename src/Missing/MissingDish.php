@@ -15,9 +15,9 @@ enum MissingDish: string
     public function label(): string
     {
         return match ($this) {
-            self::Pizza => __('pizza', 'mino'),
-            self::TurkishPizza => __('Turkse pizza', 'mino'),
-            self::Baklava => __('baklava', 'mino'),
+            self::Pizza => __('pizza', 'minomarkt'),
+            self::TurkishPizza => __('Turkse pizza', 'minomarkt'),
+            self::Baklava => __('baklava', 'minomarkt'),
         };
     }
 

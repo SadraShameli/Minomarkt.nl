@@ -11,7 +11,7 @@
                     <p class="mino-legal__introduction" data-mino-enter="lead">{{ document.introduction }}</p>
                 {% endif %}
                 {% if document.consent %}
-                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}" data-mino-enter="lead">{{ __('Beheer toestemming', 'mino') }}</a>
+                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}" data-mino-enter="lead">{{ __('Beheer toestemming', 'minomarkt') }}</a>
                 {% endif %}
             </div>
             <div class="mino-legal__drawing" data-mino-enter="drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>

@@ -98,7 +98,7 @@ RUN composer install --no-dev --no-scripts --no-plugins --optimize-autoloader --
 
 FROM runtime AS php
 
-COPY --link *.php screenshot.png style.css theme.json settings.json ./wp-content/themes/minomarkt/
+COPY --link *.php screenshot.png style.css theme.json ./wp-content/themes/minomarkt/
 COPY --link assets ./wp-content/themes/minomarkt/assets
 COPY --link src ./wp-content/themes/minomarkt/src
 COPY --link views ./wp-content/themes/minomarkt/views

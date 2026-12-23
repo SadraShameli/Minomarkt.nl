@@ -108,6 +108,7 @@ jobs:
                         --exclude="node_modules" \
                         --exclude=".wordpress" \
                         --exclude="/logs/" \
+                        --exclude="/content/" \
                         --filter="H /.github/" \
                         --filter="H /.husky/" \
                         --filter="H /.impeccable/" \

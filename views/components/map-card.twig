@@ -1,4 +1,4 @@
 <div {{ cs('mino-map-card', class|default('')) }} data-mino-enter="map"{% if layered|default(false) %} data-mino-reveal-last{% endif %}>
     {{ include('components/map-canvas.twig', {class: 'mino-map-card__canvas', api: api, address: address, zoom: 17, name: name, layered: layered|default(false)}, with_context: false) }}
-    {{ include('components/arrow-link.twig', {class: 'mino-map-card__route', url: get_link_directions(), label: __('Routebeschrijving', 'mino'), target: '_blank', data: {'mino-map-route': ''}}, with_context: false) }}
+    {{ include('components/arrow-link.twig', {class: 'mino-map-card__route', url: get_link_directions(), label: __('Routebeschrijving', 'minomarkt'), target: '_blank', data: {'mino-map-route': ''}}, with_context: false) }}
 </div>

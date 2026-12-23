@@ -39,7 +39,7 @@ Shop searches (same period, Search Console API):
 - Since 29 okt 2026 the public name is **Mino Grill & Toast** (site name, titles, schema `name`,
   emails, footer), the name the grill already had on Thuisbezorgd. **Mino Markt & Grill** and the other
   searched names stay as schema `alternateName`. The shop itself is still called **Mino Markt**.
-- The new name is used everywhere, including the Complianz company name in the privacy and cookie
+- The new name is used everywhere, including the privacy and cookie
   statements, the Google Maps place name option (links still resolve through the place ID), the
   logo link and the product category meta descriptions. The old name only remains as schema
   `alternateName`.
@@ -91,7 +91,7 @@ string itself. Older "Cart | ..." titles in Analytics are history; the page is n
 | Search title was only the query ("kip \| ...") | "Zoekresultaten voor “kip”" (page stays noindex) |
 | Area titles 61 to 79 characters, area descriptions 187 to 201 | Brand suffix dropped when a title would pass 60 characters; area description shortened to at most 160 |
 | Knowledge base titles over 60 characters | Same rule: the " \| Mino Markt & Grill" suffix is dropped when too long |
-| Privacy and cookie pages had no H1 | `Gutenberg::modifyBlockOutput()` renders the page title as H1 above the Complianz document |
+| Privacy and cookie pages had no H1 | `views/legal/page.twig` shows the page title as H1 above the text |
 | Privacy and cookie pages had no meta description | Set in SmartCrawl on production |
 | Cart, checkout, account and search | Already `noindex`; no change |
 
