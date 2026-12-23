@@ -1,0 +1,16 @@
+{% if cost %}
+    <p class="mino-product-price">
+        {% if cost.regular %}
+            <del class="mino-product-price__regular"><span class="visually-hidden">{{ __('Oorspronkelijke prijs', 'minomarkt') }}: </span><span data-mino-unit="{{ cost.regular.amount }}">{{ cost.regular.html()|raw }}</span></del>
+        {% endif %}
+        <span class="mino-product-price__current" aria-live="polite" data-mino-unit="{{ cost.current.amount }}">{{ cost.current.html()|raw }}</span>
+    </p>
+    {% if cost.suffix %}
+        <div class="mino-product-price__note">{{ cost.suffixHtml()|raw }}</div>
+    {% endif %}
+{% elseif priceHtml %}
+    <div class="mino-product-price">{{ priceHtml|raw }}</div>
+    {% if note %}
+        <div class="mino-product-price__note">{{ note|raw }}</div>
+    {% endif %}
+{% endif %}

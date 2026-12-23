@@ -1,0 +1,55 @@
+.mino-product-bar {
+    &__price {
+        line-height: 1.05;
+
+        del {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        ins {
+            text-decoration: none;
+        }
+    }
+
+    &--direct {
+        padding-left: 6px;
+    }
+
+    .mino-product-order {
+        flex: 1;
+        gap: 8px;
+    }
+
+    .mino-product-order__button {
+        flex: 1;
+        font-size: 18px;
+        height: 56px;
+        padding: 0 12px;
+    }
+
+    .mino-qty-stepper {
+        background-color: var(--color-primary-100);
+        height: 56px;
+    }
+
+    .mino-qty-stepper__btn {
+        width: 44px;
+
+        &:not(:disabled):is(:hover, :focus-visible, :active) {
+            background-color: var(--color-primary-200);
+        }
+    }
+
+    @media (max-width: 379px) {
+        .mino-product-order__button {
+            font-size: 17px;
+            gap: 7px;
+        }
+
+        .mino-qty-stepper__btn {
+            width: 38px;
+        }
+    }
+}

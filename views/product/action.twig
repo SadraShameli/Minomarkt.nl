@@ -1,0 +1,15 @@
+{% set isPrimary = isPrimary|default(false) %}
+{% set action = page.action.value %}
+{% if action == 'direct' %}
+    <form class="mino-product-order" method="post" action="{{ page.product.get_permalink()|esc_url }}" data-mino-product-order="{{ page.product.get_id() }}">
+        {{ include('components/qty-stepper.twig', {value: 1, min: 1, max: page.mostAtOnce, productId: page.product.get_id()}, with_context: false) }}
+        <button {{ cs('mino-action', 'mino-action--order', 'mino-product-order__button') }} type="submit" name="add-to-cart" value="{{ page.product.get_id() }}">
+            {{ __('Bestellen', 'minomarkt') }}
+            <span class="mino-product-order__total" data-mino-unit="{{ page.cost.current.amount }}">{{ page.cost.current.html()|raw }}</span>
+        </button>
+    </form>
+{% elseif action == 'window' %}
+    <button {{ cs('mino-action', 'mino-action--order', class|default('')) }} type="button" data-mino-quick-view="{{ page.product.get_id() }}"{% if isPrimary %} data-mino-modal-primary{% endif %}>{{ __('Bestellen', 'minomarkt') }}</button>
+{% else %}
+    <a {{ cs('mino-action', class|default('')) }} href="{{ page.overview.url|esc_url }}">{{ page.overview.title|e }}</a>
+{% endif %}

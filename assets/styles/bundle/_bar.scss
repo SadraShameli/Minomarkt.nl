@@ -19,3 +19,16 @@
         padding: 0 16px;
     }
 }
+
+body:has(.mino-package-bar) {
+    @include screen-desktop {
+        --order-bar-clearance: 16px;
+    }
+
+    .cmplz-cookiebanner.cmplz-show {
+        @include screen-desktop {
+            left: 10px;
+            right: auto;
+        }
+    }
+}

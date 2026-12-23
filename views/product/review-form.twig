@@ -1,0 +1,37 @@
+<form {{ cs('mino-form-card', 'mino-review-form') }} method="post" action="{{ form.action|esc_url }}" aria-labelledby="mino-review-form-title" data-mino-form-check data-mino-review-form data-mino-enter="form">
+    <h3 class="mino-review-form__title" id="mino-review-form-title" data-mino-field-part>{{ __('Schrijf een beoordeling', 'minomarkt') }}</h3>
+    <fieldset class="mino-review-form__rating" aria-describedby="mino-review-rating-error" data-mino-field-part>
+        <legend class="mino-field__label">{{ __('Jouw beoordeling', 'minomarkt') }} <span aria-hidden="true">*</span></legend>
+        <input type="hidden" name="rating" value="">
+        <div class="mino-review-form__stars">
+            {% for value in 1..5 %}
+                <label class="mino-review-form__star">
+                    <input class="mino-review-form__input" type="radio" name="rating" value="{{ value }}" required>
+                    <span aria-hidden="true">{{ fetch_svg('star-fill') }}</span>
+                    <span class="visually-hidden">{{ _n('%d ster', '%d sterren', value, 'minomarkt')|format(value) }}</span>
+                </label>
+            {% endfor %}
+        </div>
+        <p class="mino-field__error" id="mino-review-rating-error" role="alert" data-mino-rating-error="{{ __('Kies een aantal sterren.', 'minomarkt')|e('html_attr') }}" hidden></p>
+    </fieldset>
+    {{ include('components/field.twig', {id: 'mino-review-comment', name: 'comment', type: 'textarea', label: __('Wat vond je ervan?', 'minomarkt'), maxlength: 2000, required: true, messages: {required: __('Vul je beoordeling in.', 'minomarkt')}}, with_context: false) }}
+    {% if not form.isLoggedIn %}
+        <div class="mino-field-grid">
+            {{ include('components/field.twig', {id: 'mino-review-author', name: 'author', label: __('Naam', 'minomarkt'), maxlength: 245, autocomplete: 'name', required: true, messages: {required: __('Vul je naam in.', 'minomarkt')}}, with_context: false) }}
+            {{ include('components/field.twig', {id: 'mino-review-email', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), maxlength: 100, autocomplete: 'email', required: true}, with_context: false) }}
+        </div>
+    {% endif %}
+    <input type="hidden" name="comment_post_ID" value="{{ form.postId }}">
+    <input type="hidden" name="comment_parent" value="0">
+    {{ include('components/field-trap.twig', {id: 'mino-review-hp', name: form.honeypotName}, with_context: false) }}
+    <p class="mino-review-form__terms" data-mino-field-part>
+        {% if form.isLoggedIn %}
+            {{ __('Je plaatst als <strong>%s</strong>.', 'minomarkt')|format(form.userName|e)|raw }}
+        {% endif %}
+        {{ __('Door een beoordeling te plaatsen ga je akkoord met onze', 'minomarkt') }}
+        {% if form.privacyUrl %}
+            <a href="{{ form.privacyUrl|esc_url }}" target="_blank" rel="noopener"><span {{ cs('mino-underline', 'mino-underline--always') }}>{{ __('privacyverklaring', 'minomarkt') }}</span></a>.
+        {% endif %}
+    </p>
+    <button class="mino-action" type="submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>
+</form>

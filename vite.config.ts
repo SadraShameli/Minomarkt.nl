@@ -140,6 +140,7 @@ export default defineConfig({
                 homeStyles: path.resolve('assets/styles/home.scss'),
                 legalStyles: path.resolve('assets/styles/legal.scss'),
                 menuStyles: path.resolve('assets/styles/menu.scss'),
+                productStyles: path.resolve('assets/styles/product.scss'),
                 bundleStyles: path.resolve('assets/styles/bundle.scss'),
                 bundlesStyles: path.resolve('assets/styles/bundles.scss'),
                 welcomeStyles: path.resolve('assets/styles/welcome_offer.scss'),

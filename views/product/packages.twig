@@ -1,0 +1,18 @@
+{% embed 'product/row.twig' with {
+    tone: 'terra',
+    class: 'mino-product-packages',
+    title: __('Onderdeel van deze pakketten', 'minomarkt'),
+    text: '',
+    previous: __('Vorige pakketten', 'minomarkt'),
+    next: __('Volgende pakketten', 'minomarkt'),
+    overview: overview,
+    cards: cards,
+} only %}
+    {% block cards %}
+        {% for card in cards %}
+            <li {{ cs('mino-package-more__item', 'mino-product-packages__item') }} data-mino-enter="card">
+                {{ include('components/package-card.twig', {card: card, sizes: cards|length == 1 ? '(max-width: 800px) 92vw, 55vw' : '(max-width: 800px) 82vw, 34vw'}, with_context: false) }}
+            </li>
+        {% endfor %}
+    {% endblock %}
+{% endembed %}

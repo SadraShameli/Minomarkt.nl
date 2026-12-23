@@ -1,0 +1,118 @@
+.mino-product-reviews {
+    align-items: start;
+    display: grid;
+    gap: 28px;
+    scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 16px);
+
+    @include screen-desktop {
+        gap: 48px clamp(40px, 7vw, 120px);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__title {
+        @include panel-title;
+
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            margin-bottom: 24px;
+        }
+    }
+
+    &__summary {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        font-weight: 700;
+        gap: 6px 14px;
+        margin-bottom: 24px;
+    }
+
+    &__average {
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+    }
+
+    &__list {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    &__item {
+        background-color: var(--color-primary-200);
+        border-radius: 32px 32px 32px 0;
+        padding: 22px 24px;
+
+        @include screen-desktop {
+            padding: 28px 32px;
+        }
+    }
+
+    &__text {
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.3;
+        margin: 10px 0 14px;
+        overflow-wrap: break-word;
+
+        @include screen-desktop {
+            font-size: 22px;
+        }
+    }
+
+    &__author {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+    }
+
+    &__name {
+        font-weight: 700;
+    }
+
+    &__verified {
+        align-items: center;
+        display: inline-flex;
+        font-size: 16px;
+        gap: 6px;
+
+        svg {
+            height: 18px;
+            width: 18px;
+        }
+    }
+
+    &__date {
+        margin-left: auto;
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 36px;
+        display: block;
+        height: auto;
+        margin-top: 24px;
+        object-fit: cover;
+        width: min(100%, 470px);
+
+        @media (max-width: 1180px) {
+            display: none;
+        }
+    }
+
+    .mino-form-card {
+        background-color: var(--color-primary-100);
+    }
+
+    .mino-product-notice {
+        margin-top: 0;
+    }
+}

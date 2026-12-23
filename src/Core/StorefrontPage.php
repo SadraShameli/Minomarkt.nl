@@ -47,7 +47,7 @@ enum StorefrontPage: string
     private const array HEADER_BAR_PAGES = [
         self::Home, self::Missing, self::Legal, self::Account,
         self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
-        self::Menu, self::Bundle, self::Bundles, self::Welcome,
+        self::Menu, self::Product, self::Bundle, self::Bundles, self::Welcome,
     ];
     private const string STORE_SLUG = 'winkel';
     private const string ABOUT_SLUG = 'over-ons';
@@ -106,6 +106,7 @@ enum StorefrontPage: string
             self::Catering => is_page(self::CATERING_SLUG),
             self::KnowledgeBase => is_page() && has_block(BlockKnowledgeBase::blockTypeName()),
             self::Article => is_singular(PostTypeKnowledgeBase::$postTypeName),
+            self::Product => is_singular('product'),
             self::Bundle => is_singular(Bundle::POST_TYPE),
             self::Bundles => is_post_type_archive(Bundle::POST_TYPE),
             self::Welcome => is_page() && has_block(BlockWelcomeOffer::blockTypeName()),

@@ -12,7 +12,7 @@ final class Enqueues implements Bootable
         StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account,
         StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal, StorefrontPage::Store, StorefrontPage::About,
         StorefrontPage::Contact, StorefrontPage::Catering, StorefrontPage::KnowledgeBase, StorefrontPage::Article,
-        StorefrontPage::Bundle, StorefrontPage::Bundles, StorefrontPage::Welcome,
+        StorefrontPage::Bundle, StorefrontPage::Bundles, StorefrontPage::Welcome, StorefrontPage::Product,
     ];
     private const string APP_STYLES = 'assets/styles/app.scss';
     private const string DISPLAY_FONT = '/gabarito-';
@@ -94,9 +94,6 @@ final class Enqueues implements Bootable
                 wp_dequeue_script('wc-password-strength-meter');
             }
 
-            return;
-        }
-        if (is_product()) {
             return;
         }
         $post = get_post();

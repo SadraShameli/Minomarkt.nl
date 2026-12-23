@@ -1,0 +1,58 @@
+.mino-product-order {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+
+    &__button {
+        @include screen-desktop {
+            min-width: 220px;
+        }
+
+        @include screen-narrow {
+            min-width: 0;
+        }
+    }
+
+    &__total {
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+
+        @include screen-desktop {
+            display: none;
+        }
+    }
+
+    .mino-qty-stepper {
+        background-color: var(--color-white);
+        border: 0;
+        border-radius: var(--radius-pill);
+        flex: none;
+        height: 60px;
+
+        &:has(.mino-qty-stepper__input:focus-visible) {
+            @include field-focus;
+        }
+    }
+
+    .mino-qty-stepper__btn {
+        background-color: transparent;
+        border-radius: var(--radius-pill);
+        font-size: 26px;
+        min-width: 0;
+        width: 52px;
+
+        &:not(:disabled):is(:hover, :focus-visible, :active) {
+            background-color: var(--color-primary-100);
+        }
+    }
+
+    .mino-qty-stepper__input {
+        background: none;
+        border: 0;
+        color: inherit;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 0;
+        width: 34px;
+    }
+}

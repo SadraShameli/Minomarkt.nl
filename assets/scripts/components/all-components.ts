@@ -17,7 +17,6 @@ import './search-analytics';
 import './wishlist-analytics';
 import './product-analytics';
 import './postcode-lookup';
-import './product-detail-header';
 import './product-options';
 import './qty-stepper';
 import './quick-view';

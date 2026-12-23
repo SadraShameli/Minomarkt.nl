@@ -1,0 +1,9 @@
+<section class="mino-panel mino-product-usage">
+    {% if usage %}
+        <h2 class="mino-product-usage__title" data-mino-enter="title">{{ __('Gebruiksaanwijzing', 'minomarkt') }}</h2>
+        <p class="mino-product-usage__text" data-mino-enter="text">{{ usage|nl2br }}</p>
+    {% endif %}
+    {% if sku %}
+        <p class="mino-product-usage__sku" data-mino-enter="text">{{ __('SKU', 'minomarkt') }}: {{ sku|e }}</p>
+    {% endif %}
+</section>
