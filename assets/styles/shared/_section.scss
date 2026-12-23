@@ -1,0 +1,137 @@
+.mino-section {
+    &__title {
+        @include storefront-title;
+
+        color: inherit;
+        font-size: clamp(30px, 3.3vw, 48px);
+        line-height: 1;
+        margin: 0 0 16px;
+    }
+
+    &__text {
+        max-width: 38em;
+        text-wrap: pretty;
+
+        p + p {
+            margin-top: 12px;
+        }
+
+        a {
+            @include storefront-line-redraw;
+
+            font-weight: 700;
+        }
+    }
+
+    &__lines {
+        display: grid;
+        gap: 8px;
+    }
+
+    &__text + &__lines {
+        margin-top: 16px;
+    }
+
+    &__line {
+        padding-left: 28px;
+        position: relative;
+
+        &::before {
+            background-color: var(--color-primary-600);
+            border-radius: 50%;
+            content: '';
+            height: 9px;
+            left: 4px;
+            position: absolute;
+            top: 0.58em;
+            width: 9px;
+        }
+    }
+
+    &__photos,
+    &__part {
+        margin-top: 24px;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    &__photos--more {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+
+        .mino-section__photo {
+            aspect-ratio: 4 / 3;
+            height: 100%;
+            width: 100%;
+        }
+    }
+
+    &__photo {
+        border-radius: 28px;
+        display: block;
+        height: auto;
+        max-height: 70svh;
+        max-width: 100%;
+        object-fit: cover;
+    }
+
+    &__visit {
+        display: grid;
+        gap: 28px;
+    }
+
+    &__map {
+        height: 420px;
+    }
+
+    &__actions {
+        margin-top: 24px;
+    }
+
+    &__dishes {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    }
+
+    &__packages {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    }
+
+    &__package {
+        min-width: 0;
+    }
+
+    .mino-drawing-list__item {
+        @include screen-desktop {
+            align-items: start;
+            gap: 6px 28px;
+            grid-template-columns: 96px minmax(0, 1fr);
+        }
+    }
+
+    .mino-drawing-list__drawing {
+        @include screen-desktop {
+            grid-row: 1 / 4;
+            height: 80px;
+        }
+    }
+
+    .mino-drawing-list__title {
+        @include screen-desktop {
+            font-size: 28px;
+            grid-row: auto;
+        }
+    }
+
+    .mino-drawing-list__text,
+    .mino-drawing-list__link {
+        @include screen-desktop {
+            grid-area: auto / 2;
+            justify-self: start;
+        }
+    }
+}

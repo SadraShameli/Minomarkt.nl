@@ -290,7 +290,7 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addTrueFalse('show_pickup_note', [
                 'label' => 'Toon "Geen servicekosten bij afhalen"',
-                'instructions' => 'Toont deze regel onder de bestelknoppen op de homepage, het menu en de categoriepagina\'s. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
+                'instructions' => 'Toont deze regel in het overzicht van het winkelmandje. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
                 'default_value' => 0,
                 'ui' => 1,
             ])

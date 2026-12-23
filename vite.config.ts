@@ -147,6 +147,7 @@ export default defineConfig({
                 bundlesStyles: path.resolve('assets/styles/bundles.scss'),
                 welcomeStyles: path.resolve('assets/styles/welcome_offer.scss'),
                 missingStyles: path.resolve('assets/styles/404.scss'),
+                sectionStyles: path.resolve('assets/styles/sections.scss'),
                 pageStyles: path.resolve('assets/styles/page.scss'),
                 noticeStyles: path.resolve('assets/styles/notice.scss'),
                 adminScripts: path.resolve(`assets/admin/admin-script.ts`),
@@ -178,7 +179,6 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            '~swiper': path.resolve('node_modules/swiper'),
             '~bootstrap': path.resolve('node_modules/bootstrap'),
             '~fonts': path.resolve(`assets/fonts`),
             '~icons': path.resolve(`assets/icons`),

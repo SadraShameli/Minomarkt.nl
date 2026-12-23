@@ -11,6 +11,8 @@
             {{ include('home/steps.twig', {steps: home.steps, articles: home.articles}, with_context: false) }}
         </div>
     {% else %}
-        {{ post.content }}
+        <div class="mino-panels">
+            <section class="mino-panel mino-panel--sand">{{ post.content }}</section>
+        </div>
     {% endif %}
 {% endblock %}

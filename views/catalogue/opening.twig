@@ -11,7 +11,7 @@
             <p class="mino-catalogue-opening__status">{{ fetch_svg('line/clock') }}<span data-mino-opening-status="{{ opening.status|json_encode|e('html_attr') }}">{{ opening.status.text|e }}</span></p>
         {% endif %}
         {% if delivery %}
-            <a class="mino-catalogue-opening__delivery" href="{{ delivery.link.url|esc_url }}" target="{{ delivery.link.target|e('html_attr') }}" rel="noopener" data-mino-delivery-link data-mino-delivery-placement="catalogue"><span class="mino-underline">{{ delivery.link.title|e }}</span>{{ fetch_svg('line/outward') }}</a>
+            <a class="mino-catalogue-opening__delivery" href="{{ delivery.url|esc_url }}" target="{{ delivery.target|e('html_attr') }}" rel="noopener" data-mino-delivery-link data-mino-delivery-placement="catalogue"><span class="mino-underline">{{ delivery.title|e }}</span>{{ fetch_svg('line/outward') }}</a>
         {% endif %}
     </div>
     {{ include('catalogue/bag.twig', {dishes: opening.bag}, with_context: false) }}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
 
 final class BlockProductOverview extends BaseBlock
 {
@@ -18,19 +17,6 @@ final class BlockProductOverview extends BaseBlock
     public static string $blockTitle = 'Product Overview';
 
     public static string $blockIcon = 'products';
-
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        $contentValue = $fields['content'] ?? '';
-        $context['overviewContent'] = is_string($contentValue) ? wp_kses_post($contentValue) : '';
-
-        Timber::render('blocks/product-overview.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

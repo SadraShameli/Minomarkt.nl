@@ -1,6 +1,0 @@
-<section {{ cs('mino-knowledge-base', block_layout(blockLayout)) }}>
-    <div class="container">
-        {{ include('components/section-header.twig', {title: fields.title, description: fields.description, button: null}, with_context: false) }}
-        {{ include('knowledge-base/articles.twig', {articles: articles}, with_context: false) }}
-    </div>
-</section>

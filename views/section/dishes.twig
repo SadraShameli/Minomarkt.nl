@@ -1,0 +1,5 @@
+<ul class="mino-dish-tiles mino-section__dishes">
+    {% for dish in dishes %}
+        {{ include('components/dish-tile.twig', {dish: dish, listName: title ?: __('Gerechten', 'minomarkt')}, with_context: false) }}
+    {% endfor %}
+</ul>

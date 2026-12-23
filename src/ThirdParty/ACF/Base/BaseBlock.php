@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Base;
 
+use App\Core\Enqueues;
 use App\Core\Gutenberg;
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
 use App\Core\ThemeRevision;
+use App\Pages\PageBlock;
+use App\Pages\PageSection;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use StoutLogic\AcfBuilder\FieldsBuilder;
 use Timber\Timber;
@@ -122,13 +125,20 @@ abstract class BaseBlock
      * @param string               $content
      * @param bool                 $is_preview
      */
-    abstract protected function renderCallback(
+    protected function renderCallback(
         array $context,
         array $fields,
         array $block,
         string $content = '',
         bool $is_preview = true,
-    ): void;
+    ): void {
+        $section = PageSection::of(PageBlock::rendered(static::blockTypeName(), (string) ($block['id'] ?? '')));
+
+        if ($section !== null) {
+            wp_enqueue_style(Enqueues::SECTION_STYLES);
+            Timber::render('blocks/section.twig', ['section' => $section, 'isPreview' => $is_preview]);
+        }
+    }
 
     protected static function blockSlug(): string
     {

@@ -6,11 +6,6 @@ namespace App\Helpers;
 
 final class HtmlText
 {
-    public static function paragraph(string $text): string
-    {
-        return '<p>' . esc_html($text) . '</p>';
-    }
-
     public static function plain(string $value): string
     {
         $separated = preg_replace('~</(?:address|article|aside|blockquote|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|li|main|nav|ol|p|section|table|td|th|tr|ul)\s*>|<(?:br|hr)\b[^>]*>~i', ' ', strip_shortcodes($value)) ?? $value;

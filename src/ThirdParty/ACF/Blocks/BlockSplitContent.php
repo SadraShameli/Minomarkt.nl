@@ -6,7 +6,6 @@ namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
 
 final class BlockSplitContent extends BaseBlock
 {
@@ -17,20 +16,6 @@ final class BlockSplitContent extends BaseBlock
     public static string $blockTitle = 'Split Content';
 
     public static string $blockIcon = 'columns';
-
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        if (empty($fields['description']) || (empty($fields['image']) && empty($fields['video']))) {
-            return;
-        }
-
-        Timber::render('blocks/split-content.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

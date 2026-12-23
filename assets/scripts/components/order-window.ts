@@ -1,4 +1,4 @@
-import { Modal } from 'bootstrap';
+import Modal from 'bootstrap/js/dist/modal';
 
 import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { BuyModalContent } from '~/scripts/components/buy-modal-content';

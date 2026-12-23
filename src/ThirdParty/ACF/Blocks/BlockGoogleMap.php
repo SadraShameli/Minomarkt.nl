@@ -6,7 +6,6 @@ namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
 
 final class BlockGoogleMap extends BaseBlock
 {
@@ -17,16 +16,6 @@ final class BlockGoogleMap extends BaseBlock
     public static string $blockTitle = 'Google Map';
 
     public static string $blockIcon = 'location-alt';
-
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        Timber::render('blocks/google-map.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

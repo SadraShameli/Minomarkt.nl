@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
-use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\Shop\ShopFact;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use Timber\Timber;
@@ -26,7 +25,6 @@ final class BlockOrderingFacts extends BaseBlock
     protected function renderCallback(array $context, array $fields, array $block, string $content = '', bool $is_preview = true): void
     {
         $context['facts'] = array_map(static fn (ShopFact $fact): array => $fact->toContext(), ShopFact::practical());
-        $context['contained'] = !is_singular(PostTypeKnowledgeBase::$postTypeName);
 
         Timber::render('blocks/ordering-facts.twig', $context);
     }

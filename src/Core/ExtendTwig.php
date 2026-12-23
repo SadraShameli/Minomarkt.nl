@@ -16,10 +16,8 @@ use App\Helpers\PaymentContext;
 use App\Helpers\PreorderView;
 use App\Core\Feedback\ToastQueue;
 use App\Pages\PageTitle;
-use App\Product\ProductRating;
 use App\Pages\NoticeLink;
 use App\Pages\PasswordPage;
-use App\Schema\DayOfWeek;
 use App\Schema\PageTrail;
 use App\Search\SearchRequest;
 use App\Shop\ShopFacts;
@@ -74,7 +72,6 @@ final class ExtendTwig implements Bootable
         $context['cart'] = $this->cartSummary();
         $context['accountUrl'] = $this->resolveAccountUrl();
         $context['isLoggedIn'] = is_user_logged_in();
-        $context['currentDay'] = DayOfWeek::today()->dutchKey();
         $context['siteName'] = HtmlText::plain((string) get_bloginfo('name'));
         $context['search'] = [
             'url' => home_url('/'),
@@ -111,14 +108,10 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('cs', [$this, 'classNames']));
         $twig->addFunction(new TwigFunction('header_bar_context', [HeaderBarContext::class, 'build']));
         $twig->addFunction(new TwigFunction('footer_context', [FooterContext::class, 'build']));
-        $twig->addFunction(new TwigFunction('order_choices', [OrderChoicesContext::class, 'build']));
         $twig->addFunction(new TwigFunction('order_bar_choices', [OrderChoicesContext::class, 'forOrderBar']));
-        $twig->addFunction(new TwigFunction('block_layout', [$this, 'getBlockLayout']));
         $twig->addFunction(new TwigFunction('fetch_svg', [$this, 'fetchSvg']));
-        $twig->addFunction(new TwigFunction('get_image_focal', [$this, 'getImageFocal']));
         $twig->addFunction(new TwigFunction('get_link_directions', [$this, 'getLinkDirections']));
         $twig->addFunction(new TwigFunction('can_add_to_cart', [$this, 'canAddToCart']));
-        $twig->addFunction(new TwigFunction('product_rating', [$this, 'productRating']));
         $twig->addFunction(new TwigFunction('mino_payment_context', [$this, 'getPaymentContext']));
         $twig->addFunction(new TwigFunction('mino_preorder', [$this, 'getPreorder']));
         $twig->addFunction(new TwigFunction('mino_site_form', SiteForm::find(...)));
@@ -195,40 +188,6 @@ final class ExtendTwig implements Bootable
         return implode(' ', $output);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function getBlockLayout(mixed $layout): array
-    {
-        if (empty($layout)) {
-            return [];
-        }
-
-        $classes = [];
-        $data = [];
-
-        if (!empty($layout['spacing_top'])) {
-            $classes[] = 'block-spacing--top';
-        }
-        if (!empty($layout['spacing_bottom'])) {
-            $classes[] = 'block-spacing--bottom';
-        }
-
-        if (!empty($layout['width'])) {
-            $classes[] = 'block-width--' . $layout['width'];
-        }
-
-        if (!empty($classes)) {
-            $data['class'] = implode(' ', $classes);
-        }
-
-        if (!empty($layout['anchor'])) {
-            $data['attributes']['id'] = str_replace('#', '', trim($layout['anchor']));
-        }
-
-        return $data;
-    }
-
     public static function fetchSvg(mixed $filename): string
     {
         if (empty($filename)) {
@@ -267,28 +226,6 @@ final class ExtendTwig implements Bootable
         return trim($svg);
     }
 
-    public static function getImageFocal(mixed $focal, bool $inline = true): string
-    {
-        if (empty($focal['top']) || empty($focal['left'])) {
-            return '';
-        }
-
-        $top = $focal['top'];
-        $left = $focal['left'];
-
-        $output = sprintf(
-            'object-position: top %s%% left %s%%;',
-            $top,
-            $left,
-        );
-
-        if ($inline) {
-            return 'style="' . $output . '"';
-        }
-
-        return $output;
-    }
-
     public function getLinkDirections(): string
     {
         return ShopFacts::directionsUrl();
@@ -309,19 +246,6 @@ final class ExtendTwig implements Bootable
     public function canAddToCart(mixed $product): bool
     {
         return AddToCartEligibility::allows($product);
-    }
-
-    /**
-     * @param \WC_Product|mixed $product
-     * @return array{average: float, averageLabel: string, ratingCount: int, reviewCount: int, stars: int, hasRatings: bool, showOnCard: bool}|array{}
-     */
-    public function productRating(mixed $product): array
-    {
-        if (!class_exists('WC_Product') || !($product instanceof \WC_Product)) {
-            return [];
-        }
-
-        return ProductRating::fromProduct($product)->toArray();
     }
 
     /**

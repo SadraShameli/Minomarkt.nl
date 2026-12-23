@@ -14,9 +14,14 @@ final readonly class PageAction
     ) {
     }
 
-    public static function fromFields(FieldReader $fields): ?self
+    public static function to(PageLink $link, bool $isText = false): self
     {
-        $link = $fields->link('button_link');
+        return new self($link, $isText);
+    }
+
+    public static function fromFields(FieldReader $fields, string $field = 'button_link'): ?self
+    {
+        $link = $fields->link($field);
 
         return $link->url === '' || $link->title === '' ? null : new self($link, $fields->text('button_type') === self::TEXT_TYPE);
     }
@@ -24,8 +29,11 @@ final readonly class PageAction
     /**
      * @return list<self>
      */
-    public static function listOf(?PageBlock $block, string $repeater = 'buttons'): array
+    public static function listOf(?PageBlock $block, string $repeater = 'buttons', string $field = 'button_link'): array
     {
-        return $block === null ? [] : array_values(array_filter(array_map(self::fromFields(...), $block->rows($repeater))));
+        return $block === null ? [] : array_values(array_filter(array_map(
+            static fn (PageRow $row): ?self => self::fromFields($row, $field),
+            $block->rows($repeater),
+        )));
     }
 }

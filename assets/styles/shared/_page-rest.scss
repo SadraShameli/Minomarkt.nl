@@ -1,9 +1,9 @@
 .mino-page-rest {
-    padding-inline: 0;
+    &__block + &__block {
+        margin-top: 56px;
 
-    h2 {
-        @include panel-title;
-
-        margin-bottom: 20px;
+        @include screen-desktop {
+            margin-top: 88px;
+        }
     }
 }

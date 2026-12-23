@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
-use App\Schema\FaqSchema;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
-use App\ThirdParty\ACF\Faq\FaqQuestions;
 use App\ThirdParty\ACF\PostTypes\PostTypeFAQ;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyFAQCategories;
-use Timber\Timber;
 
 final class BlockAccordion extends BaseBlock
 {
@@ -19,31 +16,6 @@ final class BlockAccordion extends BaseBlock
     public static string $blockTitle = 'Accordion';
 
     public static string $blockIcon = 'list-view';
-
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        if ($fields['use_faqs'] ?? false) {
-            $context['items'] = FaqQuestions::fromPosts(
-                ($fields['manual_selection'] ?? false) ? (array) ($fields['selected_faqs'] ?: []) : [],
-                (array) ($fields['faq_categories'] ?: []),
-            );
-        } else {
-            $context['items'] = $fields['items'] ?? [];
-        }
-
-        if (empty($context['items'])) {
-            return;
-        }
-
-        $context['schema'] = FaqSchema::build($context['items']);
-
-        Timber::render('blocks/accordion.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

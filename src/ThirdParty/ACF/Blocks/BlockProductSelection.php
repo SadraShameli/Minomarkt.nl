@@ -8,7 +8,6 @@ use App\Helpers\ProductSelection;
 use App\Homepage\DishOpening;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
-use Timber\Timber;
 
 final class BlockProductSelection extends BaseBlock
 {
@@ -21,18 +20,6 @@ final class BlockProductSelection extends BaseBlock
     public static string $blockTitle = 'Product Selection';
 
     public static string $blockIcon = 'products';
-
-    protected function renderCallback(array $context, array $fields, array $block, string $content = '', bool $is_preview = true): void
-    {
-        $values = $fields['selected_products'] ?? [];
-        $context['compactProducts'] = !empty($fields[self::FIELD_COMPACT]);
-        $context['productCards'] = ProductSelection::build(is_array($values) ? $values : []);
-        if ($context['productCards'] === []) {
-            return;
-        }
-
-        Timber::render('blocks/product-selection.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

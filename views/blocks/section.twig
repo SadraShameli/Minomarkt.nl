@@ -1,0 +1,28 @@
+{% if isPreview %}<div class="mino-panels">{% endif %}
+<section class="mino-section"{% if section.anchor %} id="{{ section.anchor|trim('#')|e('html_attr') }}"{% endif %}>
+    {% if section.title %}
+        <h2 class="mino-section__title">{{ section.title|e }}</h2>
+    {% endif %}
+    {% if section.text %}
+        <div class="mino-section__text">{{ section.text }}</div>
+    {% endif %}
+    {% if section.lines %}
+        <ul class="mino-section__lines">
+            {% for line in section.lines %}
+                <li class="mino-section__line">{{ line|e }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if section.photos %}
+        <div {{ cs('mino-section__photos', section.photos|length > 1 ? 'mino-section__photos--more') }}>
+            {% for photo in section.photos %}
+                <img class="mino-section__photo" src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset|e('html_attr') }}" sizes="(max-width: 800px) 92vw, 800px" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ (photo.alt ?: section.title)|e('html_attr') }}" loading="lazy" decoding="async">
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if section.part %}
+        <div class="mino-section__part">{{ include(section.part.template, section.part.context, with_context: false) }}</div>
+    {% endif %}
+    {{ include('components/page-actions.twig', {actions: section.actions, class: 'mino-section__actions'}, with_context: false) }}
+</section>
+{% if isPreview %}</div>{% endif %}

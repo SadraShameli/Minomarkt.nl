@@ -7,6 +7,7 @@ namespace App\Core;
 final class Enqueues implements Bootable
 {
     public const string APP_SCRIPT_HANDLE = 'mino-scripts';
+    public const string SECTION_STYLES = 'mino-sections';
     /** @var list<StorefrontPage> */
     private const array STYLED_PAGES = [
         StorefrontPage::Catalogue, StorefrontPage::Menu, StorefrontPage::Cart, StorefrontPage::Checkout, StorefrontPage::Account,
@@ -49,16 +50,18 @@ final class Enqueues implements Bootable
 
         $filename = $this->vite->asset(self::APP_STYLES);
         wp_enqueue_style('mino-styles', $filename, [], null);
-        if (!is_admin()) {
-            wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
-        }
-
+        wp_enqueue_style('mino-header-bar', $this->vite->asset('assets/styles/header-bar.scss'), ['mino-styles'], null);
         wp_enqueue_style('mino-controls', $this->vite->asset('assets/styles/controls.scss'), ['mino-styles'], null);
 
         foreach (self::STYLED_PAGES as $page) {
             if (is_admin() || $page->isPresent()) {
                 wp_enqueue_style('mino-' . $page->value, $this->vite->asset('assets/styles/' . $page->value . '.scss'), ['mino-styles'], null);
             }
+        }
+
+        wp_register_style(self::SECTION_STYLES, $this->vite->asset('assets/styles/sections.scss'), ['mino-styles'], null);
+        if (is_admin()) {
+            wp_enqueue_style(self::SECTION_STYLES);
         }
 
         $filename = $this->vite->asset('assets/scripts/app.ts');

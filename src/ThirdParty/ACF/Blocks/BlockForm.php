@@ -6,8 +6,6 @@ namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\Forms\FormKind;
-use App\Forms\SiteForm;
-use Timber\Timber;
 
 final class BlockForm extends BaseBlock
 {
@@ -21,28 +19,6 @@ final class BlockForm extends BaseBlock
 
     /** @var array<string> */
     public static array $blockKeywords = ['formulier', 'contact', 'catering'];
-
-    /**
-     * @param array<string, mixed> $context
-     * @param array<string, mixed> $fields
-     * @param array<string, mixed> $block
-     */
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        $form = SiteForm::find($fields['form'] ?? null);
-        if ($form === null) {
-            return;
-        }
-
-        $context['form'] = $form;
-
-        Timber::render('blocks/form.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

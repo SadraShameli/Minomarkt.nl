@@ -199,36 +199,6 @@ async function initMap(el: HTMLElement): Promise<void> {
     }
 }
 
-function initOpeningTimesSelect(): void {
-    const selects = document.querySelectorAll<HTMLSelectElement>(
-        '.mino-google-map__opening-times-select',
-    );
-
-    for (const select of selects) {
-        select.addEventListener('change', (event) => {
-            const target = event.target as HTMLSelectElement;
-            const selectedIndex = parseInt(target.value, 10);
-            const container = target.closest('.mino-google-map__card-content');
-            if (!container) {
-                return;
-            }
-            container
-                .querySelectorAll<HTMLElement>(
-                    '.mino-google-map__opening-times-content',
-                )
-                .forEach((content) => {
-                    content.style.display =
-                        parseInt(
-                            content.dataset.openingTimeIndex ?? '0',
-                            10,
-                        ) === selectedIndex
-                            ? ''
-                            : 'none';
-                });
-        });
-    }
-}
-
 function afterFirstScroll(callback: () => void): void {
     if (window.scrollY > 0) {
         callback();
@@ -241,8 +211,6 @@ function afterFirstScroll(callback: () => void): void {
 let optionsConfigured = false;
 
 document.addEventListener('DOMContentLoaded', () => {
-    initOpeningTimesSelect();
-
     document.querySelectorAll<HTMLElement>('.js-google-map').forEach((el) => {
         const apiKey = el.dataset.apiKey;
         if (

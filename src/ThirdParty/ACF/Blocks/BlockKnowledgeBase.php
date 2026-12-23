@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
-use App\Pages\KnowledgeBaseArticles;
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
 
 final class BlockKnowledgeBase extends BaseBlock
 {
@@ -21,13 +19,6 @@ final class BlockKnowledgeBase extends BaseBlock
     public static string $blockMessage = 'Alle artikelen met zoeken, filter op onderwerp en genummerde pagina\'s';
 
     public static array $blockKeywords = ['kennisbank', 'artikelen', 'blog', 'zoeken'];
-
-    protected function renderCallback(array $context, array $fields, array $block, string $content = '', bool $is_preview = true): void
-    {
-        $context['articles'] = KnowledgeBaseArticles::requested();
-
-        Timber::render('blocks/knowledge-base.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

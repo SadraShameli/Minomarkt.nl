@@ -26,6 +26,11 @@ final readonly class PageBlock extends FieldReader
         parent::__construct(is_array($data) ? $data : []);
     }
 
+    public static function rendered(string $name, string $blockId): self
+    {
+        return new self(['blockName' => $name, 'attrs' => ['data' => acf_get_meta($blockId) ?? []], 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => []]);
+    }
+
     public function isEmpty(): bool
     {
         return $this->name === '' && trim($this->source['innerHTML']) === '';
