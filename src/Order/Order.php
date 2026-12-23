@@ -182,21 +182,6 @@ final class Order
         return wp_date('H:i', $start->getTimestamp()) . '–' . wp_date('H:i', $end->getTimestamp());
     }
 
-    public function slotListLabel(): string
-    {
-        $start = $this->slotStart();
-        $time = $this->slotShortLabel();
-        if ($start === null || $time === '') {
-            return '';
-        }
-
-        if ($start->format('Y-m-d') === (new \DateTimeImmutable('now', wp_timezone()))->format('Y-m-d')) {
-            return $time;
-        }
-
-        return wp_date('D j M', $start->getTimestamp()) . ' · ' . $time;
-    }
-
     public function customerNote(): string
     {
         return trim((string) $this->order->get_meta(OrderMeta::PICKUP_NOTES->value));

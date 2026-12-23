@@ -19,9 +19,4 @@ final readonly class LoyaltyStats
         public int $unmigratedLedgers,
     ) {
     }
-
-    public function periodEntries(): int
-    {
-        return array_sum(array_map(static fn (LoyaltyTypeTotal $total): int => $total->entries, $this->periodTotals));
-    }
 }

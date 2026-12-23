@@ -19,9 +19,4 @@ final readonly class FormEntryCriteria
         public int $perPage = FormEntryPage::PER_PAGE,
     ) {
     }
-
-    public function onPage(int $page): self
-    {
-        return new self($this->kinds, $this->status, $this->filter, $this->since, $this->search, $page, $this->perPage);
-    }
 }

@@ -199,21 +199,6 @@ final class AddressSection extends AbstractAccountSection
         return array_map(static fn (Address $a): array => $a->toAcfRow(), $customer->addressBook());
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
-    public static function getDefault(int $userId): ?array
-    {
-        $customer = Customer::for($userId);
-        if ($customer === null) {
-            return null;
-        }
-
-        $default = $customer->defaultAddress();
-
-        return $default?->toAcfRow();
-    }
-
     public function saveFromAccountForm(int $userId): void
     {
         $customer = Customer::for($userId);

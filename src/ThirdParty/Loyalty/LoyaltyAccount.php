@@ -146,11 +146,6 @@ final class LoyaltyAccount
         return $erasedAt > 0 ? $erasedAt : null;
     }
 
-    public static function isErased(int $userId): bool
-    {
-        return self::erasedAt($userId) !== null;
-    }
-
     public static function invalidateCache(int $userId): void
     {
         unset(self::$entriesCache[$userId]);

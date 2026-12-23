@@ -24,12 +24,4 @@ enum AvailabilityOutcome: string
             self::Failed => __('Opslaan mislukt. Probeer het opnieuw of pas het aan in wp-admin.', 'minomarkt'),
         };
     }
-
-    public function needsAdmin(): bool
-    {
-        return match ($this) {
-            self::ManagedStock, self::Unsupported, self::Failed => true,
-            self::Changed, self::Unchanged, self::Stale => false,
-        };
-    }
 }

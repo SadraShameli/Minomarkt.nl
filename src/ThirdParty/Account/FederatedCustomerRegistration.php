@@ -30,11 +30,6 @@ final class FederatedCustomerRegistration
         }
     }
 
-    public function isActiveFor(string $email): bool
-    {
-        return $this->identity !== null && hash_equals($this->identity->email, $email);
-    }
-
     /**
      * @param array{user_email?: string, role?: string, ...} $data
      * @return array{user_email?: string, role?: string, ...}

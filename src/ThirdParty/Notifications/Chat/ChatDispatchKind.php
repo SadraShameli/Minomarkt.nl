@@ -11,9 +11,4 @@ enum ChatDispatchKind
     case OrderRefresh;
 
     case StaffBroadcast;
-
-    public function postsNewMessages(): bool
-    {
-        return $this !== self::OrderRefresh;
-    }
 }

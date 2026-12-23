@@ -28,16 +28,6 @@ abstract class BaseController implements Bootable
         register_rest_route(self::NAMESPACE, '/' . ltrim($route, '/'), $args);
     }
 
-    public function allowPublic(): bool
-    {
-        return true;
-    }
-
-    public function requireLoggedIn(): bool
-    {
-        return is_user_logged_in();
-    }
-
     public function requireManager(): bool
     {
         return current_user_can('manage_woocommerce') || current_user_can('manage_options');

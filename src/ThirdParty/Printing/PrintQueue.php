@@ -48,27 +48,6 @@ final class PrintQueue implements Bootable
         return is_array($orders) ? array_values($orders) : [];
     }
 
-    /**
-     * @return array<int, \WC_Order>
-     */
-    public static function recentlySubmitted(int $limit = 10): array
-    {
-        $orders = wc_get_orders([
-            'limit' => $limit,
-            'orderby' => 'meta_value',
-            'meta_key' => OrderMeta::PRINT_SUBMITTED_AT->value,
-            'order' => 'DESC',
-            'meta_query' => [
-                [
-                    'key' => OrderMeta::PRINT_SUBMITTED_AT->value,
-                    'compare' => 'EXISTS',
-                ],
-            ],
-        ]);
-
-        return is_array($orders) ? array_values(array_filter($orders, static fn (mixed $order): bool => $order instanceof \WC_Order)) : [];
-    }
-
     public static function isPending(\WC_Order $order): bool
     {
         return (string) $order->get_meta(OrderMeta::PRINT_PENDING->value) === '1';

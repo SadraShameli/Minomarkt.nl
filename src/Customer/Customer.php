@@ -126,17 +126,6 @@ final class Customer
         return $book[0];
     }
 
-    public function findAddress(string $id): ?Address
-    {
-        foreach ($this->addressBook() as $address) {
-            if ($address->id === $id) {
-                return $address;
-            }
-        }
-
-        return null;
-    }
-
     public function upsertAddress(Address $address): void
     {
         $book = $this->addressBook();
