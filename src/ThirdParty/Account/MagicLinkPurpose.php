@@ -35,6 +35,14 @@ enum MagicLinkPurpose: string
         };
     }
 
+    public function confirmation(): string
+    {
+        return match ($this) {
+            self::Login, self::CheckoutAccount => __('Je logt in als', 'minomarkt'),
+            self::NewAccount => __('Je maakt een account aan voor', 'minomarkt'),
+        };
+    }
+
     public function asksConsent(): bool
     {
         return $this === self::NewAccount;

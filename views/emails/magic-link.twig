@@ -3,7 +3,9 @@
 {% block content %}
     {{ include('emails/parts/text.twig', {text: intro}) }}
     {{ include('emails/parts/button.twig', {url: url, label: button_label}) }}
-    {{ include('emails/parts/text.twig', {text: expiry_notice, size: 17}) }}
+    {% if expiry_notice %}
+        {{ include('emails/parts/text.twig', {text: expiry_notice, size: 17}) }}
+    {% endif %}
     {% if privacy_url %}
         {{ include('emails/parts/text.twig', {html: __('Door een account aan te maken ga je akkoord met onze <a href="%s">privacyverklaring</a>. Heb je dit niet aangevraagd? Dan hoef je niets te doen.', 'minomarkt')|format(privacy_url|esc_url), size: 17}) }}
     {% endif %}

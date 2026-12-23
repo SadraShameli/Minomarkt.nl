@@ -1,0 +1,11 @@
+{% extends 'components/account/auth-frame.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block card %}
+    <p class="mino-login__introduction">{{ text }} <strong class="mino-login__address">{{ address|e }}</strong></p>
+    <form method="post" action="{{ formUrl|esc_url }}">
+        {{ fields|raw }}
+        <button class="mino-action mino-action--wide" type="submit">{{ button }}</button>
+    </form>
+{% endblock %}

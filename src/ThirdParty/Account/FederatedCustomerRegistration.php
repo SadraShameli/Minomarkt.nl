@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
+use App\Customer\ConfirmedEmail;
 use App\Customer\Identity\CustomerAccountRole;
 use App\Customer\Identity\VerifiedCustomerIdentity;
 
@@ -20,10 +21,15 @@ final class FederatedCustomerRegistration
         $constrainData = $this->constrainData(...);
         add_filter('woocommerce_new_customer_data', $constrainData, PHP_INT_MAX);
         try {
-            return wc_create_new_customer($identity->email, '', '', [
+            $created = wc_create_new_customer($identity->email, '', '', [
                 'first_name' => $identity->givenName,
                 'last_name' => $identity->familyName,
             ]);
+            if (is_int($created)) {
+                ConfirmedEmail::record($created, $identity->email);
+            }
+
+            return $created;
         } finally {
             remove_filter('woocommerce_new_customer_data', $constrainData, PHP_INT_MAX);
             $this->identity = null;

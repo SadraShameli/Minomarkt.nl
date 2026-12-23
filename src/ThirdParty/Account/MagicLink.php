@@ -5,29 +5,26 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
-use App\Core\Cache\Cache;
-use App\Core\Cache\CacheGroup;
 use App\Core\Feedback\FormReply;
 use App\Core\Feedback\SessionNotices;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
+use App\Customer\ConfirmedEmail;
 use App\Customer\GeneratedPassword;
 use App\Customer\Identity\VerifiedCustomerIdentity;
 use App\Helpers\AccountLoginContext;
 use App\Helpers\Toast;
-use App\ThirdParty\Notifications\Emails\EmailBrand;
+use App\ThirdParty\Account\View\LinkConfirmation;
 use Timber\Timber;
 
 final class MagicLink implements Bootable
 {
-    public const QUERY_PARAM = 'mino_auth';
-
     public const string SENT_PARAM = 'mino_magic_sent';
 
     public const string REQUEST = 'mino_magic_link_request';
 
-    public const TOKEN_TTL_MINUTES = 15;
+    private const string CONFIRM = 'mino_login_confirm';
 
     public function __construct(private readonly FederatedCustomerRegistration $registration)
     {
@@ -37,7 +34,9 @@ final class MagicLink implements Bootable
     {
         add_action('mino_magic_link_issue', [$this, 'issueForUser'], 10, 2);
         add_action('mino_magic_link_request', [$this, 'issueForEmail'], 10, 1);
-        add_action('init', [$this, 'maybeConsumeToken'], 1);
+        add_action('init', [$this, 'openLink'], 1);
+        add_action('init', [$this, 'confirmLogin'], 1);
+        add_action('template_redirect', [$this, 'guardConfirmation'], 5);
         add_action('template_redirect', [$this, 'handleRequest'], 5);
         add_action('woocommerce_before_customer_login_form', [$this, 'renderNotice']);
     }
@@ -131,7 +130,7 @@ final class MagicLink implements Bootable
             return;
         }
 
-        $token = $this->createToken(['user_id' => $userId], $return);
+        $token = AccountLink::Login->create(['user_id' => $userId, 'email' => $user->user_email, 'return' => $return->value]);
         if ($token === null) {
             return;
         }
@@ -172,7 +171,7 @@ final class MagicLink implements Bootable
             return;
         }
 
-        $token = $this->createToken(['email' => $email], $return);
+        $token = AccountLink::Login->create(['email' => $email, 'return' => $return->value]);
         if ($token !== null) {
             $this->sendEmail($email, $token, MagicLinkPurpose::NewAccount);
         }
@@ -195,29 +194,75 @@ final class MagicLink implements Bootable
         }
     }
 
-    public function maybeConsumeToken(): void
+    public function openLink(): void
     {
-        if (!isset($_GET[self::QUERY_PARAM])) {
+        if (!AccountLink::Login->isOpened()) {
             return;
         }
 
         nocache_headers();
         header('Referrer-Policy: no-referrer');
-
-        $token = sanitize_text_field((string) wp_unslash($_GET[self::QUERY_PARAM]));
-        if ($token === '' || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!AccountLink::Login->keepOpened()) {
             $this->redirectWithError(AuthError::Invalid);
+        }
+
+        wp_safe_redirect(AccountLink::Login->pageUrl());
+        exit;
+    }
+
+    public function guardConfirmation(): void
+    {
+        if (!AccountLink::Login->isPageRequested() || !is_account_page()) {
             return;
         }
 
-        $store = Cache::for(CacheGroup::MagicToken);
-        $suffix = hash('sha256', $token);
-        $payload = $store->get($suffix);
-        $store->delete($suffix);
-        $userId = is_array($payload) ? $this->accountFor($payload) : null;
+        nocache_headers();
+        if (self::confirmation() !== null) {
+            return;
+        }
+        if (is_user_logged_in()) {
+            wp_safe_redirect(MagicLinkReturn::Dashboard->url());
+            exit;
+        }
+        $this->redirectWithError(AuthError::Invalid);
+    }
+
+    public static function confirmation(): ?LinkConfirmation
+    {
+        $payload = AccountLink::Login->isPageRequested() ? AccountLink::Login->payload() : null;
+        $email = $payload['email'] ?? '';
+        if (!is_string($email) || $email === '') {
+            return null;
+        }
+
+        $purpose = email_exists($email) === false ? MagicLinkPurpose::NewAccount : MagicLinkPurpose::Login;
+
+        return new LinkConfirmation(
+            title: $purpose->buttonLabel(),
+            text: $purpose->confirmation(),
+            address: $email,
+            button: $purpose->buttonLabel(),
+            action: self::CONFIRM,
+        );
+    }
+
+    public function confirmLogin(): void
+    {
+        if (($_POST['action'] ?? null) !== self::CONFIRM) {
+            return;
+        }
+
+        nocache_headers();
+        $nonce = $_POST[AccountFormGuard::NONCE] ?? '';
+        if (!is_string($nonce) || wp_verify_nonce($nonce, self::CONFIRM) === false) {
+            wp_safe_redirect(AccountLink::Login->pageUrl(), 303);
+            exit;
+        }
+
+        $payload = AccountLink::Login->take();
+        $userId = $payload !== null ? $this->accountFor($payload) : null;
         if ($userId === null) {
             $this->redirectWithError(AuthError::Invalid);
-            return;
         }
 
         $rawReturn = $payload['return'] ?? '';
@@ -246,19 +291,23 @@ final class MagicLink implements Bootable
      */
     private function accountFor(array $payload): ?int
     {
-        $userId = (int) ($payload['user_id'] ?? 0);
-        if ($userId > 0) {
-            return $userId;
-        }
-
         $email = $payload['email'] ?? '';
         if (!is_string($email) || !is_email($email)) {
             return null;
         }
 
-        $existing = get_user_by('email', $email);
-        if ($existing instanceof \WP_User) {
-            return (int) $existing->ID;
+        $user = get_user_by('email', $email);
+        $userId = (int) ($payload['user_id'] ?? 0);
+        if ($user instanceof \WP_User) {
+            if ($userId > 0 && $userId !== $user->ID) {
+                return null;
+            }
+            ConfirmedEmail::record($user->ID, $email);
+
+            return $user->ID;
+        }
+        if ($userId > 0) {
+            return null;
         }
 
         $created = $this->registration->create(new VerifiedCustomerIdentity($email, '', ''));
@@ -270,44 +319,16 @@ final class MagicLink implements Bootable
         return $created;
     }
 
-    /**
-     * @param array{user_id: int}|array{email: string} $owner
-     */
-    private function createToken(array $owner, MagicLinkReturn $return): ?string
-    {
-        $token = bin2hex(random_bytes(32));
-
-        $stored = Cache::for(CacheGroup::MagicToken, self::TOKEN_TTL_MINUTES * MINUTE_IN_SECONDS)->set(
-            hash('sha256', $token),
-            [...$owner, 'return' => $return->value],
-        );
-
-        return $stored ? $token : null;
-    }
-
     private function sendEmail(string $address, string $token, MagicLinkPurpose $purpose): void
     {
-        $url = add_query_arg(self::QUERY_PARAM, $token, home_url('/'));
-
-        $body = (string) Timber::compile('emails/magic-link.twig', array_merge(EmailBrand::context(), [
-            'heading' => $purpose->subject(),
-            'intro' => $purpose->introduction(),
-            'button_label' => $purpose->buttonLabel(),
-            'privacy_url' => $purpose->asksConsent() ? get_privacy_policy_url() : '',
-            'url' => esc_url($url),
-            'expiry_notice' => sprintf(
-                /* translators: %d: token TTL in minutes */
-                __('Deze link verloopt over %d minuten en werkt eenmalig.', 'minomarkt'),
-                self::TOKEN_TTL_MINUTES,
-            ),
-        ]));
-
-        wp_mail(
-            $address,
-            $purpose->subject(),
-            $body,
-            ['Content-Type: text/html; charset=UTF-8'],
-        );
+        (new AccountLinkMail(
+            subject: $purpose->subject(),
+            introduction: $purpose->introduction(),
+            button: $purpose->buttonLabel(),
+            url: AccountLink::Login->url($token),
+            footnote: AccountLinkMail::expiry(AccountLink::Login),
+            privacyUrl: $purpose->asksConsent() ? get_privacy_policy_url() : '',
+        ))->send($address);
     }
 
     private function withinRateLimit(string $email): bool
@@ -315,7 +336,7 @@ final class MagicLink implements Bootable
         return !FixedWindowLimiter::tooManyRequests(RateLimitScope::MagicLinkEmail, strtolower($email));
     }
 
-    private function redirectWithError(AuthError $code): void
+    private function redirectWithError(AuthError $code): never
     {
         if (is_user_logged_in() && function_exists('wc_add_notice')) {
             wc_add_notice($this->errorMessage($code), 'error');

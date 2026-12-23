@@ -106,6 +106,11 @@ final class AccountController
             return $this->renderLostPasswordForm();
         }
 
+        $confirmation = MagicLink::confirmation();
+        if ($confirmation !== null) {
+            return $confirmation->render();
+        }
+
         if (!is_user_logged_in()) {
             return $this->renderLoginShell();
         }
