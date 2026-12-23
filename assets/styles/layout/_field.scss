@@ -31,7 +31,7 @@
         width: 100%;
 
         &::placeholder {
-            color: var(--color-primary-700);
+            color: var(--color-primary-950);
             opacity: 1;
         }
 
@@ -73,7 +73,7 @@
             padding-right: 52px;
 
             &:has(.mino-field__placeholder:checked) {
-                color: var(--color-primary-700);
+                color: var(--color-primary-950);
             }
 
             &:open + .mino-field__icon {
