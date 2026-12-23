@@ -21,6 +21,7 @@ enum Action {
 }
 
 const ACTIONS = Object.values(Action).join(', ');
+const HOST = '[data-mino-consent-host]';
 const HEADING = '[data-mino-consent-heading]';
 const TEXT = '[data-mino-consent-text]';
 const OTHER_LAYER =
@@ -64,7 +65,7 @@ export class ConsentNotice {
         this.root.classList.toggle(MANAGED_CLASS, isManaged);
         this.root.classList.add(WAITING_CLASS);
         this.root.inert = true;
-        document.body.prepend(this.root);
+        part(document, HOST).append(this.root);
 
         const { signal } = this.listening;
         const place = new ConsentPlace(
