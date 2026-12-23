@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Consent;
 
 use App\Core\Bootable;
-use App\Core\StorefrontPage;
 use App\Legal\LegalPage;
 use Timber\Timber;
 
@@ -24,8 +23,6 @@ final class ConsentNotice implements Bootable
             'cards' => ConsentCard::cases(),
             'placement' => ConsentPlacement::current()->value,
             'policyUrl' => LegalPage::CookiePolicy->url(),
-            'opensByItself' => !LegalPage::CookiePolicy->isPresent(),
-            'canBeReopened' => StorefrontPage::Legal->isPresent(),
         ]);
     }
 }
