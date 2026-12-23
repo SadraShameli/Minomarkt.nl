@@ -1,7 +1,6 @@
 {% set opensWindow = bundle.requiresConfiguration and bundle.isAvailable %}
-{% set look = look|default('') %}
 <button type="button"
-        {{ cs(look ? 'mino-action' : 'btn', look == 'order' ? 'mino-action--order', look ? '' : 'btn--primary', size|default('') ? 'btn--' ~ size, class|default('')) }}
+        {{ cs('mino-action', look == 'order' ? 'mino-action--order', class|default('')) }}
         data-mino-bundle-add="{{ bundle.id }}"
         data-mino-analytics-item="{{ bundle.analytics|json_encode|e('html_attr') }}"
         {% if primary|default(false) and opensWindow %}data-mino-modal-primary{% endif %}

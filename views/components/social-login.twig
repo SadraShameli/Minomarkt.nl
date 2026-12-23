@@ -1,24 +1,13 @@
 {% if social.placement.usesPlatformStyles %}
-    {% set action = {
-        url: social.url,
-        title: social.action.title,
-        aria_label: social.action.label,
-        type: 'control',
-        class: social.placement.platformClass,
-        iconBefore: 'google',
-        rel: 'nofollow',
-    } %}
-    <div class="mino-social-login mb-4">
+    <div class="mino-social-login">
         {% if social.action.connection %}
-            {{ include('components/account/message.twig', {
-                title: __('Google', 'minomarkt'),
-                text: social.action.status,
-                card: true,
-                action: action,
-            }, false) }}
-        {% else %}
-            {{ include('components/button.twig', action, false) }}
+            <h3>{{ __('Google', 'minomarkt') }}</h3>
+            <p>{{ social.action.status }}</p>
         {% endif %}
+        <a class="{{ social.placement.platformClass }}" href="{{ social.url|esc_url }}" rel="nofollow" title="{{ social.action.title|e('html_attr') }}"{% if social.action.label %} aria-label="{{ social.action.label|e('html_attr') }}"{% endif %}>
+            <span class="mino-social-login__icon" aria-hidden="true">{{ fetch_svg('google') }}</span>
+            {{ social.action.title }}
+        </a>
     </div>
 {% elseif social.action.connection %}
     {% embed 'components/account/details-part.twig' with {title: __('Inloggen met Google', 'minomarkt')} %}

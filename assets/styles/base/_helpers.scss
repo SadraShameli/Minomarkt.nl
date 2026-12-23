@@ -11,15 +11,3 @@ body {
 
     @include mino-color-properties;
 }
-
-@each $key, $value in $mino-colors {
-    .c-#{$key} {
-        color: var(--color-#{$key});
-    }
-}
-
-@each $key, $value in $mino-colors {
-    .bg-#{$key} {
-        background-color: var(--color-#{$key});
-    }
-}
