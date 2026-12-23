@@ -6,6 +6,8 @@ namespace App\ThirdParty\Checkout;
 
 enum CheckoutRejection: string
 {
+    case ShoppingDisabled = 'shopping_disabled';
+
     case PickupSlotMissing = 'pickup_slot_missing';
 
     case PickupSlotInvalid = 'pickup_slot_invalid';
