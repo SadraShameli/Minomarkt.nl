@@ -14,6 +14,8 @@ enum RateLimitScope: string
     case ProductReview = 'product_review';
     case SiteForm = 'site_form';
     case FormStart = 'form_start';
+    case FormMailTotal = 'form_mail_total';
+    case FormReceipt = 'form_receipt';
     case LoginIp = 'login_ip';
     case LoginUser = 'login_user';
     case LostPasswordIp = 'lost_password_ip';
@@ -44,6 +46,8 @@ enum RateLimitScope: string
             self::ProductReview => 5,
             self::SiteForm => 5,
             self::FormStart => 120,
+            self::FormMailTotal => 30,
+            self::FormReceipt => 1,
             self::LoginIp => 20,
             self::LoginUser => 5,
             self::LostPasswordIp => 5,
@@ -85,6 +89,7 @@ enum RateLimitScope: string
             self::ChatWebhookAuthFail => 5 * MINUTE_IN_SECONDS,
             self::NewsletterWebhook => MINUTE_IN_SECONDS,
             self::ReorderClick => 10,
+            self::FormMailTotal, self::FormReceipt => DAY_IN_SECONDS,
         };
     }
 
@@ -100,6 +105,8 @@ enum RateLimitScope: string
             self::MagicLinkIp,
             self::MagicLinkEmail,
             self::ChatWebhookAuthFail,
+            self::FormMailTotal,
+            self::FormReceipt,
             self::AdminInteraction,
             self::AdminPersonalData => RateLimitFailureMode::Closed,
             self::AjaxNonce,
