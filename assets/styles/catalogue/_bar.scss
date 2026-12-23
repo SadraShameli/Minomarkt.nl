@@ -1,0 +1,223 @@
+$bar-chevron: 375px;
+$bar-roomy: 390px;
+$bar-tight: 340px;
+
+.mino-cart-link-bar {
+    @include catalogue-stacked {
+        display: none;
+    }
+}
+
+body:has(.mino-catalogue-bar) {
+    @include catalogue-stacked {
+        --order-bar-clearance: calc(90px + env(safe-area-inset-bottom, 0px));
+
+        .mino-footer:not(.mino-footer--layered) {
+            @include screen-phone {
+                padding-bottom: 40px;
+            }
+        }
+    }
+}
+
+.mino-catalogue-bar {
+    @include storefront-root;
+
+    align-items: center;
+    background-color: var(--color-white);
+    border-radius: 26px 26px 0 0;
+    bottom: var(--keyboard, 0);
+    box-shadow: 0 -6px 24px
+        color-mix(in srgb, var(--color-primary-950) 16%, transparent);
+    color: var(--color-primary-950);
+    display: flex;
+    gap: 6px;
+    left: 0;
+    padding: 9px 10px calc(11px + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    right: 0;
+    z-index: 50;
+
+    @media (min-width: 600px) {
+        justify-content: center;
+    }
+
+    @include catalogue-beside {
+        display: none;
+    }
+
+    @media (scripting: none) {
+        display: none;
+    }
+
+    @include motion {
+        transition:
+            translate 0.4s $storefront-ease,
+            visibility 0.4s;
+    }
+
+    &--hidden {
+        translate: 0 110%;
+        visibility: hidden;
+    }
+
+    &__category,
+    &__filters,
+    &__loupe {
+        background-color: var(--color-primary-100);
+        border-radius: var(--radius-pill);
+        flex: none;
+        font-size: 17px;
+        font-weight: 700;
+        height: 54px;
+        transition: background-color 0.2s;
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+
+        &:focus-visible {
+            border-radius: var(--radius-pill);
+        }
+
+        @media (max-width: #{$bar-tight - 1px}) {
+            font-size: 15px;
+        }
+    }
+
+    &__category {
+        align-items: center;
+        display: grid;
+        flex: 1;
+        gap: 7px;
+        grid-template-columns: 34px minmax(0, 1fr);
+        line-height: 1.05;
+        min-width: 0;
+        padding: 0 13px 0 9px;
+        text-align: left;
+
+        @media (max-width: #{$bar-tight - 1px}) {
+            --drawing-size: 30px;
+
+            gap: 5px;
+            grid-template-columns: 30px minmax(0, 1fr);
+            padding: 0 6px;
+        }
+
+        @media (min-width: $bar-chevron) {
+            gap: 5px;
+            grid-template-columns: 36px minmax(0, 1fr) 16px;
+            padding: 0 10px 0 8px;
+        }
+
+        @media (min-width: $bar-roomy) {
+            gap: 7px;
+            grid-template-columns: 36px minmax(0, 1fr) 18px;
+            padding: 0 13px 0 9px;
+        }
+
+        @media (min-width: 600px) {
+            flex: 0 1 340px;
+        }
+
+        > svg {
+            display: none;
+            height: auto;
+            rotate: 180deg;
+            width: 100%;
+
+            @media (min-width: $bar-chevron) {
+                display: block;
+            }
+        }
+    }
+
+    &__filters {
+        align-items: center;
+        display: flex;
+        gap: 7px;
+        padding: 0 16px 0 14px;
+        position: relative;
+
+        @media (max-width: #{$bar-tight - 1px}) {
+            gap: 5px;
+            padding: 0 11px;
+        }
+
+        svg {
+            display: block;
+            height: 22px;
+            width: 22px;
+        }
+
+        .mino-catalogue__filter-count {
+            font-size: 14px;
+            height: 22px;
+            line-height: 22px;
+            min-width: 22px;
+            padding: 0 6px;
+            position: absolute;
+            right: 0;
+            top: -4px;
+        }
+    }
+
+    &__loupe {
+        display: grid;
+        place-items: center;
+        width: 54px;
+
+        @media (max-width: #{$bar-tight - 1px}) {
+            width: 50px;
+        }
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+
+    &__search {
+        background-color: var(--color-white);
+        border-radius: inherit;
+        display: block;
+        inset: 0;
+        padding: inherit;
+        position: absolute;
+
+        &[hidden] {
+            display: none;
+        }
+
+        .mino-list-bar__search {
+            height: 54px;
+        }
+
+        .mino-list-bar__input:focus-visible {
+            outline: 0;
+        }
+    }
+
+    &__close {
+        border-radius: 50%;
+        display: grid;
+        flex: none;
+        height: 44px;
+        place-items: center;
+        transition: background-color 0.2s;
+        width: 44px;
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+
+        &:focus-visible {
+            border-radius: 50%;
+        }
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+}

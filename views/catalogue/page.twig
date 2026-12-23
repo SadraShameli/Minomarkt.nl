@@ -1,7 +1,7 @@
 {% extends 'base.twig' %}
 
 {% block content %}
-    <div class="mino-panels mino-catalogue" data-mino-page="catalogue">
+    <div class="mino-panels mino-catalogue" data-mino-page="catalogue" data-mino-cart-hash="{{ page.cartHash|e('html_attr') }}">
         {{ include('catalogue/opening.twig', {opening: page.opening, delivery: order_bar_choices().delivery}, with_context: false) }}
         <aside class="mino-catalogue__side" aria-label="{{ __('Zoeken en kiezen', 'minomarkt')|e('html_attr') }}">
             {{ include('catalogue/side.twig', {page: page}, with_context: false) }}
@@ -22,4 +22,6 @@
 
 {% block order_bar %}
     {{ include('components/cart-bar.twig', {count: cart.count}, with_context: false) }}
+    {{ include('catalogue/bar.twig', {bar: page.bar, fields: page.barFields, chosen: page.chosen|length}, with_context: false) }}
+    {{ include('catalogue/sheet.twig', {rows: page.bar.rows}, with_context: false) }}
 {% endblock %}

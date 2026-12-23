@@ -21,9 +21,18 @@ enum CatalogueBag: string
     case Pizzas = 'pizza-s';
     case Everything = '';
 
+    private const int MOST_DISHES = 3;
+
     public static function of(CatalogueSelection $selection): self
     {
-        $categories = $selection->isFixed() ? [] : $selection->categories;
+        return self::ofCategories($selection->isFixed() ? [] : $selection->categories);
+    }
+
+    /**
+     * @param list<string> $categories
+     */
+    public static function ofCategories(array $categories): self
+    {
         $pizzas = array_keys(CatalogueCategory::pizzaKinds());
 
         return match (true) {
@@ -35,7 +44,35 @@ enum CatalogueBag: string
     }
 
     /**
-     * @return list<SearchDrawing>
+     * @return non-empty-list<SearchDrawing>
+     */
+    public static function dishesOf(CatalogueSelection $selection): array
+    {
+        $bag = self::of($selection);
+        if ($bag !== self::Everything) {
+            return $bag->dishes();
+        }
+
+        $drawings = array_map(
+            static fn (string $slug): SearchDrawing => self::ofCategories([$slug])->drawing(),
+            array_slice(CatalogueGroup::chosen($selection)?->slugs() ?? [], 0, self::MOST_DISHES),
+        );
+
+        return $drawings === [] ? $bag->dishes() : $drawings;
+    }
+
+    public static function drawingOf(CatalogueSelection $selection): SearchDrawing
+    {
+        return CatalogueGroup::chosen($selection) !== null ? self::dishesOf($selection)[0] : self::of($selection)->drawing();
+    }
+
+    public function drawing(): SearchDrawing
+    {
+        return $this === self::Everything ? SearchDrawing::Bag : $this->dishes()[0];
+    }
+
+    /**
+     * @return non-empty-list<SearchDrawing>
      */
     public function dishes(): array
     {

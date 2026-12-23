@@ -26,6 +26,7 @@ final class CatalogueRows
             $selection->archive === null && $selection->categories === [],
             count(CatalogueDishes::all()),
             self::everythingPhoto(),
+            CatalogueBag::Everything->drawing()->value,
         )];
         foreach (CatalogueCategory::all() as $category) {
             $rows[] = new ListRow(
@@ -35,34 +36,27 @@ final class CatalogueRows
                 !$selection->isFixed() && ($category->hasSlugs(...$selection->categories) || self::isKindOfPizza($category, $selection)),
                 $category->count,
                 $category->photo(),
+                CatalogueBag::ofCategories($category->slugs)->drawing()->value,
             );
         }
 
         return $rows;
     }
 
-    public static function pizzas(CatalogueSelection $selection): ?ListChoices
+    public static function kinds(CatalogueSelection $selection): ?ListChoices
     {
-        $kinds = CatalogueCategory::pizzaKinds();
-        $slugs = array_keys($kinds);
-        $isEvery = self::isEveryPizza($selection);
-        if ($selection->isFixed() || (!$isEvery && !(count($selection->categories) === 1 && in_array($selection->categories[0], $slugs, true)))) {
+        $group = CatalogueGroup::around($selection);
+        if ($group === null) {
             return null;
         }
 
-        $choices = [new ListChoice(ListChoices::join($slugs), __('Alle pizza\'s', 'minomarkt'), $selection->inCategories($slugs)->address()->forPage(1), $isEvery)];
-        foreach ($kinds as $slug => $name) {
-            $choices[] = new ListChoice($slug, $name, $selection->inCategories([$slug])->address()->forPage(1), !$isEvery && $selection->categories === [$slug]);
+        $isWhole = $group->isWhole($selection);
+        $choices = [new ListChoice(ListChoices::join($group->slugs()), $group->everything, $selection->inCategories($group->slugs())->address()->forPage(1), $isWhole)];
+        foreach ($group->names as $slug => $name) {
+            $choices[] = new ListChoice($slug, $name, $selection->inCategories([$slug])->address()->forPage(1), !$isWhole && $selection->categories === [$slug]);
         }
 
-        return new ListChoices(__('Soort pizza', 'minomarkt'), CatalogueParameter::Category->value, $choices);
-    }
-
-    public static function isEveryPizza(CatalogueSelection $selection): bool
-    {
-        $slugs = array_keys(CatalogueCategory::pizzaKinds());
-
-        return count($slugs) > 1 && count($selection->categories) === count($slugs) && array_diff($slugs, $selection->categories) === [];
+        return new ListChoices($group->title, CatalogueParameter::Category->value, $choices);
     }
 
     /**
@@ -70,7 +64,7 @@ final class CatalogueRows
      */
     public static function removable(CatalogueSelection $selection): array
     {
-        $isRow = !$selection->isFixed() && (count($selection->categories) === 1 || self::isEveryPizza($selection));
+        $isRow = !$selection->isFixed() && (count($selection->categories) === 1 || CatalogueGroup::chosen($selection) !== null);
         $isArchive = $selection->archive?->taxonomy === ProductTaxonomy::Ingredient->value && $selection->categories === [] && $selection->ingredients === [$selection->archive->slug];
         $choices = [];
         foreach ($isRow ? [] : $selection->categories as $slug) {

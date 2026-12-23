@@ -90,6 +90,11 @@ final readonly class CatalogueSelection
         return new self($this->archive, $this->categories, $this->ingredients, $allergens, $this->search);
     }
 
+    public function withoutSearch(): self
+    {
+        return new self($this->archive, $this->categories, $this->ingredients, $this->allergens);
+    }
+
     /**
      * @param list<CatalogueDish> $dishes
      * @return list<CatalogueDish>

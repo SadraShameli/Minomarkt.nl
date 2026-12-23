@@ -12,12 +12,9 @@ export class SearchFields {
 
     private typing = 0;
 
-    public constructor(
-        root: HTMLElement,
-        private readonly search: (url: string) => void,
-    ) {
+    public constructor(private readonly search: (url: string) => void) {
         this.forms = [
-            ...root.querySelectorAll<HTMLFormElement>(FieldSelector.Form),
+            ...document.querySelectorAll<HTMLFormElement>(FieldSelector.Form),
         ];
         for (const form of this.forms) {
             this.listen(form);
@@ -85,7 +82,7 @@ export class SearchFields {
         );
     }
 
-    private send(form: HTMLFormElement): void {
+    public send(form: HTMLFormElement): void {
         this.stopWaiting();
         const url = new URL(form.action);
         for (const [name, value] of new FormData(form)) {

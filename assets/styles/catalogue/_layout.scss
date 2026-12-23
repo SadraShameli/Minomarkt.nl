@@ -42,6 +42,32 @@ $catalogue-beside: 1001px;
 
         @include catalogue-stacked {
             display: none;
+
+            @media (scripting: none) {
+                background-color: var(--color-white);
+                display: block;
+                margin: calc(-1 * var(--panel-corner)) 0 0;
+                padding: calc(var(--panel-corner) + 28px)
+                    var(--storefront-gutter) 0;
+                pointer-events: auto;
+                position: relative;
+                width: auto;
+                z-index: 9;
+
+                .mino-side-list {
+                    max-height: none;
+                    position: static;
+                }
+
+                .mino-side-list__photo {
+                    display: none;
+                }
+
+                .mino-side-list__link {
+                    grid-template-columns: minmax(0, 1fr) auto;
+                    padding-left: 16px;
+                }
+            }
         }
 
         .mino-side-list {
@@ -112,12 +138,6 @@ $catalogue-beside: 1001px;
 
 .mino-catalogue-search {
     color: var(--color-primary-950);
-
-    .mino-list-bar__search {
-        @include screen-desktop {
-            --list-search: 440px;
-        }
-    }
 
     .mino-side-list & {
         display: block;

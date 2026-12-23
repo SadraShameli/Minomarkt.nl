@@ -6,12 +6,16 @@ namespace App\Pages;
 
 use App\Catalogue\Catalogue;
 use App\Catalogue\CatalogueBag;
+use App\Catalogue\CatalogueBar;
 use App\Catalogue\CatalogueDish;
 use App\Catalogue\CatalogueFilter;
+use App\Catalogue\CatalogueGroup;
 use App\Catalogue\CatalogueParameter;
 use App\Catalogue\CatalogueRows;
 use App\Catalogue\CatalogueSelection;
+use App\Catalogue\DishInCart;
 use App\Core\Cache\EdgeCacheTag;
+use App\Core\WooContext;
 use App\Helpers\BundleCard;
 use App\Helpers\BundleCardTone;
 use App\Helpers\DishTile;
@@ -21,6 +25,7 @@ use App\Helpers\PostImage;
 use App\Helpers\ProductArchiveContext;
 use App\Helpers\ProductCardContext;
 use App\Homepage\Favourites;
+use App\Listing\ListAddress;
 use App\Listing\Listing;
 use App\Listing\ListSearch;
 use App\Listing\Pager;
@@ -43,9 +48,10 @@ final class CatalogueContext
         EdgeCacheTag::ProductCatalogue->tag();
         EdgeCacheTag::Bundles->tag();
         $catalogue = Catalogue::requested();
-        if (!$catalogue->isAnswered) {
+        $cartHash = WooContext::cart()?->get_cart_hash() ?? '';
+        if (!$catalogue->isAnswered || $cartHash !== '') {
             nocache_headers();
-            do_action('litespeed_control_set_nocache', 'mino search unavailable');
+            do_action('litespeed_control_set_nocache', $cartHash !== '' ? 'mino cart in page' : 'mino search unavailable');
         }
 
         $hero = $blocks->first('hero-header-compact');
@@ -53,29 +59,31 @@ final class CatalogueContext
         $packages = $blocks->first('bundle');
         $facts = $blocks->first('split-icon');
         $title = self::title($catalogue->selection, $hero);
+        $bar = CatalogueBar::of($catalogue->selection);
+        $dishes = DishTile::listOf(array_map(static fn (CatalogueDish $dish): array => ProductCardContext::build($dish->post), $catalogue->shown->items));
 
         return [
+            'cartHash' => $cartHash,
             'opening' => [
                 'trail' => self::trail($catalogue->selection),
                 'title' => $title,
                 'intro' => ProductArchiveContext::intro(),
                 'longestWord' => max(array_map(mb_strlen(...), explode(' ', $title))),
                 'status' => OpeningStatus::build()?->withOrderHint(),
-                'bag' => CatalogueBag::of($catalogue->selection)->dishes(),
+                'bag' => CatalogueBag::dishesOf($catalogue->selection),
             ],
             'rows' => CatalogueRows::categories($catalogue->selection),
-            'pizzas' => self::pizzas($catalogue->selection),
+            'kinds' => self::kinds($catalogue->selection),
             'chosen' => CatalogueRows::removable($catalogue->selection),
             'filters' => CatalogueFilter::listOf($catalogue),
             'filterUrl' => $catalogue->selection->isFixed() ? $catalogue->selection->address()->url : ShopFacts::shopUrl(),
             'list' => self::list($catalogue),
-            'searchFields' => array_filter(
-                $catalogue->selection->address()->parameters,
-                static fn (string $value, string $name): bool => $value !== '' && $name !== CatalogueParameter::Search->value,
-                ARRAY_FILTER_USE_BOTH,
-            ),
+            'searchFields' => self::searchFields($catalogue->selection->address()),
+            'bar' => $bar,
+            'barFields' => self::searchFields($bar->address),
             'everythingUrl' => ShopFacts::shopUrl(),
-            'dishes' => DishTile::listOf(array_map(static fn (CatalogueDish $dish): array => ProductCardContext::build($dish->post), $catalogue->shown->items)),
+            'dishes' => $dishes,
+            'inCart' => array_map(static fn (DishTile $dish): DishInCart => DishInCart::of($dish->product), $dishes),
             'showsCategory' => $catalogue->mixesCategories(),
             'notice' => $catalogue->isAnswered
                 ? new SearchNotice(__('Geen producten gevonden', 'minomarkt'), __('Probeer minder filters of bekijk een andere categorie.', 'minomarkt'))
@@ -88,11 +96,22 @@ final class CatalogueContext
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
+    private static function searchFields(ListAddress $address): array
+    {
+        return array_filter(
+            $address->parameters,
+            static fn (string $value, string $name): bool => $value !== '' && $name !== CatalogueParameter::Search->value,
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
     private static function title(CatalogueSelection $selection, ?PageBlock $hero): string
     {
-        $title = $selection->archive === null && CatalogueRows::isEveryPizza($selection)
-            ? __('Pizza\'s', 'minomarkt')
-            : ProductArchiveContext::title() ?? $hero?->text('title') ?? '';
+        $group = $selection->archive === null ? CatalogueGroup::chosen($selection)?->title : null;
+        $title = $group ?? ProductArchiveContext::title() ?? $hero?->text('title') ?? '';
 
         return HtmlText::plain($title);
     }
@@ -107,7 +126,7 @@ final class CatalogueContext
 
         return $last === null ? [] : [
             ...$links,
-            CatalogueRows::isEveryPizza($selection) ? new PageLink($last->title, ShopFacts::shopUrl()) : $last,
+            $selection->archive === null && CatalogueGroup::chosen($selection) !== null ? new PageLink($last->title, ShopFacts::shopUrl()) : $last,
         ];
     }
 
@@ -130,9 +149,9 @@ final class CatalogueContext
         );
     }
 
-    private static function pizzas(CatalogueSelection $selection): ?Listing
+    private static function kinds(CatalogueSelection $selection): ?Listing
     {
-        $choices = CatalogueRows::pizzas($selection);
+        $choices = CatalogueRows::kinds($selection);
 
         return $choices === null ? null : new Listing(ShopFacts::shopUrl(), '', false, null, $choices, null);
     }

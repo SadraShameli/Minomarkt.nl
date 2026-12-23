@@ -13,6 +13,10 @@
         min-height: clamp(400px, var(--screen-height) * 0.56, 540px);
     }
 
+    @media (max-width: $storefront-phone-max) and (max-height: 600px) {
+        --bag-width: 118px;
+    }
+
     &.mino-panel:first-child {
         padding-bottom: 60px;
         padding-top: 128px;
@@ -20,6 +24,11 @@
         @include screen-phone {
             padding-bottom: 32px;
             padding-top: 100px;
+        }
+
+        @media (max-width: $storefront-phone-max) and (max-height: 600px) {
+            padding-bottom: 24px;
+            padding-top: 84px;
         }
 
         @include screen-low {
@@ -51,6 +60,13 @@
             );
             line-height: 0.94;
         }
+
+        @media (max-width: $storefront-phone-max) and (max-height: 600px) {
+            font-size: min(
+                42px,
+                calc((100vw - 40px) / (var(--longest-word) * 0.55))
+            );
+        }
     }
 
     &__intro {
@@ -60,6 +76,12 @@
 
         @include screen-phone {
             line-height: 1.35;
+        }
+
+        @media (max-width: $storefront-phone-max) and (max-height: 600px) {
+            font-size: 16px;
+            line-height: 1.25;
+            margin-top: 8px;
         }
 
         @include screen-desktop {

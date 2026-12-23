@@ -84,6 +84,10 @@ export class FilterWindow {
         return this.dialog.contains(element);
     }
 
+    public restore(): void {
+        this.form.reset();
+    }
+
     public chosen(): Map<string, string> {
         const chosen = new Map<string, string>();
         for (const [name, value] of new FormData(this.form)) {

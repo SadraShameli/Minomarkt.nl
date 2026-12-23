@@ -1,0 +1,361 @@
+$dishes-three: 600px;
+
+.mino-dish-tiles--beside {
+    @include catalogue-stacked {
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        @media (min-width: $dishes-three) {
+            gap: 14px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .mino-dish-tile {
+        @include catalogue-stacked {
+            --tile-corner: 26px;
+
+            display: flex;
+            flex-direction: column;
+            padding: 8px;
+        }
+    }
+
+    .mino-dish-tile__media {
+        @include catalogue-stacked {
+            --photo-labels-gap: 7px;
+            --wishlist-gap: 7px;
+            --wishlist-size: 36px;
+
+            align-self: stretch;
+            container-type: inline-size;
+        }
+    }
+
+    .mino-dish-tile__photo {
+        @include catalogue-stacked {
+            border-radius: 20px;
+        }
+    }
+
+    .mino-wishlist-toggle--photo {
+        @include catalogue-stacked {
+            @container (min-width: 200px) {
+                --wishlist-gap: 10px;
+                --wishlist-size: 44px;
+            }
+        }
+    }
+
+    .mino-photo-labels {
+        @include catalogue-stacked {
+            flex-wrap: nowrap;
+            gap: 4px;
+
+            @container (min-width: 200px) {
+                --photo-labels-gap: 10px;
+
+                gap: 6px;
+            }
+        }
+    }
+
+    .mino-dish-tile__media .mino-photo-labels__label.mino-photo-labels__label {
+        @include catalogue-stacked {
+            flex: none;
+            font-size: 14px;
+            gap: 4px;
+            height: 28px;
+            padding: 0 10px 0 6px;
+
+            @container (min-width: 200px) {
+                font-size: 15px;
+                gap: 5px;
+                height: 32px;
+                padding: 0 12px 0 8px;
+            }
+
+            &:nth-child(n + 2) {
+                @container (max-width: 269px) {
+                    font-size: 0;
+                    gap: 0;
+                    justify-content: center;
+                    padding: 0;
+                    width: 28px;
+                }
+
+                @container (min-width: 200px) and (max-width: 269px) {
+                    width: 32px;
+                }
+            }
+
+            &:not(.mino-photo-labels__label--allergy):has(
+                    ~ .mino-photo-labels__label
+                ),
+            &:has(~ .mino-photo-labels__label ~ .mino-photo-labels__label) {
+                @container (max-width: 170px) {
+                    font-size: 0;
+                    gap: 0;
+                    justify-content: center;
+                    padding: 0;
+                    width: 28px;
+                }
+            }
+
+            @container (max-width: 130px) {
+                font-size: 0;
+                gap: 0;
+                justify-content: center;
+                padding: 0;
+                width: 28px;
+            }
+        }
+    }
+
+    .mino-dish-tile__body {
+        @include catalogue-stacked {
+            padding: 10px 4px 8px;
+        }
+    }
+
+    .mino-dish-tile__category {
+        @include catalogue-stacked {
+            display: none;
+        }
+    }
+
+    .mino-dish-tile__name {
+        @include catalogue-stacked {
+            font-size: 18px;
+        }
+    }
+
+    .mino-dish-tile__text {
+        @include catalogue-stacked {
+            font-size: 15px;
+            line-height: 1.28;
+        }
+    }
+
+    .mino-dish-tile__preorder {
+        @include catalogue-stacked {
+            border-radius: 12px;
+            line-height: 1.25;
+            margin-top: 6px;
+            padding: 6px 8px;
+        }
+    }
+
+    .mino-dish-tile__order {
+        @include catalogue-stacked {
+            flex-wrap: nowrap;
+            gap: 8px;
+            justify-content: space-between;
+            margin-top: auto;
+            min-height: 44px;
+            padding: 0 0 0 4px;
+
+            &:has(.mino-dish-tile__sold-out) {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 4px;
+                justify-content: center;
+            }
+
+            &:has(.mino-dish-count--filled) {
+                padding: 0;
+
+                > .mino-dish-tile__price {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    .mino-dish-tile__price {
+        @include catalogue-stacked {
+            font-size: 22px;
+            letter-spacing: -0.01em;
+
+            .mino-price-deposit {
+                font-size: 14px;
+                margin-top: 3px;
+            }
+        }
+    }
+
+    .mino-dish-tile__sold-out {
+        @include catalogue-stacked {
+            font-size: 15px;
+            line-height: 1.1;
+        }
+    }
+
+    .mino-dish-tile__button {
+        @include catalogue-beside {
+            > svg,
+            .mino-dish-tile__badge {
+                display: none;
+            }
+        }
+
+        @include catalogue-stacked {
+            border-radius: 50%;
+            flex: none;
+            gap: 0;
+            height: 44px;
+            padding: 0;
+            width: 44px;
+
+            > svg {
+                display: block;
+                height: 22px;
+                width: 22px;
+            }
+
+            .mino-dish-tile__order-word {
+                @include visually-hidden;
+            }
+
+            .mino-dish-tile__badge:not([hidden]) {
+                background-color: var(--color-primary-950);
+                border-radius: var(--radius-pill);
+                color: var(--color-white);
+                display: block;
+                font-size: 14px;
+                font-variant-numeric: tabular-nums;
+                height: 22px;
+                line-height: 22px;
+                min-width: 22px;
+                padding: 0 6px;
+                position: absolute;
+                right: -5px;
+                text-align: center;
+                top: -6px;
+            }
+        }
+
+        &--wide {
+            @include catalogue-stacked {
+                display: none;
+            }
+        }
+    }
+}
+
+.mino-dish-count {
+    flex: none;
+    position: relative;
+    z-index: 1;
+
+    @include catalogue-beside {
+        display: none;
+    }
+
+    @media (scripting: none) {
+        display: none;
+    }
+
+    &--filled {
+        flex: 1;
+    }
+
+    &__add {
+        @include storefront-button(44px, 0);
+        @include storefront-button-colors(
+            var(--color-primary-700),
+            var(--color-white),
+            var(--color-primary-800)
+        );
+
+        border-radius: 50%;
+        width: 44px;
+
+        &:focus-visible {
+            border-radius: 50%;
+        }
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+    }
+
+    &__steps {
+        align-items: center;
+        background-color: var(--color-white);
+        border-radius: var(--radius-pill);
+        display: none;
+        justify-content: space-between;
+    }
+
+    &--filled &__add {
+        display: none;
+    }
+
+    &--filled &__steps {
+        display: flex;
+    }
+
+    &__step {
+        border-radius: 50%;
+        display: grid;
+        flex: none;
+        height: 44px;
+        place-items: center;
+        transition: background-color 0.2s;
+        width: 44px;
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+
+        &:focus-visible {
+            border-radius: 50%;
+        }
+
+        svg {
+            height: 20px;
+            width: 20px;
+        }
+    }
+
+    &__trash {
+        display: none;
+    }
+
+    &--single &__trash {
+        display: block;
+    }
+
+    &--single &__minus {
+        display: none;
+    }
+
+    &__amount {
+        display: grid;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        justify-items: center;
+        line-height: 1;
+    }
+
+    &__number {
+        font-size: 18px;
+    }
+
+    &__price {
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 2px;
+
+        .mino-price-deposit,
+        del {
+            display: none;
+        }
+
+        ins {
+            text-decoration: none;
+        }
+    }
+}

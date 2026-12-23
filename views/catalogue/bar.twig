@@ -1,0 +1,16 @@
+{% set search = bar.list.search %}
+<nav class="mino-catalogue-bar" aria-label="{{ __('Categorie, filters en zoeken', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-bar>
+    <button class="mino-catalogue-bar__category" type="button" aria-haspopup="dialog" aria-controls="mino-catalogue-sheet" data-mino-catalogue-sheet-open data-mino-catalogue-drawing="{{ bar.drawing|e('html_attr') }}" data-mino-drawing-area>{{ include('components/dish-drawing.twig', {drawing: bar.drawing}, with_context: false) }}<span>{{ bar.category|e }}</span>{{ fetch_svg('line/chevron') }}</button>
+    {{ include('catalogue/filter-button.twig', {class: 'mino-catalogue-bar__filters', count: chosen}, with_context: false) }}
+    <button class="mino-catalogue-bar__loupe" type="button" aria-label="{{ search.placeholder|e('html_attr') }}" data-mino-catalogue-loupe>{{ fetch_svg('line/search') }}</button>
+    <form {{ cs('mino-list-bar', 'mino-catalogue-search', 'mino-catalogue-bar__search') }} role="search" method="get" action="{{ bar.list.url|esc_url }}" data-mino-catalogue-bar-search{{ search.value ? '' : ' hidden' }}>
+        {% for name, value in fields %}
+            <input type="hidden" name="{{ name|e('html_attr') }}" value="{{ value|e('html_attr') }}">
+        {% endfor %}
+        <div class="mino-list-bar__search">
+            <button class="mino-list-bar__submit" type="submit" aria-label="{{ __('Zoeken', 'minomarkt')|e('html_attr') }}">{{ fetch_svg('line/search') }}</button>
+            <input class="mino-list-bar__input" type="search" name="{{ search.parameter|e('html_attr') }}" value="{{ search.value|e('html_attr') }}" placeholder="{{ search.placeholder|e('html_attr') }}" aria-label="{{ search.placeholder|e('html_attr') }}" autocomplete="off" enterkeyhint="search" data-mino-list-input>
+            <button class="mino-catalogue-bar__close" type="button" aria-label="{{ __('Zoeken sluiten', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-search-close>{{ fetch_svg('line/close') }}</button>
+        </div>
+    </form>
+</nav>
