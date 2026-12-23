@@ -102,7 +102,7 @@ final readonly class OrderCancelAction implements AdminAction, ConfirmationScree
                 title: '',
                 sections: [new ScreenSection(null, [ScreenLine::text(
                     $order !== null
-                        ? sprintf(__('Deze bestelling kan niet meer worden geannuleerd. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel())
+                        ? sprintf(__('Deze bestelling kan niet worden geannuleerd. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel())
                         : __('Bestelling niet gevonden.', 'minomarkt'),
                     Icon::Warning,
                 )])],
@@ -130,7 +130,7 @@ final readonly class OrderCancelAction implements AdminAction, ConfirmationScree
             do_action(OrderHook::CARD_STALE->value, $order->id());
 
             return AdminActionResult::failed(
-                ChatSummary::of(sprintf(__('Deze bestelling kan niet meer worden geannuleerd. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel())),
+                ChatSummary::of(sprintf(__('Deze bestelling kan niet worden geannuleerd. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel())),
                 new OrderCancelOutcome($order->id(), false, false, '', ''),
             );
         }

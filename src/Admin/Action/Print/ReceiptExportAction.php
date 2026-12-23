@@ -97,7 +97,7 @@ final readonly class ReceiptExportAction implements AdminAction
 
         $order = Order::find($input->orderId);
         if ($order === null) {
-            return AdminActionResult::failed(ChatSummary::of(__('Ik kan de bestelling bij deze bon niet meer vinden.', 'minomarkt')), $input);
+            return AdminActionResult::failed(ChatSummary::of(__('Ik kan de bestelling bij deze bon niet vinden.', 'minomarkt')), $input);
         }
 
         try {

@@ -29,7 +29,7 @@ final class PrintConsoleLabels
             'settings' => __('Printerinstellingen', 'minomarkt'), 'save' => __('Opslaan', 'minomarkt'),
             'print' => __('Vrijgeven voor afdrukken', 'minomarkt'), 'retry' => __('Opnieuw proberen', 'minomarkt'),
             'reprint' => __('Nieuwe afdrukopdracht', 'minomarkt'), 'cancel' => __('Annuleren', 'minomarkt'),
-            'uncertainConfirm' => __('De printer kan deze bon al hebben afgedrukt. Controleer de printer en bevestig dat u opnieuw wilt versturen.', 'minomarkt'),
+            'uncertainConfirm' => __('De printer kan deze bon al hebben afgedrukt. Controleer de printer en bevestig dat je opnieuw wilt versturen.', 'minomarkt'),
             'revealKey' => __('Sleutel tonen', 'minomarkt'), 'hideKey' => __('Sleutel verbergen', 'minomarkt'), 'stationKey' => __('Kopieer deze sleutel nu naar de connector. De sleutel wordt niet opnieuw getoond.', 'minomarkt'),
             'back' => __('Terug naar wachtrij', 'minomarkt'), 'close' => __('Sluiten', 'minomarkt'), 'copied' => __('Gekopieerd', 'minomarkt'), 'copyFailed' => __('Kopiëren mislukt. Selecteer de sleutel en kopieer deze handmatig.', 'minomarkt'), 'copy' => __('Sleutel kopiëren', 'minomarkt'),
             'printerJobId' => __('Printeropdrachtnummer', 'minomarkt'), 'jobId' => __('Taaknummer', 'minomarkt'), 'jobHistory' => __('Taakgeschiedenis', 'minomarkt'),

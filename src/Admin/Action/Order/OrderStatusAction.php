@@ -107,7 +107,7 @@ final readonly class OrderStatusAction implements AdminAction, RefreshesSourceSc
             do_action(OrderHook::CARD_STALE->value, $order->id());
 
             return AdminActionResult::failed(
-                ChatSummary::of(sprintf(__('Deze wijziging past niet meer bij de huidige status ‘%s’. Open de bestelling opnieuw.', 'minomarkt'), $order->statusLabel())),
+                ChatSummary::of(sprintf(__('Deze wijziging past niet bij de huidige status ‘%s’. Open de bestelling opnieuw.', 'minomarkt'), $order->statusLabel())),
                 new OrderStatusOutcome($order->id(), $from, null),
             );
         }

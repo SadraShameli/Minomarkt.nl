@@ -114,7 +114,7 @@ final readonly class PickupReopenAction implements AdminAction, ConfirmationScre
     private function reopenLocked(PickupReopenInput $input): AdminActionResult
     {
         if (!$this->isUpcoming($input) || !$this->closures->reopen($input->date, $input->postId)) {
-            return $this->refused($input, __('Deze sluiting kan niet meer worden opgeheven. Vernieuw de afhaaldag.', 'minomarkt'));
+            return $this->refused($input, __('Deze sluiting kan niet worden opgeheven. Vernieuw de afhaaldag.', 'minomarkt'));
         }
 
         Cache::flushGroup(CacheGroup::PickupSlots);

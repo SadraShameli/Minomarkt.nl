@@ -81,7 +81,7 @@ final readonly class SalesExportAction implements AdminAction
 
         $snapshot = SalesReportSnapshot::load($input->token, $context->actor);
         if ($snapshot === null) {
-            return AdminActionResult::failed(ChatSummary::of(__('Deze download is niet meer beschikbaar. Vernieuw de verkoopcijfers en probeer het opnieuw.', 'minomarkt')), $input);
+            return AdminActionResult::failed(ChatSummary::of(__('Deze download is niet beschikbaar. Vernieuw de verkoopcijfers en probeer het opnieuw.', 'minomarkt')), $input);
         }
 
         try {

@@ -152,7 +152,7 @@ final readonly class PickupCloseAction implements AdminAction, ConfirmationScree
         $this->closures->close($input->date, $input->reason, $context->actor);
         Cache::flushGroup(CacheGroup::PickupSlots);
 
-        $text = Icon::Calendar->label(sprintf(__('Op %s is afhalen gesloten. Klanten kunnen die datum niet meer kiezen.', 'minomarkt'), $this->day($input)));
+        $text = Icon::Calendar->label(sprintf(__('Op %s is afhalen gesloten. Klanten kunnen die datum niet kiezen.', 'minomarkt'), $this->day($input)));
         if ($booked !== []) {
             $text .= "\n" . sprintf(
                 _n('%d bestaande bestelling. Neem zelf contact op met de klant.', '%d bestaande bestellingen. Neem zelf contact op met deze klanten.', count($booked), 'minomarkt'),

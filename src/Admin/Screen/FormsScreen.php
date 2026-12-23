@@ -160,7 +160,7 @@ final class FormsScreen extends AbstractMenuScreen
 
         if ($submission === null) {
             return $this->menu(Icon::Form, sprintf(__('Inzending #%d', 'minomarkt'), $entryId), [new ScreenSection(null, [
-                self::emptyLine(__('Deze inzending is niet meer beschikbaar. Ga terug naar Formulieren voor de actuele lijst.', 'minomarkt'), Icon::Search),
+                self::emptyLine(__('Deze inzending is niet beschikbaar. Ga terug naar Formulieren voor de actuele lijst.', 'minomarkt'), Icon::Search),
             ])], [], $navigation, null, true);
         }
 

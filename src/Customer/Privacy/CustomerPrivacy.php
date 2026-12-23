@@ -43,7 +43,7 @@ final class CustomerPrivacy implements Bootable
     public function registerExporter(array $exporters): array
     {
         $exporters[self::ID] = [
-            'exporter_friendly_name' => __('Minomarkt-klantgegevens', 'minomarkt'),
+            'exporter_friendly_name' => __('Klantgegevens van de website', 'minomarkt'),
             'callback' => [$this, 'export'],
         ];
 
@@ -57,7 +57,7 @@ final class CustomerPrivacy implements Bootable
     public function registerEraser(array $erasers): array
     {
         $own = [self::ID => [
-            'eraser_friendly_name' => __('Minomarkt-klantgegevens', 'minomarkt'),
+            'eraser_friendly_name' => __('Klantgegevens van de website', 'minomarkt'),
             'callback' => [$this, 'erase'],
         ]];
         $orders = [self::ORDER_ERASER => [

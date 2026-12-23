@@ -88,7 +88,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
 
         $assignee = $input->assignee !== null ? $this->assignees->find($input->assignee) : null;
         $description = match (true) {
-            $input->operation === FormEntryOperation::Delete => sprintf(__('Inzending #%d wordt definitief verwijderd. Je kunt die daarna niet meer herstellen.', 'minomarkt'), $input->entryId),
+            $input->operation === FormEntryOperation::Delete => sprintf(__('Inzending #%d wordt definitief verwijderd. Je kunt die daarna niet herstellen.', 'minomarkt'), $input->entryId),
             $assignee !== null => sprintf(__('Inzending #%1$d toewijzen aan %2$s?', 'minomarkt'), $input->entryId, FormAssignees::label($assignee)),
             default => sprintf(__('Inzending #%1$d: %2$s', 'minomarkt'), $input->entryId, $input->operation->label()),
         };
@@ -165,7 +165,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
     {
         $target = $assignee !== null ? $this->assignees->revalidate($assignee) : null;
         if ($assignee !== null && $target === null) {
-            return AdminActionResult::failed(ChatSummary::of(__('Deze medewerker heeft geen toegang meer tot de bot. Kies opnieuw iemand uit de lijst.', 'minomarkt')), $failed);
+            return AdminActionResult::failed(ChatSummary::of(__('Deze medewerker heeft geen toegang tot de bot. Kies opnieuw iemand uit de lijst.', 'minomarkt')), $failed);
         }
 
         if (!$operation->isAllowed($entry, $assignee)) {
@@ -191,7 +191,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
 
     private static function stale(FormEntryUpdateOutcome $failed): AdminActionResult
     {
-        return AdminActionResult::failed(ChatSummary::of(__('Deze inzending is gewijzigd, verwijderd of niet meer geselecteerd. Open de formulieren opnieuw.', 'minomarkt')), $failed);
+        return AdminActionResult::failed(ChatSummary::of(__('Deze inzending is gewijzigd, verwijderd of niet geselecteerd. Open de formulieren opnieuw.', 'minomarkt')), $failed);
     }
 
     private static function lease(int $entryId): ?DatabaseLockLease

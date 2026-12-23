@@ -196,7 +196,7 @@ final readonly class PickupRescheduleAction implements AdminAction, ProvidesInpu
         }
 
         if (!in_array($order->status(), OrderStatus::activeValues(), true)) {
-            return PickupRescheduleAssessment::refused($order, sprintf(__('Je kunt deze bestelling niet meer verzetten. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel()));
+            return PickupRescheduleAssessment::refused($order, sprintf(__('Je kunt deze bestelling niet verzetten. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel()));
         }
 
         if ($input->start <= new \DateTimeImmutable('now', wp_timezone())) {

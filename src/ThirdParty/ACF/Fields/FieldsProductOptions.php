@@ -37,7 +37,7 @@ final class FieldsProductOptions extends BaseFields
                 'ui' => 1,
             ])
             ->addRepeater(OptionBindingField::Overrides->value, [
-                'label' => 'Overrides per optie (optioneel)',
+                'label' => 'Overrides per optie',
                 'layout' => 'table',
                 'button_label' => 'Voeg override toe',
                 'instructions' => 'Verberg of overschrijf prijzen van losse opties voor dit specifieke product.',
@@ -69,7 +69,7 @@ final class FieldsProductOptions extends BaseFields
                 'step' => 1,
             ])
             ->addText('label_override', [
-                'label' => 'Label override (optioneel)',
+                'label' => 'Label override',
             ])
             ->endRepeater()
             ->endRepeater()
