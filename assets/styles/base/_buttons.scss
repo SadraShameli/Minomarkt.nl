@@ -65,6 +65,12 @@
         @media (prefers-reduced-motion: reduce) {
             animation: none;
         }
+
+        > svg {
+            display: block;
+            height: 100%;
+            width: 100%;
+        }
     }
 
     svg {

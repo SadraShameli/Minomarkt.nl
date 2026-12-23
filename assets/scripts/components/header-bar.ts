@@ -1,5 +1,7 @@
 import { on, ScrollLock } from '~/scripts/utils';
 
+import { followLinksWithPictures } from './header-bar-pictures';
+
 enum HeaderBarSelector {
     Root = '[data-mino-header-bar]',
     Dim = '[data-mino-header-bar-dim]',
@@ -7,8 +9,6 @@ enum HeaderBarSelector {
     Panel = '[data-mino-header-bar-panel]',
     Section = '[data-mino-header-bar-section]',
     Focus = '[data-mino-header-bar-focus]',
-    Dish = '[data-mino-header-bar-dish]',
-    Picture = '[data-mino-header-bar-picture]',
     Cart = '[data-mino-header-bar-cart]',
     Count = '[data-cart-count]',
     OrderBar = '[data-mino-order-bar]',
@@ -20,7 +20,6 @@ enum HeaderBarKey {
 }
 
 const OPEN_CLASS = 'mino-header-bar-open';
-const PICTURE_ACTIVE_CLASS = 'mino-header-panel__picture--active';
 const COUNT_CHANGED_CLASS = 'is-changed';
 const WIDE_QUERY = '(min-width: 1081px)';
 
@@ -38,8 +37,6 @@ export class HeaderBar {
     private readonly scrollLock: ScrollLock;
 
     private active: HTMLElement | null = null;
-
-    private picture: HTMLImageElement | null = null;
 
     public constructor(
         private readonly root: HTMLElement,
@@ -76,9 +73,7 @@ export class HeaderBar {
         window
             .matchMedia(WIDE_QUERY)
             .addEventListener('change', () => this.close(false));
-        const showPicture = (event: Event): void => this.showPicture(event);
-        panel.addEventListener('pointerover', showPicture);
-        panel.addEventListener('focusin', showPicture);
+        followLinksWithPictures(panel);
     }
 
     private bind(trigger: HTMLElement): void {
@@ -150,46 +145,6 @@ export class HeaderBar {
                 String(trigger === this.active),
             );
         }
-    }
-
-    private showPicture(event: Event): void {
-        const link =
-            event.target instanceof Element
-                ? event.target.closest<HTMLElement>(HeaderBarSelector.Dish)
-                : null;
-        const section = link?.closest<HTMLElement>(HeaderBarSelector.Section);
-        if (!link || !section) {
-            return;
-        }
-
-        const pictures = Array.from(
-            section.querySelectorAll<HTMLImageElement>(
-                HeaderBarSelector.Picture,
-            ),
-        );
-        const next = pictures.find(
-            ({ dataset }) =>
-                dataset.minoHeaderBarPicture === link.dataset.minoHeaderBarDish,
-        );
-        if (!next || next === this.picture) {
-            return;
-        }
-
-        this.picture = next;
-        next.hidden = false;
-        const show = (): void => {
-            if (this.picture !== next) {
-                return;
-            }
-
-            for (const picture of pictures) {
-                picture.classList.toggle(
-                    PICTURE_ACTIVE_CLASS,
-                    picture === next,
-                );
-            }
-        };
-        next.decode().then(show, show);
     }
 }
 

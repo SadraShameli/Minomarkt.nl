@@ -83,7 +83,7 @@
         }
 
         &::placeholder {
-            color: var(--color-primary-800);
+            color: inherit;
         }
 
         &:focus-visible {
@@ -146,7 +146,7 @@
         }
 
         &__list {
-            max-height: min(480px, max(170px, 100svh - 310px));
+            max-height: min(480px, max(170px, var(--screen-height) - 310px));
             scrollbar-color: var(--color-primary-300) transparent;
 
             @include media-breakpoint-up(md) {
@@ -154,7 +154,10 @@
             }
 
             @include screen-desktop {
-                max-height: min(480px, max(170px, 100svh - 390px));
+                max-height: min(
+                    480px,
+                    max(170px, var(--screen-height) - 390px)
+                );
             }
 
             @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
