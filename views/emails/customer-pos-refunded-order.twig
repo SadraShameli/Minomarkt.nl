@@ -1,7 +1,7 @@
 {% extends 'emails/customer-pos-completed-order.twig' %}
 {% set preheader = (partial_refund
-    ? __('Your order from %s has been partially refunded.', 'woocommerce')
-    : __('Your order from %s has been refunded.', 'woocommerce'))|format(pos_store_name) %}
+    ? __('Je bestelling bij %s is gedeeltelijk terugbetaald.', 'minomarkt')
+    : __('Je bestelling bij %s is terugbetaald.', 'minomarkt'))|format(pos_store_name) %}
 {% block greeting %}
     {{ parent() }}
     {{ include('emails/parts/text.twig', {text: preheader}) }}

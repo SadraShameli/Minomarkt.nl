@@ -10,6 +10,7 @@ use App\Customer\GeneratedPassword;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Helpers\Toast;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Account\View\LinkConfirmation;
 use App\ThirdParty\Nextend\Provider;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
@@ -44,7 +45,7 @@ final class EmailUndo implements Bootable
     {
         return new AccountLinkMail(
             subject: __('Je e-mailadres wordt gewijzigd', 'minomarkt'),
-            introduction: sprintf(__('Er is gevraagd om het e-mailadres van je Mino Markt account te wijzigen in %s. Was jij dit? Dan hoef je niets te doen.', 'minomarkt'), $email),
+            introduction: sprintf(__('Er is gevraagd om het e-mailadres van je account bij %1$s te wijzigen in %2$s. Was jij dit? Dan hoef je niets te doen.', 'minomarkt'), ShopFacts::name(), $email),
             button: __('Dit was ik niet', 'minomarkt'),
             url: AccountLink::Undo->url($token),
             footnote: __('Met deze knop zet je je oude e-mailadres terug, ook als het al is gewijzigd. De knop werkt 7 dagen en eenmalig.', 'minomarkt'),

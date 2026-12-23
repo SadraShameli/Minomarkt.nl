@@ -1,5 +1,5 @@
 {% extends 'emails/layout.twig' %}
-{% set preheader = __('We have received your request to withdraw from the order below.', 'woocommerce') %}
+{% set preheader = __('We hebben je verzoek om deze bestelling te herroepen ontvangen.', 'minomarkt') %}
 {% block content %}
     {{ include('emails/parts/greeting.twig', {name: withdrawal_data.first_name|default('')}) }}
     {{ include('emails/parts/text.twig', {text: preheader}) }}

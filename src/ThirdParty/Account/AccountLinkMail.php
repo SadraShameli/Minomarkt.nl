@@ -40,7 +40,6 @@ final readonly class AccountLinkMail
     public static function expiry(AccountLink $link): string
     {
         return sprintf(
-            /* translators: %d: token TTL in minutes */
             __('Deze link verloopt over %d minuten en werkt eenmalig.', 'minomarkt'),
             $link->minutes(),
         );

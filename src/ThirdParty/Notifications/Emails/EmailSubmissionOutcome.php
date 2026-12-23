@@ -25,7 +25,7 @@ enum EmailSubmissionOutcome: string
             self::Accepted => __('verstuurd', 'minomarkt'),
             self::AlreadyAccepted => __('eerder verstuurd', 'minomarkt'),
             self::Disabled => __('e-mail uitgeschakeld', 'minomarkt'),
-            self::Ineligible => __('niet meer van toepassing', 'minomarkt'),
+            self::Ineligible => __('niet van toepassing', 'minomarkt'),
             self::MissingRecipient => __('geen ontvanger', 'minomarkt'),
             self::Failed => __('verzenden mislukt', 'minomarkt'),
             self::Busy => __('verzending wordt al verwerkt', 'minomarkt'),

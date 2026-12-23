@@ -2,9 +2,9 @@
 {% if not is_deleted %}
     {% if tracking_rows or tracking_url %}
         {% if tracking_rows %}{{ include('emails/parts/rows.twig', {rows: tracking_rows}) }}{% endif %}
-        {% if tracking_url %}{{ include('emails/parts/button.twig', {url: tracking_url, label: __('Track your shipment', 'woocommerce')}) }}{% endif %}
+        {% if tracking_url %}{{ include('emails/parts/button.twig', {url: tracking_url, label: __('Volg je zending', 'minomarkt')}) }}{% endif %}
     {% else %}
-        {{ include('emails/parts/text.twig', {text: __('No tracking information available for this fulfillment at the moment.', 'woocommerce')}) }}
+        {{ include('emails/parts/text.twig', {text: __('Deze zending kun je nu nog niet volgen.', 'minomarkt')}) }}
     {% endif %}
     {{ include('emails/parts/text.twig', {html: include('emails/parts/link.twig', {url: orders_url, label: __('Bekijk je bestellingen in je account', 'minomarkt')})}) }}
 {% endif %}

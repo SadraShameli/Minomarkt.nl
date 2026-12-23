@@ -22,6 +22,7 @@ use App\Admin\Screen\PlainText;
 use App\Admin\Screen\ScreenRoute;
 use App\Order\Order;
 use App\Order\OrderHook;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Notifications\Sms\CustomerSmsNotifier;
 use App\ThirdParty\Notifications\Sms\SmsPurpose;
 use App\ThirdParty\Pickup\PickupBookingLock;
@@ -116,7 +117,7 @@ final readonly class OrderDelayAction implements AdminAction, RefreshesSourceScr
         if ($current === null) {
             do_action(OrderHook::CARD_STALE->value, $order->id());
 
-            return $this->refused($order->id(), sprintf(__('Je kunt de afhaaltijd niet meer uitstellen. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel()));
+            return $this->refused($order->id(), sprintf(__('Je kunt de afhaaltijd niet uitstellen. De huidige status is ‘%s’.', 'minomarkt'), $order->statusLabel()));
         }
 
         $start = $order->slotStart();
@@ -160,9 +161,10 @@ final readonly class OrderDelayAction implements AdminAction, RefreshesSourceScr
             $sms = $this->sms->send(
                 $order,
                 sprintf(
-                    __('Hi %1$s! Je bestelling %2$s bij Mino Markt is iets later klaar. Nieuwe afhaaltijd: %3$s. Sorry voor het wachten!', 'minomarkt'),
+                    __('Hallo %1$s! Je bestelling %2$s bij %3$s is iets later klaar. Nieuwe afhaaltijd: %4$s. Sorry voor het wachten!', 'minomarkt'),
                     $order->effectiveCollectorName(),
                     $order->number(),
+                    ShopFacts::name(),
                     (string) wp_date('H:i', $newStart->getTimestamp()),
                 ),
                 SmsPurpose::Delay,
