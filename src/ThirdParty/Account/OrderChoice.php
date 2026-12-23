@@ -32,7 +32,7 @@ enum OrderChoice: string
     {
         return match ($this) {
             self::Active => [...OrderStatus::activeValues(), ...OrderQuery::unpaidStatuses()],
-            self::PickedUp => [OrderStatus::PICKED_UP->value, WcOrderStatus::COMPLETED],
+            self::PickedUp => OrderStatus::handedOverValues(),
             self::NoShow => [OrderStatus::NO_SHOW->value],
             self::Cancelled => [OrderStatus::CANCELLED->value, WcOrderStatus::REFUNDED, WcOrderStatus::FAILED],
         };

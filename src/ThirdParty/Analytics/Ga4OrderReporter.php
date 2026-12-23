@@ -21,7 +21,9 @@ final class Ga4OrderReporter implements Bootable
     public function boot(): void
     {
         add_action('woocommerce_checkout_order_processed', [$this, 'reportPlaced'], 20);
-        add_action(OrderHook::STATUS_PICKED_UP->value, [$this, 'reportPickedUp'], 40);
+        foreach (OrderHook::handedOver() as $hook) {
+            add_action($hook->value, [$this, 'reportHandedOver'], 40);
+        }
     }
 
     public function reportPlaced(int $orderId): void
@@ -29,7 +31,7 @@ final class Ga4OrderReporter implements Bootable
         $this->afterResponse($orderId, Ga4Event::OrderPlaced);
     }
 
-    public function reportPickedUp(int $orderId): void
+    public function reportHandedOver(int $orderId): void
     {
         $this->afterResponse($orderId, Ga4Event::Purchase);
     }

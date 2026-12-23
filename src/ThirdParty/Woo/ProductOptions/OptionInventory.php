@@ -165,7 +165,7 @@ final class OptionInventory
 
                 return;
             }
-            if (!in_array($status, [WcOrderStatus::PROCESSING, WcOrderStatus::ON_HOLD, WcOrderStatus::COMPLETED, ...OrderStatus::activeValues()], true)) {
+            if (!in_array($status, [WcOrderStatus::ON_HOLD, ...OrderStatus::activeValues(), ...OrderStatus::handedOverValues()], true)) {
                 return;
             }
             if ($allocations === []) {

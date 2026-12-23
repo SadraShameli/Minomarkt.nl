@@ -166,7 +166,7 @@ enum Icon: string
             OrderStatus::RECEIVED => self::Received,
             OrderStatus::PREPARING => self::Preparing,
             OrderStatus::READY_PICKUP => self::Ready,
-            OrderStatus::PICKED_UP => self::PickedUp,
+            OrderStatus::PICKED_UP, OrderStatus::COMPLETED => self::PickedUp,
             OrderStatus::NO_SHOW => self::NoShow,
             OrderStatus::CANCELLED, null => self::Cancelled,
         };
