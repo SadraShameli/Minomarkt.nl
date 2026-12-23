@@ -1,5 +1,3 @@
-/* stylelint-disable selector-class-pattern */
-
 .select2-container--default {
     .select2-selection--single,
     .select2-selection--multiple {
@@ -88,7 +86,7 @@
             padding: 4px 10px 4px 8px;
         }
 
-        .select2-selection__choice__remove {
+        [class*='choice__remove'] {
             color: var(--color-primary-950);
             margin-right: 6px;
 
