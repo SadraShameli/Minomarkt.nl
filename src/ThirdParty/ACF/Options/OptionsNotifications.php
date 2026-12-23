@@ -6,6 +6,7 @@ namespace App\ThirdParty\ACF\Options;
 
 use App\Admin\Actor\AdminRole;
 use App\Core\Config\Section\FormEntryOptions;
+use App\Forms\FormKind;
 use App\Helpers\SecretCipher;
 use App\Notification\NotificationEvent;
 use App\ThirdParty\ACF\Base\BaseOptions;
@@ -49,7 +50,6 @@ final class OptionsNotifications extends BaseOptions
         EncryptedField::register(self::FIELD_BOT_TOKEN);
         EncryptedField::register(self::FIELD_SECRET_TOKEN);
         add_action('admin_notices', self::renderUnreadableSecretsNotice(...));
-        add_filter('acf/load_field/key=' . self::FIELD_ENTRY_FORMS, self::entryFormChoices(...));
     }
 
     protected function getParentSlug(): string
@@ -139,7 +139,8 @@ final class OptionsNotifications extends BaseOptions
                 'label' => 'Formulierinzendingen in de chat',
                 'instructions' => 'Standaard zijn alle formulieren geselecteerd. Selecteer de formulieren waarvan gekoppelde beheerders inzendingen mogen bekijken. Eigenaren kunnen ze ook beheren. Nieuwe inzendingen van deze formulieren worden naar de ingestelde chats gestuurd. Leeg betekent geen toegang of chatmeldingen. De bestaande e-mailmeldingen blijven behouden.',
                 'return_format' => 'value',
-                'choices' => [],
+                'choices' => FormKind::choices(),
+                'default_value' => array_column(FormKind::cases(), 'value'),
                 'multiple' => 1,
                 'allow_null' => 1,
                 'ui' => 1,
@@ -179,24 +180,6 @@ final class OptionsNotifications extends BaseOptions
             ->endRepeater()
             ->endRepeater()
             ->endGroup();
-    }
-
-    /**
-     * @param array<string, mixed> $field
-     * @return array<string, mixed>
-     */
-    public static function entryFormChoices(array $field): array
-    {
-        $choices = [];
-        if (class_exists(\GFAPI::class)) {
-            foreach (\GFAPI::get_forms() as $form) {
-                $choices[(int) rgar($form, 'id')] = (string) rgar($form, 'title');
-            }
-        }
-        $field['choices'] = $choices;
-        $field['default_value'] = array_keys($choices);
-
-        return $field;
     }
 
     public static function renderUnreadableSecretsNotice(): void

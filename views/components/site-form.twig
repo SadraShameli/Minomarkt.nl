@@ -7,7 +7,7 @@
             <input type="hidden" name="{{ constant('App\\Forms\\FormRequest::PROOF') }}" value="" data-mino-form-proof="{{ form.proof }}">
             {{ include('components/field-trap.twig', {id: form.elementId ~ '-website', name: constant('App\\Forms\\FormRequest::TRAP')}, with_context: false) }}
             {% for field in form.fields %}
-                {{ include('components/site-form-field.twig', {field: field, labelHidden: form.isInline}, with_context: false) }}
+                {{ include('components/site-form-field.twig', {form: form, field: field, labelHidden: form.isInline}, with_context: false) }}
             {% endfor %}
             <button {{ cs('mino-action', 'mino-site-form__button') }} type="submit">{{ form.button|e }}</button>
             <p class="mino-site-form__message" role="alert" data-mino-form-message data-mino-form-failed="{{ __('Versturen is niet gelukt. Probeer het opnieuw of bel ons.', 'minomarkt')|e('html_attr') }}"{% if not form.outcome.message %} hidden{% endif %}>{{ form.outcome.message|default('')|e }}</p>

@@ -1,41 +1,43 @@
+{% set elementId = form.elementId(field) %}
+{% set value = form.value(field) %}
+{% set error = form.error(field) %}
 {% set type = field.control.value %}
 {% if type == 'consent' %}
     <div class="mino-field mino-field--wide">
         {{ include('components/checkbox.twig', {
-            id: field.elementId,
+            id: elementId,
             name: field.name,
             required: field.isRequired,
-            checked: field.value != '',
+            checked: value != '',
             labelHtml: field.consentHtml ~ (field.isRequired ? ' <span aria-hidden="true">*</span>'),
             attributes: {
                 'data-mino-check': true,
                 'data-mino-message-required': field.requiredMessage,
-                'aria-describedby': field.elementId ~ '-error',
-            }|merge(field.error ? {'aria-invalid': 'true'} : {}),
+                'aria-describedby': elementId ~ '-error',
+            }|merge(error ? {'aria-invalid': 'true'} : {}),
         }, with_context: false) }}
-        <p class="mino-field__error" id="{{ field.elementId }}-error" role="alert"{% if not field.error %} hidden{% endif %}>{{ field.error|e }}</p>
+        <p class="mino-field__error" id="{{ elementId }}-error" role="alert"{% if not error %} hidden{% endif %}>{{ error|e }}</p>
     </div>
 {% else %}
     {{ include('components/field.twig', {
-        id: id|default(field.elementId),
+        id: id|default(elementId),
         name: isPreview|default(false) ? '' : field.name,
         type: {phone: 'tel', time: 'select'}[type]|default(type),
         label: field.label,
-        value: field.value,
-        placeholder: field.placeholder ?: (type == 'time' ? __('Kies een tijd', 'minomarkt') : type == 'select' ? __('Maak een keuze', 'minomarkt') : ''),
-        hint: field.hint,
+        value: value,
+        placeholder: field.placeholder,
         autocomplete: field.autocomplete,
-        minimum: field.minimum,
-        maximum: field.maximum,
+        minimum: field.minimum is null ? '' : field.minimum,
         inputMode: type == 'number' ? 'numeric' : '',
         choices: field.choices,
-        datePattern: field.dateFormat ? field.dateFormat.pattern : '',
+        datePattern: field.datePattern,
         required: field.isRequired and not isPreview|default(false),
         wide: field.isWide,
-        error: field.error,
+        error: error,
         messages: {required: field.requiredMessage, invalid: field.invalidMessage},
         labelHidden: labelHidden|default(false),
         hasOwnCheck: not isPreview|default(false),
+        maxlength: type == 'text' or type == 'textarea' ? field.control.longest : null,
         attributes: attributes|default({}),
         class: class|default(''),
     }, with_context: false) }}

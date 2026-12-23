@@ -6,7 +6,6 @@ namespace App\Core\Config;
 
 use App\Core\Config\Section\AlgoliaOptions;
 use App\Core\Config\Section\ApiOptions;
-use App\Core\Config\Section\FooterOptions;
 use App\Core\Config\Section\FormEntryOptions;
 use App\Core\Config\Section\GoogleBusinessProfileOptions;
 use App\Core\Config\Section\GoogleOptions;
@@ -127,13 +126,6 @@ final class OptionsRepository
     public function welcomeOffer(): WelcomeOfferOptions
     {
         return new WelcomeOfferOptions($this->raw());
-    }
-
-    public function footer(): FooterOptions
-    {
-        $section = $this->raw()['footer'] ?? [];
-
-        return new FooterOptions(is_array($section) ? $section : []);
     }
 
     public function formEntries(): FormEntryOptions

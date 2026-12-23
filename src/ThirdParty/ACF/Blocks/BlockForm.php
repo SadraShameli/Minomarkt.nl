@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Base\BaseBlock;
-use App\ThirdParty\GravityForms\ActiveForm;
+use App\Forms\FormKind;
+use App\Forms\SiteForm;
 use Timber\Timber;
 
 final class BlockForm extends BaseBlock
@@ -19,7 +20,7 @@ final class BlockForm extends BaseBlock
     public static string $blockIcon = 'feedback';
 
     /** @var array<string> */
-    public static array $blockKeywords = ['formulier', 'gravity forms', 'contact', 'catering'];
+    public static array $blockKeywords = ['formulier', 'contact', 'catering'];
 
     /**
      * @param array<string, mixed> $context
@@ -33,12 +34,12 @@ final class BlockForm extends BaseBlock
         string $content = '',
         bool $is_preview = true,
     ): void {
-        $formId = ActiveForm::id($fields['form'] ?? null);
-        if ($formId === null) {
+        $form = SiteForm::find($fields['form'] ?? null);
+        if ($form === null) {
             return;
         }
 
-        $context['formId'] = $formId;
+        $context['form'] = $form;
 
         Timber::render('blocks/form.twig', $context);
     }
@@ -52,10 +53,10 @@ final class BlockForm extends BaseBlock
             ->addTextarea('description', [
                 'label' => 'Description',
             ])
-            ->addField('form', 'forms', [
+            ->addSelect('form', [
                 'label' => 'Formulier',
-                'instructions' => 'Selecteer het Gravity Form dat in dit blok getoond wordt.',
-                'return_format' => 'id',
+                'choices' => FormKind::choices(),
+                'return_format' => 'value',
                 'multiple' => 0,
                 'allow_null' => 0,
                 'required' => true,

@@ -6,7 +6,7 @@
     {% if source_url %}{{ include('emails/parts/text.twig', {html: __('Pagina:', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: source_url, label: source_label})}) }}{% endif %}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
         {% for field in fields %}
-            {{ include('emails/parts/row.twig', {label: field.label, value: field.displayValue}) }}
+            {{ include('emails/parts/row.twig', {label: field.label, value: field.value}) }}
         {% endfor %}
     </table>
     {{ include('emails/parts/button.twig', {url: entry_url, label: __('Bekijk inzending in wp-admin', 'minomarkt')}) }}

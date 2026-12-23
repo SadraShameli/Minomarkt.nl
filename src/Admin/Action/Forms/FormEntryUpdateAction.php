@@ -20,15 +20,13 @@ use App\Admin\Screen\ChatSummary;
 use App\Admin\Screen\FormsScreen;
 use App\Admin\Screen\ScreenRoute;
 use App\Helpers\DatabaseLockLease;
-use App\ThirdParty\GravityForms\FormEntryOperation;
-use App\ThirdParty\GravityForms\FormEntryQuery;
-use App\ThirdParty\GravityForms\FormEntryWorkflowOperation;
-use App\ThirdParty\GravityForms\FormSubmission;
+use App\Forms\FormEntryOperation;
+use App\Forms\FormEntryQuery;
+use App\Forms\FormEntryWorkflowOperation;
+use App\Forms\FormSubmission;
 
 final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSourceScreen
 {
-    private const NOT_FOUND = 'not_found';
-
     private const int LOCK_WAIT_SECONDS = 3;
 
     public function __construct(private FormEntryQuery $entries, private FormAssignees $assignees = new FormAssignees())
@@ -135,17 +133,12 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
             return self::stale($failed);
         }
 
-        $result = $operation === FormEntryOperation::Delete
-            ? \GFAPI::delete_entry($entry->entryId)
-            : \GFAPI::update_entry_property($entry->entryId, $operation->property(), $operation->value());
-
-        if (is_wp_error($result) || $result === false) {
+        if (!$this->entries->store->apply($entry->entryId, $operation)) {
             return AdminActionResult::failed(ChatSummary::of(__('De wijziging is mislukt. Open de inzending opnieuw om de huidige status te controleren.', 'minomarkt')), $failed);
         }
 
         if ($operation === FormEntryOperation::Delete) {
-            $remaining = \GFAPI::get_entry($entry->entryId);
-            $verified = is_wp_error($remaining) && $remaining->get_error_code() === self::NOT_FOUND;
+            $verified = $this->entries->store->find($entry->entryId) === null;
         } else {
             $updated = $this->entries->find($entry->entryId);
             $verified = $updated !== null && $operation->matches($updated);
@@ -179,7 +172,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
         }
 
         $updated = $operation->updated($entry->workflow, $assignee);
-        if (!$updated->save($entry->entryId, $entry->formId) || $this->entries->find($entry->entryId)?->workflow != $updated) {
+        if (!$this->entries->store->saveWorkflow($entry->entryId, $updated) || $this->entries->find($entry->entryId)?->workflow != $updated) {
             return AdminActionResult::failed(ChatSummary::of(__('Ik kon de wijziging niet opslaan of controleren. Open de inzending opnieuw.', 'minomarkt')), $failed);
         }
 

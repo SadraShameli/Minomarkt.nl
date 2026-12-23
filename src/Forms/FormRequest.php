@@ -16,7 +16,7 @@ final readonly class FormRequest
      * @param array<int, string> $values
      */
     private function __construct(
-        public int $formId,
+        public FormKind $kind,
         public array $values,
         public bool $isTrapped,
         public bool $isProven,
@@ -26,8 +26,8 @@ final readonly class FormRequest
 
     public static function current(): ?self
     {
-        $formId = self::text($_POST[self::ID] ?? null);
-        if (!ctype_digit($formId)) {
+        $kind = FormKind::fromField(self::text($_POST[self::ID] ?? null));
+        if ($kind === null) {
             return null;
         }
 
@@ -37,17 +37,17 @@ final readonly class FormRequest
         }
 
         return new self(
-            formId: (int) $formId,
+            kind: $kind,
             values: $values,
             isTrapped: self::text($_POST[self::TRAP] ?? null) !== '',
-            isProven: hash_equals(self::proof((int) $formId), self::text($_POST[self::PROOF] ?? null)),
+            isProven: hash_equals(self::proof($kind), self::text($_POST[self::PROOF] ?? null)),
             wantsJson: str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), self::JSON),
         );
     }
 
-    public static function proof(int $formId): string
+    public static function proof(FormKind $kind): string
     {
-        return wp_hash(self::ID . '|' . $formId);
+        return wp_hash(self::ID . '|' . $kind->value);
     }
 
     private static function text(mixed $value): string

@@ -23,7 +23,6 @@ enum FormStatus {
 
 interface FormReply {
     html: string;
-    redirectUrl: string;
     status: FormStatus;
 }
 
@@ -33,8 +32,6 @@ function isReply(value: unknown): value is FormReply {
         value !== null &&
         'html' in value &&
         typeof value.html === 'string' &&
-        'redirectUrl' in value &&
-        typeof value.redirectUrl === 'string' &&
         'status' in value &&
         (value.status === FormStatus.Sent ||
             value.status === FormStatus.Rejected)
@@ -94,11 +91,6 @@ class SiteForm {
         try {
             const reply = await withLoading(button, () => send(form));
             this.report(reply.status);
-            if (reply.redirectUrl !== '') {
-                window.location.assign(reply.redirectUrl);
-
-                return;
-            }
             this.show(reply);
         } catch {
             this.fail(form);

@@ -19,13 +19,13 @@ final class SubmittedForm
         self::$current = new self($request, $outcome);
     }
 
-    public static function outcome(int $formId): ?FormOutcome
+    public static function outcome(FormKind $kind): ?FormOutcome
     {
-        return self::$current?->request->formId === $formId ? self::$current->outcome : null;
+        return self::$current?->request->kind === $kind ? self::$current->outcome : null;
     }
 
-    public static function value(int $formId, int $fieldId): string
+    public static function value(FormKind $kind, int $fieldId): string
     {
-        return self::$current?->request->formId === $formId ? self::$current->request->values[$fieldId] ?? '' : '';
+        return self::$current?->request->kind === $kind ? self::$current->request->values[$fieldId] ?? '' : '';
     }
 }

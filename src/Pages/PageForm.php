@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\ThirdParty\GravityForms\ActiveForm;
+use App\Forms\SiteForm;
 
 final readonly class PageForm
 {
     private const string UNNAMED = 'form';
 
     private function __construct(
-        public int $id,
+        public SiteForm $form,
         public string $name,
         public string $title,
         public string $text,
@@ -21,13 +21,13 @@ final readonly class PageForm
 
     public static function of(?PageBlock $block): ?self
     {
-        $id = $block !== null ? ActiveForm::id($block->text('form')) : null;
-        if ($block === null || $id === null) {
+        $form = $block !== null ? SiteForm::find($block->text('form')) : null;
+        if ($block === null || $form === null) {
             return null;
         }
 
         $title = $block->text('title');
 
-        return new self($id, $title !== '' ? $title : self::UNNAMED, $title, $block->text('description'), $block->anchor());
+        return new self($form, $title !== '' ? $title : self::UNNAMED, $title, $block->text('description'), $block->anchor());
     }
 }

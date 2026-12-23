@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Newsletter;
 
 use App\Customer\EmailOptOutList;
+use App\Forms\FormEntryStore;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 
@@ -16,6 +17,7 @@ final readonly class SignupQueue
         private SignupStore $store = new SignupStore(),
         private ?NewsletterProviderInterface $provider = null,
         private ?\DateTimeImmutable $now = null,
+        private FormEntryStore $entries = new FormEntryStore(),
     ) {
     }
 
@@ -46,8 +48,8 @@ final readonly class SignupQueue
                 if ($job === null) {
                     return null;
                 }
-                $entry = \GFAPI::get_entry($entryId);
-                $request = is_array($entry) ? SignupRequest::fromEntry($entry, $job->formId, $job->emailFieldId) : null;
+                $submission = $this->entries->find($entryId);
+                $request = $submission !== null ? SignupRequest::fromSubmission($submission) : null;
                 if ($request === null || $job->status === SignupStatus::Cancelled) {
                     $this->store->save($job->cancelled());
 

@@ -81,10 +81,7 @@
                     <p class="mino-footer__newsletter-text">{{ footerGroup.newsletter_description|nl2br }}</p>
                 {% endif %}
                 <div class="mino-footer__form" data-mino-form-name="newsletter">
-                    {% set newsletterForm = mino_site_form(footerGroup.newsletter_form|abs) %}
-                    {% if newsletterForm %}
-                        {{ include('components/site-form.twig', {form: newsletterForm}, with_context: false) }}
-                    {% endif %}
+                    {{ include('components/site-form.twig', {form: mino_site_form(constant('App\\Forms\\FormKind::Newsletter').value)}, with_context: false) }}
                 </div>
             </div>
         {% endif %}

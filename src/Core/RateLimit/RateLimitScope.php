@@ -12,7 +12,7 @@ enum RateLimitScope: string
     case AjaxCart = 'ajax_cart';
     case CheckoutSubmit = 'checkout_submit';
     case ProductReview = 'product_review';
-    case GravityFormFlood = 'gf_form';
+    case SiteForm = 'site_form';
     case LoginIp = 'login_ip';
     case LoginUser = 'login_user';
     case LostPasswordIp = 'lost_password_ip';
@@ -40,7 +40,7 @@ enum RateLimitScope: string
             self::AjaxCart => 300,
             self::CheckoutSubmit => 5,
             self::ProductReview => 5,
-            self::GravityFormFlood => 5,
+            self::SiteForm => 5,
             self::LoginIp => 20,
             self::LoginUser => 5,
             self::LostPasswordIp => 5,
@@ -66,7 +66,7 @@ enum RateLimitScope: string
         return match ($this) {
             self::AjaxNonce, self::AjaxBundle, self::AjaxCoupon, self::AjaxCart => 10 * MINUTE_IN_SECONDS,
             self::CheckoutSubmit => 30 * MINUTE_IN_SECONDS,
-            self::GravityFormFlood, self::LoginIp, self::LoginUser, self::GoogleSignInIp => 15 * MINUTE_IN_SECONDS,
+            self::SiteForm, self::LoginIp, self::LoginUser, self::GoogleSignInIp => 15 * MINUTE_IN_SECONDS,
             self::ProductReview,
             self::LostPasswordIp,
             self::LostPasswordIdentifier,
@@ -103,7 +103,7 @@ enum RateLimitScope: string
             self::AjaxCart,
             self::CheckoutSubmit,
             self::ProductReview,
-            self::GravityFormFlood,
+            self::SiteForm,
             self::Reorder,
             self::ChatWebhookVolume,
             self::ProductOptions,
@@ -117,7 +117,7 @@ enum RateLimitScope: string
     {
         return match ($this) {
             self::ProductReview => __('Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw.', 'minomarkt'),
-            self::GravityFormFlood => sprintf(
+            self::SiteForm => sprintf(
                 __('Je hebt dit formulier net al een paar keer verstuurd. Probeer het over %d minuten opnieuw.', 'minomarkt'),
                 intdiv($this->windowSeconds(), MINUTE_IN_SECONDS),
             ),

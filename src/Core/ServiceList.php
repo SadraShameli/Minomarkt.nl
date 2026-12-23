@@ -51,17 +51,13 @@ use App\ThirdParty\Complianz\ConsentBanner;
 use App\ThirdParty\Complianz\CookiePolicyStatistics;
 use App\ThirdParty\Complianz\LegalDocumentStyles;
 use App\ThirdParty\Facet\Facet;
+use App\Forms\Admin\FormEntriesPage;
+use App\Forms\FormEntryPrivacy;
 use App\Forms\FormHandler;
 use App\ThirdParty\Woo\WooFields;
-use App\ThirdParty\GravityForms\CateringRequestTimingValidation;
-use App\ThirdParty\GravityForms\GravityForms;
-use App\ThirdParty\GravityForms\GravityFormsLoader;
-use App\ThirdParty\GravityForms\NotificationBranding;
-use App\ThirdParty\GravityForms\PrivacyPolicyMergeTag;
 use App\ThirdParty\Loyalty\LoyaltyCouponGuard;
 use App\ThirdParty\Loyalty\LoyaltyRedemption;
 use App\ThirdParty\Loyalty\OrderLedgerReconciler;
-use App\ThirdParty\Newsletter\NewsletterFormSubscriber;
 use App\ThirdParty\Newsletter\NewsletterOrderSync;
 use App\ThirdParty\Newsletter\NewsletterWebhookSecret;
 use App\ThirdParty\Notifications\AdminAlerts;
@@ -205,22 +201,18 @@ final class ServiceList
             ReviewRequestOptOut::class,
             CustomerPrivacy::class,
             NewsletterOrderSync::class,
-            NewsletterFormSubscriber::class,
             NewsletterWebhookSecret::class,
 
             QuickView::class,
             PrintDispatcher::class,
             PrintQueue::class,
             PrintAdminPage::class,
-            GravityForms::class,
-            GravityFormsLoader::class,
             AdminAlerts::class,
-            NotificationBranding::class,
             MailLayoutWrapper::class,
             StockAlertLink::class,
-            CateringRequestTimingValidation::class,
             FormHandler::class,
-            PrivacyPolicyMergeTag::class,
+            FormEntryPrivacy::class,
+            FormEntriesPage::class,
             ConsentBanner::class,
             CookiePolicyStatistics::class,
             LegalDocumentStyles::class,

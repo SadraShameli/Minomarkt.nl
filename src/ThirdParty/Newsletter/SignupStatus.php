@@ -12,6 +12,16 @@ enum SignupStatus: string
     case Failed = 'failed';
     case Cancelled = 'cancelled';
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::Accepted => __('Aangemeld', 'minomarkt'),
+            self::Pending, self::Processing => __('Wordt verwerkt', 'minomarkt'),
+            self::Failed => __('Aanmelden mislukt', 'minomarkt'),
+            self::Cancelled => __('Geannuleerd', 'minomarkt'),
+        };
+    }
+
     public function confirmation(): string
     {
         return match ($this) {

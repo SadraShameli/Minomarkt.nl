@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Admin\Action\Forms;
 
 use App\Admin\Action\AdminActionOutcome;
-use App\ThirdParty\GravityForms\FormEntryOperation;
-use App\ThirdParty\GravityForms\FormEntryWorkflowOperation;
+use App\Forms\FormEntryOperation;
+use App\Forms\FormEntryWorkflowOperation;
 
 final readonly class FormEntryUpdateOutcome implements AdminActionOutcome
 {

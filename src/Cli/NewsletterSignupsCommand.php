@@ -19,11 +19,6 @@ final class NewsletterSignupsCommand extends Command
 
     public function handle(array $args, array $assoc): void
     {
-        if (!class_exists(\GFAPI::class)) {
-            \WP_CLI::log('Gravity Forms is unavailable; newsletter signups remain queued.');
-
-            return;
-        }
         $entryId = (int) \WP_CLI\Utils\get_flag_value($assoc, 'entry', 0);
         $retry = (bool) \WP_CLI\Utils\get_flag_value($assoc, 'retry', false);
         if ($retry && $entryId <= 0) {

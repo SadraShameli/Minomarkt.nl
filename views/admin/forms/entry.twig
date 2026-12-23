@@ -1,0 +1,38 @@
+<div class="wrap">
+    <h1 class="wp-heading-inline">{{ entry ? __('Aanvraag #%d', 'minomarkt')|format(entry.entryId) : __('Aanvraag niet gevonden', 'minomarkt') }}</h1>
+    <a class="page-title-action" href="{{ listUrl|esc_url }}">{{ __('Terug naar alle aanvragen', 'minomarkt') }}</a>
+    <hr class="wp-header-end">
+    {% if entry %}
+        <p>{{ entry.title }} · {{ fn('wp_date', 'j F Y · H:i', entry.submittedAt.getTimestamp) }} · {{ entry.status.label }} · {{ entry.workflow.handled ? __('Afgehandeld', 'minomarkt') : __('Nog af te handelen', 'minomarkt') }}</p>
+        <table class="widefat striped">
+            <tbody>
+                {% for field in entry.fields %}
+                    <tr>
+                        <th scope="row" style="width: 14em"><strong>{{ field.label }}</strong></th>
+                        <td>{{ field.value|e|nl2br }}</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <th scope="row"><strong>{{ __('Pagina', 'minomarkt') }}</strong></th>
+                    <td><a href="{{ entry.sourceUrl|esc_url }}">{{ entry.sourceUrl }}</a></td>
+                </tr>
+            </tbody>
+        </table>
+        <form method="post" action="{{ actionUrl|esc_url }}">
+            {{ fn('wp_nonce_field', nonce, '_wpnonce', true, false)|raw }}
+            <input type="hidden" name="action" value="{{ action|e('html_attr') }}">
+            <input type="hidden" name="{{ entryName|e('html_attr') }}" value="{{ entry.entryId }}">
+            <p>
+                {% if entry.replyTo %}
+                    <a class="button button-primary" href="mailto:{{ entry.replyTo|e('html_attr') }}">{{ __('Beantwoorden per e-mail', 'minomarkt') }}</a>
+                {% endif %}
+                {% if phone %}
+                    <a class="button" href="tel:{{ phone|replace({' ': ''})|e('html_attr') }}">{{ __('Bellen', 'minomarkt') }}</a>
+                {% endif %}
+                {% for operation in operations %}
+                    <button class="button" type="submit" name="{{ operationName|e('html_attr') }}" value="{{ operation.value|e('html_attr') }}">{{ operation.label }}</button>
+                {% endfor %}
+            </p>
+        </form>
+    {% endif %}
+</div>

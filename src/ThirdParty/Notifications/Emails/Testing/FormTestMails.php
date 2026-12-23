@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails\Testing;
 
-use App\Core\Config\OptionsRepository;
-use App\ThirdParty\GravityForms\FormEntryStatus;
-use App\ThirdParty\GravityForms\FormSubmission;
-use App\ThirdParty\GravityForms\FormSubmissionMailer;
-use App\ThirdParty\GravityForms\PrivacyPolicyMergeTag;
+use App\Forms\FormControl;
+use App\Forms\FormField;
+use App\Forms\FormKind;
+use App\Forms\FormReceiptMailer;
+use App\Forms\FormSubmission;
+use App\Forms\FormSubmissionMailer;
 
 final readonly class FormTestMails implements TestMailSource
 {
@@ -21,85 +22,45 @@ final readonly class FormTestMails implements TestMailSource
      */
     public function mails(): array
     {
-        if (!class_exists(\GFAPI::class)) {
-            return [];
-        }
-
-        $newsletterForm = OptionsRepository::instance()->footer()->newsletterFormId();
         $mails = [];
-        foreach (array_map((new PrivacyPolicyMergeTag())->replaceInForm(...), \GFAPI::get_forms()) as $form) {
-            $slug = sanitize_title((string) $form['title']);
-            $entry = $this->entry($form);
-
-            foreach ($form['notifications'] ?? [] as $notification) {
-                if (!($notification['isActive'] ?? true)) {
-                    continue;
-                }
-                $mails[] = new TestMail(
-                    'formulier-' . $slug . '-' . sanitize_title((string) $notification['name']),
-                    sprintf('Formulier %s: %s', $form['title'], $notification['name']),
-                    static fn () => \GFCommon::send_notification($notification, $form, $entry),
-                );
+        foreach (FormKind::cases() as $kind) {
+            if ($kind->definition()->receiptSubject() === null) {
+                continue;
             }
 
-            if ((int) $form['id'] !== $newsletterForm) {
-                $mails[] = new TestMail(
-                    'beheer-formulier-' . $slug,
-                    sprintf('Beheer: formulier %s', $form['title']),
-                    static fn () => (new FormSubmissionMailer())->send(FormSubmission::fromEntry($entry, $form)),
-                );
-            }
+            $slug = sanitize_title($kind->title());
+            $submission = $this->submission($kind);
+            $mails[] = new TestMail('formulier-' . $slug, sprintf('Formulier %s: bevestiging aan inzender', $kind->title()), static fn (): bool => new FormReceiptMailer()->send($submission));
+            $mails[] = new TestMail('beheer-formulier-' . $slug, sprintf('Beheer: formulier %s', $kind->title()), static fn (): bool => new FormSubmissionMailer()->send($submission));
         }
 
         return $mails;
     }
 
-    /**
-     * @param array<string, mixed> $form
-     * @return array<int|string, mixed>
-     */
-    private function entry(array $form): array
+    private function submission(FormKind $kind): FormSubmission
     {
-        $now = gmdate('Y-m-d H:i:s');
-        $entry = [
-            'id' => 0,
-            'form_id' => $form['id'],
-            'status' => FormEntryStatus::Active->value,
-            'currency' => 'EUR',
-            'date_created' => $now,
-            'date_updated' => $now,
-            'source_url' => home_url('/'),
-            'is_read' => 0,
-        ];
-
-        foreach (is_array($form['fields'] ?? null) ? $form['fields'] : [] as $field) {
-            if ($field instanceof \GF_Field) {
-                $entry += $this->values($field);
-            }
+        $answers = [];
+        foreach ($kind->definition()->fields() as $field) {
+            $answers[$field->id] = $this->answer($field);
         }
 
-        return $entry;
+        return new FormSubmission($kind, $answers, home_url('/'), current_datetime(), current_datetime());
     }
 
-    /**
-     * @return array<string, string>
-     */
-    private function values(\GF_Field $field): array
+    private function answer(FormField $field): string
     {
-        $id = (string) $field->id;
         $billing = $this->customer->billing;
 
-        return match ((string) $field->get_input_type()) {
-            'email' => [$id => $billing['email']],
-            'phone' => [$id => $billing['phone']],
-            'date' => [$id => current_datetime()->modify('+14 days')->format('Y-m-d')],
-            'time' => [$id => '17:30'],
-            'number' => [$id => '40'],
-            'textarea' => [$id => __("Graag een mix van grillschotels en salades.\nVier gasten eten vegetarisch, de rest halal.", 'minomarkt')],
-            'consent' => [$id . '.1' => '1', $id . '.2' => (string) $field->checkboxLabel, $id . '.3' => '1'],
-            'select', 'radio' => [$id => (string) ($field->choices[0]['value'] ?? '')],
-            'text' => [$id => $this->customer->fullName()],
-            default => [],
+        return match ($field->control) {
+            FormControl::Text => $this->customer->fullName(),
+            FormControl::Email => $billing['email'],
+            FormControl::Phone => $billing['phone'],
+            FormControl::Date => current_datetime()->modify('+14 days')->format('Y-m-d'),
+            FormControl::Time => '17:30',
+            FormControl::Number => '40',
+            FormControl::Select => (string) array_key_first($field->choices),
+            FormControl::Textarea => __("Graag een mix van grillschotels en salades.\nVier gasten eten vegetarisch, de rest halal.", 'minomarkt'),
+            FormControl::Consent => $field->answer('1'),
         };
     }
 }

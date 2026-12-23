@@ -6,7 +6,7 @@ namespace App\Cli;
 
 use App\Admin\Screen\FormsScreen;
 use App\Admin\Screen\ScreenRoute;
-use App\ThirdParty\GravityForms\FormEntryQuery;
+use App\Forms\FormEntryQuery;
 
 final class FormsCommand extends ScreenCommand
 {

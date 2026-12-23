@@ -13,13 +13,12 @@ final readonly class FormOutcome
         public FormOutcomeStatus $status,
         public string $message = '',
         public array $errors = [],
-        public string $redirectUrl = '',
     ) {
     }
 
-    public static function sent(string $confirmation, string $redirectUrl): self
+    public static function sent(string $confirmation): self
     {
-        return new self(FormOutcomeStatus::Sent, message: $confirmation, redirectUrl: $redirectUrl);
+        return new self(FormOutcomeStatus::Sent, $confirmation);
     }
 
     /**

@@ -6,7 +6,7 @@ namespace App\Pages;
 
 use App\Forms\FormControl;
 use App\Forms\FormField;
-use App\ThirdParty\GravityForms\SiteFormReader;
+use App\Forms\SiteForm;
 
 final readonly class CateringStart
 {
@@ -19,6 +19,7 @@ final readonly class CateringStart
     private function __construct(
         public string $title,
         public string $anchor,
+        public SiteForm $form,
         public array $fields,
     ) {
     }
@@ -31,19 +32,6 @@ final readonly class CateringStart
 
         $action = array_find($opening->actions, static fn (PageAction $action): bool => $action->link->url === '#' . $form->anchor);
 
-        return new self($action->link->title ?? $form->title, $form->anchor, self::fields($form->id));
-    }
-
-    /**
-     * @return list<FormField>
-     */
-    private static function fields(int $formId): array
-    {
-        $form = SiteFormReader::find($formId);
-
-        return array_values(array_filter(array_map(
-            static fn (FormControl $control): ?FormField => $form?->field($control),
-            self::CONTROLS,
-        )));
+        return new self($action->link->title ?? $form->title, $form->anchor, $form->form, array_values(array_filter(array_map($form->form->field(...), self::CONTROLS))));
     }
 }

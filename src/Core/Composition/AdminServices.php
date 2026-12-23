@@ -22,7 +22,7 @@ use App\Product\Availability\AvailabilityCatalog;
 use App\Product\Availability\AvailabilitySwitch;
 use App\Product\DepositAuditQuery;
 use App\Product\PreorderCatalog;
-use App\ThirdParty\GravityForms\FormEntryQuery;
+use App\Forms\FormEntryQuery;
 use App\ThirdParty\Notifications\Chat\ChatPlatformModule;
 use App\ThirdParty\Notifications\Chat\ChatWebhookRegistrar;
 use App\ThirdParty\Notifications\Chat\DailyDigest;

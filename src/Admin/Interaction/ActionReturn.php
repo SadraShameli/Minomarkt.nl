@@ -24,7 +24,7 @@ use App\Admin\Screen\ButtonTarget;
 use App\Admin\Screen\CustomerLookupScreen;
 use App\Admin\Screen\FormsScreen;
 use App\Admin\Screen\ScreenRoute;
-use App\ThirdParty\GravityForms\FormEntryOperation;
+use App\Forms\FormEntryOperation;
 
 final class ActionReturn
 {
