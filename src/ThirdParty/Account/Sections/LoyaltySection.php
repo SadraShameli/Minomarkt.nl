@@ -6,8 +6,15 @@ namespace App\ThirdParty\Account\Sections;
 
 use App\Core\Config\OptionsRepository;
 use App\Helpers\PanelTone;
+use App\Listing\ListAddress;
+use App\Listing\ListChoices;
+use App\Listing\Listing;
+use App\Listing\ListSlice;
+use App\Listing\Pager;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\AccountListParameter;
+use App\ThirdParty\Account\PointsChoice;
 use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\LoyaltyAmount;
@@ -16,7 +23,6 @@ use App\ThirdParty\Account\View\LoyaltyRow;
 use App\ThirdParty\Account\View\LoyaltyRules;
 use App\ThirdParty\Account\View\LoyaltyView;
 use App\ThirdParty\Account\View\NavigationLabel;
-use App\ThirdParty\Account\View\OrderListPager;
 use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Loyalty\LoyaltyAccount;
@@ -92,8 +98,9 @@ final class LoyaltySection extends AbstractAccountSection
         $account = LoyaltyAccount::loadFor($userId);
         $balance = $account->balance();
         $items = [...PendingPoints::forUser($userId), ...array_reverse($account->entries())];
-        $totalPages = max(1, (int) ceil(count($items) / self::PER_PAGE));
-        $page = min(OrderListPager::pageFromSubpath($subpath), $totalPages);
+        $active = PointsChoice::tryFrom(AccountListParameter::Choice->requested());
+        $chosen = $active !== null ? array_values(array_filter($items, $active->includes(...))) : $items;
+        $slice = ListSlice::of($chosen, AccountListParameter::Page->requestedPage(), self::PER_PAGE);
 
         return $this->view('woocommerce/myaccount/loyalty.twig', [
             'view' => new LoyaltyView(
@@ -105,9 +112,9 @@ final class LoyaltySection extends AbstractAccountSection
                     static fn (PendingOrderPoints|LoyaltyEntry $item): LoyaltyRow => $item instanceof PendingOrderPoints
                         ? self::pendingRow($item, $options->pointValue())
                         : self::entryRow($item, $options->pointValue(), $userId),
-                    array_slice($items, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
+                    $slice->items,
                 ),
-                pager: new OrderListPager($page, $totalPages, self::url(), self::OVERVIEW_ID),
+                list: $items !== [] ? self::listing($items, count($chosen), $active, $slice) : null,
                 overviewId: self::OVERVIEW_ID,
                 orderUrl: ShopFacts::shopUrl(),
             ),
@@ -117,6 +124,34 @@ final class LoyaltySection extends AbstractAccountSection
     public static function url(): string
     {
         return trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/';
+    }
+
+    /**
+     * @param list<PendingOrderPoints|LoyaltyEntry> $items
+     * @param ListSlice<PendingOrderPoints|LoyaltyEntry> $slice
+     */
+    private static function listing(array $items, int $count, ?PointsChoice $active, ListSlice $slice): Listing
+    {
+        $address = new ListAddress(self::url() . '#' . self::OVERVIEW_ID, AccountListParameter::Page->value, [
+            AccountListParameter::Choice->value => $active->value ?? '',
+        ]);
+        $available = array_filter(PointsChoice::cases(), static fn (PointsChoice $choice): bool => array_any($items, $choice->includes(...)));
+
+        return new Listing(
+            url: $address->url,
+            count: sprintf(_n('%d regel', '%d regels', $count, 'minomarkt'), $count),
+            isFiltered: $active !== null,
+            search: null,
+            choices: ListChoices::withAll(
+                __('Soort', 'minomarkt'),
+                AccountListParameter::Choice->value,
+                $address,
+                PointsChoice::labels(),
+                $active->value ?? '',
+                array_values(array_map(static fn (PointsChoice $choice): string => $choice->value, $available)),
+            ),
+            pager: Pager::of($slice->page, $slice->pages, $address),
+        );
     }
 
     private static function pendingRow(PendingOrderPoints $pending, float $pointValue): LoyaltyRow

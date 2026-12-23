@@ -35,17 +35,26 @@ export class ListChoices {
         return this.container.querySelector<HTMLElement>(ACTIVE_SELECTOR);
     }
 
-    public update(next: HTMLElement): void {
-        const choices =
-            this.container.querySelectorAll<HTMLElement>(CHOICE_SELECTOR);
-        next.querySelectorAll<HTMLElement>(CHOICE_SELECTOR).forEach(
-            (choice, index) => {
-                const current = choices[index];
-                if (current) {
-                    copyAttributes(choice, current);
-                }
-            },
+    private byValue(container: HTMLElement): Map<string, HTMLElement> {
+        return new Map(
+            [...container.querySelectorAll<HTMLElement>(CHOICE_SELECTOR)].map(
+                (choice) => [choice.dataset.minoListChoice ?? '', choice],
+            ),
         );
+    }
+
+    public update(next: HTMLElement): void {
+        const choices = this.byValue(this.container);
+        for (const [value, choice] of this.byValue(next)) {
+            const current = choices.get(value);
+            if (current) {
+                copyAttributes(choice, current);
+                choices.delete(value);
+            } else {
+                this.container.append(choice);
+            }
+        }
+        choices.forEach((choice) => choice.remove());
         const active = this.active;
         if (active) {
             this.marker?.moveTo(active);

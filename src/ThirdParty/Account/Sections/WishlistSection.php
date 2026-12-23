@@ -6,8 +6,17 @@ namespace App\ThirdParty\Account\Sections;
 
 use App\Customer\Customer;
 use App\Helpers\PanelTone;
+use App\Listing\ListAddress;
+use App\Listing\ListChoices;
+use App\Listing\Listing;
+use App\Listing\ListSearch;
+use App\Listing\ListSlice;
+use App\Listing\Pager;
+use App\Listing\SearchWords;
+use App\Product\ProductTaxonomy;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\AccountListParameter;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
@@ -16,6 +25,8 @@ use App\ThirdParty\Account\View\WishlistView;
 final class WishlistSection extends AbstractAccountSection
 {
     public const SLUG = 'verlanglijst';
+
+    private const PER_PAGE = 9;
 
     public function slug(): string
     {
@@ -57,13 +68,54 @@ final class WishlistSection extends AbstractAccountSection
 
     public function render(string $subpath): AccountPage
     {
+        $all = $this->products();
+        if ($all === []) {
+            return $this->view('woocommerce/myaccount/wishlist.twig', ['view' => new WishlistView([], null, ShopFacts::shopUrl())]);
+        }
+
+        $search = AccountListParameter::Search->requested();
+        $words = SearchWords::of($search);
+        $found = array_values(array_filter($all, static fn (\WC_Product $product): bool => $words->isIn(html_entity_decode($product->get_name(), ENT_QUOTES | ENT_HTML5))));
+        $labels = self::kinds($all);
+        $requested = AccountListParameter::Choice->requested();
+        $active = isset($labels[$requested]) ? $requested : '';
+        $chosen = $active !== '' ? self::ofKind($found, $active) : $found;
+        $slice = ListSlice::of($chosen, AccountListParameter::Page->requestedPage(), self::PER_PAGE);
+        $address = new ListAddress(self::url(), AccountListParameter::Page->value, [
+            AccountListParameter::Search->value => $search,
+            AccountListParameter::Choice->value => $active,
+        ]);
+
         return $this->view('woocommerce/myaccount/wishlist.twig', [
-            'view' => new WishlistView($this->products(), ShopFacts::shopUrl()),
+            'view' => new WishlistView(
+                $slice->items,
+                new Listing(
+                    url: $address->url,
+                    count: sprintf(_n('%d gerecht', '%d gerechten', count($chosen), 'minomarkt'), count($chosen)),
+                    isFiltered: $search !== '' || $active !== '',
+                    search: new ListSearch(AccountListParameter::Search->value, $search, __('Zoek in je verlanglijst', 'minomarkt')),
+                    choices: ListChoices::withAll(
+                        __('Soort', 'minomarkt'),
+                        AccountListParameter::Choice->value,
+                        $address,
+                        $labels,
+                        $active,
+                        array_map(strval(...), array_keys(self::kinds($found))),
+                    ),
+                    pager: Pager::of($slice->page, $slice->pages, $address),
+                ),
+                ShopFacts::shopUrl(),
+            ),
         ]);
     }
 
+    public static function url(): string
+    {
+        return trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/';
+    }
+
     /**
-     * @return array<int, \WC_Product>
+     * @return list<\WC_Product>
      */
     private function products(): array
     {
@@ -79,5 +131,42 @@ final class WishlistSection extends AbstractAccountSection
         }
 
         return $products;
+    }
+
+    /**
+     * @param list<\WC_Product> $products
+     * @return array<array-key, string>
+     */
+    private static function kinds(array $products): array
+    {
+        if ($products === []) {
+            return [];
+        }
+
+        $terms = get_terms([
+            'taxonomy' => ProductTaxonomy::Category->value,
+            'object_ids' => array_map(static fn (\WC_Product $product): int => $product->get_id(), $products),
+        ]);
+
+        $kinds = [];
+        foreach (is_array($terms) ? $terms : [] as $term) {
+            if ($term instanceof \WP_Term) {
+                $kinds[$term->slug] = html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5);
+            }
+        }
+
+        return $kinds;
+    }
+
+    /**
+     * @param list<\WC_Product> $products
+     * @return list<\WC_Product>
+     */
+    private static function ofKind(array $products, string $kind): array
+    {
+        return array_values(array_filter(
+            $products,
+            static fn (\WC_Product $product): bool => has_term($kind, ProductTaxonomy::Category->value, $product->get_id()),
+        ));
     }
 }

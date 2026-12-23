@@ -63,7 +63,7 @@ final class OrderDetailSection extends AbstractAccountSection
 
         return $this->view('woocommerce/myaccount/order.twig', [
             'order' => $order === null ? null : OrderDetailView::fromOrder($order),
-            'ordersUrl' => OrdersSection::urlFor(),
+            'ordersUrl' => OrdersSection::url(),
             'emptyText' => $orderId > 0
                 ? __('Bekijk en volg de status van je bestellingen.', 'minomarkt')
                 : __('Selecteer een bestelling om de status te volgen.', 'minomarkt'),

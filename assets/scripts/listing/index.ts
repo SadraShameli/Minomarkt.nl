@@ -15,7 +15,8 @@ enum ListSelector {
     Clear = '[data-mino-list-clear]',
     Results = '[data-mino-list-results]',
     Page = '[data-mino-list-page][href]',
-    ResultLink = 'a[href], button',
+    ResultLink = 'a[href]:not([tabindex="-1"]), button',
+    Entrance = '[data-mino-enter]',
 }
 
 enum HistoryEntry {
@@ -42,7 +43,7 @@ function isAborted(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'AbortError';
 }
 
-class List {
+export class List {
     private readonly input: HTMLInputElement | null;
 
     private readonly choices: ListChoices | null;
@@ -54,7 +55,7 @@ class List {
     private address = window.location.search;
 
     private constructor(
-        private readonly root: HTMLElement,
+        public readonly root: HTMLElement,
         private readonly form: HTMLFormElement,
         private readonly results: HTMLElement,
     ) {
@@ -80,12 +81,15 @@ class List {
         markPage(results, '');
     }
 
-    public static mount(root: HTMLElement): void {
+    public static mount(root: HTMLElement): List | null {
         const form = root.querySelector<HTMLFormElement>(ListSelector.Form);
         const results = root.querySelector<HTMLElement>(ListSelector.Results);
-        if (form && results) {
-            new List(root, form, results);
-        }
+
+        return form && results ? new List(root, form, results) : null;
+    }
+
+    public refresh(): Promise<boolean> {
+        return this.load(window.location.href, HistoryEntry.None, true);
     }
 
     private click(event: MouseEvent): void {
@@ -118,7 +122,10 @@ class List {
         } else if (clear) {
             this.clearInput();
             void this.load(clear.href, HistoryEntry.Push);
-            this.input?.focus({ preventScroll: true });
+            (
+                this.input ??
+                this.form.querySelector<HTMLElement>(ListSelector.Choice)
+            )?.focus({ preventScroll: true });
         } else {
             void this.load(link.href, HistoryEntry.Push);
         }
@@ -174,7 +181,11 @@ class List {
         await this.load(url.href, HistoryEntry.Replace);
     }
 
-    private async load(url: string, entry: HistoryEntry): Promise<boolean> {
+    private async load(
+        url: string,
+        entry: HistoryEntry,
+        isStill = false,
+    ): Promise<boolean> {
         window.clearTimeout(this.typing);
         this.request?.abort();
         const request = new AbortController();
@@ -191,6 +202,13 @@ class List {
                 window.location.assign(url);
 
                 return false;
+            }
+            if (isStill) {
+                next.querySelectorAll<HTMLElement>(
+                    ListSelector.Entrance,
+                ).forEach((element) => {
+                    element.dataset.minoEntered = 'shown';
+                });
             }
             this.show(next);
         } catch (error) {
@@ -262,8 +280,8 @@ class List {
     }
 }
 
-export function initLists(root: HTMLElement): void {
-    root.querySelectorAll<HTMLElement>(ListSelector.List).forEach((list) =>
-        List.mount(list),
-    );
+export function initLists(root: HTMLElement): List[] {
+    return [...root.querySelectorAll<HTMLElement>(ListSelector.List)]
+        .map((list) => List.mount(list))
+        .filter((list) => list !== null);
 }

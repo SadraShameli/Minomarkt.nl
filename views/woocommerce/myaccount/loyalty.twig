@@ -29,11 +29,21 @@
     {% if view %}
         <section class="mino-panel">
             <h2 class="mino-account__heading mino-points-overview__heading" id="{{ view.overviewId }}" tabindex="-1" data-mino-enter="title">{{ __('Puntenoverzicht', 'minomarkt') }}</h2>
-            {% if view.rows is empty %}
+            {% if view.list is null %}
                 <p class="mino-account__introduction" data-mino-enter="rise">{{ __('Je hebt nog geen punten gespaard.', 'minomarkt') }}</p>
             {% else %}
-                {{ include('components/account/points-table.twig', {view: view}, with_context: false) }}
-                {{ include('components/pager.twig', {pager: view.pager.toArray(), label: __('Paginering van het puntenoverzicht', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+                <div class="mino-points-overview__list" data-mino-list>
+                    {{ include('components/list-bar.twig', {list: view.list, data: {'mino-enter': 'rise'}}, with_context: false) }}
+                    <p class="visually-hidden" role="status" data-mino-list-count>{{ view.list.count }}</p>
+                    <div data-mino-list-results>
+                        {% if view.rows %}
+                            {{ include('components/account/points-table.twig', {view: view}, with_context: false) }}
+                        {% else %}
+                            {{ include('components/list-empty.twig', {url: view.list.url, title: __('Geen regels gevonden', 'minomarkt'), text: __('Kies een ander filter.', 'minomarkt')}, with_context: false) }}
+                        {% endif %}
+                        {{ include('components/pager.twig', {pager: view.list.pager, label: __('Paginering van het puntenoverzicht', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+                    </div>
+                </div>
             {% endif %}
         </section>
         <section class="mino-panel mino-panel--light">

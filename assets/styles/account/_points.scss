@@ -135,17 +135,26 @@
             outline: 0;
         }
     }
+
+    &__list {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 20px;
+
+        @include screen-desktop {
+            margin-top: 40px;
+        }
+    }
 }
 
 .mino-points-table {
     background-color: var(--color-primary-100);
     border-radius: 28px;
-    margin-top: 20px;
     padding: 4px 20px;
 
     @include screen-desktop {
         border-radius: 32px;
-        margin-top: 40px;
         padding: 12px 32px;
     }
 
@@ -236,12 +245,20 @@
             font-size: 22px;
             line-height: 1.15;
         }
+
+        @include screen-narrow {
+            font-size: 19px;
+        }
     }
 
     &__label {
         align-items: center;
         display: flex;
         gap: 20px;
+
+        @include screen-narrow {
+            gap: 10px;
+        }
     }
 
     &__icon {
@@ -255,6 +272,11 @@
             height: 44px;
             place-items: center;
             width: 44px;
+        }
+
+        @include screen-narrow {
+            height: 36px;
+            width: 36px;
         }
 
         svg {

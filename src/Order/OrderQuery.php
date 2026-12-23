@@ -31,30 +31,6 @@ final class OrderQuery
         return is_array($orders) ? array_values(array_filter($orders, static fn (mixed $order): bool => $order instanceof \WC_Order)) : [];
     }
 
-    public static function pastForCustomerPaged(int $customerId, int $page, int $perPage): PagedOrders
-    {
-        $active = array_map(static fn (string $status): string => 'wc-' . $status, OrderStatus::activeValues());
-        $result = wc_get_orders([
-            'customer_id' => $customerId,
-            'status' => array_values(array_diff(array_keys(wc_get_order_statuses()), $active)),
-            'limit' => $perPage,
-            'page' => max(1, $page),
-            'paginate' => true,
-            'orderby' => 'date',
-            'order' => 'DESC',
-        ]);
-
-        if (!$result instanceof \stdClass) {
-            return new PagedOrders([], 0, 0);
-        }
-
-        $orders = is_array($result->orders ?? null) ? array_values($result->orders) : [];
-        $total = is_numeric($result->total ?? null) ? (int) $result->total : 0;
-        $totalPages = is_numeric($result->max_num_pages ?? null) ? (int) $result->max_num_pages : 0;
-
-        return new PagedOrders($orders, $total, $totalPages);
-    }
-
     /**
      * @return list<\WC_Order>
      */

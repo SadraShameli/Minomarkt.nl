@@ -1,15 +1,6 @@
-import {
-    emit,
-    MinoApiError,
-    MOTION_QUERY,
-    on,
-    rest,
-    withLoading,
-} from '~/scripts/utils';
+import { emit, MinoApiError, on, rest, withLoading } from '~/scripts/utils';
 
 const TOGGLE_SELECTOR = '[data-mino-wishlist-toggle]';
-const ITEM_SELECTOR = '[data-mino-wishlist-item]';
-const LEAVE_DURATION = 300;
 
 interface WishlistResponse {
     ids: number[];
@@ -30,78 +21,6 @@ function syncButtons(ids: number[]): void {
 
 export function syncWishlist(): void {
     syncButtons(window.MinoData.wishlistIds ?? []);
-}
-
-function findItem(productId: number): HTMLElement | null {
-    return document.querySelector<HTMLElement>(
-        `[data-mino-wishlist-item="${productId}"]`,
-    );
-}
-
-async function fadeOut(item: HTMLElement): Promise<void> {
-    item.inert = true;
-    if (!window.matchMedia(MOTION_QUERY).matches) {
-        return;
-    }
-
-    await item.animate([{ opacity: 0, scale: 0.94 }], {
-        duration: LEAVE_DURATION,
-        easing: 'ease',
-        fill: 'forwards',
-    }).finished;
-}
-
-function findNeighbour(
-    grid: HTMLElement,
-    item: HTMLElement,
-): HTMLElement | null {
-    const items = [...grid.querySelectorAll<HTMLElement>(ITEM_SELECTOR)].filter(
-        (candidate) => candidate === item || !candidate.inert,
-    );
-    const index = items.indexOf(item);
-
-    return items[index + 1] ?? items[index - 1] ?? null;
-}
-
-function showEmpty(grid: HTMLElement, moveFocus: boolean): void {
-    grid.hidden = true;
-    const empty = grid.parentElement?.querySelector<HTMLElement>(
-        '[data-mino-wishlist-empty]',
-    );
-    if (!empty) {
-        return;
-    }
-
-    empty.hidden = false;
-    if (moveFocus) {
-        empty.tabIndex = -1;
-        empty.focus({ preventScroll: true });
-        empty.scrollIntoView({ block: 'nearest' });
-    }
-}
-
-async function removeItem(item: HTMLElement): Promise<void> {
-    const grid = item.closest<HTMLElement>('[data-mino-wishlist-grid]');
-    if (!grid) {
-        return;
-    }
-
-    await fadeOut(item);
-
-    const neighbour = findNeighbour(grid, item);
-    const moveFocus =
-        document.activeElement === null ||
-        document.activeElement === document.body ||
-        item.contains(document.activeElement);
-    item.remove();
-
-    if (!grid.querySelector(ITEM_SELECTOR)) {
-        showEmpty(grid, moveFocus);
-    } else if (moveFocus) {
-        neighbour
-            ?.querySelector<HTMLElement>(TOGGLE_SELECTOR)
-            ?.focus({ preventScroll: true });
-    }
 }
 
 async function toggle(button: HTMLElement): Promise<void> {
@@ -153,11 +72,6 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
                 ? window.MinoData.i18n.wishlistRemoved
                 : window.MinoData.i18n.wishlistAdded,
         });
-
-        const item = active ? findItem(productId) : null;
-        if (item) {
-            await removeItem(item);
-        }
     } catch (error) {
         const status = error instanceof MinoApiError ? error.status : 0;
         emit('mino:toast', {

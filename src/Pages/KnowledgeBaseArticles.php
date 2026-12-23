@@ -6,10 +6,10 @@ namespace App\Pages;
 
 use App\Helpers\ArticleContext;
 use App\Listing\ListAddress;
-use App\Listing\ListChoice;
 use App\Listing\ListChoices;
 use App\Listing\Listing;
 use App\Listing\ListSearch;
+use App\Listing\ListSlice;
 use App\Listing\Pager;
 use App\Search\SearchablePostTypes;
 use App\Search\SearchQuery;
@@ -43,13 +43,11 @@ final readonly class KnowledgeBaseArticles
         $topic = array_find($topics, static fn (\WP_Term $term): bool => $term->slug === KnowledgeBaseParameter::Topic->requested());
         $found = self::matching($keyword);
         $chosen = $topic !== null ? self::within($found, $topic) : $found;
-        $pages = max(1, (int) ceil(count($chosen) / self::PER_PAGE));
-        $page = min($pages, max(1, (int) KnowledgeBaseParameter::Page->requested()));
+        $slice = ListSlice::of($chosen, KnowledgeBaseParameter::Page->requestedPage(), self::PER_PAGE);
         $address = new ListAddress((string) get_permalink(), KnowledgeBaseParameter::Page->value, [
             KnowledgeBaseParameter::Search->value => $keyword,
             KnowledgeBaseParameter::Topic->value => $topic->slug ?? '',
         ]);
-        $shown = array_slice($chosen, ($page - 1) * self::PER_PAGE, self::PER_PAGE);
 
         return new self(
             new Listing(
@@ -58,10 +56,10 @@ final readonly class KnowledgeBaseArticles
                 isFiltered: $keyword !== '' || $topic !== null,
                 search: new ListSearch(KnowledgeBaseParameter::Search->value, $keyword, __('Zoek een artikel, bijv. kapsalon of halal', 'minomarkt')),
                 choices: self::choices($topics, $topic, $found, $address),
-                pager: Pager::of($page, $pages, $address),
+                pager: Pager::of($slice->page, $slice->pages, $address),
             ),
-            array_map(ArticleContext::card(...), $shown),
-            count($shown) % self::COLUMNS !== 0,
+            array_map(ArticleContext::card(...), $slice->items),
+            count($slice->items) % self::COLUMNS !== 0,
         );
     }
 
@@ -119,17 +117,15 @@ final readonly class KnowledgeBaseArticles
      */
     private static function choices(array $topics, ?\WP_Term $active, array $found, ListAddress $address): ListChoices
     {
-        $parameter = KnowledgeBaseParameter::Topic->value;
-        $choice = static fn (string $slug, string $name, bool $isActive, bool $isAvailable): ListChoice => new ListChoice($slug, $name, $address->with($parameter, $slug)->forPage(1), $isActive, $isAvailable);
+        $available = array_filter($topics, static fn (\WP_Term $topic): bool => self::within($found, $topic) !== []);
 
-        return new ListChoices(__('Onderwerp', 'minomarkt'), $parameter, [
-            $choice('', __('Alles', 'minomarkt'), $active === null, true),
-            ...array_map(static fn (\WP_Term $topic): ListChoice => $choice(
-                $topic->slug,
-                html_entity_decode($topic->name, ENT_QUOTES | ENT_HTML5),
-                $topic->term_id === $active?->term_id,
-                $topic->term_id === $active?->term_id || self::within($found, $topic) !== [],
-            ), $topics),
-        ]);
+        return ListChoices::withAll(
+            __('Onderwerp', 'minomarkt'),
+            KnowledgeBaseParameter::Topic->value,
+            $address,
+            array_map(static fn (string $name): string => html_entity_decode($name, ENT_QUOTES | ENT_HTML5), array_column($topics, 'name', 'slug')),
+            $active->slug ?? '',
+            array_column($available, 'slug'),
+        );
     }
 }
