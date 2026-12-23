@@ -30,7 +30,7 @@
     &--white {
         @include storefront-button-colors(
             var(--color-white),
-            var(--color-primary-800),
+            var(--color-primary-950),
             var(--color-primary-100)
         );
     }

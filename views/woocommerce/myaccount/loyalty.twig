@@ -14,7 +14,7 @@
                     <p class="mino-points__goal" data-mino-enter="rise">{{ view.goal.text }}</p>
                 {% endif %}
                 <p class="mino-points__earning" data-mino-enter="rise">{{ view.rules.earning }}</p>
-                <a class="mino-action mino-action--white mino-points__order" data-mino-enter="rise" href="{{ view.orderUrl|esc_url }}">{{ __('Eten bestellen', 'minomarkt') }}</a>
+                <a class="mino-action mino-action--order mino-points__order" data-mino-enter="rise" href="{{ view.orderUrl|esc_url }}">{{ __('Eten bestellen', 'minomarkt') }}</a>
             </div>
             <div class="mino-points__pizza" data-mino-enter="rise" data-mino-drawing="points-pizza"{% if view.goal.target > 0 %} role="progressbar" aria-label="{{ __('Voortgang naar je Mino Punten-korting', 'minomarkt')|e('html_attr') }}" aria-valuemin="0" aria-valuemax="{{ view.goal.target }}" aria-valuenow="{{ view.goal.reached }}" aria-valuetext="{{ __('%1$d van %2$d punten', 'minomarkt')|format(view.balance, view.goal.target)|e('html_attr') }}"{% endif %}>
                 {{ include('components/account/points-pizza.twig', {slices: view.goal.slices}, with_context: false) }}
