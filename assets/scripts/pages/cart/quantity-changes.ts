@@ -1,4 +1,4 @@
-import type { Skeleton } from '~/scripts/utils';
+import { CartWork, type Skeleton } from '~/scripts/utils';
 
 const PAUSE = 180;
 
@@ -7,6 +7,8 @@ interface Change {
     isRefused: boolean;
     isStopped: boolean;
     skeleton: Skeleton;
+    finish: (isRefused: boolean) => void;
+    correction: number;
 }
 
 interface QuantitySteps {
@@ -16,16 +18,14 @@ interface QuantitySteps {
     refuse: (error: unknown) => void;
 }
 
-function pause(): Promise<void> {
-    return new Promise((resolve) => {
-        window.setTimeout(resolve, PAUSE);
-    });
-}
-
 export class QuantityChanges {
     private readonly changes = new Map<string, Change>();
 
-    public constructor(private readonly steps: QuantitySteps) {}
+    private readonly pauses = new Set<() => void>();
+
+    public constructor(private readonly steps: QuantitySteps) {
+        CartWork.onHurry(() => this.pauses.forEach((end) => end()));
+    }
 
     public wanted(key: string): number | null {
         return this.changes.get(key)?.wanted ?? null;
@@ -39,7 +39,9 @@ export class QuantityChanges {
             return;
         }
 
-        const started = {
+        const started: Change = {
+            correction: 0,
+            finish: CartWork.begin(`quantity:${key}`),
             isRefused: false,
             isStopped: false,
             skeleton: this.steps.cover(key),
@@ -57,6 +59,26 @@ export class QuantityChanges {
         }
     }
 
+    public correct(key: string, difference: number): void {
+        const change = this.changes.get(key);
+        if (change) {
+            change.wanted += difference;
+            change.correction += difference;
+        }
+    }
+
+    private pause(): Promise<void> {
+        return new Promise((resolve) => {
+            const end = (): void => {
+                window.clearTimeout(timer);
+                this.pauses.delete(end);
+                resolve();
+            };
+            const timer = window.setTimeout(end, PAUSE);
+            this.pauses.add(end);
+        });
+    }
+
     private async run(key: string, change: Change): Promise<void> {
         let sent: number | null = null;
         while (!change.isStopped && sent !== change.wanted) {
@@ -66,6 +88,7 @@ export class QuantityChanges {
             this.changes.delete(key);
             this.steps.settle(key, change.isRefused);
         }
+        change.finish(change.isRefused && !change.isStopped);
         await change.skeleton.end();
     }
 
@@ -73,22 +96,23 @@ export class QuantityChanges {
         key: string,
         change: Change,
     ): Promise<number | null> {
-        await pause();
+        await this.pause();
         if (change.isStopped) {
             return null;
         }
 
         const quantity = change.wanted;
+        change.correction = 0;
         try {
             change.isRefused = false;
             await this.steps.send(key, quantity);
         } catch (error) {
-            if (change.wanted === quantity) {
+            if (change.wanted === quantity + change.correction) {
                 change.isRefused = true;
                 this.steps.refuse(error);
             }
         }
 
-        return quantity;
+        return quantity + change.correction;
     }
 }

@@ -12,7 +12,11 @@ export class SearchFields {
 
     private typing = 0;
 
-    public constructor(private readonly search: (url: string) => void) {
+    private changed: HTMLFormElement | null = null;
+
+    public constructor(
+        private readonly search: (url: URL, field: HTMLInputElement) => void,
+    ) {
         this.forms = [
             ...document.querySelectorAll<HTMLFormElement>(FieldSelector.Form),
         ];
@@ -26,8 +30,21 @@ export class SearchFields {
         return this.input(this.forms[0])?.value.trim() ?? '';
     }
 
+    public get field(): HTMLInputElement | null {
+        return this.input(this.forms[0]);
+    }
+
+    public get isWaiting(): boolean {
+        return this.typing !== 0;
+    }
+
+    public get typed(): string {
+        return this.input(this.changed)?.value.trim() ?? this.term;
+    }
+
     public stopWaiting(): void {
         window.clearTimeout(this.typing);
+        this.typing = 0;
     }
 
     public update(next: ParentNode, keepsTyped: boolean): void {
@@ -51,6 +68,7 @@ export class SearchFields {
                 input.value = value;
             }
         });
+        this.changed = null;
         this.showClear();
     }
 
@@ -59,6 +77,7 @@ export class SearchFields {
         input?.addEventListener('input', () => {
             this.showClear();
             this.stopWaiting();
+            this.changed = form;
             this.typing = window.setTimeout(
                 () => this.send(form),
                 TYPING_PAUSE,
@@ -90,10 +109,15 @@ export class SearchFields {
                 url.searchParams.set(name, value.trim());
             }
         }
-        this.search(url.href);
+        const input = this.input(form);
+        if (input) {
+            this.search(url, input);
+        }
     }
 
-    private input(form: HTMLFormElement | undefined): HTMLInputElement | null {
+    private input(
+        form: HTMLFormElement | null | undefined,
+    ): HTMLInputElement | null {
         return (
             form?.querySelector<HTMLInputElement>(FieldSelector.Input) ?? null
         );

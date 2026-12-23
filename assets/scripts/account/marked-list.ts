@@ -1,5 +1,5 @@
 import { ActiveMarker } from '~/scripts/components/active-marker';
-import { DESKTOP_QUERY } from '~/scripts/utils';
+import { DESKTOP_QUERY, readTab, writeTab } from '~/scripts/utils';
 
 const STORAGE_KEY = 'mino_account_tab';
 const ACTIVE = '.is-active';
@@ -18,7 +18,7 @@ function markedPart(item: HTMLElement): HTMLElement {
 }
 
 function previousItem(list: HTMLElement): HTMLElement | undefined {
-    const previous = sessionStorage.getItem(`${STORAGE_KEY}:${list.id}`);
+    const previous = readTab(`${STORAGE_KEY}:${list.id}`);
 
     return [...list.querySelectorAll<HTMLElement>(ITEM)].find(
         (item) => item.getAttribute('href') === previous,
@@ -39,10 +39,7 @@ export function initMarkedList(list: HTMLElement): void {
         });
     }
 
-    sessionStorage.setItem(
-        `${STORAGE_KEY}:${list.id}`,
-        active.getAttribute('href') ?? '',
-    );
+    writeTab(`${STORAGE_KEY}:${list.id}`, active.getAttribute('href') ?? '');
     window.matchMedia(DESKTOP_QUERY).addEventListener('change', () => {
         marker.moveTo(markedPart(active));
     });

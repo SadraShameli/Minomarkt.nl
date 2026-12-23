@@ -1,5 +1,10 @@
 import { isCardRow, pageSpan, type Span } from '~/scripts/moving-row';
-import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
+import {
+    DESKTOP_QUERY,
+    MOTION_QUERY,
+    nameInHash,
+    onWindowWhilePlaced,
+} from '~/scripts/utils';
 
 interface HeldSpan {
     start: number;
@@ -38,9 +43,7 @@ const CLEARANCE = { bar: 128, bottom: 66, top: 112 } as const;
 const HEADER_CLEARANCE = { phone: 82, wide: 98 } as const;
 
 function visibleTarget(): HTMLElement | null {
-    const target = document.getElementById(
-        decodeURIComponent(window.location.hash.slice(1)),
-    );
+    const target = document.getElementById(nameInHash(window.location.hash));
     const top = target?.getBoundingClientRect().top ?? -1;
 
     return top >= 0 && top < window.innerHeight ? target : null;
@@ -66,8 +69,11 @@ export class HeldSection {
         const target = visibleTarget();
         const measure = (): void => this.measure();
         this.addEdge();
-        window.addEventListener('resize', measure);
-        new ResizeObserver(measure).observe(view);
+        const sizes = new ResizeObserver(measure);
+        onWindowWhilePlaced(section, ['resize'], measure, () =>
+            sizes.disconnect(),
+        );
+        sizes.observe(view);
         measure();
         target?.scrollIntoView({ behavior: 'instant' });
     }
@@ -111,7 +117,9 @@ export class HeldSection {
 
     public scrollTo(progress: number): void {
         window.scrollTo({
-            behavior: 'smooth',
+            behavior: window.matchMedia(MOTION_QUERY).matches
+                ? 'smooth'
+                : 'instant',
             top: this.span().start + progress * this.length,
         });
     }

@@ -1,3 +1,5 @@
+import { request } from '~/scripts/utils';
+
 export interface DishDrawing {
     name: string;
     url: string;
@@ -21,13 +23,17 @@ export function readDrawings(json: string): readonly DishDrawing[] {
 }
 
 export async function loadDrawing(url: string): Promise<SVGElement> {
-    const response = await fetch(url);
-    if (!response.ok) {
-        throw new Error(`Drawing ${url} answered ${String(response.status)}`);
-    }
+    const drawing = await request(url, async (response) => {
+        if (!response.ok) {
+            throw new Error(
+                `Drawing ${url} answered ${String(response.status)}`,
+            );
+        }
 
+        return response.text();
+    });
     const parsed = new DOMParser().parseFromString(
-        await response.text(),
+        drawing,
         'image/svg+xml',
     ).documentElement;
     if (!(parsed instanceof SVGElement)) {

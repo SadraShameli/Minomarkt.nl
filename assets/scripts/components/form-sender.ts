@@ -16,7 +16,10 @@ const sending = new WeakSet<HTMLFormElement>();
 const renewed = new WeakSet<HTMLFormElement>();
 let openedAt = Date.now();
 
-function hold(element: HTMLElement | null, onRelease?: () => void): void {
+export function hold(
+    element: HTMLElement | null,
+    onRelease?: () => void,
+): () => void {
     const free = element ? markBusy(element) : null;
     const release = (): void => {
         free?.();
@@ -25,6 +28,8 @@ function hold(element: HTMLElement | null, onRelease?: () => void): void {
     };
     releases.add(release);
     window.setTimeout(release, STOPPED_AFTER_MS);
+
+    return release;
 }
 
 function isStale(form: HTMLFormElement): boolean {

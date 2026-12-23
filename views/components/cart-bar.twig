@@ -1,3 +1,3 @@
 <nav {{ cs('mino-order-bar', 'mino-cart-link-bar') }} aria-label="{{ __('Winkelmandje', 'minomarkt')|e('html_attr') }}" data-mino-order-bar>
-    <a {{ cs('mino-order-bar__link', 'mino-order-bar__link--primary', 'mino-cart-link-bar__link') }} href="{{ fn('wc_get_cart_url')|esc_url }}">{{ __('Winkelmandje bekijken', 'minomarkt') }}<span class="mino-cart-link-bar__count" data-cart-count="{{ count }}" data-mino-change="count"{% if count <= 0 %} hidden{% endif %}>{{ count }}</span></a>
+    <a {{ cs('mino-order-bar__link', 'mino-order-bar__link--primary', 'mino-cart-link-bar__link') }} href="{{ fn('wc_get_cart_url')|esc_url }}">{{ __('Winkelmandje bekijken', 'minomarkt') }}{{ include('components/cart-count.twig', {class: 'mino-cart-link-bar__count', count: count}, with_context: false) }}</a>
 </nav>

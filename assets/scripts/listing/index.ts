@@ -1,7 +1,7 @@
 import type { SkeletonPlace } from '~/scripts/utils';
 
 import { ListChoices } from './list-choices';
-import { HistoryEntry, LoadedList } from './loaded-list';
+import { HistoryEntry, LoadedList, type Visit } from './loaded-list';
 import { currentPage, markPage } from './pager-marker';
 
 enum ListSelector {
@@ -42,7 +42,7 @@ export class List extends LoadedList<HTMLElement> {
 
         this.input?.addEventListener('input', () => {
             this.showClearSearch();
-            this.prepare();
+            this.stopWaiting();
             this.cancel();
             this.cover(this.changing([this.results]));
             this.typing = window.setTimeout(() => {
@@ -65,7 +65,9 @@ export class List extends LoadedList<HTMLElement> {
         return form && results ? new List(root, form, results) : null;
     }
 
-    public refresh(): Promise<boolean> {
+    public async refresh(): Promise<boolean> {
+        await this.idle();
+
         return this.load(window.location.href, HistoryEntry.None, {
             isStill: true,
         });
@@ -103,7 +105,13 @@ export class List extends LoadedList<HTMLElement> {
         }
     }
 
-    protected override prepare(): void {
+    protected override prepare({ isStill }: Visit): void {
+        if (!isStill) {
+            this.stopWaiting();
+        }
+    }
+
+    private stopWaiting(): void {
         window.clearTimeout(this.typing);
     }
 
@@ -205,6 +213,12 @@ export class List extends LoadedList<HTMLElement> {
         } else if (field) {
             url.searchParams.delete(field.name);
         }
+        const word = this.input?.value.trim() ?? '';
+        if (this.input && word !== '') {
+            url.searchParams.set(this.input.name, word);
+        } else if (this.input) {
+            url.searchParams.delete(this.input.name);
+        }
 
         return url.href;
     }
@@ -223,7 +237,7 @@ export class List extends LoadedList<HTMLElement> {
                 url.searchParams.set(name, value.trim());
             }
         }
-        await this.load(url.href, HistoryEntry.Replace);
+        await this.load(url.href, this.entryOfWord(this.input));
     }
 
     private clearInput(): void {

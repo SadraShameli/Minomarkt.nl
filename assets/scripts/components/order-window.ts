@@ -6,7 +6,7 @@ import {
     formatCurrency,
     prepareOptions,
 } from '~/scripts/components/product-options';
-import { Skeleton } from '~/scripts/utils';
+import { isZoomedIn, Skeleton } from '~/scripts/utils';
 
 interface OrderWindowOptions {
     id: string;
@@ -204,6 +204,9 @@ export class OrderWindow {
     }
 
     private updateViewport(viewport: VisualViewport): void {
+        if (isZoomedIn()) {
+            return;
+        }
         this.element.style.setProperty(
             '--window-viewport-height',
             `${viewport.height}px`,

@@ -51,7 +51,7 @@ export function nearestSlice(
     const up = area.top + area.height / 2 - event.clientY;
     const angle = ((Math.atan2(right, up) * 180) / Math.PI + 360) % 360;
 
-    return slices.toSorted(
+    return [...slices].sort(
         (first, second) =>
             angleBetween(middleOf(first), angle) -
             angleBetween(middleOf(second), angle),

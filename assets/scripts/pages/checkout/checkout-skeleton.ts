@@ -18,14 +18,15 @@ export function coverCheckoutUpdates(): void {
     on('mino:checkout:updating', () => {
         skeleton ??= coverParts(PARTS);
     });
-    on('mino:checkout:settled', ({ isFailed }) => {
+    on('mino:checkout:settled', ({ isFailed, isTooSlow }) => {
+        const { i18n } = window.MinoData;
         const settled = skeleton;
         skeleton = null;
         void settled?.end().then(() => {
             if (isFailed) {
                 emit('mino:toast', {
                     type: 'error',
-                    message: window.MinoData.i18n.error,
+                    message: isTooSlow ? i18n.tooSlow : i18n.error,
                 });
             }
         });

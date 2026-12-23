@@ -1,7 +1,7 @@
 import type { Entrances } from '~/scripts/motion';
 
 import { ActiveMarker } from '~/scripts/components/active-marker';
-import { fold } from '~/scripts/utils';
+import { fold, nameInHash } from '~/scripts/utils';
 
 const SELECTORS = {
     contents: '[data-mino-contents]',
@@ -30,9 +30,7 @@ function readEntries(navigation: HTMLElement): ContentsEntry[] {
     for (const link of navigation.querySelectorAll<HTMLAnchorElement>(
         SELECTORS.link,
     )) {
-        const heading = document.getElementById(
-            decodeURIComponent(link.hash.slice(1)),
-        );
+        const heading = document.getElementById(nameInHash(link.hash));
         if (heading) {
             entries.push({ link, heading });
         }

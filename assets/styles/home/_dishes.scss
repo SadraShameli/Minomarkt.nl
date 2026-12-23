@@ -81,7 +81,7 @@
         @include motion {
             overflow: visible;
             scroll-snap-type: none;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
             user-select: none;
             will-change: transform;
         }

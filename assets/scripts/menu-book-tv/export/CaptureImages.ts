@@ -3,6 +3,7 @@ import {
     ImageBlockedError,
     ImageNotLoadedError,
 } from '~/scripts/menu-book-tv/errors';
+import { request } from '~/scripts/utils';
 
 import { IMAGE_MIME_PREFIX, ImageMime } from './ImageMime';
 import { whenLoaded } from './whenLoaded';
@@ -56,11 +57,17 @@ export class CaptureImages {
 
     private async original(source: string): Promise<string | null> {
         try {
-            const response = await fetch(source);
-            if (!response.ok) {
-                return this.fallback(source, `HTTP ${response.status}`);
+            const { blob, ok, status } = await request(
+                source,
+                async (response) => ({
+                    blob: await response.blob(),
+                    ok: response.ok,
+                    status: response.status,
+                }),
+            );
+            if (!ok) {
+                return this.fallback(source, `HTTP ${status}`);
             }
-            const blob = await response.blob();
             if (!blob.type.startsWith(IMAGE_MIME_PREFIX)) {
                 return this.fallback(source, `type ${blob.type}`);
             }

@@ -30,15 +30,13 @@ function readHints(json: string | undefined): Hint[] {
 
 function pause(duration: number, signal: AbortSignal): Promise<void> {
     return new Promise((resolve) => {
-        const timer = window.setTimeout(resolve, duration);
-        signal.addEventListener(
-            'abort',
-            () => {
-                window.clearTimeout(timer);
-                resolve();
-            },
-            { once: true },
-        );
+        const end = (): void => {
+            window.clearTimeout(timer);
+            signal.removeEventListener('abort', end);
+            resolve();
+        };
+        const timer = window.setTimeout(end, duration);
+        signal.addEventListener('abort', end);
     });
 }
 

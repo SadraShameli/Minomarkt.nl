@@ -11,6 +11,7 @@ import type { ConsentChoice } from './consent';
 export interface MinoEventMap {
     'mino:cart:synchronized': CartResponse;
     'mino:cart:received': CartResponse;
+    'mino:cart:elsewhere': Record<string, never>;
     'mino:cart:updated': {
         count: number;
         totalHtml: string;
@@ -33,6 +34,7 @@ export interface MinoEventMap {
     'mino:bundle:added': {
         item: MinoAnalyticsItem;
     };
+    'mino:wishlist:elsewhere': Record<string, never>;
     'mino:wishlist:updated': {
         ids: number[];
     };
@@ -69,6 +71,7 @@ export interface MinoEventMap {
     'mino:checkout:updating': Record<string, never>;
     'mino:checkout:settled': {
         isFailed: boolean;
+        isTooSlow: boolean;
     };
     'mino:slot:selected': Record<string, never>;
     'mino:search:performed': {
@@ -96,10 +99,11 @@ export function emit<K extends keyof MinoEventMap>(
 export function on<K extends keyof MinoEventMap>(
     name: K,
     handler: (detail: MinoEventMap[K]) => void,
+    signal?: AbortSignal,
 ): () => void {
     const listener = (event: Event): void => {
         handler((event as CustomEvent<MinoEventMap[K]>).detail);
     };
-    document.addEventListener(name, listener);
+    document.addEventListener(name, listener, signal ? { signal } : {});
     return () => document.removeEventListener(name, listener);
 }

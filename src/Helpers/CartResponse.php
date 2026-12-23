@@ -10,6 +10,7 @@ use App\Core\Http\PostRequest;
 use App\Core\WooContext;
 use App\Pages\CartPageContext;
 use App\ThirdParty\Analytics\Ga4Item;
+use App\ThirdParty\Woo\CartCount;
 use Timber\Timber;
 
 final class CartResponse
@@ -22,6 +23,7 @@ final class CartResponse
     {
         $responseStart = $timing !== null ? microtime(true) : 0.0;
         $payload = self::payload($toast, $status, $addedItemKey, $addedPackage);
+        CartCount::send();
         $timing?->send($responseStart);
         wp_send_json($payload, $status);
     }

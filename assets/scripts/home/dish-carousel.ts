@@ -3,6 +3,7 @@ import {
     type ActiveMarkerClasses,
 } from '~/scripts/components/active-marker';
 import { keepFocusInView } from '~/scripts/moving-row';
+import { MOTION_QUERY } from '~/scripts/utils';
 
 enum DishSelector {
     Panel = '[data-mino-dishes]',
@@ -163,7 +164,9 @@ export abstract class DishCarousel {
 
         const { categories } = this.elements;
         categories.scrollTo({
-            behavior: 'smooth',
+            behavior: window.matchMedia(MOTION_QUERY).matches
+                ? 'smooth'
+                : 'instant',
             left:
                 button.offsetLeft -
                 (categories.clientWidth - button.offsetWidth) / 2,

@@ -1,9 +1,12 @@
 import {
     AddressChange,
+    assertServed,
     changeAddress,
     emit,
+    failureText,
     MOTION_QUERY,
     onReturn,
+    request,
     Skeleton,
     type SkeletonPlace,
 } from '~/scripts/utils';
@@ -14,8 +17,6 @@ enum LoadedListSelector {
     Entrance = '[data-mino-enter]',
 }
 
-const LONGEST_WAIT = 20_000;
-
 export enum HistoryEntry {
     None,
     Push,
@@ -25,6 +26,7 @@ export enum HistoryEntry {
 export interface Visit {
     entry: HistoryEntry;
     isStill: boolean;
+    keepsTyped: boolean;
     previousPage: string;
 }
 
@@ -36,10 +38,6 @@ function isPlainClick(event: MouseEvent): boolean {
         event.altKey ||
         event.button !== 0
     );
-}
-
-function isAborted(error: unknown): boolean {
-    return error instanceof DOMException && error.name === 'AbortError';
 }
 
 function currentAddress(): string {
@@ -64,7 +62,13 @@ function showEntered(page: Document): void {
 export abstract class LoadedList<Next> {
     protected readonly motion = window.matchMedia(MOTION_QUERY);
 
-    private request: AbortController | null = null;
+    private running: AbortController | null = null;
+
+    private pending: string | null = null;
+
+    private visiting: Promise<boolean> | null = null;
+
+    private owesStep = false;
 
     private skeleton: Skeleton | null = null;
 
@@ -99,7 +103,7 @@ export abstract class LoadedList<Next> {
 
     protected abstract firstLink(): HTMLElement | null;
 
-    protected prepare(): void {}
+    protected prepare(_visit: Visit): void {}
 
     protected foresee(_url: URL): void {}
 
@@ -110,14 +114,36 @@ export abstract class LoadedList<Next> {
 
     protected loaded(_next: Next): void {}
 
-    protected failed(): void {}
+    protected failed(_visit: Visit): void {}
 
     protected pageBefore(_link: HTMLElement): string {
         return '';
     }
 
     protected returned(): void {
-        void this.load(window.location.href, HistoryEntry.None);
+        void this.load(window.location.href, HistoryEntry.None, {
+            keepsTyped: false,
+        });
+    }
+
+    protected get pendingAddress(): URL | null {
+        return this.pending === null ? null : new URL(this.pending);
+    }
+
+    protected entryOfWord(field: HTMLInputElement | null): HistoryEntry {
+        const shown = new URL(this.address, window.location.href).searchParams;
+        const isFirst =
+            field !== null &&
+            field.value.trim() !== '' &&
+            (shown.get(field.name) ?? '') === '';
+
+        return isFirst ? HistoryEntry.Push : HistoryEntry.Replace;
+    }
+
+    protected async idle(): Promise<void> {
+        while (this.visiting) {
+            await this.visiting;
+        }
     }
 
     protected get scrolling(): ScrollBehavior {
@@ -148,63 +174,89 @@ export abstract class LoadedList<Next> {
     }
 
     protected cancel(): void {
-        this.request?.abort();
+        this.running?.abort();
     }
 
-    protected async load(
+    protected load(
         url: string,
         entry: HistoryEntry,
-        { isStill = false, previousPage = '' }: Partial<Visit> = {},
+        {
+            isStill = false,
+            keepsTyped = true,
+            previousPage = '',
+        }: Partial<Visit> = {},
     ): Promise<boolean> {
-        const visit: Visit = { entry, isStill, previousPage };
-        this.prepare();
+        const visit: Visit = { entry, isStill, keepsTyped, previousPage };
+        const address = new URL(url, window.location.href).href;
+        if (isStill) {
+            return this.visiting
+                ? Promise.resolve(false)
+                : this.fetchList(address, visit);
+        }
+
+        this.owesStep =
+            entry === HistoryEntry.Push ||
+            (entry === HistoryEntry.Replace && this.owesStep);
+        const visiting = this.fetchList(address, visit);
+        this.pending = address;
+        this.visiting = visiting;
+        void visiting.finally(() => {
+            if (this.visiting === visiting) {
+                this.pending = null;
+                this.visiting = null;
+            }
+        });
+
+        return visiting;
+    }
+
+    private async fetchList(address: string, visit: Visit): Promise<boolean> {
+        this.prepare(visit);
         this.cancel();
-        const request = new AbortController();
-        this.request = request;
-        this.foresee(new URL(url, window.location.href));
-        const place = this.waiting(url, visit);
+        const running = new AbortController();
+        this.running = running;
+        this.foresee(new URL(address));
+        const place = this.waiting(address, visit);
         if (place) {
             this.cover(place);
         }
         let next: Next | null = null;
-        const patience = window.setTimeout(() => {
-            request.abort(new DOMException(url, 'TimeoutError'));
-        }, LONGEST_WAIT);
         try {
-            const response = await fetch(url, { signal: request.signal });
-            const page = response.ok
-                ? new DOMParser().parseFromString(
-                      await response.text(),
-                      'text/html',
-                  )
-                : null;
-            window.clearTimeout(patience);
-            next = page ? this.read(page) : null;
-            if (!page || next === null) {
-                window.location.assign(url);
+            const answer = await request(
+                address,
+                async (response) => ({
+                    html: await response.text(),
+                    response,
+                }),
+                { signal: running.signal },
+            );
+            next = this.nextIn(answer.html, answer.response, visit);
+            if (next === null) {
+                if (visit.isStill) {
+                    await this.uncover();
+                    this.failed(visit);
+                } else {
+                    window.location.assign(address);
+                }
 
                 return false;
             }
             await this.skeleton?.shown;
-            if (request.signal.aborted) {
+            if (running.signal.aborted) {
                 return false;
             }
-            if (isStill) {
-                showEntered(page);
-            }
             this.replace(next, visit, () => {
-                this.remember(addressAfter(response.url, url), entry);
+                this.remember(
+                    addressAfter(answer.response.url, address),
+                    visit.entry,
+                );
             });
         } catch (error) {
-            window.clearTimeout(patience);
-            if (!isAborted(error)) {
+            if (!running.signal.aborted) {
                 await this.uncover();
-                this.foresee(new URL(this.address, window.location.href));
-                this.failed();
-                emit('mino:toast', {
-                    message: window.MinoData.i18n.error,
-                    type: 'error',
-                });
+            }
+            if (!running.signal.aborted) {
+                this.fail(error, visit);
             }
 
             return false;
@@ -214,6 +266,36 @@ export abstract class LoadedList<Next> {
         this.loaded(next);
 
         return true;
+    }
+
+    private nextIn(
+        html: string,
+        response: Response,
+        { isStill }: Visit,
+    ): Next | null {
+        assertServed(response);
+        if (!response.ok) {
+            return null;
+        }
+
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        if (isStill) {
+            showEntered(page);
+        }
+
+        return this.read(page);
+    }
+
+    private fail(error: unknown, visit: Visit): void {
+        if (visit.isStill) {
+            this.failed(visit);
+
+            return;
+        }
+
+        this.foresee(new URL(this.address, window.location.href));
+        this.failed(visit);
+        emit('mino:toast', { message: failureText(error), type: 'error' });
     }
 
     private follow(target: Element, event: MouseEvent): void {
@@ -237,10 +319,12 @@ export abstract class LoadedList<Next> {
     }
 
     private remember(url: string, entry: HistoryEntry): void {
-        if (entry === HistoryEntry.Push) {
-            changeAddress(AddressChange.Push, url);
-        } else if (entry === HistoryEntry.Replace) {
-            changeAddress(AddressChange.Replace, url);
+        if (entry !== HistoryEntry.None) {
+            changeAddress(
+                this.owesStep ? AddressChange.Push : AddressChange.Replace,
+                url,
+            );
+            this.owesStep = false;
         }
         this.address = currentAddress();
     }

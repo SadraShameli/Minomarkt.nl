@@ -1,13 +1,16 @@
 import {
     AddressChange,
+    assertServed,
     changeAddress,
     emit,
+    failureText,
     focusInFreeView,
     Ga4Event,
     LOADING_CLASS,
     MOTION_QUERY,
     onReturn,
     pushEvent,
+    request,
     withLoading,
 } from '~/scripts/utils';
 
@@ -40,11 +43,22 @@ function moves(): boolean {
     return window.matchMedia(MOTION_QUERY).matches;
 }
 
-function leave(url: string): Promise<void> {
+class LeavingError extends Error {
+    public constructor(url: string) {
+        super(`The page is left for ${url}`);
+        this.name = 'LeavingError';
+    }
+}
+
+function leave(url: string): Promise<never> {
     window.location.assign(url);
 
-    return new Promise((resolve) => {
-        window.addEventListener('pageshow', () => resolve(), { once: true });
+    return new Promise((_resolve, reject) => {
+        window.addEventListener(
+            'pageshow',
+            () => reject(new LeavingError(url)),
+            { once: true },
+        );
     });
 }
 
@@ -134,8 +148,8 @@ class FormPlace {
         try {
             await withLoading(link, () => this.open(link.href));
             changeAddress(AddressChange.Push, link.href);
-        } catch {
-            this.explainFailure();
+        } catch (error) {
+            this.explainFailure(error);
         }
     }
 
@@ -146,7 +160,11 @@ class FormPlace {
             return;
         }
         if (html === undefined) {
-            await this.open(url);
+            try {
+                await this.open(url);
+            } catch (error) {
+                this.explainFailure(error);
+            }
 
             return;
         }
@@ -167,9 +185,8 @@ class FormPlace {
                 const answer = await sendForm(form, button);
                 if (answer.status === FormReplyStatus.Elsewhere) {
                     keepDraft(this.place, form);
-                    await leave(answer.url);
 
-                    return null;
+                    return leave(answer.url);
                 }
                 if (answer.html === '' && answer.url !== '') {
                     await this.open(answer.url);
@@ -177,21 +194,23 @@ class FormPlace {
 
                 return answer;
             });
-            if (reply) {
-                this.report(reply.status);
-                this.settle(reply, position);
+            this.report(reply.status);
+            this.settle(reply, position);
+        } catch (error) {
+            if (!(error instanceof LeavingError)) {
+                this.report(FormReplyStatus.Rejected);
             }
-        } catch {
-            this.report(FormReplyStatus.Rejected);
-            this.explainFailure();
+            this.explainFailure(error);
         }
     }
 
-    private explainFailure(): void {
+    private explainFailure(error: unknown): void {
+        if (error instanceof LeavingError) {
+            return;
+        }
+
         emit('mino:toast', {
-            message:
-                this.place.dataset['minoFormFailed'] ??
-                window.MinoData.i18n.error,
+            message: this.place.dataset['minoFormFailed'] ?? failureText(error),
             type: 'error',
         });
     }
@@ -231,8 +250,11 @@ class FormPlace {
     }
 
     private async open(url: string): Promise<void> {
-        const response = await fetch(url);
-        const page = await response.text();
+        const { page, response } = await request(url, async (answer) => ({
+            page: await answer.text(),
+            response: answer,
+        }));
+        assertServed(response);
         this.earlier.set(this.address, this.place.outerHTML);
         if (!response.ok || response.redirected || !this.replace(page)) {
             await leave(url);

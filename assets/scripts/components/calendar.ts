@@ -1,5 +1,5 @@
 import chevron from '~/icons/line/chevron.svg?raw';
-import { MOTION_QUERY } from '~/scripts/utils';
+import { MOTION_QUERY, on } from '~/scripts/utils';
 
 import { DateFormat } from './date-format';
 
@@ -101,15 +101,31 @@ class Calendar {
                 this.show(typed);
             }
         });
-        document.addEventListener('pointerdown', ({ target }) => {
-            if (
-                target instanceof Node &&
-                target !== input &&
-                !this.panel.contains(target)
-            ) {
-                this.close();
-            }
-        });
+        const placed = new AbortController();
+        const { signal } = placed;
+        document.addEventListener(
+            'pointerdown',
+            ({ target }) => {
+                if (
+                    target instanceof Node &&
+                    target !== input &&
+                    !this.panel.contains(target)
+                ) {
+                    this.close();
+                }
+            },
+            { signal },
+        );
+        on(
+            'mino:form:placed',
+            () => {
+                if (!input.isConnected) {
+                    placed.abort();
+                    this.panel.remove();
+                }
+            },
+            signal,
+        );
         for (const part of [input, this.panel]) {
             part.addEventListener('focusout', ({ relatedTarget }) => {
                 if (
@@ -121,11 +137,15 @@ class Calendar {
                 }
             });
         }
-        window.addEventListener('resize', () => {
-            if (!this.panel.hidden) {
-                this.place();
-            }
-        });
+        window.addEventListener(
+            'resize',
+            () => {
+                if (!this.panel.hidden) {
+                    this.place();
+                }
+            },
+            { signal },
+        );
     }
 
     private build(): void {

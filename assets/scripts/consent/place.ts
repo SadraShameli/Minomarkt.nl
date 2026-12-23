@@ -7,7 +7,7 @@ import {
     restingBox,
     standingBars,
 } from '~/scripts/card-pile';
-import { emit } from '~/scripts/utils';
+import { emit, isVisible } from '~/scripts/utils';
 
 const SHEETS = '.mino-card-pile__edge';
 const MAIN_ACTIONS =
@@ -17,7 +17,6 @@ const REST_MS = 150;
 const ENTERING =
     '[data-mino-first]:not([data-mino-entered="shown"]), [data-mino-entered="waiting"]';
 const ASIDE_CLASS = 'mino-consent--aside';
-const SHOWN = { visibilityProperty: true };
 
 function overlaps(one: DOMRect, other: DOMRect): boolean {
     return (
@@ -149,7 +148,7 @@ export class ConsentPlace {
 
         return [...document.querySelectorAll<HTMLElement>(MAIN_ACTIONS)].filter(
             (action) =>
-                action.checkVisibility(SHOWN) &&
+                isVisible(action) &&
                 !action.closest(FIXED_BARS) &&
                 boxesOf(action).some((box) =>
                     sheets.some((sheet) => overlaps(sheet, box)),
