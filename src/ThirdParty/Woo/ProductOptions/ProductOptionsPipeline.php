@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo\ProductOptions;
 
 use App\Order\OrderMeta;
 use App\Order\OrderStatus;
+use App\Product\Product;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 
@@ -79,6 +80,11 @@ final class ProductOptionsPipeline
     public function validateAddToCart(bool $passed, int $productId, float|int $quantity, int $variationId = 0, array $variation = [], array $cartItemData = []): bool
     {
         if (!$passed) {
+            return false;
+        }
+        if (!Product::isOpenToVisitor($productId)) {
+            wc_add_notice(Product::unavailableMessage(), 'error');
+
             return false;
         }
         $rawSelections = isset($cartItemData[self::CART_META_KEY])

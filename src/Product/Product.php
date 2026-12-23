@@ -45,6 +45,16 @@ final class Product
         return $product?->wc()->get_status() === ProductStatus::PUBLISH ? $product : null;
     }
 
+    public static function isOpenToVisitor(int $productId): bool
+    {
+        return self::published($productId) !== null || current_user_can('edit_post', $productId);
+    }
+
+    public static function unavailableMessage(): string
+    {
+        return __('Dit gerecht is niet beschikbaar.', 'minomarkt');
+    }
+
     public function wc(): \WC_Product
     {
         return $this->product;
