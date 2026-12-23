@@ -1,3 +1,5 @@
+import { isVisible } from '~/scripts/utils';
+
 export interface Room {
     above: number;
     below: number;
@@ -13,8 +15,6 @@ export interface Column {
 export const FIXED_BARS = '.mino-order-bar, .mino-catalogue-bar';
 export const HEADER_BAR = '.mino-header-bar__bar';
 export const BAR_GAP = 12;
-
-const STANDING = { visibilityProperty: true };
 
 export function sharesColumn(
     { left, right }: Column,
@@ -51,7 +51,7 @@ export function restingBox(element: HTMLElement): DOMRect {
 
 export function standingBars(column: Column): DOMRect[] {
     return [...document.querySelectorAll<HTMLElement>(FIXED_BARS)]
-        .filter((bar) => bar.checkVisibility(STANDING))
+        .filter(isVisible)
         .map(restingBox)
         .filter((bar) => sharesColumn(column, bar));
 }
@@ -87,11 +87,7 @@ export function roomAround(front: DOMRect, bars: string): Room {
     };
     for (const bar of document.querySelectorAll<HTMLElement>(bars)) {
         const box = restingBox(bar);
-        if (
-            box.width === 0 ||
-            box.height === 0 ||
-            !bar.checkVisibility(STANDING)
-        ) {
+        if (box.width === 0 || box.height === 0 || !isVisible(bar)) {
             continue;
         }
         const isInColumn = box.left < front.right && box.right > front.left;
