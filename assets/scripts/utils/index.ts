@@ -20,6 +20,7 @@ export {
 } from './consent';
 export { emit, type MinoEventMap, on } from './events';
 export { fold } from './fold';
+export { bringIntoFreeView, focusInFreeView } from './free-view';
 export { foldDetails } from './fold-details';
 export {
     Ga4Event,
