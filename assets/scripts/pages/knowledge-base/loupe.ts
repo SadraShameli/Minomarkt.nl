@@ -1,4 +1,4 @@
-import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
+import { MOTION_QUERY } from '~/scripts/utils';
 
 enum LoupeSelector {
     Opening = '.mino-opening',
@@ -90,7 +90,7 @@ class Loupe {
     }
 }
 
-async function draw(root: HTMLElement): Promise<void> {
+export async function initLoupe(root: HTMLElement): Promise<void> {
     const place = root.querySelector<HTMLElement>(LoupeSelector.Drawing);
     const opening = place?.closest<HTMLElement>(LoupeSelector.Opening);
     if (!place || !opening) {
@@ -105,15 +105,4 @@ async function draw(root: HTMLElement): Promise<void> {
     if (drawing && glass && image && window.matchMedia(MOTION_QUERY).matches) {
         new Loupe(opening, drawing, glass, image);
     }
-}
-
-export function initLoupe(root: HTMLElement): void {
-    const desktop = window.matchMedia(DESKTOP_QUERY);
-    if (desktop.matches) {
-        void draw(root);
-
-        return;
-    }
-
-    desktop.addEventListener('change', () => void draw(root), { once: true });
 }
