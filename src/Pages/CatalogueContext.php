@@ -71,21 +71,19 @@ final class CatalogueContext
                 'status' => OpeningStatus::build()?->withOrderHint(),
                 'bag' => CatalogueBag::dishesOf($catalogue->selection),
             ],
-            'rows' => CatalogueRows::categories($catalogue->selection),
             'kinds' => self::kinds($catalogue->selection),
             'chosen' => CatalogueRows::removable($catalogue->selection),
             'filters' => CatalogueFilter::listOf($catalogue),
             'filterUrl' => $catalogue->selection->isFixed() ? $catalogue->selection->address()->url : ShopFacts::shopUrl(),
             'list' => self::list($catalogue),
-            'searchFields' => self::searchFields($catalogue->selection->address()),
             'bar' => $bar,
-            'barFields' => self::searchFields($bar->address),
+            'searchFields' => self::searchFields($bar->address),
             'everythingUrl' => ShopFacts::shopUrl(),
             'dishes' => $dishes,
             'inCart' => array_map(static fn (DishTile $dish): DishInCart => DishInCart::of($dish->product), $dishes),
             'showsCategory' => $catalogue->mixesCategories(),
             'notice' => $catalogue->isAnswered
-                ? new SearchNotice(__('Geen producten gevonden', 'minomarkt'), __('Probeer minder filters of bekijk een andere categorie.', 'minomarkt'))
+                ? new SearchNotice(__('Geen producten gevonden', 'minomarkt'), self::advice($catalogue->selection))
                 : new SearchNotice(__('Zoeken lukt nu even niet', 'minomarkt'), __('Probeer het zo nog eens, of kies een categorie.', 'minomarkt')),
             'packages' => $packages !== null ? self::packages($packages, $catalogue->selection) : null,
             'about' => $overview?->isOn('show_content') ? self::about($overview, $catalogue) : null,
@@ -93,6 +91,15 @@ final class CatalogueContext
             'facts' => MenuFact::listOf($facts, ['clock' => Drawing::Clock, 'info' => Drawing::Cloche, 'user' => Drawing::Dinner]),
             'rest' => $blocks->except($hero, $overview, $packages, $facts),
         ];
+    }
+
+    private static function advice(CatalogueSelection $selection): string
+    {
+        return match (true) {
+            $selection->search === '' => __('Probeer minder filters of bekijk een andere categorie.', 'minomarkt'),
+            CatalogueRows::removable($selection) === [] => __('Probeer een ander woord.', 'minomarkt'),
+            default => __('Probeer een ander woord of minder filters.', 'minomarkt'),
+        };
     }
 
     /**

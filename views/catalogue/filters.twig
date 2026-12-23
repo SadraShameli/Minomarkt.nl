@@ -31,7 +31,7 @@
         </div>
         <div class="mino-catalogue-filters__foot">
             <a class="mino-catalogue-filters__clear" href="{{ page.everythingUrl|esc_url }}" data-mino-list-clear><span class="mino-underline">{{ __('Wis filters', 'minomarkt') }}</span></a>
-            <button {{ cs('mino-action', 'mino-action--order', 'mino-catalogue-filters__show') }} type="submit"><span class="mino-catalogue-filters__plain">{{ __('Toon resultaten', 'minomarkt') }}</span><span class="mino-catalogue-filters__count" data-mino-catalogue-filters-count>{{ page.dishes ? __('Toon %s', 'minomarkt')|format(page.list.count)|e : page.list.count|e }}</span></button>
+            <button {{ cs('mino-action', 'mino-catalogue-filters__show') }} type="submit"><span class="mino-catalogue-filters__plain">{{ __('Toon resultaten', 'minomarkt') }}</span><span class="mino-catalogue-filters__count" data-mino-catalogue-filters-count>{{ page.dishes ? __('Toon %s', 'minomarkt')|format(page.list.count)|e : page.list.count|e }}</span></button>
         </div>
     </form>
 </dialog>
