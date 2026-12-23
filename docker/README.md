@@ -168,6 +168,7 @@ What it costs, in processor time per page:
 | Excimer loaded, nothing measured | Not measurable |
 | Excimer measuring this request | 1 to 4% in undisturbed runs, 4 to 11% in the middle of a busy series, plus a few ms for the file after the visitor has the page |
 | `tideways_xhprof` loaded, nothing measured | About a third in our own build, so only switch it on for a session |
+| `tideways_xhprof` measuring this request | About double, so keep the share small |
 
 With the default share of 2%, 98 of 100 visitors notice nothing at all.
 
