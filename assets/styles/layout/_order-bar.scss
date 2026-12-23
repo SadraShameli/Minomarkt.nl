@@ -45,6 +45,17 @@
             padding: 0 28px;
         }
 
+        svg {
+            flex: none;
+            height: 0.95em;
+            transition: translate 0.45s $storefront-ease;
+            width: 0.95em;
+        }
+
+        &:is(:hover, :focus-visible) svg {
+            translate: 0.14em -0.14em;
+        }
+
         &--primary {
             @include storefront-button-colors(
                 var(--color-primary-950),
