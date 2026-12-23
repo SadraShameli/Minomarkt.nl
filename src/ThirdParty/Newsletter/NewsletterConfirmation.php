@@ -32,7 +32,10 @@ final class NewsletterConfirmation implements Bootable
         header('X-Robots-Tag: noindex, nofollow');
 
         $reference = NewsletterReference::fromRequest();
-        $state = $reference !== null && $this->complete($reference) ? NewsletterConfirmationState::Done : NewsletterConfirmationState::Failed;
+        $state = $reference !== null ? $this->complete($reference) : NewsletterConfirmationState::Failed;
+        if ($state === NewsletterConfirmationState::Unavailable) {
+            error_log(sprintf('[Mino Newsletter] Confirmation %s %d waits: the provider did not accept it.', $reference?->kind->value, $reference?->id));
+        }
         $title = static fn (): string => $state->face()->title;
         add_filter('smartcrawl_get_meta_title', $title, 20);
         add_filter('document_title_parts', static fn (array $parts): array => [...$parts, 'title' => $title()], 20);
@@ -44,7 +47,7 @@ final class NewsletterConfirmation implements Bootable
         exit;
     }
 
-    private function complete(NewsletterReference $reference): bool
+    private function complete(NewsletterReference $reference): NewsletterConfirmationState
     {
         try {
             return match ($reference->kind) {
@@ -54,25 +57,28 @@ final class NewsletterConfirmation implements Bootable
         } catch (\Throwable $error) {
             error_log(sprintf('[Mino Newsletter] Confirmation %s %d failed: %s.', $reference->kind->value, $reference->id, $error::class));
 
-            return false;
+            return NewsletterConfirmationState::Unavailable;
         }
     }
 
-    private function completeAccount(NewsletterReference $reference): bool
+    private function completeAccount(NewsletterReference $reference): NewsletterConfirmationState
     {
         $customer = Customer::for($reference->id);
         if ($customer === null || !$reference->belongsTo($customer->email())) {
-            return false;
+            return NewsletterConfirmationState::Failed;
         }
 
         $account = new AccountSubscription($customer);
         if (!$account->isInvited()) {
-            return $account->isActive();
+            return $account->isActive() ? NewsletterConfirmationState::Done : NewsletterConfirmationState::Failed;
         }
 
-        NewsletterProviderResolver::make()?->subscribe(new NewsletterContact($customer->email(), $customer->firstName()));
+        $provider = NewsletterProviderResolver::make();
+        if ($provider === null || !(new NewsletterOptIn($provider))->complete(new NewsletterContact($customer->email(), $customer->firstName()))) {
+            return NewsletterConfirmationState::Unavailable;
+        }
         $account->activate();
 
-        return true;
+        return NewsletterConfirmationState::Done;
     }
 }

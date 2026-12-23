@@ -11,6 +11,7 @@ enum NewsletterConfirmationState: string
 {
     case Done = 'done';
     case Failed = 'failed';
+    case Unavailable = 'unavailable';
 
     public function face(): NoticeFace
     {
@@ -23,6 +24,11 @@ enum NewsletterConfirmationState: string
             self::Failed => new NoticeFace(
                 __('Aanmelden niet gelukt', 'minomarkt'),
                 __('Deze link is verlopen of al gebruikt. Meld je onderaan deze pagina opnieuw aan.', 'minomarkt'),
+                Drawing::Envelope,
+            ),
+            self::Unavailable => new NoticeFace(
+                __('Even geduld', 'minomarkt'),
+                __('We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de mail.', 'minomarkt'),
                 Drawing::Envelope,
             ),
         };

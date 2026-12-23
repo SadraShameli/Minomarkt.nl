@@ -66,18 +66,18 @@ final readonly class SignupQueue
         );
     }
 
-    public function confirm(NewsletterReference $reference): bool
+    public function confirm(NewsletterReference $reference): NewsletterConfirmationState
     {
         $submission = $this->entries->find($reference->id);
         $request = $submission !== null ? SignupRequest::fromSubmission($submission) : null;
         if ($request === null || !$reference->belongsTo($request->email)) {
-            return false;
+            return NewsletterConfirmationState::Failed;
         }
 
         return DatabaseLock::run(
             DatabaseLockScope::NewsletterContact,
             $request->contactHash(),
-            fn (): bool => $this->finish($request),
+            fn (): NewsletterConfirmationState => $this->finish($request),
             static fn (): never => throw new SignupStorageUnavailable($request->entryId),
         );
     }
@@ -113,19 +113,21 @@ final readonly class SignupQueue
         );
     }
 
-    private function finish(SignupRequest $request): bool
+    private function finish(SignupRequest $request): NewsletterConfirmationState
     {
         $job = $this->store->find($request->entryId);
         if ($job === null || $job->status !== SignupStatus::Confirming) {
-            return $job?->status === SignupStatus::Accepted;
+            return $job?->status === SignupStatus::Accepted ? NewsletterConfirmationState::Done : NewsletterConfirmationState::Failed;
         }
 
-        $account = AccountSubscription::withEmail($request->email);
-        ($this->provider ?? NewsletterProviderResolver::make())?->subscribe(new NewsletterContact($request->email, ''));
+        $provider = $this->provider ?? NewsletterProviderResolver::make();
+        if ($provider === null || !(new NewsletterOptIn($provider))->complete(new NewsletterContact($request->email, ''))) {
+            return NewsletterConfirmationState::Unavailable;
+        }
         $this->store->save($job->accepted($job->destination));
-        $account?->activate();
+        AccountSubscription::withEmail($request->email)?->activate();
 
-        return true;
+        return NewsletterConfirmationState::Done;
     }
 
     private function deliver(int $entryId, SignupRequest $request, bool $retry): ?SignupStatus

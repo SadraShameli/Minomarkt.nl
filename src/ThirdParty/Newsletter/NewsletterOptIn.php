@@ -13,6 +13,12 @@ final readonly class NewsletterOptIn
     {
     }
 
+    public function complete(NewsletterContact $contact): bool
+    {
+        return $this->provider->subscribe($contact)->isAccepted()
+            || $this->provider->standing($contact->email) === ContactStanding::Subscribed;
+    }
+
     public function request(NewsletterContact $contact, NewsletterReference $reference, bool $isConfirmed = false): SubscriptionResult
     {
         $standing = $this->provider->standing($contact->email);
