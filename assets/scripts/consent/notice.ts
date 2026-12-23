@@ -2,12 +2,14 @@ import {
     type ConsentChoice,
     ConsentKind,
     currentChoice,
+    emit,
     saveChoice,
 } from '~/scripts/utils';
 
 import type { ConsentWording } from './wording';
 
 import { ConsentDeck } from './deck';
+import { ConsentPlace } from './place';
 
 enum Action {
     Accept = '[data-mino-consent-accept]',
@@ -24,6 +26,7 @@ const TEXT = '[data-mino-consent-text]';
 const OTHER_LAYER =
     'body.modal-open, [data-mino-header-bar] [aria-expanded="true"]';
 const MANAGED_CLASS = 'mino-consent--managed';
+const WAITING_CLASS = 'mino-consent--waiting';
 const EVERYTHING: ConsentChoice = {
     [ConsentKind.Statistics]: true,
     [ConsentKind.Marketing]: true,
@@ -59,10 +62,21 @@ export class ConsentNotice {
         this.show(currentChoice());
         this.deck = new ConsentDeck(this.root);
         this.root.classList.toggle(MANAGED_CLASS, isManaged);
+        this.root.classList.add(WAITING_CLASS);
+        this.root.inert = true;
         document.body.prepend(this.root);
-        this.deck.land();
 
         const { signal } = this.listening;
+        const place = new ConsentPlace(
+            this.root,
+            () => this.deck.fit(),
+            signal,
+        );
+        if (isManaged) {
+            this.appear();
+        } else {
+            place.whenClear(() => this.appear());
+        }
         this.root.addEventListener('click', this.onClick, { signal });
         document.addEventListener('keydown', this.onKeyDown, { signal });
     }
@@ -78,8 +92,19 @@ export class ConsentNotice {
         this.listening.abort();
         const hadFocus = this.root.contains(document.activeElement);
         this.root.inert = true;
-        void this.deck.leave().then(() => this.root.remove());
+        if (this.root.classList.contains(WAITING_CLASS)) {
+            this.root.remove();
+        } else {
+            void this.deck.leave().then(() => this.root.remove());
+        }
         this.onClosed(hadFocus);
+    }
+
+    private appear(): void {
+        this.root.classList.remove(WAITING_CLASS);
+        this.root.inert = false;
+        this.deck.land();
+        emit('mino:consent:moved', {});
     }
 
     private readonly onClick = ({ detail, target }: MouseEvent): void => {
@@ -100,6 +125,7 @@ export class ConsentNotice {
         if (
             event.key !== 'Escape' ||
             event.defaultPrevented ||
+            this.root.inert ||
             document.querySelector(OTHER_LAYER)
         ) {
             return;
