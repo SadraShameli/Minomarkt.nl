@@ -8,7 +8,7 @@ import { initQuestions } from './questions';
 import { initReviewSliders } from './review-slider';
 
 interface PageScript {
-    init: (root: HTMLElement) => void;
+    init: (root: HTMLElement) => Promise<void> | void;
 }
 
 const PAGE_SCRIPTS = import.meta.glob<PageScript>('./*/index.ts');
@@ -27,5 +27,5 @@ export async function initPage(root: HTMLElement): Promise<void> {
 
     const script =
         await PAGE_SCRIPTS[`./${root.dataset.minoPage ?? ''}/index.ts`]?.();
-    script?.init(root);
+    await script?.init(root);
 }

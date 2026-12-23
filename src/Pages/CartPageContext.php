@@ -32,6 +32,7 @@ final class CartPageContext
 
         return [
             'body' => self::body($cart),
+            'cartHash' => WooContext::cart()?->get_cart_hash() ?? '',
             'favourites' => Favourites::tiles(),
             'crossSells' => $cart === null || $cart->isOn('show_cross_sells') ? self::crossSells() : [],
             'dishesOverview' => new PageLink(__('Bekijk alle gerechten', 'minomarkt'), BlockCart::resolveContinueShoppingUrl()),

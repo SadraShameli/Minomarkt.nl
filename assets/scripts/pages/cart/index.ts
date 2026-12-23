@@ -5,6 +5,7 @@ import { CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    cartHash,
     coverCart,
     emit,
     emitCartErrorToast,
@@ -78,7 +79,15 @@ class CartActions {
         });
     }
 
-    public catchUp(root: HTMLElement): void {
+    public async start(root: HTMLElement): Promise<void> {
+        this.catchUp(root);
+        const shown = this.page?.body.dataset.minoCartHash;
+        if (shown !== undefined && shown !== cartHash()) {
+            await this.follow();
+        }
+    }
+
+    private catchUp(root: HTMLElement): void {
         for (const row of root.querySelectorAll<HTMLElement>(ROW_SELECTOR)) {
             const typed = typedQuantity(row);
             if (typed !== confirmedQuantity(row)) {
@@ -246,6 +255,6 @@ class CartActions {
     }
 }
 
-export function init(root: HTMLElement): void {
-    new CartActions(root).catchUp(root);
+export function init(root: HTMLElement): Promise<void> {
+    return new CartActions(root).start(root);
 }
