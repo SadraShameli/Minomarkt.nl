@@ -8,12 +8,12 @@
         <div class="mino-opening__introduction">
             {% block introduction %}
                 {% if opening.text %}
-                    <p class="mino-opening__text" data-mino-enter="rise">{{ opening.text|e }}</p>
+                    <p class="mino-opening__text" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ opening.text|e }}</p>
                 {% endif %}
             {% endblock %}
             {% block actions %}
                 {% if opening.actions %}
-                    {{ include('components/page-actions.twig', {actions: opening.actions, class: 'mino-opening__actions', data: {'mino-enter': 'rise'}}, with_context: false) }}
+                    {{ include('components/page-actions.twig', {actions: opening.actions, class: 'mino-opening__actions', data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
                 {% endif %}
             {% endblock %}
         </div>

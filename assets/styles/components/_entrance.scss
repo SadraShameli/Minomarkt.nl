@@ -5,6 +5,42 @@
     }
 }
 
+@keyframes mino-first-rise {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+}
+
+@keyframes mino-first-climb {
+    from {
+        transform: translateY(70px);
+    }
+}
+
+@keyframes mino-first-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes mino-first-pop {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.6);
+    }
+}
+
+@keyframes mino-first-photo {
+    from {
+        clip-path: inset(100% 0 0 round var(--photo-corner, 0));
+    }
+
+    to {
+        clip-path: inset(0 round var(--photo-corner, 0));
+    }
+}
+
 @media screen {
     [data-mino-enter] {
         @include motion {
@@ -21,6 +57,55 @@
                 opacity: 0;
             }
         }
+    }
+
+    [data-mino-first]:not(
+        [data-mino-entered='shown'],
+        [data-mino-entered='waiting'],
+        :focus-within
+    ) {
+        --first-start: calc(var(--first-delay) - var(--first-skip, 0ms));
+
+        @include motion {
+            &:is([data-mino-enter='rise'], [data-mino-enter='lead']) {
+                animation: mino-first-rise 0.75s $storefront-ease
+                    var(--first-start) backwards;
+            }
+
+            &[data-mino-enter='card'] {
+                animation:
+                    mino-first-climb 0.85s $storefront-ease var(--first-start)
+                        backwards,
+                    mino-first-appear 65ms linear var(--first-start) backwards;
+            }
+
+            &[data-mino-enter='pop'] {
+                animation: mino-first-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1)
+                    calc(var(--first-start) + 0.15s) backwards;
+            }
+
+            &:is(img),
+            img {
+                --photo-turn: calc(var(--photo-order, 0) * 110ms);
+
+                animation: mino-first-photo 0.95s cubic-bezier(0.7, 0, 0.15, 1)
+                    calc(var(--first-start) + 80ms + var(--photo-turn))
+                    backwards;
+            }
+
+            &:not([data-mino-entered]) {
+                &[data-mino-drawing] svg,
+                [data-mino-drawing] svg {
+                    animation: mino-entrance-hold 2.5s;
+                }
+            }
+        }
+    }
+}
+
+@for $beat from 0 through 24 {
+    [data-mino-first='#{$beat}'] {
+        --first-delay: #{$beat * 40}ms;
     }
 }
 

@@ -1,7 +1,7 @@
 {% if items %}
     <ul {{ cs('mino-drawing-labels', class|default('')) }} aria-label="{{ label|e('html_attr') }}">
         {% for item in items %}
-            <li class="mino-drawing-labels__item" data-mino-enter="pop">
+            <li class="mino-drawing-labels__item" data-mino-enter="pop" data-mino-first="{{ first_screen_beat('pop') }}">
                 <span class="mino-drawing-labels__drawing" data-mino-drawing="{{ item.motion|e('html_attr') }}">{{ fetch_svg(item.drawing) }}</span>
                 <span class="mino-drawing-labels__label">{{ item.label }}</span>
             </li>

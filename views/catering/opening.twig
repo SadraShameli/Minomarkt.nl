@@ -3,7 +3,7 @@
 {% block actions %}
     {% set actions = start ? opening.actions|filter(action => action.link.url != '#' ~ start.anchor) : opening.actions %}
     {% if actions %}
-        <div class="mino-page-actions mino-opening__actions" data-mino-enter="rise">
+        <div class="mino-page-actions mino-opening__actions" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
             {% for action in actions %}
                 <a class="mino-action mino-catering-opening__action" href="{{ action.link.url|esc_url }}"{% if action.link.target %} target="{{ action.link.target|e('html_attr') }}" rel="noopener"{% endif %}>{{ action.link.title|e }}</a>
                 {{ include('components/arrow-link.twig', {class: 'mino-catering-opening__link', url: action.link.url, label: action.link.title|e, target: action.link.target}, with_context: false) }}
@@ -13,7 +13,7 @@
 {% endblock %}
 
 {% block picture %}
-    <div class="mino-turning-drawing mino-catering-opening__drawing" data-mino-enter="rise" data-mino-drawing="platter" aria-hidden="true">{{ fetch_svg('drawings/platter') }}</div>
+    <div class="mino-turning-drawing mino-catering-opening__drawing" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}" data-mino-drawing="platter" aria-hidden="true">{{ fetch_svg('drawings/platter') }}</div>
 {% endblock %}
 
 {% block bottom %}

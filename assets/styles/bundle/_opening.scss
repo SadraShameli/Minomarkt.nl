@@ -10,7 +10,9 @@
     }
 
     &__photo {
-        border-radius: 28px;
+        --photo-corner: 28px;
+
+        border-radius: var(--photo-corner);
         display: block;
         flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
         margin-bottom: 16px;
@@ -19,9 +21,9 @@
         width: 100%;
 
         @include screen-desktop {
+            --photo-corner: 44px;
             --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
 
-            border-radius: 44px;
             height: var(--photo-size);
             margin-bottom: 0;
             width: var(--photo-size);

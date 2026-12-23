@@ -33,8 +33,10 @@
     }
 
     &__photo {
+        --photo-corner: 44px;
+
         aspect-ratio: 3 / 2;
-        border-radius: 44px;
+        border-radius: var(--photo-corner);
         display: block;
         height: auto;
         max-height: calc(var(--screen-height) - 200px);

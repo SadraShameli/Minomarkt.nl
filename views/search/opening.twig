@@ -3,11 +3,11 @@
         {{ include('components/trail.twig', {links: page.trail, class: 'mino-search-opening__trail'}, with_context: false) }}
         {{ include('search/field.twig', {search: search, keyword: page.keyword, hints: page.hints}, with_context: false) }}
         <div class="mino-search-opening__introduction">
-            <h1 class="mino-search-opening__status" data-mino-enter="rise"><span role="status" data-mino-search-status>{{ page.status|e }}</span></h1>
+            <h1 class="mino-search-opening__status" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}"><span role="status" data-mino-search-status>{{ page.status|e }}</span></h1>
             {% if page.quickChoices %}
                 <ul class="mino-search-opening__choices" aria-label="{{ __('Probeer een zoekwoord', 'minomarkt')|e('html_attr') }}">
                     {% for choice in page.quickChoices %}
-                        <li data-mino-enter="rise"><a class="mino-search-opening__choice" href="{{ choice.url|esc_url }}">{{ choice.title|e }}</a></li>
+                        <li data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}"><a class="mino-search-opening__choice" href="{{ choice.url|esc_url }}">{{ choice.title|e }}</a></li>
                     {% endfor %}
                 </ul>
             {% endif %}

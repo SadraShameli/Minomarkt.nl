@@ -15,6 +15,7 @@ use App\Helpers\OrderChoicesContext;
 use App\Helpers\PaymentContext;
 use App\Helpers\PreorderView;
 use App\Core\Feedback\ToastQueue;
+use App\Pages\FirstScreen;
 use App\Pages\PageTitle;
 use App\Pages\NoticeLink;
 use App\Pages\PasswordPage;
@@ -37,6 +38,7 @@ final class ExtendTwig implements Bootable
     public function __construct(
         private readonly OptionsRepository $options,
         private readonly ToastQueue $toasts,
+        private readonly FirstScreen $firstScreen = new FirstScreen(),
     ) {
     }
 
@@ -118,6 +120,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('page_toasts', $this->toasts->release(...)));
         $twig->addFunction(new TwigFunction('page_trail', PageTrail::links(...)));
         $twig->addFunction(new TwigFunction('page_title', PageTitle::of(...)));
+        $twig->addFunction(new TwigFunction('first_screen_beat', $this->firstScreen->beatOf(...)));
         $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
         $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));

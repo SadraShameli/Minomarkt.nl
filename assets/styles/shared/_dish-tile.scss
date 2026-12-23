@@ -53,15 +53,17 @@
     }
 
     &__photo {
+        --photo-corner: 20px;
+
         aspect-ratio: 1;
-        border-radius: 20px;
+        border-radius: var(--photo-corner);
         display: block;
         height: auto;
         object-fit: cover;
         width: 100%;
 
         @include screen-desktop {
-            border-radius: 23px;
+            --photo-corner: 23px;
         }
     }
 

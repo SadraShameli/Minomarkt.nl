@@ -4,14 +4,14 @@
     <div {{ cs('mino-product-photos', page.isUnavailable ? 'mino-product-photos--unavailable') }}>
         <div class="mino-product-photos__frame">
             {% for photo in opening.photos %}
-                <img class="mino-product-photos__image" {% if loop.first %}data-mino-enter="drawing" fetchpriority="high"{% else %}loading="lazy" hidden{% endif %} data-mino-photo src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 92vw, (max-width: 1490px) 47vw, 700px" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ opening.title|e('html_attr') }}" decoding="async">
+                <img class="mino-product-photos__image" {% if loop.first %}data-mino-enter="drawing" data-mino-first="0" fetchpriority="high"{% else %}loading="lazy" hidden{% endif %} data-mino-photo src="{{ photo.src('large')|esc_url }}" srcset="{{ photo.srcset('full')|e('html_attr') }}" sizes="(max-width: 800px) 92vw, (max-width: 1490px) 47vw, 700px" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ opening.title|e('html_attr') }}" decoding="async">
             {% else %}
-                <img class="mino-product-photos__image" data-mino-enter="drawing" src="{{ fn('wc_placeholder_img_src', 'woocommerce_single')|esc_url }}" width="600" height="600" alt="" fetchpriority="high">
+                <img class="mino-product-photos__image" data-mino-enter="drawing" data-mino-first="0" src="{{ fn('wc_placeholder_img_src', 'woocommerce_single')|esc_url }}" width="600" height="600" alt="" fetchpriority="high">
             {% endfor %}
             {{ include('components/wishlist-toggle.twig', {productId: page.product.get_id(), onPhoto: true}, with_context: false) }}
         </div>
         {% if opening.photos|length > 1 %}
-            <div class="mino-product-photos__choices" role="group" aria-label="{{ __('Foto\'s', 'minomarkt')|e('html_attr') }}" data-mino-enter="rise">
+            <div class="mino-product-photos__choices" role="group" aria-label="{{ __('Foto\'s', 'minomarkt')|e('html_attr') }}" data-mino-enter="rise" data-mino-first="10">
                 {% for photo in opening.photos %}
                     <button class="mino-product-photos__choice" type="button" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ __('Foto %d', 'minomarkt')|format(loop.index)|e('html_attr') }}" data-mino-photo-choice>
                         <img class="mino-product-photos__thumb" src="{{ photo.src('thumbnail')|esc_url }}" width="72" height="72" alt="" decoding="async">
@@ -25,17 +25,17 @@
 {% block introduction %}
     {% set rating = page.reviews.summary %}
     {% if rating.hasRatings and page.reviews.reviews %}
-        <a class="mino-product-opening__rating" href="#reviews" data-mino-enter="rise">
+        <a class="mino-product-opening__rating" href="#reviews" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
             {{ include('components/rating-stars.twig', {stars: rating.stars, label: __('Gemiddeld %s van 5 sterren', 'minomarkt')|format(rating.averageLabel), size: 'md'}, with_context: false) }}
             <span class="mino-underline" aria-hidden="true">{{ rating.averageLabel|e }} ({{ rating.reviewCount }})</span>
             <span class="visually-hidden">{{ _n('%s beoordeling', '%s beoordelingen', rating.reviewCount, 'minomarkt')|format(rating.reviewCount) }}</span>
         </a>
     {% endif %}
     {% if opening.textHtml %}
-        <div class="mino-product-opening__text" data-mino-enter="rise">{{ opening.textHtml|raw }}</div>
+        <div class="mino-product-opening__text" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ opening.textHtml|raw }}</div>
     {% endif %}
     {% if opening.labels or opening.allergens %}
-        <div class="mino-product-opening__facts" data-mino-enter="rise">
+        <div class="mino-product-opening__facts" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
             {{ include('components/product-labels.twig', {labels: opening.labels, class: 'mino-product-opening__labels'}, with_context: false) }}
             {% if opening.allergens %}
                 <p><strong class="mino-product-opening__term">{{ __('Allergenen', 'minomarkt') }}:</strong> {{ opening.allergens|join(', ')|e }}</p>
@@ -53,7 +53,7 @@
 {% endblock %}
 
 {% block actions %}
-    <div class="mino-product-opening__order" data-mino-enter="rise">
+    <div class="mino-product-opening__order" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
         {{ include('product/price.twig', {cost: page.cost, priceHtml: page.priceHtml, note: page.priceNote}, with_context: false) }}
         {{ include('product/action.twig', {page: page, isPrimary: true}, with_context: false) }}
     </div>
