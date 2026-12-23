@@ -16,6 +16,8 @@ final class FormEntryStore extends ManagedTable
 
     private const int FIRST_ID = 1000;
 
+    private const string IMPORTED_OPTION = 'mino_form_entries_imported';
+
     private const string DATE_FORMAT = 'Y-m-d H:i:s';
 
     public function add(FormSubmission $submission): FormSubmission
@@ -51,6 +53,16 @@ final class FormEntryStore extends ManagedTable
         $this->guard();
 
         return is_array($row) ? FormSubmission::fromRow($row) : null;
+    }
+
+    public function isAwaitingImport(int $entryId): bool
+    {
+        return $entryId < self::FIRST_ID && get_option(self::IMPORTED_OPTION) === false;
+    }
+
+    public function finishImport(): void
+    {
+        update_option(self::IMPORTED_OPTION, time(), false);
     }
 
     public function page(FormEntryCriteria $criteria): FormEntryPage
