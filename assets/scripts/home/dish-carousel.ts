@@ -1,4 +1,7 @@
-import { ActiveMarker } from '~/scripts/components/active-marker';
+import {
+    ActiveMarker,
+    type ActiveMarkerClasses,
+} from '~/scripts/components/active-marker';
 import { keepFocusInView } from '~/scripts/moving-row';
 
 enum DishSelector {
@@ -10,8 +13,8 @@ enum DishSelector {
     Group = 'template[data-mino-dish-group]',
     Number = '[data-mino-dish-number]',
     Total = '[data-mino-dish-total]',
-    Previous = '[data-mino-dish-previous]',
-    Next = '[data-mino-dish-next]',
+    Previous = '[data-mino-dish-previous], [data-mino-step="previous"]',
+    Next = '[data-mino-dish-next], [data-mino-step="next"]',
     Image = 'img',
 }
 
@@ -46,7 +49,10 @@ export abstract class DishCarousel {
 
     private readonly groups = new Map<string, readonly HTMLElement[]>();
 
-    protected constructor(private readonly elements: DishElements) {
+    protected constructor(
+        private readonly elements: DishElements,
+        markerClasses: ActiveMarkerClasses = MARKER_CLASSES,
+    ) {
         this.panel = elements.panel;
         this.track = elements.track;
         this.slides = this.trackSlides();
@@ -55,7 +61,7 @@ export abstract class DishCarousel {
             this.groups.set(this.category(first), this.slides);
         }
         this.marker = first
-            ? new ActiveMarker(elements.categories, first, MARKER_CLASSES)
+            ? new ActiveMarker(elements.categories, first, markerClasses)
             : null;
 
         elements.previous.addEventListener('click', () => {
@@ -128,7 +134,7 @@ export abstract class DishCarousel {
         }
     }
 
-    private loadImage(slide: HTMLElement): void {
+    protected loadImage(slide: HTMLElement): void {
         const image = slide.querySelector<HTMLImageElement>(DishSelector.Image);
         if (image?.loading === 'lazy') {
             image.loading = 'eager';

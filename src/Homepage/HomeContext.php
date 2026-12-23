@@ -55,6 +55,7 @@ final class HomeContext
 
         return [
             'title' => $hero->text('title'),
+            'opening' => DishOpening::fromField($selection->text(DishOpening::FIELD)),
             'groups' => $groups,
             'overview' => $selection->link('button_link'),
             'shop' => self::shop(),

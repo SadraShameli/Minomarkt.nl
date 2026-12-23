@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\Helpers\ProductSelection;
+use App\Homepage\DishOpening;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use Timber\Timber;
@@ -58,11 +59,21 @@ final class BlockProductSelection extends BaseBlock
 
     protected function addFieldsSettings(): void
     {
-        $this->fields->addTrueFalse(self::FIELD_COMPACT, [
-            'label' => __('Compacte weergave', 'minomarkt'),
-            'instructions' => __('Toon meer producten naast elkaar met kleinere afbeeldingen.', 'minomarkt'),
-            'ui' => true,
-            'default_value' => false,
-        ]);
+        $this->fields
+            ->addTrueFalse(self::FIELD_COMPACT, [
+                'label' => __('Compacte weergave', 'minomarkt'),
+                'instructions' => __('Toon meer producten naast elkaar met kleinere afbeeldingen.', 'minomarkt'),
+                'ui' => true,
+                'default_value' => false,
+            ])
+            ->addSelect(DishOpening::FIELD, [
+                'label' => __('Opening van de homepage', 'minomarkt'),
+                'instructions' => __('Zo bewegen de gerechten bovenaan de homepage. Op andere pagina\'s heeft deze keuze geen effect.', 'minomarkt'),
+                'choices' => DishOpening::choices(),
+                'default_value' => DishOpening::Wheel->value,
+                'allow_null' => 0,
+                'return_format' => 'value',
+            ])
+        ;
     }
 }

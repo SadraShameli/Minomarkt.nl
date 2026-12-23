@@ -9,6 +9,10 @@
         );
     }
 
+    &--vertical &__button {
+        rotate: 90deg;
+    }
+
     .mino-panel--dark & {
         --step-disabled: var(--color-primary-900);
     }

@@ -4,7 +4,7 @@
     {% if home %}
         <div class="mino-home" data-mino-home>
             <div class="mino-home__backdrop" data-mino-backdrop></div>
-            {{ include('home/dishes.twig', {title: home.title, groups: home.groups, overview: home.overview}, with_context: false) }}
+            {{ include(home.opening.template, {title: home.title, groups: home.groups, overview: home.overview}, with_context: false) }}
             {{ include('home/shop.twig', {shop: home.shop, api: options.api, address: options.address, siteName: siteName}, with_context: false) }}
             {{ include('home/catering.twig', {catering: home.catering, siteName: siteName}, with_context: false) }}
             {{ include('home/reviews.twig', {reviews: home.reviews}, with_context: false) }}

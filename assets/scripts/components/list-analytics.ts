@@ -10,6 +10,7 @@ import {
 enum ListSelector {
     Card = '[data-mino-analytics-list]',
     Target = '[data-mino-analytics-select], [data-mino-quick-view]',
+    View = '[data-mino-analytics-view]',
 }
 
 const VISIBLE_RATIO = 0.5;
@@ -89,9 +90,12 @@ function enqueue(card: HTMLElement): void {
 const impressions = new IntersectionObserver(
     (entries) => {
         entries.forEach((entry) => {
-            if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            const card = entry.isIntersecting
+                ? entry.target.closest<HTMLElement>(ListSelector.Card)
+                : null;
+            if (card) {
                 impressions.unobserve(entry.target);
-                enqueue(entry.target);
+                enqueue(card);
             }
         });
     },
@@ -104,7 +108,7 @@ function observeCard(card: HTMLElement): void {
     }
 
     observed.add(card);
-    impressions.observe(card);
+    impressions.observe(card.querySelector(ListSelector.View) ?? card);
 }
 
 function scan(root: ParentNode): void {

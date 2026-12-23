@@ -1,5 +1,7 @@
 import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
 
+import { clamp } from './clamp';
+
 enum LayerSelector {
     Layer = '[data-mino-layer]',
     Panel = '[data-mino-panel]',
@@ -34,10 +36,6 @@ const LIFT_START = 0.3;
 const FADE_DISTANCE = 110;
 const FADE_OFFSET = 4;
 const FOCUS_CLEARANCE = { bottom: 128, top: 96 } as const;
-
-function clamp(value: number, low = 0, high = 1): number {
-    return Math.min(high, Math.max(low, value));
-}
 
 export class LayerStack {
     private readonly layers: readonly Layer[];

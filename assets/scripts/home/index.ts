@@ -6,6 +6,7 @@ import { initOrderBar } from '~/scripts/order-bar';
 import { findDishElements } from './dish-carousel';
 import { DishRow } from './dish-row';
 import { DishSlider } from './dish-slider';
+import { DishWheel, findWheelElements } from './dish-wheel';
 import { createLayerStack } from './layers';
 import { Reveals } from './reveals';
 
@@ -19,7 +20,10 @@ function initHome(): void {
 
     const layers = createLayerStack();
     const dishes = findDishElements(root);
-    if (dishes && layers) {
+    const wheel = findWheelElements(root);
+    if (dishes && wheel) {
+        new DishWheel(dishes, wheel, layers);
+    } else if (dishes && layers) {
         new DishSlider(dishes, layers);
     } else if (dishes) {
         new DishRow(dishes);

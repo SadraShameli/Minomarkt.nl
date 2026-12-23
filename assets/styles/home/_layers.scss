@@ -111,7 +111,7 @@ html {
     }
 
     .mino-home__backdrop + & {
-        @media (prefers-reduced-motion: reduce) {
+        @media (prefers-reduced-motion: reduce), (scripting: none) {
             background-color: var(--color-primary-950);
         }
 

@@ -1,4 +1,4 @@
-interface ActiveMarkerClasses {
+export interface ActiveMarkerClasses {
     marker: string;
     moving: string;
     marked: string;

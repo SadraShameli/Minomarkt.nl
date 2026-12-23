@@ -3,8 +3,10 @@ import { DESKTOP_QUERY } from '~/scripts/utils';
 import type { DishElements } from './dish-carousel';
 import type { LayerStack } from './layers';
 
+import { clamp } from './clamp';
 import { DishCarousel } from './dish-carousel';
 import { DishSwitch } from './dish-switch';
+import { Follower } from './follower';
 
 enum SliderSelector {
     Runway = '[data-mino-dish-runway]',
@@ -20,19 +22,12 @@ interface Drag {
 
 const DESKTOP_STEP = 0.5;
 const PHONE_STEP = 0.65;
-const FOLLOW_SPEED = 20;
-const FIRST_FRAME = 0.016;
-const LONGEST_FRAME = 0.05;
-const RESTING = 0.0004;
+const PACE = { resting: 0.0004, speed: 20 } as const;
 const DRAG_THRESHOLD = 8;
 const DRAG_RETURN = 50;
 const DRAG_SLACK = 0.05;
 const COUNT_TIME = 500;
 const COUNT_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-
-function clamp(value: number, low: number, high: number): number {
-    return Math.min(high, Math.max(low, value));
-}
 
 export class DishSlider extends DishCarousel {
     private readonly desktop = window.matchMedia(DESKTOP_QUERY);
@@ -47,13 +42,7 @@ export class DishSlider extends DishCarousel {
 
     private centers: number[] = [];
 
-    private position = 0;
-
-    private target = 0;
-
-    private frame = 0;
-
-    private previousFrame = 0;
+    private readonly follower = new Follower(PACE, () => this.place());
 
     private measuredWidth = 0;
 
@@ -71,10 +60,9 @@ export class DishSlider extends DishCarousel {
                 SliderSelector.Runway,
             ) ?? null;
         this.measure();
-        this.target = this.scrollIndex();
-        this.position = this.target;
-        this.mark(Math.round(this.target));
-        this.place();
+        const reached = this.scrollIndex();
+        this.mark(Math.round(reached));
+        this.follower.jump(reached);
         this.listen();
     }
 
@@ -94,10 +82,8 @@ export class DishSlider extends DishCarousel {
     }
 
     protected restart(): void {
-        this.position = 0;
-        this.target = 0;
         this.measure();
-        this.place();
+        this.follower.jump(0);
         this.scrollToIndex(0, 'instant');
     }
 
@@ -205,45 +191,24 @@ export class DishSlider extends DishCarousel {
     }
 
     private read(): void {
-        this.target = this.scrollIndex();
-        const nearest = Math.round(this.target);
+        const reached = this.scrollIndex();
+        const nearest = Math.round(reached);
         if (nearest !== this.current) {
             this.mark(nearest);
         }
-        if (this.target !== this.position && this.frame === 0) {
-            this.previousFrame = 0;
-            this.frame = window.requestAnimationFrame((now) => this.tick(now));
-        }
-    }
-
-    private tick(now: number): void {
-        const elapsed =
-            this.previousFrame === 0
-                ? FIRST_FRAME
-                : Math.min(LONGEST_FRAME, (now - this.previousFrame) / 1000);
-        this.previousFrame = now;
-        this.position +=
-            (this.target - this.position) *
-            (1 - Math.exp(-elapsed * FOLLOW_SPEED));
-        const resting = Math.abs(this.target - this.position) < RESTING;
-        if (resting) {
-            this.position = this.target;
-        }
-        this.place();
-        this.frame = resting
-            ? 0
-            : window.requestAnimationFrame((next) => this.tick(next));
+        this.follower.follow(reached);
     }
 
     private place(): void {
-        const index = clamp(Math.floor(this.position), 0, this.lastIndex());
+        const { position: place } = this.follower;
+        const index = clamp(Math.floor(place), 0, this.lastIndex());
         const from = this.centers[index] ?? 0;
         const to = this.centers[index + 1] ?? from;
-        const center = from + (to - from) * (this.position - index);
+        const center = from + (to - from) * (place - index);
         const shift = window.innerWidth / 2 - center;
         this.track.style.transform = `translate3d(${shift}px, 0, 0)`;
         this.slides.forEach((slide, position) => {
-            const offset = clamp(position - this.position, -1, 1);
+            const offset = clamp(position - place, -1, 1);
             slide.style.setProperty('--dish-offset', offset.toFixed(4));
             slide.style.setProperty(
                 '--dish-distance',
