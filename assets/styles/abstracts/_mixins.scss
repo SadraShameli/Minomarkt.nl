@@ -146,12 +146,14 @@
 }
 
 @mixin clamped-link-focus {
+    overflow: clip;
+
     :focus-visible {
         outline: 0;
     }
 
     &:has(:focus-visible) {
-        border-radius: 8px;
+        border-radius: 4px;
         outline: 3px solid var(--storefront-focus, var(--color-primary-500));
         outline-offset: 3px;
     }

@@ -1,6 +1,6 @@
 $bar-chevron: 375px;
 $bar-roomy: 390px;
-$bar-tight: 340px;
+$bar-tight: 360px;
 
 .mino-cart-link-bar {
     @include catalogue-stacked {
@@ -166,10 +166,6 @@ body:has(.mino-catalogue-bar) {
         display: grid;
         place-items: center;
         width: 54px;
-
-        @media (max-width: #{$bar-tight - 1px}) {
-            width: 50px;
-        }
 
         svg {
             height: 22px;
