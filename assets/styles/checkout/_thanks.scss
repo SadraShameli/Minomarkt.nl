@@ -18,6 +18,10 @@
             padding-bottom: var(--opening-foot);
         }
 
+        &:last-child {
+            padding-bottom: var(--panel-space);
+        }
+
         > .woocommerce-notices-wrapper {
             grid-column: 1 / -1;
         }
