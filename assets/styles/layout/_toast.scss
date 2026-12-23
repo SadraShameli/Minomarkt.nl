@@ -1,4 +1,5 @@
 .mino-toasts {
+    --pile-radius: 28px;
     --toasts-side: 16px;
     @include storefront-root;
 
@@ -10,7 +11,7 @@
     );
     color: var(--color-primary-950);
     height: auto;
-    left: var(--toasts-side);
+    left: auto;
     margin: 0;
     max-height: none;
     max-width: none;
@@ -20,18 +21,11 @@
     position: fixed;
     right: var(--toasts-side);
     top: auto;
-    width: auto;
+    width: min(400px, 100vw - 2 * var(--toasts-side));
     z-index: 1090;
 
     @include screen-desktop {
         --toasts-side: 24px;
-
-        left: auto;
-        width: 400px;
-    }
-
-    @include motion {
-        transition: bottom 0.4s $storefront-ease;
     }
 
     &:not(#{&}--ready) {
@@ -69,6 +63,15 @@
         position: relative;
     }
 
+    &--ready &__stack {
+        display: block;
+        pointer-events: none;
+    }
+
+    &--scrolls .mino-card-pile__edge {
+        box-shadow: none;
+    }
+
     &__count {
         background-color: var(--color-white);
         border-radius: var(--radius-pill);
@@ -86,8 +89,22 @@
         min-width: 28px;
         padding: 0 8px;
         place-items: center;
+        pointer-events: auto;
         position: absolute;
-        z-index: 10;
+        translate: 0
+            calc(
+                15px - min(
+                        var(--toasts-height, 0px),
+                        var(--toasts-room, 100dvh)
+                    )
+            );
+
+        @include motion {
+            transition:
+                background-color 0.2s,
+                color 0.2s,
+                translate 0.42s $storefront-ease;
+        }
 
         &::after {
             content: '';
@@ -100,9 +117,24 @@
         }
     }
 
-    &__stack--light:not(#{&}__stack--open) &__count {
+    &--light &__count {
         background-color: var(--color-primary-950);
         color: var(--color-white);
+    }
+}
+
+.mino-toasts .mino-card-pile__card {
+    --pile-edge: var(--color-primary-800);
+    --pile-rim: inset 0 0 0 2px var(--color-primary-800);
+    --pile-sheet: var(--color-primary-950);
+    --pile-tint: var(--color-primary-600);
+    --pile-tint-rim: inset 0 0 0 2px var(--color-primary-400);
+
+    &:has(> .mino-toast--error) {
+        --pile-edge: var(--color-primary-400);
+        --pile-rim: inset 0 0 0 3px var(--color-primary-700);
+        --pile-sheet: var(--color-white);
+        --pile-tint: var(--color-primary-400);
     }
 }
 
@@ -112,9 +144,7 @@
 
     background-color: var(--color-primary-950);
     border-radius: 28px;
-    box-shadow:
-        var(--toast-rim),
-        0 8px 28px color-mix(in srgb, var(--color-primary-950) 24%, transparent);
+    box-shadow: var(--toast-rim);
     color: var(--color-white);
     overflow: clip;
 
@@ -125,7 +155,7 @@
         font-weight: 700;
         gap: 14px;
         line-height: 1.25;
-        min-height: 72px;
+        min-height: 76px;
         padding: 12px 8px 12px 14px;
 
         @include screen-phone {
@@ -172,6 +202,7 @@
     &__message {
         max-height: 40dvh;
         overflow-y: auto;
+        touch-action: pan-y;
 
         p + p {
             margin-top: 8px;
@@ -247,5 +278,11 @@
 
     &--error &__close:hover {
         background-color: var(--color-primary-100);
+    }
+
+    .mino-card-pile & {
+        background: none;
+        box-shadow: none;
+        overflow: visible;
     }
 }

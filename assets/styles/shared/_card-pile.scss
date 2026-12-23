@@ -1,98 +1,126 @@
-@keyframes mino-card-pile-in {
-    from {
-        opacity: 0;
-        translate: 0 40px;
-    }
-}
-
 .mino-card-pile {
-    --pile-offset: 11px;
-    --pile-radius: 32px;
-
-    display: grid;
-    padding-bottom: calc(var(--pile-offset) * 2);
     position: relative;
+    touch-action: pan-y;
 
-    @include screen-phone {
-        --pile-offset: 9px;
-        --pile-radius: 28px;
+    &__reach {
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: calc(var(--pile-above, 0px) * -1);
     }
 
-    @include screen-short {
-        --pile-offset: 7px;
-    }
+    &__cards {
+        height: 100%;
+        pointer-events: none;
+        position: relative;
+        transform-style: preserve-3d;
 
-    &::before {
-        border-radius: var(--pile-radius);
-        box-shadow: 0 14px 34px
-            color-mix(in srgb, var(--color-primary-950) 34%, transparent);
-        content: '';
-        grid-area: 1 / 1;
-        margin: 20px 14px 0;
+        @include motion {
+            transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
     }
 
     &__card {
-        --depth: 0;
-
-        background-color: var(--color-primary-400);
-        border-radius: var(--pile-radius);
-        box-shadow: 0 1px 5px
-            color-mix(in srgb, var(--color-primary-950) 16%, transparent);
-        display: grid;
-        grid-area: 1 / 1;
-        transform: translateY(calc(var(--pile-offset) * var(--depth)))
-            scale(calc(1 - 0.055 * var(--depth)));
-        transform-origin: 50% 100%;
-        z-index: calc(5 - var(--depth));
+        transform-style: preserve-3d;
 
         @include motion {
-            animation: mino-card-pile-in 0.52s calc(var(--depth) * 90ms)
-                $storefront-ease backwards;
-            transition:
-                background-color 0.3s,
-                opacity 0.25s,
-                transform 0.5s $storefront-ease;
+            will-change: transform;
         }
+    }
 
-        &--current,
-        &--gone {
-            background-color: var(--color-primary-100);
-        }
+    &__edge,
+    &__sheet,
+    &__shade,
+    &__tint {
+        border-radius: var(--pile-radius);
+        inset: 0;
+        pointer-events: none;
+        position: absolute;
+    }
 
-        &--current + &:not(&--gone) {
-            background-color: var(--color-primary-300);
-        }
+    &__sheet,
+    &__shade,
+    &__tint,
+    &__edge {
+        transform-origin: 50% 100%;
+    }
 
-        &--gone {
+    &__edge {
+        background-color: var(--pile-edge);
+        box-shadow:
+            0 1px 5px
+                color-mix(in srgb, var(--color-primary-950) 16%, transparent),
+            0 14px 30px
+                color-mix(in srgb, var(--color-primary-950) 20%, transparent);
+        transform: translateZ(-3px);
+    }
+
+    &__face {
+        border-radius: var(--pile-radius);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        height: 100%;
+        isolation: isolate;
+        pointer-events: auto;
+        position: relative;
+    }
+
+    &__sheet {
+        background-color: var(--pile-sheet);
+        box-shadow: var(--pile-rim, none);
+        z-index: -1;
+    }
+
+    &__tint {
+        background-color: var(--pile-tint);
+        box-shadow: var(--pile-tint-rim, none);
+        opacity: 0;
+    }
+
+    &__shade {
+        background-color: var(--color-primary-800);
+        opacity: 0;
+    }
+
+    &__words {
+        display: grid;
+        grid-area: 1 / 1;
+        grid-template-columns: minmax(0, 1fr);
+
+        &[inert] {
             opacity: 0;
-            transform: translateX(-84px) rotate(-5deg);
-            visibility: hidden;
-            z-index: 6;
-
-            @include motion {
-                transition:
-                    background-color 0.3s,
-                    opacity 0.2s 0.1s,
-                    transform 0.42s cubic-bezier(0.3, 0.6, 0.3, 1),
-                    visibility 0.3s;
-            }
         }
+    }
+
+    &--steps &__cards,
+    &--steps &__card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--steps &__card {
+        grid-area: 1 / 1;
+    }
+
+    &--stack &__card {
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        right: 0;
     }
 
     &__content {
-        min-width: 0;
-        opacity: 0;
-
-        @include motion {
-            transition: opacity 0.13s;
-        }
+        align-items: center;
+        border-radius: var(--pile-radius);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        height: 100%;
+        min-height: 0;
+        overflow: clip;
     }
 
-    &__card--current &__content {
-        opacity: 1;
-
-        @include motion {
-            transition: opacity 0.26s 0.17s;
-        }
+    &--stack &__reach {
+        pointer-events: auto;
     }
 }

@@ -1,17 +1,20 @@
+import { FIXED_BARS, HEADER_BAR, type Room } from '~/scripts/card-pile';
+import { MOTION_QUERY } from '~/scripts/utils';
+
 const OBSTACLES = [
-    '.mino-order-bar',
-    '.mino-catalogue-bar',
-    '.mino-consent',
+    FIXED_BARS,
+    '.mino-consent:not([inert]) .mino-card-pile__reach',
     '.mino-consent-button',
     '.mino-menu-receipt__action',
 ].join(', ');
 const LOW_FORM = '.mino-site-form__line';
 const WINDOW_OBSTACLES =
     '.mino-window__foot, .mino-catalogue-filters__foot, .mino-catalogue-bar, .mino-screen-viewer__foot';
-const HEADER_SELECTOR = '.mino-header-bar__bar';
 const OPEN_WINDOW_SELECTOR = 'dialog[open], .modal.show';
 const GAP = 12;
 const LOW_PART = 0.7;
+const ARRIVING_MS = 600;
+const SLIDE = { duration: 400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
 const VISIBILITY = { opacityProperty: true, visibilityProperty: true };
 const MOVES = ['scroll', 'resize', 'transitionend', 'animationend', 'click'];
 
@@ -28,9 +31,15 @@ function openWindow(): HTMLElement | null {
 }
 
 export class MessagePlace {
+    private floor = 0;
+
     private frame = 0;
 
-    private room = 0;
+    private free: Room = { above: 0, below: 0, left: 0, right: 0 };
+
+    private arrivedAt = 0;
+
+    private slide: Animation | null = null;
 
     public constructor(
         private readonly region: HTMLElement,
@@ -38,7 +47,11 @@ export class MessagePlace {
     ) {}
 
     public get height(): number {
-        return this.room;
+        return this.free.above;
+    }
+
+    public get room(): Room {
+        return this.free;
     }
 
     public watch(): void {
@@ -63,9 +76,13 @@ export class MessagePlace {
             });
         }
         window.visualViewport?.addEventListener('resize', () => this.plan());
+        new MutationObserver(() => this.plan()).observe(document.body, {
+            childList: true,
+        });
     }
 
     public show(): void {
+        this.arrivedAt = performance.now();
         this.settle();
         this.measure();
     }
@@ -93,11 +110,17 @@ export class MessagePlace {
 
     private moveTo(host: HTMLElement): void {
         const isUsed = this.region.dataset.minoToastsUsed !== undefined;
-        if (this.region.parentElement !== host) {
+        const isMoved = this.region.parentElement !== host;
+        if (isMoved) {
             host.append(this.region);
         }
         if (isUsed && !this.region.matches(':popover-open')) {
             this.region.showPopover();
+        }
+        if (isMoved && isUsed) {
+            this.arrivedAt = performance.now();
+            this.measure();
+            this.moved();
         }
     }
 
@@ -118,7 +141,7 @@ export class MessagePlace {
             ...(isInWindow
                 ? host.querySelectorAll(WINDOW_OBSTACLES)
                 : document.querySelectorAll(
-                      `${OBSTACLES}, ${HEADER_SELECTOR}, ${LOW_FORM}`,
+                      `${OBSTACLES}, ${HEADER_BAR}, ${LOW_FORM}`,
                   )),
         ]
             .filter(
@@ -142,19 +165,42 @@ export class MessagePlace {
             keyboard > 0 ? keyboard + GAP : 0,
             ...lower.map(({ top }) => height - top + GAP),
         );
-        this.region.style.setProperty(
-            '--toasts-floor',
-            `${Math.round(floor)}px`,
-        );
+        this.stand(Math.round(floor));
         const bottom = parseFloat(getComputedStyle(this.region).bottom);
-        this.room =
-            height -
-            Math.max(floor, Number.isNaN(bottom) ? 0 : bottom) -
-            Math.max(0, ...upper.map((box) => box.bottom)) -
-            GAP;
+        this.free = {
+            above:
+                height -
+                Math.max(floor, Number.isNaN(bottom) ? 0 : bottom) -
+                Math.max(0, ...upper.map((box) => box.bottom)) -
+                GAP,
+            below: floor > 0 ? GAP : bottom,
+            left,
+            right: document.documentElement.clientWidth - right,
+        };
         this.region.style.setProperty(
             '--toasts-room',
-            `${Math.round(this.room)}px`,
+            `${Math.round(this.free.above)}px`,
         );
+    }
+
+    private stand(floor: number): void {
+        if (floor === this.floor) {
+            return;
+        }
+        const old = this.region.getBoundingClientRect().bottom;
+        this.floor = floor;
+        this.slide?.cancel();
+        this.region.style.setProperty('--toasts-floor', `${floor}px`);
+        const distance = old - this.region.getBoundingClientRect().bottom;
+        if (
+            this.region.dataset.minoToastsUsed !== undefined &&
+            performance.now() - this.arrivedAt > ARRIVING_MS &&
+            window.matchMedia(MOTION_QUERY).matches
+        ) {
+            this.slide = this.region.animate(
+                { translate: [`0 ${distance}px`, '0 0'] },
+                SLIDE,
+            );
+        }
     }
 }

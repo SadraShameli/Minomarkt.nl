@@ -6,9 +6,9 @@
             {% for toast in page_toasts() %}
                 {{ include('components/toast.twig', {type: toast.type.value, toast: toast}, with_context: false) }}
             {% endfor %}
-            <button class="mino-toasts__count" type="button" aria-expanded="false" hidden data-mino-toasts-count></button>
         </div>
     </div>
+    <button class="mino-toasts__count" type="button" aria-expanded="false" hidden data-mino-toasts-count></button>
     {% for type in ['success', 'info', 'error'] %}
         <template data-mino-toast-template="{{ type }}">{{ include('components/toast.twig', {type: type}, with_context: false) }}</template>
     {% endfor %}

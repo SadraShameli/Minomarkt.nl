@@ -2,7 +2,6 @@ import {
     type ConsentChoice,
     ConsentKind,
     currentChoice,
-    MOTION_QUERY,
     saveChoice,
 } from '~/scripts/utils';
 
@@ -10,13 +9,18 @@ import type { ConsentWording } from './wording';
 
 import { ConsentDeck } from './deck';
 
+enum Action {
+    Accept = '[data-mino-consent-accept]',
+    Close = '[data-mino-consent-close]',
+    Next = '[data-mino-consent-step="next"]',
+    Previous = '[data-mino-consent-step="previous"]',
+    Refuse = '[data-mino-consent-refuse]',
+    Save = '[data-mino-consent-save]',
+}
+
+const ACTIONS = Object.values(Action).join(', ');
 const HEADING = '[data-mino-consent-heading]';
 const TEXT = '[data-mino-consent-text]';
-const STEP = '[data-mino-consent-step]';
-const SAVE = '[data-mino-consent-save]';
-const CLOSE = '[data-mino-consent-close]';
-const ACCEPT = '[data-mino-consent-accept]';
-const REFUSE = '[data-mino-consent-refuse]';
 const OTHER_LAYER =
     'body.modal-open, [data-mino-header-bar] [aria-expanded="true"]';
 const MANAGED_CLASS = 'mino-consent--managed';
@@ -28,8 +32,6 @@ const NOTHING: ConsentChoice = {
     [ConsentKind.Statistics]: false,
     [ConsentKind.Marketing]: false,
 };
-const NEXT = 'next';
-const LEAVING = { duration: 200, easing: 'ease-in' };
 
 function part<T extends HTMLElement>(root: ParentNode, selector: string): T {
     const element = root.querySelector<T>(selector);
@@ -44,6 +46,7 @@ export class ConsentNotice {
     private readonly root: HTMLElement;
     private readonly deck: ConsentDeck;
     private readonly listening = new AbortController();
+    private lastAction: Action | null = null;
 
     public constructor(
         template: HTMLTemplateElement,
@@ -57,6 +60,7 @@ export class ConsentNotice {
         this.deck = new ConsentDeck(this.root);
         this.root.classList.toggle(MANAGED_CLASS, isManaged);
         document.body.prepend(this.root);
+        this.deck.land();
 
         const { signal } = this.listening;
         this.root.addEventListener('click', this.onClick, { signal });
@@ -74,36 +78,22 @@ export class ConsentNotice {
         this.listening.abort();
         const hadFocus = this.root.contains(document.activeElement);
         this.root.inert = true;
-        if (window.matchMedia(MOTION_QUERY).matches) {
-            void this.root
-                .animate({ opacity: [1, 0] }, LEAVING)
-                .finished.finally(() => this.root.remove());
-        } else {
-            this.root.remove();
-        }
+        void this.deck.leave().then(() => this.root.remove());
         this.onClosed(hadFocus);
     }
 
-    private readonly onClick = ({ target }: Event): void => {
-        if (!(target instanceof Element)) {
+    private readonly onClick = ({ detail, target }: MouseEvent): void => {
+        const pressed =
+            target instanceof Element ? target.closest(ACTIONS) : null;
+        const action = Object.values(Action).find((one) =>
+            pressed?.matches(one),
+        );
+        const isSecondClick = detail > 1 && action !== this.lastAction;
+        if (!action || isSecondClick) {
             return;
         }
-        const step = target.closest<HTMLElement>(STEP);
-        if (step) {
-            if (step.dataset.minoConsentStep === NEXT) {
-                this.deck.next();
-            } else {
-                this.deck.previous();
-            }
-        } else if (target.closest(ACCEPT)) {
-            saveChoice(EVERYTHING);
-        } else if (target.closest(REFUSE)) {
-            saveChoice(NOTHING);
-        } else if (target.closest(SAVE)) {
-            saveChoice(this.picked());
-        } else if (target.closest(CLOSE)) {
-            this.close();
-        }
+        this.lastAction = action;
+        this.run(action);
     };
 
     private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -121,6 +111,29 @@ export class ConsentNotice {
             this.close();
         }
     };
+
+    private run(action: Action): void {
+        switch (action) {
+            case Action.Next:
+                this.deck.next();
+                break;
+            case Action.Previous:
+                this.deck.previous();
+                break;
+            case Action.Accept:
+                saveChoice(EVERYTHING);
+                break;
+            case Action.Refuse:
+                saveChoice(NOTHING);
+                break;
+            case Action.Save:
+                saveChoice(this.picked());
+                break;
+            case Action.Close:
+                this.close();
+                break;
+        }
+    }
 
     private show(choice: ConsentChoice): void {
         this.radio(ConsentKind.Statistics, choice.statistics).checked = true;

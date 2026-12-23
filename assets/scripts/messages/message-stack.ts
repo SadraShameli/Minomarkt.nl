@@ -1,8 +1,9 @@
 import type { MinoToastSource, ToastMessage } from '~/scripts/types';
 
+import { StackPile } from '~/scripts/card-pile';
+
 import { MessageCard } from './message-card';
 import { MessagePlace } from './message-place';
-import { arrangePile, enterPile, LEAVE_MS, leavePile } from './pile';
 
 enum StackSelector {
     Card = '[data-mino-toast]',
@@ -16,8 +17,7 @@ enum StackSelector {
 
 const READY_CLASS = 'mino-toasts--ready';
 const SCROLLS_CLASS = 'mino-toasts--scrolls';
-const OPEN_CLASS = 'mino-toasts__stack--open';
-const LIGHT_CLASS = 'mino-toasts__stack--light';
+const LIGHT_CLASS = 'mino-toasts--light';
 const MOST_CARDS = 4;
 const CLOSE_FAN_MS = 180;
 const SPEAK_MS = 100;
@@ -37,26 +37,32 @@ export class MessageStack {
 
     private isPointedAt = false;
 
+    private readonly pile: StackPile;
+
     private readonly place: MessagePlace;
 
     private constructor(
         private readonly region: HTMLElement,
         private readonly scroller: HTMLElement,
-        private readonly stack: HTMLElement,
+        stack: HTMLElement,
         private readonly count: HTMLElement,
         private readonly undo: (keys: readonly string[]) => void,
     ) {
-        this.place = new MessagePlace(region, () => this.fit());
+        const printed = stack.querySelectorAll<HTMLElement>(StackSelector.Card);
+        this.place = new MessagePlace(region, () => this.arrange());
+        this.pile = new StackPile(
+            stack,
+            (face) => this.isOpen || face === this.cards[0]?.element,
+            (face, side) => this.swipe(face, side),
+        );
         region.popover = 'manual';
         region.classList.add(READY_CLASS);
         this.place.watch();
         this.listen();
-        stack
-            .querySelectorAll<HTMLElement>(StackSelector.Card)
-            .forEach((element) => {
-                element.remove();
-                this.add(MessageCard.adopt(element));
-            });
+        printed.forEach((element) => {
+            element.remove();
+            this.add(MessageCard.adopt(element));
+        });
     }
 
     public static find(
@@ -110,16 +116,15 @@ export class MessageStack {
         );
         if (same) {
             this.forget(same);
-            same.element.remove();
+            this.pile.remove(same.element);
         }
 
         this.cards.unshift(card);
         this.region.dataset.minoToastsUsed = '';
-        this.stack.insertBefore(card.element, this.count);
+        this.pile.add(card);
         this.place.show();
         this.sizes.observe(card.body);
         this.arrange();
-        enterPile(card.element);
         this.speak(card);
         if (this.cards.length > MOST_CARDS) {
             const older = this.cards.slice(1).reverse();
@@ -151,27 +156,24 @@ export class MessageStack {
         this.cards.splice(this.cards.indexOf(card), 1);
     }
 
-    private close(card: MessageCard): void {
+    private close(card: MessageCard, side?: number): void {
         const position = this.cards.indexOf(card);
         if (position < 0) {
             return;
         }
 
-        const { element } = card;
         const isFocused =
-            this.hasFocus && element.contains(document.activeElement);
+            this.hasFocus && card.element.contains(document.activeElement);
         this.forget(card);
-        leavePile(element);
-        element.inert = true;
+        const duration = this.pile.leave(card.element, side);
         window.setTimeout(() => {
-            element.remove();
             if (this.cards.length === 0) {
                 this.place.hide();
             }
-        }, LEAVE_MS);
+        }, duration);
 
         this.isOpen = this.isOpen && this.cards.length > 1;
-        this.arrange();
+        this.arrange(true);
         const next =
             this.cards[Math.min(position, this.cards.length - 1)]?.closeButton;
         if (!next) {
@@ -183,37 +185,40 @@ export class MessageStack {
         }
     }
 
+    private swipe(element: HTMLElement, side: number): void {
+        const card = this.cards.find((one) => one.element === element);
+        if (card) {
+            this.close(card, side);
+        }
+    }
+
     private fan(isOpen: boolean): void {
         this.isOpen = isOpen && this.cards.length > 1;
         this.arrange();
     }
 
-    private arrange(): void {
+    private arrange(follows = false): void {
         const [front] = this.cards;
+        this.count.hidden = this.cards.length < 2;
         if (!front) {
-            this.count.hidden = true;
             return;
         }
 
-        arrangePile(
-            this.stack,
-            this.cards.map(({ body, element }) => ({
-                element,
-                height: body.offsetHeight,
-            })),
-        );
-        this.cards.forEach(({ element }, position) => {
-            element.inert = !this.isOpen && position > 0;
-        });
+        this.pile.arrange(this.cards, this.isOpen, this.place.room, follows);
         front.isSeen = true;
         this.cards.forEach((card) => {
             card.isSeen ||= this.isOpen;
         });
 
-        this.stack.classList.toggle(OPEN_CLASS, this.isOpen);
-        this.stack.classList.toggle(LIGHT_CLASS, front.isError);
+        this.region.style.setProperty(
+            '--toasts-height',
+            `${this.pile.height}px`,
+        );
+        this.region.classList.toggle(
+            LIGHT_CLASS,
+            front.isError && !this.isOpen,
+        );
         this.label();
-        this.place.plan();
         this.fit();
         this.time();
     }
@@ -221,7 +226,6 @@ export class MessageStack {
     private label(): void {
         const { minoToastsLess, minoToastsMore } = this.region.dataset;
         const amount = String(this.cards.length);
-        this.count.hidden = this.cards.length < 2;
         this.count.textContent = amount;
         this.count.setAttribute('aria-expanded', String(this.isOpen));
         this.count.setAttribute(
@@ -233,8 +237,7 @@ export class MessageStack {
     }
 
     private fit(): void {
-        const scrolls =
-            this.isOpen && this.stack.offsetHeight > this.place.height;
+        const scrolls = this.isOpen && this.pile.height > this.place.height;
         if (scrolls !== this.region.classList.contains(SCROLLS_CLASS)) {
             this.region.classList.toggle(SCROLLS_CLASS, scrolls);
             this.scroller.scrollTop = this.scroller.scrollHeight;
@@ -254,14 +257,14 @@ export class MessageStack {
     }
 
     private listen(): void {
-        this.stack.addEventListener('pointerenter', ({ pointerType }) => {
+        this.region.addEventListener('pointerenter', ({ pointerType }) => {
             if (pointerType === 'mouse') {
                 window.clearTimeout(this.closing);
                 this.isPointedAt = true;
                 this.fan(true);
             }
         });
-        this.stack.addEventListener('pointerleave', ({ pointerType }) => {
+        this.region.addEventListener('pointerleave', ({ pointerType }) => {
             if (pointerType === 'mouse') {
                 this.isPointedAt = false;
                 this.closing = window.setTimeout(
@@ -270,10 +273,10 @@ export class MessageStack {
                 );
             }
         });
-        this.stack.addEventListener('focusin', ({ relatedTarget, target }) => {
+        this.region.addEventListener('focusin', ({ relatedTarget, target }) => {
             if (
                 relatedTarget instanceof HTMLElement &&
-                !this.stack.contains(relatedTarget)
+                !this.region.contains(relatedTarget)
             ) {
                 this.cameFrom = relatedTarget;
             }
@@ -283,21 +286,21 @@ export class MessageStack {
                 this.fan(true);
             }
         });
-        this.stack.addEventListener('focusout', ({ relatedTarget }) => {
+        this.region.addEventListener('focusout', ({ relatedTarget }) => {
             if (
                 relatedTarget instanceof Node &&
-                !this.stack.contains(relatedTarget)
+                !this.region.contains(relatedTarget)
             ) {
                 this.hasFocus = false;
                 this.fan(this.isPointedAt);
             }
         });
-        this.stack.addEventListener('click', ({ target }) => {
+        this.region.addEventListener('click', ({ target }) => {
             if (target instanceof Element) {
                 this.click(target);
             }
         });
-        this.stack.addEventListener('keydown', (event) => {
+        this.region.addEventListener('keydown', (event) => {
             const [front] = this.cards;
             if (event.key === 'Escape' && front) {
                 event.preventDefault();
@@ -311,7 +314,7 @@ export class MessageStack {
                 if (
                     this.isOpen &&
                     target instanceof Node &&
-                    !this.stack.contains(target)
+                    !this.region.contains(target)
                 ) {
                     this.hasFocus = false;
                     this.fan(false);
