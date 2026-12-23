@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+const EXCIMER_REAL = 0;
+const EXCIMER_CPU = 1;
+const TIDEWAYS_XHPROF_FLAGS_CPU = 1;
+const TIDEWAYS_XHPROF_FLAGS_NO_BUILTINS = 8;
+
+final class ExcimerLog
+{
+    public function formatCollapsed(): string
+    {
+    }
+}
+
+final class ExcimerProfiler
+{
+    public function setPeriod(float $period): void
+    {
+    }
+
+    public function setEventType(int $eventType): void
+    {
+    }
+
+    public function setMaxDepth(int $maxDepth): void
+    {
+    }
+
+    public function start(): void
+    {
+    }
+
+    public function stop(): void
+    {
+    }
+
+    public function getLog(): ExcimerLog
+    {
+    }
+}
+
+function tideways_xhprof_enable(int $flags): void
+{
+}
+
+/**
+ * @return array<string, array{ct: int, wt: int, cpu?: int}>
+ */
+function tideways_xhprof_disable(): array
+{
+}

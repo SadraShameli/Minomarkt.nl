@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Consent\ConsentNotice;
+use App\Profiling\ProfilerPage;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
 use App\ThirdParty\Nextend\CustomerAccounts;
 use App\ThirdParty\Nextend\EncryptedCredentials;
@@ -241,6 +242,7 @@ final class ServiceList
             ConsentNotice::class,
             ReviewsConsent::class,
             SentryService::class,
+            ProfilerPage::class,
         ];
     }
 }
