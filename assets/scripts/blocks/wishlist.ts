@@ -1,6 +1,17 @@
-import { emit, MinoApiError, on, rest, withLoading } from '~/scripts/utils';
+import {
+    emit,
+    failureText,
+    MinoApiError,
+    on,
+    rest,
+    withLoading,
+} from '~/scripts/utils';
+
+import { rememberedWishlist, rememberWishlist } from './wishlist-memory';
 
 const TOGGLE_SELECTOR = '[data-mino-wishlist-toggle]';
+
+let latest: Promise<void> = Promise.resolve();
 
 interface WishlistResponse {
     ids: number[];
@@ -33,7 +44,12 @@ async function toggle(button: HTMLElement): Promise<void> {
     }
 
     const hadFocus = document.activeElement === button;
-    await withLoading(button, () => request(button, productId));
+    const active = button.getAttribute('aria-pressed') === 'true';
+    await withLoading(button, () => {
+        latest = latest.then(() => change(productId, active));
+
+        return latest;
+    });
     if (
         hadFocus &&
         button.isConnected &&
@@ -43,9 +59,7 @@ async function toggle(button: HTMLElement): Promise<void> {
     }
 }
 
-async function request(button: HTMLElement, productId: number): Promise<void> {
-    const active = button.getAttribute('aria-pressed') === 'true';
-
+async function change(productId: number, active: boolean): Promise<void> {
     try {
         const response = active
             ? await rest<WishlistResponse>(
@@ -60,6 +74,7 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
               );
 
         window.MinoData.wishlistIds = response.ids;
+        rememberWishlist(response.ids);
         syncButtons(response.ids);
 
         emit(active ? 'mino:wishlist:removed' : 'mino:wishlist:added', {
@@ -80,13 +95,37 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
             message:
                 status === 401
                     ? window.MinoData.i18n.wishlistLogin
-                    : window.MinoData.i18n.error,
+                    : failureText(error),
         });
     }
 }
 
+function follow(): void {
+    const ids = rememberedWishlist();
+    const { wishlistIds } = window.MinoData;
+    if (!ids || ids.join() === wishlistIds.join()) {
+        return;
+    }
+
+    window.MinoData.wishlistIds = ids;
+    syncButtons(ids);
+    emit('mino:wishlist:elsewhere', {});
+}
+
 function init(): void {
     syncWishlist();
+    rememberWishlist(window.MinoData.wishlistIds);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            follow();
+        }
+    });
+    window.addEventListener('focus', follow);
+    window.addEventListener('pageshow', ({ persisted }) => {
+        if (persisted) {
+            follow();
+        }
+    });
 
     on('mino:cart:updated', syncWishlist);
 
