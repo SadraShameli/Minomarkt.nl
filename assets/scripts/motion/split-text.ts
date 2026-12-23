@@ -3,6 +3,7 @@ const CHARACTER_CLASS = 'mino-entrance__word--character';
 const PIECE_CLASS = 'mino-entrance__piece';
 const COPY_CLASS = 'mino-entrance__copy';
 const LABEL_CLASS = 'visually-hidden';
+const SERVER_WORD = '.mino-page-title__word';
 const WORDS = /([ \n\t]+)/;
 const CONTROLS = 'a, button, input, select, textarea';
 
@@ -23,6 +24,15 @@ export function spokenLabel(text: string): HTMLElement {
     label.textContent = text;
 
     return label;
+}
+
+export function joinWords(element: HTMLElement): void {
+    const words = [...element.querySelectorAll(SERVER_WORD)];
+    if (words.length > 0) {
+        element.textContent = words
+            .map(({ textContent }) => textContent)
+            .join(' ');
+    }
 }
 
 export function textNodes(root: Node): Text[] {
