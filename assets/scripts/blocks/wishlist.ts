@@ -79,7 +79,7 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
             type: status === 401 ? 'info' : 'error',
             message:
                 status === 401
-                    ? 'Log in om je verlanglijst te gebruiken.'
+                    ? window.MinoData.i18n.wishlistLogin
                     : window.MinoData.i18n.error,
         });
     }

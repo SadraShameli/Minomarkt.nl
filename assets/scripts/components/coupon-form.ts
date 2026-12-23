@@ -311,7 +311,7 @@ async function applyTyped(container: HTMLElement): Promise<void> {
 
     const code = input.value.trim();
     if (!code) {
-        showError(container, 'Voer een kortingscode in.');
+        showError(container, window.MinoData.i18n.couponMissing);
         input.focus({ preventScroll: true });
 
         return;

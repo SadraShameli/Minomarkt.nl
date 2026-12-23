@@ -172,7 +172,7 @@ export class QuickView {
             if (!originalLabels.has(label)) {
                 originalLabels.set(label, label.textContent ?? '');
             }
-            label.textContent = 'Toegevoegd in winkelmandje';
+            label.textContent = window.MinoData.i18n.cartAdded;
         }
     }
 

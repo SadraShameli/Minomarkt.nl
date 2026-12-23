@@ -12,9 +12,18 @@ export interface MinoNonces {
 }
 
 export interface MinoI18n {
+    cartAdded: string;
     cartUpdated: string;
+    couponMissing: string;
     error: string;
+    optionAllergens: string;
+    optionMissing: string;
+    optionTooFewMany: string;
+    optionTooFewOne: string;
+    optionTooManyMany: string;
+    optionTooManyOne: string;
     wishlistAdded: string;
+    wishlistLogin: string;
     wishlistRemoved: string;
 }
 
