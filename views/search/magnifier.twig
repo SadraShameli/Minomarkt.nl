@@ -1,0 +1,7 @@
+<div class="mino-search-magnifier" aria-hidden="true" data-mino-search-magnifier data-mino-search-drawing="{{ drawing.value|e('html_attr') }}" data-mino-search-drawings="{{ drawings|json_encode|e('html_attr') }}" data-mino-drawing-area>
+    {{ fetch_svg('drawings/magnifier') }}
+    <span class="mino-search-magnifier__glass" data-mino-search-glass>
+        <span class="mino-search-magnifier__dish" data-mino-drawing="served-dish">{{ fetch_svg(drawing.value) }}</span>
+    </span>
+    <span class="mino-search-magnifier__shine">{{ fetch_svg('drawings/magnifier-shine') }}</span>
+</div>

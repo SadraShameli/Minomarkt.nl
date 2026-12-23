@@ -153,6 +153,11 @@
         }
     }
 
+    &__count {
+        font-variant-numeric: tabular-nums;
+        margin-left: 8px;
+    }
+
     &__choices:not(#{&}__choices--marked) &__choice[aria-current]::before {
         background-color: var(--color-primary-950);
     }

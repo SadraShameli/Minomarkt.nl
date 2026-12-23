@@ -3,6 +3,7 @@ import type { MinoAnalyticsItem } from '~/scripts/types';
 import {
     FACETS_LOADED_EVENT,
     Ga4Event,
+    on,
     pushEcommerce,
     readAnalyticsItem,
 } from '~/scripts/utils';
@@ -158,6 +159,7 @@ function init(): void {
     });
     document.addEventListener('click', onClick);
     document.addEventListener(FACETS_LOADED_EVENT, () => reported.clear());
+    on('mino:search:results', () => reported.clear());
 }
 
 if (document.readyState !== 'loading') {

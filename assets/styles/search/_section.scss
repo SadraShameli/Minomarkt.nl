@@ -1,0 +1,74 @@
+.mino-search-section {
+    > * {
+        transition: opacity 0.2s;
+    }
+
+    .mino-search[aria-busy='true'] & > :not(.mino-search-section__filters) {
+        opacity: 0.55;
+    }
+
+    &__filters {
+        margin-bottom: 24px;
+
+        @include screen-desktop {
+            margin-bottom: 40px;
+        }
+    }
+
+    &__header {
+        align-items: end;
+        display: flex;
+        gap: 32px;
+        justify-content: space-between;
+    }
+
+    &__title {
+        @include panel-title;
+
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            margin-bottom: 32px;
+        }
+    }
+
+    &__buttons {
+        --step-disabled: var(--color-primary-800);
+
+        margin-bottom: 32px;
+
+        @include screen-phone {
+            display: none;
+        }
+
+        @media (scripting: none) {
+            display: none;
+        }
+
+        &:not(:has(:enabled)) {
+            display: none;
+        }
+
+        .mino-step-buttons__button:enabled {
+            background-color: var(--color-white);
+            color: var(--color-primary-950);
+
+            &:hover {
+                background-color: var(--color-primary-200);
+            }
+        }
+
+        .mino-step-buttons__button:disabled {
+            color: var(--color-primary-300);
+        }
+    }
+
+    &--bundles .mino-list-bar__choice:not([aria-current]) {
+        color: var(--color-primary-950);
+    }
+
+    .mino-list-bar__choices--marked
+        .mino-list-bar__choice[aria-current]::before {
+        background-color: transparent;
+    }
+}

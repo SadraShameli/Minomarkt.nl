@@ -159,6 +159,8 @@ export class SearchSuggestions {
 
     private readonly contained: boolean;
 
+    private readonly whenTyped: boolean;
+
     private readonly hitsPerPage: number;
 
     private readonly prices: Map<string, string>;
@@ -174,6 +176,8 @@ export class SearchSuggestions {
     ) {
         this.contained =
             field.dataset.minoSearchSuggestionsContained !== undefined;
+        this.whenTyped =
+            field.dataset.minoSearchSuggestionsWhenTyped !== undefined;
         this.hitsPerPage = Number(
             field.dataset.minoSearchSuggestionsLimit ?? HITS_PER_PAGE,
         );
@@ -191,13 +195,19 @@ export class SearchSuggestions {
             }
         });
         input.addEventListener('focus', () => {
-            if (this.panel.hidden) {
+            if (this.panel.hidden && !this.whenTyped) {
                 void this.fetch(this.input.value);
             }
             this.revealField();
         });
         input.addEventListener('input', () => {
             window.clearTimeout(this.debounceTimer);
+            if (this.whenTyped && this.input.value.trim() === '') {
+                this.close();
+                this.announce([], '');
+
+                return;
+            }
             this.debounceTimer = window.setTimeout(() => {
                 void this.fetch(this.input.value);
             }, DEBOUNCE_MS);
@@ -223,6 +233,11 @@ export class SearchSuggestions {
                 next instanceof Node &&
                 !this.field.contains(next)
             ) {
+                this.close();
+            }
+        });
+        window.addEventListener('pageshow', ({ persisted }) => {
+            if (persisted && !this.contained) {
                 this.close();
             }
         });
@@ -269,6 +284,7 @@ export class SearchSuggestions {
             this.queryId = result.queryId;
             this.render(result.hits, query.trim());
             emit('mino:search:performed', { term: query.trim() });
+            this.announce(result.hits, query.trim());
             insightsFor(this.config).viewed(
                 this.config.indexName,
                 result.hits.map((hit) => hit.objectId),
@@ -277,6 +293,17 @@ export class SearchSuggestions {
             console.error('[Mino Search] Suggestions request failed', error);
             this.close();
         }
+    }
+
+    private announce(hits: readonly SuggestionHit[], term: string): void {
+        emit('mino:search:suggested', {
+            field: this.field,
+            term,
+            productIds: hits
+                .filter(({ group }) => group === PRODUCTS_GROUP)
+                .map(({ objectId }) => objectId),
+            found: hits.length,
+        });
     }
 
     private setLoading(loading: boolean): void {
@@ -505,6 +532,8 @@ export class SearchSuggestions {
             case SearchSuggestionsKey.ArrowDown:
             case SearchSuggestionsKey.ArrowUp: {
                 if (options.length === 0) {
+                    this.reopen(event);
+
                     return;
                 }
 
@@ -531,12 +560,26 @@ export class SearchSuggestions {
             case SearchSuggestionsKey.Escape:
                 if (!this.contained && !this.panel.hidden) {
                     event.stopPropagation();
+                    if (this.whenTyped) {
+                        event.preventDefault();
+                    }
                     this.close();
                 }
 
                 return;
             default:
                 return;
+        }
+    }
+
+    private reopen(event: KeyboardEvent): void {
+        if (
+            this.whenTyped &&
+            this.panel.hidden &&
+            this.input.value.trim() !== ''
+        ) {
+            event.preventDefault();
+            void this.fetch(this.input.value);
         }
     }
 

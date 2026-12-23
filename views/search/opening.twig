@@ -1,0 +1,17 @@
+<section {{ cs('mino-panel', 'mino-panel--dark', 'mino-search-opening') }} data-mino-search-opening>
+    <div class="mino-search-opening__content">
+        {{ include('components/trail.twig', {links: page.trail, class: 'mino-search-opening__trail'}, with_context: false) }}
+        {{ include('search/field.twig', {search: search, keyword: page.keyword, hints: page.hints}, with_context: false) }}
+        <div class="mino-search-opening__introduction">
+            <h1 class="mino-search-opening__status" data-mino-enter="rise"><span role="status" data-mino-search-status>{{ page.status|e }}</span></h1>
+            {% if page.quickChoices %}
+                <ul class="mino-search-opening__choices" aria-label="{{ __('Probeer een zoekwoord', 'minomarkt')|e('html_attr') }}">
+                    {% for choice in page.quickChoices %}
+                        <li data-mino-enter="rise"><a class="mino-search-opening__choice" href="{{ choice.url|esc_url }}">{{ choice.title|e }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+    {{ include('search/magnifier.twig', {drawing: page.drawing, drawings: page.drawings}, with_context: false) }}
+</section>

@@ -15,6 +15,8 @@ enum SearchResultGroup: string
     case Articles = 'articles';
     case Pages = 'pages';
 
+    private const string PAGE_POST_TYPE = 'page';
+
     public static function forPost(\WP_Post $post): self
     {
         return match ($post->post_type) {
@@ -22,6 +24,21 @@ enum SearchResultGroup: string
             Bundle::POST_TYPE => self::Bundles,
             PostTypeKnowledgeBase::$postTypeName => self::Articles,
             default => self::Pages,
+        };
+    }
+
+    public static function forPostType(string $postType): ?self
+    {
+        return array_find(self::cases(), static fn (self $group): bool => $group->postType() === $postType);
+    }
+
+    public function postType(): string
+    {
+        return match ($this) {
+            self::Products => ProductOrder::POST_TYPE,
+            self::Bundles => Bundle::POST_TYPE,
+            self::Articles => PostTypeKnowledgeBase::$postTypeName,
+            self::Pages => self::PAGE_POST_TYPE,
         };
     }
 

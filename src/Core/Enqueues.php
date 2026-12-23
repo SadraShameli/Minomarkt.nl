@@ -13,6 +13,7 @@ final class Enqueues implements Bootable
         StorefrontPage::Home, StorefrontPage::Missing, StorefrontPage::Legal, StorefrontPage::Store, StorefrontPage::About,
         StorefrontPage::Contact, StorefrontPage::Catering, StorefrontPage::KnowledgeBase, StorefrontPage::Article,
         StorefrontPage::Bundle, StorefrontPage::Bundles, StorefrontPage::Welcome, StorefrontPage::Product,
+        StorefrontPage::Search,
     ];
     private const string APP_STYLES = 'assets/styles/app.scss';
     private const string DISPLAY_FONT = '/gabarito-';
@@ -93,6 +94,9 @@ final class Enqueues implements Bootable
             if (!is_wc_endpoint_url() && 'no' === get_option('woocommerce_enable_signup_and_login_from_checkout')) {
                 wp_dequeue_script('wc-password-strength-meter');
             }
+            if (StorefrontPage::Checkout->isPresent()) {
+                $this->dequeueWooStyles();
+            }
 
             return;
         }
@@ -105,6 +109,11 @@ final class Enqueues implements Bootable
 
         wp_dequeue_script('wc-add-to-cart');
         wp_dequeue_script('woocommerce');
+        $this->dequeueWooStyles();
+    }
+
+    private function dequeueWooStyles(): void
+    {
         foreach (['woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen'] as $handle) {
             wp_dequeue_style($handle);
         }

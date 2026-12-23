@@ -121,9 +121,13 @@ export class HeaderBar {
         this.mark();
         document.body.classList.add(OPEN_CLASS);
         this.scrollLock.lock();
-        opened
-            ?.querySelector<HTMLElement>(HeaderBarSelector.Focus)
-            ?.focus({ preventScroll: true });
+        const target = opened?.querySelector<HTMLElement>(
+            HeaderBarSelector.Focus,
+        );
+        target?.focus({ preventScroll: true });
+        if (target instanceof HTMLInputElement) {
+            target.select();
+        }
     }
 
     private close(restoreFocus = true): void {

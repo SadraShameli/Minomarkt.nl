@@ -136,6 +136,7 @@ export default defineConfig({
                 cateringStyles: path.resolve('assets/styles/catering.scss'),
                 contactStyles: path.resolve('assets/styles/contact.scss'),
                 knowledgeBaseStyles: path.resolve('assets/styles/knowledge_base.scss'),
+                searchStyles: path.resolve('assets/styles/search.scss'),
                 storeStyles: path.resolve('assets/styles/store.scss'),
                 homeStyles: path.resolve('assets/styles/home.scss'),
                 legalStyles: path.resolve('assets/styles/legal.scss'),

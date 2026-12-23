@@ -1,0 +1,6 @@
+<h2 class="mino-search-section__title" id="{{ titleId }}" data-mino-enter="title">{{ title|e }}</h2>
+<ul class="mino-dish-tiles">
+    {% for dish in cards %}
+        {{ include('components/dish-tile.twig', {dish: dish, showsCategory: true, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::SearchResults').value}, with_context: false) }}
+    {% endfor %}
+</ul>

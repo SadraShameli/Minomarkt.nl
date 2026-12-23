@@ -1,0 +1,10 @@
+{% set group = section.group.value %}
+<section {{ cs('mino-panel', 'mino-panel--' ~ section.tone.value, 'mino-search-section', 'mino-search-section--' ~ group) }} aria-labelledby="mino-search-{{ group }}" data-mino-search-section>
+    {% if filters %}
+        <div class="mino-search-section__filters" data-mino-search-filters>
+            {{ include('components/list-bar.twig', {list: filters, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        </div>
+    {% endif %}
+    {{ include('search/' ~ group ~ '.twig', {title: section.group.title, titleId: 'mino-search-' ~ group, cards: section.cards}, with_context: false) }}
+    {{ include('components/pager.twig', {pager: section.pager, label: __('Paginering van %s', 'minomarkt')|format(section.group.title|lower)}, with_context: false) }}
+</section>

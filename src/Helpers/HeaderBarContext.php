@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Cache\EdgeCacheTag;
-use App\Pages\PageBlocks;
+use App\Homepage\Favourites;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseMenu;
-use App\ThirdParty\ACF\Blocks\BlockProductSelection;
 use Timber\MenuItem;
 
 final class HeaderBarContext
@@ -16,8 +15,6 @@ final class HeaderBarContext
     private const string MENU = 'desktop';
 
     private const string CONTACT_PATH = 'contact';
-
-    private const int FAVOURITES = 6;
 
     /**
      * @return array{sections: list<HeaderBarSection>, address: string, hours: string, contactUrl: string, favourites: list<int>, prices: array<int, string>}
@@ -29,7 +26,7 @@ final class HeaderBarContext
             'address' => sprintf(__('%1$s in %2$s', 'minomarkt'), ShopFacts::street(), ShopFacts::city()),
             'hours' => self::hours(),
             'contactUrl' => self::contactUrl(),
-            'favourites' => self::favourites(),
+            'favourites' => Favourites::productIds(),
             'prices' => self::prices(),
         ];
     }
@@ -92,26 +89,6 @@ final class HeaderBarContext
         $summary = OpeningHours::pickupSummary();
 
         return $summary !== '' ? sprintf(__('Eten afhalen %s', 'minomarkt'), $summary) : '';
-    }
-
-    /**
-     * @return list<int>
-     */
-    private static function favourites(): array
-    {
-        $page = get_post((int) get_option('page_on_front'));
-        if (!$page instanceof \WP_Post) {
-            return [];
-        }
-
-        $products = PageBlocks::of($page)->first(BlockProductSelection::$blockName)?->values('selected_products') ?? [];
-
-        $favourites = array_filter(
-            array_map(intval(...), array_filter($products, is_numeric(...))),
-            has_post_thumbnail(...),
-        );
-
-        return array_slice(array_values($favourites), 0, self::FAVOURITES);
     }
 
     /**

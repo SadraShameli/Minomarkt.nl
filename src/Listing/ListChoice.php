@@ -12,6 +12,7 @@ final readonly class ListChoice
         public string $url,
         public bool $isActive,
         public bool $isAvailable = true,
+        public ?int $count = null,
     ) {
     }
 }

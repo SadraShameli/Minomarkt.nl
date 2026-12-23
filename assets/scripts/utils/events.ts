@@ -6,6 +6,7 @@ import type {
 
 export interface MinoEventMap {
     'mino:cart:synchronized': CartResponse;
+    'mino:cart:received': CartResponse;
     'mino:cart:updated': {
         count: number;
         totalHtml: string;
@@ -49,11 +50,19 @@ export interface MinoEventMap {
         productId: number | null;
     };
     'mino:coupon:applied': Record<string, never>;
+    'mino:coupon:updated': Record<string, never>;
     'mino:coupon:rejected': Record<string, never>;
     'mino:slot:selected': Record<string, never>;
     'mino:search:performed': {
         term: string;
     };
+    'mino:search:suggested': {
+        field: HTMLElement;
+        term: string;
+        productIds: readonly string[];
+        found: number;
+    };
+    'mino:search:results': Record<string, never>;
     'mino:search:opening': {
         panel: HTMLElement;
         waitFor: (ready: Promise<void>) => void;

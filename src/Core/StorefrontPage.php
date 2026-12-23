@@ -48,6 +48,7 @@ enum StorefrontPage: string
         self::Home, self::Missing, self::Legal, self::Account,
         self::Store, self::About, self::Contact, self::Catering, self::KnowledgeBase, self::Article,
         self::Menu, self::Product, self::Bundle, self::Bundles, self::Welcome,
+        self::Cart, self::Checkout, self::Search,
     ];
     private const string STORE_SLUG = 'winkel';
     private const string ABOUT_SLUG = 'over-ons';
@@ -97,9 +98,9 @@ enum StorefrontPage: string
             self::Checkout => (function_exists('is_checkout') && is_checkout()) || has_block(BlockCheckout::blockTypeName()),
             self::Account => (function_exists('is_account_page') && is_account_page()) || has_block(BlockAccountDashboard::blockTypeName()),
             self::Menu => has_block(BlockMenuBook::blockTypeName()) || OrderChoicePlacement::current() === OrderChoicePlacement::Menu,
-            self::Catalogue => is_search()
-                || (function_exists('is_product_taxonomy') && is_product_taxonomy())
+            self::Catalogue => (function_exists('is_product_taxonomy') && is_product_taxonomy())
                 || OrderChoicePlacement::current() === OrderChoicePlacement::Catalogue || has_block(BlockProductOverview::blockTypeName()),
+            self::Search => is_search() && !(function_exists('is_shop') && is_shop()),
             self::Store => is_page(self::STORE_SLUG),
             self::About => is_page(self::ABOUT_SLUG),
             self::Contact => is_page(self::CONTACT_SLUG),

@@ -1,0 +1,34 @@
+{% set analyticsItem = mino_analytics_item(dish.product) %}
+{% set priceHtml = dish.product.get_price_html() %}
+{% set heading = heading|default('h3') %}
+<li {{ cs('mino-dish-tile', dish.isUnavailable ? 'mino-dish-tile--unavailable', class|default('')) }} data-mino-enter="card"{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ listName|e('html_attr') }}"{% endif %}>
+    <div class="mino-dish-tile__media" data-mino-analytics-view>
+        {% if dish.photo %}
+            <img class="mino-dish-tile__photo" src="{{ dish.photo.src('medium')|esc_url }}" srcset="{{ dish.photo.srcset('medium_large')|e('html_attr') }}" sizes="(max-width: 800px) 132px, (max-width: 1000px) 31vw, (max-width: 1240px) 24vw, 250px" width="{{ dish.photo.width }}" height="{{ dish.photo.height }}" alt="" loading="lazy" decoding="async" draggable="false">
+        {% else %}
+            <img class="mino-dish-tile__photo" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" alt="" loading="lazy" decoding="async" draggable="false">
+        {% endif %}
+        {{ include('components/photo-labels.twig', {hasAllergenConflict: dish.hasAllergenConflict, labels: dish.labels}, with_context: false) }}
+        {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), onPhoto: true}, with_context: false) }}
+    </div>
+    <div class="mino-dish-tile__body">
+        {% if showsCategory|default(false) and dish.category %}
+            <p class="mino-dish-tile__category">{{ dish.category|e }}</p>
+        {% endif %}
+        <{{ heading }} class="mino-dish-tile__name"><a class="mino-dish-tile__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name|e }}</span></a></{{ heading }}>
+        {% if dish.text %}
+            <p class="mino-dish-tile__text">{{ dish.text|e }}</p>
+        {% endif %}
+        {{ include('components/preorder-notice.twig', {preorder: dish.preorder, compact: true, class: 'mino-dish-tile__preorder'}, with_context: false) }}
+    </div>
+    <div class="mino-dish-tile__order">
+        {% if priceHtml %}
+            <span class="mino-dish-tile__price">{{ priceHtml|raw }}</span>
+        {% endif %}
+        {% if can_add_to_cart(dish.product) %}
+            <button {{ cs('mino-action', 'mino-action--order', 'mino-action--compact', 'mino-dish-tile__button') }} type="button" data-mino-quick-view="{{ dish.product.get_id() }}">{{ __('Bestellen', 'minomarkt') }}<span class="visually-hidden"> {{ dish.name|e }}</span></button>
+        {% elseif dish.isSoldOut %}
+            <span class="mino-dish-tile__sold-out">{{ __('Uitverkocht', 'minomarkt') }}</span>
+        {% endif %}
+    </div>
+</li>

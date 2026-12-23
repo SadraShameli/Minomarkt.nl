@@ -6,6 +6,10 @@ namespace App\Search;
 
 final readonly class SearchQuery
 {
+    private const int LONGEST_KEYWORD = 100;
+
+    private const int LONGEST_WORD = 30;
+
     /**
      * @param list<string> $postTypes
      */
@@ -13,5 +17,14 @@ final readonly class SearchQuery
         public string $keyword,
         public array $postTypes,
     ) {
+    }
+
+    public function isTooLongForFuzzyMatching(): bool
+    {
+        return mb_strlen($this->keyword) > self::LONGEST_KEYWORD
+            || array_any(
+                preg_split('/\s+/u', $this->keyword) ?: [],
+                static fn (string $word): bool => mb_strlen($word) > self::LONGEST_WORD,
+            );
     }
 }

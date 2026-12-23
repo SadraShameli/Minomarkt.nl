@@ -24,6 +24,10 @@ final class RelevanssiSearchEngine implements SearchEngine
 
     public function matchingPostIds(SearchQuery $query): array
     {
+        if ($query->isTooLongForFuzzyMatching()) {
+            return [];
+        }
+
         $search = new \WP_Query();
         $search->set('s', $query->keyword);
         $search->set('post_type', $query->postTypes);

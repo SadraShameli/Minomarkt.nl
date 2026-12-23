@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Pages;
+
+use App\Product\DishKind;
+use App\Product\ProductTaxonomy;
+
+enum SearchDrawing: string
+{
+    case Baklava = 'dishes/baklava';
+    case Burger = 'drawings/burger';
+    case Calzone = 'dishes/calzone';
+    case Can = 'dishes/can';
+    case Ayran = 'dishes/ayran';
+    case EmptyPlate = 'dishes/empty-plate';
+    case Fries = 'dishes/fries';
+    case Kapsalon = 'dishes/kapsalon';
+    case Kumpir = 'dishes/kumpir';
+    case Nuggets = 'dishes/nuggets';
+    case Pizza = 'dishes/pizza';
+    case Platter = 'dishes/platter';
+    case Salad = 'dishes/salad';
+    case TurkishPizza = 'dishes/turkish-pizza';
+    case Wings = 'dishes/wings';
+    case Wrap = 'dishes/wrap';
+
+    private const string CALZONES = 'calzone';
+
+    private const string KUMPIRS = 'kumpir';
+
+    private const int MOST_COUNTED = 8;
+
+    public static function ofProduct(\WC_Product $product): self
+    {
+        $categories = get_the_terms($product->get_id(), ProductTaxonomy::Category->value);
+        $slugs = is_array($categories) ? array_column($categories, 'slug') : [];
+
+        return match (true) {
+            in_array(self::CALZONES, $slugs, true) => self::Calzone,
+            in_array(self::KUMPIRS, $slugs, true) => self::Kumpir,
+            default => self::tryFrom(DishKind::ofProduct($product)?->drawing() ?? '') ?? self::Platter,
+        };
+    }
+
+    /**
+     * @param list<\WP_Post> $dishes
+     */
+    public static function mostFound(array $dishes): self
+    {
+        $counts = [];
+        foreach (array_slice($dishes, 0, self::MOST_COUNTED) as $dish) {
+            $product = wc_get_product($dish->ID);
+            if ($product instanceof \WC_Product) {
+                $drawing = self::ofProduct($product)->value;
+                $counts[$drawing] = ($counts[$drawing] ?? 0) + 1;
+            }
+        }
+        arsort($counts);
+
+        return self::tryFrom((string) array_key_first($counts)) ?? self::Platter;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function perProduct(): array
+    {
+        $products = wc_get_products(['limit' => -1, 'status' => 'publish', 'visibility' => 'search']);
+        $drawings = [];
+        foreach (is_array($products) ? $products : [] as $product) {
+            $drawings[$product->get_id()] = self::ofProduct($product)->value;
+        }
+
+        return $drawings;
+    }
+}
