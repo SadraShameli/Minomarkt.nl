@@ -32,4 +32,9 @@ enum CacheGroup: string
             self::BlockFields, self::ChatBotIdentity, self::SearchField, self::SiteSearch, self::Analytics => false,
         };
     }
+
+    public function needsObjectCache(): bool
+    {
+        return $this === self::SearchField;
+    }
 }

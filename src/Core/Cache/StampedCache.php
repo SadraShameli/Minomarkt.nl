@@ -10,20 +10,20 @@ final readonly class StampedCache
 {
     private const string STAMP = 'stamp';
 
-    private function __construct(private CacheStore $store, private string $prefix)
+    private function __construct(private CacheStore $store, private string $prefix, private int $ttlSeconds)
     {
     }
 
     public static function open(CacheGroup $group, int $ttlSeconds): self
     {
-        $store = Cache::for($group, $ttlSeconds);
+        $store = self::store($group);
 
-        return new self($store, self::stamp($store) . (ThemeRevision::current() ?? ''));
+        return new self($store, self::stamp($store) . (ThemeRevision::current() ?? ''), $ttlSeconds);
     }
 
     public static function expire(CacheGroup $group): void
     {
-        Cache::for($group)->delete(self::STAMP);
+        self::store($group)->delete(self::STAMP);
     }
 
     public function get(string $key): mixed
@@ -33,7 +33,7 @@ final readonly class StampedCache
 
     public function set(string $key, mixed $value): void
     {
-        $this->store->set($this->stamped($key), $value);
+        $this->store->set($this->stamped($key), $value, $this->ttlSeconds);
     }
 
     /**
@@ -43,7 +43,12 @@ final readonly class StampedCache
      */
     public function remember(string $key, callable $producer): mixed
     {
-        return $this->store->remember($this->stamped($key), $producer);
+        return $this->store->remember($this->stamped($key), $producer, $this->ttlSeconds);
+    }
+
+    private static function store(CacheGroup $group): CacheStore
+    {
+        return Cache::for($group, DAY_IN_SECONDS, !$group->needsObjectCache());
     }
 
     private function stamped(string $key): string
@@ -59,7 +64,7 @@ final readonly class StampedCache
         }
 
         $fresh = bin2hex(random_bytes(8));
-        $store->add(self::STAMP, $fresh, DAY_IN_SECONDS);
+        $store->add(self::STAMP, $fresh);
 
         return $fresh;
     }
