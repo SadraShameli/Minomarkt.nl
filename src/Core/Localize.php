@@ -8,6 +8,7 @@ use App\Consent\ConsentChoice;
 use App\Customer\Customer;
 use App\Helpers\AllergenConflict;
 use App\ThirdParty\Analytics\PageAnalytics;
+use App\ThirdParty\Woo\CartCount;
 use App\ThirdParty\Woo\ProductOptions\OptionTexts;
 
 final class Localize implements Bootable
@@ -37,6 +38,7 @@ final class Localize implements Bootable
             'allergenNames' => AllergenConflict::userAllergenNames(),
             'i18n' => $this->i18n(),
             'analytics' => PageAnalytics::current()->toArray(),
+            'cart' => ['countCookie' => CartCount::COOKIE, 'hashCookie' => CartCount::HASH_COOKIE, 'pages' => $this->cartPages()],
             'consent' => ['cookie' => ConsentChoice::COOKIE, 'mapCookie' => ConsentChoice::MAP_COOKIE, 'version' => (string) ConsentChoice::VERSION, 'separator' => ConsentChoice::SEPARATOR, 'earlierRefusal' => ConsentChoice::EARLIER_COOKIE . '=' . ConsentChoice::EARLIER_REFUSAL],
         ];
 
@@ -48,6 +50,14 @@ final class Localize implements Bootable
             ),
             'before',
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function cartPages(): array
+    {
+        return function_exists('wc_get_cart_url') ? [wc_get_cart_url(), wc_get_checkout_url()] : [];
     }
 
     /**
@@ -92,6 +102,7 @@ final class Localize implements Bootable
             'optionTooFewOne' => OptionTexts::tooFew(1),
             'optionTooManyMany' => OptionTexts::tooMany(2),
             'optionTooManyOne' => OptionTexts::tooMany(1),
+            'tooSlow' => __('Dit duurt te lang. Controleer je internet en probeer het opnieuw.', 'minomarkt'),
             'wishlistAdded' => __('Toegevoegd aan verlanglijst', 'minomarkt'),
             'wishlistLogin' => __('Log in om je verlanglijst te gebruiken.', 'minomarkt'),
             'wishlistRemoved' => __('Verwijderd uit verlanglijst', 'minomarkt'),

@@ -1,4 +1,5 @@
 import { emit, on } from './events';
+import { request } from './request';
 
 export enum ConsentKind {
     Statistics = 'statistics',
@@ -100,12 +101,16 @@ function withdrawOrders(): void {
         .find((entry) => entry.startsWith(VISITOR_COOKIE))
         ?.slice(VISITOR_COOKIE.length);
     if (visitor) {
-        void fetch(`${window.MinoData.restRoot}measuring/refusal`, {
-            body: JSON.stringify({ visitor }),
-            headers: { 'Content-Type': 'application/json' },
-            keepalive: true,
-            method: 'POST',
-        });
+        void request(
+            `${window.MinoData.restRoot}measuring/refusal`,
+            () => Promise.resolve(),
+            {
+                body: JSON.stringify({ visitor }),
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                method: 'POST',
+            },
+        );
     }
 }
 

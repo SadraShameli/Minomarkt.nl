@@ -22,6 +22,7 @@ interface MinoI18n {
     optionTooFewOne: string;
     optionTooManyMany: string;
     optionTooManyOne: string;
+    tooSlow: string;
     wishlistAdded: string;
     wishlistLogin: string;
     wishlistRemoved: string;
@@ -50,6 +51,12 @@ interface MinoAnalytics {
     isMeasuring: boolean;
 }
 
+interface MinoCart {
+    countCookie: string;
+    hashCookie: string;
+    pages: string[];
+}
+
 interface MinoConsent {
     cookie: string;
     mapCookie: string;
@@ -70,7 +77,14 @@ export interface MinoData {
     allergenNames: Record<string, string>;
     i18n: MinoI18n;
     analytics: MinoAnalytics;
+    cart: MinoCart;
     consent: MinoConsent;
+}
+
+export type ScriptPart = 'app' | 'header' | 'page';
+
+interface MinoEarlyClicks {
+    ready: (part: ScriptPart) => void;
 }
 
 interface MinoTags {
@@ -86,6 +100,7 @@ declare global {
     interface Window {
         MinoData: MinoData;
         dataLayer?: Array<Record<string, unknown>>;
+        minoEarlyClicks?: MinoEarlyClicks;
         minoTags?: MinoTags;
     }
 }

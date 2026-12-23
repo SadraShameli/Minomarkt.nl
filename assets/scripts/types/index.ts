@@ -4,7 +4,11 @@ export {
     CartActionPolicy,
 } from './cart-action';
 export { cartResponseSchema, type CartItem, type CartResponse } from './cart';
-export type { MinoAnalyticsBasket, MinoAnalyticsItem } from './mino';
+export type {
+    MinoAnalyticsBasket,
+    MinoAnalyticsItem,
+    ScriptPart,
+} from './mino';
 export {
     ToastSource,
     ToastType,
