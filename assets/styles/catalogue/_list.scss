@@ -1,5 +1,4 @@
 .mino-catalogue-list {
-
     scroll-margin-top: calc(var(--admin-bar) + 24px);
     @include catalogue-beside {
         --first-skip: 80ms;
