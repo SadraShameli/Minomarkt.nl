@@ -32,7 +32,7 @@ final class StorefrontCheck
             return [$shop];
         }
 
-        $this->open(add_query_arg('add-to-cart', $this->plainDish()->get_id(), $shop));
+        $this->open(add_query_arg('add-to-cart', $this->plainDish()->get_id(), $shop), 302);
         $cart = wc_get_cart_url();
         $this->open($cart);
         $checkout = wc_get_checkout_url();
@@ -43,7 +43,7 @@ final class StorefrontCheck
         return [$shop, $cart, $checkout];
     }
 
-    private function open(string $address): string
+    private function open(string $address, int ...$alsoAllowed): string
     {
         $response = wp_remote_get(add_query_arg(self::MARKER, (string) time(), $address), [
             'timeout' => self::TIMEOUT_SECONDS,
@@ -55,7 +55,7 @@ final class StorefrontCheck
         }
 
         $status = (int) wp_remote_retrieve_response_code($response);
-        if ($status !== 200) {
+        if (!in_array($status, [200, ...$alsoAllowed], true)) {
             throw new RuntimeException(sprintf('%s answered with status %d.', $address, $status));
         }
 
