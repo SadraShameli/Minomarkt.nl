@@ -132,8 +132,8 @@ class Onpage extends Admin_Settings {
 				}
 			}
 			$result[ "og-images-{$str}" ] = array_values( array_filter( array_unique( $result[ "og-images-{$str}" ] ) ) );
-			if ( isset( $input[ "og-disable-first-image-{$str}" ] ) ) {
-				$result[ "og-disable-first-image-{$str}" ] = (bool) $input[ "og-disable-first-image-{$str}" ];
+			if ( array_key_exists( "og-disable-first-image-{$str}", $input ) ) {
+				$result[ "og-disable-first-image-{$str}" ] = ! (bool) $input[ "og-disable-first-image-{$str}" ];
 			}
 
 			// Twitter cards.
@@ -154,8 +154,8 @@ class Onpage extends Admin_Settings {
 				}
 			}
 			$result[ "twitter-images-{$str}" ] = array_values( array_filter( array_unique( $result[ "twitter-images-{$str}" ] ) ) );
-			if ( isset( $input[ "twitter-disable-first-image-{$str}" ] ) ) {
-				$result[ "twitter-disable-first-image-{$str}" ] = (bool) $input[ "twitter-disable-first-image-{$str}" ];
+			if ( array_key_exists( "twitter-disable-first-image-{$str}", $input ) ) {
+				$result[ "twitter-disable-first-image-{$str}" ] = ! (bool) $input[ "twitter-disable-first-image-{$str}" ];
 			}
 		}
 
@@ -288,6 +288,13 @@ class Onpage extends Admin_Settings {
 	private static function sitemap_notice( $type ) {
 		$sitemap_enabled = \SmartCrawl\Sitemaps\Utils::sitemap_enabled();
 		if ( ! $sitemap_enabled ) {
+			return '';
+		}
+		if ( ! post_type_exists( $type ) ) {
+			return '';
+		}
+		$post_type_object = get_post_type_object( $type );
+		if ( ! $post_type_object || empty( $post_type_object->public ) || empty( $post_type_object->show_ui ) ) {
 			return '';
 		}
 
@@ -429,8 +436,16 @@ class Onpage extends Admin_Settings {
 		}
 
 		$metabox = \SmartCrawl\Admin\Metabox::get();
-		$metabox->save_opengraph_meta( $front_page->ID, stripslashes_deep( $request_data['wds-opengraph'] ) );
-		$metabox->save_twitter_post_meta( $front_page->ID, stripslashes_deep( $request_data['wds-twitter'] ) );
+		// These keys are absent when OpenGraph or X Cards are globally disabled.
+		$opengraph = $request_data['wds-opengraph'] ?? null;
+		if ( is_array( $opengraph ) ) {
+			$metabox->save_opengraph_meta( $front_page->ID, stripslashes_deep( $opengraph ) );
+		}
+
+		$twitter = $request_data['wds-twitter'] ?? null;
+		if ( is_array( $twitter ) ) {
+			$metabox->save_twitter_post_meta( $front_page->ID, stripslashes_deep( $twitter ) );
+		}
 		$metabox->save_robots_meta( $front_page, $request_data );
 
 		wp_send_json( array( 'success' => true ) );
@@ -1075,7 +1090,13 @@ class Onpage extends Admin_Settings {
 		}
 
 		Settings::deactivate_component( Settings::COMP_ONPAGE );
+		$settings_opts = self::get_specific_options( Settings::SETTINGS_MODULE . '_options' );
+		$hide_disables = \smartcrawl_get_array_value( $settings_opts, 'hide_disables', false );
 
-		wp_send_json_success();
+		wp_send_json_success(
+			array(
+				'redirect_url' => $hide_disables ? self::admin_url( Settings::TAB_DASHBOARD ) : '',
+			)
+		);
 	}
 }

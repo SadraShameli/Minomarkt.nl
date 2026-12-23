@@ -31,7 +31,7 @@ export default class ImportOptions extends React.Component {
 						/* translators: %s: source plugin name. */
 						__(
 							"Choose what you'd like to import from %s.",
-							'wds-texdomain'
+							'wds'
 						),
 						sourceName
 					)}
@@ -59,7 +59,7 @@ export default class ImportOptions extends React.Component {
 							})
 						}
 					>
-						{__('Advanced', 'wds-texdomain')}
+						{__('Advanced', 'wds')}
 					</span>
 					{this.state.advOpened && (
 						<div className="wds-advanced-import-options-inner">
@@ -80,7 +80,7 @@ export default class ImportOptions extends React.Component {
 						<Button
 							className="wds-import-main-action wds-import-start"
 							color="blue"
-							text={__('Begin Import', 'wds-texdomain')}
+							text={__('Begin Import', 'wds')}
 							onClick={() => this.handleBegin()}
 						/>
 					</div>
@@ -89,7 +89,7 @@ export default class ImportOptions extends React.Component {
 						type="info"
 						message={__(
 							'Note: Importing can take a while if you have a large amount of content on your website.',
-							'wds-texdomain'
+							'wds'
 						)}
 					/>
 				</div>

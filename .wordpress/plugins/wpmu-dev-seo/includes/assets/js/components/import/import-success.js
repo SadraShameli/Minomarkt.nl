@@ -21,7 +21,7 @@ export default class ImportSuccess extends React.Component {
 				<p>
 					{__(
 						'All imported successfully, nice work!',
-						'wds-texdomain'
+						'wds'
 					)}
 				</p>
 
@@ -31,7 +31,7 @@ export default class ImportSuccess extends React.Component {
 						/* translators: %s: source plugin name. */
 						__(
 							'Your %s settings have been imported successfully and are now active.',
-							'wds-texdomain'
+							'wds'
 						),
 						sourceName
 					)}
@@ -51,7 +51,7 @@ export default class ImportSuccess extends React.Component {
 						<Button
 							className="wds-import-skip"
 							color="ghost"
-							text={__('Close', 'wds-texdomain')}
+							text={__('Close', 'wds')}
 							onClick={onClose}
 						/>
 
@@ -62,7 +62,7 @@ export default class ImportSuccess extends React.Component {
 								href={deactivationUrl}
 								text={sprintf(
 									/* translators: %s: source plugin name. */
-									__('Deactivate %s', 'wds-texdomain'),
+									__('Deactivate %s', 'wds'),
 									sourceName
 								)}
 							/>
@@ -85,7 +85,7 @@ export default class ImportSuccess extends React.Component {
 					/* translators: %s: source plugin name. */
 					__(
 						'We highly recommend you deactivate %s to avoid potential conflicts.',
-						'wds-texdomain'
+						'wds'
 					),
 					sourceName
 				)
@@ -97,7 +97,7 @@ export default class ImportSuccess extends React.Component {
 				createInterpolateElement(
 					__(
 						'Please recheck your <a>index settings</a> to make sure your website is correctly indexed.',
-						'wds-texdomain'
+						'wds'
 					),
 					{
 						a: (

@@ -89,8 +89,10 @@ class Init {
 		Controllers\Post_Meta::get()->run();
 		Mixpanel\Sitemap::get()->run();
 		Controllers\Cross_Sell_page::get()->run();
+		Controllers\Black_Friday::get()->run();
 		Instant_Indexing\Controller::get()->run();
 		Integration\Generateblocks\Meta_Tags::run();
+		Social\Oembed_Response::run();
 	}
 
 	/**

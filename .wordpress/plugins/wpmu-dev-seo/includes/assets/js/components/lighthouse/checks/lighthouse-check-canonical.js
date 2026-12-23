@@ -161,7 +161,7 @@ export default class LighthouseCheckCanonical extends React.Component {
 					</p>
 				</div>
 
-				<LighthouseToggle text={__('Read More - Guidelines')}>
+				<LighthouseToggle text={__('Read More - Guidelines', 'wds')}>
 					<strong>{__('General guidelines', 'wds')}</strong>
 					<ul>
 						<li>

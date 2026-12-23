@@ -348,13 +348,21 @@ class Schema extends Admin_Settings {
 		$request_data = $this->get_request_data();
 
 		if ( empty( $request_data ) ) {
-			return;
+			wp_send_json_error();
 		}
 
 		$status                           = (bool) \smartcrawl_get_array_value( $request_data, 'status' );
 		$social_options                   = self::get_component_options( self::COMP_SOCIAL );
 		$social_options['disable-schema'] = ! $status;
 		self::update_component_options( self::COMP_SOCIAL, $social_options );
+
+		$settings_opts = self::get_specific_options( Settings::SETTINGS_MODULE . '_options' );
+		$hide_disables = \smartcrawl_get_array_value( $settings_opts, 'hide_disables', false );
+		wp_send_json_success(
+			array(
+				'redirect_url' => ! $status && $hide_disables ? self::admin_url( Settings::TAB_DASHBOARD ) : '',
+			)
+		);
 	}
 
 	/**

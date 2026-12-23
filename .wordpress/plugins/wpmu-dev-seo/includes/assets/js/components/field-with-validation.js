@@ -14,11 +14,17 @@ const fieldWithValidation = function (WrappedComponent, validator) {
 			const { value, validateOnInit } = this.props;
 
 			if (validateOnInit) {
-				this.handleChange(value);
+				this.validateValue(value);
+				this.props.onChange(value, this.isValid);
 			} else {
 				this.isValid = true;
 				this.errorMessage = '';
 			}
+
+			this.state = {
+				isValid: this.isValid,
+				errorMessage: this.errorMessage,
+			};
 		}
 
 		validateValue(value) {
@@ -60,15 +66,21 @@ const fieldWithValidation = function (WrappedComponent, validator) {
 
 		handleChange(value) {
 			this.validateValue(value);
+			this.setState({
+				isValid: this.isValid,
+				errorMessage: this.errorMessage,
+			});
 			this.props.onChange(value, this.isValid);
 		}
 
 		render() {
+			const { isValid, errorMessage } = this.state;
+
 			return (
 				<WrappedComponent
 					{...this.props}
-					isValid={this.isValid}
-					errorMessage={this.errorMessage}
+					isValid={isValid}
+					errorMessage={errorMessage}
 					onChange={(value) => this.handleChange(value)}
 				/>
 			);

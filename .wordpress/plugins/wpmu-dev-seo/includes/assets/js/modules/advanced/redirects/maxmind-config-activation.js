@@ -132,7 +132,7 @@ class MaxmindConfigActivation extends React.Component {
 				/>
 
 				<TextInputField
-					placeholder={__('Enter license key')}
+					placeholder={__('Enter license key', 'wds')}
 					label={__('Maxmind License Key', 'wds')}
 					prefix={
 						<span className="sui-icon-key" aria-hidden="true" />

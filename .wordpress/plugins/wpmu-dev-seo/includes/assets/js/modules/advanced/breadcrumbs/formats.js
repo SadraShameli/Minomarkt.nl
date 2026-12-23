@@ -37,7 +37,7 @@ class Formats extends React.Component {
 									<InsertVariablesField
 										label={sprintf(
 											/* translators: %s: Breadcrumb type name */
-											__('%s Label Format'),
+											__('%s Label Format', 'wds'),
 											format.title || format.label
 										)}
 										value={

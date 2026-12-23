@@ -38,7 +38,12 @@
 		post(
 			'wds-change-schema-status',
 			{status: status ? '1' : '0'},
-			function () {
+			function (response) {
+				if (response && response.data && response.data.redirect_url) {
+					window.location.href = response.data.redirect_url;
+					return;
+				}
+
 				window.location.reload();
 			}
 		);
@@ -48,7 +53,7 @@
 		return $.post(ajaxurl, $.extend({}, data, {
 			action: action,
 			_wds_nonce: _wds_schema.nonce,
-		}), callback);
+		}), callback, 'json');
 	}
 
 	function authorize_youtube_api_key(e) {

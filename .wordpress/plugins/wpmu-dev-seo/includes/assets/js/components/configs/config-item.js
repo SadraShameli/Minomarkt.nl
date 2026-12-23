@@ -56,6 +56,7 @@ export default class ConfigItem extends React.Component {
 
 	render() {
 		const defaultIcon = ConfigValues.get('default_icon', 'config');
+		const hideBrandng = ConfigValues.get('hideBranding','config');
 		return (
 			<AccordionItem
 				header={
@@ -66,10 +67,12 @@ export default class ConfigItem extends React.Component {
 								this.titleColClass()
 							)}
 						>
-							<span
-								className="sui-icon-smart-crawl"
-								aria-hidden="true"
-							/>
+							{!hideBrandng && (
+								<span
+									className="sui-icon-smart-crawl"
+									aria-hidden="true"
+								/>
+							)}
 							{this.props.name}{' '}
 							{this.props.official && (
 								<img src={defaultIcon} alt="" />

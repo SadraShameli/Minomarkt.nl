@@ -103,7 +103,7 @@ export default class LighthouseCheckCrawlableAnchors extends React.Component {
 					<div className="wds-lh-highlight-container">
 						<p>
 							<strong className="wds-lh-green-word">
-								{__('Can follow:')}
+								{__('Can follow:', 'wds')}
 							</strong>
 						</p>
 						<div className="wds-lh-highlight wds-lh-highlight-success">
@@ -120,7 +120,7 @@ export default class LighthouseCheckCrawlableAnchors extends React.Component {
 
 						<p>
 							<strong className="wds-lh-red-word">
-								{__("Can't follow:")}
+								{__("Can't follow:", 'wds')}
 							</strong>
 						</p>
 						<div className="wds-lh-highlight wds-lh-highlight-error">
@@ -158,7 +158,7 @@ export default class LighthouseCheckCrawlableAnchors extends React.Component {
 					<div className="wds-lh-highlight-container">
 						<p>
 							<strong className="wds-lh-green-word">
-								{__('Can resolve:')}
+								{__('Can resolve:', 'wds')}
 							</strong>
 						</p>
 						<div className="wds-lh-highlight wds-lh-highlight-success">
@@ -175,7 +175,7 @@ export default class LighthouseCheckCrawlableAnchors extends React.Component {
 
 						<p>
 							<strong className="wds-lh-red-word">
-								{__("Can't resolve:")}
+								{__("Can't resolve:", 'wds')}
 							</strong>
 						</p>
 						<div className="wds-lh-highlight wds-lh-highlight-error">

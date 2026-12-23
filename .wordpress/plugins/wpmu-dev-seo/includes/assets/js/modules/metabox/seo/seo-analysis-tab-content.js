@@ -132,13 +132,13 @@ export default class SeoAnalysisTabContent extends React.Component {
 											'You have %d SEO recommendation. We recommend you satisfy as many improvements as possible to ensure your content gets found.',
 											'You have %d SEO recommendations. We recommend you satisfy as many improvements as possible to ensure your content gets found.',
 											errCnt,
-											'wds-texdomain'
+											'wds'
 										),
 										errCnt
 								  )
 								: __(
 										'All SEO recommendations are met. Your content is as optimized as possible - nice work!',
-										'wds-texdomain'
+										'wds'
 								  )
 						}
 					/>

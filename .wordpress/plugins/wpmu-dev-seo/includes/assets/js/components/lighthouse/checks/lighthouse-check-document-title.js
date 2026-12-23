@@ -129,14 +129,12 @@ export default class LighthouseCheckDocumentTitle extends React.Component {
 					</p>
 				</div>
 
-				<LighthouseToggle text={__('Read More - Best practices')}>
+				<LighthouseToggle text={__('Read More - Best practices', 'wds')}>
 					<strong>
 						{__('Tips for creating great titles', 'wds')}
 					</strong>
 					<p>
-						{__(
-							'Having a <title> element on every page helps all your users:'
-						)}
+						{__('Having a <title> element on every page helps all your users:', 'wds')}
 					</p>
 					<ul>
 						<li>
@@ -180,7 +178,7 @@ export default class LighthouseCheckDocumentTitle extends React.Component {
 
 						<p>
 							<strong className="wds-lh-green-word">
-								{__('Do. ')}
+								{__('Do. ', 'wds')}
 							</strong>
 							{__('Descriptive yet concise.', 'wds')}
 						</p>

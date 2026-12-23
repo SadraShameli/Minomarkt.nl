@@ -95,11 +95,28 @@ class Health extends Admin_Settings {
 
 		$device      = empty( $_GET['device'] ) ? 'desktop' : sanitize_text_field( wp_unslash( $_GET['device'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$last_report = get_option( Lighthouse::OPTION_ID_LAST_REPORT, false );
+		$start_time  = $lighthouse->get_start_time();
 
 		$image_url = sprintf( '%s/assets/images/empty-box.svg', SMARTCRAWL_PLUGIN_URL );
 		$image_url = \SmartCrawl\Controllers\White_Label::get()->get_wpmudev_hero_image( $image_url );
 
-		if ( empty( $last_report ) ) {
+		// Drop stale Hub "not found" errors left from an earlier poll so reload can resume.
+		if (
+			$start_time
+			&& ! empty( $last_report['error'] )
+			&& (int) \smartcrawl_get_array_value( $last_report, 'code' ) === \SmartCrawl\Lighthouse\Controller::ERROR_RESULT_NOT_FOUND
+		) {
+			$lighthouse->clear_last_report();
+			$last_report = false;
+		}
+
+		if ( $start_time ) {
+			// Scan still running — always resume progress UI, never show a sticky error.
+			$report_data = array(
+				'no_data' => true,
+				'image'   => $image_url,
+			);
+		} elseif ( empty( $last_report ) ) {
 			$report_data = array(
 				'no_data' => true,
 				'image'   => $image_url,
@@ -143,8 +160,14 @@ class Health extends Admin_Settings {
 
 		$service = new \SmartCrawl\Configs\Service();
 
+		$elapsed = 0;
+		if ( $start_time ) {
+			$elapsed = max( 0, (int) current_time( 'timestamp' ) - (int) $start_time ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
+		}
+
 		$args = array(
-			'start_time' => $lighthouse->get_start_time(),
+			'start_time' => $start_time,
+			'elapsed'    => $elapsed,
 			'report'     => $report_data,
 			'nonce'      => wp_create_nonce( 'wds-lighthouse-nonce' ),
 		);

@@ -20,6 +20,7 @@ const titleMinLength = ConfigValues.get('title_min_length', 'metabox');
 const titleMaxLength = ConfigValues.get('title_max_length', 'metabox');
 const descMinLength = ConfigValues.get('metadesc_min_length', 'metabox');
 const descMaxLength = ConfigValues.get('metadesc_max_length', 'metabox');
+const enforceLimits = ConfigValues.get_bool('enforce_limits', 'metabox');
 
 export default class GooglePreview extends React.Component {
 	static defaultProps = {
@@ -50,8 +51,14 @@ export default class GooglePreview extends React.Component {
 			openForm: false,
 			loading: false,
 			error: false,
-			title: ConfigValues.get('seo_title', 'metabox'),
-			description: ConfigValues.get('seo_desc', 'metabox'),
+			title: this.enforceMetaLimit(
+				ConfigValues.get('seo_title', 'metabox'),
+				titleMaxLength
+			),
+			description: this.enforceMetaLimit(
+				ConfigValues.get('seo_desc', 'metabox'),
+				descMaxLength
+			),
 			metaTitle: ConfigValues.get('meta_title', 'metabox'),
 			metaDesc: ConfigValues.get('meta_desc', 'metabox'),
 			phTitle: '',
@@ -60,6 +67,18 @@ export default class GooglePreview extends React.Component {
 			editorTitle: '',
 			editorDesc: '',
 		};
+	}
+
+	enforceMetaLimit(value, maxLength) {
+		if (!enforceLimits || !value) {
+			return value;
+		}
+
+		return StringUtils.limit_string(value, maxLength);
+	}
+
+	enforceDescLimit(description) {
+		return this.enforceMetaLimit(description, descMaxLength);
 	}
 
 	componentDidMount() {
@@ -166,12 +185,16 @@ export default class GooglePreview extends React.Component {
 	}
 
 	handleChangeTitle(title) {
+		title = this.enforceMetaLimit(title, titleMaxLength);
+
 		this.setState({ title }, () => {
 			this.refreshPreviewTitle();
 		});
 	}
 
 	handleChangeDesc(description) {
+		description = this.enforceDescLimit(description);
+
 		this.setState({ description }, () => {
 			this.refreshPreviewDesc();
 		});
@@ -246,7 +269,7 @@ export default class GooglePreview extends React.Component {
 					<Button
 						icon="sui-icon-pencil"
 						color="ghost"
-						text={__('Edit Meta', 'wds-text-domain')}
+						text={__('Edit Meta', 'wds')}
 						onClick={() => this.setState({ openForm: !openForm })}
 					></Button>
 

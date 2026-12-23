@@ -22,7 +22,7 @@ const linkOff = 'editor-unlink';
 import InlineLinkUI from './inline-link-ui';
 
 const name = 'core/link';
-const title = __('Link');
+const title = __('Link', 'wds');
 
 export const link = {
 	name,
@@ -105,7 +105,7 @@ export const link = {
 				const {value, onChange, speak} = this.props;
 
 				onChange(removeFormat(value, name));
-				speak(__('Link removed.'), 'assertive');
+				speak(__('Link removed.', 'wds'), 'assertive');
 			}
 
 			render() {
@@ -133,7 +133,7 @@ export const link = {
 						<RichTextToolbarButton
 							name="link"
 							icon={linkOff}
-							title={__('Unlink')}
+							title={__('Unlink', 'wds')}
 							onClick={this.onRemoveFormat}
 							isActive={isActive}
 							shortcutType="primaryShift"

@@ -2,6 +2,7 @@ import Post from './post';
 import wp from 'wp';
 import _ from '_';
 import ConfigValues from './config-values';
+import getTaxonomyTermIds from './taxonomy-term-ids';
 import { EventTarget } from 'event-target-shim';
 
 class GutenbergEditor extends EventTarget {
@@ -60,7 +61,11 @@ class GutenbergEditor extends EventTarget {
 			taxonomies.forEach((taxonomy) => {
 				let taxonomy_terms = editor.getEditedPostAttribute(taxonomy);
 
-				if (taxonomy_terms) {
+				if (!taxonomy_terms || !taxonomy_terms.length) {
+					taxonomy_terms = getTaxonomyTermIds(taxonomy);
+				}
+
+				if (taxonomy_terms && taxonomy_terms.length) {
 					post.set_taxonomy_terms(taxonomy, taxonomy_terms);
 				}
 			});

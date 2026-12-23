@@ -82,7 +82,7 @@ class CrossSell {
 
 	/**
 	 * The translation directory of the plugin.
-	 *
+	 * 
 	 * @since 1.0.0
 	 *
 	 * @var string
@@ -108,13 +108,13 @@ class CrossSell {
 		if ( ! $this->utilities instanceof \WPMUDEV\Modules\Plugin_Cross_Sell\Utilities ) {
 			$this->utilities = new \WPMUDEV\Modules\Plugin_Cross_Sell\Utilities;
 		}
-
+		
 		// Enqueue assets.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		// Add body class to admin pages.
 		add_filter( 'admin_body_class', array( $this, 'admin_body_classes' ) );
 
-
+		
 		// Register the submenu.
 		// On multisites pluins can be installed only from network admin so it shouldn't be shown on subsites.
 		if ( ! is_multisite() ) {
@@ -128,9 +128,9 @@ class CrossSell {
 
 	/**
 	 * Actions (not necessary hooks) that should be executed on specific admin menu's page load.
-	 *
+	 * 
 	 * @param string $text The text to be displayed in the footer.
-	 *
+	 * 
 	 * @return void
 	 */
 	public function internal_admin_actions( $text = '' ): void {
@@ -200,7 +200,7 @@ class CrossSell {
 
 	/**
 	 * Removes the footer text.
-	 *
+	 * 
 	 * @param string $text The text to be displayed in the footer.
 	 *
 	 * @return string
@@ -211,7 +211,7 @@ class CrossSell {
 
 	/**
 	 * Removes the footer version.
-	 *
+	 * 
 	 * @param string $text The text/version to be displayed in the footer.
 	 *
 	 * @return string
@@ -222,7 +222,7 @@ class CrossSell {
 
 	/**
 	 * Hides the WP footer.
-	 *
+	 * 
 	 * @param string $text The text to be displayed in the footer.
 	 *
 	 * @return string
@@ -404,7 +404,7 @@ class CrossSell {
 		static $utm_source = null;
 
 		if ( empty( $utm_source ) ) {
-			// Only the Free plugins will show the cross sell page.
+			// Only the Free plugins will show the cross sell page. 
 			// As we're interested in the current plugin's utm_source we'll be checking free plugins list.
 			$plugins    = $this->utilities->get_plugins_list();
 			$utm_source = $this->submenu_params['utm_source'] ?? '';

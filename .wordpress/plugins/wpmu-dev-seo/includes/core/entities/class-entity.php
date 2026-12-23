@@ -120,7 +120,13 @@ abstract class Entity {
 			__( 'Please use our new filter `smartcrawl_get_meta_title` in SmartCrawl.', 'wds' )
 		);
 
-		return apply_filters( 'smartcrawl_get_meta_title', $filtered_value );
+		$value = apply_filters( 'smartcrawl_get_meta_title', $filtered_value );
+
+		if ( \smartcrawl_is_meta_length_enforced() && is_string( $value ) && '' !== $value ) {
+			$value = \smartcrawl_truncate_meta_title( $value );
+		}
+
+		return $value;
 	}
 
 	/**
@@ -148,7 +154,13 @@ abstract class Entity {
 			__( 'Please use our new filter `smartcrawl_get_meta_description` in SmartCrawl.', 'wds' )
 		);
 
-		return apply_filters( 'smartcrawl_get_meta_description', $filtered_value );
+		$value = apply_filters( 'smartcrawl_get_meta_description', $filtered_value );
+
+		if ( \smartcrawl_is_meta_length_enforced() && is_string( $value ) && '' !== $value ) {
+			$value = \smartcrawl_truncate_meta_description( $value );
+		}
+
+		return $value;
 	}
 
 	/**
@@ -293,6 +305,9 @@ abstract class Entity {
 			$image_tags = array();
 			if ( $url ) {
 				$image_tags['og:image'] = $url;
+				if ( 0 === strpos( $url, 'https://' ) ) {
+					$image_tags['og:image:secure_url'] = $url;
+				}
 			}
 			if ( $width ) {
 				$image_tags['og:image:width'] = $width;

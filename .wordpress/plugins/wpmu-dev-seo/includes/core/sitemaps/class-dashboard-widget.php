@@ -49,7 +49,7 @@ class Dashboard_Widget extends Controllers\Controller {
 	 * @return void
 	 */
 	public function dashboard_widget() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 

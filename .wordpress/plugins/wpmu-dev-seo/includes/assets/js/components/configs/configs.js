@@ -104,7 +104,7 @@ export default class Configs extends React.Component {
 					.then(() => {
 						this.showSuccessNoticeWithConfigName(
 							// translators: %s: Name of configuration.
-							__('%s config has been applied successfully.'),
+							__('%s config has been applied successfully.', 'wds'),
 							configId
 						);
 
@@ -164,7 +164,7 @@ export default class Configs extends React.Component {
 					.then((data) => {
 						this.showSuccessNoticeWithConfigName(
 							// translators: %s: Name of configuration.
-							__('%s config has been deleted successfully.'),
+							__('%s config has been deleted successfully.', 'wds'),
 							configId
 						);
 						this.setConfigs(data.configs);
@@ -246,7 +246,7 @@ export default class Configs extends React.Component {
 					.then((data) => {
 						this.showSuccessNoticeWithConfigName(
 							// translators: %s: Name of configuration.
-							__('%s config has been renamed successfully.'),
+							__('%s config has been renamed successfully.', 'wds'),
 							configId
 						);
 						this.setConfigs(data.configs);
@@ -305,7 +305,7 @@ export default class Configs extends React.Component {
 						this.setConfigs(data.configs, () => {
 							this.showSuccessNoticeWithConfigName(
 								// translators: %s: Name of configuration.
-								__('%s config saved successfully.'),
+								__('%s config saved successfully.', 'wds'),
 								data.config_id
 							);
 						});
@@ -340,7 +340,7 @@ export default class Configs extends React.Component {
 						this.setConfigs(data.configs, () => {
 							this.showSuccessNoticeWithConfigName(
 								// translators: %s: Name of configuration.
-								__('%s config uploaded successfully.'),
+								__('%s config uploaded successfully.', 'wds'),
 								data.config_id
 							);
 						});

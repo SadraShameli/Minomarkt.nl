@@ -130,7 +130,7 @@ $this->render_view(
 			id="organization_phone_number"
 			class="sui-form-control"
 			type="text"
-			placeholder="E.g. +1 987 654 321"
+			placeholder="<?php esc_attr_e( 'E.g. +1 987 654 321', 'wds' ); ?>"
 			name="<?php echo esc_attr( $option_name ); ?>[organization_phone_number]"
 			value="<?php echo esc_attr( $organization_phone_number ); ?>"
 		/>
