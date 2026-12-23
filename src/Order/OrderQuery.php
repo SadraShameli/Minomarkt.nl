@@ -119,6 +119,22 @@ final class OrderQuery
     }
 
     /**
+     * @param list<string> $statuses
+     * @return list<Order>
+     */
+    public static function freshForSlotRange(\DateTimeImmutable $from, \DateTimeImmutable $until, array $statuses): array
+    {
+        $orderIds = wc_get_orders([
+            'status' => $statuses,
+            'limit' => -1,
+            'meta_query' => self::pickupStartRange($from, $until),
+            'return' => 'ids',
+        ]);
+
+        return Order::findManyFresh(is_array($orderIds) ? array_values(array_map(intval(...), $orderIds)) : []);
+    }
+
+    /**
      * @return list<\WC_Order>
      */
     public static function activeOpen(int $limit = -1): array
