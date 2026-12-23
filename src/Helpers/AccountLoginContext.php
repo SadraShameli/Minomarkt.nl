@@ -29,7 +29,7 @@ final class AccountLoginContext
         return [
             'account' => ['isAuthenticated' => false],
             'loginUrl' => $return->accountUrl(),
-            'passwordUrl' => add_query_arg(self::PASSWORD_FIELD, '1', $return->accountUrl()),
+            'passwordUrl' => self::passwordUrl($return),
             'linkSent' => !empty($_GET[MagicLink::SENT_PARAM]),
             'beforeLoginForm' => AccountHook::BeforeLogin->render(),
             'invalidField' => $invalidField->value ?? '',
@@ -44,6 +44,11 @@ final class AccountLoginContext
             'loginExpanded' => $triedPassword || isset($_GET['password-reset']) || isset($_GET[self::PASSWORD_FIELD]),
             'showPoints' => OptionsRepository::instance()->loyalty()->isEnabled(),
         ];
+    }
+
+    public static function passwordUrl(MagicLinkReturn $return): string
+    {
+        return add_query_arg(self::PASSWORD_FIELD, '1', $return->accountUrl());
     }
 
     private static function enteredUsername(): string

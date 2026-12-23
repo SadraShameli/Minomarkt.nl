@@ -13,9 +13,11 @@ use App\Core\RateLimit\RateLimitScope;
 use App\Customer\ConfirmedEmail;
 use App\Customer\GeneratedPassword;
 use App\Customer\Identity\VerifiedCustomerIdentity;
+use App\Customer\StaffAccount;
 use App\Helpers\AccountLoginContext;
 use App\Helpers\Toast;
 use App\ThirdParty\Account\View\LinkConfirmation;
+use App\ThirdParty\Nextend\Provider;
 use Timber\Timber;
 
 final class MagicLink implements Bootable
@@ -127,6 +129,12 @@ final class MagicLink implements Bootable
     {
         $user = get_user_by('id', $userId);
         if (!$user instanceof \WP_User) {
+            return;
+        }
+
+        if (StaffAccount::is($user)) {
+            $this->explainToStaff($user);
+
             return;
         }
 
@@ -299,7 +307,7 @@ final class MagicLink implements Bootable
         $user = get_user_by('email', $email);
         $userId = (int) ($payload['user_id'] ?? 0);
         if ($user instanceof \WP_User) {
-            if ($userId > 0 && $userId !== $user->ID) {
+            if (($userId > 0 && $userId !== $user->ID) || StaffAccount::is($user)) {
                 return null;
             }
             ConfirmedEmail::record($user->ID, $email);
@@ -329,6 +337,20 @@ final class MagicLink implements Bootable
             footnote: AccountLinkMail::expiry(AccountLink::Login),
             privacyUrl: $purpose->asksConsent() ? get_privacy_policy_url() : '',
         ))->send($address);
+    }
+
+    private function explainToStaff(\WP_User $user): void
+    {
+        $hasGoogle = Provider::Google->instance()?->isEnabled() === true;
+
+        (new AccountLinkMail(
+            subject: __('Inloggen op je account', 'minomarkt'),
+            introduction: $hasGoogle
+                ? __('Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet. Log in met je wachtwoord of met Google.', 'minomarkt')
+                : __('Je vroeg een inloglink aan. Voor een medewerkersaccount werkt die link niet. Log in met je wachtwoord.', 'minomarkt'),
+            button: __('Naar inloggen', 'minomarkt'),
+            url: AccountLoginContext::passwordUrl(MagicLinkReturn::Dashboard),
+        ))->send($user->user_email);
     }
 
     private function withinRateLimit(string $email): bool
