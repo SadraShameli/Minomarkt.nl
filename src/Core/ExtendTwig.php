@@ -38,6 +38,9 @@ final class ExtendTwig implements Bootable
 {
     private const COMPILE_CACHE_DIRECTORY = '/cache/timber';
 
+    /** @var array<string, string> */
+    private static array $drawings = [];
+
     public function __construct(
         private readonly OptionsRepository $options,
         private readonly ToastQueue $toasts,
@@ -204,6 +207,11 @@ final class ExtendTwig implements Bootable
             return '';
         }
 
+        return self::$drawings[(string) $filename] ??= self::readSvg((string) $filename);
+    }
+
+    private static function readSvg(string $filename): string
+    {
         if ('svg' !== pathinfo($filename, PATHINFO_EXTENSION)) {
             $filename .= '.svg';
         }

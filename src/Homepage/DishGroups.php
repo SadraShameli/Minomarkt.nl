@@ -39,23 +39,25 @@ final class DishGroups
      */
     private static function cards(DishCategory $category): array
     {
-        $products = wc_get_products([
+        $productIds = wc_get_products([
             'category' => $category->termSlugs(),
             'limit' => -1,
             'order' => 'ASC',
             'orderby' => 'menu_order',
+            'return' => 'ids',
             'status' => PostStatus::Publish->value,
             'stock_status' => 'instock',
             'visibility' => 'catalog',
         ]);
 
         $cards = [];
-        foreach (is_array($products) ? $products : [] as $product) {
+        foreach (is_array($productIds) ? $productIds : [] as $productId) {
             if (count($cards) === self::DISHES_PER_GROUP) {
                 break;
             }
-            $post = get_post($product->get_id());
-            if ($post instanceof \WP_Post && $product->is_visible() && has_post_thumbnail($post)) {
+            $product = wc_get_product($productId);
+            $post = get_post($productId);
+            if ($post instanceof \WP_Post && $product instanceof \WC_Product && $product->is_visible() && has_post_thumbnail($post)) {
                 $cards[] = ProductCardContext::build($post);
             }
         }

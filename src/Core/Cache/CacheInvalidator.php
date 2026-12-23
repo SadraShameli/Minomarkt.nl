@@ -10,6 +10,7 @@ use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\Product\Product;
 use App\Product\ProductTaxonomy;
+use App\Shop\PriceSetting;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
 use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
@@ -53,6 +54,10 @@ final class CacheInvalidator implements Bootable
         foreach (['added_option', 'updated_option', 'deleted_option'] as $hook) {
             add_action($hook, [$this, 'onOptionChanged'], 20, 1);
         }
+        foreach (['woocommerce_tax_rate_added', 'woocommerce_tax_rate_updated', 'woocommerce_tax_rate_deleted'] as $hook) {
+            add_action($hook, [$this, 'onPricesChanged'], 20, 0);
+        }
+        add_action('PTO/order_update_complete', [$this, 'onOrderDragged'], 20, 0);
     }
 
     /** @param list<string> $properties */
@@ -71,6 +76,8 @@ final class CacheInvalidator implements Bootable
             $this->onPickupDaysChanged();
         } elseif ($post->post_type === PostTypeOptionGroup::$postTypeName) {
             $this->onOptionGroupSaved($postId);
+        } elseif ($post->post_type === Bundle::POST_TYPE) {
+            $this->onBundleSaved($postId);
         } elseif (in_array($post->post_type, [PostType::Product->value, PostType::ProductVariation->value, PostType::Attachment->value, PostTypeMenuDesign::$postTypeName], true)) {
             $this->onMenuSectionsChanged();
         }
@@ -97,9 +104,14 @@ final class CacheInvalidator implements Bootable
     /** @param int|list<int> $metaIds */
     public function onCardMetaChanged(int|array $metaIds, int $postId, string $key): void
     {
+        if (get_post_type($postId) === Bundle::POST_TYPE && !str_starts_with($key, '_edit_')) {
+            $this->onBundleSaved($postId);
+
+            return;
+        }
         $navigation = in_array($key, ['_thumbnail_id', Product::FIELD_PREORDER_PICKUP_DATE], true);
         if (!$navigation && !str_starts_with($key, Product::FIELD_OPTION_GROUP_BINDINGS)
-            && !in_array($key, ['_price', '_regular_price', '_sale_price', '_stock_status', '_tax_class', '_tax_status', Product::FIELD_DEPOSIT_CLASS, Product::FIELD_PREORDER_ORDER_UNTIL], true)) {
+            && !in_array($key, ['_price', '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to', '_stock_status', '_tax_class', '_tax_status', Product::FIELD_DEPOSIT_CLASS, Product::FIELD_PREORDER_ORDER_UNTIL], true)) {
             return;
         }
         if (get_post_type($postId) === PostType::Product->value) {
@@ -170,10 +182,26 @@ final class CacheInvalidator implements Bootable
             || in_array($name, ['blogname', 'woocommerce_currency', 'woocommerce_prices_include_tax'], true)) {
             EdgeCacheTag::MenuBook->purge();
         }
+        if (str_starts_with($name, 'options_shopping_') || PriceSetting::tryFrom($name) !== null) {
+            $this->onPricesChanged();
+        }
         if (str_starts_with($name, 'options_opening_times') || str_starts_with($name, 'options_pickup_')
             || in_array($name, ['timezone_string', 'gmt_offset'], true)) {
             $this->onPickupDaysChanged();
         }
+    }
+
+    public function onPricesChanged(): void
+    {
+        EdgeCacheTag::purgeProductOptions();
+    }
+
+    public function onOrderDragged(): void
+    {
+        StampedCache::expire(CacheGroup::Bundle);
+        EdgeCacheTag::BundleNavigation->purge();
+        $this->invalidateMenuNavigation();
+        EdgeCacheTag::purgeProductOptions();
     }
 
     public function onPickupDaysChanged(): void
@@ -188,7 +216,7 @@ final class CacheInvalidator implements Bootable
             return;
         }
 
-        Cache::flushGroup(CacheGroup::Bundle);
+        StampedCache::expire(CacheGroup::Bundle);
         EdgeCacheTag::Bundles->purge();
         EdgeCacheTag::BundleNavigation->purge();
     }
@@ -207,7 +235,7 @@ final class CacheInvalidator implements Bootable
         }
 
         Cache::for(CacheGroup::OptionGroups)->delete(OptionGroupRegistry::cacheKey($postId));
-        Cache::flushGroup(CacheGroup::Bundle);
+        StampedCache::expire(CacheGroup::Bundle);
         EdgeCacheTag::purgeProductOptions();
     }
 

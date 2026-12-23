@@ -16,9 +16,12 @@ final class PickupClosureRepository
     /** @var array<string, PickupClosure>|null */
     private static ?array $cache = null;
 
+    private static bool $readsStoredQuery = true;
+
     public static function clearCache(): void
     {
         self::$cache = null;
+        self::$readsStoredQuery = false;
     }
 
     public function close(\DateTimeImmutable $date, string $reason, ActorIdentity $by): PickupClosure
@@ -155,6 +158,7 @@ final class PickupClosureRepository
             'orderby' => 'name',
             'order' => 'ASC',
             'no_found_rows' => true,
+            'cache_results' => self::$readsStoredQuery,
         ]);
 
         $closures = [];

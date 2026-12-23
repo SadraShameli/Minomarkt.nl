@@ -16,7 +16,7 @@ use App\ThirdParty\Bundle\BundleHub;
 final class SchemaJsonLd implements Bootable
 {
     public function __construct(
-        private readonly OptionsRepository $options = new OptionsRepository(),
+        private readonly OptionsRepository $options,
     ) {
     }
 

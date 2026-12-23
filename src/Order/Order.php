@@ -8,6 +8,7 @@ use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 use App\Customer\MarketingChannel;
 use App\ThirdParty\Notifications\Chat\MessageRef;
 use Automattic\WooCommerce\Caches\OrderCache;
+use Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore;
 
 final class Order
 {
@@ -41,15 +42,39 @@ final class Order
         if ($orderId <= 0) {
             return null;
         }
-        clean_post_cache($orderId);
-        wp_cache_delete('order-items-' . $orderId, 'orders');
-        $cache = wc_get_container()->get(OrderCache::class);
-        if (!$cache instanceof OrderCache) {
-            throw new OrderStateUnavailable($orderId);
-        }
-        $cache->remove($orderId);
+        self::forget([$orderId]);
 
         return self::find($orderId);
+    }
+
+    /**
+     * @param list<int> $orderIds
+     * @return list<self>
+     */
+    public static function findManyFresh(array $orderIds): array
+    {
+        if ($orderIds === []) {
+            return [];
+        }
+        self::forget($orderIds);
+        $orders = array_filter(\WC_Order_Factory::get_orders($orderIds), static fn (mixed $order): bool => $order instanceof \WC_Order);
+
+        return array_values(array_map(self::from(...), $orders));
+    }
+
+    /** @param non-empty-list<int> $orderIds */
+    private static function forget(array $orderIds): void
+    {
+        $orders = wc_get_container()->get(OrderCache::class);
+        $rows = wc_get_container()->get(OrdersTableDataStore::class);
+        if (!$orders instanceof OrderCache || !$rows instanceof OrdersTableDataStore) {
+            throw new OrderStateUnavailable($orderIds[0]);
+        }
+        wp_cache_delete_multiple($orderIds, 'posts');
+        wp_cache_delete_multiple($orderIds, 'post_meta');
+        wp_cache_delete_multiple(array_map(static fn (int $orderId): string => 'order-items-' . $orderId, $orderIds), 'orders');
+        $rows->clear_cached_data($orderIds);
+        array_walk($orderIds, static fn (int $orderId): bool => $orders->remove($orderId));
     }
 
     public static function requireFresh(int $orderId): self

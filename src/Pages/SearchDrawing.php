@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Core\Cache\CacheGroup;
+use App\Core\Cache\StampedCache;
 use App\Core\Content\PostStatus;
 use App\Product\DishKind;
 use App\Product\ProductTaxonomy;
@@ -68,6 +70,16 @@ enum SearchDrawing: string
      * @return array<int, string>
      */
     public static function perProduct(): array
+    {
+        $key = implode('|', ['drawings', wp_cache_get_last_changed('posts'), wp_cache_get_last_changed('terms')]);
+
+        return StampedCache::open(CacheGroup::SearchField, HOUR_IN_SECONDS)->remember($key, self::readPerProduct(...));
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function readPerProduct(): array
     {
         $products = wc_get_products(['limit' => -1, 'status' => PostStatus::Publish->value, 'visibility' => 'search']);
         $drawings = [];

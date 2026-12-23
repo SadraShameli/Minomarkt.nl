@@ -22,7 +22,7 @@ final readonly class AlgoliaSearchEngine implements SearchEngine
     private const int CACHE_TTL_SECONDS = 10 * MINUTE_IN_SECONDS;
 
     public function __construct(
-        private OptionsRepository $options = new OptionsRepository(),
+        private OptionsRepository $options,
         private AlgoliaIndex $index = AlgoliaIndex::Content,
     ) {
     }
