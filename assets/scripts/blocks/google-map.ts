@@ -25,7 +25,7 @@ enum MapColor {
 const SHORT_HEX = /^#([\da-f])([\da-f])([\da-f])$/i;
 
 function mapColor(color: MapColor): string {
-    return getComputedStyle(document.documentElement)
+    return getComputedStyle(document.body)
         .getPropertyValue(color)
         .trim()
         .replace(SHORT_HEX, '#$1$1$2$2$3$3');
