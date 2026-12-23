@@ -52,6 +52,8 @@ bun run dev
 | `composer run lint` | Apply PHP and Twig formatting fixes, then run PHPStan. |
 | `make lint` | Sort package metadata, apply frontend lint fixes, type-check and run the Composer checks. |
 
+To find out why a page is slow, see [Profiling](docker/README.md#profiling).
+
 Feature behaviour is checked manually in a browser. See [CLAUDE.md](CLAUDE.md) for code conventions and verification guidance.
 
 ## Deployment

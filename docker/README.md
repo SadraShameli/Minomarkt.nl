@@ -100,6 +100,9 @@ Versions verified on 2026-10-29:
 | Object Cache Pro | 1.25.6 |
 | Development phpMyAdmin | 5.2.3 |
 | Development Xdebug / memcached extension | 3.5.3 / 3.4.0 |
+| Excimer (development and production) | 1.2.6 |
+| Development SPX | 0.4.22 |
+| Load generator oha, speedscope | 1.17.0, 1.25.0 |
 
 Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP 8.6 release candidates are excluded. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
 
@@ -126,6 +129,90 @@ These are starting allocations for the observed 30 GiB Ubuntu host, not benchmar
 The initial staging check used a production database copy with live integrations disabled: 24 homepage requests at concurrency 4 had a 299 ms median origin TTFB and a 323 ms 95th percentile. FPM reported a 46 MiB request memory peak, no queueing, and no exhausted worker capacity. No OPcache restarts were observed. These are origin observations, not browser Core Web Vitals or measurements of production payment integrations.
 
 Production disables timestamp checks because code is released in immutable images. Development retains timestamp checks. PHP JIT is disabled; the stack makes no unmeasured claim that JIT improves this WordPress workload. No full-page cache is added without a tested invalidation path for catalogue updates, availability, carts, checkout, sessions, and nonces. Application logging remains enabled on stderr.
+
+## Profiling
+
+Our collector shows where PHP spends its time on real requests. It is off everywhere until somebody switches it on, always for a limited time, and it goes off by itself.
+
+| Part | Where | Use |
+| --- | --- | --- |
+| Excimer | Development and production image | Takes a sample of the running code every 2 ms. The collector uses it. |
+| `tideways_xhprof` | Only on Hostinger, built and maintained by the host | Used by the same collector when Excimer is missing. The upstream project is archived, so nothing in this project needs it. |
+| SPX | Development image only | Screen with timeline, flame graph and call counts for one request. |
+| Sentry tracing | Everywhere, without an extension | Times of requests, Twig, cart totals, pickup times, database and outside calls. |
+
+### Commands
+
+They are the same in development, on Dokploy and on Hostinger.
+
+| Command | Purpose |
+| --- | --- |
+| `wp mino profile start` | On for 15 minutes and 2% of the requests. Options: `--minutes` (at most 1440), `--share` (percent), `--kind` (`page`, `admin`, `ajax`, `wc-ajax`, `rest`, `login`, `cron`, `cli`), `--min-ms`, `--period` (ms between samples), `--clock=cpu` |
+| `wp mino profile status` | Shows the engine, the end time, the folder and the runs |
+| `wp mino profile report [<run>]` | Per address the median, slowest, processor time, queries and database time, then the slowest functions and the hot path. `--address=<part>` selects, `--compare=<earlier run>` compares |
+| `wp mino profile export [<run>]` | Writes a flame graph for speedscope to the output |
+| `wp mino profile stop` | Off before the end time |
+| `wp mino profile clean [<run>] [--all]` | Deletes runs older than 14 days, one run, or everything |
+
+Administrators can also switch it on under Gereedschap, Snelheidsmeting. There is no switch in the address, a cookie or a header.
+
+Files are written to `profiles` beside the public folder, never inside it. `MINO_PROFILE_DIR` changes the folder. At 500 files or 50 MB (`MINO_PROFILE_MAX_FILES`, `MINO_PROFILE_MAX_MB`) or on any error the collector switches itself off and writes one line to the error log; the page is not affected. Runs older than `MINO_PROFILE_KEEP_DAYS` disappear daily.
+
+A file has times, function names and a general address such as `page /product/{name}`. It never has cookies, form data, query values, IP addresses, names, order numbers, keys or function arguments. Excimer recognises a function by file and line, so functions written on one line are counted as one.
+
+What it costs, in processor time per page:
+
+| State | Extra |
+| --- | --- |
+| Collector off | About 0.002 ms |
+| Excimer loaded, nothing measured | Not measurable |
+| Excimer measuring this request | 1 to 4% in undisturbed runs, 4 to 11% in the middle of a busy series, plus a few ms for the file after the visitor has the page |
+| `tideways_xhprof` loaded, nothing measured | About a third in our own build, so only switch it on for a session |
+
+With the default share of 2%, 98 of 100 visitors notice nothing at all.
+
+### In development
+
+`make up` includes Excimer. Start a run, visit the pages or run `make load`, then read the report:
+
+```sh
+./docker/development/compose.sh exec wordpress wp mino profile start --share=100
+make load requests=10 parallel=3
+./docker/development/compose.sh exec wordpress wp mino profile report
+make flamegraph
+```
+
+`make load` takes the addresses from the local sitemap and refuses every host except `minomarktnl.test`. `make flamegraph run=<run>` opens the run in speedscope on this computer.
+
+`make spx` restarts PHP with SPX and prints the address of its screen. `make up` switches it off again. `MINO_PHP_TOOL=xdebug make up` does the same for Xdebug. Only one of them can be loaded, and our collector rests while one is. SPX reports hold complete addresses, so keep them on this computer.
+
+### Profiling on Dokploy
+
+1. Create a Docker Compose service with Compose Path `docker/compose.yaml`, and add the domain to service `web`, port `8080`. Put the values of `docker/production.env.example` under Environment.
+2. Deploy. Excimer is in the image and does nothing yet. The named volume `profiles` keeps the files after a new deploy. Only `php` and `cron` have it; Nginx does not.
+3. Open a terminal in the `php` container and run `wp mino profile start --minutes=15 --share=2`. The switch is in the database, so it works for all containers at once.
+4. Run `wp mino profile report`. All containers on one server write to the same volume, so this is one report over all of them. With Docker Swarm on several servers, every server has its own volume: run it once per server, or fetch the files together.
+5. To look at a flame graph on your own computer, fetch the files and then delete them on the server:
+
+```sh
+mkdir -p logs/profiles
+ssh <server> 'docker exec <php container> tar -C /usr/src/profiles -cf - .' | tar -C logs/profiles -xf -
+ssh <server> 'docker exec <php container> wp mino profile clean --all'
+make flamegraph run=<run>
+```
+
+SPX is not in the production image. It is switched on by a cookie or the address, its reports contain complete addresses with order keys and login links, and its authors advise against production use. Limiting it by IP address does not help: behind Traefik and Nginx an SSH tunnel and other traffic inside the server arrive from the same private Docker addresses.
+
+### On Hostinger
+
+Start with Sentry: set "Traces sample rate" under the Sentry options to `0.1`. It needs no extension. Every request then has a 10% chance to be measured, also when a visitor sends a tracing header. SQL text, addresses, visitors and form data are removed before sending. The free plan has 5 million spans a month.
+
+For functions as well:
+
+1. hPanel, Websites, Dashboard of minomarkt.nl, Advanced, PHP Configuration, tab PHP Extensions: tick `tideways_xhprof` and save.
+2. `ssh minomarkt`, `cd domains/minomarkt.nl/public_html`, `wp mino profile start --minutes=15 --share=2`.
+3. `wp mino profile report`, or on your own computer `make profiles-fetch`, which moves the files to `logs/profiles`. Then use the same report and compare commands in development.
+4. Untick `tideways_xhprof` when you are done. This extension also costs time while no run is active.
 
 ## Environment
 
