@@ -39,7 +39,7 @@ final class DashboardSection extends AbstractAccountSection
 
         return new SectionHeading(
             sprintf(
-                __('Hi, %s', 'minomarkt'),
+                __('Hallo, %s', 'minomarkt'),
                 (string) $user->display_name,
             ),
         );
