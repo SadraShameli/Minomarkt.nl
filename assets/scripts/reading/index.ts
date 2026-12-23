@@ -3,7 +3,7 @@ export { ReadingContents } from './reading-contents';
 const READING_LINE = 0.6;
 const LAST_SCREEN = 0.3;
 
-export function readShare(text: HTMLElement): number {
+function readShare(text: HTMLElement): number {
     const { height, top } = text.getBoundingClientRect();
     const screen = window.innerHeight;
 
