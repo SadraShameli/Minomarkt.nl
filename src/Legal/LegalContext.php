@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Legal;
 
+use App\Reading\TextHeadings;
 use Timber\Timber;
 
 final class LegalContext
@@ -21,7 +22,7 @@ final class LegalContext
     {
         $introduction = preg_match(self::INTRODUCTION, $html, $match) === 1 ? $match[2] : '';
         $body = $introduction === '' ? $html : str_replace($match[0], $match[1], $html);
-        $headings = LegalHeadings::read($body);
+        $headings = TextHeadings::read($body);
 
         return [
             'document' => new LegalDocument(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Reading\TextHeadings;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
@@ -19,11 +20,15 @@ final class ArticleContext
 
     private const int RELATED_COUNT = 3;
 
+    private const int CONTENTS_FROM = 3;
+
     /**
      * @return array<string, mixed>
      */
     public static function build(\WP_Post $post, string $content): array
     {
+        $headings = TextHeadings::read($content);
+
         return [
             'opening' => [
                 'title' => self::title($post),
@@ -37,7 +42,8 @@ final class ArticleContext
             'modified' => self::modifiedDate($post),
             'modifiedIso' => (string) get_post_modified_time('c', false, $post),
             'isUpdated' => get_post_modified_time('Y-m-d', false, $post) !== get_post_time('Y-m-d', false, $post),
-            'content' => ArticleBody::animated($content),
+            'content' => ArticleBody::animated($headings->mark($content)),
+            'sections' => count($headings->sections) >= self::CONTENTS_FROM ? array_values($headings->sections) : [],
             'cta' => [
                 'title' => __('Zin gekregen?', 'minomarkt'),
                 'text' => sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),

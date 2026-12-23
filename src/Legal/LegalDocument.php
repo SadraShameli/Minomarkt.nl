@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Legal;
 
+use App\Reading\TextSection;
+
 final readonly class LegalDocument
 {
     /**
-     * @param list<LegalSection> $sections
+     * @param list<TextSection> $sections
      */
     public function __construct(
         public string $introduction,
         public string $body,
         public array $sections,
-        public ?LegalSection $consent,
+        public ?TextSection $consent,
         public LegalDrawing $drawing,
     ) {
     }

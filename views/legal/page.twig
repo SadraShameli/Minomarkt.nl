@@ -16,29 +16,8 @@
             </div>
             <div class="mino-legal__drawing" data-mino-enter="drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>
         </section>
-        <div class="mino-panel mino-legal__content">
-            {% if document.sections %}
-                <aside class="mino-legal__contents" data-mino-enter="contents" data-mino-legal-contents>
-                    <p class="mino-legal__contents-title">{{ __('Inhoud', 'mino') }}</p>
-                    <button
-                        class="mino-legal__contents-toggle"
-                        type="button"
-                        aria-expanded="false"
-                        aria-controls="mino-legal-contents"
-                        data-mino-legal-toggle
-                    >
-                        {{ __('Inhoud', 'mino') }}
-                        {{ fetch_svg('line/chevron') }}
-                    </button>
-                    <nav class="mino-legal__navigation" id="mino-legal-contents" aria-label="{{ __('Inhoud', 'mino') }}" data-mino-legal-navigation>
-                        <ul>
-                            {% for section in document.sections %}
-                                <li><a class="mino-legal__link" href="#{{ section.id }}">{{ section.title|e }}</a></li>
-                            {% endfor %}
-                        </ul>
-                    </nav>
-                </aside>
-            {% endif %}
+        <div class="mino-panel mino-contents-layout mino-legal__content">
+            {{ include('components/contents.twig', {sections: document.sections}, with_context: false) }}
             <div class="mino-legal__text" data-mino-legal-text>
                 {{ document.body }}
             </div>

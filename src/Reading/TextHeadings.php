@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Legal;
+namespace App\Reading;
 
-final readonly class LegalHeadings
+final readonly class TextHeadings
 {
     private const string SECTION_TAG = 'H2';
 
@@ -13,11 +13,11 @@ final readonly class LegalHeadings
     private const string CONSENT_CONTAINER = 'cmplz-manage-consent-container';
 
     /**
-     * @param array<int, LegalSection> $sections
+     * @param array<int, TextSection> $sections
      */
     private function __construct(
         public array $sections,
-        public ?LegalSection $consent,
+        public ?TextSection $consent,
         private ?int $consentPosition,
     ) {
     }
@@ -76,7 +76,7 @@ final readonly class LegalHeadings
     /**
      * @param list<string> $used
      */
-    private static function section(string $title, array $used): LegalSection
+    private static function section(string $title, array $used): TextSection
     {
         $slug = sanitize_title($title);
         $id = $slug;
@@ -84,7 +84,7 @@ final readonly class LegalHeadings
             $id = $slug . '-' . $copy;
         }
 
-        return new LegalSection($id, $title);
+        return new TextSection($id, $title);
     }
 
     private static function textUntilClosed(\WP_HTML_Tag_Processor $processor, string $tag): string

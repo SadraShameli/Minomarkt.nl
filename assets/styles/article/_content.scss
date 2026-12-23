@@ -152,4 +152,44 @@
             color: var(--color-primary-950);
         }
     }
+
+    &--beside {
+        @include screen-phone {
+            margin-top: 28px;
+        }
+
+        @include screen-desktop {
+            > :is(*, h2, p:first-child) {
+                float: none;
+                margin-left: 0;
+                max-width: none;
+                width: auto;
+            }
+
+            > p:first-child {
+                font-size: clamp(22px, 2.1vw, 30px);
+            }
+
+            > h2 {
+                font-size: clamp(30px, 2.9vw, 42px);
+                margin-top: 56px;
+            }
+
+            > h2 + * {
+                margin-top: 16px;
+            }
+
+            > h2 + h3 {
+                margin-top: 22px;
+            }
+        }
+
+        > h2 {
+            scroll-margin-top: 104px;
+
+            @include screen-desktop {
+                scroll-margin-top: 124px;
+            }
+        }
+    }
 }

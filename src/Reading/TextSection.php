@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Legal;
+namespace App\Reading;
 
-final readonly class LegalSection
+final readonly class TextSection
 {
     public function __construct(
         public string $id,

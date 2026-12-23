@@ -4,29 +4,29 @@ import { ActiveMarker } from '~/scripts/components/active-marker';
 import { fold } from '~/scripts/utils';
 
 const SELECTORS = {
-    contents: '[data-mino-legal-contents]',
-    toggle: '[data-mino-legal-toggle]',
-    navigation: '[data-mino-legal-navigation]',
+    contents: '[data-mino-contents]',
+    toggle: '[data-mino-contents-toggle]',
+    navigation: '[data-mino-contents-navigation]',
     link: 'a[href^="#"]',
 } as const;
 
 const MARKER_CLASSES = {
-    marker: 'mino-legal__marker',
-    moving: 'mino-legal__marker--moving',
-    marked: 'mino-legal__navigation--marked',
+    marker: 'mino-contents__marker',
+    moving: 'mino-contents__marker--moving',
+    marked: 'mino-contents__navigation--marked',
 } as const;
 
 const READING_LINE = 200;
 const LIST_MARGIN = 14;
 const LONGEST_LANDING = 1500;
 
-interface LegalEntry {
+interface ContentsEntry {
     link: HTMLAnchorElement;
     heading: HTMLElement;
 }
 
-function readEntries(navigation: HTMLElement): LegalEntry[] {
-    const entries: LegalEntry[] = [];
+function readEntries(navigation: HTMLElement): ContentsEntry[] {
+    const entries: ContentsEntry[] = [];
     for (const link of navigation.querySelectorAll<HTMLAnchorElement>(
         SELECTORS.link,
     )) {
@@ -40,12 +40,12 @@ function readEntries(navigation: HTMLElement): LegalEntry[] {
     return entries;
 }
 
-export class LegalContents {
+export class ReadingContents {
     private readonly marker: ActiveMarker;
 
-    private active: LegalEntry;
+    private active: ContentsEntry;
 
-    private chosen: LegalEntry | null = null;
+    private chosen: ContentsEntry | null = null;
 
     private landing = 0;
 
@@ -53,8 +53,8 @@ export class LegalContents {
         private readonly contents: HTMLElement,
         private readonly toggle: HTMLButtonElement,
         navigation: HTMLElement,
-        private readonly entries: LegalEntry[],
-        private readonly first: LegalEntry,
+        private readonly entries: ContentsEntry[],
+        private readonly first: ContentsEntry,
         private readonly text: HTMLElement,
         private readonly entrances: Entrances | null,
     ) {
@@ -118,7 +118,7 @@ export class LegalContents {
         const entries = readEntries(navigation);
         const [first] = entries;
         if (first) {
-            new LegalContents(
+            new ReadingContents(
                 contents,
                 toggle,
                 navigation,
@@ -134,7 +134,7 @@ export class LegalContents {
         this.toggle.setAttribute('aria-expanded', String(open));
     }
 
-    private choose(entry: LegalEntry): void {
+    private choose(entry: ContentsEntry): void {
         this.chosen = entry;
         window.clearTimeout(this.landing);
         this.landing = window.setTimeout(() => {
@@ -154,7 +154,7 @@ export class LegalContents {
         }
     }
 
-    private passed(): LegalEntry | undefined {
+    private passed(): ContentsEntry | undefined {
         const screen = window.innerHeight;
         const left = this.text.getBoundingClientRect().bottom - screen;
         const line = Math.min(

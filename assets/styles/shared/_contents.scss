@@ -1,50 +1,41 @@
-.mino-legal {
-    & &__content.mino-panel {
-        --panel-space: 44px;
-
-        padding-bottom: calc(45px - var(--panel-corner));
-
-        @include screen-desktop {
-            --panel-space: 104px;
-
-            display: grid;
-            gap: 0 32px;
-            grid-template-columns: 240px minmax(0, 1fr);
-            justify-content: space-between;
-            padding-bottom: calc(132px - var(--panel-corner));
-        }
-
-        @media (min-width: 1081px) {
-            gap: 0 72px;
-            grid-template-columns: minmax(0, 400px) minmax(0, 800px);
-        }
+.mino-contents-layout {
+    @include screen-desktop {
+        display: grid;
+        gap: 0 32px;
+        grid-template-columns: 240px minmax(0, 1fr);
+        justify-content: space-between;
     }
 
-    & &__contents {
-        background-color: var(--color-primary-100);
-        border-radius: 26px;
-        padding: 0 8px;
+    @media (min-width: 1081px) {
+        gap: 0 72px;
+        grid-template-columns: minmax(0, 400px) minmax(0, 800px);
+    }
+}
 
-        @include screen-desktop {
-            align-self: start;
-            border-radius: 32px;
-            max-height: calc(100dvh - 240px);
-            overflow: auto;
-            padding: 22px 12px 14px;
-            position: sticky;
-            top: 120px;
-        }
+.mino-contents {
+    background-color: var(--color-primary-100);
+    border-radius: 26px;
+    padding: 0 8px;
+
+    @include screen-desktop {
+        align-self: start;
+        border-radius: 32px;
+        max-height: calc(100dvh - 240px);
+        overflow: auto;
+        padding: 22px 12px 14px;
+        position: sticky;
+        top: 120px;
     }
 
-    & &__contents-title,
-    & &__contents-toggle {
+    &__title,
+    &__toggle {
         font-size: 22px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.45;
     }
 
-    & &__contents-title {
+    &__title {
         padding: 14px;
 
         @include screen-desktop {
@@ -58,7 +49,7 @@
         }
     }
 
-    & &__contents-toggle {
+    &__toggle {
         display: none;
 
         @include screen-phone {
@@ -85,7 +76,7 @@
             rotate: 180deg;
         }
 
-        &[aria-expanded='false'] + .mino-legal__navigation {
+        &[aria-expanded='false'] + .mino-contents__navigation {
             @include screen-phone {
                 @media (scripting: enabled) {
                     display: none;
@@ -94,7 +85,7 @@
         }
     }
 
-    & &__navigation {
+    &__navigation {
         padding-bottom: 8px;
         position: relative;
 
@@ -104,7 +95,7 @@
         }
     }
 
-    & &__link {
+    &__link {
         align-items: center;
         border-radius: 18px;
         display: flex;
@@ -143,7 +134,7 @@
         }
     }
 
-    & &__marker {
+    &__marker {
         display: none;
 
         @include screen-desktop {

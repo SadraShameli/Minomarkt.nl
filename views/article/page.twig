@@ -3,8 +3,9 @@
 {% block content %}
     <article class="mino-panels mino-article" id="post-{{ post.ID }}" data-mino-page="article">
         {{ include('article/opening.twig', {opening: article.opening, article: article, layout: 'split', tone: 'dark', class: 'mino-article-opening'}, with_context: false) }}
-        <section class="mino-panel mino-article__body" data-mino-article-body>
-            <div class="mino-article__content">{{ article.content }}</div>
+        <section {{ cs('mino-panel', article.sections ? 'mino-contents-layout', 'mino-article__body') }} data-mino-article-body>
+            {{ include('components/contents.twig', {sections: article.sections}, with_context: false) }}
+            <div {{ cs('mino-article__content', article.sections ? 'mino-article__content--beside') }}>{{ article.content }}</div>
         </section>
         <section class="mino-panel mino-panel--sand mino-article-order">
             <div class="mino-article-order__header">

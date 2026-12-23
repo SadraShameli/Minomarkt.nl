@@ -1,3 +1,5 @@
+export { ReadingContents } from './reading-contents';
+
 const READING_LINE = 0.6;
 const LAST_SCREEN = 0.3;
 
