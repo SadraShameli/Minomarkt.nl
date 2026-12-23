@@ -20,7 +20,7 @@ final readonly class CouponView
     {
         return LoyaltyCouponCode::fromCode($code) !== null
             ? __('Mino Punten', 'minomarkt')
-            : strtoupper($code);
+            : sprintf(__('Kortingscode %s', 'minomarkt'), strtoupper($code));
     }
 
     /**
