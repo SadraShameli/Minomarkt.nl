@@ -6,7 +6,7 @@ import {
     formatCurrency,
     prepareOptions,
 } from '~/scripts/components/product-options';
-import { isZoomedIn, Skeleton } from '~/scripts/utils';
+import { changeText, isZoomedIn, Skeleton } from '~/scripts/utils';
 
 interface OrderWindowOptions {
     id: string;
@@ -168,7 +168,7 @@ export class OrderWindow {
         const spoken = this.body.querySelector(SPOKEN_SELECTOR);
         const amount = formatCurrency(unitPrice * this.quantity());
         if (total) {
-            total.textContent = amount;
+            changeText(total, amount);
         }
         if (spoken) {
             spoken.textContent = amount;

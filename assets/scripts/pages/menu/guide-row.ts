@@ -2,7 +2,7 @@ import {
     ActiveMarker,
     type ActiveMarkerClasses,
 } from '~/scripts/components/active-marker';
-import { MOTION_QUERY, nameInHash } from '~/scripts/utils';
+import { changeText, MOTION_QUERY, nameInHash } from '~/scripts/utils';
 
 const LINK_SELECTOR = 'a[href^="#"]';
 const LIST_ITEM_SELECTOR = 'li';
@@ -36,8 +36,9 @@ export class GuideRow {
             const link = this.links.get(id);
             const count = link?.querySelector(COUNT_SELECTOR);
             if (count) {
-                count.textContent = String(
-                    category.querySelectorAll(SHOWN_DISHES).length,
+                changeText(
+                    count,
+                    String(category.querySelectorAll(SHOWN_DISHES).length),
                 );
             }
             const item = link?.closest<HTMLElement>(LIST_ITEM_SELECTOR) ?? link;

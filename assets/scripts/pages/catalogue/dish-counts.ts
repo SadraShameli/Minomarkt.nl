@@ -5,6 +5,7 @@ import { CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    changeText,
     coverCart,
     emit,
     emitCartErrorToast,
@@ -190,7 +191,7 @@ export class DishCounts {
             )
             .forEach((badge) => {
                 const quantity = Math.max(0, Number(badge.textContent) + delta);
-                badge.textContent = String(quantity);
+                changeText(badge, String(quantity));
                 badge.hidden = quantity === 0;
             });
     }
@@ -202,7 +203,7 @@ export class DishCounts {
             const number = count.querySelector(CountSelector.Number);
             const less = count.querySelector(CountSelector.Less);
             if (number) {
-                number.textContent = String(quantity);
+                changeText(number, String(quantity));
             }
             less?.setAttribute(
                 'aria-label',
