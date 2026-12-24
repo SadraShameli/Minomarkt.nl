@@ -45,6 +45,9 @@ final class CouponAjax extends AbstractAjaxHandler
 
         if (WC()->cart->has_discount(wc_format_coupon_code($code))) {
             wc_clear_notices();
+            if (!$isLoyaltyCode) {
+                wp_send_json_error(['message' => __('Deze kortingscode is al toegepast.', 'minomarkt')]);
+            }
             wp_send_json_success(self::buildResponse());
         }
 
