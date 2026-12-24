@@ -22,6 +22,7 @@ const SHORTEST = 400;
 const FADE_IN = 180;
 const FADE_OUT = 380;
 const ARRIVAL = 500;
+const SETTLED = 50;
 const BOXES = 'img, button, input, .mino-action';
 const ORNAMENTS = 'svg, .mino-wishlist-toggle, .mino-photo-labels';
 const LEFT_ALONE = 'nav, [hidden], .visually-hidden';
@@ -29,6 +30,8 @@ const AMOUNTS = '.woocommerce-Price-amount';
 const BADGES = '[data-cart-count]';
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const SPOKEN = '[aria-live], [role="status"]';
+const WORD = /\p{L}{2}/u;
+const VALUE = /((?:€\s?)?\d+(?:[.,]\d+)*)/u;
 
 function isNear(element: Element): boolean {
     const { bottom, height, top } = element.getBoundingClientRect();
@@ -142,6 +145,53 @@ function markShapeOf(element: Element): Shape {
     }
 
     return element.hasChildNodes() ? Shape.Text : Shape.Box;
+}
+
+function splitValues(text: Text): void {
+    const pieces = text.data.split(VALUE);
+    if (pieces.length > 1) {
+        text.replaceWith(
+            ...pieces.map((piece, order) => {
+                if (order % 2 === 0) {
+                    return piece;
+                }
+
+                const cover = document.createElement('span');
+                cover.toggleAttribute(WRAPPER_ATTRIBUTE);
+                cover.textContent = piece;
+
+                return cover;
+            }),
+        );
+    }
+}
+
+function valuesIn(element: Element): Element[] {
+    for (const child of Array.from(element.childNodes)) {
+        if (child instanceof Text) {
+            splitValues(child);
+        }
+    }
+
+    return Array.from(element.children).flatMap((child) => {
+        if (child.matches(`${AMOUNTS}, [${WRAPPER_ATTRIBUTE}]`)) {
+            return [child];
+        }
+
+        return child.matches(ORNAMENTS) ? [] : valuesIn(child);
+    });
+}
+
+function markParts(element: Element): [Element, Shape][] {
+    const shape = markShapeOf(element);
+    const values =
+        shape === Shape.Text && WORD.test(element.textContent)
+            ? valuesIn(element)
+            : [];
+
+    return values.length > 0
+        ? values.map((value) => [value, shape])
+        : [[element, shape]];
 }
 
 function moves(): boolean {
@@ -300,6 +350,21 @@ export class Skeleton {
         this.breatheTogether();
     }
 
+    private static unwrap(): void {
+        const kept = [...this.running].flatMap((skeleton) => [
+            ...skeleton.cover().keys(),
+        ]);
+        for (const wrapper of document.querySelectorAll(
+            `[${WRAPPER_ATTRIBUTE}]`,
+        )) {
+            const { parentNode } = wrapper;
+            if (!kept.includes(wrapper) && !farewells.has(wrapper)) {
+                wrapper.replaceWith(...wrapper.childNodes);
+                parentNode?.normalize();
+            }
+        }
+    }
+
     private static silence(cover: Cover): void {
         const spoken = new Set(
             [...cover].flatMap(([element, shape]) =>
@@ -340,7 +405,9 @@ export class Skeleton {
             [...this.covered].filter(([element]) => element.isConnected),
         );
         for (const element of this.marks()) {
-            cover.set(element, markShapeOf(element));
+            for (const [part, shape] of markParts(element)) {
+                cover.set(part, shape);
+            }
         }
 
         return cover;
@@ -376,14 +443,8 @@ export class Skeleton {
                 });
         }
         window.setTimeout(() => {
-            parts
-                .filter(([element]) =>
-                    element.matches(`[${WRAPPER_ATTRIBUTE}]`),
-                )
-                .forEach(([element]) => {
-                    element.replaceWith(...element.childNodes);
-                });
-        }, FADE_OUT);
+            Skeleton.unwrap();
+        }, FADE_OUT + SETTLED);
     }
 }
 
