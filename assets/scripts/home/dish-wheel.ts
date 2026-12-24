@@ -1,4 +1,9 @@
-import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
+import {
+    DESKTOP_QUERY,
+    MOTION_QUERY,
+    onScrollRest,
+    RestingPlace,
+} from '~/scripts/utils';
 
 import type { DishElements } from './dish-carousel';
 import type { LayerStack } from './layers';
@@ -49,9 +54,12 @@ const ARRIVE_FROM = -2.3;
 const LEAVE_TIME = 300;
 const ARRIVE_TIME = 900;
 const PHOTO_PATIENCE = 350;
+const ARRIVED = 0.001;
 
 export class DishWheel extends DishCarousel {
     private readonly follower: Follower;
+
+    private readonly resting = new RestingPlace();
 
     private readonly dots: WheelDots;
 
@@ -85,7 +93,7 @@ export class DishWheel extends DishCarousel {
         this.dishes = this.slides.map((slide) => this.dish(slide));
         this.measure();
         this.mark(Math.round(this.reached()));
-        this.follower.jump(this.reached());
+        this.land();
         this.listen();
     }
 
@@ -122,6 +130,7 @@ export class DishWheel extends DishCarousel {
         if (this.step > 0 && window.scrollY > start) {
             window.scrollTo({ behavior: 'instant', top: start });
         }
+        this.resting.leave();
         this.follower.jump(0);
     }
 
@@ -209,20 +218,25 @@ export class DishWheel extends DishCarousel {
             'scroll',
             () => {
                 if (this.step > 0) {
-                    this.follower.follow(this.reached());
+                    this.follower.follow(this.resting.passing(this.reached()));
                 }
             },
             { passive: true },
         );
+        onScrollRest(this.track, () => {
+            if (this.step > 0) {
+                this.follower.follow(this.nextDish());
+            }
+        });
         window.addEventListener('resize', () => {
             const isToolbar =
                 window.innerWidth === this.measuredWidth &&
                 !this.desktop.matches;
             this.measure();
             if (isToolbar && this.step > 0) {
-                this.follower.follow(this.reached());
+                this.follower.follow(this.nextDish());
             } else {
-                this.follower.jump(this.reached());
+                this.land();
             }
         });
         this.track.addEventListener('focusin', ({ target }) => {
@@ -293,6 +307,18 @@ export class DishWheel extends DishCarousel {
                       this.lastIndex(),
                   ),
               );
+    }
+
+    private nextDish(): number {
+        return this.resting.settle(this.reached(), (index, direction) =>
+            direction > 0
+                ? Math.ceil(index - ARRIVED)
+                : Math.floor(index + ARRIVED),
+        );
+    }
+
+    private land(): void {
+        this.follower.jump(this.resting.settle(this.reached(), Math.round));
     }
 
     private lastIndex(): number {

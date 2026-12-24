@@ -1,4 +1,8 @@
-import { onWindowWhilePlaced } from '~/scripts/utils';
+import {
+    onScrollRest,
+    onWindowWhilePlaced,
+    RestingPlace,
+} from '~/scripts/utils';
 
 export interface Span {
     start: number;
@@ -9,6 +13,7 @@ export interface Span {
 interface ShiftingRow {
     readonly element: HTMLElement;
     readonly reach: number;
+    readonly stops: readonly number[];
     position: number;
 }
 
@@ -19,12 +24,30 @@ const LONGEST_FRAME = 0.05;
 const RESTING = 0.3;
 const OWN_SCROLL = 2;
 const HAND_REST = 160;
+const ARRIVED = 1;
 
 export class ScrollingRow implements ShiftingRow {
     public constructor(public readonly element: HTMLElement) {}
 
     public get reach(): number {
         return this.element.scrollWidth - this.element.clientWidth;
+    }
+
+    public get stops(): readonly number[] {
+        const { reach } = this;
+        const [first, ...others] = Array.from(this.element.children, (card) =>
+            card.getBoundingClientRect(),
+        );
+
+        return first
+            ? [
+                  0,
+                  ...others
+                      .map(({ left }) => left - first.left)
+                      .filter((stop) => stop < reach),
+                  reach,
+              ]
+            : [];
     }
 
     public get position(): number {
@@ -49,6 +72,8 @@ export class RowShift {
 
     private rest = 0;
 
+    private readonly resting = new RestingPlace();
+
     public constructor(
         private readonly row: ShiftingRow,
         private readonly span: () => Span,
@@ -60,6 +85,7 @@ export class RowShift {
         onWindowWhilePlaced(element, ['scroll', 'resize'], read, () =>
             this.pause(),
         );
+        onScrollRest(element, () => this.settle());
         element.addEventListener('scroll', () => this.notice(), {
             passive: true,
         });
@@ -128,7 +154,31 @@ export class RowShift {
                 behavior: 'instant',
                 top: start + (this.position / this.row.reach) * (end - start),
             });
+            this.settle();
         }
+    }
+
+    private settle(): void {
+        if (this.paused || this.row.reach <= 0) {
+            return;
+        }
+
+        const { stops } = this.row;
+        this.target = this.resting.settle(this.reached(), (value, direction) =>
+            direction > 0
+                ? (stops.find((stop) => stop > value - ARRIVED) ?? value)
+                : (stops.findLast((stop) => stop < value + ARRIVED) ?? value),
+        );
+        this.approach();
+    }
+
+    private reached(): number {
+        const { end, start } = this.span();
+
+        return (
+            Math.min(1, Math.max(0, (window.scrollY - start) / (end - start))) *
+            this.row.reach
+        );
     }
 
     private read(): void {
@@ -143,14 +193,15 @@ export class RowShift {
         if (this.paused) {
             this.paused = false;
             this.position = this.row.position;
+            this.resting.leave();
         }
 
-        const progress = Math.min(
-            1,
-            Math.max(0, (window.scrollY - start) / (end - start)),
-        );
-        this.target = progress * this.row.reach;
+        this.target = this.resting.passing(this.reached());
         this.row.element.classList.add(SHIFTING_CLASS);
+        this.approach();
+    }
+
+    private approach(): void {
         if (this.target !== this.position && this.frame === 0) {
             this.previousFrame = 0;
             this.frame = window.requestAnimationFrame((now) => this.tick(now));
