@@ -21,6 +21,7 @@ export {
     whenMapAllowed,
 } from './consent';
 export { emit, type MinoEventMap, on } from './events';
+export { forgetFailures } from './failures';
 export { fold } from './fold';
 export { focusInFreeView } from './free-view';
 export { foldDetails } from './fold-details';
@@ -36,8 +37,8 @@ export { nameInHash } from './hash';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';
-export {
 export { holdPress, isRepeatedPress } from './press-guard';
+export {
     assertServed,
     failureText,
     Patience,

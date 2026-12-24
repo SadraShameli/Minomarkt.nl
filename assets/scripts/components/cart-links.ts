@@ -1,3 +1,4 @@
+import { ToastSource } from '~/scripts/types';
 import { cartCount, CartWork, emit, Patience } from '~/scripts/utils';
 
 import { hold } from './form-sender';
@@ -25,6 +26,7 @@ async function isInOrder(): Promise<boolean> {
     if (isAccepted === null) {
         emit('mino:toast', {
             message: window.MinoData.i18n.tooSlow,
+            source: ToastSource.CartChange,
             type: 'error',
         });
     }

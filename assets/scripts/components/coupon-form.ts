@@ -1,4 +1,4 @@
-import { CartAction } from '~/scripts/types';
+import { CartAction, ToastSource } from '~/scripts/types';
 import {
     ajax,
     coverCart,
@@ -346,7 +346,11 @@ async function remove(
         )?.focus({ preventScroll: true });
     }
     if (message !== null) {
-        emit('mino:toast', { type: 'error', message });
+        emit('mino:toast', {
+            message,
+            source: ToastSource.CartChange,
+            type: 'error',
+        });
     }
 }
 

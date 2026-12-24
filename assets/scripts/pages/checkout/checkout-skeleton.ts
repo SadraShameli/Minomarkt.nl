@@ -1,7 +1,9 @@
+import { ToastSource } from '~/scripts/types';
 import {
     ChangingPart,
     coverParts,
     emit,
+    forgetFailures,
     on,
     type Skeleton,
 } from '~/scripts/utils';
@@ -22,11 +24,15 @@ export function coverCheckoutUpdates(): void {
         const { i18n } = window.MinoData;
         const settled = skeleton;
         skeleton = null;
+        if (!isFailed) {
+            forgetFailures(ToastSource.CheckoutUpdate);
+        }
         void settled?.end().then(() => {
             if (isFailed) {
                 emit('mino:toast', {
-                    type: 'error',
                     message: isTooSlow ? i18n.tooSlow : i18n.error,
+                    source: ToastSource.CheckoutUpdate,
+                    type: 'error',
                 });
             }
         });

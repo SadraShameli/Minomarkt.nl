@@ -92,7 +92,11 @@ export function emitCartErrorToast(error: unknown): void {
             return;
         }
     }
-    emit('mino:toast', { type: 'error', message: failureText(error) });
+    emit('mino:toast', {
+        message: failureText(error),
+        source: ToastSource.CartChange,
+        type: 'error',
+    });
 }
 
 on('mino:cart:undo', ({ keys }) => void putBack(keys));

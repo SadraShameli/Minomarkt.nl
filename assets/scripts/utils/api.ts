@@ -5,6 +5,7 @@ import {
     CartAction,
     CartActionPolicy,
     cartResponseSchema,
+    ToastSource,
 } from '~/scripts/types';
 
 import { MinoCache } from './cache';
@@ -12,6 +13,7 @@ import { CartMutationQueue } from './cart-mutation-queue';
 import { coverCart } from './cart-skeleton';
 import { CartWork } from './cart-work';
 import { emit } from './events';
+import { forgetFailures } from './failures';
 import { Patience, requestJson } from './request';
 
 export class MinoApiError extends Error {
@@ -126,7 +128,11 @@ async function changeCart<T>(
     const finish = CartWork.begin(workName);
     try {
         const result = await cartMutations.run(request);
-        finish(isRecord(result) && result['success'] === false);
+        const isRefused = isRecord(result) && result['success'] === false;
+        finish(isRefused);
+        if (!isRefused) {
+            forgetFailures(ToastSource.CartChange);
+        }
         window.setTimeout(() => void skeleton.end());
 
         return result;
