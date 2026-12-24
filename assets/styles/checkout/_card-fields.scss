@@ -1,0 +1,29 @@
+.mino-payment .mollie-components {
+    .mollie-component {
+        border: 2px solid var(--color-primary-700);
+        border-radius: 20px;
+        box-shadow: none;
+        height: 60px;
+        padding: 0 20px;
+        transition: border-color 0.2s;
+
+        &:hover {
+            border-color: var(--color-primary-800);
+        }
+
+        &.is-invalid {
+            border-color: var(--color-primary-700);
+            border-width: 3px;
+        }
+
+        &.has-focus {
+            @include field-focus;
+        }
+    }
+
+    .mollie-component-label {
+        color: inherit;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+}

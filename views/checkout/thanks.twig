@@ -33,7 +33,7 @@
                 <dl class="mino-thanks-facts" data-mino-enter="card">
                     {% if receipt.pickupDay %}
                         <div class="mino-thanks-facts__fact mino-thanks-facts__fact--moment">
-                            <dt>{{ thanks.isPaid ? __('Afhaalmoment', 'minomarkt') : __('Gekozen afhaalmoment', 'minomarkt') }}</dt>
+                            <dt>{{ thanks.isPaid and not thanks.isMomentMissed ? __('Afhaalmoment', 'minomarkt') : __('Gekozen afhaalmoment', 'minomarkt') }}</dt>
                             <dd><span>{{ receipt.pickupDay }}</span> <span>{{ receipt.pickupTime }}</span></dd>
                         </div>
                     {% endif %}

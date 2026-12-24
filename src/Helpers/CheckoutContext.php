@@ -171,7 +171,9 @@ final class CheckoutContext
 
         ob_start();
         do_action('woocommerce_before_thankyou', $orderId);
-        do_action('woocommerce_thankyou_' . $order->get_payment_method(), $orderId);
+        if (!Order::from($order)->isPaid()) {
+            do_action('woocommerce_thankyou_' . $order->get_payment_method(), $orderId);
+        }
         do_action('woocommerce_thankyou', $orderId);
         $html = (string) ob_get_clean();
 

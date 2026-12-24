@@ -14,6 +14,7 @@ use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\OrdersSection;
 use App\ThirdParty\Checkout\OrderPayGuard;
 use App\ThirdParty\Loyalty\PendingPoints;
+use App\ThirdParty\Pickup\MissedPickupMoment;
 
 final readonly class OrderThanks
 {
@@ -23,6 +24,7 @@ final readonly class OrderThanks
         public PanelTone $tone,
         public Drawing $drawing,
         public bool $isPaid,
+        public bool $isMomentMissed,
         public OrderReceipt $receipt,
         public ?OrderProgress $progress,
         public string $payUrl,
@@ -51,6 +53,7 @@ final readonly class OrderThanks
             tone: $isPaid ? PanelTone::Dark : PanelTone::Sand,
             drawing: $isPaid ? Drawing::FilledBag : Drawing::Clock,
             isPaid: $isPaid,
+            isMomentMissed: MissedPickupMoment::isOf($order),
             receipt: OrderReceipt::of($order),
             progress: $isPaid ? OrderProgress::of($order) : null,
             payUrl: OrderPayGuard::canPayAgain($order) ? (string) $order->get_checkout_payment_url() : '',
@@ -69,7 +72,11 @@ final readonly class OrderThanks
 
     private static function title(\WC_Order $order, PaymentOutcome $outcome): string
     {
-        return self::isPastPreparing($order) ? Order::from($order)->statusLabel() : $outcome->title();
+        return match (true) {
+            self::isPastPreparing($order) => Order::from($order)->statusLabel(),
+            MissedPickupMoment::isOf($order) => __('Betaling ontvangen', 'minomarkt'),
+            default => $outcome->title(),
+        };
     }
 
     private static function message(\WC_Order $order, PaymentOutcome $outcome): string
@@ -77,6 +84,7 @@ final readonly class OrderThanks
         return match (true) {
             $order->has_status(OrderStatus::READY_PICKUP->value) => __('Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.', 'minomarkt'),
             self::isPastPreparing($order) => '',
+            MissedPickupMoment::isOf($order) => MissedPickupMoment::message(),
             default => $outcome->message($order->get_billing_email() !== ''),
         };
     }
