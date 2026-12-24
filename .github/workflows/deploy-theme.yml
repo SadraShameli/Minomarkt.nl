@@ -153,7 +153,7 @@ jobs:
                   retry_wait_seconds: 60
                   command: |
                       echo "Deploying plugins to production"
-                      rsync -avz --delay-updates --delete-after \
+                      rsync -avz --checksum --delay-updates --delete-after \
                         -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \
                         .wordpress/plugins/ \
                         $SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/plugins/
