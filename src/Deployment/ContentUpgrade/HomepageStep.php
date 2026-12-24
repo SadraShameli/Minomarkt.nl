@@ -23,8 +23,8 @@ final readonly class HomepageStep implements ContentUpgradeStep
         $page = self::page();
 
         return array_values(array_filter([
-            self::shop($page)->knows(HomeFact::FIELD) ? '' : __('Home, deel "Onze winkel": de zichtbare tekst en weetjes in het blok zetten, de foto die niet te zien was leegmaken.', 'minomarkt'),
-            self::catering($page)->knows(HomeFact::FIELD) ? '' : __('Home, deel "Catering": de zichtbare tekst en weetjes in het blok zetten, de foto die niet te zien was leegmaken.', 'minomarkt'),
+            self::message(HomepagePart::Shop, self::shop($page)),
+            self::message(HomepagePart::Catering, self::catering($page)),
             $page->has(BlockGoogleMap::class) ? __('Home: het blok "Google Map" weghalen, want de homepage toont het niet.', 'minomarkt') : '',
         ]));
     }
@@ -34,7 +34,7 @@ final readonly class HomepageStep implements ContentUpgradeStep
         $page = self::page();
         $shop = self::shop($page);
         if (!$shop->knows(HomeFact::FIELD)) {
-            $page->replace(self::filled($shop, __('Parkeren is gratis.', 'minomarkt'), [
+            $page->replace(self::filled(HomepagePart::Shop, $shop, __('Parkeren is gratis.', 'minomarkt'), [
                 self::fact(__('Grill', 'minomarkt'), Drawing::Grill),
                 self::fact(__('Halal slager', 'minomarkt'), Drawing::Butcher),
                 self::fact(__('Supermarkt', 'minomarkt'), Drawing::Groceries, __('Turkse en Perzische supermarkt', 'minomarkt')),
@@ -44,7 +44,7 @@ final readonly class HomepageStep implements ContentUpgradeStep
 
         $catering = self::catering($page);
         if (!$catering->knows(HomeFact::FIELD)) {
-            $page->replace(self::filled($catering, __('Huisgemaakte pizza\'s, schotels en salades voor een verjaardag, bijeenkomst of etentje.', 'minomarkt'), [
+            $page->replace(self::filled(HomepagePart::Catering, $catering, __('Huisgemaakte pizza\'s, schotels en salades voor een verjaardag, bijeenkomst of etentje.', 'minomarkt'), [
                 self::fact(__('Verjaardag', 'minomarkt'), Drawing::Birthday),
                 self::fact(__('Bijeenkomst', 'minomarkt'), Drawing::Gathering),
                 self::fact(__('Etentje', 'minomarkt'), Drawing::Dinner),
@@ -70,12 +70,26 @@ final readonly class HomepageStep implements ContentUpgradeStep
         return $page->block(BlockSplitContent::class, HomeContext::isCatering(...));
     }
 
+    private static function message(HomepagePart $part, BlockDraft $block): string
+    {
+        return match (true) {
+            $block->knows(HomeFact::FIELD) => '',
+            $part->hasOldText($block) => sprintf(__('Home, deel "%s": de zichtbare tekst en weetjes in het blok zetten; een oude foto die niemand zag gaat weg.', 'minomarkt'), $part->label()),
+            default => sprintf(__('Home, deel "%s": de weetjes in het blok zetten; de tekst blijft zoals hij is.', 'minomarkt'), $part->label()),
+        };
+    }
+
     /**
      * @param list<array<string, string>> $facts
      */
-    private static function filled(BlockDraft $block, string $text, array $facts): BlockDraft
+    private static function filled(HomepagePart $part, BlockDraft $block, string $text, array $facts): BlockDraft
     {
-        return $block->set('description', '<p>' . $text . '</p>')->set('image', '')->setRows(HomeFact::FIELD, $facts);
+        $part->replacePhoto($block);
+        if ($part->hasOldText($block)) {
+            $part->replaceText($block, $text);
+        }
+
+        return $block->setRows(HomeFact::FIELD, $facts);
     }
 
     /**

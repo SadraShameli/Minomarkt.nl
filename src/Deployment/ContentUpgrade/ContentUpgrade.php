@@ -6,6 +6,8 @@ namespace App\Deployment\ContentUpgrade;
 
 final class ContentUpgrade
 {
+    private const string RECONNECT = 'reconnect_retries';
+
     private const string DONE_OPTION = 'mino_content_upgrades';
 
     /**
@@ -21,6 +23,7 @@ final class ContentUpgrade
      */
     public static function run(bool $again = false): array
     {
+        wp_cache_flush();
         $pending = self::pending($again);
         self::together(static function () use ($again, $pending): void {
             foreach (self::steps($again) as $name => $step) {
@@ -40,6 +43,8 @@ final class ContentUpgrade
     private static function together(\Closure $write): void
     {
         global $wpdb;
+        $retries = $wpdb->__get(self::RECONNECT);
+        $wpdb->__set(self::RECONNECT, 0);
         if ($wpdb->query('START TRANSACTION') === false) {
             throw new \RuntimeException('Cannot start the content upgrade.');
         }
@@ -53,6 +58,8 @@ final class ContentUpgrade
             $wpdb->query('ROLLBACK');
             wp_cache_flush();
             throw $error;
+        } finally {
+            $wpdb->__set(self::RECONNECT, $retries);
         }
     }
 

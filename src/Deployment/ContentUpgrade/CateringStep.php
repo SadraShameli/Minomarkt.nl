@@ -43,11 +43,11 @@ final readonly class CateringStep implements ContentUpgradeStep
         $form = $page->block(BlockForm::class);
         if (!$form->knows(CateringAmounts::DISHES)) {
             $page->replace($form
-                ->set(CateringTimes::FIRST, CateringTimes::USUAL_FIRST)
-                ->set(CateringTimes::LAST, CateringTimes::USUAL_LAST)
-                ->set(CateringAmounts::TITLE, __('Pizza\'s, schotels en salades', 'minomarkt'))
+                ->fill(CateringTimes::FIRST, CateringTimes::USUAL_FIRST)
+                ->fill(CateringTimes::LAST, CateringTimes::USUAL_LAST)
+                ->fill(CateringAmounts::TITLE, __('Pizza\'s, schotels en salades', 'minomarkt'))
                 ->setRows(CateringAmounts::DISHES, self::amounts())
-                ->set(CateringAmounts::ARTICLE, self::idOf(self::ARTICLE, PostType::KnowledgeBase)));
+                ->fill(CateringAmounts::ARTICLE, self::idOf(self::ARTICLE, PostType::KnowledgeBase)));
         }
 
         $questions = $page->block(BlockAccordion::class);
@@ -60,7 +60,7 @@ final readonly class CateringStep implements ContentUpgradeStep
 
     private static function page(): PageDraft
     {
-        return PageDraft::open(SitePage::Catering->id(), 'Catering');
+        return PageDraft::open(PageSettingsStep::pageId(SitePage::Catering), 'Catering');
     }
 
     /**

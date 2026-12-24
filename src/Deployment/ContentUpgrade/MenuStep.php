@@ -42,6 +42,6 @@ final readonly class MenuStep implements ContentUpgradeStep
 
     private static function page(): PageDraft
     {
-        return PageDraft::open(SitePage::Menu->id(), 'Menu');
+        return PageDraft::open(PageSettingsStep::pageId(SitePage::Menu), 'Menu');
     }
 }

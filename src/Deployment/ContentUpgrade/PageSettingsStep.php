@@ -54,6 +54,11 @@ final readonly class PageSettingsStep implements ContentUpgradeStep
         }
     }
 
+    public static function pageId(SitePage $page): int
+    {
+        return self::isFirstRun() ? self::shownToday($page)->ID : $page->id();
+    }
+
     /**
      * @return list<SitePage>
      */

@@ -36,6 +36,21 @@ final class BlockDraft
         return array_key_exists('_' . $field, $this->data);
     }
 
+    public function text(string $field): string
+    {
+        $value = $this->data[$field] ?? '';
+
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /**
+     * @param string|list<string> $value
+     */
+    public function fill(string $field, string|array $value): self
+    {
+        return $this->knows($field) ? $this : $this->set($field, $value);
+    }
+
     /**
      * @param string|list<string> $value
      */
