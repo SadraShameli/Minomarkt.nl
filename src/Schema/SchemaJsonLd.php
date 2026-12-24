@@ -82,7 +82,7 @@ final class SchemaJsonLd implements Bootable
             return $shop instanceof \WP_Post ? $this->withBreadcrumb([$this->restaurant()], BreadcrumbSchema::forPage($shop)) : [];
         }
 
-        if (is_page() && !is_cart() && !is_checkout() && !is_account_page()) {
+        if (is_page() && !post_password_required() && !is_cart() && !is_checkout() && !is_account_page()) {
             $page = get_post();
 
             return $page instanceof \WP_Post ? $this->withBreadcrumb($this->pageGraph($page), BreadcrumbSchema::forPage($page)) : [];
