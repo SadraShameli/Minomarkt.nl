@@ -16,12 +16,6 @@
         @include panel-text;
     }
 
-    &__buttons {
-        @include screen-phone {
-            display: none;
-        }
-    }
-
     &__track {
         --row-gap: 12px;
 

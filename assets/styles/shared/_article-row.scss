@@ -32,10 +32,6 @@
     &__buttons {
         --step-disabled: var(--color-white);
 
-        @include screen-phone {
-            display: none;
-        }
-
         .mino-step-buttons__button {
             @include screen-low {
                 height: 46px;

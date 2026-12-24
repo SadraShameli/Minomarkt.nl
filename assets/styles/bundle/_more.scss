@@ -29,10 +29,6 @@
     &__buttons {
         --step-disabled: var(--color-primary-400);
 
-        @include screen-phone {
-            display: none;
-        }
-
         .mino-step-buttons__button:enabled {
             background-color: var(--color-white);
             color: var(--color-primary-950);
