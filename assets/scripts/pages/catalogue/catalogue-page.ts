@@ -43,6 +43,7 @@ enum PageSelector {
     Chosen = '[data-mino-catalogue-chosen]',
     FiltersCount = '[data-mino-catalogue-filters-count]',
     Choice = '[data-mino-list-choice][href]',
+    Everything = '[data-mino-list-choice=""][href]',
     Remove = '[data-mino-catalogue-remove]',
     Clear = '[data-mino-list-clear]',
     FiltersOpen = '[data-mino-catalogue-filters-open]',
@@ -245,7 +246,10 @@ export class CataloguePage extends LoadedList<Document> {
 
     private async choose(link: HTMLAnchorElement): Promise<void> {
         this.markChoice(link);
-        this.filters?.chooseCategories(link.dataset.minoListChoice ?? '');
+        this.filters?.startFrom(
+            this.everythingAddress(link),
+            link.dataset.minoListChoice,
+        );
         if (this.sheet?.contains(link) === true) {
             this.sheet.closeAfterChoice();
             this.showListStart(this.scrolling);
@@ -333,6 +337,13 @@ export class CataloguePage extends LoadedList<Document> {
         }
     }
 
+    private everythingAddress(link: HTMLAnchorElement): string {
+        return (
+            this.root.querySelector<HTMLAnchorElement>(PageSelector.Everything)
+                ?.href ?? link.href
+        );
+    }
+
     private addressWithout(link: HTMLAnchorElement): string {
         const url = this.filters?.addressWithout(
             link.dataset.minoCatalogueRemove ?? '',
@@ -345,9 +356,11 @@ export class CataloguePage extends LoadedList<Document> {
 
     private async takeAway(link: HTMLAnchorElement): Promise<void> {
         const isInWindow = this.filters?.contains(link) === true;
-        const url = link.matches(PageSelector.Clear)
-            ? link.href
-            : this.addressWithout(link);
+        const isClear = link.matches(PageSelector.Clear);
+        if (isClear) {
+            this.filters?.startFrom(link.href);
+        }
+        const url = isClear ? link.href : this.addressWithout(link);
         const isLoaded = await this.load(url, HistoryEntry.Push, {
             keepsTyped: false,
         });

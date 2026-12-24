@@ -14,7 +14,9 @@ enum WindowSelector {
 
 const OPEN_GROUP_CLASS = 'mino-product-options__group--open';
 const LIST_MARK = '[]';
-const CATEGORY_LIST = `_product_category${LIST_MARK}`;
+const CATEGORY = '_product_category';
+const CATEGORY_LIST = `${CATEGORY}${LIST_MARK}`;
+const ALLERGENS = '_product_allergens';
 const SEPARATOR = ',';
 
 interface FilterWindowEvents {
@@ -26,6 +28,12 @@ export class FilterWindow {
     private readonly glide: GlidingDialog;
 
     private hasChanged = false;
+
+    private start: string | null = null;
+
+    private unlisted: readonly string[] = [];
+
+    private readonly removed = new Set<string>();
 
     private constructor(
         private readonly dialog: HTMLDialogElement,
@@ -77,6 +85,7 @@ export class FilterWindow {
 
     public restore(): void {
         this.form.reset();
+        this.forget();
     }
 
     public chosen(): Map<string, string> {
@@ -118,6 +127,7 @@ export class FilterWindow {
         ].map((group) => group.dataset.minoOptionGroup ?? '');
         const { scrollTop } = this.body;
 
+        this.forget();
         this.form.action = form.action;
         this.body.replaceChildren(...body.childNodes);
         unfolded.forEach((name) => this.unfold(name));
@@ -141,23 +151,27 @@ export class FilterWindow {
         }
     }
 
-    public chooseCategories(choice: string): void {
-        const categories = choice.split(SEPARATOR);
+    public startFrom(address: string, choice = ''): void {
+        const categories = choice.split(SEPARATOR).filter(Boolean);
+        const boxes = this.boxes.filter(({ name }) => name === CATEGORY_LIST);
         for (const box of this.boxes) {
-            box.checked =
-                box.name === CATEGORY_LIST && categories.includes(box.value);
+            box.checked = boxes.includes(box) && categories.includes(box.value);
         }
+        this.start = address;
+        this.unlisted = categories.filter(
+            (category) => !boxes.some(({ value }) => value === category),
+        );
     }
 
-    public addressWithout(choice: string): string | null {
-        const boxes = this.boxes.filter(
-            ({ checked, value }) => checked && value === choice,
-        );
-        for (const box of boxes) {
-            box.checked = false;
+    public addressWithout(choice: string): string {
+        for (const box of this.boxes) {
+            if (box.value === choice) {
+                box.checked = false;
+            }
         }
+        this.removed.add(choice);
 
-        return boxes.length > 0 ? this.address() : null;
+        return this.address();
     }
 
     private get boxes(): readonly HTMLInputElement[] {
@@ -175,17 +189,41 @@ export class FilterWindow {
     }
 
     private address(): string {
-        const url = new URL(this.form.action);
-        for (const [name, value] of new FormData(this.form)) {
+        const url = new URL(this.start ?? this.form.action);
+        url.search = '';
+        for (const [name, value] of this.start ? [] : new FormData(this.form)) {
             if (typeof value === 'string' && !name.endsWith(LIST_MARK)) {
-                url.searchParams.set(name, value);
+                url.searchParams.set(
+                    name,
+                    name === ALLERGENS ? this.withoutRemoved(value) : value,
+                );
             }
         }
         this.chosen().forEach((value, name) => {
             url.searchParams.set(name, value);
         });
+        if (this.unlisted.length > 0) {
+            const listed = url.searchParams.get(CATEGORY);
+            url.searchParams.set(
+                CATEGORY,
+                [...(listed ? [listed] : []), ...this.unlisted].join(SEPARATOR),
+            );
+        }
 
         return url.href;
+    }
+
+    private withoutRemoved(values: string): string {
+        return values
+            .split(SEPARATOR)
+            .filter((value) => !this.removed.has(value))
+            .join(SEPARATOR);
+    }
+
+    private forget(): void {
+        this.start = null;
+        this.unlisted = [];
+        this.removed.clear();
     }
 
     private unfold(name: string): void {
