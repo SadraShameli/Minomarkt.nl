@@ -216,6 +216,20 @@ const table = (element: HTMLElement, delay: number, stage: Stage): void => {
     });
 };
 
+const hasOwnText = (element: Element): boolean =>
+    [...element.childNodes].some(
+        (node) => node instanceof Text && node.data.trim() !== '',
+    );
+
+const formParts = (element: Element): Element[] =>
+    [...element.children].flatMap((part) =>
+        !part.matches(WHOLE_FIELDS) &&
+        part.querySelector(FIELDS) !== null &&
+        !hasOwnText(part)
+            ? formParts(part)
+            : [part],
+    );
+
 const form = (element: HTMLElement, delay: number, stage: Stage): void => {
     stage.add(
         play(element, [{ opacity: 0, transform: 'translateY(80px)' }], {
@@ -223,15 +237,13 @@ const form = (element: HTMLElement, delay: number, stage: Stage): void => {
             duration: 750,
         }),
     );
-    const fields = [...element.querySelectorAll<HTMLElement>(FIELDS)].filter(
-        (field) =>
-            field.offsetWidth > 0 &&
-            field.parentElement?.closest(WHOLE_FIELDS) === null,
+    const parts = formParts(element).filter(
+        (part) => part.getClientRects().length > 0,
     );
-    const step = Math.min(FIELD_STEP, FIELDS_TIME / fields.length);
-    fields.forEach((field, order) => {
+    const step = Math.min(FIELD_STEP, FIELDS_TIME / parts.length);
+    parts.forEach((part, order) => {
         stage.add(
-            play(field, [{ opacity: 0, transform: 'translateY(18px)' }], {
+            play(part, [{ opacity: 0, transform: 'translateY(18px)' }], {
                 delay: delay + 260 + order * step,
             }),
         );

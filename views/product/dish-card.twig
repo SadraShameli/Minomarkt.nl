@@ -12,7 +12,7 @@
     </div>
     <div class="mino-dish-card__body">
         <h3 class="mino-dish-card__name"><a class="mino-dish-card__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name|e }}</span></a></h3>
-        {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-dish-card__preorder'}, with_context: false) }}
+        {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), class: 'mino-dish-card__preorder'}, with_context: false) }}
     </div>
     <div class="mino-dish-card__order">
         {% if priceHtml %}

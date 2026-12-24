@@ -1,0 +1,43 @@
+.mino-dish-notice {
+    align-items: center;
+    color: var(--color-primary-950);
+    display: grid;
+    font-size: 17px;
+    gap: 12px;
+    grid-template-columns: 36px minmax(0, 1fr);
+    line-height: 1.25;
+
+    &__icon {
+        align-self: start;
+        background-color: var(--color-primary-700);
+        border-radius: 50%;
+        color: var(--color-white);
+        display: grid;
+        height: 36px;
+        place-items: center;
+        width: 36px;
+
+        svg {
+            height: 22px;
+            stroke-width: 2.6;
+            width: 22px;
+        }
+    }
+
+    &__words {
+        overflow-wrap: anywhere;
+    }
+
+    &__title,
+    &__text {
+        display: block;
+    }
+
+    &__title {
+        font-weight: 700;
+    }
+
+    &__text {
+        font-size: 15px;
+    }
+}

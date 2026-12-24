@@ -11,8 +11,6 @@ use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleContents;
 use App\ThirdParty\Bundle\BundleHub;
 use App\ThirdParty\Bundle\BundleWindow;
-use Timber\Image;
-use Timber\Timber;
 
 final class BundleSingleContext
 {
@@ -25,7 +23,7 @@ final class BundleSingleContext
 
         return [
             'bundle' => $detail,
-            'photo' => self::photo($bundle),
+            'photo' => $bundle->squareImage(),
             'contents' => BundleContents::drawings($bundle),
             'configuration' => $detail->requiresConfiguration && $detail->isAvailable ? (new BundleWindow($bundle))->context() : null,
             'facts' => self::facts(),
@@ -33,13 +31,6 @@ final class BundleSingleContext
             'more' => self::more($bundle),
             'overview' => new PageLink(__('Bekijk alle pakketten', 'minomarkt'), BundleHub::url()),
         ];
-    }
-
-    private static function photo(Bundle $bundle): ?Image
-    {
-        $imageId = $bundle->squareImageId();
-
-        return $imageId !== null ? Timber::get_image($imageId) : null;
     }
 
     /**

@@ -37,6 +37,6 @@ final class BundleArchiveContext
     {
         $bundle = get_page_by_path(self::OPENING_BUNDLE, OBJECT, Bundle::POST_TYPE);
 
-        return $bundle instanceof \WP_Post && $bundle->post_status === PostStatus::Publish->value ? PostImage::of($bundle) : null;
+        return $bundle instanceof \WP_Post && $bundle->post_status === PostStatus::Publish->value ? Bundle::fromPost($bundle)->squareImage() : null;
     }
 }

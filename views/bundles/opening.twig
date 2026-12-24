@@ -2,6 +2,6 @@
 
 {% block picture %}
     {% if opening.photo %}
-        {{ include('components/photo.twig', {photo: photo(opening.photo, 'large'), class: 'mino-packages-opening__photo', sizes: {default: 'min(48vw - 55px, 633px)'}, shape: 1.5, alt: opening.photo.alt ?: opening.title, isFirst: true, hiddenUpTo: 800, data: {'mino-enter': 'drawing', 'mino-first': 0}}, with_context: false) }}
+        {{ include('components/photo.twig', {photo: photo(opening.photo, 'large'), class: 'mino-packages-opening__photo', sizes: {default: 'min(47vw, 480px)'}, shape: 1, alt: opening.photo.alt ?: opening.title, isFirst: true, hiddenUpTo: 800, data: {'mino-enter': 'drawing', 'mino-first': 0}}, with_context: false) }}
     {% endif %}
 {% endblock %}

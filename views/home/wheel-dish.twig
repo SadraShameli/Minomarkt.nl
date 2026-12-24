@@ -8,7 +8,7 @@
             {% if dish.text %}
                 <p class="mino-wheel-dish__text">{{ dish.text|e }}</p>
             {% endif %}
-            {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-wheel-dish__preorder'}, with_context: false) }}
+            {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), class: 'mino-wheel-dish__preorder'}, with_context: false) }}
         </div>
     </div>
     <div class="mino-wheel-dish__order">

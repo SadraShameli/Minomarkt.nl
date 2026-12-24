@@ -17,7 +17,7 @@
     </header>
     {% if preorder %}
         <div class="mino-notices" data-mino-cart-part="notices">
-            {% set pickup %}<strong>{{ __('Voorbestelling · afhalen op %s', 'minomarkt')|format(preorder.pickupLabel|e) }}</strong><br>{{ __('Bestellen kan tot %s', 'minomarkt')|format(preorder.orderUntilLabel|e) }}{% endset %}
+            {% set pickup %}<strong>{{ preorder.title|e }}</strong><br>{{ __('Bestel tot %s', 'minomarkt')|format(preorder.orderUntilLabel|e) }}{% endset %}
             {{ include('woocommerce/notices/notice.twig', {type: 'info', iconName: 'line/calendar', entries: [{notice: pickup}]}, with_context: false) }}
         </div>
     {% endif %}

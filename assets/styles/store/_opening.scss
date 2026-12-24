@@ -10,20 +10,30 @@
 }
 
 .mino-store {
-    &__opening {
-        --opening-focus: 46% 0;
+    &__status {
+        font-size: clamp(13px, 3.75vw, 17px);
+        margin-top: 14px;
+
+        @include screen-smallest {
+            margin-top: 8px;
+        }
 
         @include screen-desktop {
-            --opening-focus: 50% 14%;
+            font-size: 18px;
+            margin-top: 20px;
         }
     }
 
     &__shutter {
-        border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+        border-radius: 28px;
         inset: 0;
         overflow: clip;
         pointer-events: none;
         position: absolute;
+
+        @include screen-desktop {
+            border-radius: 44px;
+        }
 
         &::before {
             background: repeating-linear-gradient(

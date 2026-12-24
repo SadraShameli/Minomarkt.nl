@@ -1,0 +1,9 @@
+<div class="mino-dish-notice"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <span class="mino-dish-notice__icon" aria-hidden="true">{{ fetch_svg(icon) }}</span>
+    <p class="mino-dish-notice__words">
+        <strong class="mino-dish-notice__title">{{ title|e }}</strong>
+        {% if text|default('') %}
+            <span class="mino-dish-notice__text">{{ text|e }}</span>
+        {% endif %}
+    </p>
+</div>

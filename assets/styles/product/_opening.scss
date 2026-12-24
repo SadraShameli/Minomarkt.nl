@@ -17,6 +17,12 @@
         }
     }
 
+    &--crowded.mino-panel--tall {
+        @include screen-smallest {
+            max-height: none;
+        }
+    }
+
     &__rating {
         align-items: center;
         display: inline-flex;
@@ -61,6 +67,18 @@
         > * + * {
             margin-top: 0.5em;
         }
+
+        .mino-product-opening__notices + & {
+            margin-top: 14px;
+
+            @include screen-short {
+                margin-top: 10px;
+            }
+
+            @include screen-desktop {
+                margin-top: clamp(14px, 2.2svh, 24px);
+            }
+        }
     }
 
     &__facts {
@@ -81,6 +99,22 @@
 
         @include screen-desktop {
             gap: 8px 16px;
+            margin-top: clamp(14px, 2.2svh, 24px);
+        }
+    }
+
+    &__notices {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+
+        @include screen-short {
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @include screen-desktop {
+            gap: 14px;
             margin-top: clamp(14px, 2.2svh, 24px);
         }
     }

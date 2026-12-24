@@ -19,7 +19,7 @@
         {% if dish.text %}
             <p class="mino-dish-tile__text">{{ dish.text|e }}</p>
         {% endif %}
-        {{ include('components/preorder-notice.twig', {preorder: dish.preorder, compact: true, class: 'mino-dish-tile__preorder'}, with_context: false) }}
+        {{ include('components/preorder-notice.twig', {preorder: dish.preorder, class: 'mino-dish-tile__preorder'}, with_context: false) }}
     </div>
     <div class="mino-dish-tile__order">
         {% if priceHtml %}

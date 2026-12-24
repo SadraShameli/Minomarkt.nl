@@ -379,27 +379,6 @@
         margin: 0;
     }
 
-    &__notice {
-        align-items: flex-start;
-        background-color: var(--color-primary-950);
-        border-radius: 22px;
-        color: var(--color-white);
-        display: flex;
-        font-weight: 600;
-        gap: 12px;
-        line-height: 1.35;
-        padding: 14px 20px 14px 14px;
-
-        svg {
-            border: 2px solid currentcolor;
-            border-radius: 50%;
-            color: var(--color-primary-300);
-            flex: none;
-            height: 24px;
-            width: 24px;
-        }
-    }
-
     &__description {
         overflow-wrap: break-word;
 

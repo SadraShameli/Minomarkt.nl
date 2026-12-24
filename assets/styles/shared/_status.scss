@@ -26,36 +26,4 @@
     &__label::after {
         content: ':';
     }
-
-    &--pill {
-        align-items: center;
-        background-color: var(--color-white);
-        border-radius: var(--radius-pill);
-        box-shadow: 0 8px 28px
-            color-mix(in srgb, var(--color-primary-950) 24%, transparent);
-        flex-wrap: nowrap;
-        font-size: clamp(12px, 3.75vw, 16px);
-        height: 52px;
-        left: var(--storefront-gutter);
-        padding: 0 16px 0 38px;
-        position: absolute;
-        top: -26px;
-        white-space: nowrap;
-
-        @include screen-desktop {
-            font-size: 20px;
-            height: 60px;
-            padding: 0 28px 0 50px;
-            top: -30px;
-        }
-
-        &::before {
-            left: 16px;
-            top: calc(50% - 7px);
-
-            @include screen-desktop {
-                left: 24px;
-            }
-        }
-    }
 }

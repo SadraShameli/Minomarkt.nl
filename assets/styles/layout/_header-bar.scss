@@ -294,10 +294,12 @@ $header-bar-wide: 1081px;
 }
 
 .mino-header-panel {
+    --picture-size: min(46svh, 34vw, 430px);
+
     align-items: center;
     display: grid;
     gap: 40px;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr) var(--picture-size);
 
     &__links {
         display: grid;
@@ -346,8 +348,8 @@ $header-bar-wide: 1081px;
     }
 
     &__pictures {
+        aspect-ratio: 1;
         border-radius: 32px;
-        height: min(46svh, 430px);
         isolation: isolate;
         overflow: clip;
         position: relative;
@@ -367,13 +369,14 @@ $header-bar-wide: 1081px;
         }
     }
 
-    &--shop &__pictures {
-        height: min(34svh, 320px);
+    &--shop {
+        --picture-size: min(38svh, 34vw, 356px);
     }
 
     &__text {
-        font-size: 19px;
+        font-size: 17px;
         margin-top: 20px;
+        text-wrap: balance;
     }
 }
 
