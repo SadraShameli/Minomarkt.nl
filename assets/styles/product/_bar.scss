@@ -20,27 +20,22 @@
     .mino-product-order {
         --stepper-color: var(--color-primary-100);
         --stepper-hover: var(--color-primary-200);
-        --stepper-size: #{size(56px)};
+        --stepper-size: #{size(52px)};
 
-        flex: 1;
         gap: 8px;
     }
 
     .mino-product-order__button {
-        flex: 1;
         font-size: text(18px);
-        height: size(56px);
-        padding: 0 space(12px);
+        height: size(52px);
+        padding: 0 space(24px);
     }
 
     @media (max-width: 379px) {
-        .mino-product-order {
-            --stepper-size: 44px;
-        }
-
         .mino-product-order__button {
             font-size: 16px;
             gap: 7px;
+            padding: 0 14px;
         }
     }
 }

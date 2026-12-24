@@ -1,5 +1,6 @@
 .mino-package-bar {
     align-items: center;
+    gap: 14px;
     padding-left: space(22px);
 
     @include screen-desktop {
@@ -13,9 +14,8 @@
     }
 
     &__button {
-        flex: 1;
         font-size: text(18px);
-        height: size(56px);
-        padding: 0 space(16px);
+        height: size(52px);
+        padding: 0 space(30px);
     }
 }

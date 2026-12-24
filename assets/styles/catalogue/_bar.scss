@@ -179,13 +179,30 @@ body:has(.mino-catalogue-bar) {
     &__search {
         background-color: var(--color-white);
         border-radius: inherit;
+        clip-path: inset(0 round corner(26px) corner(26px) 0 0);
         display: block;
         inset: 0;
         padding: inherit;
         position: absolute;
 
+        @include motion {
+            transition:
+                clip-path 0.32s $storefront-ease,
+                display 0.32s allow-discrete,
+                opacity 0.32s $storefront-ease;
+        }
+
+        @starting-style {
+            clip-path: inset(0 0 0 80% round corner(26px) corner(26px) 0 0);
+            opacity: 0;
+        }
+
         &[hidden] {
+            clip-path: inset(0 0 0 80% round corner(26px) corner(26px) 0 0);
             display: none;
+            opacity: 0;
+            pointer-events: none;
+            transition-timing-function: ease-in-out;
         }
 
         .mino-list-bar__search {

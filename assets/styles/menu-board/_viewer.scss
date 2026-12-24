@@ -1,6 +1,8 @@
 .mino-screen-viewer {
     --storefront-focus: currentcolor;
 
+    @include window-backdrop;
+
     background-color: var(--color-primary-900);
     border: 0;
     border-radius: 24px;
@@ -10,10 +12,32 @@
     margin: auto;
     max-height: none;
     max-width: none;
+    opacity: 0;
     overflow: hidden;
     padding: 0;
     position: fixed;
+    translate: 0 40px;
     width: calc(100vw - 16px);
+
+    @include motion {
+        transition:
+            opacity 0.2s ease-in,
+            translate 0.2s ease-in;
+
+        @include window-open {
+            transition-duration: 0.42s;
+            transition-timing-function: $storefront-ease;
+        }
+    }
+
+    @include window-open {
+        opacity: 1;
+        translate: 0 0;
+
+        &::backdrop {
+            opacity: 1;
+        }
+    }
 
     @include screen-desktop {
         border-radius: 36px;
@@ -24,18 +48,6 @@
     &[open] {
         display: grid;
         grid-template-rows: auto minmax(0, 1fr) auto;
-
-        @include motion {
-            animation: mino-viewer-in 0.42s $storefront-ease;
-        }
-    }
-
-    &::backdrop {
-        background-color: color-mix(
-            in srgb,
-            var(--color-primary-950) 70%,
-            transparent
-        );
     }
 
     &__head {
@@ -146,6 +158,17 @@
     &__download {
         padding: 0 space(18px) 0 space(14px);
     }
+
+    @starting-style {
+        @include window-open {
+            opacity: 0;
+            translate: 0 40px;
+
+            &::backdrop {
+                opacity: 0;
+            }
+        }
+    }
 }
 
 .mino-zoom-film {
@@ -196,12 +219,5 @@
     &--dragging {
         cursor: grabbing;
         user-select: none;
-    }
-}
-
-@keyframes mino-viewer-in {
-    from {
-        opacity: 0;
-        translate: 0 40px;
     }
 }

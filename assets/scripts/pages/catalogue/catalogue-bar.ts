@@ -1,9 +1,4 @@
-import {
-    Easing,
-    initDrawingHovers,
-    play,
-    playDrawings,
-} from '~/scripts/motion';
+import { initDrawingHovers, playDrawings } from '~/scripts/motion';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 enum BarSelector {
@@ -107,19 +102,6 @@ export class CatalogueBar {
     private openSearch(): void {
         this.showSearch(true);
         this.input.focus({ preventScroll: true });
-        if (this.motion.matches) {
-            play(
-                this.search,
-                [
-                    {
-                        clipPath: 'inset(0 0 0 80% round 26px 26px 0 0)',
-                        opacity: 0,
-                    },
-                    { clipPath: 'inset(0 round 26px 26px 0 0)', opacity: 1 },
-                ],
-                { duration: 320, easing: Easing.Soft },
-            );
-        }
         this.opened();
     }
 

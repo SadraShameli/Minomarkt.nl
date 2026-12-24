@@ -1,5 +1,4 @@
 .mino-cart-bar {
-    justify-content: space-between;
     padding-left: space(24px);
     transition:
         opacity 0.25s,
@@ -34,7 +33,7 @@
 
     &__button {
         font-size: text(18px);
-        height: size(56px);
+        height: size(52px);
         padding: 0 space(26px);
 
         @media (max-width: 379px) {
