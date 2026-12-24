@@ -1,9 +1,12 @@
 import { test as base, expect } from '@playwright/test';
 
+import { Bar, BottomBar } from './pages/bottom-bar.ts';
 import { CartPage } from './pages/cart-page.ts';
 import { CheckoutPage } from './pages/checkout-page.ts';
 import { Hand } from './pages/hand.ts';
+import { HomeOpening } from './pages/home-opening.ts';
 import { Messages } from './pages/messages.ts';
+import { OldFaults } from './pages/old-faults.ts';
 import { OrderWindow } from './pages/order-window.ts';
 import { Scrollbars } from './pages/scrollbars.ts';
 import { Shopping } from './pages/shopping.ts';
@@ -11,6 +14,7 @@ import { Storefront } from './pages/storefront.ts';
 import { TestBank } from './pages/test-bank.ts';
 import { needed, SITE, VARIABLE, VISITOR_COOKIE } from './server/run.ts';
 import { Catalogue } from './shop/catalogue.ts';
+import { Google } from './shop/google.ts';
 
 interface Options {
     hasAnsweredCookies: boolean;
@@ -18,11 +22,16 @@ interface Options {
 
 interface Fixtures extends Options {
     cart: CartPage;
+    cartBar: BottomBar;
     bank: TestBank;
     checkout: CheckoutPage;
     faults: string[];
+    google: Google;
     hand: Hand;
     messages: Messages;
+    oldFaults: OldFaults;
+    opening: HomeOpening;
+    orderBar: BottomBar;
     orderWindow: OrderWindow;
     scrollbars: Scrollbars;
     shopping: Shopping;
@@ -50,6 +59,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     },
     cart: async ({ catalogue, hand, page }, use) => {
         await use(new CartPage(page, hand, catalogue.pages.cart));
+    },
+    cartBar: async ({ page }, use) => {
+        await use(new BottomBar(page, Bar.Cart));
     },
     catalogue: [
         async ({}, use) => {
@@ -96,12 +108,24 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         },
         { auto: true },
     ],
+    google: async ({ context }, use) => {
+        await use(await Google.standIn(context));
+    },
     hand: async ({ hasTouch, page }, use) => {
         await use(new Hand(page, hasTouch));
     },
     hasAnsweredCookies: [true, { option: true }],
     messages: async ({ hand, page }, use) => {
         await use(new Messages(page, hand));
+    },
+    oldFaults: async ({ page }, use) => {
+        await use(new OldFaults(page));
+    },
+    opening: async ({ hand, page }, use) => {
+        await use(new HomeOpening(page, hand));
+    },
+    orderBar: async ({ page }, use) => {
+        await use(new BottomBar(page, Bar.Order));
     },
     orderWindow: async ({ hand, page }, use) => {
         await use(new OrderWindow(page, hand));

@@ -129,6 +129,15 @@ export class OrderWindow {
         }
     }
 
+    public async orderWithKeyboard(amount: number): Promise<void> {
+        await this.hand.press(this.quantity);
+        await this.page.keyboard.press('ControlOrMeta+A');
+        await this.page.keyboard.type(String(amount));
+        await expect(this.quantity).toHaveValue(String(amount));
+        await this.page.keyboard.press('Enter');
+        await this.isGone();
+    }
+
     public async order(): Promise<void> {
         await this.pressSubmit();
         await this.isGone();

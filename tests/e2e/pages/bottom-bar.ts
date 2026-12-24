@@ -1,0 +1,146 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+
+interface BarKind {
+    bar: string;
+    footerEdge: number;
+    rivals: string;
+    rivalEdge: number;
+}
+
+interface Misstep {
+    expected: string;
+    y: number;
+}
+
+export const Bar = {
+    Cart: {
+        bar: '[data-mino-cart-bar]',
+        footerEdge: 0,
+        rivalEdge: 0,
+        rivals: '[data-mino-cart-checkout], [data-mino-summary="cart"]',
+    },
+    Order: {
+        bar: '[data-mino-order-bar]',
+        footerEdge: 50,
+        rivalEdge: 0.35,
+        rivals: '[data-mino-bar-rival], main form[data-mino-form-check]',
+    },
+} as const satisfies Record<string, BarKind>;
+
+const STEP = 260;
+const PATIENCE = 2500;
+const BORDER = 60;
+
+export class BottomBar {
+    public readonly root: Locator;
+
+    public constructor(
+        private readonly page: Page,
+        private readonly kind: BarKind,
+    ) {
+        this.root = page.locator(kind.bar);
+    }
+
+    public async stands(): Promise<void> {
+        await expect(this.root, 'the bottom bar is there').toBeVisible();
+        await expect(this.root).toHaveCSS('opacity', '1');
+        await expect(this.root).toBeInViewport({ ratio: 1 });
+    }
+
+    public async isAway(): Promise<void> {
+        await expect(this.root, 'the bottom bar steps aside').toBeHidden();
+    }
+
+    public async staysFor(milliseconds: number): Promise<void> {
+        await this.stands();
+        const missing = await this.root.evaluate(
+            (bar, duration) =>
+                new Promise<number>((resolve) => {
+                    const start = performance.now();
+                    let frames = 0;
+                    const look = (now: number): void => {
+                        const { opacity, visibility } = getComputedStyle(bar);
+                        if (visibility !== 'visible' || opacity !== '1') {
+                            frames++;
+                        }
+                        if (now - start < duration) {
+                            requestAnimationFrame(look);
+                        } else {
+                            resolve(frames);
+                        }
+                    };
+                    requestAnimationFrame(look);
+                }),
+            milliseconds,
+        );
+        expect(missing, 'the bar stays without scrolling').toBe(0);
+    }
+
+    public async isRightAllTheWay(): Promise<void> {
+        const missteps = await this.page.evaluate(
+            async ({ BORDER, kind, PATIENCE, STEP }) => {
+                const bar = document.querySelector<HTMLElement>(kind.bar);
+                const footer =
+                    document.querySelector<HTMLElement>('.mino-footer');
+                if (!bar || !footer) {
+                    return [{ expected: 'a bar and a footer', y: 0 }];
+                }
+                const frame = (): Promise<number> =>
+                    new Promise(requestAnimationFrame);
+                const isShown = (): boolean => {
+                    const { opacity, visibility } = getComputedStyle(bar);
+
+                    return (
+                        bar.offsetWidth > 0 &&
+                        visibility === 'visible' &&
+                        Number(opacity) > 0.95
+                    );
+                };
+                const isGone = (): boolean =>
+                    bar.offsetWidth === 0 ||
+                    getComputedStyle(bar).visibility === 'hidden';
+                const hasReason = (border: number): boolean =>
+                    footer.getBoundingClientRect().top <
+                        innerHeight - kind.footerEdge - border ||
+                    [...document.querySelectorAll(kind.rivals)].some(
+                        (rival) => {
+                            const { bottom, height, top } =
+                                rival.getBoundingClientRect();
+
+                            return (
+                                height > 0 &&
+                                top < innerHeight - border &&
+                                bottom > innerHeight * kind.rivalEdge + border
+                            );
+                        },
+                    );
+                const lowest =
+                    document.documentElement.scrollHeight - innerHeight;
+                const wrong: Misstep[] = [];
+                for (let y = 0; y < lowest + STEP; y += STEP) {
+                    scrollTo({ behavior: 'instant', top: Math.min(y, lowest) });
+                    await frame();
+                    const mustLeave = hasReason(BORDER);
+                    if (!mustLeave && hasReason(-BORDER)) {
+                        continue;
+                    }
+                    const isRight = mustLeave ? isGone : isShown;
+                    const start = performance.now();
+                    while (!isRight() && performance.now() - start < PATIENCE) {
+                        await frame();
+                    }
+                    if (!isRight()) {
+                        wrong.push({
+                            expected: mustLeave ? 'no bar' : 'the bar',
+                            y: Math.round(scrollY),
+                        });
+                    }
+                }
+
+                return wrong;
+            },
+            { BORDER, kind: this.kind, PATIENCE, STEP },
+        );
+        expect(missteps, 'the bar is right at every place').toEqual([]);
+    }
+}

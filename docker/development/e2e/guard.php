@@ -149,6 +149,20 @@ final readonly class OutsideWorld
     }
 }
 
+final readonly class Tags
+{
+    private const string PLUGIN = 'duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress.php';
+
+    /**
+     * @param list<string> $plugins
+     * @return list<string>
+     */
+    public static function asOnLive(array $plugins): array
+    {
+        return array_values(array_unique([...$plugins, self::PLUGIN]));
+    }
+}
+
 final readonly class Marks
 {
     private const string SESSION_KEY = 'mino_e2e';
@@ -210,6 +224,7 @@ final readonly class Guard
         foreach (self::SCHEDULERS as $scheduler) {
             self::on($scheduler, OutsideWorld::keepAction(...), 6);
         }
+        self::on('option_active_plugins', Tags::asOnLive(...), 1);
         self::on('action_scheduler_allow_async_request_runner', static fn (): bool => false, 0);
         self::on('pre_option_mollie-payments-for-woocommerce_test_mode_enabled', static fn (): string => 'yes', 0);
         self::on('pre_option_mollie-payments-for-woocommerce_live_api_key', static fn (): string => '', 0);

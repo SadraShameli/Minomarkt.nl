@@ -12,14 +12,10 @@ type CookieAnswerName = (typeof CookieAnswer)[keyof typeof CookieAnswer];
 const CART_COUNT = '[data-mino-header-bar] [data-cart-count]';
 
 export class Storefront {
-    public readonly orderBar: Locator;
-
     public constructor(
         private readonly page: Page,
         private readonly hand: Hand,
-    ) {
-        this.orderBar = page.locator('[data-mino-order-bar]');
-    }
+    ) {}
 
     public async open(url: string): Promise<void> {
         await this.page.goto(url);
