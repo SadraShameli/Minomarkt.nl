@@ -121,11 +121,11 @@
         }
 
         &:has(.mino-field__input:focus-visible)::before {
-            outline: 4px solid var(--color-primary-300);
+            outline: 4px solid var(--color-primary-700);
         }
 
         &:has([aria-invalid='true'])::before {
-            box-shadow: inset 0 0 0 3px var(--color-primary-400);
+            box-shadow: inset 0 0 0 3px var(--color-primary-700);
         }
 
         .mino-field {
@@ -141,7 +141,7 @@
 
         .mino-field__error {
             align-items: center;
-            color: var(--color-primary-200);
+            color: var(--color-primary-800);
             font-size: text(17px);
             font-weight: 700;
             gap: space(10px);
@@ -155,9 +155,9 @@
             }
 
             &::before {
-                background-color: var(--color-primary-200);
+                background-color: var(--color-primary-800);
                 border-radius: 50%;
-                color: var(--color-primary-950);
+                color: var(--color-white);
                 content: '!' / '';
                 flex: none;
                 font-weight: 800;
@@ -183,7 +183,7 @@
     }
 
     &--inline &__confirmation {
-        background-color: var(--color-primary-100);
+        background-color: var(--color-white);
         border-radius: corner(24px);
         color: var(--color-primary-950);
         flex-direction: row;
@@ -202,7 +202,6 @@
         }
 
         &:has(.mino-site-form__check--pending) {
-            background-color: var(--color-white);
             box-shadow: inset 0 0 0 2px var(--color-primary-300);
         }
     }

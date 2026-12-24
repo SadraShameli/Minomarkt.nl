@@ -8,6 +8,8 @@
     line-height: 1.25;
 
     @include menu-board-stacked {
+        --receipt-color: var(--color-primary-100);
+
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         left: 12px;
         position: fixed;
@@ -282,6 +284,10 @@
 
         &:hover {
             background-color: var(--color-primary-100);
+
+            @include menu-board-stacked {
+                background-color: var(--color-primary-200);
+            }
         }
 
         &:focus-visible {

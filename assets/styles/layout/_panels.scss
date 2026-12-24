@@ -4,6 +4,7 @@ $panel-tones: (
     'warm': var(--color-primary-300),
     'terra': var(--color-primary-700),
 );
+$panel-before-footer: var(--color-primary-100);
 
 .mino-panels {
     --screen-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
@@ -26,6 +27,18 @@ $panel-tones: (
         ~ .mino-footer::before {
         background-color: $color;
     }
+}
+
+.content-wrapper:has(> .mino-panels > .mino-panel--sand:last-child)
+    ~ .mino-footer::before {
+    background-color: $panel-before-footer;
+}
+
+.content-wrapper:has(
+        > .mino-panels > .mino-panel--light + .mino-panel--sand:last-child
+    )
+    ~ .mino-footer::before {
+    background-color: var(--color-white);
 }
 
 .mino-panel {
@@ -69,6 +82,17 @@ $panel-tones: (
         &--#{$tone} {
             --panel-color: #{$color};
         }
+    }
+
+    &--sand {
+        &:last-child,
+        &:has(+ [hidden]:last-child) {
+            --panel-color: #{$panel-before-footer};
+        }
+    }
+
+    &--light + &--sand:last-child {
+        --panel-color: var(--color-white);
     }
 
     &--tall {
