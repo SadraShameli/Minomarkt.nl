@@ -22,9 +22,9 @@ function initHome(): void {
     const dishes = findDishElements(root);
     const wheel = findWheelElements(root);
     if (dishes && wheel) {
-        new DishWheel(dishes, wheel, layers);
+        new DishWheel(dishes, wheel);
     } else if (dishes && layers) {
-        new DishSlider(dishes, layers);
+        new DishSlider(dishes);
     } else if (dishes) {
         new DishRow(dishes);
     }

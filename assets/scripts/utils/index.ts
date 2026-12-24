@@ -46,7 +46,6 @@ export {
     requestJson,
 } from './request';
 export { ScrollLock } from './scroll-lock';
-export { onScrollRest, RestingPlace } from './scroll-rest';
 export { ScrollRetreat } from './scroll-retreat';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';

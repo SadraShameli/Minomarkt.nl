@@ -4,8 +4,8 @@ $wheel-wide: '(min-width: 1001px)';
 .mino-wheel {
     --stage-height: calc(var(--screen-height) - var(--layer-peek));
     --wheel-blur: 2px;
-    --wheel-drift: 0.26;
-    --wheel-swing: 12deg;
+    --wheel-drift: -0.26;
+    --wheel-swing: -12deg;
     --price-size: 40px;
     --price-line: 60px;
     --price-gap: 12px;
@@ -146,6 +146,8 @@ $wheel-wide: '(min-width: 1001px)';
     &__stage {
         height: var(--stage-height);
         position: relative;
+        touch-action: pan-y pinch-zoom;
+        user-select: none;
     }
 
     &__categories {
@@ -346,23 +348,5 @@ $wheel-wide: '(min-width: 1001px)';
         @media (min-width: 1001px) and (max-width: 1240px) {
             left: calc(var(--storefront-gutter) + 10px);
         }
-    }
-}
-
-.mino-wheel-runway {
-    --dish-count: 6;
-    --wheel-step: 0.62;
-
-    display: none;
-
-    @include motion {
-        display: block;
-        height: calc(
-            (var(--dish-count) - 1) * var(--wheel-step) * var(--screen-height)
-        );
-    }
-
-    @media #{$wheel-wide} {
-        --wheel-step: 0.58;
     }
 }
