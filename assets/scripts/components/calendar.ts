@@ -80,7 +80,10 @@ class Calendar {
         input.autocomplete = 'off';
         input.setAttribute('aria-haspopup', 'dialog');
         input.addEventListener('focus', () => {
-            if (!this.isReturning) {
+            if (
+                !this.isReturning &&
+                input.getAttribute('aria-invalid') !== 'true'
+            ) {
                 this.open();
             }
         });

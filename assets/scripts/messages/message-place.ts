@@ -78,16 +78,16 @@ function filledBox(element: HTMLElement): DOMRect {
     return new DOMRect(left, box.top, right - left, bottom - box.top);
 }
 
-function sheetsOf(opened: HTMLElement): DOMRect[] {
-    return (
-        opened instanceof HTMLDialogElement
-            ? [opened]
-            : [...opened.querySelectorAll<HTMLElement>(WINDOW_SHEET)]
-    ).map(restingBox);
+function sheetsOf(opened: HTMLElement): HTMLElement[] {
+    return opened instanceof HTMLDialogElement
+        ? [opened]
+        : [...opened.querySelectorAll<HTMLElement>(WINDOW_SHEET)];
 }
 
 export class MessagePlace {
     private readonly floor: Floor;
+
+    private readonly sheetSizes = new ResizeObserver(() => this.plan());
 
     private frame = 0;
 
@@ -102,6 +102,8 @@ export class MessagePlace {
     private isReturning = false;
 
     private isUnseen = false;
+
+    private isFromBefore = false;
 
     private last: null | Reach = null;
 
@@ -162,6 +164,7 @@ export class MessagePlace {
         const { current } = this.floor;
         this.stands &&= !isAlone;
         this.isLeaving = false;
+        this.isFromBefore = false;
         this.measure();
         this.stands = true;
         if (isAlone) {
@@ -215,6 +218,7 @@ export class MessagePlace {
         if (isMoved) {
             this.pile.silence();
             host.append(this.region);
+            this.watchSheets(host);
         }
         if (isUsed && HAS_POPOVER && !this.region.matches(OPEN_POPOVER)) {
             this.region.showPopover();
@@ -223,6 +227,13 @@ export class MessagePlace {
             this.arrivedAt = performance.now();
             this.measure();
             this.pile.moved();
+        }
+    }
+
+    private watchSheets(host: HTMLElement): void {
+        this.sheetSizes.disconnect();
+        if (host !== document.body) {
+            sheetsOf(host).forEach((sheet) => this.sheetSizes.observe(sheet));
         }
     }
 
@@ -259,10 +270,13 @@ export class MessagePlace {
         const reach = this.reach(column);
         const { boxes, height, keyboard } = reach;
         const { rest } = this.floor;
-        const goal = floorClearOf(
-            boxes,
-            Math.max(rest, keyboard > 0 ? keyboard + BAR_GAP : 0),
-            this.pile.closedHeight,
+        const goal = this.belowHeader(
+            floorClearOf(
+                boxes,
+                Math.max(rest, keyboard > 0 ? keyboard + BAR_GAP : 0),
+                this.pile.closedHeight,
+            ),
+            reach,
         );
         const { last } = this;
         this.last = reach;
@@ -273,9 +287,11 @@ export class MessagePlace {
             this.isAboutWindow(reach, last)
         ) {
             const isOpened = reach.window !== last.window;
+            this.isFromBefore =
+                reach.window !== null && (isOpened || this.isFromBefore);
             if (!this.mayStay(reach, isOpened, goal, column)) {
                 this.isLeaving = true;
-                this.pile.leave(isOpened && reach.window !== null);
+                this.pile.leave(this.isFromBefore);
 
                 return;
             }
@@ -293,6 +309,27 @@ export class MessagePlace {
         }
 
         this.measureRoom(reach, column);
+    }
+
+    private ceiling(opened: HTMLElement | null): number {
+        return opened
+            ? 0
+            : Math.max(
+                  0,
+                  ...this.shown(document, HEADER_BAR).map(
+                      (bar) => restingBox(bar).bottom,
+                  ),
+              );
+    }
+
+    private belowHeader(
+        goal: number,
+        { height, window: opened }: Reach,
+    ): number {
+        const excess =
+            goal + this.pile.closedHeight - (height - this.ceiling(opened));
+
+        return excess > 0 && excess <= BAR_GAP ? goal - excess : goal;
     }
 
     private isAboutWindow(now: Reach, last: Reach): boolean {
@@ -322,14 +359,16 @@ export class MessagePlace {
         }
 
         return (
-            !isOpened ||
+            !this.isFromBefore ||
             !hasConfirmations ||
-            !sheetsOf(opened).some(
-                (sheet) =>
-                    sharesColumn(column, sheet) &&
-                    window.innerHeight - sheet.top > current &&
-                    window.innerHeight - sheet.bottom < current + height,
-            )
+            !sheetsOf(opened)
+                .map(restingBox)
+                .some(
+                    (sheet) =>
+                        sharesColumn(column, sheet) &&
+                        window.innerHeight - sheet.top > current &&
+                        window.innerHeight - sheet.bottom < current + height,
+                )
         );
     }
 
@@ -338,14 +377,7 @@ export class MessagePlace {
         { left, right }: Column,
     ): void {
         const { current, rest } = this.floor;
-        const ceiling = opened
-            ? 0
-            : Math.max(
-                  0,
-                  ...this.shown(document, HEADER_BAR).map(
-                      (bar) => restingBox(bar).bottom,
-                  ),
-              );
+        const ceiling = this.ceiling(opened);
         this.openHeight = height - current - ceiling - BAR_GAP;
         const nearest = opened
             ? boxes

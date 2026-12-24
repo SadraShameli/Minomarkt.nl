@@ -12,6 +12,7 @@ const TOTAL_SELECTOR = '[data-mino-cart-total]';
 const BAR_SELECTOR = '[data-mino-cart-bar]';
 const BAR_TOTAL_SELECTOR = '[data-mino-cart-bar-total]';
 const CHECKOUT_SELECTOR = '[data-mino-cart-checkout]';
+const PRICES_SELECTOR = '[data-mino-summary="cart"]';
 const FOOTER_SELECTOR = '.mino-footer';
 const WHEN_SELECTOR = '[data-mino-cart-when]';
 const WHEN_EMPTY = 'empty';
@@ -123,7 +124,8 @@ export class CartPage {
         this.rivalView.disconnect();
         this.rivals.clear();
         const footer = document.querySelector(FOOTER_SELECTOR);
-        for (const rival of [checkout, footer]) {
+        const prices = this.body.querySelector(PRICES_SELECTOR);
+        for (const rival of [prices, checkout, footer]) {
             if (rival) {
                 this.rivalView.observe(rival);
             }

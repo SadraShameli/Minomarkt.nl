@@ -116,6 +116,7 @@ export class CatalogueBar {
         } else {
             this.input.blur();
         }
+        this.follow();
         if (hadTerm) {
             this.cleared(this.search);
         }
