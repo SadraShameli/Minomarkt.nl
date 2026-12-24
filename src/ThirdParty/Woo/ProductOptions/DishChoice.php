@@ -6,27 +6,19 @@ namespace App\ThirdParty\Woo\ProductOptions;
 
 final readonly class DishChoice
 {
-    private function __construct(
-        public string $label,
-        public string $value,
-        public string $deltaHtml,
-        public bool $showsLabel,
-    ) {
+    public string $value;
+
+    /**
+     * @param non-empty-list<ChosenValue> $values
+     */
+    private function __construct(public string $label, public array $values)
+    {
+        $this->value = implode(', ', array_column($values, 'value'));
     }
 
-    public static function of(string $label, string $value, float $delta = 0.0): self
+    public static function of(string $label, string $value): self
     {
-        return new self(
-            label: $label,
-            value: $value,
-            deltaHtml: $delta > 0 ? '+' . wc_price($delta) : '',
-            showsLabel: PlainAnswer::isGivenIn($value),
-        );
-    }
-
-    public static function labelled(string $label, string $value): self
-    {
-        return new self($label, $value, '', true);
+        return new self($label, [new ChosenValue($value)]);
     }
 
     /**
@@ -35,10 +27,12 @@ final readonly class DishChoice
      */
     public static function listOf(array $selections): array
     {
-        return array_values(array_map(
-            static fn (OptionSelection $selection): self => self::of($selection->groupLabel, $selection->label, $selection->priceDelta),
-            array_filter(array_map(OptionSelection::fromMeta(...), $selections)),
-        ));
+        $values = [];
+        foreach (array_filter(array_map(OptionSelection::fromMeta(...), $selections)) as $selection) {
+            $values[$selection->groupLabel][] = new ChosenValue($selection->label, $selection->priceDelta);
+        }
+
+        return array_map(static fn (int|string $label): self => new self((string) $label, $values[$label]), array_keys($values));
     }
 
     /**
@@ -51,11 +45,10 @@ final readonly class DishChoice
         foreach ($item->get_formatted_meta_data('_', true) as $meta) {
             $label = wp_strip_all_tags((string) $meta->display_key);
             $value = wp_strip_all_tags((string) $meta->display_value);
-            if ($label === '' || $value === '') {
-                continue;
+            if ($label !== '' && $value !== '') {
+                $choices[] = array_find($ordered, static fn (self $choice): bool => $choice->label === $label && $choice->value === $value)
+                    ?? self::of($label, $value);
             }
-            $chosen = array_values(array_filter($ordered, static fn (self $choice): bool => $choice->label === $label));
-            array_push($choices, ...($chosen === [] ? [self::of($label, $value)] : $chosen));
         }
 
         return $choices;
