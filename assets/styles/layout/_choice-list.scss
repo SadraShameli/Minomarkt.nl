@@ -40,6 +40,10 @@
             cursor: default;
         }
 
+        &.mino-field__placeholder {
+            color: var(--color-primary-950);
+        }
+
         &::checkmark {
             display: none;
         }
