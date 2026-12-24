@@ -187,7 +187,9 @@ jobs:
 
             - name: Open the shop
               id: open
-              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/.maintenance"
+              run: |
+                  curl --silent --show-error --max-time 30 --output /dev/null "https://$SSH_DOMAIN/?mino-open=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" || echo "::warning::The closed page did not answer, so the PHP code cache was not emptied before opening."
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/.maintenance"
 
             - name: Check the homepage, menu, cart and checkout
               run: |
