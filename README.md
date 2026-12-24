@@ -85,13 +85,17 @@ To switch AVIF off at once, delete the folder `wp-content/uploads/mino-avif` and
 
 ### Way back
 
-Restoring the database also removes every order, account and form entry made after the backup. Only do step 3 when the data itself is broken, and write down the newer orders first.
+All commands run on your own computer, from this repository. `deployment/` holds the scripts; each one is sent to the server over SSH.
 
-1. Before a release that updates or removes plugins, copy the live plugin folder on the server: `mkdir -p ~/backups/<domain> && cp -a ~/domains/<domain>/public_html/wp-content/plugins ~/backups/<domain>/plugins-<date>`. Live plugins can be newer than the ones in this repository.
-2. In GitHub, open Actions, Deploy Hostinger, Run workflow, and choose the old tag. This sends the theme and the plugins of that tag. It uses the workflow file of that tag, which can start while the shop is closed. When the live plugins were newer, put the copy of step 1 back: `rsync -a --delete ~/backups/<domain>/plugins-<date>/ ~/domains/<domain>/public_html/wp-content/plugins/`.
-3. Only when needed, restore the database from the site folder: `gunzip -c ~/backups/<domain>/<file>.sql.gz | wp db import -`, then `wp cache flush`.
-4. Going back to 1.17 or older: open Cookiebeleid and Privacybeleid in wp-admin and restore the revision from before the release, because the old theme does not know their new blocks. Switch on Complianz, Gravity Forms with its ACF add-on, and FacetWP with its Relevanssi add-on when they are off. After step 3 they are on already and the two pages are back too. Entries sent after the release stay in the table `mino_form_entries`, which the old theme does not show.
-5. Open the menu, cart and checkout, and clear the LiteSpeed cache in wp-admin.
+1. Before a release that updates or removes plugins, save the version that is live now: `ssh <server> 'bash -s -- <domain> 1.17' < deployment/keep-version.sh`. It copies the theme, plugins and must-use plugins, and refuses to overwrite an earlier copy. Live plugins can be newer than the ones in this repository.
+2. To go back, first cancel a deploy that still runs, then: `ssh <server> 'bash -s -- <domain> 1.17' < deployment/go-back.sh`. It closes the shop, puts the copy back, empties the caches and opens the shop. It needs neither GitHub nor a working new version, and orders made after the release stay. When it stops halfway the shop stays closed; run it again.
+3. Going back to 1.17 or older also needs Complianz, Gravity Forms with its ACF add-on and FacetWP with its Relevanssi add-on switched on, and the old revision of Cookiebeleid and Privacybeleid, because the old theme does not know their new blocks. A script for that can be given as the third word of step 2; it runs before the shop opens. Entries sent after the release stay in the table `mino_form_entries`, which the old theme does not show.
+4. Only when the data itself is broken, restore a backup: `ssh <server> 'bash -s -- <domain> <file>.sql.gz' < deployment/restore-database.sh`. **This takes away every order, account and form entry made after that backup.** The script closes the shop, pauses the jobs of WP-CLI, and first saves the newest data as `before-restore-<date>.gz`, which no deploy removes. The orders that are gone can be read from that file.
+5. Open the menu, cart and checkout.
+
+Without a copy of step 1: in GitHub, open Actions, Deploy Hostinger, Run workflow, and choose the old tag. This sends the theme and plugins of that tag, but it cannot start when the new version crashes WordPress while the shop is closed by the old workflow.
+
+A deploy keeps the last five database backups, and every backup of the last 14 days.
 
 The workflow uses the GitHub Actions secrets `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_DOMAIN`, `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`, and the repository variable `HOSTINGER_DEPLOY_HANDOFF`.
 
