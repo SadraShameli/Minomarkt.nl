@@ -22,7 +22,7 @@ const OBSTACLES = [
     '.mino-consent:not([inert]) .mino-card-pile__reach',
     '.mino-consent-button',
     '.mino-menu-receipt__action',
-    '.mino-site-form__line',
+    '.mino-site-form__line:focus-within',
 ].join(', ');
 const WINDOW_OBSTACLES =
     '.mino-window__foot, .mino-catalogue-filters__foot, .mino-catalogue-bar, .mino-screen-viewer__foot';

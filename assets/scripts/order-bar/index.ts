@@ -33,6 +33,9 @@ export class OrderBar {
         this.watchRivals();
         window.addEventListener('scroll', update, { passive: true });
         window.addEventListener('resize', update);
+        window.addEventListener('touchmove', () => this.leaveFocus(), {
+            passive: true,
+        });
     }
 
     private watchRivals(): void {
@@ -51,13 +54,23 @@ export class OrderBar {
             .forEach((rival) => observer.observe(rival));
     }
 
+    private leaveFocus(): void {
+        const { activeElement } = document;
+        if (
+            activeElement instanceof HTMLElement &&
+            this.bar.contains(activeElement)
+        ) {
+            activeElement.blur();
+        }
+    }
+
     private update(): void {
         const isAway = this.retreat?.read() ?? false;
         const isAtFooter =
             this.edgeAbove(this.footer) < window.innerHeight - FOOTER_EDGE;
         const hidden =
             (isAway || isAtFooter || this.rivals.size > 0) &&
-            !this.bar.matches(':focus-within');
+            !this.bar.matches(':has(:focus-visible)');
         this.bar.classList.toggle(HIDDEN_CLASS, hidden);
         this.bar.inert = hidden;
     }
