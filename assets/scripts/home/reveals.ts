@@ -160,6 +160,10 @@ export class Reveals {
                 return [show];
             }
 
+            if (edge === 0 && top + height <= 0) {
+                return [show];
+            }
+
             return top + height < edge || top > viewport ? [hide] : [];
         });
     }

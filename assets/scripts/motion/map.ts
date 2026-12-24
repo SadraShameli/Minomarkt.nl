@@ -12,22 +12,22 @@ const PART_DURATION = 700;
 const ROUTE_DELAY = 600;
 const PIN_DELAY = 700;
 
-const dropsAt = new WeakMap<HTMLElement, number>();
+const growsAt = new WeakMap<HTMLElement, number>();
 
-function dropPin(card: HTMLElement): Animation | null {
+function growPin(card: HTMLElement): Animation | null {
     const pin = card.querySelector(MapSelector.Pin);
 
     return pin
-        ? play(pin, [{ opacity: 0, translate: '0 -90px' }], {
-              delay: Math.max(0, (dropsAt.get(card) ?? 0) - performance.now()),
+        ? play(pin, [{ opacity: 0, scale: 0 }], {
+              delay: Math.max(0, (growsAt.get(card) ?? 0) - performance.now()),
               duration: PART_DURATION,
           })
         : null;
 }
 
-function dropWhenDrawn(card: HTMLElement): void {
+function growWhenDrawn(card: HTMLElement): void {
     const observer = new MutationObserver(() => {
-        if (dropPin(card)) {
+        if (growPin(card)) {
             observer.disconnect();
         }
     });
@@ -35,8 +35,8 @@ function dropWhenDrawn(card: HTMLElement): void {
 }
 
 export function enterMap(card: HTMLElement, delay: number, stage: Stage): void {
-    const isFirst = !dropsAt.has(card);
-    dropsAt.set(card, performance.now() + delay + PIN_DELAY);
+    const isFirst = !growsAt.has(card);
+    growsAt.set(card, performance.now() + delay + PIN_DELAY);
     stage.add(
         play(card, [{ opacity: 0, translate: '0 90px' }], {
             delay,
@@ -54,10 +54,10 @@ export function enterMap(card: HTMLElement, delay: number, stage: Stage): void {
         );
     }
 
-    const drop = dropPin(card);
-    if (drop) {
-        stage.add(drop);
+    const growing = growPin(card);
+    if (growing) {
+        stage.add(growing);
     } else if (isFirst) {
-        dropWhenDrawn(card);
+        growWhenDrawn(card);
     }
 }

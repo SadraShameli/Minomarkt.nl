@@ -14,7 +14,7 @@ interface Point {
 
 const MAGNIFICATION = 1.7;
 const EASE = 0.06;
-const START: Point = { x: 150, y: -170 };
+const START: Point = { x: 150, y: 60 };
 const LENS: Point = { x: 156, y: 286 };
 const DRIFT: Point = { x: 85, y: -95 };
 const DRIFT_REACH = 105;

@@ -1,7 +1,7 @@
 @keyframes mino-search-magnifier-enter {
     from {
         opacity: 0;
-        transform: translate(-55vw, -46px) rotate(-32deg);
+        transform: translate(-55vw, 46px) rotate(-32deg);
     }
 
     12% {
@@ -9,7 +9,7 @@
     }
 
     68% {
-        transform: translate(-90px, -14px) rotate(12deg);
+        transform: translate(-90px, 24px) rotate(12deg);
     }
 }
 

@@ -32,10 +32,12 @@
         height: var(--price-line);
         overflow: clip;
         text-align: center;
-        width: calc(0.62em * clamp(0, var(--price-digit) + 1, 1));
+        width: calc(
+            0.62em * var(--price-room, clamp(0, var(--price-digit) + 1, 1))
+        );
 
         &::before {
-            content: '\a0\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9';
+            content: '\a0\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9';
             display: block;
             transform: translate3d(
                 0,

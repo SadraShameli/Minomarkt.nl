@@ -2,6 +2,8 @@ import { Easing, play } from '~/scripts/motion/timing';
 
 import type { Drawing } from './drawing';
 
+import { CENTRE, movePart } from './parts';
+
 const SLICE = '.mino-points-pizza__slice';
 const LIFT = 0.22;
 
@@ -16,19 +18,13 @@ const slicesOf = (
 
 export const pointsPizza: Drawing = {
     enter: (svg, delay) =>
-        slicesOf(svg).map(({ slice, x, y }, order) =>
-            play(
-                slice,
-                [
-                    { opacity: 0, translate: `${x} ${y}` },
-                    { opacity: 1, translate: '0 0' },
-                ],
-                {
-                    delay: delay + 200 + order * 130,
-                    duration: 620,
-                    easing: Easing.Spring,
-                },
-            ),
+        slicesOf(svg).map(({ slice }, order) =>
+            movePart(slice, [{ opacity: 0, transform: 'scale(0.5)' }], {
+                delay: delay + 200 + order * 90,
+                duration: 620,
+                easing: Easing.Spring,
+                origin: CENTRE,
+            }),
         ),
     hover: (svg) =>
         slicesOf(svg).map(({ slice, x, y }, order) =>

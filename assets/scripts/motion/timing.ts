@@ -1,7 +1,6 @@
 export enum Easing {
     Soft = 'cubic-bezier(0.16, 1, 0.3, 1)',
     Spring = 'cubic-bezier(0.3, 1.5, 0.5, 1)',
-    Fall = 'cubic-bezier(0.5, 0, 0.8, 0.5)',
     Glide = 'cubic-bezier(0.6, 0, 0.2, 1)',
     Shutter = 'cubic-bezier(0.7, 0, 0.15, 1)',
 }
