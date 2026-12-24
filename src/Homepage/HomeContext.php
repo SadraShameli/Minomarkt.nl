@@ -56,7 +56,6 @@ final class HomeContext
         return [
             'title' => $hero->text('title'),
             'groups' => $groups,
-            'overview' => $selection->link('button_link'),
             'shop' => self::shop($shop),
             'catering' => self::catering($catering),
             'reviews' => self::reviews($blocks, $groups[0]->dishes[0]),

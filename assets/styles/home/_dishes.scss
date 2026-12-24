@@ -26,20 +26,19 @@ $dishes-wide: '(min-width: 901px)';
             var(--categories-top) + #{size(46px)} + 4px + var(--photo-gap)
         );
         --photo-side: min(100vw - 88px, 560px);
-        --all-place: 80px;
-        --bar-room: calc(#{size(56px)} + var(--all-place) - 24px);
+        --bar-room: 96px;
         --photo-room: calc(
             var(--stage-height) - var(--photo-base) - var(--copy-room) - var(
                     --bar-room
                 )
         );
-        --photo-top: var(--photo-base);
-        --text-room: calc(var(--text-line) * var(--text-lines));
-        --all-room: 24px;
+        --spare: max(0px, var(--photo-room) - var(--photo-side));
+        --photo-top: calc(var(--photo-base) + min(var(--spare) * 0.4, 48px));
+        --text-room: calc(var(--text-line) * min(var(--text-lines), 2));
         --words-room: calc(
             var(--title-room) + var(--text-room) + var(--notice-room) + 10px
         );
-        --order-room: calc(var(--all-room) + var(--price-line));
+        --order-room: calc(var(--price-gap) + var(--price-line));
         --copy-room: calc(
             var(--words-room) + var(--order-room) + var(--title-gap)
         );
@@ -50,7 +49,9 @@ $dishes-wide: '(min-width: 901px)';
         --copy-left: var(--edge);
         --title-gap: 20px;
         --photo-end: calc(var(--photo-top) + var(--photo-height));
-        --copy-top: calc(var(--photo-end) + var(--title-gap));
+        --copy-top: calc(
+            var(--photo-end) + var(--title-gap) + min(var(--spare) * 0.15, 14px)
+        );
         --dot-height: 30px;
         --dot-mark: calc(var(--dot-height) - 8px);
     }
@@ -60,8 +61,6 @@ $dishes-wide: '(min-width: 901px)';
         --title-size: #{title(clamp(44px, 8vw, 72px))};
         --text-line: #{line(26px)};
         --text-lines: 2;
-        --all-place: 90px;
-        --all-room: 34px;
         --photo-side: min(100vw - 168px, 540px);
         --title-gap: 22px;
     }
@@ -71,16 +70,15 @@ $dishes-wide: '(min-width: 901px)';
         --text-line: 20px;
         --text-lines: 2;
         --categories-top: #{below(90px)};
-        --photo-gap: #{space(10px)};
-        --price-gap: 6px;
-        --title-gap: 14px;
-        --all-room: 30px;
+        --bar-room: 78px;
+        --photo-gap: #{space(18px)};
+        --price-gap: 12px;
+        --title-gap: 16px;
         --dot-height: 24px;
     }
 
     @media #{$dishes-stacked} and (max-height: 600px) {
         --text-lines: 1;
-        --all-room: 30px;
     }
 
     @include screen-phone {
@@ -287,6 +285,11 @@ $dishes-wide: '(min-width: 901px)';
         pointer-events: none;
         position: absolute;
 
+        @media #{$dishes-stacked} {
+            align-content: start;
+            grid-template: auto / minmax(0, 1fr);
+        }
+
         @media (scripting: none) {
             display: block;
             padding: 0;
@@ -404,24 +407,6 @@ $dishes-wide: '(min-width: 901px)';
 
         &:hover::before {
             background-color: var(--color-primary-700);
-        }
-    }
-
-    &__all {
-        bottom: var(--all-place);
-        font-size: text(17px);
-        left: var(--edge);
-        position: absolute;
-        z-index: 3;
-
-        @media #{$dishes-wide} {
-            bottom: 40px;
-            font-size: 20px;
-            left: calc(var(--storefront-gutter) + 8px);
-        }
-
-        @media (min-width: 901px) and (max-width: 1240px) {
-            left: calc(var(--storefront-gutter) + 10px);
         }
     }
 }

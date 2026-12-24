@@ -9,6 +9,12 @@
     grid-area: 1 / 1 / -1 / -1;
     grid-template: subgrid / minmax(0, 1fr);
 
+    @media (max-width: 900px) {
+        align-content: start;
+        grid-area: 1 / 1;
+        grid-template: auto auto / minmax(0, 1fr);
+    }
+
     @media (scripting: none) {
         flex: 0 0 100%;
         grid-template-rows: var(--words-room) auto;
@@ -28,9 +34,11 @@
     }
 
     &__title {
+        --title-boost: 1;
         display: grid;
+
         font-size: min(
-            var(--title-size),
+            var(--title-size) * var(--title-boost),
             var(--title-block) / var(--title-lines),
             var(--copy-width) / (var(--title-length) * var(--letter-width))
         );
@@ -38,6 +46,10 @@
         letter-spacing: -0.035em;
         line-height: 0.94;
         width: var(--copy-width);
+
+        @media (max-width: 600px) {
+            --title-boost: max(1, 1 + 0.5 * (2 - var(--title-lines)));
+        }
     }
 
     &__link {
@@ -123,6 +135,10 @@
         margin-top: var(--price-gap);
         position: relative;
         z-index: 3;
+
+        @media (max-width: 900px) {
+            margin-top: calc(var(--price-gap) + min(var(--spare) * 0.2, 16px));
+        }
     }
 
     &__price {
