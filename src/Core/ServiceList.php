@@ -82,6 +82,7 @@ use App\ThirdParty\Notifications\Emails\StockAlertLink;
 use App\ThirdParty\Mollie\CancelledPayment;
 use App\ThirdParty\Mollie\PaymentOnReturn;
 use App\ThirdParty\Mollie\UnclaimedPayment;
+use App\ThirdParty\Pickup\LatePaymentNote;
 use App\ThirdParty\Pickup\Pickup;
 use App\ThirdParty\Pickup\PickupSlotMetaBox;
 use App\ThirdParty\Pickup\PreorderGuard;
@@ -222,6 +223,7 @@ final class ServiceList
             UnclaimedPayment::class,
             CancelledPayment::class,
             ClosedPayLink::class,
+            LatePaymentNote::class,
             StockAlertNotifier::class,
             OrderEmailDetails::class,
             Pickup::class,

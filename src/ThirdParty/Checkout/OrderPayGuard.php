@@ -36,17 +36,15 @@ final readonly class OrderPayGuard implements Bootable
                     if ($fresh === null || Order::from($fresh)->slotStart() != $start || !$this->engine->canPayAgain($fresh)) {
                         return false;
                     }
-                    if ($this->engine->unpaidHoldExpired($fresh)) {
-                        $until = $this->engine->newHoldUntil();
-                        $fresh->update_meta_data(OrderMeta::PICKUP_HOLD_UNTIL->value, $until);
-                        $fresh->save_meta_data();
-                        $verified = Order::requireFresh((int) $order->get_id())->wc();
-                        if ($verified->get_meta(OrderMeta::PICKUP_HOLD_UNTIL->value) !== $until) {
-                            return false;
-                        }
-                        $order->update_meta_data(OrderMeta::PICKUP_HOLD_UNTIL->value, $until);
-                        $this->engine->clearCapacityCache();
+                    $until = $this->engine->newHoldUntil();
+                    $fresh->update_meta_data(OrderMeta::PICKUP_HOLD_UNTIL->value, $until);
+                    $fresh->save_meta_data();
+                    $verified = Order::requireFresh((int) $order->get_id())->wc();
+                    if ($verified->get_meta(OrderMeta::PICKUP_HOLD_UNTIL->value) !== $until) {
+                        return false;
                     }
+                    $order->update_meta_data(OrderMeta::PICKUP_HOLD_UNTIL->value, $until);
+                    $this->engine->clearCapacityCache();
 
                     return true;
                 }, static fn (): bool => false);
