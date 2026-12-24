@@ -24,6 +24,14 @@ $checkout-wide: 1001px;
         }
     }
 
+    &__ways {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        margin-top: 24px;
+    }
+
     &__intro {
         flex-basis: 100%;
         max-width: 34em;

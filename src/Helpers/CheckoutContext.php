@@ -22,7 +22,7 @@ final class CheckoutContext
 
         return match ($view) {
             CheckoutView::Form => self::form($url),
-            CheckoutView::Pay => new CheckoutPage($view, $url, orderPayHtml: self::captureOrderPay()),
+            CheckoutView::Pay => self::payPage($url),
             CheckoutView::Received => new CheckoutPage($view, $url, thanks: self::thanks()),
             CheckoutView::Empty => new CheckoutPage($view, $url),
         };
@@ -150,6 +150,13 @@ final class CheckoutContext
     private static function normalizeAddressValue(mixed $value): string
     {
         return is_scalar($value) ? strtolower((string) preg_replace('/\s+/', '', (string) $value)) : '';
+    }
+
+    private static function payPage(string $url): CheckoutPage
+    {
+        $html = self::captureOrderPay();
+
+        return new CheckoutPage(CheckoutView::Pay, $url, orderPayHtml: $html, hasPayForm: str_contains($html, '<form'));
     }
 
     private static function captureOrderPay(): string
