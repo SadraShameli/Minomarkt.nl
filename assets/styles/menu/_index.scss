@@ -103,7 +103,7 @@
 
     &__list {
         display: grid;
-        gap: 0 14px;
+        gap: 0 clamp(6px, 3vw, 14px);
         grid-auto-flow: column;
         grid-template-rows: repeat(
             round(up, var(--menu-categories) / 2, 1),
@@ -139,6 +139,10 @@
         padding: 13px 0;
         white-space: nowrap;
         width: fit-content;
+
+        @media (max-width: 349px) {
+            font-size: 13px;
+        }
 
         @include screen-desktop {
             font-size: clamp(20px, 2.7vw, 27px);

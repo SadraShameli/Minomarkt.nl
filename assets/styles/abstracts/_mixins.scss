@@ -481,6 +481,12 @@
         @include screen-phone {
             flex: none;
         }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
+            .mino-page-title--long {
+                --page-title-size: 12cqi;
+            }
+        }
     }
 
     .mino-opening__introduction {
