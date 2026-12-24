@@ -1,5 +1,7 @@
 import { focusInFreeView } from '~/scripts/utils';
 
+import { DateFormat } from './date-format';
+
 const FORM = 'form[data-mino-form-check]';
 const REFUSED = `${FORM} [aria-invalid="true"]`;
 const FIELD =
@@ -24,6 +26,42 @@ function valueOf(input: Field): string {
     return input.dataset.minoSecret === undefined
         ? input.value.trim()
         : input.value;
+}
+
+function todayIn(timeZone: string): Date {
+    const parts = new Map(
+        new Intl.DateTimeFormat('en', {
+            day: 'numeric',
+            month: 'numeric',
+            timeZone,
+            year: 'numeric',
+        })
+            .formatToParts(new Date())
+            .map(({ type, value }) => [type, Number(value)]),
+    );
+
+    return new Date(
+        parts.get('year') ?? NaN,
+        (parts.get('month') ?? NaN) - 1,
+        parts.get('day'),
+    );
+}
+
+function dateErrorOf({ dataset }: Field, value: string): string {
+    if (dataset.minoDate === undefined) {
+        return '';
+    }
+
+    const format = new DateFormat(dataset.minoDate);
+    const date = format.parse(value);
+    if (!date || format.format(date) !== value) {
+        return dataset.minoMessageInvalid ?? '';
+    }
+
+    return dataset.minoMessagePast !== undefined &&
+        date < todayIn(dataset.minoTimeZone ?? 'UTC')
+        ? dataset.minoMessagePast
+        : '';
 }
 
 function errorOf(input: Field): string {
@@ -57,7 +95,7 @@ function errorOf(input: Field): string {
 
     return 'minLength' in input && value.length < input.minLength
         ? (dataset.minoMessageShort ?? '')
-        : '';
+        : dateErrorOf(input, value);
 }
 
 function isShown(input: Field): boolean {
