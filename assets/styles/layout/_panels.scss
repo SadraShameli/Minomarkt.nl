@@ -88,11 +88,13 @@ $panel-before-footer: var(--color-primary-100);
         &:last-child,
         &:has(+ [hidden]:last-child) {
             --panel-color: #{$panel-before-footer};
+            --step-disabled: var(--color-white);
         }
     }
 
     &--light + &--sand:last-child {
         --panel-color: var(--color-white);
+        --step-disabled: var(--color-primary-100);
     }
 
     &--tall {
