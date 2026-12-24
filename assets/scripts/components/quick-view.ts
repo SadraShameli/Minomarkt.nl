@@ -13,6 +13,7 @@ import {
     applyCartResponse,
     emitCartErrorToast,
     emit,
+    holdPress,
     isBusy,
     readAnalyticsItem,
     on,
@@ -60,6 +61,7 @@ class QuickView {
     }
 
     async open(productId: number, trigger: HTMLElement): Promise<void> {
+        holdPress()();
         if (
             this.currentProductId === productId &&
             this.getCartItemKey(this.getForm()) !== ''
@@ -209,7 +211,12 @@ class QuickView {
         const submitBtn =
             form.querySelector<HTMLButtonElement>(SUBMIT_SELECTOR);
         const productId = Number.parseInt(submitBtn?.value ?? '0', 10);
-        if (productId <= 0 || isBusy(submitBtn ?? form)) return;
+        if (
+            productId <= 0 ||
+            this.orderWindow.isClosing ||
+            isBusy(submitBtn ?? form)
+        )
+            return;
 
         const invalidGroup = firstInvalidGroup(form);
         if (invalidGroup) {
@@ -277,6 +284,7 @@ class QuickView {
             !form ||
             !trashBtn ||
             trashBtn.hidden ||
+            this.orderWindow.isClosing ||
             itemKey === '' ||
             isBusy(trashBtn)
         )

@@ -5,6 +5,7 @@ import {
     emit,
     failureText,
     fold,
+    holdPress,
     withLoading,
 } from '~/scripts/utils';
 
@@ -274,10 +275,12 @@ async function once(
         return;
     }
     busy.add(container);
+    const releasePress = holdPress();
     try {
         await run();
     } finally {
         busy.delete(container);
+        releasePress();
     }
 }
 

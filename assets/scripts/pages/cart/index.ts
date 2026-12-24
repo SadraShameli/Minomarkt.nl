@@ -9,6 +9,7 @@ import {
     coverCart,
     emit,
     emitCartErrorToast,
+    holdPress,
     on,
     readAnalyticsItem,
     refreshCart,
@@ -173,6 +174,7 @@ class CartActions {
             return;
         }
 
+        const releasePress = holdPress();
         this.changes.stop(key);
         row.setAttribute('aria-busy', 'true');
         try {
@@ -206,6 +208,7 @@ class CartActions {
             emitCartErrorToast(error);
         } finally {
             row.removeAttribute('aria-busy');
+            releasePress();
         }
     }
 
@@ -222,6 +225,7 @@ class CartActions {
             return;
         }
 
+        const releasePress = holdPress();
         undo.setAttribute('aria-busy', 'true');
         try {
             const response = await ajax<CartResponse>(CartAction.Restore, {
@@ -251,6 +255,7 @@ class CartActions {
             emitCartErrorToast(error);
         } finally {
             undo.removeAttribute('aria-busy');
+            releasePress();
         }
     }
 }

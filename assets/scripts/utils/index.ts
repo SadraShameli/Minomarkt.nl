@@ -37,6 +37,7 @@ export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';
 export {
+export { holdPress, isRepeatedPress } from './press-guard';
     assertServed,
     failureText,
     Patience,

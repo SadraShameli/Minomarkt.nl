@@ -1,7 +1,7 @@
 import type { MinoToastSource, ToastMessage } from '~/scripts/types';
 
 import { StackPile } from '~/scripts/card-pile';
-import { HAS_POPOVER, MOTION_QUERY } from '~/scripts/utils';
+import { HAS_POPOVER, holdPress, MOTION_QUERY } from '~/scripts/utils';
 
 import { MessageCard } from './message-card';
 import { MessagePlace } from './message-place';
@@ -462,6 +462,7 @@ export class MessageStack {
                 this.undo(card.undoKeys);
             }
         } else if (
+            holdPress()();
             this.count.contains(target) ||
             (!this.isOpen && !target.closest('a, button'))
         ) {
