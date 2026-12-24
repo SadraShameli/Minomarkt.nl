@@ -30,6 +30,8 @@ final class AddressKeeper implements Bootable
         add_action('template_redirect', [$this, 'redirect'], 1);
         add_filter('wp_redirect', [$this, 'keepOutOfCaches'], PHP_INT_MAX, 2);
         add_filter('wp_setup_nav_menu_item', [$this, 'updateMenuLink']);
+        add_filter('the_content', CurrentAddress::inText(...), PHP_INT_MAX);
+        add_filter('acf_the_content', CurrentAddress::inText(...), PHP_INT_MAX);
     }
 
     public function onPostUpdated(int $id, \WP_Post $after, \WP_Post $before): void

@@ -25,6 +25,24 @@ final class CurrentAddress
         return $current . ($query !== '' ? '?' . $query : '') . ($fragment !== '' ? '#' . $fragment : '');
     }
 
+    public static function inText(string $html): string
+    {
+        if (!str_contains($html, 'href=') || !array_any(FormerAddresses::cases(), static fn (FormerAddresses $addresses): bool => $addresses->isUsed())) {
+            return $html;
+        }
+
+        $links = new \WP_HTML_Tag_Processor($html);
+        while ($links->next_tag('a')) {
+            $url = $links->get_attribute('href');
+            $current = is_string($url) ? self::of($url) : $url;
+            if (is_string($current) && $current !== $url) {
+                $links->set_attribute('href', $current);
+            }
+        }
+
+        return $links->get_updated_html();
+    }
+
     private static function replacing(string $path): ?string
     {
         $pageId = FormerAddresses::Pages->idOf($path);
