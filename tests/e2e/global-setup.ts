@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { Gateway } from './server/gateway.ts';
 import { FILES, OUTPUT, PROXY_VARIABLE, SITE } from './server/run.ts';
 import { askShop, TestServer } from './server/test-server.ts';
-import { catalogueSchema } from './shop/catalogue.ts';
+import { warmUp } from './server/warm-up.ts';
+import { Catalogue, catalogueSchema } from './shop/catalogue.ts';
 
 const cleaned = z.object({
     counters: z.number(),
@@ -64,10 +65,16 @@ export default async function setUp(): Promise<() => Promise<void>> {
             askShop('catalogue'),
             clean('Before the tests'),
         ]);
-        await writeFile(
-            FILES.catalogue,
-            JSON.stringify(catalogueSchema.parse(catalogue)),
-        );
+        const menu = catalogueSchema.parse(catalogue);
+        await writeFile(FILES.catalogue, JSON.stringify(menu));
+        const { choiceDish, choicePackage, pages } = new Catalogue(menu);
+        await warmUp(port, [
+            pages.home,
+            choiceDish.url,
+            choicePackage.url,
+            pages.shop,
+            pages.cart,
+        ]);
         const gateway = await Gateway.open(port);
         process.env[PROXY_VARIABLE] = gateway.address;
         report(`The site under test is commit ${build.slice(0, 8)}.`);

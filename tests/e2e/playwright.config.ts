@@ -60,9 +60,15 @@ export default defineConfig({
         ignoreHTTPSErrors: true,
         locale: 'nl-NL',
         navigationTimeout: 25_000,
+        screenshot: 'only-on-failure',
         serviceWorkers: 'block',
         timezoneId: 'Europe/Amsterdam',
-        trace: 'retain-on-failure',
+        trace: {
+            mode: 'retain-on-failure',
+            screenshots: false,
+            snapshots: true,
+            sources: false,
+        },
     },
     workers: 2,
 });
