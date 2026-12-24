@@ -70,7 +70,7 @@ export class OrderBar {
             this.edgeAbove(this.footer) < window.innerHeight - FOOTER_EDGE;
         const hidden =
             (isAway || isAtFooter || this.rivals.size > 0) &&
-            !this.bar.matches(':has(:focus-visible)');
+            this.bar.querySelector(':focus-visible') === null;
         this.bar.classList.toggle(HIDDEN_CLASS, hidden);
         this.bar.inert = hidden;
     }

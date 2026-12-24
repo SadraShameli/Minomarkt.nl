@@ -51,14 +51,22 @@ final readonly class DishChoice
         $ordered = OrderedOptions::of($item)->choices();
         $choices = [];
         foreach ($item->get_formatted_meta_data('_', true) as $meta) {
-            $label = wp_strip_all_tags((string) $meta->display_key);
-            $value = wp_strip_all_tags((string) $meta->display_value);
+            $label = self::plain((string) $meta->display_key);
+            $value = self::plain((string) $meta->display_value);
             if ($label !== '' && $value !== '') {
-                $choices[] = array_find($ordered, static fn (self $choice): bool => $choice->label === $label && $choice->value === $value)
-                    ?? self::of($label, $value);
+                $shown = self::of($label, $value);
+                $choices[] = array_find(
+                    $ordered,
+                    static fn (self $choice): bool => $choice->label === $label && mb_strtolower($choice->value) === mb_strtolower($shown->value),
+                ) ?? $shown;
             }
         }
 
         return $choices;
+    }
+
+    private static function plain(string $html): string
+    {
+        return trim(html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 }
