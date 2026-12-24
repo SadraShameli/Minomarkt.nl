@@ -64,6 +64,10 @@
             resize: vertical;
         }
 
+        &--low {
+            height: calc(3lh + 2 * #{space(16px)} + 4px);
+        }
+
         &--select {
             align-items: center;
             appearance: none;

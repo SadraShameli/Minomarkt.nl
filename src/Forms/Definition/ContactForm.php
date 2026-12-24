@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Forms\Definition;
 
 use App\Forms\FormConfirmation;
-use App\Forms\FormConsent;
 use App\Forms\FormControl;
 use App\Forms\FormField;
+use App\Forms\FormPrivacyNote;
 use App\Pages\Drawing;
 
 final readonly class ContactForm implements FormDefinition
@@ -17,15 +17,26 @@ final readonly class ContactForm implements FormDefinition
         return [
             new FormField(1, FormControl::Text, __('Naam', 'minomarkt'), autocomplete: 'name'),
             new FormField(2, FormControl::Email, __('E-mail', 'minomarkt')),
-            new FormField(3, FormControl::Phone, __('Telefoon', 'minomarkt'), isRequired: false, isWide: true),
             new FormField(4, FormControl::Textarea, __('Bericht', 'minomarkt'), isWide: true),
-            new FormField(5, FormControl::Consent, __('Privacy', 'minomarkt'), isWide: true, consentHtml: FormConsent::html()),
+        ];
+    }
+
+    public function formerFields(): array
+    {
+        return [
+            new FormField(3, FormControl::Phone, __('Telefoon', 'minomarkt')),
+            new FormField(5, FormControl::Text, __('Privacy', 'minomarkt')),
         ];
     }
 
     public function button(): string
     {
         return __('Versturen', 'minomarkt');
+    }
+
+    public function noteHtml(): string
+    {
+        return FormPrivacyNote::html();
     }
 
     public function confirmation(): FormConfirmation

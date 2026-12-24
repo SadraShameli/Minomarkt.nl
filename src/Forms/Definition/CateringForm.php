@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Forms\Definition;
 
 use App\Forms\FormConfirmation;
-use App\Forms\FormConsent;
 use App\Forms\FormControl;
 use App\Forms\FormField;
+use App\Forms\FormPrivacyNote;
 use App\Pages\Drawing;
 
 final readonly class CateringForm implements FormDefinition
@@ -15,15 +15,21 @@ final readonly class CateringForm implements FormDefinition
     public function fields(): array
     {
         return [
-            new FormField(1, FormControl::Text, __('Naam', 'minomarkt'), isWide: true, autocomplete: 'name'),
+            new FormField(1, FormControl::Text, __('Naam', 'minomarkt'), autocomplete: 'name'),
             new FormField(2, FormControl::Phone, __('Telefoon', 'minomarkt')),
+            new FormField(4, FormControl::Date, __('Datum', 'minomarkt'), isPaired: true),
+            new FormField(6, FormControl::Number, __('Aantal personen', 'minomarkt'), isPaired: true, minimum: 1),
+            new FormField(8, FormControl::Textarea, __('Wensen', 'minomarkt'), isRequired: false, isWide: true, isLow: true, placeholder: __('Bijv. tijd, gerechten, allergieën', 'minomarkt')),
+        ];
+    }
+
+    public function formerFields(): array
+    {
+        return [
             new FormField(3, FormControl::Email, __('E-mail', 'minomarkt')),
-            new FormField(4, FormControl::Date, __('Datum', 'minomarkt')),
-            new FormField(5, FormControl::Time, __('Tijd ophalen', 'minomarkt'), placeholder: __('Kies een tijd', 'minomarkt'), choices: CateringTimes::onForm()),
-            new FormField(6, FormControl::Number, __('Aantal personen', 'minomarkt'), minimum: 1),
-            new FormField(7, FormControl::Select, __('Gelegenheid', 'minomarkt'), isRequired: false, placeholder: __('Kies een gelegenheid', 'minomarkt'), choices: self::occasions()),
-            new FormField(8, FormControl::Textarea, __('Wensen en opmerkingen', 'minomarkt'), isRequired: false, isWide: true),
-            new FormField(9, FormControl::Consent, __('Privacy', 'minomarkt'), isWide: true, consentHtml: FormConsent::html()),
+            new FormField(5, FormControl::Text, __('Tijd ophalen', 'minomarkt')),
+            new FormField(7, FormControl::Text, __('Gelegenheid', 'minomarkt')),
+            new FormField(9, FormControl::Text, __('Privacy', 'minomarkt')),
         ];
     }
 
@@ -32,32 +38,22 @@ final readonly class CateringForm implements FormDefinition
         return __('Aanvraag versturen', 'minomarkt');
     }
 
+    public function noteHtml(): string
+    {
+        return FormPrivacyNote::html();
+    }
+
     public function confirmation(): FormConfirmation
     {
         return new FormConfirmation(
-            text: __('We nemen zo snel mogelijk contact met je op.', 'minomarkt'),
+            text: __('We bellen je zo snel mogelijk.', 'minomarkt'),
             title: __('Bedankt!', 'minomarkt'),
             drawing: Drawing::Dinner,
         );
     }
 
-    public function receiptSubject(): string
+    public function receiptSubject(): null
     {
-        return __('We hebben je cateringaanvraag ontvangen', 'minomarkt');
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private static function occasions(): array
-    {
-        $occasions = [
-            __('Verjaardag', 'minomarkt'),
-            __('Bruiloft of feest', 'minomarkt'),
-            __('Zakelijk', 'minomarkt'),
-            __('Anders', 'minomarkt'),
-        ];
-
-        return array_combine($occasions, $occasions);
+        return null;
     }
 }

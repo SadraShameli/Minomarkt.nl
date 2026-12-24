@@ -2,6 +2,7 @@
 {% set preheader = form_title ~ ' · ' ~ submitted_at %}
 {% block content %}
     {% if review_note %}{{ include('emails/parts/text.twig', {text: review_note}) }}{% endif %}
+    {% if phone %}{{ include('emails/parts/text.twig', {html: __('Telefoon:', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: phone_url, label: phone})}) }}{% endif %}
     {{ include('emails/parts/text.twig', {html: __('Formulier:', 'minomarkt') ~ ' <strong>' ~ form_title|e ~ '</strong>'}) }}
     {{ include('emails/parts/text.twig', {text: __('Ingestuurd:', 'minomarkt') ~ ' ' ~ submitted_at}) }}
     {% if source_url %}{{ include('emails/parts/text.twig', {html: __('Pagina:', 'minomarkt') ~ ' ' ~ include('emails/parts/link.twig', {url: source_url, label: source_label})}) }}{% endif %}

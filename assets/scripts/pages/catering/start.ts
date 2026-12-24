@@ -10,19 +10,11 @@ enum StartSelector {
 
 const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
-type StartField = HTMLInputElement | HTMLSelectElement;
-
-function copy(field: StartField): void {
+function copy(field: HTMLInputElement): void {
     const target = document.getElementById(
         field.dataset['minoStartTarget'] ?? '',
     );
-    if (
-        field.value === '' ||
-        !(
-            target instanceof HTMLInputElement ||
-            target instanceof HTMLSelectElement
-        )
-    ) {
+    if (field.value === '' || !(target instanceof HTMLInputElement)) {
         return;
     }
 
@@ -39,7 +31,7 @@ export function initStart(root: HTMLElement): void {
     }
 
     const fields = Array.from(
-        form.querySelectorAll<StartField>(StartSelector.Field),
+        form.querySelectorAll<HTMLInputElement>(StartSelector.Field),
     );
     bindCalendars(form);
     form.addEventListener('submit', (event) => {

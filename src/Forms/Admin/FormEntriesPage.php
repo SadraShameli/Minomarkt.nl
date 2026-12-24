@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Forms\Admin;
 
 use App\Core\Bootable;
-use App\Forms\FormControl;
 use App\Forms\FormEntryChange;
 use App\Forms\FormEntryCriteria;
 use App\Forms\FormEntryFilter;
@@ -188,7 +187,7 @@ final class FormEntriesPage implements Bootable
 
         echo (string) Timber::compile('admin/forms/entry.twig', [
             'entry' => $entry,
-            'phone' => $entry?->first(FormControl::Phone),
+            'phone' => $entry?->phone,
             'operations' => $entry !== null ? $this->operations($entry) : [],
             'operationName' => self::OPERATION,
             'entryName' => self::ENTRY,

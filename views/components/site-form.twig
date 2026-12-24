@@ -10,6 +10,9 @@
                 {{ include('components/site-form-field.twig', {form: form, field: field, labelHidden: form.isInline}, with_context: false) }}
             {% endfor %}
             <button {{ cs('mino-action', 'mino-site-form__button') }} type="submit">{{ form.button|e }}</button>
+            {% if form.noteHtml %}
+                <p class="mino-site-form__privacy">{{ form.noteHtml|raw }}</p>
+            {% endif %}
         </form>
         <noscript><img class="visually-hidden" src="{{ form.startUrl|esc_url }}" width="1" height="1" alt=""></noscript>
     {% endif %}

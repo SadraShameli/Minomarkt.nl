@@ -6,6 +6,7 @@ namespace App\Forms;
 
 use App\Customer\MarketingChannel;
 use App\Forms\Admin\FormEntriesPage;
+use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final readonly class FormSubmission
 {
@@ -13,6 +14,8 @@ final readonly class FormSubmission
     public array $fields;
 
     public ?string $replyTo;
+
+    public ?string $phone;
 
     /**
      * @param array<int, string> $answers
@@ -29,7 +32,7 @@ final readonly class FormSubmission
         public FormEntryWorkflow $workflow = new FormEntryWorkflow(),
     ) {
         $fields = [];
-        foreach ($kind->definition()->fields() as $field) {
+        foreach ($kind->storedFields() as $field) {
             $answer = $answers[$field->id] ?? '';
             if ($answer !== '') {
                 $fields[] = new FormSubmissionField($field, $field->control->shown($answer));
@@ -37,6 +40,7 @@ final readonly class FormSubmission
         }
         $this->fields = $fields;
         $this->replyTo = $this->first(FormControl::Email);
+        $this->phone = $this->first(FormControl::Phone);
     }
 
     /**
@@ -79,18 +83,37 @@ final readonly class FormSubmission
     public function reviewNote(): string
     {
         return $this->isDoubtful()
-            ? __('We konden niet automatisch controleren of deze inzending echt is. De afzender kreeg geen bevestiging per e-mail. Is de inzending echt? Kies dan Terug naar inbox. Anders kies je Spam.', 'minomarkt')
+            ? implode(' ', [
+                __('We konden niet automatisch controleren of deze inzending echt is.', 'minomarkt'),
+                ...($this->kind->definition()->receiptSubject() !== null ? [__('De afzender kreeg geen bevestiging per e-mail.', 'minomarkt')] : []),
+                __('Is de inzending echt? Kies dan Terug naar inbox. Anders kies je Spam.', 'minomarkt'),
+            ])
             : '';
     }
 
     public function sender(): string
     {
-        return $this->first(FormControl::Text) ?? $this->replyTo ?? '';
+        return $this->first(FormControl::Text) ?? $this->replyTo ?? $this->phone ?? '';
     }
 
     public function senderKey(): string
     {
-        return MarketingChannel::Email->normalise($this->replyTo ?? '');
+        return $this->replyTo !== null ? MarketingChannel::Email->normalise($this->replyTo) : $this->dialNumber();
+    }
+
+    public function dialNumber(): string
+    {
+        $phone = $this->phone ?? '';
+
+        return PhoneNumber::fromInput($phone)?->e164() ?? $phone;
+    }
+
+    /**
+     * @return list<FormSubmissionField>
+     */
+    public function fieldsWithoutPhone(): array
+    {
+        return array_values(array_filter($this->fields, static fn (FormSubmissionField $answer): bool => $answer->field->control !== FormControl::Phone));
     }
 
     /**
@@ -100,7 +123,7 @@ final readonly class FormSubmission
     {
         $message = [];
         foreach ($this->fields as $answer) {
-            if ($answer->field->control !== FormControl::Email) {
+            if (!in_array($answer->field->control, [FormControl::Email, FormControl::Phone], true)) {
                 $message[$answer->field->id] = $answer->value;
             }
         }

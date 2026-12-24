@@ -25,18 +25,19 @@
     }
 
     &__form {
-        --submit-width: 232px;
-
         position: relative;
 
         @include media-breakpoint-up(xl) {
+            align-self: start;
             grid-column: 2;
             grid-row: 1 / 3;
         }
 
         .mino-form-card {
-            @include screen-phone {
-                padding-bottom: 70px;
+            padding-bottom: 70px;
+
+            @include screen-desktop {
+                padding-bottom: 100px;
             }
         }
     }
@@ -49,10 +50,15 @@
         translate: -50%;
 
         @include screen-desktop {
-            bottom: 52px;
-            left: calc(68px + var(--submit-width));
+            bottom: 40px;
+            left: 44px;
             translate: 0;
         }
+    }
+
+    &__form:has(.mino-site-form__confirmation) &__phone {
+        left: 50%;
+        translate: -50%;
     }
 
     &__steps {

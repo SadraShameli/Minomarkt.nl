@@ -26,7 +26,7 @@ final readonly class FormSubmissionScreen
 
     public function build(FormSubmission $submission): Screen
     {
-        $lines = array_map(self::line(...), $submission->fields);
+        $lines = array_map(self::line(...), $submission->fieldsWithoutPhone());
 
         return new Screen(
             route: ScreenRoute::Confirm,
@@ -37,6 +37,7 @@ final readonly class FormSubmissionScreen
             ]),
             sections: [
                 ...($submission->isDoubtful() ? [new ScreenSection(null, [ScreenLine::text($submission->reviewNote(), Icon::Warning)])] : []),
+                ...($submission->phone !== null ? [new ScreenSection(null, [ScreenLine::text($submission->dialNumber(), Icon::Phone)])] : []),
                 new ScreenSection(null, [ScreenLine::text(sprintf(__('Ingediend op %s', 'minomarkt'), PlainText::dateTime($submission->submittedAt)), Icon::Time)]),
                 new ScreenSection(__('Antwoorden', 'minomarkt'), $lines !== []
                     ? $lines
