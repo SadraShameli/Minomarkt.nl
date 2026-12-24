@@ -40,7 +40,7 @@
             cursor: default;
         }
 
-        &.mino-field__placeholder {
+        &.mino-field__placeholder:not(:checked) {
             color: var(--color-primary-950);
         }
 
