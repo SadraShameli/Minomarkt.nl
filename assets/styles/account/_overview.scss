@@ -271,6 +271,8 @@
     }
 }
 
+$tiles-tight: 900px;
+
 .mino-overview-tiles {
     display: grid;
     gap: 12px;
@@ -313,6 +315,8 @@
 
         @include screen-narrow {
             height: 64px;
+            right: 20px;
+            top: 20px;
         }
 
         > svg {
@@ -347,8 +351,16 @@
             font-size: 28px;
         }
 
+        @media (max-width: 349px) {
+            font-size: 20px;
+        }
+
         @include screen-narrow {
             font-size: 24px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: $tiles-tight) {
+            font-size: 20px;
         }
 
         svg {
@@ -359,6 +371,10 @@
             vertical-align: -0.08em;
             width: 0.95em;
         }
+    }
+
+    &__end {
+        white-space: nowrap;
     }
 
     &:is(:hover, :focus-visible) &__title svg {
@@ -378,7 +394,7 @@
 
     &--large {
         align-items: end;
-        min-height: 244px;
+        min-height: 264px;
         padding: 24px;
 
         @include screen-desktop {
@@ -451,6 +467,12 @@
         top: 78px;
         width: 250px;
 
+        @media (max-width: 380px) {
+            right: -56px;
+            top: 0;
+            width: 160px;
+        }
+
         @include screen-desktop {
             right: -90px;
             top: 50%;
@@ -459,9 +481,14 @@
         }
 
         @include screen-narrow {
-            right: -140px;
-            top: 34%;
-            width: 330px;
+            right: -90px;
+            top: 28%;
+            width: 250px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: $tiles-tight) {
+            right: -76px;
+            width: 210px;
         }
     }
 
@@ -481,12 +508,16 @@
         right: -16px;
         rotate: -13deg;
         top: 6px;
-        width: 178px;
+        width: 142px;
 
         @include screen-desktop {
             right: -30px;
             top: 4px;
-            width: 300px;
+            width: 264px;
+        }
+
+        @include screen-narrow {
+            width: 210px;
         }
     }
 

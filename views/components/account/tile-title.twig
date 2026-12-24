@@ -1,0 +1,2 @@
+{% set words = title|split(' ') %}
+<strong class="mino-overview-tile__title"{% if counts|default(false) %} data-mino-count{% endif %}>{{ words|slice(0, -1)|join(' ') }}{{ words|length > 1 ? ' ' }}<span class="mino-overview-tile__end">{{ words|last }}{{ fetch_svg('line/arrow') }}</span></strong>

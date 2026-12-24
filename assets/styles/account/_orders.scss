@@ -253,6 +253,10 @@
         order: 2;
         position: relative;
 
+        @media (max-width: 349px) {
+            grid-column: 1 / -1;
+        }
+
         @include screen-desktop {
             margin-top: 0;
             order: 0;
