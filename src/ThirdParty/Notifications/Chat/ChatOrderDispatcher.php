@@ -34,6 +34,7 @@ final class ChatOrderDispatcher
         add_action(OrderHook::STATUS_NO_SHOW->value, [$this, 'onOrderNoShow'], 30, 2);
         add_action(OrderHook::SLOT_CHANGED->value, [$this, 'onSlotChanged'], 30, 2);
         add_action(OrderHook::CARD_STALE->value, [$this, 'onCardStale'], 30, 1);
+        add_action(OrderHook::STATUS_REFUNDED->value, [$this, 'onCardStale'], 30, 1);
         add_action(OrderHook::REFUND_FAILED->value, [$this, 'onRefundFailed'], 30, 3);
     }
 

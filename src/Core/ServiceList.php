@@ -51,6 +51,7 @@ use App\ThirdParty\Checkout\CouponLimitPerPerson;
 use App\ThirdParty\Checkout\CheckoutFragments;
 use App\ThirdParty\Checkout\CheckoutRateLimit;
 use App\ThirdParty\Checkout\ClosedOrderRoutes;
+use App\ThirdParty\Checkout\ClosedPayLink;
 use App\ThirdParty\Checkout\ForcePickup;
 use App\ThirdParty\Checkout\GuestCheckout;
 use App\ThirdParty\Checkout\MarketingNotice;
@@ -78,6 +79,11 @@ use App\ThirdParty\Notifications\StockAlertNotifier;
 use App\ThirdParty\Notifications\Emails\OrderEmailDetails;
 use App\ThirdParty\Notifications\Emails\MailLayoutWrapper;
 use App\ThirdParty\Notifications\Emails\StockAlertLink;
+use App\ThirdParty\Mollie\CancelledPayment;
+use App\ThirdParty\Mollie\CardFieldStyle;
+use App\ThirdParty\Mollie\PaymentOnReturn;
+use App\ThirdParty\Mollie\UnclaimedPayment;
+use App\ThirdParty\Pickup\LatePaymentNote;
 use App\ThirdParty\Pickup\Pickup;
 use App\ThirdParty\Pickup\PickupSlotMetaBox;
 use App\ThirdParty\Pickup\PreorderGuard;
@@ -215,6 +221,12 @@ final class ServiceList
             PaymentFailureFallback::class,
             OrderPayGuard::class,
             CancellationRefund::class,
+            PaymentOnReturn::class,
+            UnclaimedPayment::class,
+            CancelledPayment::class,
+            CardFieldStyle::class,
+            ClosedPayLink::class,
+            LatePaymentNote::class,
             StockAlertNotifier::class,
             OrderEmailDetails::class,
             Pickup::class,

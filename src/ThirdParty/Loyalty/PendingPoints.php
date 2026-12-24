@@ -21,7 +21,7 @@ final class PendingPoints
             return 0;
         }
 
-        return max(0, (new PointsCalculator($config))->forOrder($order));
+        return max(0, (int) round((new PointsCalculator($config))->forOrder($order) * OrderLifecycleClassifier::classify($order)->retainedFraction()));
     }
 
     public static function earnedFor(\WC_Order $order): int
