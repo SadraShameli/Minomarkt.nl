@@ -1,5 +1,5 @@
-$dishes-stacked: '(max-width: 1000px)';
-$dishes-wide: '(min-width: 1001px)';
+$dishes-stacked: '(max-width: 900px)';
+$dishes-wide: '(min-width: 901px)';
 
 .mino-dishes {
     --stage-height: calc(var(--screen-height) - var(--layer-peek));
@@ -21,48 +21,53 @@ $dishes-wide: '(min-width: 1001px)';
         --text-lines: 3;
         --notice-room: 0px;
         --categories-top: #{below(98px)};
-        --photo-gap: #{space(28px)};
+        --photo-gap: #{space(14px)};
         --photo-base: calc(
             var(--categories-top) + #{size(46px)} + 4px + var(--photo-gap)
         );
         --photo-side: min(100vw - 88px, 560px);
-        --bar-room: calc(#{size(56px)} + 66px);
+        --all-place: 80px;
+        --bar-room: calc(#{size(56px)} + var(--all-place) - 24px);
         --photo-room: calc(
             var(--stage-height) - var(--photo-base) - var(--copy-room) - var(
                     --bar-room
                 )
         );
-        --photo-top: var(--photo-base);
+        --photo-spare: max(0px, var(--photo-room) - var(--photo-height));
+        --photo-top: calc(var(--photo-base) + var(--photo-spare) * 0.4);
+        --title-spare: calc(var(--photo-spare) / 5);
         --text-room: calc(var(--text-line) * var(--text-lines));
-        --all-room: 34px;
+        --all-room: 24px;
         --words-room: calc(
             var(--title-room) + var(--text-room) + var(--notice-room) + 10px
         );
+        --order-room: calc(var(--all-room) + var(--price-line));
         --copy-room: calc(
-            var(--words-room) + var(--all-room) + var(--price-line) + 18px
+            var(--words-room) + var(--order-room) + var(--title-gap)
         );
-        --photo-width: min(
-            100vw - var(--edge) - var(--track-room),
-            var(--photo-height) * 1.5
-        );
-        --photo-height: min(var(--photo-side), var(--photo-room));
+        --photo-width: min(var(--photo-side), var(--photo-room));
+        --photo-height: var(--photo-width);
         --photo-corner: #{corner(32px)};
         --copy-width: calc(100vw - var(--edge) - var(--track-room));
         --copy-left: var(--edge);
-        --title-gap: 18px;
+        --title-gap: 14px;
+        --photo-end: calc(var(--photo-top) + var(--photo-height));
         --copy-top: calc(
-            var(--photo-top) + var(--photo-height) + var(--title-gap)
+            var(--photo-end) + var(--title-gap) + var(--title-spare)
         );
         --dot-height: 30px;
         --dot-mark: calc(var(--dot-height) - 8px);
     }
 
-    @media (min-width: 601px) and (max-width: 1000px) {
+    @media (min-width: 601px) and (max-width: 900px) {
         --edge: 48px;
         --title-size: #{title(clamp(44px, 8vw, 72px))};
         --text-line: #{line(26px)};
         --text-lines: 2;
-        --photo-width: min(100vw - 168px, 680px);
+        --all-place: 90px;
+        --all-room: 34px;
+        --photo-side: min(100vw - 168px, 540px);
+        --title-gap: 22px;
     }
 
     @media #{$dishes-stacked} and (max-height: 740px) {
@@ -70,22 +75,18 @@ $dishes-wide: '(min-width: 1001px)';
         --text-line: 20px;
         --text-lines: 2;
         --categories-top: #{below(90px)};
-        --photo-gap: #{space(20px)};
+        --photo-gap: #{space(10px)};
         --price-gap: 6px;
-        --all-room: 26px;
+        --all-room: 30px;
         --dot-height: 24px;
     }
 
     @media #{$dishes-stacked} and (max-height: 600px) {
         --text-lines: 1;
-        --all-room: 16px;
+        --all-room: 30px;
     }
 
     @include screen-phone {
-        --photo-height: min(var(--photo-side) * 0.87, var(--photo-room));
-        --photo-spare: max(0px, var(--photo-room) - var(--photo-height));
-        --photo-top: calc(var(--photo-base) + var(--photo-spare) * 0.4);
-        --title-gap: calc(18px + var(--photo-spare) / 5);
         --dot-height: #{$touch-target-size};
         --dot-mark: 22px;
     }
@@ -94,9 +95,9 @@ $dishes-wide: '(min-width: 1001px)';
         --dot-mark: 16px;
     }
 
-    @media (min-width: 801px) and (max-width: 1000px) {
+    @media (min-width: 801px) and (max-width: 900px) {
         --categories-top: 116px;
-        --photo-base: 194px;
+        --photo-base: 180px;
     }
 
     @media #{$dishes-stacked} and (max-height: 500px) {
@@ -135,7 +136,7 @@ $dishes-wide: '(min-width: 1001px)';
         --dot-height: 34px;
     }
 
-    @media (min-width: 1001px) and (max-width: 1240px) {
+    @media (min-width: 901px) and (max-width: 1240px) {
         --title-size: clamp(40px, 4.7vw, 58px);
         --copy-left: calc(var(--storefront-gutter) + 164px);
         --photo-width: clamp(
@@ -144,6 +145,17 @@ $dishes-wide: '(min-width: 1001px)';
             460px
         );
         --photo-center: 71vw;
+    }
+
+    @media (min-width: 901px) and (max-width: 1000px) {
+        --order-gap: 16px;
+        --photo-center: 72vw;
+        --photo-width: clamp(
+            300px,
+            min(34vw, var(--screen-height) - 260px),
+            340px
+        );
+        --price-size: 38px;
     }
 
     @media #{$dishes-wide} and (max-height: 760px) {
@@ -186,7 +198,7 @@ $dishes-wide: '(min-width: 1001px)';
         top: calc(var(--categories-top) - 2px);
         z-index: 3;
 
-        @media (min-width: 601px) and (max-width: 1000px) {
+        @media (min-width: 601px) and (max-width: 900px) {
             padding-inline: space(28px);
         }
 
@@ -200,7 +212,7 @@ $dishes-wide: '(min-width: 1001px)';
             translate: 0 -50%;
         }
 
-        @media (min-width: 1001px) and (max-width: 1240px) {
+        @media (min-width: 901px) and (max-width: 1240px) {
             left: calc(var(--storefront-gutter) - 6px);
         }
 
@@ -227,7 +239,7 @@ $dishes-wide: '(min-width: 1001px)';
             text-align: left;
         }
 
-        @media (min-width: 1001px) and (max-width: 1240px) {
+        @media (min-width: 901px) and (max-width: 1240px) {
             font-size: 16px;
             padding: 0 16px;
         }
@@ -318,8 +330,9 @@ $dishes-wide: '(min-width: 1001px)';
             translate: none;
         }
 
-        @media (min-width: 601px) and (max-width: 1000px) {
-            right: 36px;
+        @media (min-width: 601px) and (max-width: 900px) {
+            left: calc(var(--edge) + var(--photo-width) + 24px);
+            right: auto;
         }
 
         @media #{$dishes-wide} {
@@ -398,7 +411,7 @@ $dishes-wide: '(min-width: 1001px)';
     }
 
     &__all {
-        bottom: 90px;
+        bottom: var(--all-place);
         font-size: text(17px);
         left: var(--edge);
         position: absolute;
@@ -410,7 +423,7 @@ $dishes-wide: '(min-width: 1001px)';
             left: calc(var(--storefront-gutter) + 8px);
         }
 
-        @media (min-width: 1001px) and (max-width: 1240px) {
+        @media (min-width: 901px) and (max-width: 1240px) {
             left: calc(var(--storefront-gutter) + 10px);
         }
     }
