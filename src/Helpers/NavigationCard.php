@@ -26,7 +26,7 @@ final readonly class NavigationCard
     {
         return new self(
             link: (string) $item->link(),
-            title: (string) $item->title(),
+            title: HtmlText::plain((string) $item->title()),
             description: trim(wp_strip_all_tags((string) $item->post_content)),
             image: NavigationImage::of($item),
             target: (string) $item->target(),
@@ -38,7 +38,7 @@ final readonly class NavigationCard
     {
         return new self(
             link: $pageUrl . '#' . $section->anchor,
-            title: $section->name,
+            title: HtmlText::plain($section->name),
             description: sprintf(_n('%d keuze', '%d keuzes', $section->productCount, 'minomarkt'), $section->productCount),
             image: $section->imageId !== null ? Timber::get_image($section->imageId) : null,
         );
@@ -61,7 +61,7 @@ final readonly class NavigationCard
     {
         return new self(
             link: (string) get_permalink($bundle->id),
-            title: $bundle->title,
+            title: HtmlText::plain($bundle->title),
             description: $bundle->subtitle,
             image: $bundle->squareImage(),
             current: get_queried_object_id() === $bundle->id,

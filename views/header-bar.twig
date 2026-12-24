@@ -11,7 +11,7 @@
 
         <nav class="mino-header-bar__navigation" aria-label="{{ __('Hoofdnavigatie', 'minomarkt')|e('html_attr') }}">
             {% for section in bar.sections %}
-                <a class="mino-header-bar__trigger" href="{{ section.url|esc_url }}" aria-expanded="false" aria-controls="{{ section.id|e('html_attr') }}" data-mino-header-bar-open="{{ section.id|e('html_attr') }}">{{ section.title }}{{ fetch_svg('line/chevron') }}</a>
+                <a class="mino-header-bar__trigger" href="{{ section.url|esc_url }}" aria-expanded="false" aria-controls="{{ section.id|e('html_attr') }}" data-mino-header-bar-open="{{ section.id|e('html_attr') }}">{{ section.title|e }}{{ fetch_svg('line/chevron') }}</a>
             {% endfor %}
         </nav>
 

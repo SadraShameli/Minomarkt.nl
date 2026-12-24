@@ -1,7 +1,7 @@
 {% set first = groups[0] %}
 <div class="mino-layer" id="favorieten" data-mino-layer>
     <section class="mino-layer__panel mino-dishes" data-mino-panel data-mino-dishes>
-        <h1 class="visually-hidden">{{ title }}</h1>
+        <h1 class="visually-hidden">{{ title|e }}</h1>
 
         <div class="mino-dishes__categories" role="group" aria-label="{{ __('Categorieën', 'minomarkt')|e('html_attr') }}" data-mino-dish-categories>
             {% for group in groups %}

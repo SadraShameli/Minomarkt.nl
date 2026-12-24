@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\Addresses\SitePage;
 use App\Homepage\Favourites;
 use App\Search\SearchPrices;
 use App\Shop\ShopFacts;
@@ -24,7 +23,7 @@ final class HeaderBarContext
             'sections' => self::sections(),
             'address' => sprintf(__('%1$s in %2$s', 'minomarkt'), ShopFacts::street(), ShopFacts::city()),
             'hours' => self::hours(),
-            'contactUrl' => SitePage::Contact->url(),
+            'contactUrl' => ContactChannels::contactUrl(),
             'favourites' => Favourites::productIds(),
             'prices' => SearchPrices::current(),
         ];
@@ -50,7 +49,7 @@ final class HeaderBarContext
 
             $sections[] = new HeaderBarSection(
                 id: 'mino-header-bar-' . $item->ID,
-                title: (string) $item->title(),
+                title: HtmlText::plain((string) $item->title()),
                 url: (string) $item->link(),
                 overviewLabel: NavigationOverview::label($item),
                 layout: self::layout($item),

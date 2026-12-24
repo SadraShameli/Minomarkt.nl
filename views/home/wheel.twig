@@ -3,7 +3,7 @@
 <div class="mino-layer" id="favorieten" data-mino-layer>
     <section class="mino-layer__panel mino-wheel" data-mino-panel data-mino-dishes data-mino-wheel>
         <div class="mino-wheel__stage">
-            <h1 class="visually-hidden">{{ title }}</h1>
+            <h1 class="visually-hidden">{{ title|e }}</h1>
 
             <div {{ cs('mino-wheel__categories', {'mino-wheel__categories--many': groups|length > 10}) }} style="--category-count: {{ groups|length }}" role="group" aria-label="{{ __('Categorieën', 'minomarkt')|e('html_attr') }}" data-mino-dish-categories>
                 {% for group in groups %}

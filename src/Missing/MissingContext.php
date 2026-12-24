@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Missing;
 
 use App\Helpers\HeaderBarLink;
+use App\Helpers\HtmlText;
 use App\Helpers\NavigationCard;
 use App\Helpers\NavigationOverview;
 use App\Helpers\NavigationPanelContext;
@@ -45,7 +46,7 @@ final class MissingContext
         }
 
         return new MissingCategories(
-            title: (string) $item->title(),
+            title: HtmlText::plain((string) $item->title()),
             url: (string) $item->link(),
             overviewLabel: NavigationOverview::label($item),
             links: $links,
