@@ -8,8 +8,6 @@ enum MollieOrderMeta: string
 {
     case PaymentId = '_mollie_payment_id';
 
-    case OrderReference = '_mollie_order_id';
-
     case CreatingGateway = '_mollie_payment_method';
 
     case CancelledPaymentId = '_mollie_cancelled_payment_id';
