@@ -9,16 +9,7 @@
         {% if dish.unitPriceHtml|default('') %}
             <p class="mino-checkout-dishes__unit">{{ dish.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</p>
         {% endif %}
-        {% if dish.attributes %}
-            <dl class="mino-checkout-dishes__options">
-                {% for attribute in dish.attributes %}
-                    <div>
-                        <dt>{{ attribute.label|e }}:</dt>
-                        <dd>{{ attribute.value|e }}{% if attribute.deltaHtml %} <strong>{{ attribute.deltaHtml|raw }}</strong>{% endif %}</dd>
-                    </div>
-                {% endfor %}
-            </dl>
-        {% endif %}
+        {{ include('components/dish-choices.twig', {choices: dish.attributes}, with_context: false) }}
     </div>
     <p class="mino-checkout-dishes__total">{{ dish.totalHtml|raw }}</p>
 </li>

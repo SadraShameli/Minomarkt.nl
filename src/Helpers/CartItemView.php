@@ -7,11 +7,12 @@ namespace App\Helpers;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\BundleReference;
 use App\ThirdParty\Woo\CartLinePrice;
+use App\ThirdParty\Woo\ProductOptions\DishChoice;
 
 final readonly class CartItemView
 {
     /**
-     * @param array<int, array{label: string, value: string, deltaHtml: string}> $attributes
+     * @param list<DishChoice> $attributes
      */
     public function __construct(
         public string $key,

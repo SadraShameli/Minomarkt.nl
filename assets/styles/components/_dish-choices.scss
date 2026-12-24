@@ -1,0 +1,40 @@
+.mino-dish-choices {
+    margin-top: 8px;
+
+    @include screen-desktop {
+        margin-top: 10px;
+    }
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+
+        @include screen-desktop {
+            gap: 6px;
+        }
+    }
+
+    &__choice {
+        background-color: var(--dish-choice, var(--color-primary-100));
+        border-radius: 13px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 18px;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        padding: 4px 10px;
+
+        @include screen-desktop {
+            border-radius: 15px;
+            font-size: 16px;
+            line-height: 20px;
+            padding: 5px 12px;
+        }
+    }
+
+    &__cost {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}

@@ -381,8 +381,7 @@
         }
     }
 
-    &__unit,
-    &__options {
+    &__unit {
         font-size: 15px;
         line-height: 1.35;
         margin-top: 8px;
@@ -391,31 +390,6 @@
             font-size: 17px;
             line-height: 1.45;
         }
-    }
-
-    &__options {
-        background-color: var(--color-primary-100);
-        border-radius: 14px;
-        margin-bottom: 0;
-        margin-top: space(10px);
-        max-width: 100%;
-        padding: 8px 11px;
-        width: fit-content;
-
-        @include screen-desktop {
-            border-radius: 18px;
-            padding: 10px 16px;
-        }
-    }
-
-    &__option-label {
-        display: inline;
-        font-weight: 400;
-    }
-
-    &__option-value {
-        display: inline;
-        margin: 0;
     }
 
     &__amount {

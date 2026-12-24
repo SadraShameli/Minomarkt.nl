@@ -72,28 +72,6 @@
     }
 }
 
-.mino-cart-options {
-    font-size: 15px;
-    line-height: 1.4;
-    margin: 4px 0 0;
-
-    @include screen-desktop {
-        font-size: 17px;
-    }
-
-    dt,
-    dd {
-        display: inline;
-        font-weight: 400;
-        margin: 0;
-    }
-
-    &__cost {
-        font-weight: 700;
-        white-space: nowrap;
-    }
-}
-
 .mino-cart-warning {
     color: var(--color-primary-700);
     display: flex;

@@ -45,6 +45,8 @@
 }
 
 .mino-checkout-dishes {
+    --dish-choice: var(--color-primary-900);
+
     display: grid;
     gap: space(16px);
     padding: space(10px) 0 8px;
@@ -90,21 +92,6 @@
 
         .mino-checkout-dishes__name {
             grid-column: 2;
-        }
-    }
-
-    &__options {
-        margin: 2px 0 0;
-
-        :is(dt, dd) {
-            display: inline;
-            font-weight: 400;
-            margin: 0;
-        }
-
-        strong {
-            font-weight: 700;
-            white-space: nowrap;
         }
     }
 

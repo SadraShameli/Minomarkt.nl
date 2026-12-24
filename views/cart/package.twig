@@ -29,7 +29,7 @@
                         {% set name %}<span aria-hidden="true"><span data-mino-change="row">{{ dish.qty }}×</span> </span><span class="visually-hidden">{{ __('Aantal: %s', 'minomarkt')|format(dish.qty) }} </span><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name }}</span>{% endset %}
                         {% if dish.permalink %}<a class="mino-cart-package__link" href="{{ dish.permalink|esc_url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}
                     </h3>
-                    {{ include('cart/options.twig', {attributes: dish.attributes}, with_context: false) }}
+                    {{ include('components/dish-choices.twig', {choices: dish.attributes}, with_context: false) }}
                     {{ include('cart/warnings.twig', {dish: dish}, with_context: false) }}
                 </div>
                 <p class="mino-cart-package__dish-total"><span data-mino-change="row">{{ dish.lineSubtotalHtml|raw }}</span></p>

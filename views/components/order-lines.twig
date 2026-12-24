@@ -29,16 +29,7 @@
                 {% if not line.isInPackage %}
                     <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
                 {% endif %}
-                {% if line.attributes %}
-                    <dl class="mino-order-lines__options">
-                        {% for attribute in line.attributes %}
-                            <div class="mino-order-lines__option">
-                                <dt class="mino-order-lines__option-label">{{ attribute.label|esc_html }}:</dt>
-                                <dd class="mino-order-lines__option-value">{{ attribute.value|esc_html }}{% if attribute.deltaHtml %} {{ attribute.deltaHtml }}{% endif %}</dd>
-                            </div>
-                        {% endfor %}
-                    </dl>
-                {% endif %}
+                {{ include('components/dish-choices.twig', {choices: line.attributes}, with_context: false) }}
             </div>
             <span class="mino-order-lines__amount">{{ line.subtotalHtml }}</span>
         </li>

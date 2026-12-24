@@ -1,0 +1,9 @@
+{% if choices %}
+    <div class="mino-dish-choices">
+        <ul class="mino-dish-choices__list">
+            {% for choice in choices %}
+                <li class="mino-dish-choices__choice"><span{% if not choice.showsLabel %} class="visually-hidden"{% endif %}>{{ choice.label|e }}: </span>{{ choice.value|e }}{% if choice.deltaHtml %} <strong class="mino-dish-choices__cost">{{ choice.deltaHtml|raw }}</strong>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

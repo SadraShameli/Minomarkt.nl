@@ -15,7 +15,7 @@ use App\ThirdParty\Bundle\CartPackage;
 use App\ThirdParty\Pickup\PreorderCart;
 use App\ThirdParty\Pickup\SlotEngine;
 use App\ThirdParty\Woo\DepositFee;
-use App\ThirdParty\Woo\ProductOptions\OptionAttributes;
+use App\ThirdParty\Woo\ProductOptions\DishChoice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
@@ -196,7 +196,7 @@ final class CartContext
 
     /**
      * @param array<string, mixed> $item
-     * @return array<int, array{label: string, value: string, deltaHtml: string}>
+     * @return list<DishChoice>
      */
     public static function buildItemAttributes(array $item, \WC_Product $product): array
     {
@@ -209,18 +209,18 @@ final class CartContext
                 if ($label === '' || $value === '') {
                     continue;
                 }
-                $attributes[] = ['label' => $label, 'value' => $value, 'deltaHtml' => ''];
+                $attributes[] = DishChoice::of($label, $value);
             }
         }
 
         $selections = $item[ProductOptionsPipeline::CART_META_KEY] ?? null;
         if (is_array($selections)) {
-            $attributes = array_merge($attributes, OptionAttributes::group($selections));
+            $attributes = array_merge($attributes, DishChoice::listOf($selections));
         }
 
         $preorder = Product::from($product)->preorder();
         if ($preorder !== null) {
-            $attributes[] = ['label' => __('Afhalen op', 'minomarkt'), 'value' => $preorder->pickupLabel(), 'deltaHtml' => ''];
+            $attributes[] = DishChoice::labelled(__('Afhalen op', 'minomarkt'), $preorder->pickupLabel());
         }
 
         return $attributes;
