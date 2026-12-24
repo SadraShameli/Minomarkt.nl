@@ -101,6 +101,8 @@ export class MessagePlace {
 
     private isReturning = false;
 
+    private isUnseen = false;
+
     private last: null | Reach = null;
 
     private openHeight = 0;
@@ -162,6 +164,12 @@ export class MessagePlace {
         this.isLeaving = false;
         this.measure();
         this.stands = true;
+        if (isAlone) {
+            this.isUnseen = true;
+            window.requestAnimationFrame(() => {
+                this.isUnseen = false;
+            });
+        }
 
         return this.floor.current !== current;
     }
@@ -258,7 +266,12 @@ export class MessagePlace {
         );
         const { last } = this;
         this.last = reach;
-        if (this.stands && last && this.isAboutWindow(reach, last)) {
+        if (
+            this.stands &&
+            !this.isUnseen &&
+            last &&
+            this.isAboutWindow(reach, last)
+        ) {
             const isOpened = reach.window !== last.window;
             if (!this.mayStay(reach, isOpened, goal, column)) {
                 this.isLeaving = true;
