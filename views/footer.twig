@@ -96,7 +96,7 @@
                 <p>&copy; {{ 'now'|date('Y') }} {{ siteName }}</p>
             </div>
             {% if settings.show_logo %}
-                <img class="mino-footer__logo" data-mino-footer-reveal src="{{ fn('get_theme_file_uri', '/assets/images/logos/mino-logo-footer.webp') }}" width="420" height="181" alt="{{ siteName|e('html_attr') }}" loading="lazy" decoding="async">
+                <img class="mino-footer__logo" data-mino-footer-reveal src="{{ fn('get_theme_file_uri', '/assets/images/logos/mino-logo-footer.webp') }}" srcset="{{ fn('get_theme_file_uri', '/assets/images/logos/mino-logo-footer.webp') }}, {{ fn('get_theme_file_uri', '/assets/images/logos/mino-logo-footer-840.webp') }} 2x" width="420" height="181" alt="{{ siteName|e('html_attr') }}" loading="lazy" decoding="async">
             {% endif %}
         </div>
     </div>
