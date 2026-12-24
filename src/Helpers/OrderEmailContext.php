@@ -76,18 +76,18 @@ final class OrderEmailContext
             return __('Niet vastgelegd', 'minomarkt');
         }
 
-        $label = wp_date('l j F Y · H:i', $start->getTimestamp());
+        $label = (string) wp_date('l j F Y · H:i', $start->getTimestamp());
         if ($end !== null && $end > $start) {
             $format = $start->format('Y-m-d') === $end->format('Y-m-d') ? 'H:i' : 'l j F Y · H:i';
-            $label .= '–' . wp_date($format, $end->getTimestamp());
+            $label = TimeRange::join($label, (string) wp_date($format, $end->getTimestamp()));
         }
 
-        return $label . ' (' . wp_timezone_string() . ')';
+        return $label;
     }
 
     private static function date(?\WC_DateTime $date): string
     {
-        return $date !== null ? wc_format_datetime($date, 'j F Y · H:i T') : '';
+        return $date !== null ? (string) wp_date('j F Y · H:i', $date->getTimestamp()) : '';
     }
 
     private static function amount(float $amount, \WC_Order $order): string

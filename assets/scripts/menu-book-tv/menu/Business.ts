@@ -122,7 +122,7 @@ export class Business {
     private hoursOf(day: OpeningDay): string {
         return day.closed
             ? this.labels.text(MenuLabel.Closed)
-            : `${day.open} – ${day.close}`;
+            : `${day.open}–${day.close}`;
     }
 
     private dayRange(
