@@ -1,0 +1,86 @@
+import { expect, test } from '../fixtures.ts';
+import { Payment } from '../pages/checkout-page.ts';
+import { BankAnswer } from '../pages/test-bank.ts';
+import { OrderStatus, savedOrder } from '../shop/orders.ts';
+
+test(
+    'a customer orders and pays cash at pickup',
+    { tag: '@core' },
+    async ({ checkout, page, shopping, storefront }) => {
+        const dish = await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await checkout.open();
+        await checkout.fill(Payment.Cash);
+
+        const order = await savedOrder(await checkout.place());
+
+        await expect(page.locator('h1')).toBeVisible();
+        await expect(page.getByText(`#${order.number}`)).toBeVisible();
+        expect(order).toMatchObject({
+            isPaid: false,
+            payment: Payment.Cash,
+            status: OrderStatus.Processing,
+            total: dish.total,
+        });
+        expect(await shopping.savedCart()).toEqual({ count: 0, total: 0 });
+    },
+);
+
+test.describe('with iDEAL', () => {
+    test.beforeEach(async ({ checkout, hand, shopping, storefront }) => {
+        await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await checkout.open();
+        await checkout.fill(Payment.Ideal);
+        await hand.press(checkout.placeOrder);
+    });
+
+    test(
+        'a paid order is paid in the shop as well',
+        { tag: '@core' },
+        async ({ bank, checkout, shopping }) => {
+            await bank.answer(BankAnswer.Paid);
+
+            const order = await savedOrder(await checkout.received());
+
+            expect(order).toMatchObject({
+                isPaid: true,
+                payment: Payment.Ideal,
+                status: OrderStatus.Processing,
+            });
+            expect(await shopping.savedCart()).toEqual({ count: 0, total: 0 });
+        },
+    );
+
+    test('a cancelled payment can be paid after all', async ({
+        bank,
+        checkout,
+        shopping,
+    }) => {
+        await bank.answer(BankAnswer.Cancelled);
+        const id = await checkout.unpaid();
+        expect((await savedOrder(id)).isPaid).toBe(false);
+        expect((await shopping.savedCart()).count).toBe(1);
+
+        await checkout.payAgain(Payment.Ideal);
+        await bank.answer(BankAnswer.Paid);
+
+        expect(await checkout.received()).toBe(id);
+        expect(await savedOrder(id)).toMatchObject({
+            isPaid: true,
+            status: OrderStatus.Processing,
+        });
+    });
+
+    test('a failed payment leaves an unpaid order and the cart', async ({
+        bank,
+        checkout,
+        shopping,
+    }) => {
+        await bank.answer(BankAnswer.Failed);
+        const id = await checkout.unpaid();
+        await expect(checkout.paymentProblem).toBeVisible();
+        expect((await savedOrder(id)).isPaid).toBe(false);
+        expect((await shopping.savedCart()).count).toBe(1);
+    });
+});

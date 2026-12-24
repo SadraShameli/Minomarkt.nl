@@ -17,6 +17,9 @@ const BARREL_IMPORT_PATTERN = {
 
 export default [
     {
+        ignores: ['tests/e2e/.output/**'],
+    },
+    {
         plugins: {
             perfectionist,
             '@typescript-eslint': tseslint,
@@ -46,6 +49,33 @@ export default [
             ],
         },
         files: ['assets/**/*.{ts,tsx}'],
+    },
+    {
+        plugins: {
+            perfectionist,
+            '@typescript-eslint': tseslint,
+        },
+        languageOptions: {
+            parser: tsParser,
+            parserOptions: {
+                ecmaVersion: 'latest',
+                projectService: true,
+                sourceType: 'module',
+            },
+        },
+        rules: {
+            '@typescript-eslint/await-thenable': 'error',
+            '@typescript-eslint/no-explicit-any': 'error',
+            '@typescript-eslint/no-floating-promises': 'error',
+            'perfectionist/sort-imports': [
+                'error',
+                {
+                    type: 'natural',
+                    order: 'asc',
+                },
+            ],
+        },
+        files: ['tests/**/*.ts'],
     },
     {
         plugins: {

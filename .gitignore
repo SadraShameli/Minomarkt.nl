@@ -18,3 +18,5 @@ Thumbs.db
 !.wordpress/uploads/.gitkeep
 .wordpress/uploads/*
 tsconfig.tsbuildinfo
+
+/tests/e2e/.output/

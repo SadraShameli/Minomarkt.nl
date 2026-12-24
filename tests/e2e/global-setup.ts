@@ -1,0 +1,83 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { z } from 'zod';
+
+import { Gateway } from './server/gateway.ts';
+import { FILES, OUTPUT, SITE, VARIABLE } from './server/run.ts';
+import { askShop, TestServer } from './server/test-server.ts';
+import { catalogueSchema } from './shop/catalogue.ts';
+
+const cleaned = z.object({
+    counters: z.number(),
+    left: z.literal(0),
+    orders: z.number(),
+    sessions: z.number(),
+});
+
+const payments = z.object({
+    hasLiveKey: z.literal(false),
+    hasTestKey: z.literal(true),
+    host: z.literal(SITE.host),
+    isTestMode: z.literal(true),
+});
+
+function report(text: string): void {
+    process.stdout.write(`${text}\n`);
+}
+
+async function clean(moment: string): Promise<void> {
+    const { orders, sessions } = cleaned.parse(await askShop('clean'));
+    report(
+        `${moment}: removed ${orders} test orders and ${sessions} test carts.`,
+    );
+}
+
+async function refuseRealPayments(): Promise<void> {
+    if (!payments.safeParse(await askShop('payments')).success) {
+        throw new Error('Mollie is not in test mode here. Nothing was tested.');
+    }
+}
+
+async function close(server: TestServer): Promise<void> {
+    try {
+        await clean('After the tests');
+    } finally {
+        await server.stop();
+    }
+}
+
+export default async function setUp(): Promise<() => Promise<void>> {
+    const run = randomBytes(4).toString('hex');
+    await mkdir(OUTPUT, { recursive: true });
+    const server = await TestServer.of(run);
+    const build = await server.build();
+    try {
+        const port = await server.start();
+        await refuseRealPayments();
+        const [catalogue] = await Promise.all([
+            askShop('catalogue'),
+            clean('Before the tests'),
+        ]);
+        await writeFile(
+            FILES.catalogue,
+            JSON.stringify(catalogueSchema.parse(catalogue)),
+        );
+        const gateway = await Gateway.open(port);
+        process.env[VARIABLE.run] = run;
+        process.env[VARIABLE.proxy] = gateway.address;
+        report(`The site under test is commit ${build.slice(0, 8)}.`);
+
+        return async () => {
+            gateway.close();
+            await close(server);
+            if ((await server.build()) !== build) {
+                throw new Error(
+                    'The local site changed during the tests. Run them again.',
+                );
+            }
+        };
+    } catch (error) {
+        await server.stop();
+        throw error;
+    }
+}
