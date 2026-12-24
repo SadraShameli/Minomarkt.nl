@@ -20,10 +20,18 @@ final readonly class PageSettingsStep implements ContentUpgradeStep
 
     public function pending(): array
     {
-        return array_map(
+        foreach (SitePage::cases() as $page) {
+            if ($page !== SitePage::PrivacyPolicy) {
+                self::field($page);
+            }
+        }
+
+        $pending = array_map(
             static fn (SitePage $page): string => sprintf('%s: pagina %d (/%s/)', $page->value, self::shownToday($page)->ID, $page->firstPath()),
             self::unset(),
         );
+
+        return self::isFirstRun() ? [...$pending, 'Oude adressen van pagina\'s en categorieën gaan bijhouden.'] : $pending;
     }
 
     public function run(): void
@@ -51,7 +59,7 @@ final readonly class PageSettingsStep implements ContentUpgradeStep
      */
     private static function unset(): array
     {
-        $isFirstRun = get_option(FormerAddresses::Pages->value, null) === null;
+        $isFirstRun = self::isFirstRun();
 
         return array_values(array_filter(
             SitePage::cases(),
@@ -69,6 +77,11 @@ final readonly class PageSettingsStep implements ContentUpgradeStep
         }
 
         return $post;
+    }
+
+    private static function isFirstRun(): bool
+    {
+        return get_option(FormerAddresses::Pages->value, null) === null;
     }
 
     private static function saved(SitePage $page): int

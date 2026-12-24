@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Deployment\ContentUpgrade;
 
 use App\Addresses\CategoryAddress;
+use App\Product\CategoryField;
 use RuntimeException;
 
 final readonly class CategorySettingsStep implements ContentUpgradeStep
@@ -16,6 +17,7 @@ final readonly class CategorySettingsStep implements ContentUpgradeStep
 
     public function pending(): array
     {
+        array_map(self::field(...), array_column(CategoryField::cases(), 'value'));
         $pending = [];
         foreach (self::terms() as $slug => $term) {
             $values = self::missing(CategoryToday::from($slug), $term);
@@ -31,12 +33,21 @@ final readonly class CategorySettingsStep implements ContentUpgradeStep
     {
         foreach (self::terms() as $slug => $term) {
             foreach (self::missing(CategoryToday::from($slug), $term) as $name => $value) {
-                $field = acf_get_field($name);
-                if (!is_array($field) || update_field((string) $field['key'], $value, 'term_' . $term->term_id) === false) {
+                if (update_field(self::field($name), $value, 'term_' . $term->term_id) === false) {
                     throw new RuntimeException(sprintf('The field "%s" of category "%s" was not saved.', $name, $term->name));
                 }
             }
         }
+    }
+
+    private static function field(string $name): string
+    {
+        $field = acf_get_field($name);
+        if (!is_array($field) || !is_string($field['key'] ?? null)) {
+            throw new RuntimeException(sprintf('The category field "%s" does not exist.', $name));
+        }
+
+        return $field['key'];
     }
 
     /**

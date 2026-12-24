@@ -22,14 +22,38 @@ final class ContentUpgrade
     public static function run(bool $again = false): array
     {
         $pending = self::pending($again);
-        foreach (self::steps($again) as $name => $step) {
-            if ($pending[$name] !== []) {
-                $step->run();
+        self::together(static function () use ($again, $pending): void {
+            foreach (self::steps($again) as $name => $step) {
+                if ($pending[$name] !== []) {
+                    $step->run();
+                }
+                self::remember($name);
             }
-            self::remember($name);
-        }
+        });
 
         return $pending;
+    }
+
+    /**
+     * @param \Closure(): void $write
+     */
+    private static function together(\Closure $write): void
+    {
+        global $wpdb;
+        if ($wpdb->query('START TRANSACTION') === false) {
+            throw new \RuntimeException('Cannot start the content upgrade.');
+        }
+
+        try {
+            $write();
+            if ($wpdb->query('COMMIT') === false) {
+                throw new \RuntimeException('Cannot finish the content upgrade.');
+            }
+        } catch (\Throwable $error) {
+            $wpdb->query('ROLLBACK');
+            wp_cache_flush();
+            throw $error;
+        }
     }
 
     /**
