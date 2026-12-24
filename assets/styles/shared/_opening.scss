@@ -139,6 +139,12 @@
         }
 
         &:has(.mino-opening__actions) {
+            @include screen-phone {
+                .mino-opening__photo {
+                    flex-basis: 66vw;
+                }
+            }
+
             @include screen-short {
                 align-content: start;
                 column-gap: 14px;

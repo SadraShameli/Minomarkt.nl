@@ -10,7 +10,7 @@
     color: var(--color-white);
     inset: auto 0 0;
     margin: 0 auto;
-    max-height: calc(100dvh - 82px);
+    max-height: calc(100dvh - #{below(82px)});
     max-width: none;
     overflow: clip;
     padding: 0;
