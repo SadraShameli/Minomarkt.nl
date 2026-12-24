@@ -6,9 +6,10 @@
     @include screen-phone {
         container-type: size;
         flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
+        justify-items: start;
         margin-bottom: 14px;
         min-height: 0;
-        place-content: center;
+        place-content: center start;
     }
 
     .mino-product-opening--gallery & {

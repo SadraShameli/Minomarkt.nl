@@ -275,7 +275,7 @@
 
     &:disabled {
         background-color: $disabled;
-        color: var(--color-primary-950);
+        color: var(--step-disabled-ink, var(--color-primary-950));
         cursor: default;
     }
 

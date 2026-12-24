@@ -129,7 +129,7 @@
         }
 
         .mino-opening__photo {
-            align-self: center;
+            align-self: start;
             aspect-ratio: 1;
             flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
             margin-top: 16px;
@@ -138,6 +138,7 @@
             @include screen-desktop {
                 --photo-size: min(var(--screen-height) - 260px, 47vw, 640px);
 
+                align-self: center;
                 margin-top: 0;
                 width: var(--photo-size);
             }

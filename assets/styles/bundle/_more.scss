@@ -27,8 +27,6 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-primary-400);
-
         .mino-step-buttons__button:enabled {
             background-color: var(--color-white);
             color: var(--color-primary-950);
