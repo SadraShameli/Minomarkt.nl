@@ -85,6 +85,10 @@ $menu-stacked-max: 1360px;
         &:focus {
             outline: 0;
         }
+
+        a {
+            @include tap-target;
+        }
     }
 
     &__text {

@@ -35,11 +35,13 @@
     }
 
     @include screen-phone {
-        --consent-air: 22px;
-        --consent-button: 48px;
+        --consent-air: 20px;
+        --consent-button: 44px;
         --consent-head: 52px;
         --consent-round: 44px;
         --pile-radius: 28px;
+
+        font-size: 16px;
     }
 
     @include screen-short {
@@ -47,7 +49,7 @@
         --consent-button: 44px;
         --consent-head: 26px;
 
-        font-size: 14px;
+        font-size: 15px;
         line-height: 1.3;
     }
 

@@ -53,6 +53,8 @@
     }
 
     &__link {
+        @include tap-target;
+
         background: none;
         border: 0;
         color: inherit;
