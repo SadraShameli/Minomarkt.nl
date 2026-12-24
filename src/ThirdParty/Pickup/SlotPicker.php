@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Pickup;
 
-use App\Addresses\SitePage;
 use App\Core\Bootable;
 use App\Core\Http\PostRequest;
 use App\Customer\Preferences;
+use App\Helpers\ContactChannels;
 use App\Helpers\WcNoticeError;
 use App\Helpers\WcNotices;
 use App\Order\Order;
@@ -39,7 +39,7 @@ final class SlotPicker implements Bootable
 
         echo (string) Timber::compile('components/slot-picker.twig', [
             'days' => PickupDay::listOf($this->engine->getAvailableDaysForCart(), $preferenceTime, $rejectedField, $rejections[$rejectedField] ?? ''),
-            'contactUrl' => SitePage::Contact->url(),
+            'contactUrl' => ContactChannels::contactUrl(),
             'preorderNote' => self::preorderNote(PreorderCart::current()),
         ]);
     }

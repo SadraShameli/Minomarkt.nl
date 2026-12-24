@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use App\Addresses\SitePage;
 use App\Core\Cache\CacheBackend;
 use App\Core\Config\OptionsRepository;
 use App\Helpers\AddToCartEligibility;
 use App\Helpers\CartSummary;
+use App\Helpers\ContactChannels;
 use App\Helpers\FooterContext;
 use App\Helpers\HeaderBarContext;
 use App\Helpers\HtmlText;
@@ -132,7 +132,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('first_screen_beat', $this->firstScreen->beatOf(...)));
         $twig->addFunction(new TwigFunction('password_page', PasswordPage::current(...)));
         $twig->addFunction(new TwigFunction('notice_links', NoticeLink::all(...)));
-        $twig->addFunction(new TwigFunction('contact_url', SitePage::Contact->url(...)));
+        $twig->addFunction(new TwigFunction('contact_url', ContactChannels::contactUrl(...)));
         $twig->addFunction(new TwigFunction('photo', LibraryPhoto::of(...)));
         $twig->addFunction(new TwigFunction('photo_sizes', PhotoSizes::of(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));

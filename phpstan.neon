@@ -15,6 +15,7 @@ parameters:
         - phpstan/woocommerce.stub
         - phpstan/acf.stub
         - phpstan/nextend.stub
+        - phpstan/redirection.stub
     scanDirectories:
         - .wordpress/plugins
     scanFiles:

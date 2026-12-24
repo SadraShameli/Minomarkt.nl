@@ -9,9 +9,11 @@ use App\Product\ProductTaxonomy;
 
 final class CurrentAddress
 {
+    private const string PAGE_NUMBER = '~/page/\d+$~';
+
     public static function of(string $url): string
     {
-        $former = self::isLocal($url) ? SitePage::pathOf($url) : '';
+        $former = self::isLocal($url) ? (string) preg_replace(self::PAGE_NUMBER, '', SitePage::pathOf($url)) : '';
         $current = $former !== '' ? self::replacing($former) : null;
         if ($current === null) {
             return $url;

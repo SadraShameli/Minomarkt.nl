@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\Addresses\SitePage;
 use App\Core\Config\OptionsRepository;
 use App\Pages\PageLink;
 use App\Product\Product;
@@ -121,7 +120,7 @@ final class CartContext
 
         $start = (new SlotEngine(OptionsRepository::instance()))->nextAvailableSlotStart();
         if ($start === null) {
-            return new OrderFact(self::CLOCK, __('Geen tijden beschikbaar.', 'minomarkt'), new PageLink(__('Neem contact op.', 'minomarkt'), SitePage::Contact->url()));
+            return new OrderFact(self::CLOCK, __('Geen tijden beschikbaar.', 'minomarkt'), new PageLink(__('Neem contact op.', 'minomarkt'), ContactChannels::contactUrl()));
         }
 
         return new OrderFact(self::CLOCK, sprintf(__('Eerstvolgende afhaaltijd: %s', 'minomarkt'), (string) wp_date('l j F · H:i', $start->getTimestamp())));

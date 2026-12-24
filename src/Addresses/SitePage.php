@@ -47,15 +47,20 @@ enum SitePage: string
     public function id(): int
     {
         $chosen = $this->chosenId();
+        if ($chosen > 0 && get_post_status($chosen) === PostStatus::Publish->value) {
+            return $chosen;
+        }
 
-        return $chosen > 0 ? $chosen : get_page_by_path($this->firstPath())->ID ?? 0;
+        $first = get_page_by_path($this->firstPath());
+
+        return $chosen === 0 || $first?->post_status === PostStatus::Publish->value ? $first->ID ?? 0 : $chosen;
     }
 
     public function isCurrent(): bool
     {
         $chosen = $this->chosenId();
 
-        return is_page($chosen > 0 ? $chosen : $this->firstPath());
+        return ($chosen > 0 && is_page($chosen)) || (is_page($this->firstPath()) && is_page($this->id()));
     }
 
     public function url(): string
@@ -68,9 +73,10 @@ enum SitePage: string
     public function isLinkedBy(string $url): bool
     {
         $path = self::pathOf($url);
-        $id = $this->id();
+        $formerId = FormerAddresses::Pages->idOf($path);
 
-        return $path !== '' && ($path === $this->firstPath() || $path === self::pathOf($this->url()) || ($id > 0 && FormerAddresses::Pages->idOf($path) === $id));
+        return $path !== '' && ($path === $this->firstPath() || $path === self::pathOf($this->url())
+            || ($formerId > 0 && in_array($formerId, [$this->id(), $this->chosenId()], true)));
     }
 
     public function post(): \WP_Post

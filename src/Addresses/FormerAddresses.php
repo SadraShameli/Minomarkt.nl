@@ -11,19 +11,20 @@ enum FormerAddresses: string
 
     public function idOf(string $address): int
     {
-        return $this->all()[$address] ?? 0;
+        return $this->all()[mb_strtolower($address)] ?? 0;
     }
 
     public function remember(string $former, string $current, int $id): void
     {
         $addresses = $this->all();
-        $addresses[$former] = $id;
-        unset($addresses[$current]);
+        $addresses[mb_strtolower($former)] = $id;
+        unset($addresses[mb_strtolower($current)]);
         $this->save($addresses);
     }
 
     public function release(string $address): void
     {
+        $address = mb_strtolower($address);
         $addresses = $this->all();
         if (isset($addresses[$address])) {
             unset($addresses[$address]);
