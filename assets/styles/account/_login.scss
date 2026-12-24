@@ -2,15 +2,11 @@
     &__opening.mino-panel {
         overflow: clip;
         padding: min(112px, calc(84px + var(--account-room) * 0.11)) 12px
-            calc(20px + var(--account-room) * 0.1);
+            calc(28px + var(--account-room) * 0.04);
 
         @include screen-desktop {
             padding: calc(106px + var(--account-room) * 0.14)
                 var(--storefront-gutter) calc(24px + var(--account-room) * 0.2);
-        }
-
-        @media (min-width: 600px) and (orientation: portrait) {
-            min-height: 0;
         }
 
         &:has(.mino-login__password:not([hidden])) {
@@ -282,6 +278,16 @@
         @include screen-desktop {
             font-size: 34px;
             margin-bottom: 10px;
+        }
+    }
+}
+
+body:has(.mino-login__form) {
+    @include screen-short {
+        --order-bar-clearance: 16px;
+
+        .mino-order-bar {
+            display: none;
         }
     }
 }

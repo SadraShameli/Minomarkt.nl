@@ -185,12 +185,8 @@ $checkout-wide: 1001px;
     .mino-panel:has(&) {
         overflow: clip;
 
-        @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
-            min-height: calc(var(--screen-height) - var(--panel-peek));
-        }
-
         .woocommerce-notices-wrapper {
-            max-width: 620px;
+            max-width: var(--beside-column, 620px);
             position: relative;
         }
     }

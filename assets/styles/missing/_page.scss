@@ -51,6 +51,12 @@
             padding-bottom: 128px;
             padding-top: 116px;
         }
+
+        @media (max-width: $storefront-phone-max) and (min-height: 741px),
+            (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            min-height: 0;
+            padding-bottom: var(--panel-space);
+        }
     }
 
     &__digits {

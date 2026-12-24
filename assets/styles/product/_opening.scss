@@ -1,14 +1,12 @@
 .mino-product-opening {
     --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
 
+    @include photo-opening-frame;
+
     @include photo-opening-words;
 
     @include screen-low {
         --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
-    }
-
-    @include photo-opening-frame {
-        min-height: 0;
     }
 
     &--long.mino-panel--tall {

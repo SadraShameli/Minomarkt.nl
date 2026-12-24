@@ -3,11 +3,6 @@
         &.mino-panel--tall {
             min-height: 0;
 
-            @include screen-short {
-                min-height: calc(var(--screen-height) - var(--panel-peek));
-                padding-bottom: 88px;
-            }
-
             @include screen-low {
                 padding-bottom: 24px;
             }
