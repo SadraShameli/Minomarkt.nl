@@ -2,8 +2,9 @@
 set -euo pipefail
 umask 077
 
-domain="${1:?Usage: restore-database.sh <domain> <backup file>}"
-file="${2:?Usage: restore-database.sh <domain> <backup file>}"
+domain="${1:?Usage: restore-database.sh <domain> <backup file> [again]}"
+file="${2:?Usage: restore-database.sh <domain> <backup file> [again]}"
+repeat="${3:-}"
 site="$HOME/domains/$domain/public_html"
 folder="$HOME/backups/$domain"
 backup="$folder/$file"
@@ -11,6 +12,7 @@ copy="$folder/before-restore-$(date -u +%Y%m%d-%H%M%S).gz"
 partial="$folder/before-restore.partial"
 unfinished="$folder/.unfinished-restore"
 imported="$folder/.imported-restore"
+finished="$folder/restores.txt"
 pause="$site/wp-content/mu-plugins/0-pause.php"
 quiet_seconds="${MINO_QUIET_SECONDS:-90}"
 state='The database was not changed.'
@@ -37,6 +39,10 @@ fi
 exec 9> "$folder/.busy"
 if ! flock -n 9; then
     printf 'An earlier run still works on the server, also when its connection was cut. This run changed nothing. Wait a minute, look at the shop, and run this again.\n' >&2
+    exit 1
+fi
+if [ "$repeat" != again ] && [ -n "$(find "$folder" -maxdepth 1 -name restores.txt -mmin -30)" ]; then
+    printf 'A restore finished less than 30 minutes ago. Nothing was changed.\n%s\nTo restore once more, add the word again after the file name.\n' "$(tail -n 1 "$finished")" >&2
     exit 1
 fi
 trap 'printf "Stopped halfway. The shop stays closed. %s\nOpening it by hand needs two files removed: %s and %s\n" "$state" "$site/.maintenance" "$pause" >&2' ERR
@@ -70,8 +76,9 @@ gzip -dc "$backup" | database import - 2> >(grep -a '^ERROR' | sed 's/ near .*//
 mv "$unfinished" "$imported"
 state="The backup is in the database. The data of before is in $newest."
 MINO_RESTORE=1 wp cache flush < /dev/null
+printf '%s UTC: %s put back. Newest data of before: %s\n' "$(date -u +%F\ %T)" "$file" "$newest" >> "$finished"
 rm "$pause" "$imported" .maintenance
 trap - ERR
 
-printf 'The data of %s is back and the shop is open. Orders made after it are only in %s.\n' "$file" "$newest"
+printf 'The data of %s is back and the shop is open. Orders made after it are only in %s.\nAll restores until now:\n%s\n' "$file" "$newest" "$(cat "$finished")"
 wp litespeed-purge all < /dev/null || printf 'The shop is open, but the page cache was not emptied. Do that in wp-admin under LiteSpeed Cache.\n' >&2
