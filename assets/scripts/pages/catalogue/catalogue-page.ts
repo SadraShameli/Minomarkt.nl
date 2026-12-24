@@ -123,7 +123,7 @@ export class CataloguePage extends LoadedList<Document> {
         this.filters = FilterWindow.mount({
             changed: (url, isFirst) => {
                 void this.load(
-                    this.withFilters(url),
+                    this.withWord(url),
                     isFirst ? HistoryEntry.Push : HistoryEntry.Replace,
                 );
             },
@@ -245,11 +245,12 @@ export class CataloguePage extends LoadedList<Document> {
 
     private async choose(link: HTMLAnchorElement): Promise<void> {
         this.markChoice(link);
+        this.filters?.chooseCategories(link.dataset.minoListChoice ?? '');
         if (this.sheet?.contains(link) === true) {
             this.sheet.closeAfterChoice();
             this.showListStart(this.scrolling);
         }
-        if (await this.load(this.withRest(link.href), HistoryEntry.Push)) {
+        if (await this.load(this.withWord(link.href), HistoryEntry.Push)) {
             this.showListStart(
                 this.stacked.matches ? this.scrolling : 'instant',
             );
@@ -273,19 +274,7 @@ export class CataloguePage extends LoadedList<Document> {
         this.unchosen = before;
     }
 
-    private withFilters(url: string): string {
-        const address = this.pendingAddress;
-        if (!address) {
-            return url;
-        }
-
-        this.takeFilters(address, new URL(url));
-        address.searchParams.delete(PAGE_PARAMETER);
-
-        return address.href;
-    }
-
-    private withRest(url: string): string {
+    private withWord(url: string): string {
         const address = new URL(url);
         const pending = this.pendingAddress;
         const { field, isWaiting, typed } = this.fields;
@@ -298,22 +287,8 @@ export class CataloguePage extends LoadedList<Document> {
                 address.searchParams.set(field.name, word);
             }
         }
-        if (pending) {
-            this.takeFilters(address, pending);
-        }
 
         return address.href;
-    }
-
-    private takeFilters(address: URL, { searchParams }: URL): void {
-        for (const name of this.filters?.parameters ?? []) {
-            const value = searchParams.get(name);
-            if (value === null) {
-                address.searchParams.delete(name);
-            } else {
-                address.searchParams.set(name, value);
-            }
-        }
     }
 
     private async search(url: URL, field: HTMLInputElement): Promise<void> {
@@ -358,9 +333,22 @@ export class CataloguePage extends LoadedList<Document> {
         }
     }
 
+    private addressWithout(link: HTMLAnchorElement): string {
+        const url = this.filters?.addressWithout(
+            link.dataset.minoCatalogueRemove ?? '',
+        );
+
+        return this.pendingAddress
+            ? this.withWord(url ?? link.href)
+            : link.href;
+    }
+
     private async takeAway(link: HTMLAnchorElement): Promise<void> {
         const isInWindow = this.filters?.contains(link) === true;
-        const isLoaded = await this.load(link.href, HistoryEntry.Push, {
+        const url = link.matches(PageSelector.Clear)
+            ? link.href
+            : this.addressWithout(link);
+        const isLoaded = await this.load(url, HistoryEntry.Push, {
             keepsTyped: false,
         });
         if (!isLoaded || isInWindow) {

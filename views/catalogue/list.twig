@@ -9,7 +9,7 @@
         {% if page.chosen or (page.dishes and page.list.isFiltered) %}
             <ul class="mino-catalogue-chips">
                 {% for choice in page.chosen %}
-                    <li><a class="mino-catalogue-chips__chip" href="{{ choice.url|esc_url }}" aria-label="{{ __('Verwijder filter %s', 'minomarkt')|format(choice.label)|e('html_attr') }}" data-mino-catalogue-remove>{{ choice.label|e }}{{ fetch_svg('line/close') }}</a></li>
+                    <li><a class="mino-catalogue-chips__chip" href="{{ choice.url|esc_url }}" aria-label="{{ __('Verwijder filter %s', 'minomarkt')|format(choice.label)|e('html_attr') }}" data-mino-catalogue-remove="{{ choice.value|e('html_attr') }}">{{ choice.label|e }}{{ fetch_svg('line/close') }}</a></li>
                 {% endfor %}
                 {% if page.dishes %}
                     <li><a class="mino-catalogue-chips__clear" href="{{ page.everythingUrl|esc_url }}" data-mino-list-clear><span class="mino-underline">{{ __('Wis filters', 'minomarkt') }}</span></a></li>

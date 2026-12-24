@@ -14,6 +14,7 @@ enum WindowSelector {
 
 const OPEN_GROUP_CLASS = 'mino-product-options__group--open';
 const LIST_MARK = '[]';
+const CATEGORY_LIST = `_product_category${LIST_MARK}`;
 const SEPARATOR = ',';
 
 interface FilterWindowEvents {
@@ -140,14 +141,31 @@ export class FilterWindow {
         }
     }
 
-    public get parameters(): ReadonlySet<string> {
-        return new Set(
-            [
-                ...this.form.querySelectorAll<HTMLInputElement>(
-                    `input[name$="${LIST_MARK}"]`,
-                ),
-            ].map(({ name }) => name.slice(0, -LIST_MARK.length)),
+    public chooseCategories(choice: string): void {
+        const categories = choice.split(SEPARATOR);
+        for (const box of this.boxes) {
+            box.checked =
+                box.name === CATEGORY_LIST && categories.includes(box.value);
+        }
+    }
+
+    public addressWithout(choice: string): string | null {
+        const boxes = this.boxes.filter(
+            ({ checked, value }) => checked && value === choice,
         );
+        for (const box of boxes) {
+            box.checked = false;
+        }
+
+        return boxes.length > 0 ? this.address() : null;
+    }
+
+    private get boxes(): readonly HTMLInputElement[] {
+        return [
+            ...this.form.querySelectorAll<HTMLInputElement>(
+                `input[name$="${LIST_MARK}"]`,
+            ),
+        ];
     }
 
     private open(): void {
