@@ -1,25 +1,10 @@
-@keyframes mino-wheel-photo {
-    from {
-        rotate: x -4deg;
-        translate: calc(var(--wheel-drift) * -47%) 45%;
-    }
-}
-
-@keyframes mino-wheel-words {
-    from {
-        rotate: -3deg;
-        translate: 0 122%;
-    }
-}
-
-@keyframes mino-wheel-about {
+@keyframes mino-dish-appear {
     from {
         opacity: 0;
-        translate: 0 40px;
     }
 }
 
-.mino-wheel-dish {
+.mino-dish {
     display: grid;
     grid-area: 1 / 1 / -1 / -1;
     grid-template: subgrid / minmax(0, 1fr);
@@ -43,7 +28,7 @@
         font-size: min(
             var(--title-size),
             var(--title-block) / var(--title-lines),
-            var(--copy-width) / (var(--title-length) * 0.55)
+            var(--copy-width) / (var(--title-length) * var(--letter-width))
         );
         font-weight: 800;
         letter-spacing: -0.035em;
@@ -73,11 +58,6 @@
         overflow: clip;
         padding: 0.06em 0.1em 0.16em;
         white-space: nowrap;
-    }
-
-    &__words {
-        display: block;
-        will-change: transform;
     }
 
     &__about {
@@ -150,13 +130,18 @@
         position: relative;
         white-space: nowrap;
 
-        &--rolled {
-            height: var(--price-line);
-            width: calc(0.62em * (var(--price-digits) + 1) + 0.28em);
+        del {
+            bottom: -14px;
+            color: var(--color-primary-900);
+            font-size: text(16px);
+            left: 2px;
+            letter-spacing: 0;
+            line-height: 20px;
+            position: absolute;
+        }
 
-            @media (scripting: none) {
-                width: auto;
-            }
+        ins {
+            text-decoration: none;
         }
     }
 
@@ -166,36 +151,6 @@
         letter-spacing: 0;
         line-height: 20px;
         margin-top: space(-13px);
-    }
-
-    &__price--rolled &__amount {
-        clip-path: inset(50%);
-        height: 1px;
-        overflow: hidden;
-        position: absolute;
-        width: 1px;
-
-        @media (scripting: none) {
-            clip-path: none;
-            height: auto;
-            position: static;
-            width: auto;
-        }
-    }
-
-    &__regular {
-        bottom: -7px;
-        color: var(--color-primary-900);
-        font-size: text(16px);
-        font-weight: 700;
-        left: 2px;
-        letter-spacing: 0;
-        line-height: 20px;
-        position: absolute;
-
-        @media (scripting: none) {
-            display: none;
-        }
     }
 
     &__button {
@@ -228,17 +183,7 @@
         }
     }
 
-    &:not(.is-active) &__words {
-        opacity: 0;
-        transform: translateY(122%);
-
-        @media (scripting: none) {
-            opacity: 1;
-            transform: none;
-        }
-    }
-
-    &:not(.is-active) :is(&__about, &__amount, &__regular, &__button) {
+    &:not(.is-active) :is(&__copy, &__order, &__photo) {
         opacity: 0;
 
         @media (scripting: none) {
@@ -246,11 +191,20 @@
         }
     }
 
-    &__window {
+    &:not(.is-active, .is-leaving) &__photo {
+        display: none;
+
+        @media (scripting: none) {
+            display: block;
+        }
+    }
+
+    &__photo {
+        background-color: var(--color-primary-300);
         border-radius: var(--photo-corner);
         height: var(--photo-height);
         left: var(--edge);
-        perspective: 2200px;
+        overflow: clip;
         pointer-events: none;
         position: absolute;
         top: var(--photo-top);
@@ -259,60 +213,13 @@
 
         @media (max-width: 1000px) {
             @include storefront-shadow(10px, 9px, 26%);
-
-            overflow: clip;
         }
-
-        @media (min-width: 1001px) {
-            left: calc(var(--photo-center) - var(--photo-width) / 2);
-            top: calc(50% + 26px - var(--photo-height) / 2);
-        }
-    }
-
-    &__photo {
-        --dish-angle: calc(var(--dish-turn) * 13deg);
-        --dish-distance: max(var(--dish-turn), var(--dish-turn) * -1);
-        --dish-sway: calc(clamp(-1.6, var(--dish-turn), 1.6) * -56.25deg);
-        --dish-drift: calc(var(--wheel-drift) * var(--photo-width) * -1);
-        --wheel-radius: calc(var(--photo-height) * 4.672);
-
-        backface-visibility: hidden;
-        background-color: var(--color-primary-300);
-        border-radius: var(--photo-corner);
-        filter: blur(
-            calc(clamp(0, 2 * var(--dish-distance) - 1, 1) * var(--wheel-blur))
-        );
-        height: 100%;
-        overflow: hidden;
-        position: relative;
-        transform: translate3d(
-                calc(var(--dish-turn) * var(--dish-drift)),
-                calc(var(--wheel-radius) * sin(var(--dish-angle))),
-                calc(var(--wheel-radius) * (cos(var(--dish-angle)) - 1))
-            )
-            rotateX(calc(var(--dish-angle) * -1))
-            rotateY(calc(var(--wheel-swing) * sin(var(--dish-sway))));
-        will-change: transform;
 
         @media (min-width: 1001px) {
             @include storefront-photo-shadow(22px, 20px, 34%);
-        }
 
-        @media (scripting: none) {
-            filter: none;
-            transform: none;
-        }
-
-        &::after {
-            background-color: var(--color-primary-950);
-            content: '';
-            inset: 0;
-            opacity: min(0.5, var(--dish-distance) * 0.3);
-            position: absolute;
-
-            @media (scripting: none) {
-                display: none;
-            }
+            left: var(--photo-left);
+            top: calc(var(--middle) - var(--photo-height) / 2);
         }
     }
 
@@ -324,23 +231,10 @@
         width: 100%;
     }
 
-    .mino-wheel:not(.mino-wheel--turned) & {
-        @include motion {
-            &__photo {
-                animation: mino-wheel-photo 1.5s
-                    cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
-            }
-
-            &__words {
-                animation: mino-wheel-words 0.6s $storefront-ease 0.4s backwards;
-            }
-
-            &__line:nth-child(n + 2) .mino-wheel-dish__words {
-                animation-delay: 0.47s;
-            }
-
-            &__about {
-                animation: mino-wheel-about 0.8s $storefront-ease 0.5s backwards;
+    .mino-dishes:not(.mino-dishes--changed) &.is-active {
+        :is(.mino-dish__copy, .mino-dish__order, .mino-dish__photo) {
+            @include motion {
+                animation: mino-dish-appear 0.6s ease-out backwards;
             }
         }
     }

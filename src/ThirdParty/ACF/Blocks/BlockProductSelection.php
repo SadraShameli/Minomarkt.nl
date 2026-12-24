@@ -7,7 +7,6 @@ namespace App\ThirdParty\ACF\Blocks;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
 use App\Helpers\ProductSelection;
-use App\Homepage\DishOpening;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 
@@ -46,15 +45,5 @@ final class BlockProductSelection extends BaseBlock
 
     protected function addFieldsSettings(): void
     {
-        $this->fields
-            ->addSelect(DishOpening::FIELD, [
-                'label' => __('Opening van de homepage', 'minomarkt'),
-                'instructions' => __('Zo bewegen de gerechten bovenaan de homepage.', 'minomarkt'),
-                'choices' => DishOpening::choices(),
-                'default_value' => DishOpening::Wheel->value,
-                'allow_null' => 0,
-                'return_format' => 'value',
-            ])
-        ;
     }
 }

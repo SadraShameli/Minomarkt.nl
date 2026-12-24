@@ -6,7 +6,6 @@ namespace App\ThirdParty\ACF\Editor;
 
 use App\Core\StorefrontPage;
 use App\Forms\Definition\CateringTimes;
-use App\Homepage\DishOpening;
 use App\Homepage\HomeFact;
 use App\Pages\CateringAmounts;
 use App\Pages\MenuPhotos;
@@ -45,7 +44,6 @@ final class UnusedFields
         BlockSplitContent::class => [HomeFact::FIELD => [StorefrontPage::Home], MenuPhotos::FIELD => [StorefrontPage::Menu]],
         BlockSplitIcon::class => ['icons_' . PageItem::PHOTO => [StorefrontPage::Store]],
         BlockAccordion::class => [PageQuestions::PHOTO => [StorefrontPage::Contact, StorefrontPage::Catering]],
-        BlockProductSelection::class => ['settings_tab' => [StorefrontPage::Home], DishOpening::FIELD => [StorefrontPage::Home]],
         BlockForm::class => [
             CateringTimes::FIRST => [StorefrontPage::Catering],
             CateringTimes::LAST => [StorefrontPage::Catering],

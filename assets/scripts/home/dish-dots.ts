@@ -1,22 +1,20 @@
-const DOT_SELECTOR = '[data-mino-wheel-dot]';
+const DOT_SELECTOR = '[data-mino-dish-dot]';
 
-export class WheelDots {
+export class DishDots {
     private dots: readonly HTMLButtonElement[];
 
     public constructor(
         private readonly element: HTMLElement,
+        prepare: (index: number) => void,
         choose: (index: number) => void,
     ) {
         this.dots = this.find();
-        element.addEventListener('click', ({ target }) => {
-            const dot =
-                target instanceof Element
-                    ? target.closest<HTMLButtonElement>(DOT_SELECTOR)
-                    : null;
-            if (dot) {
-                choose(this.dots.indexOf(dot));
-            }
-        });
+        element.addEventListener('pointerover', ({ target }) =>
+            this.pass(target, prepare),
+        );
+        element.addEventListener('click', ({ target }) =>
+            this.pass(target, choose),
+        );
     }
 
     public name(names: readonly string[]): void {
@@ -44,10 +42,20 @@ export class WheelDots {
                 dot.removeAttribute('aria-current');
             }
         });
+        this.element.style.setProperty('--dot-position', String(index));
     }
 
-    public glide(position: number): void {
-        this.element.style.setProperty('--dot-position', position.toFixed(4));
+    private pass(
+        target: EventTarget | null,
+        use: (index: number) => void,
+    ): void {
+        const dot =
+            target instanceof Element
+                ? target.closest<HTMLButtonElement>(DOT_SELECTOR)
+                : null;
+        if (dot) {
+            use(this.dots.indexOf(dot));
+        }
     }
 
     private find(): HTMLButtonElement[] {
