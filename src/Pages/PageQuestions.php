@@ -9,6 +9,8 @@ use App\ThirdParty\ACF\Faq\FaqQuestions;
 
 final readonly class PageQuestions
 {
+    public const string PHOTO = 'image';
+
     /**
      * @param list<array{question: string, answer: string}> $items
      * @param array<string, mixed> $schema

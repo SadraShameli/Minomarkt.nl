@@ -11,7 +11,7 @@
         {% endif %}
         {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'sand'}, with_context: false) }}
         {% if page.questions %}
-            {{ include('contact/questions.twig', {questions: page.questions}, with_context: false) }}
+            {{ include('contact/questions.twig', {questions: page.questions, photo: page.questionsPhoto}, with_context: false) }}
         {% endif %}
     </div>
 {% endblock %}

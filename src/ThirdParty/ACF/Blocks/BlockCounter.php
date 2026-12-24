@@ -18,32 +18,28 @@ final class BlockCounter extends BaseBlock
     {
         $this->fields
             ->addRepeater('items', [
-                'label' => 'Counter Items',
+                'label' => 'Cijfers',
+                'instructions' => 'De cijfers in dit deel van de pagina, in deze volgorde.',
                 'min' => 1,
-                'layout' => 'table',
-                'button_label' => 'Add Counter',
+                'layout' => 'block',
+                'button_label' => 'Cijfer toevoegen',
             ])
             ->addText('prefix', [
-                'label' => 'Prefix',
+                'label' => 'Voor het cijfer',
+                'instructions' => 'Bijvoorbeeld een plusteken.',
             ])
             ->addNumber('number', [
-                'label' => 'Number',
+                'label' => 'Cijfer',
+                'instructions' => 'Gebruik een punt voor een halve, bijvoorbeeld 4.8.',
                 'required' => true,
             ])
             ->addText('suffix', [
-                'label' => 'Suffix',
+                'label' => 'Na het cijfer',
+                'instructions' => 'Bijvoorbeeld: jaar.',
             ])
             ->addText('text', [
-                'label' => 'Text',
-            ])
-            ->addSelect('separator', [
-                'label' => 'Thousand Separator',
-                'choices' => [
-                    '.' => 'Dot (.)',
-                    ',' => 'Comma (,)',
-                    ' ' => 'Space',
-                ],
-                'default_value' => ',',
+                'label' => 'Tekst',
+                'instructions' => 'Staat achter het cijfer.',
             ])
             ->endRepeater()
         ;

@@ -21,12 +21,14 @@ final class BlockCompanyDetails extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop bij de contactgegevens.',
             ])
             ->addTextarea('description', [
-                'label' => 'Description',
+                'label' => 'Tekst',
+                'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.',
             ])
-            ->addFields(ReusableFields::button())
+            ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat onder de contactgegevens. Leeg: er staat geen link.'))
         ;
     }
 

@@ -24,10 +24,10 @@ final class BlockProductSelection extends BaseBlock
     protected function addFieldsContent(): void
     {
         $this->fields
-            ->addText('title', ['label' => 'Title', 'required' => true])
-            ->addTextarea('description', ['label' => 'Description', 'rows' => 3])
+            ->addText('title', ['label' => 'Titel', 'instructions' => 'De kop boven de gerechten.', 'required' => true])
+            ->addTextarea('description', ['label' => 'Tekst', 'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.', 'rows' => 3])
             ->addRelationship('selected_products', [
-                'label' => 'Products',
+                'label' => 'Gerechten',
                 'instructions' => 'Kies producten en sleep ze in de gewenste volgorde. Alleen zichtbare producten die op voorraad zijn worden getoond.',
                 'post_type' => PostType::Product->value,
                 'post_status' => PostStatus::Publish->value,
@@ -37,7 +37,7 @@ final class BlockProductSelection extends BaseBlock
                 'min' => 1,
                 'max' => ProductSelection::MAX_PRODUCTS,
             ])
-            ->addFields(ReusableFields::button());
+            ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat bij de gerechten. Leeg: er staat geen link.'));
     }
 
     protected function addFields(): void
@@ -49,7 +49,7 @@ final class BlockProductSelection extends BaseBlock
         $this->fields
             ->addSelect(DishOpening::FIELD, [
                 'label' => __('Opening van de homepage', 'minomarkt'),
-                'instructions' => __('Zo bewegen de gerechten bovenaan de homepage. Op andere pagina\'s heeft deze keuze geen effect.', 'minomarkt'),
+                'instructions' => __('Zo bewegen de gerechten bovenaan de homepage.', 'minomarkt'),
                 'choices' => DishOpening::choices(),
                 'default_value' => DishOpening::Wheel->value,
                 'allow_null' => 0,

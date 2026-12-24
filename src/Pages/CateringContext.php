@@ -7,14 +7,11 @@ namespace App\Pages;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
 use App\Helpers\ContactChannels;
-use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use Timber\Image;
 use Timber\Timber;
 
 final class CateringContext
 {
-    private const string AMOUNTS_ARTICLE = 'catering-hoeveel-eten-per-persoon';
-
     private const string QUESTIONS_PHOTO = 'dsc01145';
 
     /**
@@ -35,28 +32,18 @@ final class CateringContext
             'start' => CateringStart::of($opening, $request),
             'occasionsTitle' => $occasions?->text('title'),
             'occasions' => $occasions !== null ? PageItem::listOf($occasions) : [],
-            'dishes' => CateringDish::cases(),
-            'amounts' => self::amountsArticle(),
+            'amounts' => CateringAmounts::of($form),
             'form' => $request,
             'steps' => $request !== null ? CateringSteps::of($request) : null,
             'phoneUrl' => ContactChannels::current()->phoneUrl,
             'questions' => PageQuestions::of($questions),
-            'questionsPhoto' => self::questionsPhoto(),
+            'questionsPhoto' => $questions?->image(PageQuestions::PHOTO) ?? self::usualQuestionsPhoto(),
             'reviews' => PageReviews::of($reviews),
             'rest' => $blocks->except($hero, $occasions, $form, $questions, $reviews),
         ];
     }
 
-    private static function amountsArticle(): ?PageLink
-    {
-        $article = get_page_by_path(self::AMOUNTS_ARTICLE, OBJECT, PostTypeKnowledgeBase::$postTypeName);
-
-        return $article instanceof \WP_Post && $article->post_status === PostStatus::Publish->value
-            ? new PageLink(html_entity_decode(get_the_title($article), ENT_QUOTES | ENT_HTML5), (string) get_permalink($article))
-            : null;
-    }
-
-    private static function questionsPhoto(): ?Image
+    public static function usualQuestionsPhoto(): ?Image
     {
         $photos = get_posts([
             'post_type' => PostType::Attachment->value,

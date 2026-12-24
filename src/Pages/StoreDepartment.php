@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Photos\ThemePhoto;
 use App\Helpers\FooterPartner;
+use App\Photos\LibraryPhoto;
+use App\Photos\Photo;
+use App\Photos\ThemePhoto;
 
 final readonly class StoreDepartment
 {
@@ -14,7 +16,7 @@ final readonly class StoreDepartment
      */
     private function __construct(
         public PageItem $item,
-        public ?ThemePhoto $photo,
+        public ?Photo $photo,
         public array $partners,
     ) {
     }
@@ -27,7 +29,7 @@ final readonly class StoreDepartment
     {
         return array_map(static fn (PageItem $item): self => new self(
             $item,
-            ThemePhoto::forDrawing($item->drawing),
+            LibraryPhoto::of($item->photo) ?? ThemePhoto::forDrawing($item->drawing),
             $item->drawing === Drawing::Parcel ? $partners : [],
         ), PageItem::listOf($block));
     }

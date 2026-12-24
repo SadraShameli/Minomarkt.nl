@@ -11,18 +11,30 @@ enum MenuPhotos
     case Opening;
     case Order;
 
+    public const string FIELD = 'dishes';
+
     /**
      * @return list<Image>
      */
-    public function all(): array
+    public function of(?PageBlock $block): array
     {
-        return array_values(array_filter(array_map(DishPhoto::of(...), $this->dishes())));
+        $photos = DishPhoto::chosen($block?->values(self::FIELD) ?? []);
+        if (count($photos) < $this->places()) {
+            $photos += DishPhoto::named($this->usualDishes());
+        }
+
+        return array_slice(array_values($photos), 0, $this->places());
+    }
+
+    public function places(): int
+    {
+        return count($this->usualDishes());
     }
 
     /**
      * @return list<string>
      */
-    private function dishes(): array
+    public function usualDishes(): array
     {
         return match ($this) {
             self::Opening => ['mino-king-kebab-special', 'kalfsdoner', 'mino-burger-speciaal'],

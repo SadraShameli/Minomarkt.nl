@@ -7,9 +7,10 @@ namespace App\Homepage;
 use App\Helpers\ArticleContext;
 use App\Helpers\OpeningHoursTable;
 use App\Helpers\OpeningStatus;
-use App\Pages\Drawing;
 use App\Pages\PageBlock;
 use App\Pages\PageBlocks;
+use App\Photos\LibraryPhoto;
+use App\Photos\ThemePhoto;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockCounter;
 use App\ThirdParty\ACF\Blocks\BlockLatestArticles;
@@ -26,6 +27,11 @@ final class HomeContext
 
     private const int ALL_ARTICLES = -1;
 
+    public static function isCatering(PageBlock $block): bool
+    {
+        return $block->linksTo(self::CATERING_PATH);
+    }
+
     /**
      * @return array<string, mixed>|null
      */
@@ -36,6 +42,7 @@ final class HomeContext
         $selection = $blocks->first(BlockProductSelection::$blockName);
         $steps = $blocks->first(BlockSplitIcon::$blockName);
         $catering = $blocks->linkingTo(BlockSplitContent::$blockName, self::CATERING_PATH);
+        $shop = $blocks->first(BlockSplitContent::$blockName, $catering);
         $articles = $blocks->first(BlockLatestArticles::$blockName);
         if ($hero === null || $selection === null || $steps === null || $catering === null || $articles === null) {
             error_log('[Mino Homepage] The front page misses a block the homepage reads; showing the page content instead.');
@@ -53,7 +60,7 @@ final class HomeContext
             'opening' => DishOpening::fromField($selection->text(DishOpening::FIELD)),
             'groups' => $groups,
             'overview' => $selection->link('button_link'),
-            'shop' => self::shop(),
+            'shop' => self::shop($shop),
             'catering' => self::catering($catering),
             'reviews' => self::reviews($blocks, $groups[0]->dishes[0]),
             'steps' => HomeSteps::of($steps),
@@ -64,22 +71,20 @@ final class HomeContext
     /**
      * @return array<string, mixed>
      */
-    private static function shop(): array
+    private static function shop(?PageBlock $block): array
     {
+        $address = sprintf(
+            __('Je vindt ons in %1$s, %2$s in %3$s.', 'minomarkt'),
+            ShopFacts::locality(),
+            ShopFacts::street(),
+            ShopFacts::city(),
+        );
+
         return [
+            'photo' => LibraryPhoto::of($block?->image('image')) ?? ThemePhoto::Shop,
             'status' => OpeningStatus::build(),
-            'intro' => sprintf(
-                __('Je vindt ons in %1$s, %2$s in %3$s. Parkeren is gratis.', 'minomarkt'),
-                ShopFacts::locality(),
-                ShopFacts::street(),
-                ShopFacts::city(),
-            ),
-            'facts' => [
-                new HomeFact(__('Grill', 'minomarkt'), Drawing::Grill),
-                new HomeFact(__('Halal slager', 'minomarkt'), Drawing::Butcher),
-                new HomeFact(__('Supermarkt', 'minomarkt'), Drawing::Groceries, __('Turkse en Perzische supermarkt', 'minomarkt')),
-                new HomeFact(__('Pakketpunt', 'minomarkt'), Drawing::Parcel),
-            ],
+            'intro' => trim($address . ' ' . ($block?->text('description') ?? '')),
+            'facts' => HomeFact::listOf($block),
             'hours' => OpeningHoursTable::build(),
             'locality' => ShopFacts::locality(),
         ];
@@ -92,12 +97,9 @@ final class HomeContext
     {
         return [
             'title' => $block->text('title'),
-            'text' => __('Huisgemaakte pizza\'s, schotels en salades voor een verjaardag, bijeenkomst of etentje.', 'minomarkt'),
-            'facts' => [
-                new HomeFact(__('Verjaardag', 'minomarkt'), Drawing::Birthday),
-                new HomeFact(__('Bijeenkomst', 'minomarkt'), Drawing::Gathering),
-                new HomeFact(__('Etentje', 'minomarkt'), Drawing::Dinner),
-            ],
+            'photo' => LibraryPhoto::of($block->image('image')) ?? ThemePhoto::Catering,
+            'text' => $block->text('description'),
+            'facts' => HomeFact::listOf($block),
             'link' => $block->link('button_link'),
         ];
     }

@@ -15,6 +15,8 @@ final readonly class PageBlock extends FieldReader
 
     private const string ANCHOR_FIELD = 'layout_anchor';
 
+    private const string LINK_FIELD = 'button_link';
+
     /** @var list<string> */
     private const array TEXT_BLOCKS = ['', 'core/paragraph'];
 
@@ -44,6 +46,11 @@ final readonly class PageBlock extends FieldReader
     public function anchor(): string
     {
         return $this->text(self::ANCHOR_FIELD);
+    }
+
+    public function linksTo(string $path): bool
+    {
+        return trim((string) wp_parse_url($this->link(self::LINK_FIELD)->url, PHP_URL_PATH), '/') === $path;
     }
 
     public function render(): string
