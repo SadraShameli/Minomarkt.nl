@@ -31,6 +31,11 @@
             <span class="visually-hidden">{{ _n('%s beoordeling', '%s beoordelingen', rating.reviewCount, 'minomarkt')|format(rating.reviewCount) }}</span>
         </a>
     {% endif %}
+    {% if opening.conflicts or page.preorder or page.isUnavailable %}
+        <div class="mino-product-opening__notices">
+            {{ include('components/dish-notices.twig', {conflicts: opening.conflicts, preorder: page.preorder, isUnavailable: page.isUnavailable, data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+        </div>
+    {% endif %}
     {% if opening.textHtml %}
         <div class="mino-product-opening__text" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ opening.textHtml|raw }}</div>
     {% endif %}
@@ -41,14 +46,6 @@
                 <p><strong class="mino-product-opening__term">{{ __('Allergenen', 'minomarkt') }}:</strong> {{ opening.allergens|join(', ')|e }}</p>
             {% endif %}
         </div>
-    {% endif %}
-    {% if opening.conflicts %}
-        {{ include('product/notice.twig', {icon: 'line/alert', message: __('Dit product bevat allergenen die je wilt vermijden', 'minomarkt') ~ ': ' ~ opening.conflicts|join(', ')|e ~ '.'}, with_context: false) }}
-    {% endif %}
-    {% if page.preorder %}
-        {{ include('product/notice.twig', {icon: 'line/calendar', message: include('components/preorder-notice.twig', {preorder: page.preorder, class: 'mino-product-notice__preorder'}, with_context: false)}, with_context: false) }}
-    {% elseif page.isUnavailable %}
-        {{ include('product/notice.twig', {icon: 'line/alert', message: __('Niet op voorraad', 'minomarkt')}, with_context: false) }}
     {% endif %}
 {% endblock %}
 

@@ -37,12 +37,22 @@ final readonly class PreorderView
         );
     }
 
+    public function title(): string
+    {
+        return match (true) {
+            !$this->isOpen => __('Voorbestellen is gesloten', 'minomarkt'),
+            $this->isSoldOut => sprintf(__('Volgeboekt voor %s', 'minomarkt'), $this->pickupLabel),
+            default => sprintf(__('Voorbestelling voor %s', 'minomarkt'), $this->pickupLabel),
+        };
+    }
+
     /**
-     * @return array{pickupLabel: string, orderUntilLabel: string, isOpen: bool, isSoldOut: bool}
+     * @return array{title: string, pickupLabel: string, orderUntilLabel: string, isOpen: bool, isSoldOut: bool}
      */
     public function toArray(): array
     {
         return [
+            'title' => $this->title(),
             'pickupLabel' => $this->pickupLabel,
             'orderUntilLabel' => $this->orderUntilLabel,
             'isOpen' => $this->isOpen,

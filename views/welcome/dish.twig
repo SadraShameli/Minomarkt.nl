@@ -12,7 +12,7 @@
         {% endif %}
     </div>
     <h3 class="mino-welcome-dish__name"><a class="mino-welcome-dish__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span class="mino-underline mino-underline--strong">{{ dish.name|e }}</span></a></h3>
-    {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-welcome-dish__preorder'}, with_context: false) }}
+    {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), class: 'mino-welcome-dish__preorder'}, with_context: false) }}
     <div class="mino-welcome-dish__order">
         <span class="mino-welcome-dish__price">{{ dish.product.get_price_html() }}</span>
         {% if can_add_to_cart(dish.product) %}

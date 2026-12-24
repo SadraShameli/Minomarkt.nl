@@ -5,7 +5,7 @@
         {% if dish.text %}
             <p class="mino-dish__text">{{ dish.text }}</p>
         {% endif %}
-        {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-dish__preorder'}, with_context: false) }}
+        {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), class: 'mino-dish__preorder'}, with_context: false) }}
         <div class="mino-dish__order">
             <span class="mino-dish__price">{{ dish.product.get_price_html() }}</span>
             {% if can_add_to_cart(dish.product) %}

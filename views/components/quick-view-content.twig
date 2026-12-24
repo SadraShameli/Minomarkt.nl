@@ -22,9 +22,7 @@
 
             <div class="mino-window__text">
                 {{ include('components/product-labels.twig', {labels: labels, class: 'mino-window__labels'}, with_context: false) }}
-                {% if allergenConflictNames %}
-                    <p class="mino-window__notice" role="status">{{ fetch_svg('line/alert') }}<span>{{ __('Dit product bevat allergenen die je wilt vermijden', 'minomarkt') }}: {{ allergenConflictNames|join(', ')|e }}.</span></p>
-                {% endif %}
+                {{ include('components/dish-notices.twig', {conflicts: allergenConflictNames, preorder: preorder}, with_context: false) }}
                 {% if description %}
                     <div class="mino-window__description">{{ description|raw }}</div>
                 {% endif %}
@@ -34,7 +32,6 @@
                 {% if hasPriceDetails %}
                     <p class="mino-window__price">{{ priceHtml|raw }}</p>
                 {% endif %}
-                {{ include('components/preorder-notice.twig', {preorder: preorder}, with_context: false) }}
                 {{ include('components/arrow-link.twig', {url: permalink, label: __('Bekijk volledige details', 'minomarkt'), class: 'mino-window__details', data: {'mino-window-details': ''}}, with_context: false) }}
             </div>
 

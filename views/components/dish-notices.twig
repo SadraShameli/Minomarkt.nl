@@ -1,0 +1,9 @@
+{% if conflicts %}
+    {{ include('components/dish-notice.twig', {icon: 'line/alert', title: __('Bevat %s', 'minomarkt')|format(conflicts|join(', ')|lower), text: __('Je wilt dit vermijden', 'minomarkt'), data: data|default({})}, with_context: false) }}
+{% endif %}
+{% if preorder %}
+    {% set isOrderable = preorder.isOpen and not preorder.isSoldOut %}
+    {{ include('components/dish-notice.twig', {icon: 'line/calendar', title: preorder.title, text: isOrderable ? __('Bestel tot %s', 'minomarkt')|format(preorder.orderUntilLabel), data: data|default({})}, with_context: false) }}
+{% elseif isUnavailable|default(false) %}
+    {{ include('components/dish-notice.twig', {icon: 'line/alert', title: __('Niet op voorraad', 'minomarkt'), data: data|default({})}, with_context: false) }}
+{% endif %}

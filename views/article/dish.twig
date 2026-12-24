@@ -7,7 +7,7 @@
         {{ include('components/wishlist-toggle.twig', {productId: dish.product.get_id(), onPhoto: true}, with_context: false) }}
     </div>
     <h3 class="mino-article-dish__name"><a href="{{ dish.url|esc_url }}" data-mino-analytics-select><span class="mino-underline">{{ dish.name|e }}</span></a></h3>
-    {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), compact: true, class: 'mino-article-dish__preorder'}, with_context: false) }}
+    {{ include('components/preorder-notice.twig', {preorder: mino_preorder(dish.product), class: 'mino-article-dish__preorder'}, with_context: false) }}
     <div class="mino-article-dish__order">
         <span class="mino-article-dish__price">{{ dish.product.get_price_html() }}</span>
         {% if can_add_to_cart(dish.product) %}
