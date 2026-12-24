@@ -22,16 +22,18 @@
     }
 
     .mino-photo-strip__image {
-        aspect-ratio: 4 / 5;
         height: clamp(260px, var(--screen-height) - 454px, 660px);
         width: auto;
+
+        @include screen-phone {
+            aspect-ratio: 4 / 5;
+        }
 
         @include screen-short {
             height: clamp(180px, var(--screen-height) - 388px, 260px);
         }
 
         @include screen-desktop {
-            aspect-ratio: auto;
             height: clamp(300px, var(--screen-height) - 438px, 620px);
         }
 
