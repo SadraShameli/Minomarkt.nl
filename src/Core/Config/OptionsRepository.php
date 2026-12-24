@@ -22,12 +22,9 @@ use App\Core\Config\Section\WelcomeOfferOptions;
 
 final class OptionsRepository
 {
-    private const OPTIONS_POST = 'option';
-
     private static ?self $instance = null;
 
-    /** @var array<string, mixed>|null */
-    private ?array $cache = null;
+    private ?SavedOptions $saved = null;
     private ?PickupOptions $pickup = null;
     private ?ShoppingOptions $shopping = null;
     private ?SentryOptions $sentry = null;
@@ -59,7 +56,7 @@ final class OptionsRepository
         if ($this->sentry === null) {
             $values = [];
             foreach (SentryField::cases() as $field) {
-                $values[$field->value] = $this->savedField($field->value);
+                $values[$field->value] = $this->raw()[$field->value];
             }
             $this->sentry = new SentryOptions($values);
         }
@@ -148,38 +145,13 @@ final class OptionsRepository
     /** @return array<string, mixed> */
     private function group(string $name): array
     {
-        $section = $this->savedField($name);
+        $section = $this->raw()[$name];
 
         return is_array($section) ? $section : [];
     }
 
-    private function savedField(string $name): mixed
+    public function raw(): SavedOptions
     {
-        if ($this->cache !== null) {
-            return $this->cache[$name] ?? null;
-        }
-
-        acf_init();
-        $postId = acf_get_valid_post_id(self::OPTIONS_POST);
-        $key = acf_get_reference($name, $postId);
-        if (!is_string($key) || acf_get_metadata($postId, $name) === null) {
-            return null;
-        }
-        $field = acf_get_field($key);
-
-        return is_array($field) && $field['name'] === $name ? get_field($key, self::OPTIONS_POST) : null;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function raw(): array
-    {
-        if ($this->cache === null) {
-            $raw = get_fields(self::OPTIONS_POST);
-            $this->cache = is_array($raw) ? $raw : [];
-        }
-
-        return $this->cache;
+        return $this->saved ??= new SavedOptions();
     }
 }

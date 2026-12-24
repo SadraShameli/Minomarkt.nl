@@ -50,7 +50,7 @@ final class NewsletterProviderResolver
      */
     private static function scopedData(NewsletterProviderDefinition $definition, NewsletterOptions $options): array
     {
-        return array_intersect_key($options->rawData(), array_flip($definition->fieldNames()));
+        return $options->only($definition->fieldNames());
     }
 
     private static function options(): NewsletterOptions

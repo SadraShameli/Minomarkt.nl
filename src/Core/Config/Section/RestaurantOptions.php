@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
+use App\Core\Config\SavedOptions;
+
 final readonly class RestaurantOptions
 {
     public const string DELIVERY_SERVICE = 'Thuisbezorgd';
@@ -12,10 +14,7 @@ final readonly class RestaurantOptions
 
     private const string TRUNK_PREFIX = '0';
 
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 
