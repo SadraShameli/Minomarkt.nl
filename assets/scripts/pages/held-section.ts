@@ -254,12 +254,10 @@ export function heldRowSpan(
     }
 
     const held = row
-        ? HeldSection.around(
-              row,
-              () =>
-                  isLetGo(track)
-                      ? 0
-                      : (track.scrollWidth - track.clientWidth) * ROW_PACE,
+        ? HeldSection.around(row, () =>
+              isLetGo(track)
+                  ? 0
+                  : (track.scrollWidth - track.clientWidth) * ROW_PACE,
           )
         : null;
 

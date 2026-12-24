@@ -150,7 +150,10 @@
                 480px,
                 max(
                     130px,
-                    var(--screen-height) - max(310px, var(--keyboard, 0px) + 210px)
+                    var(--screen-height) - max(
+                            310px,
+                            var(--keyboard, 0px) + 210px
+                        )
                 )
             );
             scrollbar-color: var(--color-primary-300) transparent;

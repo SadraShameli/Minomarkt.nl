@@ -215,7 +215,9 @@ $header-bar-wide: 1081px;
         clip-path: inset(0 0 100% round var(--header-panel-corner));
         color: var(--header-panel-ink);
         left: 0;
-        max-height: calc(100dvh - 72px - max(122px, var(--keyboard, 0px) + 24px));
+        max-height: calc(
+            100dvh - 72px - max(122px, var(--keyboard, 0px) + 24px)
+        );
         overflow: auto;
         overscroll-behavior: contain;
         padding: 14px 28px 28px;
