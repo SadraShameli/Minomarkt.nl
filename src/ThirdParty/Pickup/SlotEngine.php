@@ -7,6 +7,7 @@ namespace App\ThirdParty\Pickup;
 use App\Core\Config\OptionsRepository;
 use App\Helpers\OpeningHours;
 use App\Helpers\OpeningHoursDay;
+use App\Helpers\TimeRange;
 use App\Order\Order;
 use App\Order\OrderQuery;
 use App\Order\OrderStatus;
@@ -83,7 +84,7 @@ final class SlotEngine
             $endMinutes = $cursor + $slotMinutes;
             $key = sprintf('%02d:%02d', intdiv($cursor, 60), $cursor % 60);
             $endLabel = sprintf('%02d:%02d', intdiv($endMinutes, 60), $endMinutes % 60);
-            $times[$key] = $key . '–' . $endLabel;
+            $times[$key] = TimeRange::join($key, $endLabel);
             $cursor += $slotMinutes;
         }
 
@@ -476,7 +477,7 @@ final class SlotEngine
                 'start' => $startIso,
                 'end' => $endIso,
                 'timestamp' => $slotStart->getTimestamp(),
-                'label' => $slotStart->format('H:i') . '–' . $slotEnd->format('H:i'),
+                'label' => TimeRange::between($slotStart, $slotEnd),
                 'available' => $available,
                 'remaining' => $remaining,
             ];

@@ -38,7 +38,7 @@ final class OpeningHoursTable
     private static function hours(?OpeningHoursDay $day): string
     {
         return $day !== null && $day->isOpen()
-            ? sprintf(__('%1$s – %2$s', 'minomarkt'), $day->open, $day->close)
+            ? TimeRange::join($day->open, $day->close)
             : __('Gesloten', 'minomarkt');
     }
 }

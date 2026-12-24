@@ -6,6 +6,7 @@ namespace App\Order;
 
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
 use App\Customer\MarketingChannel;
+use App\Helpers\TimeRange;
 use App\ThirdParty\Notifications\Chat\MessageRef;
 use Automattic\WooCommerce\Caches\OrderCache;
 use Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore;
@@ -198,7 +199,7 @@ final class Order
             return '';
         }
 
-        return wp_date('l j F · H:i', $start->getTimestamp()) . '–' . wp_date('H:i', $end->getTimestamp());
+        return wp_date('l j F', $start->getTimestamp()) . ' · ' . TimeRange::between($start, $end);
     }
 
     public function slotShortLabel(): string
@@ -209,7 +210,7 @@ final class Order
             return '';
         }
 
-        return wp_date('H:i', $start->getTimestamp()) . '–' . wp_date('H:i', $end->getTimestamp());
+        return TimeRange::between($start, $end);
     }
 
     public function customerNote(): string

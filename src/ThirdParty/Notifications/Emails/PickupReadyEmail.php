@@ -65,7 +65,7 @@ final class PickupReadyEmail extends AbstractCustomerOrderEmail
             return '';
         }
 
-        $intro = esc_html__('Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.', 'minomarkt');
+        $intro = esc_html__('Goed nieuws: je bestelling staat klaar om opgehaald te worden.', 'minomarkt');
 
         return $this->renderPlain($order, $intro, function (\WC_Order $order): void {
             do_action('woocommerce_email_order_details', $order, false, true, $this);
