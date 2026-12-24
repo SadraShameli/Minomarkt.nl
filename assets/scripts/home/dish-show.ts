@@ -4,6 +4,7 @@ import { clamp } from './clamp';
 import { type CategoryChoice, DishCategories } from './dish-categories';
 import { DishDots } from './dish-dots';
 import { moveByHand } from './dish-hand';
+import { DishScroll } from './dish-scroll';
 import { DishView } from './dish-view';
 
 enum DishSelector {
@@ -58,6 +59,8 @@ export class DishShow {
 
     private readonly dots: DishDots;
 
+    private readonly scroll: DishScroll | null;
+
     private dishes: readonly DishView[];
 
     private shown: readonly DishView[];
@@ -66,8 +69,12 @@ export class DishShow {
 
     private changes = 0;
 
-    public constructor(private readonly elements: DishElements) {
-        const { categories, dots, next, previous, stage, track } = elements;
+    public constructor(
+        private readonly elements: DishElements,
+        isHeld: boolean,
+    ) {
+        const { categories, dots, next, previous, root, stage, track } =
+            elements;
         this.dishes = this.viewsIn(track);
         this.shown = this.dishes.slice(0, 1);
         this.dots = new DishDots(
@@ -82,6 +89,14 @@ export class DishShow {
         );
         this.groups.set(chooser.current, this.dishes);
         this.mark(0);
+        this.scroll = isHeld
+            ? DishScroll.along(root, this.dishes.length, (index) =>
+                  this.turn(index),
+              )
+            : null;
+        if (this.scroll) {
+            this.turn(this.scroll.index);
+        }
 
         previous.addEventListener('click', () => this.show(this.current - 1));
         next.addEventListener('click', () => this.show(this.current + 1));
@@ -112,6 +127,11 @@ export class DishShow {
     }
 
     private show(index: number, axis = Axis.Down): void {
+        this.turn(index, axis);
+        this.scroll?.choose(this.current);
+    }
+
+    private turn(index: number, axis = Axis.Down): void {
         const chosen = clamp(index, 0, this.dishes.length - 1);
         const direction = Math.sign(chosen - this.current);
         if (direction !== 0) {
@@ -129,6 +149,7 @@ export class DishShow {
             this.dots.name(dishes.map(({ name }) => name));
             this.place();
             this.mark(0);
+            this.scroll?.restart(dishes.length);
             void this.change(
                 shiftOf(isRow ? Axis.Across : Axis.Down, direction),
             );
@@ -162,7 +183,9 @@ export class DishShow {
         const leaving = this.shown.filter((other) => other !== dish);
         this.shown = [...leaving, dish];
         if (this.motion.matches) {
-            leaving.forEach((other) => other.leave(() => this.drop(other)));
+            leaving
+                .filter(({ isLeaving }) => !isLeaving)
+                .forEach((other) => other.leave(() => this.drop(other)));
             dish.enter(shift);
         } else {
             this.settle();

@@ -62,10 +62,11 @@ export class DishView {
     }
 
     public get isShown(): boolean {
-        return (
-            this.slide.classList.contains(ACTIVE_CLASS) ||
-            this.slide.classList.contains(LEAVING_CLASS)
-        );
+        return this.slide.classList.contains(ACTIVE_CLASS) || this.isLeaving;
+    }
+
+    public get isLeaving(): boolean {
+        return this.slide.classList.contains(LEAVING_CLASS);
     }
 
     public load(): void {

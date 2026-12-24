@@ -41,4 +41,5 @@
             <p class="visually-hidden" aria-live="polite" aria-atomic="true"><span data-mino-dish-name>{{ first.dishes[0].name|e }}</span>, {{ __('%1$s van %2$s', 'minomarkt')|e|format('<span data-mino-dish-number>1</span>', '<span data-mino-dish-total>' ~ first.dishes|length ~ '</span>')|raw }}</p>
         </div>
     </section>
+    <div class="mino-dishes-runway" style="--dish-count: {{ first.dishes|length }}" data-mino-dish-runway></div>
 </div>

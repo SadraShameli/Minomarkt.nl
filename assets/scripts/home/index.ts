@@ -18,7 +18,7 @@ function initHome(): void {
     const layers = createLayerStack();
     const dishes = findDishElements(root);
     if (dishes) {
-        new DishShow(dishes);
+        new DishShow(dishes, layers !== null);
     }
 
     layers?.start();

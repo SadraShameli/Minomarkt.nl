@@ -425,3 +425,21 @@ $dishes-wide: '(min-width: 901px)';
         }
     }
 }
+
+.mino-dishes-runway {
+    --dish-count: 6;
+    --dish-step: 0.62;
+
+    display: none;
+
+    @include motion {
+        display: block;
+        height: calc(
+            (var(--dish-count) - 0.5) * var(--dish-step) * var(--screen-height)
+        );
+    }
+
+    @media #{$dishes-wide} {
+        --dish-step: 0.58;
+    }
+}
