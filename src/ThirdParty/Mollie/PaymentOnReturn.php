@@ -37,8 +37,19 @@ final readonly class PaymentOnReturn implements Bootable
         }
 
         $paymentId = $order->get_meta(MollieOrderMeta::PaymentId->value);
-        if (is_string($paymentId) && $paymentId !== '' && $this->payments->find($paymentId)?->isPaid() === true) {
+        if (is_string($paymentId) && $paymentId !== '' && $this->isPaid($paymentId)) {
             MollieWebhook::deliver($paymentId);
+        }
+    }
+
+    private function isPaid(string $paymentId): bool
+    {
+        try {
+            return $this->payments->find($paymentId)?->isPaid() === true;
+        } catch (PaymentUnreadable $failure) {
+            error_log('[Mino Mollie] ' . $failure->getMessage());
+
+            return false;
         }
     }
 }

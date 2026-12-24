@@ -35,12 +35,21 @@ final readonly class UnclaimedPayment implements Bootable
     {
         $paymentId = MollieWebhook::paymentId($request);
         if ($paymentId !== '' && $response instanceof \WP_REST_Response && $response->get_status() === \WP_Http::OK) {
-            $this->claim($paymentId);
+            try {
+                $this->claim($paymentId);
+            } catch (PaymentUnreadable $failure) {
+                error_log('[Mino Mollie] ' . $failure->getMessage());
+
+                return new \WP_REST_Response(null, \WP_Http::SERVICE_UNAVAILABLE);
+            }
         }
 
         return $response;
     }
 
+    /**
+     * @throws PaymentUnreadable
+     */
     private function claim(string $paymentId): void
     {
         $known = wc_get_orders(['transaction_id' => $paymentId, 'limit' => 1]);
@@ -58,9 +67,7 @@ final readonly class UnclaimedPayment implements Bootable
             DatabaseLockScope::OnlinePayment,
             (string) $payment->orderId,
             fn () => $this->settle(Order::requireFresh($payment->orderId), $payment),
-            static function () use ($payment): void {
-                error_log(sprintf('[Mino Mollie] Payment %s for order %d waits for another request', $payment->id, $payment->orderId));
-            },
+            static fn () => throw new PaymentUnreadable(sprintf('Payment %s for order %d waits for another request', $payment->id, $payment->orderId)),
         );
     }
 

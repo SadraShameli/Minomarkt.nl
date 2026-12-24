@@ -18,6 +18,9 @@ final readonly class MolliePaymentReader
 
     private const int TIMEOUT_SECONDS = 8;
 
+    /**
+     * @throws PaymentUnreadable
+     */
     public function find(string $paymentId): ?MolliePayment
     {
         $key = self::key();
@@ -30,14 +33,15 @@ final readonly class MolliePaymentReader
             'headers' => ['Authorization' => 'Bearer ' . $key],
         ]);
         $status = (int) wp_remote_retrieve_response_code($response);
-        if (is_wp_error($response) || $status !== \WP_Http::OK) {
-            error_log(sprintf('[Mino Mollie] Payment %s could not be read: %s', $paymentId, is_wp_error($response) ? $response->get_error_code() : 'HTTP ' . $status));
-
+        if ($status === \WP_Http::NOT_FOUND) {
             return null;
         }
-        $data = json_decode(wp_remote_retrieve_body($response), true);
+        $data = $status === \WP_Http::OK ? json_decode(wp_remote_retrieve_body($response), true) : null;
+        if (!is_array($data)) {
+            throw new PaymentUnreadable(sprintf('Payment %s could not be read: %s', $paymentId, is_wp_error($response) ? $response->get_error_code() : 'HTTP ' . $status));
+        }
 
-        return is_array($data) ? MolliePayment::fromResponse($data) : null;
+        return MolliePayment::fromResponse($data);
     }
 
     private static function key(): string
