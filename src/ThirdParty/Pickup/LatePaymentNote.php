@@ -34,11 +34,7 @@ final readonly class LatePaymentNote implements Bootable
     public function explain(int $orderId, ?\WC_Order $wc = null): void
     {
         $wc = $wc instanceof \WC_Order ? $wc : wc_get_order($orderId);
-        if (
-            !$wc instanceof \WC_Order
-            || !MollieGateway::handles($wc)
-            || PickupHold::active($wc, new \DateTimeImmutable('now', wp_timezone()), $this->options->pickup()->unpaidHoldMinutes())
-        ) {
+        if (!$wc instanceof \WC_Order || !MollieGateway::handles($wc) || did_action('woocommerce_pre_payment_complete') === 0) {
             return;
         }
 
@@ -50,8 +46,9 @@ final readonly class LatePaymentNote implements Bootable
         }
 
         $this->engine->refreshAvailability();
-        $text = $this->text($this->engine->delayAvailability($start, $end, $orderId), $order);
-        if ($text === '') {
+        $availability = $this->engine->delayAvailability($start, $end, $orderId);
+        $text = $this->text($availability, $order);
+        if ($text === '' || ($availability === SlotAvailability::Full && $this->isHeld($wc))) {
             return;
         }
 
@@ -62,6 +59,11 @@ final readonly class LatePaymentNote implements Bootable
                 error_log(sprintf('[Mino LatePaymentNote] order=%s: no staff chat received the alert', $order->number()));
             }
         });
+    }
+
+    private function isHeld(\WC_Order $wc): bool
+    {
+        return PickupHold::active($wc, new \DateTimeImmutable('now', wp_timezone()), $this->options->pickup()->unpaidHoldMinutes());
     }
 
     private function text(SlotAvailability $availability, Order $order): string
