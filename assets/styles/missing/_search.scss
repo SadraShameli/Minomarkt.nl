@@ -146,7 +146,13 @@
         }
 
         &__list {
-            max-height: min(480px, max(170px, var(--screen-height) - 310px));
+            max-height: min(
+                480px,
+                max(
+                    130px,
+                    var(--screen-height) - max(310px, var(--keyboard, 0px) + 210px)
+                )
+            );
             scrollbar-color: var(--color-primary-300) transparent;
 
             @include media-breakpoint-up(md) {
@@ -167,6 +173,12 @@
 
         &__group + &__group {
             border: 0;
+        }
+
+        &__group:first-child > &__group-title {
+            .mino-typing & {
+                @include visually-hidden;
+            }
         }
 
         &__group-title {

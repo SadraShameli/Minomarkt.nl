@@ -215,7 +215,7 @@ $header-bar-wide: 1081px;
         clip-path: inset(0 0 100% round var(--header-panel-corner));
         color: var(--header-panel-ink);
         left: 0;
-        max-height: calc(100dvh - 194px - var(--keyboard, 0px));
+        max-height: calc(100dvh - 72px - max(122px, var(--keyboard, 0px) + 24px));
         overflow: auto;
         overscroll-behavior: contain;
         padding: 14px 28px 28px;
@@ -229,6 +229,13 @@ $header-bar-wide: 1081px;
             visibility 0.55s,
             background-color 0.3s;
         visibility: hidden;
+
+        @include screen-phone {
+            .mino-typing & {
+                padding-bottom: 14px;
+                padding-top: 6px;
+            }
+        }
 
         @include screen-desktop {
             --header-panel-corner: 44px;
@@ -519,7 +526,7 @@ $header-bar-wide: 1081px;
         border-bottom: 3px solid var(--color-primary-950);
         display: flex;
         gap: 12px;
-        padding: 14px 0 12px;
+        padding: 8px 0 12px;
 
         @include screen-desktop {
             gap: 20px;
@@ -587,10 +594,14 @@ $header-bar-wide: 1081px;
     &__list {
         display: grid;
         gap: 24px;
-        margin-top: 20px;
+        margin-top: 14px;
 
         @include screen-desktop {
             margin-top: 24px;
+        }
+
+        .mino-typing & {
+            margin-top: 8px;
         }
     }
 
@@ -605,7 +616,7 @@ $header-bar-wide: 1081px;
     }
 
     &__group-title {
-        font-size: 21px;
+        font-size: 18px;
         font-weight: 800;
         grid-column: 1 / -1;
         letter-spacing: -0.02em;
@@ -613,6 +624,10 @@ $header-bar-wide: 1081px;
 
         @include screen-desktop {
             font-size: 26px;
+        }
+
+        .mino-typing :first-child > & {
+            @include visually-hidden;
         }
     }
 
@@ -623,10 +638,10 @@ $header-bar-wide: 1081px;
         font-size: 17px;
         font-weight: 700;
         gap: 14px;
-        grid-template-columns: 64px minmax(0, 1fr) auto;
+        grid-template-columns: 56px minmax(0, 1fr) auto;
         line-height: 1.1;
         margin-inline: -12px;
-        padding: 10px 16px 10px 12px;
+        padding: 7px 16px 7px 12px;
         scroll-margin-block: 24px;
         transition:
             background-color 0.25s,
