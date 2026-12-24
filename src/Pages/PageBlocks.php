@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Addresses\SitePage;
+
 final readonly class PageBlocks
 {
     private const string LINK_FIELD = 'button_link';
@@ -27,11 +29,11 @@ final readonly class PageBlocks
         return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name);
     }
 
-    public function linkingTo(string $name, string $path): ?PageBlock
+    public function linkingTo(string $name, SitePage $page): ?PageBlock
     {
         return array_find(
             $this->blocks,
-            static fn (PageBlock $block): bool => $block->name === $name && trim((string) wp_parse_url($block->link(self::LINK_FIELD)->url, PHP_URL_PATH), '/') === $path,
+            static fn (PageBlock $block): bool => $block->name === $name && $page->isLinkedBy($block->link(self::LINK_FIELD)->url),
         );
     }
 

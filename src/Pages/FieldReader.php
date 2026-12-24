@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Addresses\CurrentAddress;
 use App\Helpers\HtmlText;
 use Timber\Image;
 use Timber\Timber;
@@ -51,7 +52,7 @@ abstract readonly class FieldReader
         $url = $value['url'] ?? '';
         $target = $value['target'] ?? '';
 
-        return new PageLink(is_string($title) ? $title : '', is_string($url) ? $url : '', is_string($target) ? $target : '');
+        return new PageLink(is_string($title) ? $title : '', is_string($url) ? CurrentAddress::of($url) : '', is_string($target) ? $target : '');
     }
 
     public function image(string $field): ?Image

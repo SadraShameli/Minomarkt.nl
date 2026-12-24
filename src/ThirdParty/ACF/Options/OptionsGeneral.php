@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Options;
 
+use App\Addresses\SitePage;
 use App\Core\Content\PostType;
 use App\Product\DepositMode;
 use App\ThirdParty\ACF\Base\BaseOptions;
@@ -317,33 +318,57 @@ final class OptionsGeneral extends BaseOptions
                 'post_type' => [PostType::Page->value],
                 'return_format' => 'object',
             ])
-            ->addPostObject('menu_page', [
-                'label' => 'Menu Page',
-                'instructions' => 'Pagina met het menu, voor schema.org (hasMenu).',
+            ->addPostObject(SitePage::Menu->value, [
+                'label' => 'Menupagina',
+                'instructions' => 'De knoppen en links naar het menu gaan naar deze pagina. Leeg: de pagina met het adres /menu/.',
                 'allow_null' => 1,
                 'multiple' => 0,
                 'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
-            ->addPostObject('store_page', [
+            ->addPostObject(SitePage::Store->value, [
                 'label' => 'Winkelpagina',
-                'instructions' => 'Pagina over de supermarkt, voor schema.org (GroceryStore).',
+                'instructions' => 'Deze pagina krijgt het ontwerp van Winkel. Je mag de pagina een ander adres geven. Leeg: de pagina met het adres /winkel/.',
                 'allow_null' => 1,
                 'multiple' => 0,
                 'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
-            ->addPostObject('catering_page', [
+            ->addPostObject(SitePage::About->value, [
+                'label' => 'Pagina Over ons',
+                'instructions' => 'Deze pagina krijgt het ontwerp van Over ons. Je mag de pagina een ander adres geven. Leeg: de pagina met het adres /over-ons/.',
+                'allow_null' => 1,
+                'multiple' => 0,
+                'post_type' => [PostType::Page->value],
+                'return_format' => 'id',
+            ])
+            ->addPostObject(SitePage::Contact->value, [
+                'label' => 'Contactpagina',
+                'instructions' => 'Deze pagina krijgt het ontwerp van Contact. De knoppen Contact in de menubalk, bij het afrekenen en op meldingen gaan hierheen. Leeg: de pagina met het adres /contact/.',
+                'allow_null' => 1,
+                'multiple' => 0,
+                'post_type' => [PostType::Page->value],
+                'return_format' => 'id',
+            ])
+            ->addPostObject(SitePage::Catering->value, [
                 'label' => 'Cateringpagina',
-                'instructions' => 'Pagina over catering, voor schema.org (Service).',
+                'instructions' => 'Deze pagina krijgt het ontwerp van Catering, met het aanvraagformulier. Leeg: de pagina met het adres /catering/.',
                 'allow_null' => 1,
                 'multiple' => 0,
                 'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
-            ->addPostObject('knowledge_base_page', [
+            ->addPostObject(SitePage::KnowledgeBase->value, [
                 'label' => 'Kennisbank pagina',
-                'instructions' => 'Pagina met het Knowledge Base-blok. Artikelen tonen deze pagina in hun kruimelpad.',
+                'instructions' => 'Pagina met het Knowledge Base-blok. Artikelen tonen deze pagina in hun kruimelpad. Leeg: de pagina met het adres /kennisbank/.',
+                'allow_null' => 1,
+                'multiple' => 0,
+                'post_type' => [PostType::Page->value],
+                'return_format' => 'id',
+            ])
+            ->addPostObject(SitePage::CookiePolicy->value, [
+                'label' => 'Cookiebeleid',
+                'instructions' => 'Deze pagina krijgt het ontwerp met de inhoudslijst, en de cookiemelding linkt ernaar. Het privacybeleid kies je bij Instellingen > Privacy. Leeg: de pagina met het adres /cookiebeleid/.',
                 'allow_null' => 1,
                 'multiple' => 0,
                 'post_type' => [PostType::Page->value],

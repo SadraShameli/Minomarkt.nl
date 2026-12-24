@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Addresses\SitePage;
 use App\Homepage\Favourites;
 use App\Search\SearchPrices;
 use App\Shop\ShopFacts;
@@ -14,8 +15,6 @@ final class HeaderBarContext
 {
     private const string MENU = 'desktop';
 
-    private const string CONTACT_PATH = 'contact';
-
     /**
      * @return array{sections: list<HeaderBarSection>, address: string, hours: string, contactUrl: string, favourites: list<int>, prices: array<int, string>}
      */
@@ -25,7 +24,7 @@ final class HeaderBarContext
             'sections' => self::sections(),
             'address' => sprintf(__('%1$s in %2$s', 'minomarkt'), ShopFacts::street(), ShopFacts::city()),
             'hours' => self::hours(),
-            'contactUrl' => self::contactUrl(),
+            'contactUrl' => SitePage::Contact->url(),
             'favourites' => Favourites::productIds(),
             'prices' => SearchPrices::current(),
         ];
@@ -70,13 +69,6 @@ final class HeaderBarContext
             (int) $item->object_id === wc_get_page_id('shop') => HeaderBarLayout::Dishes,
             default => HeaderBarLayout::Shop,
         };
-    }
-
-    public static function contactUrl(): string
-    {
-        $page = get_page_by_path(self::CONTACT_PATH);
-
-        return $page instanceof \WP_Post ? (string) get_permalink($page) : '';
     }
 
     private static function hours(): string

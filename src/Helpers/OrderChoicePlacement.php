@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\Core\Config\OptionsRepository;
+use App\Addresses\SitePage;
 use App\Shop\ShopFacts;
 
 enum OrderChoicePlacement: string
@@ -26,8 +26,7 @@ enum OrderChoicePlacement: string
             return self::Home;
         }
 
-        $menuPageId = OptionsRepository::instance()->restaurant()->menuPageId();
-        if ($menuPageId > 0 && is_page($menuPageId)) {
+        if (SitePage::Menu->isCurrent()) {
             return self::Menu;
         }
 

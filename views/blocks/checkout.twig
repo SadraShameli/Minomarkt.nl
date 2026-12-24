@@ -12,7 +12,7 @@
                 {% if not checkout.hasPayForm %}
                     <div class="mino-checkout__ways">
                         <a class="mino-action" href="{{ fn('wc_get_page_permalink', 'shop')|esc_url }}">{{ __('Eten bestellen', 'minomarkt') }}</a>
-                        {{ include('components/arrow-link.twig', {url: fn('home_url', '/contact/'), label: __('Contact', 'minomarkt')}, with_context: false) }}
+                        {{ include('components/arrow-link.twig', {url: contact_url(), label: __('Contact', 'minomarkt')}, with_context: false) }}
                     </div>
                 {% endif %}
             {% else %}
