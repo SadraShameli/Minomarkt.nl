@@ -1,5 +1,5 @@
 .mino-knowledge-opening {
-    --loupe-hang: 26px;
+    --loupe-hang: 42px;
 
     @include screen-desktop {
         --loupe-hang: 46px;
@@ -18,6 +18,10 @@
     }
 
     .mino-opening__content {
+        @include screen-phone {
+            padding-bottom: 30px;
+        }
+
         @include screen-desktop {
             padding-right: calc(41% + 48px);
         }
@@ -28,8 +32,7 @@
         max-width: 44ch;
 
         @include screen-phone {
-            max-width: calc(44ch + 124px);
-            padding-right: 102px;
+            max-width: none;
         }
     }
 

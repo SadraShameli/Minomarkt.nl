@@ -3,6 +3,7 @@
 
     @include screen-phone {
         --bag-width: clamp(92px, 30vw, 172px);
+        --moment-room: calc(2.6 * 16px + 50px);
     }
 
     &.mino-panel:first-child {
@@ -72,6 +73,7 @@
             line-height: 1.3;
             margin-top: 16px;
             max-width: calc(100% - var(--bag-width) - 12px);
+            min-height: var(--moment-room);
         }
 
         @include screen-desktop {
@@ -86,7 +88,7 @@
 
     &__words:has(&__intro) + &__moment {
         @include screen-phone {
-            min-height: calc(var(--bag-width) * 1.17 - 42px);
+            min-height: max(var(--moment-room), var(--bag-width) * 1.17 - 42px);
         }
     }
 
