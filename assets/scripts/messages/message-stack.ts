@@ -120,6 +120,13 @@ export class MessageStack {
         }
     }
 
+    public adopt(template: HTMLTemplateElement): void {
+        const element = template.content.firstElementChild?.cloneNode(true);
+        if (element instanceof HTMLElement) {
+            this.add(MessageCard.adopt(element));
+        }
+    }
+
     public replace(
         source: MinoToastSource,
         messages: readonly ToastMessage[],
@@ -455,6 +462,7 @@ export class MessageStack {
         if (card?.closes(target)) {
             this.close(card);
         } else if (card?.undoes(target)) {
+            holdPress()();
             this.close(card);
             if (card.undo) {
                 card.undo();
@@ -462,7 +470,6 @@ export class MessageStack {
                 this.undo(card.undoKeys);
             }
         } else if (
-            holdPress()();
             this.count.contains(target) ||
             (!this.isOpen && !target.closest('a, button'))
         ) {

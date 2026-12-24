@@ -20,6 +20,9 @@
             {% if isBlank or toast.link %}
                 <a class="mino-arrow-link mino-toast__action"{% if isBlank %} hidden{% else %} href="{{ toast.link|esc_url }}"{% endif %} data-mino-toast-link><span class="mino-underline">{{ __('Winkelmandje bekijken', 'minomarkt') }}</span>{{ fetch_svg('line/arrow') }}</a>
             {% endif %}
+            {% if not isBlank and toast.reloads is defined %}
+                <a class="mino-toast__action" href="" data-mino-reload><span class="mino-underline">{{ __('Pagina vernieuwen', 'minomarkt') }}</span></a>
+            {% endif %}
             {% if isBlank %}
                 <button class="mino-toast__action" type="button" hidden data-mino-toast-undo><span class="mino-underline">{{ __('Ongedaan maken', 'minomarkt') }}</span></button>
             {% endif %}

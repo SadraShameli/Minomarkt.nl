@@ -12,4 +12,7 @@
     {% for type in ['success', 'info', 'error'] %}
         <template data-mino-toast-template="{{ type }}">{{ include('components/toast.twig', {type: type}, with_context: false) }}</template>
     {% endfor %}
+    <template data-mino-toast-missing>
+        {{ include('components/toast.twig', {type: 'error', toast: {message: __('Dit onderdeel kon niet worden geladen.', 'minomarkt'), lines: [], photo: '', link: '', source: {value: 'page'}, stays: true, reloads: true}}, with_context: false) }}
+    </template>
 </div>

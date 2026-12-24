@@ -6,6 +6,8 @@ import {
 } from '~/scripts/types';
 import { emit, on } from '~/scripts/utils';
 
+const MISSING_PART = 'template[data-mino-toast-missing]';
+
 class MinoToast {
     private static stack: MessageStack | null = null;
 
@@ -17,6 +19,13 @@ class MinoToast {
         on('mino:toasts:replaced', ({ messages, source }) =>
             MinoToast.stack?.replace(source, messages),
         );
+        on('mino:part:missing', () => {
+            const card =
+                document.querySelector<HTMLTemplateElement>(MISSING_PART);
+            if (card) {
+                MinoToast.stack?.adopt(card);
+            }
+        });
         window.MinoToast = MinoToast;
     }
 
