@@ -1,6 +1,7 @@
 import { updateWooCommerceCheckout } from '~/scripts/components/checkout-events-bridge';
 import { on } from '~/scripts/utils';
 
+import { showCardErrorAsToast } from './card-error';
 import { CheckoutDraft } from './checkout-draft';
 import { CheckoutErrors } from './checkout-errors';
 import { coverCheckoutUpdates } from './checkout-skeleton';
@@ -20,6 +21,8 @@ enum CheckoutSelector {
 }
 
 export function init(root: HTMLElement): void {
+    showCardErrorAsToast();
+
     const form = root.querySelector<HTMLFormElement>(CheckoutSelector.Form);
     if (!form) {
         return;
