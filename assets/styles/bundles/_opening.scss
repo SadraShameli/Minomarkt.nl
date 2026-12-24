@@ -7,7 +7,7 @@
             align-items: center;
             column-gap: 40px;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+            grid-template-columns: minmax(0, 1fr) auto;
             padding-bottom: 44px;
             padding-top: 124px;
         }
@@ -35,13 +35,12 @@
     &__photo {
         --photo-corner: 44px;
 
-        aspect-ratio: 3 / 2;
+        aspect-ratio: 1;
         border-radius: var(--photo-corner);
         display: block;
         height: auto;
-        max-height: calc(var(--screen-height) - 200px);
         object-fit: cover;
-        width: 100%;
+        width: min(var(--screen-height) - 260px, 47vw, 480px);
 
         @include screen-phone {
             display: none;

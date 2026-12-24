@@ -17,6 +17,12 @@
         }
     }
 
+    &--crowded.mino-panel--tall {
+        @include screen-smallest {
+            max-height: none;
+        }
+    }
+
     &__rating {
         align-items: center;
         display: inline-flex;

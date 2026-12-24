@@ -1,8 +1,11 @@
-{% embed 'components/page-opening.twig' with {opening: opening, layout: 'wide', class: 'mino-store__opening', status: visit.shopStatus|default(null)} only %}
+{% embed 'components/page-opening.twig' with {opening: opening, layout: 'framed', status: visit.shopStatus|default(null)} only %}
+    {% block introduction %}
+        {{ parent() }}
+        {% if status %}
+            {{ include('components/opening-status.twig', {class: 'mino-store__status', status: status, label: __('Winkel', 'minomarkt'), data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+        {% endif %}
+    {% endblock %}
     {% block photo %}
         <span class="mino-store__shutter" data-mino-shutter></span>
-        {% if status %}
-            {{ include('components/opening-status.twig', {class: 'mino-status--pill', status: status, label: __('Winkel', 'minomarkt')}, with_context: false) }}
-        {% endif %}
     {% endblock %}
 {% endembed %}

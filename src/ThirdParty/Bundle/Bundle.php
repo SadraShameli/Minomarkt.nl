@@ -10,6 +10,8 @@ use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
+use Timber\Image;
+use Timber\Timber;
 
 final readonly class Bundle
 {
@@ -149,6 +151,13 @@ final readonly class Bundle
         $square = (int) get_field(PostTypeBundle::SQUARE_IMAGE, $this->id);
 
         return $square > 0 ? $square : $this->imageId;
+    }
+
+    public function squareImage(): ?Image
+    {
+        $imageId = $this->squareImageId();
+
+        return $imageId !== null ? Timber::get_image($imageId) : null;
     }
 
     public function baseTotal(): float

@@ -75,7 +75,7 @@
         @include screen-desktop {
             display: grid;
             gap: 14px;
-            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            grid-template-columns: calc((200% - 14px) / 3) minmax(0, 1fr);
             justify-self: end;
             max-width: calc((var(--screen-height) - 240px) * 1.52);
             width: 100%;

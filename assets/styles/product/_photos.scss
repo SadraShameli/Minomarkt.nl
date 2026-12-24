@@ -25,6 +25,13 @@
         }
     }
 
+    .mino-product-opening--crowded & {
+        @include screen-smallest {
+            flex: none;
+            height: 128px;
+        }
+    }
+
     &__frame {
         aspect-ratio: 1;
         min-height: 0;
@@ -45,14 +52,6 @@
 
             @include screen-desktop {
                 width: calc(var(--photo-size) - 86px);
-            }
-        }
-
-        .mino-product-opening--crowded & {
-            @include screen-short {
-                aspect-ratio: auto;
-                height: 100cqh;
-                width: 100cqw;
             }
         }
     }

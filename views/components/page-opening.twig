@@ -20,9 +20,9 @@
         {% block after %}{% endblock %}
     </div>
     {% block picture %}
-        {% if layout != 'plain' and opening.photo %}
+        {% if layout == 'framed' and opening.photo %}
             <div class="mino-opening__photo">
-                {{ include('components/photo.twig', {photo: photo(opening.photo), class: 'mino-opening__image', sizes: sizes|default(layout == 'framed' ? {480: ['calc(100vw - 40px)', '50.5svh'], 800: ['calc(100vw - 40px)', '64svh'], 1080: ['100vw - 72px', '52svh'], default: ['min(47vw, 640px)', 'min(47vw, 640px)']} : {480: ['100vw', '45svh'], 800: ['100vw', '63svh'], default: ['100vw', '60svh']}), alt: opening.photo.alt ?: opening.title, isFirst: true}, with_context: false) }}
+                {{ include('components/photo.twig', {photo: photo(opening.photo), class: 'mino-opening__image', sizes: {800: 'calc(100vw - 40px)', default: 'min(47vw, 640px)'}, shape: 1, alt: opening.photo.alt ?: opening.title, isFirst: true}, with_context: false) }}
                 {% block photo %}{% endblock %}
             </div>
         {% endif %}

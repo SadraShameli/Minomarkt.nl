@@ -12,13 +12,15 @@
     &__photo {
         --photo-corner: 28px;
 
+        align-self: center;
+        aspect-ratio: 1;
         border-radius: var(--photo-corner);
         display: block;
         flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
         margin-bottom: 16px;
         min-height: 0;
         object-fit: cover;
-        width: 100%;
+        width: auto;
 
         @include screen-desktop {
             --photo-corner: 44px;
