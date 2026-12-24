@@ -50,7 +50,7 @@ final readonly class NavigationCard
             link: (string) get_permalink($bundle->id),
             title: $bundle->title,
             description: $bundle->subtitle,
-            image: $bundle->imageId !== null ? Timber::get_image($bundle->imageId) : null,
+            image: $bundle->squareImage(),
             current: get_queried_object_id() === $bundle->id,
         );
     }
