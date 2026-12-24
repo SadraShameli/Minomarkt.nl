@@ -8,12 +8,6 @@
     }
 }
 
-@mixin contact-options-compact {
-    @media (max-width: 559px) and (min-height: 741px) and (max-height: 870px) {
-        @content;
-    }
-}
-
 .mino-contact-options {
     --drawing-size: 44px;
 
@@ -88,26 +82,21 @@
         grid-template-columns: size(58px) minmax(0, 1fr);
         height: 100%;
         min-height: size(72px);
-        padding: 8px 16px;
+        padding: 12px 16px;
         transition: background-color 0.2s;
-
-        @include contact-options-compact {
-            min-height: size(60px);
-            padding: 4px space(18px);
-        }
 
         @include screen-short {
             border-radius: 16px;
             column-gap: 8px;
             grid-template-columns: 28px minmax(0, 1fr);
-            min-height: 46px;
-            padding: 6px 11px;
+            min-height: 52px;
+            padding: 10px 12px;
         }
 
         @include contact-options-tight {
             column-gap: 6px;
             grid-template-columns: size(24px) minmax(0, 1fr);
-            padding-inline: 7px;
+            padding-inline: 10px;
         }
 
         @include screen-desktop {
@@ -148,12 +137,8 @@
             color: var(--color-white);
             min-height: size(84px);
 
-            @include contact-options-compact {
-                min-height: size(66px);
-            }
-
             @include screen-short {
-                min-height: 46px;
+                min-height: 52px;
             }
 
             &:hover {
