@@ -72,6 +72,7 @@ What to know:
 - The tests check the site that runs now, so the checkout of the running containers. The first lines of a run name its commit.
 - They start a second PHP and nginx (`docker/development/e2e/`) and stop them again. Those read the same files and database, but cannot change files, send mail or messages, or reach anything outside except Mollie in test mode. Google is measured there with an invented number, and nothing leaves the computer.
 - Every order and cart of a test carries a mark. They are removed after each run, and what a broken run left behind goes at the start of the next one. Only order numbers are skipped.
+- A run takes about 8 to 10 minutes. It prints the load of the computer at the start and the end. Above 60 pages get so slow that a test can run out of time: run it again when it is quieter, and do not give the test more time.
 - Start one run at a time. A second run stops the first one.
 - `bunx playwright show-report tests/e2e/.output/report` shows what went wrong. That folder stays out of git.
 - `old-faults.spec.ts` puts earlier faults back inside the browser and expects the checks to fail. Add a case there with every new check.

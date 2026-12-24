@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { loadavg } from 'node:os';
 import { z } from 'zod';
 
 import { Gateway } from './server/gateway.ts';
@@ -23,6 +24,11 @@ const payments = z.object({
 
 function report(text: string): void {
     process.stdout.write(`${text}\n`);
+}
+
+function reportLoad(): void {
+    const [now = 0] = loadavg();
+    report(`The load of this computer is ${Math.round(now)}.`);
 }
 
 async function clean(moment: string): Promise<void> {
@@ -65,9 +71,11 @@ export default async function setUp(): Promise<() => Promise<void>> {
         const gateway = await Gateway.open(port);
         process.env[PROXY_VARIABLE] = gateway.address;
         report(`The site under test is commit ${build.slice(0, 8)}.`);
+        reportLoad();
 
         return async () => {
             gateway.close();
+            reportLoad();
             await close(server);
             if ((await server.build()) !== build) {
                 throw new Error(
