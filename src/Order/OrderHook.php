@@ -20,6 +20,8 @@ enum OrderHook: string
 
     case STATUS_CANCELLED = 'woocommerce_order_status_cancelled';
 
+    case STATUS_REFUNDED = 'woocommerce_order_status_refunded';
+
     case PENDING_TO_PROCESSING = 'woocommerce_order_status_pending_to_processing';
 
     case FAILED_TO_PROCESSING = 'woocommerce_order_status_failed_to_processing';
