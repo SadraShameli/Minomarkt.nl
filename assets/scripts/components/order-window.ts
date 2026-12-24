@@ -6,7 +6,7 @@ import {
     formatCurrency,
     prepareOptions,
 } from '~/scripts/components/product-options';
-import { changeText, isZoomedIn, Skeleton } from '~/scripts/utils';
+import { changeText, HeightGlide, isZoomedIn, Skeleton } from '~/scripts/utils';
 
 interface OrderWindowOptions {
     id: string;
@@ -22,7 +22,6 @@ const SPOKEN_SELECTOR = '[data-mino-window-spoken]';
 const QUANTITY_SELECTOR = '[data-mino-qty-input]';
 const ANIMATED_CLASS = 'fade';
 const OPEN_CLASS = 'show';
-const HELD_CLASS = 'mino-window__sheet--held';
 const WAITING_SELECTOR = '[data-mino-window-waiting]';
 const WAITING_PART_SELECTOR = '[data-mino-change="window"]';
 const DETAILS_SELECTOR = '[data-mino-window-details]';
@@ -47,6 +46,7 @@ export class OrderWindow {
         private readonly options: OrderWindowOptions,
     ) {
         this.modal = Modal.getOrCreateInstance(element);
+        HeightGlide.on(body);
         element.addEventListener('change', ({ target }) => {
             if (
                 target instanceof HTMLInputElement &&
@@ -66,7 +66,6 @@ export class OrderWindow {
         element.addEventListener('hidden.bs.modal', () => {
             this.closing = false;
             element.classList.remove(ANIMATED_CLASS);
-            body.classList.remove(HELD_CLASS);
             this.restoreFocus();
         });
 
@@ -145,7 +144,6 @@ export class OrderWindow {
         this.body.replaceChildren(
             ...(template ? [document.importNode(template.content, true)] : []),
         );
-        this.body.classList.add(HELD_CLASS);
         this.show(trigger);
 
         return Skeleton.start({

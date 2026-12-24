@@ -1,10 +1,10 @@
-<form {{ cs('mino-window__form', 'mino-window__form--steps') }} method="post" novalidate data-mino-bundle-configure-form data-mino-bundle-id="{{ id }}" data-mino-bundle-price="{{ price }}">
+<form class="mino-window__form" method="post" novalidate data-mino-bundle-configure-form data-mino-bundle-id="{{ id }}" data-mino-bundle-price="{{ price }}">
     {{ include('components/order-window-close.twig', with_context: false) }}
     <div class="mino-window__columns" data-mino-window-scroll>
         <div class="mino-window__side">
             <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" style="--longest-word: {{ page_title(__('Stel je pakket samen', 'minomarkt')).longestWord }}" tabindex="-1" data-mino-window-title>{{ __('Stel je pakket samen', 'minomarkt') }}</h2>
             <div class="mino-window__overview">
-                <p>{{ __('Enkele producten in dit pakket hebben opties. Maak je keuze om verder te gaan.', 'minomarkt') }}</p>
+                <p>{{ __('Kies per gerecht je opties.', 'minomarkt') }}</p>
                 <ol class="mino-window__steps">
                     {% for item in items %}
                         <li>
