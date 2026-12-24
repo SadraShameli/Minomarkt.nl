@@ -1,11 +1,11 @@
 .mino-thanks {
     &__opening.mino-panel {
         @include screen-short {
-            padding-bottom: 28px;
+            padding-bottom: 23px;
         }
 
         @include screen-smallest {
-            padding-bottom: 20px;
+            padding-bottom: 16px;
         }
 
         @include screen-desktop {
@@ -28,18 +28,17 @@
     }
 
     &__message {
-        margin-top: 14px;
+        margin-top: 12px;
         max-width: 33em;
         text-wrap: pretty;
 
         @include screen-short {
-            font-size: 17px;
+            font-size: 16px;
             line-height: 1.35;
-            margin-top: 10px;
+            margin-top: 9px;
         }
 
         @include screen-smallest {
-            font-size: 16px;
             line-height: 1.3;
             margin-top: 6px;
         }
@@ -54,15 +53,19 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 28px;
-        margin-top: clamp(14px, var(--screen-height) * 0.03, 26px);
+        gap: 8px space(28px);
+        margin-top: clamp(
+            space(14px),
+            var(--screen-height) * 0.03,
+            space(26px)
+        );
 
         @include screen-smallest {
-            margin-top: 10px;
+            margin-top: 9px;
 
             .mino-action {
-                font-size: 17px;
-                height: 48px;
+                font-size: 16px;
+                height: 44px;
             }
         }
     }
@@ -85,9 +88,9 @@
 
     &__columns {
         display: grid;
-        gap: 16px;
+        gap: 14px;
         grid-template-columns: minmax(0, 1fr);
-        margin-top: 16px;
+        margin-top: 14px;
 
         @include screen-desktop {
             gap: 24px;
@@ -106,7 +109,7 @@
 
     &__side {
         display: grid;
-        gap: 16px;
+        gap: 14px;
         grid-template-columns: minmax(0, 1fr);
 
         @include screen-desktop {
@@ -116,8 +119,8 @@
 
     &__amounts {
         border-top: 2px solid var(--color-primary-200);
-        margin-top: 18px;
-        padding-top: 18px;
+        margin-top: space(18px);
+        padding-top: space(18px);
 
         .mino-order-overview__line--total {
             border-color: var(--color-primary-200);
@@ -143,8 +146,8 @@
 
 .mino-thanks-card {
     background-color: var(--color-white);
-    border-radius: 28px;
-    padding: 24px 20px;
+    border-radius: 24px;
+    padding: 20px 16px;
 
     @include screen-desktop {
         border-radius: 32px;
@@ -152,7 +155,7 @@
     }
 
     &__title {
-        font-size: 28px;
+        font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.05;
@@ -162,8 +165,8 @@
         }
 
         &--small {
-            font-size: 24px;
-            margin-bottom: 10px;
+            font-size: 22px;
+            margin-bottom: space(10px);
 
             @include screen-desktop {
                 font-size: 26px;
@@ -172,29 +175,29 @@
     }
 
     &__link {
-        margin: 6px 0 -10px;
+        margin: 6px 0 space(-10px);
     }
 }
 
 .mino-thanks-facts {
     background-color: var(--color-white);
-    border-radius: 28px;
+    border-radius: 24px;
     color: var(--color-primary-950);
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 24px;
-    margin: 20px 0 0;
-    padding: 18px 20px;
+    gap: 11px 20px;
+    margin: space(20px) 0 0;
+    padding: 16px 16px;
 
     @include screen-short {
-        margin-top: 16px;
-        padding: 14px 18px;
+        margin-top: 14px;
+        padding: 12px 16px;
     }
 
     @include screen-smallest {
-        gap: 4px 20px;
-        margin-top: 12px;
-        padding: 12px 16px;
+        gap: 4px 16px;
+        margin-top: 11px;
+        padding: 11px 14px;
     }
 
     @include screen-desktop {
@@ -207,17 +210,17 @@
 
     &__fact {
         dt {
-            font-size: 16px;
+            font-size: text(16px);
             font-weight: 400;
 
             @include screen-smallest {
-                font-size: 15px;
+                font-size: 14px;
                 line-height: 1.3;
             }
         }
 
         dd {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 800;
             letter-spacing: -0.02em;
             line-height: 1.15;
@@ -232,10 +235,10 @@
             flex-basis: 100%;
 
             dd {
-                font-size: clamp(25px, 7.4vw, 32px);
+                font-size: clamp(21px, 6.2vw, 27px);
 
                 @include screen-smallest {
-                    font-size: 22px;
+                    font-size: 20px;
                 }
 
                 @include screen-desktop {
@@ -261,10 +264,10 @@
     }
 
     &__step {
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1.25;
-        min-height: 52px;
-        padding: 3px 0 0 44px;
+        min-height: 44px;
+        padding: 3px 0 0 36px;
         position: relative;
 
         @include screen-desktop {
@@ -291,11 +294,11 @@
             background-color: var(--color-primary-200);
             border-radius: 50%;
             content: '';
-            height: 28px;
+            height: size(28px);
             left: 0;
             position: absolute;
             top: 0;
-            width: 28px;
+            width: size(28px);
         }
 
         &:last-child {
@@ -325,18 +328,18 @@
 
     &__map {
         border-radius: 0;
-        height: 300px;
+        height: size(300px);
     }
 
     &__text {
-        padding: 18px 20px 22px;
+        padding: 16px 16px 18px;
 
         @include screen-desktop {
             padding: 22px 28px 26px;
         }
 
         strong {
-            font-size: 20px;
+            font-size: text(20px);
             font-weight: 700;
         }
     }
@@ -345,14 +348,14 @@
 .mino-thanks-points {
     align-items: center;
     display: grid;
-    gap: 16px;
+    gap: space(16px);
     grid-template-columns: minmax(0, 1fr) auto;
 
     &__coin svg {
         @include storefront-shadow(10px, 9px, 26%);
 
         display: block;
-        height: 52px;
-        width: 52px;
+        height: size(52px);
+        width: size(52px);
     }
 }

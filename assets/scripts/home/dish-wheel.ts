@@ -1,29 +1,19 @@
-import {
-    DESKTOP_QUERY,
-    MOTION_QUERY,
-    onScrollRest,
-    RestingPlace,
-} from '~/scripts/utils';
-
 import type { DishElements } from './dish-carousel';
-import type { LayerStack } from './layers';
 
 import { clamp } from './clamp';
-import { DishCarousel } from './dish-carousel';
-import { Follower } from './follower';
+import { DishTurner } from './dish-turner';
 import { PriceRoll } from './price-roll';
 import { WheelDish } from './wheel-dish';
 import { WheelDots } from './wheel-dots';
-import { pausing, presence, slowDown, speedUp } from './wheel-motion';
+import { presence, slowDown, speedUp } from './wheel-motion';
 
 enum WheelSelector {
     Root = '[data-mino-wheel]',
+    Stage = '[data-mino-wheel-stage]',
     Copy = '[data-mino-wheel-copy]',
     Dots = '[data-mino-wheel-dots]',
     Name = '[data-mino-wheel-name]',
     Price = '[data-mino-price-roll]',
-    Runway = '[data-mino-dish-runway]',
-    Slide = '[data-mino-dish]',
     Image = 'img',
 }
 
@@ -32,7 +22,7 @@ interface WheelElements {
     dots: HTMLElement;
     name: HTMLElement;
     price: HTMLElement;
-    runway: HTMLElement;
+    stage: HTMLElement;
 }
 
 interface Turn {
@@ -46,7 +36,6 @@ const MARKER_CLASSES = {
     marked: 'mino-wheel__categories--marked',
 } as const;
 const TURNED_CLASS = 'mino-wheel--turned';
-const PACE = { resting: 0.0006, speed: 11 } as const;
 const PRELOAD_REACH = 2;
 const TURN_REACH = 2.6;
 const TURN_ROOM = { after: 0.6, before: 1.6 } as const;
@@ -54,13 +43,10 @@ const ARRIVE_FROM = -2.3;
 const LEAVE_TIME = 300;
 const ARRIVE_TIME = 900;
 const PHOTO_PATIENCE = 350;
-const ARRIVED = 0.001;
+const SWIPE_SHARE = 0.6;
+const WIDEST_SWIPE = 420;
 
-export class DishWheel extends DishCarousel {
-    private readonly follower: Follower;
-
-    private readonly resting = new RestingPlace();
-
+export class DishWheel extends DishTurner {
     private readonly dots: WheelDots;
 
     private readonly price: PriceRoll;
@@ -68,12 +54,6 @@ export class DishWheel extends DishCarousel {
     private readonly dishOf = new WeakMap<HTMLElement, WheelDish>();
 
     private dishes: readonly WheelDish[] = [];
-
-    private readonly desktop = window.matchMedia(DESKTOP_QUERY);
-
-    private measuredWidth = 0;
-
-    private step = 0;
 
     private turned = 0;
 
@@ -84,17 +64,25 @@ export class DishWheel extends DishCarousel {
     public constructor(
         elements: DishElements,
         private readonly parts: WheelElements,
-        private readonly layers: LayerStack | null,
     ) {
         super(elements, MARKER_CLASSES);
-        this.follower = new Follower(PACE, () => this.draw());
         this.dots = new WheelDots(parts.dots, (index) => this.show(index));
         this.price = new PriceRoll(parts.price, parts.copy);
         this.dishes = this.slides.map((slide) => this.dish(slide));
-        this.measure();
-        this.mark(Math.round(this.reached()));
-        this.land();
-        this.listen();
+        this.mark(0);
+        this.follower.jump(0);
+        this.turnByHand(parts.stage, elements.categories);
+    }
+
+    protected get canTurn(): boolean {
+        return !this.isTurning;
+    }
+
+    protected get dishWidth(): number {
+        return Math.min(
+            WIDEST_SWIPE,
+            this.parts.stage.offsetWidth * SWIPE_SHARE,
+        );
     }
 
     protected override mark(index: number): void {
@@ -108,30 +96,6 @@ export class DishWheel extends DishCarousel {
         if (ahead) {
             this.loadImage(ahead);
         }
-    }
-
-    protected show(index: number): void {
-        const chosen = clamp(index, 0, this.lastIndex());
-        if (this.step === 0) {
-            this.follower.jump(chosen);
-        } else {
-            window.scrollTo({
-                behavior: window.matchMedia(MOTION_QUERY).matches
-                    ? 'smooth'
-                    : 'instant',
-                top: this.start() + chosen * this.step,
-            });
-        }
-    }
-
-    protected restart(): void {
-        this.measure();
-        const start = this.start();
-        if (this.step > 0 && window.scrollY > start) {
-            window.scrollTo({ behavior: 'instant', top: start });
-        }
-        this.resting.leave();
-        this.follower.jump(0);
     }
 
     protected replace(slides: readonly HTMLElement[], direction: 1 | -1): void {
@@ -149,7 +113,7 @@ export class DishWheel extends DishCarousel {
             await this.spin(this.exit(direction), LEAVE_TIME, speedUp);
             const { slides } = this.wanted;
             this.wanted = null;
-            this.turned = this.layers ? ARRIVE_FROM : 0;
+            this.turned = this.motion.matches ? ARRIVE_FROM : 0;
             this.dishes = slides.map((slide) => this.dish(slide));
             this.dots.name(this.dishes.map(({ name }) => name));
             this.fill(slides);
@@ -174,7 +138,7 @@ export class DishWheel extends DishCarousel {
         time: number,
         ease: (share: number) => number,
     ): Promise<void> {
-        if (!this.layers) {
+        if (!this.motion.matches) {
             this.turned = 0;
             this.draw();
 
@@ -203,7 +167,7 @@ export class DishWheel extends DishCarousel {
         const image = slide?.querySelector<HTMLImageElement>(
             WheelSelector.Image,
         );
-        if (image && this.layers) {
+        if (image && this.motion.matches) {
             await Promise.race([
                 image.decode().catch(() => undefined),
                 new Promise((resolve) =>
@@ -213,45 +177,7 @@ export class DishWheel extends DishCarousel {
         }
     }
 
-    private listen(): void {
-        window.addEventListener(
-            'scroll',
-            () => {
-                if (this.step > 0) {
-                    this.follower.follow(this.resting.passing(this.reached()));
-                }
-            },
-            { passive: true },
-        );
-        onScrollRest(this.track, () => {
-            if (this.step > 0) {
-                this.follower.follow(this.nextDish());
-            }
-        });
-        window.addEventListener('resize', () => {
-            const isToolbar =
-                window.innerWidth === this.measuredWidth &&
-                !this.desktop.matches;
-            this.measure();
-            if (isToolbar && this.step > 0) {
-                this.follower.follow(this.nextDish());
-            } else {
-                this.land();
-            }
-        });
-        this.track.addEventListener('focusin', ({ target }) => {
-            const slide =
-                target instanceof Element && target.matches(':focus-visible')
-                    ? target.closest<HTMLElement>(WheelSelector.Slide)
-                    : null;
-            const index = slide ? this.slides.indexOf(slide) : -1;
-            if (index !== -1 && index !== this.current) {
-                this.show(index);
-            }
-        });
-    }
-
-    private draw(): void {
+    protected draw(): void {
         const position = this.follower.position + this.turned;
         const from = Math.floor(position);
         const share = position - from;
@@ -283,48 +209,6 @@ export class DishWheel extends DishCarousel {
         }
     }
 
-    private measure(): void {
-        const { runway } = this.parts;
-        const last = this.lastIndex();
-        this.measuredWidth = window.innerWidth;
-        runway.style.setProperty('--dish-count', String(this.slides.length));
-        this.step = this.layers && last > 0 ? runway.offsetHeight / last : 0;
-    }
-
-    private start(): number {
-        const layer = this.panel.parentElement;
-
-        return layer && this.layers ? this.layers.resting(layer) : 0;
-    }
-
-    private reached(): number {
-        return this.step === 0
-            ? clamp(this.current, 0, this.lastIndex())
-            : pausing(
-                  clamp(
-                      (window.scrollY - this.start()) / this.step,
-                      0,
-                      this.lastIndex(),
-                  ),
-              );
-    }
-
-    private nextDish(): number {
-        return this.resting.settle(this.reached(), (index, direction) =>
-            direction > 0
-                ? Math.ceil(index - ARRIVED)
-                : Math.floor(index + ARRIVED),
-        );
-    }
-
-    private land(): void {
-        this.follower.jump(this.resting.settle(this.reached(), Math.round));
-    }
-
-    private lastIndex(): number {
-        return Math.max(0, this.slides.length - 1);
-    }
-
     private dish(slide: HTMLElement): WheelDish {
         const dish = this.dishOf.get(slide) ?? new WheelDish(slide);
         this.dishOf.set(slide, dish);
@@ -335,13 +219,13 @@ export class DishWheel extends DishCarousel {
 
 export function findWheelElements(root: HTMLElement): WheelElements | null {
     const wheel = root.querySelector<HTMLElement>(WheelSelector.Root);
+    const stage = wheel?.querySelector<HTMLElement>(WheelSelector.Stage);
     const copy = wheel?.querySelector<HTMLElement>(WheelSelector.Copy);
     const dots = wheel?.querySelector<HTMLElement>(WheelSelector.Dots);
     const name = wheel?.querySelector<HTMLElement>(WheelSelector.Name);
     const price = wheel?.querySelector<HTMLElement>(WheelSelector.Price);
-    const runway = root.querySelector<HTMLElement>(WheelSelector.Runway);
 
-    return copy && dots && name && price && runway
-        ? { copy, dots, name, price, runway }
+    return copy && dots && name && price && stage
+        ? { copy, dots, name, price, stage }
         : null;
 }

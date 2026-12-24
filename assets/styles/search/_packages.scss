@@ -1,19 +1,30 @@
 .mino-search-packages {
-    gap: 12px;
+    --row-gap: 12px;
 
     @include screen-desktop {
-        gap: 20px;
+        --row-gap: 20px;
     }
 
     &__item {
+        @include row-card(
+            (
+                0: 1.17,
+                480px: 1.5,
+                640px: 1.8,
+                801px: 2.2,
+                1000px: 2.6,
+                1200px: 3.3,
+                1700px: 3.7,
+            )
+        );
+
         flex: none;
-        width: min(78vw, 400px);
     }
 
     .mino-package-card {
-        --card-padding: 22px;
-        --card-title: 30px;
-        --price-size: 38px;
+        --card-padding: 18px;
+        --card-title: 25px;
+        --price-size: #{title(38px)};
 
         @include screen-desktop {
             --card-padding: 28px;

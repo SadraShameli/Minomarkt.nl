@@ -1,8 +1,8 @@
 .mino-points {
     align-items: center;
     display: grid;
-    gap: calc(10px + var(--account-room) * 0.04) 8px;
-    grid-template-columns: minmax(0, 1fr) min(180px, 46vw);
+    gap: calc(9px + var(--account-room) * 0.04) 8px;
+    grid-template-columns: minmax(0, 1fr) min(154px, 46vw);
 
     @include screen-desktop {
         gap: 0 72px;
@@ -31,8 +31,8 @@
     }
 
     &__value {
-        font-size: 17px;
-        margin-top: 12px;
+        font-size: 16px;
+        margin-top: 11px;
 
         @include screen-desktop {
             font-size: 22px;
@@ -51,7 +51,7 @@
     }
 
     &__goal {
-        font-size: 28px;
+        font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.1;
@@ -59,11 +59,11 @@
         text-wrap: balance;
 
         @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-            font-size: 25px;
+            font-size: 23px;
         }
 
         @include screen-smallest {
-            font-size: 20px;
+            font-size: 18px;
         }
 
         @include screen-desktop {
@@ -84,12 +84,12 @@
     &__order {
         --storefront-focus: var(--color-white);
 
-        margin-top: 20px;
+        margin-top: 16px;
         width: 100%;
 
         @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-            height: 52px;
-            margin-top: 12px;
+            height: 44px;
+            margin-top: 11px;
         }
 
         @include screen-desktop {
@@ -121,7 +121,7 @@
 
 .mino-points-overview {
     &__heading {
-        scroll-margin-top: 108px;
+        scroll-margin-top: 94px;
 
         @include screen-desktop {
             scroll-margin-top: 132px;
@@ -134,9 +134,9 @@
 
     &__list {
         display: grid;
-        gap: 20px;
+        gap: space(20px);
         grid-template-columns: minmax(0, 1fr);
-        margin-top: 20px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 40px;
@@ -146,8 +146,8 @@
 
 .mino-points-table {
     background-color: var(--color-primary-100);
-    border-radius: 28px;
-    padding: 4px 20px;
+    border-radius: 24px;
+    padding: 4px 16px;
 
     @include screen-desktop {
         border-radius: 32px;
@@ -187,9 +187,9 @@
         }
 
         th {
-            font-size: 17px;
+            font-size: text(17px);
             font-weight: 700;
-            padding: 16px 0 14px;
+            padding: space(16px) 0 space(14px);
         }
     }
 
@@ -197,7 +197,7 @@
     &__foot {
         @include screen-phone {
             display: block;
-            font-size: 16px;
+            font-size: 15px;
             line-height: 1.4;
         }
     }
@@ -212,9 +212,9 @@
         @include screen-phone {
             border-bottom: 2px solid var(--color-primary-200);
             display: grid;
-            gap: 0 12px;
+            gap: 0 11px;
             grid-template-columns: minmax(0, 1fr) auto;
-            padding: 16px 0;
+            padding: 14px 0;
         }
     }
 
@@ -227,7 +227,7 @@
     }
 
     &__body &__what {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 800;
         letter-spacing: -0.01em;
         line-height: 1.3;
@@ -250,7 +250,7 @@
     &__label {
         align-items: center;
         display: flex;
-        gap: 20px;
+        gap: space(20px);
 
         @include screen-narrow {
             gap: 10px;
@@ -276,8 +276,8 @@
         }
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
     }
 
@@ -335,7 +335,7 @@
 
     &__body &__points,
     &__foot &__points {
-        font-size: 22px;
+        font-size: 20px;
         font-weight: 800;
         letter-spacing: -0.01em;
         line-height: 1.2;
@@ -346,7 +346,7 @@
     }
 
     &__total {
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 800;
         letter-spacing: -0.01em;
 
@@ -363,8 +363,8 @@
 
 .mino-points-steps {
     display: grid;
-    gap: 12px;
-    margin-top: 24px;
+    gap: 11px;
+    margin-top: 20px;
 
     @include screen-desktop {
         gap: 20px;
@@ -375,13 +375,13 @@
     &__item {
         align-items: center;
         background-color: var(--color-white);
-        border-radius: 28px;
+        border-radius: 24px;
         display: grid;
-        font-size: 17px;
-        gap: 0 18px;
-        grid-template-columns: 72px minmax(0, 1fr);
+        font-size: 16px;
+        gap: 0 space(18px);
+        grid-template-columns: size(72px) minmax(0, 1fr);
         line-height: 1.35;
-        padding: 20px;
+        padding: 16px;
 
         @include screen-desktop {
             border-radius: 32px;
@@ -400,7 +400,7 @@
     &__drawing {
         display: flex;
         grid-row: 1 / 3;
-        height: 66px;
+        height: 56px;
         justify-self: center;
 
         @include screen-desktop {
@@ -414,7 +414,7 @@
 
             display: block;
             height: 100%;
-            max-width: 72px;
+            max-width: 62px;
             overflow: visible;
             width: auto;
 
@@ -425,7 +425,7 @@
     }
 
     &__title {
-        font-size: 25px;
+        font-size: 23px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
@@ -446,8 +446,8 @@
     }
 
     &__conditions {
-        font-size: 17px;
-        margin-top: 20px;
+        font-size: 16px;
+        margin-top: 16px;
 
         @include screen-desktop {
             font-size: 18px;

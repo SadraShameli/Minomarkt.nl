@@ -18,10 +18,10 @@
     }
 
     &__photo {
-        border-radius: 0 0 32px 32px;
+        border-radius: 0 0 28px 28px;
         display: block;
-        height: clamp(302px, 56vw, 440px);
-        margin: 0 calc(-1 * var(--storefront-gutter)) 40px;
+        height: clamp(260px, 48.2vw, 378px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 33px;
         max-width: none;
         object-fit: cover;
         width: 100vw;
@@ -48,12 +48,12 @@
     }
 
     &__text {
-        margin-top: 14px;
+        margin-top: space(14px);
         text-wrap: pretty;
     }
 
     &__list {
-        margin-top: 24px;
+        margin-top: 20px;
 
         @include screen-desktop {
             margin-top: 28px;
@@ -61,7 +61,7 @@
     }
 
     &__link {
-        margin-top: 20px;
+        margin-top: space(20px);
     }
 
     &--text-only {

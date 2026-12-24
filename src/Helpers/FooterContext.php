@@ -6,7 +6,6 @@ namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\SavedOptions;
-use App\Missing\MissingDish;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use Timber\MenuItem;
 
@@ -15,7 +14,7 @@ final class FooterContext
     private const string MENU = 'footerOne';
 
     /**
-     * @return array{links: list<FooterLink>, pizzaUrl: string, status: OpeningStatus|null, phone: string, phoneUrl: string, whatsappUrl: string, partners: list<FooterPartner>}
+     * @return array{links: list<FooterLink>, status: OpeningStatus|null, phone: string, phoneUrl: string, whatsappUrl: string, partners: list<FooterPartner>}
      */
     public static function build(): array
     {
@@ -24,7 +23,6 @@ final class FooterContext
 
         return [
             'links' => self::links(),
-            'pizzaUrl' => MissingDish::Pizza->drawingUrl(),
             'status' => OpeningStatus::build(),
             'phone' => $channels->phone,
             'phoneUrl' => $channels->phoneUrl,

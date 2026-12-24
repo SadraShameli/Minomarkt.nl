@@ -16,7 +16,7 @@
     }
 
     &__empty {
-        margin: 12px 0 45px;
+        margin: 11px 0 37px;
 
         @include screen-desktop {
             margin: 16px 0 72px;
@@ -25,8 +25,8 @@
 
     .mino-menu-card--filtered &,
     .mino-menu-card--failed & {
-        padding-bottom: 20px;
-        padding-top: calc(var(--menu-guide) + 16px);
+        padding-bottom: space(20px);
+        padding-top: calc(var(--menu-guide) + space(16px));
     }
 
     .mino-menu-card--empty & {

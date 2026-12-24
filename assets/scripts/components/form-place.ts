@@ -7,6 +7,7 @@ import {
     failureText,
     focusInFreeView,
     forgetFailures,
+    freeView,
     Ga4Event,
     LOADING_CLASS,
     MOTION_QUERY,
@@ -33,8 +34,6 @@ enum PlaceSelector {
     Open = 'a[data-mino-form-open]',
     Entering = '[data-mino-enter]',
 }
-
-const BARS_HEIGHT = 272;
 
 const GLIDE: KeyframeAnimationOptions = {
     duration: 450,
@@ -318,7 +317,9 @@ class FormPlace {
 
         const target = confirmation ?? otherwise;
         target?.focus({ preventScroll: true });
-        const fits = this.place.offsetHeight < window.innerHeight - BARS_HEIGHT;
+        const place = this.place.getBoundingClientRect();
+        const { bottom, top } = freeView(place);
+        const fits = place.height < bottom - top;
         (fits ? this.place : target)?.scrollIntoView({
             behavior: moves() ? 'smooth' : 'instant',
             block: 'nearest',

@@ -1,9 +1,5 @@
 .mino-welcome-opening {
-    padding-bottom: 96px;
-
-    @include screen-short {
-        padding-bottom: 90px;
-    }
+    padding-bottom: 37px;
 
     @include screen-desktop {
         padding-bottom: 112px;
@@ -17,11 +13,10 @@
         padding-bottom: 56px;
     }
 
-    @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
-        align-items: center;
-        display: grid;
-        gap: 0 40px;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    &.mino-panel--tall {
+        @include screen-phone {
+            min-height: 0;
+        }
     }
 
     .mino-opening__content {
@@ -42,17 +37,17 @@
     }
 
     .mino-opening__actions {
-        margin-top: 18px;
+        margin-top: space(18px);
         order: 2;
         position: relative;
         z-index: 1;
 
         @include screen-short {
-            margin-top: 16px;
+            margin-top: 14px;
         }
 
         @include screen-smallest {
-            margin-top: 12px;
+            margin-top: 11px;
         }
 
         @include screen-low {
@@ -71,15 +66,14 @@
     }
 
     .mino-opening__text {
-        font-size: 17px;
+        font-size: 16px;
         line-height: 1.4;
-        margin-top: 16px;
+        margin-top: space(16px);
         order: 3;
 
         @include screen-smallest {
-            font-size: 15px;
             line-height: 1.35;
-            margin-top: 12px;
+            margin-top: 11px;
         }
 
         @include screen-desktop {
@@ -94,11 +88,18 @@
         }
 
         @include screen-short {
-            height: 52px;
+            height: 44px;
         }
 
         @include screen-smallest {
-            height: 48px;
+            height: 44px;
         }
+    }
+
+    @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+        align-items: center;
+        display: grid;
+        gap: 0 40px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     }
 }

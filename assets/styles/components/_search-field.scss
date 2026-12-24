@@ -2,7 +2,7 @@
     position: relative;
 
     @include media-breakpoint-down(md) {
-        scroll-margin-top: 100px;
+        scroll-margin-top: below(100px);
     }
 
     &__control {
@@ -37,7 +37,7 @@
     &--compact {
         .mino-search-field__input {
             height: 44px;
-            padding: 0 44px 0 16px;
+            padding: 0 space(44px) 0 space(16px);
 
             @include media-breakpoint-up(md) {
                 font-size: 14px;
@@ -51,8 +51,8 @@
             width: 36px;
 
             &::before {
-                height: 18px;
-                width: 18px;
+                height: size(18px);
+                width: size(18px);
             }
         }
     }

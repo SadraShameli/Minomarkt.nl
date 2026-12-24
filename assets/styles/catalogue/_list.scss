@@ -5,7 +5,7 @@
     }
 
     &.mino-panel {
-        padding-top: calc(var(--panel-corner) + 28px);
+        padding-top: calc(var(--panel-corner) + 23px);
 
         @include screen-desktop {
             padding-top: calc(var(--panel-corner) + 44px);
@@ -17,10 +17,10 @@
     }
 
     &__count {
-        font-size: 19px;
+        font-size: text(19px);
         font-weight: 700;
         line-height: 1.1;
-        margin-bottom: 18px;
+        margin-bottom: space(18px);
         width: fit-content;
 
         @include catalogue-beside {
@@ -30,7 +30,7 @@
 
     &__kinds:not(:empty) {
         &:has(form) {
-            margin-bottom: 12px;
+            margin-bottom: 11px;
 
             @include screen-desktop {
                 margin-bottom: 24px;
@@ -39,7 +39,7 @@
     }
 
     &__chosen:has(ul) {
-        margin-bottom: 14px;
+        margin-bottom: 12px;
 
         @include screen-desktop {
             margin-bottom: 20px;

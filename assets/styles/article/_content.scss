@@ -1,5 +1,5 @@
 .mino-article__content {
-    font-size: 19px;
+    font-size: 17px;
     line-height: 1.55;
 
     @include screen-desktop {
@@ -23,7 +23,7 @@
     }
 
     > * + * {
-        margin-top: 18px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 22px;
@@ -31,7 +31,7 @@
     }
 
     > p:first-child {
-        font-size: 22px;
+        font-size: 20px;
         font-weight: 700;
         letter-spacing: -0.015em;
         line-height: 1.3;
@@ -47,9 +47,9 @@
     > h2 {
         @include storefront-title;
 
-        font-size: 32px;
+        font-size: 27px;
         line-height: 1;
-        margin-top: 44px;
+        margin-top: 36px;
 
         @include screen-desktop {
             clear: both;
@@ -63,7 +63,7 @@
     }
 
     > h2 + * {
-        margin-top: 14px;
+        margin-top: 12px;
 
         @include screen-desktop {
             margin-top: 72px;
@@ -71,7 +71,7 @@
     }
 
     > h3 {
-        font-size: 23px;
+        font-size: 21px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.15;
@@ -82,7 +82,7 @@
     }
 
     > h2 + h3 {
-        margin-top: 20px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 72px;
@@ -90,7 +90,7 @@
     }
 
     > :not(h2) + h3 {
-        margin-top: 28px;
+        margin-top: 23px;
 
         @include screen-desktop {
             margin-top: 36px;
@@ -103,7 +103,7 @@
 
     > :is(ul, ol) {
         display: grid;
-        gap: 10px;
+        gap: space(10px);
     }
 
     > ol {
@@ -112,7 +112,7 @@
 
     > :is(ul, ol) > li {
         margin-bottom: 0;
-        padding-left: 30px;
+        padding-left: space(30px);
         position: relative;
 
         &::before {
@@ -132,7 +132,7 @@
 
     > ol > li {
         counter-increment: mino-article-step;
-        padding-left: 40px;
+        padding-left: space(40px);
 
         &::before {
             color: var(--color-primary-700);
@@ -150,7 +150,7 @@
 
     &--beside {
         @include screen-phone {
-            margin-top: 28px;
+            margin-top: 23px;
         }
 
         @include screen-desktop {
@@ -180,7 +180,7 @@
         }
 
         > h2 {
-            scroll-margin-top: 104px;
+            scroll-margin-top: 91px;
 
             @include screen-desktop {
                 scroll-margin-top: 124px;

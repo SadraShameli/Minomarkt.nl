@@ -2,7 +2,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     gap: 8px;
 
@@ -17,7 +17,7 @@
         display: flex;
         gap: 8px;
         height: 44px;
-        padding: 0 12px 0 18px;
+        padding: 0 space(12px) 0 space(18px);
         transition: background-color 0.2s;
 
         &:hover {
@@ -29,8 +29,8 @@
         }
 
         svg {
-            height: 18px;
-            width: 18px;
+            height: size(18px);
+            width: size(18px);
         }
     }
 

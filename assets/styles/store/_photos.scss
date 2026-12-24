@@ -9,7 +9,7 @@
 
     .mino-photo-strip__track {
         @include screen-short {
-            margin-top: 16px;
+            margin-top: 14px;
         }
 
         @include screen-desktop {
@@ -21,16 +21,33 @@
         }
     }
 
-    .mino-photo-strip__image {
-        height: clamp(260px, var(--screen-height) - 454px, 660px);
-        width: auto;
-
+    .mino-photo-strip__item {
         @include screen-phone {
-            aspect-ratio: 4 / 5;
+            @include row-card(
+                (
+                    0: 1.17,
+                    480px: 1.6,
+                    640px: 2.3,
+                )
+            );
         }
 
-        @include screen-short {
-            height: clamp(180px, var(--screen-height) - 388px, 260px);
+        @include screen-low {
+            @include row-card(
+                (
+                    801px: 1.6,
+                    1100px: 2.3,
+                    1700px: 2.7,
+                )
+            );
+        }
+    }
+
+    .mino-photo-strip__image {
+        @include screen-phone {
+            aspect-ratio: 4 / 5;
+            height: auto;
+            width: 100%;
         }
 
         @include screen-desktop {
@@ -38,7 +55,9 @@
         }
 
         @include screen-low {
-            height: clamp(200px, var(--screen-height) - 420px, 620px);
+            aspect-ratio: 3 / 2;
+            height: auto;
+            width: 100%;
         }
     }
 }

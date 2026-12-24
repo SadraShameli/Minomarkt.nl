@@ -1,6 +1,6 @@
 .mino-collage {
     display: grid;
-    gap: 12px;
+    gap: 11px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0 calc(-1 * var(--storefront-gutter));
 
@@ -33,7 +33,7 @@
     }
 
     &__text {
-        margin-top: 14px;
+        margin-top: 12px;
         text-wrap: pretty;
 
         @include screen-desktop {
@@ -43,10 +43,10 @@
     }
 
     &__frame {
-        border-radius: 32px;
+        border-radius: 28px;
         grid-column: 1 / -1;
         height: 54vw;
-        margin: 12px var(--storefront-gutter) 0;
+        margin: 11px var(--storefront-gutter) 0;
         overflow: hidden;
 
         @include screen-desktop {
@@ -86,7 +86,9 @@
         }
 
         &--left {
-            border-radius: 0 32px 32px 0;
+            --collage-start: -5.3%;
+
+            border-radius: 0 28px 28px 0;
 
             @include screen-desktop {
                 border-radius: 0 44px 44px 0;
@@ -95,15 +97,13 @@
         }
 
         &--right {
-            border-radius: 32px 0 0 32px;
+            --collage-start: 0%;
+
+            border-radius: 28px 0 0 28px;
 
             @include screen-desktop {
                 border-radius: 44px 0 0 44px;
                 grid-column: 3;
-            }
-
-            .mino-collage__photo {
-                animation-direction: reverse;
             }
         }
     }
@@ -118,6 +118,10 @@
 
 @keyframes mino-collage-drift {
     from {
+        translate: 0 var(--collage-start);
+    }
+
+    to {
         translate: 0 -10.7%;
     }
 }

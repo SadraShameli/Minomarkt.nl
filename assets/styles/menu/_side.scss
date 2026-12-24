@@ -48,7 +48,7 @@
                 calc((var(--screen-height) - 160px) / 17 - 3px),
                 46px
             );
-            padding: 4px 16px;
+            padding: 4px space(16px);
         }
     }
 }

@@ -10,20 +10,6 @@ const CRUMBS = [8, 9] as const;
 const MIDDLE = '47% 48%';
 const BITES = [640, 860, 1080] as const;
 
-function bounce(
-    start: string,
-    top: string,
-    rebound: string,
-): readonly Keyframe[] {
-    return [
-        { opacity: 0, translate: start },
-        { easing: 'ease-in', offset: 0.45, opacity: 1, translate: top },
-        { easing: 'ease-out', offset: 0.8, opacity: 1, translate: '0 0' },
-        { easing: 'ease-in', offset: 0.9, translate: rebound },
-        { translate: '0 0' },
-    ];
-}
-
 function takeBites(svg: SVGSVGElement, delay: number): Animation[] {
     svg.children[COOKIE]?.insertAdjacentHTML('afterend', wholeCookie);
     const whole = svg.children[COOKIE + 1];
@@ -34,7 +20,7 @@ function takeBites(svg: SVGSVGElement, delay: number): Animation[] {
     return bites.flatMap((bite, order) => {
         const start = delay + (BITES[order] ?? 0);
         bite.style.transformBox = 'fill-box';
-        bite.style.transformOrigin = '70% 30%';
+        bite.style.transformOrigin = '70% 50%';
         const opening = play(bite, [{ transform: 'scale(0)' }], {
             delay: start,
             duration: 110,
@@ -52,7 +38,7 @@ function takeBites(svg: SVGSVGElement, delay: number): Animation[] {
                     { transform: 'none' },
                     {
                         offset: 0.3,
-                        transform: `translate(-7px, 5px) rotate(${String(order - 5)}deg)`,
+                        transform: `translateX(-7px) rotate(${String(order - 5)}deg)`,
                     },
                     { transform: 'none' },
                 ],
@@ -73,14 +59,14 @@ export const cookie: Drawing = {
         ...moveParts(
             svg,
             [CRUMBS[0]],
-            bounce('-26px 28px', '10px -34px', '0 -7px'),
-            { delay: delay + BITES[0] + 40, duration: 650, easing: 'ease-out' },
+            [{ opacity: 0, translate: '-26px 28px' }],
+            { delay: delay + BITES[0] + 40, duration: 450 },
         ),
         ...moveParts(
             svg,
             [CRUMBS[1]],
-            bounce('-34px 10px', '14px -40px', '0 -8px'),
-            { delay: delay + BITES[1] + 40, duration: 700, easing: 'ease-out' },
+            [{ opacity: 0, translate: '-34px 10px' }],
+            { delay: delay + BITES[1] + 40, duration: 500 },
         ),
         ...moveWhole(
             svg,

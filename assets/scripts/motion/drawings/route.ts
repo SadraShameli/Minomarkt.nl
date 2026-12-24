@@ -1,11 +1,12 @@
 import type { Drawing } from './drawing';
 
-import { CENTRE, drawLine, fall, moveParts } from './parts';
+import { CENTRE, drawLine, moveParts } from './parts';
 
 const MAP = [0, 1];
 const ROAD = 2;
 const SHADOW = 3;
 const PIN = [4, 5, 6];
+const PIN_POINT = '88px 124px';
 
 export const route: Drawing = {
     enter: (svg, delay) => [
@@ -18,7 +19,11 @@ export const route: Drawing = {
             duration: 500,
             origin: CENTRE,
         }),
-        ...moveParts(svg, PIN, fall(70), { delay: delay + 700 }),
+        ...moveParts(svg, PIN, [{ opacity: 0, transform: 'scale(0)' }], {
+            box: 'view-box',
+            delay: delay + 700,
+            origin: PIN_POINT,
+        }),
     ],
     hover: (svg) => {
         const timing = { duration: 1000, easing: 'linear' };

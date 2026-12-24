@@ -31,7 +31,7 @@ $menu-stacked-max: 1360px;
     }
 
     @include menu-stacked {
-        gap: 28px;
+        gap: space(28px);
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -40,7 +40,7 @@ $menu-stacked-max: 1360px;
     }
 
     & + & {
-        margin-top: 52px;
+        margin-top: 43px;
 
         @include screen-desktop {
             margin-top: 88px;
@@ -52,7 +52,7 @@ $menu-stacked-max: 1360px;
     }
 
     &__head {
-        margin-bottom: 18px;
+        margin-bottom: 16px;
 
         @include screen-desktop {
             align-self: start;
@@ -69,7 +69,7 @@ $menu-stacked-max: 1360px;
     &__title {
         @include storefront-title;
 
-        font-size: min(46px, (100vw - 40px) / 7);
+        font-size: min(39px, (84vw - 34px) / 7);
         line-height: 0.92;
 
         @include screen-desktop {
@@ -78,21 +78,25 @@ $menu-stacked-max: 1360px;
 
         .mino-menu-card--filtered & {
             @include screen-phone {
-                font-size: 34px;
+                font-size: 29px;
             }
         }
 
         &:focus {
             outline: 0;
         }
+
+        a {
+            @include tap-target;
+        }
     }
 
     &__text {
         color: var(--menu-quiet);
-        font-size: 17px;
+        font-size: 16px;
         grid-column: 1 / -1;
         line-height: 1.4;
-        margin-top: 10px;
+        margin-top: 9px;
 
         @include screen-desktop {
             font-size: 18px;
@@ -124,7 +128,7 @@ $menu-stacked-max: 1360px;
 
         &::after {
             content: '';
-            inset: -10px -8px;
+            inset: -12px -8px;
             position: absolute;
         }
 
@@ -135,14 +139,14 @@ $menu-stacked-max: 1360px;
 
     &__facts {
         background-color: var(--menu-soft);
-        border-radius: 20px;
+        border-radius: corner(20px);
         display: grid;
-        font-size: 16px;
+        font-size: text(16px);
         gap: 8px;
         grid-column: 1 / -1;
         line-height: 1.35;
-        margin: 12px 0 0;
-        padding: 13px 16px 14px;
+        margin: space(12px) 0 0;
+        padding: space(13px) space(16px) space(14px);
         width: fit-content;
 
         @include screen-phone {

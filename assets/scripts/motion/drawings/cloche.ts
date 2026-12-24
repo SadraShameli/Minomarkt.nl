@@ -1,31 +1,26 @@
-import { Easing } from '~/scripts/motion/timing';
-
 import type { Drawing } from './drawing';
 
-import { FLOOR, moveParts } from './parts';
+import { moveParts } from './parts';
 
 const COVER = [3, 4, 5, 6, 7];
+const COVER_FLOOR = '92px 130px';
 
 export const cloche: Drawing = {
     enter: (svg, delay) =>
         moveParts(
             svg,
             COVER,
-            [
-                { transform: 'none' },
-                {
-                    easing: 'ease-in-out',
-                    offset: 0.4,
-                    transform: 'translate(26px, -50px) rotate(9deg)',
-                },
-                {
-                    easing: Easing.Glide,
-                    offset: 0.58,
-                    transform: 'translate(26px, -50px) rotate(9deg)',
-                },
-                { transform: 'none' },
-            ],
-            { delay: delay + 250, duration: 1700, origin: FLOOR },
+            [0, -5, 4, -2, 0].map((turn) => ({
+                easing: 'ease-in-out',
+                transform: `rotate(${String(turn)}deg)`,
+            })),
+            {
+                box: 'view-box',
+                delay: delay + 250,
+                duration: 900,
+                easing: 'linear',
+                origin: COVER_FLOOR,
+            },
         ),
     hover: (svg) =>
         moveParts(

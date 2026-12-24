@@ -2,9 +2,9 @@
     align-items: center;
     border-bottom: 2px solid var(--menu-line);
     display: grid;
-    gap: 10px 14px;
+    gap: 9px 12px;
     grid-template-columns: minmax(0, 1fr) auto;
-    padding: 14px 0;
+    padding: space(14px) 0;
     position: relative;
 
     @include screen-desktop {
@@ -43,7 +43,7 @@
     }
 
     &:has(.mino-menu-dish__link:focus-visible) {
-        border-radius: 12px;
+        border-radius: corner(12px);
         outline: 3px solid currentcolor;
         outline-offset: 4px;
     }
@@ -52,9 +52,9 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 800;
-        gap: 3px 10px;
+        gap: 3px space(10px);
         letter-spacing: -0.015em;
         line-height: 1.15;
 
@@ -79,7 +79,7 @@
         align-items: center;
         color: var(--menu-quiet);
         display: inline-flex;
-        font-size: 15px;
+        font-size: text(15px);
         font-weight: 600;
         gap: 5px;
         letter-spacing: 0;
@@ -87,8 +87,8 @@
         white-space: nowrap;
 
         svg {
-            height: 16px;
-            width: 16px;
+            height: size(16px);
+            width: size(16px);
         }
     }
 
@@ -106,7 +106,7 @@
 
     &__status {
         color: var(--menu-quiet);
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 600;
         line-height: 1.2;
 
@@ -139,15 +139,15 @@
     &__price {
         align-content: center;
         background-color: var(--menu-soft);
-        border-radius: 24px;
+        border-radius: corner(24px);
         display: grid;
-        font-size: 18px;
+        font-size: 16px;
         font-variant-numeric: tabular-nums;
         font-weight: 800;
         line-height: 1.1;
-        min-height: 48px;
-        min-width: 78px;
-        padding: 4px 10px;
+        min-height: size(48px);
+        min-width: 68px;
+        padding: 4px 9px;
         place-items: center;
         transition:
             background-color 0.2s,
@@ -167,7 +167,7 @@
             @include screen-phone {
                 align-items: center;
                 display: flex;
-                font-size: 17px;
+                font-size: 16px;
                 gap: 5px;
                 justify-content: center;
                 min-width: 0;
@@ -175,7 +175,7 @@
             }
 
             @media (max-width: 374px) {
-                font-size: 16px;
+                font-size: 15px;
                 gap: 4px;
             }
         }
@@ -194,10 +194,6 @@
         font-size: 14px;
         font-weight: 600;
         white-space: nowrap;
-
-        @media (max-width: 374px) {
-            font-size: 13px;
-        }
 
         .mino-menu-category--size-columns & {
             @include screen-desktop {

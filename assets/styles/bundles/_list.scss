@@ -1,5 +1,5 @@
 .mino-packages-list {
-    padding-top: calc(var(--panel-corner) + 24px);
+    padding-top: calc(var(--panel-corner) + 20px);
 
     @include screen-desktop {
         padding-top: calc(var(--panel-corner) + 48px);
@@ -7,7 +7,7 @@
 
     &__cards {
         display: grid;
-        gap: 12px;
+        gap: 11px;
         grid-template-columns: minmax(0, 1fr);
 
         @media (min-width: 640px) {

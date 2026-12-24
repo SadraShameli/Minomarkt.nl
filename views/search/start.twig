@@ -10,10 +10,7 @@
     {% endif %}
     {% if favourites %}
         <div class="mino-search-start__part" data-mino-row>
-            <div class="mino-search-section__header">
-                <h2 class="mino-search-section__title" id="mino-search-favourites" data-mino-enter="title">{{ __('Favorieten', 'minomarkt') }}</h2>
-                {{ include('components/step-buttons.twig', {class: 'mino-search-start__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
-            </div>
+            <h2 class="mino-search-section__title" id="mino-search-favourites" data-mino-enter="title">{{ __('Favorieten', 'minomarkt') }}</h2>
             <ul {{ cs('mino-moving-row', 'mino-dish-tiles', 'mino-dish-tiles--row') }} aria-labelledby="mino-search-favourites" data-mino-row-track>
                 {% for dish in favourites %}
                     {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}, with_context: false) }}
@@ -29,7 +26,7 @@
                     <li data-mino-enter="rise">
                         <a class="mino-search-categories__link" href="{{ category.url|esc_url }}">
                             {% if category.photo %}
-                                {{ include('components/photo.twig', {photo: photo(category.photo, 'thumbnail', 0, 300), class: 'mino-search-categories__photo', sizes: {599: '52px', default: '76px'}, shape: 1}, with_context: false) }}
+                                {{ include('components/photo.twig', {photo: photo(category.photo, 'thumbnail', 0, 300), class: 'mino-search-categories__photo', sizes: {599: '44px', default: '76px'}, shape: 1}, with_context: false) }}
                             {% endif %}
                             <span class="mino-search-categories__name"><span class="mino-underline">{{ category.title|e }}</span><span class="mino-search-categories__count">{{ category.count|e }}</span></span>
                         </a>

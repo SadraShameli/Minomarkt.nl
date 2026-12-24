@@ -2,10 +2,10 @@
     --fact-size: clamp(62px, 9.6svh, 92px);
 
     display: grid;
-    gap: 12px;
+    gap: space(12px);
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    margin-top: calc(var(--fact-size) * 0.36 + clamp(6px, 1.4svh, 14px));
+    margin-top: calc(var(--fact-size) * 0.36 + clamp(6px, 1.4svh, space(14px)));
 
     @include screen-low {
         --fact-size: 58px;
@@ -18,15 +18,15 @@
     &__item {
         align-items: center;
         background-color: var(--color-primary-100);
-        border-radius: 22px;
+        border-radius: corner(22px);
         color: var(--color-primary-950);
         display: flex;
         flex-direction: column;
-        font-size: 18px;
+        font-size: text(18px);
         font-weight: 700;
         gap: 8px;
         line-height: 1.1;
-        padding: 0 6px 13px;
+        padding: 0 6px space(13px);
         text-align: center;
 
         @include screen-low {

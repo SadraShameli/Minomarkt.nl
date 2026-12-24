@@ -23,7 +23,7 @@ export {
 export { emit, type MinoEventMap, on } from './events';
 export { forgetFailures } from './failures';
 export { fold } from './fold';
-export { focusInFreeView } from './free-view';
+export { focusInFreeView, freeView } from './free-view';
 export { foldDetails } from './fold-details';
 export {
     Ga4Event,
@@ -45,9 +45,8 @@ export {
     request,
     requestJson,
 } from './request';
-export { steadyScreenHeight } from './screen-height';
 export { ScrollLock } from './scroll-lock';
-export { onScrollRest, RestingPlace } from './scroll-rest';
+export { ScrollRetreat } from './scroll-retreat';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';
 export { forgetTab, readTab, writeTab } from './tab-storage';

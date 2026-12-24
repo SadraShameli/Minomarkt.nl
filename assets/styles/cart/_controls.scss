@@ -1,5 +1,5 @@
 .mino-cart-controls {
-    --stepper-size: 48px;
+    --stepper-size: #{size(48px)};
 
     align-items: center;
     display: flex;
@@ -8,13 +8,13 @@
     &__remove {
         border-radius: 50%;
         display: grid;
-        height: 48px;
+        height: size(48px);
         place-items: center;
-        width: 48px;
+        width: size(48px);
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
 
         &:focus-visible {

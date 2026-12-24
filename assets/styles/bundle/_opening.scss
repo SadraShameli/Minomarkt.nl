@@ -10,14 +10,14 @@
     }
 
     &__photo {
-        --photo-corner: 28px;
+        --photo-corner: 24px;
 
         align-self: center;
         aspect-ratio: 1;
         border-radius: var(--photo-corner);
         display: block;
         flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
-        margin-bottom: 16px;
+        margin-bottom: 14px;
         min-height: 0;
         object-fit: cover;
         width: auto;
@@ -37,10 +37,10 @@
     }
 
     &__price {
-        --price-size: 46px;
+        --price-size: 39px;
         --price-compare: 17px;
 
-        margin-top: 16px;
+        margin-top: space(16px);
 
         @include screen-desktop {
             --price-size: 60px;

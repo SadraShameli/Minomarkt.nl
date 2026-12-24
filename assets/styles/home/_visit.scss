@@ -28,10 +28,10 @@
     }
 
     &__photo {
-        border-radius: 0 0 32px 32px;
+        border-radius: 0 0 28px 28px;
         display: block;
         height: 46svh;
-        margin: 0 calc(-1 * var(--storefront-gutter)) 32px;
+        margin: 0 calc(-1 * var(--storefront-gutter)) 26px;
         max-width: none;
         object-fit: cover;
         object-position: 39% 50%;
@@ -61,7 +61,7 @@
     &__title {
         @include storefront-title;
 
-        font-size: clamp(52px, 17vw, 80px);
+        font-size: clamp(44px, 14.3vw, 67px);
         max-width: 5em;
 
         @include screen-desktop {
@@ -77,7 +77,7 @@
         }
 
         &--long {
-            font-size: clamp(40px, 12.4vw, 60px);
+            font-size: clamp(34px, 10.4vw, 50px);
             max-width: 9em;
 
             @include screen-desktop {
@@ -103,8 +103,8 @@
 
     &__text {
         color: var(--color-primary-100);
-        font-size: 18px;
-        margin: 16px 0 20px;
+        font-size: 16px;
+        margin: 14px 0 16px;
         max-width: 44ch;
         text-wrap: balance;
 
@@ -124,8 +124,10 @@
     }
 
     &__facts {
-        margin-bottom: clamp(18px, 3svh, 40px);
-        margin-top: calc(var(--fact-size) * 0.36 + clamp(16px, 3.4svh, 38px));
+        margin-bottom: clamp(space(18px), 3svh, space(40px));
+        margin-top: calc(
+            var(--fact-size) * 0.36 + clamp(space(16px), 3.4svh, space(38px))
+        );
 
         @include screen-lowest {
             --fact-size: 52px;
@@ -135,26 +137,26 @@
         }
 
         @include screen-phone {
-            gap: 10px;
+            gap: 9px;
             grid-auto-flow: row;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            margin: 28px 0;
+            margin: 23px 0;
 
             .mino-facts__item {
                 flex-direction: row;
                 font-size: clamp(15px, 4.25vw, 17px);
-                gap: 9px;
+                gap: 8px;
                 justify-content: flex-start;
-                min-height: 76px;
-                padding: 8px 8px 8px 10px;
+                min-height: 66px;
+                padding: 8px 8px 8px 9px;
                 text-align: left;
             }
 
             .mino-drawing {
                 flex: none;
-                height: 54px;
+                height: 46px;
                 margin: 0;
-                width: 48px;
+                width: 44px;
             }
         }
 
@@ -180,7 +182,7 @@
 
     &__map {
         aspect-ratio: 1;
-        margin-top: 16px;
+        margin-top: 14px;
 
         @include screen-desktop {
             bottom: var(--visit-rise);
@@ -194,7 +196,7 @@
     &--text-only {
         &.mino-layer__panel {
             @include screen-phone {
-                padding-top: 116px;
+                padding-top: below(112px);
             }
         }
 

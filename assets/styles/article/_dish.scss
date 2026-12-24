@@ -1,7 +1,7 @@
 .mino-article-dish {
-    column-gap: 16px;
+    column-gap: space(16px);
     display: grid;
-    grid-template-columns: min(120px, 28vw) minmax(0, 1fr);
+    grid-template-columns: min(size(120px), 28vw) minmax(0, 1fr);
     grid-template-rows: 1fr auto 1fr;
 
     @include screen-desktop {
@@ -29,7 +29,7 @@
 
     &__photo {
         aspect-ratio: 1;
-        border-radius: 24px;
+        border-radius: 21px;
         display: block;
         height: auto;
         object-fit: cover;
@@ -45,18 +45,23 @@
         @include clamped-link-focus;
 
         align-self: end;
-        font-size: 21px;
+        font-size: 19px;
         font-weight: 800;
         grid-column: 2;
         grid-row: 1;
         letter-spacing: -0.02em;
         line-height: 1.12;
+        overflow-clip-margin: 12px;
         padding-bottom: 0.1em;
 
         @include screen-desktop {
             align-self: auto;
             font-size: clamp(21px, 1.9vw, 27px);
             margin: 18px 0 14px;
+        }
+
+        a {
+            @include tap-target;
         }
     }
 
@@ -77,7 +82,7 @@
         align-self: start;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 12px;
+        gap: 8px space(12px);
         grid-column: 2;
         grid-row: 3;
         justify-content: space-between;
@@ -90,7 +95,7 @@
     }
 
     &__price {
-        font-size: 25px;
+        font-size: 23px;
         font-variant-numeric: tabular-nums;
         font-weight: 800;
         letter-spacing: -0.02em;
@@ -102,7 +107,7 @@
 
     &__button {
         @include screen-phone {
-            padding: 0 18px;
+            padding: 0 16px;
         }
     }
 }

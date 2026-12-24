@@ -1,9 +1,13 @@
 .mino-step-buttons {
     display: flex;
     flex: none;
-    gap: 10px;
+    gap: space(10px);
 
     &[hidden] {
+        display: none;
+    }
+
+    @media (scripting: none) {
         display: none;
     }
 

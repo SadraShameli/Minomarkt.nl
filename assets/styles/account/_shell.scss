@@ -6,8 +6,8 @@
         --account-room: clamp(0px, var(--screen-height) - 590px, 300px);
 
         &.mino-panel {
-            padding-bottom: calc(26px + var(--account-room) * 0.076);
-            padding-top: calc(92px + var(--account-room) * 0.024);
+            padding-bottom: calc(21px + var(--account-room) * 0.076);
+            padding-top: calc(81px + var(--account-room) * 0.024);
 
             @include screen-desktop {
                 padding-bottom: calc(28px + var(--account-room) * 0.2);
@@ -54,20 +54,21 @@
 
     &__navigation-link {
         align-items: center;
-        border-radius: 14px;
+        border-radius: 12px;
         display: flex;
         flex-direction: column;
-        font-size: clamp(12px, 3.2vw, 13.5px);
+        font-size: 14px;
         font-weight: 700;
         gap: 5px;
         line-height: 1.2;
+        min-width: 44px;
         transition:
             background-color 0.2s,
             color 0.3s;
         white-space: nowrap;
 
         @media (max-width: 359px) {
-            font-size: 11.5px;
+            font-size: 14px;
             letter-spacing: -0.03em;
         }
 
@@ -99,7 +100,7 @@
         height: 36px;
         place-items: center;
         transition: color 0.3s;
-        width: clamp(46px, 13vw, 58px);
+        width: drawing(clamp(46px, 13vw, 58px));
 
         @include screen-desktop {
             display: none;
@@ -111,8 +112,8 @@
         }
 
         svg {
-            height: 23px;
-            width: 23px;
+            height: size(23px);
+            width: size(23px);
         }
     }
 
@@ -139,7 +140,7 @@
 
     &__logout-phone {
         display: flex;
-        margin-top: 20px;
+        margin-top: space(20px);
 
         @include screen-desktop {
             display: none;
@@ -149,7 +150,7 @@
     &__heading {
         @include storefront-title;
 
-        font-size: 40px;
+        font-size: 34px;
         line-height: 0.95;
 
         @include screen-desktop {
@@ -158,8 +159,8 @@
     }
 
     &__introduction {
-        font-size: 18px;
-        margin-top: 12px;
+        font-size: 16px;
+        margin-top: 11px;
         max-width: 34em;
         text-wrap: pretty;
 
@@ -176,7 +177,7 @@
         gap: 4px;
         grid-template-columns: 1.4fr 1fr 1.15fr;
         isolation: isolate;
-        margin-top: 20px;
+        margin-top: 16px;
         max-width: 620px;
         padding: 5px;
         position: relative;
@@ -190,9 +191,9 @@
     &__tab {
         border-radius: var(--radius-pill);
         display: grid;
-        font-size: clamp(15px, 4.3vw, 17px);
+        font-size: clamp(15px, 4vw, 16px);
         font-weight: 700;
-        height: 50px;
+        height: size(50px);
         letter-spacing: -0.01em;
         place-items: center;
         transition:
@@ -235,7 +236,7 @@
 
     &__drawing {
         bottom: -30px;
-        height: 96px;
+        height: 82px;
         position: absolute;
         right: var(--storefront-gutter);
 

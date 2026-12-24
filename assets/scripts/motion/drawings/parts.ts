@@ -30,31 +30,34 @@ export function moveWhole(
     return [animation];
 }
 
-export function moveParts(
-    svg: SVGSVGElement,
-    indexes: readonly number[],
+export function movePart(
+    element: SVGElement,
     keyframes: readonly Keyframe[],
     { box = 'fill-box', origin, ...timing }: PartTiming,
-): Animation[] {
-    return indexes.flatMap((index) => {
-        const element = part(svg, index);
-        if (!element) {
-            return [];
-        }
-
-        const animation = play(element, keyframes, timing);
-        if (origin === undefined) {
-            return [animation];
-        }
-
+): Animation {
+    const animation = play(element, keyframes, timing);
+    if (origin !== undefined) {
         element.style.transformBox = box;
         element.style.transformOrigin = origin;
         whenEnded(animation, () => {
             element.style.transformBox = '';
             element.style.transformOrigin = '';
         });
+    }
 
-        return [animation];
+    return animation;
+}
+
+export function moveParts(
+    svg: SVGSVGElement,
+    indexes: readonly number[],
+    keyframes: readonly Keyframe[],
+    timing: PartTiming,
+): Animation[] {
+    return indexes.flatMap((index) => {
+        const element = part(svg, index);
+
+        return element ? [movePart(element, keyframes, timing)] : [];
     });
 }
 
@@ -85,12 +88,31 @@ export function drawLine(
     return [animation];
 }
 
-export function fall(height: number): Keyframe[] {
+export function rise(height: number): Keyframe[] {
     return [
-        { opacity: 0, translate: `0 ${String(-height)}px` },
+        { opacity: 0, translate: `0 ${String(height)}px` },
         { offset: 0.3, opacity: 1 },
         { opacity: 1, translate: '0 0' },
     ];
+}
+
+export function riseWhole(
+    svg: SVGSVGElement,
+    delay: number,
+    tilt = 0,
+): Animation[] {
+    return moveWhole(
+        svg,
+        [
+            {
+                opacity: 0,
+                transform: `translateY(22%) rotate(${String(tilt)}deg) scale(0.9)`,
+            },
+            { offset: 0.3, opacity: 1 },
+            { opacity: 1, transform: 'none' },
+        ],
+        { delay, duration: 800, origin: FLOOR },
+    );
 }
 
 export function hop(

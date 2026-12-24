@@ -15,32 +15,32 @@
 }
 
 .mino-contact-options {
-    --drawing-size: 46px;
+    --drawing-size: 44px;
 
     display: grid;
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 16px;
 
     @include screen-short {
-        --drawing-size: 28px;
+        --drawing-size: 26px;
 
         gap: 6px;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-        margin-top: 12px;
+        margin-top: 11px;
     }
 
     @include contact-options-tight {
-        --drawing-size: 24px;
+        --drawing-size: #{size(24px)};
     }
 
     @media (min-width: 560px) and (max-width: 800px) {
-        gap: 10px;
+        gap: 9px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
 
         .mino-contact-options__link {
-            column-gap: 10px;
-            grid-template-columns: 46px minmax(0, 1fr);
-            padding-inline: 12px;
+            column-gap: 9px;
+            grid-template-columns: 44px minmax(0, 1fr);
+            padding-inline: 11px;
         }
     }
 
@@ -81,33 +81,33 @@
     &__link {
         align-content: center;
         background-color: var(--color-white);
-        border-radius: 24px;
+        border-radius: 21px;
         display: grid;
-        font-size: 17px;
-        gap: 1px 16px;
-        grid-template-columns: 58px minmax(0, 1fr);
+        font-size: 16px;
+        gap: 1px 14px;
+        grid-template-columns: size(58px) minmax(0, 1fr);
         height: 100%;
-        min-height: 72px;
-        padding: 8px 18px;
+        min-height: size(72px);
+        padding: 8px 16px;
         transition: background-color 0.2s;
 
         @include contact-options-compact {
-            min-height: 60px;
-            padding: 4px 18px;
+            min-height: size(60px);
+            padding: 4px space(18px);
         }
 
         @include screen-short {
-            border-radius: 18px;
+            border-radius: 16px;
             column-gap: 8px;
-            grid-template-columns: 32px minmax(0, 1fr);
-            min-height: 54px;
-            padding: 6px 12px;
+            grid-template-columns: 28px minmax(0, 1fr);
+            min-height: 46px;
+            padding: 6px 11px;
         }
 
         @include contact-options-tight {
             column-gap: 6px;
-            grid-template-columns: 24px minmax(0, 1fr);
-            padding-inline: 10px;
+            grid-template-columns: size(24px) minmax(0, 1fr);
+            padding-inline: space(10px);
         }
 
         @include screen-desktop {
@@ -146,14 +146,14 @@
 
             background-color: var(--color-primary-950);
             color: var(--color-white);
-            min-height: 84px;
+            min-height: size(84px);
 
             @include contact-options-compact {
-                min-height: 66px;
+                min-height: size(66px);
             }
 
             @include screen-short {
-                min-height: 54px;
+                min-height: 46px;
             }
 
             &:hover {
@@ -196,14 +196,14 @@
 
     &__title {
         align-self: end;
-        font-size: 22px;
+        font-size: 20px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
 
         @include screen-short {
             align-self: center;
-            font-size: clamp(17px, 4.7vw, 19px);
+            font-size: 17px;
         }
 
         @include screen-desktop {
@@ -217,11 +217,11 @@
 
         .mino-contact-options__link--first & {
             @include screen-phone {
-                font-size: 26px;
+                font-size: 23px;
             }
 
             @include screen-short {
-                font-size: clamp(17px, 4.7vw, 19px);
+                font-size: 17px;
             }
         }
     }
@@ -230,12 +230,12 @@
         overflow-wrap: anywhere;
 
         @media (max-width: 349px) {
-            font-size: clamp(12.4px, 3.8vw, 15px);
+            font-size: clamp(14px, 3.8vw, 15px);
             grid-column: 1 / -1;
         }
 
         @include screen-short {
-            font-size: clamp(12.4px, 3.8vw, 15px);
+            font-size: clamp(14px, 3.8vw, 15px);
             grid-column: 1 / -1;
             line-height: 1.25;
         }
@@ -250,11 +250,11 @@
 
         .mino-contact-options__link--first & {
             @include screen-phone {
-                font-size: 19px;
+                font-size: 17px;
             }
 
             @include screen-short {
-                font-size: clamp(12.4px, 3.8vw, 15px);
+                font-size: clamp(14px, 3.8vw, 15px);
             }
         }
     }

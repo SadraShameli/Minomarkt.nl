@@ -1,5 +1,5 @@
 .mino-notices {
-    margin-bottom: 20px;
+    margin-bottom: space(20px);
 
     .mino-notice {
         max-width: none;
@@ -7,7 +7,7 @@
     }
 
     strong {
-        font-size: 20px;
+        font-size: text(20px);
         font-weight: 800;
         line-height: 1.25;
     }

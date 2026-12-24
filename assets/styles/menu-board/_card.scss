@@ -2,11 +2,11 @@
     --card-color: var(--color-primary-100);
 
     background-color: var(--card-color);
-    border-radius: 24px;
+    border-radius: 21px;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px;
+    padding: 11px;
     transition:
         background-color 0.25s,
         box-shadow 0.2s,
@@ -18,7 +18,7 @@
     }
 
     &__head {
-        margin: 2px 4px 10px;
+        margin: 2px 4px space(10px);
 
         @include screen-desktop {
             margin-bottom: 12px;
@@ -26,7 +26,7 @@
     }
 
     &__title {
-        font-size: 25px;
+        font-size: 23px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.1;
@@ -41,16 +41,16 @@
         border-radius: 50%;
         color: var(--color-primary-950);
         display: inline-grid;
-        height: 26px;
-        margin-left: 9px;
+        height: size(26px);
+        margin-left: space(9px);
         place-items: center;
         vertical-align: -3px;
-        width: 26px;
+        width: size(26px);
 
         svg {
-            height: 16px;
+            height: size(16px);
             stroke-width: 3;
-            width: 16px;
+            width: size(16px);
         }
     }
 
@@ -66,14 +66,14 @@
     }
 
     &__left-out {
-        font-size: 15px;
+        font-size: text(15px);
         line-height: 1.35;
-        margin: 10px 4px 0;
+        margin: space(10px) 4px 0;
         text-wrap: pretty;
     }
 
     &__film {
-        border-radius: 12px;
+        border-radius: corner(12px);
         display: flex;
         overflow: auto hidden;
         overscroll-behavior-x: contain;
@@ -120,7 +120,7 @@
         gap: 8px;
         justify-content: space-between;
         line-height: 1.2;
-        margin-top: 10px;
+        margin-top: space(10px);
         text-align: center;
     }
 
@@ -133,13 +133,13 @@
     }
 
     &__number {
-        font-size: 17px;
+        font-size: text(17px);
         font-variant-numeric: tabular-nums;
         font-weight: 800;
     }
 
     &__name {
-        font-size: 16px;
+        font-size: text(16px);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -148,7 +148,7 @@
     &__dashes {
         display: flex;
         gap: 5px;
-        margin: 10px 4px 4px;
+        margin: space(10px) 4px 4px;
     }
 
     &__dash {
@@ -175,17 +175,17 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 18px;
+        gap: 4px space(18px);
         margin-top: auto;
-        padding-top: 14px;
+        padding-top: space(14px);
     }
 
     &__add {
-        padding: 0 20px;
+        padding: 0 space(20px);
     }
 
     &__one {
-        font-size: 17px;
+        font-size: text(17px);
     }
 
     &--part {
@@ -216,11 +216,11 @@
     }
 
     &--lying {
-        column-gap: 28px;
+        column-gap: space(28px);
         display: grid;
         grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
         grid-template-rows: 1fr auto auto 1fr;
-        padding: 18px 22px 18px 18px;
+        padding: space(18px) space(22px) space(18px) space(18px);
     }
 
     &--lying &__head {

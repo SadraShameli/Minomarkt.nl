@@ -4,7 +4,7 @@
 
         del {
             display: block;
-            font-size: 15px;
+            font-size: text(15px);
             font-weight: 600;
         }
 
@@ -20,7 +20,7 @@
     .mino-product-order {
         --stepper-color: var(--color-primary-100);
         --stepper-hover: var(--color-primary-200);
-        --stepper-size: 56px;
+        --stepper-size: #{size(56px)};
 
         flex: 1;
         gap: 8px;
@@ -28,18 +28,18 @@
 
     .mino-product-order__button {
         flex: 1;
-        font-size: 18px;
-        height: 56px;
-        padding: 0 12px;
+        font-size: text(18px);
+        height: size(56px);
+        padding: 0 space(12px);
     }
 
     @media (max-width: 379px) {
         .mino-product-order {
-            --stepper-size: 48px;
+            --stepper-size: 44px;
         }
 
         .mino-product-order__button {
-            font-size: 17px;
+            font-size: 16px;
             gap: 7px;
         }
     }

@@ -2,7 +2,7 @@
 {% set front = first.dishes[0] %}
 <div class="mino-layer" id="favorieten" data-mino-layer>
     <section class="mino-layer__panel mino-wheel" data-mino-panel data-mino-dishes data-mino-wheel>
-        <div class="mino-wheel__stage">
+        <div class="mino-wheel__stage" data-mino-wheel-stage>
             <h1 class="visually-hidden">{{ title|e }}</h1>
 
             <div {{ cs('mino-wheel__categories', {'mino-wheel__categories--many': groups|length > 10}) }} style="--category-count: {{ groups|length }}" role="group" aria-label="{{ __('Categorieën', 'minomarkt')|e('html_attr') }}" data-mino-dish-categories>
@@ -43,5 +43,4 @@
             <p class="visually-hidden" aria-live="polite" aria-atomic="true"><span data-mino-wheel-name>{{ front.name|e }}</span>, {{ __('%1$s van %2$s', 'minomarkt')|e|format('<span data-mino-dish-number>1</span>', '<span data-mino-dish-total>' ~ first.dishes|length ~ '</span>')|raw }}</p>
         </div>
     </section>
-    <div class="mino-wheel-runway" style="--dish-count: {{ first.dishes|length }}" data-mino-dish-runway></div>
 </div>

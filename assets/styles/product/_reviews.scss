@@ -1,7 +1,7 @@
 .mino-product-reviews {
     align-items: start;
     display: grid;
-    gap: 28px;
+    gap: 23px;
     scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 16px);
 
     @include screen-desktop {
@@ -16,7 +16,7 @@
     &__title {
         @include panel-title;
 
-        margin-bottom: 20px;
+        margin-bottom: 16px;
 
         @include screen-desktop {
             margin-bottom: 24px;
@@ -28,12 +28,12 @@
         display: flex;
         flex-wrap: wrap;
         font-weight: 700;
-        gap: 6px 14px;
-        margin-bottom: 24px;
+        gap: 6px space(14px);
+        margin-bottom: space(24px);
     }
 
     &__average {
-        font-size: 48px;
+        font-size: text(48px);
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
@@ -41,14 +41,14 @@
 
     &__list {
         display: grid;
-        gap: 14px;
-        margin-bottom: 14px;
+        gap: space(14px);
+        margin-bottom: space(14px);
     }
 
     &__item {
         background-color: var(--color-primary-200);
-        border-radius: 32px 32px 32px 0;
-        padding: 22px 24px;
+        border-radius: corner(32px) corner(32px) corner(32px) 0;
+        padding: 18px 20px;
 
         @include screen-desktop {
             padding: 28px 32px;
@@ -56,10 +56,10 @@
     }
 
     &__text {
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 600;
         line-height: 1.3;
-        margin: 10px 0 14px;
+        margin: space(10px) 0 space(14px);
         overflow-wrap: break-word;
 
         @include screen-desktop {
@@ -71,7 +71,7 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 16px;
+        gap: 4px space(16px);
     }
 
     &__name {
@@ -81,12 +81,12 @@
     &__verified {
         align-items: center;
         display: inline-flex;
-        font-size: 16px;
+        font-size: text(16px);
         gap: 6px;
 
         svg {
-            height: 18px;
-            width: 18px;
+            height: size(18px);
+            width: size(18px);
         }
     }
 
@@ -96,10 +96,10 @@
 
     &__photo {
         aspect-ratio: 1;
-        border-radius: 36px;
+        border-radius: corner(36px);
         display: block;
         height: auto;
-        margin-top: 24px;
+        margin-top: space(24px);
         object-fit: cover;
         width: min(100%, 470px);
 

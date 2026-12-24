@@ -3,9 +3,9 @@
     color: inherit;
     cursor: pointer;
     display: flex;
-    font-size: 17px;
+    font-size: text(17px);
     font-weight: 500;
-    gap: 14px;
+    gap: space(14px);
     line-height: 1.45;
     position: relative;
     width: fit-content;
@@ -26,20 +26,20 @@
         border-radius: 9px;
         display: inline-flex;
         flex: none;
-        height: 28px;
+        height: size(28px);
         justify-content: center;
         margin-block: -1px;
         transition:
             background-color 0.2s,
             border-color 0.2s;
-        width: 28px;
+        width: size(28px);
 
         svg {
             fill: var(--color-white);
-            height: 16px;
+            height: size(16px);
             opacity: 0;
             transition: opacity 0.2s;
-            width: 16px;
+            width: size(16px);
         }
     }
 

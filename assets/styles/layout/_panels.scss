@@ -13,7 +13,7 @@ $panel-tones: (
     color: var(--color-primary-950);
 
     :where(a, button, input, summary) {
-        scroll-margin-block: 96px 128px;
+        scroll-margin-block: below(96px) space(128px);
     }
 }
 
@@ -29,9 +29,9 @@ $panel-tones: (
 }
 
 .mino-panel {
-    --panel-corner: 32px;
+    --panel-corner: 28px;
     --panel-peek: 20px;
-    --panel-space: 45px;
+    --panel-space: 37px;
 
     background-color: var(--panel-color, var(--color-white));
     border-radius: 0 0 var(--panel-corner) var(--panel-corner);
@@ -54,7 +54,7 @@ $panel-tones: (
 
     &:first-child {
         margin-top: 0;
-        padding-top: 112px;
+        padding-top: 97px;
 
         @include screen-desktop {
             padding-top: 148px;

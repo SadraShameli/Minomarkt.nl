@@ -10,6 +10,10 @@
     padding: 6px;
     position: fixed;
     right: 16px;
+    transition:
+        opacity 0.3s,
+        translate 0.3s $storefront-ease,
+        visibility 0.3s;
     z-index: 80;
 
     @include screen-desktop {
@@ -17,16 +21,15 @@
         left: 50%;
         right: auto;
         transform: translateX(-50%);
-        transition:
-            opacity 0.25s,
-            visibility 0.25s;
         z-index: 50;
     }
 
     &--hidden {
-        @include screen-desktop {
-            opacity: 0;
-            visibility: hidden;
+        opacity: 0;
+        visibility: hidden;
+
+        @include motion {
+            translate: 0 14px;
         }
     }
 
@@ -72,9 +75,15 @@ body:has(.mino-order-bar) {
         96px + max(16px, env(safe-area-inset-bottom, 0px))
     );
 
+    @include screen-phone {
+        --order-bar-clearance: calc(
+            88px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
+    }
+
     .mino-footer:not(.mino-footer--layered) {
         @include screen-phone {
-            padding-bottom: calc(var(--order-bar-clearance) + 12px);
+            padding-bottom: calc(var(--order-bar-clearance) + 11px);
         }
     }
 }

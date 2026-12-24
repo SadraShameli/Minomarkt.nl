@@ -17,10 +17,10 @@
     }
 
     &__photo {
-        border-radius: 0 0 32px 32px;
+        border-radius: 0 0 28px 28px;
         display: block;
-        height: clamp(302px, 76vw, 520px);
-        margin: 0 calc(-1 * var(--storefront-gutter)) 32px;
+        height: clamp(260px, 65.4vw, 447px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 26px;
         max-width: none;
         object-fit: cover;
         object-position: 46% 50%;
@@ -54,7 +54,7 @@
     }
 
     &__list {
-        margin: 14px 0 0;
+        margin: space(14px) 0 0;
 
         @include screen-desktop {
             margin-top: 28px;
@@ -64,12 +64,12 @@
     &__item {
         border-bottom: 2px solid var(--color-primary-200);
         display: grid;
-        gap: 4px 14px;
-        grid-template-columns: 100px minmax(0, 1fr);
-        padding: 14px 0;
+        gap: 4px 12px;
+        grid-template-columns: 86px minmax(0, 1fr);
+        padding: space(14px) 0;
 
         @include screen-phone {
-            font-size: 17px;
+            font-size: 16px;
             line-height: 1.4;
         }
 
@@ -102,7 +102,7 @@
     }
 
     &__action {
-        margin-top: 24px;
+        margin-top: space(24px);
         width: 100%;
 
         @include screen-desktop {

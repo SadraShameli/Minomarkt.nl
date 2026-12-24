@@ -15,7 +15,6 @@ export const envelope: Drawing = {
                 [LETTER],
                 [
                     { clipPath: 'inset(0 0 40px)', translate: '0 62px' },
-                    { clipPath: 'inset(0)', offset: 0.7, translate: '0 -8px' },
                     { clipPath: 'inset(0)', translate: '0 0' },
                 ],
                 rising,
@@ -23,11 +22,7 @@ export const envelope: Drawing = {
             ...moveParts(
                 svg,
                 [LINES],
-                [
-                    { translate: '0 62px' },
-                    { offset: 0.7, translate: '0 -8px' },
-                    { translate: '0 0' },
-                ],
+                [{ translate: '0 62px' }, { translate: '0 0' }],
                 rising,
             ),
         ];

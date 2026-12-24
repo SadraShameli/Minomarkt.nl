@@ -1,11 +1,11 @@
 .mino-catering-request {
     display: grid;
-    gap: 24px;
+    gap: space(24px);
     grid-template-columns: minmax(0, 1fr);
     scroll-margin-top: 0;
 
     @include media-breakpoint-up(xl) {
-        gap: 44px 72px;
+        gap: space(44px) space(72px);
         grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
     }
 
@@ -15,7 +15,7 @@
 
     &__text {
         color: var(--color-primary-200);
-        margin-top: 12px;
+        margin-top: 11px;
         text-wrap: pretty;
 
         @include screen-desktop {
@@ -36,7 +36,7 @@
 
         .mino-form-card {
             @include screen-phone {
-                padding-bottom: 76px;
+                padding-bottom: 62px;
             }
         }
     }
@@ -56,7 +56,7 @@
     }
 
     &__steps {
-        margin-top: 16px;
+        margin-top: 14px;
 
         @include screen-desktop {
             margin-top: 0;
@@ -64,7 +64,7 @@
     }
 
     &__steps-title {
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.08;
@@ -78,10 +78,10 @@
     &__step {
         align-items: center;
         display: grid;
-        gap: 16px;
-        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 14px;
+        grid-template-columns: 56px minmax(0, 1fr);
         line-height: 1.35;
-        padding: 14px 0;
+        padding: 12px 0;
 
         @include screen-desktop {
             font-size: 20px;
@@ -100,7 +100,7 @@
     }
 
     &__drawing {
-        height: 60px;
+        height: 52px;
 
         @include screen-desktop {
             height: 76px;

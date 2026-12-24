@@ -3,28 +3,28 @@
 
     &.mino-panel--tall {
         min-height: 0;
-        padding-bottom: 34px;
+        padding-bottom: 28px;
 
         @include screen-desktop {
             padding-bottom: 40px;
         }
 
         @include menu-board-beside {
-            min-height: 300px;
+            min-height: size(300px);
         }
 
         @include menu-board-low {
-            min-height: 236px;
-            padding-bottom: 28px;
+            min-height: size(236px);
+            padding-bottom: space(28px);
         }
 
         @include screen-short {
-            padding-bottom: 24px;
+            padding-bottom: 20px;
         }
     }
 
     .mino-opening__content {
-        padding-right: 116px;
+        padding-right: 95px;
 
         @include screen-desktop {
             padding-right: 240px;
@@ -36,8 +36,8 @@
     }
 
     .mino-opening__introduction {
-        margin-right: -116px;
-        margin-top: 10px;
+        margin-right: -95px;
+        margin-top: 9px;
 
         @include screen-desktop {
             margin-right: 0;
@@ -50,7 +50,7 @@
     }
 
     .mino-opening__text {
-        font-size: 17px;
+        font-size: 16px;
         line-height: 1.4;
         max-width: 520px;
 
@@ -63,11 +63,11 @@
         position: absolute;
         right: 16px;
         top: 96px;
-        width: 110px;
+        width: 94px;
 
         @include screen-short {
             top: 78px;
-            width: 96px;
+            width: 82px;
         }
 
         @include screen-desktop {
@@ -79,11 +79,11 @@
 
         @include menu-board-beside {
             right: calc(var(--storefront-gutter) + var(--receipt-room));
-            width: clamp(190px, 17vw, 240px);
+            width: drawing(clamp(190px, 17vw, 240px));
         }
 
         @include menu-board-low {
-            width: 176px;
+            width: size(176px);
         }
 
         span {

@@ -6,11 +6,11 @@
 
     background-color: var(--color-primary-950);
     border: 0;
-    border-radius: 32px 32px 0 0;
+    border-radius: corner(32px) corner(32px) 0 0;
     color: var(--color-white);
     inset: auto 0 0;
     margin: 0 auto;
-    max-height: calc(100dvh - 82px);
+    max-height: calc(100dvh - #{below(82px)});
     max-width: none;
     overflow: clip;
     padding: 0;
@@ -45,13 +45,13 @@
         display: flex;
         flex: none;
         justify-content: space-between;
-        padding: 16px 14px 8px 24px;
+        padding: space(16px) space(14px) 8px space(24px);
     }
 
     &__title {
         @include storefront-title;
 
-        font-size: 30px;
+        font-size: text(30px);
 
         &:focus {
             outline: 0;
@@ -72,40 +72,41 @@
         border-radius: 0;
         box-shadow: none;
         min-height: 0;
-        padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px));
+        padding: 0 space(14px)
+            calc(space(18px) + env(safe-area-inset-bottom, 0px));
 
         .mino-side-list__navigation {
-            border-radius: 16px;
+            border-radius: corner(16px);
         }
 
         .mino-side-list__link:focus-visible {
-            border-radius: 16px;
+            border-radius: corner(16px);
             outline-offset: -3px;
         }
 
         .mino-side-list__link {
             --drawing-size: 38px;
 
-            border-radius: 16px;
-            font-size: 19px;
-            gap: 14px;
+            border-radius: corner(16px);
+            font-size: text(19px);
+            gap: space(14px);
             grid-template-columns: 38px minmax(0, 1fr) auto;
-            min-height: 52px;
-            padding: 7px 18px 7px 9px;
+            min-height: size(52px);
+            padding: 7px space(18px) 7px space(9px);
 
             @media (max-height: 700px) {
                 --drawing-size: 36px;
 
-                min-height: 50px;
+                min-height: size(50px);
             }
         }
 
         .mino-side-list__marker {
-            border-radius: 16px;
+            border-radius: corner(16px);
         }
 
         .mino-side-list__count {
-            font-size: 16px;
+            font-size: text(16px);
         }
     }
 

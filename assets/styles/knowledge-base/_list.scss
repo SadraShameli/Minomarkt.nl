@@ -2,7 +2,7 @@
     &__title {
         @include panel-title;
 
-        margin-bottom: 24px;
+        margin-bottom: 20px;
 
         @include screen-desktop {
             margin-bottom: 32px;
@@ -10,7 +10,7 @@
     }
 
     &__menu {
-        margin-top: 20px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 56px;

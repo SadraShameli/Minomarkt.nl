@@ -4,7 +4,6 @@ import type { LayerStack } from './layers';
 
 enum RevealSelector {
     Entrance = '[data-mino-enter]',
-    Held = '[data-mino-held]',
     Item = '[data-mino-reveal]',
     Last = '[data-mino-reveal-last]',
     Panel = '[data-mino-panel]',
@@ -20,7 +19,6 @@ const REST_MS = 150;
 
 interface Place {
     height: number;
-    isHeld: boolean;
     offset: number;
     panel: HTMLElement | null;
 }
@@ -117,7 +115,6 @@ export class Reveals {
 
             return {
                 height: element.offsetHeight,
-                isHeld: element.closest(RevealSelector.Held) !== null,
                 offset: this.offset(element, panel),
                 panel,
             };
@@ -148,10 +145,8 @@ export class Reveals {
             }
 
             const { edge } = view;
-            const { height, isHeld, offset } = place;
-            const top = isHeld
-                ? element.getBoundingClientRect().top
-                : view.top + offset;
+            const { height } = place;
+            const top = view.top + place.offset;
             const visible =
                 Math.min(top + height, viewport * ENTER_LIMIT) -
                 Math.max(top, edge);
@@ -162,6 +157,10 @@ export class Reveals {
                 !isTooEarly &&
                 visible > Math.min(height * ENTER_RATIO, ENTER_DEPTH)
             ) {
+                return [show];
+            }
+
+            if (edge === 0 && top + height <= 0) {
                 return [show];
             }
 

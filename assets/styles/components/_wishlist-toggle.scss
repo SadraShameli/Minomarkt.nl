@@ -33,8 +33,8 @@
     }
 
     svg {
-        height: 18px;
-        width: 18px;
+        height: size(18px);
+        width: size(18px);
     }
 
     &:is(:hover, :focus-visible) {
@@ -43,8 +43,8 @@
 
     &--sm {
         svg {
-            height: 16px;
-            width: 16px;
+            height: size(16px);
+            width: size(16px);
         }
     }
 

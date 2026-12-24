@@ -106,6 +106,13 @@
                 animation: mino-first-photo 0.95s cubic-bezier(0.7, 0, 0.15, 1)
                     calc(var(--first-start) + 80ms + var(--photo-turn))
                     backwards;
+
+                @include screen-phone {
+                    --photo-turn: calc(var(--photo-order, 0) * 50ms);
+
+                    animation-duration: 0.6s;
+                    animation-timing-function: $storefront-ease;
+                }
             }
 
             &:not([data-mino-entered]) {

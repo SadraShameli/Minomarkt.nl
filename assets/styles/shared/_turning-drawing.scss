@@ -47,6 +47,10 @@
             100vw - 2 * var(--storefront-gutter) - 200px
         );
     }
+
+    @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+        min-height: calc(var(--screen-height) - var(--panel-peek));
+    }
 }
 
 @keyframes mino-turning-drawing {

@@ -1,10 +1,10 @@
 .mino-payment .mollie-components {
     .mollie-component {
         border: 2px solid var(--color-primary-700);
-        border-radius: 20px;
+        border-radius: corner(20px);
         box-shadow: none;
-        height: 60px;
-        padding: 0 20px;
+        height: size(60px);
+        padding: 0 space(20px);
         transition: border-color 0.2s;
 
         &:hover {

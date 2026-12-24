@@ -8,6 +8,11 @@ import {
 import { MOTION_QUERY } from './media';
 import { keyboardHeight } from './visible-view';
 
+interface FreeView {
+    bottom: number;
+    top: number;
+}
+
 const ROW = '.mino-field, .mino-checkbox, .form-row';
 const GAP = 16;
 const KEYBOARD_ARRIVES_MS = 1000;
@@ -45,19 +50,27 @@ function correctAfterScroll(element: HTMLElement, corrections: number): void {
     }
 }
 
+export function freeView(column: DOMRect): FreeView {
+    return {
+        bottom:
+            Math.min(
+                window.innerHeight - keyboardHeight(),
+                ...boxesOf(FIXED_BARS, column).map((bar) => bar.top),
+            ) - GAP,
+        top:
+            Math.max(
+                0,
+                ...boxesOf(HEADER_BAR, column).map(({ bottom }) => bottom),
+            ) + GAP,
+    };
+}
+
 function bringIntoFreeView(
     element: HTMLElement,
     corrections = MOST_CORRECTIONS,
 ): void {
     const row = restingBox(rowWithBox(element));
-    const top =
-        Math.max(0, ...boxesOf(HEADER_BAR, row).map(({ bottom }) => bottom)) +
-        GAP;
-    const bottom =
-        Math.min(
-            window.innerHeight - keyboardHeight(),
-            ...boxesOf(FIXED_BARS, row).map((bar) => bar.top),
-        ) - GAP;
+    const { bottom, top } = freeView(row);
     if (row.top >= top && row.bottom <= bottom) {
         return;
     }

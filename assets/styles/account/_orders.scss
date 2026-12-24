@@ -1,15 +1,15 @@
 .mino-orders {
     display: grid;
-    gap: 12px;
+    gap: space(12px);
 
     &__order {
         align-items: center;
         background-color: var(--color-white);
-        border-radius: 28px;
+        border-radius: 24px;
         display: grid;
-        gap: 0 12px;
+        gap: 0 space(12px);
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: 16px 18px 18px;
+        padding: 14px 16px 16px;
         position: relative;
 
         @include screen-desktop {
@@ -79,10 +79,10 @@
         }
 
         .mino-order-photos__photo {
-            border-radius: 18px;
+            border-radius: 16px;
             flex: none;
-            height: 80px;
-            width: 80px;
+            height: 68px;
+            width: 68px;
 
             @include screen-desktop {
                 border-radius: 22px;
@@ -140,7 +140,7 @@
 
     &__body {
         grid-column: 1 / -1;
-        margin-top: 12px;
+        margin-top: 11px;
         min-width: 0;
 
         @include screen-desktop {
@@ -157,7 +157,7 @@
     }
 
     &__title {
-        font-size: 23px;
+        font-size: 21px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.05;
@@ -176,7 +176,7 @@
 
     &__link {
         &::after {
-            border-radius: 36px;
+            border-radius: corner(36px);
             content: '';
             inset: 0;
             position: absolute;
@@ -188,7 +188,7 @@
     }
 
     &__details {
-        font-size: 16px;
+        font-size: 15px;
         margin-top: 5px;
 
         @include screen-desktop {
@@ -198,10 +198,10 @@
 
         &--pickup svg {
             display: inline-block;
-            height: 19px;
+            height: size(19px);
             margin-right: 7px;
             vertical-align: -0.2em;
-            width: 19px;
+            width: size(19px);
         }
     }
 
@@ -210,8 +210,8 @@
     }
 
     &__amount {
-        font-size: 16px;
-        margin-top: 16px;
+        font-size: 15px;
+        margin-top: 14px;
 
         @include screen-desktop {
             font-size: 18px;
@@ -223,7 +223,7 @@
 
     &__total {
         display: block;
-        font-size: 23px;
+        font-size: 21px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.1;
@@ -249,7 +249,7 @@
     }
 
     &__action {
-        margin-top: 16px;
+        margin-top: 14px;
         order: 2;
         position: relative;
 
@@ -272,7 +272,7 @@
     &__progress {
         container-type: inline-size;
         grid-column: 1 / -1;
-        margin-top: 16px;
+        margin-top: 14px;
 
         @include screen-desktop {
             grid-column: auto;
@@ -282,16 +282,16 @@
 
     &__steps {
         color: var(--color-primary-300);
-        font-size: 16px;
+        font-size: text(16px);
         margin-top: 8px;
 
         @container (min-width: 640px) {
             display: grid;
-            font-size: 17px;
+            font-size: text(17px);
             gap: 8px;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             line-height: 1.2;
-            margin-top: 12px;
+            margin-top: space(12px);
         }
     }
 
