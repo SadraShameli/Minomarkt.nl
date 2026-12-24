@@ -24,9 +24,10 @@ export class OrderBar {
         private readonly bar: HTMLElement,
         private readonly footer: HTMLElement,
         private readonly edgeAbove: EdgeAbove,
+        held: HTMLElement | null,
     ) {
         this.retreat = bar.matches(BarSelector.Retreating)
-            ? new ScrollRetreat()
+            ? new ScrollRetreat(held)
             : null;
         const update = (): void => this.update();
         update();
@@ -76,10 +77,13 @@ export class OrderBar {
     }
 }
 
-export function initOrderBar(edgeAbove: EdgeAbove = footerTop): void {
+export function initOrderBar(
+    edgeAbove: EdgeAbove = footerTop,
+    held: HTMLElement | null = null,
+): void {
     const bar = document.querySelector<HTMLElement>(BarSelector.Bar);
     const footer = document.querySelector<HTMLElement>(BarSelector.Footer);
     if (bar && footer) {
-        new OrderBar(bar, footer, edgeAbove);
+        new OrderBar(bar, footer, edgeAbove, held);
     }
 }

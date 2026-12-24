@@ -26,7 +26,7 @@ $dishes-wide: '(min-width: 901px)';
             var(--categories-top) + #{size(46px)} + 4px + var(--photo-gap)
         );
         --photo-side: min(100vw - 88px, 560px);
-        --bar-room: 96px;
+        --bar-room: 106px;
         --photo-room: calc(
             var(--stage-height) - var(--photo-base) - var(--copy-room) - var(
                     --bar-room
@@ -70,7 +70,7 @@ $dishes-wide: '(min-width: 901px)';
         --text-line: 20px;
         --text-lines: 2;
         --categories-top: #{below(90px)};
-        --bar-room: 78px;
+        --bar-room: 88px;
         --photo-gap: #{space(18px)};
         --price-gap: 12px;
         --title-gap: 16px;

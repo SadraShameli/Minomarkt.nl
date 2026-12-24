@@ -1,6 +1,6 @@
 import { clamp } from './clamp';
 
-const RUNWAY_SELECTOR = '[data-mino-dish-runway]';
+export const DISH_RUNWAY_SELECTOR = '[data-mino-dish-runway]';
 const FIRST_SHARE = 0.5;
 const SLACK = 0.05;
 
@@ -28,7 +28,9 @@ export class DishScroll {
         show: (index: number) => void,
     ): DishScroll | null {
         const runway =
-            panel.parentElement?.querySelector<HTMLElement>(RUNWAY_SELECTOR);
+            panel.parentElement?.querySelector<HTMLElement>(
+                DISH_RUNWAY_SELECTOR,
+            );
 
         return runway ? new DishScroll(runway, panel, count, show) : null;
     }

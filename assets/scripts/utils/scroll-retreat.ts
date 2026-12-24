@@ -6,11 +6,14 @@ export class ScrollRetreat {
 
     private turn = window.scrollY;
 
+    public constructor(private readonly held: HTMLElement | null = null) {}
+
     public read(): boolean {
         const { innerHeight, scrollY } = window;
         const lowest = document.documentElement.scrollHeight - innerHeight;
         const place = Math.min(Math.max(0, scrollY), lowest);
-        if (place <= innerHeight * OPENING) {
+        const opening = innerHeight * OPENING + (this.held?.offsetHeight ?? 0);
+        if (place <= opening) {
             this.isAway = false;
             this.turn = place;
 
