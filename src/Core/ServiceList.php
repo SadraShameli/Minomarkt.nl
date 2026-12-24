@@ -76,6 +76,7 @@ use App\ThirdParty\Newsletter\NewsletterWebhookSecret;
 use App\ThirdParty\Notifications\AdminAlerts;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 use App\ThirdParty\Notifications\StockAlertNotifier;
+use App\ThirdParty\Notifications\Emails\FillerSentenceFilter;
 use App\ThirdParty\Notifications\Emails\OrderEmailDetails;
 use App\ThirdParty\Notifications\Emails\MailLayoutWrapper;
 use App\ThirdParty\Notifications\Emails\StockAlertLink;
@@ -260,6 +261,7 @@ final class ServiceList
             AdminAlerts::class,
             MailLayoutWrapper::class,
             StockAlertLink::class,
+            FillerSentenceFilter::class,
             FormHandler::class,
             FormStart::class,
             FormEntryPrivacy::class,
