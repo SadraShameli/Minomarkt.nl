@@ -21,6 +21,6 @@ final readonly class MenuOrder
 
     public static function of(?PageBlock $block): ?self
     {
-        return $block !== null ? new self($block->text('title'), $block->html('description'), PageAction::fromFields($block), MenuPhotos::Order->all()) : null;
+        return $block !== null ? new self($block->text('title'), $block->html('description'), PageAction::fromFields($block), MenuPhotos::Order->of($block)) : null;
     }
 }

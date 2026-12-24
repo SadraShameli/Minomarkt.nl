@@ -80,20 +80,22 @@ final class BlockMenuBook extends BaseBlock
     {
         $this->fields
             ->addSelect('selection_mode', [
-                'label' => 'Selection Mode',
+                'label' => 'Welke categorieën',
+                'instructions' => 'Automatisch: alle categorieën. Zelf kiezen: de lijst hieronder. Geldt voor de menukaart op deze pagina en voor het scherm in de zaak.',
                 'choices' => [
-                    'automatic' => 'Automatic (All Categories)',
-                    'manual' => 'Manual Selection',
+                    'automatic' => 'Automatisch (alle categorieën)',
+                    'manual' => 'Zelf kiezen',
                 ],
                 'default_value' => 'automatic',
                 'return_format' => 'value',
                 'allow_null' => false,
             ])
             ->addRepeater('manual_categories', [
-                'label' => 'Categories',
+                'label' => 'Categorieën',
+                'instructions' => 'Staan op de menukaart, in deze volgorde.',
                 'min' => 0,
                 'layout' => 'block',
-                'button_label' => 'Add Category',
+                'button_label' => 'Categorie toevoegen',
                 'conditional_logic' => [
                     [
                         [
@@ -105,7 +107,8 @@ final class BlockMenuBook extends BaseBlock
                 ],
             ])
             ->addTaxonomy('category', [
-                'label' => 'Category',
+                'label' => 'Categorie',
+                'instructions' => 'De naam staat boven de gerechten.',
                 'taxonomy' => 'product_cat',
                 'field_type' => 'select',
                 'allow_null' => false,
@@ -114,27 +117,31 @@ final class BlockMenuBook extends BaseBlock
                 'required' => true,
             ])
             ->addPostObject('header_column', [
-                'label' => 'Header Column',
+                'label' => 'Kolom met keuzes',
+                'instructions' => 'De keuzes die als kolommen met prijzen naast de gerechten staan. Leeg: gewone prijzen.',
                 'post_type' => ['mino_option_group'],
                 'return_format' => 'id',
                 'allow_null' => 1,
                 'ui' => 1,
             ])
             ->addRelationship('meta_group', [
-                'label' => 'Meta groups',
+                'label' => 'Extra keuzes',
+                'instructions' => 'Staan bij de categorie, bijvoorbeeld sauzen.',
                 'post_type' => ['mino_option_group'],
                 'return_format' => 'id',
                 'min' => 0,
             ])
             ->addRelationship('products', [
-                'label' => 'Products',
+                'label' => 'Gerechten',
+                'instructions' => 'Alleen deze gerechten, in deze volgorde. Leeg: alle gerechten van de categorie.',
                 'post_type' => [PostType::Product->value],
                 'filters' => ['search', 'taxonomy'],
                 'return_format' => 'id',
                 'min' => 0,
             ])
             ->addTrueFalse('is_tall', [
-                'label' => 'Is Tall',
+                'label' => 'Hoog vak op het scherm',
+                'instructions' => 'Alleen voor het scherm in de zaak: deze categorie krijgt een hoog vak.',
                 'ui' => true,
                 'default_value' => false,
             ])
@@ -150,12 +157,14 @@ final class BlockMenuBook extends BaseBlock
     {
         $this->fields
             ->addTrueFalse('show_ingredients', [
-                'label' => 'Show Ingredients',
+                'label' => 'Ingrediënten tonen',
+                'instructions' => 'Staan onder de naam van het gerecht.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_allergens', [
-                'label' => 'Show Allergens',
+                'label' => 'Allergenen tonen',
+                'instructions' => 'De uitleg en de allergenen op de menukaart.',
                 'ui' => true,
                 'default_value' => true,
             ]);

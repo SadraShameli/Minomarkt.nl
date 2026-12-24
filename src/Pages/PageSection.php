@@ -10,6 +10,7 @@ use App\Helpers\BundleCard;
 use App\Helpers\ContactDetails;
 use App\Helpers\DishTile;
 use App\Helpers\ProductSelection;
+use App\Homepage\HomeFact;
 use App\Listing\RowLimit;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockBundle;
@@ -42,7 +43,7 @@ final readonly class PageSection
         $section = match ($block->name) {
             'shop-hero' => self::plain($block, photos: [$block->image('image')], actions: PageAction::listOf($block), lines: [$block->text('eyebrow')]),
             'hero-header-compact' => new self($block->anchor(), $block->text('title')),
-            'split-content' => self::plain($block, photos: [$block->image('image')]),
+            'split-content' => self::plain($block, photos: [$block->image('image')], lines: self::facts($block)),
             'image-grid' => self::plain($block, photos: array_map(static fn (PageRow $row): ?Image => $row->image('image'), $block->rows('items')), actions: PageAction::listOf($block, 'items', 'link')),
             'photo-gallery' => self::plain($block, photos: $block->images('images')),
             'counter' => new self($block->anchor(), '', lines: self::numbers($block)),
@@ -96,6 +97,14 @@ final readonly class PageSection
             static fn (PageRow $row): string => trim(sprintf('%s %s %s %s', $row->text('prefix'), $row->text('number'), $row->text('suffix'), $row->text('text'))),
             $block->rows('items'),
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function facts(PageBlock $block): array
+    {
+        return array_map(static fn (HomeFact $fact): string => trim($fact->label . ' ' . $fact->description), HomeFact::listOf($block));
     }
 
     private static function welcomeOffer(PageBlock $block): ?self

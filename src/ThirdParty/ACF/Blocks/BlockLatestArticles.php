@@ -26,9 +26,9 @@ final class BlockLatestArticles extends BaseBlock
     protected function addFieldsContent(): void
     {
         $this->fields
-            ->addText('title', ['label' => 'Title', 'default_value' => __('Uit de kennisbank', 'minomarkt')])
-            ->addTextarea('description', ['label' => 'Description', 'rows' => 3])
-            ->addFields(ReusableFields::button())
+            ->addText('title', ['label' => 'Titel', 'instructions' => 'De kop boven de artikelen.', 'default_value' => __('Uit de kennisbank', 'minomarkt')])
+            ->addTextarea('description', ['label' => 'Tekst', 'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.', 'rows' => 3])
+            ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat bij de artikelen. Leeg: er staat geen link.'))
         ;
     }
 
@@ -41,6 +41,7 @@ final class BlockLatestArticles extends BaseBlock
         $this->fields
             ->addNumber(self::FIELD_COUNT, [
                 'label' => 'Aantal artikelen',
+                'instructions' => 'Zoveel nieuwste artikelen staan er.',
                 'default_value' => self::DEFAULT_COUNT,
                 'min' => 1,
                 'max' => 12,

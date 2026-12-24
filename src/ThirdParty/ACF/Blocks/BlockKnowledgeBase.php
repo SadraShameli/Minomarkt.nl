@@ -23,8 +23,11 @@ final class BlockKnowledgeBase extends BaseBlock
     protected function addFieldsContent(): void
     {
         $this->fields
-            ->addText('title', ['label' => 'Title', 'default_value' => __('Alle artikelen', 'minomarkt')])
-            ->addTextarea('description', ['label' => 'Description', 'rows' => 3])
+            ->addText('title', [
+                'label' => 'Titel',
+                'instructions' => 'De kop boven de artikelen. Leeg: er staat geen kop.',
+                'default_value' => __('Alle artikelen', 'minomarkt'),
+            ])
         ;
     }
 

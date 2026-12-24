@@ -26,6 +26,7 @@ use App\Customer\Privacy\GuestOrderDataPage;
 use App\Photos\PhotoLibrary;
 use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
+use App\ThirdParty\ACF\Editor\PageEditor;
 use App\ThirdParty\Analytics\AnalyticsFlash;
 use App\ThirdParty\Analytics\BrowserTags;
 use App\ThirdParty\Analytics\Ga4OrderReporter;
@@ -143,6 +144,7 @@ final class ServiceList
             EarlyClicks::class,
 
             ACF::class,
+            PageEditor::class,
             GoogleOAuthController::class,
             EncryptedCredentials::class,
             LocalCallback::class,

@@ -15,4 +15,6 @@ interface Photo
     public function width(): int;
 
     public function height(): int;
+
+    public function alt(): string;
 }

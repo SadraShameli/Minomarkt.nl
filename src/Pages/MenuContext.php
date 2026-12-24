@@ -18,7 +18,7 @@ final class MenuContext
 
         return [
             'opening' => PageOpening::of($hero, $page),
-            'openingPhotos' => MenuPhotos::Opening->all(),
+            'openingPhotos' => MenuPhotos::Opening->of($hero),
             'menu' => $menu,
             'order' => MenuOrder::of($order),
             'factsTitle' => $facts?->text('title'),

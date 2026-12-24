@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Legal;
 
+use App\Core\Content\PageText;
+
 final class LegalTexts
 {
     private const string SOURCE_FOLDER = 'deployment/legal/';
@@ -22,22 +24,11 @@ final class LegalTexts
                 continue;
             }
 
-            self::write($post, self::text($page));
+            PageText::write($post, self::text($page));
             $installed[] = $page;
         }
 
         return $installed;
-    }
-
-    private static function write(\WP_Post $post, string $text): void
-    {
-        wp_save_post_revision($post->ID);
-        kses_remove_filters();
-        $result = wp_update_post(['ID' => $post->ID, 'post_content' => wp_slash($text)], true);
-        kses_init();
-        if (is_wp_error($result)) {
-            throw new \RuntimeException($result->get_error_message());
-        }
     }
 
     private static function text(LegalPage $page): string

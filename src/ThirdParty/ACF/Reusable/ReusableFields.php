@@ -75,6 +75,7 @@ final class ReusableFields
         $fields
             ->addText('anchor', [
                 'label' => 'Anchor',
+                'instructions' => 'De naam van deze plek op de pagina. Een link naar # met deze naam springt hierheen, bijvoorbeeld #bezoek.',
             ])
         ;
 
@@ -152,12 +153,14 @@ final class ReusableFields
         $fieldName = 'button',
         $fieldLabel = 'Button',
         array $args = [],
+        string $instructions = '',
     ): FieldsBuilder {
         $fields = new FieldsBuilder($fieldName);
 
         $fields
             ->addGroup($fieldName, [
                 'label' => $fieldLabel,
+                'instructions' => $instructions,
             ])
             ->addLink('link', [
                 'label' => 'Link',
@@ -168,6 +171,7 @@ final class ReusableFields
             ] + $args)
             ->addSelect('type', [
                 'label' => 'Type',
+                'instructions' => 'Een gevulde knop of een gewone link met een pijl.',
                 'choices' => ReusableChoices::btnTypes(),
                 'default_value' => 'primary',
                 'return_format' => 'value',

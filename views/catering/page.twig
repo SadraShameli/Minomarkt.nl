@@ -11,7 +11,9 @@
                 {{ include('components/drawing-list.twig', {items: page.occasions, class: 'mino-catering-occasions__list'}, with_context: false) }}
             </section>
         {% endif %}
-        {{ include('catering/amounts.twig', {dishes: page.dishes, amounts: page.amounts}, with_context: false) }}
+        {% if page.amounts %}
+            {{ include('catering/amounts.twig', {amounts: page.amounts}, with_context: false) }}
+        {% endif %}
         {% if page.form %}
             {{ include('catering/request.twig', {form: page.form, steps: page.steps, phoneUrl: page.phoneUrl}, with_context: false) }}
         {% endif %}

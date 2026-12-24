@@ -53,4 +53,9 @@ final readonly class LibraryPhoto implements Photo
     {
         return (int) $this->image->height();
     }
+
+    public function alt(): string
+    {
+        return (string) $this->image->alt();
+    }
 }

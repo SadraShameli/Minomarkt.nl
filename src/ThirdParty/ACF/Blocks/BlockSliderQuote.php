@@ -23,11 +23,13 @@ final class BlockSliderQuote extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop boven de beoordelingen.',
             ])
-            ->addFields(ReusableFields::button())
+            ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat onder de beoordelingen. Leeg: er staat geen link.'))
             ->addRelationship('selected_quotes', [
-                'label' => 'Select Quotes',
+                'label' => 'Beoordelingen',
+                'instructions' => 'Staan op de pagina, in deze volgorde.',
                 'post_type' => PostTypeQuote::$postTypeName,
                 'filters' => ['search'],
                 'elements' => ['featured_image'],

@@ -12,12 +12,6 @@ use App\Pages\Drawing;
 
 final readonly class CateringForm implements FormDefinition
 {
-    private const int OPEN_MINUTES = 12 * 60;
-
-    private const int CLOSE_MINUTES = 21 * 60;
-
-    private const int STEP_MINUTES = 15;
-
     public function fields(): array
     {
         return [
@@ -25,7 +19,7 @@ final readonly class CateringForm implements FormDefinition
             new FormField(2, FormControl::Phone, __('Telefoon', 'minomarkt')),
             new FormField(3, FormControl::Email, __('E-mail', 'minomarkt')),
             new FormField(4, FormControl::Date, __('Datum', 'minomarkt')),
-            new FormField(5, FormControl::Time, __('Tijd ophalen', 'minomarkt'), placeholder: __('Kies een tijd', 'minomarkt'), choices: self::times()),
+            new FormField(5, FormControl::Time, __('Tijd ophalen', 'minomarkt'), placeholder: __('Kies een tijd', 'minomarkt'), choices: CateringTimes::onForm()),
             new FormField(6, FormControl::Number, __('Aantal personen', 'minomarkt'), minimum: 1),
             new FormField(7, FormControl::Select, __('Gelegenheid', 'minomarkt'), isRequired: false, placeholder: __('Kies een gelegenheid', 'minomarkt'), choices: self::occasions()),
             new FormField(8, FormControl::Textarea, __('Wensen en opmerkingen', 'minomarkt'), isRequired: false, isWide: true),
@@ -50,19 +44,6 @@ final readonly class CateringForm implements FormDefinition
     public function receiptSubject(): string
     {
         return __('We hebben je cateringaanvraag ontvangen', 'minomarkt');
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private static function times(): array
-    {
-        $times = array_map(
-            static fn (int $minutes): string => sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60),
-            range(self::OPEN_MINUTES, self::CLOSE_MINUTES, self::STEP_MINUTES),
-        );
-
-        return array_combine($times, $times);
     }
 
     /**

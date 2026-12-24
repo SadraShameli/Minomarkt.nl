@@ -7,6 +7,8 @@ namespace App\Pages;
 use App\Helpers\ContactDetails;
 use App\Helpers\OpeningService;
 use App\Helpers\OpeningStatus;
+use App\Photos\LibraryPhoto;
+use App\Photos\ThemePhoto;
 
 final class ContactContext
 {
@@ -34,6 +36,7 @@ final class ContactContext
             'visit' => $map !== null ? PageVisit::of($map) : null,
             'form' => PageForm::of($form),
             'questions' => PageQuestions::of($questions),
+            'questionsPhoto' => LibraryPhoto::of($questions?->image(PageQuestions::PHOTO)) ?? ThemePhoto::Front,
             'rest' => $blocks->except($hero, $company, $map, $form, $questions),
         ];
     }
