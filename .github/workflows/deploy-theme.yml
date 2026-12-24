@@ -87,6 +87,9 @@ jobs:
                   test "$status" = 503
                   printf '%s\n' "$GITHUB_SHA" > .release-revision
 
+            - name: Mark the files of the live build
+              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' mark" < deployment/old-assets.sh
+
             - name: Deploy theme to server
               id: theme
               uses: nick-fields/retry@v4.0.0
@@ -107,6 +110,7 @@ jobs:
                         --exclude=".wordpress" \
                         --exclude="/logs/" \
                         --exclude="/content/" \
+                        --filter="P /dist/assets/**" \
                         --filter="H /.github/" \
                         --filter="H /.husky/" \
                         --filter="H /.impeccable/" \
@@ -192,6 +196,9 @@ jobs:
 
             - name: Remember the deployed commit
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "printf '%s\n' '$GITHUB_SHA' > domains/$SSH_DOMAIN/.deployed-revision"
+
+            - name: Remove files of builds replaced more than 30 days ago
+              run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' clean" < deployment/old-assets.sh
 
             - name: Preload guest catalog pages
               timeout-minutes: 10
