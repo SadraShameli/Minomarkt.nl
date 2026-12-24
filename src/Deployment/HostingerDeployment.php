@@ -41,8 +41,8 @@ final class HostingerDeployment
             throw new RuntimeException('The managed Hostinger object cache is not active.');
         }
 
-        LegalTexts::install();
         ContentUpgrade::run();
+        LegalTexts::install();
         VatRates::installRates();
         CompletedOrderStart::fix();
         wp_cache_flush();

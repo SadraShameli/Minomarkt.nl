@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Composition;
 
+use App\Addresses\SitePage;
 use App\Core\Config\OptionsRepository;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\Core\Http\JsonHttpClient;
@@ -48,7 +49,7 @@ final readonly class GoogleComposition
 
         return new MenuSynchronizer(
             $options,
-            new MenuBookMenuSource($this->options->restaurant()->menuPageId(), new MenuBookCategoryFetcher(), ProductOptions::prices()),
+            new MenuBookMenuSource(SitePage::Menu->id(), new MenuBookCategoryFetcher(), ProductOptions::prices()),
             new GoogleMenuClient($options, new GoogleTransport($this->http), $this->oauthClient([GoogleScope::BusinessProfile])),
         );
     }

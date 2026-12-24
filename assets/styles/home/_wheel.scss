@@ -212,6 +212,28 @@ $wheel-wide: '(min-width: 1001px)';
         }
     }
 
+    &__categories--many &__category {
+        @media #{$wheel-wide} {
+            height: clamp(
+                26px,
+                calc(
+                    (var(--stage-height) - 210px) / var(--category-count) - 2px
+                ),
+                44px
+            );
+        }
+
+        @media #{$wheel-wide} and (max-height: 760px) {
+            height: clamp(
+                26px,
+                calc(
+                    (var(--stage-height) - 210px) / var(--category-count) - 2px
+                ),
+                36px
+            );
+        }
+    }
+
     &__categories--marked &__category[aria-pressed='true'] {
         background-color: transparent;
     }

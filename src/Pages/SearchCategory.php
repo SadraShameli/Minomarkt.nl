@@ -6,6 +6,8 @@ namespace App\Pages;
 
 use App\Catalogue\CatalogueCategory;
 use App\Catalogue\CatalogueSelection;
+use App\Product\CategoryKind;
+use App\Product\DishCategories;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 use Timber\Image;
@@ -13,8 +15,6 @@ use Timber\Timber;
 
 final readonly class SearchCategory
 {
-    private const string DRINKS = 'drinken';
-
     private function __construct(
         public string $title,
         public string $url,
@@ -32,13 +32,18 @@ final readonly class SearchCategory
         $categories = array_map(static fn (CatalogueCategory $category): self => new self(
             $category->name,
             $everything->inCategories($category->slugs)->address()->forPage(1),
-            $category->hasSlugs(self::DRINKS)
+            self::isDrinks($category)
                 ? sprintf(_n('%d drank', '%d dranken', $category->count, 'minomarkt'), $category->count)
                 : sprintf(_n('%d gerecht', '%d gerechten', $category->count, 'minomarkt'), $category->count),
             $category->photo(),
         ), CatalogueCategory::all());
 
         return array_values(array_filter([...$categories, self::packages()]));
+    }
+
+    private static function isDrinks(CatalogueCategory $category): bool
+    {
+        return array_all($category->slugs, static fn (string $slug): bool => DishCategories::kindOf($slug) === CategoryKind::Drinks);
     }
 
     private static function packages(): ?self

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Addresses\SitePage;
 use App\Helpers\HtmlText;
 
 /**
@@ -48,9 +49,9 @@ final readonly class PageBlock extends FieldReader
         return $this->text(self::ANCHOR_FIELD);
     }
 
-    public function linksTo(string $path): bool
+    public function linksTo(SitePage $page): bool
     {
-        return trim((string) wp_parse_url($this->link(self::LINK_FIELD)->url, PHP_URL_PATH), '/') === $path;
+        return $page->isLinkedBy($this->link(self::LINK_FIELD)->url);
     }
 
     public function render(): string

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Catalogue;
 
+use App\Addresses\CategoryAddress;
 use App\Helpers\HtmlText;
-use App\Listing\ListChoices;
-use App\Product\ProductTaxonomy;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use Timber\MenuItem;
@@ -97,14 +96,11 @@ final readonly class CatalogueGroup
             return [];
         }
 
-        $parameters = [];
-        wp_parse_str((string) wp_parse_url($url, PHP_URL_QUERY), $parameters);
-        $chosen = $parameters[CatalogueParameter::Category->value] ?? '';
         $names = [];
-        foreach (is_string($chosen) ? ListChoices::split($chosen) : [] as $slug) {
-            $term = get_term_by('slug', $slug, ProductTaxonomy::Category->value);
-            if ($term instanceof \WP_Term && $term->count > 0) {
-                $names[$slug] = HtmlText::plain($term->name);
+        foreach (CategoryAddress::linkedBy($url) as $slug) {
+            $term = CategoryAddress::find($slug);
+            if ($term !== null && $term->count > 0) {
+                $names[$term->slug] = HtmlText::plain($term->name);
             }
         }
 

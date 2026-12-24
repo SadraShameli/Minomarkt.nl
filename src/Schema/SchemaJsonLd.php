@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Schema;
 
+use App\Addresses\SitePage;
 use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
@@ -99,8 +100,8 @@ final class SchemaJsonLd implements Bootable
         $restaurant = $this->options->restaurant();
 
         return match (true) {
-            $page->ID === $restaurant->storePageId() => [(new StoreSchema($restaurant, $page))->build()],
-            $page->ID === $restaurant->cateringPageId() => [(new CateringSchema($page))->build(), $this->restaurant()],
+            $page->ID === SitePage::Store->id() => [(new StoreSchema($restaurant, $page))->build()],
+            $page->ID === SitePage::Catering->id() => [(new CateringSchema($page))->build(), $this->restaurant()],
             $this->hasMenuBookBlock() => [],
             default => [$this->restaurant()],
         };

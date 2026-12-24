@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Missing;
 
 use App\Helpers\HeaderBarLink;
+use App\Helpers\NavigationCard;
 use App\Helpers\NavigationOverview;
 use App\Helpers\NavigationPanelContext;
 use App\ThirdParty\ACF\Base\BaseMenu;
@@ -34,11 +35,11 @@ final class MissingContext
             return null;
         }
 
-        $links = array_filter(
-            array_map(HeaderBarLink::fromCard(...), NavigationPanelContext::build($item)['cards']),
-            static fn (HeaderBarLink $link): bool => $link->photo !== null,
-        );
-        $links = array_slice(array_values($links), 0, self::CATEGORY_LIMIT);
+        $panel = NavigationPanelContext::build($item);
+        $links = [
+            ...array_slice(self::pictured(array_values(array_filter($panel['cards'], static fn (NavigationCard $card): bool => !in_array($card, $panel['added'], true)))), 0, self::CATEGORY_LIMIT),
+            ...self::pictured($panel['added']),
+        ];
         if ($links === []) {
             return null;
         }
@@ -49,6 +50,15 @@ final class MissingContext
             overviewLabel: NavigationOverview::label($item),
             links: $links,
         );
+    }
+
+    /**
+     * @param list<NavigationCard> $cards
+     * @return list<HeaderBarLink>
+     */
+    private static function pictured(array $cards): array
+    {
+        return array_values(array_filter(array_map(HeaderBarLink::fromCard(...), $cards), static fn (HeaderBarLink $link): bool => $link->photo !== null));
     }
 
     private static function shopItem(): ?MenuItem

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Deployment\ContentUpgrade;
 
-use App\Core\Config\OptionsRepository;
+use App\Addresses\SitePage;
 use App\Pages\DishPhoto;
 use App\Pages\MenuPhotos;
 use App\ThirdParty\ACF\Blocks\BlockShopHero;
@@ -42,6 +42,6 @@ final readonly class MenuStep implements ContentUpgradeStep
 
     private static function page(): PageDraft
     {
-        return PageDraft::open(OptionsRepository::instance()->restaurant()->menuPageId(), 'Menu');
+        return PageDraft::open(SitePage::Menu->id(), 'Menu');
     }
 }

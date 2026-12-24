@@ -81,7 +81,7 @@ final class BlockMenuBook extends BaseBlock
         $this->fields
             ->addSelect('selection_mode', [
                 'label' => 'Welke categorieën',
-                'instructions' => 'Automatisch: alle categorieën. Zelf kiezen: de lijst hieronder. Geldt voor de menukaart op deze pagina en voor het scherm in de zaak.',
+                'instructions' => 'Automatisch: alle categorieën. Zelf kiezen: de lijst hieronder bepaalt de volgorde, de maten en de gerechten; een categorie met gerechten die niet in de lijst staat, komt vanzelf achteraan. Een categorie weglaten doe je bij Producten > Categorieën, met Hier niet tonen.',
                 'choices' => [
                     'automatic' => 'Automatisch (alle categorieën)',
                     'manual' => 'Zelf kiezen',

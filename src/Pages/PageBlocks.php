@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Addresses\SitePage;
+
 final readonly class PageBlocks
 {
     /**
@@ -25,9 +27,9 @@ final readonly class PageBlocks
         return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name && $block !== $besides);
     }
 
-    public function linkingTo(string $name, string $path): ?PageBlock
+    public function linkingTo(string $name, SitePage $page): ?PageBlock
     {
-        return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name && $block->linksTo($path));
+        return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name && $block->linksTo($page));
     }
 
     /**

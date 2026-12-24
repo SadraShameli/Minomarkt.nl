@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Deployment\ContentUpgrade;
 
-use App\Core\Config\OptionsRepository;
+use App\Addresses\SitePage;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
 use App\Forms\Definition\CateringTimes;
@@ -60,7 +60,7 @@ final readonly class CateringStep implements ContentUpgradeStep
 
     private static function page(): PageDraft
     {
-        return PageDraft::open(OptionsRepository::instance()->restaurant()->cateringPageId(), 'Catering');
+        return PageDraft::open(SitePage::Catering->id(), 'Catering');
     }
 
     /**

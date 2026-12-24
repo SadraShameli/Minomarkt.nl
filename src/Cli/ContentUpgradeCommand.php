@@ -14,7 +14,7 @@ final class ContentUpgradeCommand extends Command
 
     protected string $name = 'mino content upgrade';
 
-    protected string $shortDesc = 'Zet de foto\'s en teksten die in de code stonden eenmalig in de pagina\'s. Met --dry-run zie je alleen wat er gaat gebeuren. Met --again kijkt het ook naar stappen die al klaar zijn en vult alleen aan wat ontbreekt. De oude inhoud blijft als revisie bewaard.';
+    protected string $shortDesc = 'Zet eenmalig in WordPress wat in de code stond: gekozen pagina\'s, instellingen van categorieën, foto\'s en teksten. Met --dry-run zie je alleen wat er gaat gebeuren. Met --again kijkt het ook naar stappen die al klaar zijn en vult alleen aan wat ontbreekt. De oude inhoud blijft als revisie bewaard.';
 
     public function handle(array $args, array $assoc): void
     {

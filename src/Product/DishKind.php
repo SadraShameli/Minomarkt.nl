@@ -10,6 +10,7 @@ enum DishKind
     case Baklava;
     case Burger;
     case Cola;
+    case Dish;
     case Drink;
     case Fries;
     case Kapsalon;
@@ -24,8 +25,6 @@ enum DishKind
 
     private const string PIECES = '/-(\d+)-st$/';
 
-    private const string PIZZAS = '-pizza-s';
-
     public static function ofProduct(\WC_Product $product): ?self
     {
         $categories = get_the_terms($product->get_id(), ProductTaxonomy::Category->value);
@@ -33,14 +32,15 @@ enum DishKind
             return null;
         }
 
-        foreach ($categories as $category) {
-            $kind = self::inCategory($category->slug, $product->get_slug());
+        $known = array_values(array_filter(array_map(DishCategories::kindOf(...), array_column($categories, 'slug'))));
+        foreach ($known as $category) {
+            $kind = self::inCategory($category, $product->get_slug());
             if ($kind !== null) {
                 return $kind;
             }
         }
 
-        return null;
+        return $known === [] && $categories !== [] ? self::Dish : null;
     }
 
     public static function piecesOf(\WC_Product $product): int
@@ -59,7 +59,7 @@ enum DishKind
             self::Kapsalon => 'dishes/kapsalon',
             self::Nuggets => 'dishes/nuggets',
             self::Pizza => 'dishes/pizza',
-            self::Platter => 'dishes/platter',
+            self::Dish, self::Platter => 'dishes/platter',
             self::Salad => 'dishes/salad',
             self::Sandwich, self::Wrap => 'dishes/wrap',
             self::TurkishPizza => 'dishes/turkish-pizza',
@@ -82,6 +82,7 @@ enum DishKind
             self::Baklava => sprintf(__('%d baklava', 'minomarkt'), $count),
             self::Burger => sprintf(_n('%d burger', '%d burgers', $count, 'minomarkt'), $count),
             self::Cola => sprintf(__('%d cola', 'minomarkt'), $count),
+            self::Dish => sprintf(_n('%d gerecht', '%d gerechten', $count, 'minomarkt'), $count),
             self::Drink => sprintf(_n('%d drank', '%d dranken', $count, 'minomarkt'), $count),
             self::Fries => sprintf(__('%d patat', 'minomarkt'), $count),
             self::Kapsalon => sprintf(_n('%d kapsalon', '%d kapsalons', $count, 'minomarkt'), $count),
@@ -96,19 +97,19 @@ enum DishKind
         };
     }
 
-    private static function inCategory(string $category, string $slug): ?self
+    private static function inCategory(CategoryKind $category, string $slug): ?self
     {
-        return match (true) {
-            $category === 'turkse-pizza-s' => self::TurkishPizza,
-            str_ends_with($category, self::PIZZAS) => self::Pizza,
-            $category === 'kapsalon' && str_starts_with($slug, 'kapsalon') => self::Kapsalon,
-            $category === 'schotels' && str_contains($slug, 'schotel') => self::Platter,
-            $category === 'salades' => self::Salad,
-            $category === 'wraps-en-broodjes' => str_starts_with($slug, 'wrap') ? self::Wrap : self::Sandwich,
-            $category === 'nagerechten' && str_contains($slug, 'baklava') => self::Baklava,
-            $category === 'burgers-en-snacks' => self::snack($slug),
-            $category === 'drinken' => self::drink($slug),
-            default => null,
+        return match ($category) {
+            CategoryKind::TurkishPizza => self::TurkishPizza,
+            CategoryKind::Pizza => self::Pizza,
+            CategoryKind::Kapsalon => str_starts_with($slug, 'kapsalon') ? self::Kapsalon : null,
+            CategoryKind::Platters => str_contains($slug, 'schotel') ? self::Platter : null,
+            CategoryKind::Salads => self::Salad,
+            CategoryKind::Wraps => str_starts_with($slug, 'wrap') ? self::Wrap : self::Sandwich,
+            CategoryKind::Desserts => str_contains($slug, 'baklava') ? self::Baklava : null,
+            CategoryKind::Burgers => self::snack($slug),
+            CategoryKind::Drinks => self::drink($slug),
+            CategoryKind::Calzone, CategoryKind::Kumpir => null,
         };
     }
 

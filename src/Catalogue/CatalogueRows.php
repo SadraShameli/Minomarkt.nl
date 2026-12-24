@@ -26,7 +26,7 @@ final class CatalogueRows
             $selection->archive === null && $selection->categories === [],
             count(CatalogueDishes::all()),
             self::everythingPhoto(),
-            CatalogueBag::Everything->drawing()->value,
+            CatalogueBag::drawing([])->value,
         )];
         foreach (CatalogueCategory::all() as $category) {
             $rows[] = new ListRow(
@@ -36,7 +36,7 @@ final class CatalogueRows
                 !$selection->isFixed() && ($category->hasSlugs(...$selection->categories) || self::isKindOfPizza($category, $selection)),
                 $category->count,
                 $category->photo(),
-                CatalogueBag::ofCategories($category->slugs)->drawing()->value,
+                CatalogueBag::drawing($category->slugs)->value,
             );
         }
 

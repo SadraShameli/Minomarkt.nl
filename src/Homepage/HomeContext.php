@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Homepage;
 
+use App\Addresses\SitePage;
 use App\Helpers\ArticleContext;
 use App\Helpers\OpeningHoursTable;
 use App\Helpers\OpeningStatus;
@@ -23,13 +24,11 @@ use Timber\Image;
 
 final class HomeContext
 {
-    private const string CATERING_PATH = 'catering';
-
     private const int ALL_ARTICLES = -1;
 
     public static function isCatering(PageBlock $block): bool
     {
-        return $block->linksTo(self::CATERING_PATH);
+        return $block->linksTo(SitePage::Catering);
     }
 
     /**
@@ -41,7 +40,7 @@ final class HomeContext
         $hero = $blocks->first(BlockShopHero::$blockName);
         $selection = $blocks->first(BlockProductSelection::$blockName);
         $steps = $blocks->first(BlockSplitIcon::$blockName);
-        $catering = $blocks->linkingTo(BlockSplitContent::$blockName, self::CATERING_PATH);
+        $catering = $blocks->linkingTo(BlockSplitContent::$blockName, SitePage::Catering);
         $shop = $blocks->first(BlockSplitContent::$blockName, $catering);
         $articles = $blocks->first(BlockLatestArticles::$blockName);
         if ($hero === null || $selection === null || $steps === null || $catering === null || $articles === null) {

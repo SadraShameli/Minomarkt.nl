@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Addresses\AddressKeeper;
 use App\Consent\ConsentNotice;
 use App\Metrics\RequestMetrics;
+use App\Product\CategoryUpkeep;
 use App\Profiling\ProfilerPage;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
 use App\ThirdParty\Nextend\CustomerAccounts;
@@ -168,6 +170,8 @@ final class ServiceList
             ImageQuality::class,
             PhotoLibrary::class,
             SchemaJsonLd::class,
+            AddressKeeper::class,
+            CategoryUpkeep::class,
             CatalogueAddresses::class,
             CataloguePagination::class,
             LlmsText::class,

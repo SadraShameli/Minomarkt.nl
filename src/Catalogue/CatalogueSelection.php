@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalogue;
 
+use App\Addresses\CategoryAddress;
 use App\Helpers\ProductArchiveContext;
 use App\Listing\ListAddress;
 use App\Listing\ListChoices;
@@ -155,7 +156,7 @@ final readonly class CatalogueSelection
     {
         $hidden = HiddenDefaultProductCategory::defaultTerm()?->slug;
         $chosen = array_values(array_filter(
-            $parameter->chosen(),
+            $taxonomy === ProductTaxonomy::Category ? CategoryAddress::current($parameter->chosen()) : $parameter->chosen(),
             static fn (string $slug): bool => ($taxonomy !== ProductTaxonomy::Category || $slug !== $hidden) && get_term_by('slug', $slug, $taxonomy->value) instanceof \WP_Term,
         ));
 

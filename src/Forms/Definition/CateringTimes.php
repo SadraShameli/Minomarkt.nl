@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms\Definition;
 
-use App\Core\Config\OptionsRepository;
+use App\Addresses\SitePage;
 use App\Pages\PageBlock;
 use App\Pages\PageBlocks;
 use App\ThirdParty\ACF\Blocks\BlockForm;
@@ -59,7 +59,7 @@ final readonly class CateringTimes
 
     private static function form(): ?PageBlock
     {
-        $pageId = OptionsRepository::instance()->restaurant()->cateringPageId();
+        $pageId = SitePage::Catering->id();
         $page = $pageId > 0 ? get_post($pageId) : null;
 
         return $page instanceof \WP_Post ? PageBlocks::of($page)->first(BlockForm::$blockName) : null;

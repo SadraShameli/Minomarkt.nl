@@ -44,6 +44,19 @@ final readonly class NavigationCard
         );
     }
 
+    public static function fromCategory(\WP_Term $category, ?Image $photo): self
+    {
+        $link = get_term_link($category);
+
+        return new self(
+            link: is_string($link) ? $link : '',
+            title: HtmlText::plain($category->name),
+            description: '',
+            image: $photo,
+            current: get_queried_object_id() === $category->term_id && is_tax($category->taxonomy),
+        );
+    }
+
     public static function fromBundle(Bundle $bundle): self
     {
         return new self(
