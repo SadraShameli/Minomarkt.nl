@@ -28,6 +28,8 @@ enum OrderHook: string
 
     case CANCELLED_TO_PROCESSING = 'woocommerce_order_status_cancelled_to_processing';
 
+    case DELETED = 'woocommerce_delete_order';
+
     case SLOT_CHANGED = 'mino_order_slot_changed';
 
     case CARD_STALE = 'mino_order_card_stale';
