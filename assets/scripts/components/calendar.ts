@@ -1,9 +1,8 @@
 import chevron from '~/icons/line/chevron.svg?raw';
-import { MOTION_QUERY, on } from '~/scripts/utils';
+import { freeView, MOTION_QUERY, on } from '~/scripts/utils';
 
 import { DateFormat } from './date-format';
 
-const HEADER_ROOM = 112;
 const GAP = 8;
 const EDGE = 12;
 const WEEK = 7;
@@ -310,7 +309,8 @@ class Calendar {
         const field = this.input.getBoundingClientRect();
         const height = this.panel.offsetHeight + GAP;
         const missing = height + GAP - (window.innerHeight - field.bottom);
-        const isAbove = missing > 0 && field.top - HEADER_ROOM >= height;
+        const above = field.top - freeView(field).top;
+        const isAbove = missing > 0 && above >= height;
         const top = isAbove ? field.top - height : field.bottom + GAP;
         const farthest =
             document.documentElement.clientWidth -
@@ -323,7 +323,7 @@ class Calendar {
                 behavior: window.matchMedia(MOTION_QUERY).matches
                     ? 'smooth'
                     : 'instant',
-                top: Math.min(missing, field.top - HEADER_ROOM),
+                top: Math.min(missing, above),
             });
         }
     }

@@ -23,7 +23,7 @@ export {
 export { emit, type MinoEventMap, on } from './events';
 export { forgetFailures } from './failures';
 export { fold } from './fold';
-export { focusInFreeView } from './free-view';
+export { focusInFreeView, freeView } from './free-view';
 export { foldDetails } from './fold-details';
 export {
     Ga4Event,

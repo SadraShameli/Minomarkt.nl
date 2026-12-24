@@ -1,4 +1,4 @@
-import { DESKTOP_QUERY, MOTION_QUERY } from '~/scripts/utils';
+import { DESKTOP_QUERY, freeView, MOTION_QUERY } from '~/scripts/utils';
 
 import { clamp } from './clamp';
 
@@ -27,15 +27,14 @@ const DESKTOP_SHAPE: LayerShape = {
     shrinkNext: 0,
 };
 const PHONE_SHAPE: LayerShape = {
-    corner: 32,
+    corner: 28,
     gap: 20,
-    shrinkFirst: 50,
-    shrinkNext: 64,
+    shrinkFirst: 41,
+    shrinkNext: 52,
 };
 const LIFT_START = 0.3;
 const FADE_DISTANCE = 110;
 const FADE_OFFSET = 4;
-const FOCUS_CLEARANCE = { bottom: 128, top: 96 } as const;
 
 export class LayerStack {
     private readonly layers: readonly Layer[];
@@ -193,17 +192,14 @@ export class LayerStack {
         const release = this.release(layer);
         const origin = panel.getBoundingClientRect().top;
         const box = target.getBoundingClientRect();
+        const free = freeView(box);
         const lowest = Math.max(
             0,
-            box.bottom -
-                origin -
-                (window.innerHeight -
-                    this.stickyTop() -
-                    FOCUS_CLEARANCE.bottom),
+            box.bottom - origin - (free.bottom - this.stickyTop()),
         );
         const highest = Math.max(
             lowest,
-            box.top - origin - FOCUS_CLEARANCE.top,
+            box.top - origin - (free.top - this.stickyTop()),
         );
         const first = lowest > 0 ? release + lowest : start;
         const top = clamp(window.scrollY, first, release + highest);
