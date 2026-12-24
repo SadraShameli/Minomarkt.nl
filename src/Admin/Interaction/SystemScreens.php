@@ -269,6 +269,18 @@ final class SystemScreens
         );
     }
 
+    public static function orderAlert(Order $order, string $title, string $text): Screen
+    {
+        return new Screen(
+            route: ScreenRoute::Confirm,
+            title: $title,
+            sections: [new ScreenSection(null, [ScreenLine::text(sprintf('#%1$s · %2$s', $order->number(), $text))])],
+            rows: self::orderLinkRows($order),
+            delivery: new DeliveryOptions(Notify::Sound, false, ChatTopic::Alerts),
+            icon: Icon::Warning,
+        );
+    }
+
     public static function refundFailed(Order $order, float $amount, string $error): Screen
     {
         return new Screen(
