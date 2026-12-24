@@ -74,10 +74,26 @@ html {
         }
     }
 
+    &--long {
+        @include screen-desktop {
+            --layer-pause: 1.5;
+        }
+    }
+
     &--last::after {
         @include motion {
             height: calc(var(--layer-height) - var(--layer-rest) - 30px);
         }
+
+        @include screen-phone {
+            @include motion {
+                height: calc(var(--layer-height) * 1.5);
+            }
+        }
+    }
+
+    .mino-held__edge {
+        display: none;
     }
 
     @for $layer from 1 through 6 {

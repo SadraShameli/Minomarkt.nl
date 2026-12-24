@@ -8,6 +8,7 @@ export interface Span {
     start: number;
     end: number;
     hold?: { start: number; end: number };
+    travel?: number;
 }
 
 interface ShiftingRow {
@@ -173,11 +174,11 @@ export class RowShift {
     }
 
     private reached(): number {
-        const { end, start } = this.span();
+        const { end, start, travel = Infinity } = this.span();
 
         return (
             Math.min(1, Math.max(0, (window.scrollY - start) / (end - start))) *
-            this.row.reach
+            Math.min(travel, this.row.reach)
         );
     }
 

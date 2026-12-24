@@ -1,10 +1,12 @@
-<div class="mino-layer" data-mino-layer>
+<div {{ cs('mino-layer', articles.cards ? 'mino-layer--long') }} data-mino-layer>
     <section class="mino-layer__panel mino-steps" data-mino-panel>
         <h2 class="mino-steps__title" data-mino-reveal>{{ include('components/words.twig', {text: steps.title}, with_context: false) }}</h2>
         {{ include('components/step-list.twig', {steps: steps.items, data: {'mino-reveal': ''}, hasOwnHover: true}, with_context: false) }}
 
         {% if articles.cards %}
-            {{ include('components/article-row.twig', {title: articles.title, cards: articles.cards, data: {'mino-reveal': ''}}, with_context: false) }}
+            <div class="mino-held" data-mino-held="phone">
+                {{ include('components/article-row.twig', {title: articles.title, cards: articles.cards, class: 'mino-held__view', data: {'mino-reveal': ''}}, with_context: false) }}
+            </div>
         {% endif %}
     </section>
 </div>
