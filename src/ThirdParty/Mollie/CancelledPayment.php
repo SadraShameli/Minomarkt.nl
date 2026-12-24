@@ -11,6 +11,8 @@ final class CancelledPayment implements Bootable
 {
     private const int AFTER_MOLLIE = 20;
 
+    private const array CUSTOMER_ORIGINS = ['checkout', 'store-api'];
+
     public function boot(): void
     {
         add_filter('woocommerce_cancel_unpaid_order', [$this, 'closeOrder'], self::AFTER_MOLLIE, 2);
@@ -23,7 +25,12 @@ final class CancelledPayment implements Bootable
         }
 
         $fresh = wc_get_order($order->get_id());
-        if (!$fresh instanceof \WC_Order || !$fresh->has_status(OrderStatus::PENDING) || !MollieGateway::handles($fresh)) {
+        if (
+            !$fresh instanceof \WC_Order
+            || !in_array($fresh->get_created_via(), self::CUSTOMER_ORIGINS, true)
+            || !$fresh->has_status(OrderStatus::PENDING)
+            || !MollieGateway::handles($fresh)
+        ) {
             return false;
         }
         $cancelledId = self::cancelledId($fresh);
