@@ -31,6 +31,10 @@
         @include screen-narrow {
             --department-growth: 1.7;
         }
+
+        @media (scripting: none) {
+            --department-growth: 1;
+        }
     }
 
     &__item {
@@ -227,6 +231,10 @@
             .is-open & {
                 display: none;
             }
+
+            @media (scripting: none) {
+                display: none;
+            }
         }
 
         svg {
@@ -285,6 +293,12 @@
             }
 
             .is-open & {
+                grid-template-rows: 1fr;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            @media (scripting: none) {
                 grid-template-rows: 1fr;
                 opacity: 1;
                 visibility: visible;
