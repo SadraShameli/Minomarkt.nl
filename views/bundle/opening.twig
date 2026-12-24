@@ -22,6 +22,7 @@
 {% block picture %}{% endblock %}
 
 {% block bottom %}
+    {{ include('bundle/bar.twig', {bundle: package.bundle}, with_context: false) }}
     {% if package.configuration %}
         <template data-mino-modal-template="{{ package.bundle.id }}" data-mino-modal-until="{{ buyFormUntil }}">
             {{ include('components/bundle-configure-body.twig', package.configuration, with_context: false) }}
