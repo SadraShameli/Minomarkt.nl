@@ -96,7 +96,7 @@ final class OrdersSection extends AbstractAccountSection
                 url: $address->url,
                 count: sprintf(_n('%d bestelling', '%d bestellingen', count($chosen), 'minomarkt'), count($chosen)),
                 isFiltered: $search !== '' || $active !== null,
-                search: new ListSearch(AccountListParameter::Search->value, $search, __('Zoek op gerecht of bestelnummer', 'minomarkt')),
+                search: new ListSearch(AccountListParameter::Search->value, $search, __('Zoek op gerecht of nummer', 'minomarkt')),
                 choices: ListChoices::withAll(
                     __('Status', 'minomarkt'),
                     AccountListParameter::Choice->value,

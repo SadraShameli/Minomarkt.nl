@@ -175,6 +175,10 @@
             height: 50px;
             padding: 0 24px;
             width: fit-content;
+
+            @media (max-width: 349px) {
+                padding: 0 11px;
+            }
         }
     }
 

@@ -545,12 +545,16 @@ $header-bar-wide: 1081px;
         color: inherit;
         flex: 1;
         font-family: inherit;
-        font-size: clamp(30px, 4.4vw, 64px);
+        font-size: clamp(27px, 8.5vw, 30px);
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1.2;
         min-width: 0;
         padding: 0;
+
+        @include screen-desktop {
+            font-size: clamp(30px, 4.4vw, 64px);
+        }
 
         &:focus-visible {
             outline: 0;
