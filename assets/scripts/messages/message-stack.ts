@@ -1,7 +1,12 @@
 import type { MinoToastSource, ToastMessage } from '~/scripts/types';
 
 import { StackPile } from '~/scripts/card-pile';
-import { HAS_POPOVER, holdPress, MOTION_QUERY } from '~/scripts/utils';
+import {
+    changeText,
+    HAS_POPOVER,
+    holdPress,
+    MOTION_QUERY,
+} from '~/scripts/utils';
 
 import { MessageCard } from './message-card';
 import { MessagePlace } from './message-place';
@@ -351,7 +356,7 @@ export class MessageStack {
     private label(): void {
         const { minoToastsLess, minoToastsMore } = this.region.dataset;
         const amount = String(this.cards.length);
-        this.count.textContent = amount;
+        changeText(this.count, amount);
         this.count.setAttribute('aria-expanded', String(this.isOpen));
         this.count.setAttribute(
             'aria-label',
