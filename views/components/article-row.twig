@@ -1,7 +1,7 @@
-<div {{ cs('mino-article-row', class|default('')) }} data-mino-row>
+<div {{ cs('mino-article-row', 'mino-moving-block mino-moving-block--bare', class|default('')) }} data-mino-row>
     <div class="mino-article-row__header"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
         <h2 class="mino-article-row__title">{{ include('components/words.twig', {text: title}, with_context: false) }}</h2>
-        {{ include('components/step-buttons.twig', {class: 'mino-article-row__buttons', previous: __('Vorige artikelen', 'minomarkt'), next: __('Volgende artikelen', 'minomarkt')}, with_context: false) }}
+        {{ include('components/step-buttons.twig', {class: 'mino-article-row__buttons mino-moving-block__buttons', previous: __('Vorige artikelen', 'minomarkt'), next: __('Volgende artikelen', 'minomarkt')}, with_context: false) }}
     </div>
     <ul class="mino-article-row__track mino-moving-row" data-mino-row-track{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
         {% for card in cards %}

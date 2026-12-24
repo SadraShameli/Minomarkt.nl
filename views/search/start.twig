@@ -9,13 +9,14 @@
         </div>
     {% endif %}
     {% if favourites %}
-        <div class="mino-search-start__part" data-mino-row>
+        <div {{ cs('mino-search-start__part', 'mino-moving-block', 'mino-moving-block--bare') }} data-mino-row>
             <h2 class="mino-search-section__title" id="mino-search-favourites" data-mino-enter="title">{{ __('Favorieten', 'minomarkt') }}</h2>
             <ul {{ cs('mino-moving-row', 'mino-dish-tiles', 'mino-dish-tiles--row') }} aria-labelledby="mino-search-favourites" data-mino-row-track>
                 {% for dish in favourites %}
                     {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}, with_context: false) }}
                 {% endfor %}
             </ul>
+            {{ include('components/step-buttons.twig', {class: 'mino-moving-block__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
         </div>
     {% endif %}
     {% if categories %}

@@ -1,4 +1,4 @@
-import { MOTION_QUERY, onWindowWhilePlaced } from '~/scripts/utils';
+import { MOTION_QUERY } from '~/scripts/utils';
 
 enum MovingRowSelector {
     Row = '[data-mino-row]',
@@ -46,7 +46,7 @@ class MovingRow {
             },
             { passive: true },
         );
-        onWindowWhilePlaced(track, ['resize'], () => this.update(buttons));
+        new ResizeObserver(() => this.update(buttons)).observe(track);
         this.update(buttons);
     }
 

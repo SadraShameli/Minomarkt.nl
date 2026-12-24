@@ -22,3 +22,43 @@
         }
     }
 }
+
+.mino-moving-block {
+    @include screen-phone {
+        --block-buttons: 44px;
+
+        position: relative;
+    }
+
+    &--bare:has(> * > &__buttons:not([hidden])),
+    &--bare:has(> &__buttons:not([hidden])) {
+        @media (max-width: $storefront-phone-max) and (scripting: enabled) {
+            padding-bottom: calc(var(--block-buttons) + 14px);
+        }
+    }
+
+    &__buttons {
+        @include screen-phone {
+            bottom: 0;
+            position: absolute;
+            right: 0;
+        }
+
+        .mino-step-buttons__button {
+            @include screen-phone {
+                height: var(--block-buttons);
+                width: var(--block-buttons);
+            }
+        }
+    }
+
+    &__link {
+        @include screen-phone {
+            max-width: calc(100% - 2 * var(--block-buttons) - 20px);
+        }
+
+        @media (max-width: 349px) {
+            font-size: 16px;
+        }
+    }
+}

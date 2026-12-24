@@ -27,10 +27,8 @@
     &__buttons {
         --step-disabled: var(--color-primary-400);
 
-        margin-bottom: space(32px);
-
-        @include screen-phone {
-            display: none;
+        @include screen-desktop {
+            margin-bottom: space(32px);
         }
 
         &:not(:has(:enabled)) {
