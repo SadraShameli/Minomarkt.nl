@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 if (function_exists('opcache_reset')) {
     opcache_reset();
 }
