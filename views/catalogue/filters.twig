@@ -5,9 +5,9 @@
             <button {{ cs('mino-window__round', 'mino-catalogue-filters__close') }} type="button" aria-label="{{ __('Filters sluiten', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-filters-close>{{ fetch_svg('line/close') }}</button>
         </div>
         <div class="mino-catalogue-filters__body" data-mino-catalogue-filters-body>
-            {% if page.list.search.value %}
-                <input type="hidden" name="{{ page.list.search.parameter|e('html_attr') }}" value="{{ page.list.search.value|e('html_attr') }}">
-            {% endif %}
+            {% for name, value in page.filterFields %}
+                <input type="hidden" name="{{ name|e('html_attr') }}" value="{{ value|e('html_attr') }}">
+            {% endfor %}
             <div class="mino-product-options">
                 {% for filter in page.filters %}
                     <fieldset {{ cs('mino-product-options__group', 'mino-product-options__group--multi') }} data-mino-option-group="{{ filter.parameter|e('html_attr') }}">

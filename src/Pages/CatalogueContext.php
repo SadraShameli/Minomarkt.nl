@@ -26,6 +26,7 @@ use App\Helpers\ProductArchiveContext;
 use App\Helpers\ProductCardContext;
 use App\Homepage\Favourites;
 use App\Listing\ListAddress;
+use App\Listing\ListChoices;
 use App\Listing\Listing;
 use App\Listing\ListSearch;
 use App\Listing\Pager;
@@ -74,6 +75,7 @@ final class CatalogueContext
             'chosen' => CatalogueRows::removable($catalogue->selection),
             'filters' => CatalogueFilter::listOf($catalogue),
             'filterUrl' => $catalogue->selection->isFixed() ? $catalogue->selection->address()->url : ShopFacts::shopUrl(),
+            'filterFields' => self::filterFields($catalogue->selection),
             'list' => self::list($catalogue),
             'bar' => $bar,
             'searchFields' => self::searchFields($bar->address),
@@ -99,6 +101,17 @@ final class CatalogueContext
             CatalogueRows::removable($selection) === [] => __('Probeer een ander woord.', 'minomarkt'),
             default => __('Probeer een ander woord of minder filters.', 'minomarkt'),
         };
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function filterFields(CatalogueSelection $selection): array
+    {
+        return array_filter([
+            CatalogueParameter::Search->value => $selection->search,
+            CatalogueParameter::Allergen->value => ListChoices::join($selection->allergens),
+        ], static fn (string $value): bool => $value !== '');
     }
 
     /**
