@@ -78,6 +78,7 @@ use App\ThirdParty\Notifications\StockAlertNotifier;
 use App\ThirdParty\Notifications\Emails\OrderEmailDetails;
 use App\ThirdParty\Notifications\Emails\MailLayoutWrapper;
 use App\ThirdParty\Notifications\Emails\StockAlertLink;
+use App\ThirdParty\Mollie\PaymentOnReturn;
 use App\ThirdParty\Mollie\UnclaimedPayment;
 use App\ThirdParty\Pickup\Pickup;
 use App\ThirdParty\Pickup\PickupSlotMetaBox;
@@ -215,6 +216,7 @@ final class ServiceList
             PaymentFailureFallback::class,
             OrderPayGuard::class,
             CancellationRefund::class,
+            PaymentOnReturn::class,
             UnclaimedPayment::class,
             StockAlertNotifier::class,
             OrderEmailDetails::class,
