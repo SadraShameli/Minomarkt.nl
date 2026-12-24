@@ -204,6 +204,7 @@ export class PiledCard {
 
     private settle(look: CardLook): void {
         this.element.style.transform = look.transform;
+        this.element.style.zIndex = String(-this.place);
         for (const name of FADES) {
             for (const element of this.faded[name]) {
                 element.style.opacity = String(look[name]);
