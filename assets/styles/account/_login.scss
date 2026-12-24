@@ -281,3 +281,13 @@
         }
     }
 }
+
+body:has(.mino-login__form) {
+    @include screen-short {
+        --order-bar-clearance: 16px;
+
+        .mino-order-bar {
+            display: none;
+        }
+    }
+}

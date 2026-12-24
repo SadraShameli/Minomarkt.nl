@@ -186,7 +186,7 @@ $checkout-wide: 1001px;
         overflow: clip;
 
         .woocommerce-notices-wrapper {
-            max-width: 620px;
+            max-width: var(--beside-column, 620px);
             position: relative;
         }
     }

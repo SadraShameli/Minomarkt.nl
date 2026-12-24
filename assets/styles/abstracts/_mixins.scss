@@ -445,10 +445,9 @@
     &.mino-panel--tall {
         @include screen-phone {
             max-height: calc(var(--screen-height) - var(--panel-peek));
+            min-height: 0;
             padding-bottom: 94px;
             padding-top: 90px;
-
-            @content;
         }
 
         @include screen-desktop {
