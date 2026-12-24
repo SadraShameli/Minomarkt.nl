@@ -1,11 +1,12 @@
 import { updateWooCommerceCheckout } from '~/scripts/components/checkout-events-bridge';
-import { on } from '~/scripts/utils';
+import { cartCount, on } from '~/scripts/utils';
 
 import { CheckoutDraft } from './checkout-draft';
 import { CheckoutErrors } from './checkout-errors';
 import { coverCheckoutUpdates } from './checkout-skeleton';
 import { CheckoutSteps } from './checkout-steps';
 import { OrderContents } from './order-contents';
+import { explainOrderFailure } from './order-failure';
 import { PaymentState } from './payment-state';
 import { bindSavedAddresses } from './saved-addresses';
 import { SlotPicker } from './slot-picker';
@@ -19,6 +20,22 @@ enum CheckoutSelector {
     Summary = '[data-mino-checkout-summary]',
 }
 
+const SENDING_CLASS = 'processing';
+
+function leaveWhenEmpty(form: HTMLFormElement): boolean {
+    const [cart] = window.MinoData.cart.pages;
+    if (
+        cart === undefined ||
+        form.classList.contains(SENDING_CLASS) ||
+        (form.isConnected && cartCount() > 0)
+    ) {
+        return false;
+    }
+    window.location.replace(cart);
+
+    return true;
+}
+
 export function init(root: HTMLElement): void {
     const form = root.querySelector<HTMLFormElement>(CheckoutSelector.Form);
     if (!form) {
@@ -30,6 +47,7 @@ export function init(root: HTMLElement): void {
     new CheckoutDraft(form, slots).keep();
     new PaymentState(form).keep();
     coverCheckoutUpdates();
+    explainOrderFailure(form);
     new CheckoutErrors(form).watch();
 
     const addresses = form.querySelector<HTMLElement>(
@@ -47,7 +65,14 @@ export function init(root: HTMLElement): void {
         new OrderContents(summary, contents);
     }
 
-    on('mino:cart:elsewhere', () => void updateWooCommerceCheckout());
+    on('mino:cart:elsewhere', () => {
+        if (!leaveWhenEmpty(form)) {
+            void updateWooCommerceCheckout();
+        }
+    });
+    for (const event of ['updated_checkout', 'checkout_error']) {
+        document.addEventListener(event, () => leaveWhenEmpty(form));
+    }
 
     const steps = document.querySelector<HTMLElement>(CheckoutSelector.Steps);
     if (steps) {
