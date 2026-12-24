@@ -45,6 +45,7 @@
         overscroll-behavior: contain;
         padding: 11px;
         scrollbar-color: var(--color-primary-300) transparent;
+        scrollbar-gutter: stable both-edges;
         scrollbar-width: thin;
 
         @include screen-desktop {

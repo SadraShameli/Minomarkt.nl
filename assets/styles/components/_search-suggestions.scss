@@ -44,6 +44,7 @@
         overscroll-behavior: contain;
         padding-right: 2px;
         scrollbar-color: var(--color-dark-100) transparent;
+        scrollbar-gutter: stable both-edges;
         scrollbar-width: thin;
     }
 

@@ -128,6 +128,7 @@
         overflow: hidden auto;
         overscroll-behavior: contain;
         padding: 0 var(--filters-pad) space(28px);
+        scrollbar-gutter: stable both-edges;
 
         @media (scripting: none) {
             overflow: visible;

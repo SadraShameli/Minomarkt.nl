@@ -226,6 +226,7 @@ $header-bar-wide: 1081px;
         position: absolute;
         right: 0;
         scrollbar-color: var(--header-panel-ink) transparent;
+        scrollbar-gutter: stable both-edges;
         scrollbar-width: thin;
         top: 64px;
         transition:
