@@ -81,6 +81,7 @@ final class BlockMenuBook extends BaseBlock
         $this->fields
             ->addSelect('selection_mode', [
                 'label' => 'Selection Mode',
+                'instructions' => 'Bij Manual kies je hieronder de volgorde, de maten en de gerechten. Een categorie met gerechten die niet in de lijst staat, komt vanzelf achteraan op de menukaart. Weglaten doe je bij Producten > Categorieën, met Hier niet tonen.',
                 'choices' => [
                     'automatic' => 'Automatic (All Categories)',
                     'manual' => 'Manual Selection',

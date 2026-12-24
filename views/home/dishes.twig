@@ -5,7 +5,7 @@
 
         <div class="mino-dishes__categories" role="group" aria-label="{{ __('Categorieën', 'minomarkt')|e('html_attr') }}" data-mino-dish-categories>
             {% for group in groups %}
-                <button class="mino-dishes__category" type="button" aria-pressed="{{ loop.first ? 'true' : 'false' }}" data-mino-dish-category="{{ group.category.value|e('html_attr') }}">{{ group.category.label }}</button>
+                <button class="mino-dishes__category" type="button" aria-pressed="{{ loop.first ? 'true' : 'false' }}" data-mino-dish-category="{{ group.category.value|e('html_attr') }}">{{ group.category.label|e }}</button>
             {% endfor %}
         </div>
 

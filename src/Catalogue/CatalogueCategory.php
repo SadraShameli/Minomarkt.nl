@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Catalogue;
 
 use App\Helpers\HtmlText;
-use App\Homepage\DishCategory;
+use App\Product\CategoryKind;
+use App\Product\DishCategories;
 use App\Product\ProductTaxonomy;
 use Timber\Image;
 use Timber\Timber;
@@ -85,7 +86,7 @@ final readonly class CatalogueCategory
 
     private static function isPizza(\WP_Term $term): bool
     {
-        return in_array($term->slug, DishCategory::Pizza->termSlugs(), true);
+        return DishCategories::kindOf($term->slug) === CategoryKind::Pizza;
     }
 
     /**
