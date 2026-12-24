@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Deployment;
 
+use App\Deployment\ContentUpgrade\ContentUpgrade;
 use App\Helpers\SecretCipher;
 use App\Helpers\WordPressAuthentication;
 use App\Legal\LegalTexts;
@@ -41,6 +42,7 @@ final class HostingerDeployment
         }
 
         LegalTexts::install();
+        ContentUpgrade::run();
         VatRates::installRates();
         CompletedOrderStart::fix();
         wp_cache_flush();
