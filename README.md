@@ -27,6 +27,7 @@ Minomarkt.nl is the website and online ordering storefront for Mino Markt, a Tur
 | `docker/`, `Makefile` | Container configuration and local development commands. |
 | `.github/workflows/`, `deployment/` | Deployment workflow and WP-CLI helpers. |
 | `docs/` | Architecture and integration notes. |
+| `tests/e2e/` | Tests that use the shop in a real browser. Never deployed. |
 
 ## Local development
 
@@ -54,7 +55,28 @@ bun run dev
 
 To find out why a page is slow, see [Profiling](docker/README.md#profiling).
 
-Feature behaviour is checked manually in a browser. See [CLAUDE.md](CLAUDE.md) for code conventions and verification guidance.
+### Tests in the browser
+
+The tests order, pay and scroll like a customer. They find their dishes and prices in the shop itself, so a new menu or price does not break them.
+
+| Command | Purpose |
+| --- | --- |
+| `bun run test:e2e` | Everything, on the local site: phone, small phone, computer and iPhone browser. |
+| `bun run test:e2e:core` | The short set: ordering, paying and the homepage. |
+| `bun run test:e2e:live` | A look at <https://minomarkt.nl>, right after a release. It puts one dish in a cart and stops at the checkout. |
+
+Before the first run, install the browsers with `bunx playwright install chromium webkit`. The local site has to run (`make up`) with a production build, and Mollie needs its test key.
+
+What to know:
+
+- The tests check the site that runs now, so the checkout of the running containers. The first lines of a run name its commit.
+- They start a second PHP and nginx (`docker/development/e2e/`) and stop them again. Those read the same files and database, but cannot change files, send mail or messages, or reach anything outside except Mollie in test mode. Google is measured there with an invented number, and nothing leaves the computer.
+- Every order and cart of a test carries a mark. They are removed after each run, and what a broken run left behind goes at the start of the next one. Only order numbers are skipped.
+- Start one run at a time. A second run stops the first one.
+- `bunx playwright show-report tests/e2e/.output/report` shows what went wrong. That folder stays out of git.
+- `old-faults.spec.ts` puts earlier faults back inside the browser and expects the checks to fail. Add a case there with every new check.
+
+Not covered yet: the forms, the account and search. Check those by hand. See [CLAUDE.md](CLAUDE.md) for code conventions and verification guidance.
 
 ## Deployment
 

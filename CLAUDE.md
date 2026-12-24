@@ -67,4 +67,4 @@ bunx stylelint "assets/**/*.scss"
 ```
 
 - **Never run `bun run build` / `vite build`**: the user builds. Verify only with the lint/typecheck/stylelint commands above (plus `bun install` when adding a dependency).
-- There is no automated test suite. Verify feature behaviour manually via the browser.
+- `bun run test:e2e` orders, pays and scrolls through the local site like a customer (`tests/e2e`, see README.md). Run it once after a change to ordering, prices, paying, bars, messages, the homepage opening or Google tags. It has no tests for forms, account and search: verify those manually via the browser.
