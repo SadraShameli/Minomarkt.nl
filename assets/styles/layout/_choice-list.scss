@@ -35,7 +35,7 @@
             color: var(--color-white);
         }
 
-        &:disabled {
+        &:disabled:not(:checked) {
             color: var(--color-primary-400);
             cursor: default;
         }
