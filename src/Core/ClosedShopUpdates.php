@@ -6,8 +6,6 @@ namespace App\Core;
 
 final class ClosedShopUpdates implements Bootable
 {
-    private const string CLOSED_FILE = '.maintenance';
-
     public function boot(): void
     {
         add_filter('automatic_updater_disabled', [$this, 'waitUntilOpen']);
@@ -15,6 +13,6 @@ final class ClosedShopUpdates implements Bootable
 
     public function waitUntilOpen(bool $isDisabled): bool
     {
-        return $isDisabled || is_file(ABSPATH . self::CLOSED_FILE);
+        return $isDisabled || wp_is_maintenance_mode();
     }
 }
