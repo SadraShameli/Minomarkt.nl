@@ -1,3 +1,12 @@
+@mixin whole-words($size, $room) {
+    --word-width: min(
+        var(--longest-word) * 0.53,
+        var(--longest-word) * 0.47 + 0.7
+    );
+
+    font-size: min(#{$size}, #{$room} / var(--word-width));
+}
+
 @mixin page-title-size {
     --page-title-size: min(11.8vw, clamp(46px, 24.7px + 4.95vw, 96px));
 

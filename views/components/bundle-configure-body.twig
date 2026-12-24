@@ -2,7 +2,7 @@
     {{ include('components/order-window-close.twig', with_context: false) }}
     <div class="mino-window__columns" data-mino-window-scroll>
         <div class="mino-window__side">
-            <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" tabindex="-1" data-mino-window-title>{{ __('Stel je pakket samen', 'minomarkt') }}</h2>
+            <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" style="--longest-word: {{ page_title(__('Stel je pakket samen', 'minomarkt')).longestWord }}" tabindex="-1" data-mino-window-title>{{ __('Stel je pakket samen', 'minomarkt') }}</h2>
             <div class="mino-window__overview">
                 <p>{{ __('Enkele producten in dit pakket hebben opties. Maak je keuze om verder te gaan.', 'minomarkt') }}</p>
                 <ol class="mino-window__steps">
@@ -38,7 +38,7 @@
                 <section class="mino-window__part" aria-label="{{ item.name|e('html_attr') }}" data-mino-bundle-item-index="{{ item.index }}" data-mino-bundle-quantity="{{ item.quantity }}" data-mino-bundle-step{% if not loop.first %} hidden{% endif %}>
                     <div class="mino-window__head">
                         {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__thumb', sizes: {1180: '96px', default: '150px'}}, with_context: false) }}
-                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}× {{ item.name }}</h3>
+                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} style="--longest-word: {{ page_title(item.name).longestWord }}" tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}× {{ item.name }}</h3>
                     </div>
                     {{ include('components/product-options/groups.twig', {groups: item.groups, productId: item.productId, scope: 'bundle-' ~ item.index}, with_context: false) }}
                 </section>

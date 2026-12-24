@@ -10,6 +10,15 @@
     @include screen-phone {
         --window-inset: 10px;
         --window-pad: 20px;
+        --window-thumb: clamp(72px, 25vw, 112px);
+        --window-frame: calc(2 * var(--window-inset) + var(--window-pad));
+        --title-room: calc(
+            100vw - var(--window-frame) - 88px - var(--window-thumb)
+        );
+    }
+
+    @media (max-width: 349px) {
+        --window-thumb: 64px;
     }
 
     @include screen-narrow {
@@ -222,7 +231,7 @@
             }
 
             @include screen-phone {
-                grid-template-columns: clamp(96px, 29vw, 112px) minmax(0, 1fr);
+                grid-template-columns: var(--window-thumb) minmax(0, 1fr);
                 margin-inline: calc(var(--window-pad) * -1);
                 padding: 14px 72px 14px var(--window-pad);
                 position: sticky;
@@ -256,7 +265,8 @@
         text-wrap: balance;
 
         @include screen-phone {
-            font-size: clamp(22px, 7vw, 28px);
+            @include whole-words(clamp(22px, 7vw, 28px), var(--title-room));
+
             line-height: 1;
         }
 

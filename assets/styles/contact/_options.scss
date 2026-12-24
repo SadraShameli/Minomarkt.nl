@@ -229,6 +229,11 @@
     &__text {
         overflow-wrap: anywhere;
 
+        @media (max-width: 349px) {
+            font-size: clamp(12.4px, 3.8vw, 15px);
+            grid-column: 1 / -1;
+        }
+
         @include screen-short {
             font-size: clamp(12.4px, 3.8vw, 15px);
             grid-column: 1 / -1;
