@@ -8,6 +8,7 @@
     &__list {
         display: grid;
         margin-top: 24px;
+        touch-action: pan-y pinch-zoom;
 
         @include screen-desktop {
             margin-top: 40px;
@@ -27,9 +28,29 @@
             visibility: visible;
         }
 
+        @media (scripting: none) {
+            opacity: 1;
+            visibility: visible;
+
+            & + & {
+                grid-area: auto;
+                margin-top: 48px;
+            }
+        }
+
         &:not(.is-active, .is-near) .mino-review-slider__photo {
             display: none;
         }
+    }
+
+    &__quote,
+    &__author {
+        transition: translate 0.3s $storefront-ease;
+        translate: var(--review-drag, 0) 0;
+    }
+
+    &--dragged :is(&__quote, &__author) {
+        transition: none;
     }
 
     &__quote {
@@ -206,22 +227,6 @@
                 0;
         }
 
-        .mino-held--holding & {
-            --photo-height: max(
-                160px,
-                var(--held-fill) - var(--review-text) - var(--photo-gap)
-            );
-        }
-
-        &.mino-held__view {
-            @include screen-desktop {
-                @include motion {
-                    min-height: max(700px, 100svh - var(--panel-peek));
-                    top: 0;
-                }
-            }
-        }
-
         .mino-review-slider__quote {
             font-size: clamp(24px, 2.35vw, 34px);
 
@@ -280,6 +285,14 @@
                 border-radius: 44px 0 0 44px;
                 height: min(100%, (50vw - 36px) * 1.25);
                 margin-block: auto;
+            }
+        }
+
+        .mino-review-slider__item + .mino-review-slider__item {
+            .mino-review-slider__photo {
+                @media (scripting: none) {
+                    display: none;
+                }
             }
         }
     }

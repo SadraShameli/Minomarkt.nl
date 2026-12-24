@@ -1,8 +1,8 @@
-<div {{ cs('mino-review-slider', 'mino-review-slider--' ~ layout|default('card'), 'mino-held__view', class|default('')) }} data-mino-review-slider>
+<div {{ cs('mino-review-slider', 'mino-review-slider--' ~ layout|default('card'), class|default('')) }} data-mino-review-slider>
     {% if reviews.title %}
         <h2 class="mino-review-slider__title" data-mino-enter="title">{{ reviews.title|e }}</h2>
     {% endif %}
-    <ul class="mino-review-slider__list" aria-live="polite" data-mino-enter="{{ layout|default('card') == 'half' ? 'unroll' : 'rise' }}">
+    <ul class="mino-review-slider__list" aria-live="polite" data-mino-review-list data-mino-enter="{{ layout|default('card') == 'half' ? 'unroll' : 'rise' }}">
         {% for review in reviews.items %}
             <li {{ cs('mino-review-slider__item', loop.first ? 'is-active', loop.index == 2 ? 'is-near') }} data-mino-review>
                 <blockquote class="mino-review-slider__quote">{{ review.quote|e }}</blockquote>

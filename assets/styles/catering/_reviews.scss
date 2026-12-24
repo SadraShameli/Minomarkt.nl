@@ -2,8 +2,21 @@
     padding-top: 0;
 
     @include screen-desktop {
-        --held-space: 0px;
-
         padding-bottom: 0;
+
+        &:last-child {
+            border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+            margin-bottom: calc(-1 * var(--panel-corner));
+
+            .mino-review-slider__photo {
+                border-bottom-right-radius: var(--panel-corner);
+            }
+        }
+    }
+
+    @include screen-narrow {
+        &:last-child .mino-review-slider__photo {
+            border-bottom-right-radius: 0;
+        }
     }
 }
