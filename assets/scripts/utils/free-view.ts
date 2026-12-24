@@ -18,8 +18,17 @@ function boxesOf(selector: string, column: DOMRect): DOMRect[] {
         .filter((box) => sharesColumn(column, box));
 }
 
+function rowWithBox(element: HTMLElement): HTMLElement {
+    let row = element.closest<HTMLElement>(ROW) ?? element;
+    while (row.getClientRects().length === 0 && row.parentElement) {
+        row = row.parentElement;
+    }
+
+    return row;
+}
+
 function bringIntoFreeView(element: HTMLElement): void {
-    const row = restingBox(element.closest<HTMLElement>(ROW) ?? element);
+    const row = restingBox(rowWithBox(element));
     const top =
         Math.max(0, ...boxesOf(HEADER_BAR, row).map(({ bottom }) => bottom)) +
         GAP;
