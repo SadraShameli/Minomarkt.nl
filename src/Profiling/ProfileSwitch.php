@@ -21,6 +21,9 @@ final readonly class ProfileSwitch
         $store->prepare();
         $store->deleteOlderThan($session->startedAt);
         $this->sessions->save($session);
+        if ($this->sessions->current()?->run !== $session->run) {
+            throw new ProfileStorageFailed('the switch could not be saved in the database');
+        }
         error_log(sprintf(self::STARTED_FORMAT, gmdate('Y-m-d H:i', $session->endsAt), $session->share));
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Metrics;
 
 use App\Cli\Schedule\ScheduleState;
+use App\Order\OrderQuery;
 use App\ThirdParty\Printing\Jobs\PrintJobStore;
 
 final readonly class MetricsPage
@@ -20,7 +21,8 @@ final readonly class MetricsPage
     {
         $lines = ['# TYPE mino_request_duration_seconds histogram'];
         $errors = ['# TYPE mino_request_errors_total counter'];
-        foreach ($this->counters->all() as $address => $values) {
+        foreach ($this->counters->all() as $address => $counted) {
+            $values = $this->counters->isAnnounced($address) ? $counted : [];
             $label = sprintf('address="%s"', addcslashes($address, "\\\"\n"));
             $count = $values[RequestCounter::Count->value] ?? 0.0;
             foreach (MetricsCounters::BUCKETS as $bucket) {
@@ -36,7 +38,7 @@ final readonly class MetricsPage
             ...$lines,
             ...$errors,
             '# TYPE mino_print_jobs_waiting gauge',
-            sprintf('mino_print_jobs_waiting %d', $this->prints->waiting()),
+            sprintf('mino_print_jobs_waiting %d', count(OrderQuery::openAmong($this->prints->waitingOrderIds()))),
             '# TYPE mino_schedule_jobs_failed gauge',
             sprintf('mino_schedule_jobs_failed %d', $this->schedule->failures()),
             '',

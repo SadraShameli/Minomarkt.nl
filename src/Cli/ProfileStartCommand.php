@@ -49,7 +49,7 @@ final class ProfileStartCommand extends Command
         try {
             $this->switch->start($session);
         } catch (ProfileStorageFailed $error) {
-            \WP_CLI::error('De map voor de metingen is niet bruikbaar: ' . $error->getMessage());
+            \WP_CLI::error('Er is niets aangezet: ' . $error->getMessage());
         }
 
         \WP_CLI::success(sprintf('De meting %s loopt tot %s voor %s%% van de aanvragen, met %s.', $session->run, (string) wp_date('d-m-Y H:i', $session->endsAt), $session->share, $engine->value));

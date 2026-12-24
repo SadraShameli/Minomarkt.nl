@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
+use App\Core\Config\SavedOptions;
+
 final readonly class AlgoliaOptions
 {
     public const string ENABLED = 'algolia_enabled';
@@ -14,10 +16,7 @@ final readonly class AlgoliaOptions
 
     public const string ADMIN_API_KEY = 'algolia_admin_api_key';
 
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 

@@ -34,6 +34,27 @@ final class OrderQuery
     }
 
     /**
+     * @param list<int> $orderIds
+     * @return list<int>
+     */
+    public static function openAmong(array $orderIds): array
+    {
+        if ($orderIds === []) {
+            return [];
+        }
+
+        $open = wc_get_orders([
+            'type' => PostType::Order->value,
+            'status' => OrderStatus::activeValues(),
+            'post__in' => $orderIds,
+            'limit' => -1,
+            'return' => 'ids',
+        ]);
+
+        return is_array($open) ? array_values(array_filter($open, is_int(...))) : [];
+    }
+
+    /**
      * @return list<\WC_Order>
      */
     public static function recent(int $limit = self::RECENT_LIMIT): array

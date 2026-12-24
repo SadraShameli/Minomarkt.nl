@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Config\SavedOptions;
 use App\Missing\MissingDish;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use Timber\MenuItem;
@@ -46,10 +47,9 @@ final class FooterContext
     }
 
     /**
-     * @param array<string, mixed> $options
      * @return list<FooterPartner>
      */
-    private static function partners(array $options): array
+    private static function partners(SavedOptions $options): array
     {
         $footer = $options['footer'] ?? [];
         $ids = $footer['footer_logos'] ?? [];

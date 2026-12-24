@@ -16,7 +16,7 @@
         {
             "type": "stat",
             "title": "Werkt de winkel?",
-            "description": "Elke minuut geprobeerd.",
+            "description": "Elke halve minuut geprobeerd.",
             "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -89,7 +89,7 @@
         {
             "type": "stat",
             "title": "Hoe snel is een pagina?",
-            "description": "Gemiddelde van het laatste kwartier, gemeten op de server.",
+            "description": "Gemiddelde van het laatste uur, gemeten op de server. Was er geen bezoek, dan van alle bezoeken sinds de start.",
             "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -103,7 +103,7 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum(rate(mino_request_duration_seconds_sum{address=~\"page .*\"}[15m])) / sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[15m]))",
+                    "expr": "sum(rate(mino_request_duration_seconds_sum{address=~\"page .*\"}[1h])) / (sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[1h])) > 0) or sum(mino_request_duration_seconds_sum{address=~\"page .*\"}) / (sum(mino_request_duration_seconds_count{address=~\"page .*\"}) > 0)",
                     "legendFormat": "",
                     "datasource": {
                         "type": "prometheus",
@@ -115,7 +115,7 @@
             ],
             "fieldConfig": {
                 "defaults": {
-                    "unit": "s",
+                    "unit": "suffix: s",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -134,8 +134,8 @@
                         ]
                     },
                     "mappings": [],
-                    "noValue": "geen gegevens",
-                    "decimals": 2
+                    "noValue": "nog geen bezoek",
+                    "decimals": 1
                 },
                 "overrides": []
             },
@@ -167,7 +167,7 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum(increase(mino_request_errors_total[24h]))",
+                    "expr": "sum(increase(mino_request_errors_total[24h])) or (max(up{job=\"shop\"}) == 1) * 0",
                     "legendFormat": "",
                     "datasource": {
                         "type": "prometheus",
@@ -217,7 +217,7 @@
         {
             "type": "stat",
             "title": "Bonnen die wachten",
-            "description": "Bestellingen die nog niet naar de printer zijn.",
+            "description": "Bestellingen die nog open staan en waarvan de bon nog niet naar de printer is.",
             "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -453,7 +453,7 @@
         {
             "type": "stat",
             "title": "Pagina’s per minuut",
-            "description": "",
+            "description": "Gemiddelde van de laatste vijf minuten.",
             "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -467,7 +467,7 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum(rate(mino_request_duration_seconds_count[5m])) * 60",
+                    "expr": "sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[5m])) * 60 or (max(up{job=\"shop\"}) == 1) * 0",
                     "legendFormat": "",
                     "datasource": {
                         "type": "prometheus",
@@ -491,7 +491,7 @@
                     },
                     "mappings": [],
                     "noValue": "geen gegevens",
-                    "decimals": 0
+                    "decimals": 1
                 },
                 "overrides": []
             },
@@ -523,7 +523,7 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum(rate(mino_request_duration_seconds_sum{address=~\"page .*\"}[15m])) / sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[15m]))",
+                    "expr": "sum(rate(mino_request_duration_seconds_sum{address=~\"page .*\"}[15m])) / (sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[15m])) > 0)",
                     "legendFormat": "gemiddeld",
                     "datasource": {
                         "type": "prometheus",
@@ -557,7 +557,12 @@
                         ]
                     },
                     "mappings": [],
-                    "noValue": "geen gegevens"
+                    "noValue": "nog geen bezoek",
+                    "custom": {
+                        "spanNulls": true,
+                        "showPoints": "always",
+                        "pointSize": 5
+                    }
                 },
                 "overrides": []
             },
