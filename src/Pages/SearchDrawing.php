@@ -7,6 +7,8 @@ namespace App\Pages;
 use App\Core\Cache\CacheGroup;
 use App\Core\Cache\StampedCache;
 use App\Core\Content\PostStatus;
+use App\Product\CategoryKind;
+use App\Product\DishCategories;
 use App\Product\DishKind;
 use App\Product\ProductTaxonomy;
 
@@ -30,20 +32,16 @@ enum SearchDrawing: string
     case Wings = 'dishes/wings';
     case Wrap = 'dishes/wrap';
 
-    private const string CALZONES = 'calzone';
-
-    private const string KUMPIRS = 'kumpir';
-
     private const int MOST_COUNTED = 8;
 
     public static function ofProduct(\WC_Product $product): self
     {
         $categories = get_the_terms($product->get_id(), ProductTaxonomy::Category->value);
-        $slugs = is_array($categories) ? array_column($categories, 'slug') : [];
+        $kinds = array_map(DishCategories::kindOf(...), is_array($categories) ? array_column($categories, 'slug') : []);
 
         return match (true) {
-            in_array(self::CALZONES, $slugs, true) => self::Calzone,
-            in_array(self::KUMPIRS, $slugs, true) => self::Kumpir,
+            in_array(CategoryKind::Calzone, $kinds, true) => self::Calzone,
+            in_array(CategoryKind::Kumpir, $kinds, true) => self::Kumpir,
             default => self::tryFrom(DishKind::ofProduct($product)?->drawing() ?? '') ?? self::Platter,
         };
     }

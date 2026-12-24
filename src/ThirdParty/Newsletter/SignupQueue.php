@@ -27,7 +27,7 @@ final readonly class SignupQueue
         return DatabaseLock::run(
             DatabaseLockScope::NewsletterContact,
             $request->contactHash(),
-            fn (): SignupJob => $this->store->insert(SignupJob::pending($request, $this->timestamp())),
+            fn (): SignupJob => $this->requested($request),
             static fn (): never => throw new SignupStorageUnavailable($request->entryId),
         );
     }
@@ -116,6 +116,18 @@ final readonly class SignupQueue
         );
     }
 
+    private function requested(SignupRequest $request): SignupJob
+    {
+        $job = $this->store->find($request->entryId);
+        if ($job === null) {
+            return $this->store->insert(SignupJob::pending($request, $this->timestamp()));
+        }
+        $renewed = $job->renewed($request, $this->timestamp());
+        $this->store->save($renewed);
+
+        return $renewed;
+    }
+
     private function awaitImport(SignupJob $job): SignupStatus
     {
         if (!$job->due($this->timestamp())) {
@@ -131,8 +143,11 @@ final readonly class SignupQueue
     private function finish(SignupRequest $request): NewsletterConfirmationState
     {
         $job = $this->store->find($request->entryId);
-        if ($job === null || $job->status !== SignupStatus::Confirming) {
-            return $job?->status === SignupStatus::Accepted ? NewsletterConfirmationState::Done : NewsletterConfirmationState::Failed;
+        if ($job === null || $job->status === SignupStatus::Cancelled) {
+            return NewsletterConfirmationState::Failed;
+        }
+        if ($job->status === SignupStatus::Accepted) {
+            return NewsletterConfirmationState::Done;
         }
 
         $provider = $this->provider ?? NewsletterProviderResolver::make();

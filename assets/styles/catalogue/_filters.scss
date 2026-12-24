@@ -65,7 +65,7 @@
         height: auto;
         margin: 0 auto;
         opacity: 1;
-        padding: 45px 0;
+        padding: space(45px) 0;
         position: static;
         translate: none;
         width: min(1360px, 100%);
@@ -83,7 +83,7 @@
         display: flex;
         flex: none;
         justify-content: space-between;
-        padding: 16px 14px 4px var(--filters-pad);
+        padding: 14px 12px 4px var(--filters-pad);
 
         @include screen-desktop {
             padding: 26px 28px 6px var(--filters-pad);
@@ -93,7 +93,7 @@
     &__title {
         @include storefront-title;
 
-        font-size: 34px;
+        font-size: 29px;
 
         @include screen-desktop {
             font-size: 44px;
@@ -125,9 +125,10 @@
     &__body {
         flex: 1;
         min-height: 0;
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
-        padding: 0 var(--filters-pad) 28px;
+        padding: 0 var(--filters-pad) space(28px);
+        scrollbar-gutter: stable both-edges;
 
         @media (scripting: none) {
             overflow: visible;
@@ -152,8 +153,8 @@
         border-top: 2px solid var(--color-primary-100);
         display: flex;
         flex: none;
-        gap: 12px;
-        padding: 10px 14px max(14px, env(safe-area-inset-bottom, 0px) - 10px);
+        gap: space(12px);
+        padding: 9px 12px max(12px, env(safe-area-inset-bottom, 0px) - 9px);
 
         @include screen-desktop {
             padding: 16px 28px;
@@ -165,8 +166,8 @@
         display: flex;
         flex: none;
         font-weight: 700;
-        min-height: 48px;
-        padding: 0 12px;
+        min-height: size(48px);
+        padding: 0 space(12px);
 
         @media (max-width: 380px) {
             padding: 0 4px;
@@ -177,9 +178,9 @@
         flex: 1;
 
         @media (max-width: 380px) {
-            font-size: 16px;
+            font-size: 15px;
             min-width: 0;
-            padding: 0 10px;
+            padding: 0 9px;
         }
     }
 

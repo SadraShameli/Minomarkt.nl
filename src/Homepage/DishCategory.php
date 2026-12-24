@@ -4,51 +4,58 @@ declare(strict_types=1);
 
 namespace App\Homepage;
 
-enum DishCategory: string
-{
-    case Favourites = 'favorieten';
-    case Pizza = 'pizza';
-    case Kapsalon = 'kapsalon';
-    case Platters = 'schotels';
-    case Wraps = 'wraps';
-    case Burgers = 'burgers';
-    case TurkishPizza = 'turkse-pizza';
-    case Kumpir = 'kumpir';
-    case Calzone = 'calzone';
-    case Salads = 'salades';
+use App\Helpers\HtmlText;
+use App\Product\CategoryField;
+use App\Product\CategoryKind;
+use App\Product\CategoryPlace;
+use App\Product\DishCategories;
 
-    public function label(): string
+final readonly class DishCategory
+{
+    private const string FAVOURITES = 'favourites';
+
+    /**
+     * @param list<string> $slugs
+     */
+    private function __construct(
+        public string $value,
+        public string $label,
+        public array $slugs,
+        private int $position,
+    ) {
+    }
+
+    public static function favourites(): self
     {
-        return match ($this) {
-            self::Favourites => __('Favorieten', 'minomarkt'),
-            self::Pizza => __('Pizza', 'minomarkt'),
-            self::Kapsalon => __('Kapsalon', 'minomarkt'),
-            self::Platters => __('Schotels', 'minomarkt'),
-            self::Wraps => __('Döner en wraps', 'minomarkt'),
-            self::Burgers => __('Burgers', 'minomarkt'),
-            self::TurkishPizza => __('Turkse pizza', 'minomarkt'),
-            self::Kumpir => __('Kumpir', 'minomarkt'),
-            self::Calzone => __('Calzone', 'minomarkt'),
-            self::Salads => __('Salades', 'minomarkt'),
-        };
+        return new self(self::FAVOURITES, __('Favorieten', 'minomarkt'), [], 0);
     }
 
     /**
-     * @return list<string>
+     * @return list<self>
      */
-    public function termSlugs(): array
+    public static function all(): array
     {
-        return match ($this) {
-            self::Favourites => [],
-            self::Pizza => ['speciale-pizza-s', 'klassieke-pizza-s', 'vegetarische-pizza-s', 'kip-pizza-s', 'vlees-pizza-s', 'barbecue-pizza-s', 'tonijn-pizza-s'],
-            self::Kapsalon => ['kapsalon'],
-            self::Platters => ['schotels'],
-            self::Wraps => ['wraps-en-broodjes'],
-            self::Burgers => ['burgers-en-snacks'],
-            self::TurkishPizza => ['turkse-pizza-s'],
-            self::Kumpir => ['kumpir'],
-            self::Calzone => ['calzone'],
-            self::Salads => ['salades'],
-        };
+        $categories = [];
+        foreach (DishCategories::top() as $term) {
+            if (!CategoryPlace::Home->shows($term)) {
+                continue;
+            }
+
+            $isPizza = DishCategories::kindOf($term->slug) === CategoryKind::Pizza;
+            $key = $isPizza ? CategoryKind::Pizza->value : 'category-' . $term->term_id;
+            $position = (int) CategoryField::HomePosition->text($term) ?: PHP_INT_MAX;
+            $group = $categories[$key] ?? null;
+            $categories[$key] = new self(
+                $key,
+                $isPizza ? __('Pizza', 'minomarkt') : (CategoryField::HomeName->text($term) ?: HtmlText::plain($term->name)),
+                [...$group->slugs ?? [], $term->slug],
+                min($position, $group->position ?? PHP_INT_MAX),
+            );
+        }
+
+        $categories = array_values($categories);
+        usort($categories, static fn (self $first, self $second): int => $first->position <=> $second->position);
+
+        return $categories;
     }
 }

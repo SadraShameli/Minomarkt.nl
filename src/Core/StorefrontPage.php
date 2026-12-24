@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Addresses\SitePage;
 use App\Core\Content\PostType;
 use App\Helpers\OrderChoicePlacement;
 use App\Legal\LegalPage;
@@ -48,11 +49,6 @@ enum StorefrontPage: string
     case Notice = 'notice';
     case Page = 'page';
     case Other = 'other';
-
-    private const string STORE_SLUG = 'winkel';
-    private const string ABOUT_SLUG = 'over-ons';
-    private const string CONTACT_SLUG = 'contact';
-    private const string CATERING_SLUG = 'catering';
 
     public static function current(): self
     {
@@ -100,10 +96,10 @@ enum StorefrontPage: string
             self::Catalogue => (function_exists('is_product_taxonomy') && is_product_taxonomy())
                 || OrderChoicePlacement::current() === OrderChoicePlacement::Catalogue || has_block(BlockProductOverview::blockTypeName()),
             self::Search => is_search() && !(function_exists('is_shop') && is_shop()),
-            self::Store => is_page(self::STORE_SLUG),
-            self::About => is_page(self::ABOUT_SLUG),
-            self::Contact => is_page(self::CONTACT_SLUG),
-            self::Catering => is_page(self::CATERING_SLUG),
+            self::Store => SitePage::Store->isCurrent(),
+            self::About => SitePage::About->isCurrent(),
+            self::Contact => SitePage::Contact->isCurrent(),
+            self::Catering => SitePage::Catering->isCurrent(),
             self::KnowledgeBase => is_page() && has_block(BlockKnowledgeBase::blockTypeName()),
             self::Article => is_singular(PostTypeKnowledgeBase::$postTypeName),
             self::Product => is_singular(PostType::Product->value),

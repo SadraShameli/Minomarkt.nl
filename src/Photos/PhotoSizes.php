@@ -13,7 +13,7 @@ final class PhotoSizes
     /**
      * @param array<int|string, string|array{string, string}> $places
      */
-    public static function of(Photo $photo, array $places, float $boxShape = 0.0, bool $isLazy = true): string
+    public static function of(LibraryPhoto $photo, array $places, float $boxShape = 0.0, bool $isLazy = true): string
     {
         $shape = $photo->height() > 0 ? $photo->width() / $photo->height() : 1.0;
         $crop = $boxShape > 0 ? max(1.0, $shape / $boxShape) : 1.0;

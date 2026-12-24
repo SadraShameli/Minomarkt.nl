@@ -1,6 +1,6 @@
 .mino-field-grid {
     display: grid;
-    gap: 20px;
+    gap: space(20px);
 
     @include screen-desktop {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12,10 +12,32 @@
         }
     }
 
+    &:has(.mino-field--paired) {
+        @media (min-width: 350px) and (max-width: $storefront-phone-max) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > :not(.mino-field--paired) {
+                grid-column: 1 / -1;
+            }
+
+            .mino-field--paired .mino-field__input {
+                padding-inline: 14px;
+
+                &[data-mino-date] {
+                    padding-right: 40px;
+                }
+            }
+
+            .mino-field--paired .mino-field__icon {
+                right: 12px;
+            }
+        }
+    }
+
     &__actions {
         display: flex;
         flex-direction: column-reverse;
-        gap: 12px;
+        gap: space(12px);
         margin-top: 8px;
 
         @include screen-desktop {

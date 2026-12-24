@@ -102,6 +102,8 @@ enum Icon: string
 
     case Review = 'review';
 
+    case Phone = 'phone';
+
     public function glyph(): string
     {
         return match ($this) {
@@ -152,6 +154,7 @@ enum Icon: string
             self::Deposit => '♻️',
             self::Preorder => '⏳',
             self::Review => '🌟',
+            self::Phone => '📞',
         };
     }
 

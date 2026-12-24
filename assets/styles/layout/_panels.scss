@@ -4,6 +4,7 @@ $panel-tones: (
     'warm': var(--color-primary-300),
     'terra': var(--color-primary-700),
 );
+$panel-before-footer: var(--color-primary-100);
 
 .mino-panels {
     --screen-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
@@ -13,7 +14,7 @@ $panel-tones: (
     color: var(--color-primary-950);
 
     :where(a, button, input, summary) {
-        scroll-margin-block: 96px 128px;
+        scroll-margin-block: below(96px) space(128px);
     }
 }
 
@@ -28,10 +29,22 @@ $panel-tones: (
     }
 }
 
+.content-wrapper:has(> .mino-panels > .mino-panel--sand:last-child)
+    ~ .mino-footer::before {
+    background-color: $panel-before-footer;
+}
+
+.content-wrapper:has(
+        > .mino-panels > .mino-panel--light + .mino-panel--sand:last-child
+    )
+    ~ .mino-footer::before {
+    background-color: var(--color-white);
+}
+
 .mino-panel {
-    --panel-corner: 32px;
+    --panel-corner: 28px;
     --panel-peek: 20px;
-    --panel-space: 45px;
+    --panel-space: 37px;
 
     background-color: var(--panel-color, var(--color-white));
     border-radius: 0 0 var(--panel-corner) var(--panel-corner);
@@ -54,7 +67,7 @@ $panel-tones: (
 
     &:first-child {
         margin-top: 0;
-        padding-top: 112px;
+        padding-top: 97px;
 
         @include screen-desktop {
             padding-top: 148px;
@@ -69,6 +82,19 @@ $panel-tones: (
         &--#{$tone} {
             --panel-color: #{$color};
         }
+    }
+
+    &--sand {
+        &:last-child,
+        &:has(+ [hidden]:last-child) {
+            --panel-color: #{$panel-before-footer};
+            --step-disabled: var(--color-white);
+        }
+    }
+
+    &--light + &--sand:last-child {
+        --panel-color: var(--color-white);
+        --step-disabled: var(--color-primary-100);
     }
 
     &--tall {

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Schema;
 
-use App\Core\Config\OptionsRepository;
-use App\Core\Content\PostStatus;
+use App\Addresses\SitePage;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 
 final readonly class ArchiveCrumb
@@ -40,13 +39,9 @@ final readonly class ArchiveCrumb
 
     public static function knowledgeBase(): ?self
     {
-        $pageId = OptionsRepository::instance()->restaurant()->knowledgeBasePageId();
-        $url = $pageId > 0 ? get_permalink($pageId) : false;
-        if (!is_string($url) || get_post_status($pageId) !== PostStatus::Publish->value) {
-            return null;
-        }
+        $url = SitePage::KnowledgeBase->url();
 
-        return new self(html_entity_decode(get_the_title($pageId), ENT_QUOTES | ENT_HTML5), $url);
+        return $url !== '' ? new self(html_entity_decode(get_the_title(SitePage::KnowledgeBase->id()), ENT_QUOTES | ENT_HTML5), $url) : null;
     }
 
     /**

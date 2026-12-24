@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\ThirdParty\Bundle\BundleReference;
+use App\ThirdParty\Woo\ProductOptions\DishChoice;
 
 final readonly class CartItemResponse
 {
     /**
-     * @param array<int, array{label: string, value: string, deltaHtml: string}> $attributes
+     * @param list<DishChoice> $attributes
      */
     private function __construct(
         public string $key,

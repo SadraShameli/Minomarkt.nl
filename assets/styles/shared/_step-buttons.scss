@@ -1,9 +1,13 @@
 .mino-step-buttons {
     display: flex;
     flex: none;
-    gap: 10px;
+    gap: space(10px);
 
     &[hidden] {
+        display: none;
+    }
+
+    @media (scripting: none) {
         display: none;
     }
 
@@ -18,7 +22,8 @@
     }
 
     .mino-panel--dark & {
-        --step-disabled: var(--color-primary-400);
+        --step-disabled: var(--color-primary-950);
+        --step-disabled-ink: var(--color-white);
     }
 
     .mino-panel--dark &__button:enabled {

@@ -15,7 +15,7 @@ final readonly class LegalDocument
         public string $introduction,
         public string $body,
         public array $sections,
-        public ?TextSection $consent,
+        public string $consentUrl,
         public LegalDrawing $drawing,
     ) {
     }

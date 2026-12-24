@@ -2,7 +2,7 @@
 <li {{ cs('mino-package-dish', not item.inStock ? 'mino-package-dish--unavailable') }} data-mino-enter="row">
     <a class="mino-package-dish__media" href="{{ item.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
         {% if photo %}
-            {{ include('components/photo.twig', {photo: photo(photo, 'medium'), class: 'mino-package-dish__image', sizes: {800: '96px', default: '142px'}, shape: 1}, with_context: false) }}
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium'), class: 'mino-package-dish__image', sizes: {800: '82px', default: '142px'}, shape: 1}, with_context: false) }}
         {% else %}
             <img class="mino-package-dish__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" alt="" loading="lazy" decoding="async">
         {% endif %}
@@ -21,8 +21,6 @@
         {% endif %}
         {% if not item.inStock %}
             <span class="mino-package-dish__note">{{ __('Uitverkocht', 'minomarkt') }}</span>
-        {% elseif item.needsOptions %}
-            <span class="mino-package-dish__note">{{ __('Kies je opties', 'minomarkt') }}</span>
         {% endif %}
     </div>
 </li>

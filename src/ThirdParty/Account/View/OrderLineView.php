@@ -7,12 +7,12 @@ namespace App\ThirdParty\Account\View;
 use App\Helpers\TaxDisplay;
 use App\ThirdParty\Bundle\OrderContents;
 use App\ThirdParty\Bundle\OrderedPackage;
-use App\ThirdParty\Woo\ProductOptions\OptionAttributes;
+use App\ThirdParty\Woo\ProductOptions\DishChoice;
 
 final readonly class OrderLineView
 {
     /**
-     * @param array<int, array{label: string, value: string, deltaHtml: string}> $attributes
+     * @param list<DishChoice> $attributes
      */
     public function __construct(
         public string $name,
@@ -66,7 +66,7 @@ final readonly class OrderLineView
             quantity: $quantity,
             unitPriceHtml: (string) wc_price($quantity > 0 ? $subtotal / $quantity : 0.0, $currency),
             subtotalHtml: (string) wc_price($subtotal, $currency),
-            attributes: OptionAttributes::fromFormattedMeta($item),
+            attributes: DishChoice::inOrder($item),
             isInPackage: $isInPackage,
             package: $package,
         );

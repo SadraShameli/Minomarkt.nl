@@ -10,6 +10,8 @@ use Timber\Timber;
 
 final class BlockConsentSwitches extends BaseBlock
 {
+    public const string ANCHOR = 'toestemming';
+
     public static string $blockName = 'consent-switches';
 
     public static bool $searchIndexable = false;
@@ -35,7 +37,7 @@ final class BlockConsentSwitches extends BaseBlock
         string $content = '',
         bool $is_preview = true,
     ): void {
-        Timber::render('blocks/consent-switches.twig', ['kinds' => ConsentKind::cases()]);
+        Timber::render('blocks/consent-switches.twig', ['anchor' => self::ANCHOR, 'kinds' => ConsentKind::cases()]);
     }
 
     protected function addFieldsContent(): void

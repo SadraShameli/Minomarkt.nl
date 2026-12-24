@@ -9,6 +9,7 @@ use App\Admin\Action\DateArgument;
 use App\Admin\Action\Pickup\PickupCloseInput;
 use App\Admin\Actor\AdminRole;
 use App\Core\Config\OptionsRepository;
+use App\Helpers\TimeRange;
 use App\Order\PickupClosure;
 use App\Order\PickupClosureRepository;
 use App\ThirdParty\Pickup\BookablePickupSlot;
@@ -99,9 +100,8 @@ final class PickupScreen extends AbstractMenuScreen
 
         foreach ($page->items as $slot) {
             $lines[] = ScreenLine::text(sprintf(
-                '%s–%s%s%s',
-                $slot->start->format('H:i'),
-                $slot->end->format('H:i'),
+                '%s%s%s',
+                TimeRange::between($slot->start, $slot->end),
                 self::SEPARATOR,
                 $slot->remaining > 0 ? sprintf(__('%1$d van de %2$d plaatsen vrij', 'minomarkt'), $slot->remaining, $slot->capacity) : __('vol', 'minomarkt'),
             ));
@@ -141,7 +141,7 @@ final class PickupScreen extends AbstractMenuScreen
 
             $hours = !empty($row['closed'])
                 ? __('gesloten', 'minomarkt')
-                : sprintf('%s–%s', (string) ($row['custom_open'] ?? ''), (string) ($row['custom_close'] ?? ''));
+                : TimeRange::join((string) ($row['custom_open'] ?? ''), (string) ($row['custom_close'] ?? ''));
             $lines[] = ScreenLine::text(sprintf('%s · %s · %s', PlainText::date($date), $hours, __('wp-admin', 'minomarkt')), Icon::Calendar);
         }
 

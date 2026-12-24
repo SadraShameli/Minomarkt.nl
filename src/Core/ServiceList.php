@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Addresses\AddressKeeper;
 use App\Consent\ConsentNotice;
 use App\Metrics\RequestMetrics;
+use App\Product\CategoryUpkeep;
 use App\Profiling\ProfilerPage;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
 use App\ThirdParty\Nextend\CustomerAccounts;
@@ -26,6 +28,7 @@ use App\Customer\Privacy\GuestOrderDataPage;
 use App\Photos\PhotoLibrary;
 use App\ThirdParty\ACF\ACF;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBoardPreloads;
+use App\ThirdParty\ACF\Editor\PageEditor;
 use App\ThirdParty\Analytics\AnalyticsFlash;
 use App\ThirdParty\Analytics\BrowserTags;
 use App\ThirdParty\Analytics\Ga4OrderReporter;
@@ -76,6 +79,7 @@ use App\ThirdParty\Newsletter\NewsletterWebhookSecret;
 use App\ThirdParty\Notifications\AdminAlerts;
 use App\ThirdParty\Notifications\ReviewRequest\ReviewRequestOptOut;
 use App\ThirdParty\Notifications\StockAlertNotifier;
+use App\ThirdParty\Notifications\Emails\FillerSentenceFilter;
 use App\ThirdParty\Notifications\Emails\OrderEmailDetails;
 use App\ThirdParty\Notifications\Emails\MailLayoutWrapper;
 use App\ThirdParty\Notifications\Emails\StockAlertLink;
@@ -143,6 +147,7 @@ final class ServiceList
             EarlyClicks::class,
 
             ACF::class,
+            PageEditor::class,
             GoogleOAuthController::class,
             EncryptedCredentials::class,
             LocalCallback::class,
@@ -166,6 +171,8 @@ final class ServiceList
             ImageQuality::class,
             PhotoLibrary::class,
             SchemaJsonLd::class,
+            AddressKeeper::class,
+            CategoryUpkeep::class,
             CatalogueAddresses::class,
             CataloguePagination::class,
             LlmsText::class,
@@ -260,6 +267,7 @@ final class ServiceList
             AdminAlerts::class,
             MailLayoutWrapper::class,
             StockAlertLink::class,
+            FillerSentenceFilter::class,
             FormHandler::class,
             FormStart::class,
             FormEntryPrivacy::class,

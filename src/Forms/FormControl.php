@@ -13,10 +13,7 @@ enum FormControl: string
     case Phone = 'phone';
     case Number = 'number';
     case Date = 'date';
-    case Time = 'time';
-    case Select = 'select';
     case Textarea = 'textarea';
-    case Consent = 'consent';
 
     public const string DATE_PATTERN = 'd/m/y';
 

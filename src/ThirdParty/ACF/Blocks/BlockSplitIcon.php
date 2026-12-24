@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
+use App\Pages\PageItem;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
 
@@ -19,25 +20,33 @@ final class BlockSplitIcon extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop boven deze onderdelen.',
                 'required' => true,
             ])
             ->addRepeater('icons', [
-                'label' => 'Icons',
+                'label' => 'Onderdelen',
+                'instructions' => 'Staan onder de kop, in deze volgorde.',
                 'min' => 1,
                 'max' => 3,
+                'layout' => 'block',
             ])
-            ->addFields(ReusableFields::icon(args: [
-                'required' => true,
+            ->addFields(ReusableFields::icon(fieldLabel: 'Tekening', args: [
+                'instructions' => 'Bepaalt welke tekening erbij staat.',
             ]))
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De naam van dit onderdeel.',
                 'required' => true,
             ])
-            ->addFields(ReusableFields::wysiwyg(args: [
+            ->addFields(ReusableFields::wysiwyg(fieldLabel: 'Tekst', args: [
+                'instructions' => 'Staat onder de naam.',
                 'required' => true,
             ]))
-            ->addFields(ReusableFields::button())
+            ->addFields(ReusableFields::image(PageItem::PHOTO, 'Foto', [
+                'instructions' => 'De grote foto van deze afdeling. Leeg: geen foto, dan staat de tekening van de afdeling er.',
+            ]))
+            ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat onder de tekst. Leeg: er staat geen link.'))
             ->endRepeater()
         ;
     }

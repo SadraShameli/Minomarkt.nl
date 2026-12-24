@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Addresses\CategoryAddress;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
 
@@ -51,7 +52,7 @@ final class ArticleDishes
      */
     private static function popularInCategories(string $content, array $linked): array
     {
-        $categories = self::slugs(self::CATEGORY_LINK, $content);
+        $categories = CategoryAddress::current(self::slugs(self::CATEGORY_LINK, $content));
         if ($categories === []) {
             return [];
         }

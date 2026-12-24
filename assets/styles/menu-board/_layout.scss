@@ -57,20 +57,20 @@ $menu-board-beside: 1001px;
         @include menu-board-beside {
             min-height: calc(var(--screen-height) - 280px);
             padding-right: calc(var(--storefront-gutter) + var(--receipt-room));
-            padding-top: calc(var(--panel-corner) + 64px);
+            padding-top: calc(var(--panel-corner) + space(64px));
         }
     }
 }
 
 .content-wrapper:has(> .mino-menu-board) ~ .mino-footer {
     @include menu-board-stacked {
-        padding-bottom: 124px;
+        padding-bottom: space(124px);
     }
 }
 
 .mino-menu-board-skeleton {
     display: grid;
-    gap: 16px;
+    gap: space(16px);
 
     @include screen-desktop {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -79,16 +79,16 @@ $menu-board-beside: 1001px;
 
     &__card {
         background-color: var(--color-primary-100);
-        border-radius: 26px;
+        border-radius: corner(26px);
         display: grid;
-        gap: 14px;
-        padding: 16px;
+        gap: space(14px);
+        padding: space(16px);
     }
 
     &__title,
     &__screen,
     &__button {
-        border-radius: 12px;
+        border-radius: corner(12px);
         display: block;
     }
 
@@ -103,18 +103,18 @@ $menu-board-beside: 1001px;
 
     &__button {
         border-radius: var(--radius-pill);
-        height: 48px;
-        width: 170px;
+        height: size(48px);
+        width: size(170px);
     }
 }
 
 .mino-menu-board-error {
     background-color: var(--color-primary-200);
-    border-radius: 32px;
+    border-radius: 28px;
     display: grid;
-    gap: 24px;
+    gap: space(24px);
     justify-items: start;
-    padding: 32px 24px;
+    padding: 26px 20px;
 
     @include screen-desktop {
         border-radius: 44px;
@@ -124,7 +124,7 @@ $menu-board-beside: 1001px;
     &__title {
         @include storefront-title;
 
-        font-size: clamp(32px, 3.6vw, 52px);
+        font-size: title(clamp(32px, 3.6vw, 52px));
         line-height: 1;
     }
 }

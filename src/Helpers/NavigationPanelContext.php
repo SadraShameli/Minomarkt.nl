@@ -20,11 +20,12 @@ final class NavigationPanelContext
     private const int COMPACT_CARD_LIMIT = 4;
 
     /**
-     * @return array{cards: list<NavigationCard>, links: list<MenuItem>, compact: bool, dense: bool, open: bool}
+     * @return array{cards: list<NavigationCard>, added: list<NavigationCard>, links: list<MenuItem>, compact: bool, dense: bool, open: bool}
      */
     public static function build(MenuItem $item): array
     {
         $cards = [];
+        $added = [];
         $links = [];
         $children = $item->children();
         foreach (is_array($children) ? $children : [] as $child) {
@@ -45,6 +46,12 @@ final class NavigationPanelContext
             }
         }
 
+        if ((int) $item->object_id === wc_get_page_id('shop')) {
+            $urls = [...array_map(static fn (NavigationCard $card): string => $card->link, $cards), ...array_map(static fn (MenuItem $link): string => (string) $link->link(), $links)];
+            $added = NavigationCategories::missingFrom($urls);
+            $cards = [...$cards, ...$added];
+        }
+
         $dense = get_field(self::MENU_SECTIONS_FIELD, $item->ID) === true;
         if ($dense) {
             EdgeCacheTag::MenuNavigation->tag();
@@ -56,6 +63,7 @@ final class NavigationPanelContext
 
         return [
             'cards' => $cards,
+            'added' => $added,
             'links' => $links,
             'compact' => !$dense && count($cards) <= self::COMPACT_CARD_LIMIT,
             'dense' => $dense,

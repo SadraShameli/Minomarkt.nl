@@ -1,7 +1,7 @@
-<div {{ cs('mino-article-row', class|default('')) }} data-mino-row>
+<div {{ cs('mino-article-row', 'mino-moving-block mino-moving-block--bare', class|default('')) }} data-mino-row>
     <div class="mino-article-row__header"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
-        <h2 class="mino-article-row__title">{{ include('components/words.twig', {text: title|e}, with_context: false) }}</h2>
-        {{ include('components/step-buttons.twig', {class: 'mino-article-row__buttons', previous: __('Vorige artikelen', 'minomarkt'), next: __('Volgende artikelen', 'minomarkt')}, with_context: false) }}
+        <h2 class="mino-article-row__title">{{ include('components/words.twig', {text: title}, with_context: false) }}</h2>
+        {{ include('components/step-buttons.twig', {class: 'mino-article-row__buttons mino-moving-block__buttons', previous: __('Vorige artikelen', 'minomarkt'), next: __('Volgende artikelen', 'minomarkt')}, with_context: false) }}
     </div>
     <ul class="mino-article-row__track mino-moving-row" data-mino-row-track{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
         {% for card in cards %}
@@ -9,7 +9,7 @@
                 <a class="mino-article-row__link" href="{{ card.url|esc_url }}">
                     <span class="mino-article-row__media">
                         {% if card.image %}
-                            {{ include('components/photo.twig', {photo: photo(card.image, 'medium_large'), class: 'mino-article-row__image', sizes: {800: 'min(78vw, 37vh)', default: 'clamp(96px, 14svh, 164px)'}, shape: 1, isFixed: true}, with_context: false) }}
+                            {{ include('components/photo.twig', {photo: photo(card.image, 'medium_large'), class: 'mino-article-row__image', sizes: {479: 'calc(85.5vw - 31px)', 800: 'calc(62.5vw - 27px)', default: 'clamp(96px, 14svh, 164px)'}, shape: 1, isFixed: true}, with_context: false) }}
                         {% endif %}
                     </span>
                     <span class="mino-article-row__name"><span class="mino-underline">{{ card.title|e }}</span></span>

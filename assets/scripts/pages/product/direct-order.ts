@@ -3,6 +3,7 @@ import { CartAction, type CartResponse } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    changeText,
     emit,
     emitCartErrorToast,
     withLoading,
@@ -66,8 +67,9 @@ export class DirectOrder {
             input.value = String(quantity);
         }
         for (const unit of this.units) {
-            unit.textContent = formatCurrency(
-                Number(unit.dataset.minoUnit) * quantity,
+            changeText(
+                unit,
+                formatCurrency(Number(unit.dataset.minoUnit) * quantity),
             );
         }
     }

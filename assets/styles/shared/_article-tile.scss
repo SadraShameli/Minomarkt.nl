@@ -2,8 +2,8 @@
     align-content: center;
     align-items: center;
     display: grid;
-    gap: 4px 16px;
-    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 4px 14px;
+    grid-template-columns: size(112px) minmax(0, 1fr);
     position: relative;
 
     @include screen-desktop {
@@ -16,7 +16,7 @@
     &__media {
         aspect-ratio: 1;
         background-color: var(--color-primary-100);
-        border-radius: 24px;
+        border-radius: 21px;
         grid-row: 1 / 3;
         overflow: hidden;
 
@@ -37,7 +37,7 @@
     &__meta {
         align-self: end;
         color: var(--color-primary-800);
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 600;
 
         @include screen-desktop {
@@ -48,7 +48,7 @@
 
     &__title {
         align-self: start;
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 800;
         letter-spacing: -0.01em;
         line-height: 1.15;
@@ -73,7 +73,7 @@
         }
 
         &::after {
-            border-radius: 24px;
+            border-radius: 21px;
             content: '';
             inset: 0;
             position: absolute;
@@ -95,12 +95,12 @@
     &--featured {
         align-items: stretch;
         background-color: var(--color-primary-200);
-        border-radius: 32px;
+        border-radius: 28px;
         display: flex;
         flex-direction: column;
         gap: 8px;
         overflow: hidden;
-        padding-bottom: 24px;
+        padding-bottom: space(24px);
 
         @include screen-desktop {
             border-radius: 44px;
@@ -114,7 +114,7 @@
         .mino-article-tile__media {
             aspect-ratio: 3 / 2;
             border-radius: 0;
-            margin-bottom: 10px;
+            margin-bottom: space(10px);
 
             @include screen-desktop {
                 aspect-ratio: auto;
@@ -138,7 +138,7 @@
         .mino-article-tile__excerpt {
             align-self: stretch;
             display: block;
-            margin: 0 22px;
+            margin: 0 18px;
 
             @include screen-desktop {
                 margin: 0;
@@ -152,7 +152,7 @@
         }
 
         .mino-article-tile__title {
-            font-size: 26px;
+            font-size: 23px;
             line-height: 1.08;
 
             @include screen-desktop {

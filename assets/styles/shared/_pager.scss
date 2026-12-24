@@ -1,5 +1,5 @@
 .mino-pager {
-    margin-top: 28px;
+    margin-top: 23px;
 
     @include screen-desktop {
         margin-top: 48px;
@@ -12,6 +12,11 @@
         isolation: isolate;
         justify-content: center;
         position: relative;
+
+        @media (max-width: 349px) {
+            gap: 0;
+            margin-inline: -14px;
+        }
 
         @include screen-desktop {
             gap: 6px;
@@ -36,7 +41,7 @@
         align-items: center;
         border-radius: var(--radius-pill);
         display: flex;
-        font-size: 17px;
+        font-size: 16px;
         font-variant-numeric: tabular-nums;
         font-weight: 700;
         height: 44px;
@@ -47,11 +52,6 @@
             background-color 0.2s,
             color 0.2s;
 
-        @media (max-width: 349px) {
-            height: 40px;
-            min-width: 40px;
-        }
-
         @include screen-desktop {
             font-size: 18px;
             height: 48px;
@@ -61,7 +61,7 @@
     }
 
     &__gap {
-        min-width: 20px;
+        min-width: 18px;
         padding: 0;
 
         @include screen-desktop {
@@ -85,7 +85,7 @@
 
         @include storefront-arrow;
 
-        gap: 10px;
+        gap: space(10px);
 
         @include screen-desktop {
             padding: 0 18px;

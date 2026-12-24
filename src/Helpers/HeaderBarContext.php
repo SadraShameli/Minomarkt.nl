@@ -14,8 +14,6 @@ final class HeaderBarContext
 {
     private const string MENU = 'desktop';
 
-    private const string CONTACT_PATH = 'contact';
-
     /**
      * @return array{sections: list<HeaderBarSection>, address: string, hours: string, contactUrl: string, favourites: list<int>, prices: array<int, string>}
      */
@@ -25,7 +23,7 @@ final class HeaderBarContext
             'sections' => self::sections(),
             'address' => sprintf(__('%1$s in %2$s', 'minomarkt'), ShopFacts::street(), ShopFacts::city()),
             'hours' => self::hours(),
-            'contactUrl' => self::contactUrl(),
+            'contactUrl' => ContactChannels::contactUrl(),
             'favourites' => Favourites::productIds(),
             'prices' => SearchPrices::current(),
         ];
@@ -51,7 +49,7 @@ final class HeaderBarContext
 
             $sections[] = new HeaderBarSection(
                 id: 'mino-header-bar-' . $item->ID,
-                title: (string) $item->title(),
+                title: HtmlText::plain((string) $item->title()),
                 url: (string) $item->link(),
                 overviewLabel: NavigationOverview::label($item),
                 layout: self::layout($item),
@@ -70,13 +68,6 @@ final class HeaderBarContext
             (int) $item->object_id === wc_get_page_id('shop') => HeaderBarLayout::Dishes,
             default => HeaderBarLayout::Shop,
         };
-    }
-
-    public static function contactUrl(): string
-    {
-        $page = get_page_by_path(self::CONTACT_PATH);
-
-        return $page instanceof \WP_Post ? (string) get_permalink($page) : '';
     }
 
     private static function hours(): string

@@ -2,19 +2,19 @@
     &__card {
         background-color: var(--color-primary-50);
         border-radius: var(--radius-xl);
-        padding: 24px;
+        padding: space(24px);
 
         @include media-breakpoint-up(lg) {
-            padding: 32px;
+            padding: space(32px);
         }
     }
 
     & &__title {
-        font-size: 22px;
+        font-size: text(22px);
         font-weight: 800;
         letter-spacing: -0.3px;
         line-height: 110%;
-        margin: 0 0 16px;
+        margin: 0 0 space(16px);
     }
 
     &__list {
@@ -24,12 +24,12 @@
     &__item {
         border-bottom: 1px solid var(--color-dark-100);
         display: grid;
-        gap: 4px 24px;
+        gap: 4px space(24px);
         grid-template-columns: 1fr;
-        padding: 12px 0;
+        padding: space(12px) 0;
 
         @include media-breakpoint-up(md) {
-            grid-template-columns: 160px 1fr;
+            grid-template-columns: size(160px) 1fr;
         }
 
         &:last-child {

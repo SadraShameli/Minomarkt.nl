@@ -1,12 +1,14 @@
-<div data-mino-row>
+<div {{ cs('mino-moving-block', 'mino-moving-block--bare') }} data-mino-row>
     <div class="mino-search-section__header">
         <h2 class="mino-search-section__title" id="{{ titleId }}" data-mino-enter="title">{{ title|e }}</h2>
-        {{ include('components/step-buttons.twig', {class: 'mino-search-section__buttons', previous: __('Vorige pakketten', 'minomarkt'), next: __('Volgende pakketten', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% if cards|length > 1 %}
+            {{ include('components/step-buttons.twig', {class: 'mino-search-section__buttons mino-moving-block__buttons', previous: __('Vorige pakketten', 'minomarkt'), next: __('Volgende pakketten', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
     </div>
     <ul {{ cs('mino-search-packages', 'mino-moving-row') }} data-mino-row-track tabindex="0" aria-label="{{ title|e('html_attr') }}">
         {% for card in cards %}
             <li class="mino-search-packages__item" data-mino-enter="card">
-                {{ include('components/package-card.twig', {card: card, sizes: {800: 'min(78vw - 20px, 380px)', default: '372px'}}, with_context: false) }}
+                {{ include('components/package-card.twig', {card: card, sizes: {479: 'calc(85.5vw - 49px)', 800: 'calc(66.7vw - 45px)', 1199: 'calc(45.5vw - 64px)', default: 'min(30.3vw - 59px, 415px)'}}, with_context: false) }}
             </li>
         {% endfor %}
     </ul>

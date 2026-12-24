@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Core\Cache;
 
 use App\Core\Bootable;
+use App\Core\Config\Section\BundleHubOptions;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
+use App\Product\CategoryField;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\Product\Product;
 use App\Product\ProductTaxonomy;
@@ -125,7 +127,7 @@ final class CacheInvalidator implements Bootable
     /** @param int|list<int> $metaIds */
     public function onCategoryMetaChanged(int|array $metaIds, int $termId, string $key): void
     {
-        if (in_array($key, ['order', 'thumbnail_id', 'is_tall'], true) && get_term($termId, ProductTaxonomy::Category->value) instanceof \WP_Term) {
+        if (in_array($key, ['order', 'thumbnail_id', 'is_tall', ...array_column(CategoryField::cases(), 'value')], true) && get_term($termId, ProductTaxonomy::Category->value) instanceof \WP_Term) {
             $this->onMenuSectionsChanged();
         }
     }
@@ -184,6 +186,9 @@ final class CacheInvalidator implements Bootable
         }
         if (str_starts_with($name, 'options_shopping_') || PriceSetting::tryFrom($name) !== null) {
             $this->onPricesChanged();
+        }
+        if (str_starts_with($name, 'options_' . BundleHubOptions::PREFIX)) {
+            EdgeCacheTag::Bundles->purge();
         }
         if (str_starts_with($name, 'options_opening_times') || str_starts_with($name, 'options_pickup_')
             || in_array($name, ['timezone_string', 'gmt_offset'], true)) {

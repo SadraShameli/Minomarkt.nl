@@ -17,7 +17,7 @@ const SNAP: Keyframe[] = [
 
 export const headset: Drawing = {
     enter: (svg, delay) => [
-        ...moveParts(svg, BAND, [{ opacity: 0, translate: '0 -34px' }], {
+        ...moveParts(svg, BAND, [{ opacity: 0, translate: '0 18px' }], {
             delay: delay + 100,
         }),
         ...[LEFT_CUP, RIGHT_CUP].flatMap((cup, order) =>

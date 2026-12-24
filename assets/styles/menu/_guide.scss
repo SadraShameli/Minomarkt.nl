@@ -8,7 +8,7 @@
     color: var(--guide-ink);
     grid-area: 1 / 1;
     height: var(--menu-guide);
-    margin-bottom: calc(var(--menu-corner) + 24px);
+    margin-bottom: calc(var(--menu-corner) + space(24px));
     min-width: 0;
     position: sticky;
     top: var(--menu-top);
@@ -64,7 +64,7 @@
         display: flex;
         gap: 2px;
         height: 100%;
-        padding-left: 12px;
+        padding-left: 11px;
         position: relative;
         transition:
             opacity 0.2s,
@@ -87,13 +87,13 @@
         border-radius: var(--radius-pill);
         display: flex;
         flex: none;
-        font-size: 18px;
+        font-size: text(18px);
         font-weight: 700;
-        gap: 10px;
-        height: 48px;
+        gap: space(10px);
+        height: size(48px);
         justify-content: center;
         transition: background-color 0.2s;
-        width: 48px;
+        width: 44px;
 
         @include screen-desktop {
             padding: 0 20px;
@@ -117,8 +117,8 @@
         }
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
     }
 
@@ -140,7 +140,7 @@
         min-width: 0;
         overflow-x: auto;
         overscroll-behavior-x: contain;
-        padding: 8px 20px 8px 4px;
+        padding: 8px space(20px) 8px 4px;
         position: relative;
         scrollbar-width: none;
 
@@ -155,10 +155,10 @@
         border-radius: var(--radius-pill);
         display: flex;
         flex: none;
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 700;
-        height: 48px;
-        padding: 0 16px;
+        height: size(48px);
+        padding: 0 14px;
         transition:
             background-color 0.2s,
             color 0.3s;

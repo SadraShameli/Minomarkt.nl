@@ -11,9 +11,9 @@
 
     &__statuses {
         display: grid;
-        gap: 10px;
+        gap: 9px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin: 20px 0 10px;
+        margin: 16px 0 9px;
 
         @include screen-desktop {
             gap: 12px;
@@ -24,10 +24,10 @@
     &__status {
         align-content: start;
         background-color: var(--color-primary-100);
-        border-radius: 22px;
+        border-radius: 19px;
         display: grid;
-        font-size: 16px;
-        padding: 14px 14px 14px 37px;
+        font-size: 15px;
+        padding: 12px 12px 12px 34px;
         text-wrap: balance;
         transition:
             background-color 0.2s,
@@ -41,8 +41,8 @@
 
         &::before {
             height: 12px;
-            left: 14px;
-            top: 18px;
+            left: 12px;
+            top: calc(12px + 0.625em - 6px);
             width: 12px;
 
             @include screen-desktop {
@@ -64,7 +64,7 @@
     }
 
     &__map {
-        min-height: 300px;
+        min-height: 258px;
 
         @include screen-desktop {
             align-self: stretch;
@@ -84,8 +84,8 @@
     &__company {
         border-top: 2px solid var(--color-primary-200);
         display: grid;
-        gap: 14px;
-        padding-top: 20px;
+        gap: 12px;
+        padding-top: 16px;
 
         @include screen-desktop {
             align-items: start;
@@ -99,7 +99,7 @@
     }
 
     &__details {
-        column-gap: clamp(8px, 100vw - 312px, 48px);
+        column-gap: clamp(8px, 100vw - 312px, space(48px));
         grid-template-columns: max-content minmax(0, 1fr);
 
         @include screen-desktop {

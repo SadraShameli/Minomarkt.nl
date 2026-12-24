@@ -4,8 +4,8 @@
     border-radius: var(--radius-pill);
     display: flex;
     gap: 6px;
-    height: 62px;
-    padding: 6px 6px 6px 18px;
+    height: 56px;
+    padding: 6px 6px 6px space(18px);
     position: relative;
 
     @include screen-desktop {
@@ -33,7 +33,7 @@
         flex: none;
 
         @media (max-width: 380px) {
-            padding: 0 15px;
+            padding: 0 13px;
         }
 
         @include screen-desktop {
@@ -63,7 +63,7 @@
         color: inherit;
         flex: 1;
         font-family: inherit;
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 500;
         height: 44px;
         min-width: 0;
@@ -109,9 +109,9 @@
 
         &::before {
             background: var(--color-primary-950);
-            height: 24px;
+            height: size(24px);
             mask-image: root-asset('icons/line/search.svg');
-            width: 24px;
+            width: size(24px);
         }
     }
 
@@ -134,10 +134,10 @@
 
     .mino-search-suggestions {
         border: 0;
-        border-radius: 32px;
+        border-radius: corner(32px);
         box-shadow: 0 8px 28px
             color-mix(in srgb, var(--color-primary-950) 24%, transparent);
-        padding: 10px;
+        padding: space(10px);
         top: calc(100% + 10px);
 
         @include media-breakpoint-up(md) {
@@ -146,7 +146,16 @@
         }
 
         &__list {
-            max-height: min(480px, max(170px, var(--screen-height) - 310px));
+            max-height: min(
+                480px,
+                max(
+                    130px,
+                    var(--screen-height) - max(
+                            310px,
+                            var(--keyboard, 0px) + 210px
+                        )
+                )
+            );
             scrollbar-color: var(--color-primary-300) transparent;
 
             @include media-breakpoint-up(md) {
@@ -169,22 +178,28 @@
             border: 0;
         }
 
+        &__group:first-child > &__group-title {
+            .mino-typing & {
+                @include visually-hidden;
+            }
+        }
+
         &__group-title {
             color: var(--color-primary-900);
             font-family: inherit;
-            font-size: 16px;
+            font-size: text(16px);
             font-weight: 700;
             letter-spacing: 0;
-            padding: 8px 12px 4px;
+            padding: 8px space(12px) 4px;
             text-transform: none;
         }
 
         &__option {
-            border-radius: 22px;
+            border-radius: corner(22px);
             color: inherit;
-            gap: 14px;
-            min-height: 62px;
-            padding: 5px 16px 5px 6px;
+            gap: space(14px);
+            min-height: size(62px);
+            padding: 5px space(16px) 5px 6px;
 
             &:hover,
             &.is-active {
@@ -195,13 +210,13 @@
 
         &__media {
             background-color: var(--color-primary-200);
-            border-radius: 16px;
-            flex-basis: 52px;
-            height: 52px;
+            border-radius: corner(16px);
+            flex-basis: size(52px);
+            height: size(52px);
         }
 
         &__title {
-            font-size: 18px;
+            font-size: text(18px);
             font-weight: 700;
             line-height: 1.15;
         }
@@ -214,13 +229,13 @@
 
         &__excerpt {
             color: var(--color-primary-900);
-            font-size: 15px;
+            font-size: 16px;
         }
 
         &__empty {
             color: inherit;
-            font-size: 18px;
-            padding: 14px 16px;
+            font-size: text(18px);
+            padding: space(14px) space(16px);
         }
 
         &__all {
@@ -228,12 +243,12 @@
             border: 0;
             color: inherit;
             display: flex;
-            font-size: 18px;
+            font-size: text(18px);
             font-weight: 700;
-            gap: 9px;
+            gap: space(9px);
             margin: 0;
-            min-height: 52px;
-            padding: 0 16px;
+            min-height: size(52px);
+            padding: 0 space(16px);
 
             &::after {
                 background-color: currentcolor;

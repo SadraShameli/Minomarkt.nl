@@ -75,6 +75,18 @@ jobs:
                   plugins=$(./deployment/plugins-changed.sh "$GITHUB_SHA" "${revisions[@]}")
                   printf 'plugins=%s\n' "$plugins" | tee -a "$GITHUB_OUTPUT"
 
+            - name: Check that every page, block, category and photo is there
+              timeout-minutes: 5
+              run: |
+                  if ! ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html --skip-themes --skip-plugins eval-file -" < deployment/check-content.php; then
+                      if ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "test -f domains/$SSH_DOMAIN/public_html/.maintenance"; then
+                          echo "::error::This run changed nothing, but the shop is still closed by an earlier deploy. Repair the lines above in WordPress and run it again, or follow 'Way back' in README.md."
+                      else
+                          echo "::error::The deploy stopped before anything was changed. The shop is open. Repair the lines above in WordPress and run it again."
+                      fi
+                      exit 1
+                  fi
+
             - name: Save the database on the server
               timeout-minutes: 15
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' '$GITHUB_SHA'" < deployment/backup-database.sh

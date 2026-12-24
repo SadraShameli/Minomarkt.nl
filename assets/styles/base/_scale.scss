@@ -1,0 +1,24 @@
+@use 'sass:map';
+@use 'sass:math';
+
+:root {
+    --drawing-scale: 1;
+    --title-scale: 1;
+
+    @each $kind, $steps in $phone-scale {
+        @each $step, $phone in $steps {
+            --#{$kind}-#{math.div($step, 1px)}: #{$step};
+        }
+    }
+
+    @include screen-phone {
+        --drawing-scale: #{$phone-drawing-scale};
+        --title-scale: #{$phone-title-scale};
+
+        @each $kind, $steps in $phone-scale {
+            @each $step, $phone in $steps {
+                --#{$kind}-#{math.div($step, 1px)}: #{$phone};
+            }
+        }
+    }
+}

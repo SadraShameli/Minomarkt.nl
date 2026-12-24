@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
+use App\Addresses\SitePage;
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\Section\RestaurantOptions;
 
@@ -195,13 +196,7 @@ final class ShopFacts
 
     public static function menuUrl(): string
     {
-        $menuPageId = OptionsRepository::instance()->restaurant()->menuPageId();
-        $url = $menuPageId > 0 ? get_permalink($menuPageId) : false;
-        if (is_string($url)) {
-            return $url;
-        }
-
-        return self::shopUrl();
+        return SitePage::Menu->url() ?: self::shopUrl();
     }
 
     public static function shopUrl(): string

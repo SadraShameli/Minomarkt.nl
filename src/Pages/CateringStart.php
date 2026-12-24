@@ -11,7 +11,7 @@ use App\Forms\SiteForm;
 final readonly class CateringStart
 {
     /** @var list<FormControl> */
-    private const array CONTROLS = [FormControl::Date, FormControl::Number, FormControl::Select];
+    private const array CONTROLS = [FormControl::Date, FormControl::Number];
 
     /**
      * @param list<FormField> $fields

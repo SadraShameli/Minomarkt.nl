@@ -98,34 +98,6 @@ final readonly class RestaurantOptions
         return is_numeric($value) ? (int) $value : 0;
     }
 
-    public function knowledgeBasePageId(): int
-    {
-        $value = $this->data['knowledge_base_page'] ?? 0;
-
-        return is_numeric($value) ? (int) $value : 0;
-    }
-
-    public function menuPageId(): int
-    {
-        $value = $this->data['menu_page'] ?? 0;
-
-        return is_numeric($value) ? (int) $value : 0;
-    }
-
-    public function storePageId(): int
-    {
-        $value = $this->data['store_page'] ?? 0;
-
-        return is_numeric($value) ? (int) $value : 0;
-    }
-
-    public function cateringPageId(): int
-    {
-        $value = $this->data['catering_page'] ?? 0;
-
-        return is_numeric($value) ? (int) $value : 0;
-    }
-
     /**
      * @return array<int, string>
      */

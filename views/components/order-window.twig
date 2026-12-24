@@ -3,7 +3,7 @@
         <div {{ cs('modal-content', 'mino-window__sheet') }} data-mino-window-body></div>
     </div>
     <template data-mino-window-waiting>
-        <div {{ cs('mino-window__form', 'mino-window__form--steps') }}>
+        <div class="mino-window__form">
             {{ include('components/order-window-close.twig', with_context: false) }}
             <h2 class="visually-hidden" id="{{ id }}-title" tabindex="-1" data-mino-window-title>{{ __('Laden…', 'minomarkt') }}</h2>
             <div class="mino-window__columns" aria-hidden="true">
@@ -18,9 +18,7 @@
                     <div class="mino-window__text">
                         <div {{ cs('mino-window__waiting', 'mino-window__waiting--line') }} data-mino-change="window"></div>
                         <div {{ cs('mino-window__waiting', 'mino-window__waiting--line', 'mino-window__waiting--short') }} data-mino-change="window"></div>
-                        {% for option in 1..6 %}
-                            <div {{ cs('mino-window__waiting', 'mino-window__waiting--option') }} data-mino-change="window"></div>
-                        {% endfor %}
+                        <div {{ cs('mino-window__waiting', 'mino-window__waiting--line', 'mino-window__waiting--link') }} data-mino-change="window"></div>
                     </div>
                 </div>
             </div>

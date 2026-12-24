@@ -10,7 +10,7 @@
             {{ include('product/packages.twig', {cards: productPage.packages, overview: productPage.packagesOverview}, with_context: false) }}
         {% endif %}
         {% if productPage.related.dishes %}
-            {{ include('product/related.twig', {related: productPage.related}, with_context: false) }}
+            {{ include('product/related.twig', {related: productPage.related, tone: productPage.packages ? 'sand' : 'light'}, with_context: false) }}
         {% endif %}
         {% if productPage.reviews.reviews or productPage.reviews.form.isOpen %}
             {{ include('product/reviews.twig', {reviews: productPage.reviews, photo: productPage.opening.photos|first}, with_context: false) }}

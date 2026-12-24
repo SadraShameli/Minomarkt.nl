@@ -23,7 +23,7 @@
 
     bottom: max(var(--pile-rest), var(--pile-floor, 0px));
     color: var(--color-primary-950);
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.375;
     position: fixed;
     right: var(--consent-side);
@@ -35,11 +35,13 @@
     }
 
     @include screen-phone {
-        --consent-air: 22px;
-        --consent-button: 48px;
+        --consent-air: 20px;
+        --consent-button: 44px;
         --consent-head: 52px;
         --consent-round: 44px;
         --pile-radius: 28px;
+
+        font-size: 16px;
     }
 
     @include screen-short {
@@ -95,25 +97,25 @@
     &__head {
         align-items: center;
         display: flex;
-        gap: 12px;
+        gap: space(12px);
         height: var(--consent-head);
         justify-content: space-between;
     }
 
     &__title {
         border-radius: 10px;
-        font-size: 29px;
+        font-size: text(29px);
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1;
         white-space: nowrap;
 
         @include screen-phone {
-            font-size: 25px;
+            font-size: 23px;
         }
 
         @include screen-short {
-            font-size: 23px;
+            font-size: 21px;
         }
 
         &:focus-visible {
@@ -147,15 +149,15 @@
     }
 
     &__text {
-        margin: 12px 0 22px;
+        margin: space(12px) 0 space(22px);
         text-wrap: pretty;
 
         @include screen-phone {
-            margin: 8px 0 20px;
+            margin: 8px 0 16px;
         }
 
         @include screen-short {
-            margin: 6px 0 13px;
+            margin: 6px 0 11px;
         }
     }
 
@@ -176,19 +178,19 @@
         );
 
         @include screen-phone {
-            font-size: 17px;
+            font-size: 16px;
         }
     }
 
     &__choice {
         .mino-choice-chips__label {
             background-color: var(--color-primary-200);
-            font-size: 18px;
+            font-size: text(18px);
             height: 100%;
             justify-content: center;
 
             @include screen-phone {
-                font-size: 17px;
+                font-size: 16px;
             }
         }
 
@@ -200,35 +202,35 @@
     &__fixed {
         align-items: center;
         display: flex;
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 700;
         gap: 8px;
         white-space: nowrap;
 
         svg {
-            height: 22px;
+            height: size(22px);
             margin-left: -3px;
             stroke-width: 2.8;
-            width: 22px;
+            width: size(22px);
         }
     }
 
     &__foot {
         align-items: center;
         display: flex;
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 500;
-        gap: 12px;
+        gap: space(12px);
         height: var(--consent-round);
         justify-content: space-between;
-        margin-top: 16px;
+        margin-top: space(16px);
 
         @include screen-phone {
-            margin-top: 14px;
+            margin-top: 12px;
         }
 
         @include screen-short {
-            margin-top: 9px;
+            margin-top: 8px;
         }
     }
 
@@ -239,12 +241,12 @@
     &__link {
         align-items: center;
         display: inline-flex;
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 700;
         min-height: 44px;
 
         @include screen-phone {
-            font-size: 16px;
+            font-size: 15px;
         }
 
         &--quiet {
@@ -258,9 +260,9 @@
     }
 
     &__onward {
-        font-size: 17px;
-        min-width: 112px;
-        padding: 0 22px;
+        font-size: text(17px);
+        min-width: size(112px);
+        padding: 0 space(22px);
     }
 
     &__round {
@@ -278,9 +280,9 @@
         }
 
         svg {
-            height: 20px;
+            height: size(20px);
             stroke-width: 2.8;
-            width: 20px;
+            width: size(20px);
         }
     }
 

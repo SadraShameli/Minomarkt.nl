@@ -3,9 +3,9 @@
         @include storefront-title;
 
         color: inherit;
-        font-size: clamp(30px, 3.3vw, 48px);
+        font-size: title(clamp(30px, 3.3vw, 48px));
         line-height: 1;
-        margin: 0 0 16px;
+        margin: 0 0 space(16px);
     }
 
     &__text {
@@ -13,7 +13,7 @@
         text-wrap: pretty;
 
         p + p {
-            margin-top: 12px;
+            margin-top: space(12px);
         }
 
         a {
@@ -29,11 +29,11 @@
     }
 
     &__text + &__lines {
-        margin-top: 16px;
+        margin-top: space(16px);
     }
 
     &__line {
-        padding-left: 28px;
+        padding-left: space(28px);
         position: relative;
 
         &::before {
@@ -50,7 +50,7 @@
 
     &__photos,
     &__part {
-        margin-top: 24px;
+        margin-top: space(24px);
 
         &:first-child {
             margin-top: 0;
@@ -59,8 +59,11 @@
 
     &__photos--more {
         display: grid;
-        gap: 12px;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        gap: space(12px);
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(100%, size(220px)), 1fr)
+        );
 
         .mino-section__photo {
             aspect-ratio: 4 / 3;
@@ -70,7 +73,7 @@
     }
 
     &__photo {
-        border-radius: 28px;
+        border-radius: corner(28px);
         display: block;
         height: auto;
         max-height: 70svh;
@@ -80,7 +83,7 @@
 
     &__visit {
         display: grid;
-        gap: 28px;
+        gap: space(28px);
     }
 
     &__map {
@@ -88,17 +91,23 @@
     }
 
     &__actions {
-        margin-top: 24px;
+        margin-top: space(24px);
     }
 
     &__dishes {
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(min(100%, size(220px)), 1fr)
+        );
     }
 
     &__packages {
         display: grid;
-        gap: 16px;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: space(16px);
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(min(100%, size(320px)), 1fr)
+        );
     }
 
     &__package {

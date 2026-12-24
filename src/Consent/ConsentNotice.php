@@ -22,7 +22,7 @@ final class ConsentNotice implements Bootable
         Timber::render(self::VIEW, [
             'cards' => ConsentCard::cases(),
             'placement' => ConsentPlacement::current()->value,
-            'policyUrl' => LegalPage::CookiePolicy->url(),
+            'policyUrl' => LegalPage::CookiePolicy->url() ?: LegalPage::PrivacyPolicy->url(),
         ]);
     }
 }

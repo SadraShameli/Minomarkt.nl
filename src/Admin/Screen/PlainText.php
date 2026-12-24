@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Admin\Screen;
 
+use App\Helpers\TimeRange;
+
 final class PlainText
 {
     public static function fromHtml(string $html): string
@@ -47,7 +49,7 @@ final class PlainText
             ? (string) wp_date('H:i', $end->getTimestamp())
             : self::dateTime($end);
 
-        return $from . '–' . $until;
+        return TimeRange::join($from, $until);
     }
 
     public static function truncate(string $text, int $maxLength): string

@@ -1,9 +1,4 @@
-import {
-    Easing,
-    initDrawingHovers,
-    play,
-    playDrawings,
-} from '~/scripts/motion';
+import { initDrawingHovers, playDrawings } from '~/scripts/motion';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 enum BarSelector {
@@ -36,12 +31,14 @@ export class CatalogueBar {
     ) {
         loupe.addEventListener('click', () => this.openSearch());
         search
-            .querySelector(BarSelector.Close)
-            ?.addEventListener('click', () => this.closeSearch());
+            .querySelector<HTMLElement>(BarSelector.Close)
+            ?.addEventListener('click', ({ detail }) => {
+                this.closeSearch(detail === 0);
+            });
         input.addEventListener('keydown', (event) => {
             if (event.key === ESCAPE) {
                 event.preventDefault();
-                this.closeSearch();
+                this.closeSearch(true);
             }
         });
         const follow = (): void => this.follow();
@@ -107,27 +104,19 @@ export class CatalogueBar {
     private openSearch(): void {
         this.showSearch(true);
         this.input.focus({ preventScroll: true });
-        if (this.motion.matches) {
-            play(
-                this.search,
-                [
-                    {
-                        clipPath: 'inset(0 0 0 80% round 26px 26px 0 0)',
-                        opacity: 0,
-                    },
-                    { clipPath: 'inset(0 round 26px 26px 0 0)', opacity: 1 },
-                ],
-                { duration: 320, easing: Easing.Soft },
-            );
-        }
         this.opened();
     }
 
-    private closeSearch(): void {
+    private closeSearch(isByKeyboard: boolean): void {
         const hadTerm = this.input.value !== '';
         this.input.value = '';
         this.showSearch(false);
-        this.loupe.focus({ preventScroll: true });
+        if (isByKeyboard) {
+            this.loupe.focus({ preventScroll: true });
+        } else {
+            this.input.blur();
+        }
+        this.follow();
         if (hadTerm) {
             this.cleared(this.search);
         }

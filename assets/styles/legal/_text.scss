@@ -1,8 +1,8 @@
 .mino-legal {
     &__text {
-        font-size: 17px;
+        font-size: 16px;
         line-height: 1.55;
-        margin-top: 32px;
+        margin-top: 26px;
         min-width: 0;
         overflow-wrap: break-word;
 
@@ -15,7 +15,7 @@
         p,
         ul,
         ol {
-            margin-top: 14px;
+            margin-top: 12px;
 
             @include screen-desktop {
                 margin-top: 18px;
@@ -31,13 +31,13 @@
         }
 
         h2 {
-            font-size: clamp(28px, 2.7vw, 40px);
+            font-size: title(clamp(28px, 2.7vw, 40px));
             font-weight: 800;
             letter-spacing: -0.02em;
             line-height: 1.05;
-            margin-bottom: 14px;
-            margin-top: 44px;
-            scroll-margin-top: 96px;
+            margin-bottom: 12px;
+            margin-top: 36px;
+            scroll-margin-top: 84px;
             text-wrap: balance;
 
             @include screen-desktop {
@@ -48,12 +48,12 @@
         }
 
         h3 {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 800;
             letter-spacing: -0.01em;
             line-height: 1.2;
-            margin-top: 26px;
-            scroll-margin-top: 96px;
+            margin-top: 21px;
+            scroll-margin-top: 84px;
 
             @include screen-desktop {
                 font-size: 23px;
@@ -63,7 +63,7 @@
         }
 
         h2 + h3 {
-            margin-top: 22px;
+            margin-top: space(22px);
         }
 
         h3 + p {
@@ -72,12 +72,12 @@
 
         ul {
             display: grid;
-            gap: 10px;
+            gap: space(10px);
             grid-template-columns: minmax(0, 1fr);
         }
 
         li {
-            padding-left: 28px;
+            padding-left: space(28px);
             position: relative;
 
             &::before {

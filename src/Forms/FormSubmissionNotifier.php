@@ -40,9 +40,8 @@ final readonly class FormSubmissionNotifier
 
     private function isForMailbox(FormSubmission $submission): bool
     {
-        return $submission->isDoubtful()
-            ? $this->isWithin($submission, RateLimitScope::DoubtfulFormMail, self::EVERY_FORM)
-            : $submission->kind !== FormKind::Newsletter;
+        return $submission->kind !== FormKind::Newsletter
+            && (!$submission->isDoubtful() || $this->isWithin($submission, RateLimitScope::DoubtfulFormMail, self::EVERY_FORM));
     }
 
     private function mayMailSender(FormSubmission $submission): bool

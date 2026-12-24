@@ -1,68 +1,16 @@
-@mixin catalogue-narrow {
-    @media (max-width: 500px) and (min-height: 601px) {
-        @content;
-    }
-}
-
 .mino-catalogue-opening {
     --bag-width: clamp(170px, 16vw, 210px);
 
     @include screen-phone {
-        --bag-width: clamp(
-            140px,
-            min(45vw, var(--screen-height) * 0.24),
-            230px
-        );
-
-        display: flex;
-        flex-direction: column;
-        min-height: clamp(400px, var(--screen-height) * 0.56, 540px);
-    }
-
-    @media (max-width: $storefront-phone-max) and (max-height: 600px) {
-        --bag-width: 118px;
-    }
-
-    &:has(&__title--wide):not(:has(&__intro)) {
-        @include catalogue-narrow {
-            min-height: max(
-                clamp(400px, var(--screen-height) * 0.56, 540px),
-                146px + 31vw + var(--bag-width) * 1.2
-            );
-        }
-    }
-
-    &:has(&__intro) &__moment {
-        @include catalogue-narrow {
-            margin-bottom: 1.8vw;
-        }
-    }
-
-    &:has(&__title--wide + &__intro) &__moment {
-        @include catalogue-narrow {
-            margin-bottom: max(17.5vw, 33vw - 61px);
-        }
-    }
-
-    &:has(.mino-page-title--long + &__intro) &__moment {
-        @include catalogue-narrow {
-            margin-bottom: max(12.6vw, 33vw - 81px);
-        }
-
-        @include screen-smallest {
-            margin-bottom: 20px;
-        }
+        --bag-width: clamp(92px, 30vw, 172px);
+        --moment-room: calc(2.6 * 16px + 50px);
     }
 
     &.mino-panel:first-child {
-        padding-bottom: 60px;
+        padding-bottom: space(60px);
 
         @include screen-phone {
-            padding-bottom: 32px;
-        }
-
-        @media (max-width: $storefront-phone-max) and (max-height: 600px) {
-            padding-bottom: 24px;
+            padding-bottom: 26px;
         }
 
         @include screen-low {
@@ -75,13 +23,23 @@
     }
 
     &__words {
+        @include screen-phone {
+            &:not(:has(.mino-catalogue-opening__intro)) .mino-page-title {
+                --title-inset: calc(
+                    2 * var(--storefront-gutter) + var(--bag-width) + 8px
+                );
+
+                max-width: calc(100% - var(--bag-width) - 8px);
+            }
+        }
+
         @include screen-desktop {
             padding-right: calc(var(--bag-width) + 56px);
         }
     }
 
     &__intro {
-        margin-top: 12px;
+        margin-top: 11px;
         max-width: 36em;
         text-wrap: pretty;
 
@@ -90,7 +48,6 @@
         }
 
         @media (max-width: $storefront-phone-max) and (max-height: 600px) {
-            font-size: 16px;
             line-height: 1.25;
             margin-top: 8px;
         }
@@ -105,18 +62,18 @@
         display: flex;
         flex-wrap: wrap;
         font-weight: 600;
-        gap: 0 28px;
-        margin-top: 22px;
+        gap: 0 space(28px);
+        margin-top: space(22px);
 
         @include screen-phone {
             align-items: flex-start;
             flex-flow: column nowrap;
-            font-size: 17px;
+            font-size: 16px;
             gap: 6px;
             line-height: 1.3;
-            margin-top: 18px;
+            margin-top: 16px;
             max-width: calc(100% - var(--bag-width) - 12px);
-            min-height: calc(var(--bag-width) * 1.2 - 40px);
+            min-height: var(--moment-room);
         }
 
         @include screen-desktop {
@@ -129,10 +86,16 @@
         }
     }
 
+    &__words:has(&__intro) + &__moment {
+        @include screen-phone {
+            min-height: max(var(--moment-room), var(--bag-width) * 1.17 - 42px);
+        }
+    }
+
     &__status {
         align-items: center;
         display: flex;
-        gap: 10px;
+        gap: space(10px);
 
         @media (min-width: $catalogue-beside) and (max-width: 1140px) {
             min-height: 2lh;
@@ -145,13 +108,13 @@
 
         svg {
             flex: none;
-            height: 24px;
-            width: 24px;
+            height: size(24px);
+            width: size(24px);
 
             @include screen-phone {
-                height: 20px;
+                height: 18px;
                 margin-top: 1px;
-                width: 20px;
+                width: 18px;
             }
         }
     }
@@ -164,7 +127,7 @@
         align-items: center;
         display: inline-flex;
         font-weight: 700;
-        gap: 9px;
+        gap: space(9px);
         min-height: 44px;
 
         &:is(:hover, :focus-visible) > svg {

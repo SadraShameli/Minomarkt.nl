@@ -4,10 +4,12 @@
     display: grid;
     gap: 8px;
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 14px;
+    margin-top: 12px;
+    scroll-margin-top: 170px;
 
     @include screen-desktop {
         margin-top: 18px;
+        scroll-margin-top: 230px;
     }
 
     @media (scripting: none) {
@@ -16,16 +18,16 @@
 
     &__item {
         background-color: var(--color-primary-100);
-        border-radius: 22px;
+        border-radius: corner(22px);
     }
 
     &__head {
         align-items: center;
-        border-radius: 22px;
+        border-radius: corner(22px);
         display: flex;
         gap: 8px;
         min-height: var(--switch-row);
-        padding: 6px 8px 6px 16px;
+        padding: 6px 8px 6px space(16px);
         position: relative;
         transition: background-color 0.2s;
 
@@ -40,13 +42,13 @@
 
     &__title {
         flex: 1;
-        font-size: 18px;
+        font-size: text(18px);
         font-weight: 700;
         line-height: 1.45;
     }
 
     &__fixed {
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 500;
     }
 
@@ -56,7 +58,7 @@
         height: 44px;
         place-items: center;
         position: relative;
-        width: 64px;
+        width: size(64px);
         z-index: 1;
     }
 
@@ -81,24 +83,24 @@
         border-radius: var(--radius-pill);
         box-shadow: inset 0 0 0 2px var(--color-primary-700);
         display: block;
-        height: 32px;
+        height: size(32px);
         padding: 4px;
         transition:
             background-color 0.2s,
             box-shadow 0.2s;
-        width: 56px;
+        width: size(56px);
 
         &::before {
             background-color: var(--color-primary-700);
             border-radius: 50%;
             content: '';
             display: block;
-            height: 24px;
+            height: calc(#{size(32px)} - 8px);
             scale: 0.75;
             transition:
                 translate 0.2s,
                 background-color 0.2s;
-            width: 24px;
+            width: calc(#{size(32px)} - 8px);
         }
     }
 
@@ -119,7 +121,7 @@
             &::before {
                 background-color: var(--color-white);
                 scale: 1;
-                translate: 24px;
+                translate: calc(#{size(56px)} - #{size(32px)});
             }
         }
 
@@ -140,12 +142,12 @@
         &::before {
             @include legal-chevron;
 
-            height: 20px;
-            width: 20px;
+            height: size(20px);
+            width: size(20px);
         }
 
         &::after {
-            border-radius: 22px;
+            border-radius: corner(22px);
             content: '';
             inset: 0;
             position: absolute;
@@ -159,7 +161,7 @@
     &__text {
         font-size: 16px;
         line-height: 1.5;
-        padding: 0 16px 16px;
+        padding: 0 14px 14px;
 
         @include screen-desktop {
             padding: 0 20px 18px;

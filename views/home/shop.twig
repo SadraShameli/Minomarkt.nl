@@ -1,14 +1,17 @@
-{% set photo = constant('App\\Photos\\ThemePhoto::Shop') %}
 <div class="mino-layer" data-mino-layer>
     <span class="mino-layer__anchor" id="onze-winkel" data-mino-layer-anchor></span>
-    <section class="mino-layer__panel mino-visit" data-mino-panel>
-        {{ include('components/photo.twig', {photo: photo, class: 'mino-visit__photo', sizes: {800: ['100vw', '46svh'], 1180: ['50vw', '100svh - 184px'], default: ['50vw', '100svh - 113px']}, alt: photo.alt, data: {'mino-reveal': ''}}, with_context: false) }}
+    <section {{ cs('mino-layer__panel', 'mino-visit', {'mino-visit--text-only': not shop.photo}) }} data-mino-panel>
+        {% if shop.photo %}
+            {{ include('components/photo.twig', {photo: shop.photo, class: 'mino-visit__photo', sizes: {800: ['100vw', '46svh'], 1180: ['50vw', '100svh - 184px'], default: ['50vw', '100svh - 113px']}, alt: shop.photo.alt, data: {'mino-reveal': ''}}, with_context: false) }}
+        {% endif %}
         <div class="mino-visit__content">
             {% if shop.status %}
                 <h2 {{ cs('mino-visit__title', shop.status.text|length > 20 ? 'mino-visit__title--long') }} data-mino-reveal data-mino-opening-status="{{ shop.status|json_encode|e('html_attr') }}" data-mino-opening-status-long="mino-visit__title--long">{{ shop.status.text }}</h2>
             {% endif %}
-            <p class="mino-visit__text" data-mino-reveal>{{ shop.intro }}</p>
-            {{ include('home/facts.twig', {facts: shop.facts, class: 'mino-visit__facts'}, with_context: false) }}
+            <p class="mino-visit__text" data-mino-reveal>{{ shop.intro|e }}</p>
+            {% if shop.facts %}
+                {{ include('home/facts.twig', {facts: shop.facts, class: 'mino-visit__facts'}, with_context: false) }}
+            {% endif %}
             {% if shop.hours %}
                 {{ include('components/opening-hours.twig', {hours: shop.hours, data: {'mino-reveal': ''}}, with_context: false) }}
             {% endif %}

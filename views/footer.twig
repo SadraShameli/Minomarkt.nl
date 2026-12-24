@@ -8,8 +8,8 @@
                 <nav class="mino-footer__navigation" aria-label="{{ menus.footerOne.title|e('html_attr') }}">
                     <ul class="mino-footer__links" data-mino-footer-reveal>
                         {% for link in footer.links %}
-                            <li class="mino-footer__item">
-                                {{ include('components/arrow-link.twig', {class: 'mino-footer__link', url: link.url, label: link.title, target: link.target, data: {'mino-footer-link': ''}}, with_context: false) }}
+                            <li>
+                                {{ include('components/arrow-link.twig', {class: 'mino-footer__link', url: link.url, label: link.title, target: link.target}, with_context: false) }}
                             </li>
                         {% endfor %}
                     </ul>
@@ -17,7 +17,7 @@
             {% endif %}
 
             {% if options.address.address %}
-                <address class="mino-footer__address mino-footer__group" data-mino-footer-reveal data-mino-footer-aside>
+                <address class="mino-footer__address mino-footer__group" data-mino-footer-reveal>
                     <h2 class="mino-footer__title">{{ __('Bezoek ons', 'minomarkt') }}</h2>
                     <p>{{ options.address.address }}<br>{{ options.address.postcode }} {{ options.address.city }}</p>
                     {% if footer.status %}
@@ -70,7 +70,7 @@
             {% endif %}
         </div>
 
-        <div class="mino-footer__roller" data-mino-footer-reveal data-mino-footer-roller="{{ footer.pizzaUrl|e('html_attr') }}"></div>
+        <div class="mino-footer__roller" data-mino-footer-reveal></div>
 
         {% if footerGroup.newsletter_form %}
             <div class="mino-footer__newsletter mino-footer__group" data-mino-footer-reveal>

@@ -4,7 +4,7 @@ import { ExportPhase } from '~/scripts/menu-book-tv/export';
 import { FileType } from '~/scripts/menu-book-tv/format';
 import { MenuLabel, useLabels } from '~/scripts/menu-book-tv/menu';
 import { Checkbox } from '~/scripts/ui/Checkbox';
-import { ScrollLock } from '~/scripts/utils';
+import { GlidingDialog } from '~/scripts/utils';
 
 import type { BoardScreen } from './BoardScreen';
 
@@ -20,6 +20,8 @@ import {
     ZOOM_STEP,
     ZoomFilm,
 } from './ZoomFilm';
+
+const CLOSE_SELECTOR = '.mino-screen-viewer__head button';
 
 export interface ViewedScreens {
     readonly screens: readonly BoardScreen[];
@@ -56,9 +58,7 @@ export function ScreenViewer({
         if (!dialog || !view || !track) {
             return;
         }
-        const lock = new ScrollLock(dialog);
-        dialog.showModal();
-        lock.lock();
+        new GlidingDialog(dialog, CLOSE_SELECTOR).open();
         const film = new ZoomFilm(
             view,
             track,
@@ -71,7 +71,6 @@ export function ScreenViewer({
 
         return () => {
             film.destroy();
-            lock.release();
             dialog.close();
         };
     }, [first, screens]);
@@ -80,11 +79,6 @@ export function ScreenViewer({
         <dialog
             aria-label={current.name}
             className="mino-screen-viewer"
-            onClick={(event) => {
-                if (event.target === dialogRef.current) {
-                    onClose();
-                }
-            }}
             onClose={onClose}
             ref={dialogRef}
         >
@@ -100,7 +94,6 @@ export function ScreenViewer({
                 <RoundButton
                     icon="close"
                     label={labels.text(MenuLabel.ScreenClose)}
-                    onClick={onClose}
                 />
             </header>
             <div className="mino-zoom-film" ref={viewRef} tabIndex={0}>

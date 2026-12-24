@@ -7,43 +7,58 @@
     display: flex;
     gap: 8px;
     left: 16px;
+    margin-inline: auto;
+    max-width: calc(100% - 32px);
     padding: 6px;
     position: fixed;
     right: 16px;
+    transition:
+        opacity 0.3s,
+        translate 0.3s $storefront-ease,
+        visibility 0.3s;
+    width: fit-content;
     z-index: 80;
 
     @include screen-desktop {
         bottom: calc(24px + max(24px, env(safe-area-inset-bottom, 0px)));
         left: 50%;
+        margin-inline: 0;
         right: auto;
         transform: translateX(-50%);
-        transition:
-            opacity 0.25s,
-            visibility 0.25s;
         z-index: 50;
     }
 
     &--hidden {
-        @include screen-desktop {
-            opacity: 0;
-            visibility: hidden;
+        opacity: 0;
+        visibility: hidden;
+
+        @include motion {
+            translate: 0 14px;
         }
     }
 
     &__link {
-        @include storefront-button(56px, 8px, 17px);
+        @include storefront-button(56px, 24px, 17px);
         @include storefront-button-colors(
             var(--color-white),
             var(--color-primary-950),
             var(--color-primary-100)
         );
 
-        flex: 1;
+        flex: 0 1 auto;
         gap: 5px;
+
+        @include screen-phone {
+            height: 44px;
+        }
 
         @include screen-desktop {
             flex: none;
             padding: 0 28px;
+        }
+
+        @media (max-width: 359px) {
+            padding: 0 14px;
         }
 
         svg {
@@ -72,9 +87,9 @@ body:has(.mino-order-bar) {
         96px + max(16px, env(safe-area-inset-bottom, 0px))
     );
 
-    .mino-footer:not(.mino-footer--layered) {
-        @include screen-phone {
-            padding-bottom: calc(var(--order-bar-clearance) + 12px);
-        }
+    @include screen-phone {
+        --order-bar-clearance: calc(
+            84px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
     }
 }

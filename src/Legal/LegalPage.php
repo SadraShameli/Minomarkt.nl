@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Legal;
 
+use App\Addresses\SitePage;
+
 enum LegalPage: string
 {
     case CookiePolicy = 'cookiebeleid';
@@ -16,21 +18,24 @@ enum LegalPage: string
 
     public function isPresent(): bool
     {
-        return is_page($this->value);
+        return $this->page()->isCurrent();
     }
 
     public function post(): \WP_Post
     {
-        $page = get_page_by_path($this->value);
-        if (!$page instanceof \WP_Post) {
-            throw new \RuntimeException(sprintf('The page "%s" does not exist.', $this->value));
-        }
-
-        return $page;
+        return $this->page()->post();
     }
 
     public function url(): string
     {
-        return home_url(user_trailingslashit($this->value));
+        return $this->page()->url();
+    }
+
+    private function page(): SitePage
+    {
+        return match ($this) {
+            self::CookiePolicy => SitePage::CookiePolicy,
+            self::PrivacyPolicy => SitePage::PrivacyPolicy,
+        };
     }
 }

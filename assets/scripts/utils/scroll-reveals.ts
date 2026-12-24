@@ -43,8 +43,6 @@ export class ScrollReveals {
             const depth = Math.min(height * ENTER_RATIO, ENTER_DEPTH);
             if (bottom - depth > edge && top + depth < limit) {
                 group.classList.add(REVEALED_CLASS);
-            } else if (bottom < edge || top > viewport) {
-                group.classList.remove(REVEALED_CLASS);
             }
         }
     }

@@ -1,19 +1,43 @@
 .mino-screen-viewer {
     --storefront-focus: currentcolor;
 
+    @include window-backdrop;
+
     background-color: var(--color-primary-900);
     border: 0;
-    border-radius: 28px;
+    border-radius: 24px;
     color: var(--color-white);
     height: calc(100dvh - 16px);
     inset: 0;
     margin: auto;
     max-height: none;
     max-width: none;
+    opacity: 0;
     overflow: hidden;
     padding: 0;
     position: fixed;
+    translate: 0 40px;
     width: calc(100vw - 16px);
+
+    @include motion {
+        transition:
+            opacity 0.2s ease-in,
+            translate 0.2s ease-in;
+
+        @include window-open {
+            transition-duration: 0.42s;
+            transition-timing-function: $storefront-ease;
+        }
+    }
+
+    @include window-open {
+        opacity: 1;
+        translate: 0 0;
+
+        &::backdrop {
+            opacity: 1;
+        }
+    }
 
     @include screen-desktop {
         border-radius: 36px;
@@ -24,26 +48,14 @@
     &[open] {
         display: grid;
         grid-template-rows: auto minmax(0, 1fr) auto;
-
-        @include motion {
-            animation: mino-viewer-in 0.42s $storefront-ease;
-        }
-    }
-
-    &::backdrop {
-        background-color: color-mix(
-            in srgb,
-            var(--color-primary-950) 70%,
-            transparent
-        );
     }
 
     &__head {
         align-items: center;
         display: grid;
-        gap: 0 18px;
+        gap: 0 space(18px);
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: 12px 10px 10px 20px;
+        padding: 11px 9px 9px 16px;
 
         @include screen-desktop {
             display: flex;
@@ -56,7 +68,7 @@
     }
 
     &__title {
-        font-size: 23px;
+        font-size: 21px;
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1.1;
@@ -68,7 +80,7 @@
 
     &__name {
         flex: 1;
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.2;
         min-height: 1.2em;
 
@@ -80,10 +92,10 @@
 
     &__foot {
         display: grid;
-        gap: 10px;
+        gap: 9px;
         grid-template-columns: auto auto;
         justify-content: space-between;
-        padding: 10px 10px max(12px, env(safe-area-inset-bottom, 0px) - 8px);
+        padding: 9px 9px max(11px, env(safe-area-inset-bottom, 0px) - 8px);
 
         @include screen-desktop {
             align-items: center;
@@ -110,10 +122,10 @@
 
     &__place,
     &__zoom {
-        font-size: 17px;
+        font-size: text(17px);
         font-variant-numeric: tabular-nums;
         font-weight: 700;
-        min-width: 62px;
+        min-width: size(62px);
         text-align: center;
     }
 
@@ -124,7 +136,7 @@
     &__actions {
         align-items: center;
         display: flex;
-        gap: 10px;
+        gap: 9px;
         grid-column: 1 / -1;
 
         @include screen-desktop {
@@ -144,7 +156,18 @@
     }
 
     &__download {
-        padding: 0 18px 0 14px;
+        padding: 0 space(18px) 0 space(14px);
+    }
+
+    @starting-style {
+        @include window-open {
+            opacity: 0;
+            translate: 0 40px;
+
+            &::backdrop {
+                opacity: 0;
+            }
+        }
     }
 }
 
@@ -162,14 +185,14 @@
     }
 
     &:focus-visible {
-        border-radius: 12px;
+        border-radius: corner(12px);
         outline: 3px solid currentcolor;
     }
 
     &__track {
         align-items: center;
         display: flex;
-        gap: 28px;
+        gap: space(28px);
         min-height: 100%;
         width: max-content;
     }
@@ -196,12 +219,5 @@
     &--dragging {
         cursor: grabbing;
         user-select: none;
-    }
-}
-
-@keyframes mino-viewer-in {
-    from {
-        opacity: 0;
-        translate: 0 40px;
     }
 }

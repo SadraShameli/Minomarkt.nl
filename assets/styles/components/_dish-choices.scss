@@ -1,0 +1,31 @@
+.mino-dish-choices {
+    background-color: var(--dish-choice, var(--color-primary-100));
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 1.4;
+    margin: 8px 0 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    padding: 8px 12px;
+    width: fit-content;
+
+    @include screen-desktop {
+        border-radius: 18px;
+        font-size: 17px;
+        margin-top: 10px;
+        padding: 10px 16px;
+    }
+
+    &__choice,
+    &__label,
+    &__value {
+        display: inline;
+        font-weight: 400;
+        margin: 0;
+    }
+
+    &__cost {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Addresses\SitePage;
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\SavedOptions;
 
@@ -30,6 +31,13 @@ final readonly class ContactChannels
             'tel:' . $phone,
             self::whatsappUrl($options->raw()),
         );
+    }
+
+    public static function contactUrl(): string
+    {
+        $channels = self::current();
+
+        return SitePage::Contact->url() ?: ($channels->phone !== '' ? $channels->phoneUrl : home_url('/'));
     }
 
     private static function whatsappUrl(SavedOptions $options): string

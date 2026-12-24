@@ -22,10 +22,11 @@ final class BlockBundle extends BaseBlock
         $this->fields
             ->addText('title', [
                 'label' => 'Titel',
+                'instructions' => 'De kop boven de pakketten.',
             ])
             ->addRelationship('selected_bundles', [
                 'label' => 'Selecteer pakketten',
-                'instructions' => 'Laat leeg om alle gepubliceerde pakketten te tonen.',
+                'instructions' => 'Deze pakketten staan op de pagina, in deze volgorde. Laat leeg om alle gepubliceerde pakketten te tonen.',
                 'post_type' => [PostTypeBundle::$postTypeName],
                 'filters' => ['search'],
                 'elements' => ['featured_image'],

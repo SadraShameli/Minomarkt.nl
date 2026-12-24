@@ -3,18 +3,18 @@ $dishes-tight: 360px;
 
 .mino-dish-tiles--beside {
     @include catalogue-stacked {
-        gap: 10px;
+        gap: space(10px);
         grid-template-columns: repeat(2, minmax(0, 1fr));
 
         @media (min-width: $dishes-three) {
-            gap: 14px;
+            gap: space(14px);
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
     .mino-dish-tile {
         @include catalogue-stacked {
-            --tile-corner: 26px;
+            --tile-corner: #{corner(26px)};
 
             display: flex;
             flex-direction: column;
@@ -35,7 +35,7 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__photo {
         @include catalogue-stacked {
-            --photo-corner: 20px;
+            --photo-corner: #{corner(20px)};
         }
     }
 
@@ -66,14 +66,14 @@ $dishes-tight: 360px;
             flex: none;
             font-size: 14px;
             gap: 4px;
-            height: 28px;
-            padding: 0 10px 0 6px;
+            height: size(28px);
+            padding: 0 space(10px) 0 6px;
 
             @container (min-width: 200px) {
-                font-size: 15px;
+                font-size: text(15px);
                 gap: 5px;
-                height: 32px;
-                padding: 0 12px 0 8px;
+                height: size(32px);
+                padding: 0 space(12px) 0 8px;
             }
 
             &:nth-child(n + 2) {
@@ -82,11 +82,11 @@ $dishes-tight: 360px;
                     gap: 0;
                     justify-content: center;
                     padding: 0;
-                    width: 28px;
+                    width: size(28px);
                 }
 
                 @container (min-width: 200px) and (max-width: 269px) {
-                    width: 32px;
+                    width: size(32px);
                 }
             }
 
@@ -99,7 +99,7 @@ $dishes-tight: 360px;
                     gap: 0;
                     justify-content: center;
                     padding: 0;
-                    width: 28px;
+                    width: size(28px);
                 }
             }
 
@@ -108,14 +108,14 @@ $dishes-tight: 360px;
                 gap: 0;
                 justify-content: center;
                 padding: 0;
-                width: 28px;
+                width: size(28px);
             }
         }
     }
 
     .mino-dish-tile__body {
         @include catalogue-stacked {
-            padding: 10px 4px 8px;
+            padding: space(10px) 4px 8px;
         }
     }
 
@@ -127,10 +127,10 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__name {
         @include catalogue-stacked {
-            font-size: 18px;
+            font-size: text(18px);
 
             @media (max-width: 349px) {
-                font-size: 16px;
+                font-size: 15px;
             }
         }
     }
@@ -139,12 +139,16 @@ $dishes-tight: 360px;
         @include catalogue-stacked {
             font-size: 15px;
             line-height: 1.28;
+
+            @include screen-phone {
+                font-size: 16px;
+            }
         }
     }
 
     .mino-dish-tile__preorder {
         @include catalogue-stacked {
-            border-radius: 12px;
+            border-radius: corner(12px);
             line-height: 1.25;
             margin-top: 6px;
             padding: 6px 8px;
@@ -179,7 +183,7 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__price {
         @include catalogue-stacked {
-            font-size: 22px;
+            font-size: text(22px);
             letter-spacing: -0.01em;
 
             .mino-price-deposit {
@@ -191,7 +195,7 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__sold-out {
         @include catalogue-stacked {
-            font-size: 15px;
+            font-size: text(15px);
             line-height: 1.1;
         }
     }
@@ -214,8 +218,8 @@ $dishes-tight: 360px;
 
             > svg {
                 display: block;
-                height: 22px;
-                width: 22px;
+                height: size(22px);
+                width: size(22px);
             }
 
             .mino-dish-tile__order-word {
@@ -229,9 +233,9 @@ $dishes-tight: 360px;
                 display: block;
                 font-size: 14px;
                 font-variant-numeric: tabular-nums;
-                height: 22px;
-                line-height: 22px;
-                min-width: 22px;
+                height: size(22px);
+                line-height: size(22px);
+                min-width: size(22px);
                 padding: 0 6px;
                 position: absolute;
                 right: -5px;
@@ -281,8 +285,8 @@ $dishes-tight: 360px;
         }
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
     }
 
@@ -333,8 +337,8 @@ $dishes-tight: 360px;
         }
 
         svg {
-            height: 20px;
-            width: 20px;
+            height: size(20px);
+            width: size(20px);
         }
     }
 
@@ -359,7 +363,7 @@ $dishes-tight: 360px;
     }
 
     &__number {
-        font-size: 18px;
+        font-size: text(18px);
     }
 
     &__price {

@@ -6,7 +6,10 @@ namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
+use App\Product\CategoryPlace;
+use App\Product\DishCategories;
 use App\Product\ProductOrder;
+use App\Product\ProductTaxonomy;
 use App\Helpers\HtmlText;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 
@@ -25,10 +28,43 @@ final class MenuBookCategoryFetcher
     {
         $manualCategories = $fields['manual_categories'] ?? null;
         if (($fields['selection_mode'] ?? 'automatic') === 'manual' && is_array($manualCategories) && $manualCategories !== []) {
-            return $this->getManualSections($manualCategories);
+            return $this->shown($this->getManualSections([...array_values($manualCategories), ...$this->unlisted($manualCategories)]));
         }
 
-        return $this->getAllSections();
+        return $this->shown($this->getAllSections());
+    }
+
+    /**
+     * @param array<array-key, mixed> $listed
+     * @return list<array<string, mixed>>
+     */
+    private function unlisted(array $listed): array
+    {
+        $roots = [];
+        foreach ($listed as $row) {
+            $chosen = is_array($row) ? $row['category'] ?? 0 : 0;
+            $term = get_term((int) (is_array($chosen) ? $chosen[0] ?? 0 : $chosen), ProductTaxonomy::Category->value);
+            if ($term instanceof \WP_Term) {
+                $roots[] = DishCategories::rootId($term);
+            }
+        }
+
+        $missing = array_filter(DishCategories::top(), static fn (\WP_Term $category): bool => !in_array($category->term_id, $roots, true));
+
+        return array_map(static fn (\WP_Term $category): array => ['category' => $category->term_id], array_values($missing));
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $sections
+     * @return array<int, array<string, mixed>>
+     */
+    private function shown(array $sections): array
+    {
+        return array_values(array_filter($sections, static function (array $section): bool {
+            $category = get_term((int) $section['id'], ProductTaxonomy::Category->value);
+
+            return !$category instanceof \WP_Term || CategoryPlace::Menu->shows($category);
+        }));
     }
 
     /**

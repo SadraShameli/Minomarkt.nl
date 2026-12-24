@@ -18,7 +18,6 @@
                 attributes: item.attributes,
                 unitPriceHtml: row.type == 'bundle' ? '' : item.unitPriceHtml,
                 totalHtml: item.lineSubtotalHtml,
-                savingsHtml: item.savingsHtml|default(''),
             }}, with_context: false) }}
         {% endfor %}
     {% endfor %}

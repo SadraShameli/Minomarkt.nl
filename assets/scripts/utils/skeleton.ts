@@ -1,4 +1,11 @@
 import { MOTION_QUERY } from './media';
+import {
+    glideWidth,
+    glideWords,
+    glidingWidth,
+    settledWidth,
+    widthOfWords,
+} from './width-glide';
 
 enum Shape {
     Text = 'text',
@@ -15,8 +22,20 @@ enum Farewell {
 
 type Cover = ReadonlyMap<Element, Shape>;
 
+interface Value {
+    element: Element;
+    inner: readonly Element[];
+}
+
+interface Measure extends Value {
+    text: string;
+    width: number;
+}
+
 const SHAPE_ATTRIBUTE = 'data-mino-skeleton';
 const WRAPPER_ATTRIBUTE = 'data-mino-skeleton-wrapper';
+const PART_ATTRIBUTE = 'data-mino-change';
+const ROW_ATTRIBUTE = 'data-mino-cart-row';
 const BREATHING = 'mino-skeleton';
 const SHORTEST = 400;
 const FADE_IN = 180;
@@ -194,6 +213,62 @@ function markParts(element: Element): [Element, Shape][] {
         : [[element, shape]];
 }
 
+function* namedValues(
+    marks: Iterable<Element>,
+): Generator<readonly [string, Value]> {
+    const amounts = new Map<string, number>();
+    for (const mark of marks) {
+        const row = mark
+            .closest(`[${ROW_ATTRIBUTE}]`)
+            ?.getAttribute(ROW_ATTRIBUTE);
+        const place = JSON.stringify([row, mark.getAttribute(PART_ATTRIBUTE)]);
+        const order = amounts.get(place) ?? 0;
+        amounts.set(place, order + 1);
+        const values = markParts(mark)
+            .filter(([, shape]) => shape !== Shape.Box)
+            .map(([element]) => element);
+        if (values.some((value) => value !== mark)) {
+            yield [
+                JSON.stringify([place, order]),
+                { element: mark, inner: values },
+            ];
+        }
+        for (const [index, element] of values.entries()) {
+            yield [
+                JSON.stringify([place, order, index]),
+                { element, inner: [] },
+            ];
+        }
+    }
+}
+
+function measured({ element, inner }: Value): Measure {
+    return {
+        element,
+        inner,
+        text: element.textContent,
+        width:
+            inner.length > 0
+                ? widthOfWords(element, inner)
+                : settledWidth(element),
+    };
+}
+
+function follow({ element, inner }: Value, known: Measure): void {
+    if (inner.length > 0) {
+        glideWords(element, inner, known.width);
+    } else {
+        glideWidth(element, glidingWidth(known.element) ?? known.width);
+    }
+}
+
+function isChanged({ element }: Value, known: Measure): boolean {
+    return (
+        known.text !== element.textContent ||
+        (known.element !== element && glidingWidth(known.element) !== null)
+    );
+}
+
 function moves(): boolean {
     return window.matchMedia(MOTION_QUERY).matches;
 }
@@ -289,6 +364,8 @@ export class Skeleton {
         Skeleton.show(),
     );
 
+    private static readonly measures = new Map<string, Measure>();
+
     private static clock: CSSNumberish | null = null;
 
     private static silenced: readonly Element[] = [];
@@ -329,7 +406,31 @@ export class Skeleton {
         this.running.forEach((skeleton) => skeleton.reveal());
     }
 
+    private static followWidths(): void {
+        const values = new Map(
+            [...this.running].flatMap((skeleton) => [
+                ...namedValues(skeleton.marks()),
+            ]),
+        );
+        for (const [name, value] of values) {
+            const known = this.measures.get(name);
+            if (known && isChanged(value, known)) {
+                follow(value, known);
+            }
+        }
+        for (const [name, value] of values) {
+            const known = this.measures.get(name);
+            if (
+                known?.element !== value.element ||
+                known.text !== value.element.textContent
+            ) {
+                this.measures.set(name, measured(value));
+            }
+        }
+    }
+
     private static show(isStart = false): void {
+        this.followWidths();
         const cover = new Map<Element, Shape>();
         for (const skeleton of this.running) {
             skeleton.cover().forEach((shape, element) => {
@@ -414,11 +515,14 @@ export class Skeleton {
     }
 
     private reveal(): void {
-        if (!Skeleton.running.delete(this)) {
+        if (!Skeleton.running.has(this)) {
             return;
         }
 
+        Skeleton.followWidths();
+        Skeleton.running.delete(this);
         if (Skeleton.running.size === 0) {
+            Skeleton.measures.clear();
             Skeleton.changes.disconnect();
         }
         Skeleton.show();

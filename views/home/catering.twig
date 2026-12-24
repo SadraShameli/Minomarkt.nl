@@ -1,12 +1,17 @@
-{% set photo = constant('App\\Photos\\ThemePhoto::Catering') %}
 <div class="mino-layer" data-mino-layer>
-    <section class="mino-layer__panel mino-catering" data-mino-panel>
-        {{ include('components/photo.twig', {photo: photo, class: 'mino-catering__photo', sizes: {800: ['100vw', '46svh'], default: ['50vw', '100svh - 144px']}, alt: photo.alt, data: {'mino-reveal': ''}}, with_context: false) }}
+    <section {{ cs('mino-layer__panel', 'mino-catering', {'mino-catering--text-only': not catering.photo}) }} data-mino-panel>
+        {% if catering.photo %}
+            {{ include('components/photo.twig', {photo: catering.photo, class: 'mino-catering__photo', sizes: {800: ['100vw', '46svh'], default: ['50vw', '100svh - 144px']}, alt: catering.photo.alt, data: {'mino-reveal': ''}}, with_context: false) }}
+        {% endif %}
         <div class="mino-catering__content">
             <h2 class="mino-catering__title" data-mino-reveal>{{ include('components/words.twig', {text: catering.title}, with_context: false) }}</h2>
-            <p class="mino-catering__text" data-mino-reveal>{{ catering.text }}</p>
-            {{ include('home/facts.twig', {facts: catering.facts, class: 'mino-catering__facts'}, with_context: false) }}
-            <a class="mino-catering__button" data-mino-reveal href="{{ catering.link.url|esc_url }}">{{ catering.link.title }}</a>
+            {% if catering.text %}
+                <p class="mino-catering__text" data-mino-reveal>{{ catering.text|e }}</p>
+            {% endif %}
+            {% if catering.facts %}
+                {{ include('home/facts.twig', {facts: catering.facts, class: 'mino-catering__facts'}, with_context: false) }}
+            {% endif %}
+            <a class="mino-catering__button" data-mino-reveal href="{{ catering.link.url|esc_url }}">{{ catering.link.title|e }}</a>
         </div>
     </section>
 </div>

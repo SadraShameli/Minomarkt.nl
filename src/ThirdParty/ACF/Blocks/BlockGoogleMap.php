@@ -21,9 +21,10 @@ final class BlockGoogleMap extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop bij het adres en de kaart.',
             ])
-            ->addFields(ReusableFields::wysiwyg('description'))
+            ->addFields(ReusableFields::wysiwyg('description', 'Tekst', ['instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.']))
         ;
     }
 
@@ -35,37 +36,44 @@ final class BlockGoogleMap extends BaseBlock
     {
         $this->fields
             ->addTrueFalse('show_content', [
-                'label' => 'Show Content',
+                'label' => 'Titel en tekst tonen',
+                'instructions' => 'Uit: de kop en de tekst blijven weg.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_contact', [
-                'label' => 'Show Contact Section',
+                'label' => 'Contactgegevens tonen',
+                'instructions' => 'De lijst met adres, telefoon en e-mail. De gegevens zelf staan bij General > Company Info.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_opening_times', [
-                'label' => 'Show Opening Times Section',
+                'label' => 'Openingstijden tonen',
+                'instructions' => 'De tabel met tijden en of we nu open zijn. De tijden zelf staan bij General > Company Info.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_map', [
-                'label' => 'Show Map',
+                'label' => 'Kaart tonen',
+                'instructions' => 'De kaart van Google.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_address', [
-                'label' => 'Show Address Section',
+                'label' => 'Adres tonen',
+                'instructions' => 'Het adres in de contactgegevens.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_phone', [
-                'label' => 'Show Phone Section',
+                'label' => 'Telefoon tonen',
+                'instructions' => 'Het telefoonnummer in de contactgegevens.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('show_email', [
-                'label' => 'Show Email Section',
+                'label' => 'E-mail tonen',
+                'instructions' => 'Het e-mailadres in de contactgegevens.',
                 'ui' => true,
                 'default_value' => true,
             ])

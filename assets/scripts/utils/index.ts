@@ -23,7 +23,7 @@ export {
 export { emit, type MinoEventMap, on } from './events';
 export { forgetFailures } from './failures';
 export { fold } from './fold';
-export { focusInFreeView } from './free-view';
+export { focusInFreeView, freeView } from './free-view';
 export { foldDetails } from './fold-details';
 export {
     Ga4Event,
@@ -34,6 +34,7 @@ export {
 } from './ga4';
 export { GlidingDialog } from './gliding-dialog';
 export { nameInHash } from './hash';
+export { HeightGlide } from './height-glide';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';
@@ -45,9 +46,8 @@ export {
     request,
     requestJson,
 } from './request';
-export { steadyScreenHeight } from './screen-height';
 export { ScrollLock } from './scroll-lock';
-export { onScrollRest, RestingPlace } from './scroll-rest';
+export { ScrollRetreat } from './scroll-retreat';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';
 export { forgetTab, readTab, writeTab } from './tab-storage';
@@ -55,3 +55,4 @@ export { whenNearViewport } from './viewport';
 export { isVisible } from './visible';
 export { isZoomedIn, keyboardHeight } from './visible-view';
 export { onWindowWhilePlaced } from './while-placed';
+export { changeText } from './width-glide';

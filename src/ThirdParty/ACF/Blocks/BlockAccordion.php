@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
+use App\Pages\PageQuestions;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\PostTypes\PostTypeFAQ;
@@ -21,16 +22,20 @@ final class BlockAccordion extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop boven de vragen. Leeg: er staat geen kop.',
             ])
             ->addTextarea('description', [
-                'label' => 'Description',
+                'label' => 'Tekst',
+                'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.',
             ])
-            ->addFields(ReusableFields::button())
+            ->addFields(ReusableFields::image(PageQuestions::PHOTO, 'Foto', ['instructions' => 'Staat naast de vragen. Leeg: geen foto, dan staan de vragen naast de kop.']))
+            ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat bij de vragen. Leeg: er staat geen link.'))
             ->addRepeater('items', [
-                'label' => 'Items',
+                'label' => 'Vragen',
+                'instructions' => 'De vragen en antwoorden, in deze volgorde. Google kan ze ook tonen.',
                 'layout' => 'block',
-                'button_label' => 'Add Item',
+                'button_label' => 'Vraag toevoegen',
                 'conditional_logic' => [
                     [
                         [
@@ -42,10 +47,11 @@ final class BlockAccordion extends BaseBlock
                 ],
             ])
             ->addText('question', [
-                'label' => 'Question',
+                'label' => 'Vraag',
+                'instructions' => 'De regel waar je op klikt.',
                 'required' => true,
             ])
-            ->addFields(ReusableFields::wysiwyg('answer', 'Answer'))
+            ->addFields(ReusableFields::wysiwyg('answer', 'Antwoord', ['instructions' => 'Klapt open onder de vraag.']))
             ->endRepeater()
         ;
     }
@@ -58,12 +64,14 @@ final class BlockAccordion extends BaseBlock
     {
         $this->fields
             ->addTrueFalse('use_faqs', [
-                'label' => 'Use FAQ Posts',
+                'label' => 'Vragen uit het menu FAQ gebruiken',
+                'instructions' => 'Aan: de vragen komen uit het menu FAQ. Uit: je typt ze hier.',
                 'ui' => true,
                 'default_value' => true,
             ])
             ->addTrueFalse('manual_selection', [
-                'label' => 'Manual FAQ Selection',
+                'label' => 'Zelf vragen kiezen',
+                'instructions' => 'Aan: je kiest de vragen hieronder. Uit: de site toont alle vragen uit de gekozen groepen.',
                 'ui' => true,
                 'conditional_logic' => [
                     [
@@ -76,7 +84,8 @@ final class BlockAccordion extends BaseBlock
                 ],
             ])
             ->addTaxonomy('faq_categories', [
-                'label' => 'FAQ Categories',
+                'label' => 'Groepen vragen',
+                'instructions' => 'Alleen vragen uit deze groepen staan op de pagina.',
                 'taxonomy' => TaxonomyFAQCategories::$taxonomyName,
                 'field_type' => 'multi_select',
                 'return_format' => 'id',
@@ -97,7 +106,8 @@ final class BlockAccordion extends BaseBlock
                 ],
             ])
             ->addRelationship('selected_faqs', [
-                'label' => 'Select FAQs',
+                'label' => 'Gekozen vragen',
+                'instructions' => 'Staan op de pagina, in deze volgorde.',
                 'post_type' => PostTypeFAQ::$postTypeName,
                 'filters' => ['search'],
                 'return_format' => 'object',

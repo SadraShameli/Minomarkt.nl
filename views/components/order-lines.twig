@@ -14,7 +14,7 @@
         {% endif %}
         <li {{ cs('mino-order-lines__line', line.isInPackage ? 'mino-order-lines__line--packaged') }}>
             {% if line.photoId %}
-                {{ include('components/photo.twig', {photo: photo(line.photoId, 'woocommerce_thumbnail'), class: 'mino-order-lines__photo', sizes: {default: '128px'}, shape: 1}, with_context: false) }}
+                {{ include('components/photo.twig', {photo: photo(line.photoId, 'woocommerce_thumbnail'), class: 'mino-order-lines__photo', sizes: {800: '56px', default: '128px'}, shape: 1}, with_context: false) }}
             {% else %}
                 <img class="mino-order-lines__photo" src="{{ line.placeholderUrl|esc_url }}" width="128" height="128" alt="" loading="lazy">
             {% endif %}
@@ -29,16 +29,7 @@
                 {% if not line.isInPackage %}
                     <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
                 {% endif %}
-                {% if line.attributes %}
-                    <dl class="mino-order-lines__options">
-                        {% for attribute in line.attributes %}
-                            <div class="mino-order-lines__option">
-                                <dt class="mino-order-lines__option-label">{{ attribute.label|esc_html }}:</dt>
-                                <dd class="mino-order-lines__option-value">{{ attribute.value|esc_html }}{% if attribute.deltaHtml %} {{ attribute.deltaHtml }}{% endif %}</dd>
-                            </div>
-                        {% endfor %}
-                    </dl>
-                {% endif %}
+                {{ include('components/dish-choices.twig', {choices: line.attributes}, with_context: false) }}
             </div>
             <span class="mino-order-lines__amount">{{ line.subtotalHtml }}</span>
         </li>

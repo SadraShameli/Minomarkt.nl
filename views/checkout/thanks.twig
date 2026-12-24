@@ -5,7 +5,7 @@
                 {{ include('components/page-title.twig', {title: __('Bestelling niet te zien', 'minomarkt'), class: 'mino-thanks__title'}, with_context: false) }}
                 <p class="mino-thanks__message" data-mino-enter="rise">{{ __('Gebruik de originele bevestigingslink van je bestelling. Heb je die niet? Neem contact met ons op en houd je bestelnummer bij de hand.', 'minomarkt') }}</p>
                 <div class="mino-thanks__actions" data-mino-enter="rise">
-                    <a class="mino-action" href="{{ fn('home_url', '/contact/')|esc_url }}">{{ __('Contact', 'minomarkt') }}</a>
+                    <a class="mino-action" href="{{ contact_url()|esc_url }}">{{ __('Contact', 'minomarkt') }}</a>
                     {{ include('components/arrow-link.twig', {url: fn('wc_get_page_permalink', 'shop'), label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}
                 </div>
             </div>

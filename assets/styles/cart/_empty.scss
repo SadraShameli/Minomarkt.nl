@@ -13,7 +13,7 @@
     }
 
     &__text {
-        margin: 16px 0 22px;
+        margin: 14px 0 18px;
 
         @include screen-desktop {
             font-size: 21px;
@@ -26,7 +26,7 @@
         position: absolute;
         right: 0;
         rotate: 5deg;
-        width: 128px;
+        width: 110px;
 
         @include screen-desktop {
             align-self: end;

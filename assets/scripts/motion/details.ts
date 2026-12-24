@@ -1,19 +1,29 @@
+import { DESKTOP_QUERY } from '~/scripts/utils';
+
 import type { Stage } from './stage';
 
 import { countUp } from './count-up';
 import { SplitUnit, splitText } from './split-text';
 import { Easing, play } from './timing';
 
+interface PhotoPace {
+    duration: number;
+    easing: Easing;
+    step: number;
+}
+
+const COMPUTER_PACE: PhotoPace = {
+    duration: 950,
+    easing: Easing.Shutter,
+    step: 110,
+};
+const PHONE_PACE: PhotoPace = { duration: 600, easing: Easing.Soft, step: 50 };
+
 enum DetailSelector {
     Bars = '[data-mino-bars]',
     Count = '[data-mino-count]',
     Digits = '[data-mino-digits]',
     Pop = '[data-mino-pop]',
-}
-
-export enum PhotoOpening {
-    Downwards = '0 0 100% 0',
-    Upwards = '100% 0 0 0',
 }
 
 export const ENTER_SELECTOR = '[data-mino-enter]';
@@ -33,8 +43,10 @@ export function openPhotos(
     element: HTMLElement,
     delay: number,
     stage: Stage,
-    opening: PhotoOpening = PhotoOpening.Upwards,
 ): void {
+    const { duration, easing, step } = window.matchMedia(DESKTOP_QUERY).matches
+        ? COMPUTER_PACE
+        : PHONE_PACE;
     own<HTMLImageElement>(element, 'img')
         .filter((photo) => photo.offsetWidth > 0)
         .forEach((photo, order) => {
@@ -43,13 +55,13 @@ export function openPhotos(
                 play(
                     photo,
                     [
-                        { clipPath: `inset(${opening} ${round})` },
+                        { clipPath: `inset(100% 0 0 0 ${round})` },
                         { clipPath: `inset(0 0 0 0 ${round})` },
                     ],
                     {
-                        delay: delay + order * 110,
-                        duration: 950,
-                        easing: Easing.Shutter,
+                        delay: delay + order * step,
+                        duration,
+                        easing,
                     },
                 ),
             );

@@ -1,14 +1,12 @@
 .mino-product-opening {
     --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
 
+    @include photo-opening-frame;
+
     @include photo-opening-words;
 
     @include screen-low {
         --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
-    }
-
-    @include photo-opening-frame {
-        min-height: 0;
     }
 
     &--long.mino-panel--tall {
@@ -38,7 +36,7 @@
     }
 
     &__text {
-        margin-top: 10px;
+        margin-top: 9px;
         max-width: 30em;
         overflow-wrap: break-word;
         text-wrap: pretty;
@@ -49,7 +47,6 @@
         }
 
         @include screen-short {
-            font-size: 15px;
             line-height: 1.3;
             margin-top: 6px;
         }
@@ -69,10 +66,10 @@
         }
 
         .mino-product-opening__notices + & {
-            margin-top: 14px;
+            margin-top: 12px;
 
             @include screen-short {
-                margin-top: 10px;
+                margin-top: 9px;
             }
 
             @include screen-desktop {
@@ -85,15 +82,15 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px 12px;
-        margin-top: 12px;
+        gap: 6px 11px;
+        margin-top: 11px;
 
         @include screen-phone {
-            font-size: 16px;
+            font-size: 15px;
         }
 
         @include screen-short {
-            font-size: 15px;
+            font-size: 14px;
             margin-top: 8px;
         }
 
@@ -105,12 +102,12 @@
 
     &__notices {
         display: grid;
-        gap: 10px;
-        margin-top: 14px;
+        gap: 9px;
+        margin-top: 12px;
 
         @include screen-short {
             gap: 8px;
-            margin-top: 10px;
+            margin-top: 9px;
         }
 
         @include screen-desktop {
@@ -126,10 +123,10 @@
 
         .mino-product-labels__badge {
             background-color: var(--color-white);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
-            height: 30px;
-            padding: 0 14px 0 10px;
+            height: 28px;
+            padding: 0 space(14px) 0 space(10px);
 
             @include screen-desktop {
                 font-size: 16px;
@@ -146,7 +143,7 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 28px;
+        gap: 8px space(28px);
 
         @include screen-phone {
             .mino-action,
@@ -164,7 +161,7 @@
         }
 
         > .mino-action {
-            min-width: 220px;
+            min-width: size(220px);
 
             @include screen-narrow {
                 min-width: 0;
@@ -178,8 +175,8 @@
 
     &__star {
         color: var(--color-primary-300);
-        height: 22px;
-        width: 22px;
+        height: size(22px);
+        width: size(22px);
 
         &--filled {
             color: var(--color-primary-700);

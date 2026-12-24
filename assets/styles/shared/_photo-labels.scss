@@ -17,17 +17,17 @@
         border-radius: var(--radius-pill);
         color: var(--color-primary-950);
         display: inline-flex;
-        font-size: 15px;
+        font-size: text(15px);
         font-weight: 700;
         gap: 6px;
-        height: 30px;
+        height: size(30px);
         line-height: 1;
-        padding: 0 11px 0 8px;
+        padding: 0 space(11px) 0 8px;
 
         svg {
             color: var(--color-primary-700);
-            height: 16px;
-            width: 16px;
+            height: size(16px);
+            width: size(16px);
         }
 
         &--allergy {
@@ -38,9 +38,9 @@
                 border: 1.6px solid currentcolor;
                 border-radius: 50%;
                 color: var(--color-primary-300);
-                height: 18px;
+                height: size(18px);
                 stroke-width: 3;
-                width: 18px;
+                width: size(18px);
             }
         }
     }

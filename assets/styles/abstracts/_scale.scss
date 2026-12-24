@@ -1,0 +1,218 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+
+$phone-scale: (
+    'space': (
+        9px: 8px,
+        10px: 9px,
+        11px: 10px,
+        12px: 11px,
+        13px: 11px,
+        14px: 12px,
+        16px: 14px,
+        18px: 16px,
+        19px: 17px,
+        20px: 16px,
+        22px: 18px,
+        24px: 20px,
+        26px: 21px,
+        28px: 23px,
+        30px: 25px,
+        32px: 26px,
+        34px: 28px,
+        36px: 30px,
+        38px: 31px,
+        40px: 33px,
+        42px: 34px,
+        44px: 36px,
+        45px: 37px,
+        46px: 38px,
+        48px: 39px,
+        52px: 43px,
+        56px: 46px,
+        60px: 49px,
+        64px: 52px,
+        72px: 59px,
+        84px: 69px,
+        104px: 85px,
+        124px: 102px,
+        126px: 103px,
+        128px: 105px,
+        142px: 116px,
+        160px: 131px,
+        176px: 144px,
+    ),
+    'below': (
+        82px: 73px,
+        88px: 77px,
+        90px: 79px,
+        92px: 81px,
+        96px: 84px,
+        98px: 86px,
+        100px: 87px,
+        104px: 91px,
+        112px: 97px,
+    ),
+    'size': (
+        16px: 14px,
+        18px: 16px,
+        19px: 18px,
+        20px: 18px,
+        21px: 18px,
+        22px: 20px,
+        23px: 20px,
+        24px: 22px,
+        26px: 24px,
+        28px: 26px,
+        30px: 28px,
+        32px: 28px,
+        34px: 30px,
+        46px: 44px,
+        48px: 44px,
+        50px: 44px,
+        52px: 44px,
+        54px: 46px,
+        56px: 48px,
+        58px: 50px,
+        60px: 52px,
+        62px: 54px,
+        64px: 56px,
+        66px: 56px,
+        68px: 58px,
+        72px: 62px,
+        76px: 66px,
+        84px: 72px,
+        86px: 74px,
+        92px: 80px,
+        96px: 82px,
+        104px: 90px,
+        112px: 96px,
+        120px: 104px,
+        132px: 114px,
+        140px: 120px,
+        150px: 130px,
+        160px: 138px,
+        170px: 146px,
+        176px: 152px,
+        200px: 172px,
+        220px: 190px,
+        236px: 202px,
+        300px: 258px,
+        320px: 276px,
+    ),
+    'corner': (
+        12px: 10px,
+        13px: 11px,
+        14px: 12px,
+        15px: 13px,
+        16px: 14px,
+        18px: 16px,
+        20px: 17px,
+        22px: 19px,
+        24px: 21px,
+        26px: 23px,
+        28px: 24px,
+        30px: 26px,
+        32px: 28px,
+        36px: 31px,
+        40px: 35px,
+        44px: 38px,
+    ),
+    'line': (
+        20px: 20px,
+        22px: 20px,
+        24px: 22px,
+        26px: 23px,
+        30px: 28px,
+    ),
+    'text': (
+        12px: 14px,
+        15px: 14px,
+        16px: 15px,
+        17px: 16px,
+        18px: 16px,
+        19px: 17px,
+        20px: 18px,
+        21px: 19px,
+        22px: 20px,
+        24px: 22px,
+        26px: 23px,
+        28px: 24px,
+        29px: 24px,
+        30px: 25px,
+        32px: 27px,
+        36px: 30px,
+        42px: 35px,
+        44px: 37px,
+        48px: 40px,
+    ),
+);
+$phone-title-scale: 0.84;
+$phone-drawing-scale: 0.86;
+$unscaled-up-to: (
+    'space': 8px,
+    'below': 0,
+    'size': 15px,
+    'corner': 11px,
+    'line': 0,
+    'text': 14px,
+);
+
+@function scaled($kind, $value) {
+    @if meta.type-of($value) != 'number' or math.unit($value) != 'px' {
+        @return $value;
+    }
+
+    $step: math.abs($value);
+
+    @if not map.has-key($phone-scale, $kind, $step) {
+        @if $step <= map.get($unscaled-up-to, $kind) or
+            ($kind == 'size' and $step == $touch-target-size)
+        {
+            @return $value;
+        }
+
+        @error '#{$kind}(#{$value}) is not a step of $phone-scale';
+    }
+
+    $name: --#{$kind}-#{math.div($step, 1px)};
+
+    @if $value < 0 {
+        @return calc(-1 * var(#{$name}));
+    }
+
+    @return var(#{$name});
+}
+
+@function space($value) {
+    @return scaled('space', $value);
+}
+
+@function below($value) {
+    @return scaled('below', $value);
+}
+
+@function size($value) {
+    @return scaled('size', $value);
+}
+
+@function corner($value) {
+    @return scaled('corner', $value);
+}
+
+@function line($value) {
+    @return scaled('line', $value);
+}
+
+@function text($value) {
+    @return scaled('text', $value);
+}
+
+@function title($value) {
+    @return calc(#{$value} * var(--title-scale));
+}
+
+@function drawing($value) {
+    @return calc(#{$value} * var(--drawing-scale));
+}

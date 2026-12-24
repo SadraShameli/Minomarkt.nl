@@ -7,6 +7,7 @@ namespace App\Pages;
 use App\Helpers\ContactDetails;
 use App\Helpers\OpeningService;
 use App\Helpers\OpeningStatus;
+use App\Photos\LibraryPhoto;
 
 final class ContactContext
 {
@@ -34,6 +35,7 @@ final class ContactContext
             'visit' => $map !== null ? PageVisit::of($map) : null,
             'form' => PageForm::of($form),
             'questions' => PageQuestions::of($questions),
+            'questionsPhoto' => LibraryPhoto::large($questions?->image(PageQuestions::PHOTO)),
             'rest' => $blocks->except($hero, $company, $map, $form, $questions),
         ];
     }

@@ -2,9 +2,9 @@
     --storefront-focus: var(--color-primary-300);
 
     background-color: var(--color-primary-950);
-    border-radius: 28px;
+    border-radius: 24px;
     color: var(--color-white);
-    padding: 26px 22px 24px;
+    padding: 21px 18px 20px;
 
     @include screen-desktop {
         border-radius: 32px;
@@ -18,13 +18,13 @@
     &__header {
         align-items: baseline;
         display: flex;
-        gap: 16px;
+        gap: space(16px);
         justify-content: space-between;
-        margin-bottom: 20px;
+        margin-bottom: space(20px);
     }
 
     &__title {
-        font-size: 28px;
+        font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
@@ -40,14 +40,14 @@
     }
 
     &__lines {
-        font-size: 19px;
+        font-size: text(19px);
         font-variant-numeric: tabular-nums;
         margin: 0;
     }
 
     &__line {
         display: flex;
-        gap: 20px;
+        gap: space(20px);
         justify-content: space-between;
         padding: 4px 0;
 
@@ -73,7 +73,7 @@
         }
 
         &--tax {
-            font-size: 17px;
+            font-size: text(17px);
 
             dd {
                 font-weight: 500;
@@ -84,17 +84,17 @@
             align-items: baseline;
             border-top: 2px solid
                 color-mix(in srgb, currentcolor 22%, transparent);
-            font-size: 24px;
-            gap: 12px;
-            margin-top: 12px;
-            padding-top: 16px;
+            font-size: text(24px);
+            gap: space(12px);
+            margin-top: space(12px);
+            padding-top: space(16px);
 
             dt {
                 font-weight: 800;
             }
 
             dd {
-                font-size: 36px;
+                font-size: text(36px);
                 font-weight: 800;
                 letter-spacing: -0.02em;
                 line-height: 1;
@@ -108,26 +108,26 @@
     }
 
     &__button {
-        margin-top: 22px;
+        margin-top: space(22px);
     }
 
     &__facts {
         display: grid;
         gap: 6px;
-        margin-top: 20px;
+        margin-top: space(20px);
     }
 
     &__fact {
         display: flex;
-        gap: 10px;
+        gap: space(10px);
         line-height: 1.35;
 
         svg {
             color: var(--color-primary-300);
             flex: none;
-            height: 21px;
+            height: size(21px);
             margin-top: 2px;
-            width: 21px;
+            width: size(21px);
         }
 
         a {
@@ -140,13 +140,13 @@
     --storefront-focus: var(--color-primary-300);
 
     background-color: var(--color-primary-900);
-    border-radius: 22px;
+    border-radius: corner(22px);
     color: var(--color-white);
-    font-size: 17px;
+    font-size: text(17px);
     font-variant-numeric: tabular-nums;
     line-height: 1.4;
-    margin-top: 20px;
-    padding: 18px 20px;
+    margin-top: space(20px);
+    padding: space(18px) space(20px);
 
     &:focus-visible {
         outline: 3px solid var(--storefront-focus);
@@ -157,7 +157,7 @@
         background-color: var(--color-primary-950);
         border-radius: var(--radius-pill);
         height: 10px;
-        margin: 12px 0 8px;
+        margin: space(12px) 0 8px;
         overflow: hidden;
     }
 
@@ -174,14 +174,14 @@
     }
 
     &__button {
-        margin-top: 12px;
+        margin-top: space(12px);
     }
 
     &__link {
-        font-size: 17px;
+        font-size: text(17px);
 
         @media (max-width: 379px) {
-            font-size: 16px;
+            font-size: 15px;
         }
     }
 }
@@ -190,12 +190,12 @@
     --storefront-focus: var(--color-primary-300);
 
     color: var(--color-white);
-    margin-top: 20px;
+    margin-top: space(20px);
 
     &__applied {
         display: grid;
         gap: 8px;
-        margin-bottom: 12px;
+        margin-bottom: space(12px);
 
         &[hidden] {
             display: none;
@@ -208,17 +208,22 @@
         border-radius: var(--radius-pill);
         display: flex;
         font-weight: 700;
-        gap: 12px;
-        padding: 0 6px 0 20px;
+        gap: space(12px);
+        padding: 0 6px 0 space(20px);
+
+        @include screen-phone {
+            padding-block: 2px;
+            padding-right: 2px;
+        }
 
         @media (max-width: 359px) {
-            border-radius: 22px;
+            border-radius: 19px;
             display: grid;
-            font-size: 16px;
+            font-size: 15px;
             gap: 0 6px;
             grid-template-columns: minmax(0, 1fr) auto;
             line-height: 1.3;
-            padding: 8px 6px 8px 16px;
+            padding: 8px 6px 8px 14px;
         }
 
         &[hidden] {
@@ -259,8 +264,8 @@
         }
 
         svg {
-            height: 20px;
-            width: 20px;
+            height: size(20px);
+            width: size(20px);
         }
     }
 
@@ -270,33 +275,34 @@
 
     &__input {
         border-radius: var(--radius-pill);
-        padding-right: 142px;
+        padding-right: space(142px);
 
         @media (max-width: 359px) {
-            font-size: 17px;
-            padding-left: 16px;
-            padding-right: 118px;
+            font-size: 16px;
+            padding-left: 14px;
+            padding-right: 97px;
         }
     }
 
     &__entry &__apply {
-        height: 48px;
-        padding: 0 22px;
+        height: size(48px);
+        inset-block: 0;
+        margin-block: auto;
+        padding: 0 space(22px);
         position: absolute;
-        right: 6px;
-        top: 6px;
+        right: calc((#{size(60px)} - #{size(48px)}) / 2);
 
         @media (max-width: 359px) {
-            font-size: 16px;
-            padding: 0 14px;
+            font-size: 15px;
+            padding: 0 12px;
         }
     }
 
     &__error {
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 600;
         line-height: 1.35;
-        margin: 10px 6px 0;
+        margin: space(10px) 6px 0;
 
         &[hidden] {
             display: none;

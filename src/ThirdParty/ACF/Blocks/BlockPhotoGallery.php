@@ -17,10 +17,11 @@ final class BlockPhotoGallery extends BaseBlock
     protected function addFieldsContent(): void
     {
         $this->fields
-            ->addText('title', ['label' => 'Title'])
-            ->addTextarea('description', ['label' => 'Description', 'rows' => 3])
+            ->addText('title', ['label' => 'Titel', 'instructions' => 'De kop boven de foto\'s. Leeg: er staat geen kop.'])
+            ->addTextarea('description', ['label' => 'Tekst', 'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.', 'rows' => 3])
             ->addGallery('images', [
                 'label' => __('Foto’s', 'minomarkt'),
+                'instructions' => 'De foto\'s in dit deel van de pagina, in deze volgorde.',
                 'return_format' => 'id',
                 'preview_size' => 'medium',
                 'min' => 2,

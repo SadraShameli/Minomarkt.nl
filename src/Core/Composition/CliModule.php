@@ -16,6 +16,7 @@ use App\Cli\ChatCommandsSyncCommand;
 use App\Cli\ChatScreenCommand;
 use App\Cli\ChatWebhookCommand;
 use App\Cli\CommandRegistry;
+use App\Cli\ContentUpgradeCommand;
 use App\Cli\CouponCommand;
 use App\Cli\CustomerLookupCommand;
 use App\Cli\DepositAuditCommand;
@@ -125,6 +126,7 @@ final class CliModule extends Module
             ->register(new AlgoliaConfigureCommand())
             ->register(new AlgoliaReindexCommand())
             ->register(new LegalTextsCommand())
+            ->register(new ContentUpgradeCommand())
             ->register(new AlgoliaSyncCommand(), new DailySchedule(self::ALGOLIA_SYNC_HOUR))
             ->register(new AlgoliaRankingCommand(), new DailySchedule(self::ALGOLIA_RANKING_HOUR))
             ->register(new GoogleMenuSyncCommand($this->google->menuSynchronizer(...)), new IntervalSchedule(self::GOOGLE_MENU_SYNC_INTERVAL_MINUTES))

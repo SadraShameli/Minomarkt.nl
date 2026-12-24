@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Addresses\SitePage;
 use App\Helpers\HtmlText;
 
 /**
@@ -14,6 +15,8 @@ final readonly class PageBlock extends FieldReader
     private const string PREFIX = 'acf/block-';
 
     private const string ANCHOR_FIELD = 'layout_anchor';
+
+    private const string LINK_FIELD = 'button_link';
 
     /** @var list<string> */
     private const array TEXT_BLOCKS = ['', 'core/paragraph'];
@@ -44,6 +47,11 @@ final readonly class PageBlock extends FieldReader
     public function anchor(): string
     {
         return $this->text(self::ANCHOR_FIELD);
+    }
+
+    public function linksTo(SitePage $page): bool
+    {
+        return $page->isLinkedBy($this->link(self::LINK_FIELD)->url);
     }
 
     public function render(): string

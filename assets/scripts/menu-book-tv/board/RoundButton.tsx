@@ -11,7 +11,7 @@ export function RoundButton({
     icon: IconName;
     isDisabled?: boolean;
     label: string;
-    onClick: () => void;
+    onClick?: () => void;
 }) {
     return (
         <button

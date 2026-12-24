@@ -13,11 +13,11 @@
 
 @keyframes mino-site-form-open {
     from {
-        clip-path: inset(0 100% 0 0 round 30px);
+        clip-path: inset(0 100% 0 0 round corner(30px));
     }
 
     to {
-        clip-path: inset(0 round 30px);
+        clip-path: inset(0 round corner(30px));
     }
 }
 
@@ -30,12 +30,29 @@
         }
     }
 
+    &__privacy {
+        font-size: text(16px);
+        line-height: 1.4;
+        margin: 0;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            grid-column: 1 / -1;
+        }
+
+        a {
+            color: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+    }
+
     &__confirmation {
         align-items: center;
         display: flex;
         flex-direction: column;
         outline: 0;
-        padding: 24px 0;
+        padding: 20px 0;
         text-align: center;
         text-wrap: balance;
 
@@ -45,10 +62,10 @@
     }
 
     &__drawing {
-        margin-bottom: 24px;
+        margin-bottom: space(24px);
 
         svg {
-            height: 110px;
+            height: 94px;
             overflow: visible;
             width: auto;
 
@@ -68,13 +85,13 @@
         }
 
         svg {
-            height: 24px;
-            width: 24px;
+            height: size(24px);
+            width: size(24px);
         }
     }
 
     &__thanks {
-        font-size: 44px;
+        font-size: 37px;
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1;
@@ -90,9 +107,9 @@
     }
 
     &__note {
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1.4;
-        margin: 12px 0 0;
+        margin: space(12px) 0 0;
 
         @include screen-desktop {
             font-size: 20px;
@@ -114,18 +131,18 @@
             background-color: var(--color-white);
             border-radius: var(--radius-pill);
             content: '';
-            height: 60px;
+            height: calc(size(50px) + 10px);
             inset: 0 0 auto;
             position: absolute;
             z-index: -1;
         }
 
         &:has(.mino-field__input:focus-visible)::before {
-            outline: 4px solid var(--color-primary-300);
+            outline: 4px solid var(--color-primary-700);
         }
 
         &:has([aria-invalid='true'])::before {
-            box-shadow: inset 0 0 0 3px var(--color-primary-400);
+            box-shadow: inset 0 0 0 3px var(--color-primary-700);
         }
 
         .mino-field {
@@ -135,19 +152,19 @@
         .mino-field__input {
             border-color: transparent;
             border-radius: var(--radius-pill);
-            height: 50px;
+            height: size(50px);
             outline: 0;
         }
 
         .mino-field__error {
             align-items: center;
-            color: var(--color-primary-200);
-            font-size: 17px;
+            color: var(--color-primary-800);
+            font-size: text(17px);
             font-weight: 700;
-            gap: 10px;
+            gap: space(10px);
             grid-column: 1 / -1;
             margin: 0;
-            padding: 19px 0 0;
+            padding: space(19px) 0 0;
             text-wrap: balance;
 
             &:not([hidden]) {
@@ -155,46 +172,46 @@
             }
 
             &::before {
-                background-color: var(--color-primary-200);
+                background-color: var(--color-primary-800);
                 border-radius: 50%;
-                color: var(--color-primary-950);
+                color: var(--color-white);
                 content: '!' / '';
                 flex: none;
                 font-weight: 800;
-                height: 26px;
-                line-height: 26px;
+                height: size(26px);
+                line-height: size(26px);
                 text-align: center;
-                width: 26px;
+                width: size(26px);
             }
         }
 
         .mino-site-form__button {
-            font-size: 17px;
+            font-size: text(17px);
             grid-column: 2;
             grid-row: 1;
-            height: 50px;
-            padding: 0 24px;
+            height: size(50px);
+            padding: 0 space(24px);
             width: fit-content;
 
             @media (max-width: 349px) {
-                padding: 0 11px;
+                padding: 0 10px;
             }
         }
     }
 
     &--inline &__confirmation {
-        background-color: var(--color-primary-100);
-        border-radius: 24px;
+        background-color: var(--color-white);
+        border-radius: corner(24px);
         color: var(--color-primary-950);
         flex-direction: row;
-        gap: 16px;
-        padding: 16px 22px 16px 16px;
+        gap: space(16px);
+        padding: space(16px) space(22px) space(16px) space(16px);
         text-align: left;
 
         @include screen-phone {
-            border-radius: 22px;
-            gap: 12px;
-            padding: 14px 16px 14px 14px;
+            border-radius: 19px;
+            gap: 11px;
+            padding: 12px 14px 12px 12px;
         }
 
         @include motion {
@@ -202,7 +219,6 @@
         }
 
         &:has(.mino-site-form__check--pending) {
-            background-color: var(--color-white);
             box-shadow: inset 0 0 0 2px var(--color-primary-300);
         }
     }
@@ -217,8 +233,8 @@
         width: 40px;
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
 
         &--pending {
@@ -228,13 +244,13 @@
     }
 
     &--inline &__note {
-        font-size: 18px;
+        font-size: text(18px);
         font-weight: 500;
         line-height: 1.35;
         margin: 0;
 
         @include screen-phone {
-            font-size: 17px;
+            font-size: 16px;
         }
     }
 }
@@ -247,5 +263,5 @@
 [data-mino-form-place],
 [data-mino-form-focus],
 [data-mino-check][aria-invalid='true'] {
-    scroll-margin-block: 112px 160px;
+    scroll-margin-block: below(112px) space(160px);
 }

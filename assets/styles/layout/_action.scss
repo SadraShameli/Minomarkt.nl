@@ -36,9 +36,9 @@
     }
 
     &--compact {
-        font-size: 17px;
-        height: 48px;
-        padding: 0 24px;
+        font-size: text(17px);
+        height: size(48px);
+        padding: 0 space(24px);
     }
 
     &--wide {
@@ -51,7 +51,7 @@
         background: none;
         border-radius: 8px;
         color: inherit;
-        gap: 9px;
+        gap: space(9px);
         height: auto;
         justify-content: start;
         min-height: 44px;

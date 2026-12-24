@@ -7,13 +7,20 @@ namespace App\Photos;
 use Timber\Image;
 use Timber\Timber;
 
-final readonly class LibraryPhoto implements Photo
+final readonly class LibraryPhoto
 {
+    private const int WIDEST = 2048;
+
     private function __construct(
         private Image $image,
         private string $size,
         private Srcset $sources,
     ) {
+    }
+
+    public static function large(?Image $image): ?self
+    {
+        return self::of($image, upTo: self::WIDEST);
     }
 
     public static function of(Image|int|null $image, string $size = 'full', int $from = 0, int $upTo = PHP_INT_MAX): ?self
@@ -52,5 +59,10 @@ final readonly class LibraryPhoto implements Photo
     public function height(): int
     {
         return (int) $this->image->height();
+    }
+
+    public function alt(): string
+    {
+        return (string) $this->image->alt();
     }
 }

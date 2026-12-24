@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Legal;
 
 use App\Reading\TextHeadings;
+use App\Reading\TextSection;
+use App\ThirdParty\ACF\Blocks\BlockConsentSwitches;
 
 final class LegalContext
 {
@@ -24,9 +26,18 @@ final class LegalContext
                 $introduction,
                 LegalEntrances::mark($headings->mark($body)),
                 array_values($headings->sections),
-                $headings->consent,
+                self::consentUrl($headings->consent),
                 $headings->consent === null ? LegalDrawing::Lock : LegalDrawing::Cookie,
             ),
         ];
+    }
+
+    private static function consentUrl(?TextSection $consent): string
+    {
+        return match (true) {
+            $consent !== null => '#' . $consent->id,
+            LegalPage::CookiePolicy->isPresent() => '',
+            default => LegalPage::CookiePolicy->url() . '#' . BlockConsentSwitches::ANCHOR,
+        };
     }
 }

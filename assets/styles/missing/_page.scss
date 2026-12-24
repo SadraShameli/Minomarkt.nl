@@ -3,20 +3,20 @@
     --missing-dish: calc(var(--missing-digit) * 0.75);
 
     display: grid;
-    gap: 34px;
+    gap: 28px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(max-content, 1fr) auto;
 
     @media (max-width: $storefront-phone-max) and (max-height: 700px) {
         --missing-digit: min(33vw, (var(--screen-height) - 500px) / 1.15);
 
-        gap: 16px;
+        gap: 14px;
     }
 
     @media (max-width: $storefront-phone-max) and (max-height: 639px) {
         --missing-digit: 22vw;
 
-        gap: 14px;
+        gap: 12px;
     }
 
     @include screen-desktop {
@@ -45,11 +45,17 @@
     }
 
     .mino-panels &.mino-panel {
-        padding-bottom: 104px;
+        padding-bottom: 85px;
 
         @include screen-desktop {
             padding-bottom: 128px;
             padding-top: 116px;
+        }
+
+        @media (max-width: $storefront-phone-max) and (min-height: 741px),
+            (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            min-height: 0;
+            padding-bottom: var(--panel-space);
         }
     }
 
@@ -63,7 +69,7 @@
         height: var(--missing-dish);
         justify-content: center;
         line-height: 1;
-        margin-inline: -20px;
+        margin-inline: -16px;
         user-select: none;
 
         @include screen-desktop {
@@ -85,13 +91,13 @@
 
     &__content {
         display: grid;
-        gap: 22px 64px;
+        gap: space(22px) space(64px);
         grid-template-columns: minmax(0, 1fr);
         position: relative;
         z-index: 3;
 
         @media (max-width: $storefront-phone-max) and (max-height: 639px) {
-            row-gap: 14px;
+            row-gap: 12px;
         }
 
         @include screen-desktop {
@@ -106,7 +112,7 @@
     }
 
     .mino-panels &__text {
-        margin-top: 12px;
+        margin-top: 11px;
 
         @include screen-desktop {
             font-size: 20px;
@@ -117,13 +123,13 @@
     .mino-panels &__heading {
         @include storefront-title;
 
-        font-size: clamp(40px, 5vw, 72px);
+        font-size: title(clamp(40px, 5vw, 72px));
         line-height: 0.92;
     }
 
     &__link {
         &--home {
-            margin-top: 16px;
+            margin-top: space(16px);
 
             @include screen-desktop {
                 margin: 10px 0 -10px;

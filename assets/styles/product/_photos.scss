@@ -1,20 +1,21 @@
 .mino-product-photos {
     display: grid;
-    gap: 14px;
+    gap: space(14px);
     justify-items: center;
 
     @include screen-phone {
         container-type: size;
         flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
-        margin-bottom: 16px;
+        justify-items: start;
+        margin-bottom: 14px;
         min-height: 0;
-        place-content: center;
+        place-content: center start;
     }
 
     .mino-product-opening--gallery & {
         @include screen-phone {
             flex-basis: calc(100vw - 2 * var(--storefront-gutter) + 66px);
-            gap: 10px;
+            gap: 9px;
         }
     }
 
@@ -28,7 +29,7 @@
     .mino-product-opening--crowded & {
         @include screen-smallest {
             flex: none;
-            height: 128px;
+            height: 110px;
         }
     }
 
@@ -57,7 +58,7 @@
     }
 
     &__image {
-        --photo-corner: 28px;
+        --photo-corner: 24px;
 
         border-radius: var(--photo-corner);
         display: block;
@@ -81,7 +82,7 @@
     &__choices {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: space(10px);
         justify-content: center;
 
         .mino-product-opening--crowded & {
@@ -99,13 +100,13 @@
 
     &__choice {
         background-color: var(--color-white);
-        border-radius: 16px;
-        height: 56px;
+        border-radius: 14px;
+        height: 48px;
         padding: 4px;
         transition:
             background-color 0.2s,
             box-shadow 0.2s;
-        width: 56px;
+        width: 48px;
 
         @include screen-desktop {
             border-radius: 22px;
@@ -124,7 +125,7 @@
     }
 
     &__thumb {
-        border-radius: 12px;
+        border-radius: 10px;
         display: block;
         height: 100%;
         object-fit: cover;

@@ -8,6 +8,7 @@ use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
 use App\Core\Http\PostRequest;
 use App\Helpers\PickupSlotBoxContext;
+use App\Helpers\TimeRange;
 use App\Order\Order;
 use Timber\Timber;
 
@@ -171,7 +172,7 @@ final class PickupSlotMetaBox implements Bootable
 
     private function label(\DateTimeImmutable $start, \DateTimeImmutable $end): string
     {
-        return wp_date('l j F · H:i', $start->getTimestamp()) . '–' . wp_date('H:i', $end->getTimestamp());
+        return wp_date('l j F', $start->getTimestamp()) . ' · ' . TimeRange::between($start, $end);
     }
 
     private function actor(): string

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Addresses\SitePage;
+
 final readonly class PageBlocks
 {
-    private const string LINK_FIELD = 'button_link';
-
     /**
      * @param list<PageBlock> $blocks
      */
@@ -22,17 +22,14 @@ final readonly class PageBlocks
         return new self(array_values(array_filter($blocks, static fn (PageBlock $block): bool => !$block->isEmpty())));
     }
 
-    public function first(string $name): ?PageBlock
+    public function first(string $name, ?PageBlock $besides = null): ?PageBlock
     {
-        return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name);
+        return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name && $block !== $besides);
     }
 
-    public function linkingTo(string $name, string $path): ?PageBlock
+    public function linkingTo(string $name, SitePage $page): ?PageBlock
     {
-        return array_find(
-            $this->blocks,
-            static fn (PageBlock $block): bool => $block->name === $name && trim((string) wp_parse_url($block->link(self::LINK_FIELD)->url, PHP_URL_PATH), '/') === $path,
-        );
+        return array_find($this->blocks, static fn (PageBlock $block): bool => $block->name === $name && $block->linksTo($page));
     }
 
     /**

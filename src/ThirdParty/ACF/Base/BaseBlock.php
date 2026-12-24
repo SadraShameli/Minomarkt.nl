@@ -49,6 +49,11 @@ abstract class BaseBlock
         }
     }
 
+    public static function fieldKey(string $path): string
+    {
+        return 'field_' . sanitize_title_with_dashes(self::groupTitle()) . '_' . $path;
+    }
+
     public static function blockTypeName(): string
     {
         return 'acf/' . static::blockSlug();
@@ -144,7 +149,7 @@ abstract class BaseBlock
     /** @return array<string, mixed> */
     private function fieldGroup(): array
     {
-        $this->fields = ReusableFields::setupGroup('Block: ' . static::$blockTitle);
+        $this->fields = ReusableFields::setupGroup(self::groupTitle());
 
         $this->fields->addAccordion('message', [
             'label' => static::$blockMessage ? static::$blockTitle . ' • ' . static::$blockMessage : static::$blockTitle,
@@ -160,6 +165,11 @@ abstract class BaseBlock
         return $this->fields->build();
     }
 
+    private static function groupTitle(): string
+    {
+        return 'Block: ' . static::$blockTitle;
+    }
+
     private function addFieldsContentDefault(): void
     {
         $this->fields
@@ -173,7 +183,11 @@ abstract class BaseBlock
             ->addFields(ReusableFields::tabSettings())
         ;
 
+        $withoutSettings = count($this->fields->getFields());
         $this->addFieldsSettings();
+        if (count($this->fields->getFields()) === $withoutSettings) {
+            $this->fields->removeField('settings_tab');
+        }
 
         $this->fields
             ->addFields(ReusableFields::tabLayout())

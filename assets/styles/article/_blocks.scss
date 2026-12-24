@@ -1,6 +1,6 @@
 .mino-article__content {
     :is(h4, h5, h6) {
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 800;
         letter-spacing: -0.01em;
         line-height: 1.2;
@@ -11,7 +11,7 @@
     }
 
     :is(img, video, iframe) {
-        border-radius: 28px;
+        border-radius: corner(28px);
         display: block;
         height: auto;
         max-width: 100%;
@@ -30,19 +30,19 @@
     }
 
     > * + :is(figure, blockquote, table) {
-        margin-top: 26px;
+        margin-top: space(26px);
     }
 
     > :is(figure, blockquote, table) + :is(p, ul, ol) {
-        margin-top: 26px;
+        margin-top: space(26px);
     }
 
     figcaption {
         color: var(--color-primary-900);
-        font-size: 16px;
+        font-size: text(16px);
         line-height: 1.4;
         margin-left: 0;
-        margin-top: 10px;
+        margin-top: space(10px);
     }
 
     .aligncenter {
@@ -63,11 +63,11 @@
 
     blockquote {
         background-color: var(--color-primary-100);
-        border-radius: 28px;
+        border-radius: corner(28px);
         font-size: 1.1em;
         font-weight: 700;
         line-height: 1.35;
-        padding: 24px;
+        padding: 20px;
 
         @include screen-desktop {
             padding: 32px 36px;
@@ -78,14 +78,14 @@
         }
 
         p + p {
-            margin-top: 10px;
+            margin-top: space(10px);
         }
 
         cite {
             display: block;
-            font-size: 16px;
+            font-size: text(16px);
             font-weight: 500;
-            margin-top: 12px;
+            margin-top: space(12px);
         }
     }
 
@@ -94,7 +94,7 @@
         border: 0;
         border-radius: var(--radius-pill);
         height: 2px;
-        margin-block: 36px;
+        margin-block: space(36px);
         opacity: 1;
     }
 
@@ -106,9 +106,9 @@
         background-color: var(--color-primary-100);
         border: 0;
         border-collapse: separate;
-        border-radius: 24px;
+        border-radius: corner(24px);
         border-spacing: 0;
-        font-size: 17px;
+        font-size: text(17px);
         line-height: 1.35;
         overflow: hidden;
         width: 100%;
@@ -121,16 +121,16 @@
     .wp-block-table :is(th, td),
     :is(th, td) {
         border: 0;
-        padding: 13px 14px;
+        padding: space(13px) space(14px);
         text-align: left;
         vertical-align: top;
 
         &:first-child {
-            padding-left: 22px;
+            padding-left: space(22px);
         }
 
         &:last-child {
-            padding-right: 22px;
+            padding-right: space(22px);
         }
     }
 
@@ -147,7 +147,7 @@
     .wp-block-buttons {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: space(12px);
     }
 
     .wp-block-button__link {
@@ -169,19 +169,19 @@
         );
 
         border: 0;
-        padding: 0 30px;
+        padding: 0 space(30px);
     }
 
     .wp-block-columns {
-        gap: 24px 40px;
+        gap: space(24px) space(40px);
     }
 
     .wp-block-column > * + * {
-        margin-top: 14px;
+        margin-top: space(14px);
     }
 
     .wp-block-gallery {
-        gap: 12px;
+        gap: space(12px);
     }
 
     summary {

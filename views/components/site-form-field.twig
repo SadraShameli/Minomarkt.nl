@@ -2,43 +2,25 @@
 {% set value = form.value(field) %}
 {% set error = form.error(field) %}
 {% set type = field.control.value %}
-{% if type == 'consent' %}
-    <div class="mino-field mino-field--wide">
-        {{ include('components/checkbox.twig', {
-            id: elementId,
-            name: field.name,
-            required: field.isRequired,
-            checked: value != '',
-            labelHtml: field.consentHtml ~ (field.isRequired ? ' <span aria-hidden="true">*</span>'),
-            attributes: {
-                'data-mino-check': true,
-                'data-mino-message-required': field.requiredMessage,
-                'aria-describedby': elementId ~ '-error',
-            }|merge(error ? {'aria-invalid': 'true'} : {}),
-        }, with_context: false) }}
-        <p class="mino-field__error" id="{{ elementId }}-error" role="alert"{% if not error %} hidden{% endif %}>{{ error|e }}</p>
-    </div>
-{% else %}
-    {{ include('components/field.twig', {
-        id: id|default(elementId),
-        name: isPreview|default(false) ? '' : field.name,
-        type: {phone: 'tel', time: 'select'}[type]|default(type),
-        label: field.label,
-        value: value,
-        placeholder: field.placeholder,
-        autocomplete: field.autocomplete,
-        minimum: field.minimum is null ? '' : field.minimum,
-        inputMode: type == 'number' ? 'numeric' : '',
-        choices: field.choices,
-        datePattern: field.datePattern,
-        required: field.isRequired and not isPreview|default(false),
-        wide: field.isWide,
-        error: error,
-        messages: {required: field.requiredMessage, invalid: field.invalidMessage, past: field.pastMessage},
-        labelHidden: labelHidden|default(false),
-        hasOwnCheck: not isPreview|default(false),
-        maxlength: type == 'text' or type == 'textarea' ? field.control.longest : null,
-        attributes: attributes|default({}),
-        class: class|default(''),
-    }, with_context: false) }}
-{% endif %}
+{{ include('components/field.twig', {
+    id: id|default(elementId),
+    name: isPreview|default(false) ? '' : field.name,
+    type: type == 'phone' ? 'tel' : type,
+    label: field.label,
+    value: value,
+    placeholder: field.placeholder,
+    autocomplete: field.autocomplete,
+    minimum: field.minimum is null ? '' : field.minimum,
+    inputMode: type == 'number' ? 'numeric' : '',
+    datePattern: field.datePattern,
+    required: field.isRequired and not isPreview|default(false),
+    wide: field.isWide,
+    error: error,
+    messages: {required: field.requiredMessage, invalid: field.invalidMessage, past: field.pastMessage},
+    labelHidden: labelHidden|default(false),
+    hasOwnCheck: not isPreview|default(false),
+    maxlength: type == 'text' or type == 'textarea' ? field.control.longest : null,
+    attributes: attributes|default({}),
+    class: field.isPaired ? 'mino-field--paired ' ~ class|default('') : class|default(''),
+    inputClass: field.isLow ? 'mino-field__input--low' : '',
+}, with_context: false) }}

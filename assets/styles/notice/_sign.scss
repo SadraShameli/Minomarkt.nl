@@ -76,7 +76,7 @@
         width: 62%;
 
         @include screen-smallest {
-            height: 16px;
+            height: 14px;
         }
 
         @include screen-desktop {
@@ -96,11 +96,11 @@
     &__hook {
         background-color: var(--color-primary-700);
         border-radius: 50%;
-        height: 18px;
+        height: 16px;
         left: calc(50% - 9px);
         position: absolute;
         top: -4px;
-        width: 18px;
+        width: 16px;
 
         @include screen-desktop {
             height: 24px;
@@ -123,28 +123,28 @@
         backface-visibility: hidden;
         background-color: var(--color-white);
         border: var(--sign-frame) solid var(--color-primary-700);
-        border-radius: 40px;
+        border-radius: 35px;
         box-shadow: 0 22px 34px
             color-mix(in srgb, var(--color-primary-950) 28%, transparent);
         display: grid;
-        gap: 14px;
+        gap: 12px;
         grid-area: 1 / 1;
         grid-template-columns: minmax(0, 1fr);
         justify-items: center;
         min-height: clamp(300px, calc(var(--screen-height) * 0.48), 440px);
-        padding: 22px 20px 24px;
+        padding: 18px 16px 20px;
         pointer-events: auto;
         text-align: center;
 
         @include screen-short {
             gap: 8px;
-            padding: 12px 18px 16px;
+            padding: 11px 16px 14px;
         }
 
         @include screen-smallest {
             gap: 6px;
             min-height: 0;
-            padding-block: 10px 12px;
+            padding-block: 9px 11px;
         }
 
         @include screen-desktop {
@@ -178,14 +178,14 @@
 
     &__drawing svg {
         height: clamp(58px, calc(var(--screen-height) * 0.12), 100px);
-        width: clamp(64px, 24vw, 104px);
+        width: clamp(55px, 20.6vw, 89px);
 
         @include screen-short {
-            height: 50px;
+            height: 44px;
         }
 
         @include screen-smallest {
-            height: 34px;
+            height: 30px;
         }
 
         @include screen-desktop {
@@ -202,10 +202,10 @@
     }
 
     &__text {
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 500;
         line-height: 1.35;
-        margin-top: 10px;
+        margin-top: 9px;
         text-wrap: pretty;
 
         @include screen-short {
@@ -234,10 +234,10 @@
 
     &__actions,
     &__form {
-        margin-top: 18px;
+        margin-top: 16px;
 
         @include screen-short {
-            margin-top: 12px;
+            margin-top: 11px;
         }
 
         @include screen-smallest {
@@ -257,7 +257,7 @@
         align-items: center;
         display: flex;
         flex-direction: column;
-        gap: 6px 26px;
+        gap: 6px space(26px);
 
         @include screen-desktop {
             flex-flow: row wrap;
@@ -266,7 +266,7 @@
 
     &__form {
         display: grid;
-        gap: 10px;
+        gap: space(10px);
         text-align: left;
 
         @include screen-desktop {
@@ -281,11 +281,11 @@
         }
 
         @include screen-short {
-            height: 52px;
+            height: 44px;
         }
 
         @include screen-smallest {
-            height: 48px;
+            height: 44px;
         }
     }
 
@@ -293,15 +293,9 @@
         text-wrap: balance;
     }
 
-    &__field .mino-field__input {
+    &__field {
         @include screen-smallest {
-            height: 48px;
-        }
-    }
-
-    &__field .mino-field__toggle {
-        @include screen-smallest {
-            top: 2px;
+            --field-height: 44px;
         }
     }
 

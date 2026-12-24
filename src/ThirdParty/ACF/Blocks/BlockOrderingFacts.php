@@ -32,7 +32,7 @@ final class BlockOrderingFacts extends BaseBlock
     protected function addFieldsContent(): void
     {
         $this->fields
-            ->addText('title', ['label' => 'Title', 'default_value' => __('Praktische informatie', 'minomarkt')])
+            ->addText('title', ['label' => 'Titel', 'instructions' => 'De kop boven de praktische informatie.', 'default_value' => __('Praktische informatie', 'minomarkt')])
         ;
     }
 

@@ -6,6 +6,7 @@ namespace App\Core\Config;
 
 use App\Core\Config\Section\AlgoliaOptions;
 use App\Core\Config\Section\ApiOptions;
+use App\Core\Config\Section\BundleHubOptions;
 use App\Core\Config\Section\FormEntryOptions;
 use App\Core\Config\Section\GoogleBusinessProfileOptions;
 use App\Core\Config\Section\GoogleOptions;
@@ -123,6 +124,11 @@ final class OptionsRepository
     public function welcomeOffer(): WelcomeOfferOptions
     {
         return new WelcomeOfferOptions($this->raw());
+    }
+
+    public function bundleHub(): BundleHubOptions
+    {
+        return new BundleHubOptions($this->raw());
     }
 
     public function formEntries(): FormEntryOptions

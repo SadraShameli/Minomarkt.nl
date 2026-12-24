@@ -1,6 +1,5 @@
 .mino-cart-bar {
-    justify-content: space-between;
-    padding-left: 24px;
+    padding-left: space(24px);
     transition:
         opacity 0.25s,
         visibility 0.25s;
@@ -20,26 +19,26 @@
     }
 
     &__total {
-        font-size: 15px;
+        font-size: text(15px);
         line-height: 1.15;
     }
 
     &__amount {
         display: block;
-        font-size: 22px;
+        font-size: text(22px);
         font-variant-numeric: tabular-nums;
         font-weight: 800;
         line-height: 1.1;
     }
 
     &__button {
-        font-size: 18px;
-        height: 56px;
-        padding: 0 26px;
+        font-size: text(18px);
+        height: size(52px);
+        padding: 0 space(26px);
 
         @media (max-width: 379px) {
-            font-size: 17px;
-            padding: 0 20px;
+            font-size: 16px;
+            padding: 0 16px;
         }
     }
 }

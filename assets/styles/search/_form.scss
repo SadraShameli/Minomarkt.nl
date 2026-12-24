@@ -24,9 +24,11 @@
 
 .mino-search-form {
     grid-column: 1 / -1;
-    margin-top: 14px;
+    margin-top: 12px;
     position: relative;
-    scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 88px);
+    scroll-margin-top: calc(
+        var(--wp-admin--admin-bar--height, 0px) + #{below(88px)}
+    );
 
     @include screen-desktop {
         margin-top: 28px;
@@ -39,9 +41,9 @@
     &__field {
         align-items: center;
         display: flex;
-        gap: 12px;
-        min-height: 64px;
-        padding-bottom: 12px;
+        gap: 11px;
+        min-height: 56px;
+        padding-bottom: 11px;
         position: relative;
 
         @include screen-desktop {
@@ -80,9 +82,9 @@
 
         svg {
             display: block;
-            height: clamp(30px, 3.4vw, 50px);
+            height: drawing(clamp(30px, 3.4vw, 50px));
             stroke-width: 3;
-            width: clamp(30px, 3.4vw, 50px);
+            width: drawing(clamp(30px, 3.4vw, 50px));
         }
     }
 
@@ -96,7 +98,7 @@
         color: inherit;
         flex: 1;
         font: 800 var(--page-title-size) / 1.1 var(--font-family-display);
-        height: 1.15em;
+        height: max(1.15em, #{$touch-target-size});
         letter-spacing: -0.03em;
         min-width: 0;
         outline: 0;
@@ -125,10 +127,10 @@
         border-radius: 50%;
         display: grid;
         flex: none;
-        height: 46px;
+        height: 44px;
         place-items: center;
         transition: background-color 0.2s;
-        width: 46px;
+        width: 44px;
 
         @include screen-desktop {
             height: 56px;
@@ -144,8 +146,8 @@
         }
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: 20px;
+            width: 20px;
 
             @include screen-desktop {
                 height: 26px;

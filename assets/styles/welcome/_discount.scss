@@ -2,20 +2,23 @@
     container-type: size;
     display: grid;
     flex: 1 1 170px;
-    margin-top: 16px;
-    min-height: 150px;
+    margin-top: space(16px);
+    min-height: size(150px);
     order: 1;
     place-items: center;
 
-    @include screen-short {
-        flex-basis: 102px;
-        margin-top: 10px;
-        min-height: 102px;
+    @include screen-phone {
+        flex: none;
+        height: clamp(
+            62px,
+            (100vw - 2 * var(--storefront-gutter)) * 0.73,
+            var(--screen-height) - 480px
+        );
+        min-height: 0;
     }
 
-    @include screen-smallest {
-        flex-basis: 72px;
-        min-height: 72px;
+    @include screen-short {
+        margin-top: 9px;
     }
 
     @media (min-width: $storefront-desktop-min) and (orientation: portrait) {

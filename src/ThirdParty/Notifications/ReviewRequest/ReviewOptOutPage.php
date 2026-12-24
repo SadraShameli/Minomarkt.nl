@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\ReviewRequest;
 
-use App\Helpers\HeaderBarContext;
+use App\Helpers\ContactChannels;
 use App\Pages\NoticeFace;
 use App\Pages\PageLink;
 
@@ -30,7 +30,7 @@ final readonly class ReviewOptOutPage
             face: $state->face(),
             previousFace: $isAnswer ? ReviewOptOutState::Confirm->face() : null,
             formAction: $formAction,
-            contactUrl: HeaderBarContext::contactUrl(),
+            contactUrl: ContactChannels::contactUrl(),
             trail: [
                 new PageLink(__('Home', 'minomarkt'), home_url('/')),
                 new PageLink(__('Afmelden', 'minomarkt'), ''),

@@ -35,7 +35,9 @@
                         <div class="mino-consent__foot">
                             {% if loop.first %}
                                 <button class="mino-consent__link" type="button" data-mino-consent-step="next"><span class="mino-underline">{{ __('Kies per soort', 'minomarkt') }}</span></button>
-                                <a class="mino-consent__link mino-consent__link--quiet" href="{{ policyUrl|esc_url }}"><span class="mino-underline">{{ __('Cookiebeleid', 'minomarkt') }}</span></a>
+                                {% if policyUrl %}
+                                    <a class="mino-consent__link mino-consent__link--quiet" href="{{ policyUrl|esc_url }}"><span class="mino-underline">{{ __('Cookiebeleid', 'minomarkt') }}</span></a>
+                                {% endif %}
                             {% else %}
                                 <button class="mino-consent__round" type="button" aria-label="{{ __('Vorige', 'minomarkt')|e('html_attr') }}" data-mino-consent-step="previous">{{ fetch_svg('line/previous') }}</button>
                                 <span class="mino-consent__count">{{ __('%d van %d', 'minomarkt')|format(loop.index0, steps) }}</span>

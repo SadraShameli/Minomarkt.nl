@@ -2,8 +2,8 @@
     {% for step in steps %}
         <li class="mino-steps__item"{% for name, value in data|default({}) %} data-{{ name }}="{{ value|e('html_attr') }}"{% endfor %}>
             <div class="mino-steps__drawing" {{ hasOwnHover|default(false) ? 'data-mino-drawing-area ' }}data-mino-drawing="{{ step.drawing.motion }}">{{ fetch_svg(step.drawing.value) }}</div>
-            <h3 class="mino-steps__name">{{ step.title }}</h3>
-            <p class="mino-steps__text">{{ step.text }}</p>
+            <h3 class="mino-steps__name">{{ step.title|e }}</h3>
+            <p class="mino-steps__text">{{ step.text|e }}</p>
         </li>
     {% endfor %}
 </ol>

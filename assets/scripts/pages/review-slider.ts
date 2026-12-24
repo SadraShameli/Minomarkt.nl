@@ -1,10 +1,10 @@
+import { followFinger, isSwiped, onSwipe } from '~/scripts/card-pile/swipe';
 import { Easing, play } from '~/scripts/motion/timing';
 import { MOTION_QUERY } from '~/scripts/utils';
 
-import { HeldSteps } from './held-steps';
-
 enum ReviewSelector {
     Slider = '[data-mino-review-slider]',
+    List = '[data-mino-review-list]',
     Item = '[data-mino-review]',
     Quote = 'blockquote',
     Author = 'p',
@@ -15,7 +15,8 @@ enum ReviewSelector {
 
 const ACTIVE_CLASS = 'is-active';
 const NEAR_CLASS = 'is-near';
-const TEXT_PROPERTY = '--review-text';
+const DRAGGED_CLASS = 'mino-review-slider--dragged';
+const DRAG_PROPERTY = '--review-drag';
 
 function enter(item: HTMLElement | undefined): void {
     if (!item || !window.matchMedia(MOTION_QUERY).matches) {
@@ -46,15 +47,6 @@ function enter(item: HTMLElement | undefined): void {
     }
 }
 
-function measureText(slider: HTMLElement): void {
-    new ResizeObserver(() => {
-        const height =
-            slider.offsetHeight -
-            parseFloat(getComputedStyle(slider).paddingTop);
-        slider.style.setProperty(TEXT_PROPERTY, `${String(height)}px`);
-    }).observe(slider);
-}
-
 function initReviewSlider(slider: HTMLElement): void {
     const items = Array.from(
         slider.querySelectorAll<HTMLElement>(ReviewSelector.Item),
@@ -63,15 +55,14 @@ function initReviewSlider(slider: HTMLElement): void {
         ReviewSelector.Previous,
     );
     const next = slider.querySelector<HTMLButtonElement>(ReviewSelector.Next);
-    if (!previous || !next) {
+    const list = slider.querySelector<HTMLElement>(ReviewSelector.List);
+    if (!previous || !next || !list) {
         return;
     }
 
-    measureText(slider);
-
     let current = 0;
     const show = (index: number): void => {
-        if (index === current) {
+        if (index === current || items[index] === undefined) {
             return;
         }
 
@@ -86,14 +77,26 @@ function initReviewSlider(slider: HTMLElement): void {
         next.disabled = index === items.length - 1;
         enter(items[index]);
     };
-    const steps = new HeldSteps(slider, {
-        count: items.length,
-        isStepping: () => previous.offsetWidth > 0,
-        show,
-    });
 
-    previous.addEventListener('click', () => steps.choose(current - 1));
-    next.addEventListener('click', () => steps.choose(current + 1));
+    previous.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    onSwipe(list, {
+        drag: (_, distance) => {
+            slider.classList.add(DRAGGED_CLASS);
+            slider.style.setProperty(
+                DRAG_PROPERTY,
+                `${String(followFinger(distance))}px`,
+            );
+        },
+        finds: () => (previous.offsetWidth > 0 ? list : null),
+        release: (_, distance, speed) => {
+            slider.classList.remove(DRAGGED_CLASS);
+            slider.style.removeProperty(DRAG_PROPERTY);
+            if (isSwiped(distance, speed, list.offsetWidth)) {
+                show(current - Math.sign(distance));
+            }
+        },
+    });
 }
 
 export function initReviewSliders(root: HTMLElement): void {

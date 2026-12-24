@@ -1,16 +1,16 @@
 @mixin package-dish-columns {
     display: grid;
-    gap: 12px 18px;
+    gap: space(12px) space(18px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
 }
 
 .mino-package-card {
-    --card-padding: 24px;
-    --card-title: 34px;
+    --card-padding: 20px;
+    --card-title: 29px;
     --storefront-focus: currentcolor;
 
-    border-radius: 32px;
+    border-radius: 28px;
     color: var(--color-primary-950);
     display: flex;
     flex-direction: column;
@@ -46,20 +46,20 @@
 
     &__media {
         display: block;
-        padding: 10px 10px 0;
+        padding: 9px 9px 0;
 
         @include screen-desktop {
             padding: 14px 14px 0;
         }
 
         &:focus-visible {
-            border-radius: 32px;
+            border-radius: corner(32px);
             outline-offset: -3px;
         }
     }
 
     &__image {
-        --photo-corner: 22px;
+        --photo-corner: 19px;
 
         aspect-ratio: 3 / 2;
         border-radius: var(--photo-corner);
@@ -79,7 +79,7 @@
         display: flex;
         flex: 1;
         flex-direction: column;
-        padding: 20px var(--card-padding) var(--card-padding);
+        padding: space(20px) var(--card-padding) var(--card-padding);
 
         @include screen-desktop {
             padding-top: 28px;
@@ -91,7 +91,7 @@
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 0.98;
-        margin: 14px 0 12px;
+        margin: 12px 0 11px;
         text-wrap: balance;
 
         @include screen-desktop {
@@ -101,13 +101,17 @@
         &:first-child {
             margin-top: 0;
         }
+
+        a {
+            @include tap-target;
+        }
     }
 
     &__dishes {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
 
         @include screen-desktop {
             gap: 10px;
@@ -129,7 +133,7 @@
         align-items: center;
         display: flex;
         font-weight: 600;
-        gap: 12px;
+        gap: space(12px);
         line-height: 1.2;
     }
 
@@ -139,7 +143,7 @@
     }
 
     &__dish-image {
-        --photo-corner: 16px;
+        --photo-corner: 14px;
 
         border-radius: var(--photo-corner);
         display: block;
@@ -162,9 +166,9 @@
         display: grid;
         font-size: 14px;
         font-weight: 800;
-        height: 24px;
+        height: size(24px);
         line-height: 1;
-        min-width: 28px;
+        min-width: size(28px);
         padding: 0 6px;
         place-items: center;
         position: absolute;
@@ -184,7 +188,7 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 12px 20px;
+        gap: space(12px) space(20px);
         justify-content: space-between;
         margin-top: auto;
         width: 100%;

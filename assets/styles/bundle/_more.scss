@@ -5,26 +5,20 @@
 }
 
 .mino-package-more {
-    --held-space: 45px;
-
-    @include screen-desktop {
-        --held-space: 66px;
-    }
-
     &__header {
         align-items: end;
         display: flex;
-        gap: 32px;
+        gap: space(32px);
         justify-content: space-between;
     }
 
     &__title {
         @include panel-title;
 
-        font-size: 34px;
+        font-size: 29px;
 
         @include screen-short {
-            font-size: 28px;
+            font-size: 24px;
         }
 
         @include screen-desktop {
@@ -33,12 +27,6 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-primary-400);
-
-        @include screen-phone {
-            display: none;
-        }
-
         .mino-step-buttons__button:enabled {
             background-color: var(--color-white);
             color: var(--color-primary-950);
@@ -49,42 +37,64 @@
         }
     }
 
+    :is(.mino-panel--light, .mino-panel--sand) > * &__buttons {
+        --step-disabled: var(--color-white);
+
+        .mino-step-buttons__button:enabled {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+
+            &:hover {
+                background-color: var(--color-primary-700);
+            }
+        }
+    }
+
     &__track {
-        gap: 12px;
-        margin-top: 24px;
+        --row-gap: 12px;
+
+        margin-top: 20px;
 
         @include screen-short {
-            margin-top: 18px;
+            margin-top: 16px;
         }
 
         @include screen-desktop {
-            gap: 20px;
+            --row-gap: 20px;
+
             margin-top: 24px;
         }
     }
 
     &__item {
-        flex: none;
-        width: min(82vw, 360px);
+        @include row-card(
+            (
+                0: 1.11,
+                480px: 1.5,
+                640px: 1.75,
+                801px: 2.3,
+                1100px: 2.8,
+                1600px: 3.3,
+                2200px: 3.7,
+            )
+        );
 
-        @include screen-desktop {
-            width: clamp(320px, 34vw, 470px);
-        }
+        flex: none;
     }
 
     &__overview {
-        margin-top: 16px;
+        margin-top: space(16px);
     }
 
     .mino-package-card {
-        --card-title: 30px;
-        --price-size: 38px;
+        --card-title: 25px;
+        --price-size: #{title(38px)};
 
         @include screen-short {
             --card-dish: 44px;
-            --card-padding: 18px;
-            --card-title: 24px;
-            --price-size: 32px;
+            --card-padding: 16px;
+            --card-title: 20px;
+            --price-size: 27px;
         }
 
         @include screen-desktop {
@@ -93,10 +103,10 @@
         }
 
         @include package-row-compact {
-            --card-dish: 48px;
-            --card-padding: 24px;
-            --card-title: 28px;
-            --price-size: 34px;
+            --card-dish: #{size(48px)};
+            --card-padding: #{space(24px)};
+            --card-title: #{title(28px)};
+            --price-size: #{title(34px)};
         }
     }
 
@@ -112,7 +122,7 @@
 
     .mino-package-card__body {
         @include screen-short {
-            padding-top: 14px;
+            padding-top: 12px;
         }
 
         @include screen-desktop {
@@ -120,22 +130,22 @@
         }
 
         @include package-row-compact {
-            padding-top: 16px;
+            padding-top: space(16px);
         }
     }
 
     .mino-package-card__order .mino-action {
-        font-size: 18px;
-        height: 54px;
-        padding: 0 24px;
+        font-size: text(18px);
+        height: size(54px);
+        padding: 0 space(24px);
 
         @include screen-short {
-            height: 48px;
+            height: 44px;
         }
 
         @include package-row-compact {
-            height: 48px;
-            padding: 0 20px;
+            height: size(48px);
+            padding: 0 space(20px);
         }
     }
 }

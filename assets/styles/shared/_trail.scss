@@ -1,5 +1,5 @@
 .mino-trail {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     grid-column: 1 / -1;
     margin-bottom: 4px;
@@ -12,17 +12,21 @@
     &__list {
         display: flex;
         flex-wrap: wrap;
-        gap: 0 10px;
+        gap: 0 space(10px);
     }
 
     &__item {
         align-items: center;
         display: flex;
-        gap: 10px;
+        gap: space(10px);
 
         & + &::before {
             content: '/';
         }
+    }
+
+    &__link {
+        @include tap-target;
     }
 
     &__link,

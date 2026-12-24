@@ -2,9 +2,9 @@
     align-items: center;
     background-color: var(--color-primary-50);
     display: flex;
-    gap: 16px;
+    gap: space(16px);
     justify-content: space-between;
-    padding: 12px 16px;
+    padding: 11px 14px;
 
     @include screen-desktop {
         padding: 16px 28px 16px 20px;
@@ -21,7 +21,7 @@
     }
 
     &__button {
-        border-radius: 14px;
+        border-radius: corner(14px);
         flex: none;
         font-weight: 700;
         min-height: 44px;
@@ -30,6 +30,6 @@
 }
 
 .mino-cart__body > .mino-cart__rows {
-    margin-bottom: 28px;
+    margin-bottom: space(28px);
     max-width: 896px;
 }

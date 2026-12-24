@@ -1,6 +1,6 @@
 .mino-search-section {
     &__filters {
-        margin-bottom: 24px;
+        margin-bottom: 20px;
 
         @include screen-desktop {
             margin-bottom: 40px;
@@ -10,14 +10,14 @@
     &__header {
         align-items: end;
         display: flex;
-        gap: 32px;
+        gap: space(32px);
         justify-content: space-between;
     }
 
     &__title {
         @include panel-title;
 
-        margin-bottom: 24px;
+        margin-bottom: 20px;
 
         @include screen-desktop {
             margin-bottom: 32px;
@@ -25,34 +25,15 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-primary-400);
+        --step-disabled: var(--color-white);
 
-        margin-bottom: 32px;
-
-        @include screen-phone {
-            display: none;
-        }
-
-        @media (scripting: none) {
-            display: none;
+        @include screen-desktop {
+            margin-bottom: space(32px);
         }
 
         &:not(:has(:enabled)) {
             display: none;
         }
-
-        .mino-step-buttons__button:enabled {
-            background-color: var(--color-white);
-            color: var(--color-primary-950);
-
-            &:hover {
-                background-color: var(--color-primary-200);
-            }
-        }
-    }
-
-    &--bundles .mino-list-bar__choice:not([aria-current]) {
-        color: var(--color-primary-950);
     }
 
     .mino-list-bar__choices--marked

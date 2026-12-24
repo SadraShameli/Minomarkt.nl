@@ -19,7 +19,7 @@
     }
 
     &__text {
-        margin-top: 14px;
+        margin-top: 12px;
         max-width: 36ch;
         text-wrap: pretty;
 
@@ -30,7 +30,7 @@
     }
 
     &__action {
-        margin-top: 30px;
+        margin-top: space(30px);
 
         @include screen-phone {
             display: none;
@@ -39,7 +39,7 @@
 
     &__list {
         @include screen-phone {
-            margin-top: 12px;
+            margin-top: 11px;
         }
     }
 
@@ -47,13 +47,13 @@
         align-items: center;
         border-top: 2px solid var(--color-primary-800);
         display: grid;
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 700;
-        gap: 16px;
-        grid-template-columns: minmax(0, 1fr) 68px;
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr) 58px;
         letter-spacing: -0.01em;
         line-height: 1.2;
-        padding: 16px 0;
+        padding: 14px 0;
         text-wrap: pretty;
 
         @include screen-desktop {
@@ -87,8 +87,8 @@
 
         svg {
             display: block;
-            height: 62px;
-            max-width: 68px;
+            height: 54px;
+            max-width: 58px;
             overflow: visible;
             width: auto;
 

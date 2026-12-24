@@ -22,7 +22,7 @@
                                 <li class="mino-wishlist__item" data-mino-enter="card" data-mino-wishlist-item="{{ product.get_id() }}">
                                     <a class="mino-wishlist__media" href="{{ product.get_permalink()|esc_url }}" tabindex="-1" aria-hidden="true">
                                         {% if product.get_image_id() %}
-                                            {{ include('components/photo.twig', {photo: photo(product.get_image_id(), 'medium_large'), class: 'mino-wishlist__photo', sizes: {800: '120px', 1180: '46vw', default: '412px'}, shape: 1}, with_context: false) }}
+                                            {{ include('components/photo.twig', {photo: photo(product.get_image_id(), 'medium_large'), class: 'mino-wishlist__photo', sizes: {800: '104px', 1180: '46vw', default: '412px'}, shape: 1}, with_context: false) }}
                                         {% else %}
                                             <img class="mino-wishlist__photo" src="{{ fn('wc_placeholder_img_src', 'medium_large')|esc_url }}" alt="" loading="lazy" decoding="async">
                                         {% endif %}

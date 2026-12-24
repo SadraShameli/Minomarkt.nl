@@ -15,7 +15,7 @@ use App\ThirdParty\Bundle\CartPackage;
 use App\ThirdParty\Pickup\PreorderCart;
 use App\ThirdParty\Pickup\SlotEngine;
 use App\ThirdParty\Woo\DepositFee;
-use App\ThirdParty\Woo\ProductOptions\OptionAttributes;
+use App\ThirdParty\Woo\ProductOptions\DishChoice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
@@ -120,7 +120,7 @@ final class CartContext
 
         $start = (new SlotEngine(OptionsRepository::instance()))->nextAvailableSlotStart();
         if ($start === null) {
-            return new OrderFact(self::CLOCK, __('Geen tijden beschikbaar.', 'minomarkt'), new PageLink(__('Neem contact op.', 'minomarkt'), home_url('/contact/')));
+            return new OrderFact(self::CLOCK, __('Geen tijden beschikbaar.', 'minomarkt'), new PageLink(__('Neem contact op.', 'minomarkt'), ContactChannels::contactUrl()));
         }
 
         return new OrderFact(self::CLOCK, sprintf(__('Eerstvolgende afhaaltijd: %s', 'minomarkt'), (string) wp_date('l j F · H:i', $start->getTimestamp())));
@@ -179,7 +179,6 @@ final class CartContext
             $dishes[] = CartItemView::fromCartItem($key, $item, self::PHOTO_SIZE)->times($quantity);
         }
         $unitPrice = $package->unitPrice($savings);
-        $shares = $package->savingsPerLine($savings);
 
         return [
             'type' => 'bundle',
@@ -190,14 +189,14 @@ final class CartContext
             'unitPriceHtml' => (string) wc_price($unitPrice),
             'savingsHtml' => $savings > 0 ? (string) wc_price($savings * $quantity) : '',
             'totalHtml' => (string) wc_price($unitPrice * $quantity),
-            'items' => array_map(static fn (CartItemView $dish, float $share): CartItemView => $dish->withSavings($share * $quantity), $dishes, $shares),
+            'items' => $dishes,
             'analytics' => Ga4Item::fromPackage($package, $savings, $quantity)->toArray(),
         ];
     }
 
     /**
      * @param array<string, mixed> $item
-     * @return array<int, array{label: string, value: string, deltaHtml: string}>
+     * @return list<DishChoice>
      */
     public static function buildItemAttributes(array $item, \WC_Product $product): array
     {
@@ -210,18 +209,18 @@ final class CartContext
                 if ($label === '' || $value === '') {
                     continue;
                 }
-                $attributes[] = ['label' => $label, 'value' => $value, 'deltaHtml' => ''];
+                $attributes[] = DishChoice::of($label, $value);
             }
         }
 
         $selections = $item[ProductOptionsPipeline::CART_META_KEY] ?? null;
         if (is_array($selections)) {
-            $attributes = array_merge($attributes, OptionAttributes::group($selections));
+            $attributes = array_merge($attributes, DishChoice::listOf($selections));
         }
 
         $preorder = Product::from($product)->preorder();
         if ($preorder !== null) {
-            $attributes[] = ['label' => __('Afhalen op', 'minomarkt'), 'value' => $preorder->pickupLabel(), 'deltaHtml' => ''];
+            $attributes[] = DishChoice::labelled(__('Afhalen op', 'minomarkt'), $preorder->pickupLabel());
         }
 
         return $attributes;

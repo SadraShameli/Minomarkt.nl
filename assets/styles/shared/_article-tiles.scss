@@ -1,6 +1,6 @@
 .mino-article-tiles {
     display: grid;
-    gap: 20px;
+    gap: 16px;
     grid-template-columns: minmax(0, 1fr);
 
     @include screen-desktop {
@@ -9,7 +9,7 @@
     }
 
     @include media-breakpoint-up(xl) {
-        gap: 56px 24px;
+        gap: space(56px) space(24px);
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }

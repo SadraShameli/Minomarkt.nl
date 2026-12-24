@@ -5,7 +5,7 @@
     &__label {
         color: inherit;
         display: block;
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 700;
         line-height: 1.3;
         margin-bottom: 6px;
@@ -19,14 +19,14 @@
         appearance: none;
         background-color: var(--color-white);
         border: 2px solid var(--color-primary-700);
-        border-radius: 20px;
+        border-radius: corner(20px);
         color: var(--color-primary-950);
         font: inherit;
-        font-size: 18px;
+        font-size: text(18px);
         font-weight: 500;
-        height: 60px;
+        height: var(--field-height, #{size(60px)});
         line-height: 1.45;
-        padding: 0 20px;
+        padding: 0 space(20px);
         transition: border-color 0.2s;
         width: 100%;
 
@@ -50,18 +50,22 @@
 
         &[data-mino-date] {
             cursor: pointer;
-            padding-right: 52px;
+            padding-right: space(52px);
         }
 
         &:has(+ .mino-field__toggle:not([hidden])) {
-            padding-right: 104px;
+            padding-right: space(104px);
         }
 
         &--textarea {
             display: block;
-            height: 170px;
-            padding-block: 16px;
+            height: size(170px);
+            padding-block: space(16px);
             resize: vertical;
+        }
+
+        &--low {
+            height: calc(3lh + 2 * #{space(16px)} + 4px);
         }
 
         &--select {
@@ -70,7 +74,7 @@
             appearance: base-select;
             cursor: pointer;
             display: flex;
-            padding-right: 52px;
+            padding-right: space(52px);
 
             &:has(.mino-field__placeholder:checked) {
                 color: var(--color-primary-950);
@@ -85,17 +89,17 @@
     &__toggle {
         background: none;
         border: 0;
-        border-radius: 13px;
+        border-radius: corner(13px);
         color: inherit;
         cursor: pointer;
         font-family: inherit;
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 700;
         height: 44px;
-        padding: 0 14px;
+        padding: 0 space(14px);
         position: absolute;
-        right: 8px;
-        top: 8px;
+        right: calc((var(--field-height, #{size(60px)}) - 44px) / 2);
+        top: calc((var(--field-height, #{size(60px)}) - 44px) / 2);
         transition: background-color 0.2s;
 
         &:hover {
@@ -105,13 +109,13 @@
 
     &__icon {
         display: grid;
-        height: 22px;
+        height: size(22px);
         pointer-events: none;
         position: absolute;
-        right: 18px;
-        top: 19px;
+        right: space(18px);
+        top: calc((var(--field-height, #{size(60px)}) - #{size(22px)}) / 2);
         transition: rotate 0.2s;
-        width: 22px;
+        width: size(22px);
 
         svg {
             height: 100%;
@@ -121,7 +125,7 @@
 
     &__error {
         color: var(--color-primary-700);
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 700;
         line-height: 1.3;
         margin: 6px 0 0;
@@ -129,7 +133,7 @@
 
     &__hint {
         color: inherit;
-        font-size: 16px;
+        font-size: text(16px);
         line-height: 1.35;
         margin: 6px 0 0;
     }

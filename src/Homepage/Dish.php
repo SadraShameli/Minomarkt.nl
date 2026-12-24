@@ -14,16 +14,12 @@ use Timber\Image;
  */
 final readonly class Dish
 {
-    private const int LONG_WORD = 10;
-
     private function __construct(
         public \WC_Product $product,
         public string $name,
         public DishName $title,
-        public bool $hasLongWord,
         public string $text,
         public string $url,
-        public ?DishPrice $price,
         public Image $photo,
     ) {
     }
@@ -45,10 +41,8 @@ final readonly class Dish
             product: $product,
             name: $name,
             title: DishName::of($name),
-            hasLongWord: max(array_map(mb_strlen(...), explode(' ', $name))) >= self::LONG_WORD,
             text: HtmlText::plain($product->get_short_description()),
             url: (string) $product->get_permalink(),
-            price: DishPrice::of($product),
             photo: $photo,
         );
     }

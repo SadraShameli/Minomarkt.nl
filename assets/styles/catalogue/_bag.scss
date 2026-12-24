@@ -1,7 +1,7 @@
 @keyframes mino-catalogue-bag-land {
     from {
         opacity: 0;
-        transform: translateY(-60px) rotate(-6deg);
+        transform: translateY(var(--bag-start)) rotate(-6deg);
     }
 
     70% {
@@ -17,6 +17,8 @@
 }
 
 .mino-catalogue-bag {
+    --bag-start: -60px;
+
     @include storefront-shadow(12px, 10px, 28%);
 
     aspect-ratio: 310 / 360;
@@ -26,6 +28,8 @@
     width: var(--bag-width);
 
     @include screen-phone {
+        --bag-start: 40px;
+
         bottom: -16px;
         right: 16px;
     }

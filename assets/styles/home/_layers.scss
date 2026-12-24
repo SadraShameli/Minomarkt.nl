@@ -21,7 +21,7 @@ html {
     color: var(--color-primary-950);
 
     :where(a, button, input) {
-        scroll-margin-block: 96px 128px;
+        scroll-margin-block: below(96px) space(128px);
     }
 
     &__backdrop {
@@ -42,7 +42,7 @@ html {
     --layer-height: calc(100lvh - var(--layer-bar));
     --layer-peek: 20px;
     --layer-rest: 72px;
-    --layer-round: 32px;
+    --layer-round: 28px;
     --layer-pause: 0.4;
 
     position: relative;
@@ -74,12 +74,6 @@ html {
         }
     }
 
-    &--long {
-        @include screen-desktop {
-            --layer-pause: 1.5;
-        }
-    }
-
     &--last::after {
         @include motion {
             height: calc(var(--layer-height) - var(--layer-rest) - 30px);
@@ -90,10 +84,6 @@ html {
                 height: calc(var(--layer-height) * 1.5);
             }
         }
-    }
-
-    .mino-held__edge {
-        display: none;
     }
 
     @for $layer from 1 through 6 {
@@ -108,7 +98,7 @@ html {
 
     &__panel {
         min-height: var(--layer-height);
-        padding: 104px var(--storefront-gutter) 128px;
+        padding: below(104px) var(--storefront-gutter) space(128px);
         position: relative;
 
         @include screen-desktop {

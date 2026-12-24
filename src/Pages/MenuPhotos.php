@@ -6,27 +6,18 @@ namespace App\Pages;
 
 use Timber\Image;
 
-enum MenuPhotos
+enum MenuPhotos: int
 {
-    case Opening;
-    case Order;
+    case Opening = 3;
+    case Order = 2;
+
+    public const string FIELD = 'dishes';
 
     /**
      * @return list<Image>
      */
-    public function all(): array
+    public function of(?PageBlock $block): array
     {
-        return array_values(array_filter(array_map(DishPhoto::of(...), $this->dishes())));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function dishes(): array
-    {
-        return match ($this) {
-            self::Opening => ['mino-king-kebab-special', 'kalfsdoner', 'mino-burger-speciaal'],
-            self::Order => ['mino-steak-special', 'chickenburger'],
-        };
+        return array_slice(array_values(DishPhoto::chosen($block?->values(self::FIELD) ?? [])), 0, $this->value);
     }
 }

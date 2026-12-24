@@ -19,23 +19,28 @@ final class BlockImageGrid extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop boven de foto\'s.',
             ])
             ->addTextarea('description', [
-                'label' => 'Description',
+                'label' => 'Tekst',
+                'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.',
             ])
             ->addRepeater('items', [
-                'label' => 'Grid Items',
+                'label' => 'Foto\'s met een link',
+                'instructions' => 'Drie foto\'s, elk met een link.',
                 'min' => 3,
                 'max' => 3,
                 'layout' => 'block',
-                'button_label' => 'Add Item',
+                'button_label' => 'Foto toevoegen',
             ])
-            ->addFields(ReusableFields::image(args: [
+            ->addFields(ReusableFields::image(fieldLabel: 'Foto', args: [
+                'instructions' => 'De foto zelf.',
                 'required' => true,
             ]))
             ->addLink('link', [
                 'label' => 'Link',
+                'instructions' => 'Waar je heen gaat als je op de link klikt.',
                 'required' => true,
             ])
             ->endRepeater()

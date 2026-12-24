@@ -71,12 +71,7 @@ final readonly class SearchSection
 
     private static function tone(SearchResultGroup $group, PanelTone $above): PanelTone
     {
-        return match ($group) {
-            SearchResultGroup::Products => PanelTone::White,
-            SearchResultGroup::Bundles => PanelTone::Terra,
-            SearchResultGroup::Articles => PanelTone::Light,
-            SearchResultGroup::Pages => $above === PanelTone::White ? PanelTone::Light : PanelTone::White,
-        };
+        return $group === SearchResultGroup::Products || $above === PanelTone::Light ? PanelTone::White : PanelTone::Light;
     }
 
     /**

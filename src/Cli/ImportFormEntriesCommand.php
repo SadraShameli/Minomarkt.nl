@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cli;
 
-use App\Forms\FormControl;
 use App\Forms\FormEntryStatus;
 use App\Forms\FormEntryStore;
 use App\Forms\FormEntryWorkflow;
@@ -58,10 +57,8 @@ final class ImportFormEntriesCommand extends Command
         $kind = FormKind::from((int) $row['form_id']);
         $meta = $this->meta((int) $row['id']);
         $answers = [];
-        foreach ($kind->definition()->fields() as $field) {
-            $answers[$field->id] = $field->control === FormControl::Consent
-                ? wp_strip_all_tags($meta[$field->id . '.2'] ?? '')
-                : $meta[(string) $field->id] ?? '';
+        foreach ($kind->storedFields() as $field) {
+            $answers[$field->id] = $meta[(string) $field->id] ?? wp_strip_all_tags($meta[$field->id . '.2'] ?? '');
         }
         $workflow = explode('|', $meta[self::WORKFLOW_KEY] ?? '') + ['', '', ''];
 

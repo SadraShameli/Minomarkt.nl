@@ -21,9 +21,9 @@
     max-height: calc(100dvh - 24px);
     max-width: none;
     opacity: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
-    padding: 18px 24px 24px;
+    padding: 16px 20px 20px;
     position: fixed;
     translate: 0 -20px;
     width: calc(100vw - 24px);
@@ -74,13 +74,13 @@
         align-items: center;
         display: flex;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: space(12px);
     }
 
     &__title {
         @include storefront-title;
 
-        font-size: 28px;
+        font-size: 24px;
 
         @include screen-desktop {
             font-size: 40px;
@@ -103,7 +103,7 @@
 
     &__list {
         display: grid;
-        gap: 0 clamp(6px, 3vw, 14px);
+        gap: 0 clamp(6px, 3vw, 12px);
         grid-auto-flow: column;
         grid-template-rows: repeat(
             round(up, var(--menu-categories) / 2, 1),
@@ -132,16 +132,16 @@
     &__link {
         align-items: baseline;
         display: flex;
-        font-size: clamp(14px, 3.9vw, 18px);
+        font-size: clamp(14px, 3.7vw, 16px);
         font-weight: 800;
         letter-spacing: -0.01em;
         line-height: 20px;
-        padding: 13px 0;
+        padding: 11px 0;
         white-space: nowrap;
         width: fit-content;
 
         @media (max-width: 349px) {
-            font-size: 13px;
+            font-size: 14px;
         }
 
         @include screen-desktop {

@@ -1,4 +1,4 @@
-<div {{ cs('mino-photo-strip', class|default('')) }} data-mino-row>
+<div {{ cs('mino-photo-strip', 'mino-moving-block mino-moving-block--bare', class|default('')) }} data-mino-row>
     <div class="mino-photo-strip__header">
         <div class="mino-photo-strip__introduction">
             {% if gallery.title %}
@@ -8,7 +8,7 @@
                 <p class="mino-photo-strip__text" data-mino-enter="rise">{{ gallery.text|e }}</p>
             {% endif %}
         </div>
-        {{ include('components/step-buttons.twig', {class: 'mino-photo-strip__buttons', previous: __('Vorige foto\'s', 'minomarkt'), next: __('Volgende foto\'s', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {{ include('components/step-buttons.twig', {class: 'mino-moving-block__buttons', previous: __('Vorige foto\'s', 'minomarkt'), next: __('Volgende foto\'s', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
     </div>
     <ul class="mino-photo-strip__track mino-moving-row" data-mino-row-track tabindex="0" aria-label="{{ (gallery.title ?: __('Foto\'s', 'minomarkt'))|e('html_attr') }}">
         {% for photo in gallery.photos %}

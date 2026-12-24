@@ -1,8 +1,8 @@
-<section {{ cs('mino-panel', 'mino-panel--' ~ tone, 'mino-held', 'mino-package-more', 'mino-product-row', class) }}{% if anchor|default('') %} id="{{ anchor|e('html_attr') }}"{% endif %} data-mino-held>
-    <div class="mino-held__view" data-mino-row="cards">
+<section {{ cs('mino-panel', 'mino-panel--' ~ tone, 'mino-package-more', 'mino-product-row', class) }}{% if anchor|default('') %} id="{{ anchor|e('html_attr') }}"{% endif %}>
+    <div class="mino-moving-block" data-mino-row>
         <div class="mino-package-more__header">
             <h2 class="mino-package-more__title" data-mino-enter="title">{{ title|e }}</h2>
-            {{ include('components/step-buttons.twig', {class: 'mino-package-more__buttons', previous: previous, next: next, data: {'mino-enter': 'rise'}}, with_context: false) }}
+            {{ include('components/step-buttons.twig', {class: 'mino-package-more__buttons mino-moving-block__buttons', previous: previous, next: next, data: {'mino-enter': 'rise'}}, with_context: false) }}
         </div>
         {% if text %}
             <p class="mino-product-row__text" data-mino-enter="rise">{{ text|e }}</p>
@@ -10,6 +10,6 @@
         <ul {{ cs('mino-package-more__track', 'mino-moving-row') }} data-mino-row-track tabindex="0" aria-label="{{ title|e('html_attr') }}">
             {% block cards %}{% endblock %}
         </ul>
-        {{ include('components/arrow-link.twig', {class: 'mino-package-more__overview', url: overview.url, label: overview.title|e, target: overview.target, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {{ include('components/arrow-link.twig', {class: 'mino-package-more__overview mino-moving-block__link', url: overview.url, label: overview.title|e, target: overview.target, data: {'mino-enter': 'rise'}}, with_context: false) }}
     </div>
 </section>

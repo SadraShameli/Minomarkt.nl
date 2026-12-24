@@ -12,7 +12,7 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    &.mino-panel {
+    &:not(.mino-contact-questions--text-only).mino-panel {
         @include screen-phone {
             padding-top: 0;
         }
@@ -24,7 +24,7 @@
 
     &__front {
         height: calc(56vw + var(--panel-corner));
-        margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
+        margin: 0 calc(-1 * var(--storefront-gutter)) 23px;
 
         @include screen-desktop {
             align-self: stretch;
@@ -42,7 +42,7 @@
     }
 
     &__photo {
-        border-radius: 0 0 32px 32px;
+        border-radius: 0 0 28px 28px;
         display: block;
         height: 100%;
         object-fit: cover;
@@ -65,14 +65,18 @@
     }
 
     &__text {
-        margin-top: 14px;
+        margin-top: space(14px);
     }
 
     &__list {
-        margin-top: 20px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 32px;
         }
+    }
+
+    &--text-only {
+        @include questions-beside-title('mino-contact-questions');
     }
 }

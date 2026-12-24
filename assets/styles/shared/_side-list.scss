@@ -29,17 +29,17 @@
     @include storefront-photo-shadow(18px, 20px, 26%);
 
     background-color: var(--color-primary-950);
-    border-radius: 30px;
+    border-radius: corner(30px);
     color: var(--color-white);
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px;
+    gap: space(10px);
+    padding: space(14px);
 
     &__navigation {
-        border-radius: 14px;
+        border-radius: corner(14px);
         min-height: 0;
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
         scrollbar-width: none;
     }
@@ -53,22 +53,22 @@
 
     &__link {
         align-items: center;
-        border-radius: 14px;
+        border-radius: corner(14px);
         display: grid;
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 700;
-        gap: 12px;
+        gap: space(12px);
         grid-template-columns: minmax(0, 1fr) auto;
         line-height: 1.1;
-        min-height: 48px;
-        padding: 7px 16px;
+        min-height: size(48px);
+        padding: 7px space(16px);
         transition:
             background-color 0.2s,
             color 0.2s;
 
         &--pictured {
-            grid-template-columns: 34px minmax(0, 1fr) auto;
-            padding-left: 9px;
+            grid-template-columns: size(34px) minmax(0, 1fr) auto;
+            padding-left: space(9px);
         }
 
         &:hover {
@@ -76,7 +76,7 @@
         }
 
         &:focus-visible {
-            border-radius: 14px;
+            border-radius: corner(14px);
             outline-offset: -3px;
         }
 
@@ -89,20 +89,20 @@
     &__photo {
         border-radius: 9px;
         display: block;
-        height: 34px;
+        height: size(34px);
         object-fit: cover;
-        width: 34px;
+        width: size(34px);
     }
 
     &__count {
-        font-size: 15px;
+        font-size: text(15px);
         font-variant-numeric: tabular-nums;
         font-weight: 600;
     }
 
     &__marker {
         background-color: var(--color-primary-100);
-        border-radius: 14px;
+        border-radius: corner(14px);
         left: 0;
         position: absolute;
         top: 0;

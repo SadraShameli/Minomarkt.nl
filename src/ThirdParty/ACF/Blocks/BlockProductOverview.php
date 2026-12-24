@@ -22,7 +22,8 @@ final class BlockProductOverview extends BaseBlock
     {
         $this->fields
             ->addText('title', [
-                'label' => 'Title',
+                'label' => 'Titel',
+                'instructions' => 'De kop van de tekst onder de lijst met gerechten.',
                 'conditional_logic' => [
                     [
                         [
@@ -34,7 +35,8 @@ final class BlockProductOverview extends BaseBlock
                 ],
             ])
             ->addTextarea('content', [
-                'label' => 'Content',
+                'label' => 'Tekst',
+                'instructions' => 'Staat onder die kop, lager op de pagina.',
                 'conditional_logic' => [
                     [
                         [
@@ -56,7 +58,8 @@ final class BlockProductOverview extends BaseBlock
     {
         $this->fields
             ->addTrueFalse('show_content', [
-                'label' => 'Show Content',
+                'label' => 'Titel en tekst tonen',
+                'instructions' => 'Uit: het deel met de titel en de tekst blijft weg.',
                 'default_value' => 1,
                 'ui' => 1,
             ])
@@ -64,7 +67,8 @@ final class BlockProductOverview extends BaseBlock
 
         $this->fields
             ->addTaxonomy(self::PRIORITY_CATEGORIES_FIELD, [
-                'label' => 'Priority Categories',
+                'label' => 'Volgorde van de categorieën',
+                'instructions' => 'Gerechten uit deze categorieën staan vooraan in de lijst, in deze volgorde.',
                 'taxonomy' => 'product_cat',
                 'field_type' => 'multi_select',
                 'return_format' => 'id',

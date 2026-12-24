@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+class Red_Item
+{
+    /**
+     * @param string $url
+     * @return list<Red_Item>
+     */
+    public static function get_for_url($url)
+    {
+    }
+
+    /**
+     * @return bool
+     */
+    public function is_regex()
+    {
+    }
+
+    /**
+     * @return string
+     */
+    public function get_match_type()
+    {
+    }
+
+    /**
+     * @return string
+     */
+    public function get_url()
+    {
+    }
+
+    /**
+     * @return int
+     */
+    public function get_group_id()
+    {
+    }
+
+    /**
+     * @return void
+     */
+    public function disable()
+    {
+    }
+}

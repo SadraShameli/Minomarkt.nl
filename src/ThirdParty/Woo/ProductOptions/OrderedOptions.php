@@ -39,6 +39,14 @@ final readonly class OrderedOptions
         return $input;
     }
 
+    /**
+     * @return list<DishChoice>
+     */
+    public function choices(): array
+    {
+        return DishChoice::listOf($this->stored);
+    }
+
     public function surcharge(): float
     {
         return array_sum(array_map(static fn (array $choice): float => (float) ($choice['priceDelta'] ?? 0.0), $this->stored));

@@ -24,8 +24,8 @@ final class DishGroups
     {
         EdgeCacheTag::ProductCatalogue->tag();
         $groups = [];
-        foreach (DishCategory::cases() as $category) {
-            $dishes = self::dishes($category === DishCategory::Favourites ? ProductSelection::build($favourites) : self::cards($category));
+        foreach ([DishCategory::favourites(), ...DishCategory::all()] as $category) {
+            $dishes = self::dishes($category->slugs === [] ? ProductSelection::build($favourites) : self::cards($category));
             if ($dishes !== []) {
                 $groups[] = new DishGroup($category, $dishes);
             }
@@ -40,7 +40,7 @@ final class DishGroups
     private static function cards(DishCategory $category): array
     {
         $productIds = wc_get_products([
-            'category' => $category->termSlugs(),
+            'category' => $category->slugs,
             'limit' => -1,
             'order' => 'ASC',
             'orderby' => 'menu_order',

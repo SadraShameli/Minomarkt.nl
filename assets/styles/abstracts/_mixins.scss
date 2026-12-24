@@ -72,7 +72,7 @@
     --outline-offset: 3px;
     --storefront-gutter: 20px;
     font-family: var(--font-family-display);
-    font-size: 18px;
+    font-size: text(18px);
 
     -webkit-font-smoothing: antialiased;
     font-weight: 400;
@@ -117,7 +117,21 @@
     }
 
     @at-root :where(#{&}) :where(a, button, summary):where(:focus-visible) {
-        border-radius: 12px;
+        border-radius: corner(12px);
+    }
+}
+
+@mixin tap-target {
+    @include screen-phone {
+        position: relative;
+
+        &::after {
+            content: '';
+            height: $touch-target-size;
+            inset-inline: min(0px, (100% - #{$touch-target-size}) / 2);
+            position: absolute;
+            top: calc(50% - #{$touch-target-size} / 2);
+        }
     }
 }
 
@@ -157,7 +171,7 @@
 @mixin storefront-popover {
     background-color: var(--color-white);
     border: 0;
-    border-radius: 28px;
+    border-radius: corner(28px);
     box-shadow: 0 10px 36px
         color-mix(in srgb, var(--color-primary-950) 22%, transparent);
 }
@@ -173,12 +187,12 @@
     align-items: center;
     border-radius: var(--radius-pill);
     display: inline-flex;
-    font-size: $size;
+    font-size: text($size);
     font-weight: 700;
-    gap: 10px;
-    height: $height;
+    gap: space(10px);
+    height: size($height);
     justify-content: center;
-    padding: 0 $inline;
+    padding: 0 space($inline);
     transition:
         background-color 0.2s,
         color 0.2s;
@@ -248,12 +262,12 @@
     border-radius: 50%;
     color: var(--color-white);
     display: grid;
-    height: 52px;
+    height: size(52px);
     place-items: center;
     transition:
         background-color 0.2s,
         color 0.2s;
-    width: 52px;
+    width: size(52px);
 
     &:hover {
         background-color: var(--color-primary-700);
@@ -261,14 +275,14 @@
 
     &:disabled {
         background-color: $disabled;
-        color: var(--color-primary-950);
+        color: var(--step-disabled-ink, var(--color-primary-950));
         cursor: default;
     }
 
     svg {
-        height: 22px;
+        height: size(22px);
         transition: translate 0.35s $storefront-ease;
-        width: 22px;
+        width: size(22px);
     }
 
     &:hover:enabled svg {
@@ -280,6 +294,16 @@
     }
 }
 
+@mixin row-card($shown) {
+    @each $from, $cards in $shown {
+        @media (min-width: $from) {
+            width: calc(
+                (100vw - var(--storefront-gutter)) / #{$cards} - var(--row-gap)
+            );
+        }
+    }
+}
+
 @mixin storefront-title {
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -287,10 +311,32 @@
     text-wrap: balance;
 }
 
+@mixin questions-beside-title($block) {
+    display: block;
+    min-height: 0;
+
+    .#{$block}__content {
+        @include screen-desktop {
+            align-items: start;
+            display: grid;
+            gap: 0 72px;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            grid-template-rows: auto auto 1fr;
+        }
+    }
+
+    .#{$block}__list {
+        @include screen-desktop {
+            grid-area: 1 / 2 / 5;
+            margin-top: 0;
+        }
+    }
+}
+
 @mixin panel-title {
     @include storefront-title;
 
-    font-size: clamp(38px, 10.6vw, 56px);
+    font-size: clamp(32px, 8.9vw, 47px);
 
     @include screen-desktop {
         font-size: clamp(40px, 5vw, 72px);
@@ -298,7 +344,7 @@
 }
 
 @mixin panel-text {
-    margin-top: 14px;
+    margin-top: 12px;
     max-width: 34em;
     text-wrap: pretty;
 
@@ -382,10 +428,10 @@
     background-color: $background;
     border-radius: 50%;
     display: grid;
-    height: $size;
+    height: size($size);
     place-items: center;
     transition: background-color 0.2s;
-    width: $size;
+    width: size($size);
 
     &:hover {
         background-color: $hover;
@@ -396,8 +442,8 @@
     }
 
     svg {
-        height: 22px;
-        width: 22px;
+        height: size(22px);
+        width: size(22px);
     }
 }
 
@@ -406,8 +452,8 @@
         color: var(--color-primary-700);
 
         svg {
-            height: 18px;
-            width: 18px;
+            height: size(18px);
+            width: size(18px);
         }
     }
 }
@@ -418,15 +464,15 @@
 
     .mino-product-labels__badge {
         background-color: var(--color-primary-100);
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 700;
         height: 36px;
-        padding: 0 14px 0 10px;
+        padding: 0 space(14px) 0 space(10px);
     }
 }
 
 @mixin cart-total {
-    font-size: 19px;
+    font-size: 17px;
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     grid-column: 3;
@@ -444,11 +490,10 @@
 @mixin photo-opening-frame {
     &.mino-panel--tall {
         @include screen-phone {
-            max-height: calc(var(--screen-height) - var(--panel-peek));
-            padding-bottom: 94px;
-            padding-top: 90px;
-
-            @content;
+            max-height: calc(var(--screen-height) - var(--panel-peek) - 40px);
+            min-height: 0;
+            padding-bottom: 37px;
+            padding-top: 79px;
         }
 
         @include screen-desktop {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Order;
 
+use App\Helpers\TimeRange;
+
 final class OrderStatsCompiler
 {
     private const TOP_LIMIT = 3;
@@ -129,7 +131,7 @@ final class OrderStatsCompiler
                 $lastSlot = $lastSlot === null || $time > $lastSlot ? $time : $lastSlot;
 
                 if ($hasOrderValue) {
-                    $hourKey = $start->format('H:00') . '–' . $start->modify('+1 hour')->format('H:00');
+                    $hourKey = TimeRange::join($start->format('H:00'), $start->modify('+1 hour')->format('H:00'));
                     $hourBuckets[$hourKey] = ($hourBuckets[$hourKey] ?? 0) + 1;
 
                     $dayKey = $start->format('Y-m-d');

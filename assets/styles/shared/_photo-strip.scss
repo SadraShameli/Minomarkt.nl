@@ -16,18 +16,14 @@
         @include panel-text;
     }
 
-    &__buttons {
-        @include screen-phone {
-            display: none;
-        }
-    }
-
     &__track {
-        gap: 12px;
-        margin-top: 24px;
+        --row-gap: 12px;
+
+        margin-top: 20px;
 
         @include screen-desktop {
-            gap: 16px;
+            --row-gap: 16px;
+
             margin-top: 48px;
         }
     }
@@ -37,7 +33,7 @@
     }
 
     &__image {
-        border-radius: 32px;
+        border-radius: 28px;
         display: block;
         height: 70vw;
         max-width: none;
@@ -47,6 +43,7 @@
         @include screen-desktop {
             border-radius: 44px;
             height: min(560px, 64svh);
+            max-width: calc(100vw - 2 * var(--storefront-gutter) - 60px);
             width: auto;
         }
     }

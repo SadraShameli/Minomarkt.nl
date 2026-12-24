@@ -8,10 +8,13 @@ use App\Core\Bootable;
 use App\Customer\Privacy\ErasureResult;
 use App\Customer\Privacy\PersonalDataField;
 use App\Customer\Privacy\PersonalDataItem;
+use App\Forms\Admin\FormEntriesPage;
 
 final class FormEntryPrivacy implements Bootable
 {
     private const string ID = 'minomarkt-forms';
+
+    private const array PRIVACY_SCREENS = ['export-personal-data', 'erase-personal-data'];
 
     public function __construct(private readonly FormEntryStore $store = new FormEntryStore())
     {
@@ -21,6 +24,22 @@ final class FormEntryPrivacy implements Bootable
     {
         add_filter('wp_privacy_personal_data_exporters', [$this, 'registerExporter']);
         add_filter('wp_privacy_personal_data_erasers', [$this, 'registerEraser']);
+        add_action('admin_notices', [$this, 'pointToRequestsWithoutEmail']);
+    }
+
+    public function pointToRequestsWithoutEmail(): void
+    {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if ($screen === null || !in_array($screen->base, self::PRIVACY_SCREENS, true)) {
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
+            esc_html__('Aanvragen voor catering hebben geen e-mailadres en staan niet in dit overzicht. Zoek ze op telefoonnummer en verwijder ze daar.', 'minomarkt'),
+            esc_url(FormEntriesPage::url()),
+            esc_html__('Naar Aanvragen', 'minomarkt'),
+        );
     }
 
     /**

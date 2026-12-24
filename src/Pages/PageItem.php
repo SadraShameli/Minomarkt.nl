@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use Timber\Image;
+
 final readonly class PageItem
 {
+    public const string PHOTO = 'photo';
+
     private function __construct(
         public string $title,
         public string $text,
         public ?PageAction $action,
         public ?Drawing $drawing,
+        public ?Image $photo,
     ) {
     }
 
@@ -24,6 +29,7 @@ final readonly class PageItem
             $row->html('content'),
             PageAction::fromFields($row),
             Drawing::forIcon($row->text('icon')),
+            $row->image(self::PHOTO),
         ), $block->rows('icons'));
     }
 }

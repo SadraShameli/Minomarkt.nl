@@ -11,41 +11,41 @@
 
     &__list {
         display: grid;
-        gap: 20px;
+        gap: space(20px);
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        margin-top: 84px;
+        margin-top: space(84px);
 
         @include facts-stacked {
-            gap: 16px;
+            gap: space(16px);
             grid-template-columns: minmax(0, 1fr);
-            margin-top: 32px;
+            margin-top: space(32px);
         }
 
         @include screen-phone {
-            gap: 10px;
-            margin-top: 24px;
+            gap: 9px;
+            margin-top: 20px;
         }
     }
 
     &__item {
         align-items: flex-start;
         background-color: var(--color-primary-100);
-        border-radius: 32px;
+        border-radius: corner(32px);
         display: flex;
         flex-direction: column;
-        padding: 0 28px 20px;
+        padding: 0 space(28px) space(20px);
 
         @include facts-stacked {
-            column-gap: 12px;
+            column-gap: space(12px);
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 140px;
-            padding: 22px 28px;
+            grid-template-columns: minmax(0, 1fr) size(140px);
+            padding: space(22px) space(28px);
         }
 
         @include screen-phone {
-            border-radius: 28px;
-            grid-template-columns: minmax(0, 1fr) 84px;
-            padding: 20px 16px 10px 22px;
+            border-radius: 24px;
+            grid-template-columns: minmax(0, 1fr) 72px;
+            padding: 16px 14px 9px 18px;
         }
 
         .mino-panel--light & {
@@ -54,8 +54,8 @@
     }
 
     &__drawing {
-        height: 132px;
-        margin: -46px 0 14px;
+        height: size(132px);
+        margin: space(-46px) 0 space(14px);
 
         @include facts-stacked {
             align-self: center;
@@ -65,7 +65,7 @@
         }
 
         @include screen-phone {
-            height: 88px;
+            height: 76px;
         }
 
         .mino-drawing {
@@ -75,19 +75,19 @@
     }
 
     &__name {
-        font-size: 28px;
+        font-size: text(28px);
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.05;
 
         @include screen-phone {
-            font-size: 25px;
+            font-size: 23px;
         }
     }
 
     &__text {
         flex: 1;
-        margin: 10px 0 8px;
+        margin: space(10px) 0 8px;
 
         @include screen-phone {
             margin: 6px 0 2px;

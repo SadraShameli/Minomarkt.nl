@@ -10,7 +10,7 @@
             {{ include('welcome/favourites.twig', {favourites: page.favourites}, with_context: false) }}
         {% endif %}
         {% if page.steps.items %}
-            <section class="mino-panel mino-steps mino-welcome-steps">
+            <section class="mino-panel mino-panel--light mino-steps mino-welcome-steps">
                 <h2 class="mino-steps__title mino-welcome-steps__title" data-mino-enter="title">{{ page.steps.title|e }}</h2>
                 {{ include('components/step-list.twig', {steps: page.steps.items, class: 'mino-welcome-steps__list', data: {'mino-enter': 'pop'}}, with_context: false) }}
             </section>

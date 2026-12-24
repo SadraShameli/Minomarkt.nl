@@ -13,6 +13,8 @@ final readonly class SiteForm
 
     public string $button;
 
+    public string $noteHtml;
+
     public bool $isInline;
 
     public ?FormOutcome $outcome;
@@ -28,6 +30,7 @@ final readonly class SiteForm
         $this->id = $kind->value;
         $this->fields = $this->definition->fields();
         $this->button = $this->definition->button();
+        $this->noteHtml = $this->definition->noteHtml();
         $this->isInline = $kind === FormKind::Newsletter;
         $this->outcome = SubmittedForm::outcome($kind);
     }

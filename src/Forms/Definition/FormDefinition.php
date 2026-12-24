@@ -14,7 +14,14 @@ interface FormDefinition
      */
     public function fields(): array;
 
+    /**
+     * @return list<FormField>
+     */
+    public function formerFields(): array;
+
     public function button(): string;
+
+    public function noteHtml(): string;
 
     public function confirmation(): FormConfirmation;
 

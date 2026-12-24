@@ -1,6 +1,6 @@
 .mino-design-groups {
     display: grid;
-    gap: 32px;
+    gap: 26px;
 
     @include screen-desktop {
         gap: 44px;
@@ -28,10 +28,10 @@
         background-color: var(--color-primary-100);
         border-radius: var(--radius-pill);
         flex: none;
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 700;
-        height: 48px;
-        padding: 0 18px;
+        height: size(48px);
+        padding: 0 space(18px);
         transition: background-color 0.2s;
         white-space: nowrap;
 
@@ -47,11 +47,11 @@
     &__count {
         font-variant-numeric: tabular-nums;
         font-weight: 600;
-        margin-left: 9px;
+        margin-left: space(9px);
     }
 
     &__group {
-        scroll-margin-top: calc(var(--admin-bar) + 92px);
+        scroll-margin-top: calc(var(--admin-bar) + 81px);
 
         @include screen-desktop {
             scroll-margin-top: calc(var(--admin-bar) + 116px);
@@ -59,11 +59,11 @@
     }
 
     &__title {
-        font-size: 28px;
+        font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1;
-        margin-bottom: 12px;
+        margin-bottom: 11px;
 
         @include screen-desktop {
             font-size: 30px;
@@ -73,7 +73,7 @@
 
     &__row {
         display: grid;
-        gap: 10px;
+        gap: 9px;
         grid-template-columns: repeat(var(--row-cards), minmax(0, 1fr));
 
         @include screen-desktop {
@@ -81,7 +81,7 @@
         }
 
         & + & {
-            margin-top: 10px;
+            margin-top: 9px;
 
             @include screen-desktop {
                 margin-top: 16px;

@@ -40,10 +40,11 @@
 
     &__list {
         max-height: min(480px, 70svh);
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
         padding-right: 2px;
         scrollbar-color: var(--color-dark-100) transparent;
+        scrollbar-gutter: stable both-edges;
         scrollbar-width: thin;
     }
 
@@ -60,7 +61,7 @@
 
         color: var(--color-primary-900);
         margin: 0;
-        padding: 8px 12px 4px;
+        padding: 8px space(12px) 4px;
     }
 
     &__option {
@@ -68,8 +69,8 @@
         border-radius: var(--radius-md);
         color: var(--color-primary-950);
         display: flex;
-        gap: 12px;
-        padding: 8px 12px;
+        gap: space(12px);
+        padding: 8px space(12px);
         text-decoration: none;
         transition: background-color 0.15s ease;
 
@@ -123,7 +124,7 @@
 
     &__excerpt {
         color: var(--color-primary-900);
-        font-size: 12px;
+        font-size: text(12px);
         line-height: 1.4;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -134,7 +135,7 @@
         color: var(--color-primary-900);
         font-size: 14px;
         margin: 0;
-        padding: 12px;
+        padding: space(12px);
     }
 
     &__all {
@@ -144,7 +145,7 @@
         font-size: 14px;
         font-weight: 600;
         margin-top: 8px;
-        padding: 20px 12px 12px;
+        padding: space(20px) space(12px) space(12px);
         text-align: center;
         text-decoration: none;
 

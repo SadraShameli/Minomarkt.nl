@@ -2,7 +2,7 @@
     align-items: center;
     cursor: pointer;
     display: flex;
-    gap: 24px;
+    gap: space(24px);
     position: relative;
 
     &__input {
@@ -12,7 +12,7 @@
 
     &__title {
         display: block;
-        font-size: 22px;
+        font-size: text(22px);
         font-weight: 800;
         line-height: 1.2;
     }
@@ -32,21 +32,21 @@
         background-color: var(--color-primary-500);
         border-radius: var(--radius-pill);
         flex: none;
-        height: 38px;
+        height: calc(#{size(30px)} + 8px);
         margin-left: auto;
         position: relative;
         transition: background-color 0.2s;
-        width: 64px;
+        width: size(64px);
 
         &::after {
             background-color: var(--color-white);
             border-radius: 50%;
             content: '';
-            height: 30px;
+            height: size(30px);
             left: 4px;
             position: absolute;
             top: 4px;
-            width: 30px;
+            width: size(30px);
 
             @include motion {
                 transition: translate 0.25s $storefront-ease;
@@ -58,7 +58,7 @@
         background-color: var(--color-primary-950);
 
         &::after {
-            translate: 26px;
+            translate: calc(#{size(64px)} - #{size(30px)} - 8px);
         }
     }
 
