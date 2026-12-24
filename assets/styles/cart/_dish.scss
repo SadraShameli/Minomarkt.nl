@@ -1,3 +1,5 @@
+$cart-dish-tight: 419px;
+
 .mino-cart-dish {
     --photo: 84px;
 
@@ -71,6 +73,10 @@
         line-height: 1.1;
         overflow-wrap: break-word;
 
+        @media (max-width: $cart-dish-tight) {
+            grid-column: 2 / 4;
+        }
+
         @media (max-width: 359px) {
             font-size: 18px;
         }
@@ -91,6 +97,10 @@
         font-size: 16px;
         margin-top: 6px;
 
+        @media (max-width: $cart-dish-tight) {
+            grid-column: 2;
+        }
+
         @include screen-desktop {
             font-size: 17px;
         }
@@ -98,6 +108,13 @@
 
     &__total {
         @include cart-total;
+
+        @media (max-width: $cart-dish-tight) {
+            align-self: center;
+            grid-row: 2;
+            margin-top: 6px;
+            min-width: 0;
+        }
 
         @media (min-width: 1181px) {
             grid-column: auto;

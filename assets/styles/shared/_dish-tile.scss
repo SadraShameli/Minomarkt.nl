@@ -92,6 +92,10 @@
         padding-bottom: 0.07em;
         text-wrap: balance;
 
+        @media (max-width: 349px) {
+            font-size: 20px;
+        }
+
         @include screen-desktop {
             font-size: 21px;
         }

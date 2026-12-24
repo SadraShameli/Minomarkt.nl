@@ -281,8 +281,17 @@
                 font-size: 28px;
             }
 
+            @media (min-width: $storefront-desktop-min) and (max-width: 860px) {
+                font-size: 25px;
+            }
+
             @include screen-phone {
-                font-size: 28px;
+                @include whole-words(
+                    28px,
+                    calc(
+                        100vw - var(--window-frame) - var(--window-pad) - 112px
+                    )
+                );
             }
         }
 
