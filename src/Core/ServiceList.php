@@ -51,6 +51,7 @@ use App\ThirdParty\Checkout\CouponLimitPerPerson;
 use App\ThirdParty\Checkout\CheckoutFragments;
 use App\ThirdParty\Checkout\CheckoutRateLimit;
 use App\ThirdParty\Checkout\ClosedOrderRoutes;
+use App\ThirdParty\Checkout\ClosedPayLink;
 use App\ThirdParty\Checkout\ForcePickup;
 use App\ThirdParty\Checkout\GuestCheckout;
 use App\ThirdParty\Checkout\MarketingNotice;
@@ -220,6 +221,7 @@ final class ServiceList
             PaymentOnReturn::class,
             UnclaimedPayment::class,
             CancelledPayment::class,
+            ClosedPayLink::class,
             StockAlertNotifier::class,
             OrderEmailDetails::class,
             Pickup::class,
