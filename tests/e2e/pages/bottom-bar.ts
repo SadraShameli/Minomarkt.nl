@@ -30,6 +30,7 @@ export const Bar = {
 const STEP = 260;
 const PATIENCE = 2500;
 const BORDER = 60;
+const FADED = 450;
 
 export class BottomBar {
     public readonly root: Locator;
@@ -42,9 +43,7 @@ export class BottomBar {
     }
 
     public async stands(): Promise<void> {
-        await expect(this.root, 'the bottom bar is there').toBeVisible();
-        await expect(this.root).toHaveCSS('opacity', '1');
-        await expect(this.root).toBeInViewport({ ratio: 1 });
+        await this.staysFor(FADED);
     }
 
     public async isAway(): Promise<void> {
@@ -52,7 +51,9 @@ export class BottomBar {
     }
 
     public async staysFor(milliseconds: number): Promise<void> {
-        await this.stands();
+        await expect(this.root, 'the bottom bar is there').toBeVisible();
+        await expect(this.root).toHaveCSS('opacity', '1');
+        await expect(this.root).toBeInViewport({ ratio: 1 });
         const missing = await this.root.evaluate(
             (bar, duration) =>
                 new Promise<number>((resolve) => {
@@ -78,7 +79,7 @@ export class BottomBar {
 
     public async isRightAllTheWay(): Promise<void> {
         const missteps = await this.page.evaluate(
-            async ({ BORDER, kind, PATIENCE, STEP }) => {
+            async ({ BORDER, FADED, kind, PATIENCE, STEP }) => {
                 const bar = document.querySelector<HTMLElement>(kind.bar);
                 const footer =
                     document.querySelector<HTMLElement>('.mino-footer');
@@ -114,24 +115,28 @@ export class BottomBar {
                             );
                         },
                     );
+                const isRight = (): boolean =>
+                    hasReason(BORDER)
+                        ? isGone()
+                        : hasReason(-BORDER) || isShown();
                 const lowest =
                     document.documentElement.scrollHeight - innerHeight;
                 const wrong: Misstep[] = [];
                 for (let y = 0; y < lowest + STEP; y += STEP) {
                     scrollTo({ behavior: 'instant', top: Math.min(y, lowest) });
                     await frame();
-                    const mustLeave = hasReason(BORDER);
-                    if (!mustLeave && hasReason(-BORDER)) {
-                        continue;
-                    }
-                    const isRight = mustLeave ? isGone : isShown;
                     const start = performance.now();
-                    while (!isRight() && performance.now() - start < PATIENCE) {
-                        await frame();
+                    let rightSince = isRight() ? start : Infinity;
+                    let now = start;
+                    while (now - rightSince < FADED && now - start < PATIENCE) {
+                        now = await frame();
+                        rightSince = isRight()
+                            ? Math.min(rightSince, now)
+                            : Infinity;
                     }
-                    if (!isRight()) {
+                    if (now - rightSince < FADED) {
                         wrong.push({
-                            expected: mustLeave ? 'no bar' : 'the bar',
+                            expected: hasReason(BORDER) ? 'no bar' : 'the bar',
                             y: Math.round(scrollY),
                         });
                     }
@@ -139,7 +144,7 @@ export class BottomBar {
 
                 return wrong;
             },
-            { BORDER, kind: this.kind, PATIENCE, STEP },
+            { BORDER, FADED, kind: this.kind, PATIENCE, STEP },
         );
         expect(missteps, 'the bar is right at every place').toEqual([]);
     }

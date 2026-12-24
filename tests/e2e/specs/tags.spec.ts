@@ -22,6 +22,7 @@ async function isMeasuredOnce(order: Order, bought: Bought): Promise<void> {
     await handOver(order.id, OrderStatus.PickedUp);
     await handOver(order.id, OrderStatus.Completed);
     await toldGoogleOnce(Ga4Event.Purchase, order, bought);
+    await toldGoogleOnce(Ga4Event.OrderPlaced, order, bought);
 }
 
 test.describe('an order is measured', { tag: '@phone' }, () => {
@@ -39,9 +40,9 @@ test.describe('an order is measured', { tag: '@phone' }, () => {
             analytics_storage: ALLOWED,
         });
         expect(google.isLoaded).toBe(true);
-        expect(google.sent(Ga4Event.AddToCart)).toBe(1);
 
         await checkout.open();
+        expect(google.sent(Ga4Event.AddToCart)).toBe(1);
         await checkout.fill(Payment.Cash);
 
         await isMeasuredOnce(await savedOrder(await checkout.place()), bought);
@@ -63,9 +64,9 @@ test.describe('an order is measured', { tag: '@phone' }, () => {
         });
         const bought = await shopping.choiceDish();
         await storefront.cartHolds(1);
-        expect(google.sent(Ga4Event.AddToCart)).toBe(1);
 
         await checkout.open();
+        expect(google.sent(Ga4Event.AddToCart)).toBe(1);
         await checkout.fill(Payment.Cash);
 
         await isMeasuredOnce(await savedOrder(await checkout.place()), bought);

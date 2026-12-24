@@ -32,6 +32,22 @@ test.describe('the tests turn red', { tag: '@phone' }, () => {
         );
     });
 
+    test('when the bar of the homepage leaves halfway the dishes', async ({
+        catalogue,
+        oldFaults,
+        opening,
+        orderBar,
+        storefront,
+    }) => {
+        await storefront.open(catalogue.pages.home);
+        await oldFaults.barLeavesHalfway();
+        await opening.scrollTo(4);
+        await opening.shows(4);
+        await expect(orderBar.stands()).rejects.toThrow(
+            /the bottom bar is there|the bar stays without scrolling|toHaveCSS/,
+        );
+    });
+
     test('when the bar sticks to the footer after an order', async ({
         catalogue,
         hand,

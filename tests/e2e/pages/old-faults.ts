@@ -22,6 +22,21 @@ export class OldFaults {
         }, milliseconds);
     }
 
+    public async barLeavesHalfway(): Promise<void> {
+        await this.page.addStyleTag({
+            content:
+                '.e2e-halfway [data-mino-order-bar] { opacity: 0 !important; visibility: hidden !important; }',
+        });
+        await this.page.evaluate(() => {
+            window.addEventListener('scroll', () => {
+                document.documentElement.classList.toggle(
+                    'e2e-halfway',
+                    scrollY > innerHeight,
+                );
+            });
+        });
+    }
+
     public async barKeepsFocusWhileSwiping(): Promise<void> {
         await this.page.addInitScript(() => {
             window.addEventListener(
