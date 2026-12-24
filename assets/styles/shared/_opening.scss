@@ -107,6 +107,15 @@
                 min-height: 0;
                 padding-top: 148px;
             }
+
+            &:not(:has(.mino-opening__photo)) {
+                @include screen-desktop {
+                    display: block;
+                    min-height: 0;
+                    padding-bottom: 88px;
+                    padding-top: 148px;
+                }
+            }
         }
 
         .mino-opening__content {

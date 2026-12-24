@@ -24,12 +24,8 @@
 
     & &__opening:has(.mino-legal__consent) {
         @include screen-phone {
-            .mino-legal__introduction {
-                grid-column: 1 / -1;
-            }
-
             .mino-legal__drawing {
-                grid-row: 4;
+                margin: 14px 0 -48px;
             }
         }
     }
@@ -52,8 +48,12 @@
         margin-top: 14px;
         max-width: 44ch;
 
-        @include screen-smallest {
+        @include screen-phone {
             grid-column: 1 / -1;
+            max-width: none;
+        }
+
+        @include screen-smallest {
             line-height: 1.35;
             margin-top: 11px;
         }
@@ -95,10 +95,10 @@
         align-self: end;
         grid-area: 3 / 2 / 5 / 3;
         height: 96px;
-        margin: 14px 0 -48px;
+        margin: 0 0 -60px;
         pointer-events: none;
 
-        @include screen-smallest {
+        @include screen-phone {
             grid-row: 4;
         }
 

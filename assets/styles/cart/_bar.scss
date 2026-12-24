@@ -55,3 +55,9 @@
         }
     }
 }
+
+body:has(.mino-cart-bar) .mino-footer {
+    @media (min-width: $storefront-desktop-min) and (max-width: 1000px) {
+        padding-bottom: calc(var(--order-bar-clearance) + 11px);
+    }
+}

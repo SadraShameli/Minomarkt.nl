@@ -70,6 +70,10 @@
         text-align: center;
         width: calc(var(--stepper-size, #{size(60px)}) / 2);
 
+        @include screen-phone {
+            width: calc(#{$touch-target-size} + 2 * var(--stepper-space));
+        }
+
         &:focus-visible {
             outline: 0;
         }

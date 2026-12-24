@@ -13,6 +13,11 @@
         justify-content: center;
         position: relative;
 
+        @media (max-width: 349px) {
+            gap: 0;
+            margin-inline: -14px;
+        }
+
         @include screen-desktop {
             gap: 6px;
         }
@@ -46,10 +51,6 @@
         transition:
             background-color 0.2s,
             color 0.2s;
-
-        @media (max-width: 349px) {
-            min-width: 40px;
-        }
 
         @include screen-desktop {
             font-size: 18px;

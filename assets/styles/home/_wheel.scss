@@ -88,7 +88,7 @@ $wheel-wide: '(min-width: 1001px)';
         --photo-spare: max(0px, var(--photo-room) - var(--photo-height));
         --photo-top: calc(var(--photo-base) + var(--photo-spare) * 0.4);
         --title-gap: calc(18px + var(--photo-spare) / 5);
-        --dot-height: clamp(24px, var(--photo-height) / 5.8, 44px);
+        --dot-height: #{$touch-target-size};
         --dot-mark: 22px;
     }
 
@@ -309,6 +309,18 @@ $wheel-wide: '(min-width: 1001px)';
         translate: 0 -50%;
         z-index: 3;
 
+        @include screen-phone {
+            --steps-top: calc(var(--photo-base) - var(--photo-gap) / 2);
+
+            align-content: center;
+            min-height: calc(
+                2 * (var(--photo-top) - var(--steps-top)) + var(--photo-height)
+            );
+            right: 10px;
+            top: var(--steps-top);
+            translate: none;
+        }
+
         @media (min-width: 601px) and (max-width: 1000px) {
             right: 36px;
         }
@@ -336,6 +348,10 @@ $wheel-wide: '(min-width: 1001px)';
         display: grid;
         position: relative;
         width: 32px;
+
+        @include screen-phone {
+            width: $touch-target-size;
+        }
 
         @media #{$wheel-wide} {
             --dot-size: 10px;
