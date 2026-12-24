@@ -7,6 +7,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 
 import { documentColorAsset } from './assets/build/document-colors.ts';
+import { mouseHover } from './assets/build/mouse-hover.ts';
 
 config({ quiet: true });
 
@@ -193,6 +194,7 @@ export default defineConfig({
         },
     },
     css: {
+        postcss: { plugins: [mouseHover()] },
         preprocessorOptions: {
             scss: {
                 api: 'modern-compiler' as const,
