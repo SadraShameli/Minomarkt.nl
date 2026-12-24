@@ -461,11 +461,13 @@ $header-bar-wide: 1081px;
 
         &--dish {
             font-size: 17px;
-            min-height: 48px;
+            gap: 12px;
+            justify-content: flex-start;
 
             @include screen-desktop {
                 font-size: 25px;
-                min-height: 68px;
+                gap: 16px;
+                min-height: 58px;
             }
         }
 
@@ -475,15 +477,16 @@ $header-bar-wide: 1081px;
     }
 
     & &__image {
-        border-radius: 12px;
-        height: 44px;
+        border-radius: 10px;
+        flex: none;
+        height: 36px;
         object-fit: cover;
-        width: 44px;
+        width: 36px;
 
         @include screen-desktop {
-            border-radius: 16px;
-            height: 58px;
-            width: 58px;
+            border-radius: 14px;
+            height: 48px;
+            width: 48px;
         }
     }
 
@@ -673,7 +676,7 @@ $header-bar-wide: 1081px;
             margin: 0;
             padding: 0;
             text-decoration: underline 2px;
-            text-underline-offset: 4px;
+            text-underline-offset: 0.1em;
         }
     }
 
