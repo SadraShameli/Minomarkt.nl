@@ -22,6 +22,19 @@ final class WelcomeOfferService implements Bootable
         add_action('woocommerce_add_to_cart', [$this, 'applyRemembered'], 20);
         add_action('woocommerce_after_checkout_validation', [$this, 'guardFirstOrder'], self::GUARD_PRIORITY, 2);
         add_action('woocommerce_before_pay_action', [$this, 'guardLaterPayment'], self::GUARD_PRIORITY);
+        add_filter('wp_speculation_rules_href_exclude_paths', [$this, 'excludeLandingPage']);
+    }
+
+    /**
+     * @param array<string> $paths
+     * @return list<string>
+     */
+    public function excludeLandingPage(array $paths): array
+    {
+        $landingPageId = WelcomeOfferRepository::current()->landingPageId ?? 0;
+        $address = $landingPageId > 0 ? get_permalink($landingPageId) : false;
+
+        return is_string($address) ? [...array_values($paths), (string) wp_parse_url($address, PHP_URL_PATH) . '*'] : array_values($paths);
     }
 
     public function rememberOnLandingPage(): void
