@@ -1,5 +1,6 @@
 import {
     allowMap,
+    emit,
     markBusy,
     whenMapAllowed,
     whenNearViewport,
@@ -25,6 +26,7 @@ for (const el of document.querySelectorAll<HTMLElement>(MAP_SELECTOR)) {
 
     const show = el.querySelector<HTMLElement>(SHOW_SELECTOR);
     let isStarted = false;
+    let isAsked = false;
     const startMap = (): void => {
         if (isStarted) {
             return;
@@ -35,6 +37,9 @@ for (const el of document.querySelectorAll<HTMLElement>(MAP_SELECTOR)) {
             .then(({ showMap }) => showMap(el, apiKey))
             .catch((error: unknown) => {
                 isStarted = false;
+                if (isAsked) {
+                    emit('mino:part:missing', {});
+                }
                 console.error('[Mino Map] The map could not be shown', error);
             })
             .finally(() => release?.());
@@ -42,6 +47,7 @@ for (const el of document.querySelectorAll<HTMLElement>(MAP_SELECTOR)) {
     const loadWhenNear = (): void => whenNearViewport(el, startMap);
 
     show?.addEventListener('click', () => {
+        isAsked = true;
         startMap();
         allowMap();
     });

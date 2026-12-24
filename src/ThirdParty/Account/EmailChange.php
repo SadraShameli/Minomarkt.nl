@@ -271,7 +271,7 @@ final class EmailChange implements Bootable
 
     private static function invalidMessage(): string
     {
-        return __('Deze bevestigingslink is ongeldig of al gebruikt. Vul je nieuwe e-mailadres opnieuw in bij je gegevens.', 'minomarkt');
+        return __('Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.', 'minomarkt');
     }
 
     private static function failedMessage(): string

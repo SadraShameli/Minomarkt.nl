@@ -190,6 +190,7 @@ final class ServiceList
             CartAjax::class,
             CartCount::class,
             FreshCartPages::class,
+            ListPrefetch::class,
             CouponAjax::class,
             CouponTexts::class,
             DirectOrder::class,

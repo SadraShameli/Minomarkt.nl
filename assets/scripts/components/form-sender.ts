@@ -1,4 +1,4 @@
-import { markBusy } from '~/scripts/utils';
+import { isRepeatedPress, markBusy } from '~/scripts/utils';
 
 import { hasTokens, renewTokens } from './form-tokens';
 
@@ -58,8 +58,9 @@ document.addEventListener(
     'click',
     (event) => {
         if (
-            event.target instanceof Element &&
-            event.target.closest(SenderSelector.Busy)
+            (event.target instanceof Element &&
+                event.target.closest(SenderSelector.Busy)) ||
+            isRepeatedPress(event)
         ) {
             event.preventDefault();
             event.stopImmediatePropagation();

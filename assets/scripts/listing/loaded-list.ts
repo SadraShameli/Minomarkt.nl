@@ -1,9 +1,11 @@
+import { ToastSource } from '~/scripts/types';
 import {
     AddressChange,
     assertServed,
     changeAddress,
     emit,
     failureText,
+    forgetFailures,
     MOTION_QUERY,
     onReturn,
     request,
@@ -263,6 +265,7 @@ export abstract class LoadedList<Next> {
         }
 
         void this.uncover();
+        forgetFailures(ToastSource.List);
         this.loaded(next);
 
         return true;
@@ -295,7 +298,11 @@ export abstract class LoadedList<Next> {
 
         this.foresee(new URL(this.address, window.location.href));
         this.failed(visit);
-        emit('mino:toast', { message: failureText(error), type: 'error' });
+        emit('mino:toast', {
+            message: failureText(error),
+            source: ToastSource.List,
+            type: 'error',
+        });
     }
 
     private follow(target: Element, event: MouseEvent): void {

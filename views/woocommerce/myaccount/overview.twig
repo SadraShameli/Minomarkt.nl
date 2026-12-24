@@ -70,7 +70,7 @@
                 <a class="mino-overview-tile mino-overview-tile--large mino-overview-tile--points" data-mino-enter="card" href="{{ account.endpoints.loyalty|esc_url }}">
                     <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="points-pizza">{{ include('components/account/points-pizza.twig', {slices: slices}, with_context: false) }}</span>
                     <span class="mino-overview-tile__body">
-                        <strong class="mino-overview-tile__title" data-mino-count>{{ _n('%d Mino Punt', '%d Mino Punten', loyalty.balance, 'minomarkt')|format(loyalty.balance) }}{{ fetch_svg('line/arrow') }}</strong>
+                        {{ include('components/account/tile-title.twig', {title: _n('%d Mino Punt', '%d Mino Punten', loyalty.balance, 'minomarkt')|format(loyalty.balance), counts: true}, with_context: false) }}
                         {% if loyalty.pointsToReward > 0 and loyalty.rewardValueHtml %}
                             <span class="mino-overview-tile__text">{{ _n('Nog %1$d punt tot %2$s korting', 'Nog %1$d punten tot %2$s korting', loyalty.pointsToReward, 'minomarkt')|format(loyalty.pointsToReward, loyalty.rewardValueHtml) }}</span>
                         {% elseif loyalty.balanceValueHtml %}
@@ -82,7 +82,7 @@
             <a class="mino-overview-tile mino-overview-tile--large mino-overview-tile--wishlist" data-mino-enter="card" href="{{ account.endpoints.wishlist|esc_url }}">
                 <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="heart-pizza">{{ fetch_svg('account/heart-pizza') }}</span>
                 <span class="mino-overview-tile__body">
-                    <strong class="mino-overview-tile__title">{{ __('Verlanglijst', 'minomarkt') }}{{ fetch_svg('line/arrow') }}</strong>
+                    {{ include('components/account/tile-title.twig', {title: __('Verlanglijst', 'minomarkt')}, with_context: false) }}
                     <span class="mino-overview-tile__text">{{ _n('%d opgeslagen product', '%d opgeslagen producten', account.stats.wishlistCount, 'minomarkt')|format(account.stats.wishlistCount) }}</span>
                 </span>
             </a>
@@ -94,7 +94,7 @@
                 <a class="mino-overview-tile" data-mino-enter="card" href="{{ tile.url|esc_url }}">
                     <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="{{ tile.drawing }}">{{ fetch_svg('account/' ~ tile.drawing) }}</span>
                     <span class="mino-overview-tile__body">
-                        <strong class="mino-overview-tile__title">{{ tile.title }}{{ fetch_svg('line/arrow') }}</strong>
+                        {{ include('components/account/tile-title.twig', {title: tile.title}, with_context: false) }}
                         <span class="mino-overview-tile__text">{{ tile.text }}</span>
                     </span>
                 </a>

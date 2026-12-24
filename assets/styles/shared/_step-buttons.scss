@@ -3,6 +3,10 @@
     flex: none;
     gap: 10px;
 
+    &[hidden] {
+        display: none;
+    }
+
     &__button {
         @include storefront-step(
             var(--step-disabled, var(--color-primary-100))

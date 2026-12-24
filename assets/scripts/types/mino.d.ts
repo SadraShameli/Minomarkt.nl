@@ -83,6 +83,7 @@ export interface MinoData {
 export type ScriptPart = 'app' | 'header' | 'page';
 
 interface MinoEarlyClicks {
+    failed: (part: ScriptPart) => void;
     ready: (part: ScriptPart) => void;
 }
 

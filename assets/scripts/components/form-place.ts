@@ -1,3 +1,4 @@
+import { ToastSource } from '~/scripts/types';
 import {
     AddressChange,
     assertServed,
@@ -5,6 +6,7 @@ import {
     emit,
     failureText,
     focusInFreeView,
+    forgetFailures,
     Ga4Event,
     LOADING_CLASS,
     MOTION_QUERY,
@@ -147,6 +149,7 @@ class FormPlace {
     private async follow(link: HTMLAnchorElement): Promise<void> {
         try {
             await withLoading(link, () => this.open(link.href));
+            forgetFailures(ToastSource.Form);
             changeAddress(AddressChange.Push, link.href);
         } catch (error) {
             this.explainFailure(error);
@@ -211,6 +214,7 @@ class FormPlace {
 
         emit('mino:toast', {
             message: this.place.dataset['minoFormFailed'] ?? failureText(error),
+            source: ToastSource.Form,
             type: 'error',
         });
     }
@@ -219,6 +223,7 @@ class FormPlace {
         { html, status, toast, url }: FormReply,
         position: number,
     ): void {
+        forgetFailures(ToastSource.Form);
         this.earlier.clear();
         if (url !== '') {
             changeAddress(AddressChange.Replace, url);

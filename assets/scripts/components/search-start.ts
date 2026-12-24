@@ -1,4 +1,5 @@
 import { insightsCode } from '~/scripts/search/insights-code';
+import { emit } from '~/scripts/utils';
 
 import { whenQuiet } from './when-quiet';
 
@@ -29,7 +30,9 @@ async function start(): Promise<Suggestions> {
     return loaded;
 }
 
-async function prepare({ target }: Event): Promise<void> {
+let isExplained = false;
+
+async function prepare({ target, type }: Event): Promise<void> {
     if (!(target instanceof Element) || !target.closest(SEARCH_SELECTOR)) {
         return;
     }
@@ -39,6 +42,10 @@ async function prepare({ target }: Event): Promise<void> {
         (await suggestions).prefetchSuggestions(target);
     } catch (error) {
         suggestions = null;
+        if (type === 'input' && !isExplained) {
+            isExplained = true;
+            emit('mino:part:missing', {});
+        }
         console.error('[Mino Search] Suggestions could not be loaded', error);
     }
 }

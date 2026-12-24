@@ -31,9 +31,11 @@ async function loadedPart(
 ): Promise<void> {
     try {
         await script;
-    } finally {
-        window.minoEarlyClicks?.ready(part);
+    } catch (error) {
+        window.minoEarlyClicks?.failed(part);
+        throw error;
     }
+    window.minoEarlyClicks?.ready(part);
 }
 
 void loadedPart('app', null);

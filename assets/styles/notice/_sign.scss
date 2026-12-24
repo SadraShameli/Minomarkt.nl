@@ -54,6 +54,7 @@
 
     margin: 0 -8px calc(-1 * var(--sign-overhang));
     perspective: 1800px;
+    pointer-events: none;
     position: relative;
 
     @include motion {
@@ -132,6 +133,7 @@
         justify-items: center;
         min-height: clamp(300px, calc(var(--screen-height) * 0.48), 440px);
         padding: 22px 20px 24px;
+        pointer-events: auto;
         text-align: center;
 
         @include screen-short {

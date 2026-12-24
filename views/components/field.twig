@@ -15,6 +15,7 @@
         data-mino-check
         data-mino-message-required="{{ messages.required|default(isEmail ? __('Vul een geldig e-mailadres in.', 'minomarkt') : __('%s is een verplicht veld.', 'minomarkt')|format(label))|e('html_attr') }}"
         {% if isEmail or messages.invalid %}data-mino-message-invalid="{{ messages.invalid|default(__('Vul een geldig e-mailadres in.', 'minomarkt'))|e('html_attr') }}"{% endif %}
+        {% if messages.past %}data-mino-message-past="{{ messages.past|e('html_attr') }}" data-mino-time-zone="{{ fn('wp_timezone_string')|e('html_attr') }}"{% endif %}
         {% if minlength %}data-mino-message-short="{{ __('Gebruik minimaal %d tekens.', 'minomarkt')|format(minlength)|e('html_attr') }}"{% endif %}
         {% if matches %}data-mino-match="{{ matches }}" data-mino-message-match="{{ messages.match|e('html_attr') }}"{% endif %}
         {% if requiredWith %}data-mino-required-with="{{ requiredWith }}"{% endif %}

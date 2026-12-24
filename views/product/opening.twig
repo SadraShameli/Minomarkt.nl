@@ -62,6 +62,7 @@
 {% block picture %}{% endblock %}
 
 {% block bottom %}
+    {{ include('product/bar.twig', {page: page}, with_context: false) }}
     {% if page.window and page.windowUntil %}
         <template data-mino-modal-template="{{ page.product.get_id() }}" data-mino-modal-until="{{ page.windowUntil }}">
             {{ include('components/quick-view-content.twig', page.window, with_context: false) }}

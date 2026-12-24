@@ -75,6 +75,10 @@
         font-size: 18px;
         font-weight: 700;
         overflow-wrap: break-word;
+
+        @media (max-width: 349px) {
+            font-size: 15px;
+        }
     }
 
     &__text {

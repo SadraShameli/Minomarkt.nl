@@ -3,18 +3,10 @@
         100cqi - var(--title-inset, 2 * var(--storefront-gutter))
     );
 
-    --word-width: min(
-        var(--longest-word) * 0.53,
-        var(--longest-word) * 0.47 + 0.7
-    );
-
     @include storefront-title;
     @include page-title-size;
+    @include whole-words(var(--page-title-size), var(--title-room));
 
-    font-size: min(
-        var(--page-title-size),
-        var(--title-room) / var(--word-width)
-    );
     overflow-wrap: break-word;
 
     &__word {

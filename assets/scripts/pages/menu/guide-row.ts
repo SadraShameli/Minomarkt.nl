@@ -6,6 +6,8 @@ import { MOTION_QUERY, nameInHash } from '~/scripts/utils';
 
 const LINK_SELECTOR = 'a[href^="#"]';
 const LIST_ITEM_SELECTOR = 'li';
+const COUNT_SELECTOR = '[data-mino-side-list-count]';
+const SHOWN_DISHES = '[data-mino-menu-dish]:not([hidden])';
 
 export class GuideRow {
     private readonly motion = window.matchMedia(MOTION_QUERY);
@@ -29,8 +31,15 @@ export class GuideRow {
     }
 
     public show(categories: readonly HTMLElement[]): void {
-        for (const { hidden, id } of categories) {
+        for (const category of categories) {
+            const { hidden, id } = category;
             const link = this.links.get(id);
+            const count = link?.querySelector(COUNT_SELECTOR);
+            if (count) {
+                count.textContent = String(
+                    category.querySelectorAll(SHOWN_DISHES).length,
+                );
+            }
             const item = link?.closest<HTMLElement>(LIST_ITEM_SELECTOR) ?? link;
             if (item) {
                 item.hidden = hidden;

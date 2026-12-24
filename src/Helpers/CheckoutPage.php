@@ -20,6 +20,7 @@ final readonly class CheckoutPage
         public string $pickupHtml = '',
         public string $paymentHtml = '',
         public string $orderPayHtml = '',
+        public bool $hasPayForm = false,
         public ?OrderThanks $thanks = null,
         public array $savedAddresses = [],
         public bool $savedAddressSelected = false,

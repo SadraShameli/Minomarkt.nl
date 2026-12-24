@@ -1,6 +1,8 @@
+import { ToastSource } from '~/scripts/types';
 import {
     emit,
     failureText,
+    forgetFailures,
     MinoApiError,
     on,
     rest,
@@ -73,6 +75,7 @@ async function change(productId: number, active: boolean): Promise<void> {
                   { dedupe: true },
               );
 
+        forgetFailures(ToastSource.Wishlist);
         window.MinoData.wishlistIds = response.ids;
         rememberWishlist(response.ids);
         syncButtons(response.ids);
@@ -90,6 +93,7 @@ async function change(productId: number, active: boolean): Promise<void> {
     } catch (error) {
         const status = error instanceof MinoApiError ? error.status : 0;
         emit('mino:toast', {
+            source: ToastSource.Wishlist,
             stays: status === 401,
             type: status === 401 ? 'info' : 'error',
             message:

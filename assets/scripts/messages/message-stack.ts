@@ -1,7 +1,7 @@
 import type { MinoToastSource, ToastMessage } from '~/scripts/types';
 
 import { StackPile } from '~/scripts/card-pile';
-import { HAS_POPOVER, MOTION_QUERY } from '~/scripts/utils';
+import { HAS_POPOVER, holdPress, MOTION_QUERY } from '~/scripts/utils';
 
 import { MessageCard } from './message-card';
 import { MessagePlace } from './message-place';
@@ -117,6 +117,13 @@ export class MessageStack {
         const card = message.message === '' ? null : MessageCard.of(message);
         if (card) {
             this.add(card);
+        }
+    }
+
+    public adopt(template: HTMLTemplateElement): void {
+        const element = template.content.firstElementChild?.cloneNode(true);
+        if (element instanceof HTMLElement) {
+            this.add(MessageCard.adopt(element));
         }
     }
 
@@ -455,6 +462,7 @@ export class MessageStack {
         if (card?.closes(target)) {
             this.close(card);
         } else if (card?.undoes(target)) {
+            holdPress()();
             this.close(card);
             if (card.undo) {
                 card.undo();

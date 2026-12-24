@@ -34,7 +34,7 @@
         required: field.isRequired and not isPreview|default(false),
         wide: field.isWide,
         error: error,
-        messages: {required: field.requiredMessage, invalid: field.invalidMessage},
+        messages: {required: field.requiredMessage, invalid: field.invalidMessage, past: field.pastMessage},
         labelHidden: labelHidden|default(false),
         hasOwnCheck: not isPreview|default(false),
         maxlength: type == 'text' or type == 'textarea' ? field.control.longest : null,

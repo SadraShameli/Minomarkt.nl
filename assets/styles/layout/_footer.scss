@@ -40,6 +40,12 @@ $footer-roll-ease: cubic-bezier(0.25, 0.6, 0.25, 1);
         position: absolute;
     }
 
+    &:has(input:focus)::after {
+        content: '';
+        display: block;
+        height: var(--keyboard, 0);
+    }
+
     &__grid {
         display: grid;
         grid-template: 0 auto 32px 2px 32px auto 32px auto / minmax(0, 1fr);

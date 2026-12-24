@@ -81,6 +81,10 @@ $header-bar-wide: 1081px;
         max-width: none;
         width: auto;
 
+        @media (max-width: 349px) {
+            height: 32px;
+        }
+
         @include screen-desktop {
             height: 46px;
         }
@@ -184,6 +188,10 @@ $header-bar-wide: 1081px;
         );
 
         margin-left: clamp(4px, 20vw - 60px, 12px);
+
+        @media (max-width: 349px) {
+            padding: 0 15px;
+        }
 
         @include screen-desktop {
             font-size: 19px;
@@ -537,12 +545,16 @@ $header-bar-wide: 1081px;
         color: inherit;
         flex: 1;
         font-family: inherit;
-        font-size: clamp(30px, 4.4vw, 64px);
+        font-size: clamp(27px, 8.5vw, 30px);
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1.2;
         min-width: 0;
         padding: 0;
+
+        @include screen-desktop {
+            font-size: clamp(30px, 4.4vw, 64px);
+        }
 
         &:focus-visible {
             outline: 0;

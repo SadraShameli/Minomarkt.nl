@@ -62,6 +62,11 @@ final readonly class FormField
         };
     }
 
+    public function pastMessage(): string
+    {
+        return $this->control === FormControl::Date ? __('Kies een datum vanaf vandaag.', 'minomarkt') : '';
+    }
+
     public function error(string $value): string
     {
         return match (true) {
@@ -69,7 +74,7 @@ final readonly class FormField
             $this->control === FormControl::Email && EmailAddress::isTooLong($value) => EmailAddress::tooLongMessage(),
             mb_strlen($value) > $this->control->longest() => sprintf(__('Gebruik maximaal %d tekens.', 'minomarkt'), $this->control->longest()),
             !$this->accepts($value) => $this->invalidMessage(),
-            $this->control === FormControl::Date && $this->control->stored($value) < current_time('Y-m-d') => __('Kies een datum vanaf vandaag.', 'minomarkt'),
+            $this->control === FormControl::Date && $this->control->stored($value) < current_time('Y-m-d') => $this->pastMessage(),
             default => '',
         };
     }

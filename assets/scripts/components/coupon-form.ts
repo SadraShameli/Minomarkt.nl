@@ -1,10 +1,11 @@
-import { CartAction } from '~/scripts/types';
+import { CartAction, ToastSource } from '~/scripts/types';
 import {
     ajax,
     coverCart,
     emit,
     failureText,
     fold,
+    holdPress,
     withLoading,
 } from '~/scripts/utils';
 
@@ -274,10 +275,12 @@ async function once(
         return;
     }
     busy.add(container);
+    const releasePress = holdPress();
     try {
         await run();
     } finally {
         busy.delete(container);
+        releasePress();
     }
 }
 
@@ -343,7 +346,11 @@ async function remove(
         )?.focus({ preventScroll: true });
     }
     if (message !== null) {
-        emit('mino:toast', { type: 'error', message });
+        emit('mino:toast', {
+            message,
+            source: ToastSource.CartChange,
+            type: 'error',
+        });
     }
 }
 

@@ -15,6 +15,7 @@ import {
     applyCartResponse,
     emit,
     emitCartErrorToast,
+    holdPress,
     isBusy,
     on,
     withLoading,
@@ -122,6 +123,7 @@ class BundleWindow {
     }
 
     async open(bundleId: number, trigger: HTMLElement): Promise<void> {
+        holdPress()();
         await this.orderWindow.open(bundleId, trigger, () => {
             this.reachedStep = 0;
             this.show(0);
@@ -231,8 +233,13 @@ class BundleWindow {
     }
 
     private async advance(): Promise<void> {
+        if (this.orderWindow.isClosing) {
+            return;
+        }
+
         const steps = this.steps();
         if (this.currentStep < steps.length - 1) {
+            holdPress()();
             this.goTo(this.currentStep + 1);
             return;
         }

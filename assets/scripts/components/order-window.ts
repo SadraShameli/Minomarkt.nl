@@ -91,6 +91,10 @@ export class OrderWindow {
         return element && body ? new OrderWindow(element, body, options) : null;
     }
 
+    get isClosing(): boolean {
+        return this.closing;
+    }
+
     async open(
         id: number,
         trigger: HTMLElement,

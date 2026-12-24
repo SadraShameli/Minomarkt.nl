@@ -17,7 +17,7 @@
                     {{ include('components/order-window-photo.twig', {imageId: imageId, class: 'mino-window__thumb', sizes: {default: '112px'}}, with_context: false) }}
                     {{ include('components/wishlist-toggle.twig', wishlist, with_context: false) }}
                 </div>
-                <h2 class="mino-window__title" id="mino-quick-view-title" tabindex="-1" data-mino-window-title>{{ product.get_name() }}</h2>
+                <h2 class="mino-window__title" id="mino-quick-view-title" style="--longest-word: {{ page_title(product.get_name()).longestWord }}" tabindex="-1" data-mino-window-title>{{ product.get_name() }}</h2>
             </div>
 
             <div class="mino-window__text">

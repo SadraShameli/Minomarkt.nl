@@ -1,6 +1,8 @@
+import { ToastSource } from '~/scripts/types';
 import {
     ajax,
     emitCartErrorToast,
+    forgetFailures,
     MinoCache,
     type Skeleton,
     whenNearViewport,
@@ -92,6 +94,7 @@ export class BuyModalContent {
             ) {
                 throw new Error('Invalid buy modal content');
             }
+            forgetFailures(ToastSource.CartChange);
             return response.html;
         });
     }

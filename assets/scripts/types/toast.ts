@@ -10,6 +10,11 @@ export const ToastSource = {
     Page: 'page',
     Cart: 'cart',
     Checkout: 'checkout',
+    CartChange: 'cart-change',
+    CheckoutUpdate: 'checkout-update',
+    Form: 'form',
+    List: 'list',
+    Wishlist: 'wishlist',
 } as const;
 
 export const toastSchema = z.object({
