@@ -23,12 +23,11 @@ final readonly class BundleItemView
         public int $quantity,
         public string $unitPriceHtml,
         public string $lineHtml,
-        public bool $needsOptions,
         public bool $inStock,
     ) {
     }
 
-    public static function of(BundleItem $item, bool $needsOptions): ?self
+    public static function of(BundleItem $item): ?self
     {
         $product = wc_get_product($item->productId);
         if (!$product instanceof \WC_Product) {
@@ -48,7 +47,6 @@ final readonly class BundleItemView
             quantity: $item->quantity,
             unitPriceHtml: (string) wc_price($unitPrice),
             lineHtml: (string) wc_price($unitPrice * $item->quantity),
-            needsOptions: $needsOptions,
             inStock: $item->isAvailable(),
         );
     }

@@ -21,8 +21,6 @@
         {% endif %}
         {% if not item.inStock %}
             <span class="mino-package-dish__note">{{ __('Uitverkocht', 'minomarkt') }}</span>
-        {% elseif item.needsOptions %}
-            <span class="mino-package-dish__note">{{ __('Kies je opties', 'minomarkt') }}</span>
         {% endif %}
     </div>
 </li>

@@ -83,9 +83,9 @@
         align-items: baseline;
         display: flex;
         flex-wrap: wrap;
-        font-size: text(16px);
+        font-size: 16px;
         font-weight: 600;
-        gap: 0 space(10px);
+        gap: 0 5px;
         line-height: 1.25;
 
         @include screen-desktop {
@@ -95,8 +95,7 @@
     }
 
     &__amount {
-        font-size: 19px;
-        font-variant-numeric: tabular-nums;
+        font-size: 18px;
         font-weight: 800;
 
         @include screen-desktop {

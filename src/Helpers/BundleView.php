@@ -54,19 +54,18 @@ final readonly class BundleView
             baseTotalHtml: (string) wc_price($baseTotal),
             savingsHtml: (string) wc_price($savings),
             hasSavings: $savings > 0,
-            items: self::items($bundle, $needingOptions),
+            items: self::items($bundle),
         );
     }
 
     /**
-     * @param array<int, BundleItem> $needingOptions
      * @return list<BundleItemView>
      */
-    private static function items(Bundle $bundle, array $needingOptions): array
+    private static function items(Bundle $bundle): array
     {
         $items = [];
-        foreach ($bundle->items as $index => $item) {
-            $view = BundleItemView::of($item, isset($needingOptions[$index]));
+        foreach ($bundle->items as $item) {
+            $view = BundleItemView::of($item);
             if ($view !== null) {
                 $items[] = $view;
             }
