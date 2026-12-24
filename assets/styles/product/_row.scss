@@ -52,18 +52,3 @@
         }
     }
 }
-
-.mino-product-related {
-    .mino-package-more__buttons {
-        --step-disabled: var(--color-white);
-
-        .mino-step-buttons__button:enabled {
-            background-color: var(--color-primary-950);
-            color: var(--color-white);
-
-            &:hover {
-                background-color: var(--color-primary-700);
-            }
-        }
-    }
-}

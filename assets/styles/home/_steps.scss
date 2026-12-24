@@ -1,8 +1,6 @@
 .mino-steps {
     --step-drawing: 72px;
 
-    background-color: var(--color-primary-100);
-
     @include screen-desktop {
         --step-drawing: clamp(84px, 12.5svh, 132px);
     }
@@ -16,6 +14,8 @@
     }
 
     &.mino-layer__panel {
+        background-color: var(--color-primary-100);
+
         @include screen-desktop {
             display: flex;
             flex-direction: column;

@@ -39,6 +39,19 @@
         }
     }
 
+    .mino-panel--light > * &__buttons {
+        --step-disabled: var(--color-white);
+
+        .mino-step-buttons__button:enabled {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+
+            &:hover {
+                background-color: var(--color-primary-700);
+            }
+        }
+    }
+
     &__track {
         --row-gap: 12px;
 
