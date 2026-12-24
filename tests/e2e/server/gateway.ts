@@ -1,5 +1,5 @@
 import { createServer, type Server } from 'node:http';
-import { type AddressInfo, connect } from 'node:net';
+import { connect } from 'node:net';
 
 import { SITE } from './run.ts';
 
@@ -43,9 +43,12 @@ export class Gateway {
         await new Promise<void>((resolve) => {
             server.listen(0, '127.0.0.1', resolve);
         });
-        const { port } = server.address() as AddressInfo;
+        const address = server.address();
+        if (address === null || typeof address === 'string') {
+            throw new Error('The gateway got no port.');
+        }
 
-        return new Gateway(server, `http://127.0.0.1:${port}`);
+        return new Gateway(server, `http://127.0.0.1:${address.port}`);
     }
 
     public close(): void {

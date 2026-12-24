@@ -62,7 +62,7 @@ The tests order, pay and scroll like a customer. They find their dishes and pric
 | Command | Purpose |
 | --- | --- |
 | `bun run test:e2e` | Everything, on the local site: phone, small phone, computer and iPhone browser. |
-| `bun run test:e2e:core` | The short set: ordering, paying and the homepage. |
+| `bun run test:e2e:core` | The short set, about 2 minutes: ordering, paying and the homepage. |
 | `bun run test:e2e:live` | A look at <https://minomarkt.nl>, right after a release. It puts one dish in a cart and stops at the checkout. |
 
 Before the first run, install the browsers with `bunx playwright install chromium webkit`. The local site has to run (`make up`) with a production build, and Mollie needs its test key.

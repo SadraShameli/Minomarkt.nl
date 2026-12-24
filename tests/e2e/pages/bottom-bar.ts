@@ -23,7 +23,7 @@ export const Bar = {
         bar: '[data-mino-order-bar]',
         footerEdge: 50,
         rivalEdge: 0.35,
-        rivals: '[data-mino-bar-rival], main form[data-mino-form-check]',
+        rivals: '[data-mino-bar-rival], main form[data-mino-form-check], .mino-package-receipt, .mino-review-form',
     },
 } as const satisfies Record<string, BarKind>;
 

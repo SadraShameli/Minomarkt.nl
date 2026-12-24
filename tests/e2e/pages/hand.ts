@@ -5,6 +5,8 @@ export interface Point {
     y: number;
 }
 
+type TouchType = 'touchEnd' | 'touchMove' | 'touchStart';
+
 const SWIPE_STEPS = 10;
 const PATIENCE = 12_000;
 const ROLLING_ON = 150;
@@ -59,10 +61,13 @@ export class Hand {
 
     public async swipe(from: Point, to: Point): Promise<void> {
         const session = await this.page.context().newCDPSession(this.page);
-        const touch = (type: string, touchPoints: Point[]): Promise<unknown> =>
+        const touch = (
+            type: TouchType,
+            touchPoints: Point[],
+        ): Promise<unknown> =>
             session.send('Input.dispatchTouchEvent', {
                 touchPoints,
-                type: type as 'touchEnd' | 'touchMove' | 'touchStart',
+                type,
             });
         await touch('touchStart', [from]);
         for (let step = 1; step <= SWIPE_STEPS; step++) {
