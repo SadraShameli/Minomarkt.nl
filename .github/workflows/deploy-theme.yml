@@ -13,6 +13,7 @@ concurrency:
 jobs:
     build-and-deploy:
         runs-on: ubuntu-latest
+        timeout-minutes: 120
 
         env:
             SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -58,9 +59,16 @@ jobs:
                   name: id_rsa
                   known_hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
                   if_key_exists: replace
+                  config: |
+                      Host *
+                          ConnectTimeout 15
+                          ConnectionAttempts 3
+                          ServerAliveInterval 15
+                          ServerAliveCountMax 4
 
             - name: Detect plugin changes since the last deploys
               id: changes
+              timeout-minutes: 5
               run: |
                   deployed=$(ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "cd domains/$SSH_DOMAIN && if [ -f .deployed-revision ]; then cat .deployed-revision; if [ -f public_html/wp-content/themes/minomarkt/.release-revision ]; then cat public_html/wp-content/themes/minomarkt/.release-revision; fi; fi")
                   mapfile -t revisions < <(printf '%s\n' "$deployed" | sed '/^$/d' | sort -u)
@@ -72,6 +80,7 @@ jobs:
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' '$GITHUB_SHA'" < deployment/backup-database.sh
 
             - name: Deploy maintenance screen to server
+              timeout-minutes: 5
               run: |
                   rsync -avz \
                     -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \
@@ -80,14 +89,16 @@ jobs:
 
             - name: Close the shop until it is opened again
               id: close
+              timeout-minutes: 5
               run: |
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "if [ -f domains/$SSH_DOMAIN/public_html/.maintenance ]; then echo earlier=true; else echo earlier=false; fi" >> "$GITHUB_OUTPUT"
-                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "printf '%s\n' '<?php \$upgrading = 4102444800;' > domains/$SSH_DOMAIN/public_html/.maintenance"
+                  ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "printf '<?php \$upgrading = %d;\n' \$((4102444800 + RANDOM * 32768 + RANDOM)) > domains/$SSH_DOMAIN/public_html/.maintenance"
                   status=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "https://$SSH_DOMAIN/?mino-deploy=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
                   test "$status" = 503
                   printf '%s\n' "$GITHUB_SHA" > .release-revision
 
             - name: Mark the files of the live build
+              timeout-minutes: 5
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' mark" < deployment/old-assets.sh
 
             - name: Deploy theme to server
@@ -179,27 +190,33 @@ jobs:
                         $SSH_USER@$SSH_HOST:domains/$SSH_DOMAIN/public_html/wp-content/mu-plugins/
 
             - name: Remove the old profiler from the server
+              timeout-minutes: 5
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/wp-content/mu-plugins/wp-head-profiler.php"
 
             - name: Verify deployment
+              timeout-minutes: 5
               run: |
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-finalize.php '$DEPLOY_HANDOFF'"
 
             - name: Open the shop
               id: open
+              timeout-minutes: 5
               run: |
                   curl --silent --show-error --max-time 30 --output /dev/null "https://$SSH_DOMAIN/?mino-open=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" || echo "::warning::The closed page did not answer, so the PHP code cache was not emptied before opening."
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/.maintenance"
 
             - name: Check the homepage, menu, cart and checkout
+              timeout-minutes: 5
               run: |
                   curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 3 --retry-max-time 60 "https://$SSH_DOMAIN/?mino-deploy=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output /dev/null
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html eval-file domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/deployment/hostinger-check-storefront.php"
 
             - name: Remember the deployed commit
+              timeout-minutes: 5
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "printf '%s\n' '$GITHUB_SHA' > domains/$SSH_DOMAIN/.deployed-revision"
 
             - name: Remove files of builds replaced more than 30 days ago
+              timeout-minutes: 5
               run: ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "bash -s -- '$SSH_DOMAIN' clean" < deployment/old-assets.sh
 
             - name: Preload guest catalog pages
@@ -209,6 +226,7 @@ jobs:
 
             - name: Open the shop again when nothing was changed
               if: (failure() || cancelled()) && steps.close.outputs.earlier == 'false' && steps.theme.outcome == 'skipped'
+              timeout-minutes: 5
               run: |
                   ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "rm -f domains/$SSH_DOMAIN/public_html/.maintenance"
                   echo "::error::The deploy stopped before anything was changed. The shop is open with the old version."
