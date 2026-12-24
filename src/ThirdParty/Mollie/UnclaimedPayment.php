@@ -34,7 +34,7 @@ final readonly class UnclaimedPayment implements Bootable
     public function afterWebhook(mixed $response, array $handler, \WP_REST_Request $request): mixed
     {
         $paymentId = MollieWebhook::paymentId($request);
-        if ($paymentId !== '' && !is_wp_error($response)) {
+        if ($paymentId !== '' && $response instanceof \WP_REST_Response && $response->get_status() === \WP_Http::OK) {
             $this->claim($paymentId);
         }
 
