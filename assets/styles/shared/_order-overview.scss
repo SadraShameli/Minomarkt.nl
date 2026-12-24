@@ -211,6 +211,11 @@
         gap: space(12px);
         padding: 0 6px 0 space(20px);
 
+        @include screen-phone {
+            padding-block: 2px;
+            padding-right: 2px;
+        }
+
         @media (max-width: 359px) {
             border-radius: 19px;
             display: grid;
@@ -281,10 +286,11 @@
 
     &__entry &__apply {
         height: size(48px);
+        inset-block: 0;
+        margin-block: auto;
         padding: 0 space(22px);
         position: absolute;
-        right: 6px;
-        top: 6px;
+        right: calc((#{size(60px)} - #{size(48px)}) / 2);
 
         @media (max-width: 359px) {
             font-size: 15px;

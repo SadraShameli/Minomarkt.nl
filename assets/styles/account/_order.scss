@@ -87,7 +87,7 @@
 
     &__pay {
         grid-column: 1 / -1;
-        height: calc(48px + var(--account-room) * 0.04);
+        height: calc(#{size(48px)} + var(--account-room) * 0.04);
         margin-top: calc(space(10px) + var(--account-room) * 0.04);
 
         .mino-order__moment--bare > & {
@@ -147,7 +147,7 @@
         display: grid;
         gap: 6px;
         grid-template-columns: 26px minmax(0, 1fr);
-        min-height: calc(60px + var(--account-room) * 0.04);
+        min-height: calc(#{size(60px)} + var(--account-room) * 0.04);
         padding: 6px 9px;
         position: relative;
 

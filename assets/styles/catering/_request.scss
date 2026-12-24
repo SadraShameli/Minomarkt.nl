@@ -36,13 +36,13 @@
 
         .mino-form-card {
             @include screen-phone {
-                padding-bottom: 62px;
+                padding-bottom: 70px;
             }
         }
     }
 
     &__phone {
-        bottom: 18px;
+        bottom: 14px;
         color: var(--color-primary-950);
         left: 50%;
         position: absolute;

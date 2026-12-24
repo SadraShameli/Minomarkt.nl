@@ -32,7 +32,7 @@
         background-color: var(--color-primary-500);
         border-radius: var(--radius-pill);
         flex: none;
-        height: 38px;
+        height: calc(#{size(30px)} + 8px);
         margin-left: auto;
         position: relative;
         transition: background-color 0.2s;
@@ -58,7 +58,7 @@
         background-color: var(--color-primary-950);
 
         &::after {
-            translate: 26px;
+            translate: calc(#{size(64px)} - #{size(30px)} - 8px);
         }
     }
 

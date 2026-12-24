@@ -1,11 +1,11 @@
 @keyframes mino-search-tips-open {
     from {
-        clip-path: inset(0 0 100% round 36px);
+        clip-path: inset(0 0 100% round corner(36px));
         transform: translateY(-10px);
     }
 
     to {
-        clip-path: inset(0 -60px -60px round 36px);
+        clip-path: inset(0 -60px -60px round corner(36px));
     }
 }
 

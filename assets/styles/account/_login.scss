@@ -45,7 +45,7 @@
     }
 
     &__card {
-        --login-field: calc(48px + var(--account-room) * 0.04);
+        --field-height: calc(#{size(48px)} + var(--account-room) * 0.04);
 
         background-color: var(--color-white);
         border-radius: 28px;
@@ -62,11 +62,13 @@
         }
 
         .mino-action {
-            height: calc(48px + var(--account-room) * 0.04);
+            height: var(--field-height);
         }
 
-        .mino-field__input {
-            height: var(--login-field);
+        .mino-field__toggle {
+            @include screen-desktop {
+                right: 8px;
+            }
         }
 
         .mino-field__label {
@@ -75,10 +77,6 @@
                 line-height: 1.3;
                 margin-bottom: 3px;
             }
-        }
-
-        .mino-field__toggle {
-            top: calc((var(--login-field) - 44px) / 2);
         }
     }
 

@@ -13,11 +13,11 @@
 
 @keyframes mino-site-form-open {
     from {
-        clip-path: inset(0 100% 0 0 round 30px);
+        clip-path: inset(0 100% 0 0 round corner(30px));
     }
 
     to {
-        clip-path: inset(0 round 30px);
+        clip-path: inset(0 round corner(30px));
     }
 }
 

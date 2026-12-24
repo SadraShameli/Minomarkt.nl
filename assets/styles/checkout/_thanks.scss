@@ -279,7 +279,8 @@
         &::before {
             background-color: var(--color-primary-200);
             content: '';
-            inset: 14px auto -14px 12px;
+            inset: calc(#{size(28px)} / 2) auto calc(#{size(28px)} / -2)
+                calc(#{size(28px)} / 2 - 2px);
             position: absolute;
             width: 4px;
 

@@ -107,7 +107,7 @@
         @include contact-options-tight {
             column-gap: 6px;
             grid-template-columns: size(24px) minmax(0, 1fr);
-            padding-inline: space(10px);
+            padding-inline: 7px;
         }
 
         @include screen-desktop {
@@ -232,6 +232,7 @@
         @media (max-width: 349px) {
             font-size: clamp(14px, 3.8vw, 15px);
             grid-column: 1 / -1;
+            letter-spacing: -0.03em;
         }
 
         @include screen-short {

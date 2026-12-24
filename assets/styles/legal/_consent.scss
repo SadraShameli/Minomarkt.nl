@@ -93,12 +93,12 @@
             border-radius: 50%;
             content: '';
             display: block;
-            height: size(24px);
+            height: calc(#{size(32px)} - 8px);
             scale: 0.75;
             transition:
                 translate 0.2s,
                 background-color 0.2s;
-            width: size(24px);
+            width: calc(#{size(32px)} - 8px);
         }
     }
 
@@ -119,7 +119,7 @@
             &::before {
                 background-color: var(--color-white);
                 scale: 1;
-                translate: 24px;
+                translate: calc(#{size(56px)} - #{size(32px)});
             }
         }
 
