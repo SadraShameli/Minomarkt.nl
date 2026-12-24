@@ -20,6 +20,7 @@ enum HoldWhen {
 }
 
 const SECTION_SELECTOR = '[data-mino-held]';
+const PHONE_ONLY_SELECTOR = '[data-mino-held="phone"]';
 const ROW_SELECTOR = '[data-mino-row]';
 const ROW_PACE = 0.95;
 const ROW_DONE = 0.88;
@@ -236,7 +237,17 @@ function heldCardsSpan(
         : null;
 }
 
-export function heldRowSpan(track: HTMLElement): (() => Span) | null {
+function isLetGo(track: HTMLElement): boolean {
+    return (
+        track.closest(PHONE_ONLY_SELECTOR) !== null &&
+        window.matchMedia(DESKTOP_QUERY).matches
+    );
+}
+
+export function heldRowSpan(
+    track: HTMLElement,
+    spanWhenLetGo: () => Span = () => pageSpan(track),
+): (() => Span) | null {
     const row = track.closest<HTMLElement>(ROW_SELECTOR);
     if (row && isCardRow(track)) {
         return heldCardsSpan(track, row);
@@ -245,15 +256,23 @@ export function heldRowSpan(track: HTMLElement): (() => Span) | null {
     const held = row
         ? HeldSection.around(
               row,
-              () => (track.scrollWidth - track.clientWidth) * ROW_PACE,
+              () =>
+                  isLetGo(track)
+                      ? 0
+                      : (track.scrollWidth - track.clientWidth) * ROW_PACE,
           )
         : null;
 
     return held
         ? () => {
-              const { end, start } = held.span();
+              if (!held.isHolding) {
+                  return spanWhenLetGo();
+              }
 
-              return { end: start + (end - start) * ROW_DONE, start };
+              const hold = held.span();
+              const { end, start } = hold;
+
+              return { end: start + (end - start) * ROW_DONE, hold, start };
           }
         : null;
 }
