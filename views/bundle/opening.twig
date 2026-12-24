@@ -14,7 +14,7 @@
 {% endblock %}
 
 {% block actions %}
-    <div class="mino-package-opening__actions" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
+    <div class="mino-package-opening__actions" data-mino-bar-rival data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
         {{ include('components/bundle-add-button.twig', {bundle: package.bundle, look: 'order', primary: true}, with_context: false) }}
     </div>
 {% endblock %}

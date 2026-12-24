@@ -92,10 +92,4 @@ body:has(.mino-order-bar) {
             84px + max(16px, env(safe-area-inset-bottom, 0px))
         );
     }
-
-    .mino-footer:not(.mino-footer--layered) {
-        @include screen-phone {
-            padding-bottom: calc(var(--order-bar-clearance) + 11px);
-        }
-    }
 }

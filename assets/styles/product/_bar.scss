@@ -32,10 +32,18 @@
     }
 
     @media (max-width: 379px) {
+        .mino-product-order {
+            gap: 6px;
+        }
+
         .mino-product-order__button {
             font-size: 16px;
             gap: 7px;
             padding: 0 14px;
+        }
+
+        .mino-qty-stepper__input {
+            width: 28px;
         }
     }
 }

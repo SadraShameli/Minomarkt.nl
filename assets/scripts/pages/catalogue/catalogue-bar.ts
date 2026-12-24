@@ -31,12 +31,14 @@ export class CatalogueBar {
     ) {
         loupe.addEventListener('click', () => this.openSearch());
         search
-            .querySelector(BarSelector.Close)
-            ?.addEventListener('click', () => this.closeSearch());
+            .querySelector<HTMLElement>(BarSelector.Close)
+            ?.addEventListener('click', ({ detail }) => {
+                this.closeSearch(detail === 0);
+            });
         input.addEventListener('keydown', (event) => {
             if (event.key === ESCAPE) {
                 event.preventDefault();
-                this.closeSearch();
+                this.closeSearch(true);
             }
         });
         const follow = (): void => this.follow();
@@ -105,11 +107,15 @@ export class CatalogueBar {
         this.opened();
     }
 
-    private closeSearch(): void {
+    private closeSearch(isByKeyboard: boolean): void {
         const hadTerm = this.input.value !== '';
         this.input.value = '';
         this.showSearch(false);
-        this.loupe.focus({ preventScroll: true });
+        if (isByKeyboard) {
+            this.loupe.focus({ preventScroll: true });
+        } else {
+            this.input.blur();
+        }
         if (hadTerm) {
             this.cleared(this.search);
         }
