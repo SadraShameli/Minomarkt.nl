@@ -110,6 +110,10 @@ strong {
     }
 }
 
+.screen-reader-text {
+    @include visually-hidden;
+}
+
 .modal-open {
     overflow: hidden auto !important;
     padding-right: 0 !important;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import { ToastType } from '~/scripts/types';
 import { Patience, requestJson } from '~/scripts/utils';

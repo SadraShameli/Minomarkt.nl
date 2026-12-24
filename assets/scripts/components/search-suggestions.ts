@@ -192,28 +192,11 @@ class SearchSuggestions {
             field.dataset.minoSearchSuggestionsFavourites
                 ?.split(' ')
                 .filter((id) => id !== '') ?? [];
-        field.addEventListener('pointerenter', () => {
-            this.prefetch();
-        });
         input.addEventListener('focus', () => {
-            if (this.panel.hidden && !this.whenTyped) {
-                void this.fetch(this.input.value);
-            }
-            this.revealField();
+            this.focused();
         });
         input.addEventListener('input', () => {
-            window.clearTimeout(this.debounceTimer);
-            this.latestRequest++;
-            if (this.whenTyped && this.input.value.trim() === '') {
-                this.close();
-                this.announce([], '');
-
-                return;
-            }
-            this.coverOptions();
-            this.debounceTimer = window.setTimeout(() => {
-                void this.fetch(this.input.value);
-            }, DEBOUNCE_MS);
+            this.typed();
         });
         input.addEventListener('keydown', (event) => {
             this.handleKey(event);
@@ -253,6 +236,9 @@ class SearchSuggestions {
                 this.close();
             }
         });
+        if (document.activeElement === input) {
+            this.catchUp();
+        }
     }
 
     public prefetch(): void {
@@ -264,6 +250,37 @@ class SearchSuggestions {
         this.search('').catch((error: unknown) => {
             console.error('[Mino Search] Suggestions prefetch failed', error);
         });
+    }
+
+    private catchUp(): void {
+        if (this.input.value === this.input.defaultValue) {
+            this.focused();
+        } else {
+            this.typed();
+            this.revealField();
+        }
+    }
+
+    private focused(): void {
+        if (this.panel.hidden && !this.whenTyped) {
+            void this.fetch(this.input.value);
+        }
+        this.revealField();
+    }
+
+    private typed(): void {
+        window.clearTimeout(this.debounceTimer);
+        this.latestRequest++;
+        if (this.whenTyped && this.input.value.trim() === '') {
+            this.close();
+            this.announce([], '');
+
+            return;
+        }
+        this.coverOptions();
+        this.debounceTimer = window.setTimeout(() => {
+            void this.fetch(this.input.value);
+        }, DEBOUNCE_MS);
     }
 
     private async fetch(query: string): Promise<void> {
@@ -287,7 +304,8 @@ class SearchSuggestions {
             this.uncover();
             emit('mino:search:performed', { term: query.trim() });
             this.announce(result.hits, query.trim());
-            insightsFor(this.config).viewed(
+            const insights = await insightsFor(this.config);
+            insights?.viewed(
                 this.config.indexName,
                 result.hits.map((hit) => hit.objectId),
             );
@@ -354,9 +372,12 @@ class SearchSuggestions {
     }
 
     private async search(query: string): Promise<SuggestionResult> {
-        const client = await clientFor(this.config);
+        const [client, insights] = await Promise.all([
+            clientFor(this.config),
+            insightsFor(this.config),
+        ]);
         const favourites = query === '' ? this.favourites : [];
-        const userToken = insightsFor(this.config).userToken();
+        const userToken = insights?.userToken();
         const response = await client.search({
             requests: [
                 {
@@ -670,14 +691,17 @@ class SearchSuggestions {
             return;
         }
 
-        insightsFor(this.config).clicked({
+        const click = {
             indexName: this.config.indexName,
             objectId,
             position: Number(option.dataset.minoSearchSuggestionsPosition ?? 1),
             queryId: this.queryId,
             attributable:
                 option.dataset.minoSearchSuggestionsGroup === PRODUCTS_GROUP,
-        });
+        };
+        void insightsFor(this.config).then((insights) =>
+            insights?.clicked(click),
+        );
     }
 
     private close(): void {
@@ -701,7 +725,7 @@ function configFor(field: HTMLElement): AlgoliaConfig | null {
     return algoliaConfig(appId, apiKey, indexName);
 }
 
-function initSearchSuggestions(): void {
+export function initSearchSuggestions(): void {
     for (const field of document.querySelectorAll<HTMLElement>(
         SearchSuggestionsSelector.Field,
     )) {
@@ -715,36 +739,29 @@ function initSearchSuggestions(): void {
             SearchSuggestionsSelector.List,
         );
         const config = configFor(field);
-        if (input && panel && list && config) {
+        if (
+            input &&
+            panel &&
+            list &&
+            config &&
+            !fieldsByInputId.has(input.id)
+        ) {
             fieldsByInputId.set(
                 input.id,
                 new SearchSuggestions(field, input, panel, list, config),
             );
         }
     }
-
-    const prefetchFromTrigger = (event: Event): void => {
-        const trigger =
-            event.target instanceof Element
-                ? event.target.closest<HTMLElement>(
-                      SearchSuggestionsSelector.PrefetchTrigger,
-                  )
-                : null;
-        const inputId = trigger?.dataset.minoSearchPrefetch;
-        if (inputId !== undefined) {
-            fieldsByInputId.get(inputId)?.prefetch();
-        }
-    };
-
-    document.addEventListener('pointerover', prefetchFromTrigger);
-    document.addEventListener('focusin', prefetchFromTrigger);
-    document.addEventListener('touchstart', prefetchFromTrigger, {
-        passive: true,
-    });
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSearchSuggestions);
-} else {
-    initSearchSuggestions();
+export function prefetchSuggestions(target: Element): void {
+    const inputId =
+        target.closest<HTMLElement>(SearchSuggestionsSelector.PrefetchTrigger)
+            ?.dataset.minoSearchPrefetch ??
+        target
+            .closest(SearchSuggestionsSelector.Field)
+            ?.querySelector(SearchSuggestionsSelector.Input)?.id;
+    if (inputId !== undefined) {
+        fieldsByInputId.get(inputId)?.prefetch();
+    }
 }

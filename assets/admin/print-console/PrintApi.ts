@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 
 import type {
     PrintJob,
@@ -117,7 +117,7 @@ export class PrintApi {
 
     private async request<T>(
         path: PrintConsoleRoute,
-        schema: z.ZodType<T>,
+        schema: z.ZodMiniType<T>,
         data?: Record<string, string | number | boolean>,
         signal?: AbortSignal,
     ): Promise<T> {

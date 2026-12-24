@@ -34,6 +34,7 @@ export class DishSearch {
         clientFor(this.config).catch((error: unknown) => {
             console.error('[Mino Menu] Search could not be prepared', error);
         });
+        void insightsFor(this.config);
     }
 
     public async find(word: string): Promise<FoundDishes> {
@@ -42,8 +43,11 @@ export class DishSearch {
             return known;
         }
 
-        const client = await clientFor(this.config);
-        const userToken = insightsFor(this.config).userToken();
+        const [client, insights] = await Promise.all([
+            clientFor(this.config),
+            insightsFor(this.config),
+        ]);
+        const userToken = insights?.userToken();
         const response = await client.search({
             requests: [
                 {
@@ -73,19 +77,20 @@ export class DishSearch {
     }
 
     public viewed({ ids }: FoundDishes): void {
-        insightsFor(this.config).viewed(
-            this.config.indexName,
-            ids.slice(0, MOST_VIEWED),
+        void insightsFor(this.config).then((insights) =>
+            insights?.viewed(this.config.indexName, ids.slice(0, MOST_VIEWED)),
         );
     }
 
     public opened({ ids, queryId }: FoundDishes, objectId: string): void {
-        insightsFor(this.config).clicked({
-            attributable: true,
-            indexName: this.config.indexName,
-            objectId,
-            position: ids.indexOf(objectId) + 1,
-            queryId,
-        });
+        void insightsFor(this.config).then((insights) =>
+            insights?.clicked({
+                attributable: true,
+                indexName: this.config.indexName,
+                objectId,
+                position: ids.indexOf(objectId) + 1,
+                queryId,
+            }),
+        );
     }
 }

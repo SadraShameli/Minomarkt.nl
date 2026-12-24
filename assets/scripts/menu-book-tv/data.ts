@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import {
     InvalidPayloadError,
@@ -9,6 +9,8 @@ import {
 import type { MenuPayload } from './types';
 
 import { MenuPayloadSchema } from './types';
+
+z.config(z.locales.en());
 
 function readJson(text: string): unknown {
     try {
