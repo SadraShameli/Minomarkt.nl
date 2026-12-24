@@ -41,5 +41,30 @@
 
     &__button {
         position: relative;
+
+        :is(
+                .processing,
+                .mino-checkout__layout--pay:has(> [class~='blockOverlay'])
+            )
+            & {
+            color: transparent;
+
+            &::after {
+                animation: mino-checkout-wait 0.9s linear infinite;
+                border: 3px solid var(--color-white);
+                border-radius: 50%;
+                border-right-color: transparent;
+                content: '';
+                height: 24px;
+                position: absolute;
+                width: 24px;
+            }
+        }
+    }
+}
+
+@keyframes mino-checkout-wait {
+    to {
+        rotate: 1turn;
     }
 }

@@ -18,8 +18,6 @@ import {
     readAnalyticsItem,
     on,
     withLoading,
-    ORDERING,
-    Outcome,
 } from '~/scripts/utils';
 
 const TRIGGER_SELECTOR = '[data-mino-quick-view]';
@@ -231,55 +229,47 @@ class QuickView {
         const quantity = Number.parseFloat(
             String(formData.get('quantity') ?? '1'),
         );
-        await withLoading(
-            submitBtn ?? form,
-            async () => {
-                try {
-                    const response = await ajax<CartResponse>(
-                        CartAction.Add,
-                        {
-                            product_id: productId,
-                            quantity,
-                            ...this.collectOptions(formData),
-                        },
-                        { dedupe: true },
-                    );
-                    applyCartResponse(response, { updateCartPage: true });
+        await withLoading(submitBtn ?? form, async () => {
+            try {
+                const response = await ajax<CartResponse>(
+                    CartAction.Add,
+                    {
+                        product_id: productId,
+                        quantity,
+                        ...this.collectOptions(formData),
+                    },
+                    { dedupe: true },
+                );
+                applyCartResponse(response, { updateCartPage: true });
 
-                    const cartItem = response.items.find(
-                        (item) => item.key === response.addedItemKey,
-                    );
-                    this.confirmSubmitText(form);
-                    if (
-                        cartItem &&
-                        this.body.contains(form) &&
-                        selectionRevision === this.selectionRevision
-                    ) {
-                        this.setCartItem(form, cartItem);
-                    }
-                    BuyModalContent.product.forget(productId);
-                    if (this.body.contains(form)) {
-                        this.orderWindow.hide();
-                    }
-                    if (cartItem) {
-                        emit('mino:cart:added', {
-                            productId: cartItem.productId,
-                            variationId: cartItem.variationId ?? 0,
-                            quantity,
-                            name: cartItem.name ?? '',
-                            unitPrice: cartItem.unitPrice,
-                        });
-                    }
-
-                    return Outcome.Done;
-                } catch (error) {
-                    emitCartErrorToast(error);
-
-                    return Outcome.Failed;
+                const cartItem = response.items.find(
+                    (item) => item.key === response.addedItemKey,
+                );
+                this.confirmSubmitText(form);
+                if (
+                    cartItem &&
+                    this.body.contains(form) &&
+                    selectionRevision === this.selectionRevision
+                ) {
+                    this.setCartItem(form, cartItem);
                 }
-            },
-            ORDERING,
-        );
+                BuyModalContent.product.forget(productId);
+                if (this.body.contains(form)) {
+                    this.orderWindow.hide();
+                }
+                if (cartItem) {
+                    emit('mino:cart:added', {
+                        productId: cartItem.productId,
+                        variationId: cartItem.variationId ?? 0,
+                        quantity,
+                        name: cartItem.name ?? '',
+                        unitPrice: cartItem.unitPrice,
+                    });
+                }
+            } catch (error) {
+                emitCartErrorToast(error);
+            }
+        });
     }
 
     private async remove(event: Event): Promise<void> {

@@ -6,8 +6,6 @@ import {
     emit,
     emitCartErrorToast,
     withLoading,
-    ORDERING,
-    Outcome,
 } from '~/scripts/utils';
 
 enum OrderSelector {
@@ -87,38 +85,30 @@ export class DirectOrder {
 
         const quantity = this.limit(input);
         this.show(quantity);
-        await withLoading(
-            submit ?? form,
-            async () => {
-                try {
-                    const response = await ajax<CartResponse>(
-                        CartAction.Add,
-                        { product_id: this.productId, quantity },
-                        { dedupe: true },
-                    );
-                    applyCartResponse(response);
-                    const added = response.items.find(
-                        ({ key }) => key === response.addedItemKey,
-                    );
-                    if (added) {
-                        emit('mino:cart:added', {
-                            name: added.name ?? '',
-                            productId: added.productId,
-                            quantity,
-                            unitPrice: added.unitPrice,
-                            variationId: added.variationId ?? 0,
-                        });
-                    }
-
-                    return Outcome.Done;
-                } catch (error) {
-                    emitCartErrorToast(error);
-
-                    return Outcome.Failed;
+        await withLoading(submit ?? form, async () => {
+            try {
+                const response = await ajax<CartResponse>(
+                    CartAction.Add,
+                    { product_id: this.productId, quantity },
+                    { dedupe: true },
+                );
+                applyCartResponse(response);
+                const added = response.items.find(
+                    ({ key }) => key === response.addedItemKey,
+                );
+                if (added) {
+                    emit('mino:cart:added', {
+                        name: added.name ?? '',
+                        productId: added.productId,
+                        quantity,
+                        unitPrice: added.unitPrice,
+                        variationId: added.variationId ?? 0,
+                    });
                 }
-            },
-            ORDERING,
-        );
+            } catch (error) {
+                emitCartErrorToast(error);
+            }
+        });
         if (document.activeElement === document.body) {
             submit?.focus({ preventScroll: true });
         }

@@ -22,7 +22,6 @@ interface MinoI18n {
     optionTooFewOne: string;
     optionTooManyMany: string;
     optionTooManyOne: string;
-    packing: Record<'busy' | 'done' | 'failed' | 'slow', string>;
     tooSlow: string;
     wishlistAdded: string;
     wishlistLogin: string;

@@ -7,7 +7,6 @@ import {
     fold,
     holdPress,
     withLoading,
-    Outcome,
 } from '~/scripts/utils';
 
 import { announceTotals } from './cart-status';
@@ -292,13 +291,8 @@ async function apply(
 ): Promise<boolean> {
     const hadFocus = document.activeElement === button;
     clearError(container);
-    const message = await withLoading(
-        button,
-        () => change(container, CartAction.CouponApply, code),
-        {
-            outcomeOf: (refusal) =>
-                refusal === null ? Outcome.Done : Outcome.Left,
-        },
+    const message = await withLoading(button, () =>
+        change(container, CartAction.CouponApply, code),
     );
     if (hadFocus) {
         (button.isConnected
