@@ -45,7 +45,6 @@ export {
     request,
     requestJson,
 } from './request';
-export { steadyScreenHeight } from './screen-height';
 export { ScrollLock } from './scroll-lock';
 export { onScrollRest, RestingPlace } from './scroll-rest';
 export { ScrollRetreat } from './scroll-retreat';

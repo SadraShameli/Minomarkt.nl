@@ -8,7 +8,7 @@ enum LayerSelector {
     Backdrop = '[data-mino-backdrop]',
 }
 
-export interface Layer {
+interface Layer {
     element: HTMLElement;
     panel: HTMLElement;
 }
@@ -121,18 +121,12 @@ export class LayerStack {
             : top + this.backdrop.offsetHeight;
     }
 
-    public release({ element, panel }: Layer): number {
+    private release({ element, panel }: Layer): number {
         return (
             element.getBoundingClientRect().bottom +
             window.scrollY -
             this.stickyTop() -
             panel.offsetHeight
-        );
-    }
-
-    public layerOf(element: Element): Layer | null {
-        return (
-            this.layers.find((layer) => layer.element.contains(element)) ?? null
         );
     }
 

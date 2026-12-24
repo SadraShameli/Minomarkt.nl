@@ -7,6 +7,10 @@
         display: none;
     }
 
+    @media (scripting: none) {
+        display: none;
+    }
+
     &__button {
         @include storefront-step(
             var(--step-disabled, var(--color-primary-100))

@@ -6,7 +6,6 @@
                 {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}, with_context: false) }}
             {% endfor %}
         </ul>
-        {{ include('components/step-buttons.twig', {class: 'mino-cart-dishes__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
         {{ include('components/arrow-link.twig', {class: 'mino-cart-dishes__overview', url: overview.url, label: overview.title|e, data: {'mino-enter': 'rise'}}, with_context: false) }}
     </div>
 </section>

@@ -7,8 +7,7 @@ import {
 } from '~/scripts/listing/loaded-list';
 import { currentPage, markPage } from '~/scripts/listing/pager-marker';
 import { elementsAfter, glideEdge, play } from '~/scripts/motion';
-import { initMovingRows, pageSpan } from '~/scripts/moving-row';
-import { heldRowSpan } from '~/scripts/pages/held-section';
+import { initMovingRows } from '~/scripts/moving-row';
 import {
     cartHash,
     emit,
@@ -566,10 +565,7 @@ export class CataloguePage extends LoadedList<Document> {
         }
 
         section.replaceWith(other);
-        const moves = this.motion.matches;
-        initMovingRows(other, (track) =>
-            moves ? (heldRowSpan(track) ?? (() => pageSpan(track))) : null,
-        );
+        initMovingRows(other);
     }
 
     private copyText(next: Document, selector: PageSelector): void {
