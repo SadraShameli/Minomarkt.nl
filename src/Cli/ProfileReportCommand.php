@@ -19,7 +19,7 @@ final class ProfileReportCommand extends ProfileRunCommand
 
     private const array FUNCTION_COLUMNS = ['function', 'own ms', 'total ms', 'calls'];
 
-    private const array ADDRESS_CHANGE_COLUMNS = ['address', 'before ms', 'after ms', 'change ms', 'change %', 'queries before', 'queries after'];
+    private const array ADDRESS_CHANGE_COLUMNS = ['address', 'before ms', 'after ms', 'cpu before', 'cpu after', 'cpu %', 'queries before', 'queries after'];
 
     private const array FUNCTION_CHANGE_COLUMNS = ['function', 'own before', 'own after', 'change ms'];
 
@@ -75,8 +75,9 @@ final class ProfileReportCommand extends ProfileRunCommand
                     'address' => $address,
                     'before ms' => $this->ms($then->medianMs),
                     'after ms' => $this->ms($now->medianMs),
-                    'change ms' => sprintf('%+.1f', $now->medianMs - $then->medianMs),
-                    'change %' => sprintf('%+.0f', $then->medianMs > 0 ? 100 * ($now->medianMs / $then->medianMs - 1) : 0),
+                    'cpu before' => $this->ms($then->cpuMs),
+                    'cpu after' => $this->ms($now->cpuMs),
+                    'cpu %' => sprintf('%+.0f', $then->cpuMs > 0 ? 100 * ($now->cpuMs / $then->cpuMs - 1) : 0),
                     'queries before' => (string) $then->queries,
                     'queries after' => (string) $now->queries,
                 ];
