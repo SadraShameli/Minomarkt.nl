@@ -36,6 +36,8 @@ x-wordpress: &wordpress
         MINO_PROFILE_MAX_FILES: ${MINO_PROFILE_MAX_FILES:-500}
         MINO_PROFILE_MAX_MB: ${MINO_PROFILE_MAX_MB:-50}
         MINO_PROFILE_KEEP_DAYS: ${MINO_PROFILE_KEEP_DAYS:-14}
+        MINO_METRICS: ${MINO_METRICS:-false}
+        MINO_PYROSCOPE_URL: ${MINO_PYROSCOPE_URL:-}
     volumes:
         - uploads:/usr/src/wordpress/wp-content/uploads
         - profiles:/usr/src/profiles

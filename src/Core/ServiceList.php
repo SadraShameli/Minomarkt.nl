@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Consent\ConsentNotice;
+use App\Metrics\RequestMetrics;
 use App\Profiling\ProfilerPage;
 use App\ThirdParty\Google\OAuth\GoogleOAuthController;
 use App\ThirdParty\Nextend\CustomerAccounts;
@@ -254,6 +255,7 @@ final class ServiceList
             SentryService::class,
             SentrySpans::class,
             ProfilerPage::class,
+            RequestMetrics::class,
         ];
     }
 }

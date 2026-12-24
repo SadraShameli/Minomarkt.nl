@@ -14,6 +14,8 @@ services:
             WP_ENVIRONMENT_TYPE: development
             MINO_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
             PHP_INI_SCAN_DIR: ":/usr/local/etc/php/tools/${MINO_PHP_TOOL:-none}"
+            MINO_METRICS: ${MINO_METRICS:-false}
+            MINO_PYROSCOPE_URL: ${MINO_PYROSCOPE_URL:-}
             MINOMARKT_LOCAL_AUTH_ORIGIN: ${MINOMARKT_LOCAL_AUTH_ORIGIN:?Use the development Compose wrapper}
             MINOMARKT_VITE_PROBE_URL: http://host.docker.internal:${MINOMARKT_VITE_PORT:?Run make dev-setup}${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}@vite/client
             WP_HOME: ${MINOMARKT_DEV_URL:?Use the development Compose wrapper}

@@ -67,13 +67,13 @@ final readonly class RequestProfiler
             $wallMicros = intdiv(hrtime(true) - $this->startedAt, 1000);
             $cpuMicros = self::cpuMicros() - $this->cpuAtStart;
             $address = $this->label->of($this->kind);
-            self::finishResponse();
+            ResponseFinisher::finish();
             if (intdiv($this->bootMicros + $wallMicros, 1000) < $this->session->minimumMs || str_starts_with($address, self::OWN_COMMANDS)) {
                 return;
             }
 
             $wpdb = $GLOBALS['wpdb'] ?? null;
-            ProfileStore::fromEnvironment()->write($this->session->run, new Profile(
+            $profile = new Profile(
                 $this->key,
                 $this->session->clock,
                 $this->kind,
@@ -86,7 +86,9 @@ final readonly class RequestProfiler
                 memory_get_peak_usage(),
                 $wpdb instanceof \wpdb ? $wpdb->num_queries : 0,
                 $measurement,
-            ));
+            );
+            ProfileStore::fromEnvironment()->write($this->session->run, $profile);
+            PyroscopeSender::fromEnvironment()?->send($profile, $this->session->periodMs);
         } catch (\Throwable $error) {
             self::fail($error);
         }
@@ -102,20 +104,5 @@ final readonly class RequestProfiler
         $usage = getrusage();
 
         return $usage === false ? 0 : ($usage['ru_utime.tv_sec'] + $usage['ru_stime.tv_sec']) * 1_000_000 + $usage['ru_utime.tv_usec'] + $usage['ru_stime.tv_usec'];
-    }
-
-    private static function finishResponse(): void
-    {
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_write_close();
-        }
-
-        foreach (['fastcgi_finish_request', 'litespeed_finish_request'] as $finish) {
-            if (function_exists($finish)) {
-                $finish();
-
-                return;
-            }
-        }
     }
 }
