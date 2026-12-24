@@ -41,7 +41,7 @@
 
     &__list {
         max-height: max(130px, 100dvh - 190px - var(--keyboard, 0px));
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
         padding: 11px;
         scrollbar-color: var(--color-primary-300) transparent;

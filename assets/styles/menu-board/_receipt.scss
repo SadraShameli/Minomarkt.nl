@@ -143,7 +143,7 @@
         }
 
         @include menu-board-low {
-            overflow: auto;
+            overflow: hidden auto;
             overscroll-behavior: contain;
             scrollbar-color: var(--color-primary-500) transparent;
             scrollbar-width: thin;
@@ -187,7 +187,7 @@
         flex: 1;
         margin: 4px 0 space(12px);
         min-height: size(64px);
-        overflow: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
         scrollbar-color: var(--color-primary-500) transparent;
         scrollbar-width: thin;

@@ -40,7 +40,7 @@
 
     &__list {
         max-height: min(480px, 70svh);
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
         padding-right: 2px;
         scrollbar-color: var(--color-dark-100) transparent;

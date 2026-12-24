@@ -39,7 +39,7 @@
     &__navigation {
         border-radius: corner(14px);
         min-height: 0;
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
         scrollbar-width: none;
     }

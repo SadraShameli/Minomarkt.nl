@@ -48,7 +48,7 @@
     &__scroller {
         @media (scripting: none) {
             max-height: 60dvh;
-            overflow-y: auto;
+            overflow: hidden auto;
             pointer-events: auto;
         }
     }
@@ -208,7 +208,7 @@
 
     &__message {
         max-height: 40dvh;
-        overflow-y: auto;
+        overflow: hidden auto;
         touch-action: pan-y pinch-zoom;
 
         p + p {
