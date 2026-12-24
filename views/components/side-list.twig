@@ -12,7 +12,7 @@
                         {% endif %}
                         <span class="mino-side-list__name">{{ row.name|e }}</span>
                         {% if row.count is not null %}
-                            <span class="mino-side-list__count">{{ row.count }}</span>
+                            <span class="mino-side-list__count" data-mino-side-list-count>{{ row.count }}</span>
                         {% endif %}
                     </a>
                 </li>
