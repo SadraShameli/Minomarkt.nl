@@ -24,7 +24,7 @@
         font: inherit;
         font-size: text(18px);
         font-weight: 500;
-        height: size(60px);
+        height: var(--field-height, #{size(60px)});
         line-height: 1.45;
         padding: 0 space(20px);
         transition: border-color 0.2s;
@@ -94,8 +94,8 @@
         height: 44px;
         padding: 0 space(14px);
         position: absolute;
-        right: 8px;
-        top: 8px;
+        right: calc((var(--field-height, #{size(60px)}) - 44px) / 2);
+        top: calc((var(--field-height, #{size(60px)}) - 44px) / 2);
         transition: background-color 0.2s;
 
         &:hover {
@@ -108,8 +108,8 @@
         height: size(22px);
         pointer-events: none;
         position: absolute;
-        right: 18px;
-        top: 19px;
+        right: space(18px);
+        top: calc((var(--field-height, #{size(60px)}) - #{size(22px)}) / 2);
         transition: rotate 0.2s;
         width: size(22px);
 

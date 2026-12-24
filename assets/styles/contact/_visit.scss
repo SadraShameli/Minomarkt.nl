@@ -27,7 +27,7 @@
         border-radius: 19px;
         display: grid;
         font-size: 15px;
-        padding: 12px 12px 12px 30px;
+        padding: 12px 12px 12px 34px;
         text-wrap: balance;
         transition:
             background-color 0.2s,
@@ -41,8 +41,8 @@
 
         &::before {
             height: 12px;
-            left: 14px;
-            top: 18px;
+            left: 12px;
+            top: calc(12px + 0.625em - 6px);
             width: 12px;
 
             @include screen-desktop {

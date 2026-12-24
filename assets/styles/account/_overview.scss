@@ -162,7 +162,7 @@
     }
 
     &__action {
-        height: calc(50px + var(--account-room) * 0.032);
+        height: calc(#{size(50px)} + var(--account-room) * 0.032);
         margin-top: calc(9px + var(--account-room) * 0.032);
         width: 100%;
 

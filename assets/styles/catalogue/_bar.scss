@@ -89,33 +89,33 @@ body:has(.mino-catalogue-bar) {
     }
 
     &__category {
+        --drawing-size: calc(#{size(54px)} - 18px);
+
         align-items: center;
         display: grid;
         flex: 1;
         gap: 7px;
-        grid-template-columns: 36px minmax(0, 1fr);
+        grid-template-columns: var(--drawing-size) minmax(0, 1fr);
         line-height: 1.05;
         min-width: 0;
         padding: 0 space(13px) 0 space(9px);
         text-align: left;
 
         @media (max-width: #{$bar-tight - 1px}) {
-            --drawing-size: 28px;
-
             gap: 5px;
-            grid-template-columns: 28px minmax(0, 1fr);
+            grid-template-columns: var(--drawing-size) minmax(0, 1fr);
             padding: 0 6px;
         }
 
         @media (min-width: $bar-chevron) {
             gap: 5px;
-            grid-template-columns: 36px minmax(0, 1fr) size(16px);
+            grid-template-columns: var(--drawing-size) minmax(0, 1fr) size(16px);
             padding: 0 space(10px) 0 8px;
         }
 
         @media (min-width: $bar-roomy) {
             gap: 7px;
-            grid-template-columns: 36px minmax(0, 1fr) size(18px);
+            grid-template-columns: var(--drawing-size) minmax(0, 1fr) size(18px);
             padding: 0 space(13px) 0 space(9px);
         }
 

@@ -1,12 +1,10 @@
 .mino-checkout-steps {
     display: flex;
     isolation: isolate;
-    margin-right: 2px;
     position: relative;
 
     @include screen-desktop {
         gap: 4px;
-        margin-right: 0;
     }
 
     &__step {
