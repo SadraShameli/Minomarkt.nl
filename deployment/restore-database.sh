@@ -10,6 +10,7 @@ folder="$HOME/backups/$domain"
 backup="$folder/$file"
 copy="$folder/before-restore-$(date -u +%Y%m%d-%H%M%S).gz"
 partial="$folder/before-restore.partial"
+errors="$folder/before-restore.errors"
 unfinished="$folder/.unfinished-restore"
 imported="$folder/.imported-restore"
 finished="$folder/restores.txt"
@@ -72,7 +73,12 @@ if [ "$newest" != "$copy" ]; then
     printf 'That is the copy of an earlier restore that stopped halfway. The data of this moment is in %s\n' "$copy"
 fi
 
-gzip -dc "$backup" | database import - 2> >(grep -a '^ERROR' | sed 's/ near .*//' >&2)
+if ! gzip -dc "$backup" | database import - 2> "$errors"; then
+    grep -a '^ERROR' "$errors" | sed 's/ near .*//' >&2 || true
+    rm -f "$errors"
+    false
+fi
+rm -f "$errors"
 mv "$unfinished" "$imported"
 state="The backup is in the database. The data of before is in $newest."
 MINO_RESTORE=1 wp cache flush < /dev/null

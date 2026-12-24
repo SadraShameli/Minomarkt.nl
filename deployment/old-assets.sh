@@ -23,7 +23,7 @@ case "$action" in
         printf 'Marked %d files of the live build.\n' "$(printf '%s\n' "$current" | wc -l)"
         ;;
     clean)
-        old=$(cd "$build" && find assets -type f -mtime "+$days" | sort | comm -23 - <(printf '%s\n' "$current"))
+        old=$(cd "$build" && find assets -type f -mtime "+$days" | sort | { grep -vxF -e "$current" || true; })
         printf '%s' "$old" | while IFS= read -r file || [ -n "$file" ]; do
             rm -f -- "$build/$file"
         done
