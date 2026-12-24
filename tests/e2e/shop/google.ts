@@ -17,10 +17,8 @@ const GOOGLE =
 const CONTAINER = /\/gtm\.js/;
 const COLLECT = 'https://region1.google-analytics.com/g/collect';
 const MEASUREMENT = 'E2ETEST000';
-const VISITOR = {
-    client: '111111111.1766600000',
-    session: '1766600000',
-} as const;
+const FIRST_CLIENT = 100_000_000;
+const SESSION = '1766600000';
 
 const hitSchema = z.object({
     client_id: z.string(),
@@ -91,18 +89,25 @@ export class Google {
 
     private constructor(private readonly context: BrowserContext) {}
 
-    public static async standIn(context: BrowserContext): Promise<Google> {
+    public static async standIn(
+        context: BrowserContext,
+        visitor: number,
+    ): Promise<Google> {
         const google = new Google(context);
         const settings = {
             collect: COLLECT,
             optOut: `ga-disable-G-${MEASUREMENT}`,
         };
         await context.addCookies([
-            { name: '_ga', url: SITE.origin, value: `GA1.1.${VISITOR.client}` },
+            {
+                name: '_ga',
+                url: SITE.origin,
+                value: `GA1.1.${FIRST_CLIENT + visitor}.${SESSION}`,
+            },
             {
                 name: `_ga_${MEASUREMENT}`,
                 url: SITE.origin,
-                value: `GS2.1.s${VISITOR.session}$o1$g1`,
+                value: `GS2.1.s${SESSION}$o1$g1`,
             },
         ]);
         await context.route(GOOGLE, async (route) => {

@@ -13,6 +13,7 @@ export const FILES = {
     catalogue: path.join(OUTPUT, 'catalogue.json'),
     records: path.join(OUTPUT, 'records'),
     server: path.join(OUTPUT, 'records/server.jsonl'),
+    slow: path.join(OUTPUT, 'records/slow.txt'),
 } as const;
 
 export const PROXY_VARIABLE = 'E2E_PROXY';
