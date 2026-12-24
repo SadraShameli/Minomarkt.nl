@@ -12,7 +12,7 @@ import { Scrollbars } from './pages/scrollbars.ts';
 import { Shopping } from './pages/shopping.ts';
 import { Storefront } from './pages/storefront.ts';
 import { TestBank } from './pages/test-bank.ts';
-import { needed, SITE, VARIABLE, VISITOR_COOKIE } from './server/run.ts';
+import { needed, PROXY_VARIABLE, SITE, VISITOR_COOKIE } from './server/run.ts';
 import { Catalogue } from './shop/catalogue.ts';
 import { Google } from './shop/google.ts';
 
@@ -21,9 +21,9 @@ interface Options {
 }
 
 interface Fixtures extends Options {
+    bank: TestBank;
     cart: CartPage;
     cartBar: BottomBar;
-    bank: TestBank;
     checkout: CheckoutPage;
     faults: string[];
     google: Google;
@@ -43,8 +43,8 @@ interface WorkerFixtures {
     visitors: Iterator<number, never>;
 }
 
-const VISITORS_PER_WORKER = 64;
-const MOST_WORKERS = 64;
+const VISITORS_PER_WORKER = 256;
+const MOST_WORKERS = 16;
 const SERVER_ERROR = 500;
 
 function* numbersFrom(first: number): Generator<number, never> {
@@ -131,7 +131,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         await use(new OrderWindow(page, hand));
     },
     proxy: async ({}, use) => {
-        await use({ server: needed(VARIABLE.proxy) });
+        await use({ server: needed(PROXY_VARIABLE) });
     },
     scrollbars: async ({ page }, use) => {
         await use(new Scrollbars(page));

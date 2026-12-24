@@ -15,10 +15,7 @@ export const FILES = {
     server: path.join(OUTPUT, 'records/server.jsonl'),
 } as const;
 
-export const VARIABLE = {
-    proxy: 'E2E_PROXY',
-    run: 'E2E_RUN',
-} as const;
+export const PROXY_VARIABLE = 'E2E_PROXY';
 
 export const VISITOR_COOKIE = 'mino_e2e_visitor';
 

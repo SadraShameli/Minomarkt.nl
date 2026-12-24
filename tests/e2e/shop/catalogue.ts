@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { FILES } from '../server/run.ts';
 
-export const SelectionType = {
+const SelectionType = {
     Many: 'multi',
     One: 'single',
 } as const;
@@ -58,7 +58,6 @@ const packageSchema = z.object({
 export const catalogueSchema = z.object({
     consent: z.object({ cookie: z.string(), refused: z.string() }),
     dishes: z.array(dishSchema),
-    mostPerDish: z.number().int(),
     packages: z.array(packageSchema),
     pages: z.object({
         cart: z.string(),
@@ -69,8 +68,8 @@ export const catalogueSchema = z.object({
 });
 
 export type Dish = z.infer<typeof dishSchema>;
-export type Group = z.infer<typeof groupSchema>;
-export type Option = z.infer<typeof optionSchema>;
+type Group = z.infer<typeof groupSchema>;
+type Option = z.infer<typeof optionSchema>;
 export type Package = z.infer<typeof packageSchema>;
 
 export interface Choice {
@@ -115,8 +114,6 @@ function dearestAnswer({ options }: Group): Option | undefined {
 export class Catalogue {
     public readonly consent;
 
-    public readonly mostPerDish;
-
     public readonly pages;
 
     private readonly dishes: readonly Dish[];
@@ -126,7 +123,6 @@ export class Catalogue {
     public constructor(data: z.infer<typeof catalogueSchema>) {
         this.consent = data.consent;
         this.dishes = data.dishes;
-        this.mostPerDish = data.mostPerDish;
         this.packages = data.packages;
         this.pages = data.pages;
     }
@@ -190,13 +186,6 @@ export class Catalogue {
         return onSale(
             this.dishes.find((dish) => dish.id === id),
             `dish with number ${id}`,
-        );
-    }
-
-    public package(id: number): Package {
-        return onSale(
-            this.packages.find((one) => one.id === id),
-            `package with number ${id}`,
         );
     }
 }

@@ -55,8 +55,8 @@ const consentSchema = z.object({
     analytics_storage: z.string(),
 });
 
-export type ServerEvent = z.infer<typeof hitSchema>['events'][number];
-export type Consent = z.infer<typeof consentSchema>;
+type ServerEvent = z.infer<typeof hitSchema>['events'][number];
+type Consent = z.infer<typeof consentSchema>;
 
 interface TagSettings {
     collect: string;

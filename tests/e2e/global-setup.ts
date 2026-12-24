@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 
 import { Gateway } from './server/gateway.ts';
-import { FILES, OUTPUT, SITE, VARIABLE } from './server/run.ts';
+import { FILES, OUTPUT, PROXY_VARIABLE, SITE } from './server/run.ts';
 import { askShop, TestServer } from './server/test-server.ts';
 import { catalogueSchema } from './shop/catalogue.ts';
 
@@ -63,8 +63,7 @@ export default async function setUp(): Promise<() => Promise<void>> {
             JSON.stringify(catalogueSchema.parse(catalogue)),
         );
         const gateway = await Gateway.open(port);
-        process.env[VARIABLE.run] = run;
-        process.env[VARIABLE.proxy] = gateway.address;
+        process.env[PROXY_VARIABLE] = gateway.address;
         report(`The site under test is commit ${build.slice(0, 8)}.`);
 
         return async () => {

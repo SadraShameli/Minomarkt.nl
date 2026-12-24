@@ -3,10 +3,7 @@ import { z } from 'zod';
 import { askShop } from '../server/test-server.ts';
 
 export const OrderStatus = {
-    Cancelled: 'cancelled',
     Completed: 'completed',
-    Failed: 'failed',
-    Pending: 'pending',
     PickedUp: 'picked-up',
     Processing: 'processing',
 } as const;

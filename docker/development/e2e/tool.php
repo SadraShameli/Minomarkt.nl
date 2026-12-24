@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Minomarkt\E2e;
 
 use App\Consent\ConsentChoice;
-use App\Core\Config\OptionsRepository;
 use App\Product\Product;
 use App\ThirdParty\Analytics\AnalyticsOrderMeta;
 use App\ThirdParty\Analytics\Ga4Event;
@@ -23,7 +22,6 @@ enum Task: string
     case HandOver = 'hand-over';
     case Order = 'order';
     case Payments = 'payments';
-    case Snapshot = 'snapshot';
 }
 
 final class NotATestOrder extends \RuntimeException
@@ -60,7 +58,6 @@ final readonly class Catalogue
                 'cookie' => ConsentChoice::COOKIE,
                 'refused' => (string) ConsentChoice::VERSION,
             ],
-            'mostPerDish' => OptionsRepository::instance()->pickup()->maxItemsPerProduct(),
         ];
     }
 
@@ -231,25 +228,6 @@ final readonly class Payments
     }
 }
 
-final readonly class Snapshot
-{
-    /** @return array<string, int> */
-    public static function read(): array
-    {
-        global $wpdb;
-
-        $counts = [];
-        foreach ($wpdb->get_col('SHOW TABLES') as $table) {
-            $counts[$table] = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i', $table));
-        }
-        foreach (['total_sales', '_stock'] as $key) {
-            $counts[$key] = (int) $wpdb->get_var($wpdb->prepare("SELECT SUM(meta_value) FROM {$wpdb->postmeta} WHERE meta_key = %s", $key));
-        }
-
-        return $counts;
-    }
-}
-
 /** @var list<string> $args */
 $answer = match (Task::from($args[0] ?? '')) {
     Task::Cart => Carts::read($args[1] ?? ''),
@@ -258,7 +236,6 @@ $answer = match (Task::from($args[0] ?? '')) {
     Task::HandOver => Orders::handOver((int) ($args[1] ?? 0), $args[2] ?? '', ($args[3] ?? '') === 'forget'),
     Task::Order => Orders::read((int) ($args[1] ?? 0)),
     Task::Payments => Payments::read(),
-    Task::Snapshot => Snapshot::read(),
 };
 
 echo "\n", json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";

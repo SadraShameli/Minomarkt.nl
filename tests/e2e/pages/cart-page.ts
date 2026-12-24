@@ -12,13 +12,9 @@ interface Row {
 }
 
 export class CartPage {
-    public readonly count: Locator;
-
     public readonly empty: Locator;
 
     public readonly rows: Locator;
-
-    public readonly toCheckout: Locator;
 
     public readonly undo: Locator;
 
@@ -27,12 +23,10 @@ export class CartPage {
         private readonly hand: Hand,
         private readonly url: string,
     ) {
-        this.count = page.locator('[data-mino-cart-count]').first();
         this.empty = page.locator('[data-mino-cart-part="empty"]');
         this.rows = page.locator(
             '[data-mino-cart-row]:has([data-mino-qty-input])',
         );
-        this.toCheckout = page.locator('[data-mino-cart-checkout]');
         this.undo = page.locator('[data-mino-cart-restore]');
     }
 
