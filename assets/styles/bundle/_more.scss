@@ -39,7 +39,7 @@
         }
     }
 
-    .mino-panel--light > * &__buttons {
+    :is(.mino-panel--light, .mino-panel--sand) > * &__buttons {
         --step-disabled: var(--color-white);
 
         .mino-step-buttons__button:enabled {

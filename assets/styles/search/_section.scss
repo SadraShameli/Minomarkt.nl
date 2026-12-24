@@ -25,7 +25,7 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-primary-400);
+        --step-disabled: var(--color-white);
 
         @include screen-desktop {
             margin-bottom: space(32px);
@@ -34,19 +34,6 @@
         &:not(:has(:enabled)) {
             display: none;
         }
-
-        .mino-step-buttons__button:enabled {
-            background-color: var(--color-white);
-            color: var(--color-primary-950);
-
-            &:hover {
-                background-color: var(--color-primary-200);
-            }
-        }
-    }
-
-    &--bundles .mino-list-bar__choice:not([aria-current]) {
-        color: var(--color-primary-950);
     }
 
     .mino-list-bar__choices--marked
