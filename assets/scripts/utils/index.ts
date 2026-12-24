@@ -36,14 +36,15 @@ export { GlidingDialog } from './gliding-dialog';
 export { nameInHash } from './hash';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
-export {
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';
+export {
     assertServed,
     failureText,
     Patience,
     request,
     requestJson,
 } from './request';
+export { steadyScreenHeight } from './screen-height';
 export { ScrollLock } from './scroll-lock';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';

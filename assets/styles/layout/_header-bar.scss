@@ -207,7 +207,7 @@ $header-bar-wide: 1081px;
         clip-path: inset(0 0 100% round var(--header-panel-corner));
         color: var(--header-panel-ink);
         left: 0;
-        max-height: calc(100dvh - 194px);
+        max-height: calc(100dvh - 194px - var(--keyboard, 0px));
         overflow: auto;
         overscroll-behavior: contain;
         padding: 14px 28px 28px;
@@ -225,7 +225,7 @@ $header-bar-wide: 1081px;
         @include screen-desktop {
             --header-panel-corner: 44px;
 
-            max-height: calc(100dvh - 120px);
+            max-height: calc(100dvh - 120px - var(--keyboard, 0px));
             padding: 44px 48px;
             top: 88px;
         }
@@ -339,7 +339,7 @@ $header-bar-wide: 1081px;
 
     &__pictures {
         border-radius: 32px;
-        height: min(46vh, 430px);
+        height: min(46svh, 430px);
         isolation: isolate;
         overflow: clip;
         position: relative;
@@ -360,7 +360,7 @@ $header-bar-wide: 1081px;
     }
 
     &--shop &__pictures {
-        height: min(34vh, 320px);
+        height: min(34svh, 320px);
     }
 
     &__text {

@@ -2,7 +2,7 @@
     @include storefront-root;
     @include storefront-float;
 
-    bottom: 32px;
+    bottom: calc(16px + max(16px, env(safe-area-inset-bottom, 0px)));
     color: var(--color-primary-950);
     display: flex;
     gap: 8px;
@@ -13,7 +13,7 @@
     z-index: 80;
 
     @include screen-desktop {
-        bottom: 48px;
+        bottom: calc(24px + max(24px, env(safe-area-inset-bottom, 0px)));
         left: 50%;
         right: auto;
         transform: translateX(-50%);
@@ -68,7 +68,9 @@
 }
 
 body:has(.mino-order-bar) {
-    --order-bar-clearance: 112px;
+    --order-bar-clearance: calc(
+        96px + max(16px, env(safe-area-inset-bottom, 0px))
+    );
 
     .mino-footer:not(.mino-footer--layered) {
         @include screen-phone {

@@ -1,3 +1,5 @@
+import { steadyScreenHeight } from '~/scripts/utils';
+
 import { HeldSection } from './held-section';
 
 interface Steps {
@@ -29,7 +31,7 @@ export class HeldSteps {
     ) {
         this.held = HeldSection.around(view, () =>
             steps.isStepping()
-                ? window.innerHeight * SCREENS_PER_STEP * steps.count
+                ? steadyScreenHeight() * SCREENS_PER_STEP * steps.count
                 : 0,
         );
         if (this.held) {

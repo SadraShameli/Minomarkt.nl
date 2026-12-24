@@ -4,7 +4,7 @@ import {
     play,
     playDrawings,
 } from '~/scripts/motion';
-import { keyboardHeight, MOTION_QUERY } from '~/scripts/utils';
+import { MOTION_QUERY } from '~/scripts/utils';
 
 enum BarSelector {
     Bar = '[data-mino-catalogue-bar]',
@@ -17,7 +17,6 @@ enum BarSelector {
 }
 
 const HIDDEN_CLASS = 'mino-catalogue-bar--hidden';
-const KEYBOARD_PROPERTY = '--keyboard';
 const FOOTER_SHARE = 0.6;
 const ESCAPE = 'Escape';
 
@@ -48,9 +47,6 @@ export class CatalogueBar {
         const follow = (): void => this.follow();
         window.addEventListener('scroll', follow, { passive: true });
         window.addEventListener('resize', follow);
-        const rise = (): void => this.riseAboveKeyboard();
-        window.visualViewport?.addEventListener('resize', rise);
-        window.visualViewport?.addEventListener('scroll', rise);
         initDrawingHovers(bar);
         this.showSearch(!search.hidden);
         this.follow();
@@ -154,12 +150,5 @@ export class CatalogueBar {
             !this.isSearching && top < window.innerHeight * FOOTER_SHARE;
         this.bar.classList.toggle(HIDDEN_CLASS, isHidden);
         this.bar.inert = isHidden;
-    }
-
-    private riseAboveKeyboard(): void {
-        this.bar.style.setProperty(
-            KEYBOARD_PROPERTY,
-            `${String(Math.round(keyboardHeight()))}px`,
-        );
     }
 }

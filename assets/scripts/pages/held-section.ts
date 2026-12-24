@@ -4,6 +4,7 @@ import {
     MOTION_QUERY,
     nameInHash,
     onWindowWhilePlaced,
+    steadyScreenHeight,
 } from '~/scripts/utils';
 
 interface HeldSpan {
@@ -160,7 +161,7 @@ export class HeldSection {
                 ),
             ) || 0);
         const fill =
-            document.documentElement.clientHeight -
+            steadyScreenHeight() -
             (showsOrderBar() ? CLEARANCE.bar : CLEARANCE.bottom);
         const room = fill - clearTop - height;
         const header = window.matchMedia(DESKTOP_QUERY).matches
@@ -210,7 +211,7 @@ function heldCardsSpan(
         () => {
             const screens = cardScreens(track);
 
-            return screens > 0 ? (screens + edges) * window.innerHeight : 0;
+            return screens > 0 ? (screens + edges) * steadyScreenHeight() : 0;
         },
         HoldWhen.Fitting,
     );

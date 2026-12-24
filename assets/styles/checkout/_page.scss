@@ -76,7 +76,7 @@ $checkout-wide: 1001px;
 
         &__summary {
             position: sticky;
-            top: min(116px, calc(100vh - var(--summary-height, 0px) - 24px));
+            top: min(116px, calc(100svh - var(--summary-height, 0px) - 24px));
         }
 
         &__layout:not(&__layout--pay) &__summary {

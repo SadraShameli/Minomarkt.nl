@@ -89,23 +89,20 @@ export class ScrollLock {
 
     private onTouchMove(event: TouchEvent): void {
         const touch = event.touches[0];
-        if (
-            !touch ||
-            !this.touch ||
-            event.touches.length > 1 ||
-            isZoomedIn() ||
-            this.isWithin(event, EDITABLE_SELECTOR)
-        ) {
+        if (!touch || !this.touch || event.touches.length > 1 || isZoomedIn()) {
             return;
         }
 
-        this.hold(
-            event,
-            this.move(
-                this.touch.x - touch.clientX,
-                this.touch.y - touch.clientY,
-            ),
+        const move = this.move(
+            this.touch.x - touch.clientX,
+            this.touch.y - touch.clientY,
         );
+        if (
+            move.axis === ScrollAxis.Vertical ||
+            !this.isWithin(event, EDITABLE_SELECTOR)
+        ) {
+            this.hold(event, move);
+        }
     }
 
     private onKey(event: KeyboardEvent): void {
