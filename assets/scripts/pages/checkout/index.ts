@@ -22,6 +22,7 @@ enum CheckoutSelector {
 }
 
 const SENDING_CLASS = 'processing';
+const EXPIRED = 'wc-backward';
 
 function leaveWhenEmpty(form: HTMLFormElement): boolean {
     const [cart] = window.MinoData.cart.pages;
@@ -68,14 +69,22 @@ export function init(root: HTMLElement): void {
         new OrderContents(summary, contents);
     }
 
+    let isUncertain = false;
     on('mino:cart:elsewhere', () => {
-        if (!leaveWhenEmpty(form)) {
+        if (!isUncertain && !leaveWhenEmpty(form)) {
             void updateWooCommerceCheckout();
         }
     });
-    for (const event of ['updated_checkout', 'checkout_error']) {
-        document.addEventListener(event, () => leaveWhenEmpty(form));
-    }
+    document.addEventListener('updated_checkout', () => leaveWhenEmpty(form));
+    document.addEventListener('checkout_error', (event) => {
+        const isExpired =
+            event instanceof CustomEvent &&
+            String(event.detail).includes(EXPIRED);
+        isUncertain = !isExpired && cartCount() === 0;
+        if (isExpired) {
+            leaveWhenEmpty(form);
+        }
+    });
 
     const steps = document.querySelector<HTMLElement>(CheckoutSelector.Steps);
     if (steps) {
