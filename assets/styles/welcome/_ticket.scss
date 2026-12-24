@@ -75,6 +75,10 @@
         height: 44px;
         min-width: 132px;
         padding: 0 18px;
+
+        @media (scripting: none) {
+            display: none;
+        }
     }
 
     &__conditions {

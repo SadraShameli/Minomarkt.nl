@@ -64,6 +64,10 @@ class MovingRow {
         const { clientWidth, scrollLeft, scrollWidth } = this.track;
         this.previous.disabled = scrollLeft < EDGE;
         this.next.disabled = scrollLeft > scrollWidth - clientWidth - EDGE;
+        this.next.parentElement?.toggleAttribute(
+            'hidden',
+            scrollWidth - clientWidth < EDGE,
+        );
     }
 }
 
