@@ -103,6 +103,7 @@ Versions verified on 2026-12-23:
 | Excimer (development and production) | 1.2.6 |
 | Development SPX | 0.4.22 |
 | Load generator oha, speedscope | 1.17.0, 1.25.0 |
+| Optional Grafana / Prometheus / Pyroscope | 13.4.1 / 3.17.0 / 2.5.1 |
 
 Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP stays on 8.5: the stable Xdebug 3.5.3 does not support 8.6, the PHP 8.6 images no longer contain `pecl`, and the live host runs 8.5. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
 
@@ -214,6 +215,50 @@ For functions as well:
 2. `ssh minomarkt`, `cd domains/minomarkt.nl/public_html`, `wp mino profile start --minutes=15 --share=2`.
 3. `wp mino profile report`, or on your own computer `make profiles-fetch`, which moves the files to `logs/profiles`. Then use the same report and compare commands in development.
 4. Untick `tideways_xhprof` when you are done. This extension also costs time while no run is active.
+
+## Dashboards
+
+An optional set with Grafana, Prometheus and Pyroscope. It is off by default and the same on the Mac and on Dokploy. Everything comes from files in `docker/observability`; nothing has to be clicked together.
+
+| Dashboard | For | Shows |
+| --- | --- | --- |
+| Mino | Owner | Is the shop up, page speed, errors today, receipts that wait, failed background jobs, memory and disk |
+| Mino techniek | Developers | Slowest 5% and requests per address, PHP processes, database, cache hits, processor, memory, Nginx, and the flame graph of a running measurement |
+
+### On the Mac
+
+Put `MINO_GRAFANA_PASSWORD` (at least 12 characters) in `.env`, then:
+
+| Command | Purpose |
+| --- | --- |
+| `make observe` | Start the set beside the running site |
+| http://127.0.0.1:3300 | Open Grafana, user `mino` |
+| `make observe-stop` | Stop the set and the counting |
+
+### On Dokploy
+
+1. In the Compose service, open Advanced, Command, and add `-f docker/compose.observability.yaml` after `-f docker/compose.yaml`.
+2. Under Environment, set `COMPOSE_PROFILES=observability`, `MINO_METRICS=true`, `MINO_PYROSCOPE_URL=http://pyroscope:4040` and `MINO_GRAFANA_PASSWORD`. Keep `scheduler` in `COMPOSE_PROFILES` when it is used: `scheduler,observability`.
+3. Deploy. On your own computer run `ssh -L 3300:127.0.0.1:3300 <server>` and open http://127.0.0.1:3300.
+4. To stop, clear `COMPOSE_PROFILES`, set `MINO_METRICS=false`, clear `MINO_PYROSCOPE_URL` and deploy again.
+
+Only Grafana has a port, only on the server itself, and always behind its login. Never add it to the domain of the shop. The other services have no port. Nginx gives its numbers on port 9145 inside the Docker network; the shop answers 404 on the same addresses.
+
+Dokploy already shows processor, memory and network per container, keeps that for two days and can warn about a full server. So this set does not measure containers. It adds what Dokploy cannot know: page times per address, errors, receipts, background jobs, database, cache and flame graphs.
+
+### What it stores
+
+- `MINO_METRICS=true` counts every request in Redis after the visitor has the page: general address, duration and error, never a person.
+- During `wp mino profile start` each measurement also goes to Pyroscope, with the address type, kind, environment and version. This happens after the response with a limit of 1.5 seconds. Without Pyroscope the files are still written. A measurement becomes visible after about half a minute.
+- Everything is kept for 7 days.
+
+Three alerts are included and paused: shop down, disk above 90%, many errors. Choose a contact point in Grafana first, then set `isPaused` to `false` in `docker/observability/grafana/alerting/mino.json`.
+
+### What it costs
+
+Measured: about 220 MB of memory at rest and 410 MB while somebody looks at the developer dashboard; the limits together are 832 MB. The images take about 2.5 GB of disk. Prometheus keeps at most 256 MB. Pyroscope used 70 MB after 60 fully measured requests, so use a small share for long measurements. Reading the numbers of the shop costs one PHP request a minute.
+
+Grafana Alloy can also profile PHP 8.5 through eBPF, without our collector. It needs root, the process list of the whole server and Linux, and it does not know the address of a page. Pushing our own samples needs none of that, so that is what we use.
 
 ## Environment
 
