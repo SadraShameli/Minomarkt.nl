@@ -2,8 +2,8 @@
     align-items: center;
     color: var(--color-primary-950);
     display: grid;
-    font-size: 17px;
-    gap: 12px;
+    font-size: text(17px);
+    gap: space(12px);
     grid-template-columns: 36px minmax(0, 1fr);
     line-height: 1.25;
 
@@ -18,9 +18,9 @@
         width: 36px;
 
         svg {
-            height: 22px;
+            height: size(22px);
             stroke-width: 2.6;
-            width: 22px;
+            width: size(22px);
         }
     }
 

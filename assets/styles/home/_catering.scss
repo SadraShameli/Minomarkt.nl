@@ -5,7 +5,7 @@
     &.mino-layer__panel {
         display: flex;
         flex-direction: column;
-        padding-bottom: calc(128px + 100lvh - 100svh);
+        padding-bottom: calc(105px + 100lvh - 100svh);
         padding-top: 0;
 
         @include screen-desktop {
@@ -26,11 +26,11 @@
     }
 
     &__photo {
-        border-radius: 0 0 32px 32px;
+        border-radius: 0 0 28px 28px;
         display: block;
         flex: 1 0 46svh;
         height: 46svh;
-        margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
+        margin: 0 calc(-1 * var(--storefront-gutter)) 23px;
         max-width: none;
         object-fit: cover;
         object-position: 50% 50%;
@@ -61,7 +61,7 @@
     &__title {
         @include storefront-title;
 
-        font-size: clamp(46px, 14vw, 66px);
+        font-size: clamp(39px, 11.8vw, 55px);
 
         @include screen-desktop {
             font-size: min(
@@ -76,9 +76,9 @@
     }
 
     &__text {
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1.35;
-        margin: 14px 0 18px;
+        margin: 12px 0 16px;
         max-width: 34ch;
         text-wrap: balance;
 
@@ -89,7 +89,7 @@
     }
 
     &__facts {
-        margin-bottom: 20px;
+        margin-bottom: 16px;
         max-width: 480px;
 
         @include screen-phone {
@@ -98,7 +98,7 @@
             gap: 8px;
 
             .mino-facts__item {
-                font-size: 16px;
+                font-size: 15px;
             }
         }
 

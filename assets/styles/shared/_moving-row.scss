@@ -9,7 +9,7 @@
     scrollbar-width: none;
 
     &:focus-visible {
-        border-radius: 12px;
+        border-radius: corner(12px);
         outline: 3px solid var(--storefront-focus, var(--color-primary-500));
         outline-offset: -3px;
     }

@@ -9,8 +9,8 @@
 
     &__list {
         display: grid;
-        gap: 14px;
-        margin-top: 24px;
+        gap: 12px;
+        margin-top: 20px;
 
         @include screen-desktop {
             --department-gap: 16px;
@@ -39,7 +39,7 @@
 
     &__item {
         background-color: var(--color-primary-100);
-        border-radius: 32px;
+        border-radius: 28px;
         overflow: clip;
         position: relative;
 
@@ -101,10 +101,10 @@
         align-items: center;
         background-color: var(--color-primary-700);
         display: flex;
-        gap: 16px;
+        gap: 14px;
         height: 46vw;
         justify-content: space-evenly;
-        padding: 20px;
+        padding: 16px;
 
         @media (min-width: 560px) and (max-width: 800px) {
             height: 36vw;
@@ -132,10 +132,10 @@
     }
 
     &__drawing {
-        height: 120px;
+        height: size(120px);
 
         @media (min-width: 560px) {
-            height: 200px;
+            height: size(200px);
         }
 
         @include screen-narrow {
@@ -167,14 +167,14 @@
 
         align-items: center;
         background-color: var(--color-white);
-        border-radius: 14px;
+        border-radius: corner(14px);
         display: flex;
         height: var(--partner-height);
         overflow: clip;
-        padding: 0 12px;
+        padding: 0 space(12px);
 
         @media (min-width: 560px) {
-            --partner-height: 56px;
+            --partner-height: #{size(56px)};
         }
 
         @include screen-low {
@@ -238,13 +238,13 @@
         }
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
     }
 
     &__card {
-        padding: 22px 22px 18px;
+        padding: 18px 18px 16px;
         position: relative;
 
         @include screen-desktop {
@@ -261,7 +261,7 @@
     }
 
     &__name {
-        font-size: 26px;
+        font-size: text(26px);
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;

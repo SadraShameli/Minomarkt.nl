@@ -3,7 +3,7 @@
     display: flex;
     flex-wrap: wrap;
     font-variant-numeric: tabular-nums;
-    gap: 4px 12px;
+    gap: 4px space(12px);
 
     @include screen-desktop {
         column-gap: 14px;
@@ -35,8 +35,8 @@
     border-radius: var(--radius-pill);
     display: inline-flex;
     flex: none;
-    font-size: 16px;
+    font-size: text(16px);
     font-weight: 700;
     height: 36px;
-    padding: 0 16px;
+    padding: 0 space(16px);
 }

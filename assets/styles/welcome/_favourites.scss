@@ -4,12 +4,11 @@
     }
 
     &__text {
-        margin-top: 12px;
+        margin-top: 11px;
         max-width: 44ch;
         text-wrap: pretty;
 
         @include screen-short {
-            font-size: 15px;
             line-height: 1.35;
             margin-top: 6px;
         }
@@ -24,9 +23,9 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: space(12px);
         justify-content: space-between;
-        margin-top: 16px;
+        margin-top: 14px;
 
         @include screen-smallest {
             flex-wrap: nowrap;
@@ -40,11 +39,11 @@
 
         .mino-arrow-link {
             @include screen-phone {
-                font-size: 17px;
+                font-size: 16px;
             }
 
             @include screen-smallest {
-                font-size: 15px;
+                font-size: 14px;
             }
         }
     }
@@ -64,11 +63,11 @@
         --row-gap: 16px;
 
         margin-bottom: -6px;
-        margin-top: 14px;
+        margin-top: space(14px);
         padding-bottom: 6px;
 
         @include screen-smallest {
-            margin-top: 10px;
+            margin-top: 9px;
         }
 
         @include screen-desktop {

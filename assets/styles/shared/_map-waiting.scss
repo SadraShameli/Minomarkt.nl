@@ -7,7 +7,7 @@
     inset: 0;
     justify-items: center;
     overflow: hidden;
-    padding: 16px 16px 84px;
+    padding: space(16px) space(16px) space(84px);
     position: relative;
 
     &__drawing {
@@ -22,17 +22,17 @@
     }
 
     &__marker {
-        margin-bottom: 34px;
+        margin-bottom: space(34px);
     }
 
     &__choice {
         background-color: var(--color-white);
-        border-radius: 24px;
+        border-radius: corner(24px);
         display: grid;
         gap: 8px;
         justify-items: center;
         max-width: 236px;
-        padding: 12px 12px 14px;
+        padding: space(12px) space(12px) space(14px);
         position: relative;
         text-align: center;
 

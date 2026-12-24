@@ -1,6 +1,6 @@
 .mino-product-row {
     &__text {
-        margin-top: 10px;
+        margin-top: space(10px);
         max-width: 44em;
         text-wrap: pretty;
     }
@@ -13,11 +13,11 @@
 .mino-product-packages {
     .mino-package-more__title {
         @include screen-phone {
-            font-size: 30px;
+            font-size: 25px;
         }
 
         @include screen-short {
-            font-size: 24px;
+            font-size: 22px;
         }
     }
 

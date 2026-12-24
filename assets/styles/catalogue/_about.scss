@@ -1,7 +1,7 @@
 .mino-catalogue-about {
     align-items: center;
     display: grid;
-    gap: 24px;
+    gap: 20px;
 
     @include screen-desktop {
         gap: 64px;
@@ -14,8 +14,8 @@
 
     &__text {
         display: grid;
-        gap: 12px;
-        margin-top: 20px;
+        gap: 11px;
+        margin-top: 16px;
         max-width: 36em;
         text-wrap: pretty;
 
@@ -45,7 +45,7 @@
 
     &__photo {
         aspect-ratio: 1;
-        border-radius: 28px;
+        border-radius: 24px;
         display: block;
         height: auto;
         object-fit: cover;

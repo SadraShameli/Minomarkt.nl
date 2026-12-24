@@ -13,17 +13,17 @@
         align-items: center;
         border-radius: var(--radius-pill);
         display: flex;
-        font-size: clamp(13px, 3.9vw, 16px);
+        font-size: clamp(14px, 3.75vw, 15px);
         font-weight: 700;
-        height: 48px;
-        padding: 0 clamp(7px, 2.4vw, 14px);
+        height: 44px;
+        padding: 0 clamp(7px, 2.4vw, 12px);
         position: relative;
         transition:
             background-color 0.2s,
             color 0.2s;
 
         @media (max-width: 359px) {
-            font-size: 12px;
+            font-size: 14px;
             letter-spacing: -0.03em;
             padding: 0 6px;
         }

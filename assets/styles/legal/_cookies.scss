@@ -1,6 +1,6 @@
 .mino-legal__text .mino-cookies {
     @include screen-phone {
-        --service-inset: 12px;
+        --service-inset: 11px;
 
         h4 {
             padding-inline: 6px;
@@ -11,7 +11,7 @@
 .mino-legal__text .mino-cookies__table {
     background-color: var(--color-white);
     border-collapse: separate;
-    border-radius: 20px;
+    border-radius: corner(20px);
     border-spacing: 0;
     font-size: 16px;
     line-height: 1.35;
@@ -39,7 +39,7 @@
     tr {
         @include screen-phone {
             display: block;
-            padding: 12px 14px;
+            padding: 11px 12px;
         }
     }
 
@@ -92,7 +92,7 @@
     td {
         @include screen-phone {
             display: grid;
-            grid-template-columns: 116px minmax(0, 1fr);
+            grid-template-columns: 100px minmax(0, 1fr);
             margin-top: 4px;
 
             &::before {

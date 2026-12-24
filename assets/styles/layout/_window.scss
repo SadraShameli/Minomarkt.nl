@@ -1,6 +1,6 @@
 .mino-window {
     --window-inset: 24px;
-    --window-pad: 36px;
+    --window-pad: #{space(36px)};
     @include storefront-root;
 
     height: var(--window-viewport-height, 100dvh);
@@ -9,8 +9,8 @@
 
     @include screen-phone {
         --window-inset: 10px;
-        --window-pad: 20px;
-        --window-thumb: clamp(72px, 25vw, 112px);
+        --window-pad: 16px;
+        --window-thumb: clamp(62px, 21.5vw, 96px);
         --window-frame: calc(2 * var(--window-inset) + var(--window-pad));
         --title-room: calc(
             100vw - var(--window-frame) - 88px - var(--window-thumb)
@@ -18,7 +18,7 @@
     }
 
     @media (max-width: 349px) {
-        --window-thumb: 64px;
+        --window-thumb: 56px;
     }
 
     @include screen-narrow {
@@ -69,13 +69,13 @@
     &__sheet {
         background-color: var(--color-white);
         border: 0;
-        border-radius: 44px;
+        border-radius: corner(44px);
         color: var(--color-primary-950);
         max-height: min(780px, 100%);
         overflow: clip;
 
         @include screen-phone {
-            border-radius: 32px;
+            border-radius: 28px;
             max-height: 100%;
         }
     }
@@ -170,7 +170,7 @@
     }
 
     &__photo {
-        border-radius: 36px;
+        border-radius: corner(36px);
         height: 100%;
         object-fit: cover;
         width: 100%;
@@ -178,7 +178,7 @@
 
     &__main {
         min-width: 0;
-        padding: 0 var(--window-pad) 28px;
+        padding: 0 var(--window-pad) space(28px);
 
         @include screen-desktop {
             min-height: 0;
@@ -191,14 +191,14 @@
         align-items: center;
         background-color: var(--color-white);
         display: grid;
-        gap: 24px;
-        grid-template-columns: 150px minmax(0, 1fr);
-        padding: var(--window-pad) 72px 16px 0;
+        gap: space(24px);
+        grid-template-columns: size(150px) minmax(0, 1fr);
+        padding: var(--window-pad) space(72px) space(16px) 0;
 
         @include screen-phone {
-            gap: 16px;
-            grid-template-columns: 96px minmax(0, 1fr);
-            padding: 20px 0 16px;
+            gap: 14px;
+            grid-template-columns: 82px minmax(0, 1fr);
+            padding: 16px 0 14px;
         }
 
         @include screen-low {
@@ -233,7 +233,7 @@
             @include screen-phone {
                 grid-template-columns: var(--window-thumb) minmax(0, 1fr);
                 margin-inline: calc(var(--window-pad) * -1);
-                padding: 14px 72px 14px var(--window-pad);
+                padding: 12px 66px 12px var(--window-pad);
                 position: sticky;
                 top: 0;
                 z-index: 2;
@@ -243,19 +243,19 @@
 
     &__thumb {
         aspect-ratio: 1;
-        border-radius: 28px;
+        border-radius: corner(28px);
         display: block;
         height: auto;
         object-fit: cover;
         width: 100%;
 
         @include screen-phone {
-            border-radius: 22px;
+            border-radius: 19px;
         }
     }
 
     &__title {
-        font-size: 44px;
+        font-size: text(44px);
         font-weight: 800;
         hyphens: manual;
         letter-spacing: -0.03em;
@@ -275,7 +275,7 @@
         }
 
         &--part {
-            font-size: 36px;
+            font-size: text(36px);
 
             @include screen-narrow {
                 font-size: 28px;
@@ -299,9 +299,9 @@
             @include screen-phone {
                 background-color: var(--color-primary-200);
                 display: grid;
-                font-size: clamp(24px, 7.2vw, 30px);
-                min-height: 76px;
-                padding: 14px 72px 8px var(--window-pad);
+                font-size: clamp(20px, 6vw, 25px);
+                min-height: 66px;
+                padding: 12px 66px 8px var(--window-pad);
                 place-content: center start;
                 position: sticky;
                 top: 0;
@@ -316,12 +316,12 @@
         color: var(--color-primary-950);
         display: grid;
         flex: none;
-        height: 52px;
+        height: size(52px);
         min-height: 0;
         min-width: 0;
         place-items: center;
         transition: background-color 0.2s;
-        width: 52px;
+        width: size(52px);
 
         &:is(:hover, :focus-visible) {
             background-color: var(--color-primary-200);
@@ -333,8 +333,8 @@
         }
 
         svg {
-            height: 24px;
-            width: 24px;
+            height: size(24px);
+            width: size(24px);
         }
     }
 
@@ -356,16 +356,16 @@
         z-index: 3;
 
         @include screen-phone {
-            height: 48px;
+            height: 44px;
             right: 14px;
             top: 14px;
-            width: 48px;
+            width: 44px;
         }
     }
 
     &__text {
         display: grid;
-        gap: 14px;
+        gap: space(14px);
         justify-items: start;
 
         strong {
@@ -388,11 +388,11 @@
     }
 
     &__price {
-        font-size: 24px;
+        font-size: text(24px);
         font-weight: 800;
 
         del {
-            font-size: 18px;
+            font-size: text(18px);
             font-weight: 500;
         }
 
@@ -401,7 +401,7 @@
         }
 
         small {
-            font-size: 16px;
+            font-size: text(16px);
             font-weight: 500;
         }
     }
@@ -412,36 +412,36 @@
 
     &__overview {
         line-height: 1.35;
-        padding-top: 14px;
+        padding-top: space(14px);
 
         @include screen-phone {
             background-color: var(--color-primary-200);
-            font-size: 17px;
-            padding: 0 var(--window-pad) 16px;
+            font-size: 16px;
+            padding: 0 var(--window-pad) 14px;
         }
     }
 
     &__steps {
         display: grid;
         gap: 8px;
-        margin-top: 22px;
+        margin-top: space(22px);
 
         @include screen-phone {
             grid-auto-columns: minmax(0, 1fr);
             grid-auto-flow: column;
-            margin-top: 14px;
+            margin-top: 12px;
         }
     }
 
     &__step {
         align-items: center;
-        border-radius: 26px;
+        border-radius: corner(26px);
         display: grid;
-        gap: 14px;
-        grid-template-columns: 64px minmax(0, 1fr);
+        gap: space(14px);
+        grid-template-columns: size(64px) minmax(0, 1fr);
         line-height: 1.2;
-        min-height: 84px;
-        padding: 8px 18px 8px 10px;
+        min-height: size(84px);
+        padding: 8px space(18px) 8px space(10px);
         text-align: left;
         transition:
             background-color 0.2s,
@@ -449,10 +449,10 @@
         width: 100%;
 
         @include screen-phone {
-            border-radius: 20px;
+            border-radius: 17px;
             grid-template-columns: auto;
             justify-content: center;
-            min-height: 68px;
+            min-height: 58px;
             padding: 6px;
         }
 
@@ -479,15 +479,15 @@
 
     &__step-photo {
         aspect-ratio: 1;
-        border-radius: 18px;
+        border-radius: corner(18px);
         display: block;
         height: auto;
         object-fit: cover;
-        width: 64px;
+        width: size(64px);
 
         @include screen-phone {
-            border-radius: 16px;
-            width: 56px;
+            border-radius: 14px;
+            width: 48px;
         }
     }
 
@@ -496,23 +496,23 @@
         border-radius: 50%;
         color: var(--color-white);
         display: grid;
-        height: 26px;
+        height: size(26px);
         place-items: center;
         position: absolute;
         right: -10px;
         scale: 0;
         top: -4px;
         transition: scale 0.35s $storefront-ease;
-        width: 26px;
+        width: size(26px);
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
         }
 
         svg {
-            height: 18px;
+            height: size(18px);
             stroke-width: 3;
-            width: 18px;
+            width: size(18px);
         }
     }
 
@@ -533,14 +533,14 @@
 
     &__step-name {
         display: block;
-        font-size: 19px;
+        font-size: text(19px);
         font-weight: 700;
         line-height: 1.2;
     }
 
     &__step-choices {
         display: block;
-        font-size: 15px;
+        font-size: text(15px);
         margin-top: 3px;
     }
 
@@ -548,8 +548,8 @@
         border-top: 2px solid var(--color-primary-300);
         display: grid;
         gap: 8px;
-        margin-top: 14px;
-        padding-top: 14px;
+        margin-top: space(14px);
+        padding-top: space(14px);
 
         @include screen-phone {
             display: none;
@@ -559,19 +559,19 @@
     &__rest-item {
         align-items: center;
         display: grid;
-        gap: 14px;
-        grid-template-columns: 64px minmax(0, 1fr);
-        min-height: 64px;
-        padding: 0 10px;
+        gap: space(14px);
+        grid-template-columns: size(64px) minmax(0, 1fr);
+        min-height: size(64px);
+        padding: 0 space(10px);
     }
 
     &__rest-photo {
         aspect-ratio: 1;
-        border-radius: 16px;
+        border-radius: corner(16px);
         height: auto;
         justify-self: center;
         object-fit: cover;
-        width: 52px;
+        width: size(52px);
     }
 
     &__part {
@@ -609,11 +609,11 @@
     }
 
     &__waiting {
-        border-radius: 18px;
+        border-radius: corner(18px);
         width: 100%;
 
         &--title {
-            border-radius: 16px;
+            border-radius: corner(16px);
             height: 1.9em;
             max-width: 340px;
         }
@@ -628,49 +628,49 @@
         }
 
         &--option {
-            height: 56px;
+            height: size(56px);
 
             &:first-of-type {
-                margin-top: 12px;
+                margin-top: space(12px);
             }
         }
 
         &--stepper {
             border-radius: var(--radius-pill);
             flex: none;
-            height: 60px;
-            width: 150px;
+            height: size(60px);
+            width: size(150px);
 
             @include screen-phone {
-                height: 56px;
-                width: 128px;
+                height: 48px;
+                width: 110px;
             }
         }
 
         &--button {
             border-radius: var(--radius-pill);
             flex: 1;
-            height: 60px;
+            height: size(60px);
 
             @include screen-phone {
-                height: 56px;
+                height: 48px;
             }
         }
     }
 
     &__foot {
-        --stepper-size: 60px;
+        --stepper-size: #{size(60px)};
 
         align-items: center;
         background-color: var(--color-white);
         border-top: 2px solid var(--color-primary-100);
         display: flex;
         flex: none;
-        gap: 12px;
-        padding: 16px var(--window-pad) 24px;
+        gap: space(12px);
+        padding: space(16px) var(--window-pad) space(24px);
 
         @include screen-phone {
-            --stepper-size: 56px;
+            --stepper-size: 48px;
         }
 
         @include screen-narrow {
@@ -683,11 +683,11 @@
 
         @include screen-phone {
             gap: 6px;
-            padding: 10px 12px 12px;
+            padding: 9px 11px 11px;
         }
 
         @media (max-width: 379px) {
-            --stepper-size: 48px;
+            --stepper-size: 44px;
         }
     }
 
@@ -702,10 +702,10 @@
         white-space: normal;
 
         @include screen-phone {
-            font-size: 17px;
+            font-size: 16px;
             gap: 7px;
-            height: 56px;
-            padding: 0 12px;
+            height: 48px;
+            padding: 0 11px;
         }
 
         @include screen-narrow {
@@ -715,7 +715,7 @@
         }
 
         @media (max-width: 379px) {
-            font-size: 16px;
+            font-size: 15px;
         }
     }
 
@@ -742,19 +742,19 @@
     }
 
     &__total {
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 600;
         line-height: 1.1;
     }
 
     &__sum {
         display: block;
-        font-size: 36px;
+        font-size: text(36px);
         font-weight: 800;
         letter-spacing: -0.02em;
 
         @include screen-phone {
-            font-size: 28px;
+            font-size: 24px;
         }
     }
 

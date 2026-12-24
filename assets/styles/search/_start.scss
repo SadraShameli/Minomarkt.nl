@@ -1,6 +1,6 @@
 .mino-search-start {
     &__part + &__part {
-        margin-top: 45px;
+        margin-top: 37px;
 
         @include screen-desktop {
             margin-top: 72px;
@@ -8,8 +8,8 @@
     }
 
     .mino-search-section__title {
-        font-size: 32px;
-        margin-bottom: 24px;
+        font-size: 27px;
+        margin-bottom: 20px;
 
         @include screen-desktop {
             font-size: clamp(34px, 3.6vw, 52px);

@@ -1,10 +1,10 @@
 .mino-review-form {
     display: grid;
-    gap: 20px;
+    gap: space(20px);
     justify-items: stretch;
 
     &__title {
-        font-size: 30px;
+        font-size: 25px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
@@ -28,15 +28,15 @@
     }
 
     &__star {
-        border-radius: 14px;
+        border-radius: corner(14px);
         color: var(--color-primary-300);
         cursor: pointer;
         display: grid;
-        height: 48px;
+        height: size(48px);
         place-items: center;
         position: relative;
         transition: color 0.2s;
-        width: 52px;
+        width: size(52px);
 
         svg {
             display: block;

@@ -20,11 +20,11 @@
     );
 
     background-color: var(--color-white);
-    border-radius: 32px;
+    border-radius: 28px;
     display: flex;
     flex: none;
     flex-direction: column;
-    padding: 12px;
+    padding: space(12px);
     position: relative;
 
     @include screen-desktop {
@@ -45,9 +45,9 @@
         );
 
         align-content: space-between;
-        column-gap: 16px;
+        column-gap: space(16px);
         display: grid;
-        grid-template-columns: 112px minmax(0, 1fr);
+        grid-template-columns: size(112px) minmax(0, 1fr);
     }
 
     &__media {
@@ -63,7 +63,7 @@
             }
 
             .mino-photo-labels__label {
-                height: 28px;
+                height: size(28px);
             }
 
             .mino-photo-labels__text {
@@ -78,7 +78,7 @@
 
     &__photo {
         aspect-ratio: 1;
-        border-radius: 22px;
+        border-radius: 19px;
         display: block;
         height: auto;
         object-fit: cover;
@@ -90,7 +90,7 @@
     }
 
     &__body {
-        padding: 16px 12px 0;
+        padding: space(16px) space(12px) 0;
 
         @include dish-card-lying {
             align-self: center;
@@ -102,7 +102,7 @@
         @include line-clamp(2);
         @include clamped-link-focus;
 
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.06;
@@ -114,7 +114,7 @@
         }
 
         @include dish-card-lying {
-            font-size: 21px;
+            font-size: text(21px);
         }
     }
 
@@ -131,19 +131,19 @@
     &__order {
         align-items: center;
         display: flex;
-        gap: 12px;
+        gap: space(12px);
         justify-content: space-between;
         margin-top: auto;
-        padding: 16px 12px 12px;
+        padding: space(16px) space(12px) space(12px);
 
         @include dish-card-lying {
             grid-column: 1 / -1;
-            padding: 12px 6px 4px;
+            padding: space(12px) 6px 4px;
         }
     }
 
     &__price {
-        font-size: 28px;
+        font-size: 24px;
         font-variant-numeric: tabular-nums;
         font-weight: 800;
         letter-spacing: -0.02em;
@@ -155,7 +155,7 @@
 
         del {
             display: block;
-            font-size: 16px;
+            font-size: text(16px);
             font-weight: 600;
         }
 

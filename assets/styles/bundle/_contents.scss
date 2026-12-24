@@ -12,7 +12,7 @@
     }
 
     &__header {
-        margin-bottom: 12px;
+        margin-bottom: 11px;
 
         @include screen-desktop {
             grid-column: 1 / -1;
@@ -25,10 +25,10 @@
     }
 
     &__summary {
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 700;
         line-height: 1.25;
-        margin-top: 12px;
+        margin-top: 11px;
 
         @include screen-desktop {
             font-size: 22px;
@@ -37,7 +37,7 @@
     }
 
     &__text {
-        margin-top: 12px;
+        margin-top: 11px;
         max-width: 36em;
         text-wrap: pretty;
 

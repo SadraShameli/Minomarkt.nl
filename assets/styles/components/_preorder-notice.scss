@@ -1,24 +1,24 @@
 .mino-preorder-notice {
     align-items: flex-start;
     background-color: var(--preorder-ground, var(--color-primary-200));
-    border-radius: 14px;
+    border-radius: corner(14px);
     color: var(--color-primary-950);
     display: flex;
-    font-size: 16px;
+    font-size: text(16px);
     font-weight: 700;
     gap: 8px;
     line-height: 1.25;
     margin: 0;
-    padding: 8px 12px 8px 9px;
+    padding: 8px space(12px) 8px space(9px);
 
     &__icon {
         display: flex;
         flex: none;
 
         svg {
-            height: 20px;
+            height: size(20px);
             stroke-width: 2.4;
-            width: 20px;
+            width: size(20px);
         }
     }
 

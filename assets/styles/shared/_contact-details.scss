@@ -1,7 +1,7 @@
 .mino-contact-details {
     display: grid;
-    font-size: 17px;
-    gap: 14px 16px;
+    font-size: 16px;
+    gap: 12px 14px;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     margin: 0;
 
@@ -24,7 +24,7 @@
 
     &__label {
         color: var(--color-primary-800);
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 600;
 
         @include screen-narrow {
@@ -41,7 +41,7 @@
         align-items: center;
         display: flex;
         font-weight: 700;
-        margin-block: calc((1.45em - 44px) / 2);
+        margin-block: calc((1.45em - space(44px)) / 2);
         min-height: 44px;
         width: fit-content;
     }

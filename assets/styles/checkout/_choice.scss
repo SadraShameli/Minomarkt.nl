@@ -1,10 +1,10 @@
 .mino-choice {
     background-color: var(--color-primary-100);
     border: 2px solid transparent;
-    border-radius: 22px;
+    border-radius: corner(22px);
     display: grid;
     line-height: 1.35;
-    padding: 14px 18px;
+    padding: space(14px) space(18px);
     position: relative;
     transition: border-color 0.2s;
 
@@ -24,8 +24,8 @@
         align-items: center;
         cursor: pointer;
         display: grid;
-        gap: 14px;
-        grid-template-columns: 26px minmax(0, 1fr) auto;
+        gap: space(14px);
+        grid-template-columns: size(26px) minmax(0, 1fr) auto;
         min-height: 36px;
 
         &::after {
@@ -40,10 +40,10 @@
         border: 2px solid var(--color-primary-700);
         border-radius: 50%;
         display: grid;
-        height: 26px;
+        height: size(26px);
         place-items: center;
         transition: border-color 0.2s;
-        width: 26px;
+        width: size(26px);
 
         &::before {
             background-color: var(--color-primary-950);
@@ -65,7 +65,7 @@
     }
 
     &__title {
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 700;
         overflow-wrap: anywhere;
 
@@ -80,19 +80,19 @@
 
         img {
             display: block;
-            height: 24px;
+            height: size(24px);
             width: auto;
         }
     }
 
     &__text,
     &__fields {
-        font-size: 17px;
-        padding-left: 40px;
+        font-size: text(17px);
+        padding-left: space(40px);
     }
 
     &__fields {
-        margin-top: 10px;
+        margin-top: space(10px);
         position: relative;
         z-index: 1;
 
@@ -104,14 +104,14 @@
 
 .mino-checkout-addresses {
     border: 0;
-    margin: 0 0 24px;
+    margin: 0 0 space(24px);
     min-width: 0;
     padding: 0;
 
     &__list {
         clear: left;
         display: grid;
-        gap: 10px;
+        gap: space(10px);
 
         @include screen-desktop {
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

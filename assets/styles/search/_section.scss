@@ -1,6 +1,6 @@
 .mino-search-section {
     &__filters {
-        margin-bottom: 24px;
+        margin-bottom: 20px;
 
         @include screen-desktop {
             margin-bottom: 40px;
@@ -10,14 +10,14 @@
     &__header {
         align-items: end;
         display: flex;
-        gap: 32px;
+        gap: space(32px);
         justify-content: space-between;
     }
 
     &__title {
         @include panel-title;
 
-        margin-bottom: 24px;
+        margin-bottom: 20px;
 
         @include screen-desktop {
             margin-bottom: 32px;
@@ -27,7 +27,7 @@
     &__buttons {
         --step-disabled: var(--color-primary-400);
 
-        margin-bottom: 32px;
+        margin-bottom: space(32px);
 
         @include screen-phone {
             display: none;

@@ -11,7 +11,7 @@
     }
 
     &__text {
-        margin: 14px 0 20px;
+        margin: 12px 0 16px;
         max-width: 32ch;
 
         @include screen-desktop {
@@ -28,9 +28,9 @@
 
     &__photos {
         display: grid;
-        gap: 12px;
+        gap: 11px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin-top: 28px;
+        margin-top: 23px;
 
         @include screen-desktop {
             gap: 20px;
@@ -40,7 +40,7 @@
 
     &__photo {
         aspect-ratio: 1;
-        border-radius: 28px;
+        border-radius: 24px;
         display: block;
         height: auto;
         object-fit: cover;

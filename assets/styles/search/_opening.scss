@@ -2,18 +2,18 @@ $search-phone-small: 379px;
 $search-phone-smallest: 349px;
 
 .mino-search-opening {
-    --magnifier-size: 148px;
+    --magnifier-size: 128px;
 
     display: grid;
-    gap: 0 12px;
+    gap: 0 11px;
     grid-template-columns: minmax(0, 1fr) var(--magnifier-size);
 
     @media (max-width: $search-phone-small) {
-        --magnifier-size: 124px;
+        --magnifier-size: 106px;
     }
 
     @media (max-width: $search-phone-smallest) {
-        --magnifier-size: 88px;
+        --magnifier-size: 76px;
     }
 
     @include screen-desktop {
@@ -47,12 +47,12 @@ $search-phone-smallest: 349px;
     }
 
     &__introduction {
-        margin-top: 24px;
-        padding-bottom: 45px;
+        margin-top: 20px;
+        padding-bottom: 37px;
 
         @include screen-smallest {
-            margin-top: 14px;
-            padding-bottom: 32px;
+            margin-top: 12px;
+            padding-bottom: 26px;
         }
 
         @include screen-desktop {
@@ -68,7 +68,7 @@ $search-phone-smallest: 349px;
     &__status {
         @include line-clamp(3);
 
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 700;
         letter-spacing: -0.02em;
         line-height: 1.15;
@@ -83,10 +83,10 @@ $search-phone-smallest: 349px;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-top: 18px;
+        margin-top: 16px;
 
         @include screen-smallest {
-            margin-top: 12px;
+            margin-top: 11px;
         }
 
         @include screen-desktop {
@@ -101,14 +101,14 @@ $search-phone-smallest: 349px;
         border-radius: var(--radius-pill);
         color: var(--color-primary-950);
         display: inline-flex;
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 700;
-        height: 48px;
-        padding: 0 17px;
+        height: size(48px);
+        padding: 0 15px;
         transition: background-color 0.2s;
 
         @media (max-width: $search-phone-small) {
-            padding: 0 13px;
+            padding: 0 11px;
         }
 
         @include screen-desktop {

@@ -5,7 +5,7 @@
 
     > .mino-section:not(:first-child),
     > .mino-section + * {
-        margin-top: 56px;
+        margin-top: 46px;
 
         @include screen-desktop {
             margin-top: 72px;

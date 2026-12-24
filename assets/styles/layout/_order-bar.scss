@@ -75,9 +75,15 @@ body:has(.mino-order-bar) {
         96px + max(16px, env(safe-area-inset-bottom, 0px))
     );
 
+    @include screen-phone {
+        --order-bar-clearance: calc(
+            88px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
+    }
+
     .mino-footer:not(.mino-footer--layered) {
         @include screen-phone {
-            padding-bottom: calc(var(--order-bar-clearance) + 12px);
+            padding-bottom: calc(var(--order-bar-clearance) + 11px);
         }
     }
 }

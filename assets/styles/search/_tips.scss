@@ -13,7 +13,7 @@
     --storefront-focus: var(--color-primary-500);
 
     background-color: var(--color-white);
-    border-radius: 28px;
+    border-radius: 24px;
     box-shadow: 0 18px 50px
         color-mix(in srgb, var(--color-primary-950) 40%, transparent);
     color: var(--color-primary-950);
@@ -42,7 +42,7 @@
         max-height: max(130px, 100dvh - 190px - var(--keyboard, 0px));
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 12px;
+        padding: 11px;
         scrollbar-color: var(--color-primary-300) transparent;
         scrollbar-width: thin;
 
@@ -63,9 +63,9 @@
 
     &__group-title {
         break-after: avoid;
-        font-size: 18px;
+        font-size: text(18px);
         font-weight: 700;
-        padding: 8px 12px 4px;
+        padding: 8px space(12px) 4px;
 
         .mino-typing :first-child > &:first-child {
             @include visually-hidden;
@@ -74,14 +74,14 @@
 
     &__option {
         align-items: center;
-        border-radius: 22px;
+        border-radius: corner(22px);
         break-inside: avoid;
         display: grid;
-        gap: 14px;
-        grid-template-columns: 48px minmax(0, 1fr);
+        gap: space(14px);
+        grid-template-columns: 44px minmax(0, 1fr);
         line-height: 1.2;
-        min-height: 60px;
-        padding: 6px 14px 6px 8px;
+        min-height: 52px;
+        padding: 6px space(14px) 6px 8px;
         transition: background-color 0.2s;
 
         @include screen-desktop {
@@ -96,16 +96,16 @@
 
         &:not(:has(img)) {
             grid-template-columns: minmax(0, 1fr);
-            padding-left: 14px;
+            padding-left: space(14px);
         }
     }
 
     &__image {
-        border-radius: 14px;
+        border-radius: 12px;
         display: block;
-        height: 48px;
+        height: 44px;
         object-fit: cover;
-        width: 48px;
+        width: 44px;
 
         @include screen-desktop {
             border-radius: 16px;
@@ -121,7 +121,7 @@
 
     &__name {
         display: block;
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 700;
 
         @include screen-desktop {
@@ -151,13 +151,13 @@
 
     &__empty {
         font-weight: 600;
-        padding: 14px 12px;
+        padding: space(14px) space(12px);
     }
 
     &__all {
         column-span: all;
         display: flex;
-        margin: 8px 12px 0;
+        margin: 8px space(12px) 0;
         width: fit-content;
     }
 }

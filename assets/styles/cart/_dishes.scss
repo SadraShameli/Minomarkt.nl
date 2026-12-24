@@ -10,7 +10,7 @@
     }
 
     &__tiles {
-        margin-top: 24px;
+        margin-top: 20px;
 
         @include screen-desktop {
             margin-top: 36px;
@@ -18,7 +18,7 @@
     }
 
     &__overview {
-        margin-top: 16px;
+        margin-top: 14px;
 
         @include screen-desktop {
             margin-top: 20px;

@@ -38,8 +38,8 @@
 
     &__facts {
         display: grid;
-        gap: 18px;
-        margin-top: 28px;
+        gap: 16px;
+        margin-top: 23px;
 
         @include screen-desktop {
             gap: 20px;
@@ -50,21 +50,21 @@
 
     &__fact {
         display: grid;
-        font-size: 17px;
-        gap: 0 14px;
-        grid-template-columns: 32px minmax(0, 1fr);
+        font-size: text(17px);
+        gap: 0 space(14px);
+        grid-template-columns: size(32px) minmax(0, 1fr);
         line-height: 1.35;
 
         svg {
             color: var(--color-primary-700);
-            height: 28px;
-            width: 28px;
+            height: size(28px);
+            width: size(28px);
         }
     }
 
     &__fact-title {
         display: block;
-        font-size: 20px;
+        font-size: text(20px);
         font-weight: 700;
         margin-bottom: 2px;
     }

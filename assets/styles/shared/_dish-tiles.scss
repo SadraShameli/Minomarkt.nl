@@ -4,7 +4,7 @@ $dish-tiles-five: 1241px;
 
 .mino-dish-tiles {
     display: grid;
-    gap: 12px;
+    gap: 11px;
     grid-template-columns: minmax(0, 1fr);
 
     @include screen-desktop {

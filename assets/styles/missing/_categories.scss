@@ -1,6 +1,6 @@
 .mino-missing-categories {
     display: grid;
-    gap: 10px;
+    gap: 9px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
     @include screen-desktop {
@@ -13,7 +13,7 @@
     }
 
     .mino-panels & {
-        margin: 24px 0 16px;
+        margin: 20px 0 14px;
 
         @include screen-desktop {
             margin: 40px 0 28px;
@@ -23,23 +23,23 @@
     &__link {
         align-items: center;
         background-color: var(--color-primary-100);
-        border-radius: 26px;
+        border-radius: 23px;
         display: flex;
         flex-direction: column;
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 800;
-        gap: 12px;
+        gap: 11px;
         height: 100%;
         letter-spacing: -0.02em;
         line-height: 1.05;
-        padding: 8px 8px 18px;
+        padding: 8px 8px space(18px);
         text-align: center;
         transition: background-color 0.2s;
 
         @include media-breakpoint-up(sm) {
             flex-direction: row;
-            gap: 20px;
-            padding: 10px 20px 10px 10px;
+            gap: space(20px);
+            padding: space(10px) space(20px) space(10px) space(10px);
             text-align: left;
         }
 
@@ -57,14 +57,14 @@
 
     &__photo {
         aspect-ratio: 1;
-        border-radius: 18px;
+        border-radius: 16px;
         flex: none;
         height: auto;
         object-fit: cover;
         width: 100%;
 
         @include media-breakpoint-up(sm) {
-            width: 112px;
+            width: size(112px);
         }
 
         @include screen-desktop {

@@ -29,7 +29,7 @@
 
         @include screen-phone {
             max-width: calc(44ch + 124px);
-            padding-right: 124px;
+            padding-right: 102px;
         }
     }
 
@@ -38,7 +38,7 @@
         bottom: calc(-1 * var(--loupe-hang));
         position: absolute;
         right: var(--storefront-gutter);
-        width: 128px;
+        width: 110px;
 
         @include screen-phone {
             pointer-events: none;

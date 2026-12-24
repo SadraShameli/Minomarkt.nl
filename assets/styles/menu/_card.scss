@@ -11,9 +11,9 @@ html:has(.mino-menu-page) {
 }
 
 .mino-menu-page {
-    --menu-top: 82px;
-    --menu-guide: 56px;
-    --menu-corner: 32px;
+    --menu-top: 73px;
+    --menu-guide: 48px;
+    --menu-corner: 28px;
     --menu-landing: calc(var(--menu-top) + var(--menu-guide) + 20px);
 
     @include screen-desktop {
@@ -29,14 +29,14 @@ html:has(.mino-menu-page) {
     }
 
     .admin-bar & {
-        --menu-top: calc(82px + var(--wp-admin--admin-bar--height, 32px));
+        --menu-top: calc(73px + var(--wp-admin--admin-bar--height, 26px));
 
         @include screen-desktop {
             --menu-top: calc(104px + var(--wp-admin--admin-bar--height, 32px));
         }
 
         @media (max-width: 600px) {
-            --menu-top: 82px;
+            --menu-top: 73px;
         }
     }
 }
@@ -62,7 +62,7 @@ html:has(.mino-menu-page) {
     }
 
     :where(a, button) {
-        scroll-margin-block: var(--menu-landing) 128px;
+        scroll-margin-block: var(--menu-landing) space(128px);
     }
 
     &__body {
@@ -88,8 +88,8 @@ html:has(.mino-menu-page) {
     border-radius: 0 0 var(--menu-corner) var(--menu-corner);
     color: var(--menu-ink);
     margin-top: calc(-1 * var(--menu-corner));
-    padding: calc(var(--menu-corner) + 40px) var(--storefront-gutter) 45px
-        var(--menu-left);
+    padding: calc(var(--menu-corner) + space(40px)) var(--storefront-gutter)
+        space(45px) var(--menu-left);
     position: relative;
     z-index: var(--panel-order);
 
@@ -100,7 +100,7 @@ html:has(.mino-menu-page) {
 
     .mino-menu-results + & {
         margin-top: 0;
-        padding-top: calc(var(--menu-guide) + 32px);
+        padding-top: calc(var(--menu-guide) + 26px);
 
         @include screen-desktop {
             padding-top: calc(var(--menu-guide) + 48px);
@@ -137,10 +137,10 @@ html:has(.mino-menu-page) {
         --menu-quiet: var(--color-primary-900);
 
         display: grid;
-        gap: 48px;
+        gap: space(48px);
         grid-template-columns: minmax(0, 1fr);
         margin-top: 0;
-        padding-bottom: 48px;
+        padding-bottom: space(48px);
         padding-top: 0;
     }
 

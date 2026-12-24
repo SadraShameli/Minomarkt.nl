@@ -15,15 +15,15 @@
         align-items: center;
         cursor: pointer;
         display: flex;
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 700;
-        gap: 16px;
+        gap: 14px;
         justify-content: space-between;
         letter-spacing: -0.01em;
         line-height: 1.15;
         list-style: none;
-        margin-inline: -14px;
-        padding: 18px 14px;
+        margin-inline: space(-14px);
+        padding: 16px 12px;
 
         @include screen-desktop {
             font-size: 24px;
@@ -32,7 +32,7 @@
         }
 
         &:focus-visible {
-            border-radius: 20px;
+            border-radius: corner(20px);
             outline-offset: -7px;
         }
 
@@ -42,15 +42,15 @@
 
         svg {
             flex: none;
-            height: 24px;
+            height: size(24px);
             transition: rotate 0.35s $storefront-ease;
-            width: 24px;
+            width: size(24px);
         }
     }
 
     &__answer {
         max-width: 38em;
-        padding: 0 0 22px;
+        padding: 0 0 18px;
         text-wrap: pretty;
 
         @include screen-desktop {
@@ -58,7 +58,7 @@
         }
 
         p + p {
-            margin-top: 10px;
+            margin-top: space(10px);
         }
 
         a {

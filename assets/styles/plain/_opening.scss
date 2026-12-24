@@ -1,7 +1,7 @@
 .mino-plain-opening {
     &.mino-panel--tall {
         min-height: 0;
-        padding-bottom: 40px;
+        padding-bottom: 33px;
 
         @include screen-desktop {
             min-height: 400px;
@@ -17,7 +17,7 @@
 
     .mino-opening__introduction {
         min-height: 44px;
-        padding-right: 116px;
+        padding-right: 95px;
 
         @include screen-desktop {
             padding-right: 0;
@@ -29,7 +29,7 @@
         pointer-events: none;
         position: absolute;
         right: var(--storefront-gutter);
-        width: 104px;
+        width: 90px;
 
         @include screen-desktop {
             bottom: -40px;

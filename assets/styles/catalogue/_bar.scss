@@ -10,11 +10,13 @@ $bar-tight: 360px;
 
 body:has(.mino-catalogue-bar) {
     @include catalogue-stacked {
-        --order-bar-clearance: calc(90px + env(safe-area-inset-bottom, 0px));
+        --order-bar-clearance: calc(
+            #{size(54px)} + 36px + env(safe-area-inset-bottom, 0px)
+        );
 
         .mino-footer:not(.mino-footer--layered) {
             @include screen-phone {
-                padding-bottom: 40px;
+                padding-bottom: 33px;
             }
         }
     }
@@ -25,7 +27,7 @@ body:has(.mino-catalogue-bar) {
 
     align-items: center;
     background-color: var(--color-white);
-    border-radius: 26px 26px 0 0;
+    border-radius: corner(26px) corner(26px) 0 0;
     bottom: var(--keyboard, 0);
     box-shadow: 0 -6px 24px
         color-mix(in srgb, var(--color-primary-950) 16%, transparent);
@@ -33,7 +35,8 @@ body:has(.mino-catalogue-bar) {
     display: flex;
     gap: 6px;
     left: 0;
-    padding: 9px 10px calc(11px + env(safe-area-inset-bottom, 0px));
+    padding: space(9px) space(10px)
+        calc(space(11px) + env(safe-area-inset-bottom, 0px));
     position: fixed;
     right: 0;
     z-index: 50;
@@ -67,9 +70,9 @@ body:has(.mino-catalogue-bar) {
         background-color: var(--color-primary-100);
         border-radius: var(--radius-pill);
         flex: none;
-        font-size: 17px;
+        font-size: text(17px);
         font-weight: 700;
-        height: 54px;
+        height: size(54px);
         transition: background-color 0.2s;
 
         &:hover {
@@ -81,7 +84,7 @@ body:has(.mino-catalogue-bar) {
         }
 
         @media (max-width: #{$bar-tight - 1px}) {
-            font-size: 15px;
+            font-size: 14px;
         }
     }
 
@@ -90,30 +93,30 @@ body:has(.mino-catalogue-bar) {
         display: grid;
         flex: 1;
         gap: 7px;
-        grid-template-columns: 34px minmax(0, 1fr);
+        grid-template-columns: 36px minmax(0, 1fr);
         line-height: 1.05;
         min-width: 0;
-        padding: 0 13px 0 9px;
+        padding: 0 space(13px) 0 space(9px);
         text-align: left;
 
         @media (max-width: #{$bar-tight - 1px}) {
-            --drawing-size: 30px;
+            --drawing-size: 28px;
 
             gap: 5px;
-            grid-template-columns: 30px minmax(0, 1fr);
+            grid-template-columns: 28px minmax(0, 1fr);
             padding: 0 6px;
         }
 
         @media (min-width: $bar-chevron) {
             gap: 5px;
-            grid-template-columns: 36px minmax(0, 1fr) 16px;
-            padding: 0 10px 0 8px;
+            grid-template-columns: 36px minmax(0, 1fr) size(16px);
+            padding: 0 space(10px) 0 8px;
         }
 
         @media (min-width: $bar-roomy) {
             gap: 7px;
-            grid-template-columns: 36px minmax(0, 1fr) 18px;
-            padding: 0 13px 0 9px;
+            grid-template-columns: 36px minmax(0, 1fr) size(18px);
+            padding: 0 space(13px) 0 space(9px);
         }
 
         @media (min-width: 600px) {
@@ -136,25 +139,25 @@ body:has(.mino-catalogue-bar) {
         align-items: center;
         display: flex;
         gap: 7px;
-        padding: 0 16px 0 14px;
+        padding: 0 space(16px) 0 space(14px);
         position: relative;
 
         @media (max-width: #{$bar-tight - 1px}) {
             gap: 5px;
-            padding: 0 11px;
+            padding: 0 10px;
         }
 
         svg {
             display: block;
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
 
         .mino-catalogue__filter-count {
             font-size: 14px;
-            height: 22px;
-            line-height: 22px;
-            min-width: 22px;
+            height: size(22px);
+            line-height: size(22px);
+            min-width: size(22px);
             padding: 0 6px;
             position: absolute;
             right: 0;
@@ -165,11 +168,11 @@ body:has(.mino-catalogue-bar) {
     &__loupe {
         display: grid;
         place-items: center;
-        width: 54px;
+        width: size(54px);
 
         svg {
-            height: 22px;
-            width: 22px;
+            height: size(22px);
+            width: size(22px);
         }
     }
 
@@ -186,7 +189,7 @@ body:has(.mino-catalogue-bar) {
         }
 
         .mino-list-bar__search {
-            height: 54px;
+            height: size(54px);
         }
 
         .mino-list-bar__input:focus-visible {

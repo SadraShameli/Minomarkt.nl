@@ -1,9 +1,9 @@
 .mino-account-part {
     background-color: var(--color-white);
-    border-radius: 28px;
+    border-radius: 24px;
     display: grid;
-    gap: 20px;
-    padding: 24px 20px;
+    gap: 16px;
+    padding: 20px 16px;
 
     @include screen-desktop {
         border-radius: 40px;
@@ -19,7 +19,7 @@
 
     & + &,
     & + .mino-account-parts {
-        margin-top: 12px;
+        margin-top: 11px;
 
         @include screen-desktop {
             margin-top: 20px;
@@ -29,7 +29,7 @@
     &__title {
         @include storefront-title;
 
-        font-size: 32px;
+        font-size: 27px;
         letter-spacing: -0.02em;
         line-height: 1;
 
@@ -49,7 +49,7 @@
     }
 
     &__note {
-        margin-bottom: 20px;
+        margin-bottom: space(20px);
     }
 
     &__link {
@@ -58,7 +58,7 @@
         color: inherit;
         display: inline-block;
         font-weight: 700;
-        padding: 10px 0;
+        padding: space(10px) 0;
         text-align: start;
         text-decoration: none;
     }
@@ -81,7 +81,7 @@
 
     &__save {
         display: grid;
-        margin-top: 20px;
+        margin-top: 16px;
 
         @include screen-desktop {
             justify-content: end;
@@ -91,7 +91,7 @@
 }
 
 .mino-account-parts + .mino-account-parts {
-    margin-top: 32px;
+    margin-top: 26px;
 
     @include screen-desktop {
         margin-top: 56px;
@@ -101,7 +101,7 @@
 .mino-account-google {
     align-items: center;
     display: flex;
-    gap: 14px;
+    gap: 12px;
 
     @include screen-desktop {
         gap: 20px;
@@ -112,8 +112,8 @@
 
         svg {
             display: block;
-            height: 30px;
-            width: 30px;
+            height: 28px;
+            width: 28px;
 
             @include screen-desktop {
                 height: 36px;
@@ -123,7 +123,7 @@
     }
 
     &__title {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 800;
         line-height: 1.2;
 
@@ -133,7 +133,7 @@
     }
 
     &__status {
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.3;
 
         @include screen-desktop {
@@ -146,14 +146,14 @@
         margin-left: auto;
 
         @include screen-phone {
-            font-size: 16px;
-            padding: 0 18px;
+            font-size: 15px;
+            padding: 0 16px;
         }
     }
 }
 
 .mino-account__opening:has(> .mino-account__drawing) {
-    padding-bottom: 72px;
+    padding-bottom: 59px;
 
     @include screen-desktop {
         padding-bottom: 56px;

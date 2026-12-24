@@ -10,7 +10,7 @@
     }
 
     &__details {
-        margin-top: 20px;
+        margin-top: 16px;
 
         @include screen-desktop {
             margin-top: 32px;
@@ -22,7 +22,7 @@
     }
 
     &__status {
-        margin-bottom: 16px;
+        margin-bottom: 14px;
 
         @include screen-desktop {
             font-size: 22px;
@@ -32,7 +32,7 @@
 
     &__map {
         grid-column: 1 / -1;
-        height: 300px;
+        height: 258px;
 
         @include screen-desktop {
             height: 440px;

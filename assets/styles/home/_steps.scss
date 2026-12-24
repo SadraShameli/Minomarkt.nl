@@ -1,5 +1,5 @@
 .mino-steps {
-    --step-drawing: 84px;
+    --step-drawing: 72px;
 
     background-color: var(--color-primary-100);
 
@@ -35,7 +35,7 @@
     &__title {
         @include storefront-title;
 
-        font-size: clamp(52px, 9.2vw, 138px);
+        font-size: clamp(44px, 7.7vw, 116px);
 
         @include screen-desktop {
             font-size: clamp(48px, min(8vw, 11.8svh), 124px);
@@ -52,9 +52,9 @@
 
     &__list {
         display: grid;
-        gap: 10px;
+        gap: 9px;
         grid-template-columns: minmax(0, 1fr);
-        margin: 24px 0 40px;
+        margin: 20px 0 33px;
 
         @include screen-desktop {
             gap: 20px;
@@ -75,12 +75,12 @@
     &__item {
         align-content: center;
         background-color: var(--color-white);
-        border-radius: 28px;
+        border-radius: 24px;
         display: grid;
-        gap: 8px 12px;
-        grid-template: auto auto / minmax(0, 1fr) 96px;
-        min-height: 132px;
-        padding: 20px 16px 20px 22px;
+        gap: 8px 11px;
+        grid-template: auto auto / minmax(0, 1fr) size(96px);
+        min-height: 114px;
+        padding: 16px 14px 16px 18px;
 
         @include screen-desktop {
             border-radius: 32px;
@@ -123,7 +123,7 @@
     }
 
     &__name {
-        font-size: 25px;
+        font-size: 23px;
         font-weight: 800;
         grid-column: 1;
         letter-spacing: -0.02em;

@@ -18,13 +18,13 @@
 
     align-self: end;
     aspect-ratio: 1;
-    margin: 16px 0 -34px;
+    margin: 14px 0 -28px;
     position: relative;
     transform-origin: 80% 80%;
     width: 100%;
 
     @include screen-smallest {
-        margin-bottom: -18px;
+        margin-bottom: -16px;
     }
 
     @include screen-desktop {

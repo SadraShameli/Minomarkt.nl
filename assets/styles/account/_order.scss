@@ -12,7 +12,7 @@
 
     &__opening {
         display: grid;
-        gap: calc(12px + var(--account-room) * 0.032);
+        gap: calc(11px + var(--account-room) * 0.032);
 
         @include screen-desktop {
             align-items: end;
@@ -30,12 +30,12 @@
 
         align-items: center;
         background-color: var(--color-white);
-        border-radius: 28px;
+        border-radius: 24px;
         color: var(--color-primary-950);
         display: grid;
-        gap: 0 16px;
+        gap: 0 14px;
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: calc(10px + var(--account-room) * 0.032) 20px;
+        padding: calc(9px + var(--account-room) * 0.032) 16px;
 
         @include screen-desktop {
             border-radius: 32px;
@@ -52,7 +52,7 @@
 
     &__moment-label {
         align-self: end;
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.3;
 
         @include screen-desktop {
@@ -61,7 +61,7 @@
     }
 
     &__moment-time {
-        font-size: clamp(28px, 8vw, 44px);
+        font-size: clamp(24px, 6.7vw, 37px);
         font-variant-numeric: tabular-nums;
         font-weight: 800;
         grid-area: 1 / 2 / 3 / 3;
@@ -76,7 +76,7 @@
 
     &__moment-day {
         align-self: start;
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 700;
         line-height: 1.3;
 
@@ -88,7 +88,7 @@
     &__pay {
         grid-column: 1 / -1;
         height: calc(48px + var(--account-room) * 0.04);
-        margin-top: calc(10px + var(--account-room) * 0.04);
+        margin-top: calc(space(10px) + var(--account-room) * 0.04);
 
         .mino-order__moment--bare > & {
             margin-top: 0;
@@ -97,7 +97,7 @@
 
     &__content {
         display: grid;
-        gap: 12px;
+        gap: 11px;
 
         @include screen-desktop {
             gap: 20px;
@@ -111,7 +111,7 @@
 
     &__cards {
         display: grid;
-        gap: 12px;
+        gap: 11px;
 
         @include screen-desktop {
             gap: 20px;
@@ -128,7 +128,7 @@
     display: grid;
     gap: 8px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: calc(12px + var(--account-room) * 0.032);
+    margin-top: calc(11px + var(--account-room) * 0.032);
 
     @include screen-desktop {
         gap: 20px;
@@ -143,12 +143,12 @@
     &__step {
         align-items: center;
         background-color: var(--color-primary-900);
-        border-radius: 20px;
+        border-radius: 17px;
         display: grid;
         gap: 6px;
-        grid-template-columns: 28px minmax(0, 1fr);
+        grid-template-columns: 26px minmax(0, 1fr);
         min-height: calc(60px + var(--account-room) * 0.04);
-        padding: 6px 10px;
+        padding: 6px 9px;
         position: relative;
 
         @include screen-desktop {
@@ -175,7 +175,7 @@
     }
 
     &__drawing {
-        height: 32px;
+        height: 28px;
         justify-self: center;
 
         @include screen-desktop {
@@ -205,7 +205,7 @@
 
     &__label {
         display: block;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.05;
@@ -235,12 +235,12 @@
         border-radius: 50%;
         color: var(--color-white);
         display: grid;
-        height: 24px;
+        height: 22px;
         place-items: center;
         position: absolute;
         right: -4px;
         top: -6px;
-        width: 24px;
+        width: 22px;
 
         @include screen-desktop {
             height: calc(28px + var(--account-room) * 0.04);
@@ -258,13 +258,17 @@
 }
 
 .mino-order-lines {
+    &__title a {
+        @include tap-target;
+    }
+
     &__line {
         align-items: start;
         border-bottom: 2px solid var(--color-primary-200);
         display: grid;
-        gap: 0 12px;
-        grid-template-columns: 64px minmax(0, 1fr) auto;
-        padding: 18px 0;
+        gap: 0 space(12px);
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        padding: 16px 0;
 
         @include screen-phone {
             grid-template-rows: repeat(3, auto) 1fr;
@@ -283,8 +287,8 @@
         }
 
         &--packaged {
-            grid-template-columns: 48px minmax(0, 1fr) auto;
-            padding: 6px 0 18px;
+            grid-template-columns: 44px minmax(0, 1fr) auto;
+            padding: 6px 0 16px;
 
             @include screen-desktop {
                 column-gap: 20px;
@@ -305,9 +309,9 @@
 
     &__package {
         display: grid;
-        gap: 0 12px;
+        gap: 0 space(12px);
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: 18px 0 8px;
+        padding: 16px 0 8px;
 
         @include screen-desktop {
             align-items: center;
@@ -333,19 +337,19 @@
     &__savings {
         background-color: var(--color-primary-200);
         border-radius: var(--radius-pill);
-        font-size: 16px;
+        font-size: text(16px);
         font-weight: 700;
         line-height: 1.2;
-        margin: 10px 0 0;
-        padding: 8px 16px;
+        margin: space(10px) 0 0;
+        padding: 8px space(16px);
         width: fit-content;
     }
 
     &__photo {
-        border-radius: 16px;
-        height: 64px;
+        border-radius: 14px;
+        height: 56px;
         object-fit: cover;
-        width: 64px;
+        width: 56px;
 
         @include screen-phone {
             grid-row: 1 / -1;
@@ -362,7 +366,7 @@
         @include line-clamp(2);
         @include clamped-link-focus;
 
-        font-size: 21px;
+        font-size: 19px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.05;
@@ -379,7 +383,7 @@
 
     &__unit,
     &__options {
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.35;
         margin-top: 8px;
 
@@ -391,11 +395,11 @@
 
     &__options {
         background-color: var(--color-primary-100);
-        border-radius: 16px;
+        border-radius: 14px;
         margin-bottom: 0;
-        margin-top: 10px;
+        margin-top: space(10px);
         max-width: 100%;
-        padding: 8px 13px;
+        padding: 8px 11px;
         width: fit-content;
 
         @include screen-desktop {
@@ -415,7 +419,7 @@
     }
 
     &__amount {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 800;
         grid-column: -2;
         grid-row: 1;
@@ -428,9 +432,9 @@
     }
 
     &__line--packaged &__photo {
-        border-radius: 14px;
-        height: 48px;
-        width: 48px;
+        border-radius: 12px;
+        height: 44px;
+        width: 44px;
 
         @include screen-desktop {
             border-radius: 18px;
@@ -440,7 +444,7 @@
     }
 
     &__line--packaged &__title {
-        font-size: 18px;
+        font-size: 16px;
 
         @include screen-desktop {
             font-size: 21px;
@@ -448,7 +452,7 @@
     }
 
     &__line--packaged &__amount {
-        font-size: 18px;
+        font-size: 16px;
 
         @include screen-desktop {
             font-size: 20px;
@@ -458,8 +462,8 @@
 
 .mino-order-card {
     background-color: var(--color-white);
-    border-radius: 28px;
-    padding: 22px 20px 24px;
+    border-radius: 24px;
+    padding: 18px 16px 20px;
 
     @include screen-desktop {
         border-radius: 32px;
@@ -467,11 +471,11 @@
     }
 
     &__title {
-        font-size: 25px;
+        font-size: 23px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.05;
-        margin-bottom: 12px;
+        margin-bottom: space(12px);
 
         @include screen-desktop {
             font-size: 28px;
@@ -484,7 +488,7 @@
 
     &__row {
         display: flex;
-        gap: 20px;
+        gap: space(20px);
         justify-content: space-between;
         padding: 5px 0;
 
@@ -494,14 +498,14 @@
 
         &--total {
             align-items: baseline;
-            font-size: 32px;
+            font-size: text(32px);
             letter-spacing: -0.02em;
             line-height: 1.1;
 
             &:not(:first-child) {
                 border-top: 2px solid var(--color-primary-300);
-                margin-top: 12px;
-                padding-top: 16px;
+                margin-top: space(12px);
+                padding-top: space(16px);
             }
 
             dt,
@@ -522,10 +526,10 @@
     &__points {
         align-items: center;
         display: flex;
-        font-size: 17px;
-        gap: 14px;
+        font-size: text(17px);
+        gap: space(14px);
         line-height: 1.3;
-        margin-top: 18px;
+        margin-top: space(18px);
     }
 
     &__coin {
@@ -541,6 +545,6 @@
     }
 
     &__action {
-        margin-top: 20px;
+        margin-top: space(20px);
     }
 }
