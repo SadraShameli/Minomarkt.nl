@@ -1,8 +1,0 @@
-{% set wholeDigits = price ? price.wholeDigits : [-1, 0, 0] %}
-{% set decimalDigits = price ? price.decimalDigits : [0, 0] %}
-<div {{ cs('mino-price-roll', price ? '' : 'mino-price-roll--empty') }} aria-hidden="true" data-mino-price-roll>
-    <span class="mino-price-roll__currency">{{ fn('get_woocommerce_currency_symbol') }}</span>
-    {% for digit in wholeDigits %}<span class="mino-price-roll__digit" style="--price-digit: {{ digit }}" data-mino-price-digit></span>{% endfor %}
-    <span class="mino-price-roll__separator">{{ fn('wc_get_price_decimal_separator')|e }}</span>
-    {% for digit in decimalDigits %}<span class="mino-price-roll__digit" style="--price-digit: {{ digit }}" data-mino-price-digit></span>{% endfor %}
-</div>

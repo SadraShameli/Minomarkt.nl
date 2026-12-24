@@ -25,22 +25,6 @@
     }
 }
 
-@keyframes mino-entrance-open {
-    from {
-        clip-path: inset(20% 16% round var(--dish-corner));
-    }
-
-    to {
-        clip-path: inset(-70px round calc(var(--dish-corner) + 70px));
-    }
-}
-
-@keyframes mino-entrance-zoom {
-    from {
-        scale: 1.35;
-    }
-}
-
 @keyframes mino-entrance-dock {
     from {
         translate: 0 140px;

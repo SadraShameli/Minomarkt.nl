@@ -3,10 +3,7 @@ import { initDrawingHovers } from '~/scripts/motion';
 import { initMovingRows } from '~/scripts/moving-row';
 import { initOrderBar } from '~/scripts/order-bar';
 
-import { findDishElements } from './dish-carousel';
-import { DishRow } from './dish-row';
-import { DishSlider } from './dish-slider';
-import { DishWheel, findWheelElements } from './dish-wheel';
+import { DishShow, findDishElements } from './dish-show';
 import { createLayerStack } from './layers';
 import { Reveals } from './reveals';
 
@@ -20,13 +17,8 @@ function initHome(): void {
 
     const layers = createLayerStack();
     const dishes = findDishElements(root);
-    const wheel = findWheelElements(root);
-    if (dishes && wheel) {
-        new DishWheel(dishes, wheel);
-    } else if (dishes && layers) {
-        new DishSlider(dishes);
-    } else if (dishes) {
-        new DishRow(dishes);
+    if (dishes) {
+        new DishShow(dishes);
     }
 
     layers?.start();

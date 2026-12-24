@@ -4,7 +4,7 @@ const CARD = '[data-mino-consent-card]';
 const CARDS = '[data-mino-consent-cards]';
 const HEADING = '[data-mino-consent-heading]';
 const KEPT_CLEAR =
-    'main :is(h1, h2), main .mino-action, .mino-wheel__categories';
+    'main :is(h1, h2), main .mino-action, .mino-dishes__categories';
 const LABELS = ['aria-labelledby', 'aria-describedby'] as const;
 
 export class ConsentDeck {
