@@ -179,7 +179,7 @@ $checkout-wide: 1001px;
     display: grid;
     gap: 20px;
     justify-items: start;
-    max-width: 620px;
+    max-width: var(--beside-column, 620px);
     position: relative;
 
     .mino-panel:has(&) {
