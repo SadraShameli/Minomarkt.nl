@@ -1,7 +1,7 @@
 import type { MinoToastSource, ToastMessage } from '~/scripts/types';
 
 import { StackPile } from '~/scripts/card-pile';
-import { MOTION_QUERY } from '~/scripts/utils';
+import { HAS_POPOVER, MOTION_QUERY } from '~/scripts/utils';
 
 import { MessageCard } from './message-card';
 import { MessagePlace } from './message-place';
@@ -84,7 +84,9 @@ export class MessageStack {
             moved: () => this.arrange(),
             silence: () => this.silence(),
         });
-        region.popover = 'manual';
+        if (HAS_POPOVER) {
+            region.popover = 'manual';
+        }
         region.classList.add(READY_CLASS);
         this.place.watch();
         this.listen();

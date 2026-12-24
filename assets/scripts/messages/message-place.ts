@@ -10,7 +10,13 @@ import {
     sharesColumn,
     standingBars,
 } from '~/scripts/card-pile';
-import { isVisible, keyboardHeight, on } from '~/scripts/utils';
+import {
+    HAS_POPOVER,
+    isVisible,
+    keyboardHeight,
+    on,
+    OPEN_POPOVER,
+} from '~/scripts/utils';
 
 const OBSTACLES = [
     '.mino-consent:not([inert]) .mino-card-pile__reach',
@@ -23,7 +29,6 @@ const WINDOW_OBSTACLES =
 const WINDOW_SHEET = '.mino-window__sheet';
 const OPEN_WINDOW_SELECTOR = 'dialog[open], .modal.show';
 const ARRIVING_MS = 600;
-const OPEN_POPOVER = ':popover-open';
 
 export interface PileOnPlace {
     readonly closedHeight: number;
@@ -82,8 +87,6 @@ function sheetsOf(opened: HTMLElement): DOMRect[] {
 
 export class MessagePlace {
     private readonly floor: Floor;
-
-    private readonly hasPopover = 'popover' in HTMLElement.prototype;
 
     private frame = 0;
 
@@ -169,7 +172,7 @@ export class MessagePlace {
     public hide(): void {
         this.stands = false;
         this.isLeaving = false;
-        if (this.hasPopover && this.region.matches(OPEN_POPOVER)) {
+        if (HAS_POPOVER && this.region.matches(OPEN_POPOVER)) {
             this.region.hidePopover();
         }
     }
@@ -185,9 +188,7 @@ export class MessagePlace {
     }
 
     private get isShown(): boolean {
-        return this.hasPopover
-            ? this.region.matches(OPEN_POPOVER)
-            : this.stands;
+        return HAS_POPOVER ? this.region.matches(OPEN_POPOVER) : this.stands;
     }
 
     private settle(): void {
@@ -202,7 +203,7 @@ export class MessagePlace {
             this.pile.silence();
             host.append(this.region);
         }
-        if (isUsed && this.hasPopover && !this.region.matches(OPEN_POPOVER)) {
+        if (isUsed && HAS_POPOVER && !this.region.matches(OPEN_POPOVER)) {
             this.region.showPopover();
         }
         if (isMoved && isUsed) {
