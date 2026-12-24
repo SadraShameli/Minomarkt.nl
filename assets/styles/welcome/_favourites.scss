@@ -61,7 +61,8 @@
     }
 
     &__list {
-        gap: 16px;
+        --row-gap: 16px;
+
         margin-bottom: -6px;
         margin-top: 14px;
         padding-bottom: 6px;

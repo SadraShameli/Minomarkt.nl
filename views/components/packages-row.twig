@@ -9,7 +9,7 @@
     overview: overview,
     cards: cards,
     itemClass: itemClass|default(''),
-    sizes: sizes|default({800: 'min(82vw - 20px, 340px)', default: 'clamp(292px, 34vw - 28px, 442px)'}),
+    sizes: sizes|default({479: 'calc(90.1vw - 50px)', 800: 'calc(66.7vw - 45px)', 1099: 'calc(43.5vw - 64px)', default: 'min(35.8vw - 61px, 490px)'}),
 } only %}
     {% block cards %}
         {% for card in cards %}

@@ -3,7 +3,7 @@
 <li class="mino-dish-card" data-mino-enter="card"{% if analyticsItem %} data-mino-analytics-item="{{ analyticsItem|json_encode|e('html_attr') }}" data-mino-analytics-list="{{ constant('App\\ThirdParty\\Analytics\\ItemListName::RelatedProducts').value|e('html_attr') }}"{% endif %}>
     <div class="mino-dish-card__media">
         {% if dish.photo %}
-            {{ include('components/photo.twig', {photo: photo(dish.photo, 'medium_large'), class: 'mino-dish-card__photo', sizes: {800: 'min(67.7vw, 276px)', default: 'clamp(266px, 21.2vw, 306px)'}, shape: 1, isFixed: true}, with_context: false) }}
+            {{ include('components/photo.twig', {photo: photo(dish.photo, 'medium_large'), class: 'mino-dish-card__photo', sizes: {479: 'calc(81.3vw - 52px)', 800: 'calc(62.5vw - 49px)', 999: 'calc(40vw - 58px)', 1359: 'calc(29.4vw - 54px)', default: 'min(23.3vw - 52px, 332px)'}, shape: 1, isFixed: true}, with_context: false) }}
         {% else %}
             <img class="mino-dish-card__photo" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" alt="" loading="lazy" decoding="async" draggable="false">
         {% endif %}

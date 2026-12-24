@@ -1,5 +1,6 @@
 .mino-moving-row {
     display: flex;
+    gap: var(--row-gap);
     margin: 0 calc(-1 * var(--storefront-gutter));
     overflow-x: auto;
     padding: 0 var(--storefront-gutter);
@@ -13,11 +14,11 @@
         outline-offset: -3px;
     }
 
-    &--shifting {
-        scroll-snap-type: none;
-    }
-
     > * {
         scroll-snap-align: start;
+
+        @include screen-phone {
+            scroll-snap-stop: always;
+        }
     }
 }
