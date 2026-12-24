@@ -32,6 +32,7 @@ export {
     readAnalyticsBasket,
     readAnalyticsItem,
 } from './ga4';
+export { GlidingDialog } from './gliding-dialog';
 export { nameInHash } from './hash';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';

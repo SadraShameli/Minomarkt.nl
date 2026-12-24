@@ -32,17 +32,15 @@
     @include motion {
         transition:
             opacity 0.25s ease-in,
-            translate 0.25s ease-in,
-            display 0.25s allow-discrete,
-            overlay 0.25s allow-discrete;
+            translate 0.25s ease-in;
     }
 
-    &[open] {
+    @include window-open {
         opacity: 1;
         translate: 0 0;
 
         @include motion {
-            transition-duration: 0.3s, 0.5s, 0.5s, 0.5s;
+            transition-duration: 0.3s, 0.5s;
             transition-timing-function: $storefront-ease;
         }
 
@@ -52,7 +50,7 @@
     }
 
     @starting-style {
-        &[open] {
+        @include window-open {
             opacity: 0;
             translate: 60px 0;
 

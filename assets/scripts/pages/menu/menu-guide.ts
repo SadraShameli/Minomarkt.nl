@@ -12,6 +12,8 @@ enum GuideSelector {
     Side = '[data-mino-menu-side]',
     SideRows = '[data-mino-side-list]',
     Title = 'h2',
+    IndexOpener = '[data-mino-menu-index-open]',
+    LeavingIndex = '[data-mino-menu-index][open]',
 }
 
 const LEAVING_CLASS = 'mino-menu-guide--leaving';
@@ -130,6 +132,15 @@ export class MenuGuide {
 
     private arrive(): void {
         window.clearTimeout(this.landing);
+        const index = document.querySelector(GuideSelector.LeavingIndex);
+        if (this.target && index) {
+            index.addEventListener('close', () => this.arrive(), {
+                once: true,
+            });
+
+            return;
+        }
+
         if (!this.hasMovedOn()) {
             this.target
                 ?.querySelector<HTMLElement>(GuideSelector.Title)
@@ -142,7 +153,11 @@ export class MenuGuide {
     private hasMovedOn(): boolean {
         const { activeElement } = document;
 
-        return activeElement !== this.origin && activeElement !== document.body;
+        return (
+            activeElement !== this.origin &&
+            activeElement !== document.body &&
+            activeElement?.matches(GuideSelector.IndexOpener) !== true
+        );
     }
 
     private schedule(): void {

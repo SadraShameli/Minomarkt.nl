@@ -40,18 +40,16 @@
         transition:
             clip-path 0.3s ease-in,
             opacity 0.3s ease-in,
-            translate 0.3s ease-in,
-            display 0.3s allow-discrete,
-            overlay 0.3s allow-discrete;
+            translate 0.3s ease-in;
     }
 
-    &[open] {
+    @include window-open {
         clip-path: inset(0 round var(--index-corner));
         opacity: 1;
         translate: 0 0;
 
         @include motion {
-            transition-duration: 0.55s, 0.2s, 0.55s, 0.55s, 0.55s;
+            transition-duration: 0.55s, 0.2s, 0.55s;
             transition-timing-function: $storefront-ease;
         }
 
@@ -61,7 +59,7 @@
     }
 
     @starting-style {
-        &[open] {
+        @include window-open {
             clip-path: inset(0 0 100% round var(--index-corner));
             opacity: 0;
             translate: 0 -20px;

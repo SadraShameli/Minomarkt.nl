@@ -27,7 +27,8 @@ const OBSTACLES = [
 const WINDOW_OBSTACLES =
     '.mino-window__foot, .mino-catalogue-filters__foot, .mino-catalogue-bar, .mino-screen-viewer__foot';
 const WINDOW_SHEET = '.mino-window__sheet';
-const OPEN_WINDOW_SELECTOR = 'dialog[open], .modal.show';
+const OPEN_WINDOW_SELECTOR =
+    'dialog[open]:not([data-mino-closing]), .modal.show';
 const ARRIVING_MS = 600;
 
 export interface PileOnPlace {
@@ -124,7 +125,11 @@ export class MessagePlace {
     public watch(): void {
         new MutationObserver(() => this.settle()).observe(
             document.documentElement,
-            { attributeFilter: ['open'], attributes: true, subtree: true },
+            {
+                attributeFilter: ['data-mino-closing', 'open'],
+                attributes: true,
+                subtree: true,
+            },
         );
         for (const type of ['shown.bs.modal', 'show.bs.modal']) {
             document.addEventListener(type, () => {

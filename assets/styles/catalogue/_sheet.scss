@@ -19,29 +19,25 @@
     width: min(100%, 560px);
 
     @include motion {
-        transition:
-            translate 0.3s ease-in,
-            display 0.3s allow-discrete,
-            overlay 0.3s allow-discrete;
+        transition: translate 0.3s ease-in;
 
-        &[open] {
+        @include window-open {
             transition-duration: 0.45s;
             transition-timing-function: $storefront-ease;
+        }
+    }
+
+    @include window-open {
+        translate: 0 0;
+
+        &::backdrop {
+            opacity: 1;
         }
     }
 
     &[open] {
         display: flex;
         flex-direction: column;
-        translate: 0 0;
-    }
-
-    &[open]::backdrop {
-        opacity: 1;
-
-        @starting-style {
-            opacity: 0;
-        }
     }
 
     &__head {
@@ -114,8 +110,12 @@
     }
 
     @starting-style {
-        &[open] {
+        @include window-open {
             translate: 0 100%;
+
+            &::backdrop {
+                opacity: 0;
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-import { ScrollLock } from '~/scripts/utils';
+import { GlidingDialog } from '~/scripts/utils';
 
 enum WindowSelector {
     Dialog = '[data-mino-catalogue-filters]',
@@ -22,7 +22,7 @@ interface FilterWindowEvents {
 }
 
 export class FilterWindow {
-    private readonly lock: ScrollLock;
+    private readonly glide: GlidingDialog;
 
     private hasChanged = false;
 
@@ -32,7 +32,7 @@ export class FilterWindow {
         private readonly body: HTMLElement,
         private readonly events: FilterWindowEvents,
     ) {
-        this.lock = new ScrollLock(dialog);
+        this.glide = new GlidingDialog(dialog, WindowSelector.Close);
         document.addEventListener('click', ({ target }) => {
             if (
                 target instanceof Element &&
@@ -41,24 +41,14 @@ export class FilterWindow {
                 this.open();
             }
         });
-        dialog.addEventListener('click', ({ target }) => {
-            if (
-                target === dialog ||
-                (target instanceof Element &&
-                    target.closest(WindowSelector.Close))
-            ) {
-                dialog.close();
-            }
-        });
         dialog.addEventListener('close', () => {
-            this.lock.release();
             if (this.hasChanged) {
                 this.events.closed();
             }
         });
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            dialog.close();
+            this.glide.close();
         });
         form.addEventListener('change', () => {
             this.events.changed(this.address(), !this.hasChanged);
@@ -162,9 +152,8 @@ export class FilterWindow {
 
     private open(): void {
         this.hasChanged = false;
-        this.dialog.showModal();
+        this.glide.open();
         this.body.scrollTop = 0;
-        this.lock.lock();
     }
 
     private address(): string {

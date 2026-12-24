@@ -1,4 +1,4 @@
-import { ScrollLock } from '~/scripts/utils';
+import { GlidingDialog } from '~/scripts/utils';
 
 enum IndexSelector {
     Dialog = '[data-mino-menu-index]',
@@ -13,18 +13,6 @@ export function initMenuIndex(root: HTMLElement): void {
         return;
     }
 
-    const lock = new ScrollLock(dialog);
-    opener.addEventListener('click', () => {
-        dialog.showModal();
-        lock.lock();
-    });
-    dialog.addEventListener('close', () => lock.release());
-    dialog.addEventListener('click', ({ target }) => {
-        if (
-            target === dialog ||
-            (target instanceof Element && target.closest(IndexSelector.Close))
-        ) {
-            dialog.close();
-        }
-    });
+    const glide = new GlidingDialog(dialog, IndexSelector.Close);
+    opener.addEventListener('click', () => glide.open());
 }

@@ -1,5 +1,5 @@
 import { Easing, play } from '~/scripts/motion';
-import { MOTION_QUERY, ScrollLock } from '~/scripts/utils';
+import { GlidingDialog, MOTION_QUERY } from '~/scripts/utils';
 
 enum SheetSelector {
     Dialog = '[data-mino-catalogue-sheet]',
@@ -18,10 +18,10 @@ const CHOICE_SHOWN = 260;
 export class CategorySheet {
     private readonly motion = window.matchMedia(MOTION_QUERY);
 
-    private readonly lock: ScrollLock;
+    private readonly glide: GlidingDialog;
 
     private constructor(private readonly dialog: HTMLDialogElement) {
-        this.lock = new ScrollLock(dialog);
+        this.glide = new GlidingDialog(dialog, SheetSelector.Close);
         document.addEventListener('click', ({ target }) => {
             if (
                 target instanceof Element &&
@@ -30,16 +30,6 @@ export class CategorySheet {
                 this.open();
             }
         });
-        dialog.addEventListener('click', ({ target }) => {
-            if (
-                target === dialog ||
-                (target instanceof Element &&
-                    target.closest(SheetSelector.Close))
-            ) {
-                dialog.close();
-            }
-        });
-        dialog.addEventListener('close', () => this.lock.release());
     }
 
     public static mount(): CategorySheet | null {
@@ -56,14 +46,13 @@ export class CategorySheet {
 
     public closeAfterChoice(): void {
         window.setTimeout(
-            () => this.dialog.close(),
+            () => this.glide.close(),
             this.motion.matches ? CHOICE_SHOWN : 0,
         );
     }
 
     private open(): void {
-        this.dialog.showModal();
-        this.lock.lock();
+        this.glide.open();
         this.showActive();
         if (this.motion.matches) {
             this.dialog

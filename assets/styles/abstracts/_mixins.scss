@@ -357,6 +357,12 @@
     }
 }
 
+@mixin window-open {
+    &[open]:not([data-mino-closing]) {
+        @content;
+    }
+}
+
 @mixin window-backdrop($duration: 0.3s) {
     &::backdrop {
         background-color: color-mix(
@@ -367,10 +373,7 @@
         opacity: 0;
 
         @include motion {
-            transition:
-                opacity $duration,
-                display $duration allow-discrete,
-                overlay $duration allow-discrete;
+            transition: opacity $duration;
         }
     }
 }
