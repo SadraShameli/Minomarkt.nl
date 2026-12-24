@@ -25,7 +25,10 @@ final class SlotValidator implements Bootable
     {
         $slot = PostRequest::text('mino_pickup_slot');
         if ($slot === '' || !str_contains($slot, '|')) {
-            wc_add_notice(__('Kies een afhaalmoment om af te ronden.', 'minomarkt'), 'error', CheckoutRejection::PickupSlotMissing->noticeData(self::field(PostRequest::text('mino_pickup_day'))));
+            $message = $this->engine->getAvailableDaysForCart() === []
+                ? __('Er zijn nu geen afhaaltijden. Neem contact met ons op.', 'minomarkt')
+                : __('Kies een afhaalmoment om af te ronden.', 'minomarkt');
+            wc_add_notice($message, 'error', CheckoutRejection::PickupSlotMissing->noticeData(self::field(PostRequest::text('mino_pickup_day'))));
 
             return;
         }
