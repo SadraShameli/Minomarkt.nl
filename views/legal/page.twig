@@ -10,8 +10,8 @@
                 {% if document.introduction %}
                     <p class="mino-legal__introduction" data-mino-enter="lead" data-mino-first="{{ first_screen_beat('lead') }}">{{ document.introduction }}</p>
                 {% endif %}
-                {% if document.consent %}
-                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}" data-mino-enter="lead" data-mino-first="{{ first_screen_beat('lead') }}">{{ __('Beheer toestemming', 'minomarkt') }}</a>
+                {% if document.consentUrl %}
+                    <a class="mino-action mino-legal__consent" href="{{ document.consentUrl|esc_url }}" data-mino-enter="lead" data-mino-first="{{ first_screen_beat('lead') }}">{{ __('Beheer toestemming', 'minomarkt') }}</a>
                 {% endif %}
             </div>
             <div class="mino-legal__drawing" data-mino-enter="drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>

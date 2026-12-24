@@ -5,9 +5,11 @@
     gap: 8px;
     grid-template-columns: minmax(0, 1fr);
     margin-top: 12px;
+    scroll-margin-top: 170px;
 
     @include screen-desktop {
         margin-top: 18px;
+        scroll-margin-top: 230px;
     }
 
     @media (scripting: none) {

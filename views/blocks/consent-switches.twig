@@ -1,4 +1,4 @@
-<div class="mino-switches" data-mino-consent-switches data-mino-consent-saved="{{ __('Opgeslagen', 'minomarkt')|e('html_attr') }}">
+<div class="mino-switches" id="{{ anchor|e('html_attr') }}" data-mino-consent-switches data-mino-consent-saved="{{ __('Opgeslagen', 'minomarkt')|e('html_attr') }}">
     {% for kind in kinds %}
         {% set title = 'mino-switch-' ~ kind.value %}
         {% set text = title ~ '-text' %}
