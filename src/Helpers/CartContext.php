@@ -220,7 +220,7 @@ final class CartContext
 
         $preorder = Product::from($product)->preorder();
         if ($preorder !== null) {
-            $attributes[] = DishChoice::of(__('Afhalen op', 'minomarkt'), $preorder->pickupLabel());
+            $attributes[] = DishChoice::labelled(__('Afhalen op', 'minomarkt'), $preorder->pickupLabel());
         }
 
         return $attributes;

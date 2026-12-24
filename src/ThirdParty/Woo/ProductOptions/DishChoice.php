@@ -8,17 +8,25 @@ final readonly class DishChoice
 {
     public string $value;
 
+    public bool $showsLabel;
+
     /**
      * @param non-empty-list<ChosenValue> $values
      */
-    private function __construct(public string $label, public array $values)
+    private function __construct(public string $label, public array $values, bool $needsLabel = false)
     {
         $this->value = implode(', ', array_column($values, 'value'));
+        $this->showsLabel = $needsLabel || array_any($values, static fn (ChosenValue $chosen): bool => $chosen->isPlain);
     }
 
     public static function of(string $label, string $value): self
     {
         return new self($label, [new ChosenValue($value)]);
+    }
+
+    public static function labelled(string $label, string $value): self
+    {
+        return new self($label, [new ChosenValue($value)], true);
     }
 
     /**
