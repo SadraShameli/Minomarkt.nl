@@ -27,9 +27,15 @@
 				_wds_nonce: _wds_social.nonce,
 				status: '0',
 			},
-			function () {
+			function (response) {
+				if (response && response.data && response.data.redirect_url) {
+					window.location.href = response.data.redirect_url;
+					return;
+				}
+
 				window.location.reload();
-			}
+			},
+			'json'
 		);
 	}
 

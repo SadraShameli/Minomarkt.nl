@@ -26,15 +26,11 @@ final class DepositAuditCommand extends Command
     public function handle(array $args, array $assoc): void
     {
         $format = TableFormat::fromAssoc($assoc);
-        if ($format === null || $this->screens->authorize(ScreenRoute::Deposit, $assoc) === null) {
-            return;
-        }
+        $this->screens->authorize(ScreenRoute::Deposit, $assoc);
 
         $category = trim((string) \WP_CLI\Utils\get_flag_value($assoc, 'category', ''));
         if ($category !== '' && !$this->query->categoryExists($category)) {
             \WP_CLI::error(sprintf('De productcategorie "%s" bestaat niet.', $category));
-
-            return;
         }
 
         $report = $this->query->report($category);

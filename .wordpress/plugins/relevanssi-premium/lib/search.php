@@ -1044,7 +1044,7 @@ function relevanssi_compile_search_args( $query, $q ) {
 	if ( ! empty( $query->query_vars['author_name'] ) ) {
 		$author_object = get_user_by( 'slug', $query->query_vars['author_name'] );
 		if ( $author_object instanceof WP_User ) {
-			$author[] = $author_object->ID;
+			$author = array_merge( $author ?: array(), array( $author_object->ID ) );
 		}
 	}
 
@@ -1156,13 +1156,16 @@ function relevanssi_wp_date_query_from_query_vars( $query ) {
 	if ( ! empty( $query->date_query ) ) {
 		if ( is_object( $query->date_query ) && 'WP_Date_Query' === get_class( $query->date_query ) ) {
 			$date_query = $query->date_query;
+			relevanssi_validate_date_query_relation( $date_query->queries );
 		} else {
 			$date_query = new WP_Date_Query( $query->date_query );
+			relevanssi_validate_date_query_relation( $date_query->queries );
 		}
 	} elseif ( ! empty( $query->query_vars['date_query'] ) ) {
 		// The official date query is in $query->date_query, but this allows
 		// users to set the date query from query variables.
 		$date_query = new WP_Date_Query( $query->query_vars['date_query'] );
+		relevanssi_validate_date_query_relation( $date_query->queries );
 	}
 
 	if ( ! $date_query ) {

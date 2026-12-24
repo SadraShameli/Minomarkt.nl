@@ -1548,3 +1548,4 @@ if ( ! class_exists( 'WDEV_Logger_Module' ) ) {
 		}
 	}
 }
+

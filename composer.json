@@ -48,6 +48,9 @@
             "optimize-autoloader": true,
             "phpstan/extension-installer": true,
             "sort-packages": true
+        },
+        "platform": {
+            "php": "8.5.14"
         }
     }
 }

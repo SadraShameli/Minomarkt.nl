@@ -31,10 +31,6 @@ final readonly class ScreenPrinter
     public function show(ScreenRoute $route, string $argument, array $assoc): void
     {
         $viewer = $this->authorize($route, $assoc);
-        if ($viewer === null) {
-            return;
-        }
-
         $page = max(1, (int) \WP_CLI\Utils\get_flag_value($assoc, self::PAGE_FLAG, 1)) - 1;
         $built = $viewer->screen->build(new ScreenRequest($viewer->actor, null, $route, $argument, $page));
 
@@ -49,13 +45,11 @@ final readonly class ScreenPrinter
     /**
      * @param array<string, string|bool> $assoc
      */
-    public function authorize(ScreenRoute $route, array $assoc): ?ScreenViewer
+    public function authorize(ScreenRoute $route, array $assoc): ScreenViewer
     {
         $screen = $this->screens->get($route);
         if ($screen === null) {
             \WP_CLI::error(sprintf('Het scherm "%s" is niet geregistreerd.', strtolower($route->name)));
-
-            return null;
         }
 
         $actor = CliActorResolver::forScreen($assoc, $screen);
@@ -63,8 +57,6 @@ final readonly class ScreenPrinter
             $denial = sprintf('%s mag dit scherm niet bekijken (vereist: %s).', $actor->displayName, $screen->minRole()->label());
             $this->executor->record(AuditLogEntry::forOutcome(AuditSubject::screen($screen), $actor, AuditOutcome::Denied, $denial));
             \WP_CLI::error($denial);
-
-            return null;
         }
 
         return new ScreenViewer($screen, $actor);

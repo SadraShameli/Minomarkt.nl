@@ -1129,12 +1129,19 @@ class Post extends Entity {
 		}
 
 		// Checks meta in post metabox.
-		$images = array_filter(
-			\smartcrawl_get_array_value( call_user_func( $load_post_meta ), 'images', array() ),
-			function ( $image ) {
-				return wp_get_attachment_image_src( $image );
+		$meta_images = \smartcrawl_get_array_value( call_user_func( $load_post_meta ), 'images', array() );
+		$images      = array();
+
+		foreach ( $meta_images as $image ) {
+			if ( is_numeric( $image ) && wp_get_attachment_image_src( $image ) ) {
+				$images[] = (int) $image;
+				continue;
 			}
-		);
+
+			if ( is_string( $image ) && esc_url_raw( $image ) ) {
+				$images[] = esc_url_raw( $image );
+			}
+		}
 
 		// Includes post thumbnail, if available.
 		if ( empty( $images ) && $this->get_thumbnail_id() ) {
@@ -1449,7 +1456,7 @@ class Post extends Entity {
 
 		$tags = parent::load_opengraph_tags();
 
-		if ( $this->is_front_page() ) {
+		if ( $this->is_front_page() || 'page' === $this->get_post_type() ) {
 			$tags['og:type'] = 'website';
 		} else {
 			$tags['og:type']                = 'article';

@@ -119,7 +119,7 @@ export default class Toggle extends React.Component {
 						)}
 						aria-label={sprintf(
 							/* translators: %s: toggle label. */
-							__("Children of '%s'", 'wds-texdomain'),
+							__("Children of '%s'", 'wds'),
 							label
 						)}
 					>

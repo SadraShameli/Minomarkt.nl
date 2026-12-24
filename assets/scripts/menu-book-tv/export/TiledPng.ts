@@ -1,4 +1,4 @@
-import type { Options } from 'html-to-image/lib/types';
+import type { Options } from 'html-to-image';
 
 import type { ScreenFormat } from '~/scripts/menu-book-tv/format';
 

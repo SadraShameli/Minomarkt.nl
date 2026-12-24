@@ -113,23 +113,22 @@ class SettingsRoutes {
         $replace_llms_txt = ! empty( $parameters['replace_llms_txt'] );
 
         foreach ( $settings->to_array() as $field_key => $field_value ) {
-            if ( $field_key === 'bypass_code' ) {
+            if ( $field_key === 'bypass_code' || ! isset( $parameters[ $field_key ] ) ) {
                 $new_settings[ $field_key ] = $field_value;
                 continue;
             }
 
-            if ( isset( $parameters[ $field_key ] ) ) {
-                $new_settings[ $field_key ] = ! empty( $parameters[ $field_key ] );
-            } else {
-                $new_settings[ $field_key ] = $field_value;
-            }
-
-            if ( $this->has_changed( $field_key, $new_settings[ $field_key ] ) ) {
-                do_action( "hostinger_tools_setting_{$field_key}_update", $new_settings[ $field_key ] );
-            }
+            $new_settings[ $field_key ] = is_bool( $field_value ) ? ! empty( $parameters[ $field_key ] ) : $parameters[ $field_key ];
         }
 
         $new_plugin_options = new PluginOptions( $new_settings );
+        $new_settings       = $new_plugin_options->to_array();
+
+        foreach ( $new_settings as $field_key => $field_value ) {
+            if ( $this->has_changed( $field_key, $field_value ) ) {
+                do_action( "hostinger_tools_setting_{$field_key}_update", $field_value );
+            }
+        }
 
         $response = new \WP_REST_Response( array( 'data' => $this->plugin_settings->save_plugin_settings( $new_plugin_options )->to_array() ) );
 

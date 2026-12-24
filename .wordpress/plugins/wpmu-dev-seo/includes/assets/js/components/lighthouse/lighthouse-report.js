@@ -133,7 +133,8 @@ export default class LighthouseReport extends React.Component {
 				_n(
 					'<strong>%1$s</strong> is just catching her breath - you can run another test in %2$s minute.',
 					'<strong>%1$s</strong> is just catching her breath - you can run another test in %2$s minutes.',
-					this.state.remainingMinutes
+					this.state.remainingMinutes,
+					'wds'
 				),
 				ConfigValues.get('plugin_title', 'admin'),
 				this.state.remainingMinutes

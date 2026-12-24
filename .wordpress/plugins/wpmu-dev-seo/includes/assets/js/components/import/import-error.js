@@ -18,7 +18,7 @@ export default class ImportError extends React.Component {
 				<p>
 					{__(
 						'We have encountered an error while importing your data. You may retry the import or contact our support if the problem persists.',
-						'wds-texdomain'
+						'wds'
 					)}
 				</p>
 				<Notice type="error" message={error} />
@@ -28,13 +28,13 @@ export default class ImportError extends React.Component {
 						<Button
 							className="wds-import-skip"
 							color="ghost"
-							text={__('Cancel', 'wds-texdomain')}
+							text={__('Cancel', 'wds')}
 							onClick={onClose}
 						/>
 
 						<Button
 							className="wds-import-main-action wds-reattempt-import"
-							text={__('Try Again', 'wds-texdomain')}
+							text={__('Try Again', 'wds')}
 							onClick={onRetry}
 						/>
 					</div>

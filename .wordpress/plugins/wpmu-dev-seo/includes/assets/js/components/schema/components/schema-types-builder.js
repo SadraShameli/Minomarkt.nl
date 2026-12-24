@@ -160,9 +160,7 @@ class SchemaTypesBuilder extends React.Component {
 		const id = 'wds-schema-types-invalid-notice';
 
 		if (show) {
-			const message = __(
-				'One or more properties that are required by Google have been removed. Please check your types and click on the <strong>Add Property</strong> button to see the missing <strong>required properties</strong> ( <span>*</span> ).'
-			);
+			const message = __('One or more properties that are required by Google have been removed. Please check your types and click on the <strong>Add Property</strong> button to see the missing <strong>required properties</strong> ( <span>*</span> ).', 'wds');
 			// We have to do a setTimeout because the "property deleted" notice interferes with the current notice.
 			setTimeout(() => {
 				NoticeUtil.showWarningNotice(id, message);
@@ -176,9 +174,7 @@ class SchemaTypesBuilder extends React.Component {
 		return (
 			<Notice
 				message={createInterpolateElement(
-					__(
-						'One or more types have properties that are required by Google that have been removed. Please check your types and click on the <strong>Add Property</strong> button to add the missing <strong>required properties</strong> ( <span>*</span> ), for your content to be eligible for display as a rich result. To learn more about schema type properties, see our <DocLink>Schema Documentation</DocLink>.'
-					),
+					__('One or more types have properties that are required by Google that have been removed. Please check your types and click on the <strong>Add Property</strong> button to add the missing <strong>required properties</strong> ( <span>*</span> ), for your content to be eligible for display as a rich result. To learn more about schema type properties, see our <DocLink>Schema Documentation</DocLink>.', 'wds'),
 					{
 						strong: <strong />,
 						span: <span />,

@@ -1,3 +1,4 @@
+import { TextAreaFieldProps } from "@/types/models/components/textAreaFieldModels";
 import { IconUnion } from "@/types/enums/iconModels";
 
 export type SectionItem = {
@@ -23,6 +24,8 @@ export type SectionItem = {
 	}>;
 	copyLink?: string;
 	learnMoreLink?: string;
+	isDisabled?: boolean;
+	textArea?: Omit<TextAreaFieldProps, "label" | "isDisabled">;
 };
 
 export type SectionHeaderToggle = {
@@ -38,6 +41,7 @@ export const SECTION_ID = {
 	FORCE_HTTPS: "force-https",
 	FORCE_WWW: "force-www",
 	ENABLE_LLMS_TXT: "enable-llms-txt",
+	LLMS_TXT_DESCRIPTION: "llms-txt-description",
 	OPTIN_MCP: "optin-mcp",
 	CLEAR_CACHE: "clear-cache"
 } as const;

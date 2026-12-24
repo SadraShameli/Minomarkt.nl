@@ -97,7 +97,7 @@ final class PhotosMakeCommand extends PhotosCommand
     }
 
     /**
-     * @param list<int> $photoIds
+     * @param list<positive-int> $photoIds
      */
     private function reportDisk(array $photoIds): void
     {

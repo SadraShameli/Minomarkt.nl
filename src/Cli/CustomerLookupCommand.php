@@ -21,8 +21,6 @@ final class CustomerLookupCommand extends ScreenCommand
         if ($id !== '') {
             if (!ctype_digit($id)) {
                 \WP_CLI::error('Gebruik een numeriek klant-ID, bijv. --id=123.');
-
-                return;
             }
 
             $this->show(ScreenRoute::Customer, CustomerLookupScreen::profileArgument((int) $id), $assoc);
@@ -33,8 +31,6 @@ final class CustomerLookupCommand extends ScreenCommand
         $query = trim(implode(' ', $args));
         if ($query === '') {
             \WP_CLI::error(sprintf('Gebruik: wp %s <zoekterm> [--page=N] of --id=<klant-ID>', $this->name));
-
-            return;
         }
 
         $this->show(ScreenRoute::Customer, $query, $assoc);

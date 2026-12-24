@@ -1,9 +1,9 @@
 === Hostinger Tools ===
 Tags: hostinger, tools, maintenance, security, https
 Requires at least: 5.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.0.84
+Stable tag: 3.0.88
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Simplified WordPress management. Manage site info, maintenance, security, & redirects.
@@ -85,6 +85,28 @@ The manual installation method requires downloading the Hostinger plugin and upl
 Automatic updates should work smoothly, but we still recommend you back up your site.
 
 == Changelog ==
+
+3.0.88 (2026-12-17)
+
+- Fix: Clear cache on staging sites
+
+3.0.87 (2026-12-16)
+
+- Tweak: Update dependencies
+
+3.0.86 (2026-12-16)
+
+- Fix: MCP events and cache purges triggered from WP-CLI or server cron are now sent instead of being skipped.
+- Fix: Settings changes made early in page load now send a site update event instead of being dropped.
+- Fix: WooCommerce product price and stock changes now send a page update event.
+- Tweak: Remove development configuration files from the plugin package.
+
+3.0.85 (2026-12-08)
+
+- Fix: Accented characters in llms.txt now display correctly, as the file is served with a UTF-8 charset.
+- Tweak: Bump Tested Up to 7.2
+- Fix: Updated glob and minimatch dev dependencies to patched versions.
+- Feature: Add a custom description to the LLMs.txt file in Hostinger Tools.
 
 3.0.84 (2026-11-25)
 

@@ -10,6 +10,7 @@ final readonly class StoredPhoto
     public const array MIME_TYPES = ['image/webp', 'image/jpeg', 'image/png'];
 
     /**
+     * @param positive-int         $id
      * @param array<string, mixed> $metadata
      */
     private function __construct(
@@ -19,6 +20,9 @@ final readonly class StoredPhoto
     ) {
     }
 
+    /**
+     * @param positive-int $id
+     */
     public static function find(int $id): ?self
     {
         $source = get_attached_file($id);

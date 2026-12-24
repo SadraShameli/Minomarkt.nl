@@ -26,6 +26,7 @@ final class PhotoLibrary implements Bootable
 
     /**
      * @param array<string, mixed> $metadata
+     * @param positive-int         $photoId
      * @return array<string, mixed>
      */
     public function queueChangedPhoto(array $metadata, int $photoId): array

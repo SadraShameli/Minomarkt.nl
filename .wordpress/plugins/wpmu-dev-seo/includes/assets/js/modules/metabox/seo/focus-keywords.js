@@ -31,6 +31,7 @@ export default class FocusKeywords extends React.Component {
 		this.state = {
 			newKeyword: '',
 			loading: this.props.loading,
+			errorMessage: '',
 		};
 	}
 
@@ -50,33 +51,79 @@ export default class FocusKeywords extends React.Component {
 	}
 
 	handleNewKeyword(newKeyword) {
-		this.setState({ newKeyword });
+		this.setState({ newKeyword, errorMessage: '' });
+	}
+
+	validateKeyword(keyword) {
+		const trimmed = keyword.trim();
+
+		if (!trimmed) {
+			return __(
+				'Please enter a keyphrase before clicking Add.',
+				'wds'
+			);
+		}
+
+		const keyphrases = trimmed.split(',').map((kw) => kw.trim());
+		const hasEmpty = keyphrases.some((kw) => !kw);
+		if (hasEmpty) {
+			return __(
+				'One or more keyphrases are empty. Please remove extra commas.',
+				'wds'
+			);
+		}
+
+		// Require at least one letter or digit (supports non-Latin scripts).
+		const hasInvalid = keyphrases.some((kw) => !/[\p{L}\p{N}]/u.test(kw));
+		if (hasInvalid) {
+			return __(
+				'Keyphrases must contain at least one alphanumeric character.',
+				'wds'
+			);
+		}
+
+		return '';
 	}
 
 	addKeyword() {
 		const { onUpdateKeywords } = this.props;
 		const { newKeyword } = this.state;
 
-		this.setState({ loading: true });
+		const error = this.validateKeyword(newKeyword);
+		if (error) {
+			this.setState({ errorMessage: error });
+			return;
+		}
+
+		this.setState({ loading: true, errorMessage: '' });
 
 		RequestUtil.post(
 			'wds_analysis_add_keyword',
 			ConfigValues.get('nonce', 'metabox'),
 			{
 				post_id: this.editor.get_data().get_id(),
-				keyword: newKeyword,
+				keyword: newKeyword.trim(),
 			}
-		).then((resp) => {
-			onUpdateKeywords(resp.split(','));
-
-			this.setState({ newKeyword: '' });
-		});
+		)
+			.then((resp) => {
+				onUpdateKeywords(resp.split(','));
+				this.setState({ newKeyword: '' });
+			})
+			.catch(() => {
+				this.setState({
+					loading: false,
+					errorMessage: __(
+						'Failed to add keyphrase. Please try again.',
+						'wds'
+					),
+				});
+			});
 	}
 
 	removeKeyword(keyword) {
 		const { onUpdateKeywords } = this.props;
 
-		this.setState({ loading: true });
+		this.setState({ loading: true, errorMessage: '' });
 
 		RequestUtil.post(
 			'wds_analysis_remove_keyword',
@@ -85,16 +132,25 @@ export default class FocusKeywords extends React.Component {
 				post_id: this.editor.get_data().get_id(),
 				keyword,
 			}
-		).then((resp) => {
-			onUpdateKeywords(resp.split(',').filter((kw) => kw));
-
-			this.setState({ newKeyword: '' });
-		});
+		)
+			.then((resp) => {
+				onUpdateKeywords(resp.split(',').filter((kw) => kw));
+				this.setState({ newKeyword: '' });
+			})
+			.catch(() => {
+				this.setState({
+					loading: false,
+					errorMessage: __(
+						'Failed to remove keyphrase. Please try again.',
+						'wds'
+					),
+				});
+			});
 	}
 
 	render() {
 		const { keywords } = this.props;
-		const { newKeyword, loading } = this.state;
+		const { newKeyword, loading, errorMessage } = this.state;
 
 		const focusInputId = uniqueId('wds-focus-input-');
 
@@ -129,6 +185,8 @@ export default class FocusKeywords extends React.Component {
 					value={newKeyword}
 					onChange={(value) => this.handleNewKeyword(value)}
 					loading={loading}
+					isValid={!errorMessage}
+					errorMessage={errorMessage}
 					suffix={
 						<Button
 							id="wds_add_keyword"

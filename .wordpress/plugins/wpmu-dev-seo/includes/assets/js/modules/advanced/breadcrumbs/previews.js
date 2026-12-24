@@ -113,7 +113,8 @@ class Previews extends React.Component {
 									target="_blank"
 									rel="noreferrer"
 								>
-									{options.home_label || __('Home', ' ')}
+									{options.home_label ||
+										__('Home', 'wds')}
 								</a>
 							</strong>
 							<span className="sui-icon">

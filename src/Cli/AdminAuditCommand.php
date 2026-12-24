@@ -36,8 +36,6 @@ final class AdminAuditCommand extends Command
         $limit = (string) \WP_CLI\Utils\get_flag_value($assoc, self::LIMIT_FLAG, (string) self::DEFAULT_LIMIT);
         if (!ctype_digit($limit) || (int) $limit < 1 || (int) $limit > AuditLogQuery::MAX_PER_PAGE) {
             \WP_CLI::error(sprintf('--limit moet een getal van 1 tot %d zijn.', AuditLogQuery::MAX_PER_PAGE));
-
-            return;
         }
 
         $rawOutcome = trim((string) \WP_CLI\Utils\get_flag_value($assoc, self::OUTCOME_FLAG, ''));
@@ -48,15 +46,10 @@ final class AdminAuditCommand extends Command
                 $rawOutcome,
                 implode(', ', array_map(static fn (AuditOutcome $option): string => $option->label(), AuditOutcome::cases())),
             ));
-
-            return;
         }
 
         $format = TableFormat::fromAssoc($assoc);
-        $viewer = $format !== null ? $this->screens->authorize(ScreenRoute::AuditLog, $assoc) : null;
-        if ($format === null || $viewer === null) {
-            return;
-        }
+        $viewer = $this->screens->authorize(ScreenRoute::AuditLog, $assoc);
 
         $page = $this->query->page(0, (int) $limit, $outcome);
         $this->screens->recordView($viewer, sprintf('%d van %d logregels', count($page->records), $page->total), [

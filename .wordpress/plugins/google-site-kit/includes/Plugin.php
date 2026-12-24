@@ -94,6 +94,17 @@ final class Plugin {
 		// Set up remote features before anything else.
 		( new Remote_Features_Provider( $this->context, $options ) )->register();
 
+		if ( ! defined( 'GOOGLESITEKIT_TESTS' ) ) {
+			// TODO: Remove this filter once `featureDiscoveryHub` is fully rolled out
+			// and we no longer need to force it on for all users.
+			add_filter(
+				'googlesitekit_is_feature_enabled',
+				array( $this, 'force_feature_discovery_hub_feature_enabled' ),
+				10,
+				2
+			);
+		}
+
 		// REST route to set up a temporary tag to verify meta tag output works reliably.
 		add_filter(
 			'googlesitekit_rest_routes',
@@ -240,6 +251,7 @@ final class Plugin {
 				( new Core\Util\Migration_1_177_0( $this->context, $options ) )->register();
 				( new Core\Util\Migration_1_185_0( $this->context, $options ) )->register();
 				( new Core\Util\Migration_1_192_0( $this->context, $options ) )->register();
+				( new Core\Util\Migration_1_193_0( $this->context, $options ) )->register();
 				( new Core\Util\Plugin_Update( $this->context, $options ) )->register();
 				( new Core\Dashboard_Sharing\Dashboard_Sharing( $this->context ) )->register();
 				( new Core\Key_Metrics\Key_Metrics( $this->context, $user_options, $options ) )->register();
@@ -317,6 +329,23 @@ final class Plugin {
 	 */
 	public static function instance() {
 		return self::$instance;
+	}
+
+	/**
+	 * Forces the Feature Discovery Hub feature flag to be enabled.
+	 *
+	 * @since 1.194.0
+	 *
+	 * @param bool   $feature_enabled The current status of this feature flag.
+	 * @param string $feature_name    The feature name.
+	 * @return bool True for featureDiscoveryHub, otherwise the original value.
+	 */
+	public function force_feature_discovery_hub_feature_enabled( $feature_enabled, $feature_name ) {
+		if ( 'featureDiscoveryHub' === $feature_name ) {
+			return true;
+		}
+
+		return $feature_enabled;
 	}
 
 	/**

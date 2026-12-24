@@ -117,6 +117,7 @@ function SeoMetaField({
 	multiline,
 	rows,
 	inlineVariablePicker,
+	maxLength,
 }) {
 	const [isVariableDropdownOpen, setVariableDropdownOpen] = useState(false);
 	const [variableDropdownPosition, setVariableDropdownPosition] =
@@ -133,6 +134,18 @@ function SeoMetaField({
 
 	const useInlineVariablePicker =
 		inlineVariablePicker && variableEntries.length > 0;
+
+	const enforceValue = (nextValue) => {
+		if (maxLength) {
+			return StringUtils.limit_string(nextValue, maxLength);
+		}
+
+		return nextValue;
+	};
+
+	const handleChange = (nextValue) => {
+		onChange(enforceValue(nextValue));
+	};
 
 	useEffect(() => {
 		if (!isVariableDropdownOpen || !variableDropdownAnchorRef.current) {
@@ -191,7 +204,7 @@ function SeoMetaField({
 	 */
 	const appendVariable = (token) => {
 		const current = value != null ? value : '';
-		onChange(current + token);
+		handleChange(current + token);
 	};
 
 	const sharedInputProps = {
@@ -199,7 +212,7 @@ function SeoMetaField({
 		className: 'sui-form-control',
 		value: value != null ? value : '',
 		placeholder,
-		onChange: (e) => onChange(e.target.value),
+		onChange: (e) => handleChange(e.target.value),
 	};
 
 	return (
@@ -410,17 +423,28 @@ export default function SidebarSeoMetaFields({
 	previewDesc,
 	phTitle,
 	phDesc,
+	enforceLimits,
 }) {
 	return (
 		<>
 			<SeoMetaField
 				inputId="wds-sidebar-seo-title"
 				labelTitle={__('SEO Title', 'wds')}
-				labelSubtitle={__(
-					'Include your focus keyphrases. 50-65 characters recommended.',
-					'wds'
+				labelSubtitle={sprintf(
+					/* translators: 1: min length, 2: max length */
+					__(
+						'Include your focus keyphrases. %1$d-%2$d characters recommended.',
+						'wds'
+					),
+					titleMinLength,
+					titleMaxLength
 				)}
-				charRangeSuffix={__('50-65 characters', 'wds')}
+				charRangeSuffix={sprintf(
+					/* translators: 1: min length, 2: max length */
+					__('%1$d-%2$d characters', 'wds'),
+					titleMinLength,
+					titleMaxLength
+				)}
 				value={seoTitle}
 				onChange={onSaveTitle}
 				placeholder={phTitle}
@@ -430,15 +454,26 @@ export default function SidebarSeoMetaFields({
 				variables={macros}
 				multiline={false}
 				inlineVariablePicker
+				maxLength={enforceLimits ? titleMaxLength : undefined}
 			/>
 			<SeoMetaField
 				inputId="wds-sidebar-seo-desc"
 				labelTitle={__('Description', 'wds')}
-				labelSubtitle={__(
-					'Include your focus keyphrases. 120-160 characters recommended.',
-					'wds'
+				labelSubtitle={sprintf(
+					/* translators: 1: min length, 2: max length */
+					__(
+						'Include your focus keyphrases. %1$d-%2$d characters recommended.',
+						'wds'
+					),
+					descMinLength,
+					descMaxLength
 				)}
-				charRangeSuffix={__('120-160 characters', 'wds')}
+				charRangeSuffix={sprintf(
+					/* translators: 1: min length, 2: max length */
+					__('%1$d-%2$d characters', 'wds'),
+					descMinLength,
+					descMaxLength
+				)}
 				value={seoDesc}
 				onChange={onSaveDesc}
 				placeholder={phDesc}
@@ -449,6 +484,7 @@ export default function SidebarSeoMetaFields({
 				multiline={true}
 				rows={4}
 				inlineVariablePicker
+				maxLength={enforceLimits ? descMaxLength : undefined}
 			/>
 		</>
 	);

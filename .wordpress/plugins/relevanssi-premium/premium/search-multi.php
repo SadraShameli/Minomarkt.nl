@@ -43,6 +43,7 @@ function relevanssi_search_multi( $multi_args ) {
 		return $hits;
 	}
 
+	$q_no_synonyms = $q;
 	$search_blogs = $filtered_args['search_blogs'] ?? '';
 	$operator     = $filtered_args['operator'] ?? '';
 	$meta_query   = $filtered_args['meta_query'] ?? '';

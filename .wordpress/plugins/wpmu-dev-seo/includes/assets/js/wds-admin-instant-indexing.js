@@ -207,13 +207,18 @@
 		button.classList.add('disabled');
 
 		try {
-			await ajaxRequest('wds_change_instant_indexing_status', { status });
+			const response = await ajaxRequest('wds_change_instant_indexing_status', { status });
 			// Redirect to Settings tab after activation
 			if (status === 1) {
 				const url = new URL(window.location.href);
 				url.searchParams.set('tab', 'tab_settings');
 				window.location.href = url.toString();
 			} else {
+				if (response && response.data && response.data.redirect_url) {
+					window.location.href = response.data.redirect_url;
+					return;
+				}
+
 				window.location.reload();
 			}
 		} catch (error) {

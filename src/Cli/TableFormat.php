@@ -17,7 +17,7 @@ enum TableFormat: string
     /**
      * @param array<string, string|bool> $assoc
      */
-    public static function fromAssoc(array $assoc): ?self
+    public static function fromAssoc(array $assoc): self
     {
         $raw = (string) \WP_CLI\Utils\get_flag_value($assoc, self::FLAG, self::Table->value);
         $format = self::tryFrom($raw);
@@ -28,8 +28,6 @@ enum TableFormat: string
                 $raw,
                 implode(', ', array_map(static fn (self $option): string => $option->value, self::cases())),
             ));
-
-            return null;
         }
 
         return $format;

@@ -30,6 +30,7 @@ use function smartcrawl_get_array_value;
 use function smartcrawl_get_news_sitemap_url;
 use function smartcrawl_get_sitemap_url;
 use function smartcrawl_get_value;
+use function smartcrawl_is_meta_length_enforced;
 use function smartcrawl_is_switch_active;
 use function smartcrawl_metadesc_max_length;
 use function smartcrawl_metadesc_min_length;
@@ -120,6 +121,7 @@ class Assets extends Controller {
 	public function init() {
 		add_action( 'admin_enqueue_scripts', array( $this, 'register_assets' ), -10 );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'register_block_editor_assets' ) );
+		add_filter( 'admin_body_class', array( $this, 'add_admin_body_class' ) );
 	}
 
 	/**
@@ -143,6 +145,21 @@ class Assets extends Controller {
 		$page = (string) smartcrawl_get_array_value( $_GET, 'page' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		return 'admin.php' === $pagenow && ( str_starts_with( $page, 'wds_' ) || str_starts_with( $page, 'wds-' ) );
+	}
+
+	/**
+	 * Add admin body class for SmartCrawl pages.
+	 *
+	 * @param string $classes Space-separated list of CSS classes.
+	 *
+	 * @return string
+	 */
+	public function add_admin_body_class( $classes ) {
+		if ( $this->is_smartcrawl_page() ) {
+			$classes .= ' wds-admin';
+		}
+
+		return $classes;
 	}
 
 	/**
@@ -225,6 +242,7 @@ class Assets extends Controller {
 	 */
 	private function register_js( $handle, $src, $deps = array() ) {
 		wp_register_script( $handle, $this->base_url( $src ), $deps, $this->get_version(), true );
+		smartcrawl_set_script_translations( $handle );
 	}
 
 	/**
@@ -388,8 +406,6 @@ class Assets extends Controller {
 		);
 		$this->register_js( self::SITEMAPS_PAGE_JS, 'js/build/wds-admin-sitemaps.min.js', $sitemap_deps );
 
-		$this->set_script_translations( self::SITEMAPS_PAGE_JS );
-
 		wp_localize_script(
 			self::SITEMAPS_PAGE_JS,
 			'_wds_sitemaps',
@@ -513,6 +529,7 @@ class Assets extends Controller {
 			'_wds_dashboard',
 			array(
 				'nonce'                    => $nonce,
+				'locale'                   => determine_locale(),
 				'health_page_url'          => Admin_Settings::admin_url( Settings::TAB_HEALTH ),
 				'lighthouse_widget_device' => Lighthouse\Options::dashboard_widget_device(),
 				'lighthouse_nonce'         => wp_create_nonce( 'wds-lighthouse-nonce' ),
@@ -588,8 +605,6 @@ class Assets extends Controller {
 			$import_deps
 		);
 
-		$this->set_script_translations( self::THIRD_PARTY_IMPORT_JS );
-
 		$aioseo_importer = new AIOSEOP();
 
 		wp_localize_script(
@@ -612,8 +627,6 @@ class Assets extends Controller {
 			)
 		);
 		$this->register_js( self::SETTINGS_PAGE_JS, 'js/build/wds-admin-settings.min.js', $setting_deps );
-
-		$this->set_script_translations( self::SETTINGS_PAGE_JS );
 
 		wp_localize_script(
 			self::SETTINGS_PAGE_JS,
@@ -749,7 +762,7 @@ class Assets extends Controller {
 			'onpage_active'        => Settings::get_setting( 'onpage' ) && Admin_Settings::is_tab_allowed( Settings::TAB_ONPAGE ),
 			'readability_active'   => Settings::get_setting( 'analysis-readability' ),
 			'seo_active'           => Settings::get_setting( 'analysis-seo' ),
-			'enforce_limits'       => isset( $options['metabox-lax_enforcement'] ) && (bool) $options['metabox-lax_enforcement'],
+			'enforce_limits'       => smartcrawl_is_meta_length_enforced(),
 			'macros'               => array_merge(
 				Onpage_Settings::get_singular_macros( $this->get_post_type() ),
 				Onpage_Settings::get_general_macros()
@@ -903,6 +916,7 @@ class Assets extends Controller {
 				'title_max_length'     => smartcrawl_title_max_length(),
 				'metadesc_min_length'  => smartcrawl_metadesc_min_length(),
 				'metadesc_max_length'  => smartcrawl_metadesc_max_length(),
+				'enforce_limits'       => smartcrawl_is_meta_length_enforced(),
 				'meta_title'           => $title,
 				'meta_desc'            => $metadesc,
 				'post_url'             => $post_id ? get_permalink( $post_id ) : '',
@@ -1250,9 +1264,29 @@ class Assets extends Controller {
 	 * @return string[]|WP_Taxonomy[]
 	 */
 	private function get_taxonomies() {
+		if ( $this->is_page( Settings::TAB_ONPAGE ) ) {
+			return $this->get_all_public_taxonomies();
+		}
+
 		$post_type = $this->get_post_type();
 
 		return get_object_taxonomies( $post_type );
+	}
+
+	/**
+	 * Get all taxonomies attached to public post types.
+	 *
+	 * @return string[]
+	 */
+	private function get_all_public_taxonomies() {
+		$taxonomies = array();
+		$post_types = get_post_types( array( 'public' => true ), 'names' );
+
+		foreach ( $post_types as $post_type ) {
+			$taxonomies = array_merge( $taxonomies, get_object_taxonomies( $post_type ) );
+		}
+
+		return array_values( array_unique( $taxonomies ) );
 	}
 
 	/**
@@ -1312,8 +1346,6 @@ class Assets extends Controller {
 			)
 		);
 		$this->register_js( self::SCHEMA_TYPES_JS, 'js/build/wds-schema-types.min.js', $schema_types_deps );
-
-		$this->set_script_translations( self::SCHEMA_TYPES_JS );
 
 		wp_localize_script(
 			self::SCHEMA_TYPES_JS,
@@ -1405,8 +1437,6 @@ class Assets extends Controller {
 		);
 
 		$this->register_js( self::EMAIL_RECIPIENTS_JS, 'js/build/wds-admin-email-recipients.min.js', $recipient_deps );
-
-		$this->set_script_translations( self::EMAIL_RECIPIENTS_JS );
 	}
 
 	/**
@@ -1454,6 +1484,8 @@ class Assets extends Controller {
 				self::ADMIN_JS,
 				self::EMAIL_RECIPIENTS_JS,
 				self::HEALTH_JS,
+				'wp-element', // wp.element.createInterpolateElement (webpack external).
+				'wp-i18n',    // wp.i18n.__() (webpack external).
 			)
 		);
 
@@ -1474,21 +1506,6 @@ class Assets extends Controller {
 				),
 			)
 		);
-	}
-
-	/**
-	 * Sets translated strings for a script.
-	 *
-	 * @param string $handle Script handle the textdomain will be attached to.
-	 *
-	 * @return void
-	 */
-	private function set_script_translations( $handle ) {
-		if ( ! function_exists( '\wp_set_script_translations' ) ) {
-			return;
-		}
-
-		wp_set_script_translations( $handle, 'wds' );
 	}
 
 	/**
@@ -1604,12 +1621,11 @@ class Assets extends Controller {
 		);
 		$this->register_js( self::CONFIGS_JS, 'js/build/wds-configs.min.js', $configs_deps );
 
-		$this->set_script_translations( self::CONFIGS_JS );
-
 		wp_localize_script(
 			self::CONFIGS_JS,
 			'_wds_config',
 			array(
+				'hideBranding' => apply_filters( 'wpmudev_branding_hide_branding', false ),
 				'is_member'    => ( new Configs\Service() )->is_member(),
 				'nonce'        => wp_create_nonce( 'wds-configs-nonce' ),
 				'configs'      => Configs\Collection::get()->get_deflated_configs(),

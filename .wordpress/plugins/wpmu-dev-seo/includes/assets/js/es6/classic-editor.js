@@ -3,6 +3,7 @@ import wp from 'wp';
 import _ from '_';
 import $ from 'jQuery';
 import ConfigValues from './config-values';
+import getTaxonomyTermIds from './taxonomy-term-ids';
 import { EventTarget } from 'event-target-shim';
 
 class ClassicEditor extends EventTarget {
@@ -69,22 +70,43 @@ class ClassicEditor extends EventTarget {
 	 */
 	get_data() {
 		let data = wp.autosave.getPostData(),
-			post = new Post(),
-			tags = $('#tax-input-post_tag').val();
+			post = new Post();
 
-		return post
+		post = post
 			.set_id(data.post_id)
 			.set_type(data.post_type)
 			.set_author_id(data.post_author)
 			.set_title(data.post_title)
 			.set_content(data.content)
 			.set_excerpt(data.excerpt)
-			.set_category_ids(data.catslist.split(','))
-			.set_tag_ids(tags ? tags.split(',') : [])
 			.set_slug(data.post_name)
 			.set_date(new Date())
 			.set_modified(new Date())
 			.set_permalink(ConfigValues.get('post_url', 'metabox'));
+
+		if ('post' === data.post_type) {
+			const tags = $('#tax-input-post_tag').val();
+
+			post
+				.set_category_ids(
+					data.catslist ? data.catslist.split(',') : []
+				)
+				.set_tag_ids(tags ? tags.split(',') : []);
+		} else {
+			this.get_taxonomies().forEach((taxonomy) => {
+				const terms = getTaxonomyTermIds(taxonomy, data);
+
+				if (terms.length) {
+					post.set_taxonomy_terms(taxonomy, terms);
+				}
+			});
+		}
+
+		return post;
+	}
+
+	get_taxonomies() {
+		return ConfigValues.get('taxonomies', 'metabox') || [];
 	}
 
 	dispatch_content_change_event() {

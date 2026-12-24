@@ -18,10 +18,12 @@ export default class LighthouseNoData extends React.Component {
 	constructor(props) {
 		super(props);
 
+		const initialProgress = this.getInitialProgress();
+
 		this.state = {
 			openDialog: false,
-			progress: 0,
-			statusMessage: '',
+			progress: initialProgress,
+			statusMessage: this.getStatusMessage(initialProgress),
 		};
 	}
 
@@ -82,6 +84,33 @@ export default class LighthouseNoData extends React.Component {
 		);
 	}
 
+	/**
+	 * Map server-side elapsed seconds onto the fake progress ticker
+	 * (1 tick ≈ 200ms ⇒ ~5 ticks per second). Cap below 99 so the bar
+	 * still moves while we wait for Hub.
+	 */
+	getInitialProgress() {
+		const elapsed = parseInt(ConfigValues.get('elapsed', 'lighthouse'), 10);
+
+		if (!elapsed || elapsed < 0) {
+			return 0;
+		}
+
+		return Math.min(90, Math.floor(elapsed * 5));
+	}
+
+	getStatusMessage(progress) {
+		if (progress >= 75) {
+			return __('Analyzing data and preparing report…', 'wds');
+		}
+
+		if (progress >= 3) {
+			return __('Running SEO test…', 'wds');
+		}
+
+		return '';
+	}
+
 	handleProgress() {
 		this.setState({ openDialog: true }, () => {
 			this.updateProgress();
@@ -89,8 +118,9 @@ export default class LighthouseNoData extends React.Component {
 	}
 
 	updateProgress() {
-		let progress = 0,
-			remoteCallPending = false;
+		let progress = this.state.progress || 0,
+			remoteCallPending = false,
+			pollImmediately = true;
 
 		const interval = setInterval(() => {
 			if (remoteCallPending) {
@@ -114,7 +144,13 @@ export default class LighthouseNoData extends React.Component {
 						: this.state.statusMessage,
 			});
 
-			if (progress === 1 || (progress > 30 && progress % 9 === 0)) {
+			const shouldPoll =
+				pollImmediately ||
+				progress === 1 ||
+				(progress > 30 && progress % 9 === 0);
+
+			if (shouldPoll) {
+				pollImmediately = false;
 				remoteCallPending = true;
 				RequestUtil.post(
 					'wds-lighthouse-run',

@@ -1,0 +1,151 @@
+{
+    "apiVersion": 1,
+    "groups": [
+        {
+            "orgId": 1,
+            "name": "Mino",
+            "folder": "Mino",
+            "interval": "1m",
+            "rules": [
+                {
+                    "uid": "mino-down",
+                    "title": "De winkel antwoordt niet",
+                    "condition": "B",
+                    "for": "5m",
+                    "isPaused": true,
+                    "noDataState": "OK",
+                    "execErrState": "OK",
+                    "annotations": {
+                        "summary": "De winkel antwoordt al vijf minuten niet."
+                    },
+                    "data": [
+                        {
+                            "refId": "A",
+                            "relativeTimeRange": {
+                                "from": 600,
+                                "to": 0
+                            },
+                            "datasourceUid": "prometheus",
+                            "model": {
+                                "refId": "A",
+                                "expr": "1 - max(up{job=\"shop\"})",
+                                "instant": true
+                            }
+                        },
+                        {
+                            "refId": "B",
+                            "datasourceUid": "__expr__",
+                            "model": {
+                                "refId": "B",
+                                "type": "threshold",
+                                "expression": "A",
+                                "conditions": [
+                                    {
+                                        "evaluator": {
+                                            "type": "gt",
+                                            "params": [
+                                                0
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "uid": "mino-disk",
+                    "title": "De schijf is bijna vol",
+                    "condition": "B",
+                    "for": "15m",
+                    "isPaused": true,
+                    "noDataState": "OK",
+                    "execErrState": "OK",
+                    "annotations": {
+                        "summary": "Meer dan 90% van de schijf is in gebruik."
+                    },
+                    "data": [
+                        {
+                            "refId": "A",
+                            "relativeTimeRange": {
+                                "from": 600,
+                                "to": 0
+                            },
+                            "datasourceUid": "prometheus",
+                            "model": {
+                                "refId": "A",
+                                "expr": "max(1 - node_filesystem_avail_bytes{fstype=~\"ext4|xfs|btrfs|zfs\"} / node_filesystem_size_bytes{fstype=~\"ext4|xfs|btrfs|zfs\"})",
+                                "instant": true
+                            }
+                        },
+                        {
+                            "refId": "B",
+                            "datasourceUid": "__expr__",
+                            "model": {
+                                "refId": "B",
+                                "type": "threshold",
+                                "expression": "A",
+                                "conditions": [
+                                    {
+                                        "evaluator": {
+                                            "type": "gt",
+                                            "params": [
+                                                0.9
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "uid": "mino-errors",
+                    "title": "Er gaan veel pagina’s mis",
+                    "condition": "B",
+                    "for": "5m",
+                    "isPaused": true,
+                    "noDataState": "OK",
+                    "execErrState": "OK",
+                    "annotations": {
+                        "summary": "Meer dan 20 pagina’s gaven een fout in tien minuten."
+                    },
+                    "data": [
+                        {
+                            "refId": "A",
+                            "relativeTimeRange": {
+                                "from": 600,
+                                "to": 0
+                            },
+                            "datasourceUid": "prometheus",
+                            "model": {
+                                "refId": "A",
+                                "expr": "sum(increase(mino_request_errors_total[10m]))",
+                                "instant": true
+                            }
+                        },
+                        {
+                            "refId": "B",
+                            "datasourceUid": "__expr__",
+                            "model": {
+                                "refId": "B",
+                                "type": "threshold",
+                                "expression": "A",
+                                "conditions": [
+                                    {
+                                        "evaluator": {
+                                            "type": "gt",
+                                            "params": [
+                                                20
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

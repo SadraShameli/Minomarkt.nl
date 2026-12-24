@@ -3,6 +3,7 @@
 namespace Hostinger\Admin;
 
 use Hostinger\Admin\Menu;
+use Hostinger\Admin\Options\PluginOptions;
 use Hostinger\LlmsTxtGenerator\LlmsTxtFileHelper;
 use Hostinger\WpMenuManager\Menus;
 use Hostinger\Helper;
@@ -101,15 +102,16 @@ class Assets {
             'hostinger_tools_main_scripts',
             'hostinger_tools_data',
             array(
-                'home_url'                    => home_url(),
-                'site_url'                    => get_site_url(),
-                'plugin_url'                  => $this->helper->get_hostinger_plugin_url(),
-                'asset_url'                   => HOSTINGER_PLUGIN_URL,
-                'hplatform'                   => ! empty( $_SERVER['H_PLATFORM'] ) ? 1 : 0,
-                'edit_site_url'               => $this->helper->get_edit_site_url(),
-                'llmstxt_file_url'            => $this->llms_txt_file_helper->get_llmstxt_file_url(),
-                'llmstxt_file_user_generated' => $this->llms_txt_file_helper->is_user_generated_file(),
-                'translations'                => array(
+                'home_url'                        => home_url(),
+                'site_url'                        => get_site_url(),
+                'plugin_url'                      => $this->helper->get_hostinger_plugin_url(),
+                'asset_url'                       => HOSTINGER_PLUGIN_URL,
+                'hplatform'                       => ! empty( $_SERVER['H_PLATFORM'] ) ? 1 : 0,
+                'edit_site_url'                   => $this->helper->get_edit_site_url(),
+                'llmstxt_file_url'                => $this->llms_txt_file_helper->get_llmstxt_file_url(),
+                'llmstxt_file_user_generated'     => $this->llms_txt_file_helper->is_user_generated_file(),
+                'llms_txt_description_max_length' => PluginOptions::LLMS_TXT_DESCRIPTION_MAX_LENGTH,
+                'translations'                    => array(
                     'routes_tools'                                            => __( 'Tools', 'hostinger' ),
                     'hostinger_tools_open_guide'                              => __( 'Open guide', 'hostinger' ),
                     'hostinger_tools_preview_site'                            => __( 'Preview site', 'hostinger' ),
@@ -143,6 +145,10 @@ class Assets {
                     'hostinger_tools_llms'                                    => __( 'LLM Optimization', 'hostinger' ),
                     'hostinger_tools_enable_llms_txt'                         => __( 'Create LLMs.txt file', 'hostinger' ),
                     'hostinger_tools_llms_txt_description'                    => __( 'Let AI explore, understand, and interact with your WordPress site.', 'hostinger' ),
+                    'hostinger_tools_llms_txt_custom_description_title'       => __( 'Description (Optional)', 'hostinger' ),
+                    'hostinger_tools_llms_txt_custom_description_text'        => __( 'Tell AI what your website is about. This text is added to your LLMs.txt file.', 'hostinger' ),
+                    'hostinger_tools_llms_txt_custom_description_placeholder' => __( 'Write a brief description for your website here', 'hostinger' ),
+                    'hostinger_tools_llms_txt_custom_description_save'        => __( 'Save', 'hostinger' ),
                     'hostinger_tools_optin_mcp'                               => __( 'Web2Agent', 'hostinger' ),
                     'hostinger_tools_optin_mcp_description'                   => __( 'Make your website easier for AI tools to understand. Website content updates will be tracked to keep the AI discovery service up to date.', 'hostinger' ),
                     'hostinger_tools_llms_txt_learn_more'                     => __( 'Learn more', 'hostinger' ),
@@ -180,11 +186,11 @@ class Assets {
                     'hostinger_tools_clear_cache_success'                     => __( 'Cache has been cleared', 'hostinger' ),
                     'hostinger_tools_clear_cache_error'                       => __( 'We could not clear the cache. Please try again later.', 'hostinger' ),
                 ),
-                'rest_base_url'               => esc_url_raw( rest_url() ),
-                'nonce'                       => wp_create_nonce( 'wp_rest' ),
-                'wp_version'                  => $wp_version,
-                'php_version'                 => phpversion(),
-                'recommended_php_version'     => $this->helper->get_recommended_php_version(),
+                'rest_base_url'                   => esc_url_raw( rest_url() ),
+                'nonce'                           => wp_create_nonce( 'wp_rest' ),
+                'wp_version'                      => $wp_version,
+                'php_version'                     => phpversion(),
+                'recommended_php_version'         => $this->helper->get_recommended_php_version(),
             )
         );
     }

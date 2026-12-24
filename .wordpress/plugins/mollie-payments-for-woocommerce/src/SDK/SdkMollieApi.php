@@ -6,15 +6,23 @@ namespace Mollie\WooCommerce\SDK;
 use InvalidArgumentException;
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
+use Mollie\Api\Resources\Payment;
+use Mollie\Api\Resources\PaymentCollection;
 use Mollie\WooCommerce\Log\EventLog;
+use Mollie\WooCommerce\Payment\Rules\PaymentOfOrder;
 use Mollie\WooCommerce\Settings\Settings;
 use Mollie\WooCommerce\Shared\Values\ExpressSession;
 use Mollie\WooCommerce\Shared\Values\MollieAddress;
 use Mollie\WooCommerce\Shared\Values\Money;
 use Mollie\WooCommerce\Shared\Values\PaymentSnapshot;
+use Mollie\WooCommerce\Shared\Values\ShippingFee;
 use UnexpectedValueException;
 final class SdkMollieApi implements \Mollie\WooCommerce\SDK\MollieApi
 {
+    // Mollie's largest page.
+    private const CUSTOMER_PAYMENTS_PAGE = 250;
+    // Read under an order lock, so bounded: beyond it the answer is "not known", never "none".
+    private const CUSTOMER_PAYMENTS_MAX_PAGES = 4;
     private int $callsMade = 0;
     public function __construct(private \Mollie\WooCommerce\SDK\Api $api, private Settings $settings, private int $sessionLifetimeSeconds, private ?EventLog $log = null)
     {
@@ -80,7 +88,89 @@ final class SdkMollieApi implements \Mollie\WooCommerce\SDK\MollieApi
         }
         $method = (string) ($payment->method ?? '');
         $wallet = (string) ($payment->details->wallet ?? '');
-        return new PaymentSnapshot((string) $payment->id, (string) $payment->status, $method !== '' ? $method : null, Money::fromDecimal((string) $payment->amount->value, (string) $payment->amount->currency), mode: (string) ($payment->mode ?? 'live'), expressRef: $this->expressRef($payment->metadata ?? null), billingAddress: $this->address($payment->billingAddress ?? null), shippingAddress: $this->address($payment->shippingAddress ?? null), wallet: $wallet !== '' ? $wallet : null);
+        return new PaymentSnapshot((string) $payment->id, (string) $payment->status, $method !== '' ? $method : null, Money::fromDecimal((string) $payment->amount->value, (string) $payment->amount->currency), mode: (string) ($payment->mode ?? 'live'), expressRef: $this->expressRef($payment->metadata ?? null), billingAddress: $this->address($payment->billingAddress ?? null), shippingAddress: $this->address($payment->shippingAddress ?? null), wallet: $wallet !== '' ? $wallet : null, shippingFee: $this->shippingFee($payment), orderId: $this->orderIdOf($payment));
+    }
+    public function createRecurringPayment(array $payload, string $idempotencyKey): Payment
+    {
+        $client = $this->client();
+        $client->setIdempotencyKey($idempotencyKey);
+        try {
+            return $this->sendLogged('POST', 'payments', $idempotencyKey, static function () use ($client, $payload): Payment {
+                return $client->payments->create($payload);
+            });
+        } catch (ApiException $exception) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the exception message is fixed; Mollie's text stays in refusal()
+            throw \Mollie\WooCommerce\SDK\MollieCallFailed::fromWrite($exception);
+        } finally {
+            // The SDK resets the key only after a completed request.
+            $client->resetIdempotencyKey();
+        }
+    }
+    public function paymentsOfOrderForCustomer(string $customerId, int $orderId, int $createdNotBefore): array
+    {
+        if (preg_match('/^cst_[A-Za-z0-9]+$/D', $customerId) !== 1) {
+            throw new InvalidArgumentException('Not a Mollie customer id.');
+        }
+        $client = $this->client();
+        $found = [];
+        $from = null;
+        for ($pagesRead = 0; $pagesRead < self::CUSTOMER_PAYMENTS_MAX_PAGES; $pagesRead++) {
+            $page = $this->customerPaymentsPage($client, $customerId, $from);
+            $onPage = array_values(array_filter($page->getArrayCopy(), static fn($payment): bool => $payment instanceof Payment));
+            $inWindow = array_values(array_filter($onPage, fn(Payment $payment): bool => !$this->createdBefore($payment, $createdNotBefore)));
+            $orderIds = array_map(fn(Payment $payment): int => $this->orderIdOf($payment), $inWindow);
+            foreach (PaymentOfOrder::positionsIn($orderIds, $orderId) as $position) {
+                $found[] = $inWindow[$position];
+            }
+            // Newest first: a payment older than the bound on this page means the pages after it hold nothing newer.
+            if (!$page->hasNext() || count($inWindow) < count($onPage)) {
+                return $found;
+            }
+            $from = $this->nextCursor($page);
+            if ($from === null) {
+                break;
+            }
+        }
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the message is fixed
+        throw \Mollie\WooCommerce\SDK\MollieCallFailed::incomplete();
+    }
+    private function customerPaymentsPage(MollieApiClient $client, string $customerId, ?string $from): PaymentCollection
+    {
+        try {
+            return $this->sendLogged('GET', 'customers/' . $customerId . '/payments', '', static function () use ($client, $customerId, $from): PaymentCollection {
+                return $client->customerPayments->listForId($customerId, $from, self::CUSTOMER_PAYMENTS_PAGE);
+            });
+        } catch (ApiException $exception) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- only the code is read; the message is fixed
+            throw \Mollie\WooCommerce\SDK\MollieCallFailed::fromRead($exception);
+        }
+    }
+    /**
+     * Only the cursor is taken from Mollie's next link: the API key is never sent to an address a response names.
+     */
+    private function nextCursor(PaymentCollection $page): ?string
+    {
+        $query = [];
+        wp_parse_str((string) wp_parse_url((string) ($page->_links->next->href ?? ''), \PHP_URL_QUERY), $query);
+        $from = $query['from'] ?? null;
+        return is_string($from) && preg_match('/^tr_[A-Za-z0-9]+$/D', $from) === 1 ? $from : null;
+    }
+    public function updatePaymentDescription(string $paymentId, string $description): void
+    {
+        if (preg_match('/^tr_.+$/D', $paymentId) !== 1) {
+            throw new InvalidArgumentException('Not a Mollie payment id.');
+        }
+        $client = $this->client();
+        $path = 'payments/' . rawurlencode($paymentId);
+        try {
+            $body = json_encode(['description' => $description], \JSON_THROW_ON_ERROR);
+            $this->sendLogged('PATCH', $path, '', static function () use ($client, $path, $body) {
+                return $client->performHttpCall('PATCH', $path, $body);
+            });
+        } catch (ApiException $exception) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- only the code is read; the message is fixed
+            throw \Mollie\WooCommerce\SDK\MollieCallFailed::fromThrowable($exception);
+        }
     }
     /**
      * @template T
@@ -108,12 +198,60 @@ final class SdkMollieApi implements \Mollie\WooCommerce\SDK\MollieApi
         }
     }
     /**
+     * A payment whose creation time cannot be read is not older: it is kept and reading goes on.
+     */
+    private function createdBefore(Payment $payment, int $timestamp): bool
+    {
+        $createdAt = strtotime((string) ($payment->createdAt ?? ''));
+        return $createdAt !== \false && $createdAt < $timestamp;
+    }
+    private function orderIdOf(Payment $payment): int
+    {
+        $metadata = $payment->metadata ?? null;
+        if (is_object($metadata)) {
+            return (int) ($metadata->order_id ?? 0);
+        }
+        return is_array($metadata) ? (int) ($metadata['order_id'] ?? 0) : 0;
+    }
+    /**
      * @param mixed $metadata
      */
     private function expressRef($metadata): ?string
     {
         $ref = is_object($metadata) ? $metadata->express_ref ?? null : (is_array($metadata) ? $metadata['express_ref'] ?? null : null);
         return is_string($ref) && $ref !== '' ? $ref : null;
+    }
+    /**
+     * The payment's shipping_fee line, or null when it has none or none that can be used: no reference, an
+     * amount that cannot be read, or a negative one. A cart that ships is then refused as an amount mismatch.
+     */
+    private function shippingFee(object $payment): ?ShippingFee
+    {
+        $lines = $payment->lines ?? null;
+        if (!is_array($lines)) {
+            return null;
+        }
+        foreach ($lines as $line) {
+            $line = is_array($line) ? (object) $line : $line;
+            if (!is_object($line) || ($line->type ?? '') !== 'shipping_fee') {
+                continue;
+            }
+            return $this->usableShippingFee($line);
+        }
+        return null;
+    }
+    private function usableShippingFee(object $line): ?ShippingFee
+    {
+        $reference = (string) ($line->reference ?? '');
+        if ($reference === '' || !isset($line->totalAmount->value, $line->totalAmount->currency)) {
+            return null;
+        }
+        try {
+            $amount = Money::fromDecimal((string) $line->totalAmount->value, (string) $line->totalAmount->currency);
+        } catch (InvalidArgumentException $unreadable) {
+            return null;
+        }
+        return $amount->minorUnits() < 0 ? null : new ShippingFee($reference, (string) ($line->description ?? ''), $amount);
     }
     /**
      * @param mixed $address

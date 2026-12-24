@@ -14,6 +14,8 @@ use App\Order\PickupClosureRepository;
 use App\Schema\DayOfWeek;
 use App\ThirdParty\Checkout\CheckoutResumption;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
+use App\ThirdParty\Sentry\SentryOperation;
+use App\ThirdParty\Sentry\SentryTrace;
 
 final class SlotEngine
 {
@@ -109,7 +111,7 @@ final class SlotEngine
      */
     public function getAvailableDaysForCart(): array
     {
-        return iterator_to_array($this->availableDaysForCart(), false);
+        return SentryTrace::measure(SentryOperation::PickupTimes, fn (): array => iterator_to_array($this->availableDaysForCart(), false));
     }
 
     public function availabilityOf(string $start, string $end, ?\WC_Order $candidate = null): SlotAvailability

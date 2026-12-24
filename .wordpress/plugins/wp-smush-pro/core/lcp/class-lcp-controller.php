@@ -6,6 +6,7 @@ use Smush\Core\Cache\Cache_Helper;
 use Smush\Core\Controller;
 use Smush\Core\Parser\Page;
 use Smush\Core\Settings;
+use Smush\Core\CDN\CDN_Helper;
 use WP_Error;
 
 class LCP_Controller extends Controller {
@@ -67,6 +68,7 @@ class LCP_Controller extends Controller {
 		);
 
 		$previous_lcp_data = $this->lcp_helper->get_lcp_data_for_current_page();
+		$cdn_helper        = CDN_Helper::get_instance();
 		wp_localize_script( $handle, 'smush_detector', array(
 			'ajax_url'              => admin_url( 'admin-ajax.php' ),
 			'nonce'                 => wp_create_nonce( 'smush_handle_lcp_data' ),
@@ -74,15 +76,18 @@ class LCP_Controller extends Controller {
 			'data_store'            => $this->data_store_serializer->serialize( $data_store ),
 			'previous_data_version' => $previous_lcp_data ? $previous_lcp_data->get_version() : LCP_Helper::get_no_data_version(),
 			'previous_data_hash'    => $previous_lcp_data ? $previous_lcp_data->get_hash() : LCP_Helper::get_no_data_hash(),
+			'cdn_base_url'          => $cdn_helper->is_cdn_active() ? $cdn_helper->get_cdn_base_url() : '',
 		) );
 	}
 
 	public function ajax_handle_lcp_data() {
 		// Verify nonce.
 		if ( ! check_ajax_referer( 'smush_handle_lcp_data', 'nonce', false ) ) {
-			wp_send_json_error( array(
-				'error_msg' => esc_html__( 'Error in processing LCP data, nonce verification failed.', 'wp-smushit' ),
-			) );
+			wp_send_json_error(
+				array(
+					'error_msg' => esc_html__( 'Error in processing LCP data, nonce verification failed.', 'wp-smushit' ),
+				)
+			);
 		}
 
 		$url                   = empty( $_POST['url'] ) ? '' : esc_url_raw( $_POST['url'] );
@@ -199,13 +204,21 @@ class LCP_Controller extends Controller {
 	}
 
 	private function clear_cache( $data_store, $url ) {
-		switch ( $data_store->get_type() ) {
+		$type      = $data_store->get_type();
+		$object_id = method_exists( $data_store, 'get_object_id' ) ? $data_store->get_object_id() : null;
+
+		switch ( $type ) {
 			case LCP_Data_Store_Post_Meta::get_type_key():
 				$this->cache_helper->clear_post_cache( $data_store->get_object_id() );
 				break;
 
 			case LCP_Data_Store_Home::get_type_key():
 				$this->cache_helper->clear_home_cache( $url );
+				$this->cache_helper->clear_url_cache( $url );
+				break;
+
+			default:
+				$this->cache_helper->clear_url_cache( $url );
 				break;
 		}
 	}

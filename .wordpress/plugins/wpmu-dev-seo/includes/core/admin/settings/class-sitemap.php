@@ -216,7 +216,7 @@ class Sitemap extends Admin_Settings {
 				)
 			) as $post_type
 		) {
-			if ( in_array( $post_type, array( 'revision', 'nav_menu_item', 'attachment' ), true ) ) {
+			if ( ! is_post_type_viewable( $post_type ) || in_array( $post_type, array( 'revision', 'nav_menu_item', 'attachment' ), true ) ) {
 				continue;
 			}
 			$pt = get_post_type_object( $post_type );
@@ -720,15 +720,17 @@ class Sitemap extends Admin_Settings {
 	 * @return array
 	 */
 	public static function get_email_recipients() {
-		$options           = Settings::get_component_options( self::COMP_SITEMAP );
-		$recipients        = \smartcrawl_get_array_value( $options, 'sitemap-email-recipients' );
-		$dash_profile_data = \smartcrawl_get_dash_profile_data();
+		$options     = Settings::get_component_options( self::COMP_SITEMAP );
+		$recipients  = \smartcrawl_get_array_value( $options, 'sitemap-email-recipients' );
+		$admin_email = get_bloginfo( 'admin_email' );
+		$admin_name  = get_bloginfo( 'name' );
+		$admin_name  = $admin_name ? $admin_name : str_replace( array( 'http://', 'https://' ), '', site_url() ); // In case no blogname is present then use site URL.
 
-		if ( is_null( $recipients ) && $dash_profile_data ) {
+		if ( is_null( $recipients ) && $admin_email ) {
 			return array(
 				array(
-					'name'  => $dash_profile_data->user_login,
-					'email' => $dash_profile_data->user_email,
+					'name'  => $admin_name,
+					'email' => $admin_email,
 				),
 			);
 		}

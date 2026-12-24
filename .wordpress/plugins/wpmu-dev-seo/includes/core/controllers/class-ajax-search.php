@@ -57,13 +57,19 @@ class Ajax_Search extends Controller {
 			'posts_per_page'      => 10,
 			'ignore_sticky_posts' => true,
 			'post_type'           => $post_type,
-			's'                   => $search_query,
+			's'                   => ! empty( $search_query ) ? sanitize_text_field( $search_query ) : '',
+			'orderby'             => 'date',
 		);
 
 		if ( 'text' === $request_type && $post_id ) {
 			$args['post__in'] = is_array( $post_id )
 				? array_map( 'intval', $post_id )
 				: array( (int) $post_id );
+			$args['orderby']  = 'post__in';
+		} elseif ( 'page' === $post_type && ! empty( $search_query ) ) {
+			$args['orderby']        = 'relevance';
+			$args['search_columns'] = array( 'post_title' );
+			$args['sentence']       = true;
 		}
 
 		$posts = get_posts( $args );

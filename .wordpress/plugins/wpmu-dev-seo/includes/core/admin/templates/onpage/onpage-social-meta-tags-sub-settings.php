@@ -105,13 +105,18 @@ $macros                 = empty( $macros ) ? array() : $macros;
 </div>
 
 <div>
-	<label class="sui-checkbox wds-inverted-checkbox">
+	<input
+		type="hidden"
+		name='<?php echo esc_attr( $option_name ); ?>[<?php echo esc_attr( $disable_first_image_id ); ?>]'
+		value="0"
+	/>
+	<label class="sui-checkbox">
 		<input
-			<?php checked( $disable_first_image ); ?>
+			<?php checked( ! $disable_first_image ); ?>
 			type="checkbox"
 			value="1"
 			name='<?php echo esc_attr( $option_name ); ?>[<?php echo esc_attr( $disable_first_image_id ); ?>]'
-			aria-label="<?php esc_html_e( 'Disable use of first image in content.', 'wds' ); ?>"
+			aria-labelledby="<?php echo esc_attr( $disable_first_image_id ); ?>-label"
 		/>
 
 		<span aria-hidden="true"></span>

@@ -49,8 +49,6 @@ final class ChatWebhookCommand extends AdminActionCommand
 
         if ($mode !== self::SYNC) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s|%s', $this->name, self::STATUS, self::SYNC));
-
-            return;
         }
 
         $result = $this->perform(AdminActionKey::WebhookResync, new WebhookResyncInput(), $assoc);

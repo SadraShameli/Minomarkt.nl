@@ -5,7 +5,13 @@ Change Log:
 ----------------------------------------------------------------------
 ----------------------------------------------------------------------
 
-5.0.3 - TBD - Hendrawan
+5.0.4 - 08/12/2026 - Hendrawan, Pawan
+- UI/UX: Refine the display of the plugin interface
+
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+
+5.0.3 - 01/10/2026 - Hendrawan, Calum
 - Enhance: Harden Dashboard permissions, data handling and remote requests
 - Enhance: Update and isolate bundled third-party libraries
 - Enhance: Improve system information details performance

@@ -33,8 +33,14 @@ x-wordpress: &wordpress
         OPCACHE_INTERNED_STRINGS: ${OPCACHE_INTERNED_STRINGS:-256}
         OPCACHE_MAX_FILES: ${OPCACHE_MAX_FILES:-65407}
         REMOTE_UPLOADS: ${REMOTE_UPLOADS:-}
+        MINO_PROFILE_MAX_FILES: ${MINO_PROFILE_MAX_FILES:-500}
+        MINO_PROFILE_MAX_MB: ${MINO_PROFILE_MAX_MB:-50}
+        MINO_PROFILE_KEEP_DAYS: ${MINO_PROFILE_KEEP_DAYS:-14}
+        MINO_METRICS: ${MINO_METRICS:-false}
+        MINO_PYROSCOPE_URL: ${MINO_PYROSCOPE_URL:-}
     volumes:
         - uploads:/usr/src/wordpress/wp-content/uploads
+        - profiles:/usr/src/profiles
     depends_on:
         db:
             condition: service_healthy
@@ -97,7 +103,7 @@ services:
             - backend
 
     redis:
-        image: redis:8.10.3-alpine
+        image: redis:8.12.2-alpine
         restart: unless-stopped
         command: ["redis-server", "--maxmemory", "${REDIS_MAX_MEMORY:-256mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
         healthcheck:
@@ -111,6 +117,7 @@ services:
 volumes:
     database:
     uploads:
+    profiles:
 
 networks:
     backend:

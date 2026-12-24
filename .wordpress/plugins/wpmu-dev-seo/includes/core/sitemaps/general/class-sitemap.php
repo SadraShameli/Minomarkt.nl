@@ -72,11 +72,24 @@ class Sitemap extends Sitemaps\Sitemap {
 		}
 
 		$sitemap_type = $this->get_sitemap_type_var();
-		$sitemap_page = $this->get_sitemap_page_var();
+		$raw_page     = get_query_var( 'wds_sitemap_page' );
+		$gzip         = $this->is_gzip_request();
+		
+		if (
+			self::SITEMAP_TYPE_INDEX !== $sitemap_type
+			&& $this->is_explicit_first_page_request( $raw_page )
+		) {
+			$gzip_suffix = $gzip ? '.gz' : '';
+			$this->redirect_to_canonical_sitemap(
+				home_url( "/{$sitemap_type}-sitemap.xml{$gzip_suffix}" )
+			);
+			return;
+		}
+
+		$sitemap_page = $this->resolve_sitemap_page( $raw_page );
 
 		$sitemap_cache = Cache::get();
 		$cached        = $sitemap_cache->get_cached( $sitemap_type, $sitemap_page );
-		$gzip          = $this->is_gzip_request();
 
 		if ( ! empty( $cached ) ) {
 			$this->output_xml( $cached, $gzip );
@@ -142,22 +155,28 @@ class Sitemap extends Sitemaps\Sitemap {
 	 */
 	private function build_partial_sitemap( $type, $page ) {
 		$items = array();
-		if ( 'post' === $type && 1 === $page ) {
-			$items[] = $this->make_home_page_item();
-		}
-
-		if ( 'page' === $type && 1 === $page ) {
-			$items[] = $this->make_home_page_item();
-		}
 
 		foreach ( $this->get_queries() as $query ) {
-			if ( $query->can_handle_type( $type ) ) {
-				$items = array_merge(
-					$items,
-					$query->get_items( $type, $page )
-				);
-				break;
+			if ( ! $query->can_handle_type( $type ) ) {
+				continue;
 			}
+
+			// The query is the single source of truth for which types have
+			// first-page injected items. Mirror that value into the per-request
+			// property so get_limit()/get_offset() keep pagination gap-free,
+			// and inject the matching item on page 1.
+			$offset = $query->get_first_page_items_offset( $type );
+			$query->set_first_page_items_offset( $offset );
+
+			if ( $offset > 0 && 1 === $page ) {
+				$items[] = $this->make_home_page_item();
+			}
+
+			$items = array_merge(
+				$items,
+				$query->get_items( $type, $page )
+			);
+			break;
 		}
 
 		$items = apply_filters( 'wds_partial_sitemap_items', $items, $type, $page );
@@ -196,15 +215,6 @@ class Sitemap extends Sitemaps\Sitemap {
 	 */
 	private function get_sitemap_type_var() {
 		return (string) get_query_var( 'wds_sitemap_type' );
-	}
-
-	/**
-	 * Retrieves the sitemap page query variable.
-	 *
-	 * @return int The sitemap page query variable.
-	 */
-	private function get_sitemap_page_var() {
-		return (int) get_query_var( 'wds_sitemap_page' );
 	}
 
 	/**

@@ -55,7 +55,7 @@ export default class SitemapTroubleshootModal extends React.Component {
 				{inProgress && (
 					<ProgressBar
 						progress={progress}
-						stateMessage={__('Checking sitemap…')}
+						stateMessage={__('Checking sitemap…', 'wds')}
 					/>
 				)}
 
@@ -95,9 +95,7 @@ export default class SitemapTroubleshootModal extends React.Component {
 
 				{fixed && issue && (
 					<p className="sui-description">
-						{__(
-							'We detected and automatically resolved 1 problem with your sitemap. See additional details below.'
-						)}
+						{__('We detected and automatically resolved 1 problem with your sitemap. See additional details below.', 'wds')}
 					</p>
 				)}
 
@@ -107,7 +105,7 @@ export default class SitemapTroubleshootModal extends React.Component {
 					icon="sui-icon-sitemap"
 					href={sitemapUrl}
 					target="_blank"
-					text={__('Open sitemap', 'wds-texdomain')}
+					text={__('Open sitemap', 'wds')}
 				/>
 
 				{issue && this.issueAccordion(true)}
@@ -151,9 +149,7 @@ export default class SitemapTroubleshootModal extends React.Component {
 		return (
 			<React.Fragment>
 				<p className="sui-description">
-					{__(
-						'We’ve detected 1 problem with your sitemap. Click the problem listed below for more information.'
-					)}
+					{__('We’ve detected 1 problem with your sitemap. Click the problem listed below for more information.', 'wds')}
 				</p>
 
 				{this.issueAccordion(false)}

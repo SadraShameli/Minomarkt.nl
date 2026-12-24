@@ -13,6 +13,9 @@ use Smush\Core\Settings;
 use Smush\Core\Transform\Transform;
 use Smush\Core\Upload_Dir;
 use Smush\Core\Url_Utils;
+use Smush\Core\Next_Gen\Next_Gen_Manager;
+use Smush\Core\Webp\Webp_Helper;
+use Smush\Core\Avif\Avif_Helper;
 
 class Lazy_Load_Transform implements Transform {
 	private static $lazyload_class = 'lazyload';
@@ -316,7 +319,7 @@ class Lazy_Load_Transform implements Transform {
 		$original_markup  = $element->get_markup();
 		if (
 			! $srcset_image_url
-			|| ! $this->helper->is_image_extension_supported( $srcset_extension, $srcset_image_url )
+			|| ! $this->is_image_extension_supported( (string) $srcset_extension, (string) $srcset_image_url )
 			|| $this->is_element_excluded( $element )
 			|| $this->is_image_element_skipped_through_filter( $srcset_image_url, $original_markup )
 			|| $this->helper->is_native_lazy_loading_enabled()
@@ -348,7 +351,7 @@ class Lazy_Load_Transform implements Transform {
 		$original_markup = $element->get_markup();
 		if (
 			! $src_image_url
-			|| ! $this->helper->is_image_extension_supported( $src_extension, $src_image_url )
+			|| ! $this->is_image_extension_supported( (string) $src_extension, (string) $src_image_url )
 			|| $this->is_element_excluded( $element )
 			|| $this->is_image_element_skipped_through_filter( $src_image_url, $original_markup )
 		) {
@@ -410,7 +413,7 @@ class Lazy_Load_Transform implements Transform {
 
 			if (
 				! $absolute_url
-				|| ! $this->helper->is_image_extension_supported( $extension, $absolute_url )
+				|| ! $this->is_image_extension_supported( (string) $extension, (string) $absolute_url )
 				|| $this->is_image_element_skipped_through_filter( $absolute_url, $original_markup )
 			) {
 				return;
@@ -445,6 +448,40 @@ class Lazy_Load_Transform implements Transform {
 		 *
 		 */
 		return apply_filters( 'smush_skip_image_from_lazy_load', false, $src_url, $markup );
+	}
+
+	private function is_image_extension_supported( $extension, $image_url ) {
+		if ( $this->is_excluded_local_nextgen_url( $image_url ) ) {
+			return false;
+		}
+
+		return $this->helper->is_image_extension_supported( $extension, $image_url );
+	}
+
+	private function is_excluded_local_nextgen_url( $image_url ) {
+		$next_gen_manager = Next_Gen_Manager::get_instance();
+		if ( ! $next_gen_manager->is_active() ) {
+			return false;
+		}
+
+		$active_format_key = $next_gen_manager->get_active_format_key();
+		if ( ! in_array( $active_format_key, array( 'webp', 'avif' ), true ) ) {
+			return false;
+		}
+
+		if ( ! $this->helper->is_format_excluded( $active_format_key ) ) {
+			return false;
+		}
+
+		if ( 'webp' === $active_format_key ) {
+			return ! empty( ( new Webp_Helper() )->get_webp_file_url( (string) $image_url ) );
+		}
+
+		if ( 'avif' === $active_format_key ) {
+			return ! empty( ( new Avif_Helper() )->get_avif_file_url( (string) $image_url ) );
+		}
+
+		return false;
 	}
 
 	public function transform_image_url( $url ) {

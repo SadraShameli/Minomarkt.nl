@@ -109,7 +109,7 @@ $whitelabel_class  = \SmartCrawl\Controllers\White_Label::get()->summary_class()
 						<?php else : ?>
 							<span
 								class="sui-icon-check-tick sui-success sui-md"
-								aria-hidden="true"></span> <small><?php esc_html_e( 'No audits', 'wds' ); ?></small>
+								aria-hidden="true"></span> <small><?php esc_html_e( 'Passed', 'wds' ); ?></small>
 						<?php endif; ?>
 					<?php else : ?>
 						-

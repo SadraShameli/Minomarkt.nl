@@ -14,7 +14,7 @@ export default class Deactivate extends React.Component {
 
 		return (
 			<SettingsRow
-				label={__('Deactivate', 'wds-textdmomain')}
+				label={__('Deactivate', 'wds')}
 				description={description}
 			>
 				<Button

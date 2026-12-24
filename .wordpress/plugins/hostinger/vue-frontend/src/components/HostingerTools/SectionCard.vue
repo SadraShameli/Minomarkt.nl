@@ -1,9 +1,12 @@
 <script lang="ts" setup>
+import { computed } from "vue";
+
 import Button from "@/components/Button/Button.vue";
 import Card from "@/components/Card.vue";
 import CopyField from "@/components/CopyField.vue";
 import Icon from "@/components/Icon/Icon.vue";
 import SkeletonLoader from "@/components/Loaders/SkeletonLoader.vue";
+import TextAreaField from "@/components/TextAreaField.vue";
 import Toggle from "@/components/Toggle.vue";
 import { SectionHeaderButton, SectionItem } from "@/types";
 import { translate } from "@/utils/helpers";
@@ -27,9 +30,16 @@ type Emits = {
 	"save-section": [value: boolean, item: SectionItem];
 };
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 const emit = defineEmits<Emits>();
+
+const isHeaderToggleOff = computed(
+	() => !!props.headerToggle && !props.headerToggle.value
+);
+
+const isItemDisabled = (item: SectionItem) =>
+	isHeaderToggleOff.value || !!item.isDisabled;
 </script>
 
 <template>
@@ -46,7 +56,7 @@ const emit = defineEmits<Emits>();
         :key="`skeleton-${index}`"
         :class="{ 'h-mb-24': index !== sectionItems.length - 1 }"
         width="100%"
-        :height="item.copyLink ? 48 : 24"
+        :height="item.textArea ? 160 : item.copyLink ? 48 : 24"
         rounded
       />
     </Card>
@@ -112,8 +122,7 @@ const emit = defineEmits<Emits>();
         :key="item.title"
         class="home-section__section-item"
         :class="{
-          'home-section__section-item--disabled':
-            headerToggle && !headerToggle.value,
+          'home-section__section-item--disabled': isItemDisabled(item),
         }"
       >
         <div class="d-flex flex-direction-column">
@@ -123,10 +132,7 @@ const emit = defineEmits<Emits>();
               class="h-mr-16"
               :model-value="Boolean(item.toggleValue)"
               :bind="false"
-              :is-disabled="
-                (headerToggle && !headerToggle.value) ||
-                  isDisabled
-              "
+              :is-disabled="isHeaderToggleOff || isDisabled"
               @click="
                 emit(
                   'save-section',
@@ -203,6 +209,13 @@ const emit = defineEmits<Emits>();
           v-if="item.copyLink"
           class="h-mt-16"
           :link="item.copyLink"
+        />
+        <TextAreaField
+          v-if="item.textArea"
+          v-bind="item.textArea"
+          class="h-mt-16"
+          :label="item.title"
+          :is-disabled="isItemDisabled(item) || isDisabled"
         />
       </div>
     </Card>

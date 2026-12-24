@@ -40,6 +40,12 @@ use App\Cli\PickupReminderCommand;
 use App\Cli\PickupRescheduleCommand;
 use App\Cli\PreordersCommand;
 use App\Cli\PrintCommand;
+use App\Cli\ProfileCleanCommand;
+use App\Cli\ProfileExportCommand;
+use App\Cli\ProfileReportCommand;
+use App\Cli\ProfileStartCommand;
+use App\Cli\ProfileStatusCommand;
+use App\Cli\ProfileStopCommand;
 use App\Cli\ReviewRequestCommand;
 use App\Cli\Schedule\DailySchedule;
 use App\Cli\Schedule\IntervalSchedule;
@@ -73,6 +79,8 @@ final class CliModule extends Module
     private const int ALGOLIA_SYNC_HOUR = 5;
 
     private const int GOOGLE_MENU_SYNC_INTERVAL_MINUTES = 60;
+
+    private const int PROFILE_CLEANUP_HOUR = 4;
 
     public function __construct(private readonly AdminModule $admin, private readonly GoogleComposition $google)
     {
@@ -120,6 +128,12 @@ final class CliModule extends Module
             ->register(new AlgoliaSyncCommand(), new DailySchedule(self::ALGOLIA_SYNC_HOUR))
             ->register(new AlgoliaRankingCommand(), new DailySchedule(self::ALGOLIA_RANKING_HOUR))
             ->register(new GoogleMenuSyncCommand($this->google->menuSynchronizer(...)), new IntervalSchedule(self::GOOGLE_MENU_SYNC_INTERVAL_MINUTES))
+            ->register(new ProfileStartCommand())
+            ->register(new ProfileStopCommand())
+            ->register(new ProfileStatusCommand())
+            ->register(new ProfileReportCommand())
+            ->register(new ProfileExportCommand())
+            ->register(new ProfileCleanCommand(), new DailySchedule(self::PROFILE_CLEANUP_HOUR))
             ->register(new PhotosMakeCommand())
             ->register(new PhotosQueueCommand(), new IntervalSchedule(self::PHOTO_QUEUE_INTERVAL_MINUTES))
             ->register(new ScheduleRunCommand($commands))

@@ -3,8 +3,8 @@ Contributors: metaphorcreations
 Tags: posts, post, duplicate, duplication
 Requires at least: 6.6
 Requires PHP: 7.4
-Tested up to: 7.1.4
-Stable tag: 3.0.19
+Tested up to: 7.2
+Stable tag: 3.0.20
 License: GPL2
 
 Creates functionality to duplicate any and all post types, including taxonomies & custom fields. Perfect for developers and content creators.
@@ -313,6 +313,9 @@ Please report any security bugs found in the source code of this project through
 9. Advanced settings
 
 == Changelog ==
+
+= 3.0.20 [2026-12-15] =
+* Security fix: the post data route only returns the parent post's title when the parent is the same hierarchical post type and the current user can edit it, or it is in a viewable post type and they can read it. Props AndrewN
 
 = 3.0.19 [2026-11-16] =
 * Security fix: publishing a duplicate now requires the destination post type's publish capability, so an Author cannot publish a Page or custom type they are not allowed to publish. Props Neperio

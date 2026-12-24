@@ -23,7 +23,7 @@ class LlmsTxtHeadLink {
             return;
         }
 
-        if ( ! $this->file_helper->llmstxt_file_exists() ) {
+        if ( ! $this->file_helper->llmstxt_file_exists() && ! $this->file_helper->root_file_exists() ) {
             return;
         }
 

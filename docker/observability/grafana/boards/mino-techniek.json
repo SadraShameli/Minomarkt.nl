@@ -1,0 +1,483 @@
+{
+    "uid": "mino-techniek",
+    "title": "Mino techniek",
+    "timezone": "Europe/Amsterdam",
+    "editable": false,
+    "refresh": "1m",
+    "time": {
+        "from": "now-1h",
+        "to": "now"
+    },
+    "schemaVersion": 41,
+    "tags": [
+        "mino"
+    ],
+    "panels": [
+        {
+            "type": "timeseries",
+            "title": "Traagste 5% per adres",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 12,
+                "h": 9
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "histogram_quantile(0.95, sum by (le, address) (rate(mino_request_duration_seconds_bucket[15m])))",
+                    "legendFormat": "{{address}}",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 1
+        },
+        {
+            "type": "timeseries",
+            "title": "Aanvragen per seconde per adres",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 12,
+                "y": 0,
+                "w": 12,
+                "h": 9
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum by (address) (rate(mino_request_duration_seconds_count[5m]))",
+                    "legendFormat": "{{address}}",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "reqps",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 2
+        },
+        {
+            "type": "timeseries",
+            "title": "PHP-processen",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 9,
+                "w": 8,
+                "h": 7
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum(phpfpm_active_processes)",
+                    "legendFormat": "bezig",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "B",
+                    "expr": "sum(phpfpm_idle_processes)",
+                    "legendFormat": "vrij",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "C",
+                    "expr": "sum(phpfpm_listen_queue)",
+                    "legendFormat": "wachtrij",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 3
+        },
+        {
+            "type": "timeseries",
+            "title": "Database",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 8,
+                "y": 9,
+                "w": 8,
+                "h": 7
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "rate(mysql_global_status_questions[5m])",
+                    "legendFormat": "queries per seconde",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "B",
+                    "expr": "rate(mysql_global_status_slow_queries[5m])",
+                    "legendFormat": "traag",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "C",
+                    "expr": "mysql_global_status_threads_connected",
+                    "legendFormat": "verbindingen",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 4
+        },
+        {
+            "type": "timeseries",
+            "title": "Treffers in de cache",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 16,
+                "y": 9,
+                "w": 8,
+                "h": 7
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]))",
+                    "legendFormat": "Redis",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 5
+        },
+        {
+            "type": "timeseries",
+            "title": "Processor",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 16,
+                "w": 8,
+                "h": 7
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+                    "legendFormat": "processor",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 6
+        },
+        {
+            "type": "timeseries",
+            "title": "Geheugen",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 8,
+                "y": 16,
+                "w": 8,
+                "h": 7
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes",
+                    "legendFormat": "server",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "B",
+                    "expr": "redis_memory_used_bytes",
+                    "legendFormat": "Redis",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 7
+        },
+        {
+            "type": "timeseries",
+            "title": "Verbindingen met nginx",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 16,
+                "y": 16,
+                "w": 8,
+                "h": 7
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "nginx_connections_active",
+                    "legendFormat": "open",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "B",
+                    "expr": "nginx_connections_waiting",
+                    "legendFormat": "wacht",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 8
+        },
+        {
+            "type": "flamegraph",
+            "title": "Waar gaat de tijd heen? (alleen terwijl een meting loopt)",
+            "datasource": {
+                "type": "grafana-pyroscope-datasource",
+                "uid": "pyroscope"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 23,
+                "w": 24,
+                "h": 16
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "grafana-pyroscope-datasource",
+                        "uid": "pyroscope"
+                    },
+                    "queryType": "profile",
+                    "labelSelector": "{service_name=\"minomarkt\"}",
+                    "profileTypeId": "wall:wall:nanoseconds:cpu:nanoseconds",
+                    "groupBy": []
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+            },
+            "id": 9
+        }
+    ]
+}

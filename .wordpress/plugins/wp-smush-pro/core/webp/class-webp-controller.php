@@ -78,7 +78,6 @@ class Webp_Controller extends Controller {
 		), self::$webp_configuration_order );
 
 		/** Ajax actions */
-		$this->register_action( 'wp_ajax_webp_switch_method', array( $this, 'ajax_switch_webp_method' ) );
 		$this->register_action( 'wp_ajax_smush_webp_get_status', array(
 			$this,
 			'ajax_get_server_configuration_status',
@@ -157,37 +156,17 @@ class Webp_Controller extends Controller {
 		return $keys;
 	}
 
-	public function ajax_switch_webp_method() {
-		if ( ! check_ajax_referer( 'wp-smush-ajax', '_nonce', false ) ) {
-			wp_send_json_error(
-				array(
-					'error_msg' => esc_html__( 'Nonce verification failed', 'wp-smushit' ),
-				)
-			);
-		}
-
-		if ( ! Helper::is_user_allowed( 'manage_options' ) || empty( $_POST['method'] ) ) {
-			wp_send_json_error(
-				array(
-					'message' => __( 'User can not modify options', 'wp-smushit' ),
-				),
-				403
-			);
-		}
-
-		$webp_method = wp_unslash( $_POST['method'] );
-		$this->configuration->switch_method( $webp_method );
-
-		wp_send_json_success();
-	}
-
 	/**
 	 * Check server configuration status and other info for WebP.
 	 *
 	 * Handles "Re-Check Status" button press on the WebP meta box.
 	 */
 	public function ajax_get_server_configuration_status() {
-		if ( ! check_ajax_referer( 'wp-smush-ajax', false, false ) || ! Helper::is_user_allowed( 'manage_options' ) ) {
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
+		if (
+			! check_ajax_referer( 'wp-smush-ajax', false, false ) ||
+			! Helper::is_user_allowed( $capability )
+		) {
 			wp_send_json_error( esc_html__( "Either the nonce expired or you can't modify options. Please reload the page and try again.", 'wp-smushit' ) );
 		}
 
@@ -204,8 +183,12 @@ class Webp_Controller extends Controller {
 	 * Handles the "Apply Rules" button press on the WebP meta box.
 	 */
 	public function ajax_apply_htaccess_rules() {
-		if ( ! check_ajax_referer( 'wp-smush-ajax', false, false ) || ! Helper::is_user_allowed( 'manage_options' ) ) {
-			wp_send_json_error( "Either the nonce expired or you can't modify options. Please reload the page and try again." );
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
+		if (
+			! check_ajax_referer( 'wp-smush-ajax', false, false )
+			|| ! Helper::is_user_allowed( $capability )
+		) {
+			wp_send_json_error( esc_html__( "Either the nonce expired or you can't modify options. Please reload the page and try again.", 'wp-smushit' ) );
 		}
 
 		$last_error = $this->configuration->server_configuration()->apply_apache_rewrite_rules();
@@ -223,10 +206,10 @@ class Webp_Controller extends Controller {
 	 */
 	public function ajax_delete_all_webp_files() {
 		check_ajax_referer( 'wp-smush-ajax' );
-
 		$capability = is_multisite() ? 'manage_network' : 'manage_options';
-
-		if ( ! Helper::is_user_allowed( $capability ) ) {
+		if (
+			! Helper::is_user_allowed( $capability )
+		) {
 			wp_send_json_error(
 				array(
 					'message' => __( 'This user can not delete all WebP images.', 'wp-smushit' ),
@@ -241,7 +224,11 @@ class Webp_Controller extends Controller {
 	}
 
 	public function ajax_show_wizard() {
-		if ( check_ajax_referer( 'wp-smush-ajax', false, false ) && Helper::is_user_allowed( 'manage_options' ) ) {
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
+		if (
+			check_ajax_referer( 'wp-smush-ajax', false, false )
+			&& Helper::is_user_allowed( $capability )
+		) {
 			$this->configuration->show_wizard();
 
 			wp_send_json_success();
@@ -249,7 +236,11 @@ class Webp_Controller extends Controller {
 	}
 
 	public function ajax_hide_wizard() {
-		if ( check_ajax_referer( 'wp-smush-ajax', false, false ) && Helper::is_user_allowed( 'manage_options' ) ) {
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
+		if (
+			check_ajax_referer( 'wp-smush-ajax', false, false )
+			&& Helper::is_user_allowed( $capability )
+		) {
 			$this->configuration->hide_wizard();
 
 			wp_send_json_success();

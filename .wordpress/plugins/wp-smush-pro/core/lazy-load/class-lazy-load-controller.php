@@ -107,7 +107,7 @@ class Lazy_Load_Controller extends Controller {
 		if ( is_admin() || ! $this->settings->is_module_active( 'lazy_load' ) ) {
 			return;
 		}
-
+        
 		$this->options = $this->helper->get_lazy_load_options();
 
 		// Disable WordPress native lazy load.

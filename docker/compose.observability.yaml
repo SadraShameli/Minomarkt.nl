@@ -1,0 +1,132 @@
+x-observability: &observability
+    profiles:
+        - observability
+    restart: unless-stopped
+    networks:
+        - monitoring
+
+services:
+    prometheus:
+        <<: *observability
+        image: prom/prometheus:v3.17.0
+        command:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=${MINO_METRICS_RETENTION:-7d}
+            - --storage.tsdb.retention.size=256MB
+        mem_limit: 160m
+        environment:
+            GOMEMLIMIT: 120MiB
+        volumes:
+            - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+            - prometheus:/prometheus
+        networks:
+            - monitoring
+            - backend
+            - default
+
+    pyroscope:
+        <<: *observability
+        image: grafana/pyroscope:2.5.1
+        command:
+            - -config.file=/etc/pyroscope/config.yaml
+        mem_limit: 224m
+        environment:
+            GOMEMLIMIT: 170MiB
+        volumes:
+            - ./observability/pyroscope.yaml:/etc/pyroscope/config.yaml:ro
+            - pyroscope:/data
+        networks:
+            - monitoring
+            - backend
+
+    grafana:
+        <<: *observability
+        image: grafana/grafana:13.4.1
+        mem_limit: 320m
+        environment:
+            GOMEMLIMIT: 240MiB
+            GF_SECURITY_ADMIN_USER: ${MINO_GRAFANA_USER:-mino}
+            GF_SECURITY_ADMIN_PASSWORD: ${MINO_GRAFANA_PASSWORD:-}
+            GF_SERVER_ROOT_URL: ${MINO_GRAFANA_URL:-http://127.0.0.1:3300}
+            GF_AUTH_ANONYMOUS_ENABLED: "false"
+            GF_USERS_ALLOW_SIGN_UP: "false"
+            GF_ANALYTICS_REPORTING_ENABLED: "false"
+            GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+            GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+            GF_NEWS_NEWS_FEED_ENABLED: "false"
+            GF_METRICS_ENABLED: "false"
+            GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/mino/boards/mino.json
+        entrypoint:
+            - /bin/sh
+            - /etc/mino/start.sh
+        volumes:
+            - ./observability/grafana/start.sh:/etc/mino/start.sh:ro
+            - ./observability/grafana/boards:/etc/mino/boards:ro
+            - ./observability/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+            - ./observability/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+            - ./observability/grafana/alerting:/etc/grafana/provisioning/alerting:ro
+            - grafana:/var/lib/grafana
+        ports:
+            - "127.0.0.1:${MINO_GRAFANA_PORT:-3300}:3000"
+        networks:
+            - monitoring
+            - default
+
+    node-exporter:
+        <<: *observability
+        image: prom/node-exporter:v1.13.1
+        command:
+            - --path.rootfs=/host
+            - --collector.disable-defaults
+            - --collector.cpu
+            - --collector.loadavg
+            - --collector.meminfo
+            - --collector.filesystem
+        mem_limit: 32m
+        pid: host
+        volumes:
+            - /:/host:ro
+
+    nginx-exporter:
+        <<: *observability
+        image: nginx/nginx-prometheus-exporter:1.5.5
+        command:
+            - --nginx.scrape-uri=http://${MINO_WEB_SERVICE:-web}:9145/nginx-status
+        mem_limit: 32m
+        networks:
+            - monitoring
+            - default
+
+    mysqld-exporter:
+        <<: *observability
+        image: prom/mysqld-exporter:v0.21.0
+        command:
+            - --mysqld.address=db:3306
+            - --mysqld.username=${MINO_METRICS_DB_USER:-${WORDPRESS_DB_USER:-wordpress}}
+            - --no-collect.slave_status
+        environment:
+            MYSQLD_EXPORTER_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp_pass}
+        mem_limit: 32m
+        networks:
+            - monitoring
+            - backend
+
+    redis-exporter:
+        <<: *observability
+        image: oliver006/redis_exporter:v1.100.0
+        environment:
+            REDIS_ADDR: redis://redis:6379
+        mem_limit: 32m
+        networks:
+            - monitoring
+            - backend
+
+volumes:
+    prometheus:
+    pyroscope:
+    grafana:
+
+networks:
+    monitoring:
+        internal: true

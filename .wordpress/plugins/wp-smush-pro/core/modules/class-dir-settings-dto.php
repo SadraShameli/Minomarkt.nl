@@ -106,3 +106,4 @@ class Dir_Settings_DTO extends Abstract_Settings_DTO {
 		return parent::to_react_props( $settings, $parent_key );
 	}
 }
+
