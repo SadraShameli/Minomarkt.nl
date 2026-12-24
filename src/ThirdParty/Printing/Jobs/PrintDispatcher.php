@@ -8,6 +8,7 @@ use App\Core\Bootable;
 use App\Helpers\DatabaseLock;
 use App\Helpers\DatabaseLockScope;
 use App\Order\Order;
+use App\Order\OrderHook;
 use App\ThirdParty\Printing\PrintHook;
 use App\ThirdParty\Printing\PrintQueue;
 use App\ThirdParty\Printing\ReceiptLayout;
@@ -22,6 +23,12 @@ final readonly class PrintDispatcher implements Bootable
     public function boot(): void
     {
         add_action(PrintHook::Requested->value, [$this, 'requested'], 10, 2);
+        add_action(OrderHook::DELETED->value, [$this, 'forget']);
+    }
+
+    public function forget(int $orderId): void
+    {
+        $this->jobs->deleteForOrder($orderId);
     }
 
     public function requested(\WC_Order $order, bool $reprint): void

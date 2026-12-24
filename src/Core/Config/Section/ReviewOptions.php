@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
+use App\Core\Config\SavedOptions;
+
 final readonly class ReviewOptions
 {
     public const DEFAULT_DELAY_HOURS = 12;
 
     public const DEFAULT_COOLDOWN_DAYS = 30;
 
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 

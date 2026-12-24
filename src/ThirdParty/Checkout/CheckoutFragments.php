@@ -20,6 +20,8 @@ final class CheckoutFragments implements Bootable
 
     private const LOYALTY_SUMMARY_KEY = '[data-mino-loyalty-summary]';
 
+    private const COUPON_LIST_KEY = '[data-mino-coupon-list]';
+
     public function boot(): void
     {
         add_action('woocommerce_checkout_update_order_review', [$this, 'syncPostedFields']);
@@ -67,6 +69,7 @@ final class CheckoutFragments implements Bootable
         $fragments[self::LOYALTY_SUMMARY_KEY] = (string) Timber::compile('components/loyalty-summary.twig', [
             'loyalty' => $cartContext['loyalty'],
         ]);
+        $fragments[self::COUPON_LIST_KEY] = (string) Timber::compile('components/coupon-list.twig', ['coupons' => $cartContext['coupons']]);
 
         return $fragments;
     }

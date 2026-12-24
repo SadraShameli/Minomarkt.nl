@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
+use App\Core\Config\SavedOptions;
 use App\ThirdParty\Loyalty\ExpiryMode;
 use App\ThirdParty\Loyalty\MaxRedeemMode;
 use App\ThirdParty\Loyalty\RoundingMode;
 
 final readonly class LoyaltyOptions
 {
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 

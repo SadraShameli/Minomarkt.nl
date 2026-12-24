@@ -250,13 +250,15 @@ Dokploy already shows processor, memory and network per container, keeps that fo
 
 - `MINO_METRICS=true` counts every request in Redis after the visitor has the page: general address, duration and error, never a person.
 - During `wp mino profile start` each measurement also goes to Pyroscope, with the address type, kind, environment and version. This happens after the response with a limit of 1.5 seconds. Without Pyroscope the files are still written. A measurement becomes visible after about half a minute.
+- A new address first appears as 0 and gets its real number half a minute later. Prometheus needs that zero to see the first visits.
+- Only receipts of open orders count as waiting.
 - Everything is kept for 7 days.
 
 Three alerts are included and paused: shop down, disk above 90%, many errors. Choose a contact point in Grafana first, then set `isPaused` to `false` in `docker/observability/grafana/alerting/mino.json`.
 
 ### What it costs
 
-Measured: about 220 MB of memory at rest and 410 MB while somebody looks at the developer dashboard; the limits together are 832 MB. The images take about 2.5 GB of disk. Prometheus keeps at most 256 MB. Pyroscope used 70 MB after 60 fully measured requests, so use a small share for long measurements. Reading the numbers of the shop costs one PHP request a minute.
+Measured: about 220 MB of memory at rest and 410 MB while somebody looks at the developer dashboard; the limits together are 832 MB. The images take about 2.5 GB of disk. Prometheus keeps at most 256 MB. Pyroscope used 70 MB after 60 fully measured requests, so use a small share for long measurements. Reading the numbers of the shop costs two PHP requests a minute.
 
 Grafana Alloy can also profile PHP 8.5 through eBPF, without our collector. It needs root, the process list of the whole server and Linux, and it does not know the address of a page. Pushing our own samples needs none of that, so that is what we use.
 

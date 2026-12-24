@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Config\SavedOptions;
 
 final readonly class ContactChannels
 {
@@ -31,10 +32,7 @@ final readonly class ContactChannels
         );
     }
 
-    /**
-     * @param array<string, mixed> $options
-     */
-    private static function whatsappUrl(array $options): string
+    private static function whatsappUrl(SavedOptions $options): string
     {
         $rows = $options['socials']['socials'] ?? [];
         foreach (is_array($rows) ? $rows : [] as $row) {

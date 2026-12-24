@@ -6,9 +6,11 @@ namespace App\Metrics;
 
 final class MetricsCounters
 {
-    public const array BUCKETS = [0.1, 0.25, 0.5, 1.0, 2.0, 5.0];
+    public const array BUCKETS = [0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0];
 
     private const string KEY = 'mino-metrics:requests';
+
+    private const string ANNOUNCED = 'mino-metrics:announced';
 
     private const string HOST_VARIABLE = 'WP_REDIS_HOST';
 
@@ -49,6 +51,11 @@ final class MetricsCounters
         ksort($addresses);
 
         return $addresses;
+    }
+
+    public function isAnnounced(string $address): bool
+    {
+        return $this->redis()->sAdd(self::ANNOUNCED, $address) !== 1;
     }
 
     private function redis(): \Redis

@@ -1,9 +1,5 @@
 <div class="mino-coupon" data-mino-coupon>
-    <ul class="mino-coupon__applied" aria-label="{{ __('Kortingscode', 'minomarkt')|e('html_attr') }}" data-mino-coupon-list{% if coupons|length == 0 %} hidden{% endif %}>
-        {% for coupon in coupons %}
-            {{ include('components/coupon-tag.twig', {coupon: coupon}, with_context: false) }}
-        {% endfor %}
-    </ul>
+    {{ include('components/coupon-list.twig', {coupons: coupons}, with_context: false) }}
 
     <template data-mino-coupon-waiting>
         <li {{ cs('mino-coupon__tag', 'mino-coupon__tag--waiting') }} aria-hidden="true" data-mino-change="coupon"></li>
