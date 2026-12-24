@@ -17,7 +17,6 @@
 
     &__opening.mino-panel {
         display: flow-root;
-        overflow-x: clip;
         padding-bottom: 0;
 
         @include screen-desktop {

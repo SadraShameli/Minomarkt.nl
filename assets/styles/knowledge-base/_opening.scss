@@ -1,8 +1,6 @@
 .mino-knowledge-opening {
     --loupe-hang: 26px;
 
-    overflow-x: clip;
-
     @include screen-desktop {
         --loupe-hang: 46px;
     }
@@ -47,6 +45,7 @@
         }
 
         @include screen-desktop {
+            max-height: 42vw;
             max-width: 42vw;
             top: calc(136px + var(--loupe-hang));
             width: auto;

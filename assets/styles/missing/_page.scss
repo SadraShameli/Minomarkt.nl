@@ -6,7 +6,6 @@
     gap: 34px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(max-content, 1fr) auto;
-    overflow-x: clip;
 
     @media (max-width: $storefront-phone-max) and (max-height: 700px) {
         --missing-digit: min(33vw, (var(--screen-height) - 500px) / 1.15);
