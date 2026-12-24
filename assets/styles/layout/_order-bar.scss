@@ -10,6 +10,10 @@
     padding: 6px;
     position: fixed;
     right: 16px;
+    transition:
+        opacity 0.3s,
+        translate 0.3s $storefront-ease,
+        visibility 0.3s;
     z-index: 80;
 
     @include screen-desktop {
@@ -17,16 +21,15 @@
         left: 50%;
         right: auto;
         transform: translateX(-50%);
-        transition:
-            opacity 0.25s,
-            visibility 0.25s;
         z-index: 50;
     }
 
     &--hidden {
-        @include screen-desktop {
-            opacity: 0;
-            visibility: hidden;
+        opacity: 0;
+        visibility: hidden;
+
+        @include motion {
+            translate: 0 14px;
         }
     }
 

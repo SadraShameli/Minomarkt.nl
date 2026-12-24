@@ -1,4 +1,4 @@
-import { DESKTOP_QUERY } from '~/scripts/utils';
+import { DESKTOP_QUERY, ScrollRetreat } from '~/scripts/utils';
 
 enum BarSelector {
     Bar = '[data-mino-catering-bar]',
@@ -13,6 +13,8 @@ export class CateringBar {
     private readonly desktop = window.matchMedia(DESKTOP_QUERY);
 
     private readonly inView = new Set<Element>();
+
+    private readonly retreat = new ScrollRetreat();
 
     private constructor(
         private readonly bar: HTMLElement,
@@ -36,6 +38,9 @@ export class CateringBar {
             observer.observe(footer);
         }
         this.desktop.addEventListener('change', () => this.update());
+        window.addEventListener('scroll', () => this.update(), {
+            passive: true,
+        });
     }
 
     public static mount(root: HTMLElement): void {
@@ -55,9 +60,12 @@ export class CateringBar {
     }
 
     private update(): void {
-        const hidden = [...this.inView].some(
+        const isAway = this.retreat.read();
+        const hasRival = [...this.inView].some(
             (element) => element !== this.footer || this.desktop.matches,
         );
+        const hidden =
+            (isAway || hasRival) && !this.bar.matches(':focus-within');
         this.bar.classList.toggle(HIDDEN_CLASS, hidden);
         this.bar.inert = hidden;
     }

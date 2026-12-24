@@ -48,6 +48,7 @@ export {
 export { steadyScreenHeight } from './screen-height';
 export { ScrollLock } from './scroll-lock';
 export { onScrollRest, RestingPlace } from './scroll-rest';
+export { ScrollRetreat } from './scroll-retreat';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';
 export { forgetTab, readTab, writeTab } from './tab-storage';

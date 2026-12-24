@@ -1,10 +1,8 @@
-.mino-catering-bar {
-    transition:
-        opacity 0.25s,
-        visibility 0.25s;
+.mino-catering-bar--hidden {
+    opacity: 0;
+    visibility: hidden;
 
-    &--hidden {
-        opacity: 0;
-        visibility: hidden;
+    @include motion {
+        translate: 0 14px;
     }
 }

@@ -1,6 +1,7 @@
-import { DESKTOP_QUERY } from '~/scripts/utils';
+import { DESKTOP_QUERY, ScrollRetreat } from '~/scripts/utils';
 
 const BAR_SELECTOR = '[data-mino-order-bar]';
+const CHOICES_SELECTOR = '[data-mino-order-choices]';
 const FOOTER_SELECTOR = '.mino-footer';
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
 const FOOTER_EDGE = 50;
@@ -12,11 +13,16 @@ const footerTop: EdgeAbove = (footer) => footer.getBoundingClientRect().top;
 export class OrderBar {
     private readonly desktop = window.matchMedia(DESKTOP_QUERY);
 
+    private readonly retreat: ScrollRetreat | null;
+
     public constructor(
         private readonly bar: HTMLElement,
         private readonly footer: HTMLElement,
         private readonly edgeAbove: EdgeAbove,
     ) {
+        this.retreat = bar.matches(CHOICES_SELECTOR)
+            ? new ScrollRetreat()
+            : null;
         const update = (): void => this.update();
         update();
         window.addEventListener('scroll', update, { passive: true });
@@ -24,9 +30,12 @@ export class OrderBar {
     }
 
     private update(): void {
-        const hidden =
+        const isAway = this.retreat?.read() ?? false;
+        const isAtFooter =
             this.desktop.matches &&
             this.edgeAbove(this.footer) < window.innerHeight - FOOTER_EDGE;
+        const hidden =
+            (isAway || isAtFooter) && !this.bar.matches(':focus-within');
         this.bar.classList.toggle(HIDDEN_CLASS, hidden);
         this.bar.inert = hidden;
     }
