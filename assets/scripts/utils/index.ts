@@ -34,6 +34,7 @@ export {
 } from './ga4';
 export { GlidingDialog } from './gliding-dialog';
 export { nameInHash } from './hash';
+export { HeightGlide } from './height-glide';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';

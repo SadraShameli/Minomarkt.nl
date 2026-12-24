@@ -17,6 +17,7 @@ import {
     emitCartErrorToast,
     holdPress,
     isBusy,
+    MOTION_QUERY,
     on,
     withLoading,
 } from '~/scripts/utils';
@@ -62,6 +63,22 @@ function collectSelections(scope: HTMLElement): Record<string, string> {
     }
 
     return flat;
+}
+
+function bringStepIntoView(button: HTMLElement): void {
+    const row = button.closest('ol');
+    if (!row) {
+        return;
+    }
+
+    const place = button.getBoundingClientRect();
+    const view = row.getBoundingClientRect();
+    row.scrollBy({
+        behavior: window.matchMedia(MOTION_QUERY).matches
+            ? 'smooth'
+            : 'instant',
+        left: place.left + place.width / 2 - view.left - view.width / 2,
+    });
 }
 
 async function addBundle(
@@ -151,13 +168,13 @@ class BundleWindow {
         const { body } = this.orderWindow;
         body.querySelectorAll<HTMLButtonElement>(GOTO_SELECTOR).forEach(
             (button, i) => {
-                button.disabled = i > this.reachedStep;
                 button.classList.toggle(
                     DONE_CLASS,
                     i < this.reachedStep && i !== index,
                 );
                 if (i === index) {
                     button.setAttribute('aria-current', 'step');
+                    bringStepIntoView(button);
                 } else {
                     button.removeAttribute('aria-current');
                 }
@@ -218,17 +235,24 @@ class BundleWindow {
 
     private goTo(index: number): void {
         const steps = this.steps();
-        const target = steps[index];
-        if (
-            !target ||
-            index === this.currentStep ||
-            (index > this.currentStep && !this.isValid(steps[this.currentStep]))
-        ) {
+        if (!steps[index] || index === this.currentStep) {
             return;
         }
-        this.show(index);
+
+        const unfinished = steps
+            .slice(0, index)
+            .findIndex((step) => firstInvalidGroup(step) !== null);
+        const next = unfinished < 0 ? index : unfinished;
+        if (next === this.currentStep) {
+            this.isValid(steps[next]);
+
+            return;
+        }
+
+        this.show(next);
         this.orderWindow.focus(
-            target.querySelector<HTMLElement>(STEP_TITLE_SELECTOR),
+            steps[next]?.querySelector<HTMLElement>(STEP_TITLE_SELECTOR) ??
+                null,
         );
     }
 
