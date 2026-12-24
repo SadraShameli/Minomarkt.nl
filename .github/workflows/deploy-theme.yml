@@ -79,7 +79,11 @@ jobs:
               timeout-minutes: 5
               run: |
                   if ! ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path=domains/$SSH_DOMAIN/public_html --skip-themes --skip-plugins eval-file -" < deployment/check-content.php; then
-                      echo "::error::The deploy stopped before anything was changed. The shop is open. Repair the lines above in WordPress and run it again."
+                      if ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "test -f domains/$SSH_DOMAIN/public_html/.maintenance"; then
+                          echo "::error::This run changed nothing, but the shop is still closed by an earlier deploy. Repair the lines above in WordPress and run it again, or follow 'Way back' in README.md."
+                      else
+                          echo "::error::The deploy stopped before anything was changed. The shop is open. Repair the lines above in WordPress and run it again."
+                      fi
                       exit 1
                   fi
 
