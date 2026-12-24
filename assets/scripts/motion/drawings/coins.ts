@@ -1,8 +1,6 @@
-import { Easing } from '~/scripts/motion/timing';
-
 import type { Drawing } from './drawing';
 
-import { fall, liftLayers, moveParts } from './parts';
+import { liftLayers, moveParts, rise } from './parts';
 
 const COINS = [
     [0, 1, 2],
@@ -12,10 +10,9 @@ const COINS = [
 export const coins: Drawing = {
     enter: (svg, delay) =>
         COINS.flatMap((parts, order) =>
-            moveParts(svg, parts, fall(90), {
+            moveParts(svg, parts, rise(24), {
                 delay: delay + 100 + order * 220,
                 duration: 600,
-                easing: Easing.Spring,
             }),
         ),
     hover: (svg) => liftLayers(svg, COINS, 18),

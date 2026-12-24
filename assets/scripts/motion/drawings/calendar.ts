@@ -2,14 +2,13 @@ import { Easing } from '~/scripts/motion/timing';
 
 import type { Drawing } from './drawing';
 
-import { CENTRE, drawLine, fall, lift, moveParts } from './parts';
+import { CENTRE, drawLine, lift, moveParts, rise } from './parts';
 
 export const calendar: Drawing = {
     enter: (svg, delay) => [
-        ...moveParts(svg, [2], fall(40), {
+        ...moveParts(svg, [2], rise(18), {
             delay: delay + 100,
             duration: 500,
-            easing: Easing.Spring,
         }),
         ...moveParts(svg, [3], [{ opacity: 0 }], {
             delay: delay + 250,

@@ -5,7 +5,6 @@ import {
     countNumbers,
     fillBars,
     openPhotos,
-    PhotoOpening,
     popIn,
     rollDigits,
 } from './details';
@@ -48,7 +47,6 @@ interface Entrance {
     step: number;
     drawingDelay: number;
     isImmediate?: boolean;
-    photos?: PhotoOpening;
     start: EntranceStart;
 }
 
@@ -485,7 +483,6 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
     [EntranceEffect.Unroll]: {
         drawingDelay: 0,
         enter: fade,
-        photos: PhotoOpening.Downwards,
         start: EntranceStart.Inside,
         step: 80,
     },
@@ -497,13 +494,13 @@ export function playEntrance(
     delay: number,
     stage: Stage,
 ): void {
-    const { drawingDelay, enter, photos } = ENTRANCES[effect];
+    const { drawingDelay, enter } = ENTRANCES[effect];
     enter(element, delay, stage);
     if (enter === title) {
         return;
     }
 
-    openPhotos(element, delay + 80, stage, photos);
+    openPhotos(element, delay + 80, stage);
     rollDigits(element, delay + 250, stage);
     fillBars(element, delay + 450, stage);
     popIn(element, delay + 700, stage);

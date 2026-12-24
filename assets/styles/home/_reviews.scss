@@ -114,7 +114,7 @@
         color: var(--color-primary-950);
         padding: 18px 22px;
         position: relative;
-        transform-origin: 0 0;
+        transform-origin: 0 100%;
         width: 90%;
 
         @include screen-phone {
@@ -166,7 +166,7 @@
             @include screen-desktop {
                 border-top-right-radius: 6px;
                 grid-area: 2 / 1;
-                transform-origin: 100% 0;
+                transform-origin: 100% 50%;
             }
         }
 

@@ -86,6 +86,8 @@
         }
 
         &--left {
+            --collage-start: -5.3%;
+
             border-radius: 0 32px 32px 0;
 
             @include screen-desktop {
@@ -95,15 +97,13 @@
         }
 
         &--right {
+            --collage-start: 0%;
+
             border-radius: 32px 0 0 32px;
 
             @include screen-desktop {
                 border-radius: 44px 0 0 44px;
                 grid-column: 3;
-            }
-
-            .mino-collage__photo {
-                animation-direction: reverse;
             }
         }
     }
@@ -118,6 +118,10 @@
 
 @keyframes mino-collage-drift {
     from {
+        translate: 0 var(--collage-start);
+    }
+
+    to {
         translate: 0 -10.7%;
     }
 }

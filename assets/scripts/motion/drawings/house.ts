@@ -1,15 +1,12 @@
-import { Easing } from '~/scripts/motion/timing';
-
 import type { Drawing } from './drawing';
 
-import { fall, lift, moveParts } from './parts';
+import { lift, moveParts, rise } from './parts';
 
 export const house: Drawing = {
     enter: (svg, delay) => [
-        ...moveParts(svg, [2, 3], fall(60), {
+        ...moveParts(svg, [2, 3], rise(24), {
             delay: delay + 150,
             duration: 650,
-            easing: Easing.Spring,
         }),
         ...moveParts(svg, [6, 7], [{ opacity: 0.15 }, { opacity: 1 }], {
             delay: delay + 800,

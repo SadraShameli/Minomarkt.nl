@@ -8,10 +8,12 @@ export const coin: Drawing = {
             svg,
             [
                 {
+                    opacity: 0,
                     transform:
-                        'perspective(600px) rotateY(-540deg) translateY(-40px)',
+                        'perspective(600px) rotateY(-540deg) translateY(24px)',
                 },
-                { transform: 'none' },
+                { offset: 0.2, opacity: 1 },
+                { opacity: 1, transform: 'none' },
             ],
             { delay, duration: 1300 },
         ),
