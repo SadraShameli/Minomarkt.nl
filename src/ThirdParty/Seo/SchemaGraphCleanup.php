@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Seo;
 
+use App\Catalogue\Catalogue;
+use App\Catalogue\CatalogueDish;
 use App\Core\Bootable;
+use App\Helpers\HtmlText;
 
 final readonly class SchemaGraphCleanup implements Bootable
 {
@@ -15,6 +18,14 @@ final readonly class SchemaGraphCleanup implements Bootable
     private const string PERSON = 'Person';
 
     private const string LIST_ITEM = 'ListItem';
+
+    private const string SEARCH_PAGE = 'SearchResultsPage';
+
+    private const string LIST_PAGE = 'CollectionPage';
+
+    private const string WEBSITE = 'WebSite';
+
+    private const string LOCAL_TIME = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/D';
 
     /** @var array<string, bool|string> */
     private const array DISABLED_OPTIONS = [
@@ -47,17 +58,49 @@ final readonly class SchemaGraphCleanup implements Bootable
         $people = [];
         $kept = [];
         foreach ($graph as $node) {
-            if (($node['@type'] ?? null) === self::PERSON) {
+            $type = $node['@type'] ?? null;
+            if ($type === self::PERSON) {
                 $people[] = (string) ($node['@id'] ?? '');
-
-                continue;
             }
-            $kept[] = $node;
+            if ($type === self::WEBSITE) {
+                unset($node['encoding']);
+            }
+            if ($type === self::LIST_PAGE && CataloguePagination::applies()) {
+                $node = self::withShownDishes($node);
+            }
+            if ($type !== self::PERSON && $type !== self::SEARCH_PAGE) {
+                $kept[] = $node;
+            }
         }
 
         $titles = self::listedTitles();
 
         return array_map(fn (array $node): array => $this->clean($node, $people, $titles), $kept);
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     * @return array<string, mixed>
+     */
+    private static function withShownDishes(array $node): array
+    {
+        $dishes = Catalogue::requested()->shown->items;
+        unset($node['mainEntity']);
+        if ($dishes === []) {
+            return $node;
+        }
+
+        $node['mainEntity'] = [
+            '@type' => 'ItemList',
+            'itemListElement' => array_map(static fn (CatalogueDish $dish, int $order): array => [
+                '@type' => self::LIST_ITEM,
+                'position' => $order + 1,
+                'url' => (string) get_permalink($dish->post),
+                'name' => HtmlText::plain(get_the_title($dish->post)),
+            ], $dishes, array_keys($dishes)),
+        ];
+
+        return $node;
     }
 
     /**
@@ -123,6 +166,9 @@ final readonly class SchemaGraphCleanup implements Bootable
         }
 
         foreach ($node as $key => $value) {
+            if (is_string($value) && in_array($key, ['datePublished', 'dateModified'], true) && preg_match(self::LOCAL_TIME, $value) === 1) {
+                $node[$key] = (new \DateTimeImmutable($value, wp_timezone()))->format(\DateTimeInterface::ATOM);
+            }
             if (is_array($value)) {
                 $node[$key] = array_is_list($value)
                     ? array_map(fn (mixed $item): mixed => is_array($item) ? $this->clean($item, $people, $titles) : $item, $value)
