@@ -86,6 +86,11 @@ final readonly class SignupJob
         return $this->transition(SignupStatus::Pending, $now, 0, null, '');
     }
 
+    public function renewed(SignupRequest $request, int $now): self
+    {
+        return new self(entryId: $this->entryId, formId: $this->formId, emailFieldId: $this->emailFieldId, contactHash: $request->contactHash(), destination: '', status: SignupStatus::Pending, attempts: 0, nextAttemptAt: $now, requestedAt: $this->requestedAt);
+    }
+
     private function transition(SignupStatus $status, int $nextAt, int $attempts, ?int $httpStatus, string $destination): self
     {
         return new self(entryId: $this->entryId, formId: $this->formId, emailFieldId: $this->emailFieldId, contactHash: $status === SignupStatus::Cancelled ? '' : $this->contactHash, destination: $destination, status: $status, attempts: $attempts, nextAttemptAt: $nextAt, requestedAt: $this->requestedAt, httpStatus: $httpStatus);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
+use App\Customer\MarketingChannel;
 use App\Forms\Admin\FormEntriesPage;
 
 final readonly class FormSubmission
@@ -85,6 +86,26 @@ final readonly class FormSubmission
     public function sender(): string
     {
         return $this->first(FormControl::Text) ?? $this->replyTo ?? '';
+    }
+
+    public function senderKey(): string
+    {
+        return MarketingChannel::Email->normalise($this->replyTo ?? '');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function message(): array
+    {
+        $message = [];
+        foreach ($this->fields as $answer) {
+            if ($answer->field->control !== FormControl::Email) {
+                $message[$answer->field->id] = $answer->value;
+            }
+        }
+
+        return $message;
     }
 
     public function first(FormControl $control): ?string

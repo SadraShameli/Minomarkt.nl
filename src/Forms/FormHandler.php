@@ -21,7 +21,7 @@ final class FormHandler implements Bootable
 
     public function __construct(
         private readonly ToastQueue $toasts,
-        private readonly FormEntryStore $store = new FormEntryStore(),
+        private readonly FormEntryIntake $intake = new FormEntryIntake(),
         private readonly FormSubmissionNotifier $notifier = new FormSubmissionNotifier(),
         private readonly NewsletterSignup $signup = new NewsletterSignup(),
     ) {
@@ -78,7 +78,7 @@ final class FormHandler implements Bootable
         }
 
         try {
-            $submission = $this->store->add(new FormSubmission(
+            $receipt = $this->intake->receive(new FormSubmission(
                 kind: $request->kind,
                 answers: array_filter($answers, static fn (string $answer): bool => $answer !== ''),
                 sourceUrl: self::sourceUrl(),
@@ -92,23 +92,22 @@ final class FormHandler implements Bootable
             return FormOutcome::rejected(__('Versturen is niet gelukt. Probeer het opnieuw of bel ons.', 'minomarkt'));
         }
 
-        return $this->completed($submission);
+        return $this->completed($request, $receipt);
     }
 
-    private function completed(FormSubmission $submission): FormOutcome
+    private function completed(FormRequest $request, FormEntryReceipt $receipt): FormOutcome
     {
-        if ($submission->status !== FormEntryStatus::Spam) {
-            $this->notifier->notify($submission);
+        $entry = $receipt->entry;
+        if ($entry !== null && $receipt->isNew && $entry->status !== FormEntryStatus::Spam) {
+            $this->notifier->notify($entry);
         }
-        if ($submission->status !== FormEntryStatus::Active) {
-            return $submission->kind === FormKind::Newsletter
-                ? SignupStatus::Pending->outcome()
-                : FormOutcome::sent($submission->kind->definition()->confirmation());
+        if ($request->kind !== FormKind::Newsletter) {
+            return FormOutcome::sent($request->kind->definition()->confirmation());
         }
 
-        return $submission->kind === FormKind::Newsletter
-            ? $this->signup->subscribe($submission)->outcome()
-            : FormOutcome::sent($submission->kind->definition()->confirmation());
+        return $entry !== null && $request->status === FormEntryStatus::Active
+            ? $this->signup->subscribe($entry)->outcome()
+            : SignupStatus::Pending->outcome();
     }
 
     private static function sourceUrl(): string
