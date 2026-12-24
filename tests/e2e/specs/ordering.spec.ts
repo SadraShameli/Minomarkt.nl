@@ -28,12 +28,17 @@ test.describe('from its own page', () => {
 
     test('a package without choices goes straight into the cart', async ({
         cart,
+        catalogue,
         shopping,
+        storefront,
     }) => {
         const box = await shopping.plainPackage();
-        await expect
-            .poll(async () => (await shopping.savedCart()).total)
-            .toBe(box.total);
+        const count = catalogue.plainPackage.items.reduce(
+            (sum, { quantity }) => sum + quantity,
+            0,
+        );
+        await storefront.cartHolds(count);
+        expect(await shopping.savedCart()).toEqual({ count, total: box.total });
         await cart.open();
         await cart.contains([box]);
     });
@@ -118,9 +123,10 @@ test('the same dish ordered twice from one page counts twice', async ({
 test('the amount in the cart can go up and down', async ({
     cart,
     shopping,
+    storefront,
 }) => {
     const { each, name } = await shopping.plainDish();
-    await expect.poll(async () => (await shopping.savedCart()).count).toBe(1);
+    await storefront.cartHolds(1);
     await cart.open();
     await cart.add(name);
     await cart.add(name);
@@ -129,9 +135,8 @@ test('the amount in the cart can go up and down', async ({
     await cart.take(name);
     await cart.contains([{ each, name, quantity: 2, total: each * 2 }]);
     await cart.addsUpTo(each * 2);
-    await expect
-        .poll(() => shopping.savedCart())
-        .toEqual({ count: 2, total: each * 2 });
+    await storefront.cartHolds(2);
+    expect(await shopping.savedCart()).toEqual({ count: 2, total: each * 2 });
 });
 
 test('a removed dish comes back with undo', async ({ cart, shopping }) => {
