@@ -29,7 +29,7 @@ final class BlockAccordion extends BaseBlock
                 'label' => 'Tekst',
                 'instructions' => 'Staat onder de kop. Leeg: er staat geen tekst.',
             ])
-            ->addFields(ReusableFields::image(PageQuestions::PHOTO, 'Foto', ['instructions' => 'Staat naast de vragen. Leeg: de site toont zelf de foto die er al stond.']))
+            ->addFields(ReusableFields::image(PageQuestions::PHOTO, 'Foto', ['instructions' => 'Staat naast de vragen. Leeg: geen foto, dan staan de vragen naast de kop.']))
             ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat bij de vragen. Leeg: er staat geen link.'))
             ->addRepeater('items', [
                 'label' => 'Vragen',

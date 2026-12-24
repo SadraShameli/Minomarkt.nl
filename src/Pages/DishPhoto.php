@@ -26,17 +26,6 @@ final class DishPhoto
     }
 
     /**
-     * @param list<string> $slugs
-     * @return array<int, Image>
-     */
-    public static function named(array $slugs): array
-    {
-        EdgeCacheTag::ProductCatalogue->tag();
-
-        return self::photosOf(array_map(static fn (string $slug): ?\WP_Post => get_page_by_path($slug, OBJECT, PostType::Product->value), $slugs));
-    }
-
-    /**
      * @param list<\WP_Post|null> $dishes
      * @return array<int, Image>
      */

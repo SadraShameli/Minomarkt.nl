@@ -63,4 +63,8 @@
     &__link {
         margin-top: 20px;
     }
+
+    &--text-only {
+        @include questions-beside-title('mino-catering-questions');
+    }
 }

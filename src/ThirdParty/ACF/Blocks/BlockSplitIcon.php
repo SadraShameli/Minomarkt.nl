@@ -44,7 +44,7 @@ final class BlockSplitIcon extends BaseBlock
                 'required' => true,
             ]))
             ->addFields(ReusableFields::image(PageItem::PHOTO, 'Foto', [
-                'instructions' => 'De grote foto van deze afdeling. Leeg: de site toont zelf de foto van de schappen of van de slager, en bij het pakketpunt de tekening met de logo\'s.',
+                'instructions' => 'De grote foto van deze afdeling. Leeg: geen foto, dan staat de tekening van de afdeling er.',
             ]))
             ->addFields(ReusableFields::button(fieldLabel: 'Link', instructions: 'Staat onder de tekst. Leeg: er staat geen link.'))
             ->endRepeater()

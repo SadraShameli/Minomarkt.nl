@@ -75,6 +75,8 @@ When a deploy stops halfway, the shop stays closed on purpose. Run the deploy ag
 
 ### Photos
 
+The photos on Home, Winkel, Contact, Catering and Pakketten come from WordPress. An empty photo field means no photo on that spot; the theme has no photos of its own, only logos and drawings.
+
 Every photo is offered as AVIF first, with the normal WebP, JPEG or PNG behind it, through `<picture>` in `views/components/photo.twig`. The server never chooses by the `Accept` header, so a CDN or page cache cannot mix them up. The copies are in `wp-content/uploads/mino-avif`, apart from the files of Smush and LiteSpeed.
 
 After the first release with this, make the copies of the existing photos once on the server:

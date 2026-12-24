@@ -44,8 +44,9 @@ final readonly class ContentCheck
             'page-settings' => $this->pages(...),
             'category-settings' => $this->categories(...),
             'homepage' => fn (): array => [...$this->homepage(), ...$this->photos()],
-            'catering' => fn (): array => $this->blocks('catering_page', ['form', 'accordion']),
+            'catering' => fn (): array => $this->blocks('catering_page', ['form']),
             'menu' => fn (): array => $this->blocks('menu_page', ['shop-hero', 'split-content']),
+            'packages' => $this->package(...),
         ];
         $waiting = array_diff_key($steps, array_flip(is_array($done) ? array_filter($done, is_string(...)) : []));
 
@@ -131,6 +132,17 @@ final readonly class ContentCheck
             static fn (string $name): string => sprintf('De pagina "%s" mist het blok %s.', $page->post_title, $name),
             array_filter($names, static fn (string $name): bool => !in_array(self::BLOCK . $name, $found, true)),
         ));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function package(): array
+    {
+        global $wpdb;
+        $found = $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'mino_bundle' AND post_name = 'gezinspakket' AND post_status = 'publish'");
+
+        return $found === null ? ['Het pakket /pakketten/gezinspakket/ ontbreekt of is niet gepubliceerd.'] : [];
     }
 
     private function page(string $setting): ?WP_Post

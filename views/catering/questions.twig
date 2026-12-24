@@ -1,4 +1,4 @@
-<section {{ cs('mino-panel', 'mino-catering-questions', photo ? 'mino-catering-questions--with-photo') }}>
+<section {{ cs('mino-panel', 'mino-catering-questions', photo ? 'mino-catering-questions--with-photo' : 'mino-catering-questions--text-only') }}>
     {% if photo %}
         {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-catering-questions__photo', sizes: {800: ['100vw', 'clamp(302px, 56vw, 440px)'], default: ['50vw - 36px', '749px']}, alt: photo.alt, data: {'mino-enter': 'unroll'}}, with_context: false) }}
     {% endif %}

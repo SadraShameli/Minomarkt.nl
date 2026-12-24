@@ -11,7 +11,6 @@ use App\Helpers\OpeningStatus;
 use App\Pages\PageBlock;
 use App\Pages\PageBlocks;
 use App\Photos\LibraryPhoto;
-use App\Photos\ThemePhoto;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockCounter;
 use App\ThirdParty\ACF\Blocks\BlockLatestArticles;
@@ -80,7 +79,7 @@ final class HomeContext
         );
 
         return [
-            'photo' => LibraryPhoto::of($block?->image('image')) ?? ThemePhoto::Shop,
+            'photo' => LibraryPhoto::large($block?->image('image')),
             'status' => OpeningStatus::build(),
             'intro' => trim($address . ' ' . ($block?->text('description') ?? '')),
             'facts' => HomeFact::listOf($block),
@@ -96,7 +95,7 @@ final class HomeContext
     {
         return [
             'title' => $block->text('title'),
-            'photo' => LibraryPhoto::of($block->image('image')) ?? ThemePhoto::Catering,
+            'photo' => LibraryPhoto::large($block->image('image')),
             'text' => $block->text('description'),
             'facts' => HomeFact::listOf($block),
             'link' => $block->link('button_link'),

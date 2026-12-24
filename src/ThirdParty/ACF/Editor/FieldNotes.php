@@ -32,7 +32,7 @@ final class FieldNotes
                 BlockSplitContent::fieldKey('title') => 'De kop van het deel over catering op de homepage.',
                 BlockSplitContent::fieldKey('button') => 'De knop van het deel over catering. Laat de link naar de cateringpagina gaan: daaraan herkent de homepage dit deel.',
                 BlockSplitContent::fieldKey('description') => 'Gewone tekst op de homepage, zonder opmaak. Bij catering: de tekst onder de kop. Bij onze winkel: deze tekst komt na de zin met het adres, die de site zelf maakt. Leeg: er staat geen tekst.',
-                BlockSplitContent::fieldKey('image') => 'De grote foto van dit deel van de homepage. Leeg: de site toont zelf de foto die er al stond.',
+                BlockSplitContent::fieldKey('image') => 'De grote foto van dit deel van de homepage. Leeg: geen foto, dan gebruikt de tekst de hele breedte.',
                 BlockCounter::fieldKey('items') => 'Alleen het cijfer waarbij Google in de tekst staat komt op de homepage, met de sterren boven de beoordelingen.',
             ],
             StorefrontPage::Catering => [

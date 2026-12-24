@@ -64,7 +64,7 @@ final class BlockSplitContent extends BaseBlock
                 'filters' => ['search', 'taxonomy'],
                 'elements' => ['featured_image'],
                 'return_format' => 'id',
-                'max' => MenuPhotos::Order->places(),
+                'max' => MenuPhotos::Order->value,
             ])
         ;
     }

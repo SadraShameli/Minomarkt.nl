@@ -55,7 +55,7 @@ final class OptionsBundleHub extends BaseOptions
             ])
             ->addPostObject(BundleHubOptions::BUNDLE, [
                 'label' => 'Foto van pakket',
-                'instructions' => 'De vierkante foto van dit pakket staat bovenaan de pagina, op een computer. Leeg: de foto van het Gezinspakket.',
+                'instructions' => 'De vierkante foto van dit pakket staat bovenaan de pagina, op een computer. Leeg: geen foto.',
                 'post_type' => [PostType::Bundle->value],
                 'post_status' => [PostStatus::Publish->value],
                 'return_format' => 'id',

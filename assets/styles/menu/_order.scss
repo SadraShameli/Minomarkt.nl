@@ -38,6 +38,11 @@
         }
     }
 
+    &__photos:has(.mino-photo:only-child) {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 520px;
+    }
+
     &__photo {
         aspect-ratio: 1;
         border-radius: 28px;

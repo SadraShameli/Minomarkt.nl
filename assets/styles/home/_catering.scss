@@ -119,4 +119,20 @@
             height: 60px;
         }
     }
+
+    &--text-only {
+        &.mino-layer__panel {
+            @include screen-phone {
+                justify-content: center;
+                padding-top: 116px;
+            }
+        }
+
+        .mino-catering__content {
+            @include screen-desktop {
+                margin-inline: auto;
+                width: min(100%, 760px);
+            }
+        }
+    }
 }

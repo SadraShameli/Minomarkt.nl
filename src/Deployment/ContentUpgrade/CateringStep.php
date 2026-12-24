@@ -10,9 +10,6 @@ use App\Core\Content\PostType;
 use App\Forms\Definition\CateringTimes;
 use App\Pages\CateringAmount;
 use App\Pages\CateringAmounts;
-use App\Pages\CateringContext;
-use App\Pages\PageQuestions;
-use App\ThirdParty\ACF\Blocks\BlockAccordion;
 use App\ThirdParty\ACF\Blocks\BlockForm;
 
 final readonly class CateringStep implements ContentUpgradeStep
@@ -33,7 +30,6 @@ final readonly class CateringStep implements ContentUpgradeStep
                 __('Catering, blok "Formulier": %d gerechten met advies, het artikel en de afhaaltijden in het blok zetten.', 'minomarkt'),
                 count(self::amounts()),
             ),
-            $page->block(BlockAccordion::class)->knows(PageQuestions::PHOTO) ? '' : __('Catering, blok "Vragen": de foto naast de vragen in het blok zetten.', 'minomarkt'),
         ]));
     }
 
@@ -48,11 +44,6 @@ final readonly class CateringStep implements ContentUpgradeStep
                 ->fill(CateringAmounts::TITLE, __('Pizza\'s, schotels en salades', 'minomarkt'))
                 ->setRows(CateringAmounts::DISHES, self::amounts())
                 ->fill(CateringAmounts::ARTICLE, self::idOf(self::ARTICLE, PostType::KnowledgeBase)));
-        }
-
-        $questions = $page->block(BlockAccordion::class);
-        if (!$questions->knows(PageQuestions::PHOTO)) {
-            $page->replace($questions->set(PageQuestions::PHOTO, (string) (CateringContext::usualQuestionsPhoto()->ID ?? '')));
         }
 
         $page->save();

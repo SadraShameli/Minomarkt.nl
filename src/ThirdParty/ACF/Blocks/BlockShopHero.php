@@ -37,7 +37,7 @@ final class BlockShopHero extends BaseBlock
                 'filters' => ['search', 'taxonomy'],
                 'elements' => ['featured_image'],
                 'return_format' => 'id',
-                'max' => MenuPhotos::Opening->places(),
+                'max' => MenuPhotos::Opening->value,
             ])
             ->addRepeater('buttons', ['label' => 'Knoppen', 'instructions' => 'Staan onder de titel en de tekst.', 'min' => 1, 'max' => 2, 'layout' => 'block'])
             ->addFields(ReusableFields::button(fieldLabel: 'Knop'))

@@ -190,4 +190,26 @@
             width: clamp(296px, min(28vw, 42svh), 380px);
         }
     }
+
+    &--text-only {
+        &.mino-layer__panel {
+            @include screen-phone {
+                padding-top: 116px;
+            }
+        }
+
+        .mino-visit__content {
+            @include screen-desktop {
+                width: calc(58vw - var(--storefront-gutter));
+            }
+        }
+
+        .mino-visit__map {
+            @include screen-desktop {
+                bottom: 50%;
+                translate: 0 50%;
+                width: min(34vw - var(--storefront-gutter), 60svh);
+            }
+        }
+    }
 }
