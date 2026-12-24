@@ -62,7 +62,7 @@ jobs:
             - name: Detect plugin changes since the last deploys
               id: changes
               run: |
-                  deployed=$(ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "for file in domains/$SSH_DOMAIN/.deployed-revision domains/$SSH_DOMAIN/public_html/wp-content/themes/minomarkt/.release-revision; do if [ -f \"\$file\" ]; then cat \"\$file\"; fi; done")
+                  deployed=$(ssh -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "cd domains/$SSH_DOMAIN && if [ -f .deployed-revision ]; then cat .deployed-revision; if [ -f public_html/wp-content/themes/minomarkt/.release-revision ]; then cat public_html/wp-content/themes/minomarkt/.release-revision; fi; fi")
                   mapfile -t revisions < <(printf '%s\n' "$deployed" | sed '/^$/d' | sort -u)
                   plugins=$(./deployment/plugins-changed.sh "$GITHUB_SHA" "${revisions[@]}")
                   printf 'plugins=%s\n' "$plugins" | tee -a "$GITHUB_OUTPUT"
