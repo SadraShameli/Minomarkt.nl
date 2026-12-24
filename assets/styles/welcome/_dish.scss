@@ -5,12 +5,15 @@
     position: relative;
 
     @include screen-phone {
-        flex: none;
-        width: min(76vw, 340px);
-    }
+        @include row-card(
+            (
+                0: 1.18,
+                480px: 1.6,
+                640px: 2.3,
+            )
+        );
 
-    @include screen-short {
-        width: clamp(140px, 100svh - 466px, 76vw);
+        flex: none;
     }
 
     &__media {

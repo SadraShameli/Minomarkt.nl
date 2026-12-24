@@ -4,6 +4,7 @@ export interface Swiper {
     drag: (card: Element, distance: number) => void;
     finds: (target: Element) => Element | null;
     release: (card: Element, distance: number, speed: number) => void;
+    takesMouse?: boolean;
 }
 
 interface Hold {
@@ -52,7 +53,7 @@ export function isSwiped(
 
 export function onSwipe(
     area: HTMLElement,
-    { drag, finds, release }: Swiper,
+    { drag, finds, release, takesMouse = false }: Swiper,
     signal?: AbortSignal,
 ): void {
     let hold: Hold | null = null;
@@ -91,7 +92,8 @@ export function onSwipe(
         'pointerdown',
         (event) => {
             const card =
-                event.pointerType !== 'mouse' &&
+                (event.pointerType !== 'mouse' ||
+                    (takesMouse && event.button === 0)) &&
                 event.isPrimary &&
                 event.target instanceof Element
                     ? finds(event.target)
@@ -136,4 +138,11 @@ export function onSwipe(
     );
     area.addEventListener('pointerup', end, options);
     area.addEventListener('pointercancel', end, options);
+    if (takesMouse) {
+        area.addEventListener(
+            'dragstart',
+            (event) => event.preventDefault(),
+            options,
+        );
+    }
 }

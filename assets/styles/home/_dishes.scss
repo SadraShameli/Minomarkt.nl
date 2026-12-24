@@ -148,25 +148,6 @@
     }
 }
 
-.mino-dishes-runway {
-    --dish-count: 6;
-
-    display: none;
-
-    @include motion {
-        display: block;
-        height: calc(
-            ((var(--dish-count) - 1) * 0.65 + 0.3) * var(--layer-height)
-        );
-
-        @include screen-desktop {
-            height: calc(
-                (var(--dish-count) - 1) * max(var(--layer-height), 560px) / 2
-            );
-        }
-    }
-}
-
 .mino-dish {
     --dish-corner: 32px;
     --dish-distance: 1;

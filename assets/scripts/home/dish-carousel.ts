@@ -66,10 +66,10 @@ export abstract class DishCarousel {
             : null;
 
         elements.previous.addEventListener('click', () => {
-            this.show(this.current - 1);
+            this.show(this.aim - 1);
         });
         elements.next.addEventListener('click', () => {
-            this.show(this.current + 1);
+            this.show(this.aim + 1);
         });
         keepFocusInView(elements.categories);
         elements.categories.addEventListener('click', (event) => {
@@ -95,6 +95,10 @@ export abstract class DishCarousel {
                 this.loadImage(first);
             }
         });
+    }
+
+    protected get aim(): number {
+        return this.current;
     }
 
     protected abstract show(index: number): void;

@@ -280,6 +280,16 @@
     }
 }
 
+@mixin row-card($shown) {
+    @each $from, $cards in $shown {
+        @media (min-width: $from) {
+            width: calc(
+                (100vw - var(--storefront-gutter)) / #{$cards} - var(--row-gap)
+            );
+        }
+    }
+}
+
 @mixin storefront-title {
     font-weight: 800;
     letter-spacing: -0.03em;

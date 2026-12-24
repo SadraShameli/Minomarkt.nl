@@ -37,11 +37,20 @@ $dish-tiles-five: 1241px;
 
     &--row {
         @include screen-phone {
+            --row-gap: 12px;
+
             display: flex;
 
             .mino-dish-tile {
+                @include row-card(
+                    (
+                        0: 1.05,
+                        480px: 1.5,
+                        640px: 1.8,
+                    )
+                );
+
                 flex: none;
-                width: min(88vw, 350px);
             }
         }
 

@@ -23,11 +23,13 @@
     }
 
     &__track {
-        gap: 12px;
+        --row-gap: 12px;
+
         margin-top: 24px;
 
         @include screen-desktop {
-            gap: 16px;
+            --row-gap: 16px;
+
             margin-top: 48px;
         }
     }
@@ -47,6 +49,7 @@
         @include screen-desktop {
             border-radius: 44px;
             height: min(560px, 64svh);
+            max-width: calc(100vw - 2 * var(--storefront-gutter) - 60px);
             width: auto;
         }
     }

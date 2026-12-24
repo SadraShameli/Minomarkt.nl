@@ -6,6 +6,19 @@
 }
 
 .mino-dish-card {
+    @include row-card(
+        (
+            0: 1.23,
+            480px: 1.6,
+            600px: 2.3,
+            801px: 2.5,
+            1000px: 3.4,
+            1200px: 3.75,
+            1360px: 4.3,
+            1700px: 4.6,
+        )
+    );
+
     background-color: var(--color-white);
     border-radius: 32px;
     display: flex;
@@ -13,19 +26,28 @@
     flex-direction: column;
     padding: 12px;
     position: relative;
-    width: min(74vw, 300px, max(230px, var(--screen-height) - 556px));
 
     @include screen-desktop {
         border-radius: 36px;
-        width: min(clamp(290px, 23vw, 330px), var(--screen-height) - 486px);
     }
 
     @include dish-card-lying {
+        @include row-card(
+            (
+                0: 1.11,
+                480px: 1.5,
+                640px: 1.8,
+                801px: 2.3,
+                1000px: 2.8,
+                1200px: 3.5,
+                1700px: 4.4,
+            )
+        );
+
         align-content: space-between;
         column-gap: 16px;
         display: grid;
         grid-template-columns: 112px minmax(0, 1fr);
-        width: min(82vw, 330px);
     }
 
     &__media {

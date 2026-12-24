@@ -6,7 +6,7 @@ import {
     type Visit,
 } from '~/scripts/listing/loaded-list';
 import { currentPage, markPage } from '~/scripts/listing/pager-marker';
-import { initMovingRows, pageSpan } from '~/scripts/moving-row';
+import { initMovingRows } from '~/scripts/moving-row';
 import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
 
 enum ResultsSelector {
@@ -129,12 +129,9 @@ export class SearchResults extends LoadedList<HTMLElement> {
             status.textContent = nextStatus.textContent;
         }
 
-        const moves = this.motion.matches;
         for (const section of sections) {
             markPage(section, previousPage);
-            initMovingRows(section, (track) =>
-                moves ? () => pageSpan(track) : null,
-            );
+            initMovingRows(section);
         }
     }
 

@@ -1,8 +1,7 @@
 import { initFooter } from '~/scripts/footer';
 import { initDrawingHovers } from '~/scripts/motion';
-import { initMovingRows, layerSpan, type Span } from '~/scripts/moving-row';
+import { initMovingRows } from '~/scripts/moving-row';
 import { initOrderBar } from '~/scripts/order-bar';
-import { heldRowSpan } from '~/scripts/pages/held-section';
 
 import { findDishElements } from './dish-carousel';
 import { DishRow } from './dish-row';
@@ -23,9 +22,9 @@ function initHome(): void {
     const dishes = findDishElements(root);
     const wheel = findWheelElements(root);
     if (dishes && wheel) {
-        new DishWheel(dishes, wheel, layers);
+        new DishWheel(dishes, wheel);
     } else if (dishes && layers) {
-        new DishSlider(dishes, layers);
+        new DishSlider(dishes);
     } else if (dishes) {
         new DishRow(dishes);
     }
@@ -36,17 +35,7 @@ function initHome(): void {
     }
     initOrderBar(layers ? (footer) => layers.edgeAbove(footer) : undefined);
     initFooter(layers ? (footer) => layers.edgeAbove(footer) : undefined);
-    initMovingRows(root, (track) => {
-        const layer = layers?.layerOf(track);
-
-        if (!layers || !layer) {
-            return null;
-        }
-
-        const inLayer = (): Span => layerSpan(track, layers, layer);
-
-        return heldRowSpan(track, inLayer) ?? inLayer;
-    });
+    initMovingRows(root);
     initDrawingHovers(root);
 }
 
