@@ -30,6 +30,23 @@
         }
     }
 
+    &__privacy {
+        font-size: text(16px);
+        line-height: 1.4;
+        margin: 0;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            grid-column: 1 / -1;
+        }
+
+        a {
+            color: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+    }
+
     &__confirmation {
         align-items: center;
         display: flex;

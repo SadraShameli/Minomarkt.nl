@@ -7,7 +7,6 @@ namespace App\Deployment\ContentUpgrade;
 use App\Addresses\SitePage;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
-use App\Forms\Definition\CateringTimes;
 use App\Pages\CateringAmount;
 use App\Pages\CateringAmounts;
 use App\ThirdParty\ACF\Blocks\BlockForm;
@@ -27,7 +26,7 @@ final readonly class CateringStep implements ContentUpgradeStep
 
         return array_values(array_filter([
             $page->block(BlockForm::class)->knows(CateringAmounts::DISHES) ? '' : sprintf(
-                __('Catering, blok "Formulier": %d gerechten met advies, het artikel en de afhaaltijden in het blok zetten.', 'minomarkt'),
+                __('Catering, blok "Formulier": %d gerechten met advies en het artikel in het blok zetten.', 'minomarkt'),
                 count(self::amounts()),
             ),
         ]));
@@ -39,8 +38,6 @@ final readonly class CateringStep implements ContentUpgradeStep
         $form = $page->block(BlockForm::class);
         if (!$form->knows(CateringAmounts::DISHES)) {
             $page->replace($form
-                ->fill(CateringTimes::FIRST, CateringTimes::USUAL_FIRST)
-                ->fill(CateringTimes::LAST, CateringTimes::USUAL_LAST)
                 ->fill(CateringAmounts::TITLE, __('Pizza\'s, schotels en salades', 'minomarkt'))
                 ->setRows(CateringAmounts::DISHES, self::amounts())
                 ->fill(CateringAmounts::ARTICLE, self::idOf(self::ARTICLE, PostType::KnowledgeBase)));

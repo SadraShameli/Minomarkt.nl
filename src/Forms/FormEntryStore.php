@@ -112,6 +112,20 @@ final class FormEntryStore extends ManagedTable
         return self::submissions($rows);
     }
 
+    /**
+     * @return list<FormSubmission>
+     */
+    public function since(FormKind $kind, \DateTimeImmutable $moment): array
+    {
+        global $wpdb;
+
+        $this->install();
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE form_id = %d AND submitted_at >= %s ORDER BY id', $this->table(), $kind->value, self::utc($moment)), ARRAY_A);
+        $this->guard();
+
+        return self::submissions($rows);
+    }
+
     public function apply(int $entryId, FormEntryOperation $operation): bool
     {
         global $wpdb;

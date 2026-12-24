@@ -33,6 +33,18 @@ enum FormKind: int
         };
     }
 
+    /**
+     * @return list<FormField>
+     */
+    public function storedFields(): array
+    {
+        $definition = $this->definition();
+        $fields = [...$definition->fields(), ...$definition->formerFields()];
+        usort($fields, static fn (FormField $first, FormField $second): int => $first->id <=> $second->id);
+
+        return $fields;
+    }
+
     public static function fromField(mixed $value): ?self
     {
         return is_numeric($value) ? self::tryFrom((int) $value) : null;

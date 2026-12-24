@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
-final class FormConsent
+final class FormPrivacyNote
 {
     public static function html(): string
     {
@@ -12,7 +12,7 @@ final class FormConsent
         $policy = __('privacybeleid', 'minomarkt');
 
         return sprintf(
-            __('Ik ga akkoord met de verwerking van mijn gegevens voor deze aanvraag, zoals beschreven in ons %s.', 'minomarkt'),
+            __('We gebruiken je gegevens alleen om contact op te nemen. Zie ons %s.', 'minomarkt'),
             $url === '' ? $policy : sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url($url), $policy),
         );
     }

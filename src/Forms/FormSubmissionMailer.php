@@ -19,7 +19,9 @@ final readonly class FormSubmissionMailer
             'submitted_at' => (string) wp_date('j F Y · H:i', $submission->submittedAt->getTimestamp()),
             'source_url' => esc_url($submission->sourceUrl),
             'source_label' => MailLink::label($submission->sourceUrl),
-            'fields' => $submission->fields,
+            'phone' => $submission->phone,
+            'phone_url' => 'tel:' . $submission->dialNumber(),
+            'fields' => $submission->fieldsWithoutPhone(),
             'entry_url' => esc_url($submission->entryAdminUrl()),
         ]));
 

@@ -25,13 +25,15 @@ final readonly class FormTestMails implements TestMailSource
     {
         $mails = [];
         foreach (FormKind::cases() as $kind) {
-            if ($kind->definition()->receiptSubject() === null) {
+            if ($kind === FormKind::Newsletter) {
                 continue;
             }
 
             $slug = sanitize_title($kind->title());
             $submission = $this->submission($kind);
-            $mails[] = new TestMail('formulier-' . $slug, sprintf('Formulier %s: bevestiging aan inzender', $kind->title()), static fn (): bool => new FormReceiptMailer()->send($submission));
+            if ($kind->definition()->receiptSubject() !== null) {
+                $mails[] = new TestMail('formulier-' . $slug, sprintf('Formulier %s: bevestiging aan inzender', $kind->title()), static fn (): bool => new FormReceiptMailer()->send($submission));
+            }
             $doubtful = $this->submission($kind, FormEntryStatus::Doubtful);
             $mails[] = new TestMail('beheer-formulier-' . $slug, sprintf('Beheer: formulier %s', $kind->title()), static fn (): bool => new FormSubmissionMailer()->send($submission));
             $mails[] = new TestMail('beheer-te-controleren-' . $slug, sprintf('Beheer: formulier %s, te controleren', $kind->title()), static fn (): bool => new FormSubmissionMailer()->send($doubtful));
@@ -59,11 +61,8 @@ final readonly class FormTestMails implements TestMailSource
             FormControl::Email => $billing['email'],
             FormControl::Phone => $billing['phone'],
             FormControl::Date => current_datetime()->modify('+14 days')->format('Y-m-d'),
-            FormControl::Time => '17:30',
             FormControl::Number => '40',
-            FormControl::Select => (string) array_key_first($field->choices),
             FormControl::Textarea => __("Graag een mix van grillschotels en salades.\nVier gasten eten vegetarisch, de rest halal.", 'minomarkt'),
-            FormControl::Consent => $field->answer('1'),
         };
     }
 }

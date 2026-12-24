@@ -54,11 +54,21 @@ final readonly class FormEntryIntake
     private function earlier(FormSubmission $submission): ?FormSubmission
     {
         $matches = array_reverse(array_filter(
-            $this->store->forEmail($submission->replyTo ?? ''),
+            $this->candidates($submission),
             static fn (FormSubmission $entry): bool => self::isRepeat($submission, $entry),
         ));
 
         return array_find($matches, static fn (FormSubmission $entry): bool => $entry->status === FormEntryStatus::Active) ?? array_first($matches);
+    }
+
+    /**
+     * @return list<FormSubmission>
+     */
+    private function candidates(FormSubmission $submission): array
+    {
+        return $submission->replyTo !== null
+            ? $this->store->forEmail($submission->replyTo)
+            : $this->store->since($submission->kind, $submission->submittedAt->modify(self::REPEAT_WINDOW));
     }
 
     private static function isRepeat(FormSubmission $submission, FormSubmission $entry): bool

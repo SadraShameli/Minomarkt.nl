@@ -19,9 +19,19 @@ final readonly class NewsletterForm implements FormDefinition
         ];
     }
 
+    public function formerFields(): array
+    {
+        return [];
+    }
+
     public function button(): string
     {
         return __('Aanmelden', 'minomarkt');
+    }
+
+    public function noteHtml(): string
+    {
+        return '';
     }
 
     public function confirmation(): FormConfirmation

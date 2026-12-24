@@ -7,7 +7,6 @@ namespace App\ThirdParty\ACF\Blocks;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
-use App\Forms\Definition\CateringTimes;
 use App\Forms\FormKind;
 use App\Pages\CateringAmount;
 use App\Pages\CateringAmounts;
@@ -48,24 +47,6 @@ final class BlockForm extends BaseBlock
                 'multiple' => 0,
                 'allow_null' => 0,
                 'required' => true,
-            ])
-            ->addSelect(CateringTimes::FIRST, [
-                'label' => 'Eerste afhaaltijd',
-                'instructions' => 'De vroegste tijd bij "Tijd ophalen" in het formulier.',
-                'choices' => CateringTimes::ofDay(),
-                'default_value' => CateringTimes::USUAL_FIRST,
-                'return_format' => 'value',
-                'allow_null' => false,
-                'wrapper' => ['width' => '50'],
-            ])
-            ->addSelect(CateringTimes::LAST, [
-                'label' => 'Laatste afhaaltijd',
-                'instructions' => 'De laatste tijd in dezelfde lijst. Ligt deze voor de eerste tijd, dan toont het formulier 12:00 tot 21:00.',
-                'choices' => CateringTimes::ofDay(),
-                'default_value' => CateringTimes::USUAL_LAST,
-                'return_format' => 'value',
-                'allow_null' => false,
-                'wrapper' => ['width' => '50'],
             ])
             ->addTab(self::AMOUNTS_TAB, ['label' => 'Hoeveel eten'])
             ->addText(CateringAmounts::TITLE, [
