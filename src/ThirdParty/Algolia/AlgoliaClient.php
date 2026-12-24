@@ -37,7 +37,7 @@ final readonly class AlgoliaClient
 
     private const int SERVER_ERROR = 500;
 
-    private const int TASK_POLL_ATTEMPTS = 60;
+    private const int TASK_POLL_ATTEMPTS = 480;
 
     private const int TASK_POLL_INTERVAL_MICROSECONDS = 250000;
 
