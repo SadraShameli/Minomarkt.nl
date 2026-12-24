@@ -12,8 +12,6 @@ use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
  */
 final readonly class CartPackage
 {
-    private const float ROUNDING = 0.000001;
-
     /**
      * @param non-empty-array<string, non-empty-array<string, CartItem>> $copies
      */
@@ -99,31 +97,6 @@ final readonly class CartPackage
     public function keysOfLast(int $copies): array
     {
         return array_merge(...array_map(array_keys(...), array_values(array_slice($this->copies, -$copies))));
-    }
-
-    /**
-     * @return list<float>
-     */
-    public function savingsPerLine(float $savings): array
-    {
-        $prices = array_map(static function (PackageLine $line): float {
-            $product = wc_get_product($line->productId);
-
-            return $product instanceof \WC_Product ? (float) $product->get_price() * $line->quantity : 0.0;
-        }, $this->lines());
-        $total = array_sum($prices);
-        $cents = (int) round($savings * 100);
-        if ($cents <= 0 || $total <= 0) {
-            return array_map(static fn (): float => 0.0, $prices);
-        }
-
-        $exact = array_map(static fn (float $price): float => $cents * $price / $total, $prices);
-        $whole = array_map(static fn (float $share): int => (int) floor($share + self::ROUNDING), $exact);
-        $rests = array_map(static fn (float $share, int $floor): float => $share - $floor, $exact, $whole);
-        arsort($rests);
-        $raised = array_slice(array_keys($rests), 0, $cents - array_sum($whole));
-
-        return array_map(static fn (int $share, int $line): float => ($share + (int) in_array($line, $raised, true)) / 100, $whole, array_keys($whole));
     }
 
     /**

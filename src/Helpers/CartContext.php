@@ -179,7 +179,6 @@ final class CartContext
             $dishes[] = CartItemView::fromCartItem($key, $item, self::PHOTO_SIZE)->times($quantity);
         }
         $unitPrice = $package->unitPrice($savings);
-        $shares = $package->savingsPerLine($savings);
 
         return [
             'type' => 'bundle',
@@ -190,7 +189,7 @@ final class CartContext
             'unitPriceHtml' => (string) wc_price($unitPrice),
             'savingsHtml' => $savings > 0 ? (string) wc_price($savings * $quantity) : '',
             'totalHtml' => (string) wc_price($unitPrice * $quantity),
-            'items' => array_map(static fn (CartItemView $dish, float $share): CartItemView => $dish->withSavings($share * $quantity), $dishes, $shares),
+            'items' => $dishes,
             'analytics' => Ga4Item::fromPackage($package, $savings, $quantity)->toArray(),
         ];
     }

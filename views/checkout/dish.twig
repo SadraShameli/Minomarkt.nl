@@ -20,5 +20,5 @@
             </dl>
         {% endif %}
     </div>
-    <p class="mino-checkout-dishes__total">{{ dish.totalHtml|raw }}{% if dish.savingsHtml|default('') %}<small class="mino-checkout-dishes__savings">{{ __('%s korting', 'minomarkt')|format(dish.savingsHtml)|raw }}</small>{% endif %}</p>
+    <p class="mino-checkout-dishes__total">{{ dish.totalHtml|raw }}</p>
 </li>

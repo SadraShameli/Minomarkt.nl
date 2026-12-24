@@ -94,12 +94,7 @@
     }
 
     &__options {
-        background-color: var(--color-primary-900);
-        border-radius: corner(14px);
-        margin: 6px 0 2px;
-        max-width: 100%;
-        padding: 8px space(13px);
-        width: fit-content;
+        margin: 2px 0 0;
 
         :is(dt, dd) {
             display: inline;
@@ -124,12 +119,6 @@
         grid-column: -2;
         grid-row: 1;
         text-align: right;
-    }
-
-    &__savings {
-        display: block;
-        font-size: text(15px);
-        font-weight: 600;
     }
 
     &__package {

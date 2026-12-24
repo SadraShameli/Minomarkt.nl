@@ -31,7 +31,6 @@ final readonly class CartItemView
         public bool $hasAllergenConflict,
         public ?BundleReference $bundle,
         public Ga4Item $analytics,
-        public string $savingsHtml = '',
     ) {
     }
 
@@ -84,10 +83,5 @@ final readonly class CartItemView
             'lineSubtotal' => $lineSubtotal,
             'lineSubtotalHtml' => (string) wc_price($lineSubtotal),
         ]);
-    }
-
-    public function withSavings(float $savings): self
-    {
-        return clone($this, ['savingsHtml' => $savings > 0 ? (string) wc_price($savings) : '']);
     }
 }
