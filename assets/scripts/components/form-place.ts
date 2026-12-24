@@ -64,12 +64,19 @@ function leave(url: string): Promise<never> {
     });
 }
 
+function withoutJump(address: string): string {
+    const page = new URL(address);
+    page.hash = '';
+
+    return page.href;
+}
+
 class FormPlace {
     private readonly name: string;
 
     private readonly earlier = new Map<string, string>();
 
-    private address = window.location.href;
+    private address = withoutJump(window.location.href);
 
     public constructor(private readonly place: HTMLElement) {
         this.name = place.dataset['minoFormPlace'] ?? '';
@@ -157,7 +164,7 @@ class FormPlace {
     }
 
     private async return(): Promise<void> {
-        const url = window.location.href;
+        const url = withoutJump(window.location.href);
         const html = this.earlier.get(url);
         if (url === this.address) {
             return;
@@ -227,7 +234,7 @@ class FormPlace {
         this.earlier.clear();
         if (url !== '') {
             changeAddress(AddressChange.Replace, url);
-            this.address = window.location.href;
+            this.address = withoutJump(window.location.href);
         }
         if (html !== '') {
             const from = this.place.offsetHeight;
@@ -264,7 +271,7 @@ class FormPlace {
         if (!response.ok || response.redirected || !this.replace(page)) {
             await leave(url);
         }
-        this.address = url;
+        this.address = withoutJump(url);
         this.focus(this.place.querySelector<HTMLElement>(PlaceSelector.Focus));
     }
 
