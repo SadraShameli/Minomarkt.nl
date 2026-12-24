@@ -47,7 +47,7 @@ final readonly class PickupCloseConfirmScreen
             : new ScreenSection(sprintf(__('Al geplande bestellingen (%d)', 'minomarkt'), count($booked)), $orderLines);
 
         $sections[] = new ScreenSection(__('Na je bevestiging', 'minomarkt'), [
-            ScreenLine::text(__('Klanten kunnen deze dag niet meer kiezen voor nieuwe bestellingen.', 'minomarkt')),
+            ScreenLine::text(__('Klanten kunnen deze dag niet kiezen voor nieuwe bestellingen.', 'minomarkt')),
             ScreenLine::text(__('Bestaande bestellingen blijven ingepland. Klanten krijgen geen automatisch bericht. Neem zelf contact op als je een bestelling moet verzetten.', 'minomarkt')),
         ]);
 

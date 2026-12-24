@@ -1,0 +1,69 @@
+.mino-product-row {
+    &__text {
+        margin-top: 10px;
+        max-width: 44em;
+        text-wrap: pretty;
+    }
+
+    .mino-step-buttons:not(:has(:enabled)) {
+        display: none;
+    }
+}
+
+.mino-product-packages {
+    .mino-package-more__title {
+        @include screen-phone {
+            font-size: 30px;
+        }
+
+        @include screen-short {
+            font-size: 24px;
+        }
+    }
+
+    .mino-package-card {
+        @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
+            --card-dish: 40px;
+            --card-padding: 18px;
+            --card-title: 24px;
+            --price-size: 30px;
+        }
+    }
+
+    .mino-package-card--square {
+        @include screen-desktop {
+            --card-dish: 58px;
+            --card-title: clamp(32px, 3.6vw, 52px);
+            --price-size: 44px;
+        }
+
+        @include screen-lowest {
+            --card-dish: 48px;
+            --card-title: 32px;
+            --price-size: 36px;
+        }
+    }
+
+    &__item {
+        flex-grow: 1;
+
+        &:only-child {
+            width: 100%;
+        }
+    }
+}
+
+.mino-product-related {
+    .mino-package-more__buttons {
+        --step-disabled: var(--color-white);
+
+        .mino-step-buttons__button:enabled {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+
+            &:hover {
+                background-color: var(--color-primary-700);
+            }
+        }
+    }
+}

@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-catalogue" data-mino-page="catalogue" data-mino-cart-hash="{{ page.cartHash|e('html_attr') }}">
+        {{ include('catalogue/opening.twig', {opening: page.opening, delivery: order_bar_choices().delivery}, with_context: false) }}
+        <aside class="mino-catalogue__side" aria-label="{{ __('Zoeken en kiezen', 'minomarkt')|e('html_attr') }}">
+            {{ include('catalogue/side.twig', {page: page}, with_context: false) }}
+        </aside>
+        {{ include('catalogue/list.twig', {page: page}, with_context: false) }}
+        {% if page.packages.cards %}
+            {{ include('catalogue/packages.twig', {packages: page.packages}, with_context: false) }}
+        {% endif %}
+        {% if page.about %}
+            {{ include('catalogue/about.twig', {about: page.about}, with_context: false) }}
+        {% endif %}
+        {% if page.facts %}
+            {{ include('menu/facts.twig', {tone: 'light', title: page.factsTitle, facts: page.facts}, with_context: false) }}
+        {% endif %}
+        {{ include('components/page-rest.twig', {blocks: page.rest}, with_context: false) }}
+    </div>
+{% endblock %}
+
+{% block order_bar %}
+    {{ include('components/cart-bar.twig', {count: cart.count}, with_context: false) }}
+    {{ include('catalogue/bar.twig', {bar: page.bar, fields: page.searchFields, chosen: page.chosen|length}, with_context: false) }}
+    {{ include('catalogue/sheet.twig', {rows: page.bar.rows}, with_context: false) }}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% set first = dishes|first %}
+{% set label = __('Neem een punt %s', 'minomarkt') %}
+{% set drawings = dishes|map(dish => {name: dish.label, url: dish.drawingUrl}) %}
+<div class="mino-missing__digits">
+    <span class="mino-missing__digit" aria-hidden="true"><span class="mino-missing__shape" data-mino-missing-digit>4</span></span>
+    <button class="mino-missing-dish" type="button" aria-label="{{ label|format(first.label)|e('html_attr') }}" data-mino-missing-dish="{{ drawings|json_encode|e('html_attr') }}" data-mino-missing-dish-label="{{ label|e('html_attr') }}" data-mino-missing-dish-one="{{ __('Nog 1 punt %s', 'minomarkt')|e('html_attr') }}" data-mino-missing-dish-many="{{ __('Nog %1$s punten %2$s', 'minomarkt')|e('html_attr') }}">
+        <span class="mino-missing-dish__lane">
+            <span class="mino-missing-dish__roller" data-mino-missing-dish-roller>
+                <span class="mino-missing-dish__drawing" data-mino-missing-dish-drawing>{{ fetch_svg(first.drawing) }}</span>
+            </span>
+        </span>
+    </button>
+    <span class="mino-missing__digit" aria-hidden="true"><span class="mino-missing__shape" data-mino-missing-digit>4</span></span>
+    <span class="visually-hidden" role="status" data-mino-missing-dish-status></span>
+</div>

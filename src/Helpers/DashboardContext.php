@@ -6,19 +6,22 @@ namespace App\Helpers;
 
 use App\Customer\Customer;
 use App\Order\Order;
-use App\Order\OrderStatus;
+use App\Order\OrderQuery;
+use App\ThirdParty\Account\AccountFormGuard;
 use App\ThirdParty\Account\GuestOrderClaim;
 use App\ThirdParty\Account\Sections\AddressSection;
-use App\ThirdParty\Account\Sections\OrderDetailSection;
 use App\ThirdParty\Account\Sections\LoyaltySection;
 use App\ThirdParty\Account\Sections\OrdersSection;
 use App\ThirdParty\Account\Sections\PreferencesSection;
 use App\ThirdParty\Account\Sections\WishlistSection;
 use App\ThirdParty\Account\Reorder;
-use App\ThirdParty\Checkout\OrderStatuses;
 
 final class DashboardContext
 {
+    private const RECENT_ORDERS = 3;
+
+    private const PICKUP_GRACE_HOURS = 4;
+
     /**
      * @return array<string, mixed>
      */
@@ -35,6 +38,7 @@ final class DashboardContext
         }
 
         $myAccount = (string) wc_get_page_permalink('myaccount');
+        $nextPickup = self::nextPickup($userId);
 
         return [
             'isAuthenticated' => true,
@@ -45,8 +49,8 @@ final class DashboardContext
                 'displayName' => self::greetName($user),
                 'memberSince' => (string) wp_date('F Y', (int) strtotime($user->user_registered)),
             ],
-            'nextPickup' => self::nextPickup($userId, $myAccount),
-            'recentOrders' => self::recentOrders($userId, $myAccount),
+            'nextPickup' => $nextPickup === null ? null : OrderSummary::fromOrder($nextPickup),
+            'recentOrders' => self::recentOrders($userId, $nextPickup),
             'addresses' => AddressSection::getAddresses($userId),
             'preferences' => PreferencesSection::getPreferences($userId),
             'stats' => self::stats($userId),
@@ -84,97 +88,46 @@ final class DashboardContext
         ];
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
-    private static function nextPickup(int $userId, string $myAccount): ?array
+    private static function nextPickup(int $userId): ?\WC_Order
     {
-        $orders = wc_get_orders([
-            'customer_id' => $userId,
-            'limit' => 25,
-            'status' => OrderStatus::activeValues(),
-            'orderby' => 'date',
-            'order' => 'DESC',
-        ]);
-
-        if (!is_array($orders) || $orders === []) {
-            return null;
-        }
-
-        $now = current_time('timestamp');
+        $earliest = time() - self::PICKUP_GRACE_HOURS * HOUR_IN_SECONDS;
         $chosen = null;
         $chosenStart = PHP_INT_MAX;
 
-        foreach ($orders as $order) {
-            $o = Order::from($order);
-            $start = $o->slotStart();
-            if ($start === null) {
+        foreach (OrderQuery::activeForCustomer($userId) as $order) {
+            $start = Order::from($order)->slotStart()?->getTimestamp();
+            if ($start === null || $start < $earliest || $start >= $chosenStart) {
                 continue;
             }
 
-            $startTs = $start->getTimestamp();
-            if ($startTs < $now - 4 * HOUR_IN_SECONDS) {
-                continue;
-            }
-
-            if ($startTs < $chosenStart) {
-                $chosenStart = $startTs;
-                $chosen = $o;
-            }
+            $chosenStart = $start;
+            $chosen = $order;
         }
 
-        if ($chosen === null) {
-            return null;
-        }
-
-        $startObj = $chosen->slotStart();
-        $endObj = $chosen->slotEnd();
-
-        $dateLabel = $startObj ? (string) wp_date('l j F', $startObj->getTimestamp()) : '';
-        $timeRange = $chosen->slotShortLabel();
-
-        $hoursRemaining = $startObj
-            ? max(0, (int) round(($startObj->getTimestamp() - $now) / HOUR_IN_SECONDS))
-            : 0;
-
-        return [
-            'orderId' => $chosen->id(),
-            'orderNumber' => $chosen->number(),
-            'statusKey' => 'wc-' . $chosen->status(),
-            'statusLabel' => $chosen->statusLabel(),
-            'dateLabel' => $dateLabel,
-            'timeRange' => $timeRange,
-            'hoursRemaining' => $hoursRemaining,
-            'isToday' => $startObj && wp_date('Y-m-d', $startObj->getTimestamp()) === wp_date('Y-m-d', $now),
-            'trackUrl' => OrderDetailSection::urlFor($chosen->id()),
-            'collectorName' => $chosen->collectorName(),
-            'itemsCount' => (int) $chosen->wc()->get_item_count(),
-            'totalHtml' => $chosen->formattedTotal(),
-        ];
+        return $chosen;
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<OrderSummary>
      */
-    private static function recentOrders(int $userId, string $myAccount): array
+    private static function recentOrders(int $userId, ?\WC_Order $nextPickup): array
     {
         $orders = wc_get_orders([
             'customer_id' => $userId,
-            'limit' => 5,
+            'limit' => self::RECENT_ORDERS,
+            'exclude' => $nextPickup === null ? [] : [$nextPickup->get_id()],
             'orderby' => 'date',
             'order' => 'DESC',
         ]);
 
-        if (!is_array($orders)) {
-            return [];
+        $summaries = [];
+        foreach (is_array($orders) ? $orders : [] as $order) {
+            if ($order instanceof \WC_Order) {
+                $summaries[] = OrderSummary::fromOrder($order);
+            }
         }
 
-        $items = [];
-        foreach ($orders as $order) {
-            $items[] = OrderSummary::fromOrder($order)->toDashboardArray();
-        }
-
-        return $items;
+        return $summaries;
     }
 
     /**
@@ -191,15 +144,13 @@ final class DashboardContext
     }
 
     /**
-     * @return array{count: int, action: string, field: string, nonce: string}
+     * @return array{count: int, fields: string}
      */
     private static function guestClaim(int $userId): array
     {
         return [
             'count' => count(GuestOrderClaim::pendingFor($userId)),
-            'action' => admin_url('admin-post.php'),
-            'field' => GuestOrderClaim::ACTION,
-            'nonce' => wp_create_nonce(GuestOrderClaim::ACTION),
+            'fields' => AccountFormGuard::fields(GuestOrderClaim::ACTION),
         ];
     }
 
@@ -213,13 +164,5 @@ final class DashboardContext
         }
 
         return (string) explode('@', (string) $user->user_email)[0];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public static function statusTimeline(): array
-    {
-        return OrderStatuses::customerTimeline();
     }
 }

@@ -1,0 +1,36 @@
+{% set first = groups[0] %}
+<div class="mino-layer" id="favorieten" data-mino-layer>
+    <section class="mino-layer__panel mino-dishes" data-mino-panel data-mino-dishes>
+        <h1 class="visually-hidden">{{ title }}</h1>
+
+        <div class="mino-dishes__categories" role="group" aria-label="{{ __('Categorieën', 'minomarkt')|e('html_attr') }}" data-mino-dish-categories>
+            {% for group in groups %}
+                <button class="mino-dishes__category" type="button" aria-pressed="{{ loop.first ? 'true' : 'false' }}" data-mino-dish-category="{{ group.category.value|e('html_attr') }}">{{ group.category.label }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="mino-dishes__track" data-mino-dish-track>
+            {% for dish in first.dishes %}
+                {{ include('home/dish.twig', {dish: dish, eager: loop.first}, with_context: false) }}
+            {% endfor %}
+        </div>
+
+        {% for group in groups|slice(1) %}
+            <template data-mino-dish-group="{{ group.category.value|e('html_attr') }}">
+                {% for dish in group.dishes %}
+                    {{ include('home/dish.twig', {dish: dish, eager: false}, with_context: false) }}
+                {% endfor %}
+            </template>
+        {% endfor %}
+
+        {{ include('components/arrow-link.twig', {class: 'mino-dishes__all', url: overview.url, label: overview.title}, with_context: false) }}
+
+        <p class="mino-dishes__counter" aria-live="polite" aria-atomic="true">{{ __('%1$s van %2$s', 'minomarkt')|e|format('<span class="mino-dishes__number"><span data-mino-dish-number>1</span></span>', '<span data-mino-dish-total>' ~ first.dishes|length ~ '</span>')|raw }}</p>
+
+        <div class="mino-dishes__navigation">
+            <button class="mino-dishes__step" type="button" aria-label="{{ __('Vorig gerecht', 'minomarkt')|e('html_attr') }}" disabled data-mino-dish-previous>{{ fetch_svg('line/previous') }}</button>
+            <button class="mino-dishes__step" type="button" aria-label="{{ __('Volgend gerecht', 'minomarkt')|e('html_attr') }}" data-mino-dish-next>{{ fetch_svg('line/next') }}</button>
+        </div>
+    </section>
+    <div class="mino-dishes-runway" data-mino-dish-runway></div>
+</div>

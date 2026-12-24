@@ -1,0 +1,33 @@
+<div {{ cs('modal', 'mino-window') }} id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
+    <div {{ cs('modal-dialog', 'mino-window__frame') }}>
+        <div {{ cs('modal-content', 'mino-window__sheet') }} data-mino-window-body></div>
+    </div>
+    <template data-mino-window-waiting>
+        <div {{ cs('mino-window__form', 'mino-window__form--steps') }}>
+            {{ include('components/order-window-close.twig', with_context: false) }}
+            <h2 class="visually-hidden" id="{{ id }}-title" tabindex="-1" data-mino-window-title>{{ __('Laden…', 'minomarkt') }}</h2>
+            <div class="mino-window__columns" aria-hidden="true">
+                <div {{ cs('mino-window__side', 'mino-window__side--photo') }}>
+                    <div class="mino-window__media"><div {{ cs('mino-window__photo', 'mino-window__waiting') }} data-mino-change="window"></div></div>
+                </div>
+                <div class="mino-window__main">
+                    <div {{ cs('mino-window__head', 'mino-window__head--dish') }}>
+                        <div {{ cs('mino-window__media', 'mino-window__media--small') }}><div {{ cs('mino-window__thumb', 'mino-window__waiting') }} data-mino-change="window"></div></div>
+                        <div {{ cs('mino-window__waiting', 'mino-window__waiting--title') }} data-mino-change="window"></div>
+                    </div>
+                    <div class="mino-window__text">
+                        <div {{ cs('mino-window__waiting', 'mino-window__waiting--line') }} data-mino-change="window"></div>
+                        <div {{ cs('mino-window__waiting', 'mino-window__waiting--line', 'mino-window__waiting--short') }} data-mino-change="window"></div>
+                        {% for option in 1..6 %}
+                            <div {{ cs('mino-window__waiting', 'mino-window__waiting--option') }} data-mino-change="window"></div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="mino-window__foot" aria-hidden="true">
+                <div {{ cs('mino-window__waiting', 'mino-window__waiting--stepper') }} data-mino-change="window"></div>
+                <div {{ cs('mino-window__waiting', 'mino-window__waiting--button') }} data-mino-change="window"></div>
+            </div>
+        </div>
+    </template>
+</div>

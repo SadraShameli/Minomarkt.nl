@@ -1,0 +1,23 @@
+.mino-underline {
+    @include storefront-line;
+
+    &--strong {
+        --line-thickness: 3px;
+    }
+
+    :is(a, button):is(:hover, :focus-visible) & {
+        background-size: 100% var(--line-thickness);
+    }
+
+    &--always {
+        @include storefront-line-always;
+
+        :is(a, button):is(:hover, :focus-visible) & {
+            background-size: 300% var(--line-thickness);
+
+            @include motion {
+                background-position: 0 100%;
+            }
+        }
+    }
+}

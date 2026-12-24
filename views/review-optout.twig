@@ -1,31 +1,31 @@
-{% extends 'base.twig' %}
+{% extends 'notice/layout.twig' %}
 
-{% block content %}
-    <div {{ cs('container', 'block-spacing--top', 'block-spacing--bottom') }}>
-        <div class="row">
-            <div class="col-12">
-                {% if state == 'confirm' %}
-                    <h1 class="mb-4">{{ __('Afmelden voor beoordelingsverzoeken', 'minomarkt') }}</h1>
-                    <p class="mb-4">{{ __('Wil je geen beoordelingsverzoeken meer van ons ontvangen? Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt') }}</p>
-                    <form method="post" action="{{ formAction|e('html_attr') }}" class="mb-4">
-                        <button type="submit" class="btn btn--primary">{{ __('Afmelden', 'minomarkt') }}</button>
-                    </form>
-                {% elseif state == 'done' %}
-                    <h1 class="mb-4">{{ __('Je bent afgemeld', 'minomarkt') }}</h1>
-                    <p class="mb-4">{{ __('We sturen je geen beoordelingsverzoeken meer. Berichten over je bestellingen blijf je gewoon ontvangen.', 'minomarkt') }}</p>
-                {% else %}
-                    <h1 class="mb-4">{{ __('Afmelden niet gelukt', 'minomarkt') }}</h1>
-                    <p class="mb-4">{{ __('Deze afmeldlink werkt niet. Neem contact met ons op, dan melden we je voor je af.', 'minomarkt') }}</p>
-                {% endif %}
+{% set trail = optOut.trail %}
+{% set isAnswer = optOut.previousFace is not null %}
 
-                {% if state != 'confirm' %}
-                    {{ include('components/button.twig', {
-                        url: site.url,
-                        title: __('Terug naar de homepagina', 'minomarkt'),
-                        type: 'primary',
-                    }) }}
-                {% endif %}
+{% block sign %}
+    {% set answer %}<div class="mino-sign__actions"><span {{ cs('mino-action', 'mino-sign__button') }}>{{ __('Afmelden', 'minomarkt') }}</span></div>{% endset %}
+    {% set previous %}
+        {% if isAnswer %}
+            {{ include('notice/face.twig', {face: optOut.previousFace, isPrevious: true, action: answer}, with_context: false) }}
+        {% endif %}
+    {% endset %}
+    {% set action %}
+        {% if optOut.state.value == 'confirm' %}
+            <form class="mino-sign__actions" method="post" action="{{ optOut.formAction|e('html_attr') }}">
+                <button {{ cs('mino-action', 'mino-sign__button') }} type="submit">{{ __('Afmelden', 'minomarkt') }}</button>
+            </form>
+        {% elseif optOut.state.value == 'failed' and optOut.contactUrl %}
+            <div class="mino-sign__actions">
+                <a {{ cs('mino-action', 'mino-sign__button') }} href="{{ optOut.contactUrl|esc_url }}">{{ __('Neem contact op', 'minomarkt') }}</a>
+                {{ include('components/arrow-link.twig', {url: site.url, label: __('Terug naar de homepagina', 'minomarkt')}, with_context: false) }}
             </div>
-        </div>
-    </div>
+        {% else %}
+            <div class="mino-sign__actions">
+                <a {{ cs('mino-action', 'mino-sign__button') }} href="{{ site.url|esc_url }}">{{ __('Terug naar de homepagina', 'minomarkt') }}</a>
+            </div>
+        {% endif %}
+    {% endset %}
+    {% set current %}{{ include('notice/face.twig', {face: optOut.face, entersDrawing: not isAnswer, action: action}, with_context: false) }}{% endset %}
+    {{ include('notice/sign.twig', {previous: previous|trim, current: current}, with_context: false) }}
 {% endblock %}

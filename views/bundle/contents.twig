@@ -1,0 +1,18 @@
+{% set bundle = package.bundle %}
+<section class="mino-panel mino-package-contents">
+    <header class="mino-package-contents__header">
+        <h2 class="mino-package-contents__title" data-mino-enter="title">{{ __('In dit pakket', 'minomarkt') }}</h2>
+        {% if bundle.subtitle %}
+            <p class="mino-package-contents__summary" data-mino-enter="rise">{{ bundle.subtitle }}</p>
+        {% endif %}
+        {% if bundle.description %}
+            <p class="mino-package-contents__text" data-mino-enter="rise">{{ bundle.description|nl2br }}</p>
+        {% endif %}
+    </header>
+    <ul class="mino-package-contents__dishes">
+        {% for item in bundle.items %}
+            {{ include('bundle/dish.twig', {item: item}, with_context: false) }}
+        {% endfor %}
+    </ul>
+    {{ include('bundle/receipt.twig', {bundle: bundle}, with_context: false) }}
+</section>

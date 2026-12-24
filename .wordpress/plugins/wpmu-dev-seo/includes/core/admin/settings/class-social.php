@@ -91,7 +91,7 @@ class Social extends Admin_Settings {
 		if ( isset( $input['fb-app-id'] ) ) {
 			$result['fb-app-id'] = sanitize_text_field( $input['fb-app-id'] );
 		}
-
+		
 		$result['og-enable']           = ! empty( $input['og-enable'] );
 		$result['twitter-card-enable'] = ! empty( $input['twitter-card-enable'] );
 
@@ -308,8 +308,14 @@ class Social extends Admin_Settings {
 		$options[ self::COMP_SOCIAL ] = ! ! $status;
 
 		self::update_specific_options( 'wds_settings_options', $options );
+		$settings_opts = self::get_specific_options( Settings::SETTINGS_MODULE . '_options' );
+		$hide_disables = \smartcrawl_get_array_value( $settings_opts, 'hide_disables', false );
 
-		wp_send_json_success();
+		wp_send_json_success(
+			array(
+				'redirect_url' => ! $status && $hide_disables ? self::admin_url( Settings::TAB_DASHBOARD ) : '',
+			)
+		);
 	}
 
 	/**
@@ -323,3 +329,4 @@ class Social extends Admin_Settings {
 			: array();
 	}
 }
+

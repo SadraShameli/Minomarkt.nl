@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Product;
 
+use App\Core\Content\PostStatus;
+
 final class Product
 {
     public const FIELD_OPTION_GROUP_BINDINGS = 'option_group_bindings';
@@ -32,6 +34,23 @@ final class Product
         $product = wc_get_product($productId);
 
         return $product instanceof \WC_Product ? new self($product) : null;
+    }
+
+    public static function published(int $productId): ?self
+    {
+        $product = self::find($productId);
+
+        return $product?->wc()->get_status() === PostStatus::Publish->value ? $product : null;
+    }
+
+    public static function isOpenToVisitor(int $productId): bool
+    {
+        return self::published($productId) !== null || current_user_can('edit_post', $productId);
+    }
+
+    public static function unavailableMessage(): string
+    {
+        return __('Dit product is niet beschikbaar.', 'minomarkt');
     }
 
     public function wc(): \WC_Product
@@ -106,22 +125,5 @@ final class Product
     public function depositClass(): DepositClass
     {
         return DepositClass::tryFrom((string) get_field(self::FIELD_DEPOSIT_CLASS, $this->id())) ?? DepositClass::None;
-    }
-
-    public function stockStatus(): StockInfo
-    {
-        if (!$this->product->is_in_stock()) {
-            return new StockInfo(StockStatus::OutOfStock, __('Niet op voorraad', 'minomarkt'), 0);
-        }
-
-        $managing = $this->product->managing_stock();
-        $quantity = $managing ? (int) $this->product->get_stock_quantity() : -1;
-        $threshold = ProductSettings::lowStockThreshold();
-
-        if ($managing && $quantity > 0 && $quantity <= $threshold) {
-            return new StockInfo(StockStatus::LowStock, sprintf(__('Bijna op (%d over)', 'minomarkt'), $quantity), $quantity);
-        }
-
-        return new StockInfo(StockStatus::InStock, __('Op voorraad', 'minomarkt'), $quantity);
     }
 }

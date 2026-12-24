@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuFragment;
 use App\Core\Config\OptionsRepository;
 use App\Product\ProductLabel;
 use App\Schema\MenuSchema;
 use App\Schema\RestaurantSchema;
+use App\Listing\ListRow;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookCategoryFetcher;
 use App\ThirdParty\ACF\Blocks\MenuBook\MenuBookProductFormatter;
-use App\ThirdParty\ACF\Reusable\ReusableFields;
+use App\ThirdParty\ACF\Blocks\MenuBook\MenuCategory;
+use App\ThirdParty\ACF\Blocks\MenuBook\MenuPanel;
 use Timber\Timber;
 
 final class BlockMenuBook extends BaseBlock
@@ -54,19 +57,14 @@ final class BlockMenuBook extends BaseBlock
     {
         $sections = $this->fetcher->sectionsFor($fields);
 
-        $context['sections'] = $sections;
-        $context['show_images'] = $fields['show_images'] ?? true;
-        $context['show_allergens'] = $fields['show_allergens'] ?? true;
-        $context['show_ingredients'] = $fields['show_ingredients'] ?? true;
-        $context['uppercase_product_names'] = $fields['uppercase_product_names'] ?? false;
-        $context['background_image'] = $fields['background_image'] ?? null;
-        $context['show_header'] = $fields['show_header'] ?? true;
-        $context['menu_title'] = $fields['menu_title'] ?? 'MENU';
-        $context['restaurant_label'] = $fields['restaurant_label'] ?? '';
-        $context['decorative_images'] = $fields['decorative_images'] ?? [];
-        $context['label_legend'] = ProductLabel::cases();
+        $categories = MenuCategory::listOf($sections);
+        $context['categories'] = $categories;
+        $context['rows'] = array_map(static fn (MenuCategory $category): ListRow => $category->row(), $categories);
+        $context['panels'] = MenuPanel::listOf($categories);
+        $context['showsAllergens'] = (bool) ($fields['show_allergens'] ?? true);
+        $context['labels'] = ProductLabel::cases();
 
-        $menu = (new MenuSchema($sections, (bool) $context['show_ingredients']))->build();
+        $menu = (new MenuSchema($sections, (bool) ($fields['show_ingredients'] ?? true)))->build();
         $context['schema'] = !$is_preview && $menu !== null ? [
             '@context' => 'https://schema.org',
             '@graph' => [
@@ -130,7 +128,7 @@ final class BlockMenuBook extends BaseBlock
             ])
             ->addRelationship('products', [
                 'label' => 'Products',
-                'post_type' => ['product'],
+                'post_type' => [PostType::Product->value],
                 'filters' => ['search', 'taxonomy'],
                 'return_format' => 'id',
                 'min' => 0,
@@ -146,41 +144,11 @@ final class BlockMenuBook extends BaseBlock
 
     protected function addFields(): void
     {
-        $this->fields
-            ->addTab('header', [
-                'label' => 'Header',
-            ])
-            ->addField('header_image', 'focuspoint', [
-                'label' => 'Header Image',
-                'preview_size' => 'medium',
-            ])
-            ->addTrueFalse('show_header', [
-                'label' => 'Show Header',
-                'ui' => true,
-                'default_value' => true,
-            ])
-            ->addTrueFalse('show_header_left_bg', [
-                'label' => 'Show Header Left Background',
-                'ui' => true,
-                'default_value' => true,
-            ])
-            ->addTrueFalse('show_header_right_bg', [
-                'label' => 'Show Header Right Background',
-                'ui' => true,
-                'default_value' => true,
-            ])
-        ;
     }
 
     protected function addFieldsSettings(): void
     {
         $this->fields
-            ->addFields(ReusableFields::image('background_image', 'Background Image'))
-            ->addTrueFalse('show_images', [
-                'label' => 'Show Product Images',
-                'ui' => true,
-                'default_value' => true,
-            ])
             ->addTrueFalse('show_ingredients', [
                 'label' => 'Show Ingredients',
                 'ui' => true,
@@ -190,11 +158,6 @@ final class BlockMenuBook extends BaseBlock
                 'label' => 'Show Allergens',
                 'ui' => true,
                 'default_value' => true,
-            ])
-            ->addTrueFalse('uppercase_product_names', [
-                'label' => 'Uppercase Product Names',
-                'ui' => true,
-                'default_value' => false,
             ]);
     }
 }

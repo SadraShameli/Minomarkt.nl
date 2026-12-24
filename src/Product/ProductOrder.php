@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Product;
 
+use App\Core\Content\PostType;
+
 final class ProductOrder
 {
-    public const string POST_TYPE = 'product';
-
     public const string FIELD = 'menu_order';
 
     /** @return array<string, 'ASC'|'DESC'> */
-    public static function query(SortDirection $direction = SortDirection::Ascending): array
+    public static function query(): array
     {
-        return [self::FIELD => $direction->value, 'ID' => SortDirection::Ascending->value];
+        return [self::FIELD => SortDirection::Ascending->value, 'ID' => SortDirection::Ascending->value];
     }
 
     /**
@@ -31,7 +31,7 @@ final class ProductOrder
         $posts = [];
         foreach (array_unique($ids) as $id) {
             $post = get_post($id);
-            if ($post instanceof \WP_Post && $post->post_type === self::POST_TYPE) {
+            if ($post instanceof \WP_Post && $post->post_type === PostType::Product->value) {
                 $posts[] = $post;
             }
         }

@@ -1,0 +1,29 @@
+.mino-cart-link-bar {
+    &:has([data-cart-count][hidden]) {
+        display: none;
+    }
+
+    &__link {
+        gap: 12px;
+    }
+
+    &__count {
+        background-color: var(--color-white);
+        border-radius: var(--radius-pill);
+        color: var(--color-primary-950);
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        line-height: 30px;
+        min-width: 30px;
+        padding: 0 8px;
+        position: relative;
+        text-align: center;
+    }
+}
+
+@media (min-width: 1001px) {
+    body:has(.mino-cart-link-bar [data-cart-count][hidden]) {
+        --order-bar-clearance: 16px;
+    }
+}

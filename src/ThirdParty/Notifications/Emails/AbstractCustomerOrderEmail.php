@@ -168,7 +168,7 @@ abstract class AbstractCustomerOrderEmail extends \WC_Email
         echo "= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =\n\n";
         echo esc_html($this->get_heading()) . "\n\n";
         echo "= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =\n\n";
-        echo sprintf(esc_html__('Hi %s,', 'minomarkt'), esc_html($order->get_billing_first_name())) . "\n\n";
+        echo sprintf(esc_html__('Hallo %s,', 'minomarkt'), esc_html($order->get_billing_first_name())) . "\n\n";
         echo $intro . "\n\n";
         echo "----------\n\n";
         $detailsBlock($order);

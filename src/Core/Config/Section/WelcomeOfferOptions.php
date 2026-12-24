@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
+use App\Core\Config\SavedOptions;
+
 final readonly class WelcomeOfferOptions
 {
     public const string FIELD_ENABLED = 'welcome_offer_enabled';
@@ -12,10 +14,7 @@ final readonly class WelcomeOfferOptions
 
     public const string FIELD_PAGE = 'welcome_offer_page';
 
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 

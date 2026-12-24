@@ -1,12 +1,5 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    <p>{{ __('Hi %s,', 'minomarkt')|format(first_name) }}</p>
-    <p>{{ __('Helaas is de betaling voor je bestelling mislukt. Probeer het opnieuw via onderstaande knop.', 'minomarkt') }}</p>
-    <p><a href="{{ pay_url }}">{{ __('Bestelling betalen', 'minomarkt') }}</a></p>
-
-    {{ order_details|raw }}
-    {{ order_meta|raw }}
-    {{ customer_details|raw }}
-    {% if additional_content %}<p>{{ additional_content|raw }}</p>{% endif %}
-    {% endblock %}
-{% endembed %}
+{% extends 'emails/order.twig' %}
+{% set intro = __('Helaas is de betaling voor je bestelling mislukt. Probeer het opnieuw via onderstaande knop.', 'minomarkt') %}
+{% block action %}
+    {{ include('emails/parts/button.twig', {url: pay_url, label: __('Bestelling betalen', 'minomarkt')}) }}
+{% endblock %}

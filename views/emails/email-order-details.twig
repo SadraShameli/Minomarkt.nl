@@ -1,0 +1,20 @@
+<div data-mino-mail-part>
+{{ before_table }}
+{{ include('emails/parts/order-heading.twig') }}
+{{ include('emails/parts/order-items.twig') }}
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+    {% for total in totals %}
+        {% set cell = 'border-top:' ~ (total.isTotal ? '2px solid ' ~ color_primary950 : '1px solid ' ~ color_primary200) ~ ';font-family:' ~ font_stack ~ ';font-size:' ~ (total.isTotal ? 24 : 17) ~ 'px;line-height:1.25;color:' ~ color_primary950 ~ ';' %}
+        {% set gap = total.isTotal ? 14 : 9 %}
+        <tr>
+            <th class="mail-line mail-text mail-static" scope="row" align="left" valign="top" style="padding:{{ gap }}px 12px {{ gap }}px 0;{{ cell }}font-weight:{{ total.isTotal ? 800 : 400 }};text-align:left;">{{ total.labelHtml }}</th>
+            <td class="mail-line mail-text mail-static" align="right" valign="top" style="padding:{{ gap }}px 0;{{ cell }}font-weight:{{ total.isTotal ? 800 : 700 }};text-align:right;">{{ total.valueHtml }}</td>
+        </tr>
+    {% endfor %}
+</table>
+{% if order_note_html %}
+    <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
+    {{ include('emails/parts/quote.twig', {title: __('Opmerking van de klant', 'minomarkt'), html: order_note_html}) }}
+{% endif %}
+{{ after_table }}
+</div>

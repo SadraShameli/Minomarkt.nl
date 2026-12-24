@@ -1,6 +1,19 @@
-import { MinoApiError, rest, emit, on, withLoading } from '~/scripts/utils';
+import { ToastSource } from '~/scripts/types';
+import {
+    emit,
+    failureText,
+    forgetFailures,
+    MinoApiError,
+    on,
+    rest,
+    withLoading,
+} from '~/scripts/utils';
+
+import { rememberedWishlist, rememberWishlist } from './wishlist-memory';
 
 const TOGGLE_SELECTOR = '[data-mino-wishlist-toggle]';
+
+let latest: Promise<void> = Promise.resolve();
 
 interface WishlistResponse {
     ids: number[];
@@ -19,28 +32,8 @@ function syncButtons(ids: number[]): void {
     }
 }
 
-function removeItem(item: HTMLElement): void {
-    const grid = item.closest<HTMLElement>('[data-mino-wishlist-grid]');
-    const neighbour = (item.nextElementSibling ??
-        item.previousElementSibling) as HTMLElement | null;
-    const nextFocus = neighbour?.querySelector<HTMLElement>(TOGGLE_SELECTOR);
-
-    item.remove();
-
-    if (grid && !grid.querySelector('[data-mino-wishlist-item]')) {
-        grid.hidden = true;
-        const empty = grid.parentElement?.querySelector<HTMLElement>(
-            '[data-mino-wishlist-empty]',
-        );
-        if (empty) {
-            empty.removeAttribute('hidden');
-            empty.tabIndex = -1;
-            empty.focus({ preventScroll: true });
-        }
-        return;
-    }
-
-    nextFocus?.focus({ preventScroll: true });
+export function syncWishlist(): void {
+    syncButtons(window.MinoData.wishlistIds ?? []);
 }
 
 async function toggle(button: HTMLElement): Promise<void> {
@@ -52,12 +45,23 @@ async function toggle(button: HTMLElement): Promise<void> {
         return;
     }
 
-    await withLoading(button, () => request(button, productId));
+    const hadFocus = document.activeElement === button;
+    const active = button.getAttribute('aria-pressed') === 'true';
+    await withLoading(button, () => {
+        latest = latest.then(() => change(productId, active));
+
+        return latest;
+    });
+    if (
+        hadFocus &&
+        button.isConnected &&
+        document.activeElement === document.body
+    ) {
+        button.focus({ preventScroll: true });
+    }
 }
 
-async function request(button: HTMLElement, productId: number): Promise<void> {
-    const active = button.getAttribute('aria-pressed') === 'true';
-
+async function change(productId: number, active: boolean): Promise<void> {
     try {
         const response = active
             ? await rest<WishlistResponse>(
@@ -71,7 +75,9 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
                   { dedupe: true },
               );
 
+        forgetFailures(ToastSource.Wishlist);
         window.MinoData.wishlistIds = response.ids;
+        rememberWishlist(response.ids);
         syncButtons(response.ids);
 
         emit(active ? 'mino:wishlist:removed' : 'mino:wishlist:added', {
@@ -84,35 +90,48 @@ async function request(button: HTMLElement, productId: number): Promise<void> {
                 ? window.MinoData.i18n.wishlistRemoved
                 : window.MinoData.i18n.wishlistAdded,
         });
-
-        const item = active
-            ? button.closest<HTMLElement>('[data-mino-wishlist-item]')
-            : null;
-        if (item) {
-            removeItem(item);
-        }
     } catch (error) {
         const status = error instanceof MinoApiError ? error.status : 0;
         emit('mino:toast', {
+            source: ToastSource.Wishlist,
+            stays: status === 401,
             type: status === 401 ? 'info' : 'error',
             message:
                 status === 401
-                    ? 'Log in om je verlanglijst te gebruiken.'
-                    : window.MinoData.i18n.error,
+                    ? window.MinoData.i18n.wishlistLogin
+                    : failureText(error),
         });
     }
 }
 
+function follow(): void {
+    const ids = rememberedWishlist();
+    const { wishlistIds } = window.MinoData;
+    if (!ids || ids.join() === wishlistIds.join()) {
+        return;
+    }
+
+    window.MinoData.wishlistIds = ids;
+    syncButtons(ids);
+    emit('mino:wishlist:elsewhere', {});
+}
+
 function init(): void {
-    syncButtons(window.MinoData.wishlistIds ?? []);
+    syncWishlist();
+    rememberWishlist(window.MinoData.wishlistIds);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            follow();
+        }
+    });
+    window.addEventListener('focus', follow);
+    window.addEventListener('pageshow', ({ persisted }) => {
+        if (persisted) {
+            follow();
+        }
+    });
 
-    on('mino:cart:updated', () =>
-        syncButtons(window.MinoData.wishlistIds ?? []),
-    );
-
-    document.addEventListener('shown.bs.modal', () =>
-        syncButtons(window.MinoData.wishlistIds ?? []),
-    );
+    on('mino:cart:updated', syncWishlist);
 
     document.addEventListener('click', (event) => {
         const target = event.target as HTMLElement | null;

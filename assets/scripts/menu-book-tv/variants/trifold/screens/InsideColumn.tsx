@@ -4,6 +4,7 @@ import type { MenuIndex } from '~/scripts/menu-book-tv/menu';
 
 import {
     CategoryGroups,
+    DrinksBox,
     Eyebrow,
     ProductPhoto,
 } from '~/scripts/menu-book-tv/variants/kit';
@@ -15,6 +16,7 @@ export function InsideColumn({
     excluded,
     eyebrow,
     menu,
+    shortLists = [],
     title,
 }: {
     afterFirst?: ReactNode;
@@ -23,6 +25,7 @@ export function InsideColumn({
     excluded: ReadonlySet<number>;
     eyebrow: string;
     menu: MenuIndex;
+    shortLists?: readonly number[];
     title: string;
 }) {
     const heading = title || menu.firstName(categoryIds);
@@ -49,6 +52,13 @@ export function InsideColumn({
                 hiddenLabel={heading}
                 menu={menu}
             />
+            {shortLists.map((id) => (
+                <DrinksBox
+                    items={menu.items([id], excluded)}
+                    key={id}
+                    title={menu.firstName([id])}
+                />
+            ))}
             {children}
         </section>
     );

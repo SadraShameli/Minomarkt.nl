@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\ServiceArea\ShopFacts;
+use App\Listing\RowLimit;
+use App\Pages\PageLink;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Bundle\BundleContents;
 use App\ThirdParty\Bundle\BundleHub;
+use App\ThirdParty\Bundle\BundleWindow;
+use Timber\Image;
+use Timber\Timber;
 
 final class BundleSingleContext
 {
@@ -15,16 +21,25 @@ final class BundleSingleContext
      */
     public static function build(Bundle $bundle): array
     {
-        $detail = BundleContext::build($bundle);
+        $detail = BundleView::of($bundle);
 
         return [
             'bundle' => $detail,
-            'configuration' => $detail['requiresConfiguration'] ? BundleContext::configure($bundle) : null,
+            'photo' => self::photo($bundle),
+            'contents' => BundleContents::drawings($bundle),
+            'configuration' => $detail->requiresConfiguration && $detail->isAvailable ? (new BundleWindow($bundle))->context() : null,
             'facts' => self::facts(),
-            'hubButton' => BundleHub::button(),
-            'steps' => PickupSteps::block(),
+            'steps' => PickupSteps::all(),
             'more' => self::more($bundle),
+            'overview' => new PageLink(__('Bekijk alle pakketten', 'minomarkt'), BundleHub::url()),
         ];
+    }
+
+    private static function photo(Bundle $bundle): ?Image
+    {
+        $imageId = $bundle->squareImageId();
+
+        return $imageId !== null ? Timber::get_image($imageId) : null;
     }
 
     /**
@@ -40,23 +55,12 @@ final class BundleSingleContext
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<BundleCard>
      */
     private static function more(Bundle $current): array
     {
-        $bundles = [];
-        foreach (Bundle::published() as $bundle) {
-            if ($bundle->id !== $current->id) {
-                $bundles[] = BundleContext::build($bundle);
-            }
-        }
+        $others = array_filter(Bundle::published(), static fn (Bundle $bundle): bool => $bundle->id !== $current->id);
 
-        return [
-            'fields' => ['title' => __('Meer pakketten', 'minomarkt')],
-            'display' => 'slider',
-            'bundles' => $bundles,
-            'hubButton' => BundleHub::button(),
-            'blockLayout' => BlockSpacing::VERTICAL,
-        ];
+        return BundleCard::inRow(array_slice(array_values($others), 0, RowLimit::CARDS));
     }
 }

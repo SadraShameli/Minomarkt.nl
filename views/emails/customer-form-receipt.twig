@@ -1,0 +1,8 @@
+{% extends 'emails/layout.twig' %}
+{% set thanks = __('Bedankt voor je bericht aan %s. We hebben het goed ontvangen en nemen zo snel mogelijk contact met je op.', 'minomarkt')|format(brand_name) %}
+{% set preheader = thanks %}
+{% block content %}
+    {{ include('emails/parts/text.twig', {text: __('Hallo,', 'minomarkt')}) }}
+    {{ include('emails/parts/text.twig', {text: thanks}) }}
+    {{ include('emails/parts/text.twig', {html: __('Met vriendelijke groet,', 'minomarkt') ~ '<br>' ~ brand_name|e}) }}
+{% endblock %}

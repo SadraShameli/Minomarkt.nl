@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Base;
 
+use App\Core\Enqueues;
 use App\Core\Gutenberg;
-use App\Core\Cache\Cache;
-use App\Core\Cache\CacheGroup;
-use App\Core\ThemeRevision;
+use App\Pages\PageBlock;
+use App\Pages\PageSection;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use StoutLogic\AcfBuilder\FieldsBuilder;
 use Timber\Timber;
@@ -43,23 +43,9 @@ abstract class BaseBlock
     {
         usort(static::$instances, static fn (BaseBlock $a, BaseBlock $b): int => strcmp($a::$blockTitle, $b::$blockTitle));
 
-        $revision = ThemeRevision::current();
-        $cache = Cache::for(CacheGroup::BlockFields, DAY_IN_SECONDS, false);
-        $key = hash('sha256', (string) $revision . get_locale() . acf_get_setting('version'));
-        $groups = $revision !== null ? $cache->get($key) : null;
-        $built = [];
         foreach (static::$instances as $instance) {
             $instance->registerBlock();
-            $name = $instance::blockTypeName();
-            $group = $groups[$name] ?? null;
-            if (!is_array($group)) {
-                $group = $instance->buildFieldGroup();
-                $built[$name] = $group;
-            }
-            acf_add_local_field_group($group);
-        }
-        if ($revision !== null && $built !== []) {
-            $cache->set($key, $built + (is_array($groups) ? $groups : []));
+            FieldGroups::add($instance::blockTypeName(), $instance->fieldGroup(...));
         }
     }
 
@@ -122,13 +108,20 @@ abstract class BaseBlock
      * @param string               $content
      * @param bool                 $is_preview
      */
-    abstract protected function renderCallback(
+    protected function renderCallback(
         array $context,
         array $fields,
         array $block,
         string $content = '',
         bool $is_preview = true,
-    ): void;
+    ): void {
+        $section = PageSection::of(PageBlock::rendered(static::blockTypeName(), (string) ($block['id'] ?? '')));
+
+        if ($section !== null) {
+            wp_enqueue_style(Enqueues::SECTION_STYLES);
+            Timber::render('blocks/section.twig', ['section' => $section, 'isPreview' => $is_preview]);
+        }
+    }
 
     protected static function blockSlug(): string
     {
@@ -149,7 +142,7 @@ abstract class BaseBlock
     }
 
     /** @return array<string, mixed> */
-    private function buildFieldGroup(): array
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Block: ' . static::$blockTitle);
 
@@ -187,8 +180,6 @@ abstract class BaseBlock
             ->addGroup('layout', [
                 'label' => 'Layout',
             ])
-            ->addFields(ReusableFields::spacing())
-            ->addFields(ReusableFields::width())
             ->addFields(ReusableFields::anchor())
             ->endGroup()
         ;

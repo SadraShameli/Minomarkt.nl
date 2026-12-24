@@ -1,0 +1,70 @@
+.mino-questions {
+    border-top: 2px solid var(--questions-line, var(--color-primary-200));
+
+    &__item {
+        border-bottom: 2px solid var(--questions-line, var(--color-primary-200));
+
+        &[open]:not([data-mino-folding='closing']) > summary {
+            svg {
+                rotate: 180deg;
+            }
+        }
+    }
+
+    &__question {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        font-size: 20px;
+        font-weight: 700;
+        gap: 16px;
+        justify-content: space-between;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+        list-style: none;
+        margin-inline: -14px;
+        padding: 18px 14px;
+
+        @include screen-desktop {
+            font-size: 24px;
+            gap: 24px;
+            padding: 24px 14px;
+        }
+
+        &:focus-visible {
+            border-radius: 20px;
+            outline-offset: -7px;
+        }
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        svg {
+            flex: none;
+            height: 24px;
+            transition: rotate 0.35s $storefront-ease;
+            width: 24px;
+        }
+    }
+
+    &__answer {
+        max-width: 38em;
+        padding: 0 0 22px;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            padding: 0 48px 28px 0;
+        }
+
+        p + p {
+            margin-top: 10px;
+        }
+
+        a {
+            @include storefront-line-redraw;
+
+            font-weight: 700;
+        }
+    }
+}

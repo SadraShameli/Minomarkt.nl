@@ -1,0 +1,161 @@
+.mino-account-part {
+    background-color: var(--color-white);
+    border-radius: 28px;
+    display: grid;
+    gap: 20px;
+    padding: 24px 20px;
+
+    @include screen-desktop {
+        border-radius: 40px;
+        gap: 24px 72px;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        padding: 44px 48px 48px;
+    }
+
+    @include screen-narrow {
+        column-gap: 40px;
+        padding: 36px;
+    }
+
+    & + &,
+    & + .mino-account-parts {
+        margin-top: 12px;
+
+        @include screen-desktop {
+            margin-top: 20px;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: 32px;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: clamp(32px, 2.8vw, 40px);
+        }
+    }
+
+    &__text {
+        margin-top: 8px;
+        max-width: 26em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            margin-top: 12px;
+        }
+    }
+
+    &__note {
+        margin-bottom: 20px;
+    }
+
+    &__link {
+        background: none;
+        border: 0;
+        color: inherit;
+        display: inline-block;
+        font-weight: 700;
+        padding: 10px 0;
+        text-align: start;
+        text-decoration: none;
+    }
+
+    &__back {
+        --arrow-size: 22px;
+
+        margin-bottom: 4px;
+
+        @include screen-desktop {
+            margin-bottom: 8px;
+        }
+    }
+
+    &__select {
+        @include screen-desktop {
+            max-width: 360px;
+        }
+    }
+
+    &__save {
+        display: grid;
+        margin-top: 20px;
+
+        @include screen-desktop {
+            justify-content: end;
+            margin-top: 32px;
+        }
+    }
+}
+
+.mino-account-parts + .mino-account-parts {
+    margin-top: 32px;
+
+    @include screen-desktop {
+        margin-top: 56px;
+    }
+}
+
+.mino-account-google {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+
+    @include screen-desktop {
+        gap: 20px;
+    }
+
+    &__logo {
+        flex: none;
+
+        svg {
+            display: block;
+            height: 30px;
+            width: 30px;
+
+            @include screen-desktop {
+                height: 36px;
+                width: 36px;
+            }
+        }
+    }
+
+    &__title {
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.2;
+
+        @include screen-desktop {
+            font-size: 22px;
+        }
+    }
+
+    &__status {
+        font-size: 16px;
+        line-height: 1.3;
+
+        @include screen-desktop {
+            font-size: 18px;
+            line-height: 1.45;
+        }
+    }
+
+    &__action {
+        margin-left: auto;
+
+        @include screen-phone {
+            font-size: 16px;
+            padding: 0 18px;
+        }
+    }
+}
+
+.mino-account__opening:has(> .mino-account__drawing) {
+    padding-bottom: 72px;
+
+    @include screen-desktop {
+        padding-bottom: 56px;
+    }
+}

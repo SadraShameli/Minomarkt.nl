@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\ThirdParty\Checkout;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
+use App\Customer\EmailAddress;
 use App\Customer\GeneratedPassword;
+use App\ThirdParty\Account\MagicLinkPurpose;
 use App\Order\Order;
 use App\Order\OrderHook;
-use App\Order\OrderMeta;
 
 final class GuestCheckout implements Bootable
 {
@@ -16,9 +18,9 @@ final class GuestCheckout implements Bootable
 
     public function boot(): void
     {
-        add_filter('pre_option_woocommerce_enable_guest_checkout', static fn (): string => 'yes');
-        add_filter('pre_option_woocommerce_enable_signup_and_login_from_checkout', static fn (): string => 'no');
-        add_filter('pre_option_woocommerce_enable_checkout_login_reminder', static fn (): string => 'yes');
+        add_filter('pre_option_woocommerce_enable_guest_checkout', static fn (): string => ShopSwitch::On->value);
+        add_filter('pre_option_woocommerce_enable_signup_and_login_from_checkout', static fn (): string => ShopSwitch::Off->value);
+        add_filter('pre_option_woocommerce_enable_checkout_login_reminder', static fn (): string => ShopSwitch::On->value);
 
         foreach (OrderHook::processingTransitions() as $hook) {
             add_action($hook->value, [$this, 'createAccountForPaidOrder'], self::ACCOUNT_PRIORITY, 2);
@@ -38,7 +40,7 @@ final class GuestCheckout implements Bootable
         }
 
         $email = (string) $order->get_billing_email();
-        if ($email !== '' && is_email($email)) {
+        if ($email !== '' && is_email($email) && !EmailAddress::isTooLong($email)) {
             $this->attachAccount($order, $email);
         }
 
@@ -78,6 +80,6 @@ final class GuestCheckout implements Bootable
         $order->set_customer_id((int) $userId);
         $order->save();
 
-        do_action('mino_magic_link_issue', (int) $userId, 'account_created_at_checkout');
+        do_action('mino_magic_link_issue', (int) $userId, MagicLinkPurpose::CheckoutAccount->value);
     }
 }

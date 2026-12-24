@@ -14,6 +14,26 @@ class StringUtils {
 		return string;
 	}
 
+	/**
+	 * Hard-cut a string to a character limit without ellipsis (metabox enforcement).
+	 *
+	 * @param {string} string
+	 * @param {number} limit
+	 * @returns {string}
+	 */
+	static limit_string(string, limit) {
+		if (!string || !limit) {
+			return string;
+		}
+
+		const chars = Array.from(string);
+		if (chars.length > limit) {
+			return chars.slice(0, limit).join('');
+		}
+
+		return string;
+	}
+
 	static normalize_whitespace(string) {
 		// Replace whitespace characters with simple spaces
 		string = string.replace(/(\r\n|\n|\r|\t)/gm, ' ');

@@ -11,6 +11,8 @@ abstract class LocalBusinessSchema
 {
     public const string ADDRESS_COUNTRY = 'NL';
 
+    private const string ADDRESS_REGION = 'Noord-Holland';
+
     public function __construct(protected readonly RestaurantOptions $options)
     {
     }
@@ -84,6 +86,7 @@ abstract class LocalBusinessSchema
             'streetAddress' => $this->options->streetAddress(),
             'postalCode' => $this->options->postcode(),
             'addressLocality' => $this->options->city(),
+            'addressRegion' => self::ADDRESS_REGION,
             'addressCountry' => self::ADDRESS_COUNTRY,
         ], static fn (string $value): bool => $value !== '');
     }

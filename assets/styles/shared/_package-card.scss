@@ -1,0 +1,263 @@
+@mixin package-dish-columns {
+    display: grid;
+    gap: 12px 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+}
+
+.mino-package-card {
+    --card-padding: 24px;
+    --card-title: 34px;
+    --storefront-focus: currentcolor;
+
+    border-radius: 32px;
+    color: var(--color-primary-950);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    overflow: clip;
+    width: 100%;
+
+    @include screen-desktop {
+        --card-padding: 36px;
+        --card-title: clamp(32px, 3.1vw, 46px);
+
+        border-radius: 44px;
+    }
+
+    @include screen-narrow {
+        --card-padding: 26px;
+    }
+
+    &--sand {
+        background-color: var(--color-primary-200);
+    }
+
+    &--dark {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+
+    &--terra {
+        background-color: var(--color-primary-700);
+        color: var(--color-white);
+    }
+
+    &__media {
+        display: block;
+        padding: 10px 10px 0;
+
+        @include screen-desktop {
+            padding: 14px 14px 0;
+        }
+
+        &:focus-visible {
+            border-radius: 32px;
+            outline-offset: -3px;
+        }
+    }
+
+    &__image {
+        --photo-corner: 22px;
+
+        aspect-ratio: 3 / 2;
+        border-radius: var(--photo-corner);
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            --photo-corner: 30px;
+        }
+    }
+
+    &__body {
+        align-items: flex-start;
+        container-type: inline-size;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 20px var(--card-padding) var(--card-padding);
+
+        @include screen-desktop {
+            padding-top: 28px;
+        }
+    }
+
+    &__title {
+        font-size: min(var(--card-title), 12cqi);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 0.98;
+        margin: 14px 0 12px;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            margin: 16px 0 14px;
+        }
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    &__dishes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        @container (min-width: 460px) {
+            @include package-dish-columns;
+        }
+    }
+
+    @for $dish from 1 through 8 {
+        &__dishes > :nth-child(#{$dish}) {
+            --photo-order: #{$dish};
+        }
+    }
+
+    &__dish-link {
+        align-items: center;
+        display: flex;
+        font-weight: 600;
+        gap: 12px;
+        line-height: 1.2;
+    }
+
+    &__dish-photo {
+        flex: none;
+        position: relative;
+    }
+
+    &__dish-image {
+        --photo-corner: 16px;
+
+        border-radius: var(--photo-corner);
+        display: block;
+        height: var(--card-dish, 52px);
+        object-fit: cover;
+        width: var(--card-dish, 52px);
+
+        @include screen-desktop {
+            --photo-corner: 18px;
+
+            height: var(--card-dish, 58px);
+            width: var(--card-dish, 58px);
+        }
+    }
+
+    &__dish-count {
+        background-color: var(--color-primary-700);
+        border-radius: var(--radius-pill);
+        color: var(--color-white);
+        display: grid;
+        font-size: 14px;
+        font-weight: 800;
+        height: 24px;
+        line-height: 1;
+        min-width: 28px;
+        padding: 0 6px;
+        place-items: center;
+        position: absolute;
+        right: -8px;
+        top: -7px;
+    }
+
+    &__dish-name {
+        display: none;
+
+        @container (min-width: 460px) {
+            display: block;
+        }
+    }
+
+    &__order {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        justify-content: space-between;
+        margin-top: auto;
+        width: 100%;
+    }
+
+    &--wide {
+        @include screen-desktop {
+            --card-title: clamp(40px, 4.4vw, 68px);
+
+            align-items: center;
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        }
+
+        @include screen-narrow {
+            --card-title: clamp(32px, 3.6vw, 42px);
+        }
+
+        .mino-package-card__media {
+            @include screen-desktop {
+                padding: 14px 0 14px 14px;
+            }
+        }
+
+        .mino-package-card__body {
+            @include screen-desktop {
+                padding: 44px;
+            }
+
+            @include screen-narrow {
+                padding: 24px 26px 28px;
+            }
+        }
+
+        .mino-package-card__dishes {
+            @container (min-width: 380px) {
+                @include package-dish-columns;
+            }
+        }
+
+        .mino-package-card__dish-name {
+            @container (min-width: 380px) {
+                display: block;
+            }
+        }
+
+        .mino-package-card__order {
+            @include screen-desktop {
+                gap: 18px 28px;
+                justify-content: flex-start;
+            }
+        }
+    }
+
+    &--flipped .mino-package-card__media {
+        @include screen-desktop {
+            order: 2;
+            padding: 14px 14px 14px 0;
+        }
+    }
+
+    &--square {
+        --card-square: min(44vw, 500px, var(--screen-height) - 270px);
+
+        @include screen-desktop {
+            grid-template-columns: calc(var(--card-square) + 14px) minmax(
+                    0,
+                    1fr
+                );
+        }
+
+        .mino-package-card__image {
+            aspect-ratio: 1;
+        }
+    }
+}

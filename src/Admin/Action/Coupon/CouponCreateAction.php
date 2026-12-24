@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Coupon;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -29,7 +30,7 @@ use App\Admin\Screen\Icon;
 use App\Admin\Screen\Screen;
 use App\ThirdParty\Woo\CouponManager;
 
-final readonly class CouponCreateAction implements AdminAction, ProvidesInputForm, ConfirmationScreenProvider, LoggedToStaffChat
+final readonly class CouponCreateAction extends AbstractAdminAction implements ProvidesInputForm, ConfirmationScreenProvider, LoggedToStaffChat
 {
     public function __construct(
         private CouponManager $coupons,
@@ -38,39 +39,16 @@ final readonly class CouponCreateAction implements AdminAction, ProvidesInputFor
     ) {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::CouponCreate;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::CouponCreate,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: true,
+            touchesPersonalData: false,
+        );
     }
 
     /**
@@ -142,8 +120,6 @@ final readonly class CouponCreateAction implements AdminAction, ProvidesInputFor
 
     private function expect(AdminActionInput $input): CouponCreateInput
     {
-        return $input instanceof CouponCreateInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(CouponCreateInput::class, $input);
     }
 }

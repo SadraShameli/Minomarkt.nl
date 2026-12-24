@@ -1,0 +1,41 @@
+<div class="mino-account-part" data-mino-enter="form">
+    <div>
+        {{ include('components/arrow-link.twig', {class: 'mino-account-part__back', url: sectionUrl, label: __('Terug naar adressen', 'minomarkt'), back: true, data: {'mino-form-open': ''}}, with_context: false) }}
+        <h2 class="mino-account-part__title" tabindex="-1" data-mino-form-focus>{{ form.isNew ? __('Nieuw adres', 'minomarkt') : __('Adres bewerken', 'minomarkt') }}</h2>
+    </div>
+    <form method="post" class="mino-field-grid" data-mino-form-check>
+        {{ saveFields|raw }}
+        <input type="hidden" name="address_id" value="{{ form.values.id|e('html_attr') }}">
+
+        {% for field in [
+            {name: 'label', label: __('Label (bijv. Thuis, Werk)', 'minomarkt'), wide: true, autocomplete: 'off'},
+            {name: 'first_name', label: __('Voornaam', 'minomarkt'), autocomplete: 'given-name'},
+            {name: 'last_name', label: __('Achternaam', 'minomarkt'), autocomplete: 'family-name'},
+            {name: 'phone', label: __('Telefoon', 'minomarkt'), autocomplete: 'tel', type: 'tel'},
+            {name: 'company', label: __('Bedrijf', 'minomarkt'), autocomplete: 'organization'},
+            {name: 'address_1', label: __('Straat', 'minomarkt'), autocomplete: 'address-line1', required: true},
+            {name: 'address_2', label: __('Huisnummer en toevoeging', 'minomarkt'), autocomplete: 'address-line2', required: true},
+            {name: 'postcode', label: __('Postcode', 'minomarkt'), autocomplete: 'postal-code', required: true, pattern: '[0-9]{4}\\s?[A-Za-z]{2}', messages: {invalid: __('Vul een postcode in zoals 1234 AB.', 'minomarkt')}},
+            {name: 'city', label: __('Plaats', 'minomarkt'), autocomplete: 'address-level2', required: true},
+        ] %}
+            {{ include('components/field.twig', field|merge({
+                id: 'mino-address-' ~ field.name,
+                value: form.values[field.name]|default(''),
+                error: form.errors[field.name]|default(''),
+            }), false) }}
+        {% endfor %}
+
+        <div class="mino-field-grid__wide">
+            {{ include('components/checkbox.twig', {
+                name: 'is_default',
+                checked: form.values.is_default|default(false),
+                label: __('Gebruik als standaardadres', 'minomarkt'),
+            }, false) }}
+        </div>
+
+        <div class="mino-field-grid__actions">
+            <a class="mino-action mino-action--soft" href="{{ sectionUrl|esc_url }}" data-mino-form-open>{{ __('Annuleren', 'minomarkt') }}</a>
+            <button class="mino-action" type="submit">{{ form.isNew ? __('Adres opslaan', 'minomarkt') : __('Wijzigingen opslaan', 'minomarkt') }}</button>
+        </div>
+    </form>
+</div>

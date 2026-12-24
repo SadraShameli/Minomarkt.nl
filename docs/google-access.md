@@ -130,6 +130,23 @@ with the `X-Goog-User-Project` header and this body, prices in micros:
 
 Pilot products: 1417 (Kapsalon kipdöner, 8500000) and 1448 (Kapsalon kalfsdöner, 9500000).
 
+## Where measuring is allowed
+
+`App\ThirdParty\Analytics\Measuring` decides for everything that sends: Tag Manager, Site Kit, Google for
+WooCommerce, the server-side order reports, Algolia Insights, Google customer reviews and the WPMU DEV
+counter. It is on only when the environment type is `production` and the site address is
+`minomarkt.nl`. To test on purpose elsewhere, set `MINO_MEASURE_HERE=true` in `.env` and recreate the
+WordPress container, or define the constant `MINO_MEASURE_HERE` in `wp-config.php`. Real hits then reach
+GA4, so stop them in the browser and switch it off afterwards.
+
+`src/ThirdParty/Analytics/tag-gate.js` is printed above the Tag Manager snippet. It sets the consent,
+switches GA4 off with `ga-disable-G-Z3T23155JR` after a refusal, keeps secret address parameters
+(`SecretAddress`) out of every hit and tells Tag Manager only about real page changes. It must stay
+free of visitor data, because LiteSpeed caches the page.
+
+GA4 drops the items of `remove_from_wishlist`: Google's client accepts `items` only on its own list of
+shopping events. Showing the dish needs event parameters on that tag in Tag Manager.
+
 ## Revoking
 
 Remove the service account from Search Console, GA4 and Tag Manager, or delete it in the Cloud

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Core\Cache\EdgeCacheTag;
 use App\Helpers\BundleSingleContext;
 use App\ThirdParty\Bundle\Bundle;
@@ -13,7 +15,7 @@ $postId = get_the_ID() ?: 0;
 $bundle = Bundle::find($postId);
 
 if ($bundle === null) {
-    Timber::render(['single.twig'], $context);
+    require __DIR__ . '/single.php';
 
     return;
 }

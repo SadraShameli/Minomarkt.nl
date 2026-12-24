@@ -125,7 +125,7 @@ $this->render_view(
 
 <div id="wds-settings-search-engines" class="sui-box-settings-row wds-verification-tags">
 	<div class="sui-box-settings-col-1">
-		<label class="sui-settings-label"><?php esc_html_e( 'Search engines', 'wds' ); ?></label>
+		<label class="sui-settings-label"><?php esc_html_e( 'Search Engines', 'wds' ); ?></label>
 		<p class="sui-description"><?php esc_html_e( 'This tool will add the meta tags required by search engines to verify your site with their SEO management tools to your websites <head> tag.', 'wds' ); ?></p>
 	</div>
 	<div class="sui-box-settings-col-2">

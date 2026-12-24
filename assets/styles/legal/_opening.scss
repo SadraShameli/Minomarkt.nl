@@ -1,0 +1,120 @@
+.mino-legal {
+    & &__content.mino-panel {
+        padding-top: calc(44px + var(--panel-corner));
+
+        @include screen-desktop {
+            padding-top: calc(104px + var(--panel-corner));
+        }
+    }
+
+    & &__opening.mino-panel {
+        --panel-space: 36px;
+
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        @include screen-desktop {
+            --panel-space: 72px;
+
+            align-items: end;
+            gap: 0 48px;
+        }
+    }
+
+    & &__heading {
+        display: contents;
+
+        @include screen-desktop {
+            display: block;
+        }
+    }
+
+    & &__title {
+        grid-column: 1 / -1;
+    }
+
+    & &__introduction {
+        align-self: start;
+        font-size: 17px;
+        margin-top: 16px;
+        max-width: 44ch;
+
+        @include screen-smallest {
+            font-size: 15px;
+            grid-column: 1 / -1;
+            line-height: 1.35;
+            margin-top: 12px;
+        }
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 24px;
+        }
+    }
+
+    & &__consent {
+        font-size: 17px;
+        grid-column: 1;
+        grid-row: 4;
+        height: 52px;
+        justify-self: start;
+        margin-top: 20px;
+        padding: 0 24px;
+
+        @include screen-smallest {
+            height: 48px;
+            margin-top: 14px;
+        }
+
+        @include screen-desktop {
+            font-size: 19px;
+            height: 60px;
+            margin-top: 28px;
+            padding: 0 30px;
+        }
+
+        @media (max-width: 375px) {
+            font-size: 16px;
+            padding: 0 20px;
+        }
+    }
+
+    & &__drawing {
+        align-self: end;
+        grid-area: 3 / 2 / 5 / 3;
+        height: 112px;
+        margin: 16px 0 -58px;
+        pointer-events: none;
+
+        @include screen-smallest {
+            grid-row: 4;
+        }
+
+        @include screen-desktop {
+            grid-area: auto;
+            height: clamp(190px, 21vw, 300px);
+            margin: 0 0 -124px;
+        }
+
+        @media (max-width: 375px) {
+            height: 86px;
+        }
+
+        .mino-drawing {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            width: auto;
+        }
+    }
+}
+
+.content-wrapper:has(.password-form) {
+    padding-top: 80px;
+
+    @include screen-desktop {
+        padding-top: 100px;
+    }
+}

@@ -9,6 +9,7 @@ use App\Order\Order;
 use App\ThirdParty\Notifications\Chat\ChatTopic;
 use App\ThirdParty\Notifications\Chat\StaffAlerts;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
+use App\ThirdParty\Notifications\Emails\Reading\MailRow;
 
 final class LoyaltyLedgerFailureNotifier
 {
@@ -129,10 +130,10 @@ final class LoyaltyLedgerFailureNotifier
             $title,
             [
                 sprintf(__('%1$s bij bestelling #%2$s.', 'minomarkt'), $title, $number),
-                sprintf(__('Details: %s', 'minomarkt'), $detail),
             ],
             $editUrl,
             __('Bestelling en puntensaldo controleren', 'minomarkt'),
+            [new MailRow(__('Details:', 'minomarkt'), $detail)],
         );
 
         if (!$sent) {

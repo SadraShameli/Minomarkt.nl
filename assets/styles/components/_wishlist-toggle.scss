@@ -48,9 +48,37 @@
         }
     }
 
-    &--white {
-        background: var(--color-white);
+    &#{&}--photo {
+        background-color: var(--color-white);
         border-radius: var(--radius-pill);
-        padding: 4px;
+        color: var(--color-primary-950);
+        height: var(--wishlist-size, 44px);
+        min-height: 0;
+        min-width: 0;
+        position: absolute;
+        right: var(--wishlist-gap, 10px);
+        top: var(--wishlist-gap, 10px);
+        transition: background-color 0.2s;
+        width: var(--wishlist-size, 44px);
+        z-index: 4;
+
+        &::after {
+            content: '';
+            inset: calc(var(--wishlist-size, 44px) / 2 - 22px);
+            position: absolute;
+        }
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-primary-300);
+        }
+
+        &[aria-pressed='true'] {
+            color: var(--color-primary-700);
+        }
+
+        svg {
+            height: calc(var(--wishlist-size, 44px) / 2);
+            width: calc(var(--wishlist-size, 44px) / 2);
+        }
     }
 }

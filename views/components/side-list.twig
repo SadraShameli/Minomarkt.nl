@@ -1,0 +1,22 @@
+<div {{ cs('mino-side-list', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    {% block before %}{% endblock %}
+    <nav class="mino-side-list__navigation" aria-label="{{ label|e('html_attr') }}">
+        <ul class="mino-side-list__rows no-prefetch" data-mino-side-list>
+            {% for row in rows %}
+                <li>
+                    <a {{ cs('mino-side-list__link', row.photo ? 'mino-side-list__link--pictured') }} href="{{ row.url|esc_url }}"{% if row.isActive %} aria-current="true"{% endif %} data-mino-list-choice="{{ row.value|e('html_attr') }}"{% if isDrawn|default(false) %} data-mino-drawing-area{% endif %}>
+                        {% if isDrawn|default(false) and row.drawing %}
+                            {{ include('components/dish-drawing.twig', {drawing: row.drawing}, with_context: false) }}
+                        {% elseif row.photo %}
+                            {{ include('components/photo.twig', {photo: photo(row.photo, 'thumbnail', 0, 300), class: 'mino-side-list__photo', sizes: {default: '34px'}, shape: 1}, with_context: false) }}
+                        {% endif %}
+                        <span class="mino-side-list__name">{{ row.name|e }}</span>
+                        {% if row.count is not null %}
+                            <span class="mino-side-list__count" data-mino-side-list-count>{{ row.count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+</div>

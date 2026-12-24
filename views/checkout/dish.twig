@@ -1,0 +1,24 @@
+<li class="mino-checkout-dishes__dish">
+    {% if dish.photoId|default(0) %}
+        {{ include('components/photo.twig', {photo: photo(dish.photoId, 'thumbnail', 0, 300), class: 'mino-checkout-dishes__photo', sizes: {default: '56px'}, shape: 1}, with_context: false) }}
+    {% else %}
+        <img class="mino-checkout-dishes__photo" src="{{ dish.photoUrl|esc_url }}" width="56" height="56" alt="" loading="lazy">
+    {% endif %}
+    <div class="mino-checkout-dishes__text">
+        <strong class="mino-checkout-dishes__name">{{ dish.quantity }}× {{ dish.name }}</strong>
+        {% if dish.unitPriceHtml|default('') %}
+            <p class="mino-checkout-dishes__unit">{{ dish.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</p>
+        {% endif %}
+        {% if dish.attributes %}
+            <dl class="mino-checkout-dishes__options">
+                {% for attribute in dish.attributes %}
+                    <div>
+                        <dt>{{ attribute.label|e }}:</dt>
+                        <dd>{{ attribute.value|e }}{% if attribute.deltaHtml %} <strong>{{ attribute.deltaHtml|raw }}</strong>{% endif %}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+    </div>
+    <p class="mino-checkout-dishes__total">{{ dish.totalHtml|raw }}{% if dish.savingsHtml|default('') %}<small class="mino-checkout-dishes__savings">{{ __('%s korting', 'minomarkt')|format(dish.savingsHtml)|raw }}</small>{% endif %}</p>
+</li>

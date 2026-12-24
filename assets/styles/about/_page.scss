@@ -1,0 +1,79 @@
+.mino-about {
+    &__opening {
+        --opening-focus: 50% 88%;
+
+        @include screen-low {
+            --opening-focus: 50% 62%;
+        }
+
+        .mino-opening__content {
+            @include screen-desktop {
+                align-items: start;
+                display: grid;
+                gap: 0 260px;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+            }
+
+            @include screen-narrow {
+                column-gap: 100px;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+            }
+        }
+
+        .mino-opening__introduction {
+            @include screen-desktop {
+                display: block;
+                margin: 0;
+            }
+        }
+
+        .mino-opening__actions {
+            @include screen-desktop {
+                margin-top: 24px;
+            }
+        }
+
+        .mino-opening__photo {
+            border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+            margin-top: 28px;
+            overflow: clip;
+
+            @include screen-short {
+                margin-top: 24px;
+            }
+
+            @include screen-desktop {
+                margin-top: 44px;
+            }
+
+            @include screen-lowest {
+                flex-basis: 150px;
+                margin-top: 28px;
+            }
+        }
+
+        .mino-opening__image {
+            @include screen-phone {
+                border-radius: 0;
+                height: 160%;
+                top: -56%;
+            }
+        }
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        @include panel-text;
+    }
+
+    &__offer {
+        margin-top: 12px;
+
+        @include screen-desktop {
+            margin-top: 48px;
+        }
+    }
+}

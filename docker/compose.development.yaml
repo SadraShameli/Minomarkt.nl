@@ -12,6 +12,10 @@ services:
             - ../.env
         environment:
             WP_ENVIRONMENT_TYPE: development
+            MINO_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
+            PHP_INI_SCAN_DIR: ":/usr/local/etc/php/tools/${MINO_PHP_TOOL:-none}"
+            MINO_METRICS: ${MINO_METRICS:-false}
+            MINO_PYROSCOPE_URL: ${MINO_PYROSCOPE_URL:-}
             MINOMARKT_LOCAL_AUTH_ORIGIN: ${MINOMARKT_LOCAL_AUTH_ORIGIN:?Use the development Compose wrapper}
             MINOMARKT_VITE_PROBE_URL: http://host.docker.internal:${MINOMARKT_VITE_PORT:?Run make dev-setup}${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}@vite/client
             WP_HOME: ${MINOMARKT_DEV_URL:?Use the development Compose wrapper}
@@ -43,16 +47,19 @@ services:
             - ../.wordpress/plugins/:/var/www/html/wp-content/plugins/
             - ../.wordpress/mu-plugins/:/var/www/html/wp-content/mu-plugins/
             - ../.wordpress/mu-plugins/object-cache-pro/stubs/object-cache.php:/var/www/html/wp-content/object-cache.php:ro
+            - ../.wordpress/maintenance.php:/var/www/html/wp-content/maintenance.php:ro
             - ../.wordpress/uploads/:/var/www/html/wp-content/uploads/
             - ./development/config/php-custom.ini:/usr/local/etc/php/conf.d/99-php-custom.ini
             - ./development/config/php-xdebug.ini:/usr/local/etc/php/conf.d/99-php-xdebug.ini
             - ./development/config/php-performance.ini:/usr/local/etc/php/conf.d/99-php-performance.ini
             - ./development/config/opcache-recommended.ini:/usr/local/etc/php/conf.d/opcache-recommended.ini
+            - ./development/config/tools/:/usr/local/etc/php/tools/:ro
             - ./development/config/zz-error-override.ini:/usr/local/etc/php/conf.d/zz-error-override.ini
             - ./development/config/fpm-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf
             - ./development/config/wp-cli.yml:/var/www/html/wp-cli.yml
             - ./wp-config.php:/var/www/html/wp-config.php
             - ../logs:/var/www/html/wp-content/themes/minomarkt/logs
+            - ../logs/profiles:/var/www/profiles
         healthcheck:
             test: ["CMD-SHELL", "nc -z localhost 9000 || exit 1"]
             interval: 10s
@@ -68,7 +75,7 @@ services:
             - backend
 
     nginx:
-        image: nginx:1.31.8-alpine
+        image: nginx:1.31.11-alpine
         restart: unless-stopped
         environment:
             MINOMARKT_HTTP_PORT: ${MINOMARKT_HTTP_PORT:?Run make dev-setup}
@@ -77,6 +84,7 @@ services:
             MINOMARKT_VITE_PORT: ${MINOMARKT_VITE_PORT:?Run make dev-setup}
             MINOMARKT_VITE_PATH: ${MINOMARKT_VITE_PATH:?Use the development Compose wrapper}
             MINOMARKT_TLS_REVISION: ${MINOMARKT_TLS_REVISION:?Use the development Compose wrapper}
+            MINOMARKT_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
             NGINX_ENVSUBST_FILTER: ^MINOMARKT_
         depends_on:
             wordpress:
@@ -106,6 +114,13 @@ services:
         networks:
             - default
 
+    load:
+        image: ghcr.io/hatoo/oha:1.17.0
+        profiles:
+            - load
+        networks:
+            - default
+
     db:
         image: mysql:26.10.0
         restart: unless-stopped
@@ -126,9 +141,11 @@ services:
             - backend
 
     redis:
-        image: redis:8.10.3-alpine
+        image: redis:8.12.2-alpine
         restart: unless-stopped
         command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+        environment:
+            MINO_CACHE_DISABLED: ${MINO_CACHE_DISABLED:-true}
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
             interval: 10s

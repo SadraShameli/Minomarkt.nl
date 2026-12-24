@@ -1,34 +1,41 @@
-<fieldset class="mino-slot-picker" data-mino-slot-picker {% if preferenceTime is not null %} data-mino-slot-preference="{{ preferenceTime }}" {% endif %}>
-    <legend>{{ placeholder }}</legend>
+<fieldset class="mino-slot-picker" data-mino-slot-picker data-mino-slot-taken="{{ __('Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip.', 'minomarkt')|e('html_attr') }}">
+    <legend class="visually-hidden">{{ __('Kies een afhaalmoment', 'minomarkt') }}</legend>
 
     {% if preorderNote %}
-        <p class="mino-slot-picker__note">{{ preorderNote }}</p>
+        <p class="mino-slot-picker__note">{{ fetch_svg('line/calendar') }}<span>{{ preorderNote|e }}</span></p>
     {% endif %}
 
-    {% if days|length == 0 %}
-        <p class="mino-slot-picker__empty">{{ noSlots }}</p>
+    {% if not days %}
+        <p class="mino-slot-picker__note">{{ fetch_svg('line/clock') }}<span>{{ __('Geen tijden beschikbaar.', 'minomarkt') }} <a href="{{ contactUrl|esc_url }}"><span class="mino-underline mino-underline--always">{{ __('Neem contact op.', 'minomarkt') }}</span></a></span></p>
     {% else %}
-        <div {{ cs('row', 'g-3') }}>
-            <div {{ cs('col-12', 'col-md-6', 'mino-slot-picker__field') }}>
-                <label for="mino-slot-date" class="mino-slot-picker__label">{{ labelDate }}<span class="mino-slot-picker__required" aria-hidden="true">*</span></label>
-                <select id="mino-slot-date" {{ cs('form-select', 'mino-select') }} data-mino-slot-date>
-                    {% for day in days %}
-                        <option value="{{ day.date }}">{{ day.dayLabel }}</option>
-                    {% endfor %}
-                </select>
+        <fieldset class="mino-slot-picker__group">
+            <legend class="mino-field__label">{{ __('Datum', 'minomarkt') }} <span aria-hidden="true">*</span></legend>
+            <div {{ cs('mino-slot-picker__days', {'mino-slot-picker__days--single': days|length == 1}) }}>
+                {% for day in days %}
+                    <label class="mino-slot-picker__day">
+                        <input class="mino-slot-picker__input" type="radio" name="mino_pickup_day" value="{{ day.date|e('html_attr') }}" aria-label="{{ day.label|e('html_attr') }}" data-mino-slot-date{% if day.isChosen %} checked{% endif %}>
+                        <span class="mino-slot-picker__tile" aria-hidden="true">{{ day.weekday }}<strong class="mino-slot-picker__date">{{ day.dayOfMonth }}</strong></span>
+                    </label>
+                {% endfor %}
             </div>
+        </fieldset>
 
-            {% for day in days %}
-                <div {{ cs('col-12', 'col-md-6', 'mino-slot-picker__day') }} data-mino-slot-day="{{ day.date|e('html_attr') }}" {% if not loop.first %} hidden {% endif %}>
-                    <label for="mino-slot-time-{{ day.date|e('html_attr') }}" class="mino-slot-picker__label">{{ labelTime|e }}<span class="mino-slot-picker__required" aria-hidden="true">*</span></label>
-                    <select id="mino-slot-time-{{ day.date|e('html_attr') }}" {{ cs('form-select', 'mino-select') }} name="mino_pickup_slot" data-mino-slot-time required {% if not loop.first %} disabled {% endif %}>
-                        <option value="" disabled selected>{{ __('Kies een tijdstip', 'minomarkt')|e }}</option>
+        {% for day in days %}
+            <div class="mino-field form-row validate-required{{ day.error ? ' woocommerce-invalid' }}" data-mino-slot-day="{{ day.date|e('html_attr') }}"{% if not day.isChosen %} hidden{% endif %}>
+                <label class="mino-field__label" for="{{ day.fieldId|e('html_attr') }}">{{ __('Tijdstip', 'minomarkt') }} <span aria-hidden="true">*</span></label>
+                <div class="mino-field__control">
+                    <select class="mino-field__input mino-field__input--select" id="{{ day.fieldId|e('html_attr') }}" name="mino_pickup_slot" data-mino-slot-time required{% if not day.isChosen %} disabled{% endif %}{% if day.error %} aria-invalid="true" aria-describedby="{{ day.fieldId|e('html_attr') }}_description"{% endif %}>
+                        <option class="mino-field__placeholder" value="" disabled{% if not day.chosenStart %} selected{% endif %}>{{ __('Kies een tijdstip', 'minomarkt') }}</option>
                         {% for slot in day.slots %}
-                            <option value="{{ slot.start|e('html_attr') }}|{{ slot.end|e('html_attr') }}" data-mino-slot-timestamp="{{ slot.timestamp|e('html_attr') }}" {% if not slot.available %} disabled {% endif %}>{{ slot.label|e }}</option>
+                            <option value="{{ slot.start|e('html_attr') }}|{{ slot.end|e('html_attr') }}"{% if slot.start == day.chosenStart %} selected{% endif %}{% if not slot.available %} disabled{% endif %}>{{ slot.label|e }}</option>
                         {% endfor %}
                     </select>
+                    <span class="mino-field__icon mino-field__icon--chevron" aria-hidden="true">{{ fetch_svg('line/chevron') }}</span>
                 </div>
-            {% endfor %}
-        </div>
+                {% if day.error %}
+                    <p class="checkout-inline-error-message" id="{{ day.fieldId|e('html_attr') }}_description">{{ day.error|e }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
     {% endif %}
 </fieldset>

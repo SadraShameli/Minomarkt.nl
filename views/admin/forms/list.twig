@@ -1,0 +1,13 @@
+<div class="wrap">
+    <h1 class="wp-heading-inline">{{ title }}</h1>
+    <hr class="wp-header-end">
+    {% if changed is not null %}
+        <div class="notice notice-success is-dismissible"><p>{{ _n('%d aanvraag gewijzigd.', '%d aanvragen gewijzigd.', changed, 'minomarkt')|format(changed) }}</p></div>
+    {% endif %}
+    {{ views|raw }}
+    <form method="get">
+        <input type="hidden" name="page" value="{{ slug|e('html_attr') }}">
+        <input type="hidden" name="{{ viewName|e('html_attr') }}" value="{{ view|e('html_attr') }}">
+        {{ rows|raw }}
+    </form>
+</div>

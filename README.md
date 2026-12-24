@@ -22,6 +22,7 @@ Minomarkt.nl is the website and online ordering storefront for Mino Markt, a Tur
 | `views/`, `woocommerce/` | Twig templates and WooCommerce template overrides. |
 | `assets/` | Frontend and admin scripts, styles and static assets. |
 | `.wordpress/plugins/`, `.wordpress/mu-plugins/` | Bundled WordPress plugins and must-use plugins. |
+| `.wordpress/maintenance.php` | Page WordPress shows with status 503 while the site is being updated. |
 | `content/` | Branding and product imagery. |
 | `docker/`, `Makefile` | Container configuration and local development commands. |
 | `.github/workflows/`, `deployment/` | Deployment workflow and WP-CLI helpers. |
@@ -29,7 +30,7 @@ Minomarkt.nl is the website and online ordering storefront for Mino Markt, a Tur
 
 ## Local development
 
-Use macOS or Linux with Make, PHP 8.5, Composer 2, Bun, Docker with Compose v2 and BuildKit, and `mkcert`. The deployment workflow uses Bun 1.4.4. The [Docker guide](docker/README.md) covers HTTPS and the host setup that may require administrator access.
+Use macOS or Linux with Make, PHP 8.5, Composer 2, Bun, Docker with Compose v2 and BuildKit, and `mkcert`. The deployment workflow uses Bun 1.5.0. The [Docker guide](docker/README.md) covers HTTPS and the host setup that may require administrator access.
 
 From the repository root, copy the example configuration, start the stack and install dependencies, then start Vite for live reload.
 
@@ -51,11 +52,50 @@ bun run dev
 | `composer run lint` | Apply PHP and Twig formatting fixes, then run PHPStan. |
 | `make lint` | Sort package metadata, apply frontend lint fixes, type-check and run the Composer checks. |
 
+To find out why a page is slow, see [Profiling](docker/README.md#profiling).
+
 Feature behaviour is checked manually in a browser. See [CLAUDE.md](CLAUDE.md) for code conventions and verification guidance.
 
 ## Deployment
 
-The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. It runs on tag pushes or manual dispatch. For tag runs, the tagged commit must be in the history of `release`. The workflow syncs standard plugins on manual runs or when it detects plugin changes. It also syncs must-use plugins, with Object Cache Pro excluded from that sync.
+The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. It runs on tag pushes or manual dispatch, and the commit must be in the history of `release` in both cases. In order, it:
+
+1. Decides whether the standard plugins must go along. They do on a manual run, or when `.wordpress/plugins` differs from the commit in `domains/<domain>/.deployed-revision` (the last deploy that finished) or from the one in the theme's `.release-revision`. Without a `.deployed-revision` no deploy has finished yet, and they always go along.
+2. Saves the database as `~/backups/<domain>/<UTC time>-<commit>.sql.gz` on the server, outside the public folder, and keeps the last five and everything of the last 14 days. The deploy stops here when that fails, before anything has changed.
+3. Closes the shop with `wp-content/maintenance.php`. It stays closed until step 5, however long the deploy takes. The screen also empties the LiteSpeed page cache and the PHP code cache, and it tries again every minute.
+4. Syncs the theme, the plugins when needed, and the must-use plugins (without Object Cache Pro and without deleting files of the host). Files of earlier builds in `dist/assets` stay for 30 days after they were replaced, because open and stored pages still ask for them (`deployment/old-assets.sh`).
+5. Verifies the credentials and the object cache, opens the shop, then tries the homepage, Eten bestellen, the cart and the checkout with a dish in a test cart. No order is placed.
+
+After the first release with the double opt-in, run `wp mino newsletter template` once on the server. It puts the confirmation mail in Brevo and can be run again after a change to that mail. Until then newsletter signups are kept and wait; nobody is added without a click.
+
+When a deploy stops halfway, the shop stays closed on purpose. Run the deploy again, or go back as described below. To open the shop by hand, delete `public_html/.maintenance` on the server.
+
+### Photos
+
+Every photo is offered as AVIF first, with the normal WebP, JPEG or PNG behind it, through `<picture>` in `views/components/photo.twig`. The server never chooses by the `Accept` header, so a CDN or page cache cannot mix them up. The copies are in `wp-content/uploads/mino-avif`, apart from the files of Smush and LiteSpeed.
+
+After the first release with this, make the copies of the existing photos once on the server:
+
+1. `wp mino photos make --dry-run` counts what is missing and estimates the disk space.
+2. `wp mino photos make --seconds=300` works for five minutes. Run it again until it says that all photos are ready. It may be stopped at any moment. At the end of each run it empties the page cache.
+
+New and replaced photos wait in a queue. `wp mino schedule run` makes their copies within five minutes; until then visitors get the normal file. A file whose AVIF would not be smaller keeps the normal file.
+
+To switch AVIF off at once, delete the folder `wp-content/uploads/mino-avif` and empty the page cache. Photos then use the normal files. `wp mino photos make` makes the folder again. Keep AVIF and WebP off in Smush and LiteSpeed, otherwise the same work is done twice.
+
+### Way back
+
+All commands run on your own computer, from this repository. `deployment/` holds the scripts; each one is sent to the server over SSH.
+
+1. Before a release that updates or removes plugins, save the version that is live now: `ssh <server> 'bash -s -- <domain> 1.17' < deployment/keep-version.sh`. It copies the theme, plugins and must-use plugins, and refuses to overwrite an earlier copy. Live plugins can be newer than the ones in this repository.
+2. To go back, first cancel a deploy that still runs, then: `ssh <server> 'bash -s -- <domain> 1.17' < deployment/go-back.sh`. It closes the shop, puts the copy back, empties the caches and opens the shop. It needs neither GitHub nor a working new version, and orders made after the release stay. When it stops halfway the shop stays closed; run it again. A cut connection does not stop the work on the server, so a second run refuses while the first one still works.
+3. Going back to 1.17 or older also needs Complianz, Gravity Forms with its ACF add-on and FacetWP with its Relevanssi add-on switched on, and the old revision of Cookiebeleid and Privacybeleid, because the old theme does not know their new blocks. A script for that can be given as the third word of step 2; it runs before the shop opens. Entries sent after the release stay in the table `mino_form_entries`, which the old theme does not show.
+4. Only when the data itself is broken, restore a backup: `ssh <server> 'bash -s -- <domain> <file>.sql.gz' < deployment/restore-database.sh`. **This takes away every order, account and form entry made after that backup.** The script closes the shop, pauses the jobs of WP-CLI, waits until running jobs have ended, and first saves the newest data as `before-restore-<date>.gz`, which no deploy removes. The orders that are gone can be read from that file. When the import stops halfway, run it again: the last lines name the file with the complete newest data, also in `~/backups/<domain>/restores.txt`. To open the shop by hand after a stopped restore, delete both `public_html/.maintenance` and `public_html/wp-content/mu-plugins/0-pause.php`, or the jobs of WP-CLI stay off.
+5. Open the menu, cart and checkout.
+
+Without a copy of step 1: in GitHub, open Actions, Deploy Hostinger, Run workflow, and choose the old tag. This sends the theme and plugins of that tag, but it cannot start when the new version crashes WordPress while the shop is closed by the old workflow.
+
+A deploy keeps the last five database backups, and every backup of the last 14 days.
 
 The workflow uses the GitHub Actions secrets `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_DOMAIN`, `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`, and the repository variable `HOSTINGER_DEPLOY_HANDOFF`.
 

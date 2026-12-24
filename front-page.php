@@ -1,12 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Homepage\HomeContext;
 use Timber\Timber;
 
 $context = Timber::context();
-$templates = ['front-page.twig'];
+$page = get_post((int) get_option('page_on_front'));
 
 if (post_password_required($context['post']->ID)) {
     Timber::render('password.twig', $context);
 } else {
-    Timber::render($templates, $context);
+    $context['home'] = $page instanceof \WP_Post ? HomeContext::build($page) : null;
+    Timber::render('front-page.twig', $context);
 }

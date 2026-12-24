@@ -73,7 +73,7 @@ export default class ConflictingPluginItem extends React.Component {
 					{name}
 					<Button
 						icon="sui-icon-power-on-off"
-						tooltip={__('Deactivate Plugin', 'wds-texdomain')}
+						tooltip={__('Deactivate Plugin', 'wds')}
 						onClick={() => this.handleDeactivation()}
 						loading={inProgress}
 					/>

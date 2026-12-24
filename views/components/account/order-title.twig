@@ -1,0 +1,6 @@
+<span class="visually-hidden">{{ title.full|esc_html }}</span>
+<span class="mino-order-title" aria-hidden="true">
+    {% for variant in title.variants %}
+        <span class="mino-order-title__variant" style="--fits-from: {{ variant.fitsFrom }}; --fits-until: {{ variant.fitsUntil }}"><span class="mino-underline mino-underline--strong">{{ variant.text|esc_html }}</span></span>
+    {% endfor %}
+</span>

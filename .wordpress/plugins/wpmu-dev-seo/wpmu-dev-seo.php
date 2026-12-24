@@ -3,10 +3,10 @@
  * Plugin Name: SmartCrawl Pro
  * Plugin URI: https://wpmudev.com/project/smartcrawl-wordpress-seo/
  * Description: Every SEO option that a site requires, in one easy bundle.
- * Version: 3.16.4
+ * Version: 3.17.2
  * Network: true
  * Requires at least: 6.4
- * Tested up to: 7.0
+ * Tested up to: 7.1
  * Requires PHP: 7.4
  * Text Domain: wds
  * Author: WPMU DEV
@@ -35,7 +35,38 @@ namespace SmartCrawl;
 use SmartCrawl\Admin\Settings;
 use SmartCrawl\Modules\Advanced\Redirects\Controller;
 
+register_activation_hook(
+	__FILE__,
+	static function ( $network_wide = false ) {
+		if ( ! function_exists( '\is_plugin_active' ) ) {
+			include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$counterpart = ( static function () {
+			return defined( '\SmartCrawl\SmartCrawl::FREE_PLUGIN_FILE' )
+				? SmartCrawl::FREE_PLUGIN_FILE
+				: 'smartcrawl-seo/wpmu-dev-seo.php';
+			} )();
+
+		if (
+			\is_plugin_active( $counterpart )
+			|| ( is_multisite() && \is_plugin_active_for_network( $counterpart ) )
+		) {
+			$deactivate_network_wide = $network_wide
+				|| ( is_multisite() && \is_plugin_active_for_network( $counterpart ) );
+
+			\deactivate_plugins( $counterpart, true, $deactivate_network_wide );
+		}
+
+		// Full setup only when this edition defined the class.
+		if ( ! empty( $GLOBALS['smartcrawl_edition_bootstrapped'] ) ) {
+			SmartCrawl::activate();
+		}
+	}
+);
+
 if ( ! class_exists( '\SmartCrawl\SmartCrawl' ) ) {
+	$GLOBALS['smartcrawl_edition_bootstrapped'] = true;
 	/**
 	 * Class SmartCrawl
 	 */
@@ -44,6 +75,10 @@ if ( ! class_exists( '\SmartCrawl\SmartCrawl' ) ) {
 		const LAST_VERSION_OPTION_ID = 'wds_last_version';
 
 		const VERSION_OPTION_ID = 'wds_version';
+
+		const FREE_PLUGIN_FILE = 'smartcrawl-seo/wpmu-dev-seo.php';
+
+		const PRO_PLUGIN_FILE = 'wpmu-dev-seo/wpmu-dev-seo.php';
 
 		/**
 		 * Construct the Plugin object
@@ -61,7 +96,6 @@ if ( ! class_exists( '\SmartCrawl\SmartCrawl' ) ) {
 			new Init();
 
 			add_action( 'init', array( $this, 'set_version_options' ) );
-			add_action( 'init', array( $this, 'maybe_deactivate_free' ) );
 		}
 
 		/**
@@ -147,27 +181,6 @@ if ( ! class_exists( '\SmartCrawl\SmartCrawl' ) ) {
 
 			return $version;
 		}
-
-		/**
-		 * Make sure both Pro and Free versions are not active at a time.
-		 *
-		 * If Pro version is already active, deactivate the free version if
-		 * it is activated.
-		 *
-		 * @since 3.6.3
-		 */
-		public function maybe_deactivate_free() {
-			// Make sure the function exist.
-			if ( ! function_exists( '\is_plugin_active' ) ) {
-				include_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
-
-			// Check if the Pro version exists and is activated along with free.
-			if ( \is_plugin_active( 'smartcrawl-seo/wpmu-dev-seo.php' ) && \is_plugin_active( 'wpmu-dev-seo/wpmu-dev-seo.php' ) ) {
-				// Pro is activated, so deactivate the free one.
-				\deactivate_plugins( 'smartcrawl-seo/wpmu-dev-seo.php' );
-			}
-		}
 	}
 
 	require_once __DIR__ . '/vendor/autoload.php';
@@ -176,9 +189,6 @@ if ( ! class_exists( '\SmartCrawl\SmartCrawl' ) ) {
 	if ( ! defined( '\SMARTCRAWL_PLUGIN_BASENAME' ) ) {
 		define( 'SMARTCRAWL_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 	}
-
-	// Plugin Activation and Deactivation hooks.
-	register_activation_hook( __FILE__, array( '\SmartCrawl\SmartCrawl', 'activate' ) );
 	register_deactivation_hook( __FILE__, array( '\SmartCrawl\SmartCrawl', 'deactivate' ) );
 
 	// Init plugin on WP init.

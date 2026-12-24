@@ -12,6 +12,7 @@ final readonly class PageAnalytics
         public ?Ga4Item $viewedItem,
         public ?Ga4Items $checkoutItems,
         public ?Ga4Items $cartItems,
+        public ?Ga4Items $reorderedItems,
         public ?string $deliveryHost,
     ) {
     }
@@ -21,28 +22,24 @@ final readonly class PageAnalytics
         $deliveryHost = self::deliveryHost();
 
         if (!function_exists('WC')) {
-            return new self(null, null, null, $deliveryHost);
+            return new self(null, null, null, null, $deliveryHost);
         }
 
-        return new self(self::viewedItem(), self::checkoutItems(), self::cartItems(), $deliveryHost);
+        return new self(self::viewedItem(), self::checkoutItems(), self::cartItems(), self::reorderedItems(), $deliveryHost);
     }
 
     /**
-     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, cart: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null}
+     * @return array{viewedItem: array{item_id: string, item_name: string, price: float, quantity: int}|null, checkout: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, cart: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, reordered: array{value: float, items: list<array{item_id: string, item_name: string, price: float, quantity: int}>}|null, deliveryHost: string|null, isMeasuring: bool}
      */
     public function toArray(): array
     {
         return [
             'viewedItem' => $this->viewedItem?->toArray(),
-            'checkout' => $this->checkoutItems === null ? null : [
-                'value' => $this->checkoutItems->value(),
-                'items' => $this->checkoutItems->toArray(),
-            ],
-            'cart' => $this->cartItems === null ? null : [
-                'value' => $this->cartItems->value(),
-                'items' => $this->cartItems->toArray(),
-            ],
+            'checkout' => $this->checkoutItems?->basket(),
+            'cart' => $this->cartItems?->basket(),
+            'reordered' => $this->reorderedItems?->basket(),
             'deliveryHost' => $this->deliveryHost,
+            'isMeasuring' => Measuring::isOn(),
         ];
     }
 
@@ -83,5 +80,12 @@ final readonly class PageAnalytics
         }
 
         return Ga4Items::fromCart($cart);
+    }
+
+    private static function reorderedItems(): ?Ga4Items
+    {
+        $cart = WC()->cart;
+
+        return is_cart() && $cart instanceof \WC_Cart ? AnalyticsFlash::takeReordered($cart) : null;
     }
 }

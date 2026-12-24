@@ -30,13 +30,14 @@ abstract class BaseFields
         usort(static::$instances, static fn (BaseFields $a, BaseFields $b): int => strcmp($a::$locationSlug, $b::$locationSlug));
 
         foreach (static::$instances as $instance) {
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
     abstract protected function addFields(): void;
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Fields: ' . static::$locationName);
 
@@ -44,6 +45,6 @@ abstract class BaseFields
 
         $this->fields->setLocation(static::$location, '==', static::$locationSlug);
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 }

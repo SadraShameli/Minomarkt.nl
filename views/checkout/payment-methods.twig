@@ -1,0 +1,28 @@
+{% if payment.needsPayment %}
+    {% if payment.gateways %}
+        <ul class="wc_payment_methods payment_methods methods mino-payment-methods" aria-label="{{ __('Betaalmethode', 'minomarkt')|e('html_attr') }}">
+            {% for gateway in payment.gateways %}
+                {{ include('checkout/choice.twig', {
+                    tag: 'li',
+                    class: 'wc_payment_method payment_method_' ~ gateway.id|e('html_attr'),
+                    data: {'payment-method': gateway.id},
+                    input: {
+                        id: 'payment_method_' ~ gateway.id,
+                        class: 'input-radio',
+                        name: 'payment_method',
+                        value: gateway.id,
+                        isChecked: gateway.chosen,
+                        data: {order_button_text: gateway.orderButtonText},
+                    },
+                    titleHtml: gateway.title,
+                    iconHtml: gateway.iconHtml,
+                    textHtml: gateway.descriptionHtml,
+                    fieldsHtml: gateway.fieldsHtml,
+                    fieldsClass: 'payment_box payment_method_' ~ gateway.id|e('html_attr'),
+                }, with_context: false) }}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="mino-checkout__note" role="status">{{ payment.emptyMessage }}</p>
+    {% endif %}
+{% endif %}

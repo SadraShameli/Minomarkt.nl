@@ -20,7 +20,7 @@ export default class ImportProgress extends React.Component {
 						/* translators: %s: source plugin name */
 						__(
 							'Importing your %s settings, please keep this window open …',
-							'wds-texdomain'
+							'wds'
 						),
 						sourceName
 					)}
@@ -28,7 +28,7 @@ export default class ImportProgress extends React.Component {
 				{isMultisite && (
 					<div className="wds-site-progress">
 						<label className="sui-label">
-							{__('Overall Progress', 'wds-texdomain')}
+							{__('Overall Progress', 'wds')}
 						</label>
 						<ProgressBar progress={siteProgress} />
 					</div>
@@ -36,7 +36,7 @@ export default class ImportProgress extends React.Component {
 				<div className="wds-post-progress">
 					{isMultisite && (
 						<label className="sui-label">
-							{__('Current Subsite', 'wds-texdomain')}
+							{__('Current Subsite', 'wds')}
 						</label>
 					)}
 					<ProgressBar progress={progress} />

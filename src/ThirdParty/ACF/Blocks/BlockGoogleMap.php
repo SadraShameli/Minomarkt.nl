@@ -6,7 +6,6 @@ namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
 
 final class BlockGoogleMap extends BaseBlock
 {
@@ -18,16 +17,6 @@ final class BlockGoogleMap extends BaseBlock
 
     public static string $blockIcon = 'location-alt';
 
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        Timber::render('blocks/google-map.twig', $context);
-    }
-
     protected function addFieldsContent(): void
     {
         $this->fields
@@ -35,12 +24,6 @@ final class BlockGoogleMap extends BaseBlock
                 'label' => 'Title',
             ])
             ->addFields(ReusableFields::wysiwyg('description'))
-            ->addRange('zoom', [
-                'label' => 'Zoom Level',
-                'min' => 1,
-                'max' => 20,
-                'default_value' => 19,
-            ])
         ;
     }
 
@@ -85,17 +68,6 @@ final class BlockGoogleMap extends BaseBlock
                 'label' => 'Show Email Section',
                 'ui' => true,
                 'default_value' => true,
-            ])
-            ->addTrueFalse('show_directions', [
-                'label' => 'Show Get Directions Button',
-                'ui' => true,
-                'default_value' => true,
-            ])
-            ->addTrueFalse('require_cookie_consent', [
-                'label' => 'Require Marketing Cookie Consent',
-                'instructions' => 'When on, the map only loads after the visitor accepts marketing cookies.',
-                'ui' => true,
-                'default_value' => false,
             ])
         ;
     }

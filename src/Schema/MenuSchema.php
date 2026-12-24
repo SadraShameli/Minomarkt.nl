@@ -6,7 +6,7 @@ namespace App\Schema;
 
 use App\Helpers\HtmlText;
 use App\Product\Product;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 
 final class MenuSchema
 {

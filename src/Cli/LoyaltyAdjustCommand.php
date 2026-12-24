@@ -39,8 +39,6 @@ final class LoyaltyAdjustCommand extends AdminActionCommand
 
         if ($userId === null) {
             \WP_CLI::error(sprintf('Onbekende klant "%s". Gebruik: wp %s <klant-ID|e-mail> <+/-punten> --reason="..."', $customer, $this->name));
-
-            return;
         }
 
         $reference = trim((string) \WP_CLI\Utils\get_flag_value($assoc, self::REFERENCE_FLAG, ''));
@@ -53,9 +51,7 @@ final class LoyaltyAdjustCommand extends AdminActionCommand
                 $reference !== '' ? $reference : null,
             );
         } catch (InvalidAdminActionInput $e) {
-            \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ' — ' . $e->reason() : ''));
-
-            return;
+            \WP_CLI::error(sprintf('Ongeldig: %s%s.', $e->field(), $e->reason() !== '' ? ', ' . $e->reason() : ''));
         }
 
         $this->perform(AdminActionKey::LoyaltyAdjust, $input, $assoc, function () use ($input): void {

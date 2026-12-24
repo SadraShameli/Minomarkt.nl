@@ -46,18 +46,18 @@ final class OptionValidator
             }
 
             if ($group->isRequired && $slugs === []) {
-                $groupErrors[$index][] = sprintf(__('Maak een keuze voor: %s', 'minomarkt'), $group->label);
+                $groupErrors[$index][] = sprintf(OptionTexts::choose(), $group->label);
                 continue;
             }
 
             $effectiveMin = max($group->isRequired ? 1 : 0, $group->minSelections);
             if ($slugs !== [] && count($slugs) < $effectiveMin) {
-                $groupErrors[$index][] = sprintf(__('Selecteer minimaal %1$d optie(s) voor: %2$s', 'minomarkt'), $effectiveMin, $group->label);
+                $groupErrors[$index][] = sprintf(OptionTexts::tooFew($effectiveMin), $effectiveMin, $group->label);
                 continue;
             }
 
             if ($group->maxSelections > 0 && count($slugs) > $group->maxSelections) {
-                $groupErrors[$index][] = sprintf(__('Selecteer maximaal %1$d optie(s) voor: %2$s', 'minomarkt'), $group->maxSelections, $group->label);
+                $groupErrors[$index][] = sprintf(OptionTexts::tooMany($group->maxSelections), $group->maxSelections, $group->label);
                 continue;
             }
 
@@ -71,8 +71,7 @@ final class OptionValidator
                 $conflicts = AllergenConflict::namesFor(AllergenConflict::conflictingIds($option->allergenIds));
                 if ($conflicts !== []) {
                     $groupErrors[$index][] = sprintf(
-                        /* translators: 1: option label, 2: comma-separated allergens */
-                        __('%1$s bevat allergenen die u wilt vermijden: %2$s.', 'minomarkt'),
+                        __('%1$s bevat allergenen die je wilt vermijden: %2$s.', 'minomarkt'),
                         $option->label,
                         implode(', ', $conflicts),
                     );

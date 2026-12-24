@@ -10,7 +10,9 @@ final readonly class GaCookies
 
     private const string SESSION_COOKIE_PREFIX = '_ga_';
 
-    private const string CLIENT_PATTERN = '/^GA\d+\.\d+\.(\d+\.\d+)$/';
+    public const string VISITOR_PATTERN = '^GA\d+\.\d+\.(\d+\.\d+)$';
+
+    private const string CLIENT_PATTERN = '/' . self::VISITOR_PATTERN . '/D';
 
     private const string SESSION_PATTERN = '/^GS\d+\.\d+\.(?:s)?(\d+)/';
 
@@ -28,13 +30,20 @@ final readonly class GaCookies
         );
     }
 
+    public static function clientIdIn(string $cookie): string
+    {
+        return self::read($cookie, self::CLIENT_PATTERN);
+    }
+
     private static function match(string $cookie, string $pattern): string
     {
         $raw = $_COOKIE[$cookie] ?? null;
-        if (!is_string($raw)) {
-            return '';
-        }
 
-        return preg_match($pattern, sanitize_text_field(wp_unslash($raw)), $matches) === 1 ? $matches[1] : '';
+        return is_string($raw) ? self::read(sanitize_text_field(wp_unslash($raw)), $pattern) : '';
+    }
+
+    private static function read(string $value, string $pattern): string
+    {
+        return preg_match($pattern, $value, $matches) === 1 ? $matches[1] : '';
     }
 }

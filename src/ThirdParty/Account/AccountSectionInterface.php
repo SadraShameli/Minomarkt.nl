@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Account;
 
+use App\Helpers\PanelTone;
+use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\NavigationLabel;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 
 interface AccountSectionInterface
@@ -18,7 +22,13 @@ interface AccountSectionInterface
 
     public function heading(): SectionHeading;
 
-    public function visibleInNav(): bool;
+    public function navigationLabel(): NavigationLabel;
+
+    public function placement(): SectionPlacement;
+
+    public function tone(): PanelTone;
+
+    public function drawing(): ?SectionDrawing;
 
     public function capability(): string;
 
@@ -26,7 +36,7 @@ interface AccountSectionInterface
 
     public function bootstrap(): void;
 
-    public function render(string $subpath): string;
+    public function render(string $subpath): AccountPage;
 
     public function navParentSlug(): string;
 }

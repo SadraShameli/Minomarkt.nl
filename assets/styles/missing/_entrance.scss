@@ -1,0 +1,82 @@
+@keyframes mino-missing-lean {
+    30% {
+        rotate: var(--digit-lean);
+    }
+}
+
+.mino-missing {
+    @include entrance-words(0.45s);
+
+    &__digit {
+        @include entrance(title, 0.8s);
+    }
+
+    .mino-missing-dish ~ &__digit {
+        @include entrance(title, 0.8s, 0.1s);
+    }
+
+    &__shape {
+        --digit-lean: -4deg;
+
+        @include motion {
+            animation: mino-missing-lean 1.5s ease-in-out 0.8s;
+        }
+    }
+
+    .mino-missing-dish ~ &__digit &__shape {
+        --digit-lean: -8deg;
+
+        @include motion {
+            animation-delay: 0.45s;
+            animation-duration: 1.2s;
+        }
+    }
+
+    &__text {
+        @include entrance(rise, 0.8s, 0.7s);
+    }
+
+    &__link--home {
+        @include entrance(rise, 0.8s, 1s);
+    }
+}
+
+.mino-missing-search {
+    @include entrance(stretch, 1s, 0.6s);
+
+    & &__button {
+        @include entrance(pop, 0.7s, 1.05s);
+    }
+}
+
+.mino-missing-choices--live {
+    [data-mino-missing-reveal]:not(.is-revealed) {
+        opacity: 0;
+    }
+
+    .is-revealed {
+        @include entrance-words;
+
+        &.mino-missing-categories__item {
+            @for $item from 1 through 6 {
+                &:nth-child(#{$item}) {
+                    --item-delay: #{(($item - 1) % 3) * 0.1s};
+                }
+            }
+
+            @include entrance(climb, 0.9s, var(--item-delay, 0s));
+        }
+
+        .mino-missing-categories__photo {
+            @include entrance(
+                aperture,
+                1s,
+                calc(var(--item-delay, 0s) + 0.15s)
+            );
+        }
+
+        &.mino-missing__link {
+            @include entrance(rise, 0.8s, 0.1s);
+        }
+    }
+}

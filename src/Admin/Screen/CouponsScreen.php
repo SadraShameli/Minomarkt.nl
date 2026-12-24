@@ -80,7 +80,7 @@ final class CouponsScreen extends AbstractMenuScreen
         $coupon = $this->coupons->findById($id);
         if ($coupon === null) {
             return $this->menu(Icon::Coupon, __('Kortingscode', 'minomarkt'), [new ScreenSection(null, [
-                self::emptyLine(__('Deze kortingscode is niet meer beschikbaar.', 'minomarkt')),
+                self::emptyLine(__('Deze kortingscode is niet beschikbaar.', 'minomarkt')),
             ])], [], $navigation);
         }
 

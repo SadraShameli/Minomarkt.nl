@@ -1,0 +1,49 @@
+.mino-about-visit {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        align-items: center;
+        gap: 40px 64px;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__details {
+        margin: 20px 0 26px;
+
+        @include screen-desktop {
+            margin: 28px 0 32px;
+        }
+
+        @include screen-narrow {
+            grid-template-columns: repeat(3, max-content);
+        }
+    }
+
+    &__map {
+        height: 300px;
+
+        @include screen-desktop {
+            align-self: stretch;
+            height: auto;
+            min-height: 600px;
+            order: -1;
+        }
+
+        @include screen-narrow {
+            height: 380px;
+            min-height: 0;
+            order: 0;
+        }
+
+        .mino-map-card__canvas {
+            inset: 0;
+            position: absolute;
+        }
+    }
+}

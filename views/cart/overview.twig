@@ -1,0 +1,12 @@
+<aside class="mino-order-overview mino-cart__overview" aria-labelledby="mino-cart-overview-title" data-mino-enter="card">
+    <div class="mino-order-overview__header">
+        <h2 class="mino-order-overview__title" id="mino-cart-overview-title">{{ __('Overzicht', 'minomarkt') }}</h2>
+    </div>
+    <dl class="mino-order-overview__lines" data-mino-summary="cart">
+        {{ include('components/amount-lines.twig', {cart: cart}, with_context: false) }}
+    </dl>
+    <a {{ cs('mino-action', 'mino-action--order', 'mino-action--wide', 'mino-order-overview__button') }} href="{{ checkoutUrl|esc_url }}" data-mino-cart-checkout>{{ __('Naar afrekenen', 'minomarkt') }}</a>
+    {{ include('components/order-facts.twig', {facts: cart.facts}, with_context: false) }}
+    {{ include('components/loyalty-summary.twig', {loyalty: cart.loyalty}, with_context: false) }}
+    {{ include('components/coupon-form.twig', {coupons: cart.coupons}, with_context: false) }}
+</aside>

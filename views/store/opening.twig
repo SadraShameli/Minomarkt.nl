@@ -1,0 +1,8 @@
+{% embed 'components/page-opening.twig' with {opening: opening, layout: 'wide', class: 'mino-store__opening', status: visit.shopStatus|default(null)} only %}
+    {% block photo %}
+        <span class="mino-store__shutter" data-mino-shutter></span>
+        {% if status %}
+            {{ include('components/opening-status.twig', {class: 'mino-status--pill', status: status, label: __('Winkel', 'minomarkt')}, with_context: false) }}
+        {% endif %}
+    {% endblock %}
+{% endembed %}

@@ -3,7 +3,7 @@
 Adds a `focuspoint` field type to [Advanced Custom Fields](https://www.advancedcustomfields.com/)
 Pro. It behaves like ACF's image field, but once an image is selected you click the preview to set a
 focal point. The value is stored as `{ id, top, left }`, with `top`/`left` as percentages from the
-top/left edge — ready to drop straight into an `object-position` declaration.
+top/left edge, ready to drop straight into an `object-position` declaration.
 
 This is a **fork**. Upstream ([ooksanen/acf-focuspoint](https://github.com/ooksanen/acf-focuspoint))
 was archived on 2025-03-21 with `1.2.0` (released 2021-07-13) as its final version, and it does not
@@ -56,17 +56,17 @@ Note the argument order: CSS `object-position` is **horizontal first**, so `left
 - A field with no image selected stores `false`, so `if ( $focal )` is a valid guard.
 - If an image is selected but no point was ever clicked, both axes default to `50`.
 - `0` is a legitimate value and is stored as the string `"0"`. **`empty()` is therefore not a safe
-  guard** for a coordinate — use `is_numeric()`. A `left` of `0` means the left edge, not "unset".
+  guard** for a coordinate: use `is_numeric()`. A `left` of `0` means the left edge, not "unset".
 
 ### Known limitations
 
 - **`0` is not `empty()`.** A coordinate of `0` means the top or left edge. Guard coordinates with
-  `is_numeric()`, never `empty()` — `empty('0')` is `true`, so an `empty()` guard silently drops a
+  `is_numeric()`, never `empty()`: `empty('0')` is `true`, so an `empty()` guard silently drops a
   corner focal point and falls back to the browser default of `50% 50%`.
 - **Users without the `upload_files` capability cannot set an image.** ACF forces its `uploader`
   setting to `basic` for those users and its own image field degrades to a plain file input; this
   field renders only the media-library button, and the media modal will come back empty for them.
-  Same as upstream — this fork does not add a basic-uploader path.
+  Same as upstream: this fork does not add a basic-uploader path.
 - **Multi-selecting images into a repeater fills the empty rows in document order**, not in the order
   you picked them. This mirrors ACF's own image field behaviour.
 
@@ -75,7 +75,7 @@ Note the argument order: CSS `object-position` is **horizontal first**, so `left
 The plugin directory name is part of how WordPress identifies an active plugin: `active_plugins`
 stores `<directory>/acf-focuspoint.php`. If an existing install lives in a differently named
 directory (e.g. `acf-focuspoint-master`), **renaming that directory silently deactivates the
-plugin** — every `focuspoint` field then renders as ACF's "unknown field type" and, on a multisite
+plugin**: every `focuspoint` field then renders as ACF's "unknown field type" and, on a multisite
 where it is network-activated, across every subsite at once.
 
 So either keep the existing directory name and replace its contents, or rename the directory *and*
@@ -84,7 +84,7 @@ reactivate the plugin afterwards.
 ## Why this fork exists
 
 Upstream's field JS was written against the pre-5.7 ACF API (`acf.field.extend`) and registered
-nothing with ACF's field system — `acf.fields` is an object that nothing in ACF 6.x reads. It only
+nothing with ACF's field system: `acf.fields` is an object that nothing in ACF 6.x reads. It only
 initialised through its own `acf.add_action('ready append', …)` hook.
 
 That was survivable until two changes landed:
@@ -108,7 +108,7 @@ finds, so V2 and V3 both initialise. Events also bind to the field's own element
 
 ## Tests
 
-No build step and no browser needed — the field JS ships unminified and is loaded directly.
+No build step and no browser needed: the field JS ships unminified and is loaded directly.
 
 ```sh
 php tests/ValueTest.php          # stored-value contract and validation

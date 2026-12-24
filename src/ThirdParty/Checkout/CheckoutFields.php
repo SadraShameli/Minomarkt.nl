@@ -24,6 +24,7 @@ final class CheckoutFields implements Bootable
     public function boot(): void
     {
         add_filter('woocommerce_checkout_fields', [$this, 'addPickupFields']);
+        add_filter('woocommerce_checkout_required_field_notice', [$this, 'requiredNotice'], 10, 3);
         add_filter('woocommerce_checkout_posted_data', [$this, 'normalizeContactDetails']);
         add_action('woocommerce_after_checkout_validation', [$this, 'validatePhone'], 10, 2);
         add_action('woocommerce_review_order_after_payment', [$this, 'renderPickupAck']);
@@ -32,6 +33,17 @@ final class CheckoutFields implements Bootable
         add_action('woocommerce_admin_order_data_after_billing_address', [$this, 'renderAdminFields']);
         add_filter('woocommerce_terms_and_conditions_page_id', '__return_zero');
         add_filter('woocommerce_checkout_show_terms', '__return_false');
+    }
+
+    public function requiredNotice(string $notice, string $label, string $key): string
+    {
+        foreach (WC()->checkout()->get_checkout_fields() as $fields) {
+            if (is_string($fields[$key]['label'] ?? null)) {
+                return sprintf(__('%s is een verplicht veld.', 'minomarkt'), $fields[$key]['label']);
+            }
+        }
+
+        return $notice;
     }
 
     /**
@@ -111,7 +123,7 @@ final class CheckoutFields implements Bootable
     public function renderPickupAck(): void
     {
         $checked = isset($_POST['mino_pickup_ack']) && (string) $_POST['mino_pickup_ack'] === '1';
-        echo (string) Timber::compile('components/checkout-pickup-ack.twig', ['checked' => $checked]);
+        echo (string) Timber::compile('checkout/pickup-confirmation.twig', ['checked' => $checked]);
     }
 
     public function validatePickupAck(): void

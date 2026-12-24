@@ -1,0 +1,5 @@
+<ul class="mino-section__packages">
+    {% for card in cards %}
+        <li class="mino-section__package">{{ include('components/package-card.twig', {card: card}, with_context: false) }}</li>
+    {% endfor %}
+</ul>

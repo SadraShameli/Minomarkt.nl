@@ -14,10 +14,12 @@
 
         "lib": ["dom", "dom.iterable", "ESNext"],
         "noEmit": true,
+        "allowImportingTsExtensions": true,
         "module": "ESNext",
         "moduleResolution": "Bundler",
         "jsx": "react-jsx",
         "incremental": true,
+        "types": ["bun", "google.maps"],
         "paths": {
             "~/*": ["./assets/*"]
         }
@@ -33,5 +35,11 @@
         "**/*.mjs",
         "**/*.js"
     ],
-    "exclude": ["vendor", "node_modules", "dist", ".wordpress"]
+    "exclude": [
+        "vendor",
+        "node_modules",
+        "dist",
+        ".wordpress",
+        "src/ThirdParty/Analytics/tag-gate.js"
+    ]
 }

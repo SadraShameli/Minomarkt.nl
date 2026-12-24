@@ -10,14 +10,14 @@ use App\Admin\Action\Forms\FormEntryUpdateInput;
 use App\Admin\Actor\Administrator;
 use App\Admin\Actor\AdminRole;
 use App\Core\Config\OptionsRepository;
-use App\ThirdParty\GravityForms\FormEntryFilter;
-use App\ThirdParty\GravityForms\FormEntryOperation;
-use App\ThirdParty\GravityForms\FormEntryQuery;
-use App\ThirdParty\GravityForms\FormEntryQueryFailed;
-use App\ThirdParty\GravityForms\FormEntryStatus;
-use App\ThirdParty\GravityForms\FormEntryWorkflowOperation;
-use App\ThirdParty\GravityForms\FormSubmission;
-use App\ThirdParty\GravityForms\FormSubmissionScreen;
+use App\Forms\FormEntryFilter;
+use App\Forms\FormEntryOperation;
+use App\Forms\FormEntryQuery;
+use App\Forms\FormEntryStorageUnavailable;
+use App\Forms\FormEntryStatus;
+use App\Forms\FormEntryWorkflowOperation;
+use App\Forms\FormSubmission;
+use App\Forms\FormSubmissionScreen;
 
 final class FormsScreen extends AbstractMenuScreen
 {
@@ -81,7 +81,7 @@ final class FormsScreen extends AbstractMenuScreen
     {
         try {
             $slice = $this->entries->page($view->status, $view->days, $request->page, $view->filter);
-        } catch (FormEntryQueryFailed $error) {
+        } catch (FormEntryStorageUnavailable $error) {
             error_log($error->getMessage());
 
             return $this->menu(Icon::Form, __('Formulieren', 'minomarkt'), [new ScreenSection(null, [
@@ -97,8 +97,7 @@ final class FormsScreen extends AbstractMenuScreen
         );
 
         $empty = match (true) {
-            !class_exists(\GFAPI::class) => __('Ik kan de inzendingen niet ophalen omdat Gravity Forms niet beschikbaar is.', 'minomarkt'),
-            OptionsRepository::instance()->formEntries()->formIds === [] => __('Selecteer eerst formulieren onder Thema-instellingen → Notificaties → Formulierinzendingen in de chat.', 'minomarkt'),
+            OptionsRepository::instance()->formEntries()->kinds === [] => __('Selecteer eerst formulieren onder Thema-instellingen → Notificaties → Formulierinzendingen in de chat.', 'minomarkt'),
             default => __('Er zijn geen inzendingen voor dit overzicht. Kies onderaan een andere periode of map.', 'minomarkt'),
         };
         $lines = $slice->entries === []
@@ -161,7 +160,7 @@ final class FormsScreen extends AbstractMenuScreen
 
         if ($submission === null) {
             return $this->menu(Icon::Form, sprintf(__('Inzending #%d', 'minomarkt'), $entryId), [new ScreenSection(null, [
-                self::emptyLine(__('Deze inzending is niet meer beschikbaar. Ga terug naar Formulieren voor de actuele lijst.', 'minomarkt'), Icon::Search),
+                self::emptyLine(__('Deze inzending is niet beschikbaar. Ga terug naar Formulieren voor de actuele lijst.', 'minomarkt'), Icon::Search),
             ])], [], $navigation, null, true);
         }
 
@@ -279,7 +278,7 @@ final class FormsScreen extends AbstractMenuScreen
     {
         $parts = [
             '#' . $submission->entryId,
-            PlainText::truncate($submission->formTitle, self::MAX_PREVIEW_LENGTH),
+            PlainText::truncate($submission->title(), self::MAX_PREVIEW_LENGTH),
             PlainText::dateTime($submission->submittedAt),
             $submission->isRead ? __('Gelezen', 'minomarkt') : FormEntryFilter::Unread->label(),
             self::workflowLabel($submission),
@@ -288,7 +287,7 @@ final class FormsScreen extends AbstractMenuScreen
 
         $first = $submission->fields[0] ?? null;
         if ($first !== null) {
-            $parts[] = PlainText::truncate($first->displayValue(), self::MAX_PREVIEW_LENGTH);
+            $parts[] = PlainText::truncate($first->value, self::MAX_PREVIEW_LENGTH);
         }
 
         return ScreenLine::text(implode(self::SEPARATOR, $parts), Icon::Form);

@@ -9,6 +9,7 @@ import {
 } from '~/scripts/menu-book-tv/variants/grillmenu/GrillMenuField';
 import {
     ProductPhoto,
+    FactValues,
     HalalSeal,
     KitSheet,
 } from '~/scripts/menu-book-tv/variants/kit';
@@ -95,7 +96,7 @@ export function GrillMenuFront({
                                     {fact.label}
                                 </span>
                                 <span className="mino-tv-grillmenu__fact-value">
-                                    {fact.values.join(' · ')}
+                                    <FactValues values={fact.values} />
                                 </span>
                             </div>
                         ))}

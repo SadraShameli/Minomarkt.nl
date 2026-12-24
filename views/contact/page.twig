@@ -1,0 +1,17 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-contact" data-mino-page="contact">
+        {{ include('contact/opening.twig', {opening: page.opening, pickupStatus: page.pickupStatus, shopStatus: page.shopStatus, title: page.optionsTitle, options: page.options, actions: page.actions}, with_context: false) }}
+        {% if page.visit or page.details %}
+            {{ include('contact/visit.twig', {visit: page.visit, details: page.details, aboutAction: page.aboutAction, api: options.api, address: options.address, siteName: siteName}, with_context: false) }}
+        {% endif %}
+        {% if page.form %}
+            {{ include('contact/message.twig', {form: page.form}, with_context: false) }}
+        {% endif %}
+        {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'sand'}, with_context: false) }}
+        {% if page.questions %}
+            {{ include('contact/questions.twig', {questions: page.questions}, with_context: false) }}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,44 @@
+.mino-store__photos {
+    .mino-photo-strip__text {
+        @include screen-smallest {
+            font-size: 16px;
+            line-height: 1.35;
+            margin-top: 8px;
+        }
+    }
+
+    .mino-photo-strip__track {
+        @include screen-short {
+            margin-top: 16px;
+        }
+
+        @include screen-desktop {
+            margin-top: 40px;
+        }
+
+        @include screen-low {
+            margin-top: 28px;
+        }
+    }
+
+    .mino-photo-strip__image {
+        height: clamp(260px, var(--screen-height) - 454px, 660px);
+        width: auto;
+
+        @include screen-phone {
+            aspect-ratio: 4 / 5;
+        }
+
+        @include screen-short {
+            height: clamp(180px, var(--screen-height) - 388px, 260px);
+        }
+
+        @include screen-desktop {
+            height: clamp(300px, var(--screen-height) - 438px, 620px);
+        }
+
+        @include screen-low {
+            height: clamp(200px, var(--screen-height) - 420px, 620px);
+        }
+    }
+}

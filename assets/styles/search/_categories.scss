@@ -1,0 +1,95 @@
+$categories-three: 760px;
+$categories-four: 1060px;
+
+.mino-search-categories {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: $categories-three) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (min-width: $categories-four) {
+        gap: 14px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    &__link {
+        align-items: center;
+        background-color: var(--color-primary-100);
+        border-radius: 22px;
+        display: grid;
+        font-size: 16px;
+        font-weight: 700;
+        gap: 10px;
+        grid-template-columns: 52px minmax(0, 1fr);
+        height: 100%;
+        line-height: 1.1;
+        padding: 7px 8px 7px 7px;
+        transition: background-color 0.2s;
+
+        @media (max-width: 399px) {
+            font-size: 15px;
+            gap: 8px;
+            grid-template-columns: 44px minmax(0, 1fr);
+        }
+
+        @media (max-width: 349px) {
+            align-content: start;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @media (min-width: $categories-three) {
+            border-radius: 28px;
+            font-size: 20px;
+            gap: 16px;
+            grid-template-columns: 76px minmax(0, 1fr);
+            padding: 10px 16px 10px 10px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-200);
+        }
+
+        &:not(:has(img)) {
+            grid-template-columns: minmax(0, 1fr);
+            padding-left: 16px;
+        }
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 15px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+
+        @media (max-width: 349px) {
+            width: 52px;
+        }
+
+        @media (min-width: $categories-three) {
+            border-radius: 20px;
+        }
+    }
+
+    &__name {
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    &__count {
+        color: var(--color-primary-900);
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-top: 3px;
+
+        @media (min-width: $categories-three) {
+            font-size: 16px;
+            margin-top: 5px;
+        }
+    }
+}

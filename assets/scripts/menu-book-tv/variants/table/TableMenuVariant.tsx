@@ -4,6 +4,7 @@ import type { ComposedScreen } from '~/scripts/menu-book-tv/variants/ComposedVar
 import { ScreenFormat } from '~/scripts/menu-book-tv/format';
 import { MenuLabel, MenuVariantKey } from '~/scripts/menu-book-tv/menu';
 import { ComposedVariant } from '~/scripts/menu-book-tv/variants/ComposedVariant';
+import { unplacedCategories } from '~/scripts/menu-book-tv/variants/kit';
 
 import { TableGrill } from './screens/TableGrill';
 import { TableKapsalon } from './screens/TableKapsalon';
@@ -14,6 +15,12 @@ export class TableMenuVariant extends ComposedVariant<TableConfig> {
     readonly key = MenuVariantKey.Table;
 
     readonly format = ScreenFormat.A5Portrait;
+
+    override leftOut(menu: MenuIndex, design: MenuDesign): readonly string[] {
+        return unplacedCategories(menu, this.config(design)).map(
+            ({ name }) => name,
+        );
+    }
 
     protected config(design: MenuDesign): TableConfig {
         return new TableConfig(design.values);
@@ -39,5 +46,9 @@ export class TableMenuVariant extends ComposedVariant<TableConfig> {
                 content: <TableKapsalon config={config} menu={menu} />,
             },
         ];
+    }
+
+    protected override leftoverScreens(): readonly ComposedScreen[] {
+        return [];
     }
 }

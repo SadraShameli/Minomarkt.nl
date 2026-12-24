@@ -1,10 +1,11 @@
-import spinnerIcon from '~/icons/spinner.svg?raw';
+import { ToastSource } from '~/scripts/types';
 import {
     ajax,
     emitCartErrorToast,
+    forgetFailures,
     MinoCache,
+    type Skeleton,
     whenNearViewport,
-    withLoading,
 } from '~/scripts/utils';
 
 enum ModalRead {
@@ -12,8 +13,18 @@ enum ModalRead {
     Bundle = 'mino_bundle_configure',
 }
 
+interface OpeningSteps {
+    wait: () => Skeleton;
+    present: (content: DocumentFragment) => void;
+    giveUp: () => void;
+}
+
 let latestOpen = 0;
 const FORM_TTL_MS = 5 * 60 * 1000;
+
+function contentOf(html: string): DocumentFragment {
+    return document.createRange().createContextualFragment(html);
+}
 
 export class BuyModalContent {
     static readonly product = new BuyModalContent(
@@ -44,7 +55,7 @@ export class BuyModalContent {
         private readonly parameter: 'product_id' | 'bundle_id',
     ) {
         this.cache = new MinoCache<string>({
-            namespace: action,
+            namespace: `window-${action}`,
             storage: 'session',
             defaultTtlMs: FORM_TTL_MS,
             validate: (value) => typeof value === 'string',
@@ -83,6 +94,7 @@ export class BuyModalContent {
             ) {
                 throw new Error('Invalid buy modal content');
             }
+            forgetFailures(ToastSource.CartChange);
             return response.html;
         });
     }
@@ -182,48 +194,33 @@ export class BuyModalContent {
             whenNearViewport(primary, () => void prefetch(primary), '0px');
     }
 
-    async open(
-        id: number,
-        trigger: HTMLElement,
-        body: HTMLElement,
-        present: () => void,
-    ): Promise<void> {
+    async open(id: number, steps: OpeningSteps): Promise<void> {
         const request = ++latestOpen;
         const key = this.key(id);
         const template = this.templates.get(key);
-        if (template) {
-            body.replaceChildren(document.importNode(template.content, true));
-            present();
-            return;
-        }
         const cached = this.cache.get(key);
-        if (cached !== undefined) {
-            body.innerHTML = cached;
-            present();
-            return;
-        }
-
-        const label = document.createElement('span');
-        label.className = 'btn__loading-label';
-        label.append(...trigger.childNodes);
-        const spinner = document.createElement('span');
-        spinner.className = 'btn__loading-spinner';
-        spinner.setAttribute('aria-hidden', 'true');
-        spinner.innerHTML = spinnerIcon;
-        trigger.append(label, spinner);
-        trigger.classList.add('btn--modal-loading');
-        try {
-            const html = await withLoading(trigger, () => this.load(id));
-            if (request === latestOpen && trigger.isConnected) {
-                body.innerHTML = html;
-                present();
+        if (template) {
+            steps.present(document.importNode(template.content, true));
+        } else if (cached !== undefined) {
+            steps.present(contentOf(cached));
+        } else {
+            const isCurrent = (): boolean => request === latestOpen;
+            const skeleton = steps.wait();
+            try {
+                const html = await this.load(id);
+                await skeleton.shown;
+                if (isCurrent()) {
+                    steps.present(contentOf(html));
+                }
+            } catch (error) {
+                await skeleton.shown;
+                if (isCurrent()) {
+                    steps.giveUp();
+                    emitCartErrorToast(error);
+                }
+            } finally {
+                void skeleton.end();
             }
-        } catch (error) {
-            if (request === latestOpen) emitCartErrorToast(error);
-        } finally {
-            trigger.classList.remove('btn--modal-loading');
-            spinner.remove();
-            label.replaceWith(...label.childNodes);
         }
     }
 

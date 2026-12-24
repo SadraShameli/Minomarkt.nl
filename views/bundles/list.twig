@@ -1,0 +1,19 @@
+{% set list = packages.listing %}
+<div class="mino-packages-list__results" data-mino-list>
+    {{ include('components/list-bar.twig', {list: list, data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+    {{ include('components/list-status.twig', {list: list, data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+    <div data-mino-list-results>
+        {% if packages.cards %}
+            <ul class="mino-packages-list__cards">
+                {% for card in packages.cards %}
+                    <li {{ cs('mino-packages-list__item', card.isWide ? 'mino-packages-list__item--wide') }} data-mino-enter="card"{% if loop.first %} data-mino-first="{{ first_screen_beat('card') }}"{% endif %}>
+                        {{ include('components/package-card.twig', {card: card, heading: 'h2', isFirst: loop.first}, with_context: false) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            {{ include('components/list-empty.twig', {url: list.url, heading: 'h2', title: __('Geen pakketten gevonden', 'minomarkt'), text: __('Probeer een ander woord of wis de filters.', 'minomarkt')}, with_context: false) }}
+        {% endif %}
+        {{ include('components/pager.twig', {pager: list.pager, label: __('Paginering van pakketten', 'minomarkt')}, with_context: false) }}
+    </div>
+</div>

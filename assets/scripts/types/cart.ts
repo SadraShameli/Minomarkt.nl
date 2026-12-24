@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
-import { ToastType } from './toast';
+import { toastSchema } from './toast';
 
 const cartItemAttributeSchema = z.object({
     label: z.string(),
@@ -10,34 +10,35 @@ const cartItemAttributeSchema = z.object({
 const cartItemSchema = z.object({
     key: z.string(),
     productId: z.number(),
-    variationId: z.number().optional(),
-    name: z.string().optional(),
-    qty: z.number().optional(),
+    variationId: z.optional(z.number()),
+    name: z.optional(z.string()),
+    qty: z.optional(z.number()),
     unitPrice: z.number(),
-    unitPriceHtml: z.string().optional(),
-    lineSubtotalHtml: z.string().optional(),
-    image: z.string().optional(),
-    permalink: z.string().optional(),
-    attributes: z.array(cartItemAttributeSchema).optional(),
+    unitPriceHtml: z.optional(z.string()),
+    lineSubtotalHtml: z.optional(z.string()),
+    image: z.optional(z.string()),
+    permalink: z.optional(z.string()),
+    attributes: z.optional(z.array(cartItemAttributeSchema)),
 });
 
-const cartToastSchema = z.object({
-    type: z.enum(ToastType),
-    message: z.string(),
-    link: z.string().optional(),
+const addedPackageSchema = z.object({
+    item_id: z.string(),
+    item_name: z.string(),
+    price: z.number(),
+    quantity: z.number(),
 });
 
 export const cartResponseSchema = z.object({
     ok: z.boolean(),
-    cartCount: z.number().nonnegative(),
+    cartCount: z.number().check(z.nonnegative()),
     cartTotalHtml: z.string(),
     cartPageHtml: z.string(),
     items: z.array(cartItemSchema),
-    addedItemKey: z.string().nullable().optional(),
-    toast: cartToastSchema.nullable().optional(),
+    addedItemKey: z.optional(z.nullable(z.string())),
+    addedPackage: z.optional(z.nullable(addedPackageSchema)),
+    messages: z.optional(z.array(toastSchema)),
+    toast: z.optional(z.nullable(toastSchema)),
 });
 
-export type CartItemAttribute = z.infer<typeof cartItemAttributeSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;
-export type CartToast = z.infer<typeof cartToastSchema>;
 export type CartResponse = z.infer<typeof cartResponseSchema>;

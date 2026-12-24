@@ -1,0 +1,121 @@
+.mino-hours {
+    background-color: var(--hours-color, var(--color-primary-100));
+    border-collapse: separate;
+    border-radius: 28px;
+    border-spacing: 0;
+    color: var(--color-primary-950);
+    font-size: clamp(14px, 3.95vw, 15.5px);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    width: 100%;
+
+    @include screen-desktop {
+        font-size: 18px;
+    }
+
+    @include screen-narrow {
+        font-size: 16px;
+    }
+
+    @media (min-width: 1181px) and (max-width: 1340px) {
+        font-size: 16.5px;
+    }
+
+    @include screen-tablet {
+        font-size: 15px;
+    }
+
+    th,
+    td {
+        font-weight: 500;
+        height: 60px;
+        line-height: 1.2;
+        padding: 0 6px;
+        text-align: left;
+        vertical-align: middle;
+
+        @include screen-desktop {
+            height: 58px;
+            padding: 0 10px;
+        }
+
+        @include screen-tablet {
+            padding: 0 6px;
+        }
+
+        @media (min-width: 1181px) and (max-width: 1340px) {
+            padding: 0 6px;
+        }
+
+        @include screen-low {
+            height: 44px;
+        }
+
+        @include screen-lowest {
+            height: 40px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: 1180px) and (max-height: 700px) {
+            height: 46px;
+        }
+
+        &:first-child {
+            padding-left: 18px;
+
+            @include screen-phone {
+                padding-right: 0;
+                width: 36%;
+            }
+
+            @include screen-desktop {
+                padding-left: 26px;
+            }
+
+            @include screen-narrow {
+                padding-left: 18px;
+            }
+
+            @include screen-tablet {
+                padding-right: 0;
+                width: 36%;
+            }
+        }
+
+        &:last-child {
+            padding-right: 12px;
+
+            @include screen-desktop {
+                padding-right: 22px;
+            }
+
+            @include screen-narrow {
+                padding-right: 12px;
+            }
+        }
+    }
+
+    th {
+        font-weight: 700;
+    }
+
+    thead th {
+        background-color: var(--color-primary-700);
+        color: var(--color-white);
+    }
+
+    td {
+        white-space: nowrap;
+    }
+
+    &--white {
+        --hours-color: var(--color-white);
+    }
+
+    &__day--today {
+        th,
+        td {
+            background-color: var(--color-primary-200);
+            font-weight: 700;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+<div class="mino-section__visit">
+    {{ include('components/contact-details.twig', {details: visit.details}, with_context: false) }}
+    {% if visit.hours %}
+        {{ include('components/opening-hours.twig', {hours: visit.hours}, with_context: false) }}
+    {% endif %}
+    {% if visit.hasMap %}
+        {{ include('components/map-card.twig', {class: 'mino-section__map', api: api, address: address, name: name}, with_context: false) }}
+    {% endif %}
+</div>

@@ -30,6 +30,10 @@ final class OrderEmailDetails implements Bootable
             return;
         }
 
-        echo (string) Timber::compile('emails/order-summary.twig', ['heading' => $heading, 'details' => $details]);
+        echo (string) Timber::compile('emails/order-summary.twig', EmailBrand::context() + [
+            'heading' => $heading,
+            'highlights' => array_values(array_filter($details, static fn (OrderEmailDetail $detail): bool => $detail->field->isHighlighted())),
+            'details' => array_values(array_filter($details, static fn (OrderEmailDetail $detail): bool => !$detail->field->isHighlighted())),
+        ]);
     }
 }

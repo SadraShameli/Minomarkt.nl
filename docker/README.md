@@ -24,6 +24,8 @@ subsequent starts of a healthy stack do not need it. A reboot, stopped stack, ch
 port reset can require administrator access to restore forwarding. Linux uses its
 existing loopback range. Automatic host setup supports macOS and Linux.
 
+All caches are off locally: the Nginx page cache, Redis object cache, compiled Twig templates, the theme's own data caches and long browser caching of assets. Set `MINO_CACHE_DISABLED=false` in `.env` and run `make up` to test with caches. Login links, flash notices and rate limits keep working either way.
+
 Run `make up` separately before `bun dev`, which starts only Vite on its saved loopback port.
 Nginx proxies Vite assets and its secure WebSocket under `https://minomarktnl.test/__vite/`,
 so HTTPS pages never load development scripts over HTTP.
@@ -82,24 +84,28 @@ checked-in extension configuration.
 
 `docker/compose.yaml` provides Nginx, PHP-FPM, MySQL, Redis, uploads storage, and an opt-in scheduler. `docker/compose.standalone.yaml` adds a loopback HTTP port. `docker/compose.staging.yaml` keeps MySQL and Redis on an internal network and gives PHP and the optional scheduler a separate network for outbound internet access.
 
-Versions verified on 2026-10-29:
+Versions verified on 2026-12-23:
 
 | Component | Version |
 | --- | --- |
-| WordPress | 7.1.4 |
-| PHP | 8.5, currently 8.5.12 in the official WordPress image |
-| Nginx | 1.31.8 |
-| Composer | 2.11.0 |
-| Bun | 1.4.4 |
-| WP-CLI | 2.12.0 |
+| WordPress | 7.2.0 |
+| PHP | 8.5, currently 8.5.14 in the official WordPress image |
+| Nginx | 1.31.11 |
+| Composer | 2.11.4 |
+| Bun | 1.5.0 |
+| WP-CLI | 3.0.1 |
 | MySQL | 26.10.0 |
-| Redis server | 8.10.3 |
-| PhpRedis extension | 6.3.0 |
-| Object Cache Pro | 1.25.6 |
+| Redis server | 8.12.2 |
+| PhpRedis extension | 6.4.0 |
+| Object Cache Pro | 1.26.1 |
 | Development phpMyAdmin | 5.2.3 |
 | Development Xdebug / memcached extension | 3.5.3 / 3.4.0 |
+| Excimer (development and production) | 1.2.6 |
+| Development SPX | 0.4.22 |
+| Load generator oha, speedscope | 1.17.0, 1.25.0 |
+| Optional Grafana / Prometheus / Pyroscope | 13.4.1 / 3.17.0 / 2.5.1 |
 
-Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP 8.6 release candidates are excluded. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
+Dockerfile image and extension versions are declared once at its top. Images use explicit release tags. PHP stays on 8.5: the stable Xdebug 3.5.3 does not support 8.6, the PHP 8.6 images no longer contain `pecl`, and the live host runs 8.5. MySQL 26.10 is a new major release: an existing MySQL data directory requires a supported upgrade or logical export/import. Do not start the updated development database against an older volume without a verified backup and upgrade plan. This change does not run any local database upgrade.
 
 The asset build runs on the builder's native platform, avoiding Bun emulation during cross-platform builds. Independent `COPY --link` layers and separate Nginx layers for core, plugins, and themes let unchanged files stay cached when runtime configuration or theme code changes.
 
@@ -124,6 +130,137 @@ These are starting allocations for the observed 30 GiB Ubuntu host, not benchmar
 The initial staging check used a production database copy with live integrations disabled: 24 homepage requests at concurrency 4 had a 299 ms median origin TTFB and a 323 ms 95th percentile. FPM reported a 46 MiB request memory peak, no queueing, and no exhausted worker capacity. No OPcache restarts were observed. These are origin observations, not browser Core Web Vitals or measurements of production payment integrations.
 
 Production disables timestamp checks because code is released in immutable images. Development retains timestamp checks. PHP JIT is disabled; the stack makes no unmeasured claim that JIT improves this WordPress workload. No full-page cache is added without a tested invalidation path for catalogue updates, availability, carts, checkout, sessions, and nonces. Application logging remains enabled on stderr.
+
+## Profiling
+
+Our collector shows where PHP spends its time on real requests. It is off everywhere until somebody switches it on, always for a limited time, and it goes off by itself.
+
+| Part | Where | Use |
+| --- | --- | --- |
+| Excimer | Development and production image | Takes a sample of the running code every 2 ms. The collector uses it. |
+| `tideways_xhprof` | Only on Hostinger, built and maintained by the host | Used by the same collector when Excimer is missing. The upstream project is archived, so nothing in this project needs it. |
+| SPX | Development image only | Screen with timeline, flame graph and call counts for one request. |
+| Sentry tracing | Everywhere, without an extension | Times of requests, Twig, cart totals, pickup times, database and outside calls. |
+
+### Commands
+
+They are the same in development, on Dokploy and on Hostinger.
+
+| Command | Purpose |
+| --- | --- |
+| `wp mino profile start` | On for 15 minutes and 2% of the requests. Options: `--minutes` (at most 1440), `--share` (percent), `--kind` (`page`, `admin`, `ajax`, `wc-ajax`, `rest`, `login`, `cron`, `cli`), `--min-ms`, `--period` (ms between samples), `--clock=cpu` |
+| `wp mino profile status` | Shows the engine, the end time, the folder and the runs |
+| `wp mino profile report [<run>]` | Per address the median, slowest, processor time, queries and database time, then the slowest functions and the hot path. `--address=<part>` selects, `--compare=<earlier run>` compares |
+| `wp mino profile export [<run>]` | Writes a flame graph for speedscope to the output |
+| `wp mino profile stop` | Off before the end time |
+| `wp mino profile clean [<run>] [--all]` | Deletes runs older than 14 days, one run, or everything |
+
+Administrators can also switch it on under Gereedschap, Snelheidsmeting. There is no switch in the address, a cookie or a header.
+
+Files are written to `profiles` beside the public folder, never inside it. `MINO_PROFILE_DIR` changes the folder. At 500 files or 50 MB (`MINO_PROFILE_MAX_FILES`, `MINO_PROFILE_MAX_MB`) or on any error the collector switches itself off and writes one line to the error log; the page is not affected. Runs older than `MINO_PROFILE_KEEP_DAYS` disappear daily.
+
+A file has times, function names and a general address such as `page /product/{name}`. It never has cookies, form data, query values, IP addresses, names, order numbers, keys or function arguments. Excimer recognises a function by file and line, so functions written on one line are counted as one.
+
+What it costs, in processor time per page:
+
+| State | Extra |
+| --- | --- |
+| Collector off | About 0.002 ms |
+| Excimer loaded, nothing measured | Not measurable |
+| Excimer measuring this request | 1 to 4% in undisturbed runs, 4 to 11% in the middle of a busy series, plus a few ms for the file after the visitor has the page |
+| `tideways_xhprof` loaded, nothing measured | About a third in our own build, so only switch it on for a session |
+| `tideways_xhprof` measuring this request | About double, so keep the share small |
+
+With the default share of 2%, 98 of 100 visitors notice nothing at all.
+
+### In development
+
+`make up` includes Excimer. Start a run, visit the pages or run `make load`, then read the report:
+
+```sh
+./docker/development/compose.sh exec wordpress wp mino profile start --share=100
+make load requests=10 parallel=3
+./docker/development/compose.sh exec wordpress wp mino profile report
+make flamegraph
+```
+
+`make load` takes the addresses from the local sitemap and refuses every host except `minomarktnl.test`. `make flamegraph run=<run>` opens the run in speedscope on this computer.
+
+`make spx` restarts PHP with SPX and prints the address of its screen. `make up` switches it off again. `MINO_PHP_TOOL=xdebug make up` does the same for Xdebug. Only one of them can be loaded, and our collector rests while one is. SPX reports hold complete addresses, so keep them on this computer.
+
+### Profiling on Dokploy
+
+1. Create a Docker Compose service with Compose Path `docker/compose.yaml`, and add the domain to service `web`, port `8080`. Put the values of `docker/production.env.example` under Environment.
+2. Deploy. Excimer is in the image and does nothing yet. The named volume `profiles` keeps the files after a new deploy. Only `php` and `cron` have it; Nginx does not.
+3. Open a terminal in the `php` container and run `wp mino profile start --minutes=15 --share=2`. The switch is in the database, so it works for all containers at once.
+4. Run `wp mino profile report`. All containers on one server write to the same volume, so this is one report over all of them. With Docker Swarm on several servers, every server has its own volume: run it once per server, or fetch the files together.
+5. To look at a flame graph on your own computer, fetch the files and then delete them on the server:
+
+```sh
+mkdir -p logs/profiles
+ssh <server> 'docker exec <php container> tar -C /usr/src/profiles -cf - .' | tar -C logs/profiles -xf -
+ssh <server> 'docker exec <php container> wp mino profile clean --all'
+make flamegraph run=<run>
+```
+
+SPX is not in the production image. It is switched on by a cookie or the address, its reports contain complete addresses with order keys and login links, and its authors advise against production use. Limiting it by IP address does not help: behind Traefik and Nginx an SSH tunnel and other traffic inside the server arrive from the same private Docker addresses.
+
+### On Hostinger
+
+Start with Sentry: set "Traces sample rate" under the Sentry options to `0.1`. It needs no extension. Every request then has a 10% chance to be measured, also when a visitor sends a tracing header. SQL text, addresses, visitors and form data are removed before sending. The free plan has 5 million spans a month.
+
+For functions as well:
+
+1. hPanel, Websites, Dashboard of minomarkt.nl, Advanced, PHP Configuration, tab PHP Extensions: tick `tideways_xhprof` and save.
+2. `ssh minomarkt`, `cd domains/minomarkt.nl/public_html`, `wp mino profile start --minutes=15 --share=2`.
+3. `wp mino profile report`, or on your own computer `make profiles-fetch`, which moves the files to `logs/profiles`. Then use the same report and compare commands in development.
+4. Untick `tideways_xhprof` when you are done. This extension also costs time while no run is active.
+
+## Dashboards
+
+An optional set with Grafana, Prometheus and Pyroscope. It is off by default and the same on the Mac and on Dokploy. Everything comes from files in `docker/observability`; nothing has to be clicked together.
+
+| Dashboard | For | Shows |
+| --- | --- | --- |
+| Mino | Owner | Is the shop up, page speed, errors today, receipts that wait, failed background jobs, memory and disk |
+| Mino techniek | Developers | Slowest 5% and requests per address, PHP processes, database, cache hits, processor, memory, Nginx, and the flame graph of a running measurement |
+
+### On the Mac
+
+Put `MINO_GRAFANA_PASSWORD` (at least 12 characters) in `.env`, then:
+
+| Command | Purpose |
+| --- | --- |
+| `make observe` | Start the set beside the running site |
+| http://127.0.0.1:3300 | Open Grafana, user `mino` |
+| `make observe-stop` | Stop the set and the counting |
+
+### On Dokploy
+
+1. In the Compose service, open Advanced, Command, and add `-f docker/compose.observability.yaml` after `-f docker/compose.yaml`.
+2. Under Environment, set `COMPOSE_PROFILES=observability`, `MINO_METRICS=true`, `MINO_PYROSCOPE_URL=http://pyroscope:4040` and `MINO_GRAFANA_PASSWORD`. Keep `scheduler` in `COMPOSE_PROFILES` when it is used: `scheduler,observability`.
+3. Deploy. On your own computer run `ssh -L 3300:127.0.0.1:3300 <server>` and open http://127.0.0.1:3300.
+4. To stop, clear `COMPOSE_PROFILES`, set `MINO_METRICS=false`, clear `MINO_PYROSCOPE_URL` and deploy again.
+
+Only Grafana has a port, only on the server itself, and always behind its login. Never add it to the domain of the shop. The other services have no port. Nginx gives its numbers on port 9145 inside the Docker network; the shop answers 404 on the same addresses.
+
+Dokploy already shows processor, memory and network per container, keeps that for two days and can warn about a full server. So this set does not measure containers. It adds what Dokploy cannot know: page times per address, errors, receipts, background jobs, database, cache and flame graphs.
+
+### What it stores
+
+- `MINO_METRICS=true` counts every request in Redis after the visitor has the page: general address, duration and error, never a person.
+- During `wp mino profile start` each measurement also goes to Pyroscope, with the address type, kind, environment and version. This happens after the response with a limit of 1.5 seconds. Without Pyroscope the files are still written. A measurement becomes visible after about half a minute.
+- A new address first appears as 0 and gets its real number half a minute later. Prometheus needs that zero to see the first visits.
+- Only receipts of open orders count as waiting.
+- Everything is kept for 7 days.
+
+Three alerts are included and paused: shop down, disk above 90%, many errors. Choose a contact point in Grafana first, then set `isPaused` to `false` in `docker/observability/grafana/alerting/mino.json`.
+
+### What it costs
+
+Measured: about 220 MB of memory at rest and 410 MB while somebody looks at the developer dashboard; the limits together are 832 MB. The images take about 2.5 GB of disk. Prometheus keeps at most 256 MB. Pyroscope used 70 MB after 60 fully measured requests, so use a small share for long measurements. Reading the numbers of the shop costs two PHP requests a minute.
+
+Grafana Alloy can also profile PHP 8.5 through eBPF, without our collector. It needs root, the process list of the whole server and Linux, and it does not know the address of a page. Pushing our own samples needs none of that, so that is what we use.
 
 ## Environment
 

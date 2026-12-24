@@ -208,9 +208,21 @@ class Post_Author extends Entity_With_Archive {
 	 * @return array The loaded OpenGraph images URLs.
 	 */
 	protected function load_opengraph_images() {
+		$avatar = $this->get_author_avatar_image();
+		if ( $avatar ) {
+			return $avatar;
+		}
+
 		$images = $this->load_opengraph_images_from_options( 'author' );
 		if ( $images ) {
 			return $this->image_ids_to_urls( $images );
+		}
+
+		if ( ! $this->get_onpage_option( 'og-disable-first-image-author' ) ) {
+			$from_content = $this->get_first_image_from_content();
+			if ( $from_content ) {
+				return array( $from_content => array( $from_content ) );
+			}
 		}
 
 		return array();
@@ -257,9 +269,91 @@ class Post_Author extends Entity_With_Archive {
 	 * @return array The loaded Twitter images URLs.
 	 */
 	protected function load_twitter_images() {
+		$avatar = $this->get_author_avatar_image();
+		if ( $avatar ) {
+			return $avatar;
+		}
+
 		$images = $this->load_twitter_images_from_options( 'author' );
 		if ( $images ) {
 			return $this->image_ids_to_urls( $images );
+		}
+
+		if ( ! $this->get_onpage_option( 'twitter-disable-first-image-author' ) ) {
+			$from_content = $this->get_first_image_from_content();
+			if ( $from_content ) {
+				return array( $from_content => array( $from_content ) );
+			}
+		}
+
+		return array();
+	}
+
+	/**
+	 * Retrieves the first image URL from the author's description.
+	 *
+	 * @return string The first image URL or an empty string if not found.
+	 */
+	private function get_first_image_from_content() {
+		if ( ! $this->get_description() ) {
+			return '';
+		}
+
+		$attributes = \SmartCrawl\Html::find_attributes( 'img', 'src', $this->get_description() );
+
+		if ( empty( $attributes ) ) {
+			return '';
+		}
+
+		return array_shift( $attributes );
+	}
+
+	/**
+	 * Retrieves the author's avatar for social images.
+	 *
+	 * @return array Array formatted for social image tags.
+	 */
+	private function get_author_avatar_image() {
+		if ( ! $this->user ) {
+			return array();
+		}
+
+		$user_id = $this->user->ID;
+
+		// We set default to '404' so we can check if a Gravatar actually exists.
+		$avatar_url = get_avatar_url( $user_id, array( 'default' => '404' ) );
+
+		if ( ! $avatar_url ) {
+			return array();
+		}
+
+		// If it's a local avatar (not from gravatar), we assume it exists and return it.
+		if ( false === strpos( $avatar_url, 'gravatar.com' ) ) {
+			$clean_url = get_avatar_url( $user_id );
+			return array( $clean_url => array( $clean_url ) );
+		}
+
+		// It's a Gravatar. We need to check if the user actually has a custom Gravatar uploaded.
+		// We cache the result in a transient to avoid slow HTTP requests on every page load.
+		$transient_key   = 'wds_gravatar_exists_' . $user_id;
+		$gravatar_exists = get_transient( $transient_key );
+
+		if ( false === $gravatar_exists ) {
+			$response = wp_remote_head( $avatar_url );
+
+			if ( is_wp_error( $response ) ) {
+				return array();
+			}
+
+			$response_code   = wp_remote_retrieve_response_code( $response );
+			$gravatar_exists = ( 200 === $response_code || 302 === $response_code ) ? 'yes' : 'no';
+			set_transient( $transient_key, $gravatar_exists, DAY_IN_SECONDS );
+		}
+
+		if ( 'yes' === $gravatar_exists ) {
+			// Return the clean URL without the d=404 parameter.
+			$clean_url = get_avatar_url( $user_id );
+			return array( $clean_url => array( $clean_url ) );
 		}
 
 		return array();

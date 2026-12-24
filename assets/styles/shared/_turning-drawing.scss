@@ -1,0 +1,56 @@
+.mino-turning-drawing {
+    @include storefront-shadow(22px, 20px, 34%);
+
+    svg {
+        display: block;
+        height: auto;
+        width: 100%;
+
+        @include motion {
+            @supports (animation-timeline: scroll()) {
+                animation: mino-turning-drawing linear both;
+                animation-timeline: scroll();
+            }
+        }
+    }
+
+    &--beside {
+        --beside-size: min(
+            54vw,
+            780px,
+            var(--screen-height) - 176px,
+            100vw - var(--storefront-gutter) - var(--beside-column) - 64px
+        );
+
+        display: none;
+        position: absolute;
+        right: max(32px, calc(50vw - 900px));
+        top: calc((var(--screen-height) + 82px - var(--beside-size)) / 2);
+        width: var(--beside-size);
+
+        @include screen-desktop {
+            display: block;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            top: 118px;
+        }
+    }
+}
+
+.mino-panel:has(> .mino-turning-drawing--beside) {
+    --beside-column: 620px;
+
+    @include screen-narrow {
+        --beside-column: min(
+            620px,
+            100vw - 2 * var(--storefront-gutter) - 200px
+        );
+    }
+}
+
+@keyframes mino-turning-drawing {
+    to {
+        rotate: 50deg;
+    }
+}

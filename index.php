@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Pages\PlainPageContext;
 use Timber\Timber;
 
 $context = Timber::context();
-$templates = ['index.twig'];
+$context['page'] = PlainPageContext::ofList();
 
-if (is_home()) {
-    array_unshift($templates, 'front-page.twig');
-}
-
-Timber::render($templates, $context);
+Timber::render('plain/page.twig', $context);

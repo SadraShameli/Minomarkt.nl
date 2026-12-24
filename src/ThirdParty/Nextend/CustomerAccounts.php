@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Nextend;
 
 use App\Core\Bootable;
+use App\Core\Config\ShopSwitch;
 use App\Core\Http\ClientAddress;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
@@ -43,8 +44,8 @@ final class CustomerAccounts implements Bootable
         $redirect = \NSL\Persistent\Persistent::get(PersistentKey::Redirect->value);
         $checkout = is_string($redirect) && wp_parse_url($redirect, PHP_URL_PATH) === wp_parse_url(wc_get_checkout_url(), PHP_URL_PATH);
 
-        return (get_option('woocommerce_enable_myaccount_registration') === 'yes'
-                || ($checkout && get_option('woocommerce_enable_signup_and_login_from_checkout') === 'yes'))
+        return (ShopSwitch::isOn('woocommerce_enable_myaccount_registration')
+                || ($checkout && ShopSwitch::isOn('woocommerce_enable_signup_and_login_from_checkout')))
             && !FixedWindowLimiter::tooManyRequests(RateLimitScope::RegisterIp, ClientAddress::forRateLimiting());
     }
 

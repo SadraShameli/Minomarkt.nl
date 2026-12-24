@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Screen;
 
-use App\ThirdParty\GravityForms\FormEntryFilter;
-use App\ThirdParty\GravityForms\FormEntryQuery;
-use App\ThirdParty\GravityForms\FormEntryStatus;
+use App\Forms\FormEntryFilter;
+use App\Forms\FormEntryQuery;
+use App\Forms\FormEntryStatus;
 
 final readonly class FormsView
 {

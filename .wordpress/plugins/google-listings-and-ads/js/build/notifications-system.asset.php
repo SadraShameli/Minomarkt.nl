@@ -18,5 +18,5 @@
 		'wp-primitives',
 		'wp-url'
 	),
-	'version' => '8469dfef31e07e476208'
+	'version' => 'a4a2a40fd3f921a2278f'
 );

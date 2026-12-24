@@ -1,0 +1,24 @@
+.mino-product-usage {
+    &__title {
+        @include panel-title;
+
+        margin-bottom: 20px;
+    }
+
+    &__text {
+        max-width: 44em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__sku {
+        font-size: 16px;
+
+        &:not(:first-child) {
+            margin-top: 16px;
+        }
+    }
+}

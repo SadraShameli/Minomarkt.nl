@@ -1,0 +1,1 @@
+<div {{ cs('mino-product-notice', icon == 'line/alert' ? 'mino-product-notice--alert') }}{% if role|default('') %} role="{{ role }}"{% endif %} data-mino-enter="rise">{{ fetch_svg(icon) }}<div>{{ message|raw }}</div></div>

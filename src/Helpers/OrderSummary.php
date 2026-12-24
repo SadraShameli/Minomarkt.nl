@@ -5,111 +5,75 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Order\Order;
+use App\Order\OrderStatus;
 use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\OrderDetailSection;
+use App\ThirdParty\Checkout\OrderPayGuard;
 
 final readonly class OrderSummary
 {
+    private const MAX_PHOTOS = 3;
+
     /**
-     * @param array<int, string> $thumbnails
+     * @param list<int> $photoIds
      */
     public function __construct(
-        public int $id,
         public string $number,
-        public string $statusKey,
+        public OrderTitle $title,
         public string $statusLabel,
+        public bool $isActive,
+        public ?OrderProgress $progress,
+        public ?PickupMoment $pickup,
         public int $itemsCount,
         public string $totalHtml,
-        public string $pickupSlot,
-        public array $thumbnails,
-        public string $detailUrl,
+        public array $photoIds,
+        public string $date,
+        public string $time,
+        public string $shortDate,
+        public string $url,
         public string $reorderUrl,
-        public ?int $dateTimestamp,
+        public string $payUrl,
     ) {
     }
 
     public static function fromOrder(\WC_Order $order): self
     {
-        $orderId = (int) $order->get_id();
+        $wrapped = Order::from($order);
+        $created = (int) $order->get_date_created()?->getTimestamp();
 
         return new self(
-            id: $orderId,
-            number: (string) $order->get_order_number(),
-            statusKey: 'wc-' . $order->get_status(),
-            statusLabel: (string) wc_get_order_status_name($order->get_status()),
+            number: $wrapped->number(),
+            title: OrderTitle::fromOrder($order),
+            statusLabel: $wrapped->statusLabel(),
+            isActive: $order->has_status(OrderStatus::activeValues()),
+            progress: OrderProgress::of($order),
+            pickup: PickupMoment::of($order),
             itemsCount: (int) $order->get_item_count(),
-            totalHtml: (string) $order->get_formatted_order_total(),
-            pickupSlot: Order::from($order)->slotLabel(),
-            thumbnails: self::thumbnails($order, 3),
-            detailUrl: OrderDetailSection::urlFor($orderId),
+            totalHtml: (string) wc_price($wrapped->total(), ['currency' => $order->get_currency()]),
+            photoIds: self::photoIds($order),
+            date: (string) wp_date('j F Y', $created),
+            time: (string) wp_date('H:i', $created),
+            shortDate: (string) wp_date('j M Y', $created),
+            url: OrderDetailSection::urlFor($wrapped->id()),
             reorderUrl: ReorderLink::url($order),
-            dateTimestamp: $order->get_date_created()?->getTimestamp(),
+            payUrl: OrderPayGuard::canPayAgain($order) ? (string) $order->get_checkout_payment_url() : '',
         );
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<int>
      */
-    public function toDashboardArray(): array
+    private static function photoIds(\WC_Order $order): array
     {
-        return [
-            'id' => $this->id,
-            'number' => $this->number,
-            'date' => (string) wp_date('j M Y', (int) $this->dateTimestamp),
-            'statusKey' => $this->statusKey,
-            'statusLabel' => $this->statusLabel,
-            'itemsCount' => $this->itemsCount,
-            'totalHtml' => $this->totalHtml,
-            'thumbnails' => $this->thumbnails,
-            'pickupSlot' => $this->pickupSlot,
-            'trackUrl' => $this->detailUrl,
-            'reorderUrl' => $this->reorderUrl,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function toListArray(): array
-    {
-        return [
-            'id' => $this->id,
-            'number' => $this->number,
-            'statusKey' => $this->statusKey,
-            'statusLabel' => $this->statusLabel,
-            'dateCreated' => (string) wp_date('j F Y · H:i', (int) $this->dateTimestamp),
-            'totalHtml' => $this->totalHtml,
-            'itemsCount' => $this->itemsCount,
-            'pickupSlot' => $this->pickupSlot,
-            'thumbnails' => $this->thumbnails,
-            'url' => $this->detailUrl,
-            'reorderUrl' => $this->reorderUrl,
-        ];
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private static function thumbnails(\WC_Order $order, int $max): array
-    {
-        $thumbs = [];
+        $ids = [];
         foreach ($order->get_items() as $item) {
-            if (!$item instanceof \WC_Order_Item_Product) {
-                continue;
-            }
-            $product = $item->get_product();
-            if (!$product instanceof \WC_Product) {
-                continue;
-            }
-            $imageId = (int) $product->get_image_id();
-            $thumbs[] = $imageId > 0
-                ? (string) wp_get_attachment_image_url($imageId, 'thumbnail')
-                : (string) wc_placeholder_img_src('thumbnail');
-            if (count($thumbs) >= $max) {
-                break;
+            $product = $item instanceof \WC_Order_Item_Product ? $item->get_product() : null;
+            $id = $product instanceof \WC_Product ? (int) $product->get_image_id() : 0;
+            if ($id > 0) {
+                $ids[$id] = $id;
             }
         }
 
-        return $thumbs;
+        return array_slice(array_values($ids), 0, self::MAX_PHOTOS);
     }
 }

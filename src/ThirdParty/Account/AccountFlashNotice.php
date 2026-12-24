@@ -6,24 +6,34 @@ namespace App\ThirdParty\Account;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Feedback\SessionNotices;
+use App\Helpers\Toast;
+use App\Helpers\ToastType;
 
 final class AccountFlashNotice
 {
     private const TTL = 60;
 
-    public static function success(int $userId, string $message): void
+    public static function keep(int $userId, Toast $toast): void
     {
-        self::set($userId, $message, 'success');
+        if ($userId > 0) {
+            Cache::for(CacheGroup::FlashNotice, self::TTL)->set((string) $userId, ['message' => $toast->message, 'type' => self::noticeType($toast->type)]);
+        }
     }
 
-    public static function info(int $userId, string $message): void
+    public static function say(Toast $toast): void
     {
-        self::set($userId, $message, 'notice');
-    }
+        if (is_user_logged_in()) {
+            self::keep(get_current_user_id(), $toast);
 
-    public static function error(int $userId, string $message): void
-    {
-        self::set($userId, $message, 'error');
+            return;
+        }
+
+        $session = WC()->session;
+        if ($session instanceof \WC_Session_Handler) {
+            $session->set_customer_session_cookie(true);
+        }
+        wc_add_notice($toast->message, self::noticeType($toast->type), SessionNotices::staying());
     }
 
     /**
@@ -63,12 +73,12 @@ final class AccountFlashNotice
         wc_add_notice($notice['message'], $notice['type']);
     }
 
-    private static function set(int $userId, string $message, string $type): void
+    private static function noticeType(ToastType $type): string
     {
-        if ($userId <= 0) {
-            return;
-        }
-
-        Cache::for(CacheGroup::FlashNotice, self::TTL)->set((string) $userId, ['message' => $message, 'type' => $type]);
+        return match ($type) {
+            ToastType::Error => 'error',
+            ToastType::Success => 'success',
+            ToastType::Info => 'notice',
+        };
     }
 }

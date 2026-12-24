@@ -156,7 +156,7 @@ function SocialSectionSkeleton({
 						className="sui-toggle-content sui-border-frame"
 						aria-label={sprintf(
 							/* translators: %s: section label */
-							__("Children of '%s'", 'wds-texdomain'),
+							__("Children of '%s'", 'wds'),
 							label
 						)}
 					>

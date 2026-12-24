@@ -6,6 +6,8 @@ namespace App\ThirdParty\Notifications\Emails;
 
 use App\Order\Order;
 use App\Order\OrderHook;
+use App\Shop\ShopFacts;
+use App\ThirdParty\Pickup\MissedPickupMoment;
 
 final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
 {
@@ -45,7 +47,14 @@ final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
 
     public function get_default_subject(): string
     {
-        return __('[{site_title}] Bestelling #{order_number} ontvangen — klaar op {pickup_slot}', 'minomarkt');
+        return __('[{site_title}] Bestelling #{order_number} ontvangen, klaar op {pickup_slot}', 'minomarkt');
+    }
+
+    public function get_subject(): string
+    {
+        return $this->object instanceof \WC_Order && MissedPickupMoment::isOf($this->object)
+            ? $this->format_string(__('[{site_title}] Bestelling #{order_number} betaald, bel ons voor een nieuw afhaalmoment', 'minomarkt'))
+            : parent::get_subject();
     }
 
     public function get_default_heading(): string
@@ -68,6 +77,7 @@ final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
 
         return $this->renderHtml('emails/customer-pickup-confirmation.twig', [
             'first_name'         => $order->get_billing_first_name(),
+            'missed_moment'      => MissedPickupMoment::isOf($order) ? MissedPickupMoment::message() : '',
             'order_details'      => $this->captureAction('woocommerce_email_order_details', $order, false),
             'order_meta'         => $this->captureAction('woocommerce_email_order_meta', $order, false),
             'customer_details'   => $this->captureAction('woocommerce_email_customer_details', $order, false),
@@ -82,7 +92,9 @@ final class PickupConfirmationEmail extends AbstractCustomerOrderEmail
             return '';
         }
 
-        $intro = esc_html__('Bedankt voor je bestelling bij Mino Markt. We hebben deze ontvangen en gaan ermee aan de slag.', 'minomarkt');
+        $intro = esc_html(MissedPickupMoment::isOf($order)
+            ? MissedPickupMoment::message()
+            : sprintf(__('Bedankt voor je bestelling bij %s. We hebben deze ontvangen en gaan ermee aan de slag.', 'minomarkt'), ShopFacts::name()));
 
         return $this->renderPlain($order, $intro, function (\WC_Order $order): void {
             do_action('woocommerce_email_order_details', $order, false, true, $this);

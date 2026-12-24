@@ -1,0 +1,21 @@
+{% extends 'components/page-opening.twig' %}
+
+{% block actions %}
+    <div class="mino-page-actions mino-opening__actions" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
+        <a class="mino-action mino-action--order mino-welcome-opening__action" href="{{ order.url|esc_url }}">{{ order.title|e }}</a>
+    </div>
+{% endblock %}
+
+{% block picture %}
+    <div class="mino-welcome-discount">
+        <div {{ cs('mino-welcome-discount__scene', offer ? '' : 'mino-welcome-discount__scene--plain') }}>
+            {% if offer %}
+                <p class="mino-welcome-discount__text" style="--discount-length: {{ offer.amount|length }}">
+                    <strong class="mino-welcome-discount__amount" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ offer.amount|e }}</strong>
+                    <span class="mino-welcome-discount__word" data-mino-enter="title">{{ __('korting', 'minomarkt') }}</span>
+                </p>
+            {% endif %}
+            <div class="mino-welcome-discount__burger" data-mino-enter="drawing" data-mino-drawing="burger" aria-hidden="true">{{ fetch_svg('account/burger') }}</div>
+        </div>
+    </div>
+{% endblock %}

@@ -6,7 +6,6 @@ namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Reusable\ReusableFields;
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
 
 final class BlockImageGrid extends BaseBlock
 {
@@ -15,16 +14,6 @@ final class BlockImageGrid extends BaseBlock
     public static string $blockTitle = 'Image Grid';
 
     public static string $blockIcon = 'grid-view';
-
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        Timber::render('blocks/image-grid.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {

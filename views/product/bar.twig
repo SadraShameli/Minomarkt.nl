@@ -1,0 +1,6 @@
+<div {{ cs('mino-order-bar', 'mino-package-bar', 'mino-product-bar', page.action.value == 'direct' ? 'mino-product-bar--direct') }} role="group" aria-label="{{ page.opening.title|e('html_attr') }}">
+    {% if page.action.value != 'direct' and page.priceHtml %}
+        <div class="mino-package-bar__price mino-product-bar__price">{{ page.priceHtml|raw }}</div>
+    {% endif %}
+    {{ include('product/action.twig', {page: page, class: 'mino-package-bar__button'}, with_context: false) }}
+</div>

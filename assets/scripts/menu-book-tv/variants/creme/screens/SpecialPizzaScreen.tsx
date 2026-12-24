@@ -5,6 +5,7 @@ import {
     CremeBody,
     CremeScreen,
 } from '~/scripts/menu-book-tv/variants/creme/components/CremeScreen';
+import { FillerPhoto } from '~/scripts/menu-book-tv/variants/creme/components/FillerPhoto';
 import {
     CremeList,
     CremeText,
@@ -15,7 +16,6 @@ import {
     ItemVariant,
     Legend,
     InkPanel,
-    PhotoCaption,
     ProductPhoto,
     SizeHeader,
 } from '~/scripts/menu-book-tv/variants/kit';
@@ -71,15 +71,7 @@ export function SpecialPizzaScreen({ config, menu, title }: CremeScreenProps) {
                     </InkPanel>
                 )}
                 {panelItems.length === 0 && filler && (
-                    <div className="mino-tv-creme__filler">
-                        <ProductPhoto
-                            caption
-                            captionStyle={PhotoCaption.Tag}
-                            className="mino-tv-creme__filler-photo"
-                            item={filler}
-                            rounded
-                        />
-                    </div>
+                    <FillerPhoto item={filler} />
                 )}
                 <Facts facts={menu.facts(factSources, PIZZA_FACT_GROUPS)} />
             </div>

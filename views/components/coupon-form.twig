@@ -1,19 +1,23 @@
 <div class="mino-coupon" data-mino-coupon>
-    <ul class="mino-coupon__applied list-unstyled" data-mino-coupon-list {% if coupons|length == 0 %} hidden {% endif %}>
-        {% for coupon in coupons %}
-            {{ include('components/coupon-tag.twig', {coupon: coupon}) }}
-        {% endfor %}
-    </ul>
+    {{ include('components/coupon-list.twig', {coupons: coupons}, with_context: false) }}
 
-    <div class="mino-coupon__input-row">
-        <input type="text" class="mino-coupon__input" data-mino-coupon-input placeholder="{{ __('Kortingscode', 'minomarkt') }}" aria-label="{{ __('Kortingscode', 'minomarkt') }}" aria-describedby="mino-coupon-error" autocomplete="off" spellcheck="false">
-        {{ include('components/button.twig', {
-            tag: 'button',
-            button_type: 'button',
-            title: __('Toepassen', 'minomarkt'),
-            type: 'primary',
-            extra: 'data-mino-coupon-apply',
-        }) }}
+    <template data-mino-coupon-waiting>
+        <li {{ cs('mino-coupon__tag', 'mino-coupon__tag--waiting') }} aria-hidden="true" data-mino-change="coupon"></li>
+    </template>
+
+    <div class="mino-coupon__entry">
+        {{ include('components/field.twig', {
+            id: 'mino-coupon-code',
+            label: __('Kortingscode', 'minomarkt'),
+            labelHidden: true,
+            placeholder: __('Kortingscode', 'minomarkt'),
+            autocomplete: 'off',
+            inputClass: 'mino-coupon__input',
+            hasOwnCheck: false,
+            describedBy: 'mino-coupon-error',
+            attributes: {'data-mino-coupon-input': '', spellcheck: 'false', autocapitalize: 'characters', enterkeyhint: 'done'},
+        }, with_context: false) }}
+        <button {{ cs('mino-action', 'mino-action--compact', 'mino-coupon__apply') }} type="button" data-mino-coupon-apply>{{ __('Toepassen', 'minomarkt') }}</button>
     </div>
 
     <p id="mino-coupon-error" class="mino-coupon__error" role="alert" data-mino-coupon-error hidden></p>

@@ -1,0 +1,305 @@
+.mino-order-overview {
+    --storefront-focus: var(--color-primary-300);
+
+    background-color: var(--color-primary-950);
+    border-radius: 28px;
+    color: var(--color-white);
+    padding: 26px 22px 24px;
+
+    @include screen-desktop {
+        border-radius: 32px;
+        padding: 32px 36px 36px;
+    }
+
+    @include screen-narrow {
+        padding: 28px 28px 30px;
+    }
+
+    &__header {
+        align-items: baseline;
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    &__title {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: 34px;
+        }
+    }
+
+    &__count {
+        flex: none;
+        font-weight: 700;
+    }
+
+    &__lines {
+        font-size: 19px;
+        font-variant-numeric: tabular-nums;
+        margin: 0;
+    }
+
+    &__line {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 4px 0;
+
+        dt {
+            font-weight: 400;
+            text-wrap: balance;
+        }
+
+        dd {
+            flex: none;
+            font-weight: 700;
+            margin: 0;
+            min-width: 5em;
+            text-align: right;
+
+            > :empty {
+                border-radius: 0.4em;
+                display: inline-block;
+                height: 1.2em;
+                vertical-align: bottom;
+                width: 3.6em;
+            }
+        }
+
+        &--tax {
+            font-size: 17px;
+
+            dd {
+                font-weight: 500;
+            }
+        }
+
+        &--total {
+            align-items: baseline;
+            border-top: 2px solid
+                color-mix(in srgb, currentcolor 22%, transparent);
+            font-size: 24px;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 16px;
+
+            dt {
+                font-weight: 800;
+            }
+
+            dd {
+                font-size: 36px;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                line-height: 1;
+                min-width: 3.4em;
+            }
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__button {
+        margin-top: 22px;
+    }
+
+    &__facts {
+        display: grid;
+        gap: 6px;
+        margin-top: 20px;
+    }
+
+    &__fact {
+        display: flex;
+        gap: 10px;
+        line-height: 1.35;
+
+        svg {
+            color: var(--color-primary-300);
+            flex: none;
+            height: 21px;
+            margin-top: 2px;
+            width: 21px;
+        }
+
+        a {
+            font-weight: 700;
+        }
+    }
+}
+
+.mino-loyalty-summary {
+    --storefront-focus: var(--color-primary-300);
+
+    background-color: var(--color-primary-900);
+    border-radius: 22px;
+    color: var(--color-white);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    margin-top: 20px;
+    padding: 18px 20px;
+
+    &:focus-visible {
+        outline: 3px solid var(--storefront-focus);
+        outline-offset: 3px;
+    }
+
+    &__progress {
+        background-color: var(--color-primary-950);
+        border-radius: var(--radius-pill);
+        height: 10px;
+        margin: 12px 0 8px;
+        overflow: hidden;
+    }
+
+    &__progress-bar {
+        background-color: var(--color-primary-300);
+        border-radius: inherit;
+        display: block;
+        height: 100%;
+        width: var(--mino-loyalty-progress);
+    }
+
+    &__redeem:not(:first-child) {
+        margin-top: 6px;
+    }
+
+    &__button {
+        margin-top: 12px;
+    }
+
+    &__link {
+        font-size: 17px;
+
+        @media (max-width: 379px) {
+            font-size: 16px;
+        }
+    }
+}
+
+.mino-coupon {
+    --storefront-focus: var(--color-primary-300);
+
+    color: var(--color-white);
+    margin-top: 20px;
+
+    &__applied {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__tag {
+        align-items: center;
+        background-color: var(--color-primary-800);
+        border-radius: var(--radius-pill);
+        display: flex;
+        font-weight: 700;
+        gap: 12px;
+        padding: 0 6px 0 20px;
+
+        @media (max-width: 359px) {
+            border-radius: 22px;
+            display: grid;
+            font-size: 16px;
+            gap: 0 6px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            line-height: 1.3;
+            padding: 8px 6px 8px 16px;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+
+        &--waiting {
+            min-height: 44px;
+        }
+    }
+
+    &__tag-code {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__tag-discount {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        margin-left: auto;
+
+        @media (max-width: 359px) {
+            grid-row: 2;
+            margin-left: 0;
+        }
+    }
+
+    &__tag-remove {
+        display: grid;
+        flex: none;
+        height: 44px;
+        place-items: center;
+        width: 44px;
+
+        @media (max-width: 359px) {
+            grid-column: 2;
+            grid-row: 1 / 3;
+        }
+
+        svg {
+            height: 20px;
+            width: 20px;
+        }
+    }
+
+    &__entry {
+        position: relative;
+    }
+
+    &__input {
+        border-radius: var(--radius-pill);
+        padding-right: 142px;
+
+        @media (max-width: 359px) {
+            font-size: 17px;
+            padding-left: 16px;
+            padding-right: 118px;
+        }
+    }
+
+    &__entry &__apply {
+        height: 48px;
+        padding: 0 22px;
+        position: absolute;
+        right: 6px;
+        top: 6px;
+
+        @media (max-width: 359px) {
+            font-size: 16px;
+            padding: 0 14px;
+        }
+    }
+
+    &__error {
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.35;
+        margin: 10px 6px 0;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+}

@@ -1,0 +1,193 @@
+.mino-visit {
+    --visit-rise: 96px;
+
+    background-color: var(--color-primary-950);
+    color: var(--color-white);
+
+    @include screen-narrow {
+        --visit-rise: 136px;
+    }
+
+    &.mino-layer__panel {
+        @include screen-phone {
+            padding-top: 0;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            display: flex;
+        }
+
+        @include screen-low {
+            padding-top: 100px;
+        }
+
+        @include screen-lowest {
+            padding-bottom: 132px;
+        }
+    }
+
+    &__photo {
+        border-radius: 0 0 32px 32px;
+        display: block;
+        height: 46svh;
+        margin: 0 calc(-1 * var(--storefront-gutter)) 32px;
+        max-width: none;
+        object-fit: cover;
+        object-position: 39% 50%;
+        width: 100vw;
+
+        @include screen-desktop {
+            border-radius: 0 0 0 44px;
+            height: calc(100% - var(--visit-rise) - 48px);
+            margin: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 50vw;
+        }
+    }
+
+    &__content {
+        @include screen-desktop {
+            width: calc(50vw - var(--storefront-gutter) - 56px);
+        }
+
+        @include screen-narrow {
+            width: calc(50vw - var(--storefront-gutter) - 32px);
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(52px, 17vw, 80px);
+        max-width: 5em;
+
+        @include screen-desktop {
+            font-size: clamp(52px, min(7.4vw, 11.4svh), 120px);
+        }
+
+        @include screen-low {
+            font-size: min(7.4vw, 10svh);
+        }
+
+        @include screen-lowest {
+            font-size: min(7.4vw, 9svh);
+        }
+
+        &--long {
+            font-size: clamp(40px, 12.4vw, 60px);
+            max-width: 9em;
+
+            @include screen-desktop {
+                --title-fit: calc(
+                    (50vw - var(--storefront-gutter) - 56px) / 8.8
+                );
+
+                font-size: min(
+                    clamp(44px, min(5.8vw, 8.1svh), 92px),
+                    var(--title-fit)
+                );
+            }
+
+            @include screen-low {
+                font-size: min(5.8vw, 7.4svh, var(--title-fit));
+            }
+
+            @include screen-lowest {
+                font-size: min(5.8vw, 6.6svh, var(--title-fit));
+            }
+        }
+    }
+
+    &__text {
+        color: var(--color-primary-100);
+        font-size: 18px;
+        margin: 16px 0 20px;
+        max-width: 44ch;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin: clamp(12px, 1.8svh, 22px) 0 clamp(14px, 2svh, 24px);
+        }
+
+        @include screen-low {
+            font-size: 18px;
+            margin: 10px 0 12px;
+        }
+
+        @include screen-narrow {
+            font-size: 18px;
+        }
+    }
+
+    &__facts {
+        margin-bottom: clamp(18px, 3svh, 40px);
+        margin-top: calc(var(--fact-size) * 0.36 + clamp(16px, 3.4svh, 38px));
+
+        @include screen-lowest {
+            --fact-size: 52px;
+
+            margin-bottom: 14px;
+            margin-top: calc(var(--fact-size) * 0.36 + 14px);
+        }
+
+        @include screen-phone {
+            gap: 10px;
+            grid-auto-flow: row;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin: 28px 0;
+
+            .mino-facts__item {
+                flex-direction: row;
+                font-size: clamp(15px, 4.25vw, 17px);
+                gap: 9px;
+                justify-content: flex-start;
+                min-height: 76px;
+                padding: 8px 8px 8px 10px;
+                text-align: left;
+            }
+
+            .mino-drawing {
+                flex: none;
+                height: 54px;
+                margin: 0;
+                width: 48px;
+            }
+        }
+
+        @media (max-width: 349px) {
+            .mino-facts__item {
+                font-size: 14px;
+                gap: 6px;
+                padding: 8px 4px 8px 6px;
+            }
+
+            .mino-drawing {
+                height: 42px;
+                width: 38px;
+            }
+        }
+
+        @include screen-tablet {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            row-gap: calc(var(--fact-size) * 0.36 + 10px);
+        }
+    }
+
+    &__map {
+        aspect-ratio: 1;
+        margin-top: 16px;
+
+        @include screen-desktop {
+            bottom: var(--visit-rise);
+            margin-top: 0;
+            position: absolute;
+            right: var(--storefront-gutter);
+            width: clamp(296px, min(28vw, 42svh), 380px);
+        }
+    }
+}

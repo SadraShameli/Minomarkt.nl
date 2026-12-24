@@ -1,0 +1,6 @@
+{% extends 'emails/order.twig' %}
+{% set intro = __('Er is iets veranderd aan je zending, bijvoorbeeld de inhoud of de status.', 'minomarkt') %}
+{% block action %}
+    {% if customer_note_html %}{{ include('emails/parts/quote.twig', {title: __('Bericht van de winkel:', 'minomarkt'), html: customer_note_html}) }}<div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>{% endif %}
+    {{ include('emails/parts/text.twig', {text: __('Dit zijn de nieuwste gegevens:', 'minomarkt')}) }}
+{% endblock %}

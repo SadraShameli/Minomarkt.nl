@@ -1,0 +1,18 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-plain" data-mino-page="page">
+        {{ include('plain/opening.twig', {opening: page.opening, drawing: page.drawing, layout: page.opening.photo ? 'framed' : 'plain', class: page.opening.photo ? '' : 'mino-plain-opening'}, with_context: false) }}
+        {% if page.content %}
+            <section {{ cs('mino-panel', page.sections ? 'mino-contents-layout') }} data-mino-article-body>
+                {{ include('components/contents.twig', {sections: page.sections}, with_context: false) }}
+                <div {{ cs('mino-article__content', 'mino-article__content--beside', 'mino-plain__content') }}>{{ page.content }}</div>
+            </section>
+        {% endif %}
+        {% if page.cards %}
+            <section class="mino-panel">
+                {{ include('components/article-tiles.twig', {cards: page.cards}, with_context: false) }}
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

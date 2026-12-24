@@ -1,0 +1,17 @@
+<section {{ cs('mino-panel', 'mino-catering-questions', photo ? 'mino-catering-questions--with-photo') }}>
+    {% if photo %}
+        {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-catering-questions__photo', sizes: {800: ['100vw', 'clamp(302px, 56vw, 440px)'], default: ['50vw - 36px', '749px']}, alt: photo.alt, data: {'mino-enter': 'unroll'}}, with_context: false) }}
+    {% endif %}
+    <div class="mino-catering-questions__content">
+        {% if questions.title %}
+            <h2 class="mino-catering-questions__title" data-mino-enter="title">{{ questions.title|e }}</h2>
+        {% endif %}
+        {% if questions.text %}
+            <p class="mino-catering-questions__text" data-mino-enter="rise">{{ questions.text|e }}</p>
+        {% endif %}
+        {{ include('components/questions.twig', {questions: questions, class: 'mino-catering-questions__list'}, with_context: false) }}
+        {% if questions.action %}
+            {{ include('components/arrow-link.twig', {class: 'mino-catering-questions__link', url: questions.action.link.url, label: questions.action.link.title|e, target: questions.action.link.target}, with_context: false) }}
+        {% endif %}
+    </div>
+</section>

@@ -1,0 +1,13 @@
+<ul {{ cs('mino-facts', class|default('')) }}>
+    {% for fact in facts %}
+        <li class="mino-facts__item" data-mino-reveal data-mino-drawing-area data-mino-drawing="{{ fact.drawing.motion }}">
+            {{ fetch_svg(fact.drawing.value) }}
+            {% if fact.description %}
+                <span aria-hidden="true">{{ fact.label }}</span>
+                <span class="visually-hidden">{{ fact.description }}</span>
+            {% else %}
+                <span>{{ fact.label }}</span>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\Sections;
 
 use App\Helpers\DashboardContext;
+use App\Helpers\PanelTone;
+use App\ThirdParty\ACF\Blocks\BlockCart;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionHeading;
 
 final class DashboardSection extends AbstractAccountSection
@@ -22,7 +25,7 @@ final class DashboardSection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'user';
+        return 'line/house';
     }
 
     public function priority(): int
@@ -36,19 +39,22 @@ final class DashboardSection extends AbstractAccountSection
 
         return new SectionHeading(
             sprintf(
-                /* translators: %s: customer display name */
-                __('Hi, %s', 'minomarkt'),
+                __('Hallo, %s', 'minomarkt'),
                 (string) $user->display_name,
             ),
-            '',
-            __('Account', 'minomarkt'),
         );
     }
 
-    public function render(string $subpath): string
+    public function tone(): PanelTone
     {
-        return $this->view('woocommerce/myaccount/dashboard-section.twig', [
+        return PanelTone::Sand;
+    }
+
+    public function render(string $subpath): AccountPage
+    {
+        return $this->view('woocommerce/myaccount/overview.twig', [
             'account' => DashboardContext::build(),
+            'orderFoodUrl' => BlockCart::resolveContinueShoppingUrl(),
         ]);
     }
 }

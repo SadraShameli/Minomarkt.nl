@@ -1,0 +1,212 @@
+.mino-menu-dish {
+    align-items: center;
+    border-bottom: 2px solid var(--menu-line);
+    display: grid;
+    gap: 10px 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 0;
+    position: relative;
+
+    @include screen-desktop {
+        gap: 4px 20px;
+        min-height: 92px;
+
+        .mino-menu-category--two-columns & {
+            align-items: start;
+
+            @include menu-narrow-columns {
+                align-items: center;
+                min-height: 76px;
+            }
+        }
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    &:last-child,
+    &:not(:has(~ .mino-menu-dish:not([hidden]))) {
+        @include screen-phone {
+            border-bottom: 0;
+        }
+
+        .mino-menu-category:not(.mino-menu-category--two-columns) & {
+            border-bottom: 0;
+        }
+    }
+
+    &--sized {
+        @include screen-phone {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &:has(.mino-menu-dish__link:focus-visible) {
+        border-radius: 12px;
+        outline: 3px solid currentcolor;
+        outline-offset: 4px;
+    }
+
+    &__name {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 20px;
+        font-weight: 800;
+        gap: 3px 10px;
+        letter-spacing: -0.015em;
+        line-height: 1.15;
+
+        @include screen-desktop {
+            font-size: 22px;
+        }
+    }
+
+    &__link {
+        &::after {
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        &:focus-visible {
+            outline: 0;
+        }
+    }
+
+    &__label {
+        align-items: center;
+        color: var(--menu-quiet);
+        display: inline-flex;
+        font-size: 15px;
+        font-weight: 600;
+        gap: 5px;
+        letter-spacing: 0;
+        line-height: 1;
+        white-space: nowrap;
+
+        svg {
+            height: 16px;
+            width: 16px;
+        }
+    }
+
+    &__text {
+        color: var(--menu-quiet);
+        font-size: 16px;
+        line-height: 1.35;
+        margin-top: 4px;
+        max-width: 58ch;
+
+        @include screen-desktop {
+            font-size: 17px;
+        }
+    }
+
+    &__status {
+        color: var(--menu-quiet);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.2;
+
+        @include screen-phone {
+            grid-column: 1 / -1;
+        }
+
+        @include screen-desktop {
+            max-width: 12ch;
+            text-align: right;
+        }
+    }
+
+    &__prices {
+        display: grid;
+        gap: 6px;
+        grid-auto-flow: column;
+        position: relative;
+        z-index: 1;
+
+        .mino-menu-dish--sized & {
+            @include screen-phone {
+                gap: 8px;
+                grid-auto-flow: row;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    }
+
+    &__price {
+        align-content: center;
+        background-color: var(--menu-soft);
+        border-radius: 24px;
+        display: grid;
+        font-size: 18px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        line-height: 1.1;
+        min-height: 48px;
+        min-width: 78px;
+        padding: 4px 10px;
+        place-items: center;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+
+        @include screen-desktop {
+            font-size: 19px;
+            min-width: 96px;
+            padding: 4px 12px;
+
+            .mino-menu-category--two-columns & {
+                min-width: 80px;
+            }
+        }
+
+        .mino-menu-dish--sized & {
+            @include screen-phone {
+                align-items: center;
+                display: flex;
+                font-size: 17px;
+                gap: 5px;
+                justify-content: center;
+                min-width: 0;
+                padding: 0 4px;
+            }
+
+            @media (max-width: 374px) {
+                font-size: 16px;
+                gap: 4px;
+            }
+        }
+
+        &:not(#{&}--plain):hover {
+            background-color: var(--menu-ink);
+            color: var(--menu-color);
+        }
+
+        &--plain {
+            background: none;
+        }
+    }
+
+    &__size {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+
+        @media (max-width: 374px) {
+            font-size: 13px;
+        }
+
+        .mino-menu-category--size-columns & {
+            @include screen-desktop {
+                clip-path: inset(50%);
+                height: 1px;
+                overflow: hidden;
+                position: absolute;
+                width: 1px;
+            }
+        }
+    }
+}

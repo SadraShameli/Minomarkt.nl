@@ -5,76 +5,495 @@
     overflow: hidden;
 }
 
-@mixin sticky-offsets($gap: 24px, $prefix: 'body') {
-    #{$prefix}.admin-bar & {
-        top: calc(var(--admin-bar-height) + #{$gap});
-    }
-
-    #{$prefix}:has(.site-header--sticky) & {
-        top: calc(var(--header-height) + #{$gap});
+@mixin screen-phone {
+    @media (max-width: $storefront-phone-max) {
+        @content;
     }
 }
 
-@mixin sticky-offsets-at($breakpoint, $gap: 24px, $prefix: 'body') {
-    #{$prefix}.admin-bar & {
-        @include media-breakpoint-up($breakpoint) {
-            top: calc(var(--admin-bar-height) + #{$gap});
+@mixin screen-desktop {
+    @media (min-width: $storefront-desktop-min) {
+        @content;
+    }
+}
+
+@mixin screen-short {
+    @media (max-width: $storefront-phone-max) and (max-height: 740px) {
+        @content;
+    }
+}
+
+@mixin screen-smallest {
+    @media (max-width: $storefront-phone-max) and (max-height: 600px) {
+        @content;
+    }
+
+    @media (max-width: $storefront-phone-max) and (max-height: 680px) {
+        .admin-bar & {
+            @content;
         }
     }
+}
 
-    #{$prefix}:has(.site-header--sticky) & {
-        @include media-breakpoint-up($breakpoint) {
-            top: calc(var(--header-height) + #{$gap});
-        }
+@mixin screen-low {
+    @media (min-width: $storefront-desktop-min) and (max-height: 800px) {
+        @content;
     }
 }
 
-@mixin sticky-below-header($gap: 24px) {
-    @include sticky-offsets($gap);
-
-    position: sticky;
-    top: $gap;
-}
-
-@mixin sticky-below-header-at($breakpoint, $gap: 24px, $prefix: 'body') {
-    @include sticky-offsets-at($breakpoint, $gap, $prefix);
-
-    @include media-breakpoint-up($breakpoint) {
-        position: sticky;
-        top: $gap;
+@mixin screen-lowest {
+    @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
+        @content;
     }
 }
 
-@mixin summary-card {
-    @include sticky-below-header;
+@mixin screen-narrow {
+    @media (min-width: $storefront-desktop-min) and (max-width: 1180px) {
+        @content;
+    }
+}
 
-    background-color: var(--color-white);
-    border-radius: var(--radius-xl);
-    box-shadow: 0 4px 24px rgb(0 0 0 / 6%);
-    padding: 24px;
+@mixin screen-tablet {
+    @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
+        @content;
+    }
+}
 
-    &__header {
-        align-items: center;
-        display: flex;
-        gap: 12px;
-        justify-content: space-between;
-        margin-bottom: 16px;
+@mixin motion {
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin storefront-root {
+    --color-link: currentcolor;
+    --color-link-hover: currentcolor;
+    --outline-width: 3px;
+    --outline-offset: 3px;
+    --storefront-gutter: 20px;
+    font-family: var(--font-family-display);
+    font-size: 18px;
+
+    -webkit-font-smoothing: antialiased;
+    font-weight: 400;
+    line-height: 1.45;
+
+    @include screen-desktop {
+        --storefront-gutter: max(36px, calc((100vw - 1360px) / 2));
     }
 
-    &__heading {
-        color: var(--color-dark-500);
-        font-size: 20px;
-        font-weight: 700;
+    :where(h1, h2, h3, p, ul, ol, blockquote, table, address) {
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
         margin: 0;
+        padding: 0;
     }
 
-    &__count {
-        background-color: var(--color-primary-50);
-        border-radius: var(--radius-pill);
-        color: var(--color-primary-900);
-        flex-shrink: 0;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 10px;
+    :where(ul, ol) {
+        list-style: none;
+    }
+
+    :where(button) {
+        background: none;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        padding: 0;
+    }
+
+    :where(a) {
+        text-decoration: none;
+    }
+
+    :where(cite, address) {
+        font-style: normal;
+    }
+
+    :where(a, button, input, summary):focus-visible {
+        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline-offset: 3px;
+    }
+
+    @at-root :where(#{&}) :where(a, button, summary):where(:focus-visible) {
+        border-radius: 12px;
+    }
+}
+
+@mixin storefront-shadow($offset, $blur, $strength) {
+    filter: drop-shadow(
+        0 $offset $blur
+            color-mix(in srgb, var(--color-primary-950) $strength, transparent)
+    );
+}
+
+@mixin storefront-photo-shadow($offset, $blur, $strength) {
+    box-shadow: 0 $offset (2 * $blur)
+        color-mix(in srgb, var(--color-primary-950) $strength, transparent);
+}
+
+@mixin clamped-link-focus {
+    overflow: clip;
+
+    :focus-visible {
+        outline: 0;
+    }
+
+    &:has(:focus-visible) {
+        border-radius: 4px;
+        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline-offset: 3px;
+    }
+}
+
+@mixin field-focus {
+    border-color: var(--color-primary-700);
+    outline: 4px solid
+        color-mix(in srgb, var(--color-primary-500) 32%, transparent);
+    outline-offset: 0;
+}
+
+@mixin storefront-popover {
+    background-color: var(--color-white);
+    border: 0;
+    border-radius: 28px;
+    box-shadow: 0 10px 36px
+        color-mix(in srgb, var(--color-primary-950) 22%, transparent);
+}
+
+@mixin storefront-float {
+    background-color: var(--color-white);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 8px 28px
+        color-mix(in srgb, var(--color-primary-950) 24%, transparent);
+}
+
+@mixin storefront-button($height: 60px, $inline: 30px, $size: 19px) {
+    align-items: center;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    font-size: $size;
+    font-weight: 700;
+    gap: 10px;
+    height: $height;
+    justify-content: center;
+    padding: 0 $inline;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+    white-space: nowrap;
+}
+
+@mixin storefront-button-colors($background, $ink, $hover) {
+    --color-link: #{$ink};
+    --color-link-hover: #{$ink};
+
+    background-color: $background;
+    color: $ink;
+
+    &:hover {
+        background-color: $hover;
+    }
+}
+
+@mixin storefront-arrow {
+    > svg {
+        flex: none;
+        height: var(--arrow-size, 0.95em);
+        transition: translate 0.45s $storefront-ease;
+        width: var(--arrow-size, 0.95em);
+    }
+
+    &:is(:hover, :focus-visible) > svg {
+        translate: var(--arrow-shift, 0.25em) 0;
+    }
+}
+
+@mixin storefront-line($size: 0) {
+    --line-thickness: 2px;
+
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / #{$size}
+        var(--line-thickness) no-repeat;
+    transition: background-size 0.2s;
+}
+
+@mixin storefront-line-always {
+    background: linear-gradient(
+            90deg,
+            currentcolor 34%,
+            transparent 34% 66%,
+            currentcolor 66%
+        )
+        100% 100% / 300% var(--line-thickness) no-repeat;
+    transition: background-position 0.4s;
+}
+
+@mixin storefront-line-redraw {
+    --line-thickness: 2px;
+
+    @include storefront-line-always;
+
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+        @include motion {
+            background-position: 0 100%;
+        }
+    }
+}
+
+@mixin storefront-step($disabled: var(--color-primary-100)) {
+    background-color: var(--color-primary-950);
+    border-radius: 50%;
+    color: var(--color-white);
+    display: grid;
+    height: 52px;
+    place-items: center;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+    width: 52px;
+
+    &:hover {
+        background-color: var(--color-primary-700);
+    }
+
+    &:disabled {
+        background-color: $disabled;
+        color: var(--color-primary-950);
+        cursor: default;
+    }
+
+    svg {
+        height: 22px;
+        transition: translate 0.35s $storefront-ease;
+        width: 22px;
+    }
+
+    &:hover:enabled svg {
+        translate: 4px 0;
+    }
+
+    &:first-child:hover:enabled svg {
+        translate: -4px 0;
+    }
+}
+
+@mixin storefront-title {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.88;
+    text-wrap: balance;
+}
+
+@mixin panel-title {
+    @include storefront-title;
+
+    font-size: clamp(38px, 10.6vw, 56px);
+
+    @include screen-desktop {
+        font-size: clamp(40px, 5vw, 72px);
+    }
+}
+
+@mixin panel-text {
+    margin-top: 14px;
+    max-width: 34em;
+    text-wrap: pretty;
+
+    @include screen-desktop {
+        font-size: 20px;
+        margin-top: 20px;
+    }
+}
+
+@mixin panel-columns($gap, $wide-gap, $columns: repeat(2, minmax(0, 1fr))) {
+    display: grid;
+    gap: $gap;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        align-items: center;
+        gap: $wide-gap;
+        grid-template-columns: $columns;
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@mixin sliding-marker(
+    $background,
+    $duration: 0.45s,
+    $transition: (
+        translate $duration $storefront-ease,
+        width $duration $storefront-ease
+    )
+) {
+    background-color: $background;
+    border-radius: var(--radius-pill);
+    left: 0;
+    position: absolute;
+    top: 0;
+    z-index: -1;
+
+    &--moving {
+        @include motion {
+            transition: $transition;
+        }
+    }
+}
+
+@mixin pressed-pill {
+    &:hover {
+        background-color: var(--color-primary-300);
+    }
+
+    &[aria-pressed='true'] {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+}
+
+@mixin window-open {
+    &[open]:not([data-mino-closing]) {
+        @content;
+    }
+}
+
+@mixin window-backdrop($duration: 0.3s) {
+    &::backdrop {
+        background-color: color-mix(
+            in srgb,
+            var(--color-primary-950) 62%,
+            transparent
+        );
+        opacity: 0;
+
+        @include motion {
+            transition: opacity $duration;
+        }
+    }
+}
+
+@mixin round-button($size, $hover, $background: null) {
+    background-color: $background;
+    border-radius: 50%;
+    display: grid;
+    height: $size;
+    place-items: center;
+    transition: background-color 0.2s;
+    width: $size;
+
+    &:hover {
+        background-color: $hover;
+    }
+
+    &:focus-visible {
+        border-radius: 50%;
+    }
+
+    svg {
+        height: 22px;
+        width: 22px;
+    }
+}
+
+@mixin label-icon {
+    .mino-product-labels__icon {
+        color: var(--color-primary-700);
+
+        svg {
+            height: 18px;
+            width: 18px;
+        }
+    }
+}
+
+@mixin label-badges {
+    @include label-icon;
+    gap: 8px;
+
+    .mino-product-labels__badge {
+        background-color: var(--color-primary-100);
+        font-size: 16px;
+        font-weight: 700;
+        height: 36px;
+        padding: 0 14px 0 10px;
+    }
+}
+
+@mixin cart-total {
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    grid-column: 3;
+    grid-row: 1;
+    line-height: 1.1;
+    min-width: 4.4em;
+    text-align: right;
+    white-space: nowrap;
+
+    @include screen-desktop {
+        font-size: 21px;
+    }
+}
+
+@mixin photo-opening-frame {
+    &.mino-panel--tall {
+        @include screen-phone {
+            max-height: calc(var(--screen-height) - var(--panel-peek));
+            padding-bottom: 94px;
+            padding-top: 90px;
+
+            @content;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: clamp(28px, 4vw, 72px);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            padding-bottom: 44px;
+            padding-top: 124px;
+        }
+
+        @include screen-low {
+            padding-bottom: 36px;
+            padding-top: 112px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            min-height: 0;
+            padding-top: 148px;
+        }
+    }
+}
+
+@mixin photo-opening-words {
+    .mino-opening__content {
+        --title-inset: 0px;
+
+        container-type: inline-size;
+
+        @include screen-phone {
+            flex: none;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: 1023px) {
+            .mino-page-title--normal {
+                --page-title-size: min(69px, 18cqi);
+            }
+
+            .mino-page-title--long {
+                --page-title-size: 12cqi;
+            }
+        }
+    }
+
+    .mino-opening__introduction {
+        margin-top: 0;
     }
 }

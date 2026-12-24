@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
+use App\Core\Config\SavedOptions;
 use App\ThirdParty\Newsletter\NewsletterProviderType;
 use App\ThirdParty\Newsletter\NewsletterWebhookSecret;
 
 final readonly class NewsletterOptions
 {
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 
@@ -32,10 +30,11 @@ final readonly class NewsletterOptions
     }
 
     /**
+     * @param list<string> $fields
      * @return array<string, mixed>
      */
-    public function rawData(): array
+    public function only(array $fields): array
     {
-        return $this->data;
+        return $this->data->only($fields);
     }
 }

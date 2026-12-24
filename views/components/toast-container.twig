@@ -1,27 +1,18 @@
-<div
-    id="mino-toast-container"
-    class="mino-toast-container"
-    aria-live="polite"
-    aria-atomic="true"
->
-    {% for toast in toasts %}
-        <template data-mino-toast-type="{{ toast.type.value|e('html_attr') }}"{% if toast.link %} data-mino-toast-link="{{ toast.link|e('html_attr') }}"{% endif %}>{{ toast.message }}</template>
-    {% endfor %}
-</div>
-
-<template id="mino-toast-template">
-    <div class="toast mino-toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true">
-        <div class="d-flex align-items-stretch">
-            <div {{ cs('toast-body', 'mino-toast__body') }}>
-                <span data-mino-toast-body></span>
-                {{ include('components/button.twig', {
-                    title: __('Winkelmandje bekijken', 'minomarkt'),
-                    type: 'link',
-                    class: 'mino-toast__action',
-                    extra: 'data-mino-toast-action hidden',
-                }) }}
-            </div>
-            <button type="button" class="mino-toast__close" data-bs-dismiss="toast" aria-label="{{ __('Sluiten', 'minomarkt') }}">{{ fetch_svg('cross') }}</button>
+<div class="mino-toasts" role="region" aria-label="{{ __('Meldingen', 'minomarkt')|e('html_attr') }}" data-mino-toasts data-mino-toasts-more="{{ __('Alle %d meldingen tonen', 'minomarkt')|e('html_attr') }}" data-mino-toasts-less="{{ __('Meldingen inklappen', 'minomarkt')|e('html_attr') }}">
+    <p class="visually-hidden" role="status" data-mino-toasts-polite></p>
+    <p class="visually-hidden" role="alert" data-mino-toasts-urgent></p>
+    <div class="mino-toasts__scroller" data-mino-toasts-scroller>
+        <div class="mino-toasts__stack" data-mino-toasts-stack>
+            {% for toast in page_toasts() %}
+                {{ include('components/toast.twig', {type: toast.type.value, toast: toast}, with_context: false) }}
+            {% endfor %}
         </div>
     </div>
-</template>
+    <button class="mino-toasts__count" type="button" aria-expanded="false" hidden data-mino-toasts-count></button>
+    {% for type in ['success', 'info', 'error'] %}
+        <template data-mino-toast-template="{{ type }}">{{ include('components/toast.twig', {type: type}, with_context: false) }}</template>
+    {% endfor %}
+    <template data-mino-toast-missing>
+        {{ include('components/toast.twig', {type: 'error', toast: {message: __('Dit onderdeel kon niet worden geladen.', 'minomarkt'), lines: [], photo: '', link: '', source: {value: 'page'}, stays: true, reloads: true}}, with_context: false) }}
+    </template>
+</div>

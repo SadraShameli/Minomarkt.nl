@@ -1,4 +1,4 @@
-import { emit } from '~/scripts/utils';
+import { emit, fold, MOTION_QUERY } from '~/scripts/utils';
 
 type SelectionType = 'single' | 'multi';
 
@@ -8,24 +8,34 @@ type GroupValidation = {
 };
 
 const ROOT_SELECTOR = '[data-mino-product-options]';
-const priceOriginals = new WeakMap<HTMLElement, string>();
 const GROUP_SELECTOR = '[data-mino-option-group]';
 const INPUT_SELECTOR = '[data-mino-option-input]';
 const ERROR_SELECTOR = '[data-mino-option-error]';
-const ATC_SELECTOR =
-    '[data-mino-add-to-cart], button[name="add-to-cart"], button[type="submit"]';
+const ERROR_TEXT_SELECTOR = '[data-mino-option-error-text]';
+const LABEL_SELECTOR = '[data-mino-option-label]';
+const ITEM_SELECTOR = '[data-mino-option-item]';
+const NAME_SELECTOR = '[data-mino-option-name]';
+const MORE_SELECTOR = '[data-mino-option-more]';
+const OPEN_CLASS = 'mino-product-options__group--open';
 
-function formatCurrency(value: number): string {
+const THOUSANDS = /\B(?=(\d{3})+$)/g;
+
+let pressedChoice: HTMLInputElement | null = null;
+
+export function formatCurrency(value: number): string {
     const { currency } = window.MinoData;
-    const formatted = value
-        .toFixed(currency.decimals)
-        .replace('.', currency.decimalSep);
+    const [whole = '', cents] = value.toFixed(currency.decimals).split('.');
+    const thousands = whole.replace(THOUSANDS, currency.thousandSep);
+    const formatted =
+        cents === undefined
+            ? thousands
+            : thousands + currency.decimalSep + cents;
     return currency.position === 'left'
         ? `${currency.symbol}${formatted}`
         : `${formatted}${currency.symbol}`;
 }
 
-export function getGroups(root: HTMLElement): HTMLFieldSetElement[] {
+function getGroups(root: HTMLElement): HTMLFieldSetElement[] {
     return Array.from(
         root.querySelectorAll<HTMLFieldSetElement>(GROUP_SELECTOR),
     );
@@ -94,7 +104,11 @@ function applyConditions(root: HTMLElement): void {
     }
 }
 
-export function validateGroup(group: HTMLElement): GroupValidation {
+function limitText(text: string, limit: number, label: string): string {
+    return text.replace('%1$d', String(limit)).replace('%2$s', () => label);
+}
+
+function validateGroup(group: HTMLElement): GroupValidation {
     if (group.matches(':disabled')) {
         return { valid: true };
     }
@@ -105,103 +119,97 @@ export function validateGroup(group: HTMLElement): GroupValidation {
     const max = Number.parseInt(group.dataset.minoMax ?? '0', 10);
     const checked = getCheckedInputs(group);
     const label =
-        group
-            .querySelector('.mino-product-options__label')
-            ?.textContent?.trim() ?? '';
+        group.querySelector(LABEL_SELECTOR)?.textContent?.trim() ?? '';
+
+    const { i18n } = window.MinoData;
 
     if (isRequired && checked.length === 0) {
-        return { valid: false, error: `Maak een keuze voor: ${label}` };
+        return {
+            valid: false,
+            error: i18n.optionMissing.replace('%s', () => label),
+        };
     }
 
     const effectiveMin = Math.max(isRequired ? 1 : 0, min);
     if (checked.length > 0 && checked.length < effectiveMin) {
         return {
             valid: false,
-            error: `Selecteer minimaal ${effectiveMin} optie(s) voor: ${label}`,
+            error: limitText(
+                effectiveMin === 1
+                    ? i18n.optionTooFewOne
+                    : i18n.optionTooFewMany,
+                effectiveMin,
+                label,
+            ),
         };
     }
 
-    if (max > 0 && checked.length > max) {
+    const effectiveMax = selectionType === 'single' ? 1 : max;
+    if (effectiveMax > 0 && checked.length > effectiveMax) {
         return {
             valid: false,
-            error: `Selecteer maximaal ${max} optie(s) voor: ${label}`,
-        };
-    }
-
-    if (selectionType === 'single' && checked.length > 1) {
-        return {
-            valid: false,
-            error: `Slechts één keuze toegestaan: ${label}`,
+            error: limitText(
+                effectiveMax === 1
+                    ? i18n.optionTooManyOne
+                    : i18n.optionTooManyMany,
+                effectiveMax,
+                label,
+            ),
         };
     }
 
     return { valid: true };
 }
 
-function sumDeltas(root: HTMLElement): number {
-    let sum = 0;
-    for (const input of root.querySelectorAll<HTMLInputElement>(
-        INPUT_SELECTOR,
-    )) {
-        if (!isActiveInput(input)) {
-            continue;
-        }
-        const item = input.closest<HTMLElement>('[data-mino-price-delta]');
-        if (!item) {
-            continue;
-        }
-        sum += Number.parseFloat(item.dataset.minoPriceDelta ?? '0') || 0;
-    }
-    return sum;
+function checkedItems(scope: HTMLElement): HTMLElement[] {
+    return getCheckedInputs(scope).flatMap(
+        (input) => input.closest<HTMLElement>(ITEM_SELECTOR) ?? [],
+    );
 }
 
-function updatePriceDisplay(root: HTMLElement): void {
-    const basePrice = Number.parseFloat(root.dataset.minoBasePrice ?? '0') || 0;
-    const delta = sumDeltas(root);
-    const total = basePrice + delta;
-    const display = root
-        .closest<HTMLElement>(
-            '.product, .mino-product-detail-header, .mino-quick-view__details',
-        )
-        ?.querySelector<HTMLElement>('[data-mino-option-total-price]');
-    if (display) {
-        if (!priceOriginals.has(display)) {
-            priceOriginals.set(display, display.innerHTML);
-        }
-        if (delta === 0) {
-            display.innerHTML = priceOriginals.get(display)!;
-        } else {
-            display.textContent = formatCurrency(total);
-        }
-    }
-    emit('mino:product-options:change', { total, basePrice, delta });
+export function optionCosts(scope: HTMLElement): number {
+    return checkedItems(scope).reduce(
+        (sum, item) =>
+            sum + (Number.parseFloat(item.dataset.minoPriceDelta ?? '0') || 0),
+        0,
+    );
 }
 
-function refreshGroupState(group: HTMLFieldSetElement): void {
+export function chosenNames(scope: HTMLElement): string[] {
+    return checkedItems(scope).flatMap(
+        (item) => item.querySelector(NAME_SELECTOR)?.textContent?.trim() ?? [],
+    );
+}
+
+function refreshGroupState(group: HTMLFieldSetElement): boolean {
     const result = validateGroup(group);
     const errorEl = group.querySelector<HTMLElement>(ERROR_SELECTOR);
-    if (errorEl) {
-        if (result.valid) {
-            errorEl.hidden = true;
-            errorEl.textContent = '';
-        } else {
-            errorEl.hidden = false;
-            errorEl.textContent = result.error ?? '';
-        }
+    const textEl = group.querySelector<HTMLElement>(ERROR_TEXT_SELECTOR);
+    if (errorEl && textEl) {
+        errorEl.hidden = result.valid;
+        textEl.textContent = result.error ?? '';
     }
+    return result.valid;
 }
 
-function syncAtcButton(root: HTMLElement): void {
-    const form = root.closest<HTMLFormElement>('form');
-    if (!form) {
-        return;
-    }
-    const allValid = getGroups(root).every((g) => validateGroup(g).valid);
-    const button = form.querySelector<HTMLButtonElement>(ATC_SELECTOR);
-    if (button) {
-        button.toggleAttribute('disabled', !allValid);
-        button.setAttribute('aria-disabled', allValid ? 'false' : 'true');
-    }
+export function firstInvalidGroup(
+    scope: HTMLElement,
+): HTMLFieldSetElement | null {
+    return (
+        getGroups(scope).filter((group) => !refreshGroupState(group))[0] ?? null
+    );
+}
+
+export function showInvalidGroup(group: HTMLFieldSetElement): void {
+    group.scrollIntoView({
+        block: 'center',
+        behavior: window.matchMedia(MOTION_QUERY).matches
+            ? 'smooth'
+            : 'instant',
+    });
+    group
+        .querySelector<HTMLInputElement>(`${INPUT_SELECTOR}:not(:disabled)`)
+        ?.focus({ preventScroll: true });
 }
 
 function handleChange(input: HTMLInputElement): void {
@@ -221,8 +229,70 @@ function handleChange(input: HTMLInputElement): void {
     }
     applyConditions(root);
     refreshGroupState(group);
-    updatePriceDisplay(root);
-    syncAtcButton(root);
+    emit('mino:product-options:change', {});
+}
+
+function rememberPressed({ target }: Event): void {
+    const input =
+        target instanceof Element
+            ? target
+                  .closest(ITEM_SELECTOR)
+                  ?.querySelector<HTMLInputElement>(INPUT_SELECTOR)
+            : null;
+    pressedChoice = input?.type === 'radio' && input.checked ? input : null;
+}
+
+function onKeydown(event: KeyboardEvent): void {
+    const input = event.target;
+    if (
+        event.key === ' ' &&
+        input instanceof HTMLInputElement &&
+        input.matches(`${INPUT_SELECTOR}[type="radio"]:checked`)
+    ) {
+        event.preventDefault();
+        releaseChoice(input);
+    }
+}
+
+function releaseChoice(input: HTMLInputElement): void {
+    const group = input.closest<HTMLElement>(GROUP_SELECTOR);
+    if (group?.dataset.minoIsRequired === '0') {
+        input.checked = false;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+}
+
+function toggleFolded(button: HTMLElement): void {
+    const group = button.closest<HTMLElement>(GROUP_SELECTOR);
+    const items = group?.querySelector<HTMLElement>('[data-mino-option-items]');
+    const label = button.querySelector('[data-mino-option-more-label]');
+    if (!group || !items || !label) {
+        return;
+    }
+    const opens = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(opens));
+    label.textContent =
+        (opens ? button.dataset.minoLabelLess : button.dataset.minoLabelMore) ??
+        '';
+    fold({
+        box: items,
+        opens,
+        show: (visible) => group.classList.toggle(OPEN_CLASS, visible),
+    });
+}
+
+function onClick({ target }: Event): void {
+    if (!(target instanceof Element)) {
+        return;
+    }
+    if (target instanceof HTMLInputElement && target === pressedChoice) {
+        pressedChoice = null;
+        releaseChoice(target);
+    }
+    const more = target.closest<HTMLElement>(MORE_SELECTOR);
+    if (more) {
+        toggleFolded(more);
+    }
 }
 
 function init(): void {
@@ -234,39 +304,12 @@ function init(): void {
         }
     });
 
-    document.addEventListener('submit', (event) => {
-        const form = event.target as HTMLFormElement | null;
-        const root = form?.querySelector<HTMLElement>(ROOT_SELECTOR);
-        if (!form || !root) {
-            return;
-        }
-        const groups = getGroups(root);
-        const errors: string[] = [];
-        for (const group of groups) {
-            const result = validateGroup(group);
-            refreshGroupState(group);
-            if (!result.valid && result.error) {
-                errors.push(result.error);
-            }
-        }
-        if (errors.length > 0) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            emit('mino:toast', { type: 'error', message: errors[0] ?? '' });
-        }
-    });
-
-    initRoots(document);
-
-    document.addEventListener('shown.bs.modal', (event) => {
-        const target = event.target as HTMLElement | null;
-        if (target) {
-            initRoots(target);
-        }
-    });
+    document.addEventListener('pointerdown', rememberPressed);
+    document.addEventListener('keydown', onKeydown);
+    document.addEventListener('click', onClick);
 }
 
-function initRoots(scope: ParentNode): void {
+export function prepareOptions(scope: ParentNode): void {
     for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         markAllergenConflicts(root);
         for (const group of getGroups(root)) {
@@ -276,8 +319,6 @@ function initRoots(scope: ParentNode): void {
         for (const group of getGroups(root)) {
             refreshGroupState(group);
         }
-        updatePriceDisplay(root);
-        syncAtcButton(root);
     }
 }
 
@@ -299,11 +340,6 @@ function markAllergenConflicts(root: HTMLElement): void {
         const conflictIds = ids.filter((id) => userAllergens.includes(id));
         const conflict = conflictIds.length > 0;
 
-        item.classList.toggle(
-            'mino-product-options__item--allergen-conflict',
-            conflict,
-        );
-
         const input = item.querySelector<HTMLInputElement>(INPUT_SELECTOR);
         const reason = item.querySelector<HTMLElement>(
             '[data-mino-option-allergen-reason]',
@@ -314,7 +350,10 @@ function markAllergenConflicts(root: HTMLElement): void {
                 .map((id) => allergenNames[String(id)])
                 .filter((name): name is string => Boolean(name));
             if (reason && labels.length > 0) {
-                reason.textContent = `Bevat ${labels.join(', ')}`;
+                reason.textContent =
+                    window.MinoData.i18n.optionAllergens.replace('%s', () =>
+                        labels.join(', '),
+                    );
                 reason.hidden = false;
             }
             if (input) {

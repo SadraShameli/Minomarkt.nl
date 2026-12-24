@@ -1,11 +1,23 @@
+import { emit, on, Patience } from '~/scripts/utils';
+
 type JQueryEventHandler = (event: unknown, ...args: unknown[]) => void;
 
 interface MinoJQueryElement {
     on(eventName: string, handler: JQueryEventHandler): unknown;
+    stop(clearQueue: boolean): unknown;
     trigger(eventName: string, extraParameters?: unknown[]): unknown;
+    unblock?(): unknown;
 }
 
-type MinoJQueryFactory = (target: Document | HTMLElement) => MinoJQueryElement;
+interface MinoJQueryRequest {
+    timeout?: number;
+    url?: string;
+}
+
+interface MinoJQueryFactory {
+    (target: Document | HTMLElement | string): MinoJQueryElement;
+    ajaxPrefilter?: (limit: (request: MinoJQueryRequest) => void) => void;
+}
 
 declare global {
     interface Window {
@@ -14,6 +26,14 @@ declare global {
 }
 
 const BRIDGED_EVENTS = ['updated_checkout', 'checkout_error'] as const;
+const UPDATE_EVENT = 'update_checkout';
+const UPDATE_REQUEST = 'update_order_review';
+const ABORTED = 'abort';
+const TOO_SLOW = 'timeout';
+const FORM_SELECTOR = 'form.checkout';
+const PAYMENT_SELECTOR = '.woocommerce-checkout-payment';
+
+let isOwnUpdate = false;
 
 function bridgeEvent(
     element: MinoJQueryElement,
@@ -24,14 +44,64 @@ function bridgeEvent(
     });
 }
 
+function textIn(value: unknown, name: string): string {
+    const text: unknown =
+        typeof value === 'object' && value !== null
+            ? Reflect.get(value, name)
+            : null;
+
+    return typeof text === 'string' ? text : '';
+}
+
+function bridgeUpdates(jQueryFactory: MinoJQueryFactory): void {
+    let isArrival = true;
+    let isUpdated = false;
+    jQueryFactory(document.body).on('updated_checkout', () => {
+        isUpdated = true;
+    });
+    jQueryFactory(document.body).on(UPDATE_EVENT, () => {
+        if (!isArrival && !isOwnUpdate) {
+            emit('mino:checkout:updating', {});
+        }
+    });
+    jQueryFactory(document).on(
+        'ajaxComplete',
+        (_event: unknown, request: unknown, settings: unknown) => {
+            if (
+                !textIn(settings, 'url').includes(UPDATE_REQUEST) ||
+                textIn(request, 'statusText') === ABORTED
+            ) {
+                return;
+            }
+
+            const isFailed = !isUpdated;
+            isArrival = false;
+            isUpdated = false;
+            if (isFailed) {
+                jQueryFactory(PAYMENT_SELECTOR).unblock?.();
+            }
+            emit('mino:checkout:settled', {
+                isFailed,
+                isTooSlow: textIn(request, 'statusText') === TOO_SLOW,
+            });
+        },
+    );
+}
+
 function init(): void {
     const jQueryFactory = window.jQuery;
     if (typeof jQueryFactory !== 'function') {
         return;
     }
 
+    jQueryFactory.ajaxPrefilter?.((request) => {
+        if (request.url?.includes(UPDATE_REQUEST)) {
+            request.timeout = Patience.Usual;
+        }
+    });
     const body = jQueryFactory(document.body);
     BRIDGED_EVENTS.forEach((name) => bridgeEvent(body, name));
+    bridgeUpdates(jQueryFactory);
 }
 
 if (document.readyState !== 'loading') {
@@ -40,11 +110,26 @@ if (document.readyState !== 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 }
 
-export function triggerWooCommerceCheckoutUpdate(): void {
+export function updateWooCommerceCheckout(): Promise<void> {
     const jQueryFactory = window.jQuery;
-    if (typeof jQueryFactory !== 'function') {
-        return;
+    if (
+        typeof jQueryFactory !== 'function' ||
+        !document.querySelector(FORM_SELECTOR)
+    ) {
+        return Promise.resolve();
     }
 
-    jQueryFactory(document.body).trigger('update_checkout');
+    return new Promise((resolve) => {
+        const stop = on('mino:checkout:settled', () => {
+            stop();
+            resolve();
+        });
+        isOwnUpdate = true;
+        jQueryFactory(document.body).trigger(UPDATE_EVENT);
+        isOwnUpdate = false;
+    });
+}
+
+export function stopWooCommerceScroll(): void {
+    window.jQuery?.('html, body').stop(true);
 }

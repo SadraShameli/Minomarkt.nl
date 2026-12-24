@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Content\PostStatus;
 use App\Product\Product;
 use App\Core\Cache\EdgeCacheTag;
 
@@ -34,7 +35,7 @@ final class ProductSelection
                 break;
             }
             $product = Product::find($id);
-            if ($product === null || $product->wc()->get_status() !== 'publish' || !$product->wc()->is_visible() || !$product->wc()->is_in_stock()) {
+            if ($product === null || $product->wc()->get_status() !== PostStatus::Publish->value || !$product->wc()->is_visible() || !$product->wc()->is_in_stock()) {
                 continue;
             }
 

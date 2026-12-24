@@ -38,14 +38,6 @@ const config = {
             },
         ],
     },
-    overrides: [
-        {
-            files: ['assets/styles/vendor/_gravityforms.scss'],
-            rules: {
-                'selector-class-pattern': null,
-            },
-        },
-    ],
 };
 
 export default config;

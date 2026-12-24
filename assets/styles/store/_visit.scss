@@ -1,0 +1,41 @@
+.mino-store-visit {
+    @include panel-columns(28px, 48px 64px);
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        @include panel-text;
+    }
+
+    &__details {
+        margin-top: 20px;
+
+        @include screen-desktop {
+            margin-top: 32px;
+        }
+
+        @include screen-narrow {
+            grid-template-columns: repeat(3, max-content);
+        }
+    }
+
+    &__status {
+        margin-bottom: 16px;
+
+        @include screen-desktop {
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+    }
+
+    &__map {
+        grid-column: 1 / -1;
+        height: 300px;
+
+        @include screen-desktop {
+            height: 440px;
+        }
+    }
+}

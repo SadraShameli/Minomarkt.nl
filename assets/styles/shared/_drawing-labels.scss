@@ -1,0 +1,59 @@
+.mino-drawing-labels {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+
+    @include screen-desktop {
+        flex-wrap: wrap;
+        gap: 16px clamp(14px, 1.7vw, 28px);
+        margin-top: clamp(16px, var(--screen-height) * 0.036, 36px);
+    }
+
+    @include screen-narrow {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    &__item {
+        align-items: center;
+        display: flex;
+        flex: 0 1 72px;
+        flex-direction: column;
+        font-size: 14px;
+        font-weight: 700;
+        gap: 6px;
+        line-height: 1.15;
+        min-width: 0;
+        text-align: center;
+
+        @include screen-desktop {
+            flex: none;
+            font-size: 17px;
+            gap: 10px;
+        }
+
+        @include screen-narrow {
+            flex: 0 1 74px;
+            font-size: 15px;
+        }
+    }
+
+    &__drawing {
+        width: min(52px, 100%);
+
+        @include screen-desktop {
+            width: clamp(56px, min(5.6vw, var(--screen-height) * 0.1), 88px);
+        }
+
+        @include screen-narrow {
+            width: min(64px, 100%);
+        }
+
+        svg {
+            display: block;
+            height: auto;
+            overflow: visible;
+            width: 100%;
+        }
+    }
+}

@@ -1,4 +1,4 @@
-export interface MinoCurrency {
+interface MinoCurrency {
     code: string;
     symbol: string;
     position: string;
@@ -7,29 +7,24 @@ export interface MinoCurrency {
     thousandSep: string;
 }
 
-export interface MinoCartSummary {
-    count: number;
-    totalHtml: string;
-}
-
-export interface MinoNonces {
+interface MinoNonces {
     mino: string;
-    wcStore: string;
 }
 
-export interface MinoI18n {
-    addToCart: string;
-    added: string;
-    remove: string;
+interface MinoI18n {
+    cartAdded: string;
     cartUpdated: string;
+    couponMissing: string;
     error: string;
-    loading: string;
-    outOfStock: string;
-    lowStock: string;
-    inStock: string;
-    searchPlaceholder: string;
-    searchNoResults: string;
+    optionAllergens: string;
+    optionMissing: string;
+    optionTooFewMany: string;
+    optionTooFewOne: string;
+    optionTooManyMany: string;
+    optionTooManyOne: string;
+    tooSlow: string;
     wishlistAdded: string;
+    wishlistLogin: string;
     wishlistRemoved: string;
 }
 
@@ -47,11 +42,26 @@ export interface MinoAnalyticsBasket {
     items: MinoAnalyticsItem[];
 }
 
-export interface MinoAnalytics {
+interface MinoAnalytics {
     viewedItem: MinoAnalyticsItem | null;
     checkout: MinoAnalyticsBasket | null;
     cart: MinoAnalyticsBasket | null;
+    reordered: MinoAnalyticsBasket | null;
     deliveryHost: string | null;
+    isMeasuring: boolean;
+}
+
+interface MinoCart {
+    countCookie: string;
+    hashCookie: string;
+    pages: string[];
+}
+
+interface MinoConsent {
+    cookie: string;
+    mapCookie: string;
+    version: string;
+    separator: string;
 }
 
 export interface MinoData {
@@ -61,20 +71,37 @@ export interface MinoData {
     locale: string;
     pageType: string;
     currency: MinoCurrency;
-    isShoppingEnabled: boolean;
-    cart: MinoCartSummary;
     wishlistIds: number[];
-    recentlyViewedIds: number[];
     userAllergenIds: number[];
     allergenNames: Record<string, string>;
     i18n: MinoI18n;
     analytics: MinoAnalytics;
+    cart: MinoCart;
+    consent: MinoConsent;
+}
+
+export type ScriptPart = 'app' | 'header' | 'page';
+
+interface MinoEarlyClicks {
+    failed: (part: ScriptPart) => void;
+    ready: (part: ScriptPart) => void;
+}
+
+interface MinoTags {
+    hasSecretAddress: boolean;
+    changeAddress: (
+        method: 'pushState' | 'replaceState',
+        state: unknown,
+        url: string,
+    ) => void;
 }
 
 declare global {
     interface Window {
         MinoData: MinoData;
         dataLayer?: Array<Record<string, unknown>>;
+        minoEarlyClicks?: MinoEarlyClicks;
+        minoTags?: MinoTags;
     }
 }
 

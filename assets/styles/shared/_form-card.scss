@@ -1,0 +1,13 @@
+.mino-form-card {
+    background-color: var(--color-white);
+    border-radius: 32px;
+    color: var(--color-primary-950);
+    margin: 0 -8px;
+    padding: 24px 20px;
+
+    @include screen-desktop {
+        border-radius: 44px;
+        margin: 0;
+        padding: 44px;
+    }
+}

@@ -1,0 +1,59 @@
+.mino-field__input--select {
+    &::picker(select) {
+        @include storefront-popover;
+
+        appearance: base-select;
+        color: var(--color-primary-950);
+        font-family: var(--font-family-display);
+        font-size: 17px;
+        font-weight: 500;
+        margin-block: 8px;
+        max-height: 352px;
+        padding: 10px;
+    }
+
+    option {
+        align-items: center;
+        border-radius: 16px;
+        cursor: pointer;
+        display: flex;
+        min-height: 48px;
+        padding: 8px 14px;
+        transition: background-color 0.2s;
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-primary-100);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary-500);
+            outline-offset: -2px;
+        }
+
+        &:checked {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+        }
+
+        &:disabled:not(:checked) {
+            color: var(--color-primary-400);
+            cursor: default;
+        }
+
+        &.mino-field__placeholder:not(:checked) {
+            color: var(--color-primary-950);
+        }
+
+        &::checkmark {
+            display: none;
+        }
+
+        + option {
+            margin-top: 2px;
+        }
+    }
+
+    &::picker-icon {
+        display: none;
+    }
+}

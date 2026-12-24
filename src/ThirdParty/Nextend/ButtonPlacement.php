@@ -15,13 +15,8 @@ enum ButtonPlacement
         return $this === self::WordPress ? 'button button-secondary' : '';
     }
 
-    public function centered(): bool
+    public function usesPlatformStyles(): bool
     {
-        return $this === self::Passwordless;
-    }
-
-    public function spaced(): bool
-    {
-        return $this !== self::Passwordless;
+        return $this === self::WordPress;
     }
 }

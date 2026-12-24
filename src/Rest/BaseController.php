@@ -11,7 +11,7 @@ use App\Core\RateLimit\RateLimitScope;
 
 abstract class BaseController implements Bootable
 {
-    protected const NAMESPACE = 'mino/v1';
+    public const string NAMESPACE = 'mino/v1';
 
     public function boot(): void
     {
@@ -26,16 +26,6 @@ abstract class BaseController implements Bootable
     protected function route(string $route, array $args): void
     {
         register_rest_route(self::NAMESPACE, '/' . ltrim($route, '/'), $args);
-    }
-
-    public function allowPublic(): bool
-    {
-        return true;
-    }
-
-    public function requireLoggedIn(): bool
-    {
-        return is_user_logged_in();
     }
 
     public function requireManager(): bool

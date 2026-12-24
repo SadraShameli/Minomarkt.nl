@@ -1,0 +1,40 @@
+.mino-cart-controls {
+    --stepper-size: 48px;
+
+    align-items: center;
+    display: flex;
+    gap: 4px;
+
+    &__remove {
+        border-radius: 50%;
+        display: grid;
+        height: 48px;
+        place-items: center;
+        width: 48px;
+
+        svg {
+            height: 22px;
+            width: 22px;
+        }
+
+        &:focus-visible {
+            outline-offset: -3px;
+        }
+    }
+
+    &__number {
+        display: none;
+        font-weight: 700;
+    }
+
+    @media (scripting: none) {
+        .mino-qty-stepper,
+        &__remove {
+            display: none;
+        }
+
+        &__number {
+            display: block;
+        }
+    }
+}

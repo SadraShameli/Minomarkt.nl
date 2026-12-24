@@ -141,18 +141,6 @@ final class SignupStore extends ManagedTable
         return array_values(array_map(static fn (array $row): int => (int) $row['entry_id'], $rows));
     }
 
-    public function alreadyAccepted(string $contactHash, string $destination): bool
-    {
-        global $wpdb;
-
-        $found = $wpdb->get_var($wpdb->prepare('SELECT entry_id FROM %i WHERE contact_hash = %s AND destination = %s AND state = %s LIMIT 1', $this->table(), $contactHash, $destination, SignupStatus::Accepted->value));
-        if ($wpdb->last_error !== '') {
-            throw new SignupStorageUnavailable();
-        }
-
-        return $found !== null;
-    }
-
     public function cancelContact(string $contactHash): int
     {
         global $wpdb;

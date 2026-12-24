@@ -1,61 +1,28 @@
 {% extends 'base.twig' %}
 
 {% block content %}
-    <section class="mino-breadcrumbs__wrapper">
-        {{ include('components/breadcrumbs.twig', {
-            hasContainer: true,
-            spacingTop: true,
-            spacingBottom: false,
-        }) }}
-    </section>
+    <div class="mino-panels">
+        <section class="mino-panel mino-panel--sand mino-panel--tall mino-missing">
+            {{ include('missing/dish.twig', {dishes: missing.dishes}, with_context: false) }}
 
-    <section {{ cs('error-container', 'block-spacing--top', 'block-spacing--bottom') }}>
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    {% if options.error_image %}
-                        {% set imageObj = get_image(options.error_image) %}
-                        {% if imageObj %}
-                            <div class="error-container__image-wrapper">
-                                <img
-                                    src="{{ imageObj.src }}"
-                                    alt="{{ imageObj.alt }}"
-                                    loading="lazy"
-                                />
-                            </div>
-                        {% endif %}
+            <div class="mino-missing__content">
+                <div>
+                    {% if options.error_title %}
+                        {{ include('components/page-title.twig', {title: options.error_title, content: include('components/words.twig', {text: options.error_title}, with_context: false), class: 'mino-missing__title', data: {}}, with_context: false) }}
                     {% endif %}
-
-                    <div class="error-container__content-wrapper">
-                        {% if options.error_title %}
-                            <h1 class="error-container__title">
-                                {{ options.error_title }}
-                            </h1>
-                        {% endif %}
-
-                        {% if options.error_description %}
-                            <div class="error-container__content">
-                                {{ options.error_description }}
-                            </div>
-                        {% endif %}
-
-                        {{ include('components/search-form.twig', {
-                            search: search,
-                            id: fn('wp_unique_id', 'mino-404-search-'),
-                            suggestions: true,
-                            class: 'error-container__search',
-                        }, with_context: false) }}
-
-                        <div class="error-container__cta">
-                            {{ include('components/button.twig', {
-                                url: '/',
-                                title: __('Terug naar de homepagina', 'mino'),
-                                type: 'primary',
-                            }) }}
-                        </div>
-                    </div>
+                    {% if options.error_description %}
+                        <p class="mino-missing__text">{{ options.error_description }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    {{ include('missing/search.twig', {search: search, id: fn('wp_unique_id', 'mino-404-search-')}, with_context: false) }}
+                    {{ include('components/arrow-link.twig', {class: 'mino-missing__link mino-missing__link--home', url: site.url, label: __('Terug naar de homepagina', 'minomarkt')}, with_context: false) }}
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        {% if missing.categories %}
+            {{ include('missing/categories.twig', {categories: missing.categories}, with_context: false) }}
+        {% endif %}
+    </div>
 {% endblock %}

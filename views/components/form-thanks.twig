@@ -1,0 +1,11 @@
+<div class="mino-site-form__confirmation" role="status" tabindex="-1" autofocus data-mino-form-confirmation data-mino-drawing-area>
+    {% if confirmation.drawing %}
+        <span class="mino-site-form__drawing" data-mino-drawing="{{ confirmation.drawing.motion }}" aria-hidden="true">{{ fetch_svg(confirmation.drawing.value) }}</span>
+    {% else %}
+        <span {{ cs('mino-site-form__check', confirmation.isPending ? 'mino-site-form__check--pending') }} aria-hidden="true">{{ fetch_svg(confirmation.isPending ? 'line/info' : 'line/check') }}</span>
+    {% endif %}
+    {% if confirmation.title %}
+        <p class="mino-site-form__thanks">{{ confirmation.title|e }}</p>
+    {% endif %}
+    <p class="mino-site-form__note">{{ confirmation.text|e }}</p>
+</div>

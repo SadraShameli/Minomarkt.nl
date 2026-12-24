@@ -50,20 +50,14 @@ final class AvailabilityCommand extends AdminActionCommand
 
         if (!in_array($mode, [self::OFF, self::ON], true)) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s|%s|%s [zoekterm] [--key=]', $this->name, self::LIST, self::OFF, self::ON));
-
-            return;
         }
 
         $available = $mode === self::ON;
         $target = $this->resolve($term, (string) \WP_CLI\Utils\get_flag_value($assoc, self::KEY_FLAG, ''), $available);
-        if ($target === null) {
-            return;
-        }
-
         $this->perform(AdminActionKey::AvailabilityToggle, AvailabilityToggleInput::forTarget($target, $available, StockView::unavailable()), $assoc);
     }
 
-    private function resolve(string $term, string $key, bool $available): ?AvailabilityTarget
+    private function resolve(string $term, string $key, bool $available): AvailabilityTarget
     {
         if ($key !== '') {
             $target = $this->catalog->findByKey($key);
@@ -76,8 +70,6 @@ final class AvailabilityCommand extends AdminActionCommand
 
         if ($term === '') {
             \WP_CLI::error('Geef een zoekterm of --key=<sleutel>.');
-
-            return null;
         }
 
         $matches = $this->catalog->search($term, !$available);
@@ -87,14 +79,10 @@ final class AvailabilityCommand extends AdminActionCommand
 
         if ($matches === []) {
             \WP_CLI::error(sprintf('Niets gevonden voor "%s" dat nu %s staat.', $term, $available ? 'uit' : 'aan'));
-
-            return null;
         }
 
         $this->table($matches);
         \WP_CLI::error('Meerdere treffers: kies er één met --key=<sleutel>.');
-
-        return null;
     }
 
     /**

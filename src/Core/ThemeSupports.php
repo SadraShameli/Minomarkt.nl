@@ -20,15 +20,6 @@ final class ThemeSupports implements Bootable
                 'gallery',
                 'caption',
             ]);
-            add_theme_support('post-formats', [
-                'aside',
-                'image',
-                'video',
-                'quote',
-                'link',
-                'gallery',
-                'audio',
-            ]);
         });
     }
 }

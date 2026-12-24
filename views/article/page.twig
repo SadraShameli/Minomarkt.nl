@@ -1,0 +1,34 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <article class="mino-panels mino-article" id="post-{{ post.ID }}" data-mino-page="article">
+        {{ include('article/opening.twig', {opening: article.opening, article: article, layout: 'framed', tone: 'dark', class: 'mino-article-opening'}, with_context: false) }}
+        <section {{ cs('mino-panel', article.sections ? 'mino-contents-layout', 'mino-article__body') }} data-mino-article-body>
+            {{ include('components/contents.twig', {sections: article.sections}, with_context: false) }}
+            <div {{ cs('mino-article__content', article.sections ? 'mino-article__content--beside') }}>{{ article.content }}</div>
+        </section>
+        <section class="mino-panel mino-panel--sand mino-article-order">
+            <div class="mino-article-order__header">
+                <div>
+                    <h2 class="mino-article-order__title" data-mino-enter="title">{{ article.cta.title|e }}</h2>
+                    <p class="mino-article-order__text" data-mino-enter="rise">{{ article.cta.text|e }}</p>
+                </div>
+                {{ include('components/arrow-link.twig', {url: article.cta.menuUrl, label: __('Bekijk het menu', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+            </div>
+            {% if article.cta.dishes %}
+                <ul class="mino-article-order__dishes">
+                    {% for item in article.cta.dishes %}
+                        {{ include('article/dish.twig', {item: item}, with_context: false) }}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+        {% if article.related %}
+            <section class="mino-panel mino-article-related">
+                <h2 class="mino-article-related__title" data-mino-enter="title">{{ __('Meer uit de kennisbank', 'minomarkt') }}</h2>
+                {{ include('components/article-tiles.twig', {cards: article.related, class: 'mino-article-related__list'}, with_context: false) }}
+            </section>
+        {% endif %}
+    </article>
+    <span class="mino-reading-bar" aria-hidden="true" data-mino-reading-bar></span>
+{% endblock %}

@@ -20,13 +20,12 @@ final readonly class CheckoutResumption
 
     public static function current(?\WC_Order $candidate = null): ?self
     {
-        $session = function_exists('WC') ? WC()->session : null;
         $cart = WooContext::cart();
-        if (!$session instanceof \WC_Session || !$cart instanceof \WC_Cart) {
+        if (!$cart instanceof \WC_Cart) {
             return null;
         }
 
-        $orderId = (int) $session->get(self::SESSION_KEY);
+        $orderId = self::awaitingOrderId();
         if ($orderId <= 0 || ($candidate !== null && (int) $candidate->get_id() !== $orderId)) {
             return null;
         }
@@ -40,6 +39,13 @@ final readonly class CheckoutResumption
         }
 
         return new self($order);
+    }
+
+    public static function awaitingOrderId(): int
+    {
+        $session = function_exists('WC') ? WC()->session : null;
+
+        return $session instanceof \WC_Session ? absint($session->get(self::SESSION_KEY)) : 0;
     }
 
     public function orderId(): int

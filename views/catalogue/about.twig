@@ -1,0 +1,11 @@
+<section class="mino-panel mino-panel--sand mino-catalogue-about" data-mino-catalogue-part="about" data-mino-catalogue-key="{{ about.title|e('html_attr') }}">
+    <div class="mino-catalogue-about__words">
+        <h2 class="mino-catalogue-about__title" data-mino-enter="title">{{ about.title|e }}</h2>
+        <div class="mino-catalogue-about__text" data-mino-enter="rise">{{ about.text }}</div>
+    </div>
+    {% if about.photo %}
+        <div class="mino-catalogue-about__media" data-mino-enter="drawing">
+            {{ include('components/photo.twig', {photo: photo(about.photo, 'medium_large'), class: 'mino-catalogue-about__photo', sizes: {800: 'calc(100vw - 40px)', default: '540px'}, shape: 1, alt: about.photo.alt}, with_context: false) }}
+        </div>
+    {% endif %}
+</section>

@@ -1,0 +1,14 @@
+{% embed 'components/side-list.twig' with {
+    label: __('Categorie', 'minomarkt'),
+    rows: page.bar.rows,
+    page: page,
+    data: {'mino-catalogue-side': ''},
+} only %}
+    {% block before %}
+        {{ include('components/list-bar.twig', {list: page.bar.list, fields: page.searchFields, class: 'mino-catalogue-search'}, with_context: false) }}
+        <div class="mino-catalogue__side-bar">
+            <p role="status" data-mino-catalogue-count>{{ page.list.count|e }}</p>
+            {{ include('catalogue/filter-button.twig', {class: 'mino-catalogue__filter-pill', count: page.chosen|length}, with_context: false) }}
+        </div>
+    {% endblock %}
+{% endembed %}

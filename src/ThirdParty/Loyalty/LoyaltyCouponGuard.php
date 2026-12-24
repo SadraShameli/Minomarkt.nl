@@ -58,7 +58,7 @@ final class LoyaltyCouponGuard implements Bootable
         }
 
         return match ((int) $errorCode) {
-            \WC_Coupon::E_WC_COUPON_INVALID_FILTERED => __('Je Mino Punten-saldo is niet (meer) toereikend voor deze korting.', 'minomarkt'),
+            \WC_Coupon::E_WC_COUPON_INVALID_FILTERED => __('Je Mino Punten-saldo is niet toereikend voor deze korting.', 'minomarkt'),
             \WC_Coupon::E_WC_COUPON_NOT_EXIST,
             \WC_Coupon::E_WC_COUPON_INVALID_REMOVED => __('Je Mino Punten kunnen op dit moment niet worden ingewisseld.', 'minomarkt'),
             default => $message,

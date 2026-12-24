@@ -1,0 +1,27 @@
+.mino-product-order {
+    --stepper-color: var(--color-white);
+    --stepper-hover: var(--color-primary-100);
+
+    align-items: center;
+    display: flex;
+    gap: 12px;
+
+    &__button {
+        @include screen-desktop {
+            min-width: 220px;
+        }
+
+        @include screen-narrow {
+            min-width: 0;
+        }
+    }
+
+    &__total {
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+
+        @include screen-desktop {
+            display: none;
+        }
+    }
+}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Config\Section;
 
-use App\ServiceArea\Coordinates;
+use App\Core\Config\SavedOptions;
 
 final readonly class RestaurantOptions
 {
@@ -14,10 +14,7 @@ final readonly class RestaurantOptions
 
     private const string TRUNK_PREFIX = '0';
 
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function __construct(private array $data)
+    public function __construct(private SavedOptions $data)
     {
     }
 
@@ -80,11 +77,6 @@ final readonly class RestaurantOptions
         $value = $this->address()['longitude'] ?? '';
 
         return is_numeric($value) ? (float) $value : null;
-    }
-
-    public function coordinates(): ?Coordinates
-    {
-        return Coordinates::tryFrom($this->latitude(), $this->longitude());
     }
 
     public function hasAddress(): bool

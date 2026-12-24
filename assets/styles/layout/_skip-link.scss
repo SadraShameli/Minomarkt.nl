@@ -1,0 +1,12 @@
+.mino-skip-link {
+    left: 16px;
+    position: fixed;
+    text-decoration: none;
+    top: 16px;
+    z-index: 1100;
+
+    &:not(:focus) {
+        clip-path: inset(50%);
+        pointer-events: none;
+    }
+}

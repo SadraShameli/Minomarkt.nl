@@ -197,7 +197,14 @@ class Controller extends Controllers\Controller {
 		}
 
 		Settings::deactivate_component( 'sitemap' );
-		wp_send_json_success();
+		$settings_opts = Settings::get_specific_options( Settings::SETTINGS_MODULE . '_options' );
+		$hide_disables = \smartcrawl_get_array_value( $settings_opts, 'hide_disables', false );
+
+		wp_send_json_success(
+			array(
+				'redirect_url' => $hide_disables ? Admin_Settings::admin_url( Settings::TAB_DASHBOARD ) : '',
+			)
+		);
 	}
 
 	/**

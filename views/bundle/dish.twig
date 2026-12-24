@@ -1,0 +1,28 @@
+{% set photo = item.imageId ? get_image(item.imageId) : null %}
+<li {{ cs('mino-package-dish', not item.inStock ? 'mino-package-dish--unavailable') }} data-mino-enter="row">
+    <a class="mino-package-dish__media" href="{{ item.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
+        {% if photo %}
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium'), class: 'mino-package-dish__image', sizes: {800: '96px', default: '142px'}, shape: 1}, with_context: false) }}
+        {% else %}
+            <img class="mino-package-dish__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" alt="" loading="lazy" decoding="async">
+        {% endif %}
+    </a>
+    <div class="mino-package-dish__content">
+        <h3 class="mino-package-dish__name"><a href="{{ item.permalink|esc_url }}"><span class="mino-package-dish__count">{{ item.quantity }}×</span> <span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ item.name }}</span></a></h3>
+        {% if item.description %}
+            <p class="mino-package-dish__text">{{ item.description }}</p>
+        {% endif %}
+        {{ include('components/product-labels.twig', {labels: item.labels, class: 'mino-package-dish__labels'}, with_context: false) }}
+    </div>
+    <div class="mino-package-dish__price">
+        <span class="mino-package-dish__amount">{{ item.unitPriceHtml|raw }}</span>
+        {% if item.quantity > 1 %}
+            <span>{{ __('per stuk', 'minomarkt') }}</span>
+        {% endif %}
+        {% if not item.inStock %}
+            <span class="mino-package-dish__note">{{ __('Uitverkocht', 'minomarkt') }}</span>
+        {% elseif item.needsOptions %}
+            <span class="mino-package-dish__note">{{ __('Kies je opties', 'minomarkt') }}</span>
+        {% endif %}
+    </div>
+</li>

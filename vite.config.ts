@@ -6,11 +6,13 @@ import { config } from 'dotenv';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 
-import { documentColorAsset } from './assets/build/document-colors';
+import { documentColorAsset } from './assets/build/document-colors.ts';
+import { mouseHover } from './assets/build/mouse-hover.ts';
 
-config();
+config({ quiet: true });
 
 const folderBuild = 'dist';
+const oldestBrowsers = ['chrome111', 'edge111', 'firefox114', 'safari16.0'];
 const isDevelopment = process.env.NODE_ENV === 'development';
 
 if (!fs.existsSync(folderBuild)) {
@@ -121,6 +123,7 @@ export default defineConfig({
         manifest: 'manifest.json',
         sourcemap: isDevelopment,
         outDir: folderBuild,
+        target: oldestBrowsers,
         rolldownOptions: {
             input: {
                 appScripts: path.resolve(`assets/scripts/app.ts`),
@@ -129,7 +132,28 @@ export default defineConfig({
                 cartStyles: path.resolve('assets/styles/cart.scss'),
                 catalogueStyles: path.resolve('assets/styles/catalogue.scss'),
                 checkoutStyles: path.resolve('assets/styles/checkout.scss'),
+                headerBarStyles: path.resolve('assets/styles/header-bar.scss'),
+                controlStyles: path.resolve('assets/styles/controls.scss'),
+                aboutStyles: path.resolve('assets/styles/about.scss'),
+                articleStyles: path.resolve('assets/styles/article.scss'),
+                cateringStyles: path.resolve('assets/styles/catering.scss'),
+                contactStyles: path.resolve('assets/styles/contact.scss'),
+                knowledgeBaseStyles: path.resolve('assets/styles/knowledge_base.scss'),
+                searchStyles: path.resolve('assets/styles/search.scss'),
+                storeStyles: path.resolve('assets/styles/store.scss'),
+                pagePartsStyles: path.resolve('assets/styles/page-parts.scss'),
+                homeStyles: path.resolve('assets/styles/home.scss'),
+                legalStyles: path.resolve('assets/styles/legal.scss'),
                 menuStyles: path.resolve('assets/styles/menu.scss'),
+                menuTvStyles: path.resolve('assets/styles/menu_tv.scss'),
+                productStyles: path.resolve('assets/styles/product.scss'),
+                bundleStyles: path.resolve('assets/styles/bundle.scss'),
+                bundlesStyles: path.resolve('assets/styles/bundles.scss'),
+                welcomeStyles: path.resolve('assets/styles/welcome_offer.scss'),
+                missingStyles: path.resolve('assets/styles/404.scss'),
+                sectionStyles: path.resolve('assets/styles/sections.scss'),
+                pageStyles: path.resolve('assets/styles/page.scss'),
+                noticeStyles: path.resolve('assets/styles/notice.scss'),
                 adminScripts: path.resolve(`assets/admin/admin-script.ts`),
                 adminStyles: path.resolve(`assets/admin/admin-style.scss`),
                 wordpressStyles: path.resolve('assets/styles/wordpress.scss'),
@@ -159,25 +183,28 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            '~swiper': path.resolve('node_modules/swiper'),
             '~bootstrap': path.resolve('node_modules/bootstrap'),
             '~fonts': path.resolve(`assets/fonts`),
             '~icons': path.resolve(`assets/icons`),
             '~': path.resolve(`assets`),
         },
     },
+    dev: {
+        sourcemap: {
+            css: true,
+        },
+    },
     css: {
+        postcss: { plugins: [mouseHover()] },
         preprocessorOptions: {
             scss: {
                 api: 'modern-compiler' as const,
                 quietDeps: true,
                 silenceDeprecations: [
-                    'color-functions',
                     'global-builtin',
                     'import',
                 ],
             } as Record<string, unknown>,
         },
-        devSourcemap: true,
     },
 });

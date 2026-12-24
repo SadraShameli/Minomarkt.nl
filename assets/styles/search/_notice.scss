@@ -1,0 +1,35 @@
+.mino-search-notice {
+    display: grid;
+    justify-items: center;
+    margin-bottom: 40px;
+    text-align: center;
+
+    @include screen-desktop {
+        margin-bottom: 64px;
+    }
+
+    svg {
+        display: block;
+        height: 104px;
+        overflow: visible;
+        width: auto;
+
+        @include screen-desktop {
+            height: 130px;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(34px, 4vw, 56px);
+        line-height: 1;
+        margin-top: 24px;
+    }
+
+    &__text {
+        margin-top: 14px;
+        max-width: 34em;
+        text-wrap: balance;
+    }
+}

@@ -14,10 +14,15 @@ enum OrderStatus: string
 
     case PICKED_UP = 'picked-up';
 
+    case COMPLETED = 'completed';
+
     case NO_SHOW = 'no-show';
 
     case CANCELLED = 'cancelled';
 
+    /**
+     * @return lowercase-string&non-falsy-string
+     */
     public function wcKey(): string
     {
         return 'wc-' . $this->value;
@@ -26,9 +31,17 @@ enum OrderStatus: string
     public function isFinal(): bool
     {
         return match ($this) {
-            self::PICKED_UP, self::CANCELLED => true,
+            self::PICKED_UP, self::COMPLETED, self::CANCELLED => true,
             self::RECEIVED, self::PREPARING, self::READY_PICKUP, self::NO_SHOW => false,
         };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function handedOverValues(): array
+    {
+        return [self::PICKED_UP->value, self::COMPLETED->value];
     }
 
     /**
@@ -48,7 +61,7 @@ enum OrderStatus: string
             self::RECEIVED->value,
             self::PREPARING->value,
             self::READY_PICKUP->value,
-            self::PICKED_UP->value,
+            ...self::handedOverValues(),
             self::NO_SHOW->value,
         ];
     }
@@ -62,7 +75,7 @@ enum OrderStatus: string
             self::RECEIVED->value,
             self::PREPARING->value,
             self::READY_PICKUP->value,
-            self::PICKED_UP->value,
+            ...self::handedOverValues(),
             self::NO_SHOW->value,
             self::CANCELLED->value,
         ];

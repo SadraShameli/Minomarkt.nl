@@ -191,6 +191,10 @@
         }
     }
 
+    &__column--sections > .mino-tv-drinks {
+        margin-top: 0;
+    }
+
     &__filler {
         container-type: size;
         flex: 1 1 0%;

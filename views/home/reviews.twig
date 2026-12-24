@@ -1,0 +1,26 @@
+<div class="mino-layer" data-mino-layer>
+    <section class="mino-layer__panel mino-reviews" data-mino-panel>
+        <div class="mino-reviews__grid">
+            {% if reviews.rating %}
+                <h2 class="mino-reviews__title">
+                    <span class="mino-reviews__stars" data-mino-reveal>
+                        {% for width in reviews.rating.starWidths %}
+                            {{ include('home/star.twig', {width: width, clip: 'mino-star-' ~ loop.index}, with_context: false) }}
+                        {% endfor %}
+                    </span>
+                    <span class="mino-reviews__label" data-mino-reveal>{{ include('components/words.twig', {text: reviews.rating.label}, with_context: false) }}</span>
+                </h2>
+            {% endif %}
+            {{ include('components/photo.twig', {photo: photo(reviews.photo, 'medium_large'), class: 'mino-reviews__photo', sizes: {800: ['calc(100vw - 40px)', '78vw'], 1180: ['calc(31.2vw - 49px)', 'calc(39vw - 61px)'], default: ['min(41vw - 55px, 535px)', 'min(66svh, 620px)']}, data: {'mino-reveal': ''}}, with_context: false) }}
+            <ul class="mino-reviews__list">
+                {% for review in reviews.items %}
+                    <li class="mino-reviews__item" data-mino-reveal data-mino-drawing-area data-mino-drawing="{{ review.drawing.motion }}">
+                        {{ fetch_svg(review.drawing.value) }}
+                        <blockquote class="mino-reviews__quote">{{ review.quote }}</blockquote>
+                        <cite class="mino-reviews__name">{{ review.name }}</cite>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+</div>

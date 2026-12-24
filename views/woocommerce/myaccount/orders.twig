@@ -1,0 +1,59 @@
+{% extends 'woocommerce/myaccount/account-shell.twig' %}
+
+{% block panels %}
+    <section class="mino-panel mino-panel--light">
+        {% if list is null %}
+            {{ include('components/account/empty.twig', {
+                title: __('Nog geen bestellingen', 'minomarkt'),
+                action: {title: __('Eten bestellen', 'minomarkt'), url: orderFoodUrl, isOrder: true},
+                drawing: 'burger',
+            }) }}
+        {% else %}
+            <div data-mino-list>
+                {{ include('components/list-bar.twig', {list: list, data: {'mino-enter': 'rise'}}, with_context: false) }}
+                {{ include('components/list-status.twig', {list: list, data: {'mino-enter': 'rise'}}, with_context: false) }}
+                <div data-mino-list-results>
+                    {% if orders %}
+                        <ul class="mino-orders">
+                            {% for order in orders %}
+                                <li {{ cs('mino-orders__order', {'mino-orders__order--active': order.isActive}) }} data-mino-enter="card">
+                                    <div class="mino-orders__photos">{{ include('components/account/order-photos.twig', {photoIds: order.photoIds, isFirst: order.isActive, isRow: not order.isActive}) }}</div>
+                                    <div class="mino-orders__body">
+                                        <h2 class="mino-orders__title"><a class="mino-orders__link" href="{{ order.url|esc_url }}">{{ include('components/account/order-title.twig', {title: order.title}) }}</a></h2>
+                                        <p class="mino-orders__details">#{{ order.number }} · {{ order.date }} · {{ order.time }}</p>
+                                        {% if not order.isActive %}
+                                            <p class="mino-orders__details">{{ order.statusLabel }}{% if order.pickup %} · {{ order.pickup.shortDay }} · <span class="mino-orders__time">{{ order.pickup.time }}</span>{% endif %}</p>
+                                        {% elseif order.pickup %}
+                                            <p class="mino-orders__details mino-orders__details--pickup">{{ fetch_svg('line/clock') }}<span class="visually-hidden">{{ __('Afhaalmoment', 'minomarkt') }}: </span>{{ order.pickup.day }} · <span class="mino-orders__time">{{ order.pickup.time }}</span></p>
+                                        {% endif %}
+                                    </div>
+                                    <p class="mino-orders__amount">
+                                        <strong class="mino-orders__total">{{ order.totalHtml }}</strong>
+                                        <span class="mino-orders__count">{{ _n('%d product', '%d producten', order.itemsCount, 'minomarkt')|format(order.itemsCount) }}</span>
+                                    </p>
+                                    {% if order.isActive %}
+                                        <div class="mino-orders__progress">
+                                            {{ include('components/account/order-bars.twig', {progress: order.progress}) }}
+                                            <ol class="mino-orders__steps">
+                                                {% for step in order.progress.steps %}
+                                                    <li {{ cs('mino-orders__step', {'mino-orders__step--current': step.isCurrent}) }}{% if step.isCurrent %} aria-current="step"{% endif %}>{{ step.statusLabel }}</li>
+                                                {% endfor %}
+                                            </ol>
+                                        </div>
+                                        <a class="mino-action mino-action--white mino-orders__action" href="{{ order.url|esc_url }}">{{ __('Volg bestelling', 'minomarkt') }}<span class="visually-hidden"> #{{ order.number }}</span></a>
+                                    {% else %}
+                                        <div class="mino-orders__action">{{ include('components/account/order-action.twig', {order: order}) }}</div>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        {{ include('components/list-empty.twig', {url: list.url, heading: 'h2', title: __('Geen bestellingen gevonden', 'minomarkt'), text: __('Probeer een ander woord of wis de filters.', 'minomarkt')}, with_context: false) }}
+                    {% endif %}
+                    {{ include('components/pager.twig', {pager: list.pager, label: __('Paginering van bestellingen', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+                </div>
+            </div>
+        {% endif %}
+        {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
+    </section>
+{% endblock %}

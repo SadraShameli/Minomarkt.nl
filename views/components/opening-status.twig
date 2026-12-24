@@ -1,0 +1,4 @@
+<p {{ cs('mino-status', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <span class="mino-status__label">{{ label|default(status.service.label)|e }}</span>
+    <span class="mino-status__text" data-mino-opening-status="{{ status|json_encode|e('html_attr') }}">{{ status.text|e }}</span>
+</p>

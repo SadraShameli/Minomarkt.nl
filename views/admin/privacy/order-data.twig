@@ -1,0 +1,13 @@
+{% for item in items %}
+    <h3>{{ item.groupLabel|e }}</h3>
+    <table class="widefat striped">
+        <tbody>
+            {% for field in item.fields %}
+                <tr>
+                    <th scope="row">{{ field.name|e }}</th>
+                    <td>{{ field.value|e|nl2br }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endfor %}

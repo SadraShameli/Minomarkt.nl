@@ -1,0 +1,130 @@
+$menu-board-beside: 1001px;
+
+@mixin menu-board-beside {
+    @media (min-width: $menu-board-beside) {
+        @content;
+    }
+}
+
+@mixin menu-board-stacked {
+    @media (max-width: #{$menu-board-beside - 1px}) {
+        @content;
+    }
+}
+
+@mixin menu-board-low {
+    @media (min-width: $menu-board-beside) and (max-height: 760px) {
+        @content;
+    }
+}
+
+.mino-menu-board {
+    --admin-bar: var(--wp-admin--admin-bar--height, 0px);
+    --receipt-width: 350px;
+    --receipt-room: calc(var(--receipt-width) + 44px);
+
+    @include menu-board-beside {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+
+        > .mino-panel {
+            grid-column: 1;
+        }
+
+        > .mino-menu-board-opening {
+            grid-row: 1;
+        }
+
+        > .mino-menu-board__panel {
+            grid-row: 2;
+        }
+    }
+
+    &__side {
+        z-index: 12;
+
+        @include menu-board-beside {
+            grid-area: 1 / 1 / 3 / 2;
+            justify-self: end;
+            margin: 112px var(--storefront-gutter) 88px 0;
+            pointer-events: none;
+            width: var(--receipt-width);
+        }
+    }
+
+    &__panel {
+        @include menu-board-beside {
+            min-height: calc(var(--screen-height) - 280px);
+            padding-right: calc(var(--storefront-gutter) + var(--receipt-room));
+            padding-top: calc(var(--panel-corner) + 64px);
+        }
+    }
+}
+
+.content-wrapper:has(> .mino-menu-board) ~ .mino-footer {
+    @include menu-board-stacked {
+        padding-bottom: 124px;
+    }
+}
+
+.mino-menu-board-skeleton {
+    display: grid;
+    gap: 16px;
+
+    @include screen-desktop {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-top: 52px;
+    }
+
+    &__card {
+        background-color: var(--color-primary-100);
+        border-radius: 26px;
+        display: grid;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    &__title,
+    &__screen,
+    &__button {
+        border-radius: 12px;
+        display: block;
+    }
+
+    &__title {
+        height: 44px;
+        width: 55%;
+    }
+
+    &__screen {
+        aspect-ratio: 16 / 9;
+    }
+
+    &__button {
+        border-radius: var(--radius-pill);
+        height: 48px;
+        width: 170px;
+    }
+}
+
+.mino-menu-board-error {
+    background-color: var(--color-primary-200);
+    border-radius: 32px;
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+    padding: 32px 24px;
+
+    @include screen-desktop {
+        border-radius: 44px;
+        padding: 56px;
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(32px, 3.6vw, 52px);
+        line-height: 1;
+    }
+}

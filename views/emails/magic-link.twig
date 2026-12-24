@@ -1,9 +1,12 @@
-{% embed 'emails/layout.twig' %}
-    {% block content %}
-    <p>{{ intro }}</p>
-    <p>
-        <a href="{{ url }}" style="display: inline-block; background-color: #c3764e; color: #ffffff; padding: 14px 22px; border-radius: 999px; text-decoration: none; font-weight: 600;">{{ __('Inloggen', 'minomarkt') }}</a>
-    </p>
-    <p style="font-size: 13px; color: #7a7a7a;">{{ expiry_notice }}</p>
-    {% endblock %}
-{% endembed %}
+{% extends 'emails/layout.twig' %}
+{% set preheader = intro %}
+{% block content %}
+    {{ include('emails/parts/text.twig', {text: intro}) }}
+    {{ include('emails/parts/button.twig', {url: url, label: button_label}) }}
+    {% if expiry_notice %}
+        {{ include('emails/parts/text.twig', {text: expiry_notice, size: 17}) }}
+    {% endif %}
+    {% if privacy_url %}
+        {{ include('emails/parts/text.twig', {html: __('Door een account aan te maken ga je akkoord met ons <a href="%s">privacybeleid</a>. Heb je dit niet aangevraagd? Dan hoef je niets te doen.', 'minomarkt')|format(privacy_url|esc_url), size: 17}) }}
+    {% endif %}
+{% endblock %}

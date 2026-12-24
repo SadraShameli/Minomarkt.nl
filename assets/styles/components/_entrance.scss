@@ -1,0 +1,165 @@
+@keyframes mino-entrance-hold {
+    from,
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes mino-first-rise {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+}
+
+@keyframes mino-first-climb {
+    from {
+        transform: translateY(70px);
+    }
+}
+
+@keyframes mino-first-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes mino-first-pop {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.6);
+    }
+}
+
+@keyframes mino-first-word {
+    from {
+        transform: translateY(125%) rotate(4deg);
+    }
+}
+
+@keyframes mino-first-photo {
+    from {
+        clip-path: inset(100% 0 0 round var(--photo-corner, 0));
+    }
+
+    to {
+        clip-path: inset(0 round var(--photo-corner, 0));
+    }
+}
+
+@media screen {
+    [data-mino-enter] {
+        @include motion {
+            animation: mino-entrance-hold 2.5s;
+        }
+
+        &[data-mino-entered],
+        &:focus-within {
+            animation: none;
+        }
+
+        &[data-mino-entered='waiting']:not(:focus-within) {
+            @include motion {
+                opacity: 0;
+            }
+        }
+    }
+
+    [data-mino-first]:not(
+        [data-mino-entered='shown'],
+        [data-mino-entered='waiting'],
+        :focus-within
+    ) {
+        --first-start: calc(var(--first-delay) - var(--first-skip, 0ms));
+
+        @include motion {
+            &:is([data-mino-enter='rise'], [data-mino-enter='lead']) {
+                animation: mino-first-rise 0.75s $storefront-ease
+                    var(--first-start) backwards;
+            }
+
+            &[data-mino-enter='card'] {
+                animation:
+                    mino-first-climb 0.85s $storefront-ease var(--first-start)
+                        backwards,
+                    mino-first-appear 65ms linear var(--first-start) backwards;
+            }
+
+            &[data-mino-enter='pop'] {
+                animation: mino-first-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1)
+                    calc(var(--first-start) + 0.15s) backwards;
+            }
+
+            &:is([data-mino-enter='title'], [data-mino-enter='heading']) {
+                animation: none;
+            }
+
+            .mino-page-title__letters {
+                animation: mino-first-word 0.9s $storefront-ease
+                    calc(var(--first-start) + var(--word) * 55ms) backwards;
+            }
+
+            &:is(img),
+            img {
+                --photo-turn: calc(var(--photo-order, 0) * 110ms);
+
+                animation: mino-first-photo 0.95s cubic-bezier(0.7, 0, 0.15, 1)
+                    calc(var(--first-start) + 80ms + var(--photo-turn))
+                    backwards;
+            }
+
+            &:not([data-mino-entered]) {
+                &[data-mino-drawing] svg,
+                [data-mino-drawing] svg {
+                    animation: mino-entrance-hold 2.5s;
+                }
+            }
+        }
+    }
+}
+
+[data-mino-first] [data-mino-opening-status] {
+    @include motion {
+        animation: mino-entrance-hold 2.5s;
+
+        &[data-mino-status-known] {
+            animation: mino-first-appear 0.3s;
+        }
+    }
+}
+
+@for $beat from 0 through 24 {
+    [data-mino-first='#{$beat}'] {
+        --first-delay: #{$beat * 40}ms;
+    }
+}
+
+.mino-entrance {
+    &__copy {
+        display: contents;
+    }
+
+    &__word {
+        display: inline-block;
+        margin: -0.14em -0.06em -0.22em;
+        overflow: clip;
+        padding: 0.14em 0.06em 0.22em;
+        vertical-align: top;
+
+        &--character {
+            margin-inline: 0;
+            padding-inline: 0;
+        }
+    }
+
+    &__piece {
+        display: inline-block;
+        will-change: transform;
+    }
+
+    &__number {
+        display: inline-block;
+        text-align: end;
+        white-space: nowrap;
+    }
+}

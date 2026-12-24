@@ -32,17 +32,6 @@ final readonly class Administrator
         return false;
     }
 
-    public function accountOn(ChatPlatform $platform): ?PlatformAccount
-    {
-        foreach ($this->accounts as $account) {
-            if ($account->platform === $platform) {
-                return $account;
-            }
-        }
-
-        return null;
-    }
-
     public function accountsLabel(): string
     {
         return implode(self::ACCOUNT_SEPARATOR, array_map(

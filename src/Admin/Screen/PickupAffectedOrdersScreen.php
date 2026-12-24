@@ -43,7 +43,7 @@ final class PickupAffectedOrdersScreen extends AbstractMenuScreen
         $isOwner = $request->actor->role?->atLeast(AdminRole::Owner) === true;
         $page = PageSlice::of(self::wrap($this->closures->bookedOrdersFor($closure->date)), $request->page, self::PER_PAGE);
         $lines = $page->items === []
-            ? [ScreenLine::text(__('Er staan geen actieve bestellingen meer op deze dag.', 'minomarkt'), Icon::Empty)]
+            ? [ScreenLine::text(__('Er staan geen actieve bestellingen op deze dag.', 'minomarkt'), Icon::Empty)]
             : [
                 ScreenLine::text(__('Geef een gewijzigde afhaaltijd zelf door aan de klant.', 'minomarkt')),
                 ...array_map(static fn (Order $order): ScreenLine => ScreenLine::text(

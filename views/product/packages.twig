@@ -1,0 +1,9 @@
+{{ include('components/packages-row.twig', {
+    tone: 'terra',
+    class: 'mino-product-packages',
+    title: __('Onderdeel van deze pakketten', 'minomarkt'),
+    overview: overview,
+    cards: cards,
+    itemClass: 'mino-product-packages__item',
+    sizes: cards|length == 1 ? {800: 'calc(100vw - 60px)', default: 'min(44vw, 500px)'} : null,
+}, with_context: false) }}

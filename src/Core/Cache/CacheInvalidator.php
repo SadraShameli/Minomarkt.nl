@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Core\Cache;
 
 use App\Core\Bootable;
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
 use App\Product\Product;
 use App\Product\ProductTaxonomy;
+use App\Shop\PriceSetting;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
+use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Woo\ProductOptions\OptionGroupRegistry;
 
@@ -25,6 +29,7 @@ final class CacheInvalidator implements Bootable
         add_action('woocommerce_variation_set_stock_status', [$this, 'onStockStatusChanged'], 20, 0);
         add_action('save_post_page', [$this, 'onPageSaved'], 20, 1);
         add_action('save_post_' . PostTypeMenuDesign::$postTypeName, [$this, 'onPageSaved'], 20, 1);
+        add_action('save_post_' . PostTypePickupClosure::$postTypeName, [$this, 'onPickupDaysChanged'], 20, 0);
         add_action('created_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
         add_action('edited_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
         add_action('delete_' . ProductTaxonomy::Category->value, [$this, 'onMenuSectionsChanged'], 20, 0);
@@ -49,6 +54,10 @@ final class CacheInvalidator implements Bootable
         foreach (['added_option', 'updated_option', 'deleted_option'] as $hook) {
             add_action($hook, [$this, 'onOptionChanged'], 20, 1);
         }
+        foreach (['woocommerce_tax_rate_added', 'woocommerce_tax_rate_updated', 'woocommerce_tax_rate_deleted'] as $hook) {
+            add_action($hook, [$this, 'onPricesChanged'], 20, 0);
+        }
+        add_action('PTO/order_update_complete', [$this, 'onOrderDragged'], 20, 0);
     }
 
     /** @param list<string> $properties */
@@ -61,29 +70,33 @@ final class CacheInvalidator implements Bootable
 
     public function onDeleted(int $postId, \WP_Post $post): void
     {
-        if ($post->post_type === 'page' && has_block(BlockMenuBook::blockTypeName(), $post)) {
+        if ($post->post_type === PostType::Page->value && has_block(BlockMenuBook::blockTypeName(), $post)) {
             $this->onMenuSectionsChanged();
+        } elseif ($post->post_type === PostTypePickupClosure::$postTypeName) {
+            $this->onPickupDaysChanged();
         } elseif ($post->post_type === PostTypeOptionGroup::$postTypeName) {
             $this->onOptionGroupSaved($postId);
-        } elseif (in_array($post->post_type, ['product', 'product_variation', 'attachment', PostTypeMenuDesign::$postTypeName], true)) {
+        } elseif ($post->post_type === Bundle::POST_TYPE) {
+            $this->onBundleSaved($postId);
+        } elseif (in_array($post->post_type, [PostType::Product->value, PostType::ProductVariation->value, PostType::Attachment->value, PostTypeMenuDesign::$postTypeName], true)) {
             $this->onMenuSectionsChanged();
         }
     }
 
     public function onStatusTransition(string $new, string $old, \WP_Post $post): void
     {
-        if ($post->post_type === 'product' && $old !== $new && ($old === 'publish' || $new === 'publish')) {
+        if ($post->post_type === PostType::Product->value && $old !== $new && ($old === PostStatus::Publish->value || $new === PostStatus::Publish->value)) {
             $this->invalidateMenuNavigation();
         }
     }
 
     public function onPostUpdated(int $id, \WP_Post $after, \WP_Post $before): void
     {
-        if ($before->post_type === 'page' && has_block(BlockMenuBook::blockTypeName(), $before)
+        if ($before->post_type === PostType::Page->value && has_block(BlockMenuBook::blockTypeName(), $before)
             && !has_block(BlockMenuBook::blockTypeName(), $after)) {
             $this->onMenuSectionsChanged();
         }
-        if ($after->post_type === 'product' && $after->menu_order !== $before->menu_order) {
+        if ($after->post_type === PostType::Product->value && $after->menu_order !== $before->menu_order) {
             $this->invalidateMenuNavigation();
         }
     }
@@ -91,12 +104,17 @@ final class CacheInvalidator implements Bootable
     /** @param int|list<int> $metaIds */
     public function onCardMetaChanged(int|array $metaIds, int $postId, string $key): void
     {
-        $navigation = in_array($key, ['_thumbnail_id', Product::FIELD_PREORDER_PICKUP_DATE], true);
-        if (!$navigation && !str_starts_with($key, Product::FIELD_OPTION_GROUP_BINDINGS)
-            && !in_array($key, ['_price', '_regular_price', '_sale_price', '_stock_status', '_tax_class', '_tax_status', Product::FIELD_DEPOSIT_CLASS, Product::FIELD_PREORDER_ORDER_UNTIL], true)) {
+        if (get_post_type($postId) === Bundle::POST_TYPE && !str_starts_with($key, '_edit_')) {
+            $this->onBundleSaved($postId);
+
             return;
         }
-        if (get_post_type($postId) === 'product') {
+        $navigation = in_array($key, ['_thumbnail_id', Product::FIELD_PREORDER_PICKUP_DATE], true);
+        if (!$navigation && !str_starts_with($key, Product::FIELD_OPTION_GROUP_BINDINGS)
+            && !in_array($key, ['_price', '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to', '_stock_status', '_tax_class', '_tax_status', Product::FIELD_DEPOSIT_CLASS, Product::FIELD_PREORDER_ORDER_UNTIL], true)) {
+            return;
+        }
+        if (get_post_type($postId) === PostType::Product->value) {
             if ($navigation) {
                 $this->invalidateMenuNavigation();
             }
@@ -119,7 +137,7 @@ final class CacheInvalidator implements Bootable
      */
     public function onTermsAssigned(int $objectId, array $terms, array $termIds, string $taxonomy, bool $append, array $previousIds): void
     {
-        if (get_post_type($objectId) !== 'product' || ProductTaxonomy::tryFrom($taxonomy) === null) {
+        if (get_post_type($objectId) !== PostType::Product->value || ProductTaxonomy::tryFrom($taxonomy) === null) {
             return;
         }
         if ($taxonomy === ProductTaxonomy::Category->value && ($append || array_diff($termIds, $previousIds) || array_diff($previousIds, $termIds))) {
@@ -136,7 +154,7 @@ final class CacheInvalidator implements Bootable
 
     public function onTermChanged(int $termId, int $taxonomyId, string $taxonomy): void
     {
-        if ($taxonomy !== ProductTaxonomy::Category->value && is_object_in_taxonomy('product', $taxonomy)) {
+        if ($taxonomy !== ProductTaxonomy::Category->value && is_object_in_taxonomy(PostType::Product->value, $taxonomy)) {
             $this->onMenuSectionsChanged();
         }
     }
@@ -145,13 +163,14 @@ final class CacheInvalidator implements Bootable
     {
         if (in_array($postId, ['option', 'options'], true)) {
             $this->onMenuSectionsChanged();
+            $this->onPickupDaysChanged();
         } elseif (!is_numeric($postId)) {
             return;
         } elseif (get_post_type((int) $postId) === PostTypeMenuDesign::$postTypeName) {
             EdgeCacheTag::MenuBook->purge();
         } elseif (get_post_type((int) $postId) === PostTypeOptionGroup::$postTypeName) {
             $this->onOptionGroupSaved((int) $postId);
-        } elseif (get_post_type((int) $postId) === 'product') {
+        } elseif (get_post_type((int) $postId) === PostType::Product->value) {
             $this->onProductSaved((int) $postId);
         }
     }
@@ -163,6 +182,32 @@ final class CacheInvalidator implements Bootable
             || in_array($name, ['blogname', 'woocommerce_currency', 'woocommerce_prices_include_tax'], true)) {
             EdgeCacheTag::MenuBook->purge();
         }
+        if (str_starts_with($name, 'options_shopping_') || PriceSetting::tryFrom($name) !== null) {
+            $this->onPricesChanged();
+        }
+        if (str_starts_with($name, 'options_opening_times') || str_starts_with($name, 'options_pickup_')
+            || in_array($name, ['timezone_string', 'gmt_offset'], true)) {
+            $this->onPickupDaysChanged();
+        }
+    }
+
+    public function onPricesChanged(): void
+    {
+        EdgeCacheTag::purgeProductOptions();
+    }
+
+    public function onOrderDragged(): void
+    {
+        StampedCache::expire(CacheGroup::Bundle);
+        EdgeCacheTag::BundleNavigation->purge();
+        $this->invalidateMenuNavigation();
+        EdgeCacheTag::purgeProductOptions();
+    }
+
+    public function onPickupDaysChanged(): void
+    {
+        Cache::flushGroup(CacheGroup::PickupSlots);
+        EdgeCacheTag::OpeningHours->purge();
     }
 
     public function onBundleSaved(int $postId): void
@@ -171,7 +216,7 @@ final class CacheInvalidator implements Bootable
             return;
         }
 
-        Cache::flushGroup(CacheGroup::Bundle);
+        StampedCache::expire(CacheGroup::Bundle);
         EdgeCacheTag::Bundles->purge();
         EdgeCacheTag::BundleNavigation->purge();
     }
@@ -190,7 +235,7 @@ final class CacheInvalidator implements Bootable
         }
 
         Cache::for(CacheGroup::OptionGroups)->delete(OptionGroupRegistry::cacheKey($postId));
-        Cache::flushGroup(CacheGroup::Bundle);
+        StampedCache::expire(CacheGroup::Bundle);
         EdgeCacheTag::purgeProductOptions();
     }
 

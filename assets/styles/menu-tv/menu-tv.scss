@@ -1,10 +1,11 @@
-@import '~bootstrap/scss/functions';
+@import '../vendor/bootstrap-functions';
 @import '~bootstrap/scss/variables';
 @import '~bootstrap/scss/variables-dark';
 @import '~bootstrap/scss/maps';
 @import '~bootstrap/scss/mixins';
 @import '../abstracts/mixins';
 @import 'abstracts/tools';
+@import 'board/surface';
 @import 'board/board';
 @import 'kit/board-footer';
 @import 'kit/box';
@@ -26,6 +27,7 @@
 @import 'kit/seal';
 @import 'kit/section-title';
 @import 'kit/sheet';
+@import 'kit/side-surcharge';
 @import 'kit/sizes';
 @import 'layouts/creme';
 @import 'layouts/trifold';

@@ -1,0 +1,12 @@
+<div class="mino-account-empty">
+    <div>
+        <h2 class="mino-account-empty__title" data-mino-enter="title"{% if action.opensForm|default(false) %} tabindex="-1" data-mino-form-focus{% endif %}>{{ title }}</h2>
+        {% if text %}
+            <p class="mino-account-empty__text" data-mino-enter="rise">{{ text }}</p>
+        {% endif %}
+        {% if action %}
+            <a {{ cs('mino-action', 'mino-account-empty__action', action.isOrder ? 'mino-action--order') }} data-mino-enter="rise" href="{{ action.url|esc_url }}"{% if action.opensForm|default(false) %} data-mino-form-open{% endif %}>{{ action.title }}</a>
+        {% endif %}
+    </div>
+    <div class="mino-account-empty__drawing" aria-hidden="true" data-mino-enter="rise" data-mino-drawing="{{ drawing }}">{{ fetch_svg('account/' ~ drawing) }}</div>
+</div>

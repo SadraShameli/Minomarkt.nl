@@ -1,0 +1,207 @@
+.mino-screen-viewer {
+    --storefront-focus: currentcolor;
+
+    background-color: var(--color-primary-900);
+    border: 0;
+    border-radius: 28px;
+    color: var(--color-white);
+    height: calc(100dvh - 16px);
+    inset: 0;
+    margin: auto;
+    max-height: none;
+    max-width: none;
+    overflow: hidden;
+    padding: 0;
+    position: fixed;
+    width: calc(100vw - 16px);
+
+    @include screen-desktop {
+        border-radius: 36px;
+        height: calc(100dvh - 32px);
+        width: calc(100vw - 32px);
+    }
+
+    &[open] {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+
+        @include motion {
+            animation: mino-viewer-in 0.42s $storefront-ease;
+        }
+    }
+
+    &::backdrop {
+        background-color: color-mix(
+            in srgb,
+            var(--color-primary-950) 70%,
+            transparent
+        );
+    }
+
+    &__head {
+        align-items: center;
+        display: grid;
+        gap: 0 18px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 12px 10px 10px 20px;
+
+        @include screen-desktop {
+            display: flex;
+            padding: 16px 16px 14px 28px;
+        }
+
+        .mino-round-button {
+            grid-area: 1 / 2 / 3 / 3;
+        }
+    }
+
+    &__title {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__name {
+        flex: 1;
+        font-size: 16px;
+        line-height: 1.2;
+        min-height: 1.2em;
+
+        @include screen-desktop {
+            font-size: 18px;
+            min-height: 0;
+        }
+    }
+
+    &__foot {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+        padding: 10px 10px max(12px, env(safe-area-inset-bottom, 0px) - 8px);
+
+        @include screen-desktop {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 28px;
+            justify-content: start;
+            padding: 14px 16px 16px;
+        }
+
+        .mino-theme-choice {
+            @include screen-phone {
+                grid-column: 1 / -1;
+                width: auto;
+            }
+        }
+    }
+
+    &__steps {
+        align-items: center;
+        display: flex;
+        gap: 6px;
+    }
+
+    &__place,
+    &__zoom {
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        min-width: 62px;
+        text-align: center;
+    }
+
+    &__zoom {
+        height: 44px;
+    }
+
+    &__actions {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        grid-column: 1 / -1;
+
+        @include screen-desktop {
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .mino-checkbox {
+            align-items: center;
+            margin-right: auto;
+            min-height: 44px;
+
+            @include screen-desktop {
+                margin-right: 12px;
+            }
+        }
+    }
+
+    &__download {
+        padding: 0 18px 0 14px;
+    }
+}
+
+.mino-zoom-film {
+    margin: 0 8px;
+    outline-offset: -3px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    position: relative;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    @include screen-desktop {
+        margin: 0 16px;
+    }
+
+    &:focus-visible {
+        border-radius: 12px;
+        outline: 3px solid currentcolor;
+    }
+
+    &__track {
+        align-items: center;
+        display: flex;
+        gap: 28px;
+        min-height: 100%;
+        width: max-content;
+    }
+
+    &__page {
+        border-radius: 10px;
+        cursor: zoom-in;
+        flex: none;
+        margin: 0;
+        overflow: hidden;
+        position: relative;
+        scroll-snap-align: center;
+    }
+
+    &--zoomed {
+        cursor: grab;
+        scroll-snap-type: none;
+    }
+
+    &--zoomed &__page {
+        cursor: inherit;
+    }
+
+    &--dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+}
+
+@keyframes mino-viewer-in {
+    from {
+        opacity: 0;
+        translate: 0 40px;
+    }
+}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use Timber\Image;
 use Timber\Timber;
 
@@ -22,10 +21,6 @@ final class PostImage
         $thumbnail = get_post_thumbnail_id($post);
         if (is_int($thumbnail) && $thumbnail > 0) {
             return $thumbnail;
-        }
-
-        if ($post->post_type === PostTypeServiceArea::$postTypeName) {
-            return HomepageHero::imageId();
         }
 
         return HeroBlockImage::firstIn($post->post_content);

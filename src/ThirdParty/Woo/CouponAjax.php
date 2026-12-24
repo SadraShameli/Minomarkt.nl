@@ -45,6 +45,9 @@ final class CouponAjax extends AbstractAjaxHandler
 
         if (WC()->cart->has_discount(wc_format_coupon_code($code))) {
             wc_clear_notices();
+            if (!$isLoyaltyCode) {
+                wp_send_json_error(['message' => __('Deze kortingscode is al toegepast.', 'minomarkt')]);
+            }
             wp_send_json_success(self::buildResponse());
         }
 
@@ -78,6 +81,7 @@ final class CouponAjax extends AbstractAjaxHandler
         $code = sanitize_text_field(wp_unslash($_POST['code'] ?? ''));
         if ($code !== '') {
             WC()->cart->remove_coupon($code);
+            CartRestoration::forgetCoupon($code);
             WC()->cart->calculate_totals();
         }
 
@@ -93,24 +97,16 @@ final class CouponAjax extends AbstractAjaxHandler
     }
 
     /**
-     * @return array{coupons: array<int, array{code: string, label: string, discountHtml: string}>, couponsHtml: string, discountHtml: string, totalHtml: string, taxLinesHtml: array<string, string>, loyaltyHtml: string}
+     * @return array{coupons: array<int, array{code: string, label: string, discountHtml: string}>, couponsHtml: string, discountHtml: string, totalHtml: string, taxLinesHtml: string, loyaltyHtml: string}
      */
     private static function buildResponse(): array
     {
         $cart = function_exists('WC') ? WC()->cart : null;
         if (!$cart instanceof \WC_Cart) {
-            return ['coupons' => [], 'couponsHtml' => '', 'discountHtml' => '', 'totalHtml' => '', 'taxLinesHtml' => [], 'loyaltyHtml' => ''];
+            return ['coupons' => [], 'couponsHtml' => '', 'discountHtml' => '', 'totalHtml' => '', 'taxLinesHtml' => '', 'loyaltyHtml' => ''];
         }
 
-        $taxLines = CartContext::buildTaxLines($cart);
-        $taxLinesHtml = [];
-        foreach (SummaryVariant::cases() as $variant) {
-            $taxLinesHtml[$variant->value] = (string) Timber::compile('components/summary-tax-lines.twig', [
-                'taxLines' => $taxLines,
-                'block' => $variant->block(),
-            ]);
-        }
-
+        CartCount::send();
         $coupons = [];
         $couponsHtml = '';
         foreach (CouponView::fromCart($cart) as $couponView) {
@@ -126,7 +122,7 @@ final class CouponAjax extends AbstractAjaxHandler
             'couponsHtml' => $couponsHtml,
             'discountHtml' => $discountTotal > 0 ? (string) wc_price(-$discountTotal) : '',
             'totalHtml' => (string) $cart->get_total(),
-            'taxLinesHtml' => $taxLinesHtml,
+            'taxLinesHtml' => (string) Timber::compile('components/summary-tax-lines.twig', ['taxLines' => CartContext::buildTaxLines($cart)]),
             'loyaltyHtml' => (string) Timber::compile('components/loyalty-summary.twig', ['loyalty' => LoyaltySummary::forCart($cart)->toArray()]),
         ];
     }

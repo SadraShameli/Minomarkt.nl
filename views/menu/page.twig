@@ -1,0 +1,17 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-menu-page" data-mino-page="menu">
+        {{ include('menu/opening.twig', {opening: page.opening, photos: page.openingPhotos, layout: 'collage', tone: 'dark', class: 'mino-menu-opening'}, with_context: false) }}
+        {% if page.menu %}
+            {{ page.menu.render }}
+        {% endif %}
+        {% if page.order %}
+            {{ include('menu/order.twig', {order: page.order}, with_context: false) }}
+        {% endif %}
+        {% if page.facts %}
+            {{ include('menu/facts.twig', {title: page.factsTitle, facts: page.facts}, with_context: false) }}
+        {% endif %}
+        {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'light'}, with_context: false) }}
+    </div>
+{% endblock %}

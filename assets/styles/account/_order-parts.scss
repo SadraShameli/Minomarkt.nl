@@ -1,0 +1,87 @@
+.mino-order-title {
+    container-type: inline-size;
+    display: block;
+
+    &__variant {
+        --line-room: calc(100cqi - var(--fits-from) * 0.48em);
+        --line-spare: calc(var(--fits-until) * 0.48em - 100cqi);
+
+        --height: min(
+            max(0px, var(--line-room) * 999 + 1px),
+            max(0px, var(--line-spare) * 999),
+            2.4em
+        );
+        --tail: min(0.16em, var(--height));
+
+        @include line-clamp(2);
+
+        margin-bottom: calc(-1 * var(--tail));
+        max-height: var(--height);
+        padding-bottom: var(--tail);
+        text-wrap: balance;
+    }
+}
+
+.mino-order-bars {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @include screen-desktop {
+        gap: 8px;
+    }
+
+    &__bar {
+        background-color: var(--color-primary-800);
+        border-radius: var(--radius-pill);
+        height: 8px;
+        overflow: hidden;
+
+        @include screen-desktop {
+            height: 10px;
+        }
+
+        &--filled::after {
+            background-color: var(--color-primary-300);
+            border-radius: inherit;
+            content: '';
+            display: block;
+            height: 100%;
+        }
+    }
+}
+
+.mino-order-photos {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include screen-desktop {
+        &--3:not(&--row) .mino-photo:first-child &__photo {
+            grid-row: 1 / 3;
+        }
+
+        &--3:not(&--row) .mino-photo:not(:first-child) &__photo {
+            aspect-ratio: auto;
+            height: 0;
+            min-height: 100%;
+        }
+    }
+
+    &--1 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--3 {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 24px;
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+}

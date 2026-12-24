@@ -51,7 +51,7 @@ collection. Thuisbezorgd and in-store sales need their own reports.
 
 Use the existing GTM container as the owner of browser GA4 events. Confirm which tag sends each
 event in Tag Assistant and GA4 DebugView, then remove overlapping sends to the same destination.
-Keep Complianz consent in the path. Restrict production events to the canonical production
+Keep the visitor consent (`src/Consent`) in the path. Restrict production events to the canonical production
 hostname and send dev and sandbox activity to a test property.
 
 | Event | When to record it |
@@ -74,8 +74,8 @@ hostname and send dev and sandbox activity to a test property.
 | `checkout_rejected` | Checkout rejects a submitted attempt. Emit one event per attempt with a stable reason such as `invalid_phone`, `pickup_slot_full` or `pickup_slot_not_offered`. |
 | `order_placed` | WooCommerce creates an order from checkout. Count each order once, including orders awaiting payment. |
 | `purchase` | Staff marks a WooCommerce order picked up. Send once per order with a stable `transaction_id`. |
-| `generate_lead` | A Gravity Forms submission is confirmed, with `form_id` and `form_name` (the block title, or `newsletter` in the footer). Marked as a key event. |
-| `form_error` | A Gravity Forms submission comes back with validation errors, with `form_id` and `form_name`. |
+| `generate_lead` | A form on the site is confirmed, with `form_id` and `form_name` (the block title, or `newsletter` in the footer). Marked as a key event. |
+| `form_error` | A form on the site comes back with validation errors, with `form_id` and `form_name`. |
 | `contact_click` | A shopper taps a phone, email, directions or WhatsApp link, with `contact_method`. Sent by Tag Manager link click triggers. Marked as a key event. |
 | `scroll_depth` | A page is scrolled to 25, 50, 75 and 100 percent, with `percent_scrolled`. Sent by the Tag Manager scroll depth trigger. |
 | `delivery_click` | A shopper follows the Thuisbezorgd link. Include the link placement so the homepage, menu and product catalogue can be compared. |

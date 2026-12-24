@@ -1,0 +1,37 @@
+<dialog class="mino-catalogue-filters" id="mino-catalogue-filters" aria-labelledby="mino-catalogue-filters-title" data-mino-catalogue-filters>
+    <form class="mino-catalogue-filters__form" method="get" action="{{ page.filterUrl|esc_url }}" data-mino-catalogue-filters-form>
+        <div class="mino-catalogue-filters__head">
+            <h2 class="mino-catalogue-filters__title" id="mino-catalogue-filters-title" tabindex="-1" autofocus>{{ __('Filters', 'minomarkt') }}</h2>
+            <button {{ cs('mino-window__round', 'mino-catalogue-filters__close') }} type="button" aria-label="{{ __('Filters sluiten', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-filters-close>{{ fetch_svg('line/close') }}</button>
+        </div>
+        <div class="mino-catalogue-filters__body" data-mino-catalogue-filters-body>
+            {% for name, value in page.filterFields %}
+                <input type="hidden" name="{{ name|e('html_attr') }}" value="{{ value|e('html_attr') }}">
+            {% endfor %}
+            <div class="mino-product-options">
+                {% for filter in page.filters %}
+                    <fieldset {{ cs('mino-product-options__group', 'mino-product-options__group--multi') }} data-mino-option-group="{{ filter.parameter|e('html_attr') }}">
+                        <legend class="mino-product-options__legend">{{ filter.label|e }}</legend>
+                        <div class="mino-product-options__items" id="mino-filter{{ filter.parameter|e('html_attr') }}" data-mino-option-items>
+                            {% for option in filter.options %}
+                                <label {{ cs('mino-product-options__item', option.isFolded ? 'mino-product-options__item--folded') }}>
+                                    <input class="mino-product-options__input" type="checkbox" name="{{ filter.parameter|e('html_attr') }}[]" value="{{ option.slug|e('html_attr') }}"{{ option.isChosen ? ' checked' : '' }}>
+                                    <span class="mino-product-options__sign" aria-hidden="true">{{ fetch_svg('line/plus') }}{{ fetch_svg('line/check') }}</span>
+                                    <span class="mino-product-options__name">{{ option.name|e }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {% if filter.isFolding %}
+                            {% set more = __('Toon alle %d ingrediënten', 'minomarkt')|format(filter.options|length) %}
+                            <button class="mino-product-options__more" type="button" aria-expanded="false" aria-controls="mino-filter{{ filter.parameter|e('html_attr') }}" data-mino-option-more data-mino-label-more="{{ more|e('html_attr') }}" data-mino-label-less="{{ __('Toon minder ingrediënten', 'minomarkt')|e('html_attr') }}"><span class="mino-underline" data-mino-option-more-label>{{ more|e }}</span>{{ fetch_svg('line/chevron') }}</button>
+                        {% endif %}
+                    </fieldset>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="mino-catalogue-filters__foot">
+            <a class="mino-catalogue-filters__clear no-prefetch" href="{{ page.everythingUrl|esc_url }}" data-mino-list-clear><span class="mino-underline">{{ __('Wis filters', 'minomarkt') }}</span></a>
+            <button {{ cs('mino-action', 'mino-catalogue-filters__show') }} type="submit"><span class="mino-catalogue-filters__plain">{{ __('Toon resultaten', 'minomarkt') }}</span><span class="mino-catalogue-filters__count" data-mino-catalogue-filters-count>{{ page.dishes ? __('Toon %s', 'minomarkt')|format(page.list.count)|e : page.list.count|e }}</span></button>
+        </div>
+    </form>
+</dialog>

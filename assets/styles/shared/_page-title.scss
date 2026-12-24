@@ -1,0 +1,38 @@
+.mino-page-title {
+    --title-room: calc(
+        100cqi - var(--title-inset, 2 * var(--storefront-gutter))
+    );
+
+    @include storefront-title;
+    @include page-title-size;
+    @include whole-words(var(--page-title-size), var(--title-room));
+
+    overflow-wrap: break-word;
+
+    &__word {
+        @include motion {
+            display: inline-block;
+            margin: -0.14em -0.06em -0.22em;
+            overflow: clip;
+            padding: 0.14em 0.06em 0.22em;
+            vertical-align: top;
+        }
+    }
+
+    &__letters {
+        @include motion {
+            display: inline-block;
+        }
+    }
+
+    &--long,
+    &--longest {
+        @include page-title-size-long;
+
+        line-height: 0.95;
+    }
+
+    &--longest {
+        --word-width: 10.4;
+    }
+}

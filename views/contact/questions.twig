@@ -1,0 +1,18 @@
+{% set photo = constant('App\\Photos\\ThemePhoto::Front') %}
+<section class="mino-panel mino-panel--light mino-contact-questions">
+    <div class="mino-contact-questions__front" data-mino-enter="unroll">
+        {{ include('components/photo.twig', {photo: photo, class: 'mino-contact-questions__photo', sizes: {800: ['100vw', '56vw + 32px'], 1180: ['100vw', '384px'], default: ['50vw - 32px', '640px']}, alt: photo.alt}, with_context: false) }}
+    </div>
+    <div>
+        {% if questions.title %}
+            <h2 class="mino-contact-questions__title" data-mino-enter="title">{{ questions.title|e }}</h2>
+        {% endif %}
+        {% if questions.text %}
+            <p class="mino-contact-questions__text" data-mino-enter="rise">{{ questions.text|e }}</p>
+        {% endif %}
+        {{ include('components/questions.twig', {class: 'mino-contact-questions__list', questions: questions}, with_context: false) }}
+        {% if questions.action %}
+            {{ include('components/arrow-link.twig', {url: questions.action.link.url, label: questions.action.link.title|e, target: questions.action.link.target}, with_context: false) }}
+        {% endif %}
+    </div>
+</section>

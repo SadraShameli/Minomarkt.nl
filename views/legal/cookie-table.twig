@@ -1,0 +1,27 @@
+{% set retention = __('Bewaartermijn', 'minomarkt') %}
+{% set purpose = __('Functie', 'minomarkt') %}
+<div class="mino-cookies">
+    <h4>{{ __('Cookies', 'minomarkt') }}</h4>
+    {% if cookies %}
+        <table class="mino-cookies__table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ __('Naam', 'minomarkt') }}</th>
+                    <th scope="col">{{ retention }}</th>
+                    <th scope="col">{{ purpose }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cookie in cookies %}
+                    <tr>
+                        <th scope="row">{{ cookie.name|e }}</th>
+                        <td data-label="{{ retention|e('html_attr') }}">{{ cookie.retention|e }}</td>
+                        <td data-label="{{ purpose|e('html_attr') }}">{{ cookie.purpose|e }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ __('Deze dienst plaatst geen cookies op onze site.', 'minomarkt') }}</p>
+    {% endif %}
+</div>

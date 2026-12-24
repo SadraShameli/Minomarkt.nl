@@ -6,6 +6,7 @@ import SelectField from '../../../components/form-fields/select-field';
 import {
 	getRedirectTypes,
 	isNonRedirectType,
+	DestinationField,
 	SourceFieldNonRegex,
 	SourceFieldRegex,
 } from '../../../utils/redirect-utils';
@@ -13,7 +14,6 @@ import Notice from '../../../components/notices/notice';
 import ConfigValues from '../../../es6/config-values';
 import { connect } from 'react-redux';
 import RedirectRulesGeo from './redirect-rules-geo';
-import UrlInputField from '../../../components/form-fields/url-input-field';
 import Toggle from '../../../components/toggle';
 
 const homeUrl = ConfigValues.get('home_url', 'admin') || '';
@@ -104,7 +104,7 @@ class RedirectEditMain extends React.Component {
 				)}
 
 				{(!bulkUpdating || bulkTo) && (
-					<UrlInputField
+					<DestinationField
 						label={__('Redirect To', 'wds')}
 						placeholder={__(
 							'Enter url, page or post title',

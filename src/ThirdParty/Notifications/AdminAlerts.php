@@ -6,6 +6,7 @@ namespace App\ThirdParty\Notifications;
 
 use App\Core\Bootable;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
+use App\ThirdParty\Notifications\Emails\Reading\MailRow;
 
 final class AdminAlerts implements Bootable
 {
@@ -38,13 +39,14 @@ final class AdminAlerts implements Bootable
         if (!AdminAlertMail::send(
             $subject,
             __('Nieuw account aangemaakt', 'minomarkt'),
-            [
-                sprintf(__('Naam: %s', 'minomarkt'), $user->display_name),
-                sprintf(__('E-mail: %s', 'minomarkt'), $user->user_email),
-                sprintf(__('Geregistreerd: %s', 'minomarkt'), $user->user_registered),
-            ],
+            [],
             admin_url('user-edit.php?user_id=' . $userId),
             __('Gebruiker bekijken', 'minomarkt'),
+            [
+                new MailRow(__('Naam:', 'minomarkt'), $user->display_name),
+                new MailRow(__('E-mail:', 'minomarkt'), $user->user_email),
+                new MailRow(__('Geregistreerd:', 'minomarkt'), $user->user_registered),
+            ],
         )) {
             error_log(sprintf('[Mino Admin Alerts] new-account e-mail was not sent for user %d', $userId));
 

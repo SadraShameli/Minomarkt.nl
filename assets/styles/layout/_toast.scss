@@ -1,0 +1,301 @@
+.mino-toasts {
+    --pile-radius: 28px;
+    --pile-rest: calc(var(--toasts-side) + env(safe-area-inset-bottom, 0px));
+    --toasts-side: 16px;
+    @include storefront-root;
+
+    background: none;
+    border: 0;
+    bottom: max(var(--pile-rest), var(--pile-floor, 0px));
+    color: var(--color-primary-950);
+    height: auto;
+    left: auto;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    overflow: visible;
+    padding: 0;
+    pointer-events: none;
+    position: fixed;
+    right: var(--toasts-side);
+    top: auto;
+    width: min(400px, 100vw - 2 * var(--toasts-side));
+    z-index: 1090;
+
+    @include screen-desktop {
+        --toasts-side: 24px;
+    }
+
+    &:not(#{&}--ready) {
+        @media (scripting: enabled) {
+            visibility: hidden;
+        }
+
+        @media (scripting: none) {
+            bottom: calc(var(--order-bar-clearance, 0px) + var(--toasts-side));
+        }
+    }
+
+    &--alone:not(#{&}--ready) {
+        bottom: calc(var(--order-bar-clearance, 0px) + var(--toasts-side));
+        visibility: visible;
+
+        @include screen-desktop {
+            bottom: var(--toasts-side);
+        }
+    }
+
+    &__scroller {
+        @media (scripting: none) {
+            max-height: 60dvh;
+            overflow-y: auto;
+            pointer-events: auto;
+        }
+    }
+
+    &--scrolls &__scroller {
+        margin: -16px -16px 0;
+        max-height: calc(var(--toasts-room) + 16px);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        padding: 16px 16px 0;
+        pointer-events: auto;
+        scrollbar-width: none;
+    }
+
+    &__stack {
+        display: grid;
+        gap: 10px;
+        pointer-events: auto;
+        position: relative;
+    }
+
+    &--ready &__stack {
+        display: block;
+        pointer-events: none;
+    }
+
+    &--scrolls .mino-card-pile__edge {
+        box-shadow: none;
+    }
+
+    &__count {
+        background-color: var(--color-white);
+        border-radius: var(--radius-pill);
+        bottom: 0;
+        box-shadow: 0 2px 8px
+            color-mix(in srgb, var(--color-primary-950) 30%, transparent);
+        color: var(--color-primary-950);
+        display: grid;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        height: 28px;
+        left: -7px;
+        line-height: 1;
+        min-width: 28px;
+        padding: 0 8px;
+        place-items: center;
+        pointer-events: auto;
+        position: absolute;
+        translate: 0
+            calc(
+                15px - min(
+                        var(--toasts-height, 0px),
+                        var(--toasts-room, 100dvh)
+                    )
+            );
+
+        @include motion {
+            transition:
+                background-color 0.2s,
+                color 0.2s,
+                translate 0.42s $storefront-ease;
+        }
+
+        &::after {
+            content: '';
+            inset: -8px;
+            position: absolute;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &--light &__count {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+}
+
+.mino-toasts .mino-card-pile__card {
+    --pile-edge: var(--color-primary-800);
+    --pile-rim: inset 0 0 0 2px var(--color-primary-800);
+    --pile-sheet: var(--color-primary-950);
+    --pile-tint: var(--color-primary-600);
+    --pile-tint-rim: inset 0 0 0 2px var(--color-primary-400);
+
+    &:has(> .mino-toast--error) {
+        --pile-edge: var(--color-primary-400);
+        --pile-rim: inset 0 0 0 3px var(--color-primary-700);
+        --pile-sheet: var(--color-white);
+        --pile-tint: var(--color-primary-400);
+    }
+}
+
+.mino-toast {
+    --storefront-focus: currentcolor;
+    --toast-rim: inset 0 0 0 2px var(--color-primary-800);
+
+    background-color: var(--color-primary-950);
+    border-radius: 28px;
+    box-shadow: var(--toast-rim);
+    color: var(--color-white);
+    overflow: clip;
+
+    &__body {
+        align-items: center;
+        display: flex;
+        font-size: 18px;
+        font-weight: 700;
+        gap: 14px;
+        line-height: 1.25;
+        min-height: 76px;
+        padding: 12px 8px 12px 14px;
+
+        @include screen-phone {
+            gap: 10px;
+            padding-left: 12px;
+        }
+    }
+
+    &__photo {
+        border-radius: 14px;
+        flex: none;
+        height: 52px;
+        object-fit: cover;
+        width: 52px;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__mark {
+        background-color: var(--color-primary-700);
+        border-radius: 50%;
+        color: var(--color-white);
+        display: grid;
+        flex: none;
+        height: 40px;
+        place-items: center;
+        width: 40px;
+
+        svg {
+            height: 22px;
+            stroke-width: 2.8;
+            width: 22px;
+        }
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__message {
+        max-height: 40dvh;
+        overflow-y: auto;
+        touch-action: pan-y pinch-zoom;
+
+        p + p {
+            margin-top: 8px;
+        }
+
+        a {
+            --color-link: currentcolor;
+            --color-link-hover: currentcolor;
+
+            @include storefront-line-redraw;
+        }
+    }
+
+    &__action {
+        --color-link: var(--color-primary-200);
+        --color-link-hover: var(--color-primary-200);
+
+        align-items: center;
+        color: var(--color-primary-200);
+        display: inline-flex;
+        font-size: 17px;
+        font-weight: 700;
+        gap: 9px;
+        margin: -4px 0 -10px;
+        min-height: 44px;
+
+        @include screen-phone {
+            font-size: 16px;
+            white-space: nowrap;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__close {
+        border-radius: 50%;
+        display: grid;
+        flex: none;
+        height: 44px;
+        place-items: center;
+        transition: background-color 0.2s;
+        width: 44px;
+
+        @media (scripting: none) {
+            display: none;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-800);
+        }
+
+        &:focus-visible {
+            border-radius: 50%;
+            outline-offset: -3px;
+        }
+
+        svg {
+            height: 20px;
+            stroke-width: 2.8;
+            width: 20px;
+        }
+    }
+
+    &--error {
+        --toast-rim: inset 0 0 0 3px var(--color-primary-700);
+
+        background-color: var(--color-white);
+        color: var(--color-primary-950);
+    }
+
+    &--error &__action {
+        --color-link: currentcolor;
+        --color-link-hover: currentcolor;
+
+        color: var(--color-primary-950);
+    }
+
+    &--error &__close:hover {
+        background-color: var(--color-primary-100);
+    }
+
+    .mino-card-pile & {
+        background: none;
+        box-shadow: none;
+        overflow: visible;
+    }
+}

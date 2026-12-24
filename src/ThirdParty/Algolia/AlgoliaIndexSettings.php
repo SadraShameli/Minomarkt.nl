@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Algolia;
 
-use App\Search\SearchSynonym;
 use App\Search\SearchSynonyms;
 
 final class AlgoliaIndexSettings
 {
     private const string LANGUAGE = 'nl';
 
-    private const string ONE_WAY_SYNONYM = 'oneWaySynonym';
+    /** @var list<string> */
+    private const array EXACT_WORDS = ['vegan', 'veganistisch', 'halal'];
+
+    private const string WEAKER_SYNONYM = 'altCorrection1';
 
     /**
      * @return list<string>
@@ -35,21 +37,25 @@ final class AlgoliaIndexSettings
     {
         return [
             'searchableAttributes' => [
-                AlgoliaAttribute::Title->value,
-                AlgoliaAttribute::Categories->value,
-                AlgoliaAttribute::Excerpt->value,
+                AlgoliaAttribute::DishName->value,
+                AlgoliaAttribute::Title->sharingRankWith(AlgoliaAttribute::TitleWords),
+                AlgoliaAttribute::Categories->sharingRankWith(AlgoliaAttribute::CategoryWords),
+                AlgoliaAttribute::Excerpt->sharingRankWith(AlgoliaAttribute::ExcerptWords),
                 AlgoliaAttribute::Content->unordered(),
             ],
             'attributesForFaceting' => [AlgoliaAttribute::PostType->filterOnly()],
+            'ranking' => ['typo', 'geo', 'words', 'filters', 'attribute', AlgoliaAttribute::Weight->descending(), 'proximity', 'exact', 'custom'],
             'customRanking' => [AlgoliaAttribute::Weight->descending(), AlgoliaAttribute::SalesRank->ascending()],
             'attributesToRetrieve' => self::displayAttributes(),
-            'unretrievableAttributes' => [AlgoliaAttribute::SalesRank->value],
+            'unretrievableAttributes' => [AlgoliaAttribute::SalesRank->value, AlgoliaAttribute::DishName->value, AlgoliaAttribute::TitleWords->value, AlgoliaAttribute::CategoryWords->value, AlgoliaAttribute::ExcerptWords->value],
             'attributesToHighlight' => [AlgoliaAttribute::Title->value],
             'attributesToSnippet' => [],
             'queryLanguages' => [self::LANGUAGE],
             'indexLanguages' => [self::LANGUAGE],
             'ignorePlurals' => true,
             'removeStopWords' => true,
+            'removeWordsIfNoResults' => 'allOptional',
+            'disableTypoToleranceOnWords' => self::EXACT_WORDS,
         ];
     }
 
@@ -58,11 +64,24 @@ final class AlgoliaIndexSettings
      */
     public static function synonyms(): array
     {
-        return array_map(static fn (SearchSynonym $synonym): array => [
-            AlgoliaAttribute::ObjectId->value => $synonym->id(),
-            'type' => self::ONE_WAY_SYNONYM,
-            'input' => $synonym->term,
-            'synonyms' => [$synonym->synonym],
-        ], SearchSynonyms::all());
+        $synonyms = [];
+        foreach (SearchSynonyms::all() as $synonym) {
+            $found = array_values(array_filter($synonym->found, self::isOneWord(...)));
+            if ($found !== [] && self::isOneWord($synonym->term)) {
+                $synonyms[] = [
+                    AlgoliaAttribute::ObjectId->value => $synonym->id(),
+                    'type' => self::WEAKER_SYNONYM,
+                    'word' => $synonym->term,
+                    'corrections' => $found,
+                ];
+            }
+        }
+
+        return $synonyms;
+    }
+
+    private static function isOneWord(string $words): bool
+    {
+        return !str_contains($words, ' ');
     }
 }

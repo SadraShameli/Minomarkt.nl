@@ -1,0 +1,99 @@
+.mino-legal {
+    &__text {
+        font-size: 17px;
+        line-height: 1.55;
+        margin-top: 32px;
+        min-width: 0;
+        overflow-wrap: break-word;
+
+        @include screen-desktop {
+            font-size: 19px;
+            line-height: 1.6;
+            margin-top: 0;
+        }
+
+        p,
+        ul,
+        ol {
+            margin-top: 14px;
+
+            @include screen-desktop {
+                margin-top: 18px;
+            }
+        }
+
+        p:empty {
+            display: none;
+        }
+
+        a {
+            @include storefront-line-redraw;
+        }
+
+        h2 {
+            font-size: clamp(28px, 2.7vw, 40px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin-bottom: 14px;
+            margin-top: 44px;
+            scroll-margin-top: 96px;
+            text-wrap: balance;
+
+            @include screen-desktop {
+                margin-bottom: 18px;
+                margin-top: 64px;
+                scroll-margin-top: 124px;
+            }
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            margin-top: 26px;
+            scroll-margin-top: 96px;
+
+            @include screen-desktop {
+                font-size: 23px;
+                margin-top: 32px;
+                scroll-margin-top: 124px;
+            }
+        }
+
+        h2 + h3 {
+            margin-top: 22px;
+        }
+
+        h3 + p {
+            margin-top: 8px;
+        }
+
+        ul {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            padding-left: 28px;
+            position: relative;
+
+            &::before {
+                background-color: var(--color-primary-600);
+                border-radius: 50%;
+                content: '';
+                height: 9px;
+                left: 4px;
+                position: absolute;
+                top: 0.62em;
+                width: 9px;
+            }
+        }
+
+        > :first-child {
+            margin-top: 0;
+        }
+    }
+}

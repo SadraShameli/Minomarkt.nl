@@ -1,22 +1,30 @@
-{% set action = {
-    url: social.url,
-    title: social.action.title,
-    aria_label: social.action.label,
-    type: 'control',
-    class: social.placement.platformClass,
-    iconBefore: 'google',
-    rel: 'nofollow',
-} %}
-
-<div {{ cs('mino-social-login', social.placement.spaced ? 'mb-4', social.placement.centered ? 'd-flex justify-content-center') }}>
-    {% if social.action.connection %}
-        {{ include('components/account/message.twig', {
-            title: __('Google', 'minomarkt'),
-            text: social.action.status,
-            card: true,
-            action: action,
-        }, false) }}
-    {% else %}
-        {{ include('components/button.twig', action, false) }}
-    {% endif %}
-</div>
+{% if social.placement.usesPlatformStyles %}
+    <div class="mino-social-login">
+        {% if social.action.connection %}
+            <h3>{{ __('Google', 'minomarkt') }}</h3>
+            <p>{{ social.action.status }}</p>
+        {% endif %}
+        <a class="{{ social.placement.platformClass }}" href="{{ social.url|esc_url }}" rel="nofollow" title="{{ social.action.title|e('html_attr') }}"{% if social.action.label %} aria-label="{{ social.action.label|e('html_attr') }}"{% endif %}>
+            <span class="mino-social-login__icon" aria-hidden="true">{{ fetch_svg('google') }}</span>
+            {{ social.action.title }}
+        </a>
+    </div>
+{% elseif social.action.connection %}
+    {% embed 'components/account/details-part.twig' with {title: __('Inloggen met Google', 'minomarkt')} %}
+        {% block content %}
+            <div class="mino-account-google">
+                <span class="mino-account-google__logo" aria-hidden="true">{{ fetch_svg('google') }}</span>
+                <div>
+                    <h3 class="mino-account-google__title">{{ __('Google', 'minomarkt') }}</h3>
+                    <p class="mino-account-google__status">{{ social.action.status }}</p>
+                </div>
+                <a class="mino-action mino-action--soft mino-action--compact mino-account-google__action" href="{{ social.url|esc_url }}" rel="nofollow" aria-label="{{ social.action.label|e('html_attr') }}">{{ social.action.title }}</a>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    <a class="mino-action mino-action--soft mino-action--wide mino-login__google" href="{{ social.url|esc_url }}" rel="nofollow">
+        <span class="mino-login__google-logo" aria-hidden="true">{{ fetch_svg('google') }}</span>
+        {{ social.action.title }}
+    </a>
+{% endif %}

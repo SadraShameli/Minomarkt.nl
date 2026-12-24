@@ -1,0 +1,23 @@
+.mino-about-questions {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        align-items: start;
+        gap: 32px 80px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+
+    @include screen-narrow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__link {
+        margin-top: 4px;
+
+        @include screen-desktop {
+            margin-top: 16px;
+        }
+    }
+}

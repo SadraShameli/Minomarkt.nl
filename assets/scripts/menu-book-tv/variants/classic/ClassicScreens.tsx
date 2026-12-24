@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
-import type { ScreenFormat } from '~/scripts/menu-book-tv/format';
 import type { MenuDesign, MenuIndex } from '~/scripts/menu-book-tv/menu';
-
-import { ScreenFrame } from '~/scripts/menu-book-tv/board';
+import type { ScreensListener } from '~/scripts/menu-book-tv/variants/MenuVariant';
 
 import type { MeasuredBlock, PlacedBlock } from './layout';
 
@@ -21,12 +20,12 @@ import { Screen } from './Screen';
 
 export function ClassicScreens({
     design,
-    format,
     menu,
+    onScreens,
 }: {
     design: MenuDesign;
-    format: ScreenFormat;
     menu: MenuIndex;
+    onScreens: ScreensListener;
 }) {
     const config = useMemo(() => new ClassicConfig(design.values), [design]);
     const sections = menu.payload.sections;
@@ -35,8 +34,7 @@ export function ClassicScreens({
         [sections, config],
     );
     const measureRef = useRef<HTMLDivElement>(null);
-    const [pages, setPages] = useState<PlacedBlock[][][] | null>(null);
-    const [scale, setScale] = useState(1);
+    const [isMeasured, setIsMeasured] = useState(false);
 
     useLayoutEffect(() => {
         const container = measureRef.current;
@@ -86,56 +84,55 @@ export function ClassicScreens({
             }
         }
 
-        setScale(best);
-        setPages(bestPages);
-    }, [blocks]);
-
-    if (pages === null) {
-        return (
-            <div
-                aria-hidden="true"
-                className="mino-tv__measure"
-                ref={measureRef}
-                style={{ width: COLUMN_WIDTH }}
-            >
-                {blocks.map((block, index) => (
-                    <div data-mino-tv-measure key={index}>
-                        <BlockView
-                            block={block}
-                            config={config}
-                            sections={sections}
-                        />
-                    </div>
-                ))}
-                {sections.flatMap((section, sectionIndex) =>
-                    section.subsections.map((subsection, subIndex) => {
-                        const key = continuedKey(sectionIndex, subIndex);
-                        return (
-                            <div data-mino-tv-measure-continued={key} key={key}>
-                                <ContinuedHeader subsection={subsection} />
-                            </div>
-                        );
-                    }),
-                )}
-            </div>
+        setIsMeasured(true);
+        onScreens(
+            bestPages.map((columns, index) => ({
+                content: (
+                    <Screen
+                        columns={columns}
+                        config={config}
+                        scale={best}
+                        sections={sections}
+                        settings={menu.settings}
+                    />
+                ),
+                key: String(index + 1),
+                title: '',
+            })),
         );
+    }, [blocks, config, menu, onScreens, sections]);
+
+    if (isMeasured) {
+        return null;
     }
 
-    return pages.map((columns, index) => (
-        <ScreenFrame
-            design={design}
-            format={format}
-            key={index}
-            screenKey={String(index + 1)}
-            title={`${design.title} ${index + 1}/${pages.length}`}
+    return createPortal(
+        <div
+            aria-hidden="true"
+            className="mino-tv-surface mino-tv__measure"
+            ref={measureRef}
+            style={{ width: COLUMN_WIDTH }}
         >
-            <Screen
-                columns={columns}
-                config={config}
-                scale={scale}
-                sections={sections}
-                settings={menu.settings}
-            />
-        </ScreenFrame>
-    ));
+            {blocks.map((block, index) => (
+                <div data-mino-tv-measure key={index}>
+                    <BlockView
+                        block={block}
+                        config={config}
+                        sections={sections}
+                    />
+                </div>
+            ))}
+            {sections.flatMap((section, sectionIndex) =>
+                section.subsections.map((subsection, subIndex) => {
+                    const key = continuedKey(sectionIndex, subIndex);
+                    return (
+                        <div data-mino-tv-measure-continued={key} key={key}>
+                            <ContinuedHeader subsection={subsection} />
+                        </div>
+                    );
+                }),
+            )}
+        </div>,
+        document.body,
+    );
 }

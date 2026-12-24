@@ -1,15 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Pages\PlainPageContext;
 use Timber\Timber;
 
-$context = $GLOBALS['timberContext']; // @codingStandardsIgnoreFile
-$templates = ['page-plugin.twig'];
+$context = Timber::context();
+$context['page'] = PlainPageContext::ofPlugin((string) ob_get_clean());
 
-if (!isset($context)) {
-    throw new Exception('Timber context not set in footer.');
-}
-
-$context['content'] = ob_get_contents();
-ob_end_clean();
-
-Timber::render($templates, $context);
+Timber::render('plain/page.twig', $context);

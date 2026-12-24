@@ -14,7 +14,13 @@ final class CheckoutFragments implements Bootable
 
     private const SUMMARY_TOTALS_KEY = '[data-mino-summary-fragment="checkout"]';
 
+    private const COUNT_KEY = '[data-mino-checkout-count]';
+
+    private const DISHES_KEY = '[data-mino-checkout-dishes]';
+
     private const LOYALTY_SUMMARY_KEY = '[data-mino-loyalty-summary]';
+
+    private const COUPON_LIST_KEY = '[data-mino-coupon-list]';
 
     public function boot(): void
     {
@@ -54,13 +60,16 @@ final class CheckoutFragments implements Bootable
 
         $cartContext = CartContext::build();
 
-        $fragments[self::SUMMARY_TOTALS_KEY] = (string) Timber::compile('components/checkout-summary-totals-lines.twig', [
+        $fragments[self::COUNT_KEY] = (string) Timber::compile('checkout/count.twig', ['cart' => $cartContext]);
+        $fragments[self::DISHES_KEY] = (string) Timber::compile('checkout/dishes.twig', ['cart' => $cartContext]);
+        $fragments[self::SUMMARY_TOTALS_KEY] = (string) Timber::compile('checkout/summary-lines.twig', [
             'cart' => $cartContext,
         ]);
 
         $fragments[self::LOYALTY_SUMMARY_KEY] = (string) Timber::compile('components/loyalty-summary.twig', [
             'loyalty' => $cartContext['loyalty'],
         ]);
+        $fragments[self::COUPON_LIST_KEY] = (string) Timber::compile('components/coupon-list.twig', ['coupons' => $cartContext['coupons']]);
 
         return $fragments;
     }

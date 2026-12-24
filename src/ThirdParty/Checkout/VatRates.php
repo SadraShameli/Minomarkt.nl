@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Checkout;
 
+use App\Core\Config\ShopSwitch;
+
 final class VatRates
 {
     public function __construct()
@@ -19,18 +21,26 @@ final class VatRates
             return;
         }
 
-        $classes = \WC_Tax::get_tax_classes();
-        if (!in_array(TaxClass::Food->className(), $classes, true)) {
-            \WC_Tax::create_tax_class(TaxClass::Food->className(), TaxClass::Food->value);
-        }
+        self::installRates();
 
-        $this->ensureRate(TaxClass::Food);
-        $this->ensureRate(TaxClass::Standard);
-
-        update_option('woocommerce_calc_taxes', 'yes', false);
-        update_option('woocommerce_prices_include_tax', 'yes', false);
+        update_option('woocommerce_calc_taxes', ShopSwitch::On->value, false);
+        update_option('woocommerce_prices_include_tax', ShopSwitch::On->value, false);
         update_option('woocommerce_tax_display_shop', 'incl', false);
         update_option('woocommerce_tax_display_cart', 'incl', false);
+    }
+
+    public static function installRates(): void
+    {
+        foreach (TaxClass::cases() as $class) {
+            $known = [...\WC_Tax::get_tax_classes(), ...\WC_Tax::get_tax_class_slugs()];
+            if ($class !== TaxClass::Standard && array_intersect([$class->className(), $class->value], $known) === []) {
+                $created = \WC_Tax::create_tax_class($class->className(), $class->value);
+                if (is_wp_error($created)) {
+                    throw new \RuntimeException($created->get_error_message());
+                }
+            }
+            self::ensureRate($class);
+        }
     }
 
     /**
@@ -68,12 +78,12 @@ final class VatRates
         }
 
         echo '<div class="notice notice-warning"><p>' . esc_html__(
-            'Eén of meer producten hebben geen BTW-klasse. Stel "Food 9%" of standaard "21%" in.',
+            'Eén of meer producten hebben geen BTW-klasse. Stel "Food 9%" of "Hoog 21%" in. "Standaard" telt als 9%.',
             'minomarkt',
         ) . '</p></div>';
     }
 
-    private function ensureRate(TaxClass $class): void
+    private static function ensureRate(TaxClass $class): void
     {
         $rates = \WC_Tax::get_rates_for_tax_class($class->value);
         $existing = is_array($rates) ? array_filter(

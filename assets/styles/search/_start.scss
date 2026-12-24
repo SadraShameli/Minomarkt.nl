@@ -1,0 +1,23 @@
+.mino-search-start {
+    &__part + &__part {
+        margin-top: 45px;
+
+        @include screen-desktop {
+            margin-top: 72px;
+        }
+    }
+
+    .mino-search-section__title {
+        font-size: 32px;
+        margin-bottom: 24px;
+
+        @include screen-desktop {
+            font-size: clamp(34px, 3.6vw, 52px);
+            margin-bottom: 28px;
+        }
+    }
+
+    &__buttons {
+        display: none;
+    }
+}

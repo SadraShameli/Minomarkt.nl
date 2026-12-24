@@ -26,18 +26,15 @@ final class ReviewRequestCommand extends Command
     {
         if (!in_array(MarketingNotice::class, ServiceList::classes(), true)) {
             \WP_CLI::error('The checkout marketing notice is not active, so no order has a consent record. No review requests were sent.');
-            return;
         }
 
         $email = \WC()->mailer()->get_emails()['Mino_Review_Request_Email'] ?? null;
         if (!$email instanceof ReviewRequestEmail) {
             \WP_CLI::error('ReviewRequestEmail is not registered.');
-            return;
         }
 
         if (!$email->is_enabled()) {
             \WP_CLI::error('The "Verzoek om beoordeling" email is disabled in WooCommerce > Settings > Emails.');
-            return;
         }
 
         $options = OptionsRepository::instance()->reviews();
@@ -112,7 +109,6 @@ final class ReviewRequestCommand extends Command
         $order = wc_get_order($orderId);
         if (!$order instanceof \WC_Order) {
             \WP_CLI::error(sprintf('Order %d does not exist.', $orderId));
-            return [];
         }
 
         return [$order];
@@ -130,7 +126,6 @@ final class ReviewRequestCommand extends Command
                 $delayHours,
                 ReviewStatusQuery::MAX_AGE_DAYS,
             ));
-            return [];
         }
 
         return ReviewStatusQuery::due($options, $now);

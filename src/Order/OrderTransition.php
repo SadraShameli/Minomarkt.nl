@@ -48,7 +48,7 @@ enum OrderTransition: string
             OrderStatus::PREPARING => [self::Ready, self::Cancel],
             OrderStatus::READY_PICKUP => [self::Pickup, self::NoShow, self::Cancel],
             OrderStatus::NO_SHOW => [self::Pickup, self::Cancel],
-            OrderStatus::PICKED_UP, OrderStatus::CANCELLED, null => [],
+            OrderStatus::PICKED_UP, OrderStatus::COMPLETED, OrderStatus::CANCELLED, null => [],
         };
     }
 

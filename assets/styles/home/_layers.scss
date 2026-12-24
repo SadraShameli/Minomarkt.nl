@@ -1,0 +1,140 @@
+html {
+    --layer-bar: var(--wp-admin--admin-bar--height, 0px);
+    --layer-lowered: 0px;
+    --screen-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
+
+    overflow-anchor: none;
+
+    @media (max-width: 600px) {
+        --layer-bar: 0px;
+        --layer-lowered: var(--wp-admin--admin-bar--height, 0px);
+    }
+
+    &:has(.mino-home) {
+        scroll-padding-top: var(--layer-bar);
+    }
+}
+
+.mino-home {
+    @include storefront-root;
+
+    color: var(--color-primary-950);
+
+    :where(a, button, input) {
+        scroll-margin-block: 96px 128px;
+    }
+
+    &__backdrop {
+        display: none;
+
+        @include motion {
+            background-color: var(--color-primary-950);
+            display: block;
+            height: calc(100lvh - var(--layer-bar));
+            inset: var(--layer-bar) 0 auto;
+            position: fixed;
+            z-index: 0;
+        }
+    }
+}
+
+.mino-layer {
+    --layer-height: calc(100lvh - var(--layer-bar));
+    --layer-peek: 20px;
+    --layer-rest: 72px;
+    --layer-round: 32px;
+    --layer-pause: 0.4;
+
+    position: relative;
+    scroll-margin-top: 0;
+
+    @include screen-desktop {
+        --layer-pause: 0.35;
+        --layer-peek: 30px;
+        --layer-rest: 120px;
+        --layer-round: 44px;
+    }
+
+    @include screen-low {
+        --layer-rest: 118px;
+    }
+
+    & + &,
+    &--last {
+        @include motion {
+            margin-top: calc(-1 * var(--layer-height));
+        }
+
+        &::after {
+            @include motion {
+                content: '';
+                display: block;
+                height: calc(var(--layer-height) * (1 + var(--layer-pause)));
+            }
+        }
+    }
+
+    &--last::after {
+        @include motion {
+            height: calc(var(--layer-height) - var(--layer-rest) - 30px);
+        }
+    }
+
+    @for $layer from 1 through 6 {
+        &:nth-child(#{$layer + 1}) {
+            z-index: #{7 - $layer};
+        }
+    }
+
+    &--last:nth-child(n) {
+        z-index: 1;
+    }
+
+    &__panel {
+        min-height: var(--layer-height);
+        padding: 104px var(--storefront-gutter) 128px;
+        position: relative;
+
+        @include screen-desktop {
+            padding-bottom: 152px;
+            padding-top: max(132px, 8vw);
+        }
+
+        @include motion {
+            clip-path: inset(
+                0 0 var(--layer-cut, 0) 0 round 0 0 var(--layer-corner, 0)
+                    var(--layer-corner, 0)
+            );
+            position: sticky;
+            top: var(--layer-bar);
+        }
+    }
+
+    .mino-home__backdrop + & {
+        @media (prefers-reduced-motion: reduce), (scripting: none) {
+            background-color: var(--color-primary-950);
+        }
+
+        > .mino-layer__panel {
+            --layer-corner: var(--layer-round);
+            --layer-cut: calc(
+                var(--layer-peek) + var(--layer-lowered) + 100lvh - 100dvh
+            );
+
+            clip-path: inset(
+                0 0 var(--layer-cut) round 0 0 var(--layer-corner)
+                    var(--layer-corner)
+            );
+        }
+    }
+
+    &__anchor {
+        position: absolute;
+        scroll-margin-top: 0;
+        top: 0;
+
+        @include motion {
+            top: var(--layer-height);
+        }
+    }
+}

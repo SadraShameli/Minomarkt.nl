@@ -10,11 +10,14 @@ use App\Core\Http\ClientAddress;
 use App\Core\Http\PostRequest;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
-use App\Helpers\BundleContext;
+use App\Core\WooContext;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
+use App\Order\OrderMeta;
+use App\ThirdParty\Analytics\Ga4Items;
+use App\ThirdParty\Woo\CartAdditions;
+use App\ThirdParty\Woo\CartRestoration;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
-use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 use Timber\Timber;
 
 final class BundleCart extends AbstractAjaxHandler
@@ -30,10 +33,14 @@ final class BundleCart extends AbstractAjaxHandler
         add_action('wp_ajax_nopriv_mino_bundle_configure', [$this, 'handleConfigure']);
         add_action('wp_ajax_mino_bundle_add', [$this, 'handleAdd']);
         add_action('wp_ajax_nopriv_mino_bundle_add', [$this, 'handleAdd']);
+        add_action('wp_ajax_mino_bundle_update', [$this, 'handleUpdate']);
+        add_action('wp_ajax_nopriv_mino_bundle_update', [$this, 'handleUpdate']);
         add_action('wp_ajax_mino_bundle_remove', [$this, 'handleRemove']);
         add_action('wp_ajax_nopriv_mino_bundle_remove', [$this, 'handleRemove']);
         add_action('woocommerce_cart_calculate_fees', [$this, 'applyDiscounts']);
         add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', [$this, 'bundleFeeTaxes'], 10, 2);
+        add_action('woocommerce_checkout_create_order_line_item', [$this, 'markOrderLine'], 10, 3);
+        add_filter('woocommerce_hidden_order_itemmeta', [$this, 'hideItemMeta']);
     }
 
     public function handleConfigure(): void
@@ -45,7 +52,7 @@ final class BundleCart extends AbstractAjaxHandler
             wp_send_json(['ok' => false, 'error' => 'not_found'], 404);
         }
 
-        $html = (string) Timber::compile('components/bundle-configure-body.twig', BundleContext::configure($bundle));
+        $html = (string) Timber::compile('components/bundle-configure-body.twig', (new BundleWindow($bundle))->context());
 
         wp_send_json(['ok' => true, 'html' => $html]);
     }
@@ -54,7 +61,7 @@ final class BundleCart extends AbstractAjaxHandler
     {
         $timing = CartAddTiming::start();
         $this->verifyNonce();
-        $this->throttle();
+        self::throttle(RateLimitScope::AjaxBundle);
         $cart = $this->requireCart();
 
         $bundle = Bundle::find(PostRequest::absInt('bundle_id'));
@@ -66,20 +73,16 @@ final class BundleCart extends AbstractAjaxHandler
         $selections = PostRequest::arr('selections');
         $validator = ProductOptions::validator();
 
+        $packages = max(1, PostRequest::int('quantity', 1));
+        $unavailable = PackageCart::unavailableMessage($bundle, $packages);
+        if ($unavailable !== '') {
+            CartResponse::send(Toast::error($unavailable), 400, timing: $timing);
+        }
+
         $errors = [];
-        $perItemSelections = [];
+        $lines = [];
 
         foreach ($bundle->items as $index => $item) {
-            $product = wc_get_product($item->productId);
-            if (!$product instanceof \WC_Product || !$product->is_purchasable() || !$product->is_in_stock() || !$product->has_enough_stock($item->quantity)) {
-                $errors[] = sprintf(
-                    /* translators: %s: product name */
-                    __('"%s" is niet meer beschikbaar.', 'minomarkt'),
-                    $product instanceof \WC_Product ? $product->get_name() : '#' . $item->productId,
-                );
-                continue;
-            }
-
             $rawForItem = is_array($selections[$index] ?? null) ? $selections[$index] : [];
             $result = $validator->validate($item->productId, $rawForItem);
             if (!$result['valid']) {
@@ -87,93 +90,103 @@ final class BundleCart extends AbstractAjaxHandler
                 continue;
             }
 
-            $perItemSelections[$index] = $rawForItem;
+            $lines[] = new PackageLine($item->productId, $item->quantity, $rawForItem);
         }
 
         if ($errors !== []) {
-            CartResponse::send(Toast::error(implode(' ', $errors)), 400, timing: $timing);
+            CartResponse::send(Toast::errors($errors), 400, timing: $timing);
         }
 
-        $token = wp_generate_uuid4();
-        $originalPost = $_POST;
-        wc_clear_notices();
-
-        $addedKeys = [];
-        $failed = false;
-
-        foreach ($bundle->items as $index => $item) {
-            $_POST[ProductOptionsPipeline::POST_KEY] = $perItemSelections[$index] ?? [];
-
-            if (!(bool) apply_filters('woocommerce_add_to_cart_validation', true, $item->productId, $item->quantity)) {
-                $failed = true;
-                break;
-            }
-
-            $key = $cart->add_to_cart(
-                $item->productId,
-                $item->quantity,
-                0,
-                [],
-                ['mino_bundle' => ['id' => $bundle->id, 'token' => $token, 'title' => $bundle->title]],
-            );
-
-            if (!is_string($key)) {
-                $failed = true;
-                break;
-            }
-
-            $addedKeys[] = $key;
-        }
-
-        $_POST = $originalPost;
-
-        if ($failed) {
-            foreach ($addedKeys as $addedKey) {
-                $cart->remove_cart_item($addedKey);
-            }
-            $message = self::firstErrorNotice(__('Kon dit pakket niet volledig toevoegen.', 'minomarkt'));
-            wc_clear_notices();
-            CartResponse::send(Toast::error($message), 400, timing: $timing);
+        $before = CartAdditions::quantities($cart);
+        $refusal = (new PackageCart($cart))->add($bundle, $lines, $packages);
+        if ($refusal !== null) {
+            CartResponse::send(Toast::error($refusal), 400, timing: $timing);
         }
 
         CartResponse::send(Toast::success(
             sprintf(
-                /* translators: %s: bundle title */
                 __('%s toegevoegd aan winkelmandje', 'minomarkt'),
-                $bundle->title,
+                $packages > 1 ? $packages . '× ' . $bundle->title : $bundle->title,
             ),
             wc_get_cart_url(),
-        ), timing: $timing);
+            $bundle->imageId !== null ? (string) wp_get_attachment_image_url($bundle->imageId, 'thumbnail') : null,
+        ), timing: $timing, addedPackage: Ga4Items::addedToCart($cart, CartAdditions::since($cart, $before))->first());
+    }
+
+    public function handleUpdate(): void
+    {
+        $this->verifyNonce();
+        self::throttle(RateLimitScope::AjaxCart);
+        $cart = $this->requireCart();
+
+        $package = CartPackage::find($cart, PostRequest::text('bundle_token'));
+        if ($package === null) {
+            CartResponse::send(Toast::error(__('Pakket niet gevonden.', 'minomarkt')), 404);
+        }
+
+        $missing = max(1, PostRequest::int('quantity', 1)) - $package->quantity();
+        if ($missing < 0) {
+            array_map($cart->remove_cart_item(...), $package->keysOfLast(-$missing));
+        }
+        if ($missing <= 0) {
+            CartResponse::send();
+        }
+
+        $refusal = $this->repeat($cart, $package, $missing);
+        CartResponse::send($refusal === null ? null : Toast::error($refusal), $refusal === null ? 200 : 400);
     }
 
     public function handleRemove(): void
     {
         $this->verifyNonce();
-        $this->throttle();
+        self::throttle(RateLimitScope::AjaxCart);
         $cart = $this->requireCart();
 
-        $token = PostRequest::text('bundle_token');
-        if ($token === '') {
-            wp_send_json(CartResponse::payload(Toast::error(__('Pakket niet gevonden.', 'minomarkt')), 400), 400);
+        $package = CartPackage::find($cart, PostRequest::text('bundle_token'));
+        if ($package === null) {
+            CartResponse::send(Toast::error(__('Pakket niet gevonden.', 'minomarkt')), 404);
         }
 
-        $keys = [];
-        foreach ($cart->get_cart() as $key => $values) {
-            $bundle = CartResponse::bundleData($values);
-            if ($bundle !== null && $bundle['token'] === $token) {
-                $keys[] = $key;
-            }
+        (new CartRestoration($cart))->remove($package->keysOfLast($package->quantity()));
+
+        CartResponse::send(Toast::success(__('Pakket verwijderd uit winkelmandje', 'minomarkt')));
+    }
+
+    private function repeat(\WC_Cart $cart, CartPackage $package, int $times): ?string
+    {
+        $bundle = Bundle::find($package->bundleId);
+        if ($bundle === null) {
+            return PackageCart::incompleteMessage();
         }
 
-        if ($keys === []) {
-            wp_send_json(CartResponse::payload(Toast::error(__('Pakket niet gevonden.', 'minomarkt')), 404), 404);
+        return PackageCart::obstacle($bundle, $package->lines(), $package->quantity() + $times)
+            ?? (new PackageCart($cart))->add($bundle, $package->lines(), $times);
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    public function markOrderLine(\WC_Order_Item_Product $item, string $cartItemKey, array $values): void
+    {
+        $bundle = BundleReference::inItem($values);
+        $cart = WooContext::cart();
+        if ($bundle === null || $bundle->token === '' || $cart === null) {
+            return;
         }
 
-        foreach ($keys as $key) {
-            $cart->remove_cart_item($key);
-        }
+        $savings = self::computeGroups($cart)[$bundle->token]['discount'] ?? 0.0;
+        (new PackageMark($bundle->id, $bundle->token, $bundle->title, round($savings, wc_get_price_decimals())))->stamp($item);
+    }
 
-        wp_send_json(CartResponse::payload(Toast::success(__('Pakket verwijderd uit winkelmandje', 'minomarkt'))));
+    /**
+     * @param array<int, string> $keys
+     * @return array<int, string>
+     */
+    public function hideItemMeta(array $keys): array
+    {
+        $keys[] = OrderMeta::ITEM_PACKAGE->value;
+
+        return $keys;
     }
 
     public function applyDiscounts(\WC_Cart $cart): void
@@ -195,15 +208,7 @@ final class BundleCart extends AbstractAjaxHandler
                 continue;
             }
 
-            $discount = BundleDiscount::fromBundle(
-                $bundle,
-                sprintf(
-                    /* translators: %s: bundle title */
-                    __('Pakketkorting: %s', 'minomarkt'),
-                    $bundle->title,
-                ),
-                $customer,
-            );
+            $discount = BundleDiscount::fromBundle($bundle, BundleDiscount::labelFor($bundle->title), $customer);
             if ($discount->gross <= 0) {
                 continue;
             }
@@ -245,8 +250,8 @@ final class BundleCart extends AbstractAjaxHandler
         $present = [];
 
         foreach ($cart->get_cart() as $values) {
-            $bundle = CartResponse::bundleData($values);
-            if ($bundle === null || $bundle['token'] === '') {
+            $bundle = BundleReference::inItem($values);
+            if ($bundle === null || $bundle->token === '') {
                 continue;
             }
 
@@ -255,11 +260,11 @@ final class BundleCart extends AbstractAjaxHandler
                 continue;
             }
 
-            $token = $bundle['token'];
+            $token = $bundle->token;
             $quantity = (int) $values['quantity'];
             $productId = (int) ($values['product_id'] ?? 0);
 
-            $ids[$token] ??= $bundle['id'];
+            $ids[$token] ??= $bundle->id;
             $present[$token][$productId] = ($present[$token][$productId] ?? 0) + $quantity;
         }
 
@@ -269,7 +274,7 @@ final class BundleCart extends AbstractAjaxHandler
             $groups[$token] = [
                 'id' => $id,
                 'title' => $bundle !== null ? $bundle->title : '',
-                'discount' => $bundle !== null && self::isComplete($bundle, $present[$token] ?? [])
+                'discount' => $bundle !== null && PackageCart::isComplete($bundle, $present[$token] ?? [])
                     ? $bundle->savings()
                     : 0.0,
             ];
@@ -278,29 +283,10 @@ final class BundleCart extends AbstractAjaxHandler
         return $groups;
     }
 
-    /**
-     * @param array<int, int> $presentQuantities
-     */
-    private static function isComplete(Bundle $bundle, array $presentQuantities): bool
+    private static function throttle(RateLimitScope $scope): void
     {
-        $expected = [];
-        foreach ($bundle->items as $item) {
-            $expected[$item->productId] = ($expected[$item->productId] ?? 0) + $item->quantity;
-        }
-
-        foreach ($expected as $productId => $quantity) {
-            if (($presentQuantities[$productId] ?? 0) < $quantity) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private function throttle(): void
-    {
-        if (FixedWindowLimiter::tooManyRequests(RateLimitScope::AjaxBundle, ClientAddress::forRateLimiting())) {
-            wp_send_json(CartResponse::payload(Toast::error(RateLimitScope::AjaxBundle->message()), 429), 429);
+        if (FixedWindowLimiter::tooManyRequests($scope, ClientAddress::forRateLimiting())) {
+            CartResponse::send(Toast::error($scope->message()), 429);
         }
     }
 }

@@ -1,0 +1,27 @@
+<section class="mino-panel mino-panel--dark mino-catering-request"{% if form.anchor %} id="{{ form.anchor|e('html_attr') }}"{% endif %} data-mino-catering-request>
+    <div class="mino-catering-request__introduction">
+        {% if form.title %}
+            <h2 class="mino-catering-request__title" data-mino-enter="title">{{ form.title|e }}</h2>
+        {% endif %}
+        {% if steps.text %}
+            <p class="mino-catering-request__text" data-mino-enter="rise">{{ steps.text|e }}</p>
+        {% endif %}
+    </div>
+    <div class="mino-catering-request__form" data-mino-enter="form">
+        {{ include('components/form-card.twig', {form: form}, with_context: false) }}
+        {{ include('components/arrow-link.twig', {class: 'mino-catering-request__phone', url: phoneUrl, label: __('Bel ons', 'minomarkt')}, with_context: false) }}
+    </div>
+    {% if steps.items %}
+        <div class="mino-catering-request__steps">
+            <h3 class="mino-catering-request__steps-title" data-mino-enter="rise">{{ __('Zo werkt het', 'minomarkt') }}</h3>
+            <ol>
+                {% for step in steps.items %}
+                    <li class="mino-catering-request__step" data-mino-enter="row" data-mino-drawing-area>
+                        <div class="mino-catering-request__drawing" data-mino-drawing="{{ step.drawing.motion }}">{{ fetch_svg(step.drawing.value) }}</div>
+                        <span>{{ step.text|e }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    {% endif %}
+</section>

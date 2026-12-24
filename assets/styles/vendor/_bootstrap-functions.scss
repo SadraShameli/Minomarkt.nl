@@ -1,0 +1,30 @@
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:math';
+
+@import '~bootstrap/scss/functions';
+
+@function rgb-channel($color, $channel) {
+    @return math.round(color.channel($color, $channel, $space: rgb));
+}
+
+@function to-rgb($color) {
+    @return rgb-channel($color, 'red'), rgb-channel($color, 'green'),
+        rgb-channel($color, 'blue');
+}
+
+@function luminance-share($value) {
+    @if math.div($value, 255) < 0.04045 {
+        @return math.div(math.div($value, 255), 12.92);
+    }
+
+    @return list.nth($_luminance-list, $value + 1);
+}
+
+@function luminance($color) {
+    $red: luminance-share(rgb-channel($color, 'red'));
+    $green: luminance-share(rgb-channel($color, 'green'));
+    $blue: luminance-share(rgb-channel($color, 'blue'));
+
+    @return $red * 0.2126 + $green * 0.7152 + $blue * 0.0722;
+}

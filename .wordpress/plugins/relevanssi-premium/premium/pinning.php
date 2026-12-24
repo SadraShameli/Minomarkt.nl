@@ -133,10 +133,10 @@ function relevanssi_pinning( $hits ) {
 			$pinned_for_all = isset( $hit->ID ) && isset( $posts_pinned_for_all[ $hit->ID ] );
 
 			$pin_weight = 0;
-			$weights    = unserialize( $pin_weights[ $hit->ID ] ?? '' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+			$weights    = maybe_unserialize( $pin_weights[ $hit->ID ] ?? '' );
 			$term       = '';
 			foreach ( $term_list_array as $term ) {
-				if ( isset( $weights[ $term ] ) ) {
+				if ( is_array( $weights ) && isset( $weights[ $term ] ) ) {
 					$pin_weight = $weights[ $term ];
 					break;
 				}

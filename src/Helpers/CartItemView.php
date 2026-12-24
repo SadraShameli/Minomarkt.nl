@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\ThirdParty\Analytics\Ga4Item;
+use App\ThirdParty\Bundle\BundleReference;
+use App\ThirdParty\Woo\CartLinePrice;
 
 final readonly class CartItemView
 {
     /**
      * @param array<int, array{label: string, value: string, deltaHtml: string}> $attributes
-     * @param array{id: int, token: string, title: string}|null $bundle
      */
     public function __construct(
         public string $key,
@@ -18,16 +19,19 @@ final readonly class CartItemView
         public int $variationId,
         public string $name,
         public float $qty,
-        public string $priceHtml,
+        public string $unitPriceHtml,
         public float $unitPrice,
+        public float $lineSubtotal,
         public string $lineSubtotalHtml,
         public string $image,
+        public int $photoId,
         public string $permalink,
         public array $attributes,
         public bool $inStock,
         public bool $hasAllergenConflict,
-        public ?array $bundle,
+        public ?BundleReference $bundle,
         public Ga4Item $analytics,
+        public string $savingsHtml = '',
     ) {
     }
 
@@ -48,12 +52,7 @@ final readonly class CartItemView
         $hasAllergenConflict = !is_wp_error($productAllergenIds)
             && AllergenConflict::conflictingIds($productAllergenIds) !== [];
 
-        $unitPrice = (float) wc_get_price_to_display($product);
-        $lineSubtotal = (float) $item['line_subtotal'];
-        $cart = WC()->cart;
-        if ($cart instanceof \WC_Cart && $cart->display_prices_including_tax()) {
-            $lineSubtotal += (float) ($item['line_subtotal_tax'] ?? 0.0);
-        }
+        $price = CartLinePrice::of($item);
 
         return new self(
             key: $key,
@@ -61,62 +60,34 @@ final readonly class CartItemView
             variationId: (int) ($item['variation_id'] ?? 0),
             name: (string) $product->get_name(),
             qty: (float) $item['quantity'],
-            priceHtml: (string) wc_price($unitPrice),
-            unitPrice: $unitPrice,
-            lineSubtotalHtml: (string) wc_price($lineSubtotal),
+            unitPriceHtml: (string) wc_price($price->unit),
+            unitPrice: $price->unit,
+            lineSubtotal: $price->line,
+            lineSubtotalHtml: (string) wc_price($price->line),
             image: $image,
+            photoId: (int) $imageId,
             permalink: $product->is_visible() ? (string) $product->get_permalink() : '',
             attributes: CartContext::buildItemAttributes($item, $product),
             inStock: $product->is_in_stock(),
             hasAllergenConflict: $hasAllergenConflict,
-            bundle: CartResponse::bundleData($item),
-            analytics: Ga4Item::fromProduct($product, (int) $item['quantity']),
+            bundle: BundleReference::inItem($item),
+            analytics: Ga4Item::fromCartItem($item, (int) $item['quantity']),
         );
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function toContextArray(): array
+    public function times(int $copies): self
     {
-        return [
-            'key' => $this->key,
-            'productId' => $this->productId,
-            'variationId' => $this->variationId,
-            'name' => $this->name,
-            'qty' => $this->qty,
-            'unitPriceHtml' => $this->priceHtml,
-            'lineSubtotalHtml' => $this->lineSubtotalHtml,
-            'image' => $this->image,
-            'permalink' => $this->permalink,
-            'attributes' => $this->attributes,
-            'inStock' => $this->inStock,
-            'hasAllergenConflict' => $this->hasAllergenConflict,
-            'bundle' => $this->bundle,
-            'analytics' => $this->analytics->toArray(),
-        ];
+        $lineSubtotal = round($this->lineSubtotal, wc_get_price_decimals()) * $copies;
+
+        return clone($this, [
+            'qty' => $this->qty * $copies,
+            'lineSubtotal' => $lineSubtotal,
+            'lineSubtotalHtml' => (string) wc_price($lineSubtotal),
+        ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function toResponseArray(): array
+    public function withSavings(float $savings): self
     {
-        return [
-            'key' => $this->key,
-            'productId' => $this->productId,
-            'variationId' => $this->variationId,
-            'name' => $this->name,
-            'qty' => $this->qty,
-            'priceHtml' => $this->priceHtml,
-            'unitPrice' => $this->unitPrice,
-            'lineSubtotal' => $this->lineSubtotalHtml,
-            'image' => $this->image,
-            'permalink' => $this->permalink,
-            'attributes' => $this->attributes,
-            'hasAllergenConflict' => $this->hasAllergenConflict,
-            'inStock' => $this->inStock,
-            'bundle' => $this->bundle,
-        ];
+        return clone($this, ['savingsHtml' => $savings > 0 ? (string) wc_price($savings) : '']);
     }
 }

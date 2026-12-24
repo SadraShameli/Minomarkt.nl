@@ -11,6 +11,7 @@ namespace SmartCrawl\Mixpanel;
 use SmartCrawl\Logger;
 use SmartCrawl\Singleton;
 use WPMUDEV_Analytics_V4;
+use WPMUDEV_Analytics_Vendor\Mixpanel as Mixpanel_Lib;
 
 /**
  * Mixpanel main class.
@@ -38,13 +39,26 @@ class Mixpanel {
 	 */
 	protected function __construct() {
 		if ( is_null( $this->mixpanel ) ) {
-			if ( ! class_exists( 'WPMUDEV_Analytics_V4' ) ) {
+			if ( ! class_exists( 'WPMUDEV_Analytics_V4' ) || ! class_exists( Mixpanel_Lib::class ) ) {
 				require_once SMARTCRAWL_PLUGIN_DIR . 'external/wpmudev-analytics/autoload.php';
 			}
 			$extra_options  = array(
 				'consumer' => 'socket',
 			);
 			$this->mixpanel = new WPMUDEV_Analytics_V4( 'smartcrawl', 'SmartCrawl', 55, self::TOKEN, $extra_options );
+
+			$this->mixpanel->set_mixpanel(
+				new Mixpanel_Lib(
+					self::TOKEN,
+					array_merge(
+						$extra_options,
+						array(
+							'error_callback' => array( $this, 'handle_error' ),
+						)
+					)
+				)
+			);
+
 			// Configure mixpanel.
 			$this->mixpanel->identify( $this->identity() );
 			$this->mixpanel->registerAll( $this->super_properties() );

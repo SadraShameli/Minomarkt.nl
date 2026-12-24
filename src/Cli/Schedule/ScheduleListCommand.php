@@ -31,10 +31,6 @@ final class ScheduleListCommand extends Command
     public function handle(array $args, array $assoc): void
     {
         $format = TableFormat::fromAssoc($assoc);
-        if ($format === null) {
-            return;
-        }
-
         $now = new \DateTimeImmutable('now', wp_timezone());
         $rows = array_map(function (ScheduledCommand $scheduled) use ($now): array {
             $command = $scheduled->command->name();

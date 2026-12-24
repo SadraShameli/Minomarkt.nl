@@ -152,7 +152,7 @@ function relevanssi_form_do_not_call_home() {
  */
 function relevanssi_get_update_translations_config() {
 	$supported_locales = array( 'cs_CZ', 'de_DE', 'es_ES', 'fi', 'fr_CA', 'fr_FR', 'it_IT', 'ja', 'nl_NL', 'pl_PL', 'pt_BR', 'ro_RO', 'ru_RU', 'sv_SE' );
-	$current_lang      = determine_locale();
+	$current_lang      = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
 	$lang_base         = substr( $current_lang, 0, 2 );
 	$show_translations = ( in_array( $current_lang, $supported_locales, true ) || in_array( $lang_base, $supported_locales, true ) );
 

@@ -1,60 +1,89 @@
 <!DOCTYPE html>
-<html lang="nl-NL">
+<html lang="nl-NL" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{{ brand_name }}</title>
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+<meta name="color-scheme" content="light dark" />
+<meta name="supported-color-schemes" content="light dark" />
+<title>{{ (heading ?: brand_name)|e }}</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>*{font-family:Arial,sans-serif !important;}.mail-item{font-size:18px;line-height:1.25;font-weight:700;color:{{ color_primary950 }};}</style><![endif]-->
 <style>
-    a { color: #c3764e; }
-    h2 { color: #351a15; font-family: Arial, Helvetica, sans-serif; }
-    h2.email-order-detail-heading span { display: block; font-size: 13px; font-weight: normal; color: #7a7a7a; margin-top: 4px; }
-    table.email-order-details th, table.email-order-details td { font-family: Arial, Helvetica, sans-serif; }
+@font-face{font-family:Gabarito;font-weight:400 900;src:url("{{ font_url }}") format("woff2");}
+</style>
+<style>
+:root{color-scheme:light dark;supported-color-schemes:light dark;}
+.mail-rich a{color:{{ color_primary700 }};font-weight:700;}
+.mail-static a{color:inherit;font-weight:inherit;text-decoration:none;}
+@media (max-width:480px){
+.mail-outer{padding:0 !important;}
+.mail-sheet{border-radius:0 !important;}
+.mail-hero{padding:28px 22px 32px !important;border-radius:0 0 32px 32px !important;}
+.mail-hero h1{font-size:38px !important;}
+.mail-body{padding:28px 22px 30px !important;border-radius:0 0 32px 32px !important;}
+.mail-footer{padding:26px 22px 40px !important;}
+.mail-card{padding:20px 20px 18px !important;}
+.mail-label{width:36% !important;}
+.mail-count{width:50px !important;}
+.mail-price{width:68px !important;}
+.mail-thumb{width:54px !important;padding-right:10px !important;}
+.mail-thumb img{width:54px !important;height:54px !important;}
+}
+</style>
+<style>
+@media (prefers-color-scheme:dark){
+.mail-canvas,.mail-sheet,.mail-body{background-color:{{ color_primary950 }} !important;}
+.mail-hero{background-color:{{ color_primary700 }} !important;}
+.mail-text,.mail-text a,.mail-rich,.mail-footer p,.mail-footer a{color:{{ color_primary50 }} !important;}
+.mail-muted,.mail-link,.mail-text .mail-link,.mail-rich a{color:{{ color_primary300 }} !important;}
+.mail-static a{color:inherit !important;}
+.mail-line{border-color:{{ color_primary800 }} !important;}
+.mail-button,.mail-button a{background-color:{{ color_primary50 }} !important;color:{{ color_primary950 }} !important;}
+.mail-card,.mail-quote,.mail-thumb img{background-color:{{ color_primary900 }} !important;}
+.mail-card p{color:{{ color_primary50 }} !important;}
+}
 </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f5ebdf;">
-<table role="presentation" {{ layout_marker }} width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5ebdf;">
+<body class="mail-canvas" style="margin:0;padding:0;background-color:{{ color_primary100 }};-webkit-text-size-adjust:100%;">
+{% if preheader is defined and preheader %}
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:{{ color_primary100 }};">{{ preheader|e }}</div>
+{% endif %}
+<table role="presentation" {{ layout_marker }} class="mail-canvas" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ color_primary100 }}" style="background-color:{{ color_primary100 }};">
     <tr>
-        <td align="center" style="padding: 32px 16px;">
-            <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 12px;">
+        <td class="mail-outer" align="center" style="padding:32px 16px;">
+            <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
                 <tr>
-                    <td align="center" style="padding: 32px 32px 24px; background-color: #ffffff; border-radius: 12px 12px 0 0;">
-                        <a href="{{ brand_url }}" style="text-decoration: none;">
-                            <img src="{{ brand_logo_url }}" width="140" alt="{{ brand_name }}" style="display: block; border: 0; max-width: 140px; height: auto;" />
-                        </a>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding: 0 40px;">
-                        <div style="border-top: 1px solid #ead3be; line-height: 0; font-size: 0;">&nbsp;</div>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding: 32px 40px 8px;">
-                        {% if heading %}
-                            <h1 style="margin: 0 0 24px; font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 700; color: #351a15; line-height: 1.3;">{{ heading }}</h1>
-                        {% endif %}
-                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.6; color: #242424;">
-                            {% block content %}{% endblock %}
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td align="center" style="padding: 8px 40px 32px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                    <td class="mail-sheet" bgcolor="{{ color_white }}" style="background-color:{{ color_white }};border-radius:36px 36px 0 0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                             <tr>
-                                <td align="center" style="border-top: 1px solid #f5ebdf; padding-top: 24px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.6; color: #7a7a7a;">
-                                    <p style="margin: 0 0 4px; font-weight: 700; color: #63352b;">{{ brand_name }}</p>
-                                    {% if brand_address %}<p style="margin: 0 0 4px;">{{ brand_address }}{% if brand_city %}, {{ brand_city }}{% endif %}</p>{% endif %}
-                                    <p style="margin: 0 0 4px;">
-                                        {% if brand_phone %}{{ brand_phone }}{% endif %}{% if brand_phone and brand_email %} &middot; {% endif %}{% if brand_email %}<a href="mailto:{{ brand_email }}" style="color: #7a7a7a; text-decoration: underline;">{{ brand_email }}</a>{% endif %}
-                                    </p>
-                                    {% if brand_kvk %}<p style="margin: 0;">KVK {{ brand_kvk }}</p>{% endif %}
+                                <td class="mail-hero" bgcolor="{{ color_primary950 }}" style="padding:36px 40px 40px;background-color:{{ color_primary950 }};border-radius:36px;">
+                                    <a href="{{ brand_url|esc_url }}" style="display:inline-block;font-family:{{ font_stack }};font-size:24px;font-weight:800;color:{{ color_white }};text-decoration:none;"><img src="{{ brand_logo_url|esc_url }}" width="150" height="65" alt="{{ brand_name|e }}" style="display:block;width:150px;height:auto;border:0;font-family:{{ font_stack }};font-size:22px;line-height:28px;font-weight:800;color:{{ color_white }};" /></a>
+                                    {% if heading %}
+                                        <h1 class="mail-static" style="margin:34px 0 0;font-family:{{ font_stack }};font-size:46px;line-height:1.02;font-weight:800;letter-spacing:-1.2px;color:{{ color_white }};word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;">{{ heading|e|replace({'e-mailadres': '<span style="white-space:nowrap;">e-mailadres</span>'}) }}</h1>
+                                    {% endif %}
                                 </td>
                             </tr>
                         </table>
                     </td>
                 </tr>
+                <tr>
+                    <td class="mail-body" bgcolor="{{ color_white }}" style="padding:36px 40px 34px;background-color:{{ color_white }};border-radius:0 0 36px 36px;">
+                        {% block content %}{% endblock %}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="mail-footer" align="center" style="padding:28px 40px 20px;font-family:{{ font_stack }};font-size:16px;line-height:1.5;color:{{ color_primary900 }};">
+                        <p style="margin:0 0 4px;font-size:17px;font-weight:700;color:{{ color_primary950 }};">{{ brand_name|e }}</p>
+                        {% if brand_address %}<p class="mail-static" style="margin:0 0 4px;">{{ brand_address|e }}{% if brand_city %}, {{ brand_city|e }}{% endif %}</p>{% endif %}
+                        <p style="margin:0 0 4px;">
+                            {% if brand_phone %}<span class="mail-static">{{ brand_phone|e }}</span>{% endif %}{% if brand_phone and brand_email %} &middot; {% endif %}{% if brand_email %}<a href="mailto:{{ brand_email|e }}" style="color:{{ color_primary900 }};text-decoration:underline;">{{ brand_email|e }}</a>{% endif %}
+                        </p>
+                        {% if brand_kvk %}<p class="mail-static" style="margin:0;">{{ __('KvK', 'minomarkt') }} {{ brand_kvk|e }}</p>{% endif %}
+                    </td>
+                </tr>
             </table>
+            <!--[if mso]></td></tr></table><![endif]-->
         </td>
     </tr>
 </table>

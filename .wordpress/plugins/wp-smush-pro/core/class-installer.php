@@ -220,6 +220,10 @@ class Installer {
 				self::dismiss_autosave_intro_for_existing_v4_users();
 			}
 
+			if ( version_compare( $version, '4.4', '<' ) ) {
+				self::upgrade_4_4();
+			}
+
 			if ( version_compare( $version, '4.0', '<' ) ) {
 				$hide_new_feature_highlight_modal = apply_filters( 'wpmudev_branding_hide_doc_link', false );
 				if ( ! $hide_new_feature_highlight_modal ) {
@@ -462,6 +466,40 @@ class Installer {
 		} else {
 			self::delete_transparent_metadata();
 		}
+	}
+
+	/**
+	 * Ensure AVIF lazy-load media type is enabled by default on existing installs.
+	 *
+	 * @since 4.4
+	 *
+	 * @return void
+	 */
+	private static function upgrade_4_4() {
+
+		if ( is_multisite() ) {
+			self::for_each_public_site( function() {
+				self::migrate_lazy_load_avif_format_setting();
+			} );
+		} else {
+			self::migrate_lazy_load_avif_format_setting();
+		}
+	}
+
+	private static function migrate_lazy_load_avif_format_setting() {
+		$settings     = Settings::get_instance();
+		$lazy_options = $settings->get_setting( 'wp-smush-lazy_load' );
+
+		if ( ! is_array( $lazy_options ) || ! isset( $lazy_options['format'] ) || ! is_array( $lazy_options['format'] ) ) {
+			return;
+		}
+
+		if ( array_key_exists( 'avif', $lazy_options['format'] ) ) {
+			return;
+		}
+
+		$lazy_options['format']['avif'] = true;
+		$settings->set_setting( 'wp-smush-lazy_load', $lazy_options );
 	}
 
 	private static function delete_transparent_metadata() {
@@ -759,3 +797,4 @@ class Installer {
 		}
 	}
 }
+

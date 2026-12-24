@@ -36,9 +36,7 @@ final class BlockAccountDashboard extends BaseBlock
             return;
         }
 
-        echo '<section class="mino-account-page"><div class="container">';
         echo do_shortcode('[woocommerce_my_account]');
-        echo '</div></section>';
     }
 
     protected function addFieldsContent(): void

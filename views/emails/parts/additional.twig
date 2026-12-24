@@ -1,0 +1,4 @@
+{% if additional_content %}
+<div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div>
+<p class="mail-text mail-rich" style="margin:0 0 18px;font-family:{{ font_stack }};font-size:18px;line-height:1.5;color:{{ color_primary950 }};">{{ function('make_clickable', additional_content) }}</p>
+{% endif %}

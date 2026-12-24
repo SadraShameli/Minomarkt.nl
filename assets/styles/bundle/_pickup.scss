@@ -1,0 +1,71 @@
+.mino-package-pickup {
+    @include screen-desktop {
+        --step-drawing: 132px;
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__steps {
+        margin-bottom: 0;
+
+        @include screen-desktop {
+            margin-top: calc(32px + var(--step-drawing) * 0.36);
+        }
+    }
+
+    .mino-steps__item {
+        @include screen-desktop {
+            font-size: 18px;
+            padding: 0 28px 28px;
+        }
+
+        @include screen-narrow {
+            padding: 0 20px 24px;
+        }
+    }
+
+    .mino-steps__name {
+        @include screen-desktop {
+            font-size: 28px;
+        }
+
+        @include screen-narrow {
+            font-size: 24px;
+        }
+    }
+
+    &__facts {
+        display: grid;
+        gap: 18px;
+        margin-top: 28px;
+
+        @include screen-desktop {
+            gap: 20px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin-top: 48px;
+        }
+    }
+
+    &__fact {
+        display: grid;
+        font-size: 17px;
+        gap: 0 14px;
+        grid-template-columns: 32px minmax(0, 1fr);
+        line-height: 1.35;
+
+        svg {
+            color: var(--color-primary-700);
+            height: 28px;
+            width: 28px;
+        }
+    }
+
+    &__fact-title {
+        display: block;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+}

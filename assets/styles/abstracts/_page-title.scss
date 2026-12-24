@@ -1,0 +1,30 @@
+@mixin whole-words($size, $room) {
+    --word-width: min(
+        var(--longest-word) * 0.53,
+        var(--longest-word) * 0.47 + 0.7
+    );
+
+    font-size: min(#{$size}, #{$room} / var(--word-width));
+}
+
+@mixin page-title-size {
+    --page-title-size: min(11.8vw, clamp(46px, 24.7px + 4.95vw, 96px));
+
+    @include screen-low {
+        --page-title-size: min(
+            clamp(46px, 24.7px + 4.95vw, 96px),
+            var(--screen-height, 100svh) * 0.12
+        );
+    }
+}
+
+@mixin page-title-size-long {
+    --page-title-size: min(10.26vw, clamp(40px, 26.4px + 3.17vw, 72px));
+
+    @include screen-low {
+        --page-title-size: min(
+            clamp(40px, 26.4px + 3.17vw, 72px),
+            var(--screen-height, 100svh) * 0.09
+        );
+    }
+}

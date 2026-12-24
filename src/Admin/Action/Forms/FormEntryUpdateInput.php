@@ -7,10 +7,10 @@ namespace App\Admin\Action\Forms;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\InvalidAdminActionInput;
-use App\ThirdParty\GravityForms\FormEntryOperation;
-use App\ThirdParty\GravityForms\FormEntryWorkflow;
-use App\ThirdParty\GravityForms\FormEntryWorkflowOperation;
-use App\ThirdParty\GravityForms\FormSubmission;
+use App\Forms\FormEntryOperation;
+use App\Forms\FormEntryWorkflow;
+use App\Forms\FormEntryWorkflowOperation;
+use App\Forms\FormSubmission;
 
 final readonly class FormEntryUpdateInput implements AdminActionInput
 {

@@ -1,0 +1,31 @@
+{% extends 'components/page-opening.twig' %}
+
+{% block picture_first %}
+    {% if opening.photo %}
+        {{ include('components/photo.twig', {photo: photo(opening.photo, 'large'), class: 'mino-package-opening__photo', sizes: {800: 'calc(100vw - 40px)', 1490: '47vw', default: '700px'}, shape: 1, alt: opening.photo.alt ?: opening.title, isFirst: true, data: {'mino-enter': 'drawing', 'mino-first': 0}}, with_context: false) }}
+    {% else %}
+        <img class="mino-package-opening__photo" data-mino-enter="drawing" data-mino-first="0" src="{{ fn('wc_placeholder_img_src', 'woocommerce_single')|esc_url }}" width="1200" height="1200" alt="{{ opening.title|e('html_attr') }}" loading="eager" fetchpriority="high">
+    {% endif %}
+{% endblock %}
+
+{% block introduction %}
+    {{ include('components/drawing-labels.twig', {items: package.contents, label: __('In dit pakket', 'minomarkt')}, with_context: false) }}
+    {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+{% endblock %}
+
+{% block actions %}
+    <div class="mino-package-opening__actions" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
+        {{ include('components/bundle-add-button.twig', {bundle: package.bundle, look: 'order', primary: true}, with_context: false) }}
+    </div>
+{% endblock %}
+
+{% block picture %}{% endblock %}
+
+{% block bottom %}
+    {{ include('bundle/bar.twig', {bundle: package.bundle}, with_context: false) }}
+    {% if package.configuration %}
+        <template data-mino-modal-template="{{ package.bundle.id }}" data-mino-modal-until="{{ buyFormUntil }}">
+            {{ include('components/bundle-configure-body.twig', package.configuration, with_context: false) }}
+        </template>
+    {% endif %}
+{% endblock %}

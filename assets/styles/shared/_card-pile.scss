@@ -1,0 +1,132 @@
+@property --pile-rest {
+    inherits: true;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+.mino-card-pile {
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+
+    &__reach {
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: calc(var(--pile-above, 0px) * -1);
+    }
+
+    &__cards {
+        height: 100%;
+        pointer-events: none;
+        position: relative;
+        transform-style: preserve-3d;
+
+        @include motion {
+            transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+    }
+
+    &__card {
+        transform-style: preserve-3d;
+
+        @include motion {
+            will-change: transform;
+        }
+    }
+
+    &__edge,
+    &__sheet,
+    &__shade,
+    &__tint {
+        border-radius: var(--pile-radius);
+        inset: 0;
+        pointer-events: none;
+        position: absolute;
+    }
+
+    &__sheet,
+    &__shade,
+    &__tint,
+    &__edge {
+        transform-origin: 50% 100%;
+    }
+
+    &__edge {
+        background-color: var(--pile-edge);
+        box-shadow:
+            0 1px 5px
+                color-mix(in srgb, var(--color-primary-950) 16%, transparent),
+            0 14px 30px
+                color-mix(in srgb, var(--color-primary-950) 20%, transparent);
+        transform: translateZ(-3px);
+    }
+
+    &__face {
+        border-radius: var(--pile-radius);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        height: 100%;
+        isolation: isolate;
+        pointer-events: auto;
+        position: relative;
+    }
+
+    &__sheet {
+        background-color: var(--pile-sheet);
+        box-shadow: var(--pile-rim, none);
+        z-index: -1;
+    }
+
+    &__tint {
+        background-color: var(--pile-tint);
+        box-shadow: var(--pile-tint-rim, none);
+        opacity: 0;
+    }
+
+    &__shade {
+        background-color: var(--color-primary-800);
+        opacity: 0;
+    }
+
+    &__words {
+        display: grid;
+        grid-area: 1 / 1;
+        grid-template-columns: minmax(0, 1fr);
+
+        &[inert] {
+            opacity: 0;
+        }
+    }
+
+    &--steps &__cards,
+    &--steps &__card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--steps &__card {
+        grid-area: 1 / 1;
+    }
+
+    &--stack &__card {
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        right: 0;
+    }
+
+    &__content {
+        align-items: center;
+        border-radius: var(--pile-radius);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        height: 100%;
+        min-height: 0;
+        overflow: clip;
+    }
+
+    &--stack &__reach {
+        pointer-events: auto;
+    }
+}

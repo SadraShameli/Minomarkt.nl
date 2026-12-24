@@ -1,0 +1,160 @@
+.mino-catering-opening {
+    overflow: clip;
+
+    &__drawing {
+        --platter: min(88vw, 400px, 100cqh);
+
+        container-type: size;
+        flex: 1 0 clamp(150px, 34svh, 400px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 20px;
+        position: relative;
+
+        @include screen-short {
+            flex-basis: 110px;
+        }
+
+        @include screen-smallest {
+            flex-basis: 84px;
+        }
+
+        @include screen-desktop {
+            --platter: min(42vw, 640px, var(--screen-height) - 346px);
+
+            container-type: normal;
+            margin: 0;
+            position: absolute;
+            right: var(--storefront-gutter);
+            top: 104px;
+            width: var(--platter);
+        }
+
+        @include screen-low {
+            --platter: min(42vw, var(--screen-height) - 306px);
+
+            top: 100px;
+        }
+
+        @include screen-narrow {
+            --platter: min(42vw, var(--screen-height) - 416px);
+
+            @media (max-height: 800px) {
+                --platter: min(42vw, var(--screen-height) - 384px);
+            }
+
+            @media (orientation: portrait) {
+                --platter: clamp(320px, var(--screen-height) - 640px, 66vw);
+
+                bottom: 292px;
+                top: auto;
+            }
+        }
+
+        svg {
+            @include screen-phone {
+                bottom: 0;
+                left: calc(50% - var(--platter) / 2);
+                position: absolute;
+                width: var(--platter);
+            }
+        }
+    }
+
+    &__action {
+        @include screen-phone {
+            display: none;
+        }
+
+        @include screen-low {
+            font-size: 17px;
+            height: 48px;
+            padding: 0 24px;
+        }
+    }
+
+    &__link {
+        @include screen-desktop {
+            display: none;
+        }
+    }
+
+    &.mino-opening--split {
+        @include screen-phone {
+            padding-bottom: 32px;
+
+            .mino-opening__content,
+            .mino-opening__introduction {
+                display: contents;
+            }
+
+            .mino-opening__text {
+                margin: 14px 0 20px;
+
+                @include screen-short {
+                    margin: 10px 0 14px;
+                }
+            }
+
+            .mino-opening__actions {
+                justify-content: center;
+                margin-top: 16px;
+                order: 2;
+            }
+
+            .mino-catering-start {
+                order: 1;
+            }
+        }
+
+        @include screen-desktop {
+            justify-content: space-between;
+            padding-bottom: 56px;
+        }
+
+        @include screen-low {
+            padding-bottom: 24px;
+        }
+
+        .mino-opening__content {
+            @include screen-desktop {
+                margin-bottom: auto;
+                padding-bottom: 32px;
+            }
+
+            @include screen-low {
+                padding-bottom: clamp(
+                    6px,
+                    (var(--screen-height) - 580px) * 0.33,
+                    20px
+                );
+            }
+        }
+
+        .mino-opening__introduction {
+            @include screen-low {
+                margin-top: 10px;
+            }
+        }
+
+        .mino-opening__actions {
+            @include screen-desktop {
+                margin-top: 32px;
+            }
+
+            @include screen-low {
+                margin-top: 14px;
+            }
+        }
+
+        .mino-opening__text {
+            @include screen-desktop {
+                font-size: clamp(18px, 1.6vw, 23px);
+                max-width: 30ch;
+            }
+
+            @include screen-low {
+                max-width: 42ch;
+                text-wrap: balance;
+            }
+        }
+    }
+}

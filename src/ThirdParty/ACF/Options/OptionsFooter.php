@@ -30,7 +30,6 @@ final class OptionsFooter extends BaseOptions
                 'label' => 'Footer',
             ])
             ->addFields(ReusableFields::tabContent())
-            ->addFields(ReusableFields::image('footer_logo', 'Footer Logo'))
             ->addRelationship('footer_logos', [
                 'label' => 'Logos',
                 'post_type' => [PostTypeLogo::$postTypeName],
@@ -48,12 +47,11 @@ final class OptionsFooter extends BaseOptions
                 'label' => 'Nieuwsbrief beschrijving',
                 'rows' => 3,
             ])
-            ->addField('newsletter_form', 'forms', [
-                'label' => 'Nieuwsbrief formulier',
-                'instructions' => 'Aanmeldingen via dit formulier worden doorgestuurd naar je e-mailprovider (zie Nieuwsbrief-instellingen).',
-                'return_format' => 'id',
-                'multiple' => 0,
-                'allow_null' => 1,
+            ->addTrueFalse('newsletter_form', [
+                'label' => 'Nieuwsbriefformulier tonen',
+                'instructions' => 'Aanmeldingen worden doorgestuurd naar je e-mailprovider (zie Nieuwsbrief-instellingen).',
+                'default_value' => 1,
+                'ui' => true,
             ])
             ->addFields(ReusableFields::tabSettings())
             ->addGroup('settings', [

@@ -1,0 +1,61 @@
+.mino-knowledge-opening {
+    --loupe-hang: 26px;
+
+    @include screen-desktop {
+        --loupe-hang: 46px;
+    }
+
+    &.mino-panel--tall {
+        min-height: 0;
+
+        @include screen-desktop {
+            min-height: 460px;
+        }
+
+        @include media-breakpoint-up(xl) {
+            min-height: 540px;
+        }
+    }
+
+    .mino-opening__content {
+        @include screen-desktop {
+            padding-right: calc(41% + 48px);
+        }
+    }
+
+    .mino-opening__text {
+        color: var(--color-primary-200);
+        max-width: 44ch;
+
+        @include screen-phone {
+            max-width: calc(44ch + 124px);
+            padding-right: 124px;
+        }
+    }
+
+    &__drawing {
+        aspect-ratio: 1;
+        bottom: calc(-1 * var(--loupe-hang));
+        position: absolute;
+        right: var(--storefront-gutter);
+        width: 128px;
+
+        @include screen-phone {
+            pointer-events: none;
+        }
+
+        @include screen-desktop {
+            max-height: 42vw;
+            max-width: 42vw;
+            top: calc(136px + var(--loupe-hang));
+            width: auto;
+        }
+
+        svg {
+            display: block;
+            height: 100%;
+            overflow: visible;
+            width: 100%;
+        }
+    }
+}

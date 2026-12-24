@@ -1,0 +1,9 @@
+{% set quantity = inCart.quantity %}
+<div {{ cs('mino-dish-count', quantity > 0 ? 'mino-dish-count--filled', quantity == 1 ? 'mino-dish-count--single') }} data-mino-dish-count="{{ dish.product.get_id() }}" data-mino-dish-key="{{ inCart.key|e('html_attr') }}" data-mino-dish-quantity="{{ quantity }}" data-mino-dish-less-label="{{ __('Verlagen', 'minomarkt')|e('html_attr') }}" data-mino-dish-remove-label="{{ __('Verwijderen uit winkelmandje', 'minomarkt')|e('html_attr') }}">
+    <button class="mino-dish-count__add" type="button" aria-label="{{ __('%s bestellen', 'minomarkt')|format(dish.name)|e('html_attr') }}" data-mino-dish-add>{{ fetch_svg('line/plus') }}</button>
+    <div class="mino-dish-count__steps" role="group" aria-label="{{ __('Aantal %s', 'minomarkt')|format(dish.name)|e('html_attr') }}">
+        <button class="mino-dish-count__step" type="button" aria-label="{{ quantity > 1 ? __('Verlagen', 'minomarkt') : __('Verwijderen uit winkelmandje', 'minomarkt') }}" data-mino-dish-less><span class="mino-dish-count__minus">{{ fetch_svg('line/minus') }}</span><span class="mino-dish-count__trash">{{ fetch_svg('line/trash') }}</span></button>
+        <span class="mino-dish-count__amount"><span class="mino-dish-count__number" aria-live="polite" data-mino-dish-number>{{ quantity }}</span><span class="mino-dish-count__price">{{ priceHtml|raw }}</span></span>
+        <button class="mino-dish-count__step" type="button" aria-label="{{ __('Verhogen', 'minomarkt')|e('html_attr') }}" data-mino-dish-more>{{ fetch_svg('line/plus') }}</button>
+    </div>
+</div>

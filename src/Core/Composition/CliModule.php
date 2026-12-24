@@ -26,14 +26,26 @@ use App\Cli\GoogleMenuSyncCommand;
 use App\Cli\LoyaltyAdjustCommand;
 use App\Cli\LoyaltyExpireCommand;
 use App\Cli\LoyaltyStatsCommand;
+use App\Cli\MailTestCommand;
 use App\Cli\OrdersListCommand;
+use App\Cli\ImportFormEntriesCommand;
+use App\Cli\LegalTextsCommand;
 use App\Cli\NewsletterSignupsCommand;
+use App\Cli\NewsletterTemplateCommand;
 use App\Cli\OptionStockReconcileCommand;
+use App\Cli\PhotosMakeCommand;
+use App\Cli\PhotosQueueCommand;
 use App\Cli\PickupCloseCommand;
 use App\Cli\PickupReminderCommand;
 use App\Cli\PickupRescheduleCommand;
 use App\Cli\PreordersCommand;
 use App\Cli\PrintCommand;
+use App\Cli\ProfileCleanCommand;
+use App\Cli\ProfileExportCommand;
+use App\Cli\ProfileReportCommand;
+use App\Cli\ProfileStartCommand;
+use App\Cli\ProfileStatusCommand;
+use App\Cli\ProfileStopCommand;
 use App\Cli\ReviewRequestCommand;
 use App\Cli\Schedule\DailySchedule;
 use App\Cli\Schedule\IntervalSchedule;
@@ -56,6 +68,8 @@ final class CliModule extends Module
 
     private const int OPTION_STOCK_RECONCILE_INTERVAL_MINUTES = 5;
 
+    private const int PHOTO_QUEUE_INTERVAL_MINUTES = 5;
+
     private const int REVIEW_REQUEST_HOUR = 11;
 
     private const int LOYALTY_EXPIRY_HOUR = 3;
@@ -65,6 +79,8 @@ final class CliModule extends Module
     private const int ALGOLIA_SYNC_HOUR = 5;
 
     private const int GOOGLE_MENU_SYNC_INTERVAL_MINUTES = 60;
+
+    private const int PROFILE_CLEANUP_HOUR = 4;
 
     public function __construct(private readonly AdminModule $admin, private readonly GoogleComposition $google)
     {
@@ -85,6 +101,8 @@ final class CliModule extends Module
             ->register(new LoyaltyExpireCommand(), new DailySchedule(self::LOYALTY_EXPIRY_HOUR))
             ->register(new NewsletterSignupsCommand(), new IntervalSchedule(self::NEWSLETTER_SIGNUP_INTERVAL_MINUTES))
             ->register(new OptionStockReconcileCommand(ProductOptions::inventory()), new IntervalSchedule(self::OPTION_STOCK_RECONCILE_INTERVAL_MINUTES))
+            ->register(new NewsletterTemplateCommand())
+            ->register(new ImportFormEntriesCommand())
             ->register(new CacheCommand($runtime->actions, $services->executor))
             ->register(new DepositAuditCommand($runtime->printer, $services->deposits))
             ->register(new PickupCloseCommand($runtime->actions, $services->executor, $services->closures))
@@ -100,14 +118,24 @@ final class CliModule extends Module
             ->register(new LoyaltyAdjustCommand($runtime->actions, $services->executor, $services->customers, $services->adjuster))
             ->register(new PickupRescheduleCommand($runtime->actions, $services->executor))
             ->register(new LoyaltyStatsCommand($runtime->printer))
+            ->register(new MailTestCommand())
             ->register(new PreordersCommand($runtime->printer, $services->preorders))
             ->register(new AdminRolesCommand($runtime->printer, $services->notifications->administrators))
             ->register(new AdminAuditCommand($runtime->printer, $services->auditLog))
             ->register(new AlgoliaConfigureCommand())
             ->register(new AlgoliaReindexCommand())
+            ->register(new LegalTextsCommand())
             ->register(new AlgoliaSyncCommand(), new DailySchedule(self::ALGOLIA_SYNC_HOUR))
             ->register(new AlgoliaRankingCommand(), new DailySchedule(self::ALGOLIA_RANKING_HOUR))
             ->register(new GoogleMenuSyncCommand($this->google->menuSynchronizer(...)), new IntervalSchedule(self::GOOGLE_MENU_SYNC_INTERVAL_MINUTES))
+            ->register(new ProfileStartCommand())
+            ->register(new ProfileStopCommand())
+            ->register(new ProfileStatusCommand())
+            ->register(new ProfileReportCommand())
+            ->register(new ProfileExportCommand())
+            ->register(new ProfileCleanCommand(), new DailySchedule(self::PROFILE_CLEANUP_HOUR))
+            ->register(new PhotosMakeCommand())
+            ->register(new PhotosQueueCommand(), new IntervalSchedule(self::PHOTO_QUEUE_INTERVAL_MINUTES))
             ->register(new ScheduleRunCommand($commands))
             ->register(new ScheduleListCommand($commands))
             ->boot();

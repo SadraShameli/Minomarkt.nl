@@ -8,6 +8,7 @@ enum ReviewRequestOutcome: string
 {
     case Sent = 'sent';
     case NotPickedUp = 'not_picked_up';
+    case CompletedEarlier = 'completed_earlier';
     case NoEmail = 'no_email';
     case BulkClosed = 'bulk_closed';
     case NoConsent = 'no_consent';
@@ -19,7 +20,7 @@ enum ReviewRequestOutcome: string
     {
         return match ($this) {
             self::Sent, self::NoEmail, self::BulkClosed, self::NoConsent, self::OptedOut => true,
-            self::NotPickedUp, self::RecentlyAsked, self::NothingToAsk => false,
+            self::NotPickedUp, self::CompletedEarlier, self::RecentlyAsked, self::NothingToAsk => false,
         };
     }
 
@@ -28,6 +29,7 @@ enum ReviewRequestOutcome: string
         return match ($this) {
             self::Sent => 'sent',
             self::NotPickedUp => 'skipped: not picked up',
+            self::CompletedEarlier => 'skipped: completed before the start of these requests',
             self::NoEmail => 'skipped: no valid billing email',
             self::BulkClosed => 'skipped: closed in bulk',
             self::NoConsent => 'skipped: no marketing notice or objected at checkout',
@@ -42,6 +44,7 @@ enum ReviewRequestOutcome: string
         return match ($this) {
             self::Sent => __('krijgt een verzoek', 'minomarkt'),
             self::NotPickedUp => __('niet opgehaald', 'minomarkt'),
+            self::CompletedEarlier => __('afgerond voordat dit verzoek bestond', 'minomarkt'),
             self::NoEmail => __('geen geldig e-mailadres', 'minomarkt'),
             self::BulkClosed => __('in bulk afgesloten', 'minomarkt'),
             self::NoConsent => __('geen toestemming bij het afrekenen', 'minomarkt'),

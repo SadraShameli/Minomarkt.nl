@@ -1,0 +1,9 @@
+{% extends 'emails/layout.twig' %}
+{% set preheader = __('We zijn benieuwd wat je van je bestelling vond. Met je beoordeling help je andere klanten en ons.', 'minomarkt') %}
+{% block content %}
+    {{ include('emails/parts/greeting.twig', {name: first_name}) }}
+    {{ include('emails/parts/text.twig', {text: preheader}) }}
+    {% if review_order_url %}{{ include('emails/parts/button.twig', {url: review_order_url, label: __('Schrijf een beoordeling', 'minomarkt')}) }}{% endif %}
+    {{ include('emails/parts/text.twig', {text: __('Bestelling #%1$s (%2$s)', 'minomarkt')|format(order_number, order_date), size: 17}) }}
+    {{ include('emails/parts/additional.twig') }}
+{% endblock %}

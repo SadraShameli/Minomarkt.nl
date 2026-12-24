@@ -1,0 +1,46 @@
+<div class="wrap">
+    <h1 class="wp-heading-inline">{{ title }}</h1>
+    <hr class="wp-header-end">
+    {% if isSearched and not isValid %}
+        <div class="notice notice-warning"><p>{{ __('Dit is geen geldig telefoonnummer.', 'minomarkt') }}</p></div>
+    {% endif %}
+    {% if needsCheck %}
+        <div class="notice notice-warning"><p>{{ __('Er is niets verwijderd. Vink eerst aan dat het nummer van deze klant is.', 'minomarkt') }}</p></div>
+    {% endif %}
+    {% if result %}
+        <div class="notice notice-info">
+            {% for message in result.messages %}
+                <p>{{ message|e }}</p>
+            {% else %}
+                <p>{{ __('Er was niets te verwijderen.', 'minomarkt') }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <p>{{ __('Vraagt een klant zonder account om zijn gegevens, of om ze te verwijderen? Zoek de bestellingen op telefoonnummer. Bel het nummer eerst zelf terug, zodat je weet dat het van deze klant is.', 'minomarkt') }}</p>
+    <p>{{ __('Heeft de klant een account of een e-mailadres opgegeven?', 'minomarkt') }} {% if toolUrl %}<a href="{{ toolUrl|esc_url }}">{{ __('Gebruik dan Gereedschap, Persoonsgegevens verwijderen.', 'minomarkt') }}</a>{% else %}{{ __('Vraag dan een beheerder van de site. Alleen een beheerder kan Gereedschap, Persoonsgegevens verwijderen openen.', 'minomarkt') }}{% endif %}</p>
+    <form method="post">
+        {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
+        <label for="mino-guest-phone">{{ __('Telefoonnummer', 'minomarkt') }}</label>
+        <input class="regular-text" id="mino-guest-phone" type="tel" name="{{ phoneName|e('html_attr') }}" value="{{ entered|e('html_attr') }}" autocomplete="off" required>
+        <button class="button button-primary" type="submit">{{ __('Zoeken', 'minomarkt') }}</button>
+    </form>
+    {% if isValid %}
+        <h2>{{ _n('%d bestelling zonder account', '%d bestellingen zonder account', items|length, 'minomarkt')|format(items|length) }}</h2>
+        {{ include('admin/privacy/order-data.twig', {items: items}, with_context: false) }}
+        {% if items %}
+            <form method="post" action="{{ downloadUrl|esc_url }}">
+                {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
+                <input type="hidden" name="action" value="{{ action|e('html_attr') }}">
+                <input type="hidden" name="{{ phoneName|e('html_attr') }}" value="{{ entered|e('html_attr') }}">
+                <p><button class="button" type="submit">{{ __('Downloaden voor de klant', 'minomarkt') }}</button></p>
+            </form>
+            <form method="post">
+                {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
+                <input type="hidden" name="{{ phoneName|e('html_attr') }}" value="{{ entered|e('html_attr') }}">
+                <p><label><input type="checkbox" name="{{ checkedName|e('html_attr') }}" value="1" required> {{ __('Ik heb gecontroleerd dat dit nummer van deze klant is.', 'minomarkt') }}</label></p>
+                <p>{{ __('Naam, telefoon, opmerkingen en notities gaan voorgoed weg. Bedragen, datums en btw blijven staan.', 'minomarkt') }}</p>
+                <p><button class="button" type="submit" name="{{ eraseName|e('html_attr') }}" value="1">{{ __('Gegevens verwijderen', 'minomarkt') }}</button></p>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>

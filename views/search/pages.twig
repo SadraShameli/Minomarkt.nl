@@ -1,0 +1,11 @@
+<h2 class="mino-search-section__title" id="{{ titleId }}" data-mino-enter="title">{{ title|e }}</h2>
+<ul class="mino-search-pages">
+    {% for card in cards %}
+        <li class="mino-search-pages__item" data-mino-enter="card">
+            <h3 class="mino-search-pages__title">{{ include('components/arrow-link.twig', {class: 'mino-search-pages__link', url: card.url, label: card.title|e}, with_context: false) }}</h3>
+            {% if card.excerpt %}
+                <p class="mino-search-pages__text">{{ card.excerpt|e }}</p>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

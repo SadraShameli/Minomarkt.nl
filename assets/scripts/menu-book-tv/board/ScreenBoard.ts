@@ -1,81 +1,60 @@
-import type { MenuDesign } from '~/scripts/menu-book-tv/menu';
+import { ScreenPurpose } from '~/scripts/menu-book-tv/format';
 
-import { BoardMode } from './BoardMode';
+import type { BoardScreen } from './BoardScreen';
+import type { DesignScreens } from './DesignScreens';
 
-export interface ScreenBoardOptions {
-    eager: boolean;
-    known: ReadonlySet<string>;
-    onRegister: (id: string) => () => void;
-    onToggle: (id: string) => void;
-    selection: ReadonlySet<string>;
-    view: string;
+interface DesignGroup {
+    readonly purpose: ScreenPurpose;
+    readonly designs: readonly DesignScreens[];
+}
+
+export interface ChosenDesign {
+    readonly design: DesignScreens;
+    readonly screens: readonly BoardScreen[];
 }
 
 export class ScreenBoard {
-    readonly view: string;
+    constructor(
+        readonly designs: readonly DesignScreens[],
+        private readonly selection: ReadonlySet<string>,
+    ) {}
 
-    readonly eager: boolean;
-
-    readonly register: (id: string) => () => void;
-
-    private readonly known: ReadonlySet<string>;
-
-    private readonly onToggle: (id: string) => void;
-
-    private readonly selection: ReadonlySet<string>;
-
-    constructor(options: ScreenBoardOptions) {
-        this.view = options.view;
-        this.eager = options.eager;
-        this.register = options.onRegister;
-        this.known = options.known;
-        this.onToggle = options.onToggle;
-        this.selection = options.selection;
+    get groups(): DesignGroup[] {
+        return Object.values(ScreenPurpose)
+            .map((purpose) => ({
+                designs: this.designs.filter(
+                    (design) => design.purpose === purpose,
+                ),
+                purpose,
+            }))
+            .filter(({ designs }) => designs.length > 0);
     }
 
-    static showingAll(): ScreenBoard {
-        return new ScreenBoard({
-            eager: false,
-            known: new Set(),
-            onRegister: () => () => undefined,
-            onToggle: () => undefined,
-            selection: new Set(),
-            view: BoardMode.All,
-        });
+    get screens(): BoardScreen[] {
+        return this.designs.flatMap(({ screens }) => screens);
     }
 
-    get selectedCount(): number {
-        return Array.from(this.selection).filter((id) => this.known.has(id))
-            .length;
+    get chosen(): BoardScreen[] {
+        return this.screens.filter(({ id }) => this.selection.has(id));
     }
 
-    showsDesign(design: MenuDesign): boolean {
-        if (this.view === BoardMode.All) {
-            return true;
-        }
-        if (this.view === BoardMode.Selection) {
-            return Array.from(this.selection).some((id) =>
-                design.ownsScreen(id),
-            );
-        }
-        return this.view === design.key;
+    get chosenDesigns(): ChosenDesign[] {
+        return this.designs
+            .map((design) => ({ design, screens: this.chosenOf(design) }))
+            .filter(({ screens }) => screens.length > 0);
     }
 
-    isVisible(design: MenuDesign, id: string): boolean {
-        if (this.view === BoardMode.All) {
-            return true;
-        }
-        if (this.view === BoardMode.Selection) {
-            return this.selection.has(id);
-        }
-        return this.view === design.key;
+    chosenOf(design: DesignScreens): BoardScreen[] {
+        return design.screens.filter(({ id }) => this.selection.has(id));
     }
 
-    isSelected(id: string): boolean {
-        return this.selection.has(id);
+    isChosen(screen: BoardScreen): boolean {
+        return this.selection.has(screen.id);
     }
 
-    toggle(id: string): void {
-        this.onToggle(id);
+    existing(ids: readonly string[]): string[] {
+        const known = new Set(this.screens.map(({ id }) => id));
+
+        return ids.filter((id) => known.has(id));
     }
 }

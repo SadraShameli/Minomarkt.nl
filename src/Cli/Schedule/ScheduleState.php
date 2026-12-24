@@ -79,6 +79,15 @@ final class ScheduleState
         return is_numeric($timestamp) && (int) $timestamp > 0 ? new \DateTimeImmutable('@' . (int) $timestamp) : null;
     }
 
+    public function failures(): int
+    {
+        global $wpdb;
+
+        $records = $wpdb->get_col($wpdb->prepare('SELECT option_value FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like(self::COMMAND_PREFIX) . '%'));
+
+        return count(array_filter($records, static fn (?string $record): bool => !in_array(ScheduleRunRecord::decode((string) $record)?->exitCode, [null, 0], true)));
+    }
+
     private static function commandKey(string $command): string
     {
         return self::COMMAND_PREFIX . hash('sha256', $command);

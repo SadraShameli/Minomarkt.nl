@@ -52,19 +52,29 @@ export enum CremeText {
     ExtraEyebrow = 'creme_extra_eyebrow',
 }
 
+export const TRIO_COLUMNS = [
+    [
+        CremeList.TrioOneLeftCategories,
+        CremeList.TrioOneMiddleCategories,
+        CremeList.TrioOneRightCategories,
+    ],
+    [
+        CremeList.TrioTwoLeftCategories,
+        CremeList.TrioTwoMiddleCategories,
+        CremeList.TrioTwoRightCategories,
+    ],
+    [
+        CremeList.TrioThreeLeftCategories,
+        CremeList.TrioThreeMiddleCategories,
+        CremeList.TrioThreeRightCategories,
+    ],
+] as const;
+
 export const CATEGORY_LISTS: readonly CremeList[] = [
     CremeList.SpecialCategories,
     CremeList.SpecialPanelCategories,
     CremeList.ClassicCategories,
-    CremeList.TrioOneLeftCategories,
-    CremeList.TrioOneMiddleCategories,
-    CremeList.TrioOneRightCategories,
-    CremeList.TrioTwoLeftCategories,
-    CremeList.TrioTwoMiddleCategories,
-    CremeList.TrioTwoRightCategories,
-    CremeList.TrioThreeLeftCategories,
-    CremeList.TrioThreeMiddleCategories,
-    CremeList.TrioThreeRightCategories,
+    ...TRIO_COLUMNS.flat(),
     CremeList.GrillLeftCategories,
     CremeList.GrillRightCategories,
     CremeList.SnacksLeftCategories,

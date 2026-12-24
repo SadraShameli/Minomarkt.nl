@@ -1,0 +1,14 @@
+<section class="mino-panel mino-panel--terra mino-menu-order">
+    <div>
+        <h2 class="mino-menu-order__title" data-mino-enter="title">{{ order.title|e }}</h2>
+        <div class="mino-menu-order__text" data-mino-enter="text">{{ order.text }}</div>
+        {% if order.action %}
+            <a class="mino-action" href="{{ order.action.link.url|esc_url }}"{% if order.action.link.target %} target="{{ order.action.link.target|e('html_attr') }}" rel="noopener"{% endif %} data-mino-enter="rise">{{ order.action.link.title|e }}</a>
+        {% endif %}
+    </div>
+    <div class="mino-menu-order__photos">
+        {% for photo in order.photos %}
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium_large'), class: 'mino-menu-order__photo', sizes: {800: 'calc(50vw - 26px)', default: 'min(25vw - 46px, 312px)'}, shape: 1, data: {'mino-enter': 'drawing'}}, with_context: false) }}
+        {% endfor %}
+    </div>
+</section>

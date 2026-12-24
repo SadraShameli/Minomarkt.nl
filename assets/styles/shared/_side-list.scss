@@ -1,0 +1,125 @@
+@mixin side-list-room {
+    --admin-bar: var(--wp-admin--admin-bar--height, 0px);
+    --side-edge: max(16px, calc((100vw - 1400px) / 2));
+    --side-width: 290px;
+    --side-room: calc(var(--side-edge) + var(--side-width) + 36px);
+}
+
+@mixin side-list-sticky {
+    max-height: calc(var(--screen-height) - 128px);
+    pointer-events: auto;
+    position: sticky;
+    top: calc(var(--admin-bar) + 112px);
+
+    @include motion {
+        animation: mino-side-list-in 0.8s $storefront-ease 0.2s backwards;
+    }
+}
+
+@keyframes mino-side-list-in {
+    from {
+        opacity: 0;
+        transform: translateY(60px);
+    }
+}
+
+.mino-side-list {
+    --storefront-focus: var(--color-primary-300);
+
+    @include storefront-photo-shadow(18px, 20px, 26%);
+
+    background-color: var(--color-primary-950);
+    border-radius: 30px;
+    color: var(--color-white);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+
+    &__navigation {
+        border-radius: 14px;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    &__rows {
+        display: grid;
+        gap: 4px;
+        isolation: isolate;
+        position: relative;
+    }
+
+    &__link {
+        align-items: center;
+        border-radius: 14px;
+        display: grid;
+        font-size: 17px;
+        font-weight: 700;
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        line-height: 1.1;
+        min-height: 48px;
+        padding: 7px 16px;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+
+        &--pictured {
+            grid-template-columns: 34px minmax(0, 1fr) auto;
+            padding-left: 9px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-900);
+        }
+
+        &:focus-visible {
+            border-radius: 14px;
+            outline-offset: -3px;
+        }
+
+        &[aria-current] {
+            background-color: var(--color-primary-100);
+            color: var(--color-primary-950);
+        }
+    }
+
+    &__photo {
+        border-radius: 9px;
+        display: block;
+        height: 34px;
+        object-fit: cover;
+        width: 34px;
+    }
+
+    &__count {
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    &__marker {
+        background-color: var(--color-primary-100);
+        border-radius: 14px;
+        left: 0;
+        position: absolute;
+        top: 0;
+        z-index: -1;
+
+        &--moving {
+            @include motion {
+                transition: translate 0.45s $storefront-ease;
+            }
+        }
+    }
+
+    &__rows:not(:has([aria-current])) &__marker {
+        opacity: 0;
+    }
+
+    &__rows--marked &__link[aria-current] {
+        background-color: transparent;
+    }
+}

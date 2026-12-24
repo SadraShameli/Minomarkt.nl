@@ -1,0 +1,20 @@
+.mino-drawing {
+    @include storefront-shadow(10px, 9px, 26%);
+
+    display: block;
+    overflow: visible;
+    width: auto;
+
+    &__slice {
+        transform: translate(9px, -9px);
+    }
+
+    &__hour,
+    &__minute {
+        transform-origin: 80px 80px;
+    }
+
+    &__hour {
+        transform: rotate(180deg);
+    }
+}

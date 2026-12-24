@@ -15,6 +15,7 @@ export type NonToggleableSettingsData = {
 	newestWpVersion: string;
 	phpVersion: string;
 	newestPhpVersion: string;
+	llmsTxtDescription: string;
 };
 
 export type HostingerToolsData = {
@@ -30,6 +31,7 @@ export type HostingerToolsData = {
 	phpVersion: string;
 	llmstxtFileUrl: string;
 	llmstxtFileUserGenerated: boolean;
+	llmsTxtDescriptionMaxLength: number;
 };
 
 export type ClearCacheData = {

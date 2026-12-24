@@ -1,0 +1,84 @@
+<div class="wrap">
+    <h1 class="wp-heading-inline">{{ title }}</h1>
+    <hr class="wp-header-end">
+    {% if result %}
+        <div class="notice notice-info"><p>{{ result.message|e }}</p></div>
+    {% endif %}
+    <p>{{ __('Meet bij een klein deel van de bezoeken waar de server zijn tijd aan besteedt. Er worden geen namen, adressen, bestelnummers of andere klantgegevens bewaard.', 'minomarkt') }}</p>
+    {% if not engine %}
+        <div class="notice notice-warning inline"><p>{{ __('Deze server heeft geen meetmodule. Meten kan hier nog niet.', 'minomarkt') }}</p></div>
+    {% elseif session %}
+        <h2>{{ __('De meting loopt', 'minomarkt') }}</h2>
+        <p>{{ __('Tot %1$s, voor %2$s%% van de aanvragen.', 'minomarkt')|format(fn('wp_date', 'd-m-Y H:i', session.endsAt), session.share) }}</p>
+        <form method="post" action="{{ actionUrl|esc_url }}">
+            {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
+            <input type="hidden" name="action" value="{{ action|e('html_attr') }}">
+            <button class="button button-primary" type="submit" name="operation" value="stop">{{ __('Nu uitzetten', 'minomarkt') }}</button>
+        </form>
+    {% else %}
+        <h2>{{ __('Meting aanzetten', 'minomarkt') }}</h2>
+        <form method="post" action="{{ actionUrl|esc_url }}">
+            {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
+            <input type="hidden" name="action" value="{{ action|e('html_attr') }}">
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><label for="mino-profiler-minutes">{{ __('Hoe lang, in minuten', 'minomarkt') }}</label></th>
+                    <td>
+                        <input class="small-text" id="mino-profiler-minutes" type="number" name="minutes" min="1" max="{{ maxMinutes }}" value="{{ defaultMinutes }}" required>
+                        <p class="description">{{ __('Daarna gaat de meting vanzelf uit. Hoogstens 1440 minuten, dat is een dag.', 'minomarkt') }}</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="mino-profiler-share">{{ __('Deel van de aanvragen, in procent', 'minomarkt') }}</label></th>
+                    <td><input class="small-text" id="mino-profiler-share" type="number" name="share" min="0.01" max="100" step="0.01" value="{{ defaultShare }}" required></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="mino-profiler-kind">{{ __('Welke aanvragen', 'minomarkt') }}</label></th>
+                    <td>
+                        <select id="mino-profiler-kind" name="kind">
+                            <option value="">{{ __('Alles', 'minomarkt') }}</option>
+                            {% for kind in kinds %}
+                                <option value="{{ kind.value|e('html_attr') }}">{{ kind.label|e }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="mino-profiler-minimum">{{ __('Alleen aanvragen vanaf, in milliseconden', 'minomarkt') }}</label></th>
+                    <td><input class="small-text" id="mino-profiler-minimum" type="number" name="minimum" min="0" value="0" required></td>
+                </tr>
+            </table>
+            <p><button class="button button-primary" type="submit" name="operation" value="start">{{ __('Aanzetten', 'minomarkt') }}</button></p>
+        </form>
+    {% endif %}
+    <h2>{{ __('Metingen', 'minomarkt') }}</h2>
+    {% if runs %}
+        <p>{{ __('%1$d van hoogstens %2$d bestanden, %3$s.', 'minomarkt')|format(usage.files, limits.files, usage.size) }} {{ __('Metingen ouder dan %d dagen verdwijnen vanzelf.', 'minomarkt')|format(limits.keepDays) }}</p>
+        <table class="widefat striped">
+            <thead>
+                <tr>
+                    <th scope="col">{{ __('Meting', 'minomarkt') }}</th>
+                    <th scope="col">{{ __('Aanvragen', 'minomarkt') }}</th>
+                    <th scope="col">{{ __('Grootte', 'minomarkt') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for run in runs %}
+                    <tr>
+                        <td><code>{{ run.name|e }}</code></td>
+                        <td>{{ run.usage.files }}</td>
+                        <td>{{ run.usage.size|e }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p>{{ __('Bekijk het resultaat in de terminal met:', 'minomarkt') }} <code>wp mino profile report</code></p>
+        <form method="post" action="{{ actionUrl|esc_url }}">
+            {{ fn('wp_nonce_field', action, '_wpnonce', true, false)|raw }}
+            <input type="hidden" name="action" value="{{ action|e('html_attr') }}">
+            <button class="button" type="submit" name="operation" value="delete">{{ __('Alle metingen verwijderen', 'minomarkt') }}</button>
+        </form>
+    {% else %}
+        <p>{{ __('Er zijn nog geen metingen.', 'minomarkt') }}</p>
+    {% endif %}
+</div>

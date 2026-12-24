@@ -1,0 +1,149 @@
+@mixin dish-card-lying {
+    @media (max-width: $storefront-phone-max) and (max-height: 740px),
+        (min-width: $storefront-desktop-min) and (max-height: 720px) {
+        @content;
+    }
+}
+
+.mino-dish-card {
+    background-color: var(--color-white);
+    border-radius: 32px;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    padding: 12px;
+    position: relative;
+    width: min(74vw, 300px, max(230px, var(--screen-height) - 556px));
+
+    @include screen-desktop {
+        border-radius: 36px;
+        width: min(clamp(290px, 23vw, 330px), var(--screen-height) - 486px);
+    }
+
+    @include dish-card-lying {
+        align-content: space-between;
+        column-gap: 16px;
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        width: min(82vw, 330px);
+    }
+
+    &__media {
+        position: relative;
+
+        @include dish-card-lying {
+            --photo-labels-gap: 6px;
+            --wishlist-gap: 6px;
+            --wishlist-size: 36px;
+
+            .mino-photo-labels {
+                gap: 4px;
+            }
+
+            .mino-photo-labels__label {
+                height: 28px;
+            }
+
+            .mino-photo-labels__text {
+                @include visually-hidden;
+            }
+
+            .mino-photo-labels__label:has(.mino-photo-labels__text) {
+                padding: 0 7px;
+            }
+        }
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 22px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            border-radius: 26px;
+        }
+    }
+
+    &__body {
+        padding: 16px 12px 0;
+
+        @include dish-card-lying {
+            align-self: center;
+            padding: 0 6px 0 0;
+        }
+    }
+
+    &__name {
+        @include line-clamp(2);
+        @include clamped-link-focus;
+
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.06;
+        padding-bottom: 0.07em;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: 26px;
+        }
+
+        @include dish-card-lying {
+            font-size: 21px;
+        }
+    }
+
+    &__link::after {
+        content: '';
+        inset: 0;
+        position: absolute;
+    }
+
+    &__preorder {
+        margin-top: 8px;
+    }
+
+    &__order {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-top: auto;
+        padding: 16px 12px 12px;
+
+        @include dish-card-lying {
+            grid-column: 1 / -1;
+            padding: 12px 6px 4px;
+        }
+    }
+
+    &__price {
+        font-size: 28px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: 32px;
+        }
+
+        del {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        ins {
+            text-decoration: none;
+        }
+    }
+
+    &__button {
+        position: relative;
+        z-index: 1;
+    }
+}

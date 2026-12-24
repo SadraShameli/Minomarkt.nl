@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Algolia;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\HtmlText;
 use App\Helpers\PostImage;
-use App\Product\ProductOrder;
+use App\Search\DishWords;
 use App\Search\SearchablePostTypes;
 use App\Search\SearchableTaxonomies;
 use App\Search\SearchPostTypeWeights;
@@ -17,8 +19,6 @@ use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 
 final class AlgoliaRecordFactory
 {
-    private const string PUBLISHED = 'publish';
-
     private const string BLOCK_NAME_KEY = 'blockName';
 
     private const string IMAGE_SIZE = 'thumbnail';
@@ -38,16 +38,23 @@ final class AlgoliaRecordFactory
 
         $group = SearchResultGroup::forPost($post);
         $content = $this->content($post);
+        $title = HtmlText::plain(get_the_title($post));
+        $categories = $this->categories($post);
+        $isDish = in_array($group, [SearchResultGroup::Products, SearchResultGroup::Bundles], true);
 
         return new AlgoliaRecord(
             objectId: (string) $post->ID,
             postType: $post->post_type,
             group: $group->value,
             groupTitle: $group->title(),
-            title: HtmlText::plain(get_the_title($post)),
+            title: $title,
+            dishName: $isDish ? $title : '',
+            titleWords: $isDish ? DishWords::ofName($title) : [],
             excerpt: SearchSummary::excerpt($post, self::EXCERPT_WORDS, $content),
+            excerptWords: $isDish ? DishWords::ofText(SearchSummary::of($post)) : [],
             content: $content !== '' ? $content : mb_substr(SearchSummary::of($post), 0, self::CONTENT_CHARACTERS),
-            categories: $this->categories($post),
+            categories: $categories,
+            categoryWords: $isDish ? DishWords::ofText(implode(' ', [...$categories, $group->title()])) : [],
             url: (string) get_permalink($post),
             image: $this->image($post),
             weight: SearchPostTypeWeights::for($post->post_type),
@@ -57,11 +64,11 @@ final class AlgoliaRecordFactory
 
     private function isIndexable(\WP_Post $post): bool
     {
-        if ($post->post_status !== self::PUBLISHED || $post->post_password !== '' || !in_array($post->post_type, SearchablePostTypes::all(), true)) {
+        if ($post->post_status !== PostStatus::Publish->value || $post->post_password !== '' || !in_array($post->post_type, SearchablePostTypes::all(), true)) {
             return false;
         }
 
-        if ($post->post_type !== ProductOrder::POST_TYPE) {
+        if ($post->post_type !== PostType::Product->value) {
             return true;
         }
 

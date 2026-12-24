@@ -6,9 +6,7 @@ namespace App\Helpers;
 
 enum SvgIcon: string
 {
-    case ArrowRight = 'arrow-right';
-    case Cart = 'cart';
-    case Check = 'check';
-    case Clock = 'clock';
-    case MapPin = 'map-pin';
+    case Check = 'line/check';
+    case Clock = 'line/clock';
+    case MapPin = 'line/pin';
 }

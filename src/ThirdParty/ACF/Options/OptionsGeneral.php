@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Options;
 
+use App\Core\Content\PostType;
 use App\Product\DepositMode;
 use App\ThirdParty\ACF\Base\BaseOptions;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
@@ -39,7 +40,6 @@ final class OptionsGeneral extends BaseOptions
                 'label' => '404 Error Description',
                 'required' => true,
             ])
-            ->addFields(ReusableFields::image('error_image', '404 Error Image'))
 
             ->addTab('contact', [
                 'label' => 'Company Info',
@@ -189,7 +189,7 @@ final class OptionsGeneral extends BaseOptions
                 'label' => 'Prijsklasse',
                 'instructions' => 'Relatieve prijsklasse voor schema.org (priceRange). Leeg laten om weg te laten.',
                 'choices' => [
-                    '' => '— Geen —',
+                    '' => 'Geen',
                     '€' => '€ (goedkoop)',
                     '€€' => '€€ (gemiddeld)',
                     '€€€' => '€€€ (duur)',
@@ -226,7 +226,7 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addUrl('delivery_url', [
                 'label' => 'Thuisbezorgd-link',
-                'instructions' => 'Link naar jullie menu op Thuisbezorgd. Wordt getoond in het mobiele menu en als bezorgoptie op de afhaalpagina\'s. Laat leeg om nergens naar bezorging te verwijzen.',
+                'instructions' => 'Link naar jullie menu op Thuisbezorgd. Wordt getoond in het mobiele menu, bij de bestelknoppen en in de praktische informatie. Laat leeg om nergens naar bezorging te verwijzen.',
                 'placeholder' => 'https://www.thuisbezorgd.nl/menu/...',
             ])
             ->endGroup();
@@ -241,9 +241,6 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addText('google_maps_api_key', [
                 'label' => 'Google Maps API Key',
-            ])
-            ->addText('google_maps_id', [
-                'label' => 'Google Maps ID',
             ])
             ->addText('google_maps_place_id', [
                 'label' => 'Google Maps Place ID',
@@ -290,7 +287,7 @@ final class OptionsGeneral extends BaseOptions
             ])
             ->addTrueFalse('show_pickup_note', [
                 'label' => 'Toon "Geen servicekosten bij afhalen"',
-                'instructions' => 'Toont deze regel onder de bestelknoppen op de homepage, het menu, de afhaalpagina\'s en de categoriepagina\'s. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
+                'instructions' => 'Toont deze regel in het overzicht van het winkelmandje. Zet hem alleen aan zolang er geen betaaltoeslag of servicekosten zijn.',
                 'default_value' => 0,
                 'ui' => 1,
             ])
@@ -317,7 +314,7 @@ final class OptionsGeneral extends BaseOptions
                 'label' => 'Product Overview Page',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'object',
             ])
             ->addPostObject('menu_page', [
@@ -325,7 +322,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina met het menu, voor schema.org (hasMenu).',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
             ->addPostObject('store_page', [
@@ -333,7 +330,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina over de supermarkt, voor schema.org (GroceryStore).',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
             ->addPostObject('catering_page', [
@@ -341,7 +338,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina over catering, voor schema.org (Service).',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
             ->addPostObject('knowledge_base_page', [
@@ -349,7 +346,7 @@ final class OptionsGeneral extends BaseOptions
                 'instructions' => 'Pagina met het Knowledge Base-blok. Artikelen tonen deze pagina in hun kruimelpad.',
                 'allow_null' => 1,
                 'multiple' => 0,
-                'post_type' => ['page'],
+                'post_type' => [PostType::Page->value],
                 'return_format' => 'id',
             ])
         ;

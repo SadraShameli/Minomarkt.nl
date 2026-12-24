@@ -4,7 +4,7 @@
  * Plugin URI: https://wpmudev.com/project/wpmu-dev-dashboard/
  * Description: Brings the powers of WPMU DEV directly to you. It will revolutionize how you use WordPress. Activate now!
  * Author: WPMU DEV
- * Version: 5.0.3
+ * Version: 5.0.4
  * Author URI: https://wpmudev.com/
  * Text Domain: wpmudev
  * Domain Path: /language
@@ -48,7 +48,7 @@ if ( ! class_exists( 'WPMUDEV_Dashboard' ) ) {
 		 *
 		 * @var string (Version number)
 		 */
-		public static string $version = '5.0.3';
+		public static string $version = '5.0.4';
 
 		/**
 		 * The current plugin base file name.

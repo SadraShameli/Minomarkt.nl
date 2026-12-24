@@ -1,0 +1,14 @@
+.mino-arrow-link {
+    @include storefront-arrow;
+
+    align-items: center;
+    display: inline-flex;
+    font-size: 19px;
+    font-weight: 700;
+    gap: 0.5em;
+    min-height: 44px;
+
+    &--back {
+        --arrow-shift: -0.25em;
+    }
+}

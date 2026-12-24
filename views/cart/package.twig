@@ -1,0 +1,39 @@
+<li class="mino-cart-package" data-mino-cart-row="{{ package.token|e('html_attr') }}" data-mino-cart-package data-mino-cart-keys="{{ package.keys|join(' ') }}" data-mino-cart-name="{{ package.title|e('html_attr') }}" data-mino-analytics-item="{{ package.analytics|json_encode|e('html_attr') }}">
+    <div class="mino-cart-package__header">
+        <div class="mino-cart-package__text">
+            <h2 class="mino-cart-package__title">{{ package.title }}</h2>
+            <p class="mino-cart-package__prices">
+                <span>{{ package.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</span>
+                {% if package.savingsHtml %}
+                    <span class="mino-cart-package__savings">{{ __('Je bespaart', 'minomarkt') }} <span data-mino-change="row">{{ package.savingsHtml|raw }}</span></span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="mino-cart-controls">
+            {{ include('components/qty-stepper.twig', {value: package.quantity, isLeast: package.quantity <= 1, min: 1, max: 99, key: package.token, label: __('Aantal voor %s', 'minomarkt')|format(package.title)|e('html_attr')}, with_context: false) }}
+            <button class="mino-cart-controls__remove" type="button" data-mino-cart-bundle-remove="{{ package.token|e('html_attr') }}" aria-label="{{ __('Verwijder pakket %s', 'minomarkt')|format(package.title)|e('html_attr') }}">{{ fetch_svg('line/trash') }}</button>
+            <p class="mino-cart-controls__number">{{ __('Aantal: %s', 'minomarkt')|format(package.quantity) }}</p>
+        </div>
+        <p class="mino-cart-package__total"><span data-mino-change="row">{{ package.totalHtml|raw }}</span></p>
+    </div>
+    <ul class="mino-cart-package__dishes">
+        {% for dish in package.items %}
+            <li class="mino-cart-package__dish">
+                {% if dish.photoId %}
+                    {{ include('components/photo.twig', {photo: photo(dish.photoId, 'medium'), class: 'mino-cart-package__photo', sizes: {800: '56px', default: '76px'}, shape: 1}, with_context: false) }}
+                {% else %}
+                    <img class="mino-cart-package__photo" src="{{ dish.image|esc_url }}" width="76" height="76" alt="" loading="lazy">
+                {% endif %}
+                <div class="mino-cart-package__dish-text">
+                    <h3 class="mino-cart-package__name">
+                        {% set name %}<span aria-hidden="true"><span data-mino-change="row">{{ dish.qty }}×</span> </span><span class="visually-hidden">{{ __('Aantal: %s', 'minomarkt')|format(dish.qty) }} </span><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name }}</span>{% endset %}
+                        {% if dish.permalink %}<a class="mino-cart-package__link" href="{{ dish.permalink|esc_url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}
+                    </h3>
+                    {{ include('cart/options.twig', {attributes: dish.attributes}, with_context: false) }}
+                    {{ include('cart/warnings.twig', {dish: dish}, with_context: false) }}
+                </div>
+                <p class="mino-cart-package__dish-total"><span data-mino-change="row">{{ dish.lineSubtotalHtml|raw }}</span>{% if dish.savingsHtml %}<small class="mino-cart-package__share">{{ __('%s korting', 'minomarkt')|format('<span data-mino-change="row">' ~ dish.savingsHtml ~ '</span>')|raw }}</small>{% endif %}</p>
+            </li>
+        {% endfor %}
+    </ul>
+</li>

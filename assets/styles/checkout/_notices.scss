@@ -1,0 +1,60 @@
+.mino-checkout {
+    [class~='woocommerce-NoticeGroup'] {
+        display: none;
+    }
+
+    > .mino-panel > .woocommerce-notices-wrapper {
+        margin-bottom: 20px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        .mino-notice {
+            max-width: none;
+            width: auto;
+        }
+    }
+
+    &__note {
+        align-items: start;
+        background-color: var(--color-primary-100);
+        border-radius: 24px;
+        color: inherit;
+        display: flex;
+        font-size: 18px;
+        font-weight: 500;
+        gap: 14px;
+        line-height: 1.4;
+        margin: 0;
+        max-width: none;
+        padding: 18px 20px;
+        width: auto;
+
+        @include screen-desktop {
+            padding: 20px 24px;
+        }
+
+        > svg {
+            flex: none;
+            height: 24px;
+            width: 24px;
+        }
+    }
+
+    [class~='blockOverlay'] {
+        background: none !important;
+        cursor: default !important;
+    }
+
+    .mino-payment > [class~='blockOverlay'] {
+        pointer-events: none;
+    }
+
+    .form-row.woocommerce-invalid-required-field:not(
+            :has(.checkout-inline-error-message)
+        )
+        :is(.mino-field__input, .mino-checkbox__box) {
+        border-width: 2px;
+    }
+}

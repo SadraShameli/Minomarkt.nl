@@ -1,0 +1,104 @@
+.mino-welcome-opening {
+    padding-bottom: 96px;
+
+    @include screen-short {
+        padding-bottom: 90px;
+    }
+
+    @include screen-desktop {
+        padding-bottom: 112px;
+    }
+
+    @include screen-low {
+        padding-bottom: 96px;
+    }
+
+    @include screen-lowest {
+        padding-bottom: 56px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+        align-items: center;
+        display: grid;
+        gap: 0 40px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+
+    .mino-opening__content {
+        align-self: start;
+
+        @media (min-width: $storefront-desktop-min) and (orientation: landscape) {
+            --title-inset: 0px;
+
+            container-type: inline-size;
+        }
+    }
+
+    .mino-opening__content,
+    .mino-opening__introduction {
+        @media (max-width: $storefront-phone-max), (orientation: portrait) {
+            display: contents;
+        }
+    }
+
+    .mino-opening__actions {
+        margin-top: 18px;
+        order: 2;
+        position: relative;
+        z-index: 1;
+
+        @include screen-short {
+            margin-top: 16px;
+        }
+
+        @include screen-smallest {
+            margin-top: 12px;
+        }
+
+        @include screen-low {
+            margin-top: 16px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            margin-top: 40px;
+        }
+    }
+
+    .mino-opening__introduction {
+        @include screen-low {
+            margin-top: 6px;
+        }
+    }
+
+    .mino-opening__text {
+        font-size: 17px;
+        line-height: 1.4;
+        margin-top: 16px;
+        order: 3;
+
+        @include screen-smallest {
+            font-size: 15px;
+            line-height: 1.35;
+            margin-top: 12px;
+        }
+
+        @include screen-desktop {
+            font-size: clamp(18px, 1.5vw, 21px);
+            max-width: 34ch;
+        }
+    }
+
+    &__action {
+        @include screen-phone {
+            width: 100%;
+        }
+
+        @include screen-short {
+            height: 52px;
+        }
+
+        @include screen-smallest {
+            height: 48px;
+        }
+    }
+}

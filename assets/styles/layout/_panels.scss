@@ -1,0 +1,88 @@
+$panel-tones: (
+    'light': var(--color-primary-100),
+    'sand': var(--color-primary-200),
+    'warm': var(--color-primary-300),
+    'terra': var(--color-primary-700),
+);
+
+.mino-panels {
+    --screen-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
+
+    @include storefront-root;
+
+    color: var(--color-primary-950);
+
+    :where(a, button, input, summary) {
+        scroll-margin-block: 96px 128px;
+    }
+}
+
+.content-wrapper:has(> .mino-panels) ~ .mino-footer {
+    margin-top: 0;
+}
+
+@each $tone, $color in $panel-tones {
+    .content-wrapper:has(> .mino-panels > .mino-panel--#{$tone}:last-child)
+        ~ .mino-footer::before {
+        background-color: $color;
+    }
+}
+
+.mino-panel {
+    --panel-corner: 32px;
+    --panel-peek: 20px;
+    --panel-space: 45px;
+
+    background-color: var(--panel-color, var(--color-white));
+    border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+    margin-top: calc(-1 * var(--panel-corner));
+    padding: calc(var(--panel-space) + var(--panel-corner))
+        var(--storefront-gutter) var(--panel-space);
+    position: relative;
+
+    @include screen-desktop {
+        --panel-corner: 44px;
+        --panel-peek: 30px;
+        --panel-space: 88px;
+    }
+
+    @for $panel from 1 through 10 {
+        &:nth-child(#{$panel}) {
+            z-index: #{11 - $panel};
+        }
+    }
+
+    &:first-child {
+        margin-top: 0;
+        padding-top: 112px;
+
+        @include screen-desktop {
+            padding-top: 148px;
+        }
+    }
+
+    &:last-child {
+        border-radius: 0;
+    }
+
+    @each $tone, $color in $panel-tones {
+        &--#{$tone} {
+            --panel-color: #{$color};
+        }
+    }
+
+    &--tall {
+        min-height: calc(var(--screen-height) - var(--panel-peek));
+    }
+
+    &--dark,
+    &--terra {
+        --storefront-focus: currentcolor;
+
+        color: var(--color-white);
+    }
+
+    &--dark {
+        --panel-color: var(--color-primary-950);
+    }
+}

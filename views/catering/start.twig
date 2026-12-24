@@ -1,0 +1,6 @@
+<form {{ cs('mino-catering-start', class|default('')) }} action="#{{ start.anchor|e('html_attr') }}" data-mino-catering-start data-mino-enter="form" novalidate>
+    {% for field in start.fields %}
+        {{ include('components/site-form-field.twig', {form: start.form, field: field, id: 'mino-start-' ~ field.control.value, isPreview: true, class: 'mino-catering-start__field', attributes: {'data-mino-start-target': start.form.elementId(field)}}, with_context: false) }}
+    {% endfor %}
+    <button class="mino-action mino-catering-start__button" type="submit">{{ start.title|e }}</button>
+</form>

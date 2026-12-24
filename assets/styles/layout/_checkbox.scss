@@ -1,0 +1,73 @@
+.mino-checkbox {
+    align-items: start;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font-size: 17px;
+    font-weight: 500;
+    gap: 14px;
+    line-height: 1.45;
+    position: relative;
+    width: fit-content;
+
+    input {
+        appearance: none;
+        height: 0;
+        margin: 0;
+        opacity: 0;
+        position: absolute;
+        width: 0;
+    }
+
+    &__box {
+        align-items: center;
+        background-color: var(--color-white);
+        border: 2px solid var(--color-primary-700);
+        border-radius: 9px;
+        display: inline-flex;
+        flex: none;
+        height: 28px;
+        justify-content: center;
+        margin-block: -1px;
+        transition:
+            background-color 0.2s,
+            border-color 0.2s;
+        width: 28px;
+
+        svg {
+            fill: var(--color-white);
+            height: 16px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            width: 16px;
+        }
+    }
+
+    a {
+        @include storefront-line-redraw;
+
+        color: inherit;
+        font-weight: 700;
+    }
+
+    &:hover &__box {
+        border-color: var(--color-primary-800);
+    }
+
+    input[aria-invalid='true'] + &__box {
+        border-color: var(--color-primary-700);
+        border-width: 3px;
+    }
+
+    input:checked + &__box {
+        background-color: var(--color-primary-950);
+
+        svg {
+            opacity: 1;
+        }
+    }
+
+    input:focus-visible + &__box {
+        @include field-focus;
+    }
+}

@@ -98,3 +98,4 @@ $indexnow_post_types = ! empty( $options['indexnow_post_types'] ) ? $options['in
 		</div>
 	</div>
 </div>
+

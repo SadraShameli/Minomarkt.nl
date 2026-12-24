@@ -1,0 +1,39 @@
+{% if cart.isEmpty %}
+    <div class="mino-cart-empty" data-mino-cart-part="empty">
+        <div class="mino-cart-empty__content">
+            {{ include('components/page-title.twig', {title: __('Je winkelmandje is leeg', 'minomarkt'), class: 'mino-cart__title', isFocusable: true, data: {'mino-cart-heading': '', 'mino-enter': 'title'}}, with_context: false) }}
+            <p class="mino-cart-empty__text" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ __('Ontdek onze producten op de productenpagina.', 'minomarkt') }}</p>
+            <a class="mino-action mino-cart-empty__action" href="{{ shopUrl|esc_url }}" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ __('Producten', 'minomarkt') }}</a>
+        </div>
+        <div class="mino-cart-empty__drawing" data-mino-enter="drawing" data-mino-drawing="takeaway" data-mino-drawing-area aria-hidden="true">{{ fetch_svg('drawings/takeaway') }}</div>
+    </div>
+{% else %}
+    <header class="mino-cart__header" data-mino-cart-part="header">
+        {{ include('components/page-title.twig', {title: title, class: 'mino-cart__title', isFocusable: true, data: {'mino-cart-heading': '', 'mino-enter': 'title'}}, with_context: false) }}
+        <p class="mino-cart__count" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}"><span data-mino-cart-count data-mino-change="count">{{ _n('%d product', '%d producten', cart.count, 'minomarkt')|format(cart.count) }}</span></p>
+        {% if intro %}
+            <p class="mino-cart__intro" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ intro|e }}</p>
+        {% endif %}
+    </header>
+    {% if preorder %}
+        <div class="mino-notices" data-mino-cart-part="notices">
+            {% set pickup %}<strong>{{ __('Voorbestelling · afhalen op %s', 'minomarkt')|format(preorder.pickupLabel|e) }}</strong><br>{{ __('Bestellen kan tot %s', 'minomarkt')|format(preorder.orderUntilLabel|e) }}{% endset %}
+            {{ include('woocommerce/notices/notice.twig', {type: 'info', iconName: 'line/calendar', entries: [{notice: pickup}]}, with_context: false) }}
+        </div>
+    {% endif %}
+    <div class="mino-cart__columns" data-mino-cart-part="columns">
+        <div class="mino-cart__order">
+            <ul class="mino-cart__rows" data-mino-enter="card" data-mino-cart-rows>
+                {% for row in cart.rows %}
+                    {% if row.type == 'bundle' %}
+                        {{ include('cart/package.twig', {package: row}, with_context: false) }}
+                    {% else %}
+                        {{ include('cart/dish.twig', {dish: row.items[0], isFirst: loop.first}, with_context: false) }}
+                    {% endif %}
+                {% endfor %}
+            </ul>
+            {{ include('components/arrow-link.twig', {class: 'mino-cart__continue', url: shopUrl, label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}
+        </div>
+        {{ include('cart/overview.twig', {cart: cart, checkoutUrl: checkoutUrl}, with_context: false) }}
+    </div>
+{% endif %}

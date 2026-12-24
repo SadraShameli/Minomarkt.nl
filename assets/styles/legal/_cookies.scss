@@ -1,0 +1,108 @@
+.mino-legal__text .mino-cookies {
+    @include screen-phone {
+        --service-inset: 12px;
+
+        h4 {
+            padding-inline: 6px;
+        }
+    }
+}
+
+.mino-legal__text .mino-cookies__table {
+    background-color: var(--color-white);
+    border-collapse: separate;
+    border-radius: 20px;
+    border-spacing: 0;
+    font-size: 16px;
+    line-height: 1.35;
+    overflow: hidden;
+    table-layout: fixed;
+    width: 100%;
+
+    @include screen-phone {
+        display: block;
+    }
+
+    thead {
+        @include screen-phone {
+            clip-path: inset(50%);
+            position: absolute;
+        }
+    }
+
+    tbody {
+        @include screen-phone {
+            display: block;
+        }
+    }
+
+    tr {
+        @include screen-phone {
+            display: block;
+            padding: 12px 14px;
+        }
+    }
+
+    th,
+    td {
+        font-weight: 500;
+        overflow-wrap: anywhere;
+        text-align: left;
+        vertical-align: top;
+
+        @include screen-phone {
+            padding: 0;
+        }
+
+        @include screen-desktop {
+            padding: 12px 10px;
+
+            &:first-child {
+                padding-left: 18px;
+            }
+        }
+    }
+
+    thead th {
+        background-color: var(--color-primary-700);
+        color: var(--color-white);
+        font-weight: 700;
+
+        &:first-child {
+            width: 38%;
+        }
+
+        &:nth-child(2) {
+            width: 24%;
+        }
+    }
+
+    tbody th {
+        font-weight: 700;
+
+        @include screen-phone {
+            display: block;
+        }
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: var(--color-primary-50);
+    }
+
+    td {
+        @include screen-phone {
+            display: grid;
+            grid-template-columns: 116px minmax(0, 1fr);
+            margin-top: 4px;
+
+            &::before {
+                content: attr(data-label);
+                font-weight: 700;
+            }
+
+            &:empty {
+                display: none;
+            }
+        }
+    }
+}

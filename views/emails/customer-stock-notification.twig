@@ -1,0 +1,2 @@
+{% extends 'emails/stock-notification.twig' %}
+{% block action %}{{ include('emails/parts/button.twig', {url: button_link, label: __('Product bekijken', 'minomarkt')}) }}{% endblock %}

@@ -8,6 +8,7 @@ import {
     CremeBody,
     CremeScreen,
 } from '~/scripts/menu-book-tv/variants/creme/components/CremeScreen';
+import { FillerPhoto } from '~/scripts/menu-book-tv/variants/creme/components/FillerPhoto';
 import { CremeList } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import {
     DrinksBox,
@@ -36,6 +37,11 @@ export function TrioScreen({
                 (categoryId) =>
                     menu.items([categoryId], config.boxedProducts).length > 0,
             ),
+    );
+    const photo = menu.firstWithImage(
+        filled.flatMap((field) =>
+            config.list(field).filter((id) => !drinks.has(id)),
+        ),
     );
 
     return (
@@ -84,6 +90,10 @@ export function TrioScreen({
                             </div>
                         );
                     })}
+                    {photo !== null &&
+                        config.list(field).every((id) => drinks.has(id)) && (
+                            <FillerPhoto item={photo} />
+                        )}
                     {index === filled.length - 1 && <Legend footer />}
                 </section>
             ))}

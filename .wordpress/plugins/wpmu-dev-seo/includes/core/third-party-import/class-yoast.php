@@ -123,7 +123,10 @@ class Yoast extends Importer {
 	 * @return array The option mappings.
 	 */
 	private function load_option_mappings() {
-		return $this->load_mapping_file( 'yoast-mappings.php' );
+		return apply_filters(
+			'wds_yoast_importer_option_mappings',
+			$this->load_mapping_file( 'yoast-mappings.php' )
+		);
 	}
 
 	/**
@@ -552,7 +555,10 @@ class Yoast extends Importer {
 	 * @return array The taxonomy meta mappings.
 	 */
 	public function load_taxonomy_meta_mappings() {
-		return $this->load_mapping_file( 'yoast-taxonomy-meta-mappings.php' );
+		return apply_filters(
+			'wds_yoast_importer_taxonomy_meta_mappings',
+			$this->load_mapping_file( 'yoast-taxonomy-meta-mappings.php' )
+		);
 	}
 
 	/**
@@ -577,15 +583,28 @@ class Yoast extends Importer {
 					continue;
 				}
 
+				if ( ! $source_value ) {
+					continue;
+				}
+
 				$processed_target_key   = $this->pre_process_key( $target_key );
 				$processed_target_value = $this->pre_process_value( $target_key, $source_value, $post_id );
 
-				if ( ! $processed_target_key ) {
+				if ( ! $processed_target_key || ! $processed_target_value ) {
 					continue;
 				}
 
 				\smartcrawl_put_array_value( $processed_target_value, $wds_meta, $processed_target_key );
 			}
+
+			/**
+			 * Filter Yoast importer post meta before it is saved.
+			 *
+			 * @param array $wds_meta Mapped SmartCrawl post meta for the current post.
+			 * @param int   $post_id  Current post ID.
+			 * @param array $mappings Yoast → SmartCrawl post meta mappings.
+			 */
+			$wds_meta = apply_filters( 'wds_yoast_importer_post_meta', $wds_meta, $post_id, $mappings );
 
 			$this->add_post_meta( $post_id, $wds_meta );
 		}
@@ -606,7 +625,10 @@ class Yoast extends Importer {
 	 * @return array The post meta mappings.
 	 */
 	private function load_post_meta_mappings() {
-		return $this->load_mapping_file( 'yoast-post-meta-mappings.php' );
+		return apply_filters(
+			'wds_yoast_importer_post_meta_mappings',
+			$this->load_mapping_file( 'yoast-post-meta-mappings.php' )
+		);
 	}
 
 	/**

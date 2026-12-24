@@ -14,6 +14,16 @@ class ActionScheduler {
         return defined( 'HOSTINGER_PLUGIN_SETTINGS_OPTION' ) ? HOSTINGER_PLUGIN_SETTINGS_OPTION : 'hostinger_tools';
     }
 
+    public function when_ready( callable $callback ): void {
+        if ( did_action( 'action_scheduler_init' ) ) {
+            $callback();
+
+            return;
+        }
+
+        add_action( 'action_scheduler_init', $callback );
+    }
+
     public function schedule_single( int $timestamp, string $hook, $args = array() ): int {
         if ( ! function_exists( 'as_schedule_single_action' ) ) {
             return 0;

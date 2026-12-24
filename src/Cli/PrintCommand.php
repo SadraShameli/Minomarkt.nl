@@ -42,16 +42,12 @@ final class PrintCommand extends AdminActionCommand
 
         if ($mode !== self::REQUEUE) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s [nummer] | %s <nummer>', $this->name, self::STATUS, self::REQUEUE));
-
-            return;
         }
 
         try {
             $input = PrintRequeueInput::fromArgument($number);
         } catch (InvalidAdminActionInput) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s <nummer>', $this->name, self::REQUEUE));
-
-            return;
         }
 
         $this->perform(AdminActionKey::PrintRequeue, $input, $assoc);

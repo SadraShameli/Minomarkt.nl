@@ -1,0 +1,79 @@
+.mino-package-opening {
+    @include photo-opening-frame;
+
+    @include photo-opening-words;
+
+    .mino-drawing-labels {
+        @include screen-short {
+            display: none;
+        }
+    }
+
+    &__photo {
+        --photo-corner: 28px;
+
+        border-radius: var(--photo-corner);
+        display: block;
+        flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
+        margin-bottom: 16px;
+        min-height: 0;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            --photo-corner: 44px;
+            --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
+
+            height: var(--photo-size);
+            margin-bottom: 0;
+            width: var(--photo-size);
+        }
+
+        @include screen-low {
+            --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
+        }
+    }
+
+    &__price {
+        --price-size: 46px;
+        --price-compare: 17px;
+
+        margin-top: 16px;
+
+        @include screen-desktop {
+            --price-size: 60px;
+            --price-compare: 18px;
+
+            margin: 24px 0 22px;
+        }
+
+        @include screen-low {
+            --price-size: 52px;
+
+            margin: 18px 0 16px;
+        }
+
+        @include screen-narrow {
+            flex-wrap: wrap;
+        }
+
+        .mino-package-price__amount,
+        del {
+            @include screen-phone {
+                display: none;
+            }
+        }
+
+        &:not(:has(del)) {
+            @include screen-phone {
+                display: none;
+            }
+        }
+    }
+
+    &__actions {
+        @include screen-phone {
+            display: none;
+        }
+    }
+}

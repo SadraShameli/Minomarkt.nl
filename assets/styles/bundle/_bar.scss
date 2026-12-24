@@ -1,0 +1,21 @@
+.mino-package-bar {
+    align-items: center;
+    padding-left: 22px;
+
+    @include screen-desktop {
+        display: none;
+    }
+
+    &__price {
+        font-size: 24px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+    }
+
+    &__button {
+        flex: 1;
+        font-size: 18px;
+        height: 56px;
+        padding: 0 16px;
+    }
+}

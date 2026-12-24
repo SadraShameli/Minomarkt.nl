@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\ACF\Blocks;
 
 use App\ThirdParty\ACF\Base\BaseBlock;
-use Timber\Timber;
+use App\Forms\FormKind;
 
 final class BlockForm extends BaseBlock
 {
@@ -18,44 +18,7 @@ final class BlockForm extends BaseBlock
     public static string $blockIcon = 'feedback';
 
     /** @var array<string> */
-    public static array $blockKeywords = ['formulier', 'gravity forms', 'contact', 'catering'];
-
-    /**
-     * @param array<string, mixed> $context
-     * @param array<string, mixed> $fields
-     * @param array<string, mixed> $block
-     */
-    protected function renderCallback(
-        array $context,
-        array $fields,
-        array $block,
-        string $content = '',
-        bool $is_preview = true,
-    ): void {
-        $formId = $this->resolveActiveFormId($fields['form'] ?? null);
-        if ($formId === null) {
-            return;
-        }
-
-        $context['formId'] = $formId;
-
-        Timber::render('blocks/form.twig', $context);
-    }
-
-    private function resolveActiveFormId(mixed $value): ?int
-    {
-        $formId = is_numeric($value) ? (int) $value : 0;
-        if ($formId <= 0 || !class_exists(\GFAPI::class)) {
-            return null;
-        }
-
-        $form = \GFAPI::get_form($formId);
-        if (!is_array($form) || empty($form['is_active']) || !empty($form['is_trash'])) {
-            return null;
-        }
-
-        return $formId;
-    }
+    public static array $blockKeywords = ['formulier', 'contact', 'catering'];
 
     protected function addFieldsContent(): void
     {
@@ -66,10 +29,10 @@ final class BlockForm extends BaseBlock
             ->addTextarea('description', [
                 'label' => 'Description',
             ])
-            ->addField('form', 'forms', [
+            ->addSelect('form', [
                 'label' => 'Formulier',
-                'instructions' => 'Selecteer het Gravity Form dat in dit blok getoond wordt.',
-                'return_format' => 'id',
+                'choices' => FormKind::choices(),
+                'return_format' => 'value',
                 'multiple' => 0,
                 'allow_null' => 0,
                 'required' => true,

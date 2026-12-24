@@ -8,9 +8,7 @@ use App\Core\Bootable;
 use App\Core\Config\OptionsRepository;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\Product\Product;
-use App\ServiceArea\ServiceAreaDirectory;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Bundle\BundleHub;
@@ -18,7 +16,7 @@ use App\ThirdParty\Bundle\BundleHub;
 final class SchemaJsonLd implements Bootable
 {
     public function __construct(
-        private readonly OptionsRepository $options = new OptionsRepository(),
+        private readonly OptionsRepository $options,
     ) {
     }
 
@@ -55,17 +53,6 @@ final class SchemaJsonLd implements Bootable
             return $this->bundleGraph();
         }
 
-        if (is_singular(PostTypeServiceArea::$postTypeName)) {
-            return $this->serviceAreaGraph();
-        }
-
-        if (is_post_type_archive(PostTypeServiceArea::$postTypeName)) {
-            return $this->withBreadcrumb(
-                [$this->restaurant()],
-                BreadcrumbSchema::forArchive(ArchiveCrumb::forPostType(PostTypeServiceArea::$postTypeName)),
-            );
-        }
-
         if (BundleHub::isCurrent()) {
             return $this->withBreadcrumb(
                 [$this->restaurant()],
@@ -95,7 +82,7 @@ final class SchemaJsonLd implements Bootable
             return $shop instanceof \WP_Post ? $this->withBreadcrumb([$this->restaurant()], BreadcrumbSchema::forPage($shop)) : [];
         }
 
-        if (is_page() && !is_cart() && !is_checkout() && !is_account_page()) {
+        if (is_page() && !post_password_required() && !is_cart() && !is_checkout() && !is_account_page()) {
             $page = get_post();
 
             return $page instanceof \WP_Post ? $this->withBreadcrumb($this->pageGraph($page), BreadcrumbSchema::forPage($page)) : [];
@@ -125,22 +112,6 @@ final class SchemaJsonLd implements Bootable
     private function restaurant(): array
     {
         return (new RestaurantSchema($this->options->restaurant()))->build();
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function serviceAreaGraph(): array
-    {
-        $post = get_post();
-        $area = $post instanceof \WP_Post ? ServiceAreaDirectory::find($post->ID) : null;
-        if (!$post instanceof \WP_Post || $area === null) {
-            return [];
-        }
-
-        $graph = [$this->restaurant(), (new ServiceAreaSchema($area, SchemaNode::Restaurant->id()))->build()];
-
-        return $this->withBreadcrumb($graph, BreadcrumbSchema::forArchivedPost($post));
     }
 
     /**

@@ -29,11 +29,11 @@ export default class List extends React.Component {
 									<th>
 										{__(
 											'Posts/Pages/URLs',
-											'wds-texdomain'
+											'wds'
 										)}
 									</th>
 									<th colSpan="2">
-										{__('Type', 'wds-texdomain')}
+										{__('Type', 'wds')}
 									</th>
 								</tr>
 							</thead>
@@ -45,7 +45,7 @@ export default class List extends React.Component {
 												<i>
 													{__(
 														'Loading posts and URLs, please hold on',
-														'wds-texdomain'
+														'wds'
 													)}
 												</i>
 											</small>
@@ -91,7 +91,7 @@ export default class List extends React.Component {
 							type=""
 							message={__(
 								"You haven't chosen to exclude any posts/pages.",
-								'wds-texdomain'
+								'wds'
 							)}
 						/>
 					)}
@@ -99,7 +99,7 @@ export default class List extends React.Component {
 					<Button
 						id="wds-postlist-selector-open"
 						icon="sui-icon-plus"
-						text={__('Add Exclusion', 'wds-texdomain')}
+						text={__('Add Exclusion', 'wds')}
 						disabled={disabled || loading}
 						onClick={() => onAdd()}
 					/>

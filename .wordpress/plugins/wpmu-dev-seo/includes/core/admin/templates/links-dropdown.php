@@ -10,7 +10,7 @@ $links = empty( $links ) ? array() : $links;
 ?>
 
 <div class="sui-dropdown wds-links-dropdown">
-	<button class="sui-button-icon sui-dropdown-anchor" aria-label="Dropdown">
+	<button class="sui-button-icon sui-dropdown-anchor" aria-label="<?php esc_attr_e( 'Dropdown', 'wds' ); ?>">
 		<span class="sui-loading-text">
 			<span class="sui-icon-widget-settings-config" aria-hidden="true"></span>
 		</span>

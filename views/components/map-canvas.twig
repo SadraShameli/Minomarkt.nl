@@ -1,0 +1,11 @@
+<div {{ cs('mino-google-map__canvas', 'js-google-map', class) }} data-api-key="{{ api.google_maps_api_key|e('html_attr') }}" data-place-id="{{ api.google_maps_place_id|e('html_attr') }}" data-latitude="{{ address.latitude|e('html_attr') }}" data-longitude="{{ address.longitude|e('html_attr') }}" data-zoom="{{ zoom|e('html_attr') }}" data-mino-map-layered="{{ layered|default(false) ? '1' : '' }}">
+    <div class="mino-map-waiting">
+        <div class="mino-map-waiting__drawing">{{ fetch_svg('drawings/streets') }}</div>
+        <span class="mino-google-map__marker mino-map-waiting__marker">{{ fetch_svg('map-pin') }}<span class="mino-google-map__marker-name">{{ name }}</span></span>
+        <div class="mino-map-waiting__choice">
+            <button class="mino-map-waiting__button" type="button" data-mino-map-show>{{ __('Kaart tonen', 'minomarkt') }}</button>
+            <p class="mino-map-waiting__text">{{ __('Accepteer cookies om de kaart te zien.', 'minomarkt') }}</p>
+        </div>
+    </div>
+</div>
+<template data-mino-map-marker><span class="mino-google-map__marker" data-mino-map-pin>{{ fetch_svg('map-pin') }}<span class="mino-google-map__marker-name">{{ name }}</span></span></template>

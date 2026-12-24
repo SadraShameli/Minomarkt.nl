@@ -1,0 +1,9 @@
+.mino-page-rest {
+    &__block + &__block {
+        margin-top: 56px;
+
+        @include screen-desktop {
+            margin-top: 88px;
+        }
+    }
+}

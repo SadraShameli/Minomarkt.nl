@@ -45,11 +45,6 @@ final readonly class PhoneNumber
         return new self($digits);
     }
 
-    public function msisdn(): string
-    {
-        return $this->digits;
-    }
-
     public function e164(): string
     {
         return '+' . $this->digits;

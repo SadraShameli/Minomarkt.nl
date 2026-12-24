@@ -1,0 +1,261 @@
+@mixin contact-options-tight {
+    @include screen-smallest {
+        @content;
+    }
+
+    @media (max-width: 349px) and (max-height: 740px) {
+        @content;
+    }
+}
+
+@mixin contact-options-compact {
+    @media (max-width: 559px) and (min-height: 741px) and (max-height: 870px) {
+        @content;
+    }
+}
+
+.mino-contact-options {
+    --drawing-size: 46px;
+
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+
+    @include screen-short {
+        --drawing-size: 28px;
+
+        gap: 6px;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        margin-top: 12px;
+    }
+
+    @include contact-options-tight {
+        --drawing-size: 24px;
+    }
+
+    @media (min-width: 560px) and (max-width: 800px) {
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        .mino-contact-options__link {
+            column-gap: 10px;
+            grid-template-columns: 46px minmax(0, 1fr);
+            padding-inline: 12px;
+        }
+    }
+
+    @include screen-desktop {
+        --drawing-size: 128px;
+
+        gap: 16px;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        grid-column: 1 / -1;
+        margin-top: calc(var(--drawing-size) * 0.4 + 56px);
+    }
+
+    @include screen-narrow {
+        --drawing-size: 96px;
+
+        gap: 12px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) and (orientation: portrait) {
+        gap: calc(var(--drawing-size) * 0.4 + 12px) 12px;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include screen-low {
+        --drawing-size: clamp(84px, var(--screen-height) * 0.16, 104px);
+
+        margin-top: calc(var(--drawing-size) * 0.4 + 36px);
+    }
+
+    @include screen-lowest {
+        --drawing-size: 52px;
+
+        margin-top: calc(var(--drawing-size) * 0.4 + 2px);
+    }
+
+    &__link {
+        align-content: center;
+        background-color: var(--color-white);
+        border-radius: 24px;
+        display: grid;
+        font-size: 17px;
+        gap: 1px 16px;
+        grid-template-columns: 58px minmax(0, 1fr);
+        height: 100%;
+        min-height: 72px;
+        padding: 8px 18px;
+        transition: background-color 0.2s;
+
+        @include contact-options-compact {
+            min-height: 60px;
+            padding: 4px 18px;
+        }
+
+        @include screen-short {
+            border-radius: 18px;
+            column-gap: 8px;
+            grid-template-columns: 32px minmax(0, 1fr);
+            min-height: 54px;
+            padding: 6px 12px;
+        }
+
+        @include contact-options-tight {
+            column-gap: 6px;
+            grid-template-columns: 24px minmax(0, 1fr);
+            padding-inline: 10px;
+        }
+
+        @include screen-desktop {
+            border-radius: 36px;
+            display: flex;
+            flex-direction: column;
+            font-size: 18px;
+            gap: 0;
+            padding: 0 28px 28px;
+        }
+
+        @include screen-narrow {
+            border-radius: 28px;
+            font-size: 16px;
+            padding: 0 18px 20px;
+        }
+
+        @include screen-tablet {
+            @media (orientation: landscape) {
+                font-size: 14px;
+                padding-inline: 12px;
+            }
+        }
+
+        @include screen-lowest {
+            padding-bottom: 12px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-100);
+        }
+
+        &--first {
+            --color-link: var(--color-white);
+            --color-link-hover: var(--color-white);
+
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+            min-height: 84px;
+
+            @include contact-options-compact {
+                min-height: 66px;
+            }
+
+            @include screen-short {
+                min-height: 54px;
+            }
+
+            &:hover {
+                background-color: var(--color-primary-900);
+            }
+        }
+    }
+
+    &__drawing {
+        grid-row: 1 / 3;
+        height: var(--drawing-size);
+        place-self: center;
+
+        @include screen-short {
+            grid-row: 1;
+        }
+
+        @include screen-desktop {
+            align-self: start;
+            margin: calc(var(--drawing-size) * -0.4) 0 20px;
+        }
+
+        @include screen-lowest {
+            margin-bottom: 8px;
+        }
+
+        svg {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            overflow: visible;
+            width: auto;
+
+            @include screen-phone {
+                filter: none;
+            }
+        }
+    }
+
+    &__title {
+        align-self: end;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-short {
+            align-self: center;
+            font-size: clamp(17px, 4.7vw, 19px);
+        }
+
+        @include screen-desktop {
+            align-self: start;
+            font-size: 34px;
+        }
+
+        @include screen-narrow {
+            font-size: 26px;
+        }
+
+        .mino-contact-options__link--first & {
+            @include screen-phone {
+                font-size: 26px;
+            }
+
+            @include screen-short {
+                font-size: clamp(17px, 4.7vw, 19px);
+            }
+        }
+    }
+
+    &__text {
+        overflow-wrap: anywhere;
+
+        @media (max-width: 349px) {
+            font-size: clamp(12.4px, 3.8vw, 15px);
+            grid-column: 1 / -1;
+        }
+
+        @include screen-short {
+            font-size: clamp(12.4px, 3.8vw, 15px);
+            grid-column: 1 / -1;
+            line-height: 1.25;
+        }
+
+        @include screen-desktop {
+            margin-top: 8px;
+        }
+
+        @include screen-lowest {
+            margin-top: 3px;
+        }
+
+        .mino-contact-options__link--first & {
+            @include screen-phone {
+                font-size: 19px;
+            }
+
+            @include screen-short {
+                font-size: clamp(12.4px, 3.8vw, 15px);
+            }
+        }
+    }
+}

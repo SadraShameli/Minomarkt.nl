@@ -1,0 +1,20 @@
+<form {{ cs('mino-list-bar', class|default('')) }}{% if list.search %} role="search"{% endif %} method="get" action="{{ list.url|esc_url }}" data-mino-list-form{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    {% for name, value in fields|default({}) %}
+        <input type="hidden" name="{{ name|e('html_attr') }}" value="{{ value|e('html_attr') }}">
+    {% endfor %}
+    {% if list.search %}
+        <div class="mino-list-bar__search">
+            <button class="mino-list-bar__submit" type="submit" aria-label="{{ __('Zoeken', 'minomarkt')|e('html_attr') }}">{{ fetch_svg('line/search') }}</button>
+            <input class="mino-list-bar__input" type="search" name="{{ list.search.parameter|e('html_attr') }}" value="{{ list.search.value|e('html_attr') }}" placeholder="{{ list.search.placeholder|e('html_attr') }}" aria-label="{{ list.search.placeholder|e('html_attr') }}" autocomplete="off" enterkeyhint="search" data-mino-list-input>
+            <button class="mino-list-bar__clear" type="button" aria-label="{{ __('Zoekterm wissen', 'minomarkt')|e('html_attr') }}" hidden data-mino-list-clear-search>{{ fetch_svg('line/close') }}</button>
+        </div>
+    {% endif %}
+    {% if list.choices %}
+        <input type="hidden" name="{{ list.choices.parameter|e('html_attr') }}" value="{{ list.choices.active|e('html_attr') }}"{{ list.choices.active ? '' : ' disabled' }} data-mino-list-choice-field>
+        <div class="mino-list-bar__choices no-prefetch" role="group" aria-label="{{ list.choices.label|e('html_attr') }}" data-mino-list-choices{{ list.choices.isSeveral ? '="several"' : '' }}>
+            {% for choice in list.choices.items %}
+                <a class="mino-list-bar__choice"{% if choice.isAvailable %} href="{{ choice.url|esc_url }}"{% else %} role="link" aria-disabled="true"{% endif %}{% if choice.isActive %} aria-current="true"{% endif %} data-mino-list-choice="{{ choice.value|e('html_attr') }}">{{ choice.label|e }}{% if choice.count is not null %} <span class="mino-list-bar__count">{{ choice.count }}</span>{% endif %}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</form>

@@ -1,0 +1,10 @@
+{% if facts %}
+    <ul class="mino-order-overview__facts">
+        {% for fact in facts %}
+            <li class="mino-order-overview__fact">
+                {{ fetch_svg(fact.icon) }}
+                <span>{{ fact.text|e }}{% if fact.link %} <a href="{{ fact.link.url|esc_url }}"><span class="mino-underline">{{ fact.link.title|e }}</span></a>{% endif %}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

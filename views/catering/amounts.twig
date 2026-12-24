@@ -1,0 +1,21 @@
+<section class="mino-panel mino-panel--terra mino-catering-amounts">
+    <h2 class="mino-catering-amounts__title" data-mino-enter="title">{{ __('Pizza\'s, schotels en salades', 'minomarkt') }}</h2>
+    <ul class="mino-catering-amounts__list">
+        {% for dish in dishes %}
+            {% set photo = dish.photo %}
+            {% if photo %}
+                <li class="mino-catering-amounts__item">
+                    <div class="mino-catering-amounts__plate" data-mino-serving>
+                        {{ include('components/photo.twig', {photo: photo(photo, 'medium_large'), class: 'mino-catering-amounts__photo', sizes: {800: 'calc(40vw - 23px)', 1180: 'calc(33.4vw - 37px)', default: 'min(32vw - 28px, 432px)'}, shape: 1, data: {'mino-serving-dish': ''}}, with_context: false) }}
+                        <span class="mino-catering-amounts__dome" hidden data-mino-serving-dome>{{ fetch_svg('drawings/dome') }}</span>
+                    </div>
+                    <h3 class="mino-catering-amounts__name" data-mino-enter="rise">{{ dish.title }}</h3>
+                    <p class="mino-catering-amounts__text" data-mino-enter="rise">{{ dish.amount }}</p>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    {% if amounts %}
+        {{ include('components/arrow-link.twig', {url: amounts.url, label: amounts.title|e, data: {'mino-enter': 'rise'}}, with_context: false) }}
+    {% endif %}
+</section>

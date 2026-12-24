@@ -1,0 +1,53 @@
+.mino-menu-order {
+    @include screen-desktop {
+        align-items: center;
+        display: grid;
+        gap: 32px 72px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin: 14px 0 20px;
+        max-width: 32ch;
+
+        @include screen-desktop {
+            font-size: 21px;
+            margin: 20px 0 30px;
+        }
+
+        a {
+            @include storefront-line-redraw;
+
+            font-weight: 700;
+        }
+    }
+
+    &__photos {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 28px;
+
+        @include screen-desktop {
+            gap: 20px;
+            margin-top: 0;
+        }
+    }
+
+    &__photo {
+        aspect-ratio: 1;
+        border-radius: 28px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            border-radius: 36px;
+        }
+    }
+}

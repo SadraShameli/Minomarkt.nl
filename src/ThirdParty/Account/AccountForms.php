@@ -5,61 +5,36 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account;
 
 use App\Core\Bootable;
-use App\Core\Http\ClientAddress;
-use App\Core\RateLimit\FixedWindowLimiter;
-use App\Core\RateLimit\RateLimitScope;
+use App\Core\Config\ShopSwitch;
 
 final class AccountForms implements Bootable
 {
-    public function __construct(private readonly FederatedCustomerRegistration $registration)
-    {
-    }
+    private const int REGISTRATION_PRIORITY = 20;
+
+    private const int BEFORE_WOOCOMMERCE = 19;
+
+    private const int AFTER_WOOCOMMERCE_SCRIPTS = 100;
 
     public function boot(): void
     {
-        add_filter('pre_option_woocommerce_registration_generate_password', static fn (): string => 'no');
-        add_filter('pre_option_woocommerce_registration_generate_username', static fn (): string => 'yes');
+        add_filter('pre_option_woocommerce_registration_generate_username', static fn (): string => ShopSwitch::On->value);
         add_filter('option_users_can_register', '__return_false');
-        add_action('woocommerce_register_post', [$this, 'validateConfirmPassword'], 10, 3);
-        add_filter('woocommerce_process_registration_errors', [$this, 'guardRegistration'], 10, 4);
+        remove_action('wp_loaded', [\WC_Form_Handler::class, 'process_registration'], self::REGISTRATION_PRIORITY);
+        add_action('wp_loaded', [$this, 'explainExpired'], self::BEFORE_WOOCOMMERCE);
+        add_action('wp_enqueue_scripts', [$this, 'keepFocusOnField'], self::AFTER_WOOCOMMERCE_SCRIPTS);
     }
 
-    public function validateConfirmPassword(string $username, string $email, \WP_Error $errors): void
+    public function keepFocusOnField(): void
     {
-        if ($this->registration->isActiveFor($email)) {
-            return;
-        }
-
-        $password = isset($_POST['password']) ? (string) wp_unslash($_POST['password']) : '';
-        $confirm = isset($_POST['confirm_password']) ? (string) wp_unslash($_POST['confirm_password']) : '';
-
-        if ($password === '' || $confirm === '') {
-            $errors->add('confirm_password_missing', __('Vul je wachtwoord twee keer in.', 'minomarkt'));
-            return;
-        }
-
-        if ($password !== $confirm) {
-            $errors->add('confirm_password_mismatch', __('De wachtwoorden komen niet overeen.', 'minomarkt'));
-        }
+        wp_dequeue_script('wc-account-i18n');
     }
 
-    public function guardRegistration(\WP_Error $errors, string $username, string $password, string $email): \WP_Error
+    public function explainExpired(): void
     {
-        if (FixedWindowLimiter::tooManyRequests(RateLimitScope::RegisterIp, ClientAddress::forRateLimiting())) {
-            $errors->add('mino_register_locked', RateLimitScope::RegisterIp->message());
-            return $errors;
+        if (isset($_POST['login'], $_POST['username'], $_POST['password'])) {
+            AccountFormGuard::isFresh('woocommerce-login', 'woocommerce-login-nonce');
+        } elseif (isset($_POST['reset_key'], $_POST['password_1'])) {
+            AccountFormGuard::isFresh('reset_password', 'woocommerce-reset-password-nonce');
         }
-
-        $email = sanitize_email($email);
-        if ($email !== '' && email_exists($email)) {
-            $errors->add('mino_register_email_exists', $this->emailExistsMessage());
-        }
-
-        return $errors;
-    }
-
-    private function emailExistsMessage(): string
-    {
-        return __('Dit e-mailadres kan niet worden gebruikt. Heb je al een account? Log in of vraag een nieuw wachtwoord aan via "Wachtwoord vergeten".', 'minomarkt');
     }
 }

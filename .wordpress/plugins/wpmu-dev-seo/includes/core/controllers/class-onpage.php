@@ -417,10 +417,11 @@ class OnPage extends Controller {
 		$requested_year  = get_query_var( 'year' );
 		$requested_month = get_query_var( 'monthnum' );
 		$is_date         = is_date() && ! empty( $requested_year );
+		$is_shop         = \smartcrawl_woocommerce_active() && is_shop();
 		$date_callback   = ! empty( $requested_year ) && empty( $requested_month )
 			? 'get_year_link'
 			: 'get_month_link';
-		$pageable        = ( $is_taxonomy || ( is_home() && 'posts' === get_option( 'show_on_front' ) ) );
+		$pageable        = ( $is_shop || $is_taxonomy || ( is_home() && 'posts' === get_option( 'show_on_front' ) ) );
 		if ( ! $pageable ) {
 			return false;
 		}
@@ -429,11 +430,15 @@ class OnPage extends Controller {
 		$canonical = ! empty( $term->taxonomy ) && $is_taxonomy ? \smartcrawl_get_term_meta( $term, $term->taxonomy, 'wds_canonical' ) : false;
 		if ( ! $canonical ) {
 			if ( (int) $paged > 1 ) {
-				$prev = is_home() ? home_url() : (
-				$is_date
-					? $date_callback( $requested_year, $requested_month )
-					: get_term_link( $term, $term->taxonomy )
-				);
+				if ( $is_shop ) {
+					$prev = wc_get_page_permalink( 'shop' );
+				} else {
+					$prev = is_home() ? home_url() : (
+					$is_date
+						? $date_callback( $requested_year, $requested_month )
+						: get_term_link( $term, $term->taxonomy )
+					);
+				}
 				if ( is_wp_error( $prev ) ) {
 					return false;
 				}
@@ -447,11 +452,15 @@ class OnPage extends Controller {
 			$is_paged = (int) $paged ? (int) $paged : 1;
 
 			if ( $is_paged < $wp_query->max_num_pages ) {
-				$next      = is_home() ? home_url() : (
-				$is_date
-					? $date_callback( $requested_year, $requested_month )
-					: get_term_link( $term, $term->taxonomy )
-				);
+				if ( $is_shop ) {
+					$next = wc_get_page_permalink( 'shop' );
+				} else {
+					$next = is_home() ? home_url() : (
+					$is_date
+						? $date_callback( $requested_year, $requested_month )
+						: get_term_link( $term, $term->taxonomy )
+					);
+				}
 				if ( is_wp_error( $next ) ) {
 					return false;
 				}

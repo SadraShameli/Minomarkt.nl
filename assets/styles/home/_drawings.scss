@@ -1,0 +1,105 @@
+.mino-home--live {
+    .mino-drawing {
+        opacity: 0;
+        transform: translateY(20px) scale(0.8);
+        transform-origin: 50% 100%;
+    }
+
+    .is-revealed .mino-drawing {
+        opacity: 1;
+        transform: none;
+        transition:
+            transform 0.7s $storefront-ease var(--reveal-delay, 0.15s),
+            opacity 0.3s var(--reveal-delay, 0.15s);
+    }
+
+    .mino-facts__item,
+    .mino-reviews__star {
+        &:nth-child(2) {
+            --reveal-delay: 0.28s;
+        }
+
+        &:nth-child(3) {
+            --reveal-delay: 0.41s;
+        }
+
+        &:nth-child(4) {
+            --reveal-delay: 0.54s;
+        }
+
+        &:nth-child(5) {
+            --reveal-delay: 0.67s;
+        }
+    }
+
+    .mino-steps__drawing .mino-drawing {
+        transform: rotate(-70deg) scale(0.8);
+        transform-origin: 50% 50%;
+
+        &:has(.mino-drawing__hour) {
+            transform: scale(0.7);
+        }
+
+        &:has(.mino-drawing__receipt) {
+            transform: translateY(24px) scale(0.9, 0.7);
+            transform-origin: 50% 100%;
+        }
+    }
+
+    .mino-drawing__slice,
+    .mino-drawing__hour {
+        transform: none;
+    }
+
+    .mino-drawing__receipt {
+        opacity: 0;
+        transform: translateY(-16px);
+    }
+
+    .is-revealed {
+        .mino-steps__drawing .mino-drawing {
+            transform: none;
+            transition:
+                transform 0.9s $storefront-ease,
+                opacity 0.3s;
+
+            &:has(.mino-drawing__hour) {
+                transition:
+                    transform 0.6s $storefront-ease 0.4s,
+                    opacity 0.3s 0.4s;
+            }
+
+            &:has(.mino-drawing__receipt) {
+                transition:
+                    transform 0.7s $storefront-ease 0.7s,
+                    opacity 0.3s 0.7s;
+            }
+        }
+
+        .mino-drawing__slice {
+            transform: translate(9px, -9px);
+            transition: transform 0.6s $storefront-ease 0.6s;
+        }
+
+        .mino-drawing__hour,
+        .mino-drawing__minute {
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.15, 1) 0.55s;
+        }
+
+        .mino-drawing__hour {
+            transform: rotate(180deg);
+        }
+
+        .mino-drawing__minute {
+            transform: rotate(2160deg);
+        }
+
+        .mino-drawing__receipt {
+            opacity: 1;
+            transform: none;
+            transition:
+                transform 0.5s $storefront-ease 1.2s,
+                opacity 0.3s 1.2s;
+        }
+    }
+}

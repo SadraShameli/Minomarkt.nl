@@ -18,6 +18,14 @@ final readonly class SiteSearch
      */
     public function matchingPostIds(SearchQuery $query): array
     {
+        return $this->answer($query) ?? [];
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    public function answer(SearchQuery $query): ?array
+    {
         foreach ($this->engines as $engine) {
             if (!$engine->isAvailable()) {
                 continue;
@@ -32,6 +40,6 @@ final readonly class SiteSearch
 
         error_log(sprintf('[Mino Search] No search engine answered "%s"; showing no results', $query->keyword));
 
-        return [];
+        return null;
     }
 }

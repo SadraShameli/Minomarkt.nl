@@ -8,6 +8,9 @@ final class Customer
 {
     private const ADDRESS_BOOK_ACF_FIELD = 'mino_addresses';
 
+    /**
+     * @param positive-int $userId
+     */
     public function __construct(private readonly int $userId)
     {
     }
@@ -22,6 +25,9 @@ final class Customer
         return self::for(get_current_user_id());
     }
 
+    /**
+     * @return positive-int
+     */
     public function userId(): int
     {
         return $this->userId;
@@ -124,17 +130,6 @@ final class Customer
         }
 
         return $book[0];
-    }
-
-    public function findAddress(string $id): ?Address
-    {
-        foreach ($this->addressBook() as $address) {
-            if ($address->id === $id) {
-                return $address;
-            }
-        }
-
-        return null;
     }
 
     public function upsertAddress(Address $address): void

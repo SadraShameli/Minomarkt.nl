@@ -1,0 +1,10 @@
+.mino-article-opening {
+    &__meta {
+        font-size: 16px;
+        font-weight: 600;
+
+        @include screen-desktop {
+            font-size: 18px;
+        }
+    }
+}

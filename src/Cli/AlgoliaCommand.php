@@ -21,8 +21,6 @@ abstract class AlgoliaCommand extends Command
         $options = OptionsRepository::instance()->algolia();
         if (!$options->canIndex()) {
             \WP_CLI::error('Algolia is niet ingesteld of uitgeschakeld. Vul de Application ID en Write API Key in onder Algemeen, Zoeken.');
-
-            return;
         }
 
         try {

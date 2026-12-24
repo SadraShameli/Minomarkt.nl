@@ -1,0 +1,104 @@
+.mino-slot-picker {
+    border: 0;
+    margin: 0 0 20px;
+    min-width: 0;
+    padding: 0;
+
+    &__group {
+        border: 0;
+        margin: 0 0 20px;
+        min-width: 0;
+        padding: 0;
+    }
+
+    &__days {
+        clear: left;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        @include screen-desktop {
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        }
+
+        &--single {
+            grid-template-columns: minmax(0, 160px);
+        }
+    }
+
+    &__day {
+        cursor: pointer;
+        position: relative;
+
+        &:not(:has(:checked)) {
+            @media (scripting: none) {
+                display: none;
+            }
+        }
+    }
+
+    &__input {
+        @include visually-hidden;
+    }
+
+    &__tile {
+        align-content: center;
+        background-color: var(--color-primary-100);
+        border-radius: 20px;
+        display: grid;
+        height: 66px;
+        justify-items: center;
+        line-height: 1.2;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+
+        @include screen-desktop {
+            height: 76px;
+        }
+
+        .mino-slot-picker__day:hover & {
+            background-color: var(--color-primary-200);
+        }
+
+        .mino-slot-picker__input:checked + & {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+        }
+
+        .mino-slot-picker__input:focus-visible + & {
+            @include field-focus;
+        }
+    }
+
+    &__date {
+        font-size: 18px;
+        font-weight: 800;
+        white-space: nowrap;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__note {
+        background-color: var(--color-primary-100);
+        border-radius: 22px;
+        display: flex;
+        font-weight: 500;
+        gap: 12px;
+        line-height: 1.4;
+        margin-bottom: 20px;
+        padding: 16px 20px;
+
+        > svg {
+            flex: none;
+            height: 24px;
+            width: 24px;
+        }
+
+        a {
+            font-weight: 700;
+        }
+    }
+}

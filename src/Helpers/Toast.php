@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
-final readonly class Toast
+final readonly class Toast implements \JsonSerializable
 {
+    /**
+     * @param list<string> $lines
+     * @param list<string> $undoKeys
+     */
     public function __construct(
         public ToastType $type,
         public string $message,
         public ?string $link = null,
+        public ?string $photo = null,
+        public array $lines = [],
+        public array $undoKeys = [],
+        public bool $stays = false,
+        public ToastSource $source = ToastSource::Page,
     ) {
     }
 
@@ -18,9 +27,19 @@ final readonly class Toast
         return new self(ToastType::Error, $message);
     }
 
-    public static function success(string $message, ?string $link = null): self
+    /**
+     * @param array<array-key, string> $messages
+     */
+    public static function errors(array $messages): self
     {
-        return new self(ToastType::Success, $message, $link);
+        $unique = array_values(array_unique($messages));
+
+        return new self(ToastType::Error, implode(' ', $unique), lines: array_map(esc_html(...), $unique));
+    }
+
+    public static function success(string $message, ?string $link = null, ?string $photo = null): self
+    {
+        return new self(ToastType::Success, $message, $link, $photo);
     }
 
     public static function info(string $message): self
@@ -29,7 +48,23 @@ final readonly class Toast
     }
 
     /**
-     * @return array{type: string, message: string, link?: string}
+     * @param list<string> $undoKeys
+     */
+    public static function removed(string $message, array $undoKeys): self
+    {
+        return new self(ToastType::Success, $message, undoKeys: $undoKeys);
+    }
+
+    /**
+     * @return array<string, bool|string|list<string>>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
+    }
+
+    /**
+     * @return array{type: string, message: string, link?: string, photo?: string, lines?: list<string>, undoKeys?: list<string>, stays?: true, source?: string}
      */
     public function toArray(): array
     {
@@ -40,6 +75,21 @@ final readonly class Toast
 
         if ($this->link !== null) {
             $payload['link'] = $this->link;
+        }
+        if ($this->photo !== null) {
+            $payload['photo'] = $this->photo;
+        }
+        if ($this->lines !== []) {
+            $payload['lines'] = $this->lines;
+        }
+        if ($this->undoKeys !== []) {
+            $payload['undoKeys'] = $this->undoKeys;
+        }
+        if ($this->stays) {
+            $payload['stays'] = true;
+        }
+        if ($this->source !== ToastSource::Page) {
+            $payload['source'] = $this->source->value;
         }
 
         return $payload;

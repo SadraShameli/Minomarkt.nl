@@ -21,6 +21,20 @@ final class WelcomeOfferService implements Bootable
         add_action('template_redirect', [$this, 'applyRemembered'], 20);
         add_action('woocommerce_add_to_cart', [$this, 'applyRemembered'], 20);
         add_action('woocommerce_after_checkout_validation', [$this, 'guardFirstOrder'], self::GUARD_PRIORITY, 2);
+        add_action('woocommerce_before_pay_action', [$this, 'guardLaterPayment'], self::GUARD_PRIORITY);
+        add_filter('wp_speculation_rules_href_exclude_paths', [$this, 'excludeLandingPage']);
+    }
+
+    /**
+     * @param array<string> $paths
+     * @return list<string>
+     */
+    public function excludeLandingPage(array $paths): array
+    {
+        $landingPageId = WelcomeOfferRepository::current()->landingPageId ?? 0;
+        $address = $landingPageId > 0 ? get_permalink($landingPageId) : false;
+
+        return is_string($address) ? [...array_values($paths), (string) wp_parse_url($address, PHP_URL_PATH) . '*'] : array_values($paths);
     }
 
     public function rememberOnLandingPage(): void
@@ -79,6 +93,24 @@ final class WelcomeOfferService implements Bootable
         }
     }
 
+    public function guardLaterPayment(\WC_Order $order): void
+    {
+        $offer = WelcomeOfferRepository::current();
+        if ($offer === null || !in_array(wc_format_coupon_code($offer->code), array_map(wc_format_coupon_code(...), $order->get_coupon_codes()), true)) {
+            return;
+        }
+
+        $paid = OrderQuery::idsOfPerson(
+            $order->get_billing_email(),
+            $order->get_customer_id(),
+            PhoneNumber::fromInput($order->get_billing_phone()),
+            OrderQuery::paidStatuses(),
+        );
+        if (array_diff($paid, [$order->get_id()]) !== []) {
+            wc_add_notice(__('De welkomstkorting geldt alleen voor je eerste online bestelling. Plaats deze bestelling opnieuw zonder de korting.', 'minomarkt'), 'error');
+        }
+    }
+
     /**
      * @param array<string, mixed> $data
      */
@@ -92,7 +124,7 @@ final class WelcomeOfferService implements Bootable
 
         $email = is_string($data['billing_email'] ?? null) ? sanitize_email($data['billing_email']) : '';
         $phone = is_string($data['billing_phone'] ?? null) ? PhoneNumber::fromInput($data['billing_phone']) : null;
-        if (!OrderQuery::hasPaidOrder($email, get_current_user_id(), $phone)) {
+        if (!$offer->isUsedBy($email, get_current_user_id(), $phone)) {
             return;
         }
 

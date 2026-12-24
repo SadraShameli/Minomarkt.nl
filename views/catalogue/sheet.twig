@@ -1,0 +1,7 @@
+<dialog class="mino-catalogue-sheet" id="mino-catalogue-sheet" aria-labelledby="mino-catalogue-sheet-title" data-mino-catalogue-sheet>
+    <div class="mino-catalogue-sheet__head">
+        <h2 class="mino-catalogue-sheet__title" id="mino-catalogue-sheet-title" tabindex="-1" autofocus>{{ __('Categorieën', 'minomarkt') }}</h2>
+        <button class="mino-catalogue-sheet__close" type="button" aria-label="{{ __('Sluiten', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-sheet-close>{{ fetch_svg('line/close') }}</button>
+    </div>
+    {{ include('components/side-list.twig', {class: 'mino-catalogue-sheet__list', label: __('Categorie', 'minomarkt'), rows: rows, isDrawn: true}, with_context: false) }}
+</dialog>

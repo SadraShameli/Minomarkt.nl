@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Seo;
 
 use App\Core\Bootable;
+use App\Pages\KnowledgeBaseParameter;
 use App\Schema\ArchiveCrumb;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
-use App\ThirdParty\Facet\KnowledgeBaseFacet;
 
 final class KnowledgeBaseTopicArchiveRedirect implements Bootable
 {
@@ -30,7 +30,7 @@ final class KnowledgeBaseTopicArchiveRedirect implements Bootable
             return;
         }
 
-        wp_safe_redirect(add_query_arg(KnowledgeBaseFacet::Category->urlVar(), $topic->slug, $knowledgeBase->url), 301);
+        wp_safe_redirect(add_query_arg(KnowledgeBaseParameter::Topic->value, $topic->slug, $knowledgeBase->url), 301);
         exit;
     }
 }

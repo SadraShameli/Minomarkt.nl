@@ -1,0 +1,14 @@
+<section class="mino-panel mino-about-questions">
+    <div>
+        {% if questions.title %}
+            <h2 class="mino-about__title" data-mino-enter="title">{{ questions.title|e }}</h2>
+        {% endif %}
+        {% if questions.text %}
+            <p class="mino-about__text" data-mino-enter="rise">{{ questions.text|e }}</p>
+        {% endif %}
+        {% if questions.action %}
+            {{ include('components/arrow-link.twig', {class: 'mino-about-questions__link', url: questions.action.link.url, label: questions.action.link.title|e, target: questions.action.link.target, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
+    </div>
+    {{ include('components/questions.twig', {questions: questions}, with_context: false) }}
+</section>

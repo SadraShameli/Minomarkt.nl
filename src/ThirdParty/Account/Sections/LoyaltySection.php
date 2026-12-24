@@ -5,11 +5,28 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\Sections;
 
 use App\Core\Config\OptionsRepository;
-use App\Helpers\LoyaltySummary;
+use App\Helpers\PanelTone;
+use App\Listing\ListAddress;
+use App\Listing\ListChoices;
+use App\Listing\Listing;
+use App\Listing\ListSlice;
+use App\Listing\Pager;
+use App\Shop\ShopFacts;
 use App\ThirdParty\Account\AbstractAccountSection;
+use App\ThirdParty\Account\AccountListParameter;
+use App\ThirdParty\Account\PointsChoice;
+use App\ThirdParty\Account\SectionPlacement;
+use App\ThirdParty\Account\View\AccountPage;
+use App\ThirdParty\Account\View\LoyaltyAmount;
+use App\ThirdParty\Account\View\LoyaltyGoal;
+use App\ThirdParty\Account\View\LoyaltyRow;
+use App\ThirdParty\Account\View\LoyaltyRules;
 use App\ThirdParty\Account\View\LoyaltyView;
+use App\ThirdParty\Account\View\NavigationLabel;
+use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
 use App\ThirdParty\Loyalty\LoyaltyAccount;
+use App\ThirdParty\Loyalty\LoyaltyEntry;
 use App\ThirdParty\Loyalty\LoyaltyRedemption;
 use App\ThirdParty\Loyalty\PendingOrderPoints;
 use App\ThirdParty\Loyalty\PendingPoints;
@@ -17,6 +34,10 @@ use App\ThirdParty\Loyalty\PendingPoints;
 final class LoyaltySection extends AbstractAccountSection
 {
     public const SLUG = 'loyaliteit';
+
+    private const PER_PAGE = 10;
+
+    private const OVERVIEW_ID = 'puntenoverzicht';
 
     public function slug(): string
     {
@@ -30,7 +51,7 @@ final class LoyaltySection extends AbstractAccountSection
 
     public function icon(): string
     {
-        return 'coins';
+        return 'line/coin';
     }
 
     public function priority(): int
@@ -38,9 +59,14 @@ final class LoyaltySection extends AbstractAccountSection
         return 45;
     }
 
-    public function visibleInNav(): bool
+    public function navigationLabel(): NavigationLabel
     {
-        return OptionsRepository::instance()->loyalty()->isEnabled();
+        return new NavigationLabel(__('Punten', 'minomarkt'), __('Mino', 'minomarkt'));
+    }
+
+    public function placement(): SectionPlacement
+    {
+        return OptionsRepository::instance()->loyalty()->isEnabled() ? SectionPlacement::Navigation : SectionPlacement::Hidden;
     }
 
     public function heading(): SectionHeading
@@ -51,57 +77,48 @@ final class LoyaltySection extends AbstractAccountSection
         );
     }
 
-    public function render(string $subpath): string
+    public function tone(): PanelTone
     {
-        $userId = get_current_user_id();
-        $summary = LoyaltySummary::forUser($userId);
-        $account = LoyaltyAccount::loadFor($userId);
-        $pointValue = OptionsRepository::instance()->loyalty()->pointValue();
-        $redeemValue = (new LoyaltyRedemption(OptionsRepository::instance()))->redeemableValue();
+        return OptionsRepository::instance()->loyalty()->isEnabled() ? PanelTone::Dark : PanelTone::Sand;
+    }
 
-        $orders = [];
-        $entries = [];
-        foreach (array_reverse($account->entries()) as $entry) {
-            if ($entry->orderId > 0 && !array_key_exists($entry->orderId, $orders)) {
-                $orders[$entry->orderId] = self::ownOrder($entry->orderId, $userId);
-            }
-            $order = $entry->orderId > 0 ? $orders[$entry->orderId] : null;
-
-            $entries[] = [
-                'label' => $entry->type->label(),
-                'points' => $entry->points,
-                'valueHtml' => $pointValue > 0 ? (string) wc_price($entry->points * $pointValue) : '',
-                'date' => self::formatDate($entry->date),
-                'orderNumber' => $order !== null ? (string) $order->get_order_number() : '',
-                'orderUrl' => $order !== null ? OrderDetailSection::urlFor($order->get_id()) : '',
-            ];
+    public function render(string $subpath): AccountPage
+    {
+        $options = OptionsRepository::instance()->loyalty();
+        if (!$options->isEnabled()) {
+            return $this->view(
+                'woocommerce/myaccount/loyalty.twig',
+                ['view' => null, 'orderUrl' => ShopFacts::shopUrl()],
+                new SectionHeading($this->label()),
+                SectionDrawing::Coin,
+            );
         }
 
-        $pending = array_map(
-            static fn (PendingOrderPoints $item): array => [
-                'points' => $item->points,
-                'valueHtml' => $pointValue > 0 ? (string) wc_price($item->points * $pointValue) : '',
-                'orderNumber' => (string) $item->order->get_order_number(),
-                'orderUrl' => OrderDetailSection::urlFor($item->order->get_id()),
-            ],
-            PendingPoints::forUser($userId),
-        );
+        $userId = get_current_user_id();
+        $account = LoyaltyAccount::loadFor($userId);
+        $balance = $account->balance();
+        $items = [...PendingPoints::forUser($userId), ...array_reverse($account->entries())];
+        $active = PointsChoice::tryFrom(AccountListParameter::Choice->requested());
+        $chosen = $active !== null ? array_values(array_filter($items, $active->includes(...))) : $items;
+        $slice = ListSlice::of($chosen, AccountListParameter::Page->requestedPage(), self::PER_PAGE);
 
         return $this->view('woocommerce/myaccount/loyalty.twig', [
             'view' => new LoyaltyView(
-                $summary->programEnabled,
-                $summary->balance,
-                $summary->balanceValueHtml,
-                $entries,
-                wc_format_localized_decimal((string) OptionsRepository::instance()->loyalty()->earnRate()),
-                $summary->rewardPoints,
-                $summary->rewardValueHtml,
-                $summary->pointsToReward,
-                $summary->progressPercent,
-                $redeemValue > 0 ? (string) wc_price($redeemValue) : '',
-                $pending,
+                balance: $balance,
+                value: $balance > 0 ? LoyaltyAmount::value($balance, $options->pointValue()) : '',
+                goal: LoyaltyGoal::of($options, $balance, (new LoyaltyRedemption(OptionsRepository::instance()))->redeemableValue()),
+                rules: LoyaltyRules::of($options, $account),
+                rows: array_map(
+                    static fn (PendingOrderPoints|LoyaltyEntry $item): LoyaltyRow => $item instanceof PendingOrderPoints
+                        ? self::pendingRow($item, $options->pointValue())
+                        : self::entryRow($item, $options->pointValue(), $userId),
+                    $slice->items,
+                ),
+                list: $items !== [] ? self::listing($items, count($chosen), $active, $slice) : null,
+                overviewId: self::OVERVIEW_ID,
+                orderUrl: ShopFacts::shopUrl(),
             ),
-        ], $summary->programEnabled ? $this->balanceHeading($summary) : null);
+        ]);
     }
 
     public static function url(): string
@@ -109,14 +126,58 @@ final class LoyaltySection extends AbstractAccountSection
         return trailingslashit((string) wc_get_page_permalink('myaccount')) . self::SLUG . '/';
     }
 
-    private function balanceHeading(LoyaltySummary $summary): SectionHeading
+    /**
+     * @param list<PendingOrderPoints|LoyaltyEntry> $items
+     * @param ListSlice<PendingOrderPoints|LoyaltyEntry> $slice
+     */
+    private static function listing(array $items, int $count, ?PointsChoice $active, ListSlice $slice): Listing
     {
-        $value = html_entity_decode(wp_strip_all_tags($summary->balanceValueHtml), ENT_QUOTES, 'UTF-8');
+        $address = new ListAddress(self::url() . '#' . self::OVERVIEW_ID, AccountListParameter::Page->value, [
+            AccountListParameter::Choice->value => $active->value ?? '',
+        ]);
+        $available = array_filter(PointsChoice::cases(), static fn (PointsChoice $choice): bool => array_any($items, $choice->includes(...)));
 
-        return new SectionHeading(
-            sprintf(_n('%d punt', '%d punten', $summary->balance, 'minomarkt'), $summary->balance),
-            $value !== '' ? sprintf(__('Waarde ≈ %s', 'minomarkt'), $value) : $this->heading()->description,
-            $this->label(),
+        return new Listing(
+            url: $address->url,
+            count: sprintf(_n('%d regel', '%d regels', $count, 'minomarkt'), $count),
+            isFiltered: $active !== null,
+            search: null,
+            choices: ListChoices::withAll(
+                __('Soort', 'minomarkt'),
+                AccountListParameter::Choice->value,
+                $address,
+                PointsChoice::labels(),
+                $active->value ?? '',
+                array_values(array_map(static fn (PointsChoice $choice): string => $choice->value, $available)),
+            ),
+            pager: Pager::of($slice->page, $slice->pages, $address),
+        );
+    }
+
+    private static function pendingRow(PendingOrderPoints $pending, float $pointValue): LoyaltyRow
+    {
+        return new LoyaltyRow(
+            label: __('Onderweg', 'minomarkt'),
+            moment: __('Bijgeschreven na afhalen', 'minomarkt'),
+            points: LoyaltyAmount::points($pending->points),
+            value: LoyaltyAmount::value($pending->points, $pointValue),
+            orderNumber: (string) $pending->order->get_order_number(),
+            orderUrl: OrderDetailSection::urlFor($pending->order->get_id()),
+            isPending: true,
+        );
+    }
+
+    private static function entryRow(LoyaltyEntry $entry, float $pointValue, int $userId): LoyaltyRow
+    {
+        $order = $entry->orderId > 0 ? self::ownOrder($entry->orderId, $userId) : null;
+
+        return new LoyaltyRow(
+            label: $entry->type->label(),
+            moment: self::formatDate($entry->date),
+            points: LoyaltyAmount::points($entry->points),
+            value: LoyaltyAmount::value($entry->points, $pointValue),
+            orderNumber: $order !== null ? (string) $order->get_order_number() : '',
+            orderUrl: $order !== null ? OrderDetailSection::urlFor($order->get_id()) : '',
         );
     }
 

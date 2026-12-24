@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Analytics;
 
+use App\Consent\ConsentChoice;
+use App\Consent\ConsentKind;
 use App\Core\Bootable;
 
 final class OrderAnalyticsCapture implements Bootable
@@ -16,7 +18,9 @@ final class OrderAnalyticsCapture implements Bootable
     public function capture(\WC_Order $order): void
     {
         $credentials = Ga4Credentials::fromConstants();
-        if ($credentials === null || !AnalyticsConsent::granted()) {
+        if ($credentials === null || ConsentChoice::ofVisitor()->refuses(ConsentKind::Statistics)) {
+            AnalyticsOrderMeta::forgetVisitor($order);
+
             return;
         }
 

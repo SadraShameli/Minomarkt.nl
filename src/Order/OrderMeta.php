@@ -38,9 +38,13 @@ enum OrderMeta: string
 
     case LEGACY_HAS_STAFF_NOTE = '_mino_has_telegram_note';
 
+    case REPORTED_PAYMENTS = '_mino_reported_payments';
+
     case ACCOUNT_LINK_PENDING = '_mino_account_link_pending';
 
     case ITEM_OPTIONS = '_mino_options';
+
+    case ITEM_PACKAGE = '_mino_package';
 
     case PRINT_PENDING = '_mino_print_pending';
 

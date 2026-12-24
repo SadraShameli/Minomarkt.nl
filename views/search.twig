@@ -1,28 +1,13 @@
 {% extends 'base.twig' %}
 
 {% block content %}
-    <section class="mino-breadcrumbs__wrapper">
-        {{ include('components/breadcrumbs.twig', {
-            hasContainer: true,
-            spacingTop: true,
-            spacingBottom: false,
-        }) }}
-    </section>
-
-    <section {{ cs('block-spacing--top', 'block-spacing--bottom') }}>
-        <div class="container">
-            {{ include('components/section-header.twig', {
-                title: __('Zoeken', 'minomarkt'),
-                description: intro,
-                button: null,
-            }, with_context: false) }}
-        </div>
-
-        {{ include('components/facet-overview.twig', {
-            searchForm: {search: search, id: 'mino-search-page-input', facetLoading: true},
-            filters: [{facet: facets.type, label: __('Soort', 'minomarkt')}],
-            countFacet: facets.count,
-            template: facets.template,
-        }, with_context: false) }}
-    </section>
+    <div class="mino-panels mino-search" data-mino-page="search">
+        {{ include('search/opening.twig', {page: page, search: search}, with_context: false) }}
+        {% for section in page.sections %}
+            {{ include('search/section.twig', {section: section, filters: loop.first ? page.filters : null}, with_context: false) }}
+        {% endfor %}
+        {% if page.sections is empty %}
+            {{ include('search/start.twig', {notice: page.notice, favourites: page.favourites, categories: page.categories}, with_context: false) }}
+        {% endif %}
+    </div>
 {% endblock %}

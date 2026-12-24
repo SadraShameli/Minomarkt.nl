@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Reviews;
 
+use App\Core\Content\PostStatus;
 use App\ThirdParty\ACF\PostTypes\PostTypeQuote;
 
 final class QuoteReviews
@@ -14,8 +15,6 @@ final class QuoteReviews
 
     /** @var array<string, list<QuoteReview>> */
     private static array $selections = [];
-
-    private static ?bool $homepageHasValidSlider = null;
 
     /**
      * @param array<array-key, int|string> $selection
@@ -43,7 +42,7 @@ final class QuoteReviews
         $args = [
             'post_type' => PostTypeQuote::$postTypeName,
             'posts_per_page' => -1,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'orderby' => 'menu_order',
             'order' => 'ASC',
         ];
@@ -66,47 +65,5 @@ final class QuoteReviews
         }
 
         return self::$selections[$key] = $items;
-    }
-
-    public static function prefersHomepageSlider(): bool
-    {
-        if (!is_front_page()) {
-            return false;
-        }
-
-        if (self::$homepageHasValidSlider !== null) {
-            return self::$homepageHasValidSlider;
-        }
-
-        $homepage = get_post((int) get_option('page_on_front'));
-        if (!$homepage instanceof \WP_Post) {
-            return self::$homepageHasValidSlider = false;
-        }
-
-        return self::$homepageHasValidSlider = self::hasValidSlider(new \WP_Block_List(parse_blocks($homepage->post_content)));
-    }
-
-    private static function hasValidSlider(\WP_Block_List $blocks): bool
-    {
-        foreach ($blocks as $block) {
-            if (!$block instanceof \WP_Block) {
-                continue;
-            }
-
-            if ($block->name === 'acf/block-' . self::BLOCK_NAME) {
-                $data = $block->attributes['data'] ?? null;
-                $selection = is_array($data) ? (($data['selected_quotes'] ?? []) ?: []) : [];
-
-                if (is_array($selection) && self::selected($selection) !== []) {
-                    return true;
-                }
-            }
-
-            if (count($block->inner_blocks) > 0 && self::hasValidSlider($block->inner_blocks)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

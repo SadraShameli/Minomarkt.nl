@@ -13,12 +13,13 @@ use App\Core\RateLimit\RateLimitScope;
 use App\Helpers\CartResponse;
 use App\Helpers\Toast;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Bundle\BundleReference;
 
 final class CartAjax extends AbstractAjaxHandler
 {
     public function boot(): void
     {
-        foreach (['get', 'add', 'update', 'remove'] as $op) {
+        foreach (['get', 'add', 'update', 'remove', 'restore'] as $op) {
             add_action("wp_ajax_mino_cart_{$op}", [$this, "handle" . ucfirst($op)]);
             add_action("wp_ajax_nopriv_mino_cart_{$op}", [$this, "handle" . ucfirst($op)]);
         }
@@ -74,7 +75,7 @@ final class CartAjax extends AbstractAjaxHandler
             $this->respond(Toast::error(__('Regel niet gevonden.', 'minomarkt')), 404);
         }
 
-        if (CartResponse::bundleData($cart->get_cart_item($key)) !== null) {
+        if (BundleReference::inItem($cart->get_cart_item($key)) !== null) {
             $this->respond(Toast::error(__('Het aantal in een pakket ligt vast. Verwijder het pakket om het te wijzigen.', 'minomarkt')), 400);
         }
 
@@ -104,11 +105,27 @@ final class CartAjax extends AbstractAjaxHandler
 
         $key = PostRequest::text('cart_item_key');
 
-        if ($key === '' || !$cart->remove_cart_item($key)) {
+        if ($key === '' || !(new CartRestoration($cart))->remove([$key])) {
             $this->respond(Toast::error(__('Kan deze regel niet verwijderen.', 'minomarkt')), 400);
         }
 
-        $this->respond(Toast::success(__('Verwijderd uit winkelmandje', 'minomarkt')));
+        $this->respond(Toast::removed(__('Verwijderd uit winkelmandje', 'minomarkt'), [$key]));
+    }
+
+    public function handleRestore(): void
+    {
+        $this->verifyNonce();
+        $this->throttle();
+        $cart = $this->requireCart();
+
+        $keys = array_map(sanitize_text_field(...), array_filter(PostRequest::arr('cart_item_keys'), is_string(...)));
+        $refusal = (new CartRestoration($cart))->restore(array_values($keys), PostRequest::text('before_key'));
+
+        if ($refusal !== null) {
+            $this->respond(Toast::error($refusal), 400);
+        }
+
+        CartResponse::send(Toast::success(__('Toegevoegd aan winkelmandje', 'minomarkt'), wc_get_cart_url()), addedItemKey: array_values($keys)[0] ?? null);
     }
 
     public function lockBundleQuantities(\WC_Cart $cart): void
@@ -121,13 +138,13 @@ final class CartAjax extends AbstractAjaxHandler
         $lines = [];
 
         foreach ($cart->get_cart() as $key => $values) {
-            $bundle = CartResponse::bundleData($values);
-            if ($bundle === null || $bundle['token'] === '') {
+            $bundle = BundleReference::inItem($values);
+            if ($bundle === null || $bundle->token === '') {
                 continue;
             }
 
-            $bundleIds[$bundle['token']] ??= $bundle['id'];
-            $lines[$bundle['token']][(int) ($values['product_id'] ?? 0)][(string) $key] = (int) $values['quantity'];
+            $bundleIds[$bundle->token] ??= $bundle->id;
+            $lines[$bundle->token][(int) ($values['product_id'] ?? 0)][(string) $key] = (int) $values['quantity'];
         }
 
         foreach ($bundleIds as $token => $bundleId) {

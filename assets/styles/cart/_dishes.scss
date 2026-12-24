@@ -1,0 +1,31 @@
+.mino-cart-dishes {
+    --tile-color: var(--color-white);
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__tiles {
+        margin-top: 24px;
+
+        @include screen-desktop {
+            margin-top: 36px;
+        }
+    }
+
+    &__buttons {
+        display: none;
+    }
+
+    &__overview {
+        margin-top: 16px;
+
+        @include screen-desktop {
+            margin-top: 20px;
+        }
+    }
+}

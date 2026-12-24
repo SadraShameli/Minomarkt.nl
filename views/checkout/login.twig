@@ -1,0 +1,31 @@
+{% if not hidden and not fn('is_user_logged_in') %}
+    {{ include('components/pizza-beside.twig', with_context: false) }}
+    <form class="mino-checkout-card mino-checkout-check" method="post" data-mino-form-check>
+        {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
+        <input type="hidden" name="redirect" value="{{ redirect|esc_url }}">
+        {{ include('components/field.twig', {
+            id: 'mino-pay-username',
+            name: 'username',
+            label: __('E-mailadres', 'minomarkt'),
+            value: enteredUsername|default(''),
+            autocomplete: 'username',
+            inputMode: 'email',
+            required: true,
+            invalid: rejection|default('') != '',
+            describedBy: rejection|default('') ? 'mino-pay-password-error',
+            messages: {required: __('Vul een geldig e-mailadres in.', 'minomarkt')},
+        }, with_context: false) }}
+        {{ include('components/field.twig', {
+            id: 'mino-pay-password',
+            name: 'password',
+            label: __('Wachtwoord', 'minomarkt'),
+            type: 'password',
+            autocomplete: 'current-password',
+            required: true,
+            error: rejection|default(''),
+        }, with_context: false) }}
+        {{ include('components/checkbox.twig', {name: 'rememberme', value: 'forever', label: __('Ingelogd blijven', 'minomarkt')}, with_context: false) }}
+        <button class="mino-action" type="submit" name="login" value="{{ __('Inloggen', 'minomarkt')|e('html_attr') }}">{{ __('Inloggen', 'minomarkt') }}</button>
+        <a class="mino-checkout-check__link" href="{{ fn('wp_lostpassword_url')|esc_url }}"><span class="mino-underline">{{ __('Wachtwoord vergeten?', 'minomarkt') }}</span></a>
+    </form>
+{% endif %}

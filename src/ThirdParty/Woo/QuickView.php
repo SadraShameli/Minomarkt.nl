@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo;
 
 use App\Core\Http\AbstractAjaxHandler;
+use App\Core\Http\ClientAddress;
+use App\Core\Http\PostRequest;
+use App\Core\RateLimit\FixedWindowLimiter;
+use App\Core\RateLimit\RateLimitScope;
+use App\Product\Product;
 use Timber\Timber;
 
 final class QuickView extends AbstractAjaxHandler
@@ -17,14 +22,16 @@ final class QuickView extends AbstractAjaxHandler
 
     public function handle(): void
     {
-        $productId = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
-        $product = wc_get_product($productId);
+        if (FixedWindowLimiter::tooManyRequests(RateLimitScope::ProductOptions, ClientAddress::forRateLimiting())) {
+            $this->fail('rate_limited', 429);
+        }
 
-        if (!$product instanceof \WC_Product) {
+        $product = Product::published(PostRequest::absInt('product_id'));
+        if ($product === null) {
             $this->fail('not_found', 404);
         }
 
-        $html = (string) Timber::compile('components/quick-view-content.twig', (new QuickViewProduct($product))->context());
+        $html = (string) Timber::compile('components/quick-view-content.twig', (new QuickViewProduct($product->wc()))->context());
 
         wp_send_json(['ok' => true, 'html' => $html]);
     }

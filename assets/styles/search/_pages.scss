@@ -1,0 +1,57 @@
+.mino-search-pages {
+    display: grid;
+    gap: 12px 20px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__item {
+        background-color: var(--color-primary-100);
+        border-radius: 28px;
+        padding: 14px 20px 18px;
+        position: relative;
+
+        @include screen-desktop {
+            padding: 20px 28px 24px;
+        }
+
+        .mino-panel--light & {
+            background-color: var(--color-white);
+        }
+    }
+
+    &__link {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+
+        @include screen-desktop {
+            font-size: 26px;
+        }
+
+        &:focus-visible {
+            outline: 0;
+
+            &::after {
+                outline: 3px solid var(--color-primary-500);
+                outline-offset: 3px;
+            }
+        }
+
+        &::after {
+            border-radius: 28px;
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+    }
+
+    &__text {
+        font-size: 17px;
+        line-height: 1.4;
+        text-wrap: pretty;
+    }
+}

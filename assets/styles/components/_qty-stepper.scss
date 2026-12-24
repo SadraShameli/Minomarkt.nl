@@ -1,68 +1,77 @@
 .mino-qty-stepper {
-    align-items: stretch;
-    border: 2px solid var(--color-dark-50);
-    border-radius: var(--radius-sm);
+    --stepper-space: 4px;
+    --stepper-circle: calc(
+        var(--stepper-size, 60px) - 2 * var(--stepper-space)
+    );
+
+    align-items: center;
+    background-color: var(--stepper-color, var(--color-primary-100));
+    border-radius: var(--radius-pill);
     display: inline-flex;
-    overflow: hidden;
-    transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+    flex: none;
+    height: var(--stepper-size, 60px);
+    padding: 0 var(--stepper-space);
 
-    &:hover {
-        @extend %form-input-hover;
+    &:has(.mino-qty-stepper__input:focus-visible) {
+        @include field-focus;
+
+        box-shadow: inset 0 0 0 2px var(--color-primary-700);
     }
 
-    &:has(.mino-qty-stepper__input:focus) {
-        @extend %form-input-focus;
-    }
-
-    &__btn {
-        @include transition(background-color 0.15s ease);
-
-        background-color: var(--color-white);
+    & &__btn {
+        background-color: transparent;
         border: 0;
-        color: var(--color-black);
+        border-radius: 50%;
+        color: inherit;
         cursor: pointer;
-        font-size: 1.1rem;
+        display: grid;
+        flex: none;
+        font-size: 26px;
         font-weight: 600;
+        height: var(--stepper-circle);
         line-height: 1;
-        padding: 0.35rem 0.65rem;
+        padding: 0;
+        place-items: center;
+        position: relative;
+        transition: background-color 0.2s;
+        width: var(--stepper-circle);
 
-        @include media-breakpoint-down(lg) {
-            min-height: $touch-target-size;
-            min-width: $touch-target-size;
+        &::after {
+            content: '';
+            inset: calc(-1 * var(--stepper-space));
+            position: absolute;
         }
 
-        &:not(:disabled):is(:hover, :focus-visible, :active) {
-            background-color: var(--color-primary-200);
-            color: var(--color-black);
-        }
-
-        &:not(:disabled):active {
-            background-color: var(--color-primary-300);
+        &:enabled:is(:hover, :focus-visible, :active) {
+            background-color: var(--stepper-hover, var(--color-primary-200));
         }
 
         &:focus-visible {
-            outline: 2px solid var(--color-primary-500);
-            outline-offset: -3px;
+            outline: 3px solid var(--color-primary-700);
+            outline-offset: 0;
         }
 
         &:disabled {
             cursor: not-allowed;
-            opacity: 0.45;
         }
     }
 
-    &__input {
+    & &__input {
         appearance: textfield;
+        background: none;
         border: 0;
-        border-left: 1px solid var(--color-dark-50);
-        border-right: 1px solid var(--color-dark-50);
-        font-size: $input-font-size;
-        max-width: 3.25rem;
+        color: inherit;
+        font-size: 20px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
         outline: 0;
-        padding: 0.25rem 0.5rem;
+        padding: 0;
         text-align: center;
+        width: calc(var(--stepper-size, 60px) / 2);
+
+        &:focus-visible {
+            outline: 0;
+        }
 
         &::-webkit-inner-spin-button,
         &::-webkit-outer-spin-button {

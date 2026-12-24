@@ -6,7 +6,7 @@ namespace App\Core;
 
 final class RewriteRulesVersion implements Bootable
 {
-    private const string VERSION = '2026-10-27-knowledge-base-post-type';
+    private const string VERSION = '2026-12-23-remove-unused-content-types';
 
     private const string OPTION = 'mino_rewrite_rules_version';
 

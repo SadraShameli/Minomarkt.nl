@@ -6,13 +6,12 @@ namespace App\ThirdParty\Algolia;
 
 use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
+use App\Core\Content\PostStatus;
 use App\Search\SearchablePostTypes;
 
 final readonly class AlgoliaIndexer
 {
     private const string FINGERPRINT_META = '_mino_algolia_fingerprint';
-
-    private const string PUBLISHED = 'publish';
 
     private const int BATCH_SIZE = 500;
 
@@ -71,7 +70,9 @@ final readonly class AlgoliaIndexer
         }
 
         foreach ($removed as $postId) {
-            delete_post_meta($postId, self::FINGERPRINT_META);
+            if ($postId > 0) {
+                delete_post_meta($postId, self::FINGERPRINT_META);
+            }
         }
 
         if ($operations !== []) {
@@ -92,7 +93,7 @@ final readonly class AlgoliaIndexer
         $temporaryName = $this->index->temporaryName();
         $records = [];
 
-        foreach ($this->postIds([self::PUBLISHED]) as $postId) {
+        foreach ($this->postIds([PostStatus::Publish->value]) as $postId) {
             $post = get_post($postId);
             $record = $post instanceof \WP_Post ? $this->records->fromPost($post) : null;
             if ($record !== null) {

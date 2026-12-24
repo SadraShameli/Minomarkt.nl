@@ -1,0 +1,69 @@
+.mino-account-switch {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: 24px;
+    position: relative;
+
+    &__input {
+        opacity: 0;
+        position: absolute;
+    }
+
+    &__title {
+        display: block;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    &__text {
+        display: block;
+        font-size: 16px;
+        line-height: 1.35;
+
+        @include screen-desktop {
+            font-size: 18px;
+            line-height: 1.45;
+        }
+    }
+
+    &__track {
+        background-color: var(--color-primary-500);
+        border-radius: var(--radius-pill);
+        flex: none;
+        height: 38px;
+        margin-left: auto;
+        position: relative;
+        transition: background-color 0.2s;
+        width: 64px;
+
+        &::after {
+            background-color: var(--color-white);
+            border-radius: 50%;
+            content: '';
+            height: 30px;
+            left: 4px;
+            position: absolute;
+            top: 4px;
+            width: 30px;
+
+            @include motion {
+                transition: translate 0.25s $storefront-ease;
+            }
+        }
+    }
+
+    &__input:checked ~ &__track {
+        background-color: var(--color-primary-950);
+
+        &::after {
+            translate: 26px;
+        }
+    }
+
+    &__input:focus-visible ~ &__track {
+        outline: 3px solid var(--color-primary-500);
+        outline-offset: 3px;
+    }
+}

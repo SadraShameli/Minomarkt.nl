@@ -1,0 +1,6 @@
+{% set order_line %}
+    {% if order_label %}{% if order_url %}<a class="mail-link" href="{{ order_url|esc_url }}" style="color:{{ color_primary700 }};font-weight:700;text-decoration:underline;">{{ order_label|e }}</a>{% else %}{{ order_label|e }}{% endif %} ({{ order_date|e }}){% endif %}
+{% endset %}
+{% if overview_heading or order_label %}
+    {{ include('emails/parts/heading.twig', {html: overview_heading|e ~ (order_label ? '<br><span class="mail-muted" style="font-size:17px;line-height:1.4;font-weight:400;letter-spacing:0;color:' ~ color_primary900 ~ ';">' ~ order_line|trim ~ '</span>')}) }}
+{% endif %}

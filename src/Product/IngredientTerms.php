@@ -9,6 +9,9 @@ final class IngredientTerms
     /** @var array<int, int>|null */
     private static ?array $parentRanks = null;
 
+    /** @var array<int, int> */
+    private static array $topParents = [];
+
     /**
      * @param array<int, \WP_Term> $terms
      *
@@ -38,12 +41,7 @@ final class IngredientTerms
             return (int) $term->term_id;
         }
 
-        $ancestors = get_ancestors($term->term_id, ProductTaxonomy::Ingredient->value);
-        if ($ancestors === []) {
-            return (int) $term->parent;
-        }
-
-        return (int) array_pop($ancestors);
+        return self::$topParents[$term->term_id] ??= (int) (array_last(get_ancestors($term->term_id, ProductTaxonomy::Ingredient->value)) ?? $term->parent);
     }
 
     /**

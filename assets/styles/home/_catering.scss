@@ -1,0 +1,122 @@
+.mino-catering {
+    background-color: var(--color-white);
+    overflow: clip;
+
+    &.mino-layer__panel {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: calc(128px + 100lvh - 100svh);
+        padding-top: 0;
+
+        @include screen-desktop {
+            align-items: center;
+            flex-direction: row;
+            padding-bottom: 152px;
+            padding-top: max(132px, 8vw);
+        }
+
+        @include screen-low {
+            padding-top: 108px;
+        }
+
+        @include screen-lowest {
+            padding-bottom: 132px;
+            padding-top: 100px;
+        }
+    }
+
+    &__photo {
+        border-radius: 0 0 32px 32px;
+        display: block;
+        flex: 1 0 46svh;
+        height: 46svh;
+        margin: 0 calc(-1 * var(--storefront-gutter)) 28px;
+        max-width: none;
+        object-fit: cover;
+        object-position: 50% 50%;
+        width: 100vw;
+
+        @include screen-desktop {
+            border-radius: 0 0 44px;
+            flex: none;
+            height: calc(100% - 144px);
+            left: 0;
+            margin: 0;
+            object-position: 50% 58%;
+            position: absolute;
+            top: 0;
+            width: 50vw;
+        }
+    }
+
+    &__content {
+        position: relative;
+
+        @include screen-desktop {
+            margin-left: auto;
+            width: calc(50vw - var(--storefront-gutter) - 56px);
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(46px, 14vw, 66px);
+
+        @include screen-desktop {
+            font-size: min(
+                clamp(46px, min(7.2vw, 11.6svh), 118px),
+                (50vw - var(--storefront-gutter) - 56px) / 6.05
+            );
+        }
+
+        @include screen-lowest {
+            font-size: min(7.2vw, 10.6svh);
+        }
+    }
+
+    &__text {
+        font-size: 18px;
+        line-height: 1.35;
+        margin: 14px 0 18px;
+        max-width: 34ch;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: clamp(19px, 2.8svh, 25px);
+            margin: clamp(16px, 3.4svh, 32px) 0 clamp(18px, 3.6svh, 34px);
+        }
+    }
+
+    &__facts {
+        margin-bottom: 20px;
+        max-width: 480px;
+
+        @include screen-phone {
+            --fact-size: 66px;
+
+            gap: 8px;
+
+            .mino-facts__item {
+                font-size: 16px;
+            }
+        }
+
+        @include screen-desktop {
+            margin-bottom: clamp(18px, 3.4svh, 32px);
+        }
+    }
+
+    &__button {
+        @include storefront-button(54px);
+        @include storefront-button-colors(
+            var(--color-primary-950),
+            var(--color-white),
+            var(--color-primary-900)
+        );
+
+        @include screen-desktop {
+            height: 60px;
+        }
+    }
+}

@@ -1,0 +1,22 @@
+{% if sections %}
+    <aside class="mino-contents" data-mino-enter="contents" data-mino-contents>
+        <p class="mino-contents__title">{{ __('Inhoud', 'minomarkt') }}</p>
+        <button
+            class="mino-contents__toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mino-contents"
+            data-mino-contents-toggle
+        >
+            {{ __('Inhoud', 'minomarkt') }}
+            {{ fetch_svg('line/chevron') }}
+        </button>
+        <nav class="mino-contents__navigation" id="mino-contents" aria-label="{{ __('Inhoud', 'minomarkt') }}" data-mino-contents-navigation>
+            <ul>
+                {% for section in sections %}
+                    <li><a class="mino-contents__link" href="#{{ section.id }}">{{ section.title|e }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </aside>
+{% endif %}

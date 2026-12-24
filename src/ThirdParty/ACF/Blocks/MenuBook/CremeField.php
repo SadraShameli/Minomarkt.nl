@@ -121,7 +121,7 @@ enum CremeField: string implements LayoutField
             self::SnacksRightCategories => 'Snackscherm · Rechterkolom categorieën',
             self::SnacksRightIntro => 'Snackscherm · Rechterkolom intro',
             self::ExtraEyebrow => 'Extra schermen · Bovenregel',
-            self::DrinksCategories => 'Extra schermen · Dranken als compacte prijslijst',
+            self::DrinksCategories => 'Dranken als compacte prijslijst (vrije kolom op het laatste scherm 3 tot 5, anders een extra scherm)',
         };
     }
 

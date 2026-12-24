@@ -5,19 +5,19 @@ import { MenuItem } from '~/scripts/menu-book-tv/menu';
 
 import type { ClassicConfig } from './ClassicConfig';
 
-export const PADDING = 56;
-export const FOOTER_GAP = 40;
-export const FOOTER_H = 112;
+const PADDING = 56;
+const FOOTER_GAP = 40;
+const FOOTER_H = 112;
 export const GAP = 36;
 export const COLUMNS = 3;
-export const HEADER_H = 132;
+const HEADER_H = 132;
 
 export const COLUMN_WIDTH =
     (ScreenFormat.Tv.width - PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS;
 
-export const CATEGORY_GAP = 28;
-export const SUBHEADER_GAP = 20;
-export const PRODUCT_GAP = 12;
+const CATEGORY_GAP = 28;
+const SUBHEADER_GAP = 20;
+const PRODUCT_GAP = 12;
 export const MAX_SCALE = 1.6;
 const MIN_PRODUCTS_AFTER_HEADER = 2;
 

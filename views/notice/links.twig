@@ -1,0 +1,15 @@
+{% if links %}
+    <section class="mino-panel">
+        <h2 class="mino-notice-page__heading"{% if enters %} data-mino-enter="title"{% endif %}>{{ __('Verder op de site', 'minomarkt') }}</h2>
+        <ul class="mino-notice-links">
+            {% for item in links %}
+                <li class="mino-notice-links__item"{% if enters %} data-mino-enter="card"{% endif %} data-mino-drawing-area>
+                    <a class="mino-notice-links__link" href="{{ item.link.url|esc_url }}">
+                        <span class="mino-notice-links__drawing" data-mino-drawing="{{ item.drawing.motion }}" aria-hidden="true">{{ fetch_svg(item.drawing.value) }}</span>
+                        <span class="mino-notice-links__title">{{ item.link.title|e }}{{ fetch_svg('line/arrow') }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

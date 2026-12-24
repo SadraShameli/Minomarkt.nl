@@ -1,0 +1,7 @@
+{% if photoIds %}
+    <div {{ cs('mino-order-photos', 'mino-order-photos--' ~ photoIds|length, {'mino-order-photos--row': isRow|default(false)}) }} aria-hidden="true">
+        {% for photoId in photoIds %}
+            {{ include('components/photo.twig', {photo: photo(photoId, 'woocommerce_thumbnail'), class: 'mino-order-photos__photo', sizes: isRow|default(false) ? {800: '80px', default: '104px'} : {800: '120px', default: photoIds|length == 3 and not loop.first ? '160px' : '320px'}, shape: 1, isEarly: isFirst}, with_context: false) }}
+        {% endfor %}
+    </div>
+{% endif %}

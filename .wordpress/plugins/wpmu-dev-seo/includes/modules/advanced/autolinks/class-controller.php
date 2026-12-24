@@ -143,7 +143,7 @@ class Controller extends Controllers\Submodule_Controller {
 		);
 
 		foreach ( $booleans as $bool ) {
-			$this->options[ $bool ] = (bool) $input[ $bool ];
+			$this->options[ $bool ] = ! empty( $input[ $bool ] );
 		}
 
 		$this->options['insert']  = array();
@@ -243,12 +243,23 @@ class Controller extends Controllers\Submodule_Controller {
 	 * @return array
 	 */
 	public function localize_script_args() {
+		$post_types = array_map(
+			function ( $post_type ) {
+				return $post_type->labels->singular_name;
+			},
+			smartcrawl_get_post_types()
+		);
+
+		// Manually add the URL param.
+		$post_types['url'] =  __( 'URL', 'wds' );
+
 		$args = array(
 			'active'              => ! empty( $this->options['active'] ) && $this->is_premium_member(),
 			'is_elementor_active' => class_exists( '\Elementor\Plugin' ),
 			'insert_options'      => $this->get_insert_keys(),
 			'link_to_options'     => $this->get_linkto_keys(),
 			'options'             => array(),
+			'post_types'          => $post_types,
 		);
 
 		foreach (
@@ -635,7 +646,7 @@ class Controller extends Controllers\Submodule_Controller {
 
 		// Get the flags.
 		$max_links      = $this->is_option_enabled( 'link_limit' ) ? $this->get_option( 'link_limit' ) : 0;
-		$max_single     = $this->is_option_enabled( 'single_link_limit' ) ? $this->get_option( 'single_link_limit' ) : ( $max_links ? $max_links : - 1 );			   		  	  	  				
+		$max_single     = $this->is_option_enabled( 'single_link_limit' ) ? $this->get_option( 'single_link_limit' ) : ( $max_links ? $max_links : - 1 );
 		$max_single_url = $this->is_option_enabled( 'maxsingleurl' ) ? $this->get_option( 'maxsingleurl' ) : 0;
 
 		$links = 0;

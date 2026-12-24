@@ -1,0 +1,21 @@
+{% if pager.items|default([]) %}
+    <nav {{ cs('mino-pager', class|default('')) }} aria-label="{{ label|e('html_attr') }}"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+        <ol class="mino-pager__list no-prefetch" data-mino-pager-list>
+            <li>
+                <a class="mino-pager__step mino-pager__step--previous"{% if pager.previousUrl %} href="{{ pager.previousUrl|esc_url }}" rel="prev" data-mino-list-page{% else %} role="link" aria-disabled="true"{% endif %} aria-label="{{ __('Vorige pagina', 'minomarkt')|e('html_attr') }}">{{ fetch_svg('line/back') }}<span class="mino-pager__label">{{ __('Vorige', 'minomarkt') }}</span></a>
+            </li>
+            {% for item in pager.items %}
+                <li class="mino-pager__item mino-pager__item--{{ item.room.value }}"{% if item.isGap %} aria-hidden="true"{% endif %}>
+                    {% if item.isGap %}
+                        <span class="mino-pager__gap">…</span>
+                    {% else %}
+                        <a class="mino-pager__link" href="{{ item.url|esc_url }}" aria-label="{{ __('Pagina %d', 'minomarkt')|format(item.page)|e('html_attr') }}"{% if item.isCurrent %} aria-current="page"{% endif %} data-mino-list-page="{{ item.page }}">{{ item.page }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            <li>
+                <a class="mino-pager__step"{% if pager.nextUrl %} href="{{ pager.nextUrl|esc_url }}" rel="next" data-mino-list-page{% else %} role="link" aria-disabled="true"{% endif %} aria-label="{{ __('Volgende pagina', 'minomarkt')|e('html_attr') }}"><span class="mino-pager__label">{{ __('Volgende', 'minomarkt') }}</span>{{ fetch_svg('line/arrow') }}</a>
+            </li>
+        </ol>
+    </nav>
+{% endif %}

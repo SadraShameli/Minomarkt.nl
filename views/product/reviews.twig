@@ -1,0 +1,40 @@
+{% set summary = reviews.summary %}
+{% set form = reviews.form %}
+<section class="mino-panel mino-product-reviews" id="reviews" aria-labelledby="mino-product-reviews-title">
+    <div class="mino-product-reviews__opinions">
+        <h2 class="mino-product-reviews__title" id="mino-product-reviews-title" data-mino-enter="title">{{ __('Beoordelingen', 'minomarkt') }}</h2>
+        {% if summary.hasRatings %}
+            <p class="mino-product-reviews__summary" data-mino-enter="rise">
+                <span class="mino-product-reviews__average" aria-hidden="true">{{ summary.averageLabel|e }}</span>
+                {{ include('components/rating-stars.twig', {stars: summary.stars, label: __('Gemiddeld %s van 5 sterren', 'minomarkt')|format(summary.averageLabel), size: 'md'}, with_context: false) }}
+                <span>{{ _n('%s beoordeling', '%s beoordelingen', summary.reviewCount, 'minomarkt')|format(summary.reviewCount) }}</span>
+            </p>
+        {% endif %}
+        {% if reviews.reviews %}
+            <ol class="mino-product-reviews__list">
+                {% for review in reviews.reviews %}
+                    <li class="mino-product-reviews__item" data-mino-enter="card">
+                        {% if review.rating > 0 %}
+                            {{ include('components/rating-stars.twig', {stars: review.rating, label: __('%d van 5 sterren', 'minomarkt')|format(review.rating), size: 'md'}, with_context: false) }}
+                        {% endif %}
+                        <p class="mino-product-reviews__text">{{ review.body|e|nl2br }}</p>
+                        <p class="mino-product-reviews__author">
+                            <strong class="mino-product-reviews__name">{{ review.author|e }}</strong>
+                            {% if reviews.showVerifiedLabel and review.verified %}
+                                <span class="mino-product-reviews__verified">{{ fetch_svg('line/check') }}{{ __('Geverifieerde koper', 'minomarkt') }}</span>
+                            {% endif %}
+                            <time class="mino-product-reviews__date" datetime="{{ review.dateIso|e('html_attr') }}">{{ review.dateLabel|e }}</time>
+                        </p>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+        {% if reviews.googleReviewUrl %}
+            {{ include('components/arrow-link.twig', {url: reviews.googleReviewUrl, label: __('Beoordeel ons op Google', 'minomarkt'), target: '_blank', data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {% endif %}
+        {% if not reviews.reviews and photo %}
+            {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-product-reviews__photo', sizes: {default: '470px'}, shape: 1, data: {'mino-enter': 'drawing'}}, with_context: false) }}
+        {% endif %}
+    </div>
+    {{ include('product/review-place.twig', {form: form}, with_context: false) }}
+</section>

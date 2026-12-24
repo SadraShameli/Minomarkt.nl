@@ -1,0 +1,28 @@
+{% set bundle = card.bundle %}
+{% set photoId = card.squareImageId ?: bundle.imageId %}
+{% set photo = photoId ? get_image(photoId) : null %}
+{% set heading = heading|default('h3') %}
+<article {{ cs('mino-package-card', 'mino-package-card--' ~ card.tone.value, card.isWide ? 'mino-package-card--wide', card.isFlipped ? 'mino-package-card--flipped', card.squareImageId ? 'mino-package-card--square') }}>
+    <a class="mino-package-card__media" href="{{ bundle.permalink|esc_url }}" tabindex="-1" aria-hidden="true">
+        {% if photo %}
+            {{ include('components/photo.twig', {photo: photo(photo, 'medium_large'), class: 'mino-package-card__image', sizes: sizes|default({640: 'calc(100vw - 60px)', 800: 'calc(50vw - 46px)', default: card.isWide ? (card.isFlipped ? 'min(42.7vw - 45px, 565px)' : 'min(57.4vw - 54px, 768px)') : 'min(50vw - 74px, 642px)'}), shape: card.squareImageId ? 1 : 1.5, isFirst: isFirst|default(false)}, with_context: false) }}
+        {% else %}
+            <img class="mino-package-card__image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_single')|esc_url }}" alt="" loading="lazy" decoding="async">
+        {% endif %}
+    </a>
+    <div class="mino-package-card__body">
+        {% if bundle.badge %}
+            {{ include('components/package-badge.twig', {label: bundle.badge}, with_context: false) }}
+        {% endif %}
+        <{{ heading }} class="mino-package-card__title"><a href="{{ bundle.permalink|esc_url }}"><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ bundle.title }}</span></a></{{ heading }}>
+        <ul class="mino-package-card__dishes" aria-label="{{ __('In dit pakket', 'minomarkt')|e('html_attr') }}">
+            {% for item in bundle.items %}
+                {{ include('components/package-card-dish.twig', {item: item}, with_context: false) }}
+            {% endfor %}
+        </ul>
+        <div class="mino-package-card__order">
+            {{ include('components/package-price.twig', {bundle: bundle}, with_context: false) }}
+            {{ include('components/bundle-add-button.twig', {bundle: bundle, short: true, look: card.tone.value == 'terra' ? 'dark' : 'order'}, with_context: false) }}
+        </div>
+    </div>
+</article>

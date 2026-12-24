@@ -1,0 +1,123 @@
+$search-phone-small: 379px;
+$search-phone-smallest: 349px;
+
+.mino-search-opening {
+    --magnifier-size: 148px;
+
+    display: grid;
+    gap: 0 12px;
+    grid-template-columns: minmax(0, 1fr) var(--magnifier-size);
+
+    @media (max-width: $search-phone-small) {
+        --magnifier-size: 124px;
+    }
+
+    @media (max-width: $search-phone-smallest) {
+        --magnifier-size: 88px;
+    }
+
+    @include screen-desktop {
+        --magnifier-size: clamp(
+            220px,
+            min(24vw, var(--screen-height) * 0.42),
+            340px
+        );
+
+        align-items: end;
+        gap: 0 clamp(32px, 5vw, 88px);
+    }
+
+    &.mino-panel:first-child {
+        padding-bottom: 0;
+    }
+
+    &__content {
+        display: contents;
+
+        @include screen-desktop {
+            align-self: start;
+            display: block;
+            min-width: 0;
+            padding-bottom: 88px;
+        }
+
+        @include screen-low {
+            padding-bottom: 64px;
+        }
+    }
+
+    &__introduction {
+        margin-top: 24px;
+        padding-bottom: 45px;
+
+        @include screen-smallest {
+            margin-top: 14px;
+            padding-bottom: 32px;
+        }
+
+        @include screen-desktop {
+            margin-top: 36px;
+            padding-bottom: 0;
+        }
+
+        @include screen-low {
+            margin-top: 24px;
+        }
+    }
+
+    &__status {
+        @include line-clamp(3);
+
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+
+        @include screen-desktop {
+            font-size: clamp(26px, 2.2vw, 32px);
+        }
+    }
+
+    &__choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+
+        @include screen-smallest {
+            margin-top: 12px;
+        }
+
+        @include screen-desktop {
+            gap: 10px;
+            margin-top: 24px;
+        }
+    }
+
+    &__choice {
+        align-items: center;
+        background-color: var(--color-primary-100);
+        border-radius: var(--radius-pill);
+        color: var(--color-primary-950);
+        display: inline-flex;
+        font-size: 17px;
+        font-weight: 700;
+        height: 48px;
+        padding: 0 17px;
+        transition: background-color 0.2s;
+
+        @media (max-width: $search-phone-small) {
+            padding: 0 13px;
+        }
+
+        @include screen-desktop {
+            font-size: 18px;
+            padding: 0 20px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-300);
+        }
+    }
+}

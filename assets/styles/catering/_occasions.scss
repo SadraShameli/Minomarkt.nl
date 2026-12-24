@@ -1,0 +1,13 @@
+.mino-catering-occasions {
+    &__title {
+        @include panel-title;
+    }
+
+    &__list {
+        margin-top: 12px;
+
+        @include screen-desktop {
+            margin-top: 48px;
+        }
+    }
+}

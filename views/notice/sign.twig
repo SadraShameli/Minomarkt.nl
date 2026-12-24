@@ -1,0 +1,10 @@
+<div {{ cs('mino-sign', previous|default('') ? 'mino-sign--turns', isRefused|default(false) ? 'mino-sign--refuses') }}>
+    <svg class="mino-sign__cord" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path class="mino-sign__line" d="M6 100 200 6l194 94"/></svg>
+    <span class="mino-sign__hook" aria-hidden="true"></span>
+    <div class="mino-sign__faces">
+        {% if previous|default('') %}
+            <div {{ cs('mino-sign__face', 'mino-sign__face--back') }} aria-hidden="true" inert>{{ previous }}</div>
+        {% endif %}
+        <div class="mino-sign__face" data-mino-drawing-area>{{ current }}</div>
+    </div>
+</div>

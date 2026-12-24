@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Helpers\AddToCartEligibility;
 use App\Product\DisplayPrice;
 use App\Product\Product;
 use App\Product\ProductLabel;
 use App\Product\ProductOrder;
+use App\ThirdParty\Woo\ProductOptions\CatalogPrice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductOptions\ResolvedOptionGroup;
 
@@ -28,7 +31,7 @@ final class MenuBookProductFormatter
 
         foreach (ProductOrder::sortIds($productIds) as $productId) {
             $product = get_post($productId);
-            if (!$product || $product->post_type !== 'product' || $product->post_status !== 'publish') {
+            if (!$product || $product->post_type !== PostType::Product->value || $product->post_status !== PostStatus::Publish->value) {
                 continue;
             }
 
@@ -53,7 +56,11 @@ final class MenuBookProductFormatter
                 'description' => $catalogProduct->blurb(),
                 'allergens' => is_array($allergenTerms) ? implode(', ', wp_list_pluck($allergenTerms, 'name')) : '',
                 'labels' => ProductLabel::forProduct($product->ID),
-                ...($this->storefront ? ['catalog_product' => $catalogProduct] : [
+                ...($this->storefront ? [
+                    'catalog_product' => $catalogProduct,
+                    'slug' => $product->post_name,
+                    'sizes' => $this->buildSizes($wcProduct, $sizeGroupId),
+                ] : [
                     'toppings' => $this->buildToppings($wcProduct),
                     'option_groups' => $this->buildOptionGroups($wcProduct),
                 ]),
@@ -154,6 +161,21 @@ final class MenuBookProductFormatter
         return $sizePrices;
     }
 
+    /**
+     * @return list<MenuSize>
+     */
+    private function buildSizes(\WC_Product $product, ?int $sizeGroupId): array
+    {
+        $sizes = [];
+        foreach ($this->resolveBoundGroup($product->get_id(), $sizeGroupId, 'formaat')->options ?? [] as $option) {
+            if ($option->available && $option->label !== '') {
+                $sizes[] = new MenuSize($option->slug, $option->label, CatalogPrice::base($product)->withOption($option, $option->label)->display($product)->html());
+            }
+        }
+
+        return $sizes;
+    }
+
     private function resolveBoundGroup(int $productId, ?int $groupId, string $fallbackKey): ?ResolvedOptionGroup
     {
         $registry = ProductOptions::registry();
@@ -184,16 +206,22 @@ final class MenuBookProductFormatter
     }
 
     /**
-     * @return list<array{label: string, options: list<array{label: string, price: string}>}>
+     * @return list<array{label: string, options: list<array{label: string, price: string, surcharge: string}>}>
      */
     private function buildOptionGroups(\WC_Product $product): array
     {
         $groups = [];
+        $base = CatalogPrice::base($product)->display($product)->amount;
 
         foreach (ProductOptions::registry()->getForProduct($product->get_id()) as $group) {
             $options = [];
             foreach (ProductOptions::prices()->forGroup($product, $group) as $price) {
-                $options[] = ['label' => $price->label, 'price' => $price->display($product)->html()];
+                $shown = $price->display($product);
+                $options[] = [
+                    'label' => $price->label,
+                    'price' => $shown->html(),
+                    'surcharge' => $this->surchargeHtml($shown->amount - $base),
+                ];
             }
 
             if ($options !== []) {
@@ -202,6 +230,13 @@ final class MenuBookProductFormatter
         }
 
         return $groups;
+    }
+
+    private function surchargeHtml(float $amount): string
+    {
+        $cents = (int) round($amount * 100);
+
+        return $cents > 0 ? (string) wc_price($cents / 100, ['decimals' => $cents % 100 === 0 ? 0 : 2]) : '';
     }
 
     /**

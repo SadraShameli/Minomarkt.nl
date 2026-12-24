@@ -26,6 +26,14 @@ abstract class AbstractNewsletterProvider implements NewsletterProviderInterface
 
     abstract public function subscribe(NewsletterContact $contact): SubscriptionResult;
 
+    abstract public function standing(string $email): ?ContactStanding;
+
+    abstract public function isReadyToInvite(): bool;
+
+    abstract public function invite(NewsletterContact $contact, string $confirmedUrl): SubscriptionResult;
+
+    abstract public function prepareInvitation(): int;
+
     abstract public function destinationKey(): string;
 
     abstract public function updateContact(NewsletterContact $contact): bool;
@@ -49,7 +57,7 @@ abstract class AbstractNewsletterProvider implements NewsletterProviderInterface
      */
     protected function decodeWebhookItems(\WP_REST_Request $request): array
     {
-        $body = $request->get_body();
+        $body = (string) $request->get_body();
         if (strlen($body) > static::MAX_BODY_BYTES) {
             return [];
         }

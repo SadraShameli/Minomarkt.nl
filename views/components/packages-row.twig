@@ -1,0 +1,21 @@
+{% embed 'product/row.twig' with {
+    tone: tone,
+    class: class,
+    anchor: anchor|default(''),
+    title: title,
+    text: '',
+    previous: __('Vorige pakketten', 'minomarkt'),
+    next: __('Volgende pakketten', 'minomarkt'),
+    overview: overview,
+    cards: cards,
+    itemClass: itemClass|default(''),
+    sizes: sizes|default({800: 'min(82vw - 20px, 340px)', default: 'clamp(292px, 34vw - 28px, 442px)'}),
+} only %}
+    {% block cards %}
+        {% for card in cards %}
+            <li {{ cs('mino-package-more__item', itemClass) }} data-mino-enter="card">
+                {{ include('components/package-card.twig', {card: card, sizes: sizes}, with_context: false) }}
+            </li>
+        {% endfor %}
+    {% endblock %}
+{% endembed %}

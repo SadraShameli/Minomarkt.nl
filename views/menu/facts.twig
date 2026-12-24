@@ -1,0 +1,19 @@
+<section {{ cs('mino-panel', tone|default('') ? 'mino-panel--' ~ tone, 'mino-menu-facts') }}>
+    {% if title %}
+        <h2 class="mino-menu-facts__title" data-mino-enter="title">{{ title|e }}</h2>
+    {% endif %}
+    <ul class="mino-menu-facts__list">
+        {% for fact in facts %}
+            <li class="mino-menu-facts__item" data-mino-enter="card" data-mino-drawing-area>
+                {% if fact.drawing %}
+                    <div class="mino-menu-facts__drawing" data-mino-drawing="{{ fact.drawing.motion }}">{{ fetch_svg(fact.drawing.value) }}</div>
+                {% endif %}
+                <h3 class="mino-menu-facts__name">{{ fact.title|e }}</h3>
+                <div class="mino-menu-facts__text">{{ fact.text }}</div>
+                {% if fact.action %}
+                    {{ include('components/arrow-link.twig', {class: 'mino-menu-facts__link', url: fact.action.link.url, label: fact.action.link.title|e, target: fact.action.link.target}, with_context: false) }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

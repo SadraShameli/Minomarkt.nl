@@ -1,0 +1,16 @@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+    <tr>
+        <td class="mail-card mail-static" bgcolor="{{ color_primary200 }}" style="padding:20px 24px;border-radius:24px;background-color:{{ color_primary200 }};font-family:{{ font_stack }};">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                    {% if product_photo_url %}<td valign="middle" width="68" style="padding:0 16px 0 0;">{{ include('emails/parts/photo.twig', {photo_url: product_photo_url}) }}</td>{% endif %}
+                    <td valign="middle">
+                        <p style="margin:0;font-size:20px;line-height:1.25;font-weight:800;color:{{ color_primary950 }};">{{ product_name|e }}</p>
+                        {% if product_details_html %}<p style="margin:4px 0 0;font-size:16px;line-height:1.35;color:{{ color_primary900 }};">{{ product_details_html }}</p>{% endif %}
+                        {% if product_price_html %}<p style="margin:4px 0 0;font-size:18px;line-height:1.3;font-weight:700;color:{{ color_primary950 }};">{{ product_price_html }}</p>{% endif %}
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>

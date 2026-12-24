@@ -1,0 +1,41 @@
+{% set titleId = category.anchor ~ '-title' %}
+<section class="mino-menu-category mino-menu-category--{{ category.layout.value }}" id="{{ category.anchor|e('html_attr') }}" aria-labelledby="{{ titleId|e('html_attr') }}" data-mino-menu-category>
+    <div class="mino-menu-category__head" data-mino-menu-head>
+        <h2 class="mino-menu-category__title" id="{{ titleId|e('html_attr') }}" tabindex="-1" data-mino-enter="heading">
+            {%- if category.url -%}
+                <a href="{{ category.url|esc_url }}"><span class="mino-underline mino-underline--strong">{{ category.name|e }}</span></a>
+            {%- else -%}
+                {{ category.name|e }}
+            {%- endif -%}
+        </h2>
+        {% if category.summary %}
+            <p class="mino-menu-category__text" data-mino-enter="text">{{ category.summary|e }}
+                {%- if category.details %} <span class="mino-menu-category__details" id="{{ category.anchor|e('html_attr') }}-details">{{ category.details|e }} </span><button class="mino-menu-category__more" type="button" aria-expanded="false" aria-controls="{{ category.anchor|e('html_attr') }}-details" data-mino-menu-more data-mino-menu-more-open="{{ __('Lees minder', 'minomarkt')|e('html_attr') }}" data-mino-menu-more-closed="{{ __('Lees meer', 'minomarkt')|e('html_attr') }}"><span class="mino-underline mino-underline--always" data-mino-menu-more-label>{{ __('Lees meer', 'minomarkt') }}</span><span class="visually-hidden"> {{ __('over %s', 'minomarkt')|format(category.name)|e }}</span></button>{% endif -%}
+            </p>
+        {% endif %}
+        {% if category.facts %}
+            <dl class="mino-menu-category__facts" data-mino-enter="text">
+                {% for fact in category.facts %}
+                    <div>
+                        <dt>{{ fact.title|e }}</dt>
+                        <dd>{% for option in fact.options %}<span>{{ option|e }}{{ loop.last ? '' : ' ·' }}</span>{{ loop.last ? '' : ' ' }}{% endfor %}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+    </div>
+    <div>
+        {% if category.layout.value == 'size-columns' %}
+            <div class="mino-menu-category__sizes" aria-hidden="true">
+                {% for size in category.dishes[0].sizes %}
+                    <span>{{ size.label|e }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <ul class="mino-menu-category__dishes">
+            {% for dish in category.dishes %}
+                {{ include('menu/dish.twig', {dish: dish, showsAllergens: showsAllergens}, with_context: false) }}
+            {% endfor %}
+        </ul>
+    </div>
+</section>

@@ -1,0 +1,123 @@
+.mino-collage {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 calc(-1 * var(--storefront-gutter));
+
+    @include screen-desktop {
+        gap: 40px;
+        grid-template: auto auto / minmax(0, 1fr) minmax(0, 1.35fr) minmax(
+                0,
+                1fr
+            );
+    }
+
+    @include screen-narrow {
+        gap: 28px 24px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr);
+    }
+
+    &__introduction {
+        grid-column: 1 / -1;
+        padding: 0 var(--storefront-gutter);
+
+        @include screen-desktop {
+            align-self: end;
+            grid-area: 1 / 2;
+            padding: 0;
+        }
+    }
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__text {
+        margin-top: 14px;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+    }
+
+    &__frame {
+        border-radius: 32px;
+        grid-column: 1 / -1;
+        height: 54vw;
+        margin: 12px var(--storefront-gutter) 0;
+        overflow: hidden;
+
+        @include screen-desktop {
+            align-self: start;
+            border-radius: 44px;
+            grid-area: 2 / 2;
+            height: 270px;
+            margin: 0;
+        }
+
+        &--left,
+        &--right {
+            grid-column: auto;
+            grid-row: 3;
+            height: 66vw;
+            margin: 0;
+
+            @include screen-desktop {
+                align-self: center;
+                grid-row: 1 / 3;
+                height: 640px;
+            }
+
+            @include screen-narrow {
+                height: 520px;
+            }
+
+            .mino-collage__photo {
+                @include motion {
+                    @supports (animation-timeline: view()) {
+                        animation: mino-collage-drift linear both;
+                        animation-timeline: view();
+                        height: 112%;
+                    }
+                }
+            }
+        }
+
+        &--left {
+            border-radius: 0 32px 32px 0;
+
+            @include screen-desktop {
+                border-radius: 0 44px 44px 0;
+                grid-column: 1;
+            }
+        }
+
+        &--right {
+            border-radius: 32px 0 0 32px;
+
+            @include screen-desktop {
+                border-radius: 44px 0 0 44px;
+                grid-column: 3;
+            }
+
+            .mino-collage__photo {
+                animation-direction: reverse;
+            }
+        }
+    }
+
+    &__photo {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+}
+
+@keyframes mino-collage-drift {
+    from {
+        translate: 0 -10.7%;
+    }
+}

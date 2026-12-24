@@ -1,0 +1,16 @@
+<section class="mino-panel mino-panel--terra mino-held mino-package-more" data-mino-held>
+    <div class="mino-held__view" data-mino-row="cards">
+        <div class="mino-package-more__header">
+            <h2 class="mino-package-more__title" data-mino-enter="title">{{ __('Meer pakketten', 'minomarkt') }}</h2>
+            {{ include('components/step-buttons.twig', {class: 'mino-package-more__buttons', previous: __('Vorige pakketten', 'minomarkt'), next: __('Volgende pakketten', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
+        </div>
+        <ul {{ cs('mino-package-more__track', 'mino-moving-row') }} data-mino-row-track tabindex="0" aria-label="{{ __('Meer pakketten', 'minomarkt')|e('html_attr') }}">
+            {% for card in cards %}
+                <li class="mino-package-more__item" data-mino-enter="card">
+                    {{ include('components/package-card.twig', {card: card, sizes: {800: 'min(82vw - 20px, 340px)', default: 'clamp(292px, 34vw - 28px, 442px)'}}, with_context: false) }}
+                </li>
+            {% endfor %}
+        </ul>
+        {{ include('components/arrow-link.twig', {class: 'mino-package-more__overview', url: overview.url, label: overview.title, data: {'mino-enter': 'rise'}}, with_context: false) }}
+    </div>
+</section>

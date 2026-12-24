@@ -89,7 +89,7 @@ parcel counter, "eigenaar is chronisch chagrijnig") are waiting for the owner.
 | Business name | "Mino Grill & Toast" (was the placeholder "Account 29Oct26") |
 | Customer service | `https://minomarkt.nl/contact/`, minomarkt@gmail.com, +31 72 582 2100 |
 | Website | minomarkt.nl verified and claimed |
-| Google Customer Reviews | Add-on added, agreement signed on 29 okt 2026. The plugin shows the survey opt-in on the order confirmation and the badge bottom right; the badge only loads after marketing consent (Complianz) |
+| Google Customer Reviews | Add-on added, agreement signed on 29 okt 2026. The plugin shows the survey opt-in on the order confirmation, only after marketing consent. The badge is off; `src/ThirdParty/Google/ReviewsConsent.php` keeps it off on every other page |
 | Products | 115 synced, all disapproved for missing shipping. The shop is pickup only and delivery runs through Thuisbezorgd, so there is no honest shipping rate. The shipping issue affects the standard online feed |
 | Google Ads (9769009049) | Invitation accepted. Billing is not set up, so no ads can run. Adding billing is a budget decision for the owner |
 

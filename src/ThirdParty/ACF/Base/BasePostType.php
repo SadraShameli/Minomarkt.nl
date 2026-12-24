@@ -9,6 +9,7 @@ use StoutLogic\AcfBuilder\FieldsBuilder;
 
 abstract class BasePostType
 {
+    /** @var non-falsy-string */
     public static string $postTypeName;
 
     public static string $pluralName;
@@ -57,7 +58,7 @@ abstract class BasePostType
 
         foreach (static::$instances as $instance) {
             $instance->registerPostType();
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
@@ -103,7 +104,6 @@ abstract class BasePostType
         static::$supports = array_merge(static::$supports, ['title', 'thumbnail', 'custom-fields']);
 
         $postTypeName = strtolower(static::$postTypeName);
-        assert($postTypeName !== '');
 
         $args = [
             'exclude_from_search' => static::$excludeFromSearch,
@@ -141,7 +141,8 @@ abstract class BasePostType
         register_post_type($postTypeName, $args);
     }
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('CPT: ' . static::$pluralName);
 
@@ -161,7 +162,7 @@ abstract class BasePostType
 
         $this->fields->setLocation('post_type', '==', static::$postTypeName);
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 
     private function addFieldsContentDefault(): void

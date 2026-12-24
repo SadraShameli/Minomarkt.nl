@@ -1,0 +1,16 @@
+{% embed 'product/row.twig' with {
+    tone: 'light',
+    class: 'mino-product-related',
+    title: related.title,
+    text: related.text,
+    previous: __('Vorige producten', 'minomarkt'),
+    next: __('Volgende producten', 'minomarkt'),
+    overview: related.overview,
+    dishes: related.dishes,
+} only %}
+    {% block cards %}
+        {% for dish in dishes %}
+            {{ include('product/dish-card.twig', {dish: dish}, with_context: false) }}
+        {% endfor %}
+    {% endblock %}
+{% endembed %}

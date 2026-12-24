@@ -1,0 +1,26 @@
+.mino-field-grid {
+    display: grid;
+    gap: 20px;
+
+    @include screen-desktop {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        &__wide,
+        &__actions,
+        .mino-field--wide {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 12px;
+        margin-top: 8px;
+
+        @include screen-desktop {
+            flex-direction: row;
+            justify-content: end;
+        }
+    }
+}

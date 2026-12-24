@@ -1,0 +1,21 @@
+<section class="mino-panel mino-panel--dark mino-welcome-benefits">
+    <div class="mino-welcome-benefits__introduction">
+        <h2 class="mino-welcome-benefits__title" data-mino-enter="title">{{ benefits.title|e }}</h2>
+        {% if benefits.text %}
+            <p class="mino-welcome-benefits__text" data-mino-enter="rise">{{ benefits.text|e }}</p>
+        {% endif %}
+        <div class="mino-welcome-benefits__action" data-mino-enter="rise">
+            <a class="mino-action mino-action--order" href="{{ order.url|esc_url }}">{{ order.title|e }}</a>
+        </div>
+    </div>
+    <ul class="mino-welcome-benefits__list">
+        {% for benefit in benefits.items %}
+            <li class="mino-welcome-benefits__item" data-mino-enter="row">
+                {% if benefit.drawing %}
+                    <div class="mino-welcome-benefits__drawing" data-mino-drawing="{{ benefit.drawing.motion }}">{{ fetch_svg(benefit.drawing.value) }}</div>
+                {% endif %}
+                <span class="mino-welcome-benefits__name">{{ benefit.text|e }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+</section>

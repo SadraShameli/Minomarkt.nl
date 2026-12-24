@@ -1,0 +1,546 @@
+.mino-order {
+    &__back {
+        --arrow-size: 22px;
+
+        margin: calc(-4px - var(--account-room) * 0.032) 0 2px;
+
+        @include screen-desktop {
+            margin: calc(var(--account-room) * -0.067) 0
+                calc(4px + var(--account-room) * 0.027);
+        }
+    }
+
+    &__opening {
+        display: grid;
+        gap: calc(12px + var(--account-room) * 0.032);
+
+        @include screen-desktop {
+            align-items: end;
+            gap: 32px 56px;
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        @include screen-narrow {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__moment {
+        --storefront-focus: var(--color-primary-500);
+
+        align-items: center;
+        background-color: var(--color-white);
+        border-radius: 28px;
+        color: var(--color-primary-950);
+        display: grid;
+        gap: 0 16px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: calc(10px + var(--account-room) * 0.032) 20px;
+
+        @include screen-desktop {
+            border-radius: 32px;
+            gap: 0 32px;
+            min-width: 360px;
+            padding: calc(16px + var(--account-room) * 0.037) 32px;
+        }
+
+        &--bare {
+            background: none;
+            padding: 0;
+        }
+    }
+
+    &__moment-label {
+        align-self: end;
+        font-size: 16px;
+        line-height: 1.3;
+
+        @include screen-desktop {
+            font-size: 18px;
+        }
+    }
+
+    &__moment-time {
+        font-size: clamp(28px, 8vw, 44px);
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        grid-area: 1 / 2 / 3 / 3;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        white-space: nowrap;
+
+        @include screen-desktop {
+            font-size: 44px;
+        }
+    }
+
+    &__moment-day {
+        align-self: start;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.3;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__pay {
+        grid-column: 1 / -1;
+        height: calc(48px + var(--account-room) * 0.04);
+        margin-top: calc(10px + var(--account-room) * 0.04);
+
+        .mino-order__moment--bare > & {
+            margin-top: 0;
+        }
+    }
+
+    &__content {
+        display: grid;
+        gap: 12px;
+
+        @include screen-desktop {
+            gap: 20px;
+        }
+
+        @media (min-width: 1181px) {
+            align-items: start;
+            grid-template-columns: minmax(0, 1fr) 420px;
+        }
+    }
+
+    &__cards {
+        display: grid;
+        gap: 12px;
+
+        @include screen-desktop {
+            gap: 20px;
+        }
+
+        @include screen-narrow {
+            align-items: start;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}
+
+.mino-order-steps {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: calc(12px + var(--account-room) * 0.032);
+
+    @include screen-desktop {
+        gap: 20px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-top: calc(50px + var(--account-room) * 0.18);
+    }
+
+    @include screen-narrow {
+        gap: 12px;
+    }
+
+    &__step {
+        align-items: center;
+        background-color: var(--color-primary-900);
+        border-radius: 20px;
+        display: grid;
+        gap: 6px;
+        grid-template-columns: 28px minmax(0, 1fr);
+        min-height: calc(60px + var(--account-room) * 0.04);
+        padding: 6px 10px;
+        position: relative;
+
+        @include screen-desktop {
+            align-items: end;
+            border-radius: 32px;
+            grid-template-columns: minmax(0, 1fr);
+            min-height: calc(126px + var(--account-room) * 0.247);
+            padding: 0 24px 24px;
+        }
+
+        @include screen-narrow {
+            padding: 0 18px 20px;
+        }
+
+        &--complete {
+            background-color: var(--color-primary-300);
+            color: var(--color-primary-950);
+        }
+
+        &--current {
+            background-color: var(--color-white);
+            color: var(--color-primary-950);
+        }
+    }
+
+    &__drawing {
+        height: 32px;
+        justify-self: center;
+
+        @include screen-desktop {
+            height: calc(78px + var(--account-room) * 0.14);
+            left: 24px;
+            position: absolute;
+            scale: 0.78;
+            top: -36px;
+            transform-origin: 0 100%;
+        }
+
+        svg {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 100%;
+            overflow: visible;
+            width: auto;
+        }
+    }
+
+    &__step--current &__drawing {
+        @include screen-desktop {
+            scale: 1;
+        }
+    }
+
+    &__label {
+        display: block;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+
+        @include screen-desktop {
+            font-size: 26px;
+        }
+
+        @include screen-narrow {
+            font-size: 21px;
+        }
+    }
+
+    &__date {
+        display: block;
+        font-size: 14px;
+        line-height: 1.3;
+
+        @include screen-desktop {
+            font-size: 17px;
+            margin-top: 6px;
+        }
+    }
+
+    &__check {
+        background-color: var(--color-primary-950);
+        border-radius: 50%;
+        color: var(--color-white);
+        display: grid;
+        height: 24px;
+        place-items: center;
+        position: absolute;
+        right: -4px;
+        top: -6px;
+        width: 24px;
+
+        @include screen-desktop {
+            height: calc(28px + var(--account-room) * 0.04);
+            right: calc(12px + var(--account-room) * 0.027);
+            top: calc(10px + var(--account-room) * 0.034);
+            width: calc(28px + var(--account-room) * 0.04);
+        }
+
+        svg {
+            height: 60%;
+            stroke-width: 3;
+            width: 60%;
+        }
+    }
+}
+
+.mino-order-lines {
+    &__line {
+        align-items: start;
+        border-bottom: 2px solid var(--color-primary-200);
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: 64px minmax(0, 1fr) auto;
+        padding: 18px 0;
+
+        @include screen-phone {
+            grid-template-rows: repeat(3, auto) 1fr;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: 28px;
+            grid-template-columns: 128px minmax(0, 1fr) auto;
+            padding: 24px 0;
+        }
+
+        &:last-child {
+            border: 0;
+            padding-bottom: 0;
+        }
+
+        &--packaged {
+            grid-template-columns: 48px minmax(0, 1fr) auto;
+            padding: 6px 0 18px;
+
+            @include screen-desktop {
+                column-gap: 20px;
+                grid-template-columns: 76px minmax(0, 1fr) auto;
+                padding: 8px 0 24px;
+            }
+        }
+
+        &--packaged:has(+ &--packaged) {
+            border: 0;
+            padding-bottom: 6px;
+
+            @include screen-desktop {
+                padding-bottom: 8px;
+            }
+        }
+    }
+
+    &__package {
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 18px 0 8px;
+
+        @include screen-desktop {
+            align-items: center;
+            column-gap: 28px;
+            padding: 24px 0 10px;
+        }
+    }
+
+    &__line &__body {
+        @include screen-phone {
+            display: contents;
+
+            > * {
+                grid-column: 2 / -1;
+            }
+
+            .mino-order-lines__title {
+                grid-column: 2;
+            }
+        }
+    }
+
+    &__savings {
+        background-color: var(--color-primary-200);
+        border-radius: var(--radius-pill);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 10px 0 0;
+        padding: 8px 16px;
+        width: fit-content;
+    }
+
+    &__photo {
+        border-radius: 16px;
+        height: 64px;
+        object-fit: cover;
+        width: 64px;
+
+        @include screen-phone {
+            grid-row: 1 / -1;
+        }
+
+        @include screen-desktop {
+            border-radius: 26px;
+            height: 128px;
+            width: 128px;
+        }
+    }
+
+    &__title {
+        @include line-clamp(2);
+        @include clamped-link-focus;
+
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        margin-bottom: -0.1em;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        padding-bottom: 0.1em;
+        width: fit-content;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__unit,
+    &__options {
+        font-size: 16px;
+        line-height: 1.35;
+        margin-top: 8px;
+
+        @include screen-desktop {
+            font-size: 17px;
+            line-height: 1.45;
+        }
+    }
+
+    &__options {
+        background-color: var(--color-primary-100);
+        border-radius: 16px;
+        margin-bottom: 0;
+        margin-top: 10px;
+        max-width: 100%;
+        padding: 8px 13px;
+        width: fit-content;
+
+        @include screen-desktop {
+            border-radius: 18px;
+            padding: 10px 16px;
+        }
+    }
+
+    &__option-label {
+        display: inline;
+        font-weight: 400;
+    }
+
+    &__option-value {
+        display: inline;
+        margin: 0;
+    }
+
+    &__amount {
+        font-size: 20px;
+        font-weight: 800;
+        grid-column: -2;
+        grid-row: 1;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+
+        @include screen-desktop {
+            font-size: 24px;
+        }
+    }
+
+    &__line--packaged &__photo {
+        border-radius: 14px;
+        height: 48px;
+        width: 48px;
+
+        @include screen-desktop {
+            border-radius: 18px;
+            height: 76px;
+            width: 76px;
+        }
+    }
+
+    &__line--packaged &__title {
+        font-size: 18px;
+
+        @include screen-desktop {
+            font-size: 21px;
+        }
+    }
+
+    &__line--packaged &__amount {
+        font-size: 18px;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+}
+
+.mino-order-card {
+    background-color: var(--color-white);
+    border-radius: 28px;
+    padding: 22px 20px 24px;
+
+    @include screen-desktop {
+        border-radius: 32px;
+        padding: 28px 32px 32px;
+    }
+
+    &__title {
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        margin-bottom: 12px;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__rows {
+        margin: 0;
+    }
+
+    &__row {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 5px 0;
+
+        dt {
+            font-weight: 400;
+        }
+
+        &--total {
+            align-items: baseline;
+            font-size: 32px;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+
+            &:not(:first-child) {
+                border-top: 2px solid var(--color-primary-300);
+                margin-top: 12px;
+                padding-top: 16px;
+            }
+
+            dt,
+            dd {
+                font-weight: 800;
+            }
+        }
+    }
+
+    &__value {
+        font-weight: 700;
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+
+    &__points {
+        align-items: center;
+        display: flex;
+        font-size: 17px;
+        gap: 14px;
+        line-height: 1.3;
+        margin-top: 18px;
+    }
+
+    &__coin {
+        flex: none;
+
+        svg {
+            @include storefront-shadow(10px, 9px, 26%);
+
+            display: block;
+            height: 44px;
+            width: 44px;
+        }
+    }
+
+    &__action {
+        margin-top: 20px;
+    }
+}

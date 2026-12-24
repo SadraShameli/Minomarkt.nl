@@ -1,6 +1,5 @@
 <?php
 
-use Timber\Timber;
+declare(strict_types=1);
 
-$GLOBALS['timberContext'] = Timber::context();
 ob_start();

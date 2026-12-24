@@ -1,0 +1,176 @@
+.mino-article-tile {
+    align-content: center;
+    align-items: center;
+    display: grid;
+    gap: 4px 16px;
+    grid-template-columns: 112px minmax(0, 1fr);
+    position: relative;
+
+    @include screen-desktop {
+        align-items: stretch;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__media {
+        aspect-ratio: 1;
+        background-color: var(--color-primary-100);
+        border-radius: 24px;
+        grid-row: 1 / 3;
+        overflow: hidden;
+
+        @include screen-desktop {
+            aspect-ratio: 4 / 3;
+            border-radius: 32px;
+            margin-bottom: 8px;
+        }
+    }
+
+    &__image {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    &__meta {
+        align-self: end;
+        color: var(--color-primary-800);
+        font-size: 15px;
+        font-weight: 600;
+
+        @include screen-desktop {
+            align-self: auto;
+            font-size: 16px;
+        }
+    }
+
+    &__title {
+        align-self: start;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+        text-wrap: balance;
+
+        @include screen-desktop {
+            align-self: auto;
+            font-size: clamp(22px, 1.9vw, 27px);
+            letter-spacing: -0.02em;
+            line-height: 1.08;
+        }
+    }
+
+    &__link {
+        &:focus-visible {
+            outline: 0;
+
+            &::after {
+                outline: 3px solid var(--color-primary-500);
+                outline-offset: 4px;
+            }
+        }
+
+        &::after {
+            border-radius: 24px;
+            content: '';
+            inset: 0;
+            position: absolute;
+
+            @include screen-desktop {
+                border-radius: 32px;
+            }
+        }
+    }
+
+    &__excerpt {
+        text-wrap: pretty;
+
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &--featured {
+        align-items: stretch;
+        background-color: var(--color-primary-200);
+        border-radius: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+        padding-bottom: 24px;
+
+        @include screen-desktop {
+            border-radius: 44px;
+            display: grid;
+            gap: 12px 40px;
+            grid-column: span 2;
+            grid-template: 1fr auto auto auto 1fr / repeat(2, minmax(0, 1fr));
+            padding: 0 40px 0 0;
+        }
+
+        .mino-article-tile__media {
+            aspect-ratio: 3 / 2;
+            border-radius: 0;
+            margin-bottom: 10px;
+
+            @include screen-desktop {
+                aspect-ratio: auto;
+                grid-row: 1 / -1;
+                height: 100%;
+                margin: 0;
+                min-height: 400px;
+                position: relative;
+            }
+        }
+
+        .mino-article-tile__image {
+            @include screen-desktop {
+                inset: 0;
+                position: absolute;
+            }
+        }
+
+        .mino-article-tile__meta,
+        .mino-article-tile__title,
+        .mino-article-tile__excerpt {
+            align-self: stretch;
+            display: block;
+            margin: 0 22px;
+
+            @include screen-desktop {
+                margin: 0;
+            }
+        }
+
+        .mino-article-tile__meta {
+            @include screen-desktop {
+                grid-row: 2;
+            }
+        }
+
+        .mino-article-tile__title {
+            font-size: 26px;
+            line-height: 1.08;
+
+            @include screen-desktop {
+                font-size: clamp(28px, 2.7vw, 40px);
+                grid-row: 3;
+                line-height: 1.02;
+            }
+        }
+
+        .mino-article-tile__excerpt {
+            @include screen-desktop {
+                font-size: 19px;
+                grid-row: 4;
+            }
+        }
+
+        .mino-article-tile__link::after {
+            border-radius: inherit;
+        }
+    }
+}

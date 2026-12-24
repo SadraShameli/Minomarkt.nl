@@ -9,8 +9,9 @@
         }
     }
 
-    &__title {
+    & &__title {
         font-size: 22px;
+        font-weight: 800;
         letter-spacing: -0.3px;
         line-height: 110%;
         margin: 0 0 16px;
@@ -37,12 +38,12 @@
     }
 
     &__label {
-        color: var(--color-dark-500);
+        color: var(--color-primary-950);
         font-weight: 600;
     }
 
     &__value {
-        color: var(--color-dark-450);
+        color: var(--color-primary-950);
         margin: 0;
     }
 }

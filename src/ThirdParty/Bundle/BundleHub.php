@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Bundle;
 
-use App\Helpers\Button;
-use App\Helpers\ButtonType;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 
 final class BundleHub
@@ -21,11 +19,6 @@ final class BundleHub
     public static function isCurrent(): bool
     {
         return is_post_type_archive(PostTypeBundle::$postTypeName);
-    }
-
-    public static function heading(): string
-    {
-        return __('Pakketten', 'minomarkt');
     }
 
     public static function documentTitle(): string
@@ -48,18 +41,5 @@ final class BundleHub
             ShopFacts::name(),
             ShopFacts::locality(),
         );
-    }
-
-    /**
-     * @return array{link: array{title: string, url: string, target: string}, type: string, icon_after: string}|null
-     */
-    public static function button(): ?array
-    {
-        $url = self::url();
-        if ($url === '' || self::isCurrent()) {
-            return null;
-        }
-
-        return (new Button(__('Bekijk alle pakketten', 'minomarkt'), $url, ButtonType::Link))->toContext();
     }
 }

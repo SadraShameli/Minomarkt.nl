@@ -12,6 +12,14 @@ interface NewsletterProviderInterface
 
     public function subscribe(NewsletterContact $contact): SubscriptionResult;
 
+    public function standing(string $email): ?ContactStanding;
+
+    public function isReadyToInvite(): bool;
+
+    public function invite(NewsletterContact $contact, string $confirmedUrl): SubscriptionResult;
+
+    public function prepareInvitation(): int;
+
     public function destinationKey(): string;
 
     public function updateContact(NewsletterContact $contact): bool;

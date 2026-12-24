@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Helpers\HtmlText;
-use App\ServiceArea\AreaNarrative;
-use App\ServiceArea\ServiceAreaDirectory;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use App\ThirdParty\Bundle\Bundle;
 
 final class SearchSummary
@@ -32,7 +29,6 @@ final class SearchSummary
 
         $ownText = match ($post->post_type) {
             Bundle::POST_TYPE => self::bundleText($post),
-            PostTypeServiceArea::$postTypeName => self::areaText($post),
             default => '',
         };
 
@@ -49,12 +45,5 @@ final class SearchSummary
         $description = HtmlText::plain($bundle->description);
 
         return $description !== '' ? $description : HtmlText::plain($bundle->subtitle);
-    }
-
-    private static function areaText(\WP_Post $post): string
-    {
-        $area = ServiceAreaDirectory::find($post->ID);
-
-        return $area === null ? '' : (new AreaNarrative($area))->metaDescription();
     }
 }

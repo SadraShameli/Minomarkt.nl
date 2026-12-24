@@ -46,4 +46,12 @@ enum OrderEmailField
             self::TransactionReference => __('Transactiereferentie', 'minomarkt'),
         };
     }
+
+    public function isHighlighted(): bool
+    {
+        return match ($this) {
+            self::PickupWindow, self::PickupAddress => true,
+            default => false,
+        };
+    }
 }

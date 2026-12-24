@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\PostTypes;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Base\BasePostType;
 
 final class PostTypeKnowledgeBase extends BasePostType
 {
-    public static string $postTypeName = 'mino_knowledge_base';
+    public static string $postTypeName = PostType::KnowledgeBase->value;
 
     public static string $pluralName = 'Kennisbank';
 

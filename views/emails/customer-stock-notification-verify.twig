@@ -1,0 +1,8 @@
+{% extends 'emails/stock-notification.twig' %}
+{% block action %}
+    {{ include('emails/parts/button.twig', {url: verification_link, label: __('Bevestigen', 'minomarkt')}) }}
+    {{ include('emails/parts/text.twig', {text: __('Deze link werkt nog %s.', 'minomarkt')|format(verification_expiration_threshold), size: 17}) }}
+{% endblock %}
+{% block reason %}
+    {{ include('emails/parts/text.twig', {text: __('Je krijgt deze e-mail omdat iemand met dit e-mailadres een voorraadmelding heeft aangevraagd. Was jij dit niet? Neem contact met ons op als je deze e-mails blijft krijgen.', 'minomarkt'), size: 17}) }}
+{% endblock %}

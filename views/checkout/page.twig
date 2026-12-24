@@ -1,0 +1,15 @@
+{% extends 'base.twig' %}
+
+{% block header %}
+    {% if checkoutView.showsMenu %}
+        {{ parent() }}
+    {% else %}
+        {{ include('checkout/header.twig', {homeUrl: site.url, siteName: siteName, showsSteps: checkoutView.showsSteps, isPaying: checkoutView.isPaying}, with_context: false) }}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    {{ post.content }}
+{% endblock %}
+
+{% block order_bar %}{% endblock %}

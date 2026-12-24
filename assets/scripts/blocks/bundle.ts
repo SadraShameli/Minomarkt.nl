@@ -1,12 +1,13 @@
-import { Modal } from 'bootstrap';
-
 import type { CartResponse } from '~/scripts/types';
 
 import { BuyModalContent } from '~/scripts/components/buy-modal-content';
+import { OrderWindow } from '~/scripts/components/order-window';
 import {
-    getGroups,
+    chosenNames,
+    firstInvalidGroup,
     isActiveInput,
-    validateGroup,
+    optionCosts,
+    showInvalidGroup,
 } from '~/scripts/components/product-options';
 import { CartAction } from '~/scripts/types';
 import {
@@ -14,7 +15,9 @@ import {
     applyCartResponse,
     emit,
     emitCartErrorToast,
-    readAnalyticsItem,
+    holdPress,
+    isBusy,
+    on,
     withLoading,
 } from '~/scripts/utils';
 
@@ -22,36 +25,18 @@ const ADD_SELECTOR = '[data-mino-bundle-add]';
 const CONFIGURE_SELECTOR = ADD_SELECTOR + '[data-mino-bundle-needs-config="1"]';
 const bundleIdOf = (trigger: HTMLElement): number =>
     Number(trigger.dataset.minoBundleAdd);
-const MODAL_ID = 'mino-bundle-configure';
-const BODY_SELECTOR = '[data-mino-bundle-configure-body]';
-const CONFIRM_SELECTOR = '[data-mino-bundle-configure-confirm]';
-const ERROR_SELECTOR = '[data-mino-bundle-configure-error]';
+const WINDOW_ID = 'mino-bundle-configure';
+const FORM_SELECTOR = '[data-mino-bundle-configure-form]';
+const SCROLLER_SELECTOR = '[data-mino-window-scroll]';
+const LABEL_SELECTOR = '[data-mino-window-label]';
 const NEXT_SELECTOR = '[data-mino-bundle-configure-next]';
 const BACK_SELECTOR = '[data-mino-bundle-configure-back]';
 const STEP_SELECTOR = '[data-mino-bundle-step]';
-const DOT_SELECTOR = '[data-mino-bundle-progress-dot]';
-
-function reportBundleAdded(bundleId: number): void {
-    const trigger = document.querySelector<HTMLElement>(
-        `${ADD_SELECTOR}[data-mino-bundle-add="${bundleId}"]`,
-    );
-    const item = trigger === null ? null : readAnalyticsItem(trigger);
-    if (item !== null) {
-        emit('mino:bundle:added', { item });
-    }
-}
-
-let pendingBundleId = 0;
-let currentStep = 0;
-
-function setError(modalEl: HTMLElement, message: string): void {
-    const errorEl = modalEl.querySelector<HTMLElement>(ERROR_SELECTOR);
-    if (!errorEl) {
-        return;
-    }
-    errorEl.hidden = message === '';
-    errorEl.textContent = message;
-}
+const STEP_TITLE_SELECTOR = '[data-mino-bundle-step-title]';
+const GOTO_SELECTOR = '[data-mino-bundle-goto]';
+const CHOICES_SELECTOR = '[data-mino-bundle-choices]';
+const DONE_CLASS = 'mino-window__step--done';
+const BACKWARD_CLASS = 'mino-window__part--backward';
 
 function collectSelections(scope: HTMLElement): Record<string, string> {
     const flat: Record<string, string> = {};
@@ -79,186 +64,231 @@ function collectSelections(scope: HTMLElement): Record<string, string> {
     return flat;
 }
 
-function firstSelectionError(scope: HTMLElement): string | null {
-    for (const root of scope.querySelectorAll<HTMLElement>(
-        '[data-mino-product-options]',
-    )) {
-        for (const group of getGroups(root)) {
-            const result = validateGroup(group);
-            if (!result.valid) {
-                return result.error ?? window.MinoData.i18n.error;
-            }
-        }
-    }
-    return null;
-}
-
-function steps(modalEl: HTMLElement): HTMLElement[] {
-    return Array.from(modalEl.querySelectorAll<HTMLElement>(STEP_SELECTOR));
-}
-
-function toggleHidden(
-    modalEl: HTMLElement,
-    selector: string,
-    hidden: boolean,
-): void {
-    const el = modalEl.querySelector<HTMLElement>(selector);
-    if (el) {
-        el.hidden = hidden;
-    }
-}
-
-function showStep(modalEl: HTMLElement, index: number): void {
-    const all = steps(modalEl);
-    if (all.length === 0) {
+async function addBundle(
+    bundleId: number,
+    quantity: number,
+    selections: Record<string, string>,
+    trigger: HTMLElement,
+    onAdded?: () => void,
+): Promise<void> {
+    if (isBusy(trigger)) {
         return;
     }
 
-    currentStep = Math.max(0, Math.min(index, all.length - 1));
-    const isLast = currentStep === all.length - 1;
-
-    all.forEach((step, i) => {
-        step.classList.toggle(
-            'mino-bundle-configure__step--active',
-            i === currentStep,
-        );
-    });
-
-    modalEl.querySelectorAll<HTMLElement>(DOT_SELECTOR).forEach((dot, i) => {
-        dot.classList.toggle(
-            'mino-bundle-configure__progress-dot--active',
-            i === currentStep,
-        );
-        dot.classList.toggle(
-            'mino-bundle-configure__progress-dot--done',
-            i < currentStep,
-        );
-    });
-
-    const back = modalEl.querySelector<HTMLButtonElement>(BACK_SELECTOR);
-    if (back) {
-        back.disabled = currentStep === 0;
-    }
-    toggleHidden(modalEl, NEXT_SELECTOR, isLast);
-    toggleHidden(modalEl, CONFIRM_SELECTOR, !isLast);
-
-    const scroller = modalEl.querySelector<HTMLElement>('.modal-body');
-    if (scroller) {
-        scroller.scrollTop = 0;
-    }
-
-    setError(modalEl, '');
-}
-
-async function addBundle(
-    bundleId: number,
-    selections: Record<string, string>,
-    trigger: HTMLElement,
-): Promise<void> {
     await withLoading(trigger, async () => {
         try {
             const response = await ajax<CartResponse>(
                 CartAction.BundleAdd,
                 {
                     bundle_id: bundleId,
+                    quantity,
                     ...selections,
                 },
                 { dedupe: true },
             );
+            onAdded?.();
             applyCartResponse(response, { updateCartPage: true });
-            reportBundleAdded(bundleId);
+            if (response.addedPackage) {
+                emit('mino:bundle:added', { item: response.addedPackage });
+            }
         } catch (error) {
             emitCartErrorToast(error);
         }
     });
 }
 
-async function openConfigure(
-    bundleId: number,
-    trigger: HTMLElement,
-): Promise<void> {
-    const modalEl = document.getElementById(MODAL_ID);
-    const body = modalEl?.querySelector<HTMLElement>(BODY_SELECTOR);
-    if (!modalEl || !body) {
-        return;
-    }
+class BundleWindow {
+    private currentStep = 0;
+    private reachedStep = 0;
 
-    await BuyModalContent.bundle.open(bundleId, trigger, body, () => {
-        pendingBundleId = bundleId;
-        showStep(modalEl, 0);
-        modalEl.addEventListener(
-            'hidden.bs.modal',
-            () => BuyModalContent.bundle.restoreFocus(trigger),
-            { once: true },
-        );
-        Modal.getOrCreateInstance(modalEl).show(trigger);
-    });
-}
-
-function bindModal(modalEl: HTMLElement): void {
-    const confirmBtn =
-        modalEl.querySelector<HTMLButtonElement>(CONFIRM_SELECTOR);
-    const nextBtn = modalEl.querySelector<HTMLButtonElement>(NEXT_SELECTOR);
-    const backBtn = modalEl.querySelector<HTMLButtonElement>(BACK_SELECTOR);
-    const body = modalEl.querySelector<HTMLElement>(BODY_SELECTOR);
-    if (!confirmBtn || !body) {
-        return;
-    }
-
-    body.addEventListener('change', () => setError(modalEl, ''));
-
-    nextBtn?.addEventListener('click', () => {
-        const current = steps(modalEl)[currentStep];
-        if (current) {
-            const error = firstSelectionError(current);
-            if (error) {
-                setError(modalEl, error);
+    constructor(private readonly orderWindow: OrderWindow) {
+        const { element } = orderWindow;
+        element.addEventListener('submit', (event) => {
+            event.preventDefault();
+            void this.advance();
+        });
+        element.addEventListener('click', ({ target }) => {
+            if (!(target instanceof Element)) {
                 return;
             }
-        }
-        showStep(modalEl, currentStep + 1);
-    });
-
-    backBtn?.addEventListener('click', () => {
-        showStep(modalEl, currentStep - 1);
-    });
-
-    confirmBtn.addEventListener('click', async () => {
-        const error = firstSelectionError(body);
-        if (error) {
-            const badStep = steps(modalEl).findIndex(
-                (step) => firstSelectionError(step) !== null,
-            );
-            if (badStep >= 0) {
-                showStep(modalEl, badStep);
+            const step = target.closest<HTMLElement>(GOTO_SELECTOR);
+            if (step) {
+                this.goTo(Number(step.dataset.minoBundleGoto));
+            } else if (target.closest(BACK_SELECTOR)) {
+                this.goTo(this.currentStep - 1);
             }
-            setError(modalEl, error);
+        });
+        on('mino:product-options:change', () => this.refresh());
+        on('mino:qty:change', () => this.refresh());
+    }
+
+    async open(bundleId: number, trigger: HTMLElement): Promise<void> {
+        holdPress()();
+        await this.orderWindow.open(bundleId, trigger, () => {
+            this.reachedStep = 0;
+            this.show(0);
+        });
+    }
+
+    private steps(): HTMLElement[] {
+        return Array.from(
+            this.orderWindow.body.querySelectorAll<HTMLElement>(STEP_SELECTOR),
+        );
+    }
+
+    private show(index: number): void {
+        const steps = this.steps();
+        const isBackward = index < this.currentStep;
+        const isLast = index === steps.length - 1;
+        this.currentStep = index;
+        this.reachedStep = Math.max(this.reachedStep, index);
+
+        steps.forEach((step, i) => {
+            step.classList.toggle(BACKWARD_CLASS, isBackward);
+            step.hidden = i !== index;
+        });
+
+        const { body } = this.orderWindow;
+        body.querySelectorAll<HTMLButtonElement>(GOTO_SELECTOR).forEach(
+            (button, i) => {
+                button.disabled = i > this.reachedStep;
+                button.classList.toggle(
+                    DONE_CLASS,
+                    i < this.reachedStep && i !== index,
+                );
+                if (i === index) {
+                    button.setAttribute('aria-current', 'step');
+                } else {
+                    button.removeAttribute('aria-current');
+                }
+            },
+        );
+
+        const back = body.querySelector<HTMLButtonElement>(BACK_SELECTOR);
+        if (back) {
+            back.hidden = index === 0;
+        }
+        const label = body.querySelector<HTMLElement>(LABEL_SELECTOR);
+        if (label) {
+            label.textContent =
+                (isLast
+                    ? label.dataset.minoLabelLast
+                    : label.dataset.minoLabelNext) ?? '';
+        }
+        body.querySelectorAll(SCROLLER_SELECTOR).forEach((scroller) => {
+            scroller.scrollTop = 0;
+        });
+        this.refresh();
+    }
+
+    private refresh(): void {
+        const { body } = this.orderWindow;
+        const form = body.querySelector<HTMLElement>(FORM_SELECTOR);
+        if (!form) {
             return;
         }
 
-        const selections = collectSelections(body);
+        const steps = this.steps();
+        const price = steps.reduce(
+            (sum, step) =>
+                sum +
+                optionCosts(step) * Number(step.dataset.minoBundleQuantity),
+            Number(form.dataset.minoBundlePrice),
+        );
+        this.orderWindow.showTotal(price);
 
-        await withLoading(confirmBtn, async () => {
-            try {
-                const response = await ajax<CartResponse>(
-                    CartAction.BundleAdd,
-                    {
-                        bundle_id: pendingBundleId,
-                        ...selections,
-                    },
-                    { dedupe: true },
-                );
-                Modal.getOrCreateInstance(modalEl).hide();
-                applyCartResponse(response, { updateCartPage: true });
-                reportBundleAdded(pendingBundleId);
-            } catch (err) {
-                emitCartErrorToast(err);
+        body.querySelectorAll<HTMLElement>(CHOICES_SELECTOR).forEach(
+            (choices, i) => {
+                const step = steps[i];
+                choices.textContent =
+                    step && i <= this.reachedStep
+                        ? chosenNames(step).join(', ')
+                        : (choices.dataset.minoLabelWaiting ?? '');
+            },
+        );
+    }
+
+    private isValid(step: HTMLElement | undefined): boolean {
+        const group = step ? firstInvalidGroup(step) : null;
+        if (group) {
+            showInvalidGroup(group);
+        }
+        return group === null;
+    }
+
+    private goTo(index: number): void {
+        const steps = this.steps();
+        const target = steps[index];
+        if (
+            !target ||
+            index === this.currentStep ||
+            (index > this.currentStep && !this.isValid(steps[this.currentStep]))
+        ) {
+            return;
+        }
+        this.show(index);
+        this.orderWindow.focus(
+            target.querySelector<HTMLElement>(STEP_TITLE_SELECTOR),
+        );
+    }
+
+    private async advance(): Promise<void> {
+        if (this.orderWindow.isClosing) {
+            return;
+        }
+
+        const steps = this.steps();
+        if (this.currentStep < steps.length - 1) {
+            holdPress()();
+            this.goTo(this.currentStep + 1);
+            return;
+        }
+
+        const invalidStep = steps.findIndex(
+            (step) => firstInvalidGroup(step) !== null,
+        );
+        if (invalidStep >= 0) {
+            if (invalidStep !== this.currentStep) {
+                this.show(invalidStep);
             }
-        });
-    });
+            this.isValid(steps[invalidStep]);
+            return;
+        }
+
+        await this.add();
+    }
+
+    private async add(): Promise<void> {
+        const form =
+            this.orderWindow.body.querySelector<HTMLElement>(FORM_SELECTOR);
+        const button = form?.querySelector<HTMLElement>(NEXT_SELECTOR);
+        if (!form || !button) {
+            return;
+        }
+
+        await addBundle(
+            Number(form.dataset.minoBundleId),
+            this.orderWindow.quantity(),
+            collectSelections(form),
+            button,
+            () => {
+                if (this.orderWindow.body.contains(form)) {
+                    this.orderWindow.hide();
+                }
+            },
+        );
+    }
 }
 
 function init(): void {
+    const orderWindow = OrderWindow.create({
+        id: WINDOW_ID,
+        content: BuyModalContent.bundle,
+        triggers: CONFIGURE_SELECTOR,
+        idOf: bundleIdOf,
+    });
+    const bundleWindow = orderWindow ? new BundleWindow(orderWindow) : null;
+
     BuyModalContent.bundle.bindIntent(CONFIGURE_SELECTOR, bundleIdOf);
     document.addEventListener('click', (event) => {
         const target = event.target as HTMLElement | null;
@@ -273,17 +303,12 @@ function init(): void {
         event.preventDefault();
 
         if (trigger.matches(CONFIGURE_SELECTOR)) {
-            void openConfigure(bundleId, trigger);
+            void bundleWindow?.open(bundleId, trigger);
         } else {
             BuyModalContent.cancelPendingOpen();
-            void addBundle(bundleId, {}, trigger);
+            void addBundle(bundleId, 1, {}, trigger);
         }
     });
-
-    const modalEl = document.getElementById(MODAL_ID);
-    if (modalEl) {
-        bindModal(modalEl);
-    }
 }
 
 if (document.readyState !== 'loading') {

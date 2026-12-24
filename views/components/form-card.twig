@@ -1,0 +1,3 @@
+<div {{ cs('mino-form-card', class|default('')) }} data-mino-form-name="{{ form.name|e('html_attr') }}"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    {{ include('components/site-form.twig', {form: form.form}, with_context: false) }}
+</div>

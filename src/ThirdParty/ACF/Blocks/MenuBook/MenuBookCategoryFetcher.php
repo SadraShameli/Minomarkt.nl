@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Product\ProductOrder;
 use App\Helpers\HtmlText;
 use App\ThirdParty\ACF\Blocks\BlockMenuBook;
@@ -35,7 +37,7 @@ final class MenuBookCategoryFetcher
     public function sectionsForPage(int $pageId): array
     {
         $post = $pageId > 0 ? get_post($pageId) : null;
-        if (!$post instanceof \WP_Post || $post->post_status !== 'publish') {
+        if (!$post instanceof \WP_Post || $post->post_status !== PostStatus::Publish->value) {
             return [];
         }
 
@@ -67,9 +69,6 @@ final class MenuBookCategoryFetcher
     {
         $menus = [];
         foreach ($blocks as $block) {
-            if (!$block instanceof \WP_Block) {
-                continue;
-            }
             if ($block->name === BlockMenuBook::blockTypeName()) {
                 $menus[] = $block;
             }
@@ -253,9 +252,9 @@ final class MenuBookCategoryFetcher
     private function buildSubsectionData(\WP_Term $subsectionTerm, bool $includeChildren = true, array $excludedIds = []): array
     {
         $products = get_posts([
-            'post_type' => 'product',
+            'post_type' => PostType::Product->value,
             'posts_per_page' => -1,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'post__not_in' => $excludedIds,
             'tax_query' => [
                 [
@@ -292,9 +291,9 @@ final class MenuBookCategoryFetcher
     private function fetchProductIdsByCategory(int $termId): array
     {
         $products = get_posts([
-            'post_type' => 'product',
+            'post_type' => PostType::Product->value,
             'posts_per_page' => -1,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'fields' => 'ids',
             'tax_query' => [
                 [

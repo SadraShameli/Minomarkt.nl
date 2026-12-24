@@ -1,6 +1,8 @@
 import clsx from 'clsx';
 
-import type { Fact } from '~/scripts/menu-book-tv/menu';
+import type { Fact, FactValue } from '~/scripts/menu-book-tv/menu';
+
+import { FactValues } from './FactValues';
 
 const LIST = new Intl.ListFormat('nl', { type: 'disjunction' });
 
@@ -12,6 +14,21 @@ function sharedSuffix(values: readonly string[]): string {
         words.every((parts) => parts.length > 1 && parts.at(-1) === last)
         ? ` ${last}`
         : '';
+}
+
+function inOneLine(values: readonly FactValue[]): FactValue[] {
+    const free = values.filter(({ surcharge }) => surcharge === '');
+    const paid = values.filter(({ surcharge }) => surcharge !== '');
+
+    return free.length === 0
+        ? paid
+        : [
+              {
+                  label: formatValues(free.map(({ label }) => label)),
+                  surcharge: '',
+              },
+              ...paid,
+          ];
 }
 
 function formatValues(values: readonly string[]): string {
@@ -53,7 +70,7 @@ function FactRow({ fact }: { fact: Fact }) {
         <>
             <span className="mino-tv-facts__label">{fact.label}</span>
             <span className="mino-tv-facts__value">
-                {formatValues(fact.values)}
+                <FactValues values={inOneLine(fact.values)} />
             </span>
         </>
     );

@@ -1,0 +1,70 @@
+.mino-payment-methods {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.mino-checkout-order {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 24px;
+
+    @include screen-desktop {
+        align-items: center;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    &__total {
+        align-items: baseline;
+        display: flex;
+        justify-content: space-between;
+        line-height: 1.1;
+
+        @include screen-desktop {
+            display: block;
+        }
+    }
+
+    &__amount {
+        font-size: 32px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+
+        @include screen-desktop {
+            display: block;
+            font-size: 36px;
+        }
+    }
+
+    &__button {
+        position: relative;
+
+        :is(
+                .processing,
+                .mino-checkout__layout--pay:has(> [class~='blockOverlay'])
+            )
+            & {
+            color: transparent;
+
+            &::after {
+                animation: mino-checkout-wait 0.9s linear infinite;
+                border: 3px solid var(--color-white);
+                border-radius: 50%;
+                border-right-color: transparent;
+                content: '';
+                height: 24px;
+                position: absolute;
+                width: 24px;
+            }
+        }
+    }
+}
+
+@keyframes mino-checkout-wait {
+    to {
+        rotate: 1turn;
+    }
+}

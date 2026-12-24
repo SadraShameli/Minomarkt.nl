@@ -1,0 +1,25 @@
+.mino-knowledge-list {
+    &__title {
+        @include panel-title;
+
+        margin-bottom: 24px;
+
+        @include screen-desktop {
+            margin-bottom: 32px;
+        }
+    }
+
+    &__menu {
+        margin-top: 20px;
+
+        @include screen-desktop {
+            margin-top: 56px;
+        }
+    }
+}
+
+.mino-knowledge-articles {
+    &__bar {
+        --list-search: 420px;
+    }
+}

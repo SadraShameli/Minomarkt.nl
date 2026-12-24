@@ -80,7 +80,7 @@ final class RelevanssiSettings implements Bootable
      */
     public function synonyms(): array
     {
-        $pairs = array_map(static fn (SearchSynonym $synonym): string => $synonym->term . self::SYNONYM_SEPARATOR . $synonym->synonym, SearchSynonyms::all());
+        $pairs = array_map(static fn (SearchSynonym $synonym): string => implode(self::SYNONYM_PAIR_SEPARATOR, array_map(static fn (string $found): string => $synonym->term . self::SYNONYM_SEPARATOR . $found, $synonym->found)), SearchSynonyms::all());
 
         return [get_locale() => implode(self::SYNONYM_PAIR_SEPARATOR, $pairs)];
     }

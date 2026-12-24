@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Chat\Telegram;
 
-use App\Notification\NotificationEvent;
 use App\ThirdParty\Notifications\Chat\ChatPlatform;
 
 final class TelegramChannelRegistry
@@ -69,21 +68,6 @@ final class TelegramChannelRegistry
         $matches = [];
         foreach ($this->all() as $channel) {
             if ($channel->isAuthorizedChat($chatId)) {
-                $matches[] = $channel;
-            }
-        }
-
-        return $matches;
-    }
-
-    /**
-     * @return array<int, TelegramChannelConfig>
-     */
-    public function readyChannelsForEvent(NotificationEvent $event): array
-    {
-        $matches = [];
-        foreach ($this->all() as $channel) {
-            if ($channel->isReady() && $channel->supports($event)) {
                 $matches[] = $channel;
             }
         }

@@ -7,6 +7,8 @@ namespace App\ThirdParty\Pickup;
 use App\Core\Bootable;
 use App\Core\Http\PostRequest;
 use App\Customer\Preferences;
+use App\Helpers\WcNoticeError;
+use App\Helpers\WcNotices;
 use App\Order\Order;
 use App\Order\OrderMeta;
 use App\ThirdParty\Checkout\CheckoutReload;
@@ -28,19 +30,15 @@ final class SlotPicker implements Bootable
 
     public function render(): void
     {
-        $days = $this->engine->getAvailableDaysForCart();
-
         $userId = get_current_user_id();
         $prefs  = $userId > 0 ? PreferencesSection::getPreferences($userId) : PreferencesSection::defaults();
         $preferenceTime = $prefs['pickupWindow'] !== Preferences::PICKUP_WINDOW_ANY ? $prefs['pickupWindow'] : null;
+        $rejections = WcNotices::takeFieldErrors(static fn (WcNoticeError $error): string => str_starts_with($error->field, PickupDay::fieldIdFor('')) ? $error->field : '');
+        $rejectedField = (string) array_key_first($rejections);
 
         echo (string) Timber::compile('components/slot-picker.twig', [
-            'days' => $days,
-            'placeholder' => __('Kies een afhaalmoment', 'minomarkt'),
-            'noSlots' => __('Geen tijden beschikbaar. Neem contact op.', 'minomarkt'),
-            'labelDate' => __('Datum', 'minomarkt'),
-            'labelTime' => __('Tijdstip', 'minomarkt'),
-            'preferenceTime' => $preferenceTime,
+            'days' => PickupDay::listOf($this->engine->getAvailableDaysForCart(), $preferenceTime, $rejectedField, $rejections[$rejectedField] ?? ''),
+            'contactUrl' => home_url('/contact/'),
             'preorderNote' => self::preorderNote(PreorderCart::current()),
         ]);
     }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Forms;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
 use App\Admin\Action\AdminActionResult;
 use App\Admin\Action\ConfirmationScope;
-use App\Admin\Action\InvalidAdminActionInput;
 use App\Admin\Action\RefreshesSourceScreen;
 use App\Admin\Action\RiskLevel;
 use App\Admin\Actor\AdminRole;
@@ -20,54 +20,30 @@ use App\Admin\Screen\ChatSummary;
 use App\Admin\Screen\FormsScreen;
 use App\Admin\Screen\ScreenRoute;
 use App\Helpers\DatabaseLockLease;
-use App\ThirdParty\GravityForms\FormEntryOperation;
-use App\ThirdParty\GravityForms\FormEntryQuery;
-use App\ThirdParty\GravityForms\FormEntryWorkflowOperation;
-use App\ThirdParty\GravityForms\FormSubmission;
+use App\Forms\FormEntryChange;
+use App\Forms\FormEntryOperation;
+use App\Forms\FormEntryQuery;
+use App\Forms\FormEntryWorkflowOperation;
+use App\Forms\FormSubmission;
 
-final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSourceScreen
+final readonly class FormEntryUpdateAction extends AbstractAdminAction implements RefreshesSourceScreen
 {
-    private const NOT_FOUND = 'not_found';
-
     private const int LOCK_WAIT_SECONDS = 3;
 
     public function __construct(private FormEntryQuery $entries, private FormAssignees $assignees = new FormAssignees())
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::FormEntryUpdate;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Subject;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return true;
+        return new ActionPolicy(
+            key: AdminActionKey::FormEntryUpdate,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Subject,
+            needsConfirmation: true,
+            touchesPersonalData: true,
+        );
     }
 
     /**
@@ -89,7 +65,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
 
         $assignee = $input->assignee !== null ? $this->assignees->find($input->assignee) : null;
         $description = match (true) {
-            $input->operation === FormEntryOperation::Delete => sprintf(__('Inzending #%d wordt definitief verwijderd. Je kunt die daarna niet meer herstellen.', 'minomarkt'), $input->entryId),
+            $input->operation === FormEntryOperation::Delete => sprintf(__('Inzending #%d wordt definitief verwijderd. Je kunt die daarna niet herstellen.', 'minomarkt'), $input->entryId),
             $assignee !== null => sprintf(__('Inzending #%1$d toewijzen aan %2$s?', 'minomarkt'), $input->entryId, FormAssignees::label($assignee)),
             default => sprintf(__('Inzending #%1$d: %2$s', 'minomarkt'), $input->entryId, $input->operation->label()),
         };
@@ -135,17 +111,12 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
             return self::stale($failed);
         }
 
-        $result = $operation === FormEntryOperation::Delete
-            ? \GFAPI::delete_entry($entry->entryId)
-            : \GFAPI::update_entry_property($entry->entryId, $operation->property(), $operation->value());
-
-        if (is_wp_error($result) || $result === false) {
+        if (!(new FormEntryChange($this->entries->store))->apply($entry, $operation)) {
             return AdminActionResult::failed(ChatSummary::of(__('De wijziging is mislukt. Open de inzending opnieuw om de huidige status te controleren.', 'minomarkt')), $failed);
         }
 
         if ($operation === FormEntryOperation::Delete) {
-            $remaining = \GFAPI::get_entry($entry->entryId);
-            $verified = is_wp_error($remaining) && $remaining->get_error_code() === self::NOT_FOUND;
+            $verified = $this->entries->store->find($entry->entryId) === null;
         } else {
             $updated = $this->entries->find($entry->entryId);
             $verified = $updated !== null && $operation->matches($updated);
@@ -171,7 +142,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
     {
         $target = $assignee !== null ? $this->assignees->revalidate($assignee) : null;
         if ($assignee !== null && $target === null) {
-            return AdminActionResult::failed(ChatSummary::of(__('Deze medewerker heeft geen toegang meer tot de bot. Kies opnieuw iemand uit de lijst.', 'minomarkt')), $failed);
+            return AdminActionResult::failed(ChatSummary::of(__('Deze medewerker heeft geen toegang tot de bot. Kies opnieuw iemand uit de lijst.', 'minomarkt')), $failed);
         }
 
         if (!$operation->isAllowed($entry, $assignee)) {
@@ -179,7 +150,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
         }
 
         $updated = $operation->updated($entry->workflow, $assignee);
-        if (!$updated->save($entry->entryId, $entry->formId) || $this->entries->find($entry->entryId)?->workflow != $updated) {
+        if (!$this->entries->store->saveWorkflow($entry->entryId, $updated) || $this->entries->find($entry->entryId)?->workflow != $updated) {
             return AdminActionResult::failed(ChatSummary::of(__('Ik kon de wijziging niet opslaan of controleren. Open de inzending opnieuw.', 'minomarkt')), $failed);
         }
 
@@ -197,7 +168,7 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
 
     private static function stale(FormEntryUpdateOutcome $failed): AdminActionResult
     {
-        return AdminActionResult::failed(ChatSummary::of(__('Deze inzending is gewijzigd, verwijderd of niet meer geselecteerd. Open de formulieren opnieuw.', 'minomarkt')), $failed);
+        return AdminActionResult::failed(ChatSummary::of(__('Deze inzending is gewijzigd, verwijderd of niet geselecteerd. Open de formulieren opnieuw.', 'minomarkt')), $failed);
     }
 
     private static function lease(int $entryId): ?DatabaseLockLease
@@ -216,8 +187,6 @@ final readonly class FormEntryUpdateAction implements AdminAction, RefreshesSour
 
     private function expect(AdminActionInput $input): FormEntryUpdateInput
     {
-        return $input instanceof FormEntryUpdateInput
-            ? $input
-            : throw InvalidAdminActionInput::forField($this->key(), 'input');
+        return $this->inputOf(FormEntryUpdateInput::class, $input);
     }
 }

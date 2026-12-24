@@ -1,0 +1,7 @@
+{% if blocks %}
+    <section {{ cs('mino-panel', tone|default('') ? 'mino-panel--' ~ tone, 'mino-page-rest') }}>
+        {% for block in blocks %}
+            <div class="mino-page-rest__block">{{ block.render }}</div>
+        {% endfor %}
+    </section>
+{% endif %}

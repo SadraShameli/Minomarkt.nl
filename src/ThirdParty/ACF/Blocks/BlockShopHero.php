@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks;
 
-use App\Core\Config\OptionsRepository;
-use App\Helpers\HeroImage;
-use App\Helpers\HeroSearch;
-use App\Helpers\OrderChoicePlacement;
 use App\ThirdParty\ACF\Base\BaseBlock;
 use App\ThirdParty\ACF\Reusable\ReusableFields;
-use Timber\Timber;
 
 final class BlockShopHero extends BaseBlock
 {
-    private const string FIELD_COMPACT = 'compact';
-
     public const string FIELD_IMAGE = 'image';
 
     public static string $blockName = 'shop-hero';
@@ -25,16 +18,6 @@ final class BlockShopHero extends BaseBlock
     public static string $blockTitle = 'Shop Hero';
 
     public static string $blockIcon = 'store';
-
-    protected function renderCallback(array $context, array $fields, array $block, string $content = '', bool $is_preview = true): void
-    {
-        $imageId = $fields[self::FIELD_IMAGE] ?? null;
-        $context = array_merge($context, HeroImage::context(is_numeric($imageId) ? (int) $imageId : 0, !empty($fields[self::FIELD_COMPACT])));
-        $context[HeroSearch::CONTEXT_KEY] = HeroSearch::isShown($fields);
-        $context['pickupNote'] = OrderChoicePlacement::current() !== null && OptionsRepository::instance()->shopping()->showsPickupNote();
-
-        Timber::render('blocks/shop-hero.twig', $context);
-    }
 
     protected function addFieldsContent(): void
     {
@@ -54,13 +37,5 @@ final class BlockShopHero extends BaseBlock
 
     protected function addFieldsSettings(): void
     {
-        $this->fields
-            ->addTrueFalse(self::FIELD_COMPACT, [
-                'label' => __('Compacte weergave', 'minomarkt'),
-                'ui' => true,
-                'default_value' => false,
-            ])
-            ->addFields(ReusableFields::search())
-        ;
     }
 }

@@ -1,0 +1,54 @@
+.mino-menu-side {
+    display: none;
+
+    @include menu-beside {
+        bottom: 88px;
+        display: block;
+        left: var(--side-edge);
+        pointer-events: none;
+        position: absolute;
+        top: calc(var(--menu-corner) + 48px);
+        width: var(--side-width);
+        z-index: 21;
+
+        @include motion {
+            transition:
+                opacity 0.3s,
+                visibility 0.3s;
+        }
+
+        .mino-menu-card--empty & {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    &__list {
+        @include side-list-sticky;
+
+        overflow: clip;
+
+        transition: background-color 0.3s;
+
+        .mino-menu-side[data-tone='dark'] & {
+            background-color: var(--color-primary-900);
+
+            .mino-side-list__link:not([aria-current]):hover {
+                background-color: var(--color-primary-800);
+            }
+        }
+
+        .mino-side-list__rows {
+            gap: 3px;
+        }
+
+        .mino-side-list__link {
+            min-height: clamp(
+                34px,
+                calc((var(--screen-height) - 160px) / 17 - 3px),
+                46px
+            );
+            padding: 4px 16px;
+        }
+    }
+}

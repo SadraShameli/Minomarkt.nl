@@ -194,22 +194,23 @@ class Lighthouse extends Service {
 	/**
 	 * Refresh SEO report.
 	 *
-	 * @return bool
+	 * Intermediate Hub responses (e.g. code 30 "Performance Results not found")
+	 * and transient network failures are not persisted so a page reload can still
+	 * resume an in-progress scan instead of showing a sticky error.
+	 *
+	 * @return bool True when a final result (success or non-transient error) was stored.
 	 */
 	public function refresh_report() {
 		$results = $this->request( self::VERB_SEO_RESULT );
 
 		if ( ! $results ) {
-			$this->set_error(
-				'network-error',
-				esc_html__( 'We were unable to connect to the API server.', 'wds' )
-			);
-
+			// Transient network blip while polling — keep waiting until timeout.
 			return false;
 		}
 
 		$code = (int) \smartcrawl_get_array_value( $results, 'code' );
 		if ( ! empty( $results['error'] ) || ( $code && 200 !== $code ) ) {
+			// Hub returns this while the audit is still running.
 			if ( \SmartCrawl\Lighthouse\Controller::ERROR_RESULT_NOT_FOUND === $code ) {
 				return false;
 			}

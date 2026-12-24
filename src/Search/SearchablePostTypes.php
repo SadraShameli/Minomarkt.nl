@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Core\Content\PostType;
+
 final class SearchablePostTypes
 {
-    private const array EXCLUDED = ['attachment'];
+    private const array EXCLUDED = [PostType::Attachment->value];
 
     /**
      * @return list<string>

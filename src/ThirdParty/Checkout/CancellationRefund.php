@@ -7,6 +7,7 @@ namespace App\ThirdParty\Checkout;
 use App\Core\Bootable;
 use App\Order\OrderHook;
 use App\ThirdParty\Notifications\Emails\AdminAlertMail;
+use App\ThirdParty\Notifications\Emails\Reading\MailRow;
 
 final class CancellationRefund implements Bootable
 {
@@ -50,8 +51,7 @@ final class CancellationRefund implements Bootable
             $order->delete_meta_data(self::REFUNDED_META);
             $order->add_order_note(
                 sprintf(
-                    /* translators: %s: error message */
-                    __('Automatische terugbetaling mislukt: %s — controleer handmatig.', 'minomarkt'),
+                    __('Automatische terugbetaling mislukt: %s. Controleer handmatig.', 'minomarkt'),
                     $refund->get_error_message(),
                 ),
             );
@@ -64,7 +64,6 @@ final class CancellationRefund implements Bootable
 
         $order->add_order_note(
             sprintf(
-                /* translators: %s: refunded amount */
                 __('Automatisch terugbetaald: %s.', 'minomarkt'),
                 wp_strip_all_tags((string) wc_price($remaining)),
             ),
@@ -107,11 +106,13 @@ final class CancellationRefund implements Bootable
             __('Terugbetaling mislukt', 'minomarkt'),
             [
                 sprintf(__('De automatische terugbetaling van geannuleerde bestelling #%s is mislukt.', 'minomarkt'), $number),
-                sprintf(__('Bedrag: %s', 'minomarkt'), $amount),
-                sprintf(__('Fout: %s', 'minomarkt'), $error),
             ],
             $editUrl,
             __('Bestelling bekijken en handmatig terugbetalen', 'minomarkt'),
+            [
+                new MailRow(__('Bedrag:', 'minomarkt'), $amount),
+                new MailRow(__('Fout:', 'minomarkt'), $error),
+            ],
         );
 
         if (!$sent) {

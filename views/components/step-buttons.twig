@@ -1,0 +1,5 @@
+<div {{ cs('mino-step-buttons', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+    <button class="mino-step-buttons__button" type="button" aria-label="{{ previous|e('html_attr') }}" disabled data-mino-step="previous">{{ fetch_svg('line/previous') }}</button>
+    {% block between %}{% endblock %}
+    <button class="mino-step-buttons__button" type="button" aria-label="{{ next|e('html_attr') }}" data-mino-step="next">{{ fetch_svg('line/next') }}</button>
+</div>

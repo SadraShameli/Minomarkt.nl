@@ -312,6 +312,15 @@ function smartcrawl_extract_shortcode_contents( $matches ) {
 }
 
 /**
+ * Whether meta tag character limits should be enforced.
+ *
+ * @return bool
+ */
+function smartcrawl_is_meta_length_enforced() {
+	return (bool) \SmartCrawl\Settings::get_setting( 'metabox-lax_enforcement' );
+}
+
+/**
  * Truncate meta title by title max length.
  *
  * @param string $str The value to be truncated.
@@ -1684,7 +1693,7 @@ function smartcrawl_get_post_types() {
 function smartcrawl_register_script( $handle, $src, $deps = array() ) {
 	wp_register_script( $handle, smartcrawl_asset_url( 'js/build/' . $src . '.min.js' ), $deps, smartcrawl_get_version(), true );
 
-	wp_set_script_translations( $handle, 'wds' );
+	smartcrawl_set_script_translations( $handle );
 }
 
 /**
@@ -1699,7 +1708,97 @@ function smartcrawl_register_script( $handle, $src, $deps = array() ) {
 function smartcrawl_enqueue_script( $handle, $src, $deps = array() ) {
 	wp_enqueue_script( $handle, smartcrawl_asset_url( 'js/build/' . $src . '.min.js' ), $deps, smartcrawl_get_version(), true );
 
+	smartcrawl_set_script_translations( $handle );
+}
+
+/**
+ * Load plugin translations for a locale from WP_LANG_DIR or the plugin languages folder.
+ *
+ * @param string $locale Locale to load (e.g. de_DE).
+ *
+ * @return bool
+ */
+function smartcrawl_load_translations_for_locale( $locale ) {
+	$domain = 'wds';
+	$locale = sanitize_locale_name( str_replace( '-', '_', (string) $locale ) );
+
+	if ( ! $locale ) {
+		return false;
+	}
+
+	unload_textdomain( $domain, true );
+
+	$mofile      = $domain . '-' . $locale . '.mo';
+	$candidates  = array(
+		trailingslashit( WP_LANG_DIR ) . 'plugins/' . $mofile,
+		trailingslashit( dirname( SMARTCRAWL_PLUGIN_DIR ) ) . 'languages/' . $mofile,
+	);
+
+	foreach ( $candidates as $path ) {
+		if ( is_readable( $path ) && load_textdomain( $domain, $path ) ) {
+			return true;
+		}
+	}
+
+	return (bool) load_plugin_textdomain( $domain, false, dirname( SMARTCRAWL_PLUGIN_BASENAME ) . '/languages' );
+}
+
+/**
+ * Attach JS translations and seed wp.i18n from the plugin `.mo` catalog.
+ *
+ * @param string $handle Script handle.
+ *
+ * @return void
+ */
+function smartcrawl_set_script_translations( $handle ) {
+	static $printed = false;
+
 	wp_set_script_translations( $handle, 'wds' );
+
+	if ( $printed ) {
+		return;
+	}
+
+	$printed = true;
+
+	$locale = determine_locale();
+	if ( 0 === strpos( $locale, 'en_US' ) ) {
+		return;
+	}
+
+	smartcrawl_load_translations_for_locale( $locale );
+
+	$translations = get_translations_for_domain( 'wds' );
+
+	$jed = array(
+		'' => array(
+			'domain' => 'wds',
+			'lang'   => $locale,
+		),
+	);
+
+	foreach ( $translations->entries as $entry ) {
+		if ( '' === $entry->singular ) {
+			continue;
+		}
+
+		$values = array_values( array_filter( (array) $entry->translations, 'strlen' ) );
+		if ( empty( $values ) ) {
+			continue;
+		}
+
+		$key         = $entry->context ? $entry->context . "\4" . $entry->singular : $entry->singular;
+		$jed[ $key ] = $values;
+	}
+
+	if ( count( $jed ) < 2 ) {
+		return;
+	}
+
+	wp_add_inline_script(
+		'wp-i18n',
+		'wp.i18n.setLocaleData( ' . wp_json_encode( $jed ) . ', "wds" );'
+	);
 }
 
 /**

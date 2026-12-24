@@ -105,4 +105,42 @@ abstract class Sitemap {
 		$wp_query->set_404();
 		status_header( 404 );
 	}
+
+	/**
+	 * Resolves a rewrite page query var to a 1-based sitemap page number.
+	 *
+	 * @param mixed $page Raw query var value.
+	 *
+	 * @return int
+	 */
+	protected function resolve_sitemap_page( $page ) {
+		if ( '' === $page || null === $page || false === $page ) {
+			return 1;
+		}
+
+		return max( 1, (int) $page );
+	}
+
+	/**
+	 * Checks if the request is an explicit first page request.
+	 *
+	 * @param mixed $page Raw query var value.
+	 *
+	 * @return bool
+	 */
+	protected function is_explicit_first_page_request( $page ) {
+		return 1 === (int) $page && '' !== $page && null !== $page && false !== $page;
+	}
+
+	/**
+	 * Redirects to the canonical sitemap URL.
+	 *
+	 * @param string $location Absolute URL of the canonical sitemap.
+	 *
+	 * @return void
+	 */
+	protected function redirect_to_canonical_sitemap( $location ) {
+		wp_safe_redirect( $location, 301 );
+		die();
+	}
 }

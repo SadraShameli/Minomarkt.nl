@@ -85,7 +85,7 @@ export default class SeoAnalysisCheckItem extends React.Component {
 									className="wds-unignore"
 									color="ghost"
 									icon="sui-icon-undo"
-									text={__('Restore', 'wds-texdomain')}
+									text={__('Restore', 'wds')}
 									onClick={onUnignore}
 								></Button>
 							) : (
@@ -99,12 +99,12 @@ export default class SeoAnalysisCheckItem extends React.Component {
 					<React.Fragment>
 						<div className="wds-recommendation">
 							<strong>
-								{__('Recommendation', 'wds-texdomain')}
+								{__('Recommendation', 'wds')}
 							</strong>
 							{recommendation}
 						</div>
 						<div className="wds-more-info">
-							<strong>{__('More Info', 'wds-texdomain')}</strong>
+							<strong>{__('More Info', 'wds')}</strong>
 							{moreInfo}
 						</div>
 
@@ -113,7 +113,7 @@ export default class SeoAnalysisCheckItem extends React.Component {
 								className={classnames('wds-ignore')}
 								color="ghost"
 								icon="sui-icon-eye-hide"
-								text={__('Ignore', 'wds-texdomain')}
+								text={__('Ignore', 'wds')}
 								onClick={onIgnore}
 							/>
 						</div>

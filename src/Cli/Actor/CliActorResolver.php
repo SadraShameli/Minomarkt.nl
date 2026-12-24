@@ -66,8 +66,6 @@ final class CliActorResolver
         }
 
         \WP_CLI::error($refusal);
-
-        return ActorIdentity::fromCli('unknown', null);
     }
 
     /**
@@ -85,8 +83,6 @@ final class CliActorResolver
         $user = is_numeric($login) ? get_user_by('id', (int) $login) : get_user_by('login', $login);
         if (!$user instanceof \WP_User) {
             \WP_CLI::error(sprintf('Onbekende WordPress-gebruiker: %s', $login));
-
-            return null;
         }
 
         return self::identity($user);

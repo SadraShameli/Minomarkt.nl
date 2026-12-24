@@ -1,0 +1,112 @@
+.mino-welcome-facts {
+    &--with-photo {
+        @include screen-phone {
+            padding-top: 0;
+        }
+
+        @include screen-desktop {
+            align-items: center;
+            display: grid;
+            min-height: 760px;
+            padding-right: calc(42vw + 64px);
+        }
+
+        @include screen-narrow {
+            padding-right: calc(38vw + 40px);
+        }
+    }
+
+    &__photo {
+        border-radius: 0 0 32px 32px;
+        display: block;
+        height: clamp(302px, 76vw, 520px);
+        margin: 0 calc(-1 * var(--storefront-gutter)) 32px;
+        max-width: none;
+        object-fit: cover;
+        object-position: 46% 50%;
+        width: 100vw;
+
+        @include screen-desktop {
+            border-radius: 0 0 0 44px;
+            height: calc(100% - var(--panel-space));
+            margin: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 42vw;
+        }
+
+        @include screen-narrow {
+            border-radius: 44px 0 0 44px;
+            bottom: 0;
+            height: 47.5vw;
+            margin-block: auto;
+            width: 38vw;
+        }
+    }
+
+    &__title {
+        @include panel-title;
+
+        @include screen-desktop {
+            font-size: clamp(40px, 4.3vw, 62px);
+        }
+    }
+
+    &__list {
+        margin: 14px 0 0;
+
+        @include screen-desktop {
+            margin-top: 28px;
+        }
+    }
+
+    &__item {
+        border-bottom: 2px solid var(--color-primary-200);
+        display: grid;
+        gap: 4px 14px;
+        grid-template-columns: 100px minmax(0, 1fr);
+        padding: 14px 0;
+
+        @include screen-phone {
+            font-size: 17px;
+            line-height: 1.4;
+        }
+
+        @include screen-desktop {
+            gap: 4px 24px;
+            grid-template-columns: 128px minmax(0, 1fr);
+        }
+
+        @include screen-narrow {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+    }
+
+    &__label {
+        font-weight: 800;
+    }
+
+    &__value {
+        margin: 0;
+        text-wrap: pretty;
+    }
+
+    &__link {
+        font-weight: 700;
+    }
+
+    &__action {
+        margin-top: 24px;
+        width: 100%;
+
+        @include screen-desktop {
+            display: none;
+        }
+    }
+}

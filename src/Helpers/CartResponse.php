@@ -4,113 +4,65 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Feedback\SessionNotices;
 use App\Core\Http\CartAddTiming;
 use App\Core\Http\PostRequest;
 use App\Core\WooContext;
-use App\ThirdParty\ACF\Blocks\BlockCart;
+use App\Pages\CartPageContext;
+use App\ThirdParty\Analytics\Ga4Item;
+use App\ThirdParty\Woo\CartCount;
 use Timber\Timber;
 
 final class CartResponse
 {
     private const RESPONSE_FIELD = 'mino_cart_response';
     private const SUMMARY_RESPONSE = 'summary';
+    private const PHOTO_SIZE = 'thumbnail';
 
-    public static function send(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null, ?CartAddTiming $timing = null): never
+    public static function send(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null, ?CartAddTiming $timing = null, ?Ga4Item $addedPackage = null): never
     {
         $responseStart = $timing !== null ? microtime(true) : 0.0;
-        $payload = self::payload($toast, $status, $addedItemKey);
+        $payload = self::payload($toast, $status, $addedItemKey, $addedPackage);
+        CartCount::send();
         $timing?->send($responseStart);
         wp_send_json($payload, $status);
     }
 
-    /**
-     * @return array{
-     *     ok: bool,
-     *     cartCount: int,
-     *     cartTotalHtml: string,
-     *     items: array<int, array<string, mixed>>,
-     *     cartPageHtml: string,
-     *     addedItemKey: string|null,
-     *     toast: array{type: string, message: string, link?: string}|null
-     * }
-     */
-    public static function payload(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null): array
+    private static function payload(?Toast $toast, int $status, ?string $addedItemKey, ?Ga4Item $addedPackage): CartPayload
     {
         $cart = WooContext::cart();
         $summary = PostRequest::text(self::RESPONSE_FIELD) === self::SUMMARY_RESPONSE;
 
-        return [
-            'ok' => $status < 400,
-            'cartCount' => $cart?->get_cart_contents_count() ?? 0,
-            'cartTotalHtml' => $cart?->get_cart_subtotal() ?? '',
-            'items' => $summary ? self::serializeAddedItem($cart, $addedItemKey) : self::serializeItems(),
-            'cartPageHtml' => $summary ? '' : self::renderCartPage(),
-            'addedItemKey' => $addedItemKey,
-            'toast' => $toast?->toArray(),
-        ];
-    }
-
-    /** @return list<array<string, mixed>> */
-    private static function serializeAddedItem(?\WC_Cart $cart, ?string $key): array
-    {
-        if ($cart === null || $key === null) {
-            return [];
-        }
-
-        $item = $cart->get_cart_item($key);
-
-        return $item === [] ? [] : [CartItemView::fromCartItem($key, $item, 'thumbnail')->toResponseArray()];
+        return new CartPayload(
+            ok: $status < 400,
+            cartCount: $cart?->get_cart_contents_count() ?? 0,
+            cartTotalHtml: $cart?->get_cart_subtotal() ?? '',
+            items: self::items($cart, $addedItemKey, $summary),
+            cartPageHtml: $summary ? '' : self::renderCartPage(),
+            addedItemKey: $addedItemKey,
+            addedPackage: $addedPackage,
+            toast: $toast,
+            messages: SessionNotices::take(),
+        );
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<CartItemResponse>
      */
-    public static function serializeItems(): array
+    private static function items(?\WC_Cart $cart, ?string $addedItemKey, bool $onlyAdded): array
     {
-        $cart = WooContext::cart();
-        if ($cart === null) {
-            return [];
-        }
-
         $items = [];
-
-        foreach ($cart->get_cart() as $key => $item) {
-            $items[] = CartItemView::fromCartItem((string) $key, $item, 'thumbnail')->toResponseArray();
+        foreach ($cart?->get_cart() ?? [] as $key => $item) {
+            if (!$onlyAdded || (string) $key === $addedItemKey) {
+                $items[] = CartItemResponse::of(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE));
+            }
         }
 
         return $items;
     }
 
-    /**
-     * @param array<string, mixed> $item
-     * @return array{id: int, token: string, title: string}|null
-     */
-    public static function bundleData(array $item): ?array
-    {
-        $raw = $item['mino_bundle'] ?? null;
-        if (!is_array($raw)) {
-            return null;
-        }
-
-        return [
-            'id' => (int) ($raw['id'] ?? 0),
-            'token' => (string) ($raw['token'] ?? ''),
-            'title' => (string) ($raw['title'] ?? ''),
-        ];
-    }
-
     private static function renderCartPage(): string
     {
-        $partial = 'components/cart-page-body.twig';
-        $located = locate_template('views/' . $partial);
-        if ($located === '') {
-            return '';
-        }
-
-        return (string) Timber::compile($partial, [
-            'cart' => CartContext::build(),
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
-            'showTrustBadges' => true,
-        ]);
+        return (string) Timber::compile('cart/body.twig', CartPageContext::currentBody());
     }
 }

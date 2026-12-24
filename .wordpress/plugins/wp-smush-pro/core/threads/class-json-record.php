@@ -213,3 +213,4 @@ class JSON_Record extends JSON_Data {
 		return $wpdb->query( $wpdb->prepare( $query, $this->option_id ) );
 	}
 }
+

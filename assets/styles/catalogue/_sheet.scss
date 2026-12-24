@@ -1,0 +1,121 @@
+.mino-catalogue-sheet {
+    --storefront-focus: var(--color-white);
+    @include storefront-root;
+
+    @include window-backdrop;
+
+    background-color: var(--color-primary-950);
+    border: 0;
+    border-radius: 32px 32px 0 0;
+    color: var(--color-white);
+    inset: auto 0 0;
+    margin: 0 auto;
+    max-height: calc(100dvh - 82px);
+    max-width: none;
+    overflow: clip;
+    padding: 0;
+    position: fixed;
+    translate: 0 100%;
+    width: min(100%, 560px);
+
+    @include motion {
+        transition: translate 0.3s ease-in;
+
+        @include window-open {
+            transition-duration: 0.45s;
+            transition-timing-function: $storefront-ease;
+        }
+    }
+
+    @include window-open {
+        translate: 0 0;
+
+        &::backdrop {
+            opacity: 1;
+        }
+    }
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__head {
+        align-items: center;
+        display: flex;
+        flex: none;
+        justify-content: space-between;
+        padding: 16px 14px 8px 24px;
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: 30px;
+
+        &:focus {
+            outline: 0;
+        }
+    }
+
+    &__close {
+        @include round-button(
+            48px,
+            var(--color-primary-200),
+            var(--color-white)
+        );
+
+        color: var(--color-primary-950);
+    }
+
+    &__list.mino-side-list {
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 0;
+        padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px));
+
+        .mino-side-list__navigation {
+            border-radius: 16px;
+        }
+
+        .mino-side-list__link:focus-visible {
+            border-radius: 16px;
+            outline-offset: -3px;
+        }
+
+        .mino-side-list__link {
+            --drawing-size: 38px;
+
+            border-radius: 16px;
+            font-size: 19px;
+            gap: 14px;
+            grid-template-columns: 38px minmax(0, 1fr) auto;
+            min-height: 52px;
+            padding: 7px 18px 7px 9px;
+
+            @media (max-height: 700px) {
+                --drawing-size: 36px;
+
+                min-height: 50px;
+            }
+        }
+
+        .mino-side-list__marker {
+            border-radius: 16px;
+        }
+
+        .mino-side-list__count {
+            font-size: 16px;
+        }
+    }
+
+    @starting-style {
+        @include window-open {
+            translate: 0 100%;
+
+            &::backdrop {
+                opacity: 0;
+            }
+        }
+    }
+}

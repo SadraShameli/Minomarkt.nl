@@ -20,7 +20,13 @@ final class OpeningHours
      */
     public static function pickupDays(): array
     {
-        return self::$pickupDays ??= self::indexDays(self::pickupGroup(OptionsRepository::instance()->openingTimesRaw()));
+        if (self::$pickupDays === null) {
+            $groups = self::groups();
+            $pickup = array_find($groups, static fn (OpeningHoursGroup $group): bool => $group->isPickup) ?? array_first($groups);
+            self::$pickupDays = $pickup->days ?? [];
+        }
+
+        return self::$pickupDays;
     }
 
     /**
@@ -28,22 +34,27 @@ final class OpeningHours
      */
     public static function shopDays(): array
     {
-        return self::$shopDays ??= self::indexDays(self::shopGroup(OptionsRepository::instance()->openingTimesRaw()));
+        return self::$shopDays ??= array_find(self::groups(), static fn (OpeningHoursGroup $group): bool => !$group->isPickup)->days ?? [];
+    }
+
+    public static function dailyPickup(): ?OpeningHoursDay
+    {
+        $open = self::openPickupDays();
+        $ranges = array_unique(array_map(static fn (OpeningHoursDay $day): string => $day->open . '|' . $day->close, $open));
+
+        return count($open) === count(DayOfWeek::cases()) && count($ranges) === 1 ? array_first($open) : null;
     }
 
     public static function pickupSummary(): string
     {
-        $days = self::pickupDays();
-        $open = array_filter($days, static fn (OpeningHoursDay $day): bool => $day->isOpen());
+        $open = self::openPickupDays();
         if ($open === []) {
             return '';
         }
 
-        $ranges = array_unique(array_map(static fn (OpeningHoursDay $day): string => $day->open . '|' . $day->close, $open));
-        if (count($open) === count(DayOfWeek::cases()) && count($ranges) === 1) {
-            $first = reset($open);
-
-            return sprintf(__('dagelijks van %1$s tot %2$s', 'minomarkt'), $first->open, $first->close);
+        $daily = self::dailyPickup();
+        if ($daily !== null) {
+            return sprintf(__('dagelijks van %1$s tot %2$s', 'minomarkt'), $daily->open, $daily->close);
         }
 
         $parts = [];
@@ -55,65 +66,18 @@ final class OpeningHours
     }
 
     /**
-     * @param array<int, array<string, mixed>> $groups
-     * @return array<string, mixed>
-     */
-    private static function pickupGroup(array $groups): array
-    {
-        foreach ($groups as $group) {
-            if (!empty($group['is_pickup_hours'])) {
-                return $group;
-            }
-        }
-
-        return $groups[0] ?? [];
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $groups
-     * @return array<string, mixed>
-     */
-    private static function shopGroup(array $groups): array
-    {
-        foreach ($groups as $group) {
-            if (empty($group['is_pickup_hours'])) {
-                return $group;
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * @param array<string, mixed> $group
      * @return array<string, OpeningHoursDay>
      */
-    private static function indexDays(array $group): array
+    private static function openPickupDays(): array
     {
-        $rows = $group['days'] ?? [];
-        if (!is_array($rows)) {
-            return [];
-        }
+        return array_filter(self::pickupDays(), static fn (OpeningHoursDay $day): bool => $day->isOpen());
+    }
 
-        $days = [];
-        foreach ($rows as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-
-            $day = DayOfWeek::fromDutchKey((string) ($row['day'] ?? ''));
-            if ($day === null) {
-                continue;
-            }
-
-            $days[$day->dutchKey()] = new OpeningHoursDay(
-                $day,
-                (string) ($row['open'] ?? ''),
-                (string) ($row['close'] ?? ''),
-                !empty($row['closed']),
-            );
-        }
-
-        return $days;
+    /**
+     * @return list<OpeningHoursGroup>
+     */
+    private static function groups(): array
+    {
+        return OpeningHoursGroup::listOf(OptionsRepository::instance()->openingTimesRaw());
     }
 }

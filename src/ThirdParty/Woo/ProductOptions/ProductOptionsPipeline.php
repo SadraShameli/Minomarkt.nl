@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Woo\ProductOptions;
 
+use App\Core\Content\PostStatus;
 use App\Order\OrderMeta;
 use App\Order\OrderStatus;
+use App\Product\Product;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 
 final class ProductOptionsPipeline
 {
@@ -64,7 +67,7 @@ final class ProductOptionsPipeline
             return $purchasable;
         }
 
-        if ($product->get_status() !== 'publish' && !current_user_can('edit_post', $product->get_id())) {
+        if ($product->get_status() !== PostStatus::Publish->value && !current_user_can('edit_post', $product->get_id())) {
             return false;
         }
 
@@ -80,7 +83,14 @@ final class ProductOptionsPipeline
         if (!$passed) {
             return false;
         }
-        $rawSelections = $this->readSelections($productId, $cartItemData);
+        if (!Product::isOpenToVisitor($productId)) {
+            wc_add_notice(Product::unavailableMessage(), 'error');
+
+            return false;
+        }
+        $rawSelections = isset($cartItemData[self::CART_META_KEY])
+            ? OptionChoices::fromStored($cartItemData[self::CART_META_KEY])->input()
+            : $this->readSelections($productId, $cartItemData);
         $result = $this->validator->validate($productId, $rawSelections);
 
         if (!$result['valid']) {
@@ -343,7 +353,7 @@ final class ProductOptionsPipeline
         } catch (OptionInventoryRejected|OptionInventoryStorageUnavailable|OptionInventoryBusy $error) {
             $code = OptionErrorCode::forFailure($error);
 
-            throw new \WC_REST_Exception($code->value, $error->getMessage(), $code->status());
+            throw new RouteException($code->value, $error->getMessage(), $code->status());
         }
     }
 

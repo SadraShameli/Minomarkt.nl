@@ -1,0 +1,310 @@
+.mino-orders {
+    display: grid;
+    gap: 12px;
+
+    &__order {
+        align-items: center;
+        background-color: var(--color-white);
+        border-radius: 28px;
+        display: grid;
+        gap: 0 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 16px 18px 18px;
+        position: relative;
+
+        @include screen-desktop {
+            border-radius: 36px;
+            column-gap: 36px;
+            grid-template-columns: 332px minmax(0, 1fr) auto auto;
+            padding: 20px 32px 20px 20px;
+        }
+
+        @include screen-narrow {
+            column-gap: 20px;
+            grid-template-columns: 202px minmax(0, 1fr) auto auto;
+            padding: 20px 28px 20px 20px;
+        }
+
+        &:has(.mino-orders__link:focus-visible) {
+            outline: 3px solid var(--color-primary-500);
+            outline-offset: 3px;
+        }
+
+        &--active {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+
+            @include screen-desktop {
+                align-items: end;
+                border-radius: 40px;
+                gap: 32px 36px;
+                grid-template-columns: 332px minmax(0, 1fr) auto;
+                padding: 32px 40px 32px 32px;
+            }
+
+            @include screen-narrow {
+                gap: 24px;
+                grid-template-columns: 202px minmax(0, 1fr) auto;
+                padding: 28px;
+            }
+        }
+
+        &--active:has(+ :not(&--active)) {
+            @include screen-desktop {
+                margin-bottom: 12px;
+            }
+        }
+    }
+
+    &__photos {
+        grid-column: 1 / -1;
+
+        @include screen-desktop {
+            grid-column: auto;
+        }
+
+        &:empty {
+            @media (max-width: 800px) {
+                display: none;
+            }
+        }
+
+        .mino-order-photos {
+            display: flex;
+            gap: 8px;
+
+            @include screen-desktop {
+                gap: 10px;
+            }
+        }
+
+        .mino-order-photos__photo {
+            border-radius: 18px;
+            flex: none;
+            height: 80px;
+            width: 80px;
+
+            @include screen-desktop {
+                border-radius: 22px;
+                height: 104px;
+                width: 104px;
+            }
+
+            @include screen-narrow {
+                height: 96px;
+                width: 96px;
+            }
+        }
+
+        .mino-photo:nth-child(3) .mino-order-photos__photo {
+            @include screen-narrow {
+                display: none;
+            }
+        }
+    }
+
+    &__order--active &__photos {
+        @include screen-desktop {
+            align-self: center;
+            grid-row: 1 / 3;
+
+            .mino-order-photos {
+                display: grid;
+                gap: 12px;
+            }
+
+            .mino-order-photos__photo {
+                border-radius: 24px;
+                display: block;
+                height: 100%;
+                width: 100%;
+            }
+
+            .mino-order-photos--3
+                .mino-photo:not(:first-child)
+                .mino-order-photos__photo {
+                height: 0;
+            }
+        }
+
+        @include screen-narrow {
+            .mino-order-photos {
+                gap: 8px;
+            }
+
+            .mino-order-photos__photo {
+                border-radius: 18px;
+            }
+        }
+    }
+
+    &__body {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+        min-width: 0;
+
+        @include screen-desktop {
+            grid-column: auto;
+            margin-top: 0;
+        }
+    }
+
+    &__order--active &__body,
+    &__order--active &__amount {
+        @include screen-desktop {
+            align-self: start;
+        }
+    }
+
+    &__title {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__order--active &__title,
+    &__order--active &__total {
+        @include screen-desktop {
+            font-size: clamp(30px, 2.8vw, 40px);
+        }
+    }
+
+    &__link {
+        &::after {
+            border-radius: 36px;
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        &:focus-visible {
+            outline: 0;
+        }
+    }
+
+    &__details {
+        font-size: 16px;
+        margin-top: 5px;
+
+        @include screen-desktop {
+            font-size: 18px;
+            margin-top: 8px;
+        }
+
+        &--pickup svg {
+            display: inline-block;
+            height: 19px;
+            margin-right: 7px;
+            vertical-align: -0.2em;
+            width: 19px;
+        }
+    }
+
+    &__time {
+        white-space: nowrap;
+    }
+
+    &__amount {
+        font-size: 16px;
+        margin-top: 16px;
+
+        @include screen-desktop {
+            font-size: 18px;
+            margin-top: 0;
+            min-width: 92px;
+            text-align: right;
+        }
+    }
+
+    &__total {
+        display: block;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+
+        @include screen-desktop {
+            font-size: 28px;
+        }
+    }
+
+    &__order--active &__amount {
+        order: 1;
+
+        @include screen-desktop {
+            order: 0;
+        }
+    }
+
+    &__order--active &__count {
+        @include screen-desktop {
+            display: block;
+            margin-top: 8px;
+        }
+    }
+
+    &__action {
+        margin-top: 16px;
+        order: 2;
+        position: relative;
+
+        @media (max-width: 349px) {
+            grid-column: 1 / -1;
+        }
+
+        @include screen-desktop {
+            margin-top: 0;
+            order: 0;
+        }
+
+        .mino-action {
+            @include screen-desktop {
+                min-width: 134px;
+            }
+        }
+    }
+
+    &__progress {
+        container-type: inline-size;
+        grid-column: 1 / -1;
+        margin-top: 16px;
+
+        @include screen-desktop {
+            grid-column: auto;
+            margin-top: 0;
+        }
+    }
+
+    &__steps {
+        color: var(--color-primary-300);
+        font-size: 16px;
+        margin-top: 8px;
+
+        @container (min-width: 640px) {
+            display: grid;
+            font-size: 17px;
+            gap: 8px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            line-height: 1.2;
+            margin-top: 12px;
+        }
+    }
+
+    &__step {
+        display: none;
+
+        @container (min-width: 640px) {
+            display: block;
+        }
+
+        &--current {
+            color: var(--color-white);
+            display: block;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<div {{ cs('mino-header-panel', 'mino-header-panel--' ~ section.layout.value) }} id="{{ section.id|e('html_attr') }}" hidden data-mino-header-bar-section="{{ section.layout.value|e('html_attr') }}">
+    <div>
+        <ul class="mino-header-panel__links">
+            {% for link in section.links %}
+                <li>
+                    <a class="mino-header-panel__link" href="{{ link.url|esc_url }}"{% if link.target %} target="{{ link.target|e('html_attr') }}"{% endif %}{% if link.current %} aria-current="page"{% endif %}{% if link.photo %} data-mino-header-bar-dish="{{ link.photo.ID|e('html_attr') }}"{% endif %}><span class="mino-underline">{{ link.title }}</span></a>
+                </li>
+            {% endfor %}
+        </ul>
+        {{ include('components/arrow-link.twig', {class: 'mino-header-panel__overview', url: section.url, label: section.overviewLabel}, with_context: false) }}
+    </div>
+    <div>
+        {% if section.photos %}
+            <div class="mino-header-panel__pictures">
+                {% for photo in section.photos %}
+                    {{ include('components/photo.twig', {photo: photo(photo, 'woocommerce_single', 400), class: 'mino-header-panel__picture' ~ (loop.first ? ' mino-header-panel__picture--active' : ''), sizes: {default: ['min(34vw, 486px)', 'min(46vh, 430px)']}, isHidden: not loop.first, data: {'mino-header-bar-picture': photo.ID}}, with_context: false) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if section.layout.value == 'shop' %}
+            <p class="mino-header-panel__text">{{ address }}{% if hours %}<br>{{ hours }}{% endif %}</p>
+        {% endif %}
+    </div>
+</div>

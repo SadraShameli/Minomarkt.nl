@@ -1,100 +1,144 @@
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 
-import { whenNearViewport } from '~/scripts/utils';
+const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
-const MAP_STYLES: google.maps.MapTypeStyle[] = [
-    { elementType: 'geometry', stylers: [{ color: '#f5ebdf' }] },
-    { elementType: 'labels.text.fill', stylers: [{ color: '#351a15' }] },
-    { elementType: 'labels.text.stroke', stylers: [{ color: '#fbf6f1' }] },
-    {
-        featureType: 'water',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#bfb0a0' }],
-    },
-    {
-        featureType: 'water',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#7a6a5a' }],
-    },
-    {
-        featureType: 'landscape',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#f5ebdf' }],
-    },
-    {
-        featureType: 'landscape.natural',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#ead3be' }],
-    },
-    {
-        featureType: 'landscape.man_made',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#fbf6f1' }],
-    },
-    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi.business', stylers: [{ visibility: 'on' }] },
-    {
-        featureType: 'poi.park',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#d8c8b2' }],
-    },
-    {
-        featureType: 'road',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#ffffff' }],
-    },
-    {
-        featureType: 'road',
-        elementType: 'geometry.stroke',
-        stylers: [{ color: '#e0c9b0' }, { weight: 0.5 }],
-    },
-    {
-        featureType: 'road',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#63352b' }],
-    },
-    {
-        featureType: 'road.highway',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#ead3be' }],
-    },
-    {
-        featureType: 'road.highway',
-        elementType: 'geometry.stroke',
-        stylers: [{ color: '#c3764e' }, { weight: 1 }],
-    },
-    {
-        featureType: 'road.arterial',
-        elementType: 'geometry.fill',
-        stylers: [{ color: '#f5ebdf' }],
-    },
-    {
-        featureType: 'road.local',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#7a5a45' }],
-    },
-    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-    {
-        featureType: 'administrative',
-        elementType: 'geometry.stroke',
-        stylers: [{ color: '#c3764e' }, { weight: 0.5 }],
-    },
-    {
-        featureType: 'administrative.locality',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#351a15' }],
-    },
-    {
-        featureType: 'administrative.neighborhood',
-        elementType: 'labels.text.fill',
-        stylers: [{ color: '#7a5a45' }],
-    },
-    {
-        featureType: 'administrative.land_parcel',
-        elementType: 'labels',
-        stylers: [{ visibility: 'off' }],
-    },
-];
+const PIN_CLASS = 'mino-google-map__pin';
+
+enum MapColor {
+    Primary50 = '--color-primary-50',
+    Primary100 = '--color-primary-100',
+    Primary200 = '--color-primary-200',
+    Primary300 = '--color-primary-300',
+    Primary500 = '--color-primary-500',
+    Primary900 = '--color-primary-900',
+    Primary950 = '--color-primary-950',
+    White = '--color-white',
+}
+
+const SHORT_HEX = /^#([\da-f])([\da-f])([\da-f])$/i;
+
+function mapColor(color: MapColor): string {
+    return getComputedStyle(document.body)
+        .getPropertyValue(color)
+        .trim()
+        .replace(SHORT_HEX, '#$1$1$2$2$3$3');
+}
+
+function mapStyles(): google.maps.MapTypeStyle[] {
+    return [
+        {
+            elementType: 'geometry',
+            stylers: [{ color: mapColor(MapColor.Primary100) }],
+        },
+        {
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary950) }],
+        },
+        {
+            elementType: 'labels.text.stroke',
+            stylers: [{ color: mapColor(MapColor.Primary50) }],
+        },
+        {
+            featureType: 'water',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary300) }],
+        },
+        {
+            featureType: 'water',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        {
+            featureType: 'landscape',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary100) }],
+        },
+        {
+            featureType: 'landscape',
+            elementType: 'labels',
+            stylers: [{ visibility: 'off' }],
+        },
+        {
+            featureType: 'landscape.natural',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary200) }],
+        },
+        {
+            featureType: 'landscape.man_made',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary50) }],
+        },
+        { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+        { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+        {
+            featureType: 'poi.park',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary200) }],
+        },
+        {
+            featureType: 'road',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.White) }],
+        },
+        {
+            featureType: 'road',
+            elementType: 'geometry.stroke',
+            stylers: [
+                { color: mapColor(MapColor.Primary200) },
+                { weight: 0.5 },
+            ],
+        },
+        {
+            featureType: 'road',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        {
+            featureType: 'road.highway',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary200) }],
+        },
+        {
+            featureType: 'road.highway',
+            elementType: 'geometry.stroke',
+            stylers: [{ color: mapColor(MapColor.Primary500) }, { weight: 1 }],
+        },
+        {
+            featureType: 'road.arterial',
+            elementType: 'geometry.fill',
+            stylers: [{ color: mapColor(MapColor.Primary100) }],
+        },
+        {
+            featureType: 'road.local',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+        {
+            featureType: 'administrative',
+            elementType: 'geometry.stroke',
+            stylers: [
+                { color: mapColor(MapColor.Primary500) },
+                { weight: 0.5 },
+            ],
+        },
+        {
+            featureType: 'administrative.locality',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary950) }],
+        },
+        {
+            featureType: 'administrative.neighborhood',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: mapColor(MapColor.Primary900) }],
+        },
+        {
+            featureType: 'administrative.land_parcel',
+            elementType: 'labels',
+            stylers: [{ visibility: 'off' }],
+        },
+    ];
+}
 
 function createMarkerContent(): HTMLElement | null {
     const template = document.querySelector<HTMLTemplateElement>(
@@ -105,21 +149,34 @@ function createMarkerContent(): HTMLElement | null {
     return node instanceof HTMLElement ? node : null;
 }
 
-async function placeMarker(
+function placeMarker(
     map: google.maps.Map,
     position: google.maps.LatLng | google.maps.LatLngLiteral,
-    title?: string,
-): Promise<void> {
-    const { AdvancedMarkerElement } = (await google.maps.importLibrary(
-        'marker',
-    )) as google.maps.MarkerLibrary;
+): void {
+    const content = createMarkerContent();
+    if (!content) {
+        return;
+    }
 
-    new AdvancedMarkerElement({
-        map,
-        position,
-        title,
-        content: createMarkerContent() ?? undefined,
-    });
+    const pin = document.createElement('div');
+    pin.className = PIN_CLASS;
+    pin.append(content);
+
+    const overlay = new google.maps.OverlayView();
+    overlay.onAdd = () => {
+        overlay.getPanes()?.markerLayer.append(pin);
+    };
+    overlay.draw = () => {
+        const point = overlay.getProjection().fromLatLngToDivPixel(position);
+        if (point) {
+            pin.style.left = `${String(point.x)}px`;
+            pin.style.top = `${String(point.y)}px`;
+        }
+    };
+    overlay.onRemove = () => {
+        pin.remove();
+    };
+    overlay.setMap(map);
 }
 
 async function initMap(el: HTMLElement): Promise<void> {
@@ -129,11 +186,10 @@ async function initMap(el: HTMLElement): Promise<void> {
     const placeId = el.dataset.placeId;
     const fallback = { lat: latitude, lng: longitude };
 
-    const mapId = el.dataset.mapId;
     const mapOptions: google.maps.MapOptions = {
         center: fallback,
         zoom,
-        backgroundColor: '#f5ebdf',
+        backgroundColor: mapColor(MapColor.Primary100),
         disableDefaultUI: true,
         zoomControl: false,
         mapTypeControl: false,
@@ -142,147 +198,49 @@ async function initMap(el: HTMLElement): Promise<void> {
         rotateControl: false,
         fullscreenControl: false,
         keyboardShortcuts: false,
+        styles: mapStyles(),
     };
-    if (mapId) {
-        mapOptions.mapId = mapId;
-    } else {
-        mapOptions.styles = MAP_STYLES;
+
+    if (window.matchMedia(MOUSE_QUERY).matches) {
+        mapOptions.gestureHandling = 'greedy';
+        mapOptions.scrollwheel = false;
     }
 
     const map = new google.maps.Map(el, mapOptions);
 
     if (placeId) {
         try {
-            const place = new google.maps.places.Place({ id: placeId });
+            const { Place } = await importLibrary('places');
+            const place = new Place({ id: placeId });
             await place.fetchFields({
-                fields: ['displayName', 'formattedAddress', 'location'],
+                fields: ['location'],
             });
             if (place.location) {
                 map.setCenter(place.location);
-                await placeMarker(
-                    map,
-                    place.location,
-                    place.displayName ?? undefined,
-                );
+                placeMarker(map, place.location);
             } else {
-                await placeMarker(map, fallback);
+                placeMarker(map, fallback);
             }
         } catch {
-            await placeMarker(map, fallback);
+            placeMarker(map, fallback);
         }
     } else {
-        await placeMarker(map, fallback);
-    }
-}
-
-function initOpeningTimesSelect(): void {
-    const selects = document.querySelectorAll<HTMLSelectElement>(
-        '.mino-google-map__opening-times-select',
-    );
-
-    for (const select of selects) {
-        select.addEventListener('change', (event) => {
-            const target = event.target as HTMLSelectElement;
-            const selectedIndex = parseInt(target.value, 10);
-            const container = target.closest('.mino-google-map__card-content');
-            if (!container) {
-                return;
-            }
-            container
-                .querySelectorAll<HTMLElement>(
-                    '.mino-google-map__opening-times-content',
-                )
-                .forEach((content) => {
-                    content.style.display =
-                        parseInt(
-                            content.dataset.openingTimeIndex ?? '0',
-                            10,
-                        ) === selectedIndex
-                            ? ''
-                            : 'none';
-                });
-        });
+        placeMarker(map, fallback);
     }
 }
 
 let optionsConfigured = false;
 
-const MAPS_CONSENT_CATEGORY = 'marketing';
-
-function hasMarketingConsent(): boolean {
-    return window.cmplz_has_consent?.(MAPS_CONSENT_CATEGORY) === true;
-}
-
-function showConsentPlaceholder(el: HTMLElement, load: () => void): void {
-    const placeholder = el.querySelector<HTMLElement>(
-        '[data-mino-map-consent]',
-    );
-    if (!placeholder) {
-        return;
+export async function showMap(el: HTMLElement, apiKey: string): Promise<void> {
+    if (!optionsConfigured) {
+        setOptions({ key: apiKey, libraries: ['places'], v: 'weekly' });
+        optionsConfigured = true;
     }
 
-    placeholder.classList.add('mino-google-map__consent--visible');
-
-    let loaded = false;
-    const trigger = (): void => {
-        if (loaded) {
-            return;
-        }
-        loaded = true;
-        placeholder.classList.remove('mino-google-map__consent--visible');
-        load();
-    };
-
-    placeholder
-        .querySelector<HTMLElement>('[data-mino-map-consent-load]')
-        ?.addEventListener('click', trigger);
-
-    document.addEventListener('cmplz_enable_category', (event) => {
-        if (
-            event.detail.category === MAPS_CONSENT_CATEGORY ||
-            hasMarketingConsent()
-        ) {
-            trigger();
-        }
-    });
+    await importLibrary('maps');
+    if (el.contains(document.activeElement)) {
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+    }
+    await initMap(el);
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    initOpeningTimesSelect();
-
-    document.querySelectorAll<HTMLElement>('.js-google-map').forEach((el) => {
-        const apiKey = el.dataset.apiKey;
-        if (
-            !apiKey ||
-            !el.dataset.latitude ||
-            !el.dataset.longitude ||
-            !el.dataset.zoom
-        ) {
-            return;
-        }
-
-        const startMap = (): void => {
-            if (!optionsConfigured) {
-                setOptions({
-                    key: apiKey,
-                    libraries: ['places', 'marker'],
-                    v: 'weekly',
-                });
-                optionsConfigured = true;
-            }
-
-            importLibrary('maps')
-                .then(() => initMap(el))
-                .catch(() => {});
-        };
-        const loadMap = (): void => whenNearViewport(el, startMap);
-
-        const requireConsent = el.dataset.minoMapRequireConsent === '1';
-        if (!requireConsent || hasMarketingConsent()) {
-            loadMap();
-            return;
-        }
-
-        showConsentPlaceholder(el, loadMap);
-    });
-});

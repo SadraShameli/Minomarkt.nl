@@ -1,0 +1,11 @@
+{% if actions %}
+    <div {{ cs('mino-page-actions', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+        {% for action in actions %}
+            {% if action.isText %}
+                {{ include('components/arrow-link.twig', {url: action.link.url, label: action.link.title|e, target: action.link.target}, with_context: false) }}
+            {% else %}
+                <a class="mino-action" href="{{ action.link.url|esc_url }}"{% if action.link.target %} target="{{ action.link.target|e('html_attr') }}" rel="noopener"{% endif %}>{{ action.link.title|e }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}

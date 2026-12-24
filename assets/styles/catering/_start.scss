@@ -1,0 +1,38 @@
+.mino-catering-start {
+    @include screen-desktop {
+        align-items: end;
+        background-color: var(--color-white);
+        border-radius: 36px;
+        box-shadow: 0 14px 40px
+            color-mix(in srgb, var(--color-primary-950) 18%, transparent);
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+        padding: 24px;
+        position: relative;
+    }
+
+    @include screen-low {
+        padding-block: 18px;
+    }
+
+    @include screen-narrow {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &__field {
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__button {
+        @include screen-phone {
+            width: 100%;
+        }
+
+        @include screen-narrow {
+            grid-column: 1 / -1;
+        }
+    }
+}

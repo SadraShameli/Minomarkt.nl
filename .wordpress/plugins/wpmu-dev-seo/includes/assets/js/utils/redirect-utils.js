@@ -1,6 +1,7 @@
 import ConfigValues from '../es6/config-values';
 import fieldWithValidation from '../components/field-with-validation';
 import TextInputField from '../components/form-fields/text-input-field';
+import UrlInputField from '../components/form-fields/url-input-field';
 import {
 	isNonEmpty,
 	isRegexStringValid,
@@ -274,6 +275,16 @@ export const SourceFieldRegex = fieldWithValidation(TextInputField, [
 	),
 	new Validator(isRegexStringValid, __('This regex is invalid.', 'wds')),
 	new Validator((value) => value.indexOf(homeUrl) !== -1),
+]);
+
+export const DestinationField = fieldWithValidation(UrlInputField, [
+	new Validator(
+		isValuePlainText,
+		__(
+			'HTML markup is not allowed. Enter a URL or select a page or post.',
+			'wds'
+		)
+	),
 ]);
 
 export const TitleField = fieldWithValidation(TextInputField, [

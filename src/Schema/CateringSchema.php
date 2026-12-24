@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Schema;
 
-use App\ServiceArea\ShopFacts;
+use App\Core\Config\OptionsRepository;
 use App\ThirdParty\Seo\Metadata;
 
 final readonly class CateringSchema
@@ -28,7 +28,7 @@ final readonly class CateringSchema
             'description' => Metadata::postDescription($this->page),
             'url' => (string) get_permalink($this->page),
             'provider' => SchemaNode::Restaurant->reference(),
-            'areaServed' => ShopFacts::servedAreas(),
-        ], static fn (mixed $value): bool => $value !== '' && $value !== []);
+            'areaServed' => OptionsRepository::instance()->restaurant()->areaServed(),
+        ], static fn (mixed $value): bool => $value !== '');
     }
 }

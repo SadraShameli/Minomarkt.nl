@@ -1,0 +1,70 @@
+$dish-tiles-four: 1001px;
+$dish-tiles-beside: 1181px;
+$dish-tiles-five: 1241px;
+
+.mino-dish-tiles {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include screen-desktop {
+        gap: 16px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mino-panel--light &,
+    .mino-panel--sand & {
+        --tile-color: var(--color-white);
+    }
+
+    @media (min-width: $dish-tiles-four) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (min-width: $dish-tiles-five) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    &--beside {
+        @media (min-width: $dish-tiles-four) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @media (min-width: $dish-tiles-beside) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    &--row {
+        @include screen-phone {
+            display: flex;
+
+            .mino-dish-tile {
+                flex: none;
+                width: min(88vw, 350px);
+            }
+        }
+
+        @include screen-desktop {
+            margin: 0;
+            overflow: visible;
+            padding: 0;
+
+            .mino-dish-tile:nth-child(n + 4) {
+                display: none;
+            }
+        }
+
+        @media (min-width: $dish-tiles-four) {
+            .mino-dish-tile:nth-child(4) {
+                display: flex;
+            }
+        }
+
+        @media (min-width: $dish-tiles-five) {
+            .mino-dish-tile:nth-child(5) {
+                display: flex;
+            }
+        }
+    }
+}

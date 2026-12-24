@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo;
 
 use App\Core\Bootable;
-use App\Customer\BillingAddress;
-use App\Customer\Customer;
+use App\Core\Http\PostRequest;
 use App\Helpers\CartContext;
 use App\Helpers\AccountLoginContext;
-use App\Helpers\AccountPasswordContext;
 use App\Helpers\CheckoutContext;
 use App\Helpers\DashboardContext;
 use App\Helpers\OrderPayContext;
@@ -17,8 +15,9 @@ use App\Helpers\PaymentContext;
 use App\Helpers\PasswordFormContext;
 use App\Helpers\ToastType;
 use App\Helpers\WcNotices;
+use App\Pages\CartPageContext;
 use App\ThirdParty\ACF\Blocks\BlockCart;
-use App\ThirdParty\Notifications\Emails\EmailBrand;
+use App\ThirdParty\Account\View\AuthField;
 use App\ThirdParty\Account\View\PasswordFormMode;
 use Timber\Timber;
 
@@ -30,8 +29,8 @@ final class WoocommerceTimber implements Bootable
     private const DIRECTORY_MODE = 0700;
     private const LOG_FORMAT = '[Mino WC Timber] %s is not private and writable, falling back to the WooCommerce template';
 
-    /** @var list<string> */
-    private static array $rendered = [];
+    /** @var list<\Closure(): string> */
+    private static array $pending = [];
 
     /** @var array<string, string> */
     private array $templateMap = [];
@@ -54,9 +53,9 @@ final class WoocommerceTimber implements Bootable
         $this->map('checkout/payment.php', 'woocommerce/checkout/payment.twig');
         $this->map('checkout/form-pay.php', 'woocommerce/checkout/form-pay.twig');
         $this->map('checkout/form-verify-email.php', 'woocommerce/checkout/form-verify-email.twig');
+        $this->map('global/form-login.php', 'checkout/login.twig');
         $this->map('myaccount/dashboard.php', 'blocks/account-dashboard.twig');
         $this->map('myaccount/form-login.php', 'blocks/account-dashboard.twig');
-        $this->map('myaccount/form-edit-account.php', 'woocommerce/myaccount/edit-account.twig');
         foreach (PasswordFormMode::cases() as $mode) {
             $template = $mode->templatePath();
             $this->map($template, 'woocommerce/myaccount/lost-password.twig');
@@ -66,64 +65,37 @@ final class WoocommerceTimber implements Bootable
                 is_string($args['login'] ?? null) ? $args['login'] : '',
             )));
         }
-        $this->map('myaccount/navigation.php', 'woocommerce/myaccount/navigation.twig');
         $this->map('notices/error.php', 'woocommerce/notices/notice.twig');
         $this->map('notices/success.php', 'woocommerce/notices/notice.twig');
         $this->map('notices/info.php', 'woocommerce/notices/notice.twig');
         $this->map('notices/notice.php', 'woocommerce/notices/notice.twig');
-        $this->map('emails/admin-new-order.php', 'emails/admin-new-order.twig');
-        $this->map('emails/admin-cancelled-order.php', 'emails/admin-cancelled-order.twig');
-        $this->map('emails/admin-failed-order.php', 'emails/admin-failed-order.twig');
-        $this->map('emails/customer-completed-order.php', 'emails/customer-completed-order.twig');
-        $this->map('emails/customer-failed-order.php', 'emails/customer-failed-order.twig');
-        $this->map('emails/customer-invoice.php', 'emails/customer-invoice.twig');
-        $this->map('emails/customer-note.php', 'emails/customer-note.twig');
-        $this->map('emails/customer-on-hold-order.php', 'emails/customer-on-hold-order.twig');
-        $this->map('emails/customer-refunded-order.php', 'emails/customer-refunded-order.twig');
-        $this->map('emails/customer-cancelled-order.php', 'emails/customer-cancelled-order.twig');
-        $this->map('emails/customer-processing-order.php', 'emails/customer-processing-order.twig');
-        $this->map('emails/customer-new-account.php', 'emails/customer-new-account.twig');
-        $this->map('emails/customer-reset-password.php', 'emails/customer-reset-password.twig');
-        $this->map('emails/customer-verify-email.php', 'emails/customer-verify-email.twig');
-        $this->map('emails/admin-payment-gateway-enabled.php', 'emails/admin-payment-gateway-enabled.twig');
+        foreach (WooEmailTemplate::cases() as $emailTemplate) {
+            $this->map($emailTemplate->value, $emailTemplate->twig());
+            $this->enrich($emailTemplate->value, $emailTemplate->context(...));
+        }
 
         $this->enrich('notices/error.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Error->value,
-            'iconName' => 'cross',
+            'iconName' => 'line/alert',
         ]));
         $this->enrich('notices/success.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Success->value,
-            'iconName' => 'check',
+            'iconName' => 'line/check',
         ]));
         $this->enrich('notices/info.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Info->value,
-            'iconName' => 'info',
+            'iconName' => 'line/info',
         ]));
         $this->enrich('notices/notice.php', static fn (array $args): array => array_merge($args, [
             'type' => ToastType::Info->value,
-            'iconName' => 'info',
+            'iconName' => 'line/info',
         ]));
 
-        $this->enrich('cart/cart.php', static fn (array $args): array => array_merge($args, [
-            'heading' => __('Winkelmandje', 'minomarkt'),
-            'showTrustBadges' => true,
-            'showCrossSells' => true,
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
-            'mino_cart' => CartContext::build(),
-            'noticesHtml' => WcNotices::render(),
-        ]));
-        $this->enrich('cart/cart-empty.php', static fn (array $args): array => array_merge($args, [
-            'heading' => __('Winkelmandje', 'minomarkt'),
-            'showTrustBadges' => true,
-            'showCrossSells' => false,
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
-            'mino_cart' => CartContext::build(),
-            'noticesHtml' => WcNotices::render(),
-        ]));
+        $cartBody = static fn (array $args): array => [...$args, 'body' => CartPageContext::currentBody()];
+        $this->enrich('cart/cart.php', $cartBody);
+        $this->enrich('cart/cart-empty.php', $cartBody);
         $this->enrich('checkout/form-checkout.php', static fn (array $args): array => array_merge($args, [
             'heading' => __('Afrekenen', 'minomarkt'),
-            'showTrustBadges' => true,
-            'continueShoppingUrl' => BlockCart::resolveContinueShoppingUrl(),
             'checkout' => CheckoutContext::build(),
         ]));
         $this->enrich('checkout/payment.php', static fn (array $args): array => array_merge($args, [
@@ -154,6 +126,7 @@ final class WoocommerceTimber implements Bootable
         $this->enrich('checkout/form-verify-email.php', static fn (array $args): array => array_merge($args, [
             'nonceField' => (string) wp_nonce_field('wc_verify_email', 'check_submission', true, false),
             'loginUrl' => (string) wc_get_page_permalink('myaccount'),
+            'enteredEmail' => PostRequest::text('email'),
         ]));
         $this->enrich('myaccount/dashboard.php', static fn (array $args): array => array_merge($args, [
             'account' => DashboardContext::build(),
@@ -161,100 +134,11 @@ final class WoocommerceTimber implements Bootable
             'intro' => '',
             'loginUrl' => (string) wc_get_page_permalink('myaccount'),
         ]));
+        $this->enrich('global/form-login.php', static fn (array $args): array => array_merge($args, [
+            'enteredUsername' => PostRequest::text(AccountLoginContext::USERNAME),
+            'rejection' => AuthField::rejected()?->takeError() ?? '',
+        ]));
         $this->enrich('myaccount/form-login.php', static fn (array $args): array => array_merge($args, AccountLoginContext::build()));
-        $this->enrich('myaccount/form-edit-account.php', static function (array $args): array {
-            $current = wp_get_current_user();
-            $billing = Customer::current()?->billingAddress() ?? BillingAddress::empty();
-            return array_merge($args, [
-                'user' => [
-                    'firstName' => (string) $current->first_name,
-                    'lastName' => (string) $current->last_name,
-                    'displayName' => (string) $current->display_name,
-                    'email' => (string) $current->user_email,
-                ],
-                'address' => [
-                    'company' => $billing->company,
-                    'address_1' => $billing->address1,
-                    'address_2' => $billing->address2,
-                    'city' => $billing->city,
-                    'postcode' => $billing->postcode,
-                    'phone' => $billing->phone,
-                ],
-                'formAction' => '',
-                'password' => AccountPasswordContext::build($current->ID),
-                'nonceField' => (string) wp_nonce_field('save_account_details', 'save-account-details-nonce', true, false),
-            ]);
-        });
-
-        foreach ([
-            'emails/admin-new-order.php',
-            'emails/admin-cancelled-order.php',
-            'emails/admin-failed-order.php',
-            'emails/customer-completed-order.php',
-            'emails/customer-failed-order.php',
-            'emails/customer-invoice.php',
-            'emails/customer-note.php',
-            'emails/customer-on-hold-order.php',
-            'emails/customer-refunded-order.php',
-            'emails/customer-cancelled-order.php',
-            'emails/customer-processing-order.php',
-        ] as $orderEmailTemplate) {
-            $this->enrich($orderEmailTemplate, static fn (array $args): array => array_merge(
-                $args,
-                self::orderEmailContext($args['order'] ?? null, $args['sent_to_admin'] ?? false, $args['plain_text'] ?? false, $args['email'] ?? null),
-            ));
-        }
-
-        $this->enrich('emails/customer-new-account.php', static fn (array $args): array => array_merge($args, EmailBrand::context(), [
-            'myaccount_url' => (string) wc_get_page_permalink('myaccount'),
-        ]));
-        $this->enrich('emails/customer-reset-password.php', static fn (array $args): array => array_merge($args, EmailBrand::context(), [
-            'reset_url' => add_query_arg(
-                [
-                    'key' => (string) ($args['reset_key'] ?? ''),
-                    'id' => (int) ($args['user_id'] ?? 0),
-                    'login' => rawurlencode((string) ($args['user_login'] ?? '')),
-                ],
-                wc_get_endpoint_url('lost-password', '', (string) wc_get_page_permalink('myaccount')),
-            ),
-        ]));
-        $this->enrich('emails/customer-verify-email.php', static fn (array $args): array => array_merge($args, EmailBrand::context()));
-        $this->enrich('emails/admin-payment-gateway-enabled.php', static fn (array $args): array => array_merge($args, EmailBrand::context()));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function orderEmailContext(mixed $order, mixed $sentToAdmin, mixed $plainText, mixed $email): array
-    {
-        if (!$order instanceof \WC_Order) {
-            return EmailBrand::context();
-        }
-
-        $createdAt = $order->get_date_created();
-
-        return array_merge(EmailBrand::context(), [
-            'first_name' => $order->get_billing_first_name(),
-            'order_number' => (string) $order->get_order_number(),
-            'customer_name' => $order->get_formatted_billing_full_name(),
-            'pay_url' => $order->get_checkout_payment_url(),
-            'needs_payment' => $order->needs_payment(),
-            'order_date' => $createdAt instanceof \WC_DateTime ? wc_format_datetime($createdAt) : '',
-            'order_details' => self::captureHook('woocommerce_email_order_details', $order, $sentToAdmin, $plainText, $email),
-            'order_meta' => self::captureHook('woocommerce_email_order_meta', $order, $sentToAdmin, $plainText, $email),
-            'customer_details' => self::captureHook('woocommerce_email_customer_details', $order, $sentToAdmin, $plainText, $email),
-        ]);
-    }
-
-    /**
-     * @param non-empty-string $action
-     */
-    private static function captureHook(string $action, mixed ...$args): string
-    {
-        ob_start();
-        do_action($action, ...$args);
-
-        return (string) ob_get_clean();
     }
 
     public function map(string $wcTemplate, string $twigPartial): void
@@ -289,20 +173,16 @@ final class WoocommerceTimber implements Bootable
             return $located;
         }
 
-        $twigPartial = $this->templateMap[$templateName];
-        $context = $args + ['wc_template' => $templateName];
-        if (isset($this->contextEnrichers[$templateName])) {
-            $context = ($this->contextEnrichers[$templateName])($context);
-        }
-        $html = Timber::compile($twigPartial, $context);
-        self::$rendered[] = (string) $html;
+        self::$pending[] = fn (): string => $this->render($templateName, $args);
 
         return $shim;
     }
 
     public static function takeRendered(): string
     {
-        return array_pop(self::$rendered) ?? '';
+        $render = array_pop(self::$pending);
+
+        return $render === null ? '' : $render();
     }
 
     /**
@@ -312,9 +192,22 @@ final class WoocommerceTimber implements Bootable
     public function allowNoticeIconMarkup(array $allowedTags): array
     {
         return array_replace_recursive($allowedTags, [
-            'svg' => ['fill' => true],
+            'svg' => ['fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true],
             'path' => ['fill' => true, 'fill-rule' => true, 'clip-rule' => true],
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     */
+    private function render(string $templateName, array $args): string
+    {
+        $context = $args + ['wc_template' => $templateName];
+        if (isset($this->contextEnrichers[$templateName])) {
+            $context = ($this->contextEnrichers[$templateName])($context);
+        }
+
+        return (string) Timber::compile($this->templateMap[$templateName], $context);
     }
 
     private function shim(): ?string

@@ -11,6 +11,8 @@ use Hostinger\WpHelper\Utils;
 defined( 'ABSPATH' ) || exit;
 
 class Hooks {
+    private const IGNORED_OPTIONS = array( 'cron', HostingPlatform::OPTION_NAME );
+
     public function __construct() {
         add_filter( 'xmlrpc_enabled', array( $this, 'check_xmlrpc_enabled' ) );
         add_filter( 'wp_is_application_passwords_available', array( $this, 'check_authentication_password_enabled' ) );
@@ -20,23 +22,26 @@ class Hooks {
         add_action( 'update_option_woocommerce_coming_soon', array( $this, 'litespeed_flush_cache' ) );
         add_action( 'update_option_woocommerce_store_pages_only', array( $this, 'litespeed_flush_cache' ) );
         add_action( 'transition_post_status', array( $this, 'handle_transition_post_status' ), 10, 3 );
+        add_action( 'woocommerce_update_product', array( $this, 'handle_product_update' ) );
         add_action( 'updated_option', array( $this, 'handle_updated_option' ), 10, 3 );
     }
 
     public function handle_transition_post_status( string $new_status, string $old_status, \WP_Post $post ): void {
         if ( $new_status === 'publish' || $old_status === 'publish' ) {
-            do_action(
-                NotifyMcpJob::JOB_NAME,
-                array(
-                    'event'   => EventHandlerFactory::MCP_EVENT_PAGE_UPDATED,
-                    'post_id' => $post->ID,
-                )
-            );
+            $this->notify_page_updated( $post->ID );
         }
     }
 
+    public function handle_product_update( int $product_id ): void {
+        if ( get_post_status( $product_id ) !== 'publish' ) {
+            return;
+        }
+
+        $this->notify_page_updated( $product_id );
+    }
+
     public function handle_updated_option( string $option, mixed $old_value, mixed $value ): void {
-        if ( $option === 'cron' || $this->is_transient( $option ) ) {
+        if ( in_array( $option, self::IGNORED_OPTIONS, true ) || $this->is_transient( $option ) ) {
             return;
         }
 
@@ -178,6 +183,16 @@ class Hooks {
         if ( has_action( 'litespeed_purge_all' ) ) {
             do_action( 'litespeed_purge_all' );
         }
+    }
+
+    private function notify_page_updated( int $post_id ): void {
+        do_action(
+            NotifyMcpJob::JOB_NAME,
+            array(
+                'event'   => EventHandlerFactory::MCP_EVENT_PAGE_UPDATED,
+                'post_id' => $post_id,
+            )
+        );
     }
 
     private function is_transient( $option ): bool {

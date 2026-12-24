@@ -3,21 +3,29 @@
 
     {% block head %}{% endblock %}
     </head>{% endblock %}<body class="{{ body_class }}">
+    <a class="mino-action mino-skip-link" href="#content">{{ __('Naar inhoud', 'minomarkt') }}</a>
+    <div data-mino-consent-host></div>
 
-    {{ include('header.twig') }}
+    {% block header %}
+        {{ include('header-bar.twig') }}
+    {% endblock %}
 
     <main class="content-wrapper" id="content" role="main"> {% block content %}{% endblock %}
     </main>
 
-    {{ include('footer.twig') }}
+    {% block order_bar %}
+        {{ include('components/order-bar.twig', {choices: order_bar_choices()}, with_context: false) }}
+    {% endblock %}
 
-    <button class="back-to-top" aria-label="{{ __('Scroll naar boven', 'mino') }}">
-        {{ fetch_svg('arrow-up') }}
-    </button>
+    {% if home %}
+        <div class="mino-layer mino-layer--last" data-mino-layer>{{ include('footer.twig', {layered: true}) }}</div>
+    {% else %}
+        {{ include('footer.twig') }}
+    {% endif %}
 
     {{ include('components/toast-container.twig') }}
-    {{ include('components/quick-view-modal.twig') }}
-    {{ include('components/bundle-configure-modal.twig') }}
+    {{ include('components/order-window.twig', {id: 'mino-quick-view'}, with_context: false) }}
+    {{ include('components/order-window.twig', {id: 'mino-bundle-configure'}, with_context: false) }}
 
     {% block footer %}
         {{ function('wp_footer') }}

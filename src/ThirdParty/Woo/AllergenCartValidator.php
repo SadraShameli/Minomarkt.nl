@@ -33,7 +33,7 @@ final class AllergenCartValidator implements Bootable
         $names = AllergenConflict::namesFor($conflictIds);
         wc_add_notice(
             sprintf(
-                __('Dit product bevat allergenen die u wilt vermijden: %s.', 'minomarkt'),
+                __('Dit product bevat allergenen die je wilt vermijden: %s.', 'minomarkt'),
                 esc_html(implode(', ', $names))
             ),
             'error'

@@ -47,8 +47,6 @@ final class PickupReminderCommand extends Command
         $email = \WC()->mailer()->get_emails()['Mino_Pickup_Reminder_Email'] ?? null;
         if (!$email instanceof PickupReminderEmail) {
             \WP_CLI::error('De e-mail PickupReminderEmail is niet geregistreerd.');
-
-            return;
         }
 
         $sent = 0;
@@ -107,8 +105,6 @@ final class PickupReminderCommand extends Command
 
         if ($failed !== []) {
             \WP_CLI::error(sprintf('Verstuurd: %d, overgeslagen: %d, mislukt: #%s. Mislukte verzendingen blijven beschikbaar voor een volgende poging.', $sent, $skipped, implode(', #', $failed)));
-
-            return;
         }
 
         \WP_CLI::success($dryRun
@@ -124,8 +120,6 @@ final class PickupReminderCommand extends Command
         $order = wc_get_order($orderId);
         if (!$order instanceof \WC_Order) {
             \WP_CLI::error(sprintf('Bestelling %d bestaat niet.', $orderId));
-
-            return [];
         }
 
         return [$order];

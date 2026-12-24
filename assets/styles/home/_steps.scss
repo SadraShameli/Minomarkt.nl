@@ -1,0 +1,145 @@
+.mino-steps {
+    --step-drawing: 84px;
+
+    background-color: var(--color-primary-100);
+
+    @include screen-desktop {
+        --step-drawing: clamp(84px, 12.5svh, 132px);
+    }
+
+    @include screen-low {
+        --step-drawing: 76px;
+    }
+
+    @include screen-lowest {
+        --step-drawing: 66px;
+    }
+
+    &.mino-layer__panel {
+        @include screen-desktop {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @include screen-low {
+            padding-top: 108px;
+        }
+
+        @include screen-lowest {
+            padding-bottom: 132px;
+            padding-top: 100px;
+        }
+    }
+
+    &__title {
+        @include storefront-title;
+
+        font-size: clamp(52px, 9.2vw, 138px);
+
+        @include screen-desktop {
+            font-size: clamp(48px, min(8vw, 11.8svh), 124px);
+        }
+
+        @include screen-low {
+            font-size: min(8vw, 11.6svh);
+        }
+
+        @include screen-lowest {
+            font-size: min(8vw, 9.2svh);
+        }
+    }
+
+    &__list {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: minmax(0, 1fr);
+        margin: 24px 0 40px;
+
+        @include screen-desktop {
+            gap: 20px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: calc(clamp(20px, 3.4svh, 44px) + var(--step-drawing) * 0.36)
+                0 clamp(24px, 3.5svh, 56px);
+        }
+
+        @include screen-low {
+            margin: 40px 0 18px;
+        }
+
+        @include screen-lowest {
+            margin: 34px 0 14px;
+        }
+    }
+
+    &__item {
+        align-content: center;
+        background-color: var(--color-white);
+        border-radius: 28px;
+        display: grid;
+        gap: 8px 12px;
+        grid-template: auto auto / minmax(0, 1fr) 96px;
+        min-height: 132px;
+        padding: 20px 16px 20px 22px;
+
+        @include screen-desktop {
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            font-size: 20px;
+            gap: 10px;
+            min-height: 0;
+            padding: 0 28px 24px;
+        }
+
+        @include screen-low {
+            font-size: 18px;
+            gap: 6px;
+            padding: 0 22px 18px;
+        }
+    }
+
+    &__drawing {
+        align-self: center;
+        grid-area: 1 / 2 / 3 / 3;
+        height: var(--step-drawing);
+        justify-self: center;
+
+        @include screen-desktop {
+            align-self: flex-start;
+            margin-bottom: 8px;
+            margin-top: calc(var(--step-drawing) * -0.36);
+        }
+
+        @include screen-low {
+            margin-bottom: 4px;
+        }
+
+        .mino-drawing {
+            @include storefront-shadow(14px, 12px, 28%);
+
+            height: 100%;
+        }
+    }
+
+    &__name {
+        font-size: 25px;
+        font-weight: 800;
+        grid-column: 1;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: 34px;
+        }
+
+        @include screen-low {
+            font-size: 28px;
+        }
+    }
+
+    &__text {
+        grid-column: 1;
+        text-wrap: pretty;
+    }
+}

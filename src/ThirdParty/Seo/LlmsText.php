@@ -7,11 +7,8 @@ namespace App\ThirdParty\Seo;
 use App\Core\Bootable;
 use App\Helpers\ArticleContext;
 use App\Product\ProductTaxonomy;
-use App\ServiceArea\AreaHub;
-use App\ServiceArea\AreaNarrative;
-use App\ServiceArea\ServiceAreaDirectory;
-use App\ServiceArea\ShopFact;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFact;
+use App\Shop\ShopFacts;
 use App\Schema\ArchiveCrumb;
 
 final class LlmsText implements Bootable
@@ -80,14 +77,6 @@ final class LlmsText implements Bootable
         $lines = [...$lines, '', '## ' . __('Menu', 'minomarkt'), '', self::link(__('Volledig menu met prijzen', 'minomarkt'), ShopFacts::menuUrl())];
         foreach (self::categories() as $category) {
             $lines[] = $category;
-        }
-
-        $areas = ServiceAreaDirectory::all();
-        if ($areas !== []) {
-            $lines = [...$lines, '', '## ' . AreaHub::documentTitle(), '', self::link(__('Overzicht van alle wijken en plaatsen', 'minomarkt'), AreaHub::url())];
-            foreach ($areas as $area) {
-                $lines[] = self::link($area->name, $area->url, $area->distanceKm === null ? '' : AreaNarrative::distanceLabel($area->distanceKm));
-            }
         }
 
         $articles = ArticleContext::latest(self::ARTICLE_LIMIT);

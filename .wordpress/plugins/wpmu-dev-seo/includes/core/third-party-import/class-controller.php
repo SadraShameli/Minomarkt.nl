@@ -199,3 +199,4 @@ class Controller extends Work_Unit {
 		return empty( $options ) ? array() : $options;
 	}
 }
+

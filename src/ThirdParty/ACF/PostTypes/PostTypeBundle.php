@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\PostTypes;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Base\BasePostType;
 
 final class PostTypeBundle extends BasePostType
 {
-    public static string $postTypeName = 'mino_bundle';
+    public static string $postTypeName = PostType::Bundle->value;
 
     public static string $pluralName = 'Pakketten';
 
@@ -21,6 +22,8 @@ final class PostTypeBundle extends BasePostType
     public static bool $public = true;
 
     public static bool $publiclyQueryable = true;
+
+    public const string SQUARE_IMAGE = 'square_image';
 
     protected static bool $hasArchive = true;
 
@@ -35,8 +38,14 @@ final class PostTypeBundle extends BasePostType
                 'rows' => 3,
             ])
             ->addText('badge', [
-                'label' => 'Badge (optioneel)',
-                'instructions' => 'Bijv. "Bespaar 10%"',
+                'label' => 'Badge',
+                'instructions' => 'Bijv. "Je bespaart 10%"',
+            ])
+            ->addImage(self::SQUARE_IMAGE, [
+                'label' => 'Vierkante foto',
+                'instructions' => 'Voor de opening van de pakketpagina. Leeg: de gewone foto wordt vierkant bijgesneden.',
+                'required' => 0,
+                'return_format' => 'id',
             ])
         ;
     }
@@ -56,7 +65,7 @@ final class PostTypeBundle extends BasePostType
             ])
                 ->addPostObject('product', [
                     'label' => 'Product',
-                    'post_type' => ['product'],
+                    'post_type' => [PostType::Product->value],
                     'return_format' => 'id',
                     'required' => 1,
                 ])

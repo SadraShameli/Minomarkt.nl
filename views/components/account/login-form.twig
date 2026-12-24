@@ -1,0 +1,54 @@
+{% set isRejected = invalidField == 'credentials' %}
+{% if socialLoginButtons %}
+    {{ socialLoginButtons|raw }}
+    <p class="mino-login__separator">{{ __('of met je e-mailadres', 'minomarkt') }}</p>
+{% endif %}
+<form method="post" class="mino-login__form" data-mino-form-check data-mino-password-login>
+    {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
+    {{ magicLinkForm.nonceField|raw }}
+    <input type="hidden" name="mino_magic_return" value="{{ magicLinkForm.returnTo|e('html_attr') }}">
+    {% if returnTo %}
+        <input type="hidden" name="{{ returnField|e('html_attr') }}" value="{{ returnTo|e('html_attr') }}">
+    {% endif %}
+    {{ include('components/field.twig', {
+        id: 'mino-login-username',
+        name: 'username',
+        label: __('E-mailadres', 'minomarkt'),
+        value: enteredUsername,
+        autocomplete: 'username',
+        inputMode: 'email',
+        pattern: loginExpanded ? '' : '[^\\s@]+@[^\\s@]+\\.[^\\s@]+',
+        required: true,
+        invalid: isRejected,
+        error: usernameError|default(''),
+        messages: {
+            required: __('Vul een geldig e-mailadres in.', 'minomarkt'),
+            invalid: __('Vul een geldig e-mailadres in.', 'minomarkt'),
+        },
+        describedBy: isRejected ? 'mino-login-password-error',
+    }, false) }}
+    <button class="mino-action mino-action--wide" type="{{ loginExpanded ? 'button' : 'submit' }}" name="action" value="mino_magic_link_request" data-mino-form-stay formaction="{{ magicLinkForm.actionUrl|esc_url }}" formnovalidate data-mino-login-link{% if loginExpanded %} hidden{% endif %}>{{ __('Ga verder', 'minomarkt') }}</button>
+    <div class="mino-login__password" data-mino-login-password{% if not loginExpanded %} hidden{% endif %}>
+        {{ include('components/field.twig', {
+            id: 'mino-login-password',
+            name: 'password',
+            label: __('Wachtwoord', 'minomarkt'),
+            type: 'password',
+            autocomplete: 'current-password',
+            required: true,
+            error: isRejected ? rejection,
+        }, false) }}
+        <div class="mino-login__options">
+            {{ include('components/checkbox.twig', {
+                name: 'rememberme',
+                value: 'forever',
+                label: __('Ingelogd blijven', 'minomarkt'),
+            }, false) }}
+            <a class="mino-login__link" href="{{ lostPasswordUrl|esc_url }}"><span class="mino-underline">{{ __('Wachtwoord vergeten?', 'minomarkt') }}</span></a>
+        </div>
+        <button class="mino-action mino-action--wide" type="submit" name="login" value="{{ __('Inloggen', 'minomarkt')|e('html_attr') }}">{{ __('Inloggen', 'minomarkt') }}</button>
+    </div>
+    {% set switchLabels = {password: __('Liever inloggen met een wachtwoord?', 'minomarkt'), link: __('Liever een link per e-mail?', 'minomarkt')} %}
+    <a class="mino-login__link mino-login__switch" href="{{ (loginExpanded ? loginUrl : passwordUrl)|esc_url }}" data-mino-login-switch data-mino-label-password="{{ switchLabels.password|e('html_attr') }}" data-mino-label-link="{{ switchLabels.link|e('html_attr') }}"><span class="mino-underline">{{ loginExpanded ? switchLabels.link : switchLabels.password }}</span></a>
+</form>
+{{ afterLoginForm|default('')|raw }}

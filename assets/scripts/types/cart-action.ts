@@ -3,7 +3,9 @@ export enum CartAction {
     Add = 'mino_cart_add',
     Update = 'mino_cart_update',
     Remove = 'mino_cart_remove',
+    Restore = 'mino_cart_restore',
     BundleAdd = 'mino_bundle_add',
+    BundleUpdate = 'mino_bundle_update',
     BundleRemove = 'mino_bundle_remove',
     CouponApply = 'mino_coupon_apply',
     CouponRemove = 'mino_coupon_remove',
@@ -12,7 +14,7 @@ export enum CartAction {
 export const CART_PAGE_BODY_SELECTOR = '[data-mino-cart-page-body]';
 
 export class CartActionPolicy {
-    static mutates(action: string): boolean {
+    static mutates(action: string): action is CartAction {
         return this.recognizes(action) && action !== CartAction.Get;
     }
 
@@ -24,7 +26,7 @@ export class CartActionPolicy {
         );
     }
 
-    private static recognizes(action: string): boolean {
+    private static recognizes(action: string): action is CartAction {
         return Object.values(CartAction).some(
             (candidate) => candidate === action,
         );

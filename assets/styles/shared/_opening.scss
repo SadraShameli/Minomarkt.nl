@@ -1,0 +1,196 @@
+.mino-opening {
+    display: flex;
+    flex-direction: column;
+
+    &__introduction {
+        margin-top: 14px;
+
+        @include screen-smallest {
+            margin-top: 10px;
+        }
+
+        @include screen-desktop {
+            margin-top: 24px;
+        }
+    }
+
+    &__text {
+        max-width: 34em;
+        text-wrap: pretty;
+
+        @include screen-smallest {
+            font-size: 15px;
+            line-height: 1.35;
+        }
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
+    }
+
+    &__actions {
+        margin-top: 18px;
+
+        @include screen-smallest {
+            margin-top: 14px;
+
+            .mino-action {
+                font-size: 17px;
+                height: 48px;
+                padding: 0 18px;
+            }
+        }
+
+        @include screen-desktop {
+            margin-top: 24px;
+        }
+
+        &.mino-page-actions {
+            @include screen-smallest {
+                column-gap: 12px;
+            }
+        }
+    }
+
+    &__content:not(:has(~ [data-mino-opening-end])) {
+        .mino-opening--framed &,
+        .mino-menu-opening &,
+        .mino-package-opening &,
+        .mino-packages-opening &,
+        .mino-product-opening & {
+            visibility: hidden;
+        }
+    }
+
+    &__photo {
+        position: relative;
+    }
+
+    &__image {
+        height: 100%;
+        inset: 0;
+        object-fit: cover;
+        object-position: var(--opening-focus, 50% 50%);
+        position: absolute;
+        width: 100%;
+    }
+
+    &--wide {
+        padding-bottom: 0;
+
+        .mino-opening__introduction {
+            @include screen-desktop {
+                align-items: center;
+                display: flex;
+                gap: 24px 64px;
+                justify-content: space-between;
+            }
+        }
+
+        .mino-opening__actions {
+            @include screen-desktop {
+                flex: none;
+                margin-top: 0;
+            }
+        }
+
+        .mino-opening__photo {
+            flex: 1 0 clamp(180px, 26svh, 250px);
+            margin: 52px calc(-1 * var(--storefront-gutter)) 0;
+
+            @include screen-short {
+                flex-basis: 102px;
+                margin-top: 40px;
+            }
+
+            @include screen-desktop {
+                flex-basis: 240px;
+                margin-top: 56px;
+            }
+
+            @include screen-low {
+                flex-basis: 170px;
+            }
+        }
+
+        .mino-opening__image {
+            border-radius: 0 0 var(--panel-corner) var(--panel-corner);
+        }
+    }
+
+    &--split .mino-opening__content {
+        @include screen-desktop {
+            width: calc(50vw - var(--storefront-gutter) - 36px);
+        }
+    }
+
+    &--framed {
+        &.mino-panel--tall {
+            @include screen-phone {
+                max-height: calc(var(--screen-height) - var(--panel-peek));
+                padding-bottom: 94px;
+            }
+
+            @include screen-desktop {
+                align-items: center;
+                column-gap: clamp(28px, 4vw, 72px);
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                padding-bottom: 106px;
+                padding-top: 124px;
+            }
+
+            @include screen-low {
+                padding-top: 112px;
+            }
+
+            @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+                display: block;
+                min-height: 0;
+                padding-top: 148px;
+            }
+        }
+
+        .mino-opening__content {
+            --title-inset: 0px;
+
+            container-type: inline-size;
+
+            @include screen-phone {
+                flex: none;
+            }
+        }
+
+        .mino-opening__photo {
+            flex: 1 1 calc(100vw - 2 * var(--storefront-gutter));
+            margin-top: 20px;
+            min-height: 0;
+
+            @include screen-desktop {
+                --photo-size: min(var(--screen-height) - 260px, 47vw, 640px);
+
+                height: var(--photo-size);
+                margin-top: 0;
+                width: var(--photo-size);
+            }
+
+            @include screen-low {
+                --photo-size: min(var(--screen-height) - 248px, 47vw, 640px);
+            }
+
+            @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+                height: min(80vw, var(--screen-height) - 530px);
+                margin-top: 28px;
+                width: 100%;
+            }
+        }
+
+        .mino-opening__image {
+            border-radius: 28px;
+
+            @include screen-desktop {
+                border-radius: 44px;
+            }
+        }
+    }
+}

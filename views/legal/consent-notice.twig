@@ -1,0 +1,57 @@
+{% set steps = cards|length - 1 %}
+<template
+    data-mino-consent
+    data-mino-consent-on="{{ __('aan', 'minomarkt')|e('html_attr') }}"
+    data-mino-consent-off="{{ __('uit', 'minomarkt')|e('html_attr') }}"
+    data-mino-consent-title="{{ __('Je keuze', 'minomarkt')|e('html_attr') }}"
+    data-mino-consent-state="{{ __('Statistieken staan %statistics%, marketing staat %marketing%. Wijzigen kan hier altijd.', 'minomarkt')|e('html_attr') }}"
+    data-mino-consent-saved="{{ __('Je keuze is bewaard. Statistieken %statistics%, marketing %marketing%. Wijzigen kan altijd bij Cookiebeleid.', 'minomarkt')|e('html_attr') }}"
+>
+    <section class="mino-consent mino-consent--{{ placement|e('html_attr') }}" role="dialog" aria-modal="false" aria-labelledby="mino-consent-title-{{ cards[0].value|e('html_attr') }}" aria-describedby="mino-consent-text-{{ cards[0].value|e('html_attr') }}" data-nosnippet>
+        <div data-mino-consent-cards>
+            {% for card in cards %}
+                <div class="mino-consent__card mino-consent__card--{{ card.value|e('html_attr') }}" role="group" aria-labelledby="mino-consent-title-{{ card.value|e('html_attr') }}" aria-describedby="mino-consent-text-{{ card.value|e('html_attr') }}" data-mino-consent-card>
+                    <div class="mino-consent__content">
+                        <div class="mino-consent__head">
+                            <h2 class="mino-consent__title" id="mino-consent-title-{{ card.value|e('html_attr') }}" tabindex="-1" data-mino-consent-heading>{{ card.title|e }}</h2>
+                            <div class="mino-consent__drawing">{{ fetch_svg(card.drawing) }}</div>
+                        </div>
+                        <p class="mino-consent__text" id="mino-consent-text-{{ card.value|e('html_attr') }}" data-mino-consent-text>{{ card.explanation|e }}</p>
+                        <div class="mino-consent__choices">
+                            {% if loop.first %}
+                                <button class="mino-consent__button" type="button" data-mino-consent-refuse>{{ __('Weiger', 'minomarkt') }}</button>
+                                <button class="mino-consent__button" type="button" data-mino-consent-accept>{{ __('Accepteren', 'minomarkt') }}</button>
+                            {% elseif card.value == 'functional' %}
+                                <p class="mino-consent__fixed">{{ fetch_svg('line/check') }}{{ __('Altijd aan', 'minomarkt') }}</p>
+                            {% else %}
+                                {% for value, label in {1: __('Aan', 'minomarkt'), 0: __('Uit', 'minomarkt')} %}
+                                    <label class="mino-choice-chips__item mino-consent__choice">
+                                        <input class="mino-choice-chips__input" type="radio" name="mino-consent-{{ card.value|e('html_attr') }}" value="{{ value }}">
+                                        <span class="mino-choice-chips__label">{{ fetch_svg('line/check') }}{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="mino-consent__foot">
+                            {% if loop.first %}
+                                <button class="mino-consent__link" type="button" data-mino-consent-step="next"><span class="mino-underline">{{ __('Kies per soort', 'minomarkt') }}</span></button>
+                                <a class="mino-consent__link mino-consent__link--quiet" href="{{ policyUrl|esc_url }}"><span class="mino-underline">{{ __('Cookiebeleid', 'minomarkt') }}</span></a>
+                            {% else %}
+                                <button class="mino-consent__round" type="button" aria-label="{{ __('Vorige', 'minomarkt')|e('html_attr') }}" data-mino-consent-step="previous">{{ fetch_svg('line/previous') }}</button>
+                                <span class="mino-consent__count">{{ __('%d van %d', 'minomarkt')|format(loop.index0, steps) }}</span>
+                                {% if loop.last %}
+                                    <button class="mino-consent__button mino-consent__onward" type="button" data-mino-consent-save>{{ __('Keuze bewaren', 'minomarkt') }}</button>
+                                {% else %}
+                                    <button class="mino-consent__button mino-consent__onward" type="button" data-mino-consent-step="next">{{ __('Verder', 'minomarkt') }}</button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        {% if loop.first %}
+                            <button class="mino-consent__round mino-consent__close" type="button" aria-label="{{ __('Sluiten', 'minomarkt')|e('html_attr') }}" data-mino-consent-close>{{ fetch_svg('line/close') }}</button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</template>

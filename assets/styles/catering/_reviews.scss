@@ -1,0 +1,9 @@
+.mino-catering-reviews {
+    padding-top: 0;
+
+    @include screen-desktop {
+        --held-space: 0px;
+
+        padding-bottom: 0;
+    }
+}

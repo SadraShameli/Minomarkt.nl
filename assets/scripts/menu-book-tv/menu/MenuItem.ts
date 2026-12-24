@@ -4,9 +4,12 @@ import type {
     ProductOption,
 } from '~/scripts/menu-book-tv/types';
 
+import type { FactValue } from './Fact';
 import type { ProductLabelKey } from './ProductLabelKey';
 
 import { OptionGroupLabel } from './OptionGroupLabel';
+
+const SURCHARGES = new Intl.ListFormat('nl', { type: 'disjunction' });
 
 export interface SizeGroup {
     columns: readonly string[];
@@ -27,6 +30,25 @@ export class MenuItem {
             }
         }
         return [];
+    }
+
+    static optionValues(
+        items: readonly MenuItem[],
+        group: OptionGroupLabel,
+    ): FactValue[] {
+        const options = items.flatMap((item) => item.options(group));
+
+        return MenuItem.optionLabels(items, group).map((label) => ({
+            label,
+            surcharge: SURCHARGES.format(
+                new Set(
+                    options
+                        .filter((option) => option.label === label)
+                        .map(({ surcharge }) => surcharge)
+                        .filter((surcharge) => surcharge !== ''),
+                ),
+            ),
+        }));
     }
 
     static sizeColumns(items: readonly MenuItem[]): string[] {
@@ -92,6 +114,12 @@ export class MenuItem {
 
     get sizes(): ProductOption[] {
         return this.options(OptionGroupLabel.Size);
+    }
+
+    get dearerSides(): ProductOption[] {
+        return this.options(OptionGroupLabel.Side).filter(
+            ({ surcharge }) => surcharge !== '',
+        );
     }
 
     priceFor(size: string): string | null {

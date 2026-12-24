@@ -1,0 +1,19 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-store" data-mino-page="store">
+        {{ include('store/opening.twig', {opening: page.opening, visit: page.visit}, with_context: false) }}
+        {% if page.departments %}
+            {{ include('store/departments.twig', {title: page.departmentsTitle, departments: page.departments}, with_context: false) }}
+        {% endif %}
+        {% if page.gallery %}
+            <section class="mino-panel mino-panel--dark mino-held" data-mino-held>
+                {{ include('components/photo-strip.twig', {class: 'mino-held__view mino-store__photos', gallery: page.gallery, sizes: {800: ['0px', 'clamp(260px, 100svh - 454px, 660px)'], default: ['0px', 'clamp(300px, 100svh - 438px, 620px)']}}, with_context: false) }}
+            </section>
+        {% endif %}
+        {{ include('components/page-rest.twig', {blocks: page.rest, tone: 'warm'}, with_context: false) }}
+        {% if page.visit %}
+            {{ include('store/visit.twig', {visit: page.visit, api: options.api, address: options.address, siteName: siteName}, with_context: false) }}
+        {% endif %}
+    </div>
+{% endblock %}

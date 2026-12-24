@@ -1,0 +1,38 @@
+{% set config = search.suggestions %}
+<form class="mino-search-form" role="search" method="get" action="{{ search.url|esc_url }}" data-mino-search-field{% if config %} data-mino-search-suggestions data-mino-search-suggestions-when-typed data-mino-search-suggestions-app-id="{{ config.appId|e('html_attr') }}" data-mino-search-suggestions-api-key="{{ config.apiKey|e('html_attr') }}" data-mino-search-suggestions-index="{{ config.indexName|e('html_attr') }}"{% endif %}>
+    <label class="visually-hidden" for="mino-search-page-input">{{ __('Zoeken op de site', 'minomarkt') }}</label>
+    <div class="mino-search-form__field">
+        <span class="mino-search-form__icon">{{ fetch_svg('line/search') }}</span>
+        <input class="mino-search-form__input" id="mino-search-page-input" type="search" name="{{ search.param|e('html_attr') }}" value="{{ keyword|e('html_attr') }}" placeholder="{{ __('Zoeken', 'minomarkt')|e('html_attr') }}" autocomplete="off" enterkeyhint="search" data-mino-search-field-input{% if hints %} data-mino-search-hints="{{ hints|json_encode|e('html_attr') }}"{% endif %}{% if config %} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mino-search-page-suggestions"{% endif %}>
+        <button class="mino-search-form__clear" type="button" aria-label="{{ __('Zoekterm wissen', 'minomarkt')|e('html_attr') }}" data-mino-search-field-clear>{{ fetch_svg('line/close') }}</button>
+    </div>
+    {% if config %}
+        <div class="mino-search-tips" data-mino-search-suggestions-panel hidden>
+            <div class="mino-search-tips__list" id="mino-search-page-suggestions" role="listbox" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
+        </div>
+
+        <template data-mino-search-suggestions-group>
+            <div class="mino-search-tips__group" role="group">
+                <p class="mino-search-tips__group-title" aria-hidden="true" data-mino-search-suggestions-group-title></p>
+            </div>
+        </template>
+
+        <template data-mino-search-suggestions-item>
+            <a class="mino-search-tips__option" href="#" role="option" aria-selected="false" tabindex="-1" data-mino-search-suggestions-option>
+                <span class="mino-search-tips__media" data-mino-search-suggestions-media><img class="mino-search-tips__image" src="" alt="" width="56" height="56" loading="lazy" decoding="async" data-mino-search-suggestions-image></span>
+                <span class="mino-search-tips__copy">
+                    <span class="mino-search-tips__name" data-mino-search-suggestions-title></span>
+                    <span class="mino-search-tips__excerpt" data-mino-search-suggestions-excerpt></span>
+                </span>
+            </a>
+        </template>
+
+        <template data-mino-search-suggestions-empty>
+            <p class="mino-search-tips__empty">{{ __('Geen directe resultaten. Druk op Enter om de hele site te doorzoeken.', 'minomarkt') }}</p>
+        </template>
+
+        <template data-mino-search-suggestions-all>
+            {{ include('components/arrow-link.twig', {class: 'mino-search-tips__all', url: '#', label: __('Alle resultaten bekijken', 'minomarkt')}, with_context: false) }}
+        </template>
+    {% endif %}
+</form>

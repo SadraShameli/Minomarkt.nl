@@ -1,0 +1,124 @@
+.mino-pager {
+    margin-top: 28px;
+
+    @include screen-desktop {
+        margin-top: 48px;
+    }
+
+    &__list {
+        align-items: center;
+        display: flex;
+        gap: 2px;
+        isolation: isolate;
+        justify-content: center;
+        position: relative;
+
+        @include screen-desktop {
+            gap: 6px;
+        }
+    }
+
+    &__item--wide {
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__item--narrow {
+        @include screen-desktop {
+            display: none;
+        }
+    }
+
+    &__link,
+    &__gap,
+    &__step {
+        align-items: center;
+        border-radius: var(--radius-pill);
+        display: flex;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        height: 44px;
+        justify-content: center;
+        min-width: 44px;
+        padding: 0 8px;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+
+        @media (max-width: 349px) {
+            height: 40px;
+            min-width: 40px;
+        }
+
+        @include screen-desktop {
+            font-size: 18px;
+            height: 48px;
+            min-width: 48px;
+            padding: 0 12px;
+        }
+    }
+
+    &__gap {
+        min-width: 20px;
+        padding: 0;
+
+        @include screen-desktop {
+            min-width: 28px;
+        }
+    }
+
+    &__link:hover,
+    &__step[href]:hover {
+        background-color: var(--pager-hover, var(--color-primary-200));
+    }
+
+    &__link[aria-current],
+    &__link[aria-current]:hover {
+        background-color: var(--color-primary-950);
+        color: var(--color-white);
+    }
+
+    &__step {
+        --arrow-size: 20px;
+
+        @include storefront-arrow;
+
+        gap: 10px;
+
+        @include screen-desktop {
+            padding: 0 18px;
+        }
+
+        &--previous {
+            --arrow-shift: -0.25em;
+        }
+
+        &[aria-disabled] {
+            cursor: default;
+
+            > svg {
+                translate: none;
+            }
+        }
+    }
+
+    &__label {
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__marker {
+        @include sliding-marker(
+            var(--color-primary-950),
+            $transition: translate 0.45s $storefront-ease
+        );
+    }
+
+    &__list--marked &__link[aria-current],
+    &__list--marked &__link[aria-current]:hover {
+        background-color: transparent;
+    }
+}

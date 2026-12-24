@@ -1,0 +1,31 @@
+<header class="mino-checkout__heading">
+    {{ include('components/page-title.twig', {title: heading, content: heading, class: 'mino-checkout__title', data: {}}, with_context: false) }}
+    {{ include('components/arrow-link.twig', {class: 'mino-checkout__back', url: fn('wc_get_cart_url'), label: __('Winkelmandje', 'minomarkt'), back: true}, with_context: false) }}
+    {% if intro %}
+        <p class="mino-checkout__intro">{{ intro }}</p>
+    {% endif %}
+</header>
+
+<form name="checkout" method="post" class="checkout woocommerce-checkout" action="{{ checkout.checkoutUrl|esc_url }}" enctype="multipart/form-data" aria-label="{{ __('Afrekenen', 'minomarkt')|e('html_attr') }}" data-mino-checkout data-mino-order-failed="{{ __('Er ging iets mis. Probeer het opnieuw. Twijfel je of je bestelling binnen is? Bel ons dan even.', 'minomarkt')|e('html_attr') }}" data-mino-payment-failed="{{ __('Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt.', 'minomarkt')|e('html_attr') }}" data-mino-phone-message="{{ __('Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.', 'minomarkt')|e('html_attr') }}">
+    <div class="mino-checkout__layout">
+        <section class="mino-checkout-card mino-checkout__details" id="mino-checkout-details">
+            <h2 class="mino-checkout-card__title">{{ __('Klantgegevens', 'minomarkt') }}</h2>
+            {% if checkout.savedAddresses %}
+                {{ include('checkout/addresses.twig', {addresses: checkout.savedAddresses, isOther: not checkout.savedAddressSelected}, with_context: false) }}
+            {% endif %}
+            {{ checkout.billingHtml|raw }}
+        </section>
+
+        <section class="mino-checkout-card mino-checkout__pickup" id="mino-checkout-pickup">
+            <h2 class="mino-checkout-card__title">{{ __('Afhalen', 'minomarkt') }}</h2>
+            {{ checkout.pickupHtml|raw }}
+        </section>
+
+        {{ include('checkout/summary.twig', {cart: checkout.cart}, with_context: false) }}
+
+        <section class="mino-checkout-card mino-checkout__payment" id="mino-checkout-payment">
+            <h2 class="mino-checkout-card__title">{{ __('Betaling', 'minomarkt') }}</h2>
+            {{ checkout.paymentHtml|raw }}
+        </section>
+    </div>
+</form>

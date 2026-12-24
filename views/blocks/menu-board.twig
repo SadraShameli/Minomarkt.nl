@@ -1,15 +1,18 @@
-<section {{ cs('mino-menu-tv', block_layout(blockLayout)) }}>
-    <div class="container">
-        <div data-mino-menu-book-tv data-mino-menu-book-tv-error="{{ __('Het menu kon niet worden geladen.', 'minomarkt')|e('html_attr') }}" aria-busy="true">
-            <div class="mino-menu-tv__skeleton" aria-hidden="true">
-                <span class="mino-menu-tv__skeleton-bar"></span>
-                <div class="mino-menu-tv__skeleton-grid">
-                    {% for placeholder in 1..4 %}
-                        <span class="mino-menu-tv__skeleton-tile"></span>
-                    {% endfor %}
-                </div>
+<div class="mino-menu-board__designs" data-mino-menu-book-tv aria-busy="true">
+    <div class="mino-menu-board-skeleton" aria-hidden="true">
+        {% for placeholder in 1..2 %}
+            <div class="mino-menu-board-skeleton__card">
+                <span class="mino-menu-board-skeleton__title" data-mino-skeleton="box"></span>
+                <span class="mino-menu-board-skeleton__screen" data-mino-skeleton="box"></span>
+                <span class="mino-menu-board-skeleton__button" data-mino-skeleton="box"></span>
             </div>
-            <script type="application/json" data-mino-menu-book-tv-payload>{{ payload|raw }}</script>
-        </div>
+        {% endfor %}
     </div>
-</section>
+    <template data-mino-menu-book-tv-error>
+        <div class="mino-menu-board-error" role="alert">
+            <h2 class="mino-menu-board-error__title">{{ __('Het menu kon niet worden geladen.', 'minomarkt') }}</h2>
+            <button class="mino-action" type="button" data-mino-menu-book-tv-reload>{{ __('Opnieuw proberen', 'minomarkt') }}</button>
+        </div>
+    </template>
+    <script type="application/json" data-mino-menu-book-tv-payload>{{ payload|raw }}</script>
+</div>

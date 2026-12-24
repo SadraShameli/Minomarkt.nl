@@ -15,4 +15,6 @@ enum AttributionMeta: string
     case UTM_CAMPAIGN = '_wc_order_attribution_utm_campaign';
 
     case REFERRER = '_wc_order_attribution_referrer';
+
+    case USER_AGENT = '_wc_order_attribution_user_agent';
 }

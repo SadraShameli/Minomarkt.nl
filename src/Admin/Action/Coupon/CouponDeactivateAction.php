@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Action\Coupon;
 
+use App\Admin\Action\AbstractAdminAction;
 use App\Admin\Action\ActionArguments;
-use App\Admin\Action\AdminAction;
+use App\Admin\Action\ActionPolicy;
 use App\Admin\Action\AdminActionContext;
 use App\Admin\Action\AdminActionInput;
 use App\Admin\Action\AdminActionKey;
@@ -19,45 +20,22 @@ use App\Admin\Screen\Icon;
 use App\ThirdParty\Woo\CouponDeactivateStatus;
 use App\ThirdParty\Woo\CouponManager;
 
-final readonly class CouponDeactivateAction implements AdminAction
+final readonly class CouponDeactivateAction extends AbstractAdminAction
 {
     public function __construct(private CouponManager $coupons)
     {
     }
 
-    public function key(): AdminActionKey
+    protected function policy(): ActionPolicy
     {
-        return AdminActionKey::CouponDeactivate;
-    }
-
-    public function riskLevel(): RiskLevel
-    {
-        return RiskLevel::High;
-    }
-
-    public function requiredRole(): AdminRole
-    {
-        return AdminRole::Owner;
-    }
-
-    public function requiresConfirmation(): bool
-    {
-        return true;
-    }
-
-    public function confirmationScope(): ConfirmationScope
-    {
-        return ConfirmationScope::Actor;
-    }
-
-    public function requiresDeferredAcknowledgement(): bool
-    {
-        return false;
-    }
-
-    public function touchesPersonalData(): bool
-    {
-        return false;
+        return new ActionPolicy(
+            key: AdminActionKey::CouponDeactivate,
+            risk: RiskLevel::High,
+            role: AdminRole::Owner,
+            scope: ConfirmationScope::Actor,
+            needsConfirmation: true,
+            touchesPersonalData: false,
+        );
     }
 
     /** @param array<string, mixed> $data */

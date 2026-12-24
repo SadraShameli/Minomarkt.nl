@@ -1,0 +1,138 @@
+.mino-product-photos {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+
+    @include screen-phone {
+        container-type: size;
+        flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
+        margin-bottom: 16px;
+        min-height: 0;
+        place-content: center;
+    }
+
+    .mino-product-opening--gallery & {
+        @include screen-phone {
+            flex-basis: calc(100vw - 2 * var(--storefront-gutter) + 66px);
+            gap: 10px;
+        }
+    }
+
+    .mino-product-opening--long & {
+        @include screen-phone {
+            flex: none;
+            height: calc(100vw - 2 * var(--storefront-gutter));
+        }
+    }
+
+    &__frame {
+        aspect-ratio: 1;
+        min-height: 0;
+        min-width: 0;
+        position: relative;
+        width: min(100cqw, 100cqh);
+
+        @include screen-desktop {
+            --wishlist-gap: 16px;
+
+            width: var(--photo-size);
+        }
+
+        .mino-product-opening--gallery & {
+            --choices-space: 66px;
+
+            width: min(100cqw, 100cqh - var(--choices-space));
+
+            @include screen-desktop {
+                width: calc(var(--photo-size) - 86px);
+            }
+        }
+
+        .mino-product-opening--crowded & {
+            @include screen-short {
+                aspect-ratio: auto;
+                height: 100cqh;
+                width: 100cqw;
+            }
+        }
+    }
+
+    &__image {
+        --photo-corner: 28px;
+
+        border-radius: var(--photo-corner);
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            --photo-corner: 44px;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &--unavailable &__image {
+        opacity: 0.5;
+    }
+
+    &__choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+
+        .mino-product-opening--crowded & {
+            @include screen-short {
+                display: none;
+            }
+        }
+    }
+
+    @for $photo from 2 through 6 {
+        &__choice:nth-child(#{$photo}) {
+            --photo-order: #{$photo - 1};
+        }
+    }
+
+    &__choice {
+        background-color: var(--color-white);
+        border-radius: 16px;
+        height: 56px;
+        padding: 4px;
+        transition:
+            background-color 0.2s,
+            box-shadow 0.2s;
+        width: 56px;
+
+        @include screen-desktop {
+            border-radius: 22px;
+            height: 72px;
+            padding: 6px;
+            width: 72px;
+        }
+
+        &:hover {
+            background-color: var(--color-primary-300);
+        }
+
+        &[aria-pressed='true'] {
+            box-shadow: 0 0 0 3px var(--color-primary-950);
+        }
+    }
+
+    &__thumb {
+        border-radius: 12px;
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+
+        @include screen-desktop {
+            border-radius: 16px;
+        }
+    }
+}

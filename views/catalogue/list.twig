@@ -1,0 +1,33 @@
+<section class="mino-panel mino-catalogue-list" id="{{ constant('App\\Helpers\\OrderChoicePlacement::DISHES_ANCHOR') }}" aria-label="{{ __('Producten', 'minomarkt')|e('html_attr') }}" data-mino-catalogue-list>
+    <p class="mino-catalogue-list__count" role="status" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}" data-mino-catalogue-count>{{ page.list.count|e }}</p>
+    <div class="mino-catalogue-list__kinds" data-mino-catalogue-part="kinds">
+        {% if page.kinds %}
+            {{ include('components/list-bar.twig', {list: page.kinds, data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+        {% endif %}
+    </div>
+    <div class="mino-catalogue-list__chosen no-prefetch" data-mino-catalogue-part="chosen">
+        {% if page.chosen or (page.dishes and page.list.isFiltered) %}
+            <ul class="mino-catalogue-chips">
+                {% for choice in page.chosen %}
+                    <li><a class="mino-catalogue-chips__chip" href="{{ choice.url|esc_url }}" aria-label="{{ __('Verwijder filter %s', 'minomarkt')|format(choice.label)|e('html_attr') }}" data-mino-catalogue-remove="{{ choice.value|e('html_attr') }}">{{ choice.label|e }}{{ fetch_svg('line/close') }}</a></li>
+                {% endfor %}
+                {% if page.dishes %}
+                    <li><a class="mino-catalogue-chips__clear" href="{{ page.everythingUrl|esc_url }}" data-mino-list-clear><span class="mino-underline">{{ __('Wis filters', 'minomarkt') }}</span></a></li>
+                {% endif %}
+            </ul>
+        {% endif %}
+    </div>
+    <div class="mino-catalogue-list__results" data-mino-catalogue-part="results">
+        {% if page.dishes %}
+            <ul {{ cs('mino-dish-tiles', 'mino-dish-tiles--beside') }}>
+                {% for dish in page.dishes %}
+                    {{ include('components/dish-tile.twig', {dish: dish, inCart: page.inCart[loop.index0], heading: 'h2', isFirst: loop.first, isEarly: loop.index <= 4, showsCategory: page.showsCategory, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::Catalogue').value}, with_context: false) }}
+                {% endfor %}
+            </ul>
+        {% else %}
+            {{ include('components/list-empty.twig', {heading: 'h2', title: page.notice.title, text: page.notice.text, url: page.everythingUrl}, with_context: false) }}
+        {% endif %}
+        {{ include('components/pager.twig', {pager: page.list.pager, label: __('Paginering van producten', 'minomarkt')}, with_context: false) }}
+    </div>
+    {{ include('catalogue/filters.twig', {page: page}, with_context: false) }}
+</section>

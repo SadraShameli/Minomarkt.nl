@@ -1,0 +1,83 @@
+.mino-review-form {
+    display: grid;
+    gap: 20px;
+    justify-items: stretch;
+
+    &__title {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+
+        @include screen-desktop {
+            font-size: 34px;
+        }
+    }
+
+    &__rating {
+        border: 0;
+        margin: 0;
+        min-width: 0;
+        padding: 0;
+    }
+
+    &__stars {
+        display: flex;
+        margin-left: -7px;
+        width: fit-content;
+    }
+
+    &__star {
+        border-radius: 14px;
+        color: var(--color-primary-300);
+        cursor: pointer;
+        display: grid;
+        height: 48px;
+        place-items: center;
+        position: relative;
+        transition: color 0.2s;
+        width: 52px;
+
+        svg {
+            display: block;
+            height: 38px;
+            width: 38px;
+        }
+
+        &:has(:checked),
+        &:has(~ & :checked) {
+            color: var(--color-primary-700);
+        }
+
+        &:has(:focus-visible) {
+            outline: 3px solid var(--color-primary-500);
+        }
+    }
+
+    &__stars:hover &__star {
+        color: var(--color-primary-300);
+    }
+
+    &__stars:hover &__star:hover,
+    &__stars:hover &__star:has(~ &__star:hover) {
+        color: var(--color-primary-700);
+    }
+
+    &__input {
+        cursor: pointer;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        position: absolute;
+    }
+
+    &__terms {
+        font-size: 16px;
+    }
+
+    .mino-action {
+        @include screen-desktop {
+            justify-self: start;
+        }
+    }
+}

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\ThirdParty\Newsletter;
 
 use App\Customer\MarketingChannel;
+use App\Forms\Definition\NewsletterForm;
+use App\Forms\FormEntryStatus;
+use App\Forms\FormKind;
+use App\Forms\FormSubmission;
 
 final readonly class SignupRequest
 {
-    public const string ACTIVE_STATUS = 'active';
-
     private function __construct(
         public int $entryId,
         public int $formId,
@@ -18,19 +20,14 @@ final readonly class SignupRequest
     ) {
     }
 
-    /** @param array<string, mixed> $entry */
-    public static function fromEntry(array $entry, int $formId, int $emailFieldId): ?self
+    public static function fromSubmission(FormSubmission $submission): ?self
     {
-        if ((int) ($entry['id'] ?? 0) <= 0 || (int) ($entry['form_id'] ?? 0) !== $formId || ($entry['status'] ?? self::ACTIVE_STATUS) !== self::ACTIVE_STATUS) {
-            return null;
-        }
-        $raw = $entry[(string) $emailFieldId] ?? null;
-        $email = is_string($raw) ? sanitize_email($raw) : '';
-        if ($emailFieldId <= 0 || is_email($email) === false) {
+        $email = sanitize_email($submission->replyTo ?? '');
+        if ($submission->entryId <= 0 || $submission->kind !== FormKind::Newsletter || $submission->status !== FormEntryStatus::Active || is_email($email) === false) {
             return null;
         }
 
-        return new self((int) $entry['id'], $formId, $emailFieldId, MarketingChannel::Email->normalise($email));
+        return new self($submission->entryId, $submission->kind->value, NewsletterForm::EMAIL_FIELD, MarketingChannel::Email->normalise($email));
     }
 
     public function contactHash(): string

@@ -4,15 +4,31 @@ declare(strict_types=1);
 
 namespace App\Schema;
 
+use App\Helpers\HtmlText;
 use App\ThirdParty\Bundle\Bundle;
 
 final class BreadcrumbSchema
 {
+    /** @var list<array{name: string, url: string}> */
+    private readonly array $crumbs;
+
     /**
      * @param array<int, array{name: string, url: string}> $crumbs
      */
-    public function __construct(private readonly array $crumbs)
+    public function __construct(array $crumbs)
     {
+        $this->crumbs = array_map(
+            static fn (array $crumb): array => ['name' => HtmlText::plain($crumb['name']), 'url' => $crumb['url']],
+            array_values($crumbs),
+        );
+    }
+
+    /**
+     * @return list<array{name: string, url: string}>
+     */
+    public function crumbs(): array
+    {
+        return $this->crumbs;
     }
 
     public static function forProduct(int $productId): self
@@ -60,10 +76,10 @@ final class BreadcrumbSchema
         foreach (array_reverse(get_post_ancestors($page)) as $parentId) {
             $url = get_permalink($parentId);
             if (is_string($url)) {
-                $crumbs[] = ['name' => html_entity_decode(get_the_title($parentId), ENT_QUOTES | ENT_HTML5), 'url' => $url];
+                $crumbs[] = ['name' => get_the_title($parentId), 'url' => $url];
             }
         }
-        $crumbs[] = ['name' => html_entity_decode(get_the_title($page), ENT_QUOTES | ENT_HTML5), 'url' => (string) get_permalink($page)];
+        $crumbs[] = ['name' => get_the_title($page), 'url' => (string) get_permalink($page)];
 
         return new self($crumbs);
     }
@@ -93,7 +109,7 @@ final class BreadcrumbSchema
         if ($archive !== null) {
             $crumbs[] = $archive->toArray();
         }
-        $crumbs[] = ['name' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5), 'url' => (string) get_permalink($post)];
+        $crumbs[] = ['name' => get_the_title($post), 'url' => (string) get_permalink($post)];
 
         return new self($crumbs);
     }
@@ -111,7 +127,7 @@ final class BreadcrumbSchema
         $shopId = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
         $shopUrl = $shopId > 0 ? get_permalink($shopId) : false;
 
-        return is_string($shopUrl) ? [['name' => html_entity_decode(get_the_title($shopId), ENT_QUOTES | ENT_HTML5), 'url' => $shopUrl]] : [];
+        return is_string($shopUrl) ? [['name' => get_the_title($shopId), 'url' => $shopUrl]] : [];
     }
 
     /**

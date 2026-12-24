@@ -1,0 +1,23 @@
+<aside class="mino-order-overview mino-checkout__summary" aria-labelledby="mino-checkout-summary-title" data-mino-checkout-summary>
+    <div class="mino-order-overview__header">
+        <h2 class="mino-order-overview__title" id="mino-checkout-summary-title">{{ __('Jouw bestelling', 'minomarkt') }}</h2>
+        {{ include('checkout/count.twig', {cart: cart}, with_context: false) }}
+    </div>
+
+    <details class="mino-checkout-contents" data-mino-summary-details>
+        <summary class="mino-checkout-contents__toggle">
+            {{ fetch_svg('line/chevron') }}
+            <span class="mino-checkout-contents__label mino-checkout-contents__label--show">{{ __('Producten bekijken', 'minomarkt') }}</span>
+            <span class="mino-checkout-contents__label mino-checkout-contents__label--hide">{{ __('Producten verbergen', 'minomarkt') }}</span>
+        </summary>
+        {{ include('checkout/dishes.twig', {cart: cart}, with_context: false) }}
+    </details>
+
+    <p class="visually-hidden" role="status" data-mino-cart-status></p>
+    <div data-mino-summary="checkout">
+        {{ include('checkout/summary-lines.twig', {cart: cart}, with_context: false) }}
+    </div>
+
+    {{ include('components/loyalty-summary.twig', {loyalty: cart.loyalty}, with_context: false) }}
+    {{ include('components/coupon-form.twig', {coupons: cart.coupons}, with_context: false) }}
+</aside>

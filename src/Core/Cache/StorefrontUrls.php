@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Core\Cache;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Content\PostStatus;
+use App\Core\Content\PostType;
 use App\Product\ProductTaxonomy;
-use App\ServiceArea\ShopFacts;
+use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
-use App\ThirdParty\ACF\PostTypes\PostTypeServiceArea;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 use App\ThirdParty\Seo\UtilityPage;
@@ -28,7 +29,7 @@ final class StorefrontUrls
         foreach (UtilityPage::cases() as $page) {
             $private[] = $page->id();
         }
-        $pages = self::published(['page'], array_values(array_filter($private)));
+        $pages = self::published([PostType::Page->value], array_values(array_filter($private)));
         $bundles = self::published([Bundle::POST_TYPE]);
         $products = self::products();
         $priority = array_intersect([home_url('/'), ShopFacts::menuUrl(), ShopFacts::shopUrl()], $pages);
@@ -39,8 +40,7 @@ final class StorefrontUrls
             ...$bundles,
             ...$products,
             ...$pages,
-            (string) get_post_type_archive_link(PostTypeServiceArea::$postTypeName),
-            ...self::published([PostTypeServiceArea::$postTypeName, PostTypeKnowledgeBase::$postTypeName, 'post']),
+            ...self::published([PostTypeKnowledgeBase::$postTypeName, PostType::Post->value]),
         ];
         foreach (ProductTaxonomy::cases() as $taxonomy) {
             if ($taxonomy !== ProductTaxonomy::Category) {
@@ -77,7 +77,7 @@ final class StorefrontUrls
     private static function products(): array
     {
         $query = [
-            'status' => 'publish',
+            'status' => PostStatus::Publish->value,
             'visibility' => 'catalog',
             'orderby' => 'ID',
             'order' => 'ASC',
@@ -98,7 +98,7 @@ final class StorefrontUrls
     {
         $ids = get_posts([
             'post_type' => $types,
-            'post_status' => 'publish',
+            'post_status' => PostStatus::Publish->value,
             'has_password' => false,
             'posts_per_page' => -1,
             'orderby' => 'ID',
@@ -119,7 +119,7 @@ final class StorefrontUrls
     {
         $urls = [];
         foreach ($ids as $id) {
-            if (get_post_status($id) !== 'publish' || get_post_field('post_password', $id) !== '') {
+            if (get_post_status($id) !== PostStatus::Publish->value || get_post_field('post_password', $id) !== '') {
                 continue;
             }
             if ($excluded !== [] && array_intersect($excluded, get_post_ancestors($id)) !== []) {

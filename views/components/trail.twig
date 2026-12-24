@@ -1,0 +1,15 @@
+{% if links %}
+    <nav {{ cs('mino-trail', class|default('')) }} aria-label="{{ __('Kruimelpad', 'minomarkt')|e('html_attr') }}" {% if enter ?? 'rise' %}data-mino-enter="{{ enter ?? 'rise' }}" data-mino-first="{{ first_screen_beat(enter ?? 'rise') }}"{% endif %}>
+        <ol class="mino-trail__list">
+            {% for link in links %}
+                <li class="mino-trail__item">
+                    {% if link.url %}
+                        <a class="mino-trail__link" href="{{ link.url|esc_url }}"><span class="mino-underline">{{ link.title|e }}</span></a>
+                    {% else %}
+                        <span class="mino-trail__current" aria-current="page">{{ link.title|e }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </nav>
+{% endif %}

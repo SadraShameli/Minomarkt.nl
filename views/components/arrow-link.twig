@@ -1,0 +1,2 @@
+{% set back = back|default(false) %}
+<a {{ cs('mino-arrow-link', back ? 'mino-arrow-link--back', class|default('')) }} href="{{ url|esc_url }}"{% if target|default('') %} target="{{ target|e('html_attr') }}"{% if target == '_blank' %} rel="noopener"{% endif %}{% endif %}{% for name, value in data|default({}) %} data-{{ name }}="{{ value|e('html_attr') }}"{% endfor %}>{% if back %}{{ fetch_svg('line/back') }}{% endif %}<span class="mino-underline">{{ label }}</span>{% if not back %}{{ fetch_svg('line/arrow') }}{% endif %}</a>

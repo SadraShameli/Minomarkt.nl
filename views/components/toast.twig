@@ -1,0 +1,32 @@
+{% set isBlank = toast is not defined or not toast %}
+<div class="mino-toast mino-toast--{{ type }}" data-mino-toast="{{ type }}"{% if not isBlank %} data-mino-toast-source="{{ toast.source.value }}"{% if toast.stays %} data-mino-toast-stays{% endif %}{% endif %}>
+    <div class="mino-toast__body" data-mino-toast-body>
+        {% if isBlank or toast.photo %}
+            <img class="mino-toast__photo"{% if not isBlank %} src="{{ toast.photo|esc_url }}"{% endif %} width="52" height="52" alt="" loading="eager" decoding="async" data-mino-toast-photo{% if isBlank %} hidden{% endif %}>
+        {% endif %}
+        {% if isBlank or not toast.photo %}
+            <span class="mino-toast__mark" aria-hidden="true" data-mino-toast-mark>{{ fetch_svg({success: 'line/check', error: 'line/alert', info: 'line/info'}[type]) }}</span>
+        {% endif %}
+        <div class="mino-toast__text">
+            <div class="mino-toast__message" data-mino-toast-message>
+                {%- if not isBlank -%}
+                    {%- if toast.lines -%}
+                        {%- for line in toast.lines -%}<p>{{ line|raw }}</p>{%- endfor -%}
+                    {%- else -%}
+                        <p>{{ toast.message|e }}</p>
+                    {%- endif -%}
+                {%- endif -%}
+            </div>
+            {% if isBlank or toast.link %}
+                <a class="mino-arrow-link mino-toast__action"{% if isBlank %} hidden{% else %} href="{{ toast.link|esc_url }}"{% endif %} data-mino-toast-link><span class="mino-underline">{{ __('Winkelmandje bekijken', 'minomarkt') }}</span>{{ fetch_svg('line/arrow') }}</a>
+            {% endif %}
+            {% if not isBlank and toast.reloads is defined %}
+                <a class="mino-toast__action" href="" data-mino-reload><span class="mino-underline">{{ __('Pagina vernieuwen', 'minomarkt') }}</span></a>
+            {% endif %}
+            {% if isBlank %}
+                <button class="mino-toast__action" type="button" hidden data-mino-toast-undo><span class="mino-underline">{{ __('Ongedaan maken', 'minomarkt') }}</span></button>
+            {% endif %}
+        </div>
+        <button class="mino-toast__close" type="button" aria-label="{{ __('Sluiten', 'minomarkt')|e('html_attr') }}" data-mino-toast-close>{{ fetch_svg('line/close') }}</button>
+    </div>
+</div>

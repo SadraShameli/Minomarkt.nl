@@ -1,0 +1,7 @@
+<div class="mino-review-place" data-mino-form-place="review">
+    {% if form.submission %}
+        <div class="mino-form-card">{{ include('components/form-thanks.twig', {confirmation: form.submission}, with_context: false) }}</div>
+    {% elseif form.isOpen %}
+        {{ include('product/review-form.twig', {form: form}, with_context: false) }}
+    {% endif %}
+</div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 
 export interface QueryBinding<T> {
     param: string;
@@ -16,12 +16,20 @@ function storageUnavailable(key: string, error: unknown): void {
     );
 }
 
-function readStored(key: string): string | null {
+export function readStored(key: string): string | null {
     try {
         return window.localStorage.getItem(key);
     } catch (error) {
         storageUnavailable(key, error);
         return null;
+    }
+}
+
+export function writeStored(key: string, value: string): void {
+    try {
+        window.localStorage.setItem(key, value);
+    } catch (error) {
+        storageUnavailable(key, error);
     }
 }
 
@@ -42,43 +50,26 @@ function writeQuery<T>(binding: QueryBinding<T>, value: T, fallback: T): void {
 }
 
 export function useBoardState<T>(
-    key: string,
     fallback: T,
-    parse: (raw: unknown) => T | null,
-    serialize: (value: T) => unknown,
     query: QueryBinding<T>,
-): [T, (value: T) => void] {
+    storageKey: string | null = null,
+): [T, Dispatch<SetStateAction<T>>] {
     const [value, setValue] = useState<T>(() => {
-        const shared = readQuery(query);
-        if (shared !== null) {
-            return shared;
-        }
-        const stored = readStored(key);
-        if (stored === null) {
-            return fallback;
-        }
-        try {
-            return parse(JSON.parse(stored)) ?? fallback;
-        } catch (error) {
-            if (!(error instanceof SyntaxError)) {
-                throw error;
-            }
-            console.warn(`[Mino TV] ignoring unreadable "${key}"`, error);
-            return fallback;
-        }
+        const stored = storageKey === null ? null : readStored(storageKey);
+
+        return (
+            readQuery(query) ??
+            (stored === null ? null : query.decode(stored)) ??
+            fallback
+        );
     });
 
     useEffect(() => {
-        try {
-            window.localStorage.setItem(key, JSON.stringify(serialize(value)));
-        } catch (error) {
-            storageUnavailable(key, error);
+        if (storageKey !== null) {
+            writeStored(storageKey, query.encode(value));
         }
-    }, [key, serialize, value]);
-
-    useEffect(() => {
         writeQuery(query, value, fallback);
-    }, [fallback, query, value]);
+    }, [fallback, query, storageKey, value]);
 
     return [value, setValue];
 }

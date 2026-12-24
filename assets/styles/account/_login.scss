@@ -1,0 +1,287 @@
+.mino-login {
+    &__opening.mino-panel {
+        overflow: clip;
+        padding: min(112px, calc(84px + var(--account-room) * 0.11)) 12px
+            calc(20px + var(--account-room) * 0.1);
+
+        @include screen-desktop {
+            padding: calc(106px + var(--account-room) * 0.14)
+                var(--storefront-gutter) calc(24px + var(--account-room) * 0.2);
+        }
+
+        @media (min-width: 600px) and (orientation: portrait) {
+            min-height: 0;
+        }
+
+        &:has(.mino-login__password:not([hidden])) {
+            @include screen-desktop {
+                --account-room: clamp(0px, var(--screen-height) - 710px, 300px);
+            }
+        }
+    }
+
+    &__column {
+        position: relative;
+
+        @include screen-desktop {
+            max-width: var(--beside-column, 620px);
+        }
+    }
+
+    &__title {
+        margin: 0 8px calc(16px + var(--account-room) * 0.024);
+
+        @include screen-desktop {
+            margin: 0 0 calc(16px + var(--account-room) * 0.054);
+        }
+
+        &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
+            @media (max-width: $storefront-phone-max) and (max-height: 700px) {
+                @include visually-hidden;
+            }
+        }
+
+        &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
+            @media (min-width: $storefront-desktop-min) and (max-height: 740px) {
+                @include visually-hidden;
+            }
+        }
+    }
+
+    &__card {
+        --login-field: calc(48px + var(--account-room) * 0.04);
+
+        background-color: var(--color-white);
+        border-radius: 32px;
+        padding: calc(12px + var(--account-room) * 0.034) 20px
+            calc(12px + var(--account-room) * 0.047);
+
+        @include screen-desktop {
+            border-radius: 40px;
+            padding: calc(18px + var(--account-room) * 0.047) 32px;
+        }
+
+        @include screen-lowest {
+            padding-block: 14px 6px;
+        }
+
+        .mino-action {
+            height: calc(48px + var(--account-room) * 0.04);
+        }
+
+        .mino-field__input {
+            height: var(--login-field);
+        }
+
+        .mino-field__label {
+            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
+                font-size: 16px;
+                line-height: 1.3;
+                margin-bottom: 3px;
+            }
+        }
+
+        .mino-field__toggle {
+            top: calc((var(--login-field) - 44px) / 2);
+        }
+    }
+
+    &__card-title {
+        font-size: clamp(22px, 6.2vw, 28px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        margin-bottom: calc(10px + var(--account-room) * 0.034);
+        text-wrap: balance;
+
+        @include screen-desktop {
+            font-size: 32px;
+        }
+
+        @include screen-lowest {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+    }
+
+    &__introduction {
+        font-size: 17px;
+        line-height: 1.35;
+        margin-bottom: calc(10px + var(--account-room) * 0.03);
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 18px;
+            line-height: 1.45;
+        }
+    }
+
+    &__address {
+        overflow-wrap: anywhere;
+    }
+
+    &__google-logo svg {
+        display: block;
+        height: 24px;
+        width: 24px;
+    }
+
+    &__separator {
+        font-size: 16px;
+        line-height: 1.3;
+        margin: calc(8px + var(--account-room) * 0.03) 0
+            calc(4px + var(--account-room) * 0.03);
+        text-align: center;
+
+        @include screen-smallest {
+            font-size: 15px;
+            margin-block: 5px 0;
+        }
+
+        @include screen-lowest {
+            margin-block: 5px 0;
+        }
+    }
+
+    &__form {
+        display: grid;
+        gap: calc(10px + var(--account-room) * 0.034);
+        grid-template-columns: minmax(0, 1fr);
+
+        @include screen-smallest {
+            gap: 7px;
+        }
+
+        @include screen-lowest {
+            gap: 7px;
+        }
+    }
+
+    &__password {
+        display: grid;
+        gap: inherit;
+
+        .mino-login__card:has(&:not([hidden]))
+            > :is(.mino-login__google, .mino-login__separator) {
+            display: none;
+        }
+    }
+
+    &__switch {
+        justify-self: start;
+
+        @include screen-smallest {
+            font-size: 15px;
+        }
+    }
+
+    &__options {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 20px;
+        justify-content: space-between;
+    }
+
+    &__link {
+        align-items: center;
+        display: inline-flex;
+        font-weight: 700;
+        min-height: 44px;
+        text-decoration: none;
+    }
+
+    &__form + &__link {
+        margin-top: 12px;
+    }
+
+    &__sent {
+        display: grid;
+        font-size: 19px;
+        gap: 12px;
+        justify-items: start;
+        text-wrap: pretty;
+    }
+
+    &__sent-drawing svg {
+        @include storefront-shadow(10px, 9px, 26%);
+        display: block;
+        height: 112px;
+        margin-bottom: 8px;
+        width: auto;
+    }
+
+    &__heading {
+        margin-bottom: 24px;
+
+        @include screen-desktop {
+            margin-bottom: 104px;
+        }
+    }
+
+    &__benefits {
+        display: grid;
+        gap: 12px;
+
+        @include screen-desktop {
+            gap: 20px;
+            grid-auto-columns: minmax(0, 1fr);
+            grid-auto-flow: column;
+        }
+    }
+
+    &__benefit {
+        align-items: center;
+        background-color: var(--color-primary-100);
+        border-radius: 28px;
+        display: grid;
+        font-size: 17px;
+        gap: 0 18px;
+        grid-template-columns: 72px minmax(0, 1fr);
+        line-height: 1.35;
+        padding: 20px;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            border-radius: 32px;
+            display: block;
+            font-size: 20px;
+            line-height: 1.45;
+            padding: 0 28px 28px;
+        }
+    }
+
+    &__benefit-drawing {
+        grid-row: 1 / 3;
+
+        @include screen-desktop {
+            display: block;
+            margin: -48px 0 24px;
+        }
+
+        svg {
+            @include storefront-shadow(10px, 9px, 26%);
+            display: block;
+            height: 66px;
+            width: 72px;
+
+            @include screen-desktop {
+                height: 128px;
+                width: auto;
+            }
+        }
+    }
+
+    &__benefit-title {
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin-bottom: 4px;
+
+        @include screen-desktop {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+    }
+}

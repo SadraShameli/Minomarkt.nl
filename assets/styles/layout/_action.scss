@@ -1,0 +1,100 @@
+@keyframes mino-action-busy {
+    from {
+        translate: -110% 0;
+    }
+
+    to {
+        translate: 260% 0;
+    }
+}
+
+.mino-action {
+    @include storefront-button;
+    @include storefront-button-colors(
+        var(--color-primary-950),
+        var(--color-white),
+        var(--color-primary-900)
+    );
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.45;
+    }
+
+    &[aria-busy='true'] {
+        cursor: progress;
+        overflow: hidden;
+        position: relative;
+
+        &::after {
+            background-color: currentcolor;
+            border-radius: var(--radius-pill);
+            bottom: 7px;
+            content: '';
+            height: 4px;
+            left: 0;
+            position: absolute;
+            width: 40%;
+
+            @include motion {
+                animation: mino-action-busy 1.1s ease-in-out infinite;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                left: 30%;
+            }
+        }
+    }
+
+    &--order {
+        @include storefront-button-colors(
+            var(--color-primary-700),
+            var(--color-white),
+            var(--color-primary-800)
+        );
+    }
+
+    &--soft {
+        @include storefront-button-colors(
+            var(--color-primary-200),
+            var(--color-primary-950),
+            var(--color-primary-300)
+        );
+    }
+
+    &--white {
+        @include storefront-button-colors(
+            var(--color-white),
+            var(--color-primary-950),
+            var(--color-primary-100)
+        );
+    }
+
+    &--compact {
+        font-size: 17px;
+        height: 48px;
+        padding: 0 24px;
+    }
+
+    &--wide {
+        width: 100%;
+    }
+
+    &--link {
+        @include storefront-arrow;
+
+        background: none;
+        border-radius: 8px;
+        color: inherit;
+        gap: 9px;
+        height: auto;
+        justify-content: start;
+        min-height: 44px;
+        padding: 0;
+        width: fit-content;
+
+        &:hover {
+            background: none;
+        }
+    }
+}

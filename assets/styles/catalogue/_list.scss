@@ -1,0 +1,48 @@
+.mino-catalogue-list {
+    scroll-margin-top: calc(var(--admin-bar) + 24px);
+    @include catalogue-beside {
+        --first-skip: 80ms;
+    }
+
+    &.mino-panel {
+        padding-top: calc(var(--panel-corner) + 28px);
+
+        @include screen-desktop {
+            padding-top: calc(var(--panel-corner) + 44px);
+        }
+
+        @include catalogue-beside {
+            padding-left: var(--side-room);
+        }
+    }
+
+    &__count {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 18px;
+        width: fit-content;
+
+        @include catalogue-beside {
+            display: none;
+        }
+    }
+
+    &__kinds:not(:empty) {
+        &:has(form) {
+            margin-bottom: 12px;
+
+            @include screen-desktop {
+                margin-bottom: 24px;
+            }
+        }
+    }
+
+    &__chosen:has(ul) {
+        margin-bottom: 14px;
+
+        @include screen-desktop {
+            margin-bottom: 20px;
+        }
+    }
+}

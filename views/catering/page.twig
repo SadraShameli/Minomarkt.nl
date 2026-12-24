@@ -1,0 +1,36 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+    <div class="mino-panels mino-catering-page" data-mino-page="catering">
+        {{ include('catering/opening.twig', {opening: page.opening, start: page.start, layout: 'split', tone: 'sand', class: 'mino-catering-opening'}, with_context: false) }}
+        {% if page.occasions %}
+            <section class="mino-panel mino-catering-occasions">
+                {% if page.occasionsTitle %}
+                    <h2 class="mino-catering-occasions__title" data-mino-enter="title">{{ page.occasionsTitle|e }}</h2>
+                {% endif %}
+                {{ include('components/drawing-list.twig', {items: page.occasions, class: 'mino-catering-occasions__list'}, with_context: false) }}
+            </section>
+        {% endif %}
+        {{ include('catering/amounts.twig', {dishes: page.dishes, amounts: page.amounts}, with_context: false) }}
+        {% if page.form %}
+            {{ include('catering/request.twig', {form: page.form, steps: page.steps, phoneUrl: page.phoneUrl}, with_context: false) }}
+        {% endif %}
+        {% if page.questions %}
+            {{ include('catering/questions.twig', {questions: page.questions, photo: page.questionsPhoto}, with_context: false) }}
+        {% endif %}
+        {% if page.reviews %}
+            <section class="mino-panel mino-panel--sand mino-held mino-catering-reviews" data-mino-held>
+                {{ include('components/review-slider.twig', {reviews: page.reviews, layout: 'half'}, with_context: false) }}
+            </section>
+        {% endif %}
+        {{ include('components/page-rest.twig', {blocks: page.rest}, with_context: false) }}
+    </div>
+{% endblock %}
+
+{% block order_bar %}
+    {% if page.start %}
+        {{ include('catering/bar.twig', {start: page.start, phoneUrl: page.phoneUrl}, with_context: false) }}
+    {% else %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

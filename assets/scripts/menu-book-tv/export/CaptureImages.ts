@@ -2,18 +2,13 @@ import {
     CanvasUnavailableError,
     ImageBlockedError,
     ImageNotLoadedError,
-    ImageWithoutSizeError,
 } from '~/scripts/menu-book-tv/errors';
+import { request } from '~/scripts/utils';
 
 import { IMAGE_MIME_PREFIX, ImageMime } from './ImageMime';
+import { whenLoaded } from './whenLoaded';
 
 const EMBEDDED = 'data:';
-
-interface Original {
-    image: HTMLImageElement;
-    src: string | null;
-    srcset: string | null;
-}
 
 export class CaptureImages {
     private readonly embedded = new Map<string, string>();
@@ -21,25 +16,18 @@ export class CaptureImages {
     constructor(private readonly element: HTMLElement) {}
 
     async embed<T>(work: () => Promise<T>): Promise<T> {
-        const originals: Original[] = [];
+        const images = this.images();
         try {
-            for (const image of this.images()) {
-                originals.push({
-                    image,
-                    src: image.getAttribute('src'),
-                    srcset: image.getAttribute('srcset'),
-                });
+            for (const image of images) {
                 image.removeAttribute('srcset');
                 image.src = await this.dataUrl(image);
-                await image.decode();
+                await whenLoaded(image);
             }
 
             return await work();
         } finally {
-            for (const { image, src, srcset } of originals) {
-                this.restore(image, 'src', src);
-                this.restore(image, 'srcset', srcset);
-            }
+            images.forEach((image) => image.removeAttribute('src'));
+            this.embedded.clear();
         }
     }
 
@@ -47,18 +35,6 @@ export class CaptureImages {
         return Array.from(this.element.querySelectorAll('img')).filter(
             (image) => !image.src.startsWith(EMBEDDED),
         );
-    }
-
-    private restore(
-        image: HTMLImageElement,
-        attribute: string,
-        value: string | null,
-    ): void {
-        if (value === null) {
-            image.removeAttribute(attribute);
-        } else {
-            image.setAttribute(attribute, value);
-        }
     }
 
     private async dataUrl(image: HTMLImageElement): Promise<string> {
@@ -69,14 +45,10 @@ export class CaptureImages {
         }
 
         try {
-            await image.decode();
+            await whenLoaded(image);
         } catch {
-            throw new ImageNotLoadedError(source);
+            throw new ImageNotLoadedError(source, image.alt);
         }
-        if (image.naturalWidth === 0 || image.naturalHeight === 0) {
-            throw new ImageWithoutSizeError(source);
-        }
-
         const url = (await this.original(source)) ?? this.encode(image, source);
         this.embedded.set(source, url);
 
@@ -85,11 +57,17 @@ export class CaptureImages {
 
     private async original(source: string): Promise<string | null> {
         try {
-            const response = await fetch(source);
-            if (!response.ok) {
-                return this.fallback(source, `HTTP ${response.status}`);
+            const { blob, ok, status } = await request(
+                source,
+                async (response) => ({
+                    blob: await response.blob(),
+                    ok: response.ok,
+                    status: response.status,
+                }),
+            );
+            if (!ok) {
+                return this.fallback(source, `HTTP ${status}`);
             }
-            const blob = await response.blob();
             if (!blob.type.startsWith(IMAGE_MIME_PREFIX)) {
                 return this.fallback(source, `type ${blob.type}`);
             }

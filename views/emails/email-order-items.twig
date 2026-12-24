@@ -1,0 +1,19 @@
+{% set line = 'border-top:1px solid ' ~ color_primary200 ~ ';' %}
+{% for item in items %}
+{% set align = item.metaHtml ? 'bottom' : 'middle' %}
+{% set gap = item.metaHtml ? 'padding:12px 0 2px;' : 'padding:12px 0;' %}
+<tr>
+{% if item.photoUrl %}
+<td class="mail-line mail-thumb" width="68"{% if item.metaHtml %} rowspan="2"{% endif %} style="padding:12px 14px 12px 0;{{ line }}">{{ include('emails/parts/photo.twig', {photo_url: item.photoUrl}) }}</td>
+{% endif %}
+<td class="mail-line mail-item" valign="{{ align }}"{% if not item.photoUrl %} colspan="2"{% endif %} style="{{ gap }}{{ line }}word-break:break-word;">{{ item.nameHtml }}{% if item.sku %} (#{{ item.sku|e }}){% endif %}</td>
+<td class="mail-line mail-item" valign="{{ align }}" align="right" style="{{ gap }}{{ line }}white-space:nowrap;">{{ item.quantityHtml }}</td>
+<td class="mail-line mail-item" valign="{{ align }}" align="right" style="{{ gap }}{{ line }}padding-left:8px;">{{ item.subtotalHtml }}</td>
+</tr>
+{% if item.metaHtml %}
+<tr><td class="mail-muted" valign="top" colspan="{{ item.photoUrl ? 3 : 4 }}" style="padding:0 0 12px;font-size:16px;font-weight:400;color:{{ color_primary900 }};">{{ item.metaHtml }}</td></tr>
+{% endif %}
+{% if item.purchaseNoteHtml %}
+<tr><td colspan="4">{{ include('emails/parts/rich.twig', {html: item.purchaseNoteHtml}) }}</td></tr>
+{% endif %}
+{% endfor %}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Taxonomies;
 
+use App\Core\Content\PostType;
 use App\ThirdParty\ACF\Base\BaseTaxonomy;
 
 final class TaxonomyAllergen extends BaseTaxonomy
@@ -16,7 +17,7 @@ final class TaxonomyAllergen extends BaseTaxonomy
 
     public static string $slug = 'allergen';
 
-    public static array|string $postType = 'product';
+    public static array|string $postType = PostType::Product->value;
 
     protected function addFieldsContent(): void
     {

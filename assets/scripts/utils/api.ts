@@ -5,11 +5,16 @@ import {
     CartAction,
     CartActionPolicy,
     cartResponseSchema,
+    ToastSource,
 } from '~/scripts/types';
 
 import { MinoCache } from './cache';
 import { CartMutationQueue } from './cart-mutation-queue';
+import { coverCart } from './cart-skeleton';
+import { CartWork } from './cart-work';
 import { emit } from './events';
+import { forgetFailures } from './failures';
+import { Patience, requestJson } from './request';
 
 export class MinoApiError extends Error {
     constructor(
@@ -22,7 +27,7 @@ export class MinoApiError extends Error {
     }
 }
 
-export interface ApiOptions {
+interface ApiOptions {
     dedupe?: boolean;
 }
 
@@ -73,13 +78,11 @@ async function requestNonce(): Promise<string> {
     const form = new FormData();
     form.append('action', NONCE_ACTION);
 
-    const response = await fetch(window.MinoData.ajaxUrl, {
+    const { payload, response } = await requestJson(window.MinoData.ajaxUrl, {
         method: 'POST',
         credentials: 'same-origin',
         body: form,
     });
-
-    const payload: unknown = await response.json();
 
     if (!response.ok || !isNonceResponse(payload)) {
         throw new MinoApiError(
@@ -94,7 +97,7 @@ async function requestNonce(): Promise<string> {
     return payload.nonce;
 }
 
-export function refreshNonce(): Promise<string> {
+function refreshNonce(): Promise<string> {
     return nonceRefreshCache.dedupe(NONCE_ACTION, requestNonce);
 }
 
@@ -115,6 +118,35 @@ async function shouldRetryWithFreshNonce(
     }
 }
 
+async function changeCart<T>(
+    action: CartAction,
+    rowKey: string,
+    workName: string,
+    request: () => Promise<T>,
+): Promise<T> {
+    const skeleton = coverCart(action, rowKey);
+    const finish = CartWork.begin(workName);
+    try {
+        const result = await cartMutations.run(request);
+        const isRefused = isRecord(result) && result['success'] === false;
+        finish(isRefused);
+        if (!isRefused) {
+            forgetFailures(ToastSource.CartChange);
+        }
+        window.setTimeout(() => void skeleton.end());
+
+        return result;
+    } catch (error) {
+        finish(true);
+        await skeleton.end();
+        throw error;
+    }
+}
+
+export function refreshCart(): Promise<void> {
+    return cartMutations.refreshNow();
+}
+
 export async function ajax<T>(
     action: string,
     body: Record<
@@ -124,7 +156,16 @@ export async function ajax<T>(
     opts: ApiOptions = {},
 ): Promise<T> {
     if (CartActionPolicy.mutates(action)) {
-        return cartMutations.run(() => doAjax<T>(action, body));
+        const key = body['cart_item_key'] ?? body['bundle_token'];
+        const rowKey = typeof key === 'string' ? key : '';
+        const added = body['product_id'] ?? body['bundle_id'] ?? body['code'];
+
+        return changeCart(
+            action,
+            rowKey,
+            rowKey || `${action}:${String(added ?? '')}`,
+            () => doAjax<T>(action, body),
+        );
     }
 
     if (opts.dedupe) {
@@ -165,15 +206,16 @@ async function doAjax<T>(
         }
     }
 
-    const response = await fetch(data.ajaxUrl, {
+    const { payload, response } = await requestJson(data.ajaxUrl, {
         method: 'POST',
         credentials: 'same-origin',
         body: form,
+        keepalive: CartActionPolicy.mutates(action),
+        patience:
+            action === String(CartAction.Get) ? Patience.Quiet : Patience.Usual,
     });
 
-    const payload = (await response.json()) as { ok?: boolean } & T;
-
-    if (!response.ok || payload.ok === false) {
+    if (!response.ok || (isRecord(payload) && payload['ok'] === false)) {
         if (
             await shouldRetryWithFreshNonce(retried, response.status, payload)
         ) {
@@ -232,7 +274,7 @@ async function doRest<T>(
         }
     }
 
-    const response = await fetch(url.toString(), {
+    const { payload, response } = await requestJson(url, {
         method: options.method ?? 'GET',
         credentials: 'same-origin',
         headers: {
@@ -244,8 +286,6 @@ async function doRest<T>(
                 ? JSON.stringify(options.body)
                 : undefined,
     });
-
-    const payload: unknown = await response.json();
 
     if (!response.ok) {
         if (

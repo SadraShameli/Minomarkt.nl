@@ -28,15 +28,10 @@ final class AdminRolesCommand extends Command
     {
         if (($args[0] ?? self::LIST) !== self::LIST) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s [--format=table|csv|json]', $this->name, self::LIST));
-
-            return;
         }
 
         $format = TableFormat::fromAssoc($assoc);
-        $viewer = $format !== null ? $this->screens->authorize(ScreenRoute::Who, $assoc) : null;
-        if ($format === null || $viewer === null) {
-            return;
-        }
+        $viewer = $this->screens->authorize(ScreenRoute::Who, $assoc);
 
         $administrators = $this->administrators->all();
         $this->screens->recordView($viewer, sprintf('%d beheerders', count($administrators)), ['format' => $format->value]);

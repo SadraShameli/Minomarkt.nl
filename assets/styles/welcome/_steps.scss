@@ -1,0 +1,23 @@
+.mino-welcome-steps {
+    background-color: var(--color-white);
+
+    &__title {
+        @include panel-title;
+    }
+
+    &__list {
+        margin-bottom: 0;
+
+        @include screen-desktop {
+            margin-top: calc(48px + var(--step-drawing) * 0.36);
+        }
+    }
+
+    .mino-steps__item {
+        background-color: var(--color-primary-100);
+    }
+
+    .mino-steps__name {
+        text-wrap: balance;
+    }
+}
