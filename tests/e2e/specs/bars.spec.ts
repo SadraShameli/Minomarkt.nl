@@ -49,7 +49,7 @@ test.describe(
 test(
     'the bar still leaves for the footer after an order with the keyboard',
     { tag: ['@layout', '@phone'] },
-    async ({ catalogue, hand, orderBar, orderWindow, page, storefront }) => {
+    async ({ catalogue, hand, orderBar, orderWindow, storefront }) => {
         const dish = catalogue.choiceDish;
         await storefront.open(dish.url);
         await storefront.order(dish.id);
@@ -61,7 +61,7 @@ test(
         await hand.scrollToFooter();
 
         await orderBar.isAway();
-        await page.evaluate(() => scrollTo({ behavior: 'instant', top: 0 }));
+        await hand.scrollToTop();
         await orderBar.stands();
     },
 );

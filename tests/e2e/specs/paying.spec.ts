@@ -26,6 +26,26 @@ test(
     },
 );
 
+test('a customer whose moment is gone picks another one and still orders', async ({
+    checkout,
+    shopping,
+    storefront,
+}) => {
+    await shopping.choiceDish();
+    await storefront.cartHolds(1);
+    await checkout.open();
+    await checkout.fill(Payment.Cash);
+    await checkout.loseMoment();
+    expect((await shopping.savedCart()).count).toBe(1);
+
+    await checkout.fill(Payment.Cash);
+
+    expect(await savedOrder(await checkout.place())).toMatchObject({
+        payment: Payment.Cash,
+        status: OrderStatus.Processing,
+    });
+});
+
 test.describe('with iDEAL', () => {
     test.beforeEach(async ({ checkout, hand, shopping, storefront }) => {
         await shopping.choiceDish();

@@ -75,6 +75,13 @@ export class Messages {
     }
 
     public async stoodStill(): Promise<void> {
+        await expect
+            .poll(
+                async () =>
+                    (await this.seen()).some(({ opacity }) => opacity >= FULL),
+                { message: 'the message has come in completely' },
+            )
+            .toBe(true);
         const frames = await this.seen();
         const last = frames.findLast(({ opacity }) => opacity >= FULL);
         const moved = frames.filter(

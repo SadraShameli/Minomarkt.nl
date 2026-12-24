@@ -13,28 +13,32 @@ export const Payment = {
 type PaymentName = (typeof Payment)[keyof typeof Payment];
 
 const CUSTOMER = { name: 'E2e Proef', phone: '0612345678' } as const;
+const PAST_MOMENT = '2020-01-01 12:00:00|2020-01-01 12:15:00';
 const RECEIVED = /\/order-received\/(\d+)|\/bestelling-ontvangen\/(\d+)/;
 const UNPAID = /\/order-pay\/(\d+)/;
 const REFRESHED = /wc-ajax=update_order_review/;
 const ORDER_TIME = 25_000;
 
 export class CheckoutPage {
-    public readonly payments: Locator;
-
     public readonly paymentProblem: Locator;
 
     public readonly placeOrder: Locator;
+
+    private readonly moment: Locator;
 
     public constructor(
         private readonly page: Page,
         private readonly hand: Hand,
         private readonly url: string,
+        private readonly visitor = 0,
     ) {
-        this.payments = page.locator('input[name="payment_method"]');
         this.paymentProblem = page
             .locator('[data-mino-toasts-stack] [data-mino-toast="error"]')
             .or(page.locator('main [role="alert"]:visible'))
             .first();
+        this.moment = page.locator(
+            '[data-mino-slot-day]:not([hidden]) [data-mino-slot-time]',
+        );
         this.placeOrder = page.locator('#place_order');
     }
 
@@ -56,9 +60,11 @@ export class CheckoutPage {
         await this.isSettled();
         await this.choosePayment(payment);
         const agreed = this.page.locator('#mino_pickup_ack');
-        await this.hand.press(
-            this.page.locator('#mino_pickup_ack_field .mino-checkbox__box'),
-        );
+        if (!(await agreed.isChecked())) {
+            await this.hand.press(
+                this.page.locator('#mino_pickup_ack_field .mino-checkbox__box'),
+            );
+        }
         await expect(agreed).toBeChecked();
     }
 
@@ -90,6 +96,19 @@ export class CheckoutPage {
         return Number(found?.[1] ?? found?.[2]);
     }
 
+    public async loseMoment(): Promise<void> {
+        await this.moment.evaluate((select, past) => {
+            const [chosen] = (select as HTMLSelectElement).selectedOptions;
+            if (chosen) {
+                chosen.value = past;
+            }
+        }, PAST_MOMENT);
+        const isBack = this.page.waitForEvent('load');
+        await this.hand.press(this.placeOrder);
+        await isBack;
+        await this.isSettled();
+    }
+
     public async unpaid(): Promise<number> {
         await this.page.waitForURL(UNPAID, { waitUntil: 'domcontentloaded' });
 
@@ -109,17 +128,37 @@ export class CheckoutPage {
     }
 
     private async chooseMoment(): Promise<void> {
-        const free = this.page.locator(
-            '[data-mino-slot-day]:not([hidden]) [data-mino-slot-time]',
+        const days = await this.page
+            .locator('[data-mino-slot-day]')
+            .evaluateAll((all) =>
+                all.map((day) => ({
+                    date: day.getAttribute('data-mino-slot-day') ?? '',
+                    moments: [
+                        ...day.querySelectorAll<HTMLOptionElement>(
+                            'option:not([disabled])',
+                        ),
+                    ].map(({ value }) => value),
+                })),
+            );
+        const free = (days.length > 1 ? days.slice(1) : days).flatMap(
+            ({ date, moments }) => moments.map((moment) => ({ date, moment })),
         );
-        const moment = await free
-            .locator('option:not(:disabled)')
-            .last()
-            .getAttribute('value');
-        if (!moment) {
+        const chosen = free[this.visitor % free.length];
+        if (!chosen) {
             throw new Error('The shop offers no pickup moment.');
         }
-        await free.selectOption(moment);
+        const day = this.page.locator(
+            `input[name="mino_pickup_day"][value="${chosen.date}"]`,
+        );
+        if (!(await day.isChecked())) {
+            await this.hand.press(
+                this.page.locator('.mino-slot-picker__day', {
+                    has: this.page.locator(`[value="${chosen.date}"]`),
+                }),
+            );
+        }
+        await expect(day).toBeChecked();
+        await this.moment.selectOption(chosen.moment);
     }
 
     private async isSettled(): Promise<void> {

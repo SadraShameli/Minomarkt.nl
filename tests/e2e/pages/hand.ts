@@ -7,6 +7,7 @@ export interface Point {
 
 const SWIPE_STEPS = 10;
 const PATIENCE = 12_000;
+const ROLLING_ON = 150;
 const NO_SCREEN = { height: 0, width: 0 } as const;
 const STATES_ON_THE_WAY = ['opening', 'waiting'];
 
@@ -87,6 +88,16 @@ export class Hand {
             );
             const place = await footer.boundingBox();
             expect(place?.y).toBeLessThan(height / 2);
+        }).toPass();
+    }
+
+    public async scrollToTop(): Promise<void> {
+        await expect(async () => {
+            await this.page.evaluate(() =>
+                scrollTo({ behavior: 'instant', top: 0 }),
+            );
+            await this.page.waitForTimeout(ROLLING_ON);
+            expect(await this.page.evaluate(() => scrollY)).toBe(0);
         }).toPass();
     }
 }

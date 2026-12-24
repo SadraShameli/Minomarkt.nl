@@ -36,6 +36,7 @@ interface Fixtures extends Options {
     scrollbars: Scrollbars;
     shopping: Shopping;
     storefront: Storefront;
+    visitor: number;
 }
 
 interface WorkerFixtures {
@@ -69,11 +70,13 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         },
         { scope: 'worker' },
     ],
-    checkout: async ({ catalogue, hand, page }, use) => {
-        await use(new CheckoutPage(page, hand, catalogue.pages.checkout));
+    checkout: async ({ catalogue, hand, page, visitor }, use) => {
+        await use(
+            new CheckoutPage(page, hand, catalogue.pages.checkout, visitor),
+        );
     },
     context: async (
-        { catalogue, context, hasAnsweredCookies, visitors },
+        { catalogue, context, hasAnsweredCookies, visitor },
         use,
     ) => {
         const { cookie, refused } = catalogue.consent;
@@ -81,7 +84,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
             {
                 name: VISITOR_COOKIE,
                 url: SITE.origin,
-                value: String(visitors.next().value),
+                value: String(visitor),
             },
             ...(hasAnsweredCookies
                 ? [{ name: cookie, url: SITE.origin, value: refused }]
@@ -141,6 +144,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     },
     storefront: async ({ hand, page }, use) => {
         await use(new Storefront(page, hand));
+    },
+    visitor: async ({ visitors }, use) => {
+        await use(visitors.next().value);
     },
     visitors: [
         async ({}, use, { workerIndex }) => {
