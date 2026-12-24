@@ -14,6 +14,11 @@ enum FormerAddresses: string
         return $this->all()[mb_strtolower($address)] ?? 0;
     }
 
+    public function isUsed(): bool
+    {
+        return $this->all() !== [];
+    }
+
     public function remember(string $former, string $current, int $id): void
     {
         $addresses = $this->all();

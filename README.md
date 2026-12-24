@@ -69,7 +69,7 @@ The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs th
 
 After the first release with the double opt-in, run `wp mino newsletter template` once on the server. It puts the confirmation mail in Brevo and can be run again after a change to that mail. Until then newsletter signups are kept and wait; nobody is added without a click.
 
-Close every wp-admin tab before a release that changes the content of pages: saving an old tab afterwards puts the old content back. `wp mino content upgrade --again --dry-run` shows after the release whether that happened, and without `--dry-run` it repairs it.
+Close every wp-admin tab before a release that changes the content of pages: saving an old tab afterwards puts the old content back. `wp mino content upgrade --again --dry-run` shows after the release whether that happened, and without `--dry-run` it repairs it. It does not look at the photos of Winkel and the photos beside the questions of Contact and Catering: run the photo script of the release again for those. That script only fills an empty spot and leaves another photo alone.
 
 When a deploy stops halfway, the shop stays closed on purpose. Run the deploy again, or go back as described below. To open the shop by hand, delete `public_html/.maintenance` on the server.
 

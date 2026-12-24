@@ -34,6 +34,13 @@ final readonly class ContentCheck
     /** @var list<string> */
     private const array PHOTOS = ['home-shop', 'home-catering', 'store-groceries', 'store-butcher', 'contact-questions', 'catering-questions'];
 
+    /** @var array<string, array{string, string}> */
+    private const array PHOTO_FIELDS = [
+        'store_page' => ['split-icon', '/^_icons_\d+_photo$/'],
+        'contact_page' => ['accordion', '/^_image$/'],
+        'catering_page' => ['accordion', '/^_image$/'],
+    ];
+
     /**
      * @return array<string, list<string>>
      */
@@ -112,7 +119,28 @@ final readonly class ContentCheck
             return $id === 0 || get_post_type($id) !== 'attachment';
         });
 
-        return $missing === [] ? [] : [sprintf('Deze foto\'s zijn nog niet ingevuld: %s. Draai eerst fotos-invullen.php.', implode(', ', $missing))];
+        return $missing === [] ? $this->droppedPhotos() : [sprintf('Deze foto\'s zijn nog niet ingevuld: %s. Draai eerst fotos-invullen.php.', implode(', ', $missing))];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function droppedPhotos(): array
+    {
+        $problems = [];
+        foreach (self::PHOTO_FIELDS as $setting => [$name, $field]) {
+            $page = $this->page($setting);
+            $isFilled = array_any($this->content($page), static function (array $block) use ($name, $field): bool {
+                $data = $block['attrs']['data'] ?? null;
+
+                return $block['blockName'] === self::BLOCK . $name && is_array($data) && preg_grep($field, array_keys($data)) !== [];
+            });
+            if ($page !== null && !$isFilled) {
+                $problems[] = sprintf('De pagina "%s" is na het invullen van de foto\'s bewerkt en mist nu het fotoveld. Draai fotos-invullen.php nog een keer.', $page->post_title);
+            }
+        }
+
+        return $problems;
     }
 
     /**
