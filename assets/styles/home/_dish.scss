@@ -131,13 +131,17 @@
         white-space: nowrap;
 
         del {
-            bottom: -14px;
+            bottom: -7px;
             color: var(--color-primary-900);
             font-size: text(16px);
             left: 2px;
             letter-spacing: 0;
             line-height: 20px;
             position: absolute;
+
+            @media (min-width: 1001px) {
+                bottom: -14px;
+            }
         }
 
         ins {

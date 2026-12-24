@@ -30,6 +30,16 @@ function lookOf(element: HTMLElement): Look {
     return { opacity, translate };
 }
 
+async function pictured(image: HTMLImageElement): Promise<void> {
+    if (!image.complete) {
+        await new Promise((resolve) => {
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', resolve, { once: true });
+        });
+    }
+    await image.decode().catch(() => undefined);
+}
+
 export class DishView {
     public readonly name: string;
 
@@ -67,7 +77,7 @@ export class DishView {
     public async ready(patience: number): Promise<void> {
         this.load();
         await Promise.race([
-            this.image?.decode().catch(() => undefined),
+            this.image && pictured(this.image),
             new Promise((resolve) => window.setTimeout(resolve, patience)),
         ]);
     }
