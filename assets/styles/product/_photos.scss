@@ -28,6 +28,8 @@
 
     &__frame {
         aspect-ratio: 1;
+        min-height: 0;
+        min-width: 0;
         position: relative;
         width: min(100cqw, 100cqh);
 
