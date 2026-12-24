@@ -21,6 +21,10 @@
         align-self: end;
         position: relative;
         z-index: 3;
+
+        @media (max-width: 900px) {
+            align-self: start;
+        }
     }
 
     &__title {

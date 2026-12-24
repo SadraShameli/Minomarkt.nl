@@ -21,7 +21,7 @@ $dishes-wide: '(min-width: 901px)';
         --text-lines: 3;
         --notice-room: 0px;
         --categories-top: #{below(98px)};
-        --photo-gap: #{space(14px)};
+        --photo-gap: #{space(28px)};
         --photo-base: calc(
             var(--categories-top) + #{size(46px)} + 4px + var(--photo-gap)
         );
@@ -33,9 +33,7 @@ $dishes-wide: '(min-width: 901px)';
                     --bar-room
                 )
         );
-        --photo-spare: max(0px, var(--photo-room) - var(--photo-height));
-        --photo-top: calc(var(--photo-base) + var(--photo-spare) * 0.4);
-        --title-spare: calc(var(--photo-spare) / 5);
+        --photo-top: var(--photo-base);
         --text-room: calc(var(--text-line) * var(--text-lines));
         --all-room: 24px;
         --words-room: calc(
@@ -50,11 +48,9 @@ $dishes-wide: '(min-width: 901px)';
         --photo-corner: #{corner(32px)};
         --copy-width: calc(100vw - var(--edge) - var(--track-room));
         --copy-left: var(--edge);
-        --title-gap: 14px;
+        --title-gap: 20px;
         --photo-end: calc(var(--photo-top) + var(--photo-height));
-        --copy-top: calc(
-            var(--photo-end) + var(--title-gap) + var(--title-spare)
-        );
+        --copy-top: calc(var(--photo-end) + var(--title-gap));
         --dot-height: 30px;
         --dot-mark: calc(var(--dot-height) - 8px);
     }
@@ -77,6 +73,7 @@ $dishes-wide: '(min-width: 901px)';
         --categories-top: #{below(90px)};
         --photo-gap: #{space(10px)};
         --price-gap: 6px;
+        --title-gap: 14px;
         --all-room: 30px;
         --dot-height: 24px;
     }
@@ -97,7 +94,7 @@ $dishes-wide: '(min-width: 901px)';
 
     @media (min-width: 801px) and (max-width: 900px) {
         --categories-top: 116px;
-        --photo-base: 180px;
+        --photo-base: 188px;
     }
 
     @media #{$dishes-stacked} and (max-height: 500px) {
