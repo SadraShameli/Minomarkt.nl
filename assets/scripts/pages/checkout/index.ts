@@ -8,6 +8,7 @@ import { coverCheckoutUpdates } from './checkout-skeleton';
 import { CheckoutSteps } from './checkout-steps';
 import { OrderContents } from './order-contents';
 import { explainOrderFailure } from './order-failure';
+import { showOrderWait } from './order-wait';
 import { PaymentState } from './payment-state';
 import { bindSavedAddresses } from './saved-addresses';
 import { SlotPicker } from './slot-picker';
@@ -40,6 +41,7 @@ function leaveWhenEmpty(form: HTMLFormElement): boolean {
 
 export function init(root: HTMLElement): void {
     showCardErrorAsToast();
+    showOrderWait(root);
 
     const form = root.querySelector<HTMLFormElement>(CheckoutSelector.Form);
     if (!form) {

@@ -1,10 +1,11 @@
-import { isRepeatedPress, markBusy } from '~/scripts/utils';
+import { isRepeatedPress, markBusy, Package } from '~/scripts/utils';
 
 import { hasTokens, renewTokens } from './form-tokens';
 
 enum SenderSelector {
     Busy = 'button[aria-busy="true"], a[aria-busy="true"]',
     Submit = 'button:not([type]), button[type="submit"]',
+    Order = '.mino-action--order',
     Reorder = 'a[href*="action=mino_reorder"]',
 }
 
@@ -19,8 +20,9 @@ let openedAt = Date.now();
 export function hold(
     element: HTMLElement | null,
     onRelease?: () => void,
+    packing = Package.Bag,
 ): () => void {
-    const free = element ? markBusy(element) : null;
+    const free = element ? markBusy(element, packing) : null;
     const release = (): void => {
         free?.();
         onRelease?.();
@@ -45,7 +47,7 @@ async function renewAndSend(
     submitter: HTMLElement | null,
 ): Promise<void> {
     renewed.add(form);
-    const free = submitter ? markBusy(submitter) : null;
+    const free = submitter ? markBusy(submitter, Package.Letter) : null;
     try {
         await renewTokens(form);
     } finally {
@@ -110,7 +112,13 @@ document.addEventListener('submit', (event) => {
     }
 
     sending.add(form);
-    hold(submitter, () => sending.delete(form));
+    hold(
+        submitter,
+        () => sending.delete(form),
+        submitter?.matches(SenderSelector.Order) === true
+            ? Package.Bag
+            : Package.Letter,
+    );
 });
 
 window.addEventListener('pageshow', ({ persisted }) => {

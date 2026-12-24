@@ -19,6 +19,8 @@ import {
     isBusy,
     on,
     withLoading,
+    ORDERING,
+    Outcome,
 } from '~/scripts/utils';
 
 const ADD_SELECTOR = '[data-mino-bundle-add]';
@@ -75,26 +77,34 @@ async function addBundle(
         return;
     }
 
-    await withLoading(trigger, async () => {
-        try {
-            const response = await ajax<CartResponse>(
-                CartAction.BundleAdd,
-                {
-                    bundle_id: bundleId,
-                    quantity,
-                    ...selections,
-                },
-                { dedupe: true },
-            );
-            onAdded?.();
-            applyCartResponse(response, { updateCartPage: true });
-            if (response.addedPackage) {
-                emit('mino:bundle:added', { item: response.addedPackage });
+    await withLoading(
+        trigger,
+        async () => {
+            try {
+                const response = await ajax<CartResponse>(
+                    CartAction.BundleAdd,
+                    {
+                        bundle_id: bundleId,
+                        quantity,
+                        ...selections,
+                    },
+                    { dedupe: true },
+                );
+                onAdded?.();
+                applyCartResponse(response, { updateCartPage: true });
+                if (response.addedPackage) {
+                    emit('mino:bundle:added', { item: response.addedPackage });
+                }
+
+                return Outcome.Done;
+            } catch (error) {
+                emitCartErrorToast(error);
+
+                return Outcome.Failed;
             }
-        } catch (error) {
-            emitCartErrorToast(error);
-        }
-    });
+        },
+        ORDERING,
+    );
 }
 
 class BundleWindow {

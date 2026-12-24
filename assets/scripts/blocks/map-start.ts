@@ -2,6 +2,7 @@ import {
     allowMap,
     emit,
     markBusy,
+    Package,
     whenMapAllowed,
     whenNearViewport,
 } from '~/scripts/utils';
@@ -32,7 +33,7 @@ for (const el of document.querySelectorAll<HTMLElement>(MAP_SELECTOR)) {
             return;
         }
         isStarted = true;
-        const release = show ? markBusy(show) : null;
+        const release = show ? markBusy(show, Package.Map) : null;
         import('./google-map')
             .then(({ showMap }) => showMap(el, apiKey))
             .catch((error: unknown) => {

@@ -11,8 +11,11 @@ import {
     LOADING_CLASS,
     MOTION_QUERY,
     onReturn,
+    Outcome,
+    Package,
     pushEvent,
     request,
+    unpackCopy,
     withLoading,
 } from '~/scripts/utils';
 
@@ -155,7 +158,9 @@ class FormPlace {
 
     private async follow(link: HTMLAnchorElement): Promise<void> {
         try {
-            await withLoading(link, () => this.open(link.href));
+            await withLoading(link, () => this.open(link.href), {
+                packing: Package.Letter,
+            });
             forgetFailures(ToastSource.Form);
             changeAddress(AddressChange.Push, link.href);
         } catch (error) {
@@ -190,20 +195,30 @@ class FormPlace {
     ): Promise<void> {
         const position = this.submits().indexOf(button);
         try {
-            const reply = await withLoading(button ?? form, async () => {
-                await writeMoment(form);
-                const answer = await sendForm(form, button);
-                if (answer.status === FormReplyStatus.Elsewhere) {
-                    keepDraft(this.place, form);
+            const reply = await withLoading(
+                button ?? form,
+                async () => {
+                    await writeMoment(form);
+                    const answer = await sendForm(form, button);
+                    if (answer.status === FormReplyStatus.Elsewhere) {
+                        keepDraft(this.place, form);
 
-                    return leave(answer.url);
-                }
-                if (answer.html === '' && answer.url !== '') {
-                    await this.open(answer.url);
-                }
+                        return leave(answer.url);
+                    }
+                    if (answer.html === '' && answer.url !== '') {
+                        await this.open(answer.url);
+                    }
 
-                return answer;
-            });
+                    return answer;
+                },
+                {
+                    outcomeOf: ({ status }) =>
+                        status === FormReplyStatus.Sent
+                            ? Outcome.Done
+                            : Outcome.Left,
+                    packing: Package.Letter,
+                },
+            );
             this.report(reply.status);
             this.settle(reply, position);
         } catch (error) {
@@ -292,6 +307,7 @@ class FormPlace {
             part.removeAttribute('aria-busy');
             part.classList.remove(LOADING_CLASS);
         }
+        unpackCopy(next);
         this.place.replaceChildren(...next.childNodes);
         this.prepare();
         emit('mino:form:placed', { place: this.place });

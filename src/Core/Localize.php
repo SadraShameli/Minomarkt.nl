@@ -80,7 +80,7 @@ final class Localize implements Bootable
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|array<string, string>>
      */
     private function i18n(): array
     {
@@ -95,6 +95,12 @@ final class Localize implements Bootable
             'optionTooFewOne' => OptionTexts::tooFew(1),
             'optionTooManyMany' => OptionTexts::tooMany(2),
             'optionTooManyOne' => OptionTexts::tooMany(1),
+            'packing' => [
+                'busy' => __('Momentje', 'minomarkt'),
+                'done' => __('Gelukt', 'minomarkt'),
+                'failed' => __('Opnieuw', 'minomarkt'),
+                'slow' => __('Nog even', 'minomarkt'),
+            ],
             'tooSlow' => __('Dit duurt te lang. Controleer je internet en probeer het opnieuw.', 'minomarkt'),
             'wishlistAdded' => __('Toegevoegd aan verlanglijst', 'minomarkt'),
             'wishlistLogin' => __('Log in om je verlanglijst te gebruiken.', 'minomarkt'),

@@ -1,0 +1,279 @@
+@keyframes mino-packing-fall {
+    0% {
+        opacity: 0;
+        transform: translate(-54%, calc(var(--packing-height) * -0.42))
+            rotate(var(--packing-tilt));
+    }
+
+    4% {
+        opacity: 1;
+    }
+
+    38% {
+        opacity: 1;
+        transform: translate(-54%, calc(var(--packing-height) * 0.44));
+    }
+
+    39%,
+    100% {
+        opacity: 0;
+        transform: translate(-54%, calc(var(--packing-height) * 0.44));
+    }
+}
+
+@keyframes mino-packing-land {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, calc(var(--packing-height) * -0.42));
+    }
+
+    4% {
+        opacity: 1;
+    }
+
+    22%,
+    34% {
+        opacity: 1;
+        transform: translate(-50%, var(--packing-landing));
+    }
+
+    40%,
+    100% {
+        opacity: 0;
+        transform: translate(-50%, var(--packing-landing));
+    }
+}
+
+@keyframes mino-packing-press {
+    0%,
+    62%,
+    100% {
+        transform: scale(1);
+    }
+
+    30% {
+        transform: scale(1.035, 0.955);
+    }
+}
+
+@property --packing-presence {
+    inherits: false;
+    initial-value: 1;
+    syntax: '<number>';
+}
+
+@keyframes mino-packing-arrive {
+    from {
+        --packing-presence: 0;
+    }
+}
+
+@keyframes mino-packing-move {
+    from {
+        transform: none;
+    }
+}
+
+@keyframes mino-packing-check {
+    from {
+        stroke-dashoffset: 112;
+    }
+}
+
+.mino-packing-host {
+    --color-link: transparent;
+    --color-link-hover: transparent;
+
+    -webkit-text-fill-color: transparent;
+
+    > :not(.mino-packing) {
+        visibility: hidden;
+    }
+
+    &--placed {
+        position: relative;
+    }
+}
+
+.mino-packing {
+    $root: &;
+    border-radius: inherit;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+
+    -webkit-text-fill-color: currentcolor;
+
+    &__words {
+        box-sizing: border-box;
+        inset: 0;
+        position: absolute;
+        transform: translateX(var(--packing-shift)) scale(var(--packing-scale));
+        transform-origin: var(--packing-middle) 50%;
+        transition:
+            opacity 0.18s,
+            transform 0.4s cubic-bezier(0.22, 0.8, 0.24, 1);
+
+        @include motion {
+            animation: mino-packing-move 0.48s cubic-bezier(0.22, 0.8, 0.24, 1);
+        }
+    }
+
+    &__word {
+        left: var(--packing-center);
+        opacity: 0;
+        position: absolute;
+        top: 50%;
+        transition: opacity 0.18s;
+        translate: -50% -50%;
+        white-space: nowrap;
+
+        &:not(:empty) {
+            opacity: 1;
+        }
+    }
+
+    &__words:has(+ #{$root}__word:not(:empty)) {
+        opacity: 0;
+    }
+
+    &__place {
+        inset: 0 auto;
+        left: var(--packing-left);
+        opacity: var(--packing-presence);
+        position: absolute;
+        transition:
+            --packing-presence 0.36s cubic-bezier(0.22, 0.8, 0.24, 1),
+            left 0.36s cubic-bezier(0.22, 0.8, 0.24, 1);
+        translate: calc(
+                (1 - var(--packing-presence)) * var(--packing-height) * 0.3
+            )
+            0;
+        width: var(--packing-size);
+
+        @include motion {
+            animation: mino-packing-arrive 0.48s
+                cubic-bezier(0.22, 0.8, 0.24, 1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            display: none;
+        }
+    }
+
+    &__back,
+    &__front {
+        bottom: 17%;
+        height: 52%;
+        left: 0;
+        position: absolute;
+        transform-origin: 50% 100%;
+        width: 100%;
+    }
+
+    &__thing {
+        --packing-tilt: -16deg;
+
+        height: 40%;
+        left: 50%;
+        opacity: 0;
+        position: absolute;
+        top: 0;
+
+        &:nth-child(3) {
+            --packing-tilt: 0deg;
+
+            animation-delay: 1.15s;
+        }
+
+        &:nth-child(4) {
+            --packing-tilt: 16deg;
+
+            animation-delay: 2.05s;
+        }
+    }
+
+    svg {
+        display: block;
+        height: 100%;
+        overflow: visible;
+        width: auto;
+    }
+
+    [data-check] {
+        opacity: 0;
+        stroke-dasharray: 112;
+    }
+
+    [data-open] {
+        transition: opacity 0.2s;
+    }
+
+    &[data-mino-packing='busy'] {
+        #{$root}__thing {
+            animation: mino-packing-fall 2.7s cubic-bezier(0.5, 0.1, 0.8, 0.6)
+                0.25s infinite;
+
+            &:nth-child(3) {
+                animation-delay: 1.15s;
+            }
+
+            &:nth-child(4) {
+                animation-delay: 2.05s;
+            }
+        }
+
+        #{$root}__back,
+        #{$root}__front {
+            animation: mino-packing-press 0.9s ease-in-out 1.05s infinite;
+        }
+    }
+
+    &--letter #{$root}__thing {
+        --packing-tilt: 0deg;
+    }
+
+    &--map[data-mino-packing='busy'] {
+        #{$root}__thing {
+            --packing-landing: calc(var(--packing-height) * 0.22);
+
+            animation-name: mino-packing-land;
+            animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+
+            &:nth-child(2) {
+                margin-left: -22%;
+            }
+
+            &:nth-child(4) {
+                margin-left: 24%;
+            }
+        }
+
+        #{$root}__back,
+        #{$root}__front {
+            animation: none;
+        }
+    }
+
+    &[data-mino-packing='done'] {
+        [data-open] {
+            opacity: 0;
+        }
+
+        [data-check] {
+            animation: mino-packing-check 0.42s cubic-bezier(0.65, 0, 0.35, 1);
+            opacity: 1;
+        }
+    }
+
+    &[data-mino-packing='failed'],
+    &[data-mino-packing='leaving'] {
+        --packing-scale: 1 !important;
+        --packing-shift: 0px !important;
+
+        #{$root}__place {
+            --packing-presence: 0;
+        }
+    }
+}
