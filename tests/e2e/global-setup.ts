@@ -4,8 +4,8 @@ import { loadavg } from 'node:os';
 import { z } from 'zod';
 
 import { Gateway } from './server/gateway.ts';
+import { RunNotes } from './server/run-notes.ts';
 import { FILES, OUTPUT, PROXY_VARIABLE, SITE } from './server/run.ts';
-import { SlowAnswers } from './server/slow-answers.ts';
 import { askShop, TestServer } from './server/test-server.ts';
 import { warmUp } from './server/warm-up.ts';
 import { Catalogue, catalogueSchema } from './shop/catalogue.ts';
@@ -84,7 +84,7 @@ export default async function setUp(): Promise<() => Promise<void>> {
         return async () => {
             gateway.close();
             reportLoad();
-            report(SlowAnswers.summary());
+            report(RunNotes.summary());
             await close(server);
             if ((await server.build()) !== build) {
                 throw new Error(

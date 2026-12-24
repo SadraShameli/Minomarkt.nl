@@ -12,8 +12,8 @@ import { Scrollbars } from './pages/scrollbars.ts';
 import { Shopping } from './pages/shopping.ts';
 import { Storefront } from './pages/storefront.ts';
 import { TestBank } from './pages/test-bank.ts';
+import { RunNotes } from './server/run-notes.ts';
 import { needed, PROXY_VARIABLE, SITE, VISITOR_COOKIE } from './server/run.ts';
-import { SlowAnswers } from './server/slow-answers.ts';
 import { Catalogue } from './shop/catalogue.ts';
 import { Google } from './shop/google.ts';
 
@@ -108,7 +108,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
                 }
             });
             page.on('requestfinished', (request) => {
-                SlowAnswers.note(request.url(), request.timing().responseStart);
+                RunNotes.answered(
+                    request.url(),
+                    request.timing().responseStart,
+                );
             });
             await use(faults);
             expect(faults, 'no page or script failed').toEqual([]);

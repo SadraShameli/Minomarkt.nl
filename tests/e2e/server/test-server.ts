@@ -113,7 +113,7 @@ export class TestServer {
         await this.stop();
         await mkdir(FILES.records, { recursive: true });
         await writeFile(FILES.server, '');
-        await writeFile(FILES.slow, '');
+        await writeFile(FILES.notes, '');
         await this.compose(['up', '--detach', '--quiet-pull']);
         const address = await this.compose(['port', 'web', '443']);
 

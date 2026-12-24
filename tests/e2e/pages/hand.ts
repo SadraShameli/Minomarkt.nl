@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { RunNotes } from '../server/run-notes.ts';
+
 export interface Point {
     x: number;
     y: number;
@@ -9,6 +11,8 @@ type TouchType = 'touchEnd' | 'touchMove' | 'touchStart';
 
 const SWIPE_STEPS = 10;
 const PATIENCE = 12_000;
+const ONE_TRY = 3000;
+const FROZEN = 1500;
 const ROLLING_ON = 150;
 const NO_SCREEN = { height: 0, width: 0 } as const;
 const STATES_ON_THE_WAY = ['opening', 'waiting'];
@@ -21,10 +25,26 @@ export class Hand {
 
     public async press(target: Locator): Promise<void> {
         await expect(async () => {
-            await target.scrollIntoViewIfNeeded({ timeout: PATIENCE });
+            await this.wakeBrowser();
+            await target.scrollIntoViewIfNeeded({ timeout: ONE_TRY });
             await this.isAtRest(target);
         }).toPass({ timeout: PATIENCE });
         await (this.isTouch ? target.tap() : target.click());
+    }
+
+    private async wakeBrowser(): Promise<void> {
+        const isDrawing = await this.page.evaluate(
+            (patience) =>
+                new Promise<boolean>((resolve) => {
+                    requestAnimationFrame(() => resolve(true));
+                    window.setTimeout(() => resolve(false), patience);
+                }),
+            FROZEN,
+        );
+        if (!isDrawing) {
+            await this.page.screenshot();
+            RunNotes.browserFroze(FROZEN);
+        }
     }
 
     private async isAtRest(target: Locator): Promise<void> {
@@ -32,31 +52,37 @@ export class Hand {
             .poll(
                 () =>
                     target.evaluate((element, onTheWay) => {
-                        const parts: HTMLElement[] = [];
-                        let part: HTMLElement | null = element as HTMLElement;
+                        const moving: string[] = [];
+                        let part: Element | null = element;
                         while (part) {
-                            parts.push(part);
+                            const name = `${part.tagName} ${part.className}`;
+                            const state =
+                                part.getAttribute('data-mino-entered');
+                            if (state !== null && onTheWay.includes(state)) {
+                                moving.push(`${name} is ${state}`);
+                            }
+                            for (const animation of part.getAnimations()) {
+                                const { effect, playState } = animation;
+                                if (
+                                    playState === 'running' &&
+                                    effect?.getTiming().iterations !== Infinity
+                                ) {
+                                    moving.push(
+                                        `${name} plays ${animation.constructor.name} at ${String(animation.currentTime)}`,
+                                    );
+                                }
+                            }
                             part = part.parentElement;
                         }
 
-                        return parts.every(
-                            (one) =>
-                                !onTheWay.includes(
-                                    one.dataset.minoEntered ?? '',
-                                ) &&
-                                one
-                                    .getAnimations()
-                                    .every(
-                                        ({ effect, playState }) =>
-                                            playState !== 'running' ||
-                                            effect?.getTiming().iterations ===
-                                                Infinity,
-                                    ),
-                        );
+                        return moving;
                     }, STATES_ON_THE_WAY),
-                { message: 'the button stands still' },
+                {
+                    message: 'the button stands still',
+                    timeout: ONE_TRY,
+                },
             )
-            .toBe(true);
+            .toEqual([]);
     }
 
     public async swipe(from: Point, to: Point): Promise<void> {
