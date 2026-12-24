@@ -201,6 +201,7 @@ final class ServiceList
             HiddenDefaultProductCategory::class,
             ProductStructuredData::class,
 
+            ClosedShopUpdates::class,
             ShoppingGuard::class,
             ClosedOrderRoutes::class,
             ForcePickup::class,
