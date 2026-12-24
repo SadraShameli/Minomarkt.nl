@@ -203,7 +203,9 @@ export function firstInvalidGroup(
 export function showInvalidGroup(group: HTMLFieldSetElement): void {
     group.scrollIntoView({
         block: 'center',
-        behavior: window.matchMedia(MOTION_QUERY).matches ? 'smooth' : 'auto',
+        behavior: window.matchMedia(MOTION_QUERY).matches
+            ? 'smooth'
+            : 'instant',
     });
     group
         .querySelector<HTMLInputElement>(`${INPUT_SELECTOR}:not(:disabled)`)

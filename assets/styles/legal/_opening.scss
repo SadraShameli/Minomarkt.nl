@@ -118,9 +118,3 @@
         padding-top: 100px;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    html:has(.mino-legal) {
-        scroll-behavior: auto;
-    }
-}
