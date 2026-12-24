@@ -182,6 +182,6 @@ final class EmailUndo implements Bootable
 
     private static function invalidMessage(): string
     {
-        return __('Deze link is verlopen of al gebruikt. Neem contact met ons op als er iets niet klopt met je account.', 'minomarkt');
+        return __('Deze link werkt niet. Klopt er iets niet? Neem contact op.', 'minomarkt');
     }
 }

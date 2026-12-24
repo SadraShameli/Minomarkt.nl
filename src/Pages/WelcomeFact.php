@@ -26,11 +26,12 @@ final readonly class WelcomeFact
     public static function all(): array
     {
         $restaurant = OptionsRepository::instance()->restaurant();
-        $phone = new PageLink($restaurant->phone(), ContactChannels::current()->phoneUrl);
+        $channels = ContactChannels::current();
+        $phone = new PageLink($channels->phone, $channels->phoneUrl);
         $delivery = new PageLink(RestaurantOptions::DELIVERY_SERVICE, $restaurant->deliveryUrl() ?? '', '_blank');
 
         return array_map(static fn (ShopFact $fact): self => match (true) {
-            $fact->value === $phone->title => new self($fact->label, '', $phone),
+            $fact->value === $restaurant->phone() => new self($fact->label, '', $phone),
             $delivery->url !== '' && str_contains($fact->value, $delivery->title) => self::linked($fact, $delivery),
             default => new self($fact->label, $fact->value),
         }, ShopFact::practical());
