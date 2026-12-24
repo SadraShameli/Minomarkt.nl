@@ -75,12 +75,22 @@ class LCP_Helper {
 
 	public function get_data_store() {
 		$data_store = null;
-		if ( $this->wp_query_utils->is_home() ) {
+		if ( $this->wp_query_utils->is_home() || $this->wp_query_utils->is_front_page() ) {
 			$data_store = new LCP_Data_Store_Home();
 		} elseif ( $this->wp_query_utils->is_singular() ) {
 			$post_id    = $this->wp_query_utils->get_queried_object_id();
 			$data_store = ( new LCP_Data_Store_Post_Meta() )->set_post_id( $post_id );
+		} elseif ( $this->wp_query_utils->is_author() ) {
+			$data_store = ( new LCP_Data_Store_User_Meta() )->set_user_id( get_queried_object_id() );
+		} elseif ( $this->wp_query_utils->is_category() || $this->wp_query_utils->is_tag() || $this->wp_query_utils->is_tax() ) {
+			$term_id    = $this->wp_query_utils->get_queried_object_id();
+			$data_store = ( new LCP_Data_Store_Term_Meta() )->set_term_id( $term_id );
+		} elseif ( $this->wp_query_utils->is_archive() ) {
+			$data_store = new LCP_Data_Store_Archive();
 		}
+		// Intentionally unsupported contexts:
+		// - Search results vary by query and can generate low-value, highly volatile LCP entries.
+		// - 404 pages are usually low-traffic/error traffic and are not optimized by Smart LCP.
 
 		return $data_store;
 	}
@@ -88,15 +98,61 @@ class LCP_Helper {
 	public static function delete_all_lcp_data() {
 		delete_option( self::$lcp_details_option_id );
 
+		self::delete_all_lcp_post_meta_data();
+		self::delete_all_lcp_term_meta_data();
+		self::delete_all_lcp_user_meta_data();
+		self::delete_all_lcp_options_data();
+	}
+
+	/**
+	 * Deletes all LCP post meta data.
+	 */
+	private static function delete_all_lcp_post_meta_data() {
 		global $wpdb;
 
-		$key_prefix   = $wpdb->esc_like( self::$key_prefix ) . '%';
+		$key_prefix    = $wpdb->esc_like( self::get_key_prefix() ) . '%';
 		$post_ids     = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $key_prefix ) );
 		$meta_deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $key_prefix ) );
 		if ( $meta_deleted ) {
 			wp_cache_delete_multiple( (array) $post_ids, 'post_meta' );
 		}
+	}
 
+	/**
+	 * Deletes all LCP term meta data.
+	 */
+	private static function delete_all_lcp_term_meta_data() {
+		global $wpdb;
+
+		$key_prefix    = $wpdb->esc_like( self::get_key_prefix() ) . '%';
+		$term_ids     = $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $key_prefix ) );
+		$meta_deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $key_prefix ) );
+		if ( $meta_deleted ) {
+			wp_cache_delete_multiple( (array) $term_ids, 'term_meta' );
+		}
+	}
+
+	/**
+	 * Deletes all LCP user meta data.
+	 */
+	private static function delete_all_lcp_user_meta_data() {
+		global $wpdb;
+
+		$key_prefix    = $wpdb->esc_like( self::get_key_prefix() ) . '%';
+		$user_ids     = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $key_prefix ) );
+		$meta_deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $key_prefix ) );
+		if ( $meta_deleted ) {
+			wp_cache_delete_multiple( (array) $user_ids, 'user_meta' );
+		}
+	}
+
+	/**
+	 * Deletes all LCP options data.
+	 */
+	public static function delete_all_lcp_options_data() {
+		global $wpdb;
+
+		$key_prefix       = $wpdb->esc_like( self::get_key_prefix() ) . '%';
 		$options_names   = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $key_prefix ) );
 		$options_deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $key_prefix ) );
 		if ( $options_deleted ) {
@@ -128,7 +184,7 @@ class LCP_Helper {
 			'selector_class',
 			'image_url',
 			array( 'background_data', 'type' ),
-			array( 'background_data', 'urls' ),
+			array( 'background_data', 'image_urls' ),
 		);
 
 		return $this->_sanitize_data( $data, $allowed_keys );
@@ -145,9 +201,7 @@ class LCP_Helper {
 			if ( is_int( $original_value ) || is_float( $original_value ) ) {
 				$sanitized_value = $original_value;
 			} else {
-				$sanitized_value = is_array( $original_value )
-					? array_map( array( $this, 'sanitize_string_value' ), $original_value )
-					: $this->sanitize_string_value( $original_value );
+				$sanitized_value = map_deep( $original_value, array( $this, 'sanitize_text_value' ) );
 			}
 
 			if ( ! is_null( $sanitized_value ) ) {
@@ -158,9 +212,13 @@ class LCP_Helper {
 		return $sanitized_data;
 	}
 
-	private function sanitize_string_value( $value ) {
+	public function sanitize_text_value( $value ) {
+		if ( is_numeric( $value ) ) {
+			return (int) $value;
+		}
+
 		$max_length = apply_filters( 'wp_smush_lcp_data_value_max_length', 512 );
-		if ( strlen( $value ) > $max_length ) {
+		if ( ! is_string( $value ) || strlen( $value ) > $max_length ) {
 			return null;
 		}
 

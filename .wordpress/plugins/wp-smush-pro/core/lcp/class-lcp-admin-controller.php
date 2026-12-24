@@ -3,6 +3,7 @@
 namespace Smush\Core\LCP;
 
 use Smush\Core\Controller;
+use Smush\Core\Helper;
 use Smush\Core\Settings;
 
 class LCP_Admin_Controller extends Controller {
@@ -110,12 +111,13 @@ class LCP_Admin_Controller extends Controller {
 	}
 
 	public function clear_post_lcp_data( $post_id ) {
+		if ( wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+
 		$data_store = new LCP_Data_Store_Post_Meta();
 		$data_store->set_post_id( $post_id );
 		$data_store->delete_all();
-
-		$data_store_home = new LCP_Data_Store_Home();
-		$data_store_home->delete_all();
 	}
 
 	public function ajax_mark_all_lcp_data_as_dirty() {
@@ -125,10 +127,17 @@ class LCP_Admin_Controller extends Controller {
 			) );
 		}
 
+		if ( ! Helper::is_user_allowed( 'manage_options' ) || ! $this->settings->has_lazy_preload_page() ) {
+			wp_send_json_error( array(
+				'error_msg' => esc_html__( 'Unauthorized', 'wp-smushit' ),
+			) );
+		}
+
 		$this->mark_all_lcp_data_as_dirty();
 	}
 
 	private function mark_all_lcp_data_as_dirty() {
 		$this->lcp_helper->increment_lcp_data_version();
 	}
+
 }

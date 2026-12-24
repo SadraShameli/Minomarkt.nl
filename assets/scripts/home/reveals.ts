@@ -15,6 +15,13 @@ const ENTER_RATIO = 0.5;
 const ENTER_DEPTH = 150;
 const ENTER_LIMIT = 0.92;
 const LAST_EDGE = 0.2;
+const REST_MS = 150;
+
+interface Place {
+    height: number;
+    offset: number;
+    panel: HTMLElement | null;
+}
 
 interface RevealItem {
     element: HTMLElement;
@@ -58,6 +65,10 @@ function revealByEntrance(element: HTMLElement): RevealItem[] {
 export class Reveals {
     private readonly items: readonly RevealItem[];
 
+    private places: readonly Place[] = [];
+
+    private rest = 0;
+
     public constructor(
         private readonly root: HTMLElement,
         private readonly layers: LayerStack,
@@ -74,19 +85,68 @@ export class Reveals {
     }
 
     public start(): void {
+        this.measure();
+        const first = this.changes();
         this.root.classList.add(LIVE_CLASS);
-        const update = (): void => this.update();
-        update();
-        window.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update);
+        first.forEach((change) => change());
+        window.addEventListener('scroll', () => this.scroll(), {
+            passive: true,
+        });
+        window.addEventListener('resize', () => {
+            this.measure();
+            this.update();
+        });
+    }
+
+    private scroll(): void {
+        if (this.rest === 0) {
+            this.measure();
+        }
+        window.clearTimeout(this.rest);
+        this.rest = window.setTimeout(() => {
+            this.rest = 0;
+        }, REST_MS);
+        this.update();
+    }
+
+    private measure(): void {
+        this.places = this.items.map(({ element }) => {
+            const panel = element.closest<HTMLElement>(RevealSelector.Panel);
+
+            return {
+                height: element.offsetHeight,
+                offset: this.offset(element, panel),
+                panel,
+            };
+        });
     }
 
     private update(): void {
+        this.changes().forEach((change) => change());
+    }
+
+    private changes(): (() => void)[] {
         const viewport = window.innerHeight;
-        for (const { element, hide, show } of this.items) {
-            const top = this.top(element);
-            const height = element.offsetHeight;
-            const edge = this.layers.edgeAbove(element);
+        const panels = new Map(
+            this.places.map(({ panel }) => [panel, { edge: 0, top: 0 }]),
+        );
+        for (const [panel, view] of panels) {
+            if (panel) {
+                view.edge = this.layers.edgeAbove(panel);
+                view.top = panel.getBoundingClientRect().top;
+            }
+        }
+
+        return this.items.flatMap(({ element, hide, show }, index) => {
+            const place = this.places[index];
+            const view = place && panels.get(place.panel);
+            if (!view) {
+                return [];
+            }
+
+            const { edge } = view;
+            const { height } = place;
+            const top = view.top + place.offset;
             const visible =
                 Math.min(top + height, viewport * ENTER_LIMIT) -
                 Math.max(top, edge);
@@ -97,22 +157,21 @@ export class Reveals {
                 !isTooEarly &&
                 visible > Math.min(height * ENTER_RATIO, ENTER_DEPTH)
             ) {
-                show();
-            } else if (top + height < edge || top > viewport) {
-                hide();
+                return [show];
             }
-        }
+
+            return top + height < edge || top > viewport ? [hide] : [];
+        });
     }
 
-    private top(item: HTMLElement): number {
-        const panel = item.closest<HTMLElement>(RevealSelector.Panel);
-        let top = panel?.getBoundingClientRect().top ?? 0;
+    private offset(item: HTMLElement, panel: HTMLElement | null): number {
+        let offset = 0;
         let node: Element | null = item;
         while (node instanceof HTMLElement && node !== panel) {
-            top += node.offsetTop;
+            offset += node.offsetTop;
             node = node.offsetParent;
         }
 
-        return top;
+        return offset;
     }
 }

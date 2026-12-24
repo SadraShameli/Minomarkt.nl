@@ -106,9 +106,7 @@ const schemaTypesData = {
 		properties: LocalBusiness,
 		afterAdditionNotice: sprintf(
 			// translators: %s: Link to documentation.
-			__(
-				'If you wish to add a Local Business with <strong>multiple locations</strong>, you can easily do this by duplicating your Local Business type and editing the properties. Alternatively, you can just add a new Local Business type. To learn more, see our %s.'
-			),
+			__('If you wish to add a Local Business with <strong>multiple locations</strong>, you can easily do this by duplicating your Local Business type and editing the properties. Alternatively, you can just add a new Local Business type. To learn more, see our %s.', 'wds'),
 			sprintf(
 				'<a target="_blank" href="https://wpmudev.com/docs/wpmu-dev-plugins/smartcrawl/#schema">%s</a>',
 				__('Schema Documentation', 'wds')

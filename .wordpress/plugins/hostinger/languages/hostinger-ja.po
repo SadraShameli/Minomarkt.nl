@@ -10,14 +10,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2024-07-30T12:00:12+00:00\n"
-"PO-Revision-Date: 2025-09-02 11:39+0000\n"
+"PO-Revision-Date: 2026-12-08 09:34+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: hostinger\n"
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Loco-Version: 2.8.0; wp-6.8.1; php-8.0.30"
+"X-Loco-Version: 2.8.1; wp-6.9; php-8.2.29"
 
-#: includes/Admin/Assets.php:173
+#: includes/Admin/Assets.php:164
 msgid ""
 " Turning on XML-RPC might make your site less secure. Do you want to proceed?"
 msgstr "XML-RPCを有効化すると、サイトの安全性に影響が出る可能性があります。続行しますか？"
@@ -26,143 +26,162 @@ msgstr "XML-RPCを有効化すると、サイトの安全性に影響が出る�
 msgid "Action Failed. Try again or contact support. Apologies."
 msgstr "アクションに失敗しました。再試行するか、サポートにお問い合わせください。"
 
-#: includes/Admin/Assets.php:154
-#, fuzzy
+#: includes/Admin/Assets.php:144
 msgid "AI Tools"
 msgstr "AIツール"
 
-#: includes/Admin/Assets.php:184
-#, fuzzy
-msgid "Allow Hostinger Agent to manage your site"
-msgstr "Hostinger Agentによるサイト管理を許可する"
-
-#: includes/Admin/Assets.php:163
-#, fuzzy
+#: includes/Admin/Assets.php:157
 msgid ""
 "An external LLMs.txt file was found. Switching on the toggle will replace it "
 "with a new one."
-msgstr "外部のLLMs.txtファイルが見つかりました。トグルをオンにすると、新しいものに置き換わります。"
+msgstr "外部で管理されているLLMs.txtファイルが見つかりました。このトグルをオンにすると、新しいファイルに置き換えられます。"
 
 #: includes/Errors.php:19
 msgid "An unexpected error occurred. Please try again or contact support."
 msgstr "予期しないエラーが発生しました。再試行するか、サポートにお問い合わせください。"
 
+#. translators: %s: URL to the Hostinger Tools settings page.
+#: includes/Hooks.php:172
+#, fuzzy, php-format
+msgid ""
+"Application passwords have been disabled by Hostinger for security reasons. "
+"You can turn them back on from <a href=\"%s\">Hostinger Tools → Security "
+"settings</a>."
+msgstr ""
+"セキュリティ上の理由により、Hostinger ではアプリケーションパスワードが無効化されています。<a href=\"%s\">Hostinger "
+"Tools → セキュリティ設定</a>から、再度有効にすることができます。"
+
 #. translators: %s: PHP version
-#: hostinger.php:84
+#: hostinger.php:87
 msgid "Attention:"
 msgstr "注："
 
-#: includes/Admin/Assets.php:169
+#: includes/Admin/Assets.php:163
 msgid "Bypass link"
 msgstr "バイパスリンク"
 
-#: includes/Admin/Assets.php:177
+#: includes/Admin/Assets.php:168
 msgid "Bypass link reset"
 msgstr "バイパスリンクのリセット"
 
-#: includes/Admin/Assets.php:166 includes/Admin/Assets.php:175
-#: includes/Admin/Assets.php:179
+#: includes/Cdn/CachePurger.php:41
+#, fuzzy
+msgid "Cache clearing is not available for this site."
+msgstr "このサイトではキャッシュのクリアは利用できません。"
+
+#: includes/Admin/Assets.php:186 includes/Cdn/CachePurger.php:83
+#, fuzzy
+msgid "Cache has been cleared"
+msgstr "キャッシュがクリアされました"
+
+#: includes/Admin/Assets.php:160 includes/Admin/Assets.php:166
+#: includes/Admin/Assets.php:170
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: includes/Admin/Assets.php:161
-#, fuzzy
+#: includes/Admin/Assets.php:155
 msgid "Check validity"
-msgstr "有効性の確認"
+msgstr "有効性を確認"
+
+#: includes/Admin/Assets.php:183 includes/Admin/Assets.php:185
+#, fuzzy
+msgid "Clear cache"
+msgstr "キャッシュを消去する"
+
+#: includes/Admin/Assets.php:184
+#, fuzzy
+msgid ""
+"Clear your website and Hostinger CDN cache, so visitors see your latest "
+"changes right away."
+msgstr "ウェブサイトとHostingerのCDNキャッシュをクリアして、訪問者が最新の変更をすぐに確認できるようにしましょう。"
 
 #: includes/Views/ComingSoon.php:6 includes/Views/ComingSoon.php:24
 msgid "Coming Soon"
 msgstr "近日公開"
 
-#: includes/Admin/Assets.php:189
-#, fuzzy
+#: includes/Admin/Assets.php:179
 msgid "Connect domain"
-msgstr "接続ドメイン"
+msgstr "ドメインを接続"
 
-#: includes/Admin/Assets.php:186
-#, fuzzy
+#: includes/Admin/Assets.php:176
 msgid "Copied successfully"
-msgstr "コピー成功"
+msgstr "正常にコピーされました"
 
-#: includes/Admin/Assets.php:167
+#: includes/Admin/Assets.php:181
 #, fuzzy
+msgid "Copy A2A url"
+msgstr "A2AのURLをコピー"
+
+#: includes/Admin/Assets.php:180
+#, fuzzy
+msgid "Copy MCP url"
+msgstr "MCPのURLをコピーする"
+
+#: includes/Cdn/CachePurger.php:50
+#, fuzzy
+msgid "Could not determine the Hostinger installation for this site."
+msgstr "このサイトのHostingerインストール情報を特定できませんでした。"
+
+#: includes/Admin/Assets.php:161
 msgid "Create file"
-msgstr "ファイル作成"
+msgstr "ファイルを作成"
 
-#: includes/Admin/Assets.php:156
-#, fuzzy
+#: includes/Admin/Assets.php:146
 msgid "Create LLMs.txt file"
-msgstr "LLMs.txtファイルの作成"
+msgstr "LLMs.txtファイルを作成"
 
-#: includes/Admin/Assets.php:164
-#, fuzzy
+#: includes/Admin/Assets.php:158
 msgid "Create new LLMs.txt file?"
 msgstr "LLMs.txtファイルを新規作成しますか？"
 
-#: includes/Admin/Assets.php:134
+#: includes/Admin/Assets.php:148
+#, fuzzy
+msgid "Description (Optional)"
+msgstr "説明（任意）"
+
+#: includes/Admin/Assets.php:124
 msgid "Disable application passwords"
 msgstr "アプリケーションのパスワードを無効にする"
 
-#: includes/Admin/Assets.php:129
+#: includes/Admin/Assets.php:119
 msgid ""
 "Disable public access to the site (WordPress admins will still be able to "
 "access)"
 msgstr "サイトへの一般公開のアクセスを無効にする（WordPress Adminは引き続きアクセス可能）。"
 
-#: includes/Admin/Assets.php:132
+#: includes/Admin/Assets.php:122
 msgid "Disable XML-RPC"
 msgstr "XML-RPCの無効化"
 
-#: includes/Admin/Assets.php:174
+#: includes/Admin/Assets.php:165
 msgid "Disclaimer"
 msgstr "免責事項"
 
-#: includes/Admin/Assets.php:128
+#: includes/Admin/Assets.php:118
 msgid "Edit site"
 msgstr "サイトを編集"
 
-#: includes/Admin/Assets.php:149
+#: includes/Admin/Assets.php:139
 msgid "For improved security, ensure you use the latest version of WordPress"
 msgstr "セキュリティ向上のため、WordPressの最新バージョンを使用してください。"
 
-#: includes/Admin/Assets.php:137
+#: includes/Admin/Assets.php:127
 msgid "Force HTTPS"
 msgstr "HTTPSの強制"
 
-#: includes/Admin/Assets.php:139
+#: includes/Admin/Assets.php:129
 msgid "Force WWW"
 msgstr "WWWの強制"
-
-#: includes/Admin/Assets.php:172 includes/Admin/Hooks.php:57
-msgid "Got it"
-msgstr "了解"
 
 #. Author of the plugin
 #: hostinger.php
 msgid "Hostinger"
 msgstr "Hostinger"
 
-#: includes/Admin/Hooks.php:55
-msgid "Hostinger Easy Onboarding"
-msgstr "Hostingerイージーオンボーディング"
-
-#: includes/Admin/Hooks.php:51
-msgid "Hostinger plugin updates"
-msgstr "Hostingerプラグインの更新"
-
 #. Plugin Name of the plugin
-#: hostinger.php includes/Admin/Hooks.php:54
+#: hostinger.php
 msgid "Hostinger Tools"
 msgstr "Hostingerツール"
-
-#: includes/Admin/Assets.php:171
-msgid ""
-"Hostinger Tools will offer new tools to simplify your site management. And "
-"Hostinger Easy Onboarding will guide you through the steps of building a "
-"website."
-msgstr ""
-"Hostinger Toolsでは、サイト管理をよりシンプルにする新しいツールをご利用いただけます。また、Hostinger Easy "
-"Onboardingは、Webサイトの構築手順を順を追って案内します。"
 
 #. Description of the plugin
 #: hostinger.php
@@ -179,79 +198,73 @@ msgstr "https://hostinger.com"
 msgid "https://www.hostinger.com"
 msgstr "https://www.hostinger.com"
 
-#: includes/Admin/Assets.php:148
+#: includes/Admin/Assets.php:138
 msgid "is recommended"
 msgstr "-"
 
-#: includes/Admin/Assets.php:183
-#, fuzzy
+#: includes/Admin/Assets.php:174
 msgid "It was an error updating your settings"
-msgstr "設定の更新エラーでした"
+msgstr "設定の更新中にエラーが発生しました"
 
-#: includes/Admin/Assets.php:160
-#, fuzzy
+#: includes/Admin/Assets.php:154
 msgid "Learn more"
-msgstr "さらに詳しく"
+msgstr "詳細を見る"
 
-#: includes/Admin/Assets.php:157
-#, fuzzy
+#: includes/Admin/Assets.php:147
 #| msgid "Let AI explore, understand, and interact with your WordPress site"
 msgid "Let AI explore, understand, and interact with your WordPress site."
-msgstr "AIにWordPressサイトを探索、理解、対話させる"
+msgstr "AIにWordPressサイトを探索・理解し、操作できるようにしましょう。"
 
-#: includes/Admin/Assets.php:185
+#: includes/Admin/Assets.php:175
 #, fuzzy
+#| msgid ""
+#| "Let Kodee manage your site on your behalf. This allows Kodee to perform "
+#| "actions like creating pages or updating settings. We will install and pre-"
+#| "configure the WordPress MCP plugin for you."
 msgid ""
-"Let Hostinger Agent manage your site on your behalf. This allows Hostinger Agent to perform "
-"actions like creating pages or updating settings. We will install and pre-"
-"configure the WordPress MCP plugin for you."
+"Let Hostinger Agent manage your site on your behalf. This allows Hostinger "
+"Agent to perform actions like creating pages or updating settings. We will "
+"install and pre-configure the WordPress MCP plugin for you."
 msgstr ""
-"Hostinger Agentにサイトの管理を代行してもらいましょう。これにより、Hostinger Agentはページの作成や設定の更新などのアクションを実行できるようになります。WordPressのMCPプラグインをインストールし、事前に設定します。"
+"Kodeeにサイトの管理を任せらせます。これにより、ページの作成や設定の更新などの操作をKodeeが行えるようになります。WordPress "
+"MCPプラグインは、自動的にインストールされ事前に設定されます。"
 
-#: includes/Admin/Assets.php:181
+#: includes/Admin/Assets.php:172
 msgid "Link has been reset"
 msgstr "リンクがリセットされました"
 
-#: includes/Admin/Assets.php:155
-#, fuzzy
+#: includes/Admin/Assets.php:145
 msgid "LLM Optimization"
 msgstr "LLM最適化"
 
-#: includes/Admin/Assets.php:188
-#, fuzzy
+#: includes/Admin/Assets.php:178
 msgid ""
 "LLM optimization features are not available for temporary subdomains. "
 "Connect a domain to unlock these features."
-msgstr "LLM最適化機能は、一時的なサブドメインでは使用できません。これらの機能を解除するには、ドメインを接続してください。"
+msgstr "一時サブドメインではLLM最適化機能は利用できません。これらの機能を有効にするには、ドメインを紐づけてください。"
 
-#: includes/Admin/Assets.php:162
-#, fuzzy
+#: includes/Admin/Assets.php:156
 msgid "LLMS.txt"
 msgstr "LLMS.txt"
 
-#: includes/Admin/Assets.php:150
+#: includes/Admin/Assets.php:140
 msgid "Maintenance"
 msgstr "メンテナンス"
 
-#: includes/Admin/Assets.php:168
+#: includes/Admin/Assets.php:162
 msgid "Maintenance mode"
 msgstr "メンテナンスモード"
 
-#: includes/Admin/Assets.php:159
-#, fuzzy
+#: includes/Admin/Assets.php:153
 msgid ""
 "Make your website easier for AI tools to understand. Website content updates "
 "will be tracked to keep the AI discovery service up to date."
 msgstr ""
-"AIツールが理解しやすいウェブサイトを作りましょう。ウェブサイトのコンテンツ更新は、AIディスカバリーサービスを最新の状態に保つために追跡されます。"
+"AIツールにWebサイトの内容をより正確に伝えられるようにします。サイトコンテンツの更新を追跡し、AIディスカバリーサービスを常に最新の状態に保ちます。"
 
 #: includes/Views/ComingSoon.php:27
 msgid "New WordPress website is being built and will be published soon"
 msgstr "新しいWordPressサイトの構築中です。まもなく公開されます。"
-
-#: includes/Admin/Hooks.php:54
-msgid "offers a toolkit for easier site maintenance."
-msgstr "は、サイトのメンテナンスを簡略化するツールキットを提供します。"
 
 #: includes/Admin/Views/Partials/RateUs.php:38
 msgid ""
@@ -261,87 +274,102 @@ msgstr ""
 "：<a href=\"https://wordpress.org/support/plugin/hostinger/reviews/#new-"
 "post\" target=\"_blank\" rel=\"noopener noreferrer\">WordPress.org</a>"
 
-#: includes/Admin/Assets.php:126
+#: includes/Admin/Assets.php:116
 msgid "Open guide"
 msgstr "ガイドを開く"
 
-#: includes/Admin/Assets.php:142
+#: includes/Admin/Assets.php:182
+#, fuzzy
+msgid "Performance"
+msgstr "パフォーマンス"
+
+#: includes/Admin/Assets.php:132
 msgid "PHP version"
 msgstr "PHPバージョン"
 
-#: includes/Admin/Assets.php:151
+#: includes/Admin/Assets.php:141
 msgid "Preview my website"
 msgstr "-"
 
-#: includes/Admin/Assets.php:127
+#: includes/Admin/Assets.php:117
 msgid "Preview site"
 msgstr "サイトをプレビュー"
 
-#: includes/Admin/Assets.php:176
+#: includes/Admin/Assets.php:167
 msgid "Proceed anyway"
 msgstr "続行する"
-
-#: includes/Admin/Hooks.php:55
-msgid ""
-"provides guidance and learning resources for beginners to get started with "
-"building a site using WordPress."
-msgstr "は、WordPressを使用sいてサイトを構築を始めるための初心者向けのガイダンスと学習リソースを提供します。"
 
 #: includes/Admin/Views/Partials/RateUs.php:2
 msgid "Rate this plugin"
 msgstr "プラグインの評価"
 
-#: includes/Admin/Assets.php:153
+#: includes/Admin/Assets.php:143
 msgid "Redirects"
 msgstr "リダイレクト"
 
-#: includes/Admin/Assets.php:138
+#: includes/Admin/Assets.php:128
 msgid "Redirects all HTTP URLs to HTTPS sites"
 msgstr "すべてのHTTPのURLをHTTPSサイトにリダイレクトします。"
 
-#: includes/Admin/Assets.php:140
+#: includes/Admin/Assets.php:130
 msgid "Redirects all WWW URLs to non-WWW ones"
 msgstr "すべてのWWWのURLをWWW以外のURLにリダイレクトします。"
 
-#: includes/Admin/Assets.php:131 includes/Admin/Assets.php:180
+#: includes/Admin/Assets.php:121 includes/Admin/Assets.php:171
 msgid "Reset link"
 msgstr "リンクをリセット"
 
-#: includes/Admin/Assets.php:145
+#: includes/Admin/Assets.php:135
 msgid "Running the latest version"
 msgstr "最新バージョンで動作中"
 
-#: includes/Admin/Assets.php:152
+#: includes/Admin/Assets.php:151
+#, fuzzy
+msgid "Save"
+msgstr "保存"
+
+#: includes/Admin/Assets.php:142
 msgid "Security"
 msgstr "セキュリティ"
 
-#: includes/Admin/Assets.php:130
+#: includes/Admin/Assets.php:120
 msgid "Skip-link that bypasses the maintenance mode"
 msgstr "メンテナンスモードを回避するスキップリンク"
 
-#: includes/Admin/Assets.php:187
+#: includes/Admin/Menu.php:46
 #, fuzzy
+msgid "Sorry, you are not allowed to access this page."
+msgstr "申し訳ありませんが、このページへのアクセスは許可されていません。"
+
+#: includes/Admin/Assets.php:149
+#, fuzzy
+msgid ""
+"Tell AI what your website is about. This text is added to your LLMs.txt file."
+msgstr "AIに、あなたのウェブサイトがどのような内容か伝えてください。このテキストは、LLMs.txt ファイルに追加されます。"
+
+#: includes/Admin/Assets.php:177
 msgid "Text has been copied successfully"
-msgstr "テキストは正常にコピーされました"
+msgstr "テキストが正常にコピーされました"
 
-#: includes/Admin/Hooks.php:52
-msgid "The Hostinger plugin has been split into two different plugins:"
-msgstr "Hostingerプラグインは以下の2つのプラグインに分割されました："
+#: includes/ComingSoon.php:92
+#, fuzzy
+msgid "This site is in maintenance mode."
+msgstr "当サイトは現在、メンテナンス中です。"
 
-#: includes/Admin/Assets.php:178
+#: includes/Admin/Assets.php:169
 msgid ""
 "This will invalidate the currently generated link in use. This action cannot "
 "be undone, are you sure you want to proceed?"
 msgstr "現在使用中の生成リンクが無効になります。この操作は取り消せません。本当に続行しますか？"
 
-#: includes/Admin/Assets.php:165
-#, fuzzy
+#: includes/Admin/Assets.php:159
 msgid ""
 "This will replace the existing LLMs.txt file with a new one by Hostinger "
 "Tools. The original file can’t be restored."
-msgstr "これは、既存のLLMs.txtファイルをHostinger Toolsによる新しいファイルに置き換えます。元のファイルは復元できません。"
+msgstr ""
+"これにより、既存のLLMs.txtファイルはHostinger Toolsの新しいファイルに置き換えられます。元のファイルを復元することはできません。"
 
-#: includes/Admin/Assets.php:125 includes/Admin/Menu.php:22
+#: includes/Admin/Assets.php:115 includes/Admin/Menu.php:22
 #: includes/Admin/Menu.php:31 includes/Admin/Menu.php:32
 msgid "Tools"
 msgstr "ツール"
@@ -350,16 +378,15 @@ msgstr "ツール"
 msgid "Unknown error code."
 msgstr "不明なエラーコード"
 
-#: includes/Admin/Assets.php:146
-#, fuzzy
+#: includes/Admin/Assets.php:136
 msgid "Update"
 msgstr "更新"
 
-#: includes/Admin/Assets.php:147
+#: includes/Admin/Assets.php:137
 msgid "Update to"
 msgstr "アップグレード："
 
-#: includes/Admin/Assets.php:144
+#: includes/Admin/Assets.php:134
 msgid "Various updates and fixes available in the newest version."
 msgstr "最新バージョンにはさまざまな更新と修正が含まれています。"
 
@@ -371,19 +398,17 @@ msgid ""
 msgstr ""
 "ご不便をおかけして申し訳ございません。AIコンテンツ生成プロセス中にサーバーエラーが発生しました。後ほど再度お試しいただき、問題が解決しない場合は、サポートチームにご連絡いただけますようお願い申し上げます。"
 
-#: includes/Admin/Assets.php:158
+#: includes/Admin/Assets.php:187 includes/Cdn/CachePurger.php:117
 #, fuzzy
+msgid "We could not clear the cache. Please try again later."
+msgstr "キャッシュを消去できませんでした。後ほどもう一度お試しください。"
+
+#: includes/Admin/Assets.php:152
 #| msgid "Web 2 Agent"
 msgid "Web2Agent"
-msgstr "ウェブ2エージェント"
+msgstr "Web2Agent"
 
-#: includes/Admin/Assets.php:170
-msgid ""
-"We’re splitting Hostinger plugin into two: Hostinger Tools and Hostinger "
-"Easy Onboarding"
-msgstr "HostingerプラグインはHostinger ToolsとHostinger Easy Onboardingの2つに分割されます"
-
-#: includes/Admin/Assets.php:135
+#: includes/Admin/Assets.php:125
 msgid ""
 "WordPress application passwords allow users to authenticate API requests "
 "without using their main login credentials, allowing for third-party "
@@ -391,17 +416,22 @@ msgid ""
 msgstr ""
 "WordPressのアプリケーションパスワードを使うと、ユーザーはメインのログイン情報を使用せずにAPIリクエストを認証でき、サードパーティのサービスとの連携が可能になります。"
 
-#: includes/Admin/Assets.php:143
+#: includes/Admin/Assets.php:133
 msgid "WordPress version"
 msgstr "WordPressバージョン"
 
-#: includes/Admin/Assets.php:141
+#: includes/Admin/Assets.php:150
+#, fuzzy
+msgid "Write a brief description for your website here"
+msgstr "ここに、ご自身のウェブサイトについて簡単な説明を入力してください"
+
+#: includes/Admin/Assets.php:131
 msgid ""
 "WWW and non-WWW domain records are not pointing to the same host. Redirect "
 "not possible."
 msgstr "WWWと非WWWのドメインレコードが同じホストを指していません。リダイレクトはできません。"
 
-#: includes/Admin/Assets.php:133
+#: includes/Admin/Assets.php:123
 msgid ""
 "XML-RPC allows apps to connect to your WordPress site, but might expose your "
 "site's security. Disable this feature if you don't need it"
@@ -409,7 +439,6 @@ msgstr ""
 "XML-"
 "RPCを使用してアプリをWordPressサイトに接続することができますが、サイトのセキュリティに影響が出る可能性があります。この機能が必要ない場合は無効化してください。"
 
-#: includes/Admin/Assets.php:182
-#, fuzzy
+#: includes/Admin/Assets.php:173
 msgid "Your settings have been updated"
-msgstr "設定が更新されました"
+msgstr "設定が正常に更新されました"

@@ -2,10 +2,11 @@ import { MOTION_QUERY } from '~/scripts/utils';
 
 import { ENTER_SELECTOR } from './details';
 import { EntranceEffect } from './effects';
-import { Entrance } from './entrance';
+import { Entrance, isHeld, openingOf } from './entrance';
 import { onMouseArrival } from './pointer';
 
-const HOLD_ANIMATION = 'mino-entrance-hold';
+const FIRST_ATTRIBUTE = 'data-mino-first';
+const FIRST_SELECTOR = `[${FIRST_ATTRIBUTE}]`;
 const VIEW_MARGIN = '0px 0px -9% 0px';
 const LONGEST_WAIT = 1400;
 
@@ -22,14 +23,13 @@ export function entranceOf(
     return effect === undefined ? null : new Entrance(element, effect, onRest);
 }
 
-function isHeld(element: HTMLElement): boolean {
-    return element
-        .getAnimations()
-        .some(
-            (animation) =>
-                animation instanceof CSSAnimation &&
-                animation.animationName === HOLD_ANIMATION,
-        );
+function isInWindow(element: HTMLElement): boolean {
+    const { height, top } = element.getBoundingClientRect();
+    const { m42: lowered } = new DOMMatrixReadOnly(
+        getComputedStyle(element).transform,
+    );
+
+    return height > 0 && top - lowered < window.innerHeight;
 }
 
 function isInDocumentOrder(first: Entrance, second: Entrance): number {
@@ -48,6 +48,8 @@ export class Entrances {
 
     private frame = 0;
 
+    private nextAt = 0;
+
     private readonly view = this.watch({ rootMargin: VIEW_MARGIN });
 
     private readonly edgeView = this.watch();
@@ -56,7 +58,10 @@ export class Entrances {
 
     public start(): void {
         this.collect();
-        new MutationObserver(() => this.collect()).observe(this.root, {
+        new MutationObserver(() => {
+            this.keepForScript();
+            this.collect();
+        }).observe(this.root, {
             childList: true,
             subtree: true,
         });
@@ -94,35 +99,50 @@ export class Entrances {
         }
     }
 
+    private keepForScript(): void {
+        for (const element of this.root.querySelectorAll<HTMLElement>(
+            FIRST_SELECTOR,
+        )) {
+            if (!this.entrances.has(element)) {
+                element.removeAttribute(FIRST_ATTRIBUTE);
+            }
+        }
+    }
+
     private collect(): void {
         this.forgetRemoved();
-        for (const element of this.root.querySelectorAll<HTMLElement>(
-            ENTER_SELECTOR,
-        )) {
-            if (this.entrances.has(element)) {
-                continue;
-            }
+        const found = [
+            ...this.root.querySelectorAll<HTMLElement>(ENTER_SELECTOR),
+        ].flatMap((element) => {
+            const entrance = this.entrances.has(element)
+                ? null
+                : entranceOf(element, (rested) => {
+                      this.resetBelow(rested);
+                  });
 
-            const entrance = entranceOf(element, (rested) => {
-                this.resetBelow(rested);
-            });
-            if (!entrance) {
-                continue;
-            }
-
-            this.entrances.set(element, entrance);
-            const { height, top } = element.getBoundingClientRect();
-            const isSeen = height > 0 && top < window.innerHeight;
-            if (
-                (isSeen && !isHeld(element)) ||
-                element.contains(document.activeElement)
-            ) {
+            return entrance ? [entrance] : [];
+        });
+        const seen = found.map(({ element }) => ({
+            isShown:
+                (isInWindow(element) && !isHeld(element)) ||
+                element.contains(document.activeElement),
+            opening: openingOf(element),
+        }));
+        for (const [index, entrance] of found.entries()) {
+            const { isShown = false, opening = null } = seen[index] ?? {};
+            this.entrances.set(entrance.element, entrance);
+            if (isShown && opening) {
+                this.nextAt = Math.max(
+                    this.nextAt,
+                    performance.now() + entrance.takeOver(opening),
+                );
+            } else if (isShown) {
                 entrance.show();
             } else {
                 entrance.wait();
             }
             (entrance.startsAtEdge ? this.edgeView : this.view).observe(
-                element,
+                entrance.element,
             );
         }
     }
@@ -169,7 +189,7 @@ export class Entrances {
         this.frame = 0;
         const next = [...this.queue].sort(isInDocumentOrder);
         this.queue.clear();
-        let delay = 0;
+        let delay = Math.max(0, this.nextAt - performance.now());
         for (const entrance of next) {
             if (!this.motion.matches) {
                 entrance.show();

@@ -1,0 +1,567 @@
+{
+    "uid": "mino",
+    "title": "Mino",
+    "timezone": "Europe/Amsterdam",
+    "editable": false,
+    "refresh": "1m",
+    "time": {
+        "from": "now-24h",
+        "to": "now"
+    },
+    "schemaVersion": 41,
+    "tags": [
+        "mino"
+    ],
+    "panels": [
+        {
+            "type": "stat",
+            "title": "Werkt de winkel?",
+            "description": "Elke minuut geprobeerd.",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "max(up{job=\"shop\"})",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "short",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "orange",
+                                "value": null
+                            },
+                            {
+                                "color": "green",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    "mappings": [
+                        {
+                            "type": "value",
+                            "options": {
+                                "1": {
+                                    "text": "Ja",
+                                    "color": "green"
+                                },
+                                "0": {
+                                    "text": "Nee",
+                                    "color": "orange"
+                                }
+                            }
+                        }
+                    ],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "id": 1
+        },
+        {
+            "type": "stat",
+            "title": "Hoe snel is een pagina?",
+            "description": "Gemiddelde van het laatste kwartier, gemeten op de server.",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum(rate(mino_request_duration_seconds_sum{address=~\"page .*\"}[15m])) / sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[15m]))",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 1
+                            },
+                            {
+                                "color": "orange",
+                                "value": 2
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "decimals": 2
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "id": 2
+        },
+        {
+            "type": "stat",
+            "title": "Fouten vandaag",
+            "description": "Pagina’s die de laatste 24 uur niet lukten.",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 12,
+                "y": 0,
+                "w": 6,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum(increase(mino_request_errors_total[24h]))",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "none",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 1
+                            },
+                            {
+                                "color": "orange",
+                                "value": 20
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "decimals": 0
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "id": 3
+        },
+        {
+            "type": "stat",
+            "title": "Bonnen die wachten",
+            "description": "Bestellingen die nog niet naar de printer zijn.",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 18,
+                "y": 0,
+                "w": 6,
+                "h": 5
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "max(mino_print_jobs_waiting)",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "none",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 3
+                            },
+                            {
+                                "color": "orange",
+                                "value": 10
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "decimals": 0
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "id": 4
+        },
+        {
+            "type": "gauge",
+            "title": "Geheugen in gebruik",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 5,
+                "w": 6,
+                "h": 6
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 0.8
+                            },
+                            {
+                                "color": "orange",
+                                "value": 0.92
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "min": 0,
+                    "max": 1
+                },
+                "overrides": []
+            },
+            "id": 5
+        },
+        {
+            "type": "gauge",
+            "title": "Schijf in gebruik",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 6,
+                "y": 5,
+                "w": 6,
+                "h": 6
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "max(1 - node_filesystem_avail_bytes{fstype=~\"ext4|xfs|btrfs|zfs\"} / node_filesystem_size_bytes{fstype=~\"ext4|xfs|btrfs|zfs\"})",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 0.8
+                            },
+                            {
+                                "color": "orange",
+                                "value": 0.9
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "min": 0,
+                    "max": 1
+                },
+                "overrides": []
+            },
+            "id": 6
+        },
+        {
+            "type": "stat",
+            "title": "Taken die mislukten",
+            "description": "Taken op de achtergrond, zoals herinneringen en het dagoverzicht.",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 12,
+                "y": 5,
+                "w": 6,
+                "h": 6
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "max(mino_schedule_jobs_failed)",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "none",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "orange",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "decimals": 0
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "id": 7
+        },
+        {
+            "type": "stat",
+            "title": "Pagina’s per minuut",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 18,
+                "y": 5,
+                "w": 6,
+                "h": 6
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum(rate(mino_request_duration_seconds_count[5m])) * 60",
+                    "legendFormat": "",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": true,
+                    "range": false
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "none",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens",
+                    "decimals": 0
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "id": 8
+        },
+        {
+            "type": "timeseries",
+            "title": "Snelheid van de pagina’s",
+            "description": "",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "gridPos": {
+                "x": 0,
+                "y": 11,
+                "w": 24,
+                "h": 8
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": "sum(rate(mino_request_duration_seconds_sum{address=~\"page .*\"}[15m])) / sum(rate(mino_request_duration_seconds_count{address=~\"page .*\"}[15m]))",
+                    "legendFormat": "gemiddeld",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                },
+                {
+                    "refId": "B",
+                    "expr": "histogram_quantile(0.95, sum by (le) (rate(mino_request_duration_seconds_bucket{address=~\"page .*\"}[15m])))",
+                    "legendFormat": "traagste 5%",
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "instant": false,
+                    "range": true
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "mappings": [],
+                    "noValue": "geen gegevens"
+                },
+                "overrides": []
+            },
+            "id": 9
+        }
+    ]
+}

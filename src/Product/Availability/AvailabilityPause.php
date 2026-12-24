@@ -37,7 +37,7 @@ final readonly class AvailabilityPause
 
     public function remove(int $postId, string $key): bool
     {
-        return delete_post_meta($postId, self::META_PREFIX . $key, $this->data());
+        return $postId > 0 && delete_post_meta($postId, self::META_PREFIX . $key, $this->data());
     }
 
     /** @return array{token: string, expiresAt: int, version: string} */

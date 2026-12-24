@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 
 import type { ClaimedJob } from '~/printing/contracts';
 import type { JobState } from '~/printing/protocol';
@@ -76,7 +76,7 @@ export class ConnectorClient {
 
     private async call<T>(
         path: PrintConnectorRoute,
-        schema: z.ZodType<T>,
+        schema: z.ZodMiniType<T>,
         body: Record<string, string | number>,
     ): Promise<T> {
         let response: Response;

@@ -1,6 +1,5 @@
 import type { ScriptPart } from '~/scripts/types';
 
-import './web-vitals';
 import './checkout-events-bridge';
 import './focus-ring';
 import './form-sender';
@@ -22,8 +21,9 @@ import './product-options';
 import './qty-stepper';
 import './quick-view';
 import './search-field';
-import './search-suggestions';
+import './search-start';
 import './toast';
+import './web-vitals-start';
 
 async function loadedPart(
     part: ScriptPart,

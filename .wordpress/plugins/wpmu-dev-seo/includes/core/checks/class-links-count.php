@@ -86,23 +86,87 @@ class Links_Count extends Check {
 	 * @return bool
 	 */
 	public function apply() {
-		$selector_links          = 'a[href]';
-		$selector_internal_links = sprintf(
-			'a[href^="%s"],a[href^="/"],a[href^="#"]',
-			site_url()
-		);
+		$site_url = untrailingslashit( site_url() );
+		$home_url = untrailingslashit( home_url() );
 
-		$links            = Html::find( $selector_links, $this->get_markup() );
-		$link_count       = count( $links );
-		$this->link_count = $link_count;
+		$this->link_count          = 0;
+		$this->internal_link_count = 0;
 
-		$internal_links            = Html::find( $selector_internal_links, $this->get_markup() );
-		$internal_link_count       = count( $internal_links );
-		$this->internal_link_count = $internal_link_count;
+		foreach ( Html::find( 'a[href]', $this->get_markup() ) as $link ) {
+			if ( $this->should_ignore_link( $link ) ) {
+				continue;
+			}
 
-		$this->state = ! empty( $internal_link_count );
+			$url = trim( Html::get_attribute( $link, 'href' ) );
+			if ( '' === $url || '#' === $url[0] ) {
+				// Same-page anchors are not SEO internal/external content links.
+				continue;
+			}
+
+			++$this->link_count;
+
+			if ( $this->is_internal_url( $url, $site_url, $home_url ) ) {
+				++$this->internal_link_count;
+			}
+		}
+
+		$this->state = ! empty( $this->internal_link_count );
 
 		return ! ! $this->state;
+	}
+
+	/**
+	 * Whether a link should be excluded from content link analysis.
+	 *
+	 * @param object $link simple_html_dom_node.
+	 *
+	 * @return bool
+	 */
+	private function should_ignore_link( $link ) {
+		$class = Html::get_attribute( $link, 'class' );
+		$id    = Html::get_attribute( $link, 'id' );
+		if (
+			false !== strpos( $class, 'skip-link' )
+			|| false !== strpos( $class, 'post-edit-link' )
+			|| 'cancel-comment-reply-link' === $id
+		) {
+			return true;
+		}
+
+		// Walk up a few parents for breadcrumb wrappers.
+		$parent = isset( $link->parent ) ? $link->parent : null;
+		for ( $i = 0; $i < 5 && $parent; $i++ ) {
+			$parent_class = isset( $parent->class ) ? (string) $parent->class : '';
+			if ( false !== strpos( $parent_class, 'smartcrawl-breadcrumbs' ) || false !== strpos( $parent_class, 'smartcrawl-breadcrumb' ) ) {
+				return true;
+			}
+			$parent = isset( $parent->parent ) ? $parent->parent : null;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks whether a URL points to the current site.
+	 *
+	 * @param string $url      Link URL.
+	 * @param string $site_url Untrailingslashed site URL.
+	 * @param string $home_url Untrailingslashed home URL.
+	 *
+	 * @return bool
+	 */
+	private function is_internal_url( $url, $site_url, $home_url ) {
+		if ( '/' === $url[0] && '/' !== substr( $url, 1, 1 ) ) {
+			return true;
+		}
+
+		foreach ( array( $site_url, $home_url ) as $base_url ) {
+			if ( $base_url && 0 === stripos( $url, $base_url ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

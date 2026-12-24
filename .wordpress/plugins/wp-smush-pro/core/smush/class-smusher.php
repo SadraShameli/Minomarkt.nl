@@ -9,7 +9,6 @@ use Smush\Core\Product_Analytics\Product_Analytics;
 use Smush\Core\Threads\JSON_Record;
 use Smush\Core\Timer;
 use Smush\Core\Upload_Dir;
-use Smush_Vendor\GuzzleHttp\Client;
 use WP_Error;
 
 
@@ -19,7 +18,6 @@ use WP_Error;
 class Smusher {
 	private static $error_ssl_cert = 'ssl_cert_error';
 	private static $image_not_saved_from_url = 'image_not_saved_from_url';
-	private static $default_chunk_size = 5 * 1024 * 1024;
 	private static $error_time_out = 'time_out';
 	private static $error_gateway_time_out = 'gateway_time_out';
 	private static $error_posting_to_api = 'error_posting_to_api';
@@ -74,6 +72,10 @@ class Smusher {
 	 */
 	private $product_analytics;
 	/**
+	 * @var Guzzle_Client_Factory
+	 */
+	private $client_factory;
+	/**
 	 * @var JSON_Record
 	 */
 	private $error_counts;
@@ -91,6 +93,7 @@ class Smusher {
 		$this->upload_dir          = new Upload_Dir();
 		$this->array_utils         = new Array_Utils();
 		$this->product_analytics   = Product_Analytics::get_instance();
+		$this->client_factory      = new Guzzle_Client_Factory( new Guzzle_Client_Config() );
 		$this->error_counts        = new JSON_Record( self::$option_id_smush_error_counts );
 
 		$this->smush_parallel    = $options->is_parallel_optimization_enabled();
@@ -132,8 +135,9 @@ class Smusher {
 		$timer->start();
 		$retry     = array();
 		$responses = array();
+		$downloads = array();
 		$this->request_multiple
-			->set_on_complete( function ( $response, $response_size_key, $size_file_path ) use ( &$responses, &$retry ) {
+			->set_on_complete( function ( $response, $response_size_key, $size_file_path ) use ( &$responses, &$retry, &$downloads ) {
 				$parsed_response = $this->parse_response( $response, $size_file_path );
 
 				if ( $this->is_network_error( $parsed_response ) ) {
@@ -141,7 +145,7 @@ class Smusher {
 
 					$this->add_warnings( $parsed_response, $response_size_key );
 				} else {
-					$is_success_response = $this->handle_response( $parsed_response, $response_size_key, $size_file_path );
+					$is_success_response = $this->handle_response( $parsed_response, $response_size_key, $size_file_path, $downloads );
 					// If the network request was successful, there are still some cases where it's best to retry
 					if ( ! $is_success_response && $this->has_error_worth_retrying() ) {
 						$retry[ $response_size_key ] = $size_file_path;
@@ -150,6 +154,18 @@ class Smusher {
 					}
 				}
 			} )->do_requests( $file_paths );
+
+		// Downloading inside the pool callback blocks the process, and libcurl only moves bytes
+		// while the pool is being driven: every other upload stalled for the length of each
+		// download, long enough on a slow host for the API to drop the connection mid-send.
+		foreach ( $downloads as $download_size_key => $download ) {
+			$saved_from_image_url = $this->save_from_image_url( $download['image_url'], $download['file_path'], $download['image_md5'] );
+			if ( is_wp_error( $saved_from_image_url ) ) {
+				$this->add_image_not_saved_from_url_error( $download_size_key, $saved_from_image_url );
+
+				$retry[ $download_size_key ] = $download['file_path'];
+			}
+		}
 
 		foreach ( $retry as $retry_size_key => $retry_file_path ) {
 			$responses[ $retry_size_key ] = $this->smush_file( $retry_file_path, $retry_size_key );
@@ -340,7 +356,7 @@ class Smusher {
 	 *
 	 * @return bool|object
 	 */
-	private function handle_response( $parsed_response, $size_key, $file_path ) {
+	private function handle_response( $parsed_response, $size_key, $file_path, &$deferred_downloads = null ) {
 		if ( is_wp_error( $parsed_response ) ) {
 			$this->add_error( $size_key, $parsed_response->get_error_code(), $parsed_response->get_error_message(), $parsed_response->get_error_data() );
 
@@ -349,19 +365,16 @@ class Smusher {
 
 		$data = $parsed_response;
 		if ( $data->bytes_saved > 0 ) {
-			if ( ! empty( $data->image_url ) ) {
+			if ( ! empty( $data->image_url ) && is_array( $deferred_downloads ) ) {
+				$deferred_downloads[ $size_key ] = array(
+					'image_url' => $data->image_url,
+					'file_path' => $file_path,
+					'image_md5' => $data->image_md5,
+				);
+			} elseif ( ! empty( $data->image_url ) ) {
 				$saved_from_image_url = $this->save_from_image_url( $data->image_url, $file_path, $data->image_md5 );
 				if ( is_wp_error( $saved_from_image_url ) ) {
-					$this->add_error(
-						$size_key,
-						self::$image_not_saved_from_url,
-						/* translators: %s: Error message. */
-						sprintf( __( 'Smush was successful but we were unable to save from URL: %s.', 'wp-smushit' ), $saved_from_image_url->get_error_message() ),
-						array(
-							'original_code'    => $saved_from_image_url->get_error_code(),
-							'original_message' => $saved_from_image_url->get_error_message(),
-						)
-					);
+					$this->add_image_not_saved_from_url_error( $size_key, $saved_from_image_url );
 
 					return false;
 				}
@@ -397,46 +410,39 @@ class Smusher {
 	}
 
 	/**
-	 * @param $input_stream resource
-	 * @param $target_file_path
-	 * @param $file_md5
-	 * @param $chunk_size
+	 * @param string   $size_key
+	 * @param WP_Error $saved_from_image_url
+	 *
+	 * @return void
+	 */
+	private function add_image_not_saved_from_url_error( $size_key, $saved_from_image_url ) {
+		$this->add_error(
+			$size_key,
+			self::$image_not_saved_from_url,
+			/* translators: %s: Error message. */
+			sprintf( __( 'Smush was successful but we were unable to save from URL: %s.', 'wp-smushit' ), $saved_from_image_url->get_error_message() ),
+			array(
+				'original_code'    => $saved_from_image_url->get_error_code(),
+				'original_message' => $saved_from_image_url->get_error_message(),
+			)
+		);
+	}
+
+	/**
+	 * Check a downloaded file and copy it into place.
+	 *
+	 * @param string $temp_name        Downloaded file.
+	 * @param string $target_file_path
+	 * @param string $file_md5
 	 *
 	 * @return true|WP_Error
 	 */
-	protected function save_from_resource( $input_stream, $target_file_path, $file_md5, $chunk_size ) {
-		if ( ! function_exists( 'wp_tempnam' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-
+	protected function save_from_temp_file( $temp_name, $target_file_path, $file_md5 ) {
 		$timer = new Timer();
 		$timer->start();
 
-		$error     = false;
-		$temp_name = wp_tempnam();
+		$error = false;
 		do {
-			if ( empty( $temp_name ) ) {
-				$error = new WP_Error( 'temp-file-creation-error', 'Error creating temporary file' );
-				break;
-			}
-
-			$output_stream = fopen( $temp_name, "wb" );
-			do {
-				$chunk_copied_successfully = stream_copy_to_stream( $input_stream, $output_stream, $chunk_size );
-				if ( $chunk_copied_successfully === false ) {
-					break;
-				}
-			} while ( ! feof( $input_stream ) );
-
-			// Close the input and output streams
-			fclose( $input_stream );
-			fclose( $output_stream );
-
-			if ( $chunk_copied_successfully === false ) {
-				$error = new WP_Error( 'temp-file-save-error', 'Error saving temp file' );
-				break;
-			}
-
 			$hash_equals = hash_equals( $file_md5, md5_file( $temp_name ) );
 			if ( ! $hash_equals ) {
 				$error = new WP_Error( 'file-hash-mismatch', 'File hash mismatch' );
@@ -463,8 +469,6 @@ class Smusher {
 			chmod( $target_file_path, $permissions );
 		} while ( 0 );
 
-		@unlink( $temp_name );
-
 		$time = $timer->end();
 		if ( $error ) {
 			$this->logger->notice( sprintf( 'File could not be saved: %s', $error->get_error_message() ) );
@@ -475,18 +479,41 @@ class Smusher {
 		}
 	}
 
-	public function save_from_image_url( $image_url, $target_file_path, $file_md5, $chunk_size = null ) {
-		if ( is_null( $chunk_size ) ) {
-			$chunk_size = self::$default_chunk_size;
+	public function save_from_image_url( $image_url, $target_file_path, $file_md5 ) {
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
-		try {
-			$client       = new Client();
-			$response     = $client->get( $image_url, [
-				'stream' => true,
-			] );
-			$input_stream = $response->getBody()->detach();
 
-			return $this->save_from_resource( $input_stream, $target_file_path, $file_md5, $chunk_size );
+		$temp_name = wp_tempnam();
+		if ( empty( $temp_name ) ) {
+			$error = new WP_Error( 'temp-file-creation-error', 'Error creating temporary file' );
+			$this->logger->notice( sprintf( 'File could not be saved: %s', $error->get_error_message() ) );
+
+			return $error;
+		}
+
+		try {
+			// Same client options as the upload leg, so a site behind a proxy or with a stale
+			// system CA store can download what it was able to upload. Timeouts come from the
+			// request the response arrived on rather than being invented here.
+			//
+			// Not `stream`: Guzzle sends streamed requests through PHP's stream wrapper, which
+			// forces `Connection: close` and ignores the `curl` options, so every size paid its own
+			// TLS handshake. Through cURL, the downloads of one batch share a connection, and the
+			// sink writes the body straight to disk.
+			$request  = $this->get_request_multiple();
+			$client   = $this->client_factory->get(
+				$image_url,
+				$request->get_timeout(),
+				$request->get_connect_timeout()
+			);
+			$response = $client->get( $image_url, array(
+				'sink' => $temp_name,
+			) );
+			// The sink stays open on the response. Close it so every byte is flushed before md5_file().
+			$response->getBody()->close();
+
+			return $this->save_from_temp_file( $temp_name, $target_file_path, $file_md5 );
 		} catch ( \Exception $exception ) {
 			$this->logger->error( sprintf( 'Error fetching image from URL: %s', $exception->getMessage() ) );
 
@@ -494,6 +521,10 @@ class Smusher {
 			$code = empty( $code ) ? 'timeout' : $code;
 
 			return new WP_Error( $code, 'Error fetching image from URL' );
+		} finally {
+			if ( $this->fs->file_exists( $temp_name ) ) {
+				@unlink( $temp_name );
+			}
 		}
 	}
 

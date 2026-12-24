@@ -17,11 +17,15 @@ final class CustomerLinkStore implements AccountLinkStore
     public function put(string $key, array $payload, int $seconds): bool
     {
         $userId = (int) ($payload[self::CUSTOMER] ?? 0);
+        if ($userId <= 0) {
+            return false;
+        }
+
         foreach (array_keys(array_filter($this->all($userId), self::isExpired(...))) as $expired) {
             delete_user_meta($userId, $expired);
         }
 
-        return $userId > 0 && add_user_meta($userId, self::PREFIX . $key, [
+        return add_user_meta($userId, self::PREFIX . $key, [
             ...$payload,
             self::CREATED => time(),
             self::EXPIRES => time() + $seconds,
@@ -44,7 +48,7 @@ final class CustomerLinkStore implements AccountLinkStore
     public function forgetSince(int $userId, int $created): void
     {
         foreach ($this->all($userId) as $name => $payload) {
-            if ((int) ($payload[self::CREATED] ?? 0) >= $created) {
+            if ($userId > 0 && (int) ($payload[self::CREATED] ?? 0) >= $created) {
                 delete_user_meta($userId, $name);
             }
         }

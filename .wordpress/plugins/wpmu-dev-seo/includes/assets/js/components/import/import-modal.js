@@ -33,13 +33,13 @@ export default class ImportModal extends React.Component {
 				{
 					name: 'import-options',
 					checked: true,
-					label: __('Plugin Options', 'wds-texdomain'),
+					label: __('Plugin Options', 'wds'),
 					description: createInterpolateElement(
 						sprintf(
 							// translators: 1: source plugin name, 2: plugin title
 							__(
 								'Import <strong>%1$s</strong> settings that are relevant to <strong>%2$s</strong>.',
-								'wds-texdomain'
+								'wds'
 							),
 							this.props.sourceName,
 							ConfigValues.get('plugin_title', 'admin')
@@ -50,20 +50,20 @@ export default class ImportModal extends React.Component {
 				{
 					name: 'import-term-meta',
 					checked: true,
-					label: __('Term Meta', 'wds-texdomain'),
+					label: __('Term Meta', 'wds'),
 					description: __(
 						'Import your title & meta settings for categories, tags and custom taxonomies.',
-						'wds-texdomain'
+						'wds'
 					),
 				},
 				{
 					name: 'import-post-meta',
 					checked: true,
 					attributes: { 'data-dependent': 'keep-existing-post-meta' },
-					label: __('Post Meta', 'wds-texdomain'),
+					label: __('Post Meta', 'wds'),
 					description: __(
 						'Import your title & meta settings for posts and pages.',
-						'wds-texdomain'
+						'wds'
 					),
 				},
 				{
@@ -72,14 +72,14 @@ export default class ImportModal extends React.Component {
 					advanced: true,
 					label: __(
 						'Keep Existing Post Meta & Focus Keywords',
-						'wds-texdomain'
+						'wds'
 					),
 					description: createInterpolateElement(
 						sprintf(
 							// translators: %s: plugin title
 							__(
 								'If you have already set up <strong>%s</strong> on some posts and pages then enable this option to keep those values from getting overwritten.',
-								'wds-texdomain'
+								'wds'
 							),
 							ConfigValues.get('plugin_title', 'admin')
 						),
@@ -106,7 +106,7 @@ export default class ImportModal extends React.Component {
 		return (
 			<Modal
 				id="wds-import-status"
-				title={__('Import', 'wds-texdomain')}
+				title={__('Import', 'wds')}
 				onClose={onClose}
 			>
 				{!importing && !error && !success && (

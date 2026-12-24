@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
-use App\Core\Cache\Cache;
 use App\Core\Cache\CacheGroup;
 use App\Core\Cache\EdgeCacheTag;
+use App\Core\Cache\StampedCache;
 use App\Core\WooContext;
 use App\Core\ThemeRevision;
 
@@ -34,23 +34,13 @@ enum MenuFragment: string
             return $compile();
         }
 
-        $cache = Cache::for(CacheGroup::MenuHtml, 10 * MINUTE_IN_SECONDS);
-        $generation = $cache->get('generation');
-        if (!is_string($generation)) {
-            $cache->add('generation', wp_generate_uuid4());
-            $generation = $cache->get('generation');
-        }
-        if (!is_string($generation)) {
-            return $compile();
-        }
-
         $key = hash('sha256', serialize([
-            $generation, $this->value, get_queried_object_id(), $fields, get_locale(), get_woocommerce_currency(),
+            $this->value, get_queried_object_id(), $fields, get_locale(), get_woocommerce_currency(),
             wc_get_price_decimals(), get_option('woocommerce_tax_display_shop'),
             WooContext::customer()?->get_taxable_address(), wp_date('Y-m-d'),
             ThemeRevision::current() ?? filemtime(get_stylesheet_directory() . '/views/blocks/' . $this->value . '.twig'),
         ]));
 
-        return $cache->remember($key, $compile);
+        return StampedCache::open(CacheGroup::MenuHtml, 10 * MINUTE_IN_SECONDS)->remember($key, $compile);
     }
 }

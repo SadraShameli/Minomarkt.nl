@@ -35,10 +35,10 @@ class Avif_Converter extends Smusher {
 		return $avif_file_path;
 	}
 
-	protected function save_from_resource( $input_stream, $target_file_path, $file_md5, $chunk_size ) {
+	protected function save_from_temp_file( $temp_name, $target_file_path, $file_md5 ) {
 		$avif_file_path = $this->avif_helper->get_avif_file_path( $target_file_path, true );
 
-		return parent::save_from_resource( $input_stream, $avif_file_path, $file_md5, $chunk_size );
+		return parent::save_from_temp_file( $temp_name, $avif_file_path, $file_md5 );
 	}
 
 	protected function get_type_label() {

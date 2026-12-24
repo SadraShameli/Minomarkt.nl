@@ -12,7 +12,10 @@ import { emit, isVisible } from '~/scripts/utils';
 const SHEETS = '.mino-card-pile__edge';
 const MAIN_ACTIONS =
     'main .mino-action:not(.mino-action--compact, .mino-action--link, .mino-action--soft)';
+const PARTS = `${FIXED_BARS}, ${MAIN_ACTIONS}, .mino-consent`;
 const REST_MS = 150;
+const ENTERING =
+    '[data-mino-first]:not([data-mino-entered="shown"]), [data-mino-entered="waiting"]';
 const ASIDE_CLASS = 'mino-consent--aside';
 
 function overlaps(one: DOMRect, other: DOMRect): boolean {
@@ -22,6 +25,14 @@ function overlaps(one: DOMRect, other: DOMRect): boolean {
         one.top < other.bottom + BAR_GAP &&
         one.bottom > other.top - BAR_GAP
     );
+}
+
+function boxesOf(action: HTMLElement): DOMRect[] {
+    const resting = restingBox(action);
+
+    return action.closest(ENTERING)
+        ? [resting]
+        : [action.getBoundingClientRect(), resting];
 }
 
 function isInFirstView(action: HTMLElement): boolean {
@@ -42,14 +53,19 @@ export class ConsentPlace {
         private readonly fit: () => void,
         private readonly signal: AbortSignal,
     ) {
+        let isPlaced = false;
         this.floor = new Floor(root, () => {
-            this.fit();
             this.lookLater();
+            if (!isPlaced) {
+                return;
+            }
+            this.fit();
             emit('mino:consent:moved', {});
         });
         this.stand(false);
+        isPlaced = true;
         this.fit();
-        onLayoutMove(() => this.plan(), signal);
+        onLayoutMove(() => this.plan(), { parts: PARTS, signal });
     }
 
     public whenClear(run: () => void): void {
@@ -134,8 +150,8 @@ export class ConsentPlace {
             (action) =>
                 isVisible(action) &&
                 !action.closest(FIXED_BARS) &&
-                [action.getBoundingClientRect(), restingBox(action)].some(
-                    (box) => sheets.some((sheet) => overlaps(sheet, box)),
+                boxesOf(action).some((box) =>
+                    sheets.some((sheet) => overlaps(sheet, box)),
                 ),
         );
     }

@@ -2,6 +2,7 @@
 
 namespace Hostinger\Cdn;
 
+use Hostinger\HostingPlatform;
 use Hostinger\WpHelper\Utils;
 use WP_Http;
 use WP_Error;
@@ -16,11 +17,13 @@ class CachePurger {
     private CacheClient $client;
     private SoftwareIdResolver $resolver;
     private Utils $utils;
+    private HostingPlatform $hosting_platform;
 
-    public function __construct( CacheClient $client, SoftwareIdResolver $resolver, Utils $utils ) {
-        $this->client   = $client;
-        $this->resolver = $resolver;
-        $this->utils    = $utils;
+    public function __construct( CacheClient $client, SoftwareIdResolver $resolver, Utils $utils, HostingPlatform $hosting_platform ) {
+        $this->client           = $client;
+        $this->resolver         = $resolver;
+        $this->utils            = $utils;
+        $this->hosting_platform = $hosting_platform;
     }
 
     public function purge_all(): array|WP_Error {
@@ -85,7 +88,7 @@ class CachePurger {
     }
 
     private function is_eligible( ?string $domain ): bool {
-        if ( empty( $_SERVER['H_PLATFORM'] ) ) {
+        if ( ! $this->hosting_platform->is_hostinger() ) {
             return false;
         }
 

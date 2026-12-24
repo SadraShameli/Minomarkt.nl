@@ -36,10 +36,10 @@ export default class ExclusionModal extends React.Component {
 		return (
 			<Modal
 				id={id}
-				title={__('Add Exclusion', 'wds-texdomain')}
+				title={__('Add Exclusion', 'wds')}
 				description={__(
 					'Choose which post you want to exclude.',
-					'wds-texdomain'
+					'wds'
 				)}
 				small={true}
 				onEnter={() => this.handleSubmit()}
@@ -48,12 +48,12 @@ export default class ExclusionModal extends React.Component {
 					<React.Fragment>
 						<Button
 							ghost={true}
-							text={__('Cancel', 'wds-texdomain')}
+							text={__('Cancel', 'wds')}
 							onClick={onClose}
 						/>
 						<div className="sui-actions-right">
 							<Button
-								text={__('Add', 'wds-texdomain')}
+								text={__('Add', 'wds')}
 								onClick={() => this.handleSubmit()}
 								disabled={!items.length}
 							/>
@@ -62,7 +62,7 @@ export default class ExclusionModal extends React.Component {
 				}
 			>
 				<SelectField
-					label={__('Type', 'wds-texdomain')}
+					label={__('Type', 'wds')}
 					options={postTypes}
 					selectedValue={selectedType}
 					onSelect={(value) => this.handleChangeType(value)}
@@ -85,10 +85,10 @@ export default class ExclusionModal extends React.Component {
 					></TextInputField>
 				) : (
 					<SelectField
-						label={__('Post', 'wds-texdomain')}
+						label={__('Post', 'wds')}
 						placeholder={__(
 							'Start typing to search …',
-							'wds-texdomain'
+							'wds'
 						)}
 						selectedValue={items}
 						multiple={true}

@@ -3,10 +3,10 @@
         {{ include('components/trail.twig', {links: opening.trail}, with_context: false) }}
         {{ include('components/page-title.twig', {title: opening.title, class: opening.title|length > 11 ? 'mino-catalogue-opening__title--wide'}, with_context: false) }}
         {% if opening.intro %}
-            <p class="mino-catalogue-opening__intro" data-mino-enter="rise">{{ opening.intro|e }}</p>
+            <p class="mino-catalogue-opening__intro" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ opening.intro|e }}</p>
         {% endif %}
     </div>
-    <div class="mino-catalogue-opening__moment" data-mino-enter="rise">
+    <div class="mino-catalogue-opening__moment" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
         {% if opening.status %}
             <p class="mino-catalogue-opening__status">{{ fetch_svg('line/clock') }}<span data-mino-opening-status="{{ opening.status|json_encode|e('html_attr') }}">{{ opening.status.text|e }}</span></p>
         {% endif %}

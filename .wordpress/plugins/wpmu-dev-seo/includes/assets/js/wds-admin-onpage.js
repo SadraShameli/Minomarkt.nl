@@ -326,7 +326,12 @@
 				action: 'wds-deactivate-onpage-module',
 				_wds_nonce: _wds_onpage.nonce,
 			},
-			() => {
+			(response) => {
+				if (response && response.data && response.data.redirect_url) {
+					window.location.href = response.data.redirect_url;
+					return;
+				}
+
 				window.location.reload();
 			},
 			'json'

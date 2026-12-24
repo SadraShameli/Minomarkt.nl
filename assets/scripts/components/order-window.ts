@@ -21,6 +21,7 @@ const TOTAL_SELECTOR = '[data-mino-window-total]';
 const SPOKEN_SELECTOR = '[data-mino-window-spoken]';
 const QUANTITY_SELECTOR = '[data-mino-qty-input]';
 const ANIMATED_CLASS = 'fade';
+const OPEN_CLASS = 'show';
 const HELD_CLASS = 'mino-window__sheet--held';
 const WAITING_SELECTOR = '[data-mino-window-waiting]';
 const WAITING_PART_SELECTOR = '[data-mino-change="window"]';
@@ -72,9 +73,14 @@ export class OrderWindow {
         const viewport = window.visualViewport;
         if (viewport) {
             const updateViewport = (): void => this.updateViewport(viewport);
-            viewport.addEventListener('resize', updateViewport);
-            viewport.addEventListener('scroll', updateViewport);
-            updateViewport();
+            const updateWhenOpen = (): void => {
+                if (element.classList.contains(OPEN_CLASS)) {
+                    updateViewport();
+                }
+            };
+            element.addEventListener('show.bs.modal', updateViewport);
+            viewport.addEventListener('resize', updateWhenOpen);
+            viewport.addEventListener('scroll', updateWhenOpen);
         }
     }
 

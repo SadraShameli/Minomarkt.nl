@@ -174,18 +174,18 @@ export default class DeactivationSurvey extends React.Component {
 				footer={
 					<>
 						<Button
-							color="blue"
-							text={__('Submit & Deactivate', 'wds')}
-							onClick={() => this.handleEvent(false)}
-							loading={submitting}
-							disabled={skipping || !valid}
-						/>
-						<Button
 							color="ghost"
 							text={__('Skip & Deactivate', 'wds')}
 							onClick={() => this.handleEvent(true)}
 							loading={skipping}
 							disabled={submitting}
+						/>
+						<Button
+							color="blue"
+							text={__('Submit & Deactivate', 'wds')}
+							onClick={() => this.handleEvent(false)}
+							loading={submitting}
+							disabled={skipping || !valid}
 						/>
 					</>
 				}

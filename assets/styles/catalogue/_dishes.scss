@@ -35,7 +35,7 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__photo {
         @include catalogue-stacked {
-            border-radius: 20px;
+            --photo-corner: 20px;
         }
     }
 

@@ -64,6 +64,7 @@ class Controller extends Controllers\Submodule_Controller {
 
 		add_filter( 'woocommerce_structured_data_product', array( $this, 'remove_woocommerce_product_schema' ), 10, 2 );
 		add_action( 'smartcrawl_admin_notices', array( $this, 'display_notice' ) );
+		add_action( 'admin_init', array( $this, 'maybe_activate_from_notice' ) );
 		add_action( "update_option_{$this->parent->module_name}", array( $this, 'invalidate_sitemap_cache' ), 10, 2 );
 		add_filter( 'wds_seo_metabox_permission_level', array( $this, 'include_woocommerce_roles' ) );
 		add_filter( 'wds_seo_metabox_301_permission_level', array( $this, 'include_woocommerce_roles' ) );
@@ -129,6 +130,18 @@ class Controller extends Controllers\Submodule_Controller {
 		if ( $is_dismissed ) {
 			return;
 		}
+
+		$activate_url = wp_nonce_url(
+			add_query_arg(
+				array(
+					'page'                     => Settings::ADVANCED_MODULE,
+					'tab'                      => $this->module_name,
+					'wds_activate_woocommerce' => '1',
+				),
+				admin_url( 'admin.php' )
+			),
+			'wds-activate-woocommerce'
+		);
 		?>
 
 		<div
@@ -147,7 +160,7 @@ class Controller extends Controllers\Submodule_Controller {
 				?>
 			</p>
 			<a
-				href="<?php echo esc_attr( Admin_Settings::admin_url( Settings::ADVANCED_MODULE ) . '&tab=' . $this->module_name ); ?>"
+				href="<?php echo esc_url( $activate_url ); ?>"
 				class="button button-primary"
 			>
 				<?php esc_html_e( 'Activate WooCommerce SEO', 'wds' ); ?>
@@ -162,6 +175,40 @@ class Controller extends Controllers\Submodule_Controller {
 			<p></p>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Activates WooCommerce SEO when requested from the admin notice.
+	 *
+	 * @return void
+	 */
+	public function maybe_activate_from_notice() {
+		if ( empty( $_GET['wds_activate_woocommerce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		check_admin_referer( 'wds-activate-woocommerce' );
+
+		if ( ! $this->parent->should_run() ) {
+			$this->parent->update_option( 'active', true );
+		}
+
+		$this->options['active'] = true;
+		$this->parent->update_option( $this->module_name, $this->options );
+
+		$dismissed_messages             = get_user_meta( get_current_user_id(), 'wds_dismissed_messages', true );
+		$dismissed_messages             = '' === $dismissed_messages ? array() : $dismissed_messages;
+		$dismissed_messages['try-woocommerce'] = true;
+		update_user_meta( get_current_user_id(), 'wds_dismissed_messages', $dismissed_messages );
+
+		wp_safe_redirect(
+			Admin_Settings::admin_url( Settings::ADVANCED_MODULE ) . '&tab=' . $this->module_name
+		);
+		exit;
 	}
 
 	/**
@@ -566,5 +613,46 @@ class Controller extends Controllers\Submodule_Controller {
 	 */
 	public function set_options( $options = array() ) {
 		$this->options = $options;
+	}
+
+	/**
+	 * Outputs submodule content to dashboard widget.
+	 *
+	 * @return void
+	 */
+	public function render_dashboard_content() {
+		$active = (bool) $this->should_run();
+		?>
+
+		<div class="wds-separator-top wds-draw-left-padded">
+			<small>
+				<strong><?php esc_html_e( 'WooCommerce SEO', 'wds' ); ?></strong>
+			</small>
+
+			<?php if ( $active ) : ?>
+
+				<div class="wds-right">
+					<span class="sui-tag wds-right sui-tag-sm sui-tag-blue"><?php esc_html_e( 'Active', 'wds' ); ?></span>
+				</div>
+
+			<?php else : ?>
+
+				<p>
+					<small><?php esc_html_e( 'Add recommended Woo Meta and Product schema to your WooCommerce site.', 'wds' ); ?></small>
+				</p>
+
+				<button
+					type="button"
+					data-module="<?php echo esc_attr( $this->parent->module_id ); ?>"
+					data-submodule="<?php echo esc_attr( $this->module_id ); ?>"
+					class="wds-activate-submodule wds-disabled-during-request sui-button sui-button-blue">
+					<span class="sui-loading-text"><?php esc_html_e( 'Activate', 'wds' ); ?></span>
+					<span class="sui-icon-loader sui-loading" aria-hidden="true"></span>
+				</button>
+
+			<?php endif; ?>
+		</div>
+
+		<?php
 	}
 }

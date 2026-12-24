@@ -23,8 +23,6 @@ final class DigestEveningCommand extends Command
     {
         if (!$this->digest->sendEvening()) {
             \WP_CLI::error('Evening digest: no chat received it.');
-
-            return;
         }
 
         ScheduleState::markDelivery(self::COMMAND);

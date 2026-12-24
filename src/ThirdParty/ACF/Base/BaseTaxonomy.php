@@ -9,6 +9,7 @@ use StoutLogic\AcfBuilder\FieldsBuilder;
 
 abstract class BaseTaxonomy
 {
+    /** @var lowercase-string&non-falsy-string */
     public static string $taxonomyName;
 
     public static string $pluralName;
@@ -38,7 +39,7 @@ abstract class BaseTaxonomy
 
         foreach (static::$instances as $instance) {
             $instance->registerTaxonomy();
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
@@ -79,7 +80,8 @@ abstract class BaseTaxonomy
         ]);
     }
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Taxonomy: ' . static::$pluralName);
 
@@ -91,7 +93,7 @@ abstract class BaseTaxonomy
 
         $this->fields->setLocation('taxonomy', '==', static::$taxonomyName);
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 
     private function addFieldsContentDefault(): void

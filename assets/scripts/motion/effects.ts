@@ -11,7 +11,7 @@ import {
 } from './details';
 import { enterMap } from './map';
 import { enterDrawings } from './play-drawings';
-import { SplitUnit, splitText } from './split-text';
+import { joinWords, SplitUnit, splitText } from './split-text';
 import { Easing, play } from './timing';
 
 export enum EntranceEffect {
@@ -78,6 +78,7 @@ const fade = (element: HTMLElement, delay: number, stage: Stage): void => {
 };
 
 const title = (element: HTMLElement, delay: number, stage: Stage): void => {
+    joinWords(element);
     const split = splitText(element, SplitUnit.Word);
     if (!split) {
         rise(element, delay, stage);

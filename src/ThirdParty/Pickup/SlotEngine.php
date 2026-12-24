@@ -14,12 +14,14 @@ use App\Order\PickupClosureRepository;
 use App\Schema\DayOfWeek;
 use App\ThirdParty\Checkout\CheckoutResumption;
 use Automattic\WooCommerce\Enums\OrderStatus as WcOrderStatus;
+use App\ThirdParty\Sentry\SentryOperation;
+use App\ThirdParty\Sentry\SentryTrace;
 
 final class SlotEngine
 {
     public const DAYS_AHEAD = 7;
 
-    /** @var array<string, list<Order>> */
+    /** @var array<string, list<BookedSlot>> */
     private array $capacityCache = [];
 
     public function __construct(
@@ -109,7 +111,7 @@ final class SlotEngine
      */
     public function getAvailableDaysForCart(): array
     {
-        return iterator_to_array($this->availableDaysForCart(), false);
+        return SentryTrace::measure(SentryOperation::PickupTimes, fn (): array => iterator_to_array($this->availableDaysForCart(), false));
     }
 
     public function availabilityOf(string $start, string $end, ?\WC_Order $candidate = null): SlotAvailability
@@ -249,30 +251,17 @@ final class SlotEngine
     private function remainingForRange(\DateTimeImmutable $start, \DateTimeImmutable $end, int $capacity, int $excludedId): int
     {
         $events = [];
-        $now = $this->clock();
-        $holdMinutes = $this->options->pickup()->unpaidHoldMinutes();
-        foreach ($this->ordersForCapacity($start) as $order) {
-            $wc = $order->wc();
-            if ($order->id() === $excludedId || (!$wc->has_status(self::activeStatuses()) && !($wc->has_status(self::unpaidStatuses()) && PickupHold::active($wc, $now, $holdMinutes)))) {
+        $from = $start->getTimestamp();
+        $until = $end->getTimestamp();
+        foreach ($this->bookedAround($start) as $booked) {
+            if ($booked->orderId === $excludedId || !$booked->overlaps($from, $until)) {
                 continue;
             }
 
-            $bookedStart = $order->slotStart();
-            if ($bookedStart === null || $bookedStart >= $end) {
-                continue;
-            }
-            $bookedEnd = $order->slotEnd();
-            if ($bookedEnd === null || $bookedEnd <= $bookedStart) {
-                $bookedEnd = $this->slotEnd($bookedStart);
-            }
-            if ($bookedEnd <= $start) {
-                continue;
-            }
-
-            $from = max($start->getTimestamp(), $bookedStart->getTimestamp());
-            $until = min($end->getTimestamp(), $bookedEnd->getTimestamp());
-            $events[$from] = ($events[$from] ?? 0) + 1;
-            $events[$until] = ($events[$until] ?? 0) - 1;
+            $first = max($from, $booked->start);
+            $last = min($until, $booked->end);
+            $events[$first] = ($events[$first] ?? 0) + 1;
+            $events[$last] = ($events[$last] ?? 0) - 1;
         }
 
         ksort($events, SORT_NUMERIC);
@@ -286,25 +275,48 @@ final class SlotEngine
         return max(0, $capacity - $peak);
     }
 
-    /** @return list<Order> */
-    private function ordersForCapacity(\DateTimeImmutable $start): array
+    /** @return list<BookedSlot> */
+    private function bookedAround(\DateTimeImmutable $start): array
     {
         $day = $start->setTime(0, 0);
-        $key = $day->format('Y-m-d');
-        if (isset($this->capacityCache[$key])) {
-            return $this->capacityCache[$key];
+        $this->loadCapacity([$day]);
+
+        return $this->capacityCache[$day->format('Y-m-d')];
+    }
+
+    /** @param list<\DateTimeImmutable> $days */
+    private function loadCapacity(array $days): void
+    {
+        $missing = array_values(array_filter($days, fn (\DateTimeImmutable $day): bool => !isset($this->capacityCache[$day->format('Y-m-d')])));
+        if ($missing === []) {
+            return;
         }
 
-        $orders = [];
         $statuses = array_values(array_unique([...self::activeStatuses(), ...self::unpaidStatuses()]));
-        foreach (OrderQuery::forSlotRange($day->modify('-1 day'), $day->modify('+1 day'), $statuses) as $candidate) {
-            $order = Order::findFresh((int) $candidate->get_id());
-            if ($order !== null) {
-                $orders[] = $order;
-            }
+        $orders = OrderQuery::freshForSlotRange(min($missing)->modify('-1 day'), max($missing)->modify('+1 day'), $statuses);
+        $booked = array_values(array_filter(array_map($this->bookedSlot(...), $orders)));
+        foreach ($missing as $day) {
+            $from = $day->modify('-1 day')->getTimestamp();
+            $until = $day->modify('+1 day')->getTimestamp();
+            $this->capacityCache[$day->format('Y-m-d')] = array_values(array_filter($booked, static fn (BookedSlot $slot): bool => $slot->startsBetween($from, $until)));
+        }
+    }
+
+    private function bookedSlot(Order $order): ?BookedSlot
+    {
+        $wc = $order->wc();
+        $holdMinutes = $this->options->pickup()->unpaidHoldMinutes();
+        if (!$wc->has_status(self::activeStatuses()) && !($wc->has_status(self::unpaidStatuses()) && PickupHold::active($wc, $this->clock(), $holdMinutes))) {
+            return null;
         }
 
-        return $this->capacityCache[$key] = $orders;
+        $start = $order->slotStart();
+        if ($start === null) {
+            return null;
+        }
+        $end = $order->slotEnd();
+
+        return new BookedSlot($order->id(), $start->getTimestamp(), ($end === null || $end <= $start ? $this->slotEnd($start) : $end)->getTimestamp());
     }
 
     private function slotEnd(\DateTimeImmutable $start): \DateTimeImmutable
@@ -360,7 +372,10 @@ final class SlotEngine
         $now = $this->clock()->setTimezone($tz);
         $earliest = $now->modify('+' . max(1, (int) ($leadHours * 60)) . ' minutes');
 
-        foreach ($this->candidateDays($now, min($daysAhead, $advance), $onlyDay) as $cursor) {
+        $candidates = $this->candidateDays($now, min($daysAhead, $advance), $onlyDay);
+        $this->loadCapacity($candidates);
+
+        foreach ($candidates as $cursor) {
             $dateKey = $cursor->format('Y-m-d');
 
             $hours = $this->hoursFor($cursor, $exceptions, $openingHours);

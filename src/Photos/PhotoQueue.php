@@ -13,13 +13,16 @@ final class PhotoQueue
         update_post_meta($photoId, self::META_KEY, 1);
     }
 
+    /**
+     * @param positive-int $photoId
+     */
     public static function remove(int $photoId): void
     {
         delete_post_meta($photoId, self::META_KEY);
     }
 
     /**
-     * @return list<int>
+     * @return list<positive-int>
      */
     public static function waiting(): array
     {
@@ -27,7 +30,7 @@ final class PhotoQueue
     }
 
     /**
-     * @return list<int>
+     * @return list<positive-int>
      */
     public static function everyPhoto(): array
     {
@@ -35,7 +38,7 @@ final class PhotoQueue
     }
 
     /**
-     * @return list<int>
+     * @return list<positive-int>
      */
     private static function ids(string $metaKey): array
     {
@@ -50,6 +53,6 @@ final class PhotoQueue
             'meta_key' => $metaKey,
         ]);
 
-        return array_values(array_filter($photos->posts ?? [], is_int(...)));
+        return array_values(array_filter($photos->posts ?? [], static fn (mixed $id): bool => is_int($id) && $id > 0));
     }
 }

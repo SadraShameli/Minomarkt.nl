@@ -22,6 +22,9 @@ abstract class BaseMenu
     /** @var BaseMenu[] */
     protected static array $instances = [];
 
+    /** @var array<string, Menu|null>|null */
+    private static ?array $menus = null;
+
     public function __construct()
     {
         static::$instances[] = $this;
@@ -33,7 +36,7 @@ abstract class BaseMenu
 
         foreach (static::$instances as $instance) {
             $instance->registerMenu();
-            $instance->createFieldsGroup();
+            FieldGroups::add($instance::class, $instance->fieldGroup(...));
         }
     }
 
@@ -42,10 +45,18 @@ abstract class BaseMenu
      */
     public static function getMenus(): array
     {
+        if (self::$menus !== null) {
+            return self::$menus;
+        }
+
         $menus = [];
 
         foreach (static::$instances as $instance) {
             $menus[$instance::$menuName] = Timber::get_menu($instance::$menuSlug);
+        }
+
+        if (did_action('wp') > 0) {
+            self::$menus = $menus;
         }
 
         return $menus;
@@ -58,7 +69,8 @@ abstract class BaseMenu
         register_nav_menu(static::$menuSlug, static::$menuTitle);
     }
 
-    private function createFieldsGroup(): void
+    /** @return array<string, mixed> */
+    private function fieldGroup(): array
     {
         $this->fields = ReusableFields::setupGroup('Menu: ' . static::$menuTitle);
 
@@ -66,6 +78,6 @@ abstract class BaseMenu
 
         $this->fields->setLocation('nav_menu', '==', 'location/' . static::$menuSlug);
 
-        acf_add_local_field_group($this->fields->build());
+        return $this->fields->build();
     }
 }

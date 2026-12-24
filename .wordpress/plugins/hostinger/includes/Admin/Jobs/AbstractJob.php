@@ -17,9 +17,12 @@ abstract class AbstractJob implements JobInterface {
 
     public function init(): void {
         add_action( $this->get_process_item_hook(), array( $this, 'handle_process_items_action' ) );
-        add_action(
-            $this->get_start_hook(),
-            function ( $args ) {
+        add_action( $this->get_start_hook(), array( $this, 'handle_start_action' ) );
+    }
+
+    public function handle_start_action( array $args = array() ): void {
+        $this->action_scheduler->when_ready(
+            function () use ( $args ) {
                 $this->schedule( $args );
             }
         );

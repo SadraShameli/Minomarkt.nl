@@ -201,7 +201,7 @@ export default class LighthouseCheckMetaDescription extends React.Component {
 
 						<p>
 							<strong className="wds-lh-green-word">
-								{__('Do. ')}
+								{__('Do. ', 'wds')}
 							</strong>
 							{__('Descriptive yet concise.', 'wds')}
 						</p>

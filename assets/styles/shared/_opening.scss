@@ -52,6 +52,16 @@
         }
     }
 
+    &__content:not(:has(~ [data-mino-opening-end])) {
+        .mino-opening--framed &,
+        .mino-menu-opening &,
+        .mino-package-opening &,
+        .mino-packages-opening &,
+        .mino-product-opening & {
+            visibility: hidden;
+        }
+    }
+
     &__photo {
         position: relative;
     }

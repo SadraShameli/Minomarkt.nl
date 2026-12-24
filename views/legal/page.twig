@@ -8,10 +8,10 @@
                 {{ include('components/trail.twig', {links: page_trail(), enter: 'lead'}, with_context: false) }}
                 {{ include('components/page-title.twig', {title: post.title, content: post.title, class: 'mino-legal__title', data: {'mino-enter': 'heading'}}, with_context: false) }}
                 {% if document.introduction %}
-                    <p class="mino-legal__introduction" data-mino-enter="lead">{{ document.introduction }}</p>
+                    <p class="mino-legal__introduction" data-mino-enter="lead" data-mino-first="{{ first_screen_beat('lead') }}">{{ document.introduction }}</p>
                 {% endif %}
                 {% if document.consent %}
-                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}" data-mino-enter="lead">{{ __('Beheer toestemming', 'minomarkt') }}</a>
+                    <a class="mino-action mino-legal__consent" href="#{{ document.consent.id|e('html_attr') }}" data-mino-enter="lead" data-mino-first="{{ first_screen_beat('lead') }}">{{ __('Beheer toestemming', 'minomarkt') }}</a>
                 {% endif %}
             </div>
             <div class="mino-legal__drawing" data-mino-enter="drawing" data-mino-drawing="{{ document.drawing.value|split('/')|last }}">{{ fetch_svg(document.drawing.value) }}</div>

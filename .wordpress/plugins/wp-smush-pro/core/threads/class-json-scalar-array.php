@@ -77,3 +77,4 @@ class JSON_Scalar_Array extends JSON_Data {
 		" );
 	}
 }
+

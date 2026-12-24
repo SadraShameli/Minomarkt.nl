@@ -32,14 +32,10 @@ final class PreordersCommand extends Command
     {
         if (($args[0] ?? self::LIST) !== self::LIST) {
             \WP_CLI::error(sprintf('Gebruik: wp %s %s [--format=table|csv|json]', $this->name, self::LIST));
-
-            return;
         }
 
         $format = TableFormat::fromAssoc($assoc);
-        if ($format === null || $this->screens->authorize(ScreenRoute::Preorders, $assoc) === null) {
-            return;
-        }
+        $this->screens->authorize(ScreenRoute::Preorders, $assoc);
 
         $windows = $this->catalog->upcoming();
         if ($windows === []) {

@@ -2,7 +2,6 @@
     display: grid;
     gap: 14px;
     justify-items: center;
-    order: -1;
 
     @include screen-phone {
         container-type: size;
@@ -59,14 +58,16 @@
     }
 
     &__image {
-        border-radius: 28px;
+        --photo-corner: 28px;
+
+        border-radius: var(--photo-corner);
         display: block;
         height: 100%;
         object-fit: cover;
         width: 100%;
 
         @include screen-desktop {
-            border-radius: 44px;
+            --photo-corner: 44px;
         }
 
         &[hidden] {
@@ -88,6 +89,12 @@
             @include screen-short {
                 display: none;
             }
+        }
+    }
+
+    @for $photo from 2 through 6 {
+        &__choice:nth-child(#{$photo}) {
+            --photo-order: #{$photo - 1};
         }
     }
 

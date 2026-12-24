@@ -30,8 +30,6 @@ final class NewsletterTemplateCommand extends Command
         $provider = NewsletterProviderResolver::make();
         if ($provider === null) {
             \WP_CLI::error('De nieuwsbrief staat uit of heeft geen API-sleutel.');
-
-            return;
         }
         $id = $provider->prepareInvitation();
         \WP_CLI::success(sprintf('%s-template %d staat klaar.', $provider->label(), $id));

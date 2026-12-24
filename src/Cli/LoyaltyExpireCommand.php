@@ -24,8 +24,6 @@ final class LoyaltyExpireCommand extends Command
                 count($unmigrated),
                 implode(', #', $unmigrated),
             ));
-
-            return;
         }
 
         $expiry = new LoyaltyExpiry();

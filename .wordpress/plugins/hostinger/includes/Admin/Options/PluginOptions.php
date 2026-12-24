@@ -9,6 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class for handling plugin options
  */
 class PluginOptions {
+    public const LLMS_TXT_DESCRIPTION_MAX_LENGTH = 2000;
+
+    private const LONE_LESS_THAN_PATTERN = '/<(?![a-zA-Z\/!?][^<>]*>)/';
+    private const LESS_THAN_PLACEHOLDER  = "\u{E000}";
+
     /**
      * @var bool
      */
@@ -50,6 +55,11 @@ class PluginOptions {
     private bool $optin_mcp = false;
 
     /**
+     * @var string
+     */
+    private string $llms_txt_description = '';
+
+    /**
      * @param array $settings plugin settings array.
      */
     public function __construct( array $settings = array() ) {
@@ -61,6 +71,7 @@ class PluginOptions {
         $this->disable_authentication_password = ! empty( $settings['disable_authentication_password'] );
         $this->enable_llms_txt                 = ! empty( $settings['enable_llms_txt'] );
         $this->optin_mcp                       = ! empty( $settings['optin_mcp'] );
+        $this->set_llms_txt_description( is_string( $settings['llms_txt_description'] ?? null ) ? $settings['llms_txt_description'] : '' );
     }
 
     /**
@@ -175,6 +186,14 @@ class PluginOptions {
         $this->optin_mcp = $optin_mcp;
     }
 
+    public function get_llms_txt_description(): string {
+        return $this->llms_txt_description;
+    }
+
+    public function set_llms_txt_description( string $llms_txt_description ): void {
+        $this->llms_txt_description = mb_substr( trim( wp_check_invalid_utf8( $this->strip_html_tags( $llms_txt_description ) ) ), 0, self::LLMS_TXT_DESCRIPTION_MAX_LENGTH );
+    }
+
     /**
      * @return array
      */
@@ -188,6 +207,17 @@ class PluginOptions {
             'disable_authentication_password' => $this->get_disable_authentication_password(),
             'enable_llms_txt'                 => $this->get_enable_llms_txt(),
             'optin_mcp'                       => $this->get_optin_mcp(),
+            'llms_txt_description'            => $this->get_llms_txt_description(),
         );
+    }
+
+    /**
+     * strip_tags() treats any "<" followed by a non-space character as an unclosed tag and drops
+     * the rest of the text, so a "<" that does not open a complete tag is kept aside first.
+     */
+    private function strip_html_tags( string $text ): string {
+        $text = preg_replace( self::LONE_LESS_THAN_PATTERN, self::LESS_THAN_PLACEHOLDER, $text );
+
+        return str_replace( self::LESS_THAN_PLACEHOLDER, '<', wp_strip_all_tags( $text ) );
     }
 }

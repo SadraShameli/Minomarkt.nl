@@ -164,7 +164,7 @@ class Error_Handler {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 		return $wpdb->get_col( $query );
 	}
-
+	
 	private static function get_last_media_item_errors( $limit ) {
 		$error_list_ids = Global_Stats::get()->get_error_list()->get_ids();
 		$last_errors    = array();
@@ -183,21 +183,21 @@ class Error_Handler {
 				break;
 			}
 		}
-
+		
 		return $last_errors;
 	}
-
+	
 	private static function get_last_optimize_errors( $limit ) {
 		$last_errors_ids = self::get_last_optimization_error_ids( $limit );
 		$last_errors = array();
 		if ( empty( $last_errors_ids ) ) {
 			return $last_errors;
 		}
-
+		
 		foreach( $last_errors_ids as $attachment_id ) {
 			$media_item = Media_Item_Cache::get_instance()->get( $attachment_id );
 			$optimizer  = new Media_Item_Optimizer($media_item);
-
+			
 			if( ! $optimizer->has_errors() ) {
 				continue;
 			}
@@ -208,7 +208,7 @@ class Error_Handler {
 				break;
 			}
 		}
-
+		
 		return $last_errors;
 	}
 
@@ -224,7 +224,7 @@ class Error_Handler {
 		if ( $no_item_errors >= $limit ) {
 			return $last_errors;
 		}
-
+		
 		$optimize_errors = self::get_last_optimize_errors( $limit - $no_item_errors );
 
 		return $last_errors + $optimize_errors;

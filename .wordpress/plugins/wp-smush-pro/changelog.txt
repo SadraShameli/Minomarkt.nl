@@ -6,6 +6,37 @@ Change Log:
 ----------------------------------------------------------------------
 ----------------------------------------------------------------------
 
+= 4.4 ( 2026-11-23 ) =
+- New: Added AVIF to the Lazy Load Media Types options
+- Improvement: Improved keyboard accessibility across admin pages
+- Improvement: Smush CDN now uses a static user agent when fetching images
+- Fix: Images not optimized correctly when converting from CMYK to RGB
+- Fix: Next-Gen and CDN URLs not updated for image sets without a URL
+- Fix: Preload link not inserted when the LCP element is the poster image of a Video block
+- Fix: Smush CDN not serving images added via an HTML block
+- Fix: PHP 8.5 deprecation notice for curl_close()
+- Fix: YouTube Error 153 in Safari when iframe lazy loading is enabled
+- Fix: Purple border appearing around compression levels when selected
+- Fix: HTTP requests failing due to a missing WP CA bundle in the Guzzle client
+- Fix: Missing Amazon S3 unavailable toast on Integrations click restored
+- Fix: General fixes and improvements
+
+= 4.3.7 ( 2026-11-16 ) =
+- Improvement: Miscellaneous code improvements and bug fixes
+
+= 4.3.6 ( 2026-11-02 ) =
+- Improvement: Improved LCP support for image-set and Retina sizes
+- Improvement: Support LCP for archive page
+- Fix: LCP conflicting with CookieYes plugin
+- Fix: Security hardening for ajax endpoints (issue reported by Harry Nguyen and Jashid Sany)
+
+= 4.3.5 ( 2026-10-19 ) =
+- Improvement: Code stability changes
+- Fix: PHP warnings
+
+= 4.3.4 ( 2026-09-28 ) =
+- Improvement: Security hardening
+
 = 4.3.3 ( 2026-09-15 ) =
 - Improvement: Implement Auto-save UI/UX
 - Improvement: Make email notification enabled by default
@@ -490,6 +521,3 @@ Change Log:
 - Fix: Remove upsells
 - Enhance: Update admin menu icon
 
-
-
-930216-1789991983-au

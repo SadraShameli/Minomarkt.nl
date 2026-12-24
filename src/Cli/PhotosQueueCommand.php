@@ -28,7 +28,7 @@ final class PhotosQueueCommand extends PhotosCommand
     }
 
     /**
-     * @param list<int> $waiting
+     * @param list<positive-int> $waiting
      */
     private function work(array $waiting): void
     {

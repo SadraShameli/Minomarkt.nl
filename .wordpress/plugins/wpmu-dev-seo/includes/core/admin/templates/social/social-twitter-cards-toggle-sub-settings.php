@@ -78,3 +78,4 @@ $option_name       = empty( $_view['option_name'] ) ? '' : $_view['option_name']
 	</div>
 	<p class="sui-description"><?php esc_html_e( 'A preview of how your Homepage will appear as a X Card.', 'wds' ); ?></p>
 </div>
+

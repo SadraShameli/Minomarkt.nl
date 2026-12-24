@@ -51,3 +51,4 @@ class Global_Stats_DTO {
 		return $react_props;
 	}
 }
+

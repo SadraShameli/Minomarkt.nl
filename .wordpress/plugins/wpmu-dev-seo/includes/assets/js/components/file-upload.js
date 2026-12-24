@@ -59,7 +59,7 @@ export default class FileUpload extends React.Component {
 						className="sui-icon-upload-cloud"
 						aria-hidden="true"
 					/>
-					{__('Upload file', 'wds-texdomain')}
+					{__('Upload file', 'wds')}
 				</label>
 
 				<div className="sui-upload-file">
@@ -67,7 +67,7 @@ export default class FileUpload extends React.Component {
 
 					<button
 						type="button"
-						aria-label={__('Remove file', 'wds-texdomain')}
+						aria-label={__('Remove file', 'wds')}
 						onClick={() => this.handleRemoval()}
 					>
 						<span className="sui-icon-close" aria-hidden="true" />

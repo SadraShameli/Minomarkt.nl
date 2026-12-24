@@ -1,0 +1,12 @@
+storage:
+    backend: filesystem
+    filesystem:
+        dir: /data/objects
+limits:
+    retention_period: 7d
+analytics:
+    reporting_enabled: false
+self_profiling:
+    disable_push: true
+metastore:
+    min_ready_duration: 0s

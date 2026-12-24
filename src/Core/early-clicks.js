@@ -2,7 +2,7 @@
     /** @type {Record<string, string>} */
     const parts = {
         header: '[data-mino-header-bar-open]',
-        app: 'button[data-mino-quick-view], [data-mino-bundle-add], [data-mino-wishlist-toggle]',
+        app: 'button[data-mino-quick-view], [data-mino-bundle-add], [data-mino-wishlist-toggle], [data-mino-map-show]',
         page: '[data-mino-qty-decrease], [data-mino-qty-increase], [data-mino-cart-remove], [data-mino-cart-bundle-remove], [data-mino-dish-add], [data-mino-dish-less], [data-mino-dish-more], [data-mino-product-order] [type="submit"], [data-mino-catalogue-filters-open], [data-mino-catalogue-sheet-open], [data-mino-catalogue-loupe], [data-mino-menu-filter]',
     };
     const counting =

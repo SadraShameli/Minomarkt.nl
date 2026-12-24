@@ -132,6 +132,19 @@ final class PrintJobStore extends ManagedTable
         return $this->documents($wpdb->prepare('SELECT document FROM %i WHERE state IN (%s, %s)', $this->table(), PrintJobStatus::Claimed->value, PrintJobStatus::Submitting->value));
     }
 
+    public function waiting(): int
+    {
+        global $wpdb;
+
+        $this->install();
+        $count = $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE state NOT IN (%s, %s)', $this->table(), PrintJobStatus::Submitted->value, PrintJobStatus::Cancelled->value));
+        if ($wpdb->last_error !== '') {
+            throw new PrintStorageUnavailable();
+        }
+
+        return (int) $count;
+    }
+
     public function next(string $stationId): ?PrintJob
     {
         global $wpdb;

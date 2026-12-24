@@ -3,6 +3,7 @@
 namespace Hostinger\LlmsTxtGenerator;
 
 use Hostinger\Admin\Jobs\LlmsTxtInjectContentJob;
+use Hostinger\Admin\Options\PluginOptions;
 use Hostinger\Admin\PluginSettings;
 use Hostinger\Helper;
 
@@ -100,12 +101,14 @@ class LlmsTxtGenerator {
     }
 
     public function get_content(): string {
+        $settings = $this->plugin_settings->get_plugin_settings();
         $content  = $this->parser->inject_title();
         $content .= $this->parser->inject_site_description();
+        $content .= $this->parser->inject_custom_description( $settings->get_llms_txt_description() );
         $content .= $this->parser->inject_items( $this->parser->get_by_post_type( 'post' ), 'Posts' );
         $content .= $this->parser->inject_items( $this->parser->get_by_post_type( 'page' ), 'Pages' );
         $content .= $this->maybe_inject_woocommerce_products();
-        $content .= $this->maybe_inject_optional_entries();
+        $content .= $this->maybe_inject_optional_entries( $settings );
         $content .= $this->parser->inject_signature();
 
         return $content;
@@ -155,6 +158,7 @@ class LlmsTxtGenerator {
             return;
         }
 
+        $this->file_helper->delete_root_file();
         $this->write();
     }
 
@@ -199,8 +203,7 @@ class LlmsTxtGenerator {
         return $this->parser->inject_items( $this->parser->get_by_post_type( 'product' ), 'Products' );
     }
 
-    protected function maybe_inject_optional_entries(): string {
-        $settings = $this->plugin_settings->get_plugin_settings();
+    protected function maybe_inject_optional_entries( PluginOptions $settings ): string {
         if ( ! $settings->get_optin_mcp() ) {
             return '';
         }

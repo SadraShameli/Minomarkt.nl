@@ -20,6 +20,9 @@ enum OrderStatus: string
 
     case CANCELLED = 'cancelled';
 
+    /**
+     * @return lowercase-string&non-falsy-string
+     */
     public function wcKey(): string
     {
         return 'wc-' . $this->value;

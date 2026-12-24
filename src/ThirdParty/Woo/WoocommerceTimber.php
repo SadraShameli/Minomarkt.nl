@@ -29,8 +29,8 @@ final class WoocommerceTimber implements Bootable
     private const DIRECTORY_MODE = 0700;
     private const LOG_FORMAT = '[Mino WC Timber] %s is not private and writable, falling back to the WooCommerce template';
 
-    /** @var list<string> */
-    private static array $rendered = [];
+    /** @var list<\Closure(): string> */
+    private static array $pending = [];
 
     /** @var array<string, string> */
     private array $templateMap = [];
@@ -173,20 +173,16 @@ final class WoocommerceTimber implements Bootable
             return $located;
         }
 
-        $twigPartial = $this->templateMap[$templateName];
-        $context = $args + ['wc_template' => $templateName];
-        if (isset($this->contextEnrichers[$templateName])) {
-            $context = ($this->contextEnrichers[$templateName])($context);
-        }
-        $html = Timber::compile($twigPartial, $context);
-        self::$rendered[] = (string) $html;
+        self::$pending[] = fn (): string => $this->render($templateName, $args);
 
         return $shim;
     }
 
     public static function takeRendered(): string
     {
-        return array_pop(self::$rendered) ?? '';
+        $render = array_pop(self::$pending);
+
+        return $render === null ? '' : $render();
     }
 
     /**
@@ -199,6 +195,19 @@ final class WoocommerceTimber implements Bootable
             'svg' => ['fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true],
             'path' => ['fill' => true, 'fill-rule' => true, 'clip-rule' => true],
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     */
+    private function render(string $templateName, array $args): string
+    {
+        $context = $args + ['wc_template' => $templateName];
+        if (isset($this->contextEnrichers[$templateName])) {
+            $context = ($this->contextEnrichers[$templateName])($context);
+        }
+
+        return (string) Timber::compile($this->templateMap[$templateName], $context);
     }
 
     private function shim(): ?string

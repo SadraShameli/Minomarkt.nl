@@ -128,6 +128,17 @@ class Media_Library extends Abstract_Module {
 			return $sendback;
 		}
 
+		// Restore only the attachments the current user is allowed to edit.
+		$attachment_ids = array_filter(
+			$attachment_ids,
+			function ( $attachment_id ) {
+				return Helper::is_user_allowed_to_edit_attachment( $attachment_id );
+			}
+		);
+		if ( empty( $attachment_ids ) ) {
+			return $sendback;
+		}
+
 		$bulk_restore = new Bulk_Restore( $attachment_ids );
 		$bulk_restore->bulk_restore();
 		$restored_count       = $bulk_restore->get_restored_count();
@@ -760,8 +771,9 @@ class Media_Library extends Abstract_Module {
 	public function ajax_skip_media_hub_connect() {
 		check_ajax_referer( 'wp-smush-ajax' );
 
+		$capability = is_multisite() ? 'manage_network' : 'manage_options';
 		// Check capability.
-		if ( ! Helper::is_user_allowed( 'manage_options' ) ) {
+		if ( ! Helper::is_user_allowed( $capability ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'wp-smushit' ), 403 );
 		}
 

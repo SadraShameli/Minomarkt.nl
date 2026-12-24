@@ -70,7 +70,9 @@ final readonly class AlgoliaIndexer
         }
 
         foreach ($removed as $postId) {
-            delete_post_meta($postId, self::FINGERPRINT_META);
+            if ($postId > 0) {
+                delete_post_meta($postId, self::FINGERPRINT_META);
+            }
         }
 
         if ($operations !== []) {

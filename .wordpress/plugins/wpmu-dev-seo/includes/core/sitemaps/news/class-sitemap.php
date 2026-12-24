@@ -83,14 +83,26 @@ class Sitemap extends Sitemaps\Sitemap {
 	 */
 	public function serve() {
 		$sitemap_type = $this->get_sitemap_type_var();
-		$sitemap_page = $this->get_sitemap_page_var();
+		$raw_page     = get_query_var( 'wds_news_sitemap_page' );
+		$gzip         = $this->is_gzip_request();
 
+		if (
+			self::SITEMAP_TYPE_INDEX !== $sitemap_type
+			&& $this->is_explicit_first_page_request( $raw_page )
+		) {
+			$gzip_suffix = $gzip ? '.gz' : '';
+			$this->redirect_to_canonical_sitemap(
+				home_url( "/news-{$sitemap_type}-sitemap.xml{$gzip_suffix}" )
+			);
+			return;
+		}
+
+		$sitemap_page  = $this->resolve_sitemap_page( $raw_page );
 		$sitemap_cache = Sitemaps\Cache::get();
 		$cached        = $sitemap_cache->get_cached(
 			$this->cache_type( $sitemap_type ),
 			$sitemap_page
 		);
-		$gzip          = $this->is_gzip_request();
 
 		if ( ! empty( $cached ) ) {
 			$this->output_xml( $cached, $gzip );
@@ -179,15 +191,6 @@ class Sitemap extends Sitemaps\Sitemap {
 	 */
 	private function get_sitemap_type_var() {
 		return (string) get_query_var( 'wds_news_sitemap_type' );
-	}
-
-	/**
-	 * Retrieves the sitemap page query variable.
-	 *
-	 * @return int The sitemap page query variable.
-	 */
-	private function get_sitemap_page_var() {
-		return (int) get_query_var( 'wds_news_sitemap_page' );
 	}
 
 	/**

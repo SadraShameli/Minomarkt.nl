@@ -329,9 +329,15 @@ class Analysis extends Controller {
 			wp_send_json_error();
 		}
 
-		Checks::add_ignored_check( (int) $data['post_id'], sanitize_text_field( $data['check_id'] ) );
+		$post_id = (int) $data['post_id'];
 
-		$model = new Analysis_Model( (int) $data['post_id'] );
+		if ( ! $this->user_can_edit_post_analysis( $post_id ) ) {
+			wp_send_json_error();
+		}
+
+		Checks::add_ignored_check( $post_id, sanitize_text_field( $data['check_id'] ) );
+
+		$model = new Analysis_Model( $post_id );
 		$model->clear_cached_data();
 
 		wp_send_json_success();
@@ -353,9 +359,15 @@ class Analysis extends Controller {
 			wp_send_json_error();
 		}
 
-		Checks::remove_ignored_check( (int) $data['post_id'], sanitize_text_field( $data['check_id'] ) );
+		$post_id = (int) $data['post_id'];
 
-		$model = new Analysis_Model( (int) $data['post_id'] );
+		if ( ! $this->user_can_edit_post_analysis( $post_id ) ) {
+			wp_send_json_error();
+		}
+
+		Checks::remove_ignored_check( $post_id, sanitize_text_field( $data['check_id'] ) );
+
+		$model = new Analysis_Model( $post_id );
 		$model->clear_cached_data();
 
 		wp_send_json_success();
@@ -380,7 +392,7 @@ class Analysis extends Controller {
 		$post_id = (int) \smartcrawl_get_array_value( $data, 'post_id' );
 
 		// Permission check.
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! $this->user_can_edit_post_analysis( $post_id ) ) {
 			wp_send_json_error();
 		}
 
@@ -414,7 +426,7 @@ class Analysis extends Controller {
 		$post_id = (int) \smartcrawl_get_array_value( $data, 'post_id' );
 
 		// Permission check.
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! $this->user_can_edit_post_analysis( $post_id ) ) {
 			wp_send_json_error();
 		}
 
@@ -442,6 +454,10 @@ class Analysis extends Controller {
 		}
 
 		$post_id = (int) \smartcrawl_get_array_value( $data, 'post_id' );
+
+		if ( ! $this->user_can_edit_post_analysis( $post_id ) ) {
+			wp_send_json_error();
+		}
 
 		$keywords     = \smartcrawl_get_value( 'focus-keywords', $post_id );
 		$new_keywords = \smartcrawl_get_array_value( $data, 'wds_focus_keywords' );
@@ -728,8 +744,14 @@ class Analysis extends Controller {
 			wp_send_json_error();
 		}
 
-		$this->maybe_analyze_post( (int) $data['post_id'] );
-		$model = new Analysis_Model( (int) $data['post_id'] );
+		$post_id = (int) $data['post_id'];
+
+		if ( ! $this->user_can_read_detailed_analysis( $post_id ) ) {
+			wp_send_json_error();
+		}
+
+		$this->maybe_analyze_post( $post_id );
+		$model = new Analysis_Model( $post_id );
 
 		wp_send_json_success(
 			array(
@@ -755,8 +777,14 @@ class Analysis extends Controller {
 			wp_send_json_error();
 		}
 
-		$this->maybe_analyze_post( (int) $data['post_id'] );
-		$result = $this->get_post_analysis_result_markup( (int) $data['post_id'] );
+		$post_id = (int) $data['post_id'];
+
+		if ( ! current_user_can( 'read_post', $post_id ) ) {
+			wp_send_json_error();
+		}
+
+		$this->maybe_analyze_post( $post_id );
+		$result = $this->get_post_analysis_result_markup( $post_id );
 
 		wp_send_json_success( $result );
 	}
@@ -773,10 +801,38 @@ class Analysis extends Controller {
 			wp_send_json_error();
 		}
 
-		$this->analyze_post( (int) $data['post_id'] );
-		$result = $this->get_post_analysis_result_markup( (int) $data['post_id'] );
+		$post_id = (int) $data['post_id'];
+
+		if ( ! current_user_can( 'read_post', $post_id ) ) {
+			wp_send_json_error();
+		}
+
+		$this->analyze_post( $post_id );
+		$result = $this->get_post_analysis_result_markup( $post_id );
 
 		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Whether the current user may read the detailed SEO analysis for a post.
+	 *
+	 * @param int $post_id Post ID.
+	 *
+	 * @return bool
+	 */
+	private function user_can_read_detailed_analysis( $post_id ) {
+		return \user_can_see_seo_metabox() && current_user_can( 'read_post', $post_id );
+	}
+
+	/**
+	 * Whether the current user may update analysis meta for a post.
+	 *
+	 * @param int $post_id Post ID.
+	 *
+	 * @return bool
+	 */
+	private function user_can_edit_post_analysis( $post_id ) {
+		return \user_can_see_seo_metabox() && current_user_can( 'edit_post', $post_id );
 	}
 
 	/**

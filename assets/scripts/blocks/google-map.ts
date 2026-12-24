@@ -1,12 +1,5 @@
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 
-import {
-    allowMap,
-    markBusy,
-    whenMapAllowed,
-    whenNearViewport,
-} from '~/scripts/utils';
-
 const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
 const PIN_CLASS = 'mino-google-map__pin';
@@ -236,70 +229,18 @@ async function initMap(el: HTMLElement): Promise<void> {
     }
 }
 
-function afterFirstScroll(callback: () => void): void {
-    if (window.scrollY > 0) {
-        callback();
-        return;
-    }
-
-    window.addEventListener('scroll', callback, { once: true, passive: true });
-}
-
 let optionsConfigured = false;
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll<HTMLElement>('.js-google-map').forEach((el) => {
-        const apiKey = el.dataset.apiKey;
-        if (
-            !apiKey ||
-            !el.dataset.latitude ||
-            !el.dataset.longitude ||
-            !el.dataset.zoom
-        ) {
-            return;
-        }
+export async function showMap(el: HTMLElement, apiKey: string): Promise<void> {
+    if (!optionsConfigured) {
+        setOptions({ key: apiKey, libraries: ['places'], v: 'weekly' });
+        optionsConfigured = true;
+    }
 
-        const show = el.querySelector<HTMLElement>('[data-mino-map-show]');
-        let isStarted = false;
-        const startMap = (): void => {
-            if (isStarted) {
-                return;
-            }
-            isStarted = true;
-            const release = show ? markBusy(show) : null;
-            if (!optionsConfigured) {
-                setOptions({
-                    key: apiKey,
-                    libraries: ['places'],
-                    v: 'weekly',
-                });
-                optionsConfigured = true;
-            }
-
-            importLibrary('maps')
-                .then(() => {
-                    if (el.contains(document.activeElement)) {
-                        el.tabIndex = -1;
-                        el.focus({ preventScroll: true });
-                    }
-
-                    return initMap(el);
-                })
-                .catch(() => {
-                    isStarted = false;
-                })
-                .finally(() => release?.());
-        };
-        const loadWhenNear = (): void => whenNearViewport(el, startMap);
-        const loadMap = (): void =>
-            el.dataset.minoMapLayered === '1'
-                ? afterFirstScroll(loadWhenNear)
-                : loadWhenNear();
-
-        show?.addEventListener('click', () => {
-            startMap();
-            allowMap();
-        });
-        whenMapAllowed(loadMap);
-    });
-});
+    await importLibrary('maps');
+    if (el.contains(document.activeElement)) {
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+    }
+    await initMap(el);
+}

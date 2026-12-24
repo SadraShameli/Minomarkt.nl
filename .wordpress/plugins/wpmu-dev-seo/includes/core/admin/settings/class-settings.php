@@ -615,3 +615,4 @@ class Settings extends Admin_Settings {
 		return isset( $_POST['_wds_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wds_nonce'] ) ), 'wds-settings-nonce' ) ? $_POST : array();
 	}
 }
+

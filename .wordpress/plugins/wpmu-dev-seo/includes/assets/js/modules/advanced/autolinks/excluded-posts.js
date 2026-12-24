@@ -34,7 +34,7 @@ class ExcludedPosts extends React.Component {
 				.split(',')
 				.map((excl) => excl.trim())
 				.filter((excl) => !!excl),
-			postTypes = ConfigValues.get('post_types', 'admin');
+			postTypes = ConfigValues.get('post_types', 'autolinks');
 
 		return (
 			<SettingsRow
@@ -56,7 +56,7 @@ class ExcludedPosts extends React.Component {
 				></TextareaInputField>
 
 				<label className="sui-label">
-					{__('Excluded Posts/Pages/URLs', 'wds-texdomain')}
+					{__('Excluded Posts/Pages/URLs', 'wds')}
 				</label>
 
 				<List

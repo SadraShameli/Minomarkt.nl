@@ -56,12 +56,12 @@ final readonly class OpeningStatus implements \JsonSerializable
     }
 
     /**
-     * @return array{timeZone: string, days: array<int, array{open: string, close: string}>, exceptions: \stdClass, openText: string, todayText: string, tomorrowText: string, pastText: string, closedText: string, orderHint: OrderHint|null}
+     * @return array{clock: ShopClock, days: array<int, array{open: string, close: string}>, exceptions: \stdClass, openText: string, todayText: string, tomorrowText: string, pastText: string, closedText: string, orderHint: OrderHint|null}
      */
     public function jsonSerialize(): array
     {
         return [
-            'timeZone' => wp_timezone_string(),
+            'clock' => ShopClock::now(),
             'days' => array_map(self::hours(...), array_filter($this->days, static fn (OpeningHoursDay $day): bool => $day->isOpen())),
             'exceptions' => (object) array_map(static fn (OpeningHoursDay $day): ?array => $day->isOpen() ? self::hours($day) : null, $this->exceptions),
             'openText' => __('Nu open tot %2$s', 'minomarkt'),

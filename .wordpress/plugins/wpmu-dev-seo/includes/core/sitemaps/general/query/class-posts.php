@@ -10,6 +10,7 @@ namespace SmartCrawl\Sitemaps\General\Queries;
 use SmartCrawl\Settings;
 use SmartCrawl\Singleton;
 use SmartCrawl\Sitemaps\General\Item;
+use SmartCrawl\Sitemaps\Index_Item;
 use SmartCrawl\Sitemaps\Post_Fetcher;
 use SmartCrawl\Sitemaps\Query;
 use SmartCrawl\Sitemaps\Utils;
@@ -83,10 +84,50 @@ class Posts extends Query {
 		}
 
 		if ( ! empty( $post->post_content ) ) {
-			$html .= "\n" . $post->post_content;
+			$html .= "\n" . $this->get_rendered_post_content_for_images( $post );
 		}
 
 		return $this->find_images( $html );
+	}
+
+	/**
+	 * Return post-content expanded for image discovery.
+	 *
+	 * @param \WP_Post $post Post object.
+	 *
+	 * @return string HTML markup.
+	 */
+	private function get_rendered_post_content_for_images( $post ) {
+		$had_global_post = array_key_exists( 'post', $GLOBALS );
+		$previous_post   = $had_global_post ? $GLOBALS['post'] : null;
+
+		$GLOBALS['post'] = $post;
+		setup_postdata( $post );
+
+		/**
+		 * Filter HTML used when detecting images for the sitemap.
+		 *
+		 * @since 3.17.0
+		 *
+		 * @param string   $content HTML markup.
+		 * @param \WP_Post $post    Post object.
+		 */
+		$content = apply_filters(
+			'wds_sitemap_post_content_for_images',
+			apply_filters( 'the_content', $post->post_content ),
+			$post
+		);
+
+		if ( $had_global_post ) {
+			$GLOBALS['post'] = $previous_post;
+			if ( $previous_post instanceof \WP_Post ) {
+				setup_postdata( $previous_post );
+			}
+		} else {
+			unset( $GLOBALS['post'] );
+		}
+
+		return $content;
 	}
 
 	/**
@@ -290,7 +331,7 @@ class Posts extends Query {
 			)
 		);
 		foreach ( $raw as $type ) {
-			if ( ! empty( $options[ 'post_types-' . $type . '-not_in_sitemap' ] ) ) {
+			if ( ! is_post_type_viewable( $type ) || ! empty( $options[ 'post_types-' . $type . '-not_in_sitemap' ] ) ) {
 				continue;
 			}
 			$types[] = $type;
@@ -312,6 +353,87 @@ class Posts extends Query {
 			Query::NO_LIMIT,
 			empty( $type ) ? $this->get_supported_types() : $type
 		)->count();
+	}
+
+	/**
+	 * The home-page URL is injected on page 1 of the post and page sitemaps
+	 * (see Sitemap::build_partial_sitemap()), so those types effectively
+	 * hold one extra item outside of the DB query.
+	 *
+	 * Other supported post types (e.g. product and other public CPTs) do
+	 * not get an injected home item, so they return 0 and keep the classic
+	 * ceil()-based page count.
+	 *
+	 * This is the single source of truth that both the partial-sitemap and
+	 * the index paths consult.
+	 *
+	 * @param string $type The sitemap type.
+	 * @return int
+	 */
+	public function get_first_page_items_offset( $type ) {
+		return in_array( $type, array( 'post', 'page' ), true ) ? 1 : 0;
+	}
+
+	/**
+	 * Retrieves the index items.
+	 *
+	 * @return Index_Item[] The index items.
+	 */
+	public function get_index_items() {
+		$index_items = parent::get_index_items();
+
+		if ( $this->has_post_or_page_sitemap_items() ) {
+			return $index_items;
+		}
+
+		$type = $this->get_homepage_only_sitemap_type();
+		if ( ! $type ) {
+			return $index_items;
+		}
+
+		$index_item = new Index_Item();
+		$index_item->set_location( $this->get_index_item_url( $type, 1 ) );
+		$index_items[] = $index_item;
+
+		return $index_items;
+	}
+
+	/**
+	 * Whether a post or page sitemap will already host the injected homepage.
+	 *
+	 * @return bool
+	 */
+	private function has_post_or_page_sitemap_items() {
+		foreach ( array( 'post', 'page' ) as $type ) {
+			if ( $this->can_handle_type( $type ) && $this->get_item_count( $type ) > 0 ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Picks which empty post/page sitemap should hold the injected homepage.
+	 *
+	 * Prefers `page` when a static front page is configured; otherwise `post`.
+	 *
+	 * @return string Sitemap type, or empty string when neither can be used.
+	 */
+	private function get_homepage_only_sitemap_type() {
+		if ( 'page' === get_option( 'show_on_front' ) && $this->can_handle_type( 'page' ) ) {
+			return 'page';
+		}
+
+		if ( $this->can_handle_type( 'post' ) ) {
+			return 'post';
+		}
+
+		if ( $this->can_handle_type( 'page' ) ) {
+			return 'page';
+		}
+
+		return '';
 	}
 
 	/**

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitf519fc8418cb5f755bcf320dbb77de5a
+class ComposerStaticInit24877e8fcd0393fe9e975fecbf17e770
 {
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
@@ -66,6 +66,7 @@ class ComposerStaticInitf519fc8418cb5f755bcf320dbb77de5a
         'SmartCrawl\\Controllers\\Analysis' => __DIR__ . '/../..' . '/includes/core/controllers/class-analysis.php',
         'SmartCrawl\\Controllers\\Analysis_Content' => __DIR__ . '/../..' . '/includes/core/controllers/class-analysis-content.php',
         'SmartCrawl\\Controllers\\Assets' => __DIR__ . '/../..' . '/includes/core/controllers/class-assets.php',
+        'SmartCrawl\\Controllers\\Black_Friday' => __DIR__ . '/../..' . '/includes/core/controllers/class-black-friday.php',
         'SmartCrawl\\Controllers\\Compatibility' => __DIR__ . '/../..' . '/includes/core/controllers/class-compatibility.php',
         'SmartCrawl\\Controllers\\Controller' => __DIR__ . '/../..' . '/includes/core/controllers/class-controller.php',
         'SmartCrawl\\Controllers\\Cron' => __DIR__ . '/../..' . '/includes/core/controllers/class-cron.php',
@@ -277,6 +278,7 @@ class ComposerStaticInitf519fc8418cb5f755bcf320dbb77de5a
         'SmartCrawl\\Sitemaps\\Video\\Sitemap' => __DIR__ . '/../..' . '/includes/core/sitemaps/video/class-sitemap.php',
         'SmartCrawl\\SmartCrawl_String' => __DIR__ . '/../..' . '/includes/core/class-smartcrawl-string.php',
         'SmartCrawl\\Social\\Controller' => __DIR__ . '/../..' . '/includes/core/social/class-controller.php',
+        'SmartCrawl\\Social\\Oembed_Response' => __DIR__ . '/../..' . '/includes/core/social/class-oembed-response.php',
         'SmartCrawl\\Social\\OpenGraph_Printer' => __DIR__ . '/../..' . '/includes/core/social/class-opengraph-printer.php',
         'SmartCrawl\\Social\\Pinterest_Printer' => __DIR__ . '/../..' . '/includes/core/social/class-pinterest-printer.php',
         'SmartCrawl\\Social\\Twitter_Printer' => __DIR__ . '/../..' . '/includes/core/social/class-twitter-printer.php',
@@ -314,7 +316,7 @@ class ComposerStaticInitf519fc8418cb5f755bcf320dbb77de5a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInitf519fc8418cb5f755bcf320dbb77de5a::$classMap;
+            $loader->classMap = ComposerStaticInit24877e8fcd0393fe9e975fecbf17e770::$classMap;
 
         }, null, ClassLoader::class);
     }

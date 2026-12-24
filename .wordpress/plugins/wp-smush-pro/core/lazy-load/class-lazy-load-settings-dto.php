@@ -113,6 +113,7 @@ class Lazy_Load_Settings_DTO extends Abstract_Settings_DTO {
 		'gif'         => 'gif',
 		'svg'         => 'svg',
 		'webp'        => 'webp',
+		'avif'        => 'avif',
 		'iframe'      => 'iframe',
 	);
 
