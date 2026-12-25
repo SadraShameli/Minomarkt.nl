@@ -10,6 +10,8 @@ final class PhotoSizes
 
     private const float SAME_SHAPE = 1.02;
 
+    private const int BROWSER_TEXT_SIZE = 16;
+
     /**
      * @param array<int|string, string|array{string, string}> $places
      */
@@ -23,7 +25,7 @@ final class PhotoSizes
             $width = is_array($place)
                 ? sprintf('max(%s, %s)', $place[0], self::times($shape, $place[1]))
                 : ($crop > self::SAME_SHAPE ? self::times($crop, $place) : $place);
-            $sizes[] = is_int($upTo) ? sprintf('(max-width: %dpx) %s', $upTo, $width) : $width;
+            $sizes[] = is_int($upTo) ? sprintf('(max-width: %sem) %s', $upTo / self::BROWSER_TEXT_SIZE, $width) : $width;
         }
 
         return ($isLazy && !$isCropped ? self::AUTO : '') . implode(', ', $sizes);

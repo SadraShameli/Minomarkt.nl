@@ -93,10 +93,6 @@ $panel-before-footer: var(--color-primary-100);
         border-radius: 0;
     }
 
-    &:where(:last-child) {
-        padding-bottom: calc(var(--panel-space) - var(--panel-corner));
-    }
-
     @each $tone, $color in $panel-tones {
         &--#{$tone} {
             --panel-color: #{$color};

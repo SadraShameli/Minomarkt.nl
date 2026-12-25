@@ -8,7 +8,7 @@ $dishes-lying: '(min-width: 540px) and (max-height: 500px)';
     --most-dots: 6;
     --stage-height: calc(var(--screen-height) - var(--layer-peek));
     --price-size: #{title(40px)};
-    --price-line: #{size(60px)};
+    --price-line: #{line(60px)};
     --price-gap: #{space(12px)};
     --order-gap: #{space(20px)};
     --letter-width: 0.55;

@@ -26,7 +26,7 @@ const DRAGGING_CLASS = 'mino-zoom-film--dragging';
 const ZOOMED_CLASS = 'mino-zoom-film--zoomed';
 const SETTLE_MS = 700;
 const INSTANT_MS = 80;
-const PHONE_WIDTH = 800;
+const PHONE_QUERY = '(max-width: 50em)';
 
 export class ZoomFilm {
     private index = 0;
@@ -289,7 +289,7 @@ export class ZoomFilm {
             this.moveTo(index);
             return;
         }
-        const larger = window.innerWidth <= PHONE_WIDTH ? 3 : 2;
+        const larger = window.matchMedia(PHONE_QUERY).matches ? 3 : 2;
         this.zoomTo(this.zoom > 1 ? 1 : larger, event.clientX, event.clientY);
     }
 

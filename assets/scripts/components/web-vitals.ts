@@ -40,9 +40,9 @@ function record(metric: MetricType): void {
     flush();
 }
 
-const deviceType = window.matchMedia('(max-width: 767.98px)').matches
+const deviceType = window.matchMedia('(max-width: 47.99875em)').matches
     ? 'mobile'
-    : window.matchMedia('(max-width: 991.98px)').matches
+    : window.matchMedia('(max-width: 61.99875em)').matches
       ? 'tablet'
       : 'desktop';
 
