@@ -88,7 +88,7 @@
                     {% endif %}
 
                     {% if thanks.extensionsHtml %}
-                        <div class="mino-thanks__extensions">{{ thanks.extensionsHtml|raw }}</div>
+                        <div {{ cs('mino-thanks-card', 'mino-thanks__extensions') }}>{{ thanks.extensionsHtml|raw }}</div>
                     {% endif %}
 
                     {% if thanks.pendingPoints or thanks.earnedPoints or thanks.joinUrl %}
@@ -119,7 +119,7 @@
                         {% if thanks.reviewUrl %}
                             {{ include('components/arrow-link.twig', {url: thanks.reviewUrl, label: __('Beoordeel ons op Google', 'minomarkt'), target: '_blank'}, with_context: false) }}
                         {% endif %}
-                        {{ include('components/arrow-link.twig', {url: fn('wc_get_page_permalink', 'shop'), label: __('Verder winkelen', 'minomarkt'), back: true}, with_context: false) }}
+                        {{ include('components/arrow-link.twig', {url: fn('wc_get_page_permalink', 'shop'), label: __('Verder winkelen', 'minomarkt')}, with_context: false) }}
                     </nav>
                 </div>
             </div>
