@@ -1,13 +1,7 @@
-import { ActiveMarker } from '~/scripts/components/active-marker';
 import { keepFocusInView } from '~/scripts/moving-row';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 const CATEGORY_SELECTOR = '[data-mino-dish-category]';
-const MARKER_CLASSES = {
-    marker: 'mino-dishes__marker',
-    moving: 'mino-dishes__marker--moving',
-    marked: 'mino-dishes__categories--marked',
-} as const;
 
 export interface CategoryChoice {
     category: string;
@@ -17,8 +11,6 @@ export interface CategoryChoice {
 
 export class DishCategories {
     private readonly buttons: readonly HTMLButtonElement[];
-
-    private readonly marker: ActiveMarker | null;
 
     private chosen: HTMLButtonElement | undefined;
 
@@ -31,9 +23,6 @@ export class DishCategories {
             element.querySelectorAll<HTMLButtonElement>(CATEGORY_SELECTOR),
         );
         this.chosen = this.buttons[0];
-        this.marker = this.chosen
-            ? new ActiveMarker(element, this.chosen, MARKER_CLASSES)
-            : null;
         keepFocusInView(element);
         element.addEventListener('pointerover', ({ target }) => {
             const button = this.buttonAt(target);
@@ -58,9 +47,6 @@ export class DishCategories {
         previous.setAttribute('aria-pressed', 'false');
         button.setAttribute('aria-pressed', 'true');
         this.chosen = button;
-        if (previous !== button) {
-            this.marker?.moveTo(button);
-        }
         this.choose({
             category: this.category(button),
             direction: Math.sign(

@@ -53,6 +53,12 @@
     }
 }
 
+@mixin screen-upright {
+    @media (min-width: $storefront-desktop-min) and (max-width: 1180px) and (orientation: portrait) {
+        @content;
+    }
+}
+
 @mixin screen-tablet {
     @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
         @content;
@@ -61,6 +67,12 @@
 
 @mixin motion {
     @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin still {
+    @media (scripting: none), (prefers-reduced-motion: reduce) {
         @content;
     }
 }

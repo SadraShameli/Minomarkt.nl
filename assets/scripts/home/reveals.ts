@@ -12,8 +12,7 @@ enum RevealSelector {
 const LIVE_CLASS = 'mino-home--live';
 const REVEALED_CLASS = 'is-revealed';
 const ENTER_RATIO = 0.5;
-const ENTER_DEPTH = 150;
-const ENTER_LIMIT = 0.92;
+const ENTER_DEPTH = 24;
 const LAST_EDGE = 0.2;
 const REST_MS = 150;
 
@@ -148,8 +147,7 @@ export class Reveals {
             const { height } = place;
             const top = view.top + place.offset;
             const visible =
-                Math.min(top + height, viewport * ENTER_LIMIT) -
-                Math.max(top, edge);
+                Math.min(top + height, viewport) - Math.max(top, edge);
             const isTooEarly =
                 element.matches(RevealSelector.Last) &&
                 edge > viewport * LAST_EDGE;

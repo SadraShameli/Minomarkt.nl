@@ -473,7 +473,7 @@ html:has(.mino-footer) {
         margin-top: 0;
 
         @include screen-phone {
-            padding-bottom: calc(102px + 100lvh - 100svh);
+            padding-bottom: space(40px);
             padding-top: 97px;
         }
 
@@ -489,6 +489,19 @@ html:has(.mino-footer) {
             padding-top: 112px;
         }
 
+        @include screen-upright {
+            border-radius: 0;
+            min-height: 0;
+            padding-bottom: 56px;
+            padding-top: 100px;
+            position: relative;
+            top: auto;
+        }
+
+        @include still {
+            border-radius: 0;
+        }
+
         &::before {
             content: none;
         }
@@ -500,6 +513,10 @@ html:has(.mino-footer) {
             grid-template-rows:
                 minmax(0, 1fr) auto minmax(0, 1fr)
                 2px minmax(0, 1fr) auto minmax(0, 1fr);
+        }
+
+        @include screen-upright {
+            grid-template-rows: 0 auto 56px 2px 56px auto 0;
         }
     }
 

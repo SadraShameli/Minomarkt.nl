@@ -25,5 +25,14 @@
         left: 16px;
         padding: 0 space(18px) 0 space(20px);
         position: absolute;
+        transition: background-color 0.2s;
+
+        &:hover {
+            background-color: var(--color-primary-100);
+        }
+
+        .mino-underline {
+            background: none;
+        }
     }
 }

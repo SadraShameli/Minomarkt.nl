@@ -6,7 +6,7 @@ namespace App\Homepage;
 
 final readonly class DishName
 {
-    private const int MAX_LINES = 3;
+    private const int MAX_LINES = 2;
 
     private const int LINE_LENGTH = 13;
 

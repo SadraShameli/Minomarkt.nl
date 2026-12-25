@@ -94,6 +94,7 @@ export class DishView {
         const photo = this.photo && lookOf(this.photo);
         const words = this.words.map(lookOf);
         this.swap(true);
+        this.fadeLatePhoto();
 
         const end = { opacity: 1, translate: REST };
         this.play(
@@ -151,6 +152,17 @@ export class DishView {
         if (translate) {
             this.stop();
             this.play(this.photo, [{ translate }, { translate: REST }], RETURN);
+        }
+    }
+
+    private fadeLatePhoto(): void {
+        const { image } = this;
+        if (image && !image.complete) {
+            image.addEventListener(
+                'load',
+                () => this.play(image, [{ opacity: 0 }, { opacity: 1 }], PHOTO),
+                { once: true },
+            );
         }
     }
 

@@ -1,3 +1,5 @@
+$article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-ratio: 3/4)';
+
 .mino-article-row {
     &__header {
         align-items: center;
@@ -32,6 +34,10 @@
     &__buttons {
         --step-disabled: var(--color-white);
 
+        @include screen-phone {
+            position: static;
+        }
+
         .mino-step-buttons__button {
             @include screen-low {
                 height: 46px;
@@ -45,6 +51,10 @@
 
         @include screen-desktop {
             --row-gap: 24px;
+
+            margin-left: 0;
+            padding-left: 0;
+            scroll-padding-left: 0;
         }
     }
 
@@ -54,14 +64,20 @@
                 0: 1.17,
                 480px: 1.6,
                 640px: 2.3,
-                801px: 2.2,
-                1000px: 2.7,
-                1180px: 3.25,
-                1700px: 3.6,
+                801px: 1.55,
+                1000px: 2.05,
+                1180px: 2.7,
+                1700px: 2.9,
             )
         );
 
         flex: none;
+
+        @media #{$article-row-tall} {
+            width: calc(
+                (100vw - var(--storefront-gutter)) / 2.4 - var(--row-gap)
+            );
+        }
     }
 
     &__link {
@@ -85,6 +101,13 @@
         @include screen-low {
             font-size: 19px;
             grid-template-columns: 92px minmax(0, 1fr);
+        }
+
+        @media #{$article-row-tall} {
+            align-content: start;
+            font-size: 20px;
+            gap: 14px;
+            grid-template-columns: minmax(0, 1fr);
         }
 
         &:focus-visible {
