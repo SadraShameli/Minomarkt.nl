@@ -422,7 +422,7 @@ final class MagicLink implements Bootable
         return match ($code) {
             AuthError::Expired => __('Deze inloglink is verlopen. Vraag een nieuwe aan.', 'minomarkt'),
             AuthError::Used => __('Deze inloglink is al gebruikt. Vraag een nieuwe aan.', 'minomarkt'),
-            AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt.', 'minomarkt'),
+            AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan.', 'minomarkt'),
             AuthError::SignedOut => __('Je was intussen uitgelogd. Log in, dan ga je verder waar je was.', 'minomarkt'),
         };
     }

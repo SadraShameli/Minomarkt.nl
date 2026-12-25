@@ -192,6 +192,7 @@ a:focus-visible {
     justify-items: center;
     min-height: clamp(280px, calc(var(--screen) * 0.48), 440px);
     padding: 18px 20px 20px;
+    position: relative;
     text-align: center;
 }
 
