@@ -64,6 +64,10 @@ $menu-stacked-max: 1360px;
         @include menu-stacked {
             position: static;
         }
+
+        @include menu-narrow-columns {
+            container-type: inline-size;
+        }
     }
 
     &__title {
@@ -74,6 +78,10 @@ $menu-stacked-max: 1360px;
 
         @include screen-desktop {
             font-size: clamp(40px, 4.3vw, 62px);
+        }
+
+        @include menu-narrow-columns {
+            font-size: min(4.3vw, 14.6cqi, 62px);
         }
 
         .mino-menu-card--filtered & {

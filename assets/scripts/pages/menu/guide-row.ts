@@ -68,10 +68,18 @@ export class GuideRow {
     private reveal(link: HTMLElement): void {
         const box = this.scroller.getBoundingClientRect();
         const target = link.getBoundingClientRect();
-        this.scroller.scrollBy({
+        this.scroller.scrollTo({
             behavior: this.motion.matches ? 'smooth' : 'instant',
-            left: target.left - box.left - (box.width - target.width) / 2,
-            top: target.top - box.top - (box.height - target.height) / 2,
+            left:
+                this.scroller.scrollLeft +
+                target.left -
+                box.left -
+                (box.width - target.width) / 2,
+            top:
+                this.scroller.scrollTop +
+                target.top -
+                box.top -
+                (box.height - target.height) / 2,
         });
     }
 }
