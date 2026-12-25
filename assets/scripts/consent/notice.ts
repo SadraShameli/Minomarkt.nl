@@ -4,6 +4,7 @@ import {
     currentChoice,
     emit,
     saveChoice,
+    savedChoice,
 } from '~/scripts/utils';
 
 import type { ConsentWording } from './wording';
@@ -60,7 +61,7 @@ export class ConsentNotice {
     ) {
         const content = document.importNode(template.content, true);
         this.root = part(content, '.mino-consent');
-        this.show(currentChoice());
+        this.show(this.startingChoice());
         this.deck = new ConsentDeck(this.root);
         this.root.classList.toggle(MANAGED_CLASS, isManaged);
         this.root.classList.add(WAITING_CLASS);
@@ -132,7 +133,7 @@ export class ConsentNotice {
             return;
         }
         if (!this.deck.isAtStart) {
-            this.show(currentChoice());
+            this.show(this.startingChoice());
             this.deck.restart();
         } else if (this.isManaged) {
             this.close();
@@ -160,6 +161,10 @@ export class ConsentNotice {
                 this.close();
                 break;
         }
+    }
+
+    private startingChoice(): ConsentChoice {
+        return this.isManaged ? currentChoice() : (savedChoice() ?? EVERYTHING);
     }
 
     private show(choice: ConsentChoice): void {
