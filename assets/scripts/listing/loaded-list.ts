@@ -13,7 +13,7 @@ import {
     type SkeletonPlace,
 } from '~/scripts/utils';
 
-const STACKED_QUERY = '(max-width: 1000px)';
+const STACKED_QUERY = '(max-width: 62.5em)';
 
 enum LoadedListSelector {
     Page = '[data-mino-list-page][href]',
