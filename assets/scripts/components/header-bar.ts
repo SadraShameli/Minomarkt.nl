@@ -1,4 +1,4 @@
-import { foldDetails, ScrollLock } from '~/scripts/utils';
+import { foldDetails, ScrollLock, WindowStep } from '~/scripts/utils';
 
 import { followLinksWithPictures } from './header-bar-pictures';
 
@@ -34,6 +34,10 @@ export class HeaderBar {
     private readonly sections: readonly HTMLElement[];
 
     private readonly scrollLock: ScrollLock;
+
+    private readonly step = new WindowStep(() => this.close());
+
+    private readonly wide = window.matchMedia(WIDE_QUERY);
 
     private active: HTMLElement | null = null;
 
@@ -72,9 +76,7 @@ export class HeaderBar {
                 this.close(false);
             }
         });
-        window
-            .matchMedia(WIDE_QUERY)
-            .addEventListener('change', () => this.close(false));
+        this.wide.addEventListener('change', () => this.close(false));
         window.addEventListener('pageshow', ({ persisted }) => {
             if (persisted) {
                 this.close(false);
@@ -125,6 +127,9 @@ export class HeaderBar {
         this.mark();
         document.body.classList.add(OPEN_CLASS);
         this.scrollLock.lock();
+        if (!this.wide.matches) {
+            this.step.hold();
+        }
         const target = opened?.querySelector<HTMLElement>(
             HeaderBarSelector.Focus,
         );
@@ -144,6 +149,7 @@ export class HeaderBar {
         this.mark();
         document.body.classList.remove(OPEN_CLASS);
         this.scrollLock.release();
+        this.step.release();
         if (restoreFocus) {
             active.focus({ preventScroll: true });
         }
