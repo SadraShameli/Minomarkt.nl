@@ -5,6 +5,7 @@ import { addDays, DateFormat, earliestDate, todayIn } from './date-format';
 
 const GAP = 8;
 const EDGE = 12;
+const CARD = '[data-mino-form-name]';
 const WEEK = 7;
 const FIRST_MONDAY = new Date(2024, 0, 1);
 
@@ -318,10 +319,12 @@ class Calendar {
         const above = labelTop - freeView(field).top;
         const isAbove = missing > 0 && above >= height;
         const top = isAbove ? labelTop - height : field.bottom + GAP;
+        const { right, width } = (
+            this.input.closest(CARD) ?? document.documentElement
+        ).getBoundingClientRect();
+        const spare = Math.max(0, (width - this.panel.offsetWidth) / 2);
         const farthest =
-            document.documentElement.clientWidth -
-            this.panel.offsetWidth -
-            EDGE;
+            right - this.panel.offsetWidth - Math.min(EDGE, spare);
         this.panel.style.top = `${String(top + window.scrollY)}px`;
         this.panel.style.left = `${String(Math.max(EDGE, Math.min(field.left, farthest)))}px`;
         if (missing > 0 && !isAbove) {

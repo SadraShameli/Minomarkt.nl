@@ -46,8 +46,6 @@
             }
 
             @media (orientation: portrait) {
-                --platter: clamp(320px, var(--screen-height) - 640px, 58vw);
-
                 bottom: 292px;
                 top: auto;
             }

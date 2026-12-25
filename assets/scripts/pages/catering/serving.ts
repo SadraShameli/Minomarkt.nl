@@ -66,7 +66,7 @@ class Serving {
                     opacity: 1,
                     transform: 'none',
                 },
-                { opacity: 0, transform: 'translateY(-50%)' },
+                { opacity: 0, transform: 'translateY(-33%)' },
             ],
             timing,
         ).finished;
