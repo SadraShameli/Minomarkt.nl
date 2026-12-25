@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Deployment\ContentUpgrade;
 
+use App\Deployment\ContentUpgrade\Texts\ArticleTexts;
+use App\Deployment\ContentUpgrade\Texts\LegalPageTexts;
+use App\Deployment\ContentUpgrade\Texts\SitePageTexts;
+use App\Deployment\ContentUpgrade\Texts\TextChanges;
+
 final readonly class PageTextsStep implements ContentUpgradeStep
 {
     public function name(): string
@@ -13,21 +18,16 @@ final readonly class PageTextsStep implements ContentUpgradeStep
 
     public function pending(): array
     {
-        return array_merge(...array_map(static fn (PostTexts $texts): array => $texts->pending(), self::texts()));
+        return self::texts()->pending();
     }
 
     public function run(): void
     {
-        foreach (self::texts() as $texts) {
-            $texts->run();
-        }
+        self::texts()->run();
     }
 
-    /**
-     * @return list<PostTexts>
-     */
-    private static function texts(): array
+    private static function texts(): TextChanges
     {
-        return [...SitePageTexts::all(), ...ArticleTexts::all(), ...LegalPageTexts::all()];
+        return new TextChanges(...SitePageTexts::changes(), ...ArticleTexts::changes(), ...LegalPageTexts::changes());
     }
 }

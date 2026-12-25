@@ -11,6 +11,6 @@ if (!is_string($path)) {
     throw new RuntimeException('Invalid deployment bundle path.');
 }
 
-(new App\Deployment\HostingerDeployment())->finish($path);
+array_map(WP_CLI::warning(...), (new App\Deployment\HostingerDeployment())->finish($path));
 
 WP_CLI::success('Hostinger authentication, credential format and managed cache verified.');
