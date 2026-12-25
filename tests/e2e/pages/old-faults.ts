@@ -37,6 +37,21 @@ export class OldFaults {
         });
     }
 
+    public async barLooksAtEveryStop(): Promise<void> {
+        await this.page.evaluate(() => {
+            const bar = document.querySelector<HTMLElement>(
+                '[data-mino-order-bar]',
+            );
+            let rest = 0;
+            window.addEventListener('scroll', () => {
+                window.clearTimeout(rest);
+                rest = window.setTimeout(() => {
+                    bar?.toggleAttribute('inert');
+                }, 150);
+            });
+        });
+    }
+
     public async barKeepsFocusWhileSwiping(): Promise<void> {
         await this.page.addInitScript(() => {
             window.addEventListener(

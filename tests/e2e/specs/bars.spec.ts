@@ -1,6 +1,7 @@
 import { test } from '../fixtures.ts';
 
 const WITHOUT_SCROLLING = 4500;
+const READING_PAGES = ['/contact/', '/winkel/', '/over-ons/', '/welkom/'];
 
 test.describe(
     'the bar with the only order button',
@@ -45,6 +46,17 @@ test.describe(
         });
     },
 );
+
+for (const url of READING_PAGES) {
+    test(
+        `the order bar is calm on ${url}`,
+        { tag: '@layout' },
+        async ({ orderBar, storefront }) => {
+            await storefront.open(url);
+            await orderBar.isCalm();
+        },
+    );
+}
 
 test(
     'the bar still leaves for the footer after an order with the keyboard',
