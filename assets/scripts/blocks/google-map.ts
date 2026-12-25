@@ -196,6 +196,33 @@ function whenDrawn(map: google.maps.Map): Promise<void> {
     });
 }
 
+async function placePin(
+    map: google.maps.Map,
+    placeId: string | undefined,
+    fallback: google.maps.LatLngLiteral,
+): Promise<void> {
+    if (!placeId) {
+        placeMarker(map, fallback);
+
+        return;
+    }
+    try {
+        const { Place } = await importLibrary('places');
+        const place = new Place({ id: placeId });
+        await place.fetchFields({
+            fields: ['location'],
+        });
+        if (place.location) {
+            map.setCenter(place.location);
+            placeMarker(map, place.location);
+        } else {
+            placeMarker(map, fallback);
+        }
+    } catch {
+        placeMarker(map, fallback);
+    }
+}
+
 async function initMap(el: HTMLElement, canvas: HTMLElement): Promise<void> {
     const latitude = parseFloat(el.dataset.latitude ?? '0');
     const longitude = parseFloat(el.dataset.longitude ?? '0');
@@ -224,29 +251,8 @@ async function initMap(el: HTMLElement, canvas: HTMLElement): Promise<void> {
     }
 
     const map = new google.maps.Map(canvas, mapOptions);
-    const drawn = whenDrawn(map);
 
-    if (placeId) {
-        try {
-            const { Place } = await importLibrary('places');
-            const place = new Place({ id: placeId });
-            await place.fetchFields({
-                fields: ['location'],
-            });
-            if (place.location) {
-                map.setCenter(place.location);
-                placeMarker(map, place.location);
-            } else {
-                placeMarker(map, fallback);
-            }
-        } catch {
-            placeMarker(map, fallback);
-        }
-    } else {
-        placeMarker(map, fallback);
-    }
-
-    await drawn;
+    await Promise.all([whenDrawn(map), placePin(map, placeId, fallback)]);
 }
 
 async function replaceWaiting(

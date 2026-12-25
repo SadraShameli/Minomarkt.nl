@@ -1,4 +1,6 @@
 .mino-order-bar {
+    --storefront-focus: var(--color-primary-700);
+
     @include storefront-root;
     @include storefront-float;
 

@@ -1,4 +1,9 @@
-import { foldDetails, ScrollLock, WindowStep } from '~/scripts/utils';
+import {
+    foldDetails,
+    isVisible,
+    ScrollLock,
+    WindowStep,
+} from '~/scripts/utils';
 
 import { followLinksWithPictures } from './header-bar-pictures';
 
@@ -9,7 +14,7 @@ enum HeaderBarSelector {
     Panel = '[data-mino-header-bar-panel]',
     Section = '[data-mino-header-bar-section]',
     Focus = '[data-mino-header-bar-focus]',
-    Focusable = 'a[href]:not([tabindex="-1"]), button, input, summary',
+    Focusable = ':is(a[href], button, input, select, textarea, summary):not(:disabled, [tabindex="-1"])',
     Fold = 'details[open]',
     LatePhoto = 'img[loading="lazy"]:not([hidden])',
     Cart = '[data-mino-header-bar-cart]',
@@ -211,8 +216,9 @@ export class HeaderBar {
     private focusable(area: HTMLElement): HTMLElement[] {
         return Array.from(
             area.querySelectorAll<HTMLElement>(HeaderBarSelector.Focusable),
-        ).filter((element) =>
-            element.checkVisibility({ visibilityProperty: true }),
+        ).filter(
+            (element) =>
+                isVisible(element) && element.closest('[inert]') === null,
         );
     }
 

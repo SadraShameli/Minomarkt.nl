@@ -35,6 +35,9 @@
     }
 
     &__phone {
+        --color-link-hover: var(--color-primary-950);
+        --storefront-focus: var(--color-primary-700);
+
         bottom: 14px;
         color: var(--color-primary-950);
         left: 50%;

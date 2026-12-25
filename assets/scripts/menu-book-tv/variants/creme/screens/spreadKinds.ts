@@ -36,7 +36,7 @@ export function spreadKinds(
         ids: new Set(),
         units: 0,
     }));
-    for (const { id, units } of filled.toSorted(
+    for (const { id, units } of [...filled].sort(
         (one, other) => other.units - one.units,
     )) {
         const roomiest = columns.reduce((best, next) =>
