@@ -1,5 +1,5 @@
 import { syncWishlist } from '~/scripts/blocks/wishlist';
-import { ListChoices } from '~/scripts/listing/list-choices';
+import { centredIn, ListChoices } from '~/scripts/listing/list-choices';
 import {
     HistoryEntry,
     LoadedList,
@@ -515,8 +515,7 @@ export class CataloguePage extends LoadedList<Document> {
         const view = row.getBoundingClientRect();
         const edge = parseFloat(getComputedStyle(row).paddingInlineEnd);
         if (left < view.left + edge || right > view.right - edge) {
-            row.scrollLeft +=
-                left - view.left - (view.width - (right - left)) / 2;
+            row.scrollLeft = centredIn(row, active);
         }
     }
 

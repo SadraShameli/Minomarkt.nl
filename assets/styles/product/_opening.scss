@@ -167,6 +167,10 @@
             column-gap: 14px;
         }
 
+        @media (min-width: $storefront-desktop-min) and (max-width: 1000px) {
+            column-gap: 10px;
+        }
+
         > .mino-action {
             min-width: size(220px);
 

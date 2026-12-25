@@ -8,12 +8,24 @@ const CHOICE_SELECTOR = '[data-mino-list-choice]';
 const ACTIVE_SELECTOR = '[aria-current]';
 const SEVERAL = 'several';
 const SEPARATOR = ',';
+const NEARLY_THERE = 56;
 const STATE_ATTRIBUTES = ['href', 'role', 'aria-current', 'aria-disabled'];
 const MARKER_CLASSES: ActiveMarkerClasses = {
     marked: 'mino-list-bar__choices--marked',
     marker: 'mino-list-bar__marker',
     moving: 'mino-list-bar__marker--moving',
 };
+
+export function centredIn(row: HTMLElement, choice: HTMLElement): number {
+    const { clientWidth, scrollWidth } = row;
+    const end = scrollWidth - clientWidth;
+    const left = choice.offsetLeft - (clientWidth - choice.offsetWidth) / 2;
+    if (end - left < NEARLY_THERE) {
+        return end;
+    }
+
+    return left < NEARLY_THERE ? 0 : left;
+}
 
 function copyAttributes(from: HTMLElement, to: HTMLElement): void {
     for (const name of STATE_ATTRIBUTES) {
@@ -136,8 +148,7 @@ export class ListChoices {
                 behavior: window.matchMedia(MOTION_QUERY).matches
                     ? 'smooth'
                     : 'instant',
-                left:
-                    choice.offsetLeft - (clientWidth - choice.offsetWidth) / 2,
+                left: centredIn(this.container, choice),
             });
         }
     }
