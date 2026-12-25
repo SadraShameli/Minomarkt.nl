@@ -3,6 +3,10 @@
     gap: space(12px) space(18px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
+
+    .mino-package-card:not(.mino-package-card--wide) &:has(> :nth-child(5)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .mino-package-card {
@@ -255,7 +259,7 @@
             }
 
             @include screen-narrow {
-                padding: 24px 26px 28px;
+                padding: 24px 20px 28px;
             }
         }
 
@@ -273,7 +277,7 @@
 
         .mino-package-card__order {
             @include screen-desktop {
-                gap: 18px 28px;
+                gap: 18px clamp(8px, 12cqi - 25px, 28px);
                 justify-content: flex-start;
             }
         }
@@ -283,6 +287,12 @@
         @include screen-desktop {
             order: 2;
             padding: 14px 14px 14px 0;
+        }
+    }
+
+    &--flipped .mino-package-card__body {
+        @include screen-narrow {
+            padding-left: 26px;
         }
     }
 
