@@ -26,6 +26,9 @@ enum DetailSelector {
     Pop = '[data-mino-pop]',
 }
 
+const PHOTO_MARK = '[data-mino-photo-mark]';
+const MARK_START = 0.7;
+
 export const ENTER_SELECTOR = '[data-mino-enter]';
 
 export function own<T extends HTMLElement>(
@@ -65,6 +68,17 @@ export function openPhotos(
                     },
                 ),
             );
+
+            const mark = photo.closest('picture')?.nextElementSibling;
+            if (mark?.matches(PHOTO_MARK)) {
+                stage.add(
+                    play(mark, [{ transform: 'scale(0)' }], {
+                        delay: delay + order * step + duration * MARK_START,
+                        duration: 350,
+                        easing: Easing.Spring,
+                    }),
+                );
+            }
         });
 }
 

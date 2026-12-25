@@ -115,6 +115,22 @@
                 }
             }
 
+            [data-mino-photo-mark] {
+                --photo-turn: calc(var(--photo-order, 0) * 110ms);
+
+                animation: mino-first-appear 0.2s
+                    calc(var(--first-start) + 745ms + var(--photo-turn))
+                    backwards;
+
+                @include screen-phone {
+                    --photo-turn: calc(var(--photo-order, 0) * 50ms);
+
+                    animation-delay: calc(
+                        var(--first-start) + 500ms + var(--photo-turn)
+                    );
+                }
+            }
+
             &:not([data-mino-entered]) {
                 &[data-mino-drawing] svg,
                 [data-mino-drawing] svg {

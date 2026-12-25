@@ -10,7 +10,7 @@
 
 {% block introduction %}
     {{ include('components/drawing-labels.twig', {items: package.contents, label: __('In dit pakket', 'minomarkt')}, with_context: false) }}
-    {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+    {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', showsSavings: true, data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
 {% endblock %}
 
 {% block actions %}

@@ -14,8 +14,6 @@ $dishes-tight: 360px;
 
     .mino-dish-tile {
         @include catalogue-stacked {
-            --tile-corner: #{corner(26px)};
-
             display: flex;
             flex-direction: column;
             padding: 8px;
@@ -30,12 +28,6 @@ $dishes-tight: 360px;
 
             align-self: stretch;
             container-type: inline-size;
-        }
-    }
-
-    .mino-dish-tile__photo {
-        @include catalogue-stacked {
-            --photo-corner: #{corner(20px)};
         }
     }
 
@@ -183,7 +175,6 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__price {
         @include catalogue-stacked {
-            font-size: text(22px);
             letter-spacing: -0.01em;
 
             .mino-price-deposit {
@@ -202,6 +193,10 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__button {
         @include catalogue-beside {
+            @include screen-narrow {
+                padding: 0 10px;
+            }
+
             > svg,
             .mino-dish-tile__badge {
                 display: none;

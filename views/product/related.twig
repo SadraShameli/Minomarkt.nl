@@ -7,10 +7,11 @@
     next: __('Volgende producten', 'minomarkt'),
     overview: related.overview,
     dishes: related.dishes,
+    trackClass: 'mino-dish-tiles mino-dish-tiles--row',
 } only %}
     {% block cards %}
         {% for dish in dishes %}
-            {{ include('product/dish-card.twig', {dish: dish}, with_context: false) }}
+            {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::RelatedProducts').value}, with_context: false) }}
         {% endfor %}
     {% endblock %}
 {% endembed %}
