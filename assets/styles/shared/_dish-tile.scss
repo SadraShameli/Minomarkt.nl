@@ -68,6 +68,8 @@
     }
 
     &__body {
+        container-type: inline-size;
+
         @include screen-desktop {
             padding: 14px 8px 0;
         }
@@ -83,8 +85,8 @@
 
     &__name {
         @include line-clamp(2);
+        @include whole-words(20px, 100cqi);
 
-        font-size: 20px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.08;
@@ -93,11 +95,11 @@
         text-wrap: balance;
 
         @media (max-width: 349px) {
-            font-size: 18px;
+            @include whole-words(18px, 100cqi);
         }
 
         @include screen-desktop {
-            font-size: 21px;
+            @include whole-words(21px, 100cqi);
         }
     }
 

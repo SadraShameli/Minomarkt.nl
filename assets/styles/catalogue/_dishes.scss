@@ -119,7 +119,7 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__name {
         @include catalogue-stacked {
-            font-size: text(18px);
+            @include whole-words(#{text(18px)}, 100cqi);
 
             @media (max-width: 349px) {
                 font-size: 14px;
