@@ -70,7 +70,7 @@ final class ContentUpgrade
     {
         $done = $again ? [] : self::done();
         $steps = [];
-        foreach ([new PageSettingsStep(), new CategorySettingsStep(), new HomepageStep(), new CateringStep(), new MenuStep(), new PackagesStep(), new PrivacyStep()] as $step) {
+        foreach ([new PageSettingsStep(), new CategorySettingsStep(), new HomepageStep(), new CateringStep(), new MenuStep(), new PackagesStep(), new PrivacyStep(), new PageTextsStep()] as $step) {
             if (!in_array($step->name(), $done, true)) {
                 $steps[$step->name()] = $step;
             }
