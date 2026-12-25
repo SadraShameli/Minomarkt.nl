@@ -41,6 +41,7 @@ final class ProductPageContext
             'opening' => DishOpening::of($product, $window),
             'action' => $action,
             'priceHtml' => $priceNote === '' ? $product->get_price_html() : str_replace($priceNote, '', $product->get_price_html()),
+            'isPricedFrom' => ProductOptions::prices()->dependsOnChoice($product),
             'priceNote' => $priceNote,
             'cost' => $action === DishAction::Direct ? DishCost::of($product) : null,
             'mostAtOnce' => $most > 0 ? min($most, self::MOST_AT_ONCE) : self::MOST_AT_ONCE,

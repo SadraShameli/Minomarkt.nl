@@ -6,6 +6,7 @@ namespace App\ThirdParty\Account\Request;
 
 use App\Customer\Address;
 use App\Customer\Customer;
+use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final readonly class AddressRequest
 {
@@ -64,6 +65,9 @@ final readonly class AddressRequest
         }
         if ($this->postcode !== '' && preg_match(self::DUTCH_POSTCODE, $this->postcode) !== 1) {
             $errors['postcode'] = __('Vul een postcode in zoals 1234 AB.', 'minomarkt');
+        }
+        if (PhoneNumber::isInvalid($this->phone)) {
+            $errors['phone'] = PhoneNumber::invalidMessage();
         }
 
         return $errors;

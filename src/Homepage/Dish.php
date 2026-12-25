@@ -7,6 +7,7 @@ namespace App\Homepage;
 use App\Helpers\HtmlText;
 use App\Helpers\PostImage;
 use App\Helpers\ProductCardContext;
+use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use Timber\Image;
 
 /**
@@ -21,6 +22,7 @@ final readonly class Dish
         public string $text,
         public string $url,
         public Image $photo,
+        public bool $isPricedFrom,
     ) {
     }
 
@@ -44,6 +46,7 @@ final readonly class Dish
             text: HtmlText::plain($product->get_short_description()),
             url: (string) $product->get_permalink(),
             photo: $photo,
+            isPricedFrom: ProductOptions::prices()->dependsOnChoice($product),
         );
     }
 }

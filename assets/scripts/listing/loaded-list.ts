@@ -13,6 +13,8 @@ import {
     type SkeletonPlace,
 } from '~/scripts/utils';
 
+const STACKED_QUERY = '(max-width: 1000px)';
+
 enum LoadedListSelector {
     Page = '[data-mino-list-page][href]',
     HeaderBar = '[data-mino-header-bar]',
@@ -29,7 +31,6 @@ export interface Visit {
     entry: HistoryEntry;
     isStill: boolean;
     keepsTyped: boolean;
-    previousPage: string;
 }
 
 function isPlainClick(event: MouseEvent): boolean {
@@ -53,7 +54,7 @@ function addressAfter(answered: string, asked: string): string {
     return address.href;
 }
 
-export function showEntered(page: ParentNode): void {
+function showEntered(page: ParentNode): void {
     page.querySelectorAll<HTMLElement>(LoadedListSelector.Entrance).forEach(
         (element) => {
             element.dataset.minoEntered = 'shown';
@@ -63,6 +64,8 @@ export function showEntered(page: ParentNode): void {
 
 export abstract class LoadedList<Next> {
     protected readonly motion = window.matchMedia(MOTION_QUERY);
+
+    protected readonly stacked = window.matchMedia(STACKED_QUERY);
 
     private running: AbortController | null = null;
 
@@ -118,10 +121,6 @@ export abstract class LoadedList<Next> {
 
     protected failed(_visit: Visit): void {}
 
-    protected pageBefore(_link: HTMLElement): string {
-        return '';
-    }
-
     protected returned(): void {
         void this.load(window.location.href, HistoryEntry.None, {
             keepsTyped: false,
@@ -171,6 +170,12 @@ export abstract class LoadedList<Next> {
         });
     }
 
+    protected keepTogether(part: ParentNode): void {
+        if (this.stacked.matches) {
+            showEntered(part);
+        }
+    }
+
     protected cover(place: SkeletonPlace): void {
         this.skeleton ??= Skeleton.start(place);
     }
@@ -182,13 +187,9 @@ export abstract class LoadedList<Next> {
     protected load(
         url: string,
         entry: HistoryEntry,
-        {
-            isStill = false,
-            keepsTyped = true,
-            previousPage = '',
-        }: Partial<Visit> = {},
+        { isStill = false, keepsTyped = true }: Partial<Visit> = {},
     ): Promise<boolean> {
-        const visit: Visit = { entry, isStill, keepsTyped, previousPage };
+        const visit: Visit = { entry, isStill, keepsTyped };
         const address = new URL(url, window.location.href).href;
         if (isStill) {
             return this.visiting
@@ -316,9 +317,7 @@ export abstract class LoadedList<Next> {
     }
 
     private async turnTo(link: HTMLAnchorElement): Promise<void> {
-        const isTurned = await this.load(link.href, HistoryEntry.Push, {
-            previousPage: this.pageBefore(link),
-        });
+        const isTurned = await this.load(link.href, HistoryEntry.Push);
         if (isTurned) {
             this.showStart();
             this.firstLink()?.focus({ preventScroll: true });

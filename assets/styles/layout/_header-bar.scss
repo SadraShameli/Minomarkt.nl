@@ -761,6 +761,11 @@ $header-bar-wide: 1081px;
     &__price {
         font-variant-numeric: tabular-nums;
         font-weight: 700;
+        text-align: right;
+
+        @include screen-phone {
+            max-width: 5.2em;
+        }
     }
 
     &__empty {

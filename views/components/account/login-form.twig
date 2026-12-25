@@ -21,10 +21,7 @@
         required: true,
         invalid: isRejected,
         error: usernameError|default(''),
-        messages: {
-            required: __('Vul een geldig e-mailadres in.', 'minomarkt'),
-            invalid: __('Vul een geldig e-mailadres in.', 'minomarkt'),
-        },
+        messages: {invalid: __('Vul een geldig e-mailadres in.', 'minomarkt')},
         describedBy: isRejected ? 'mino-login-password-error',
     }, false) }}
     <button class="mino-action mino-action--wide" type="{{ loginExpanded ? 'button' : 'submit' }}" name="action" value="mino_magic_link_request" data-mino-form-stay formaction="{{ magicLinkForm.actionUrl|esc_url }}" formnovalidate data-mino-login-link{% if loginExpanded %} hidden{% endif %}>{{ __('Ga verder', 'minomarkt') }}</button>

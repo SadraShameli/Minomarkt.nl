@@ -184,14 +184,11 @@
             line-height: 1.2;
             margin-top: 4px;
         }
-    }
 
-    &__from {
-        display: block;
-        font-size: text(15px);
-        font-weight: 600;
-        letter-spacing: 0;
-        margin-bottom: 3px;
+        .mino-price-from {
+            display: block;
+            margin-bottom: 3px;
+        }
     }
 
     &__button {

@@ -167,6 +167,11 @@
         font-size: 16px;
         font-variant-numeric: tabular-nums;
         font-weight: 700;
+        text-align: right;
+
+        @include screen-phone {
+            max-width: 5.2em;
+        }
 
         @include screen-desktop {
             font-size: 19px;

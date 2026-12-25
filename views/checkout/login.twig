@@ -13,7 +13,6 @@
             required: true,
             invalid: rejection|default('') != '',
             describedBy: rejection|default('') ? 'mino-pay-password-error',
-            messages: {required: __('Vul een geldig e-mailadres in.', 'minomarkt')},
         }, with_context: false) }}
         {{ include('components/field.twig', {
             id: 'mino-pay-password',

@@ -1,4 +1,4 @@
 <div {{ cs('mino-list-status', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
     <p role="status" data-mino-list-count>{{ list.count|e }}</p>
-    <a class="mino-list-status__clear no-prefetch" href="{{ list.url|esc_url }}"{{ list.isFiltered ? '' : ' hidden' }} data-mino-list-clear><span class="mino-underline">{{ __('Wis filters', 'minomarkt') }}</span>{{ fetch_svg('line/close') }}</a>
+    <a class="mino-list-status__clear no-prefetch" href="{{ list.url|esc_url }}"{{ list.isFiltered ? '' : ' hidden' }} data-mino-list-clear><span class="mino-underline">{{ list.clearLabel|default(__('Wis filters', 'minomarkt'))|e }}</span>{{ fetch_svg('line/close') }}</a>
 </div>

@@ -11,7 +11,7 @@
             {name: 'label', label: __('Label (bijv. Thuis, Werk)', 'minomarkt'), wide: true, autocomplete: 'off'},
             {name: 'first_name', label: __('Voornaam', 'minomarkt'), autocomplete: 'given-name'},
             {name: 'last_name', label: __('Achternaam', 'minomarkt'), autocomplete: 'family-name'},
-            {name: 'phone', label: __('Telefoon', 'minomarkt'), autocomplete: 'tel', type: 'tel'},
+            {name: 'phone', label: __('Telefoon', 'minomarkt'), autocomplete: 'tel', type: 'tel', pattern: constant('App\\ThirdParty\\Notifications\\Sms\\PhoneNumber::INPUT_PATTERN'), messages: {invalid: __('Vul een geldig telefoonnummer in.', 'minomarkt')}},
             {name: 'company', label: __('Bedrijf', 'minomarkt'), autocomplete: 'organization'},
             {name: 'address_1', label: __('Straat', 'minomarkt'), autocomplete: 'address-line1', required: true},
             {name: 'address_2', label: __('Nummer en toevoeging', 'minomarkt'), autocomplete: 'address-line2', required: true},
