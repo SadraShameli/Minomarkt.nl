@@ -9,6 +9,10 @@
         --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
     }
 
+    @media (min-width: $storefront-desktop-min) and (max-width: 1000px) {
+        --photo-size: min(var(--screen-height) - 198px, 41vw);
+    }
+
     &--long.mino-panel--tall {
         @include screen-phone {
             max-height: none;
@@ -48,7 +52,10 @@
 
         @include screen-short {
             line-height: 1.3;
-            margin-top: 6px;
+        }
+
+        @include screen-smallest {
+            font-size: 15px;
         }
 
         @include screen-desktop {
@@ -157,7 +164,7 @@
         }
 
         @include screen-narrow {
-            column-gap: 16px;
+            column-gap: 14px;
         }
 
         > .mino-action {

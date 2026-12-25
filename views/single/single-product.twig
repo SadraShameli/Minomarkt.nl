@@ -13,7 +13,7 @@
             {{ include('product/related.twig', {related: productPage.related, tone: productPage.packages ? 'sand' : 'light'}, with_context: false) }}
         {% endif %}
         {% if productPage.reviews.reviews or productPage.reviews.form.isOpen %}
-            {{ include('product/reviews.twig', {reviews: productPage.reviews, photo: productPage.opening.photos|first}, with_context: false) }}
+            {{ include('product/reviews.twig', {reviews: productPage.reviews}, with_context: false) }}
         {% endif %}
     </article>
 {% endblock %}
