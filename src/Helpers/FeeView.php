@@ -31,7 +31,7 @@ final readonly class FeeView
             $views[] = new self((string) ($fee->name ?? ''), (string) wc_price($amount), $total < 0);
         }
 
-        return $views;
+        return PackageFeeOrder::ofCart($cart)->sorted($views, static fn (self $view): string => $view->label);
     }
 
     /**
@@ -51,7 +51,7 @@ final readonly class FeeView
             $views[] = new self((string) $fee->get_name(), (string) wc_price($total), $total < 0);
         }
 
-        return $views;
+        return PackageFeeOrder::ofOrder($order)->sorted($views, static fn (self $view): string => $view->label);
     }
 
     /**

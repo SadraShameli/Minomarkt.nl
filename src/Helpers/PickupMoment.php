@@ -23,6 +23,11 @@ final readonly class PickupMoment
     ) {
     }
 
+    public static function dayLabel(int $timestamp): string
+    {
+        return ucfirst((string) wp_date('l j F', $timestamp));
+    }
+
     public static function of(\WC_Order $order): ?self
     {
         if ($order->has_status(self::WITHOUT_PICKUP)) {
@@ -40,7 +45,7 @@ final readonly class PickupMoment
         $isToday = wp_date('Y-m-d', $timestamp) === wp_date('Y-m-d');
 
         return new self(
-            $isToday ? __('Vandaag', 'minomarkt') : ucfirst((string) wp_date('l j F', $timestamp)),
+            $isToday ? __('Vandaag', 'minomarkt') : self::dayLabel($timestamp),
             (string) wp_date('D j M', $timestamp),
             $time,
             $timestamp,

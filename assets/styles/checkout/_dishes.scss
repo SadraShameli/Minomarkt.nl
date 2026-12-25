@@ -52,7 +52,9 @@
     padding: space(10px) 0 8px;
 
     + .mino-order-overview__lines {
+        border-top: 2px solid color-mix(in srgb, currentcolor 22%, transparent);
         margin-top: space(12px);
+        padding-top: space(14px);
     }
 
     &__dish {
@@ -62,6 +64,12 @@
         grid-template-columns: size(56px) minmax(0, 1fr) auto;
         grid-template-rows: repeat(3, auto) 1fr;
         line-height: 1.35;
+
+        &--apart {
+            border-top: 2px solid
+                color-mix(in srgb, currentcolor 22%, transparent);
+            padding-top: space(16px);
+        }
     }
 
     &__photo {
