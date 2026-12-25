@@ -37,7 +37,7 @@ final readonly class CatalogueBar
                 url: $address->url,
                 count: '',
                 isFiltered: false,
-                search: new ListSearch(CatalogueParameter::Search->value, $selection->search, __('Zoek naar een product', 'minomarkt')),
+                search: new ListSearch(CatalogueParameter::Search->value, $selection->search, __('Zoek een gerecht', 'minomarkt')),
                 choices: null,
                 pager: null,
             ),

@@ -50,7 +50,7 @@ final class Product
 
     public static function unavailableMessage(): string
     {
-        return __('Dit product is niet beschikbaar.', 'minomarkt');
+        return __('Dit gerecht is niet beschikbaar.', 'minomarkt');
     }
 
     public function wc(): \WC_Product

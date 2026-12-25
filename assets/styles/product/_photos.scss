@@ -35,6 +35,10 @@
         align-self: start;
     }
 
+    @include screen-upright {
+        align-self: center;
+    }
+
     .mino-product-opening--gallery & {
         @include screen-phone {
             flex-basis: calc(var(--photo-height) + 66px);

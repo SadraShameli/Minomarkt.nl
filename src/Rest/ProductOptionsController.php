@@ -47,7 +47,7 @@ final class ProductOptionsController extends BaseController
         $productId = (int) $request->get_param('id');
         $product = Product::published($productId);
         if ($product === null) {
-            return $this->error('not_found', __('Product niet gevonden.', 'minomarkt'), 404);
+            return $this->error('not_found', __('Gerecht niet gevonden.', 'minomarkt'), 404);
         }
 
         $groups = array_map(

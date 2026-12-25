@@ -60,7 +60,7 @@ final class WishlistController extends BaseController
 
         $productId = (int) $request->get_param('product_id');
         if (!wc_get_product($productId) instanceof \WC_Product) {
-            return $this->error('not_found', __('Product niet gevonden.', 'minomarkt'), 404);
+            return $this->error('not_found', __('Gerecht niet gevonden.', 'minomarkt'), 404);
         }
 
         $place = $request->get_param('place');

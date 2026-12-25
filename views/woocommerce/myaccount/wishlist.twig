@@ -22,7 +22,7 @@
                             {% endfor %}
                         </ul>
                     {% else %}
-                        {{ include('components/list-empty.twig', {url: view.list.url, heading: 'h2', title: __('Geen producten gevonden', 'minomarkt'), text: view.list.advice, label: view.list.clearLabel}, with_context: false) }}
+                        {{ include('components/list-empty.twig', {url: view.list.url, heading: 'h2', title: __('Geen gerechten gevonden', 'minomarkt'), text: view.list.advice, label: view.list.clearLabel}, with_context: false) }}
                     {% endif %}
                     {{ include('components/pager.twig', {pager: view.list.pager, label: __('Paginering van je verlanglijst', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
                 </div>

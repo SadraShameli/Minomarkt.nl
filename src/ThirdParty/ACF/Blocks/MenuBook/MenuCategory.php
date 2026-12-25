@@ -6,6 +6,8 @@ namespace App\ThirdParty\ACF\Blocks\MenuBook;
 
 use App\Helpers\HtmlText;
 use App\Listing\ListRow;
+use App\Product\CategoryKind;
+use App\Product\DishCategories;
 
 final readonly class MenuCategory
 {
@@ -24,6 +26,7 @@ final readonly class MenuCategory
         public array $facts,
         public array $dishes,
         public MenuCategoryLayout $layout,
+        public bool $isDrinks,
     ) {
     }
 
@@ -84,6 +87,7 @@ final readonly class MenuCategory
             facts: array_map(static fn (array $group): MenuFact => MenuFact::of($group, $dishes), array_values($subsection['meta_options'] ?? [])),
             dishes: $dishes,
             layout: MenuCategoryLayout::for($dishes),
+            isDrinks: DishCategories::kindOf($slug) === CategoryKind::Drinks,
         );
     }
 }
