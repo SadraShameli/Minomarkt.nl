@@ -13,11 +13,16 @@ use App\Product\ProductTaxonomy;
 
 final readonly class CatalogueBar
 {
+    private const int LONG_CATEGORY = 16;
+
+    private const string SPACE_BEFORE_LAST_WORD = '/ (?=\S* )/';
+
     /**
      * @param list<ListRow> $rows
      */
     private function __construct(
         public string $category,
+        public bool $isLongCategory,
         public string $drawing,
         public array $rows,
         public Listing $list,
@@ -28,9 +33,11 @@ final readonly class CatalogueBar
     public static function of(CatalogueSelection $selection): self
     {
         $address = $selection->withCategories([])->address();
+        $category = self::category($selection);
 
         return new self(
-            category: self::category($selection),
+            category: preg_replace(self::SPACE_BEFORE_LAST_WORD, "\u{00A0}", $category) ?? $category,
+            isLongCategory: mb_strlen($category) >= self::LONG_CATEGORY,
             drawing: CatalogueBag::drawingOf($selection)->value,
             rows: CatalogueRows::categories($selection->withoutSearch()),
             list: new Listing(

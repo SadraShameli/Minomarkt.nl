@@ -1,3 +1,13 @@
+@mixin label-icon-only {
+    justify-content: center;
+    padding: 0;
+    width: size(30px);
+
+    .mino-photo-labels__text {
+        @include visually-hidden;
+    }
+}
+
 .mino-dish-tile {
     --tile-corner: 24px;
     --tile-photo: #{drawing(clamp(96px, 28vw, 132px))};
@@ -48,6 +58,37 @@
 
             .mino-photo-labels__label:has(.mino-photo-labels__text) {
                 padding: 0 6px;
+            }
+        }
+
+        @include screen-desktop {
+            container-type: inline-size;
+
+            .mino-photo-labels {
+                flex-wrap: nowrap;
+            }
+
+            .mino-photo-labels__label {
+                flex: none;
+            }
+
+            .mino-photo-labels__label:nth-child(n + 2) {
+                @container (max-width: 225px) {
+                    @include label-icon-only;
+                }
+            }
+
+            .mino-photo-labels__label--allergy ~ .mino-photo-labels__label {
+                @container (max-width: 245px) {
+                    @include label-icon-only;
+                }
+            }
+
+            .mino-photo-labels:has(:nth-child(3))
+                .mino-photo-labels__label:nth-child(n + 2) {
+                @container (max-width: 330px) {
+                    @include label-icon-only;
+                }
             }
         }
     }
