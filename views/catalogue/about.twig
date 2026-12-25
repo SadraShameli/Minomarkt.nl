@@ -1,4 +1,4 @@
-<section class="mino-panel mino-panel--sand mino-catalogue-about" data-mino-catalogue-part="about" data-mino-catalogue-key="{{ about.title|e('html_attr') }}">
+<section class="mino-panel mino-panel--sand mino-catalogue-about" data-mino-catalogue-part="about" data-mino-catalogue-key="{{ about.title|e('html_attr') }}"{{ about.isRepeated ? ' hidden' : '' }}>
     <div class="mino-catalogue-about__words">
         <h2 class="mino-catalogue-about__title" data-mino-enter="title">{{ about.title|e }}</h2>
         <div class="mino-catalogue-about__text" data-mino-enter="rise">{{ about.text }}</div>

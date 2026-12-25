@@ -7,6 +7,7 @@ namespace App\Catalogue;
 use App\Listing\ListChoice;
 use App\Listing\ListChoices;
 use App\Listing\ListRow;
+use App\Product\ProductLabel;
 use App\Product\ProductTaxonomy;
 use App\ThirdParty\Bundle\Bundle;
 use Timber\Image;
@@ -53,7 +54,7 @@ final class CatalogueRows
         $isWhole = $group->isWhole($selection);
         $choices = [new ListChoice(ListChoices::join($group->slugs()), $group->everything, $selection->inCategories($group->slugs())->address()->forPage(1), $isWhole)];
         foreach ($group->names as $slug => $name) {
-            $choices[] = new ListChoice($slug, $name, $selection->inCategories([$slug])->address()->forPage(1), !$isWhole && $selection->categories === [$slug]);
+            $choices[] = new ListChoice($slug, $group->shortName($name), $selection->inCategories([$slug])->address()->forPage(1), !$isWhole && $selection->categories === [$slug]);
         }
 
         return new ListChoices($group->title, CatalogueParameter::Category->value, $choices);
@@ -67,6 +68,10 @@ final class CatalogueRows
         $isRow = !$selection->isFixed() && (count($selection->categories) === 1 || CatalogueGroup::chosen($selection) !== null);
         $isArchive = $selection->archive?->taxonomy === ProductTaxonomy::Ingredient->value && $selection->categories === [] && $selection->ingredients === [$selection->archive->slug];
         $choices = [];
+        foreach ($selection->labels as $label) {
+            $without = $selection->withLabels(array_values(array_filter($selection->labels, static fn (ProductLabel $other): bool => $other !== $label)));
+            $choices[] = new ListChoice($label->termSlug(), $label->label(), $without->address()->forPage(1), true);
+        }
         foreach ($isRow ? [] : $selection->categories as $slug) {
             $choices[] = self::choice($slug, ProductTaxonomy::Category, $selection->withCategories(array_values(array_diff($selection->categories, [$slug]))));
         }
@@ -89,7 +94,7 @@ final class CatalogueRows
 
     private static function isKindOfPizza(CatalogueCategory $category, CatalogueSelection $selection): bool
     {
-        return count($category->slugs) > 1 && count($selection->categories) === 1 && in_array($selection->categories[0], $category->slugs, true);
+        return count($category->slugs) > 1 && $selection->categories !== [] && array_diff($selection->categories, $category->slugs) === [];
     }
 
     private static function everythingPhoto(): ?Image

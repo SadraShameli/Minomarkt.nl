@@ -53,7 +53,7 @@ function addressAfter(answered: string, asked: string): string {
     return address.href;
 }
 
-function showEntered(page: Document): void {
+export function showEntered(page: ParentNode): void {
     page.querySelectorAll<HTMLElement>(LoadedListSelector.Entrance).forEach(
         (element) => {
             element.dataset.minoEntered = 'shown';

@@ -3,6 +3,7 @@ import { ListChoices } from '~/scripts/listing/list-choices';
 import {
     HistoryEntry,
     LoadedList,
+    showEntered,
     type Visit,
 } from '~/scripts/listing/loaded-list';
 import { currentPage, markPage } from '~/scripts/listing/pager-marker';
@@ -399,6 +400,10 @@ export class CataloguePage extends LoadedList<Document> {
     protected show(next: Document, { keepsTyped }: Visit): void {
         const glide = this.openingGlide();
         const previousPage = currentPage(this.results);
+        const results = next.querySelector(PageSelector.Results);
+        if (results && this.stacked.matches) {
+            showEntered(results);
+        }
         this.bag?.update(next);
         this.fields.update(next, keepsTyped);
         this.bar?.update(next);
@@ -508,7 +513,8 @@ export class CataloguePage extends LoadedList<Document> {
 
         const { left, right } = active.getBoundingClientRect();
         const view = row.getBoundingClientRect();
-        if (left < view.left || right > view.right) {
+        const edge = parseFloat(getComputedStyle(row).paddingInlineEnd);
+        if (left < view.left + edge || right > view.right - edge) {
             row.scrollLeft +=
                 left - view.left - (view.width - (right - left)) / 2;
         }
@@ -534,6 +540,9 @@ export class CataloguePage extends LoadedList<Document> {
                         other.dataset.minoCatalogueKey;
                 }
                 part.replaceChildren(...other.childNodes);
+            }
+            if (other) {
+                part.hidden = other.hidden;
             }
         }
         this.kinds ??= this.kindChoices();
