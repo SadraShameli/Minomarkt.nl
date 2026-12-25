@@ -1,4 +1,4 @@
-<section {{ cs('mino-panel', 'mino-panel--' ~ tone|default('sand'), 'mino-panel--tall', 'mino-opening', 'mino-opening--' ~ layout, class|default('')) }}>
+<section {{ cs('mino-panel', 'mino-panel--' ~ tone|default('sand'), 'mino-panel--tall', 'mino-opening', 'mino-opening--' ~ layout, class|default('')) }}{% block marks %}{% endblock %}>
     {% block picture_first %}{% endblock %}
     <div class="mino-opening__content">
         {% block before %}

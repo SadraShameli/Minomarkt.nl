@@ -51,7 +51,6 @@ export function restingBox(element: HTMLElement): DOMRect {
 
 export function standingBars(column: Column): DOMRect[] {
     return [...document.querySelectorAll<HTMLElement>(FIXED_BARS)]
-        .filter(isVisible)
         .map(restingBox)
         .filter((bar) => sharesColumn(column, bar));
 }

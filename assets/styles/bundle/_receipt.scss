@@ -78,9 +78,5 @@
     &__button {
         margin-top: space(22px);
         width: 100%;
-
-        @include screen-phone {
-            display: none;
-        }
     }
 }

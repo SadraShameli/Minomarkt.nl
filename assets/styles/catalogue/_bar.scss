@@ -11,7 +11,7 @@ $bar-tight: 360px;
 body:has(.mino-catalogue-bar) {
     @include catalogue-stacked {
         --order-bar-clearance: calc(
-            #{size(54px)} + 36px + env(safe-area-inset-bottom, 0px)
+            #{size(54px)} + 28px + max(16px, env(safe-area-inset-bottom, 0px))
         );
 
         .mino-footer:not(.mino-footer--layered) {
@@ -27,23 +27,23 @@ body:has(.mino-catalogue-bar) {
 
     align-items: center;
     background-color: var(--color-white);
-    border-radius: corner(26px) corner(26px) 0 0;
-    bottom: var(--keyboard, 0);
-    box-shadow: 0 -6px 24px
-        color-mix(in srgb, var(--color-primary-950) 16%, transparent);
+    border-radius: var(--radius-pill);
+    bottom: calc(
+        max(16px, env(safe-area-inset-bottom, 0px)) + var(--keyboard, 0px)
+    );
+    box-shadow: 0 8px 28px
+        color-mix(in srgb, var(--color-primary-950) 24%, transparent);
     color: var(--color-primary-950);
     display: flex;
     gap: 6px;
-    left: 0;
-    padding: space(9px) space(10px)
-        calc(space(11px) + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    margin-inline: auto;
+    max-width: calc(100% - 24px);
+    padding: 6px;
     position: fixed;
-    right: 0;
+    right: 12px;
+    width: fit-content;
     z-index: 50;
-
-    @media (min-width: 600px) {
-        justify-content: center;
-    }
 
     @include catalogue-beside {
         display: none;
@@ -60,7 +60,7 @@ body:has(.mino-catalogue-bar) {
     }
 
     &--hidden {
-        translate: 0 110%;
+        translate: 0 150%;
         visibility: hidden;
     }
 

@@ -490,9 +490,9 @@
 @mixin photo-opening-frame {
     &.mino-panel--tall {
         @include screen-phone {
-            max-height: calc(var(--screen-height) - var(--panel-peek) - 40px);
-            min-height: 0;
-            padding-bottom: 37px;
+            max-height: calc(var(--screen-height) - var(--panel-peek));
+            min-height: calc(var(--screen-height) - var(--panel-peek));
+            padding-bottom: 84px;
             padding-top: 79px;
         }
 

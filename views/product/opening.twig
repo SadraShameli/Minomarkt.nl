@@ -1,5 +1,7 @@
 {% extends 'components/page-opening.twig' %}
 
+{% block marks %} data-mino-bar-keeps{% endblock %}
+
 {% block picture_first %}
     <div {{ cs('mino-product-photos', page.isUnavailable ? 'mino-product-photos--unavailable') }}>
         <div class="mino-product-photos__frame">

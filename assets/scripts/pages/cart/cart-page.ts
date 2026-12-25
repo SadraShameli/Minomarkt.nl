@@ -1,5 +1,11 @@
 import type { CartResponse } from '~/scripts/types';
 
+import {
+    BarWay,
+    blockRegion,
+    footerRegion,
+    footerTop,
+} from '~/scripts/order-bar';
 import { CART_PAGE_BODY_SELECTOR } from '~/scripts/types';
 
 import { patchChildren } from './patch';
@@ -12,7 +18,6 @@ const TOTAL_SELECTOR = '[data-mino-cart-total]';
 const BAR_SELECTOR = '[data-mino-cart-bar]';
 const BAR_TOTAL_SELECTOR = '[data-mino-cart-bar-total]';
 const CHECKOUT_SELECTOR = '[data-mino-cart-checkout]';
-const PRICES_SELECTOR = '[data-mino-summary="cart"]';
 const FOOTER_SELECTOR = '.mino-footer';
 const WHEN_SELECTOR = '[data-mino-cart-when]';
 const WHEN_EMPTY = 'empty';
@@ -21,26 +26,16 @@ const PASSED_CLASS = 'mino-cart-bar--passed';
 export class CartPage {
     public removed: RemovedRow | null = null;
 
-    private readonly rivals = new Set<Element>();
-
-    private readonly rivalView = new IntersectionObserver((entries) => {
-        for (const { isIntersecting, target } of entries) {
-            if (isIntersecting) {
-                this.rivals.add(target);
-            } else {
-                this.rivals.delete(target);
-            }
-        }
-        this.bar?.classList.toggle(PASSED_CLASS, this.rivals.size > 0);
-    });
-
     private readonly bar = document.querySelector<HTMLElement>(BAR_SELECTOR);
+
+    private readonly way: BarWay | null;
 
     private constructor(
         public readonly body: HTMLElement,
         private readonly wantedQuantity: (key: string) => number | null,
     ) {
         this.showAround();
+        this.way = this.bar && this.wayOf(this.bar);
     }
 
     public static find(
@@ -121,15 +116,23 @@ export class CartPage {
                 element.hidden =
                     isEmpty !== (element.dataset.minoCartWhen === WHEN_EMPTY);
             });
-        this.rivalView.disconnect();
-        this.rivals.clear();
-        const footer = document.querySelector(FOOTER_SELECTOR);
-        const prices = this.body.querySelector(PRICES_SELECTOR);
-        for (const rival of [prices, checkout, footer]) {
-            if (rival) {
-                this.rivalView.observe(rival);
-            }
-        }
+        this.way?.follow();
         this.showTotal();
+    }
+
+    private wayOf(bar: HTMLElement): BarWay {
+        return new BarWay(bar, {
+            regions: () => {
+                const checkout = this.body.querySelector(CHECKOUT_SELECTOR);
+                const footer =
+                    document.querySelector<HTMLElement>(FOOTER_SELECTOR);
+
+                return [
+                    checkout && blockRegion(checkout, 0),
+                    footer && footerRegion(footerTop(footer)),
+                ].filter((region) => region !== null);
+            },
+            show: (isShown) => bar.classList.toggle(PASSED_CLASS, !isShown),
+        });
     }
 }
