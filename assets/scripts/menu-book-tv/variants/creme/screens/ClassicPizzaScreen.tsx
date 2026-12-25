@@ -30,7 +30,7 @@ export function ClassicPizzaScreen({ config, menu, title }: CremeScreenProps) {
     const columns = spreadKinds(kinds, PIZZA_COLUMNS);
     const hero = menu.firstWithImage(categories);
     const photoOf = (categoryIds: readonly number[]) =>
-        menu.firstWithImage(
+        menu.photoBelow(
             categoryIds,
             new Set(hero === null ? [] : [hero.id]),
         );

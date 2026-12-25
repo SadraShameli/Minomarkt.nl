@@ -69,7 +69,7 @@ export function MenuReceipt() {
     );
     const showsDetails = isBeside || isOpen;
     const title = (
-        <>
+        <span className="mino-menu-receipt__summary">
             <strong className="mino-menu-receipt__title">
                 {labels.text(MenuLabel.ReceiptTitle)}
             </strong>
@@ -78,7 +78,7 @@ export function MenuReceipt() {
                     ? labels.text(MenuLabel.ReceiptEmpty)
                     : labels.fill(MenuLabel.ReceiptCount, chosen.length)}
             </span>
-        </>
+        </span>
     );
 
     return (

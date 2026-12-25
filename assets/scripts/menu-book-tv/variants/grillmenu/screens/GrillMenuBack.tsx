@@ -51,7 +51,7 @@ export function GrillMenuBack({
                         index === BACK_COLUMNS.length - 1 && photo !== null;
                     const filler = featured
                         ? null
-                        : menu.firstWithImage(config.list(field), shown);
+                        : menu.photoBelow(config.list(field), shown);
                     if (filler) {
                         shown.add(filler.id);
                     }

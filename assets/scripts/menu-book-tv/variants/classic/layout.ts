@@ -246,6 +246,7 @@ export function flowBlocks(
             continue;
         }
         const { block } = item;
+        let gap = gapFor(block) * scale;
         if (
             !firstInCol &&
             used + keptTogether(measured, i, scale) > colHeight
@@ -268,13 +269,16 @@ export function flowBlocks(
                 });
                 used += continuedHeight;
                 firstInCol = false;
+                gap = PRODUCT_GAP * scale;
                 if (block.kind === 'sizes') {
                     continue;
                 }
             }
         }
 
-        const gap = firstInCol ? 0 : gapFor(block) * scale;
+        if (firstInCol) {
+            gap = 0;
+        }
         page[col]?.push({ block, marginTop: gap });
         used += gap + item.height;
         firstInCol = false;
