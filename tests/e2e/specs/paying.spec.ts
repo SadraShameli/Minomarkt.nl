@@ -26,6 +26,21 @@ test(
     },
 );
 
+test('the marked step follows the page without a wheel, finger or key', async ({
+    checkout,
+    shopping,
+    storefront,
+}) => {
+    await shopping.choiceDish();
+    await storefront.cartHolds(1);
+    await checkout.open();
+    await checkout.tapFirstStep();
+
+    await checkout.dragToEnd();
+
+    await checkout.marksLastStep();
+});
+
 test('a customer whose moment is gone picks another one and still orders', async ({
     checkout,
     shopping,
