@@ -27,6 +27,7 @@ final class CategoryTexts
             self::sameNameAtHome('burgers-en-snacks', 'Burgers'),
             self::sameNameAtHome('turkse-pizza-s', 'Turkse pizza'),
             self::sameNameAtHome('calzone', 'Calzone'),
+            self::description('burgers-en-snacks', 'Verder chicken wings', 'Ook chicken wings'),
             self::description('klassieke-pizza-s', 'kip pizza\'s', 'kippizza’s'),
             self::description('klassieke-pizza-s', 'tonijn pizza\'s', 'tonijnpizza’s'),
             self::description('vlees-pizza-s', 'barbecue pizza\'s', 'barbecuepizza’s'),
