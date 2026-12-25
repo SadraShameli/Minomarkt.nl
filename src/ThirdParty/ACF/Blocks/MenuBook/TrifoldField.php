@@ -94,7 +94,7 @@ enum TrifoldField: string implements LayoutField
             self::MiddleEyebrow => '100% halal',
             self::MiddlePanelTitle => 'Spareribs',
             self::RightEyebrow => 'Dagelijks vers',
-            self::RightBoxTitle => 'Döner box',
+            self::RightBoxTitle => 'Dönerbox',
             default => '',
         };
     }

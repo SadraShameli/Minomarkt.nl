@@ -59,7 +59,7 @@ final readonly class CatalogueGroup
         }
 
         $pizzas = CatalogueCategory::pizzaKinds();
-        $found = count($pizzas) > 1 ? [new self(CatalogueCategory::pizzaName(), __('Alle pizza\'s', 'minomarkt'), $pizzas)] : [];
+        $found = count($pizzas) > 1 ? [new self(CatalogueCategory::pizzaName(), __('Alle pizza’s', 'minomarkt'), $pizzas)] : [];
         foreach (self::links((BaseMenu::getMenus()[self::MAIN_MENU] ?? null)?->get_items() ?? []) as $item) {
             $names = self::names((string) $item->link());
             if (count($names) > 1 && !array_any($found, static fn (self $group): bool => array_diff_key($names, $group->names) === [] && count($names) === count($group->names))) {
