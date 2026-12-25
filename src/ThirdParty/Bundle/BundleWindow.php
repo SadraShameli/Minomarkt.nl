@@ -15,7 +15,7 @@ final readonly class BundleWindow
     }
 
     /**
-     * @return array{id: int, title: string, price: float, maxPackages: int, items: list<BundleWindowItem>, rest: list<BundleWindowItem>}
+     * @return array{id: int, title: string, imageId: ?int, price: float, maxPackages: int, items: list<BundleWindowItem>, rest: list<BundleWindowItem>}
      */
     public function context(): array
     {
@@ -24,6 +24,7 @@ final readonly class BundleWindow
         return [
             'id' => $this->bundle->id,
             'title' => $this->bundle->title,
+            'imageId' => $this->bundle->squareImageId(),
             'price' => $this->bundle->bundlePrice(),
             'maxPackages' => $this->maxPackages(),
             'items' => $this->windowItems($needingOptions),

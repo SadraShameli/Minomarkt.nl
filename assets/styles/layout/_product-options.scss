@@ -137,6 +137,14 @@
         }
     }
 
+    &__group--described &__item:not(:has(#{&}__note:not([hidden]))) {
+        justify-content: center;
+
+        @media (max-width: 1080px) {
+            justify-content: space-between;
+        }
+    }
+
     &__group--multi &__item {
         align-items: center;
         border-radius: corner(24px);

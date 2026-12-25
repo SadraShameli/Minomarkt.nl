@@ -5,6 +5,7 @@ import { CartAction } from '~/scripts/types';
 import {
     ajax,
     applyCartResponse,
+    cartCount,
     cartHash,
     coverCart,
     emit,
@@ -13,7 +14,7 @@ import {
     on,
     readAnalyticsItem,
     refreshCart,
-    type Skeleton,
+    Skeleton,
 } from '~/scripts/utils';
 
 import { CartPage } from './cart-page';
@@ -29,6 +30,7 @@ const ROW_SELECTOR = '[data-mino-cart-row]';
 const REMOVE_SELECTOR = '[data-mino-cart-remove]';
 const PACKAGE_REMOVE_SELECTOR = '[data-mino-cart-bundle-remove]';
 const RESTORE_SELECTOR = '[data-mino-cart-restore]';
+const EMPTY_SELECTOR = '[data-mino-cart-empty]';
 const PACKAGE_ATTRIBUTE = 'data-mino-cart-package';
 const PRODUCT_NAME_SEPARATOR = ': ';
 
@@ -98,9 +100,18 @@ class CartActions {
     }
 
     private async follow(): Promise<void> {
-        const skeleton = coverCart(CartAction.Get);
+        const skeletons = [
+            coverCart(CartAction.Get),
+            ...(cartCount() > 0
+                ? [Skeleton.start({ marks: () => this.emptyParts() })]
+                : []),
+        ];
         await refreshCart().catch(() => undefined);
-        await skeleton.end();
+        await Promise.all(skeletons.map((skeleton) => skeleton.end()));
+    }
+
+    private emptyParts(): Iterable<Element> {
+        return this.page?.body.querySelectorAll(EMPTY_SELECTOR) ?? [];
     }
 
     private cover(key: string): Skeleton {

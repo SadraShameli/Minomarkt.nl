@@ -1,9 +1,9 @@
 {% if cart.isEmpty %}
     <div class="mino-cart-empty" data-mino-cart-part="empty">
         <div class="mino-cart-empty__content">
-            {{ include('components/page-title.twig', {title: __('Je winkelmandje is leeg', 'minomarkt'), class: 'mino-cart__title', isFocusable: true, data: {'mino-cart-heading': '', 'mino-enter': 'title'}}, with_context: false) }}
-            <p class="mino-cart-empty__text" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ __('Ontdek onze producten op de productenpagina.', 'minomarkt') }}</p>
-            <a class="mino-action mino-cart-empty__action" href="{{ shopUrl|esc_url }}" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ __('Producten', 'minomarkt') }}</a>
+            {{ include('components/page-title.twig', {title: __('Je winkelmandje is leeg', 'minomarkt'), class: 'mino-cart__title', isFocusable: true, data: {'mino-cart-empty': '', 'mino-cart-heading': '', 'mino-enter': 'title'}}, with_context: false) }}
+            <p class="mino-cart-empty__text" data-mino-cart-empty data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ __('Ontdek onze producten op de productenpagina.', 'minomarkt') }}</p>
+            <a class="mino-action mino-cart-empty__action" data-mino-cart-empty href="{{ shopUrl|esc_url }}" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">{{ __('Producten', 'minomarkt') }}</a>
         </div>
         <div class="mino-cart-empty__drawing" data-mino-enter="drawing" data-mino-drawing="takeaway" data-mino-drawing-area aria-hidden="true">{{ fetch_svg('drawings/takeaway') }}</div>
     </div>

@@ -35,7 +35,7 @@ final class OptionValidator
             if (($rawForGroup !== null && !is_scalar($rawForGroup) && !is_array($rawForGroup))
                 || (is_array($rawForGroup) && array_any($rawForGroup, static fn (mixed $value): bool => $value !== null && !is_scalar($value)))
             ) {
-                $groupErrors[$index][] = sprintf(__('Ongeldige keuze voor: %s', 'minomarkt'), $group->label);
+                $groupErrors[$index][] = sprintf(__('Deze keuze kan niet bij %s.', 'minomarkt'), $group->label);
 
                 continue;
             }

@@ -103,12 +103,9 @@ final class BundleCart extends AbstractAjaxHandler
             CartResponse::send(Toast::error($refusal), 400, timing: $timing);
         }
 
-        CartResponse::send(Toast::success(
-            sprintf(
-                __('%s toegevoegd aan winkelmandje', 'minomarkt'),
-                $packages > 1 ? $packages . '× ' . $bundle->title : $bundle->title,
-            ),
-            wc_get_cart_url(),
+        CartResponse::send(Toast::addedToCart(
+            $bundle->title,
+            $packages,
             $bundle->imageId !== null ? (string) wp_get_attachment_image_url($bundle->imageId, 'thumbnail') : null,
         ), timing: $timing, addedPackage: Ga4Items::addedToCart($cart, CartAdditions::since($cart, $before))->first());
     }
