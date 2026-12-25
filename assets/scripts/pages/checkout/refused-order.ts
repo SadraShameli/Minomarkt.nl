@@ -11,21 +11,17 @@ function isReloaded(): boolean {
     );
 }
 
-export function rememberRefusedOrder(form: HTMLFormElement): void {
-    writeTab(STORAGE_KEY, form.dataset.minoCartFingerprint ?? '');
+export function rememberRefusedOrder(cart: string): void {
+    writeTab(STORAGE_KEY, cart);
 }
 
 export function forgetRefusedOrder(): void {
     forgetTab(STORAGE_KEY);
 }
 
-export function takeRefusedOrder(form: HTMLFormElement): boolean {
+export function takeRefusedOrder(cart: string): boolean {
     const refused = readTab(STORAGE_KEY);
     forgetRefusedOrder();
 
-    return (
-        Boolean(refused) &&
-        refused === form.dataset.minoCartFingerprint &&
-        isReloaded()
-    );
+    return cart !== '' && refused === cart && isReloaded();
 }

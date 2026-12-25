@@ -6,7 +6,7 @@
     {% endif %}
 </header>
 
-<form name="checkout" method="post" class="checkout woocommerce-checkout" action="{{ checkout.checkoutUrl|esc_url }}" enctype="multipart/form-data" aria-label="{{ __('Afrekenen', 'minomarkt')|e('html_attr') }}" data-mino-checkout data-mino-cart-fingerprint="{{ checkout.cartFingerprint|e('html_attr') }}" data-mino-order-failed="{{ __('Er ging iets mis. Probeer het opnieuw. Twijfel je of je bestelling binnen is? Bel ons dan even.', 'minomarkt')|e('html_attr') }}" data-mino-payment-failed="{{ __('Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt.', 'minomarkt')|e('html_attr') }}" data-mino-phone-message="{{ __('Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.', 'minomarkt')|e('html_attr') }}">
+<form name="checkout" method="post" class="checkout woocommerce-checkout" action="{{ checkout.checkoutUrl|esc_url }}" enctype="multipart/form-data" aria-label="{{ __('Afrekenen', 'minomarkt')|e('html_attr') }}" data-mino-checkout data-mino-order-failed="{{ __('Er ging iets mis. Probeer het opnieuw. Twijfel je of je bestelling binnen is? Bel ons dan even.', 'minomarkt')|e('html_attr') }}" data-mino-payment-failed="{{ __('Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt.', 'minomarkt')|e('html_attr') }}" data-mino-phone-message="{{ __('Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.', 'minomarkt')|e('html_attr') }}">
     <div class="mino-checkout__layout">
         <section class="mino-checkout-card mino-checkout__details" id="mino-checkout-details">
             <h2 class="mino-checkout-card__title">{{ __('Klantgegevens', 'minomarkt') }}</h2>

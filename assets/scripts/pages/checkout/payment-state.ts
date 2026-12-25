@@ -7,15 +7,19 @@ import {
 } from './refused-order';
 
 const CONFIRMATION = '#mino_pickup_ack';
+const FINGERPRINT = '[data-mino-cart-fingerprint]';
 const REPLACED_WITHOUT_ID = '[data-mino-loyalty-summary]';
 
 export class PaymentState {
     private isConfirmed: boolean;
 
+    private cart: string;
+
     private focused: HTMLElement | null = null;
 
     public constructor(private readonly form: HTMLFormElement) {
-        this.isConfirmed = takeRefusedOrder(form);
+        this.cart = this.fingerprint;
+        this.isConfirmed = takeRefusedOrder(this.cart);
         this.showConfirmed();
     }
 
@@ -37,12 +41,11 @@ export class PaymentState {
         document.addEventListener('updated_checkout', () => this.restore());
         on('mino:checkout:answered', ({ isRefused }) => {
             if (isRefused && this.isConfirmed) {
-                rememberRefusedOrder(this.form);
+                rememberRefusedOrder(this.cart);
             } else {
                 forgetRefusedOrder();
             }
         });
-        on('mino:cart:elsewhere', () => this.askAgain());
         window.addEventListener('pageshow', ({ persisted }) => {
             if (persisted) {
                 this.askAgain();
@@ -62,12 +65,23 @@ export class PaymentState {
         }
     }
 
+    private get fingerprint(): string {
+        return (
+            this.form.querySelector<HTMLElement>(FINGERPRINT)?.dataset
+                .minoCartFingerprint ?? ''
+        );
+    }
+
     private get confirmation(): HTMLInputElement | null {
         return this.form.querySelector<HTMLInputElement>(CONFIRMATION);
     }
 
     private restore(): void {
-        const { focused } = this;
+        const { fingerprint, focused } = this;
+        if (fingerprint !== this.cart) {
+            this.cart = fingerprint;
+            this.isConfirmed = false;
+        }
         this.showConfirmed();
         if (
             !focused ||

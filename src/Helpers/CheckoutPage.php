@@ -24,7 +24,6 @@ final readonly class CheckoutPage
         public ?OrderThanks $thanks = null,
         public array $savedAddresses = [],
         public bool $savedAddressSelected = false,
-        public string $cartFingerprint = '',
     ) {
     }
 }

@@ -2,13 +2,21 @@
 {% for item in items %}
 {% set align = item.metaHtml ? 'bottom' : 'middle' %}
 {% set gap = item.metaHtml ? 'padding:12px 0 2px;' : 'padding:12px 0;' %}
+{% set weight = item.isInPackage ? 'font-weight:400;' : '' %}
+{% if item.package %}
+<tr>
+<td class="mail-line mail-item" valign="middle" colspan="2" style="padding:12px 0;{{ line }}word-break:break-word;">{{ item.package.title|e }}{% if item.package.savingsHtml %}<br><span class="mail-muted" style="font-size:16px;font-weight:400;color:{{ color_primary900 }};">{{ __('Je bespaart', 'minomarkt') }} {{ item.package.savingsHtml }}</span>{% endif %}</td>
+<td class="mail-line mail-item" valign="middle" align="right" style="padding:12px 0;{{ line }}white-space:nowrap;">&times;{{ item.package.quantity }}</td>
+<td class="mail-line mail-item" valign="middle" align="right" style="padding:12px 0 12px 8px;{{ line }}">{{ item.package.totalHtml }}</td>
+</tr>
+{% endif %}
 <tr>
 {% if item.photoUrl %}
 <td class="mail-line mail-thumb" width="68"{% if item.metaHtml %} rowspan="2"{% endif %} style="padding:12px 14px 12px 0;{{ line }}">{{ include('emails/parts/photo.twig', {photo_url: item.photoUrl}) }}</td>
 {% endif %}
-<td class="mail-line mail-item" valign="{{ align }}"{% if not item.photoUrl %} colspan="2"{% endif %} style="{{ gap }}{{ line }}word-break:break-word;">{{ item.nameHtml }}{% if item.sku %} (#{{ item.sku|e }}){% endif %}</td>
-<td class="mail-line mail-item" valign="{{ align }}" align="right" style="{{ gap }}{{ line }}white-space:nowrap;">{{ item.quantityHtml }}</td>
-<td class="mail-line mail-item" valign="{{ align }}" align="right" style="{{ gap }}{{ line }}padding-left:8px;">{{ item.subtotalHtml }}</td>
+<td class="mail-line mail-item" valign="{{ align }}"{% if not item.photoUrl %} colspan="2"{% endif %} style="{{ gap }}{{ line }}{{ weight }}word-break:break-word;">{{ item.nameHtml }}{% if item.sku %} (#{{ item.sku|e }}){% endif %}</td>
+<td class="mail-line mail-item" valign="{{ align }}" align="right" style="{{ gap }}{{ line }}{{ weight }}white-space:nowrap;">{{ item.quantityHtml }}</td>
+<td class="mail-line mail-item" valign="{{ align }}" align="right" style="{{ gap }}{{ line }}{{ weight }}padding-left:8px;">{{ item.subtotalHtml }}</td>
 </tr>
 {% if item.metaHtml %}
 <tr><td class="mail-muted" valign="top" colspan="{{ item.photoUrl ? 3 : 4 }}" style="padding:0 0 12px;font-size:16px;font-weight:400;color:{{ color_primary900 }};">{{ item.metaHtml }}</td></tr>

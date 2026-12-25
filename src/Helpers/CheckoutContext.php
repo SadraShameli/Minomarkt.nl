@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
-use App\Core\WooContext;
 use App\Customer\Address;
 use App\Customer\Customer;
 use App\Order\Order;
 use App\Order\PaymentOutcome;
 use App\ThirdParty\Checkout\CheckoutView;
-use App\ThirdParty\Woo\CartAdditions;
 
 final class CheckoutContext
 {
@@ -44,13 +42,6 @@ final class CheckoutContext
         $outcome = PaymentOutcome::fromOrder($order);
 
         return OrderThanks::of($order, $outcome, $outcome->firesConversionHooks() ? self::captureThankYouHooks($order) : '');
-    }
-
-    private static function cartFingerprint(): string
-    {
-        $cart = WooContext::cart();
-
-        return $cart === null ? '' : hash('xxh128', (string) wp_json_encode(CartAdditions::quantities($cart)));
     }
 
     private static function form(string $url): CheckoutPage
@@ -93,7 +84,6 @@ final class CheckoutContext
             paymentHtml: $paymentHtml,
             savedAddresses: $savedAddresses,
             savedAddressSelected: array_any($savedAddresses, static fn (SavedAddress $saved): bool => $saved->isSelected),
-            cartFingerprint: self::cartFingerprint(),
         );
     }
 

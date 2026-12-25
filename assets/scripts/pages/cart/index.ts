@@ -228,6 +228,7 @@ class CartActions {
                     { ...response, toast: null },
                     { updateCartPage: true },
                 );
+                this.shownAnswer = answer;
             }
             reportChange(item, isPackage, -removed.quantity);
             if (response.toast) {

@@ -1,4 +1,4 @@
-<ul class="mino-checkout-dishes" data-mino-checkout-dishes>
+<ul class="mino-checkout-dishes" data-mino-checkout-dishes data-mino-cart-fingerprint="{{ cart.fingerprint|e('html_attr') }}">
     {% set followsPackage = false %}
     {% for row in cart.rows %}
         {% if row.type == 'bundle' %}

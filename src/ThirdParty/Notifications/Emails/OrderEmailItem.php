@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails;
 
+use App\ThirdParty\Account\View\OrderPackageView;
+
 final readonly class OrderEmailItem
 {
     public function __construct(
@@ -14,6 +16,8 @@ final readonly class OrderEmailItem
         public string $subtotalHtml,
         public string $photoUrl,
         public string $purchaseNoteHtml,
+        public bool $isInPackage = false,
+        public ?OrderPackageView $package = null,
     ) {
     }
 
@@ -24,6 +28,8 @@ final readonly class OrderEmailItem
         bool $showPhoto,
         bool $showPurchaseNote,
         ?int $shippedQuantity = null,
+        bool $isInPackage = false,
+        ?OrderPackageView $package = null,
     ): self {
         $product = $item->get_product();
         $product = $product instanceof \WC_Product ? $product : null;
@@ -37,6 +43,8 @@ final readonly class OrderEmailItem
             subtotalHtml: MailMarkup::inline($order->get_formatted_line_subtotal($item)),
             photoUrl: $showPhoto && $product !== null ? MailPhoto::forProduct($product) : '',
             purchaseNoteHtml: $purchaseNote !== '' ? wp_kses_post(wpautop(do_shortcode($purchaseNote))) : '',
+            isInPackage: $isInPackage,
+            package: $package,
         );
     }
 
