@@ -11,7 +11,7 @@ final class OrderPayContext
 {
     /**
      * @param array<string, \WC_Payment_Gateway> $gateways
-     * @return array{receipt: OrderReceipt, payment: array<string, mixed>, canPay: bool, reorderUrl: string}
+     * @return array{receipt: OrderReceipt, payment: array<string, mixed>, canPay: bool, closedExplanation: string, reorderUrl: string}
      */
     public static function build(\WC_Order $order, array $gateways, string $buttonText): array
     {
@@ -19,6 +19,7 @@ final class OrderPayContext
             'receipt' => OrderReceipt::of($order),
             'payment' => PaymentContext::forOrder($order, $gateways, $buttonText),
             'canPay' => OrderPayGuard::canPayAgain($order),
+            'closedExplanation' => CustomerOrderStatus::closedExplanation($order),
             'reorderUrl' => ReorderLink::url($order),
         ];
     }

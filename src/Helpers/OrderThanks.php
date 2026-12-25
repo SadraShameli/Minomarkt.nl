@@ -12,7 +12,6 @@ use App\Pages\Drawing;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\OrdersSection;
-use App\ThirdParty\Checkout\OrderPayGuard;
 use App\ThirdParty\Loyalty\PendingPoints;
 use App\ThirdParty\Pickup\MissedPickupMoment;
 
@@ -46,19 +45,20 @@ final readonly class OrderThanks
         $isPaid = $outcome === PaymentOutcome::Paid;
         $isMember = (int) $order->get_customer_id() > 0;
         $options = OptionsRepository::instance();
+        $status = CustomerOrderStatus::of($order);
 
         return new self(
-            title: self::title($order, $outcome),
-            message: self::message($order, $outcome),
+            title: self::title($order, $outcome, $status),
+            message: self::message($order, $outcome, $status),
             tone: $isPaid ? PanelTone::Dark : PanelTone::Sand,
             drawing: $isPaid ? Drawing::FilledBag : Drawing::Clock,
             isPaid: $isPaid,
             isMomentMissed: MissedPickupMoment::isOf($order),
             receipt: OrderReceipt::of($order),
             progress: $isPaid ? OrderProgress::of($order) : null,
-            payUrl: OrderPayGuard::canPayAgain($order) ? (string) $order->get_checkout_payment_url() : '',
-            reorderUrl: $outcome->offersReorder() ? ReorderLink::url($order) : '',
-            refreshUrl: $outcome === PaymentOutcome::Pending ? (string) $order->get_checkout_order_received_url() : '',
+            payUrl: $status->payUrl,
+            reorderUrl: $outcome->offersReorder() || $status->standing->needsNewOrder() ? ReorderLink::url($order) : '',
+            refreshUrl: $outcome === PaymentOutcome::Pending && !$status->standing->isStuck() ? (string) $order->get_checkout_order_received_url() : '',
             ordersUrl: $isMember ? OrdersSection::url() : '',
             pendingPoints: PendingPoints::forOrder($order),
             earnedPoints: $isMember && Order::from($order)->isHandedOver() ? PendingPoints::earnedFor($order) : 0,
@@ -70,20 +70,21 @@ final readonly class OrderThanks
         );
     }
 
-    private static function title(\WC_Order $order, PaymentOutcome $outcome): string
+    private static function title(\WC_Order $order, PaymentOutcome $outcome, CustomerOrderStatus $status): string
     {
         return match (true) {
-            self::isPastPreparing($order) => CustomerOrderStatus::of($order)->label,
+            self::isPastPreparing($order), $status->standing->isStuck() => $status->label,
             MissedPickupMoment::isOf($order) => __('Betaling ontvangen', 'minomarkt'),
             default => $outcome->title(),
         };
     }
 
-    private static function message(\WC_Order $order, PaymentOutcome $outcome): string
+    private static function message(\WC_Order $order, PaymentOutcome $outcome, CustomerOrderStatus $status): string
     {
         return match (true) {
             $order->has_status(OrderStatus::READY_PICKUP->value) => __('Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.', 'minomarkt'),
             self::isPastPreparing($order) => '',
+            $status->standing->isStuck() => $status->explanation,
             MissedPickupMoment::isOf($order) => MissedPickupMoment::message(),
             default => $outcome->message($order->get_billing_email() !== ''),
         };
