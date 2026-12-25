@@ -49,11 +49,21 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
         padding-block: 8px;
 
         @include screen-desktop {
+            --row-cards: 3;
             --row-gap: 24px;
 
             margin-left: -8px;
             padding-left: 8px;
             scroll-padding-left: 8px;
+        }
+
+        @include screen-narrow {
+            --row-cards: 2;
+        }
+
+        @media #{$article-row-tall} {
+            --row-cards: 3;
+            --row-gap: var(--storefront-gutter);
         }
     }
 
@@ -63,18 +73,14 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
                 0: 1.17,
                 480px: 1.6,
                 640px: 2.3,
-                801px: 1.55,
-                1000px: 2.05,
-                1180px: 2.7,
-                1700px: 2.9,
             )
         );
 
         flex: none;
 
-        @media #{$article-row-tall} {
+        @include screen-desktop {
             width: calc(
-                (100vw - var(--storefront-gutter)) / 2.4 - var(--row-gap)
+                (100% + var(--row-gap)) / var(--row-cards) - var(--row-gap)
             );
         }
     }
