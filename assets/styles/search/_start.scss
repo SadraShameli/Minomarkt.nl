@@ -7,6 +7,16 @@
         }
     }
 
+    .mino-search-section__header {
+        @include screen-desktop {
+            margin-bottom: 28px;
+        }
+
+        .mino-search-section__title {
+            margin-bottom: 0;
+        }
+    }
+
     .mino-search-section__title {
         font-size: 27px;
         margin-bottom: 20px;

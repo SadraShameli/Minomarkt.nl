@@ -5,13 +5,6 @@
 }
 
 .mino-package-more {
-    &__header {
-        align-items: end;
-        display: flex;
-        gap: space(32px);
-        justify-content: space-between;
-    }
-
     &__title {
         @include panel-title;
 
