@@ -59,7 +59,7 @@ final class CartAjax extends AbstractAjaxHandler
             CartResponse::send(Toast::error($message), 400, timing: $timing);
         }
 
-        CartResponse::send(Toast::success(__('Toegevoegd aan winkelmandje', 'minomarkt'), wc_get_cart_url()), addedItemKey: $cartItemKey, timing: $timing);
+        CartResponse::send(self::added($cart, $cartItemKey), addedItemKey: $cartItemKey, timing: $timing);
     }
 
     public function handleUpdate(): void
@@ -125,7 +125,19 @@ final class CartAjax extends AbstractAjaxHandler
             $this->respond(Toast::error($refusal), 400);
         }
 
-        CartResponse::send(Toast::success(__('Toegevoegd aan winkelmandje', 'minomarkt'), wc_get_cart_url()), addedItemKey: array_values($keys)[0] ?? null);
+        $restoredKey = array_values($keys)[0] ?? null;
+
+        CartResponse::send(self::added($cart, $restoredKey), addedItemKey: $restoredKey);
+    }
+
+    private static function added(\WC_Cart $cart, ?string $key): Toast
+    {
+        $product = $key === null ? null : ($cart->get_cart_item($key)['data'] ?? null);
+        $message = $product instanceof \WC_Product
+            ? sprintf(__('%s toegevoegd aan winkelmandje', 'minomarkt'), wp_strip_all_tags($product->get_name()))
+            : __('Toegevoegd aan winkelmandje', 'minomarkt');
+
+        return Toast::success($message, wc_get_cart_url());
     }
 
     public function lockBundleQuantities(\WC_Cart $cart): void

@@ -7,23 +7,34 @@ import {
     restingBox,
     standingBars,
 } from '~/scripts/card-pile';
-import { emit, isVisible } from '~/scripts/utils';
+import { emit, isVisible, on } from '~/scripts/utils';
+
+export const KEPT_CLEAR =
+    'main :is(h1, h2), main .mino-action, main .mino-cart__continue, .mino-dishes__categories';
 
 const SHEETS = '.mino-card-pile__edge';
 const MAIN_ACTIONS =
-    'main .mino-action:not(.mino-action--compact, .mino-action--link, .mino-action--soft)';
+    'main .mino-action:not(.mino-action--compact, .mino-action--link, .mino-action--soft), main .mino-cart__continue';
 const PARTS = `${FIXED_BARS}, ${MAIN_ACTIONS}, .mino-consent`;
 const REST_MS = 150;
 const ENTERING =
     '[data-mino-first]:not([data-mino-entered="shown"]), [data-mino-entered="waiting"]';
 const ASIDE_CLASS = 'mino-consent--aside';
+const ORDER_CLASS = 'mino-consent--order';
+const CHECKOUT = '[data-mino-cart-checkout]';
+const FIELDS = 'main form.checkout :is(input, select, textarea)';
+const FIELDS_PASSED = 0.25;
+const BESIDE_QUERY = '(min-width: 1001px)';
+const FADE_MS = 250;
+const FAN_PATIENCE_MS = 3000;
+const FAN = { across: 40, up: 62 } as const;
 
-function overlaps(one: DOMRect, other: DOMRect): boolean {
+function overlaps(one: DOMRect, other: DOMRect, gap = BAR_GAP): boolean {
     return (
-        one.left < other.right + BAR_GAP &&
-        one.right > other.left - BAR_GAP &&
-        one.top < other.bottom + BAR_GAP &&
-        one.bottom > other.top - BAR_GAP
+        one.left < other.right + gap &&
+        one.right > other.left - gap &&
+        one.top < other.bottom + gap &&
+        one.bottom > other.top - gap
     );
 }
 
@@ -46,6 +57,10 @@ export class ConsentPlace {
 
     private rest = 0;
 
+    private isTurning = false;
+
+    private readonly startedAt = performance.now();
+
     private waiting: (() => void) | null = null;
 
     public constructor(
@@ -65,7 +80,17 @@ export class ConsentPlace {
         this.stand(false);
         isPlaced = true;
         this.fit();
+        this.turnToOrder();
         onLayoutMove(() => this.plan(), { parts: PARTS, signal });
+        on(
+            'mino:cart:received',
+            () =>
+                window.requestAnimationFrame(() => {
+                    this.turnToOrder();
+                    this.plan();
+                }),
+            signal,
+        );
     }
 
     public whenClear(run: () => void): void {
@@ -116,6 +141,11 @@ export class ConsentPlace {
         if (this.coveredActions().length > 0) {
             return;
         }
+        if (this.isFanBlocked()) {
+            this.lookLater();
+
+            return;
+        }
         const run = this.waiting;
         this.waiting = null;
         run();
@@ -129,8 +159,56 @@ export class ConsentPlace {
         );
     }
 
+    private isFanBlocked(): boolean {
+        const canScroll =
+            document.documentElement.scrollHeight > window.innerHeight;
+        const isPatient = performance.now() - this.startedAt < FAN_PATIENCE_MS;
+        if (!canScroll || !isPatient || window.scrollY > 0) {
+            return false;
+        }
+        const { height, left, top, width } = this.root.getBoundingClientRect();
+        const fan = new DOMRect(
+            left - FAN.across,
+            top - FAN.up,
+            width + FAN.across,
+            height + FAN.up,
+        );
+
+        return [...document.querySelectorAll<HTMLElement>(KEPT_CLEAR)].some(
+            (part) =>
+                isVisible(part) &&
+                !part.closest(FIXED_BARS) &&
+                overlaps(fan, restingBox(part), 0),
+        );
+    }
+
+    private turnToOrder(): void {
+        if (
+            this.isTurning ||
+            this.root.classList.contains(ORDER_CLASS) ||
+            !document.querySelector(CHECKOUT)
+        ) {
+            return;
+        }
+        if (this.waiting || !window.matchMedia(BESIDE_QUERY).matches) {
+            this.root.classList.add(ORDER_CLASS);
+
+            return;
+        }
+        this.setAside(true);
+        this.isTurning = true;
+        window.setTimeout(() => {
+            this.isTurning = false;
+            this.root.classList.add(ORDER_CLASS);
+            this.stand(false);
+            this.fit();
+            this.look();
+        }, FADE_MS);
+    }
+
     private setAside(isAside: boolean): void {
         if (
+            this.isTurning ||
             this.signal.aborted ||
             isAside === this.root.classList.contains(ASIDE_CLASS)
         ) {
@@ -146,7 +224,10 @@ export class ConsentPlace {
             sheet.getBoundingClientRect(),
         );
 
-        return [...document.querySelectorAll<HTMLElement>(MAIN_ACTIONS)].filter(
+        const isAtFields = window.scrollY < window.innerHeight * FIELDS_PASSED;
+        const parts = isAtFields ? `${MAIN_ACTIONS}, ${FIELDS}` : MAIN_ACTIONS;
+
+        return [...document.querySelectorAll<HTMLElement>(parts)].filter(
             (action) =>
                 isVisible(action) &&
                 !action.closest(FIXED_BARS) &&
