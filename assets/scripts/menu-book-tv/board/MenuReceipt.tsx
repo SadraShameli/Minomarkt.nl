@@ -6,6 +6,7 @@ import { FileType } from '~/scripts/menu-book-tv/format';
 import { MenuLabel, useLabels } from '~/scripts/menu-book-tv/menu';
 
 import { useBoard } from './BoardContext';
+import { BoardWords } from './BoardWords';
 import { Icon } from './Icon';
 import { ReceiptAction, ReceiptExtra } from './ReceiptAction';
 import { ReceiptLine } from './ReceiptLine';
@@ -96,7 +97,7 @@ export function MenuReceipt() {
                         <ThemeChoice className="mino-theme-choice--full" />
                         {isEmpty ? (
                             <p className="mino-menu-receipt__hint">
-                                {labels.text(MenuLabel.ReceiptHint)}
+                                {new BoardWords(labels).hint(board.designs)}
                             </p>
                         ) : (
                             <ul className="mino-menu-receipt__lines">

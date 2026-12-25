@@ -172,6 +172,7 @@
 }
 
 .mino-zoom-film {
+    border-radius: corner(12px);
     margin: 0 8px;
     outline-offset: -3px;
     overflow: auto;
@@ -185,7 +186,6 @@
     }
 
     &:focus-visible {
-        border-radius: corner(12px);
         outline: 3px solid currentcolor;
     }
 
