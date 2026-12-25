@@ -105,7 +105,10 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
             align-content: normal;
             font-size: 21px;
             gap: 20px;
-            grid-template-columns: clamp(96px, min(14svh, 12vw), 164px) minmax(0, 1fr);
+            grid-template-columns: clamp(96px, min(14svh, 12vw), 164px) minmax(
+                    0,
+                    1fr
+                );
         }
 
         @media (min-width: 1400px) {
