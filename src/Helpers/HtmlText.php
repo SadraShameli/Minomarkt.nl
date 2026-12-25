@@ -16,8 +16,8 @@ final class HtmlText
 
     public static function excerpt(\WP_Post $post, int $words): string
     {
-        $source = $post->post_excerpt !== '' ? $post->post_excerpt : $post->post_content;
+        $written = self::plain($post->post_excerpt);
 
-        return wp_trim_words(self::plain($source), $words, '…');
+        return $written !== '' ? $written : wp_trim_words(self::plain($post->post_content), $words, '…');
     }
 }

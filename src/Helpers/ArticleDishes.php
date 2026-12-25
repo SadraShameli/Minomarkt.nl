@@ -53,15 +53,26 @@ final class ArticleDishes
     private static function popularInCategories(string $content, array $linked): array
     {
         $categories = CategoryAddress::current(self::slugs(self::CATEGORY_LINK, $content));
-        if ($categories === []) {
-            return [];
+        $ranked = array_map(static fn (string $category): array => self::popularIn($category, $linked), $categories);
+        $ids = [];
+        for ($rank = 0; $rank < self::LIMIT; ++$rank) {
+            $ids = [...$ids, ...array_column($ranked, $rank)];
         }
 
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * @param list<int> $linked
+     * @return list<int>
+     */
+    private static function popularIn(string $category, array $linked): array
+    {
         $ids = wc_get_products([
             'status' => PostStatus::Publish->value,
             'visibility' => 'catalog',
             'stock_status' => 'instock',
-            'category' => $categories,
+            'category' => [$category],
             'orderby' => 'popularity',
             'order' => 'DESC',
             'limit' => self::LIMIT,

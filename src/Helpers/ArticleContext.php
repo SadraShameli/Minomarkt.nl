@@ -6,7 +6,6 @@ namespace App\Helpers;
 
 use App\Core\Content\PostStatus;
 use App\Reading\TextHeadings;
-use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
 
@@ -45,12 +44,7 @@ final class ArticleContext
             'isUpdated' => get_post_modified_time('Y-m-d', false, $post) !== get_post_time('Y-m-d', false, $post),
             'content' => ArticleBody::animated($headings->mark($content)),
             'sections' => count($headings->sections) >= self::CONTENTS_FROM ? array_values($headings->sections) : [],
-            'cta' => [
-                'title' => __('Zin gekregen?', 'minomarkt'),
-                'text' => sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),
-                'menuUrl' => ShopFacts::menuUrl(),
-                'dishes' => ArticleDishes::linkedIn($content),
-            ],
+            'cta' => ArticleInvitation::for($post, $content),
             'related' => self::related($post),
         ];
     }

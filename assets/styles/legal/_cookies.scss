@@ -1,4 +1,8 @@
+$cookie-columns-from: 680px;
+
 .mino-legal__text .mino-cookies {
+    container-type: inline-size;
+
     @include screen-phone {
         --service-inset: 11px;
 
@@ -19,25 +23,25 @@
     table-layout: fixed;
     width: 100%;
 
-    @include screen-phone {
+    @container (width < #{$cookie-columns-from}) {
         display: block;
     }
 
     thead {
-        @include screen-phone {
+        @container (width < #{$cookie-columns-from}) {
             clip-path: inset(50%);
             position: absolute;
         }
     }
 
     tbody {
-        @include screen-phone {
+        @container (width < #{$cookie-columns-from}) {
             display: block;
         }
     }
 
     tr {
-        @include screen-phone {
+        @container (width < #{$cookie-columns-from}) {
             display: block;
             padding: 11px 12px;
         }
@@ -50,11 +54,11 @@
         text-align: left;
         vertical-align: top;
 
-        @include screen-phone {
+        @container (width < #{$cookie-columns-from}) {
             padding: 0;
         }
 
-        @include screen-desktop {
+        @container (width >= #{$cookie-columns-from}) {
             padding: 12px 10px;
 
             &:first-child {
@@ -80,7 +84,7 @@
     tbody th {
         font-weight: 700;
 
-        @include screen-phone {
+        @container (width < #{$cookie-columns-from}) {
             display: block;
         }
     }
@@ -90,9 +94,10 @@
     }
 
     td {
-        @include screen-phone {
+        @container (width < #{$cookie-columns-from}) {
             display: grid;
-            grid-template-columns: 100px minmax(0, 1fr);
+            gap: 8px;
+            grid-template-columns: 122px minmax(0, 1fr);
             margin-top: 4px;
 
             &::before {

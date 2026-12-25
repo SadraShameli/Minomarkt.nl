@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ThirdParty\Notifications\Emails;
 
+use App\Helpers\ContactChannels;
+
 final class EmailBrand
 {
     private const LOGO = '/assets/images/mail/logo.png';
@@ -33,7 +35,7 @@ final class EmailBrand
             'brand_name' => wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES),
             'brand_url' => home_url('/'),
             'brand_logo_url' => self::asset(self::LOGO),
-            'brand_phone' => (string) ($contact['phone'] ?? ''),
+            'brand_phone' => ContactChannels::current()->phone,
             'brand_email' => (string) ($contact['email'] ?? ''),
             'brand_kvk' => (string) ($contact['kvk'] ?? ''),
             'brand_address' => (string) ($address['address'] ?? ''),
