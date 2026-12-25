@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Schema;
 
+use App\Core\StorefrontPage;
 use App\Helpers\HtmlText;
+use App\Pages\PageBlocks;
+use App\Pages\PageOpening;
+use App\ThirdParty\ACF\Blocks\BlockShopHero;
 use App\ThirdParty\Bundle\Bundle;
 
 final class BreadcrumbSchema
@@ -79,9 +83,16 @@ final class BreadcrumbSchema
                 $crumbs[] = ['name' => get_the_title($parentId), 'url' => $url];
             }
         }
-        $crumbs[] = ['name' => get_the_title($page), 'url' => (string) get_permalink($page)];
+        $crumbs[] = ['name' => self::pageName($page), 'url' => (string) get_permalink($page)];
 
         return new self($crumbs);
+    }
+
+    private static function pageName(\WP_Post $page): string
+    {
+        return StorefrontPage::Welcome->isPresent()
+            ? PageOpening::of(PageBlocks::of($page)->first(BlockShopHero::$blockName), $page)->title
+            : get_the_title($page);
     }
 
     public static function forBundle(Bundle $bundle): self

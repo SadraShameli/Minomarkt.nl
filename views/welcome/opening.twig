@@ -1,9 +1,5 @@
 {% extends 'components/page-opening.twig' %}
 
-{% block before %}
-    {{ include('components/trail.twig', {links: trail}, with_context: false) }}
-{% endblock %}
-
 {% block actions %}
     <div class="mino-page-actions mino-opening__actions" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
         <a class="mino-action mino-action--order mino-welcome-opening__action" href="{{ order.url|esc_url }}">{{ order.title|e }}</a>

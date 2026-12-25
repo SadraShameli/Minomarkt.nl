@@ -7,7 +7,6 @@ namespace App\Pages;
 use App\Helpers\DishTile;
 use App\Helpers\ProductSelection;
 use App\Homepage\HomeSteps;
-use App\Schema\PageTrail;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockOrderingFacts;
 use App\ThirdParty\ACF\Blocks\BlockProductSelection;
@@ -30,11 +29,9 @@ final class WelcomeContext
         $selection = $blocks->first(BlockProductSelection::$blockName);
         $facts = $blocks->first(BlockOrderingFacts::$blockName);
         $offer = WelcomeOfferRepository::current();
-        $opening = PageOpening::of($hero, $page);
 
         return [
-            'opening' => $opening,
-            'trail' => PageTrail::endingWith($opening->title),
+            'opening' => PageOpening::of($hero, $page),
             'offer' => $offer,
             'offerState' => match (true) {
                 $offer === null => null,

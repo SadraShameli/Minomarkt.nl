@@ -28,14 +28,6 @@ final class PageTrail
         return count($links) > 1 ? $links : [...$links, new PageLink($current['name'], '')];
     }
 
-    /**
-     * @return list<PageLink>
-     */
-    public static function endingWith(string $title): array
-    {
-        return [...array_slice(self::links(), 0, -1), new PageLink($title, '')];
-    }
-
     private static function schema(): ?BreadcrumbSchema
     {
         $object = get_queried_object();
