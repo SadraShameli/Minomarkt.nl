@@ -16,9 +16,9 @@
                 {{ include('components/arrow-link.twig', {url: article.cta.menuUrl, label: __('Bekijk het menu', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
             </div>
             {% if article.cta.dishes %}
-                <ul class="mino-article-order__dishes">
-                    {% for item in article.cta.dishes %}
-                        {{ include('article/dish.twig', {item: item}, with_context: false) }}
+                <ul {{ cs('mino-dish-tiles', 'mino-dish-tiles--four', 'mino-article-order__dishes') }}>
+                    {% for dish in article.cta.dishes %}
+                        {{ include('components/dish-tile.twig', {dish: dish, isFour: true, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::RelatedProducts').value}, with_context: false) }}
                     {% endfor %}
                 </ul>
             {% endif %}

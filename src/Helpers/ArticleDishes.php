@@ -17,7 +17,7 @@ final class ArticleDishes
     private const string CATEGORY_LINK = '~href="[^"]*/product-category/(?:[^/"]+/)*?([^/"]+)/?"~';
 
     /**
-     * @return list<ArticleDish>
+     * @return list<DishTile>
      */
     public static function linkedIn(string $content): array
     {
@@ -27,7 +27,7 @@ final class ArticleDishes
             return [];
         }
 
-        return array_slice(array_values(array_filter(array_map(ArticleDish::fromCard(...), ProductSelection::build($ids)))), 0, self::LIMIT);
+        return array_slice(DishTile::listOf(ProductSelection::build($ids)), 0, self::LIMIT);
     }
 
     /**

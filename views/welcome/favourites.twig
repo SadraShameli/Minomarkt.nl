@@ -6,9 +6,9 @@
                 <p class="mino-welcome-favourites__text" data-mino-enter="rise">{{ favourites.text|e }}</p>
             {% endif %}
         </div>
-        <ul class="mino-moving-row mino-welcome-favourites__list" data-mino-row-track>
-            {% for item in favourites.dishes %}
-                {{ include('welcome/dish.twig', {item: item}, with_context: false) }}
+        <ul {{ cs('mino-moving-row', 'mino-dish-tiles', 'mino-dish-tiles--row', 'mino-welcome-favourites__list') }} data-mino-row-track>
+            {% for dish in favourites.dishes %}
+                {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}, with_context: false) }}
             {% endfor %}
         </ul>
         <div class="mino-welcome-favourites__footer">
