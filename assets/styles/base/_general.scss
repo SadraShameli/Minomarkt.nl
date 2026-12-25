@@ -42,7 +42,7 @@ a {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-primary-700);
+    outline: 3px solid var(--storefront-focus, var(--color-primary-700));
     outline-offset: 3px;
 }
 
@@ -104,6 +104,10 @@ strong {
     cite {
         font-style: normal;
     }
+}
+
+.mino-cut-text::after {
+    content: '…';
 }
 
 .screen-reader-text {

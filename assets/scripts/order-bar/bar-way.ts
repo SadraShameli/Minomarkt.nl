@@ -8,11 +8,14 @@ const FOCUSED = ':focus-visible';
 
 export interface BarRules {
     readonly isAway?: () => boolean;
+    readonly refresh?: () => void;
     readonly regions: () => readonly Region[];
     readonly show: (isShown: boolean) => void;
 }
 
 export class BarWay {
+    private frame = 0;
+
     private isShown: boolean | null = null;
 
     private rest = 0;
@@ -31,10 +34,13 @@ export class BarWay {
     }
 
     public follow(): void {
-        if (this.mustLeave()) {
-            this.turn(false);
-        }
-        this.lookLater();
+        this.frame ||= window.requestAnimationFrame(() => {
+            this.frame = 0;
+            if (this.mustLeave()) {
+                this.turn(false);
+            }
+            this.lookLater();
+        });
     }
 
     private lookLater(): void {
@@ -43,6 +49,7 @@ export class BarWay {
     }
 
     private look(): void {
+        this.rules.refresh?.();
         this.turn(!this.mustLeave() && !coversControl(this.bar));
     }
 

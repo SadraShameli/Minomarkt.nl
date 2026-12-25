@@ -104,12 +104,9 @@ function highlightedTitle(record: object): string | null {
 
     const title: unknown = Reflect.get(highlight, 'title');
 
-    const value =
-        typeof title === 'object' && title !== null
-            ? stringField(title, 'value')
-            : null;
-
-    return value === null ? null : unbroken(value);
+    return typeof title === 'object' && title !== null
+        ? stringField(title, 'value')
+        : null;
 }
 
 function toHit(raw: unknown, index: number): SuggestionHit | null {
@@ -126,7 +123,7 @@ function toHit(raw: unknown, index: number): SuggestionHit | null {
 
     return {
         objectId,
-        title: unbroken(title),
+        title,
         highlightedTitle: highlightedTitle(raw),
         group: stringField(raw, 'group') ?? '',
         groupTitle: stringField(raw, 'groupTitle') ?? '',
@@ -529,9 +526,9 @@ class SearchSuggestions {
             SearchSuggestionsSelector.Title,
         );
         if (title && hit.highlightedTitle !== null) {
-            appendHighlighted(title, hit.highlightedTitle);
+            appendHighlighted(title, unbroken(hit.highlightedTitle));
         } else if (title) {
-            title.textContent = hit.title;
+            title.textContent = unbroken(hit.title);
         }
 
         const excerpt = option.querySelector<HTMLElement>(

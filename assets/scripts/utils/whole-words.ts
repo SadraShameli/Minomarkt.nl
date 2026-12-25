@@ -1,9 +1,12 @@
 const WHOLE_WORDS = '[data-mino-whole-words]';
+const WORD = /[^ \n\t]+/g;
+const INGREDIENT_END = ',';
 const LOOSE_END =
     /(?:[\s,;:.]|\s(?:de|een|en|het|in|met|naar|of|op|uit|van|voor))+$/i;
 const LEAST_KEPT = 0.6;
+const CUT_CLASS = 'mino-cut-text';
+const HIDDEN_CLASS = 'visually-hidden';
 
-const fullTexts = new WeakMap<Element, string>();
 const widths = new WeakMap<Element, number>();
 
 function isCutOff(element: Element): boolean {
@@ -17,18 +20,25 @@ function isCutOff(element: Element): boolean {
     );
 }
 
-function shorten(element: Element, words: readonly string[]): void {
-    const show = (count: number): string => {
-        const kept = words.slice(0, count).join(' ').replace(LOOSE_END, '');
-        element.textContent = `${kept}…`;
+function part(className: string, text: string): HTMLElement {
+    const element = document.createElement('span');
+    element.className = className;
+    element.textContent = text;
 
-        return kept;
-    };
+    return element;
+}
+
+function shorten(element: Element, full: string): void {
+    const ends = [...full.matchAll(WORD)].map(
+        ({ 0: word, index }) => index + word.length,
+    );
+    const kept = (count: number): string =>
+        full.slice(0, ends[count - 1]).replace(LOOSE_END, '');
     let fits = 1;
-    let tooMany = words.length;
+    let tooMany = ends.length;
     while (tooMany - fits > 1) {
         const middle = Math.floor((fits + tooMany) / 2);
-        show(middle);
+        element.textContent = `${kept(middle)}…`;
         if (isCutOff(element)) {
             tooMany = middle;
         } else {
@@ -36,20 +46,22 @@ function shorten(element: Element, words: readonly string[]): void {
         }
     }
 
-    const ingredient = words
-        .slice(0, fits)
-        .findLastIndex((word) => word.endsWith(','));
-    show(ingredient + 1 >= fits * LEAST_KEPT ? ingredient + 1 : fits);
+    const ingredients =
+        ends
+            .slice(0, fits)
+            .findLastIndex((end) => full[end - 1] === INGREDIENT_END) + 1;
+    const shown = kept(ingredients >= fits * LEAST_KEPT ? ingredients : fits);
+    element.replaceChildren(
+        part(CUT_CLASS, shown),
+        part(HIDDEN_CLASS, full.slice(shown.length)),
+    );
 }
 
 function fit(element: Element): void {
-    const full = fullTexts.get(element) ?? element.textContent?.trim() ?? '';
-    fullTexts.set(element, full);
-    if (element.textContent !== full) {
-        element.textContent = full;
-    }
+    const full = element.textContent?.trim() ?? '';
+    element.textContent = full;
     if (isCutOff(element)) {
-        shorten(element, full.split(/\s+/));
+        shorten(element, full);
     }
 }
 

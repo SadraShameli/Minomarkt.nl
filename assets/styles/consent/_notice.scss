@@ -67,7 +67,7 @@
     }
 
     @media (max-width: 800px) {
-        body:has(.mino-toasts:popover-open) & {
+        .mino-messages-shown & {
             opacity: 0;
             visibility: hidden;
         }

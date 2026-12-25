@@ -10,7 +10,7 @@ import {
 } from './regions';
 
 export { BarWay } from './bar-way';
-export { hasControlIn } from './covered';
+export { liftClearOfControls } from './covered';
 export { blockRegion, footerRegion, footerTop, isInside } from './regions';
 
 enum BarSelector {
@@ -23,12 +23,10 @@ enum BarSelector {
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
 const RIVAL_LEAVES_AT = 0.35;
 
-function regionsOf(footer: HTMLElement, edgeAbove: EdgeAbove): Region[] {
-    const rivals = [...document.querySelectorAll(BarSelector.Rival)]
+function regionsOf(rivals: readonly Element[]): Region[] {
+    return rivals
         .map((rival) => blockRegion(rival, RIVAL_LEAVES_AT))
         .filter((region) => region !== null);
-
-    return [...rivals, footerRegion(edgeAbove(footer))];
 }
 
 function leaveFocusOnSwipe(bar: HTMLElement): void {
@@ -59,10 +57,14 @@ export function initOrderBar(
     const retreat = bar.matches(BarSelector.Retreating)
         ? new ScrollRetreat(held)
         : null;
+    let rivals: readonly Element[] = [];
     leaveFocusOnSwipe(bar);
     new BarWay(bar, {
         isAway: () => retreat?.read() ?? false,
-        regions: () => regionsOf(footer, edgeAbove),
+        refresh: () => {
+            rivals = [...document.querySelectorAll(BarSelector.Rival)];
+        },
+        regions: () => [...regionsOf(rivals), footerRegion(edgeAbove(footer))],
         show: (isShown) => bar.classList.toggle(HIDDEN_CLASS, !isShown),
     });
 }

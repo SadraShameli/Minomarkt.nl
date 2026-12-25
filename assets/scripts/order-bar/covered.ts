@@ -10,6 +10,11 @@ const ORDER_CONTROL =
 const PICTURE = 'img, picture';
 const STEP = 18;
 
+interface Lift {
+    readonly most: number;
+    readonly step: number;
+}
+
 function isInText(control: Element): boolean {
     return (
         control instanceof HTMLAnchorElement &&
@@ -43,24 +48,57 @@ function controlAt(
         : null;
 }
 
-export function hasControlIn(
-    { bottom, left, right, top }: DOMRect,
+function columnsOf({ left, right }: DOMRect, gap: number): number[] {
+    return pointsFrom(
+        Math.max(0, left - gap),
+        Math.min(right + gap, document.documentElement.clientWidth - 1),
+    );
+}
+
+function hasControlIn(
+    box: DOMRect,
     own: HTMLElement,
     controls = CONTROL,
     gap = BAR_GAP,
 ): boolean {
     const rows = pointsFrom(
-        top - gap,
-        Math.min(bottom + gap, window.innerHeight - 1),
+        box.top - gap,
+        Math.min(box.bottom + gap, window.innerHeight - 1),
     );
-    const columns = pointsFrom(
-        Math.max(0, left - gap),
-        Math.min(right + gap, document.documentElement.clientWidth - 1),
-    );
+    const columns = columnsOf(box, gap);
 
     return rows.some((y) =>
         columns.some((x) => controlAt(own, controls, x, y) !== null),
     );
+}
+
+export function liftClearOfControls(
+    box: DOMRect,
+    own: HTMLElement,
+    { most, step }: Lift,
+): number {
+    const columns = columnsOf(box, BAR_GAP);
+    const lowest = Math.min(box.bottom + BAR_GAP, window.innerHeight - 1);
+    let lift = 0;
+    let y = lowest;
+    let isClear = false;
+    while (!isClear) {
+        if (columns.some((x) => controlAt(own, CONTROL, x, y) !== null)) {
+            while (box.bottom + BAR_GAP - lift >= y) {
+                lift += step;
+            }
+            if (lift > most) {
+                return 0;
+            }
+            y = box.bottom + BAR_GAP - lift;
+        } else {
+            const highest = box.top - BAR_GAP - lift;
+            isClear = y <= highest;
+            y = Math.max(y - STEP, highest);
+        }
+    }
+
+    return lift;
 }
 
 export function coversControl(bar: HTMLElement): boolean {
