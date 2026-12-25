@@ -14,6 +14,7 @@
             (100vw - 2 * var(--storefront-gutter)) * 0.73,
             var(--screen-height) - 480px
         );
+        justify-items: end;
         min-height: 0;
     }
 
