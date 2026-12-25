@@ -96,6 +96,9 @@ $search-phone-smallest: 349px;
     }
 
     &__choice {
+        --color-link: var(--color-primary-950);
+        --color-link-hover: var(--color-primary-950);
+
         align-items: center;
         background-color: var(--color-primary-100);
         border-radius: var(--radius-pill);

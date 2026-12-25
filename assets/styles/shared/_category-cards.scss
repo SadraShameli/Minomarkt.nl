@@ -1,7 +1,7 @@
 $categories-three: 760px;
 $categories-four: 1060px;
 
-.mino-search-categories {
+.mino-category-cards {
     display: grid;
     gap: space(10px);
     grid-template-columns: repeat(2, minmax(0, 1fr));

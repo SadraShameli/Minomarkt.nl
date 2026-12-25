@@ -7,12 +7,17 @@ enum MagnifierSelector {
 }
 
 const PICTURES = import.meta.glob<string>(
-    ['~/icons/dishes/*.svg', '~/icons/drawings/burger.svg'],
+    [
+        '~/icons/dishes/*.svg',
+        '~/icons/drawings/burger.svg',
+        '~/icons/drawings/bag.svg',
+    ],
     { import: 'default', query: '?raw' },
 );
 const PICTURE_NAME = /icons\/(.+)\.svg$/;
 const EMPTY_PLATE = 'dishes/empty-plate';
 const PLATTER = 'dishes/platter';
+const NO_DISH = 'drawings/bag';
 const START = 'dishes/pizza';
 const SWAP = { duration: 620, easing: Easing.Soft } as const;
 const SHAKE = [0, -9, 8, -6, 4, 0];
@@ -125,7 +130,7 @@ export class Magnifier {
         found: number,
     ): Promise<void> {
         if (term === '') {
-            await this.show(START);
+            await this.reset();
         } else if (found === 0) {
             await this.show(EMPTY_PLATE);
             this.shake();
@@ -144,7 +149,7 @@ export class Magnifier {
         return (
             [...counts].sort(
                 ([, first], [, second]) => second - first,
-            )[0]?.[0] ?? PLATTER
+            )[0]?.[0] ?? NO_DISH
         );
     }
 

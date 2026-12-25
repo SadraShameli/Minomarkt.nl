@@ -1,0 +1,12 @@
+<ul class="mino-category-cards" aria-labelledby="{{ titleId|e('html_attr') }}">
+    {% for card in cards %}
+        <li class="mino-category-cards__item"{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
+            <a class="mino-category-cards__link" href="{{ card.url|esc_url }}">
+                {% if card.photo %}
+                    {{ include('components/photo.twig', {photo: photo(card.photo, 'thumbnail', 0, 300), class: 'mino-category-cards__photo', sizes: {599: '44px', default: '76px'}, shape: 1}, with_context: false) }}
+                {% endif %}
+                <span class="mino-category-cards__name"><span class="mino-underline">{{ card.title|e }}</span><span class="mino-category-cards__count">{{ card.count|e }}</span></span>
+            </a>
+        </li>
+    {% endfor %}
+</ul>
