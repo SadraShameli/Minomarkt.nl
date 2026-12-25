@@ -105,7 +105,10 @@ $dishes-lying: '(min-width: 540px) and (max-height: 500px)';
             -1 * var(--photo-gap),
             min(var(--photo-side), var(--photo-room))
         );
-        --steps-height: min(280px, var(--stage-height) - var(--copy-top) - 20px);
+        --steps-height: min(
+            280px,
+            var(--stage-height) - var(--copy-top) - 20px
+        );
         --steps-left: calc(100vw - var(--edge) - var(--step-size));
         --steps-top: var(--copy-top);
         --text-lines: 7;
