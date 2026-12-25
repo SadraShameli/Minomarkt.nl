@@ -7,6 +7,7 @@
         color-mix(in srgb, var(--color-primary-950) 40%, transparent);
     clip-path: inset(-80px round corner(36px));
     color: var(--color-primary-950);
+    container-type: inline-size;
     left: -8px;
     overflow: clip;
     position: absolute;
@@ -49,24 +50,32 @@
         scrollbar-width: thin;
 
         @include screen-desktop {
-            column-gap: 18px;
-            columns: 2;
             max-height: min(
                 560px,
                 calc(100dvh - 290px - var(--wp-admin--admin-bar--height, 0px))
             );
             padding: 18px;
         }
+    }
 
-        &:has(.mino-search-tips__empty) {
-            columns: auto;
+    &__group {
+        display: grid;
+        gap: 4px 18px;
+        grid-template-columns: minmax(0, 1fr);
+
+        @container (min-width: 700px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        & + & {
+            margin-top: 8px;
         }
     }
 
     &__group-title {
-        break-after: avoid;
         font-size: text(18px);
         font-weight: 700;
+        grid-column: 1 / -1;
         padding: 8px space(12px) 4px;
 
         .mino-typing :first-child > &:first-child {
@@ -77,32 +86,42 @@
     &__option {
         align-items: center;
         border-radius: corner(22px);
-        break-inside: avoid;
         display: grid;
         gap: space(14px);
-        grid-template-columns: 44px minmax(0, 1fr);
+        grid-template-columns: 44px minmax(0, 1fr) auto;
         line-height: 1.2;
-        min-height: 52px;
-        padding: 6px space(14px) 6px 8px;
+        min-height: 58px;
+        padding: 7px space(14px) 7px 8px;
+        scroll-margin-bottom: 64px;
         transition: background-color 0.2s;
 
         @include screen-desktop {
-            grid-template-columns: 56px minmax(0, 1fr);
-            min-height: 68px;
+            grid-template-columns: 56px minmax(0, 1fr) auto;
+            min-height: 70px;
         }
 
-        &:hover,
-        &.is-active {
+        &.is-active,
+        :not(.is-steered) > * > &:hover {
             background-color: var(--color-primary-100);
         }
 
         &:not(:has(img)) {
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) auto;
             padding-left: space(14px);
+        }
+
+        mark {
+            background: none;
+            color: inherit;
+            margin: 0;
+            padding: 0;
+            text-decoration: underline 2px;
+            text-underline-offset: 0.1em;
         }
     }
 
     &__image {
+        background-color: var(--color-primary-100);
         border-radius: 12px;
         display: block;
         height: 44px;
@@ -144,11 +163,14 @@
         }
     }
 
-    .mino-search-suggestions__match {
-        background: none;
-        color: inherit;
-        text-decoration: underline 2px;
-        text-underline-offset: 0.1em;
+    &__price {
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+
+        @include screen-desktop {
+            font-size: 19px;
+        }
     }
 
     &__empty {
@@ -157,10 +179,22 @@
     }
 
     &__all {
-        column-span: all;
+        background-color: var(--color-white);
+        bottom: -11px;
         display: flex;
-        margin: 8px space(12px) 0;
-        width: fit-content;
+        margin: 0 -11px -11px;
+        padding: 6px 23px;
+        position: sticky;
+
+        @include screen-desktop {
+            bottom: -18px;
+            margin: 0 -18px -18px;
+            padding: 6px 30px 10px;
+        }
+
+        .mino-typing & {
+            position: static;
+        }
     }
 }
 

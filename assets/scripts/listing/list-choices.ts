@@ -130,8 +130,11 @@ export class ListChoices {
     }
 
     private showInRow(choice: HTMLElement): void {
-        const { clientWidth, scrollWidth } = this.container;
-        if (scrollWidth > clientWidth) {
+        const { clientWidth, scrollLeft, scrollWidth } = this.container;
+        const isCut =
+            choice.offsetLeft < scrollLeft ||
+            choice.offsetLeft + choice.offsetWidth > scrollLeft + clientWidth;
+        if (scrollWidth > clientWidth && isCut) {
             this.container.scrollTo({
                 behavior: window.matchMedia(MOTION_QUERY).matches
                     ? 'smooth'

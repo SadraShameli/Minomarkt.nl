@@ -15,7 +15,7 @@
                     {% endif %}
                 </div>
                 <div>
-                    {{ include('missing/search.twig', {search: search, id: fn('wp_unique_id', 'mino-404-search-')}, with_context: false) }}
+                    {{ include('missing/search.twig', {search: search, prices: missing.prices, id: fn('wp_unique_id', 'mino-404-search-')}, with_context: false) }}
                     {{ include('components/arrow-link.twig', {class: 'mino-missing__link mino-missing__link--home', url: site.url, label: __('Terug naar de homepagina', 'minomarkt')}, with_context: false) }}
                 </div>
             </div>

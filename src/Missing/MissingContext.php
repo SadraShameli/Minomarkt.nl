@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Missing;
 
-use App\Helpers\HeaderBarLink;
 use App\Helpers\HtmlText;
-use App\Helpers\NavigationCard;
 use App\Helpers\NavigationOverview;
-use App\Helpers\NavigationPanelContext;
+use App\Pages\SearchCategory;
+use App\Search\SearchPrices;
 use App\ThirdParty\ACF\Base\BaseMenu;
 use Timber\MenuItem;
 
@@ -16,16 +15,15 @@ final class MissingContext
 {
     private const string MENU = 'desktop';
 
-    private const int CATEGORY_LIMIT = 6;
-
     /**
-     * @return array{dishes: list<MissingDish>, categories: MissingCategories|null}
+     * @return array{dishes: list<MissingDish>, categories: MissingCategories|null, prices: array<int, string>}
      */
     public static function build(): array
     {
         return [
             'dishes' => MissingDish::cases(),
             'categories' => self::categories(),
+            'prices' => SearchPrices::current(),
         ];
     }
 
@@ -36,12 +34,8 @@ final class MissingContext
             return null;
         }
 
-        $panel = NavigationPanelContext::build($item);
-        $links = [
-            ...array_slice(self::pictured(array_values(array_filter($panel['cards'], static fn (NavigationCard $card): bool => !in_array($card, $panel['added'], true)))), 0, self::CATEGORY_LIMIT),
-            ...self::pictured($panel['added']),
-        ];
-        if ($links === []) {
+        $cards = SearchCategory::all();
+        if ($cards === []) {
             return null;
         }
 
@@ -49,17 +43,8 @@ final class MissingContext
             title: HtmlText::plain((string) $item->title()),
             url: (string) $item->link(),
             overviewLabel: NavigationOverview::label($item),
-            links: $links,
+            cards: $cards,
         );
-    }
-
-    /**
-     * @param list<NavigationCard> $cards
-     * @return list<HeaderBarLink>
-     */
-    private static function pictured(array $cards): array
-    {
-        return array_values(array_filter(array_map(HeaderBarLink::fromCard(...), $cards), static fn (HeaderBarLink $link): bool => $link->photo !== null));
     }
 
     private static function shopItem(): ?MenuItem

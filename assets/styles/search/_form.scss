@@ -40,6 +40,7 @@
 
     &__field {
         align-items: center;
+        container-type: inline-size;
         display: flex;
         gap: 11px;
         min-height: 56px;
@@ -97,12 +98,19 @@
         border-radius: 0;
         color: inherit;
         flex: 1;
-        font: 800 var(--page-title-size) / 1.1 var(--font-family-display);
-        height: max(1.15em, #{$touch-target-size});
+        font: 800
+            #{fitted-word(var(--page-title-size), 100px, 20px)} /
+            1.1 var(--font-family-display);
+        height: max(1.15 * var(--page-title-size), #{$touch-target-size});
         letter-spacing: -0.03em;
         min-width: 0;
         outline: 0;
         padding: 0;
+        text-overflow: ellipsis;
+
+        @include screen-desktop {
+            font-size: fitted-word(var(--page-title-size), 160px, 30px);
+        }
 
         @include motion {
             animation: mino-search-word 0.9s $storefront-ease 0.18s backwards;

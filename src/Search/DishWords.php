@@ -41,6 +41,17 @@ final class DishWords
         return self::extra(self::words($text), false);
     }
 
+    public static function shareMeat(string $category, string $dish): bool
+    {
+        $words = self::words($category);
+        $meats = array_filter(
+            array_keys(self::MEATS),
+            static fn (string $meat): bool => array_any($words, static fn (string $word): bool => str_starts_with($word, $meat)),
+        );
+
+        return array_intersect($meats, [...self::words($dish), ...self::ofName($dish)]) !== [];
+    }
+
     /**
      * @param list<string> $words
      * @return list<string>

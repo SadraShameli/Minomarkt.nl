@@ -14,7 +14,7 @@ use App\ThirdParty\ACF\Blocks\BlockForm;
 final readonly class ArticleInvitation
 {
     /**
-     * @param list<ArticleDish> $dishes
+     * @param list<DishTile> $dishes
      */
     private function __construct(
         public string $title,

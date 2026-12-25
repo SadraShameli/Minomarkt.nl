@@ -1,0 +1,28 @@
+<div class="mino-search-tips" data-mino-search-suggestions-panel hidden>
+    <div class="mino-search-tips__list" id="{{ id|e('html_attr') }}" role="listbox" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
+</div>
+
+<template data-mino-search-suggestions-group>
+    <div class="mino-search-tips__group" role="group">
+        <p class="mino-search-tips__group-title" aria-hidden="true" data-mino-search-suggestions-group-title></p>
+    </div>
+</template>
+
+<template data-mino-search-suggestions-item>
+    <a class="mino-search-tips__option" href="#" role="option" aria-selected="false" tabindex="-1" data-mino-search-suggestions-option>
+        <span class="mino-search-tips__media" data-mino-search-suggestions-media><img class="mino-search-tips__image" src="" alt="" width="56" height="56" decoding="async" data-mino-search-suggestions-image></span>
+        <span class="mino-search-tips__copy">
+            <span class="mino-search-tips__name" data-mino-search-suggestions-title></span>
+            <span class="mino-search-tips__excerpt" data-mino-search-suggestions-excerpt data-mino-whole-words></span>
+        </span>
+        <b class="mino-search-tips__price" data-mino-search-suggestions-price></b>
+    </a>
+</template>
+
+<template data-mino-search-suggestions-empty>
+    <p class="mino-search-tips__empty">{{ __('Geen resultaten gevonden. Probeer een ander woord, zoals döner of pizza.', 'minomarkt') }}</p>
+</template>
+
+<template data-mino-search-suggestions-all>
+    {{ include('components/arrow-link.twig', {class: 'mino-search-tips__all', url: '#', label: __('Alle resultaten bekijken', 'minomarkt')}, with_context: false) }}
+</template>

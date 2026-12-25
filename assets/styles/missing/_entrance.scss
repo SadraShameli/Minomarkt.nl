@@ -57,7 +57,7 @@
     .is-revealed {
         @include entrance-words;
 
-        &.mino-missing-categories__item {
+        &.mino-category-cards__item {
             @for $item from 1 through 6 {
                 &:nth-child(#{$item}) {
                     --item-delay: #{(($item - 1) % 3) * 0.1s};
@@ -67,7 +67,7 @@
             @include entrance(climb, 0.9s, var(--item-delay, 0s));
         }
 
-        .mino-missing-categories__photo {
+        .mino-category-cards__photo {
             @include entrance(
                 aperture,
                 1s,

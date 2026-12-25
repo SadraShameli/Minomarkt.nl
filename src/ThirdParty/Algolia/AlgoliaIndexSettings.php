@@ -55,6 +55,7 @@ final class AlgoliaIndexSettings
             'ignorePlurals' => true,
             'removeStopWords' => true,
             'removeWordsIfNoResults' => 'allOptional',
+            'typoTolerance' => 'min',
             'disableTypoToleranceOnWords' => self::EXACT_WORDS,
         ];
     }

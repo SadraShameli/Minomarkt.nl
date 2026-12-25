@@ -40,7 +40,7 @@ final class NewsletterConfirmation implements Bootable
         add_filter('smartcrawl_get_meta_title', $title, 20);
         add_filter('document_title_parts', static fn (array $parts): array => [...$parts, 'title' => $title()], 20);
 
-        Timber::render('newsletter-confirmed.twig', [...Timber::context(), 'face' => $state->face(), 'trail' => [
+        Timber::render('newsletter-confirmed.twig', [...Timber::context(), 'face' => $state->face(), 'signsUpAgain' => $state === NewsletterConfirmationState::Failed, 'trail' => [
             new PageLink(__('Home', 'minomarkt'), home_url('/')),
             new PageLink(__('Nieuwsbrief', 'minomarkt'), ''),
         ]]);

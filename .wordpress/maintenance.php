@@ -270,8 +270,10 @@ a:focus-visible {
     .page {
         border-radius: 0 0 44px 44px;
         min-height: calc(var(--screen) - 30px);
-        padding: 92px 20px 40px;
+        padding: 104px 20px 40px;
     }
+
+    .sign__cord { height: clamp(28px, calc(var(--screen) * 0.17 - 12px), 158px); }
 
     .sign__hook { height: 24px; left: calc(50% - 12px); width: 24px; }
 

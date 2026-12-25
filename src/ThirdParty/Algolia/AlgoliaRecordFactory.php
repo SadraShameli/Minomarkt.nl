@@ -15,6 +15,7 @@ use App\Search\SearchPostTypeWeights;
 use App\Search\SearchResultGroup;
 use App\Search\SearchSummary;
 use App\ThirdParty\ACF\Base\BaseBlock;
+use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
 
 final class AlgoliaRecordFactory
@@ -134,7 +135,8 @@ final class AlgoliaRecordFactory
 
     private function image(\WP_Post $post): ?string
     {
-        $source = PostImage::of($post)?->src(self::IMAGE_SIZE) ?? '';
+        $photo = Bundle::find($post->ID)?->squareImage() ?? PostImage::of($post);
+        $source = $photo?->src(self::IMAGE_SIZE) ?? '';
 
         return $source !== '' ? $source : null;
     }

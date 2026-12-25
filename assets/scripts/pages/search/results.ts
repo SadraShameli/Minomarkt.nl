@@ -114,11 +114,14 @@ export class SearchResults extends LoadedList<HTMLElement> {
         const nextChoices = nextFilters?.querySelector<HTMLElement>(
             ResultsSelector.Choices,
         );
+        const row = this.filters?.querySelector(ResultsSelector.Choices);
+        const rowPosition = row?.scrollLeft ?? 0;
         if (this.filters && nextFilters) {
             nextFilters.replaceWith(this.filters);
         }
         this.sections().forEach((section) => section.remove());
         this.root.querySelector(ResultsSelector.Opening)?.after(...sections);
+        row?.scrollTo({ behavior: 'instant', left: rowPosition });
         if (nextChoices) {
             this.choices?.update(nextChoices);
         }
