@@ -6,7 +6,7 @@
         <div class="mino-window__side">
             <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" style="--longest-word: {{ page_title(title).longestWord }}" tabindex="-1" data-mino-window-title>{{ title|e }}</h2>
             <div class="mino-window__overview">
-                <p>{{ isSingle ? __('Kies je opties.', 'minomarkt') : __('Kies per gerecht je opties.', 'minomarkt') }}</p>
+                <p data-mino-bundle-task data-mino-label-change="{{ __('Wijzig je pakket.', 'minomarkt')|e('html_attr') }}">{{ isSingle ? __('Kies je opties.', 'minomarkt') : __('Kies per gerecht je opties.', 'minomarkt') }}</p>
                 <ol {{ cs('mino-window__steps', isSingle ? 'mino-window__steps--single') }}>
                     {% for item in items %}
                         <li>

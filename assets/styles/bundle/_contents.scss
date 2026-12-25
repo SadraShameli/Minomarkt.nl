@@ -35,14 +35,4 @@
             margin-top: 16px;
         }
     }
-
-    &__text {
-        margin-top: 11px;
-        max-width: 36em;
-        text-wrap: pretty;
-
-        @include screen-desktop {
-            margin-top: 16px;
-        }
-    }
 }

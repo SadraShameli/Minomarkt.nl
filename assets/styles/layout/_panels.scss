@@ -58,7 +58,7 @@ $panel-before-footer: var(--color-primary-100);
     border-radius: 0 0 var(--panel-corner) var(--panel-corner);
     margin-top: calc(-1 * var(--panel-corner));
     padding: calc(var(--panel-space) + var(--panel-corner))
-        var(--storefront-gutter) var(--panel-space);
+        var(--storefront-gutter) var(--panel-end, var(--panel-space));
     position: relative;
 
     @include screen-desktop {
@@ -83,6 +83,8 @@ $panel-before-footer: var(--color-primary-100);
     }
 
     &:last-child {
+        --panel-end: calc(var(--panel-space) - var(--panel-corner));
+
         border-radius: 0;
     }
 

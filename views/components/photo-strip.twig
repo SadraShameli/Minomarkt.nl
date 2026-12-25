@@ -1,5 +1,5 @@
-<div {{ cs('mino-photo-strip', 'mino-moving-block mino-moving-block--bare', class|default('')) }} data-mino-row>
-    <div class="mino-photo-strip__header">
+<div {{ cs('mino-photo-strip', 'mino-moving-block', class|default('')) }} data-mino-row>
+    <div {{ cs('mino-photo-strip__header', 'mino-moving-block__header') }}>
         <div class="mino-photo-strip__introduction">
             {% if gallery.title %}
                 <h2 class="mino-photo-strip__title" data-mino-enter="title">{{ gallery.title|e }}</h2>

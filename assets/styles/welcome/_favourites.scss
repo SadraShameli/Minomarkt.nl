@@ -20,16 +20,9 @@
     }
 
     &__footer {
-        align-items: center;
-        display: flex;
-        flex-wrap: wrap;
-        gap: space(12px);
-        justify-content: space-between;
         margin-top: 14px;
 
         @include screen-smallest {
-            flex-wrap: nowrap;
-            gap: 8px;
             margin-top: 8px;
         }
 
@@ -45,17 +38,6 @@
             @include screen-smallest {
                 font-size: 14px;
             }
-        }
-    }
-
-    &__buttons {
-        @include screen-desktop {
-            display: none;
-        }
-
-        .mino-step-buttons__button {
-            height: 44px;
-            width: 44px;
         }
     }
 

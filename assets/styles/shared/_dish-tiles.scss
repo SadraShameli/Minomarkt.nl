@@ -45,12 +45,6 @@ $dish-tiles-five: 1241px;
         }
     }
 
-    &--row + .mino-step-buttons {
-        @include screen-desktop {
-            display: none;
-        }
-    }
-
     &--row {
         @include screen-phone {
             --row-gap: 12px;

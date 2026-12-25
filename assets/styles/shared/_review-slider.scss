@@ -85,18 +85,6 @@
             @include screen-phone {
                 display: none;
             }
-
-            @include screen-desktop {
-                position: absolute;
-                right: 0;
-                top: 0;
-            }
-        }
-
-        .mino-review-slider__title {
-            @include screen-desktop {
-                padding-right: 160px;
-            }
         }
 
         .mino-review-slider__list {
@@ -226,28 +214,6 @@
             padding: calc(var(--panel-space) + var(--panel-corner))
                 calc(50vw - var(--storefront-gutter) + 36px) var(--panel-space)
                 0;
-        }
-
-        .mino-review-slider__footer {
-            @include screen-phone {
-                column-gap: 12px;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
-            }
-        }
-
-        .mino-review-slider__link {
-            @media (min-width: 350px) and (max-width: 389px) {
-                font-size: 15px;
-                letter-spacing: -0.01em;
-                white-space: nowrap;
-            }
-        }
-
-        .mino-review-slider__buttons {
-            @include screen-phone {
-                grid-area: 1 / 2;
-            }
         }
 
         .mino-review-slider__quote {
