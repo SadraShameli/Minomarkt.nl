@@ -9,7 +9,7 @@
         <div {{ cs('mino-order__opening', {'mino-order__opening--drawn': drawing is not empty}) }}>
             <div>
                 {{ include('components/page-title.twig', {title: heading.title, content: heading.title, class: 'mino-account__title'}, with_context: false) }}
-                <p class="mino-account__introduction" data-mino-enter="rise">{{ heading.description }}</p>
+                <p class="mino-account__introduction mino-parts" data-mino-enter="rise">{{ include('components/parts.twig', {parts: heading.description|split(' · ')}, with_context: false) }}</p>
                 {% if order.status.explanation %}
                     <p class="mino-order__explanation" data-mino-enter="rise">{{ order.status.explanation }}</p>
                 {% endif %}
@@ -35,8 +35,8 @@
                         <span class="mino-order-steps__drawing" aria-hidden="true" data-mino-drawing="{{ step.drawing|split('/')|last }}"{% if step.isCurrent %} data-mino-drawing-loop{% endif %}>{{ fetch_svg(step.drawing) }}</span>
                         <span class="mino-order-steps__body">
                             <strong class="mino-order-steps__label">{{ step.label }}</strong>
-                            {% if step.date %}
-                                <span class="mino-order-steps__date">{{ step.date }}</span>
+                            {% if step.moment %}
+                                <span class="mino-order-steps__date mino-parts">{{ include('components/parts.twig', {parts: step.moment}, with_context: false) }}</span>
                             {% endif %}
                         </span>
                         {% if step.isComplete or (step.isCurrent and step.isFinal) %}

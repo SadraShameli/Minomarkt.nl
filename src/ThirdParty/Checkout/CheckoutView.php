@@ -38,9 +38,16 @@ enum CheckoutView: string
 
     public function hasPickupMoment(): bool
     {
-        $order = $this->isPaying() ? wc_get_order(absint(get_query_var(self::PAY_ENDPOINT))) : null;
+        $order = $this->isPaying() ? self::orderToPay() : null;
 
-        return $order instanceof \WC_Order && Order::from($order)->slotStart() !== null && OrderPayGuard::canPayAgain($order);
+        return $order !== null && Order::from($order)->slotStart() !== null && OrderPayGuard::canPayAgain($order);
+    }
+
+    public static function orderToPay(): ?\WC_Order
+    {
+        $order = wc_get_order(absint(get_query_var(self::PAY_ENDPOINT)));
+
+        return $order instanceof \WC_Order ? $order : null;
     }
 
     public function isPaying(): bool

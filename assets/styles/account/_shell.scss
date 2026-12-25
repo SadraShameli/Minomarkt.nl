@@ -156,14 +156,7 @@
     }
 
     &__heading {
-        @include storefront-title;
-
-        font-size: 34px;
-        line-height: 0.95;
-
-        @include screen-desktop {
-            font-size: clamp(40px, 5vw, 72px);
-        }
+        @include panel-title;
     }
 
     &__introduction {
@@ -249,6 +242,14 @@
     .mino-list-bar__choices {
         @include screen-desktop {
             flex-basis: auto;
+        }
+
+        @include screen-narrow {
+            flex-wrap: nowrap;
+            margin: 0 calc(-1 * var(--storefront-gutter));
+            overflow-x: auto;
+            padding: 6px var(--storefront-gutter);
+            scroll-padding-inline: var(--storefront-gutter);
         }
     }
 
