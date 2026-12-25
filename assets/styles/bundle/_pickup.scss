@@ -15,27 +15,6 @@
         }
     }
 
-    .mino-steps__item {
-        @include screen-desktop {
-            font-size: 18px;
-            padding: 0 28px 28px;
-        }
-
-        @include screen-narrow {
-            padding: 0 20px 24px;
-        }
-    }
-
-    .mino-steps__name {
-        @include screen-desktop {
-            font-size: 28px;
-        }
-
-        @include screen-narrow {
-            font-size: 24px;
-        }
-    }
-
     &__fact {
         display: grid;
         font-size: text(17px);

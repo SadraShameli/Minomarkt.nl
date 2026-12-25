@@ -39,12 +39,16 @@
     }
 
     &__intro {
-        margin-top: 11px;
+        margin-top: 12px;
         max-width: 36em;
         text-wrap: pretty;
 
         @include screen-phone {
             line-height: 1.35;
+        }
+
+        @media (min-width: 600px) and (max-width: $storefront-phone-max) {
+            max-width: calc(100% - var(--bag-width) - 24px);
         }
 
         @media (max-width: $storefront-phone-max) and (max-height: 600px) {
@@ -53,7 +57,8 @@
         }
 
         @include screen-desktop {
-            margin-top: 18px;
+            font-size: 20px;
+            margin-top: 24px;
         }
     }
 
@@ -63,7 +68,7 @@
         flex-wrap: wrap;
         font-weight: 600;
         gap: 0 space(28px);
-        margin-top: space(22px);
+        margin-top: 24px;
 
         @include screen-phone {
             align-items: flex-start;
@@ -89,6 +94,10 @@
     &__words:has(&__intro) + &__moment {
         @include screen-phone {
             min-height: max(var(--moment-room), var(--bag-width) * 1.17 - 42px);
+        }
+
+        @media (min-width: 600px) and (max-width: $storefront-phone-max) {
+            min-height: 0;
         }
     }
 
@@ -130,7 +139,7 @@
         gap: space(9px);
         min-height: 44px;
 
-        &:is(:hover, :focus-visible) > svg {
+        &:hover > svg {
             translate: 0.14em -0.14em;
         }
     }

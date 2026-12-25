@@ -12,10 +12,6 @@
 
     &__title {
         @include panel-title;
-
-        @include screen-desktop {
-            font-size: clamp(40px, 4.4vw, 64px);
-        }
     }
 
     &__text {

@@ -17,6 +17,18 @@
     }
 }
 
+@mixin screen-beside {
+    @media (min-width: 600px) and (max-width: $storefront-phone-max) and (min-height: 741px) {
+        @content;
+    }
+}
+
+@mixin screen-large-text {
+    @media (max-width: 310px) {
+        @content;
+    }
+}
+
 @mixin screen-short {
     @media (max-width: $storefront-phone-max) and (max-height: 740px) {
         @content;
@@ -123,8 +135,16 @@
         font-style: normal;
     }
 
+    :where(h1, h2, h3, legend, summary) {
+        text-wrap: balance;
+    }
+
+    :where(p, li, dd, blockquote) {
+        text-wrap: pretty;
+    }
+
     :where(a, button, input, summary):focus-visible {
-        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline: 3px solid var(--storefront-focus, var(--color-primary-700));
         outline-offset: 3px;
     }
 
@@ -168,7 +188,7 @@
 
     &:has(:focus-visible) {
         border-radius: 4px;
-        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline: 3px solid var(--storefront-focus, var(--color-primary-700));
         outline-offset: 3px;
     }
 }
@@ -209,6 +229,15 @@
         background-color 0.2s,
         color 0.2s;
     white-space: nowrap;
+
+    @include screen-large-text {
+        height: auto;
+        line-height: 1.15;
+        min-height: size($height);
+        padding-block: 6px;
+        text-align: center;
+        white-space: normal;
+    }
 }
 
 @mixin storefront-button-colors($background, $ink, $hover) {
@@ -231,7 +260,7 @@
         width: var(--arrow-size, 0.95em);
     }
 
-    &:is(:hover, :focus-visible) > svg {
+    &:hover > svg {
         translate: var(--arrow-shift, 0.25em) 0;
     }
 }
@@ -260,6 +289,7 @@
 
     @include storefront-line-always;
 
+    font-weight: 700;
     text-decoration: none;
 
     &:is(:hover, :focus-visible) {
@@ -321,6 +351,20 @@
     letter-spacing: -0.03em;
     line-height: 0.88;
     text-wrap: balance;
+}
+
+@mixin form-card {
+    --storefront-focus: var(--color-primary-700);
+
+    background-color: var(--color-white);
+    border-radius: 28px;
+    color: var(--color-primary-950);
+    padding: 20px 16px;
+
+    @include screen-desktop {
+        border-radius: 36px;
+        padding: 36px;
+    }
 }
 
 @mixin questions-beside-title($block) {
@@ -507,6 +551,16 @@
             min-height: calc(var(--screen-height) - var(--panel-peek));
             padding-bottom: 84px;
             padding-top: 79px;
+        }
+
+        @include screen-beside {
+            align-items: center;
+            column-gap: 24px;
+            display: grid;
+            grid-template-columns: 44vw minmax(0, 1fr);
+            max-height: none;
+            min-height: 0;
+            padding-bottom: 37px;
         }
 
         @include screen-desktop {

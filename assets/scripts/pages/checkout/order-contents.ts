@@ -1,6 +1,6 @@
 import { foldDetails, holdPlace } from '~/scripts/utils';
 
-const BESIDE_QUERY = '(min-width: 1001px)';
+const BESIDE_QUERY = '(min-width: 62.5625em)';
 const FOLDING_MS = 600;
 
 function bindPlace(summary: HTMLElement): void {

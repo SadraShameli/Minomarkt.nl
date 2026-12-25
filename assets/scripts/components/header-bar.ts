@@ -24,7 +24,7 @@ enum HeaderBarKey {
 }
 
 const OPEN_CLASS = 'mino-header-bar-open';
-const WIDE_QUERY = '(min-width: 1081px)';
+const WIDE_QUERY = '(min-width: 67.5625em)';
 
 interface CartLabels {
     empty: string;

@@ -107,7 +107,7 @@
 
             &::after {
                 outline: 3px solid
-                    var(--storefront-focus, var(--color-primary-500));
+                    var(--storefront-focus, var(--color-primary-700));
                 outline-offset: 3px;
             }
         }

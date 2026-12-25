@@ -53,6 +53,7 @@ $panel-before-footer: var(--color-primary-100);
     --panel-corner: 28px;
     --panel-peek: 20px;
     --panel-space: 37px;
+    --panel-tallest: 1050px;
 
     background-color: var(--panel-color, var(--color-white));
     border-radius: 0 0 var(--panel-corner) var(--panel-corner);
@@ -65,6 +66,10 @@ $panel-before-footer: var(--color-primary-100);
         --panel-corner: 44px;
         --panel-peek: 30px;
         --panel-space: 88px;
+    }
+
+    @media (min-width: $storefront-desktop-min) and (min-height: 1101px) {
+        --panel-tallest: 930px;
     }
 
     @for $panel from 1 through 10 {
@@ -98,11 +103,20 @@ $panel-before-footer: var(--color-primary-100);
         }
     }
 
+    &--light,
+    &--sand,
+    &--warm {
+        --step-disabled: var(--color-white);
+    }
+
+    &--terra {
+        --step-disabled: var(--color-primary-400);
+    }
+
     &--sand {
         &:last-child,
         &:has(+ [hidden]:last-child) {
             --panel-color: #{$panel-before-footer};
-            --step-disabled: var(--color-white);
         }
     }
 
@@ -112,12 +126,15 @@ $panel-before-footer: var(--color-primary-100);
     }
 
     &--tall {
-        min-height: calc(var(--screen-height) - var(--panel-peek));
+        min-height: min(
+            var(--screen-height) - var(--panel-peek),
+            var(--panel-tallest)
+        );
     }
 
     &--dark,
     &--terra {
-        --storefront-focus: currentcolor;
+        --storefront-focus: var(--color-white);
 
         color: var(--color-white);
     }

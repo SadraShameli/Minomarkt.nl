@@ -16,7 +16,7 @@ final readonly class ContactForm implements FormDefinition
     {
         return [
             new FormField(1, FormControl::Text, __('Naam', 'minomarkt'), autocomplete: 'name'),
-            new FormField(2, FormControl::Email, __('E-mail', 'minomarkt')),
+            new FormField(2, FormControl::Email, __('E-mailadres', 'minomarkt')),
             new FormField(4, FormControl::Textarea, __('Bericht', 'minomarkt'), isWide: true),
         ];
     }

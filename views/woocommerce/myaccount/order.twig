@@ -19,7 +19,7 @@
                     {% if order.pickup %}
                         <h2 class="mino-order__moment-label">{{ __('Afhaalmoment', 'minomarkt') }}</h2>
                         <p class="mino-order__moment-time" data-mino-digits>{{ order.pickup.time }}</p>
-                        <p class="mino-order__moment-day">{{ order.pickup.day }}</p>
+                        <p class="mino-order__moment-day">{{ order.pickup.shortDay|capitalize }}</p>
                     {% endif %}
                     {% if order.status.payUrl %}
                         <a class="mino-action mino-action--order mino-action--wide mino-order__pay" href="{{ order.status.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}</a>

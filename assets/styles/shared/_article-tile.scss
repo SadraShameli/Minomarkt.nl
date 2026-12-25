@@ -67,7 +67,7 @@
             outline: 0;
 
             &::after {
-                outline: 3px solid var(--color-primary-500);
+                outline: 3px solid var(--color-primary-700);
                 outline-offset: 4px;
             }
         }
@@ -99,7 +99,6 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        overflow: hidden;
         padding-bottom: space(24px);
 
         @include screen-desktop {
@@ -112,11 +111,12 @@
         }
 
         .mino-article-tile__media {
-            border-radius: 0;
+            border-radius: 28px 28px 0 0;
             margin-bottom: space(10px);
 
             @include screen-desktop {
                 aspect-ratio: auto;
+                border-radius: 44px 0 0 44px;
                 grid-row: 1 / -1;
                 height: 100%;
                 margin: 0;

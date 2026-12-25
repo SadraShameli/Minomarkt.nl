@@ -2,8 +2,21 @@
     background-color: var(--color-white);
     border-radius: corner(36px);
     color: var(--color-primary-950);
+    height: 258px;
     overflow: hidden;
     position: relative;
+
+    @include screen-large-text {
+        height: 460px;
+    }
+
+    @include screen-desktop {
+        height: 560px;
+    }
+
+    @include screen-narrow {
+        height: 380px;
+    }
 
     &__canvas {
         height: 100%;

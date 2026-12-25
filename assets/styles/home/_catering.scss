@@ -102,16 +102,12 @@
     }
 
     &__button {
-        @include storefront-button(54px);
+        @include storefront-button;
         @include storefront-button-colors(
             var(--color-primary-950),
             var(--color-white),
             var(--color-primary-900)
         );
-
-        @include screen-desktop {
-            height: 60px;
-        }
     }
 
     &--text-only {

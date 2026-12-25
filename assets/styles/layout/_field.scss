@@ -69,13 +69,15 @@
 
         &--textarea {
             display: block;
-            height: size(170px);
+            field-sizing: content;
+            height: auto;
+            min-height: size(170px);
             padding-block: space(16px);
-            resize: vertical;
+            resize: none;
         }
 
         &--low {
-            height: calc(3lh + 2 * #{space(16px)} + 4px);
+            min-height: calc(3lh + 2 * #{space(16px)} + 4px);
         }
 
         &--select {
@@ -139,6 +141,7 @@
         font-weight: 700;
         line-height: 1.3;
         margin: 6px 0 0;
+        text-wrap: balance;
     }
 
     &__hint {

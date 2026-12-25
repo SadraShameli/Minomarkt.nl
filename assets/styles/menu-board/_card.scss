@@ -203,6 +203,8 @@
 
     &--whole {
         --card-color: var(--color-primary-950);
+        --round-disabled: var(--color-primary-900);
+        --round-disabled-ink: var(--color-white);
         --storefront-focus: currentcolor;
 
         color: var(--color-white);

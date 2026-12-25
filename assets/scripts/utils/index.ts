@@ -52,6 +52,7 @@ export { ScrollRetreat } from './scroll-retreat';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';
 export { forgetTab, readTab, writeTab } from './tab-storage';
+export { unbroken } from './unbroken';
 export { whenNearViewport } from './viewport';
 export { isVisible } from './visible';
 export { isZoomedIn, keyboardHeight } from './visible-view';

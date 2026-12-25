@@ -25,6 +25,7 @@
     <input type="hidden" name="comment_post_ID" value="{{ form.postId }}">
     <input type="hidden" name="comment_parent" value="0">
     {{ include('components/field-trap.twig', {id: 'mino-review-hp', name: form.honeypotName}, with_context: false) }}
+    <button class="mino-action" type="submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>
     <p class="mino-review-form__terms" data-mino-field-part>
         {% if form.isLoggedIn %}
             {{ __('Je plaatst als <strong>%s</strong>.', 'minomarkt')|format(form.userName|e)|raw }}
@@ -34,5 +35,4 @@
             <a href="{{ form.privacyUrl|esc_url }}" target="_blank" rel="noopener"><span {{ cs('mino-underline', 'mino-underline--always') }}>{{ __('privacybeleid', 'minomarkt') }}</span></a>.
         {% endif %}
     </p>
-    <button class="mino-action" type="submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>
 </form>

@@ -2,7 +2,7 @@
 {% set tag = tag|default('h1') %}
 {% set entrance = (data ?? {'mino-enter': 'title'})['mino-enter']|default('') %}
 {% set moves = entrance and measure.movingWords %}
-<{{ tag }} {{ cs('mino-page-title', 'mino-page-title--' ~ measure.size.value, class|default('')) }} style="--longest-word: {{ measure.longestWord }}"{% if isFocusable|default(false) %} tabindex="-1"{% endif %}{% for key, value in data ?? {'mino-enter': 'title'} %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}{% if moves %} data-mino-first="{{ first_screen_beat(entrance) }}"{% endif %}>
+<{{ tag }} {{ cs('mino-page-title', 'mino-page-title--' ~ measure.size.value, measure.endsWithAmount ? 'mino-page-title--amount', class|default('')) }} style="--longest-word: {{ measure.longestWord }}"{% if isFocusable|default(false) %} tabindex="-1"{% endif %}{% for key, value in data ?? {'mino-enter': 'title'} %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}{% if moves %} data-mino-first="{{ first_screen_beat(entrance) }}"{% endif %}>
     {%- if moves -%}
         {%- for word in measure.movingWords -%}
             <span class="mino-page-title__word"><span class="mino-page-title__letters" style="--word: {{ loop.index0 }}">{{ word|e }}</span></span>{{ loop.last ? '' : ' ' }}

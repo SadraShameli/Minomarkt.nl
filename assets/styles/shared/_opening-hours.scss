@@ -10,6 +10,11 @@
     overflow: hidden;
     width: 100%;
 
+    @include screen-large-text {
+        display: block;
+        overflow-x: auto;
+    }
+
     @include screen-phone {
         table-layout: fixed;
     }

@@ -392,7 +392,7 @@ $tiles-tight: 900px;
         white-space: nowrap;
     }
 
-    &:is(:hover, :focus-visible) &__title svg {
+    &:hover &__title svg {
         translate: 0.25em 0;
     }
 
@@ -598,7 +598,7 @@ $tiles-tight: 900px;
     }
 
     &:has(&__link:focus-visible) {
-        outline: 3px solid var(--color-primary-500);
+        outline: 3px solid var(--color-primary-700);
         outline-offset: 3px;
     }
 

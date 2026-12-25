@@ -26,10 +26,23 @@
         --photo-room: 460px;
     }
 
+    @include screen-beside {
+        height: 44vw;
+        margin-bottom: 0;
+    }
+
+    @include screen-desktop {
+        align-self: start;
+    }
+
     .mino-product-opening--gallery & {
         @include screen-phone {
             flex-basis: calc(var(--photo-height) + 66px);
             gap: 9px;
+        }
+
+        @include screen-beside {
+            height: calc(44vw + 66px);
         }
     }
 
@@ -37,6 +50,10 @@
         @include screen-phone {
             flex: none;
             height: var(--photo-height);
+        }
+
+        @include screen-beside {
+            height: 44vw;
         }
     }
 

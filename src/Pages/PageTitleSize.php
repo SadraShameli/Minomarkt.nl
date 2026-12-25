@@ -8,5 +8,4 @@ enum PageTitleSize: string
 {
     case Normal = 'normal';
     case Long = 'long';
-    case Longest = 'longest';
 }

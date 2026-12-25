@@ -13,14 +13,7 @@
     }
 
     &__text {
-        color: var(--color-primary-200);
-        margin-top: 11px;
-        text-wrap: pretty;
-
-        @include screen-desktop {
-            font-size: clamp(18px, 1.6vw, 23px);
-            margin-top: 20px;
-        }
+        @include panel-text;
     }
 
     &__form {
@@ -36,7 +29,7 @@
             padding-bottom: 70px;
 
             @include screen-desktop {
-                padding-bottom: 100px;
+                padding-bottom: 92px;
             }
         }
     }
@@ -49,8 +42,8 @@
         translate: -50%;
 
         @include screen-desktop {
-            bottom: 40px;
-            left: 44px;
+            bottom: 32px;
+            left: 36px;
             translate: 0;
         }
     }

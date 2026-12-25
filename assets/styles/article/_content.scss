@@ -143,9 +143,6 @@
 
     :is(p, li):not(:where(.mino-section *)) a {
         @include storefront-line-redraw;
-
-        color: var(--color-primary-700);
-        font-weight: 700;
     }
 
     &--beside {

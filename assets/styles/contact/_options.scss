@@ -27,6 +27,18 @@
         }
     }
 
+    @media (max-width: 349px) and (max-height: 740px) {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+
+        .mino-contact-options__link {
+            padding-inline: 9px;
+        }
+
+        .mino-contact-options__link .mino-contact-options__title {
+            font-size: 15px;
+        }
+    }
+
     @include contact-options-tight {
         --drawing-size: #{size(24px)};
     }
@@ -40,6 +52,10 @@
             grid-template-columns: 44px minmax(0, 1fr);
             padding-inline: 11px;
         }
+    }
+
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     @include screen-desktop {

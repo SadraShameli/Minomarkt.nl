@@ -75,19 +75,23 @@
     }
 
     &__name {
-        font-size: text(28px);
+        font-size: 23px;
         font-weight: 800;
         letter-spacing: -0.02em;
-        line-height: 1.05;
+        line-height: 1;
 
-        @include screen-phone {
-            font-size: 23px;
+        @include screen-desktop {
+            font-size: 34px;
         }
     }
 
     &__text {
         flex: 1;
         margin: space(10px) 0 8px;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
 
         @include screen-phone {
             margin: 6px 0 2px;

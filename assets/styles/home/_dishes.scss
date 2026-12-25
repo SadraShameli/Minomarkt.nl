@@ -445,6 +445,10 @@ $dishes-lying: '(min-width: 540px) and (max-height: 500px)';
         height: var(--dot-height);
         place-items: center;
 
+        &:focus-visible {
+            border-radius: corner(12px);
+        }
+
         &::before {
             background-color: var(--color-primary-400);
             border-radius: var(--radius-pill);

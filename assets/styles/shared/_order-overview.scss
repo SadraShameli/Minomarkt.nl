@@ -281,27 +281,18 @@
     }
 
     &__entry {
-        position: relative;
-    }
+        display: grid;
+        gap: 8px;
+        grid-template-columns: minmax(0, 1fr) auto;
 
-    &__input {
-        border-radius: var(--radius-pill);
-        padding-right: space(142px);
-
-        @media (max-width: 359px) {
-            font-size: 16px;
-            padding-left: 14px;
-            padding-right: 97px;
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
     &__entry &__apply {
-        height: size(48px);
-        inset-block: 0;
-        margin-block: auto;
+        height: size(60px);
         padding: 0 space(22px);
-        position: absolute;
-        right: calc((#{size(60px)} - #{size(48px)}) / 2);
 
         @media (max-width: 359px) {
             font-size: 15px;

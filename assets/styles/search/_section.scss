@@ -30,8 +30,6 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-white);
-
         &:not(:has(:enabled)) {
             display: none;
         }

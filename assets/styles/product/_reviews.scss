@@ -2,6 +2,7 @@
     align-items: start;
     display: grid;
     gap: 23px;
+    grid-template-columns: minmax(0, 1fr);
     scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 16px);
 
     @include screen-desktop {

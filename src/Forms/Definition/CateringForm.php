@@ -28,7 +28,7 @@ final readonly class CateringForm implements FormDefinition
     public function formerFields(): array
     {
         return [
-            new FormField(3, FormControl::Email, __('E-mail', 'minomarkt')),
+            new FormField(3, FormControl::Email, __('E-mailadres', 'minomarkt')),
             new FormField(5, FormControl::Text, __('Tijd ophalen', 'minomarkt')),
             new FormField(7, FormControl::Text, __('Gelegenheid', 'minomarkt')),
             new FormField(9, FormControl::Text, __('Privacy', 'minomarkt')),

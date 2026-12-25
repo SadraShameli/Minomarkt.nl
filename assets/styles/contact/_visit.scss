@@ -18,20 +18,8 @@
     }
 
     &__map {
-        min-height: 258px;
-
         @include screen-desktop {
-            align-self: stretch;
-            min-height: 560px;
-        }
-
-        @include screen-narrow {
-            min-height: 380px;
-        }
-
-        .mino-map-card__canvas {
-            inset: 0;
-            position: absolute;
+            align-self: center;
         }
     }
 
@@ -55,6 +43,10 @@
     &__details {
         column-gap: clamp(8px, 100vw - 312px, space(48px));
         grid-template-columns: max-content minmax(0, 1fr);
+
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
 
         @include screen-desktop {
             display: flex;

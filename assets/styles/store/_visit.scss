@@ -37,17 +37,11 @@
         margin-bottom: 14px;
 
         @include screen-desktop {
-            font-size: 22px;
             margin-bottom: 18px;
         }
     }
 
     &__map {
         grid-column: 1 / -1;
-        height: 258px;
-
-        @include screen-desktop {
-            height: 440px;
-        }
     }
 }

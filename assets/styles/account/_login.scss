@@ -2,13 +2,13 @@
     &__opening.mino-panel {
         --beside-column: 620px;
 
-        padding: min(97px, calc(86px + var(--account-room) * 0.11)) 11px
-            calc(23px + var(--account-room) * 0.04);
+        padding: min(97px, calc(86px + var(--account-room) * 0.11))
+            var(--storefront-gutter) calc(23px + var(--account-room) * 0.04);
 
         @include screen-desktop {
             min-height: 0;
             padding: calc(118px + var(--account-room) * 0.1)
-                var(--storefront-gutter) calc(24px + var(--account-room) * 0.12);
+                var(--storefront-gutter) calc(20px + var(--account-room) * 0.12);
         }
 
         @include screen-narrow {
@@ -40,7 +40,7 @@
     }
 
     &__title {
-        margin: 0 8px calc(14px + var(--account-room) * 0.024);
+        margin: 0 0 calc(14px + var(--account-room) * 0.024);
 
         @include screen-desktop {
             margin: 0 0 calc(16px + var(--account-room) * 0.054);
@@ -48,16 +48,17 @@
     }
 
     &__card {
-        --field-height: calc(#{size(48px)} + var(--account-room) * 0.04);
+        --field-height: min(
+            #{size(60px)},
+            #{size(48px)} + var(--account-room) * 0.04
+        );
+        @include form-card;
 
-        background-color: var(--color-white);
-        border-radius: 28px;
-        padding: calc(11px + var(--account-room) * 0.034) 16px
+        padding-block: calc(11px + var(--account-room) * 0.034)
             calc(11px + var(--account-room) * 0.047);
 
         @include screen-desktop {
-            border-radius: 40px;
-            padding: calc(18px + var(--account-room) * 0.047) 32px;
+            padding-block: calc(18px + var(--account-room) * 0.047);
         }
 
         @include screen-lowest {
@@ -81,7 +82,7 @@
         }
 
         .mino-field__label {
-            @media (max-width: $storefront-phone-max) and (max-height: 860px) {
+            @media (max-width: $storefront-phone-max) and (max-height: 740px) {
                 font-size: 15px;
                 line-height: 1.3;
                 margin-bottom: 3px;
@@ -253,7 +254,7 @@
         grid-template-columns: size(72px) minmax(0, 1fr);
         line-height: 1.35;
         padding: 16px;
-        text-wrap: pretty;
+        text-wrap: balance;
 
         @include screen-desktop {
             border-radius: 32px;

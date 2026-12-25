@@ -2,11 +2,16 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
+    font-size: clamp(14px, 3.75vw, 16px);
     font-weight: 700;
     gap: 0 8px;
     line-height: 1.25;
     padding-left: calc(14px + #{space(12px)});
     position: relative;
+
+    @include screen-desktop {
+        font-size: 18px;
+    }
 
     &::before {
         border: 3px solid currentcolor;

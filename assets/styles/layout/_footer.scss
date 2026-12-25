@@ -99,6 +99,10 @@ html:has(.mino-footer) {
             grid-template-columns: minmax(0, 1fr) max-content;
         }
 
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         @include screen-desktop {
             column-gap: inherit;
             grid-template-columns: subgrid;
@@ -126,6 +130,11 @@ html:has(.mino-footer) {
 
         @media (max-width: 380px) {
             column-gap: 8px;
+        }
+
+        @include screen-large-text {
+            grid-auto-flow: row;
+            grid-template: none / minmax(0, 1fr);
         }
 
         @include screen-desktop {

@@ -25,14 +25,13 @@
         }
     }
 
-    &--long,
-    &--longest {
+    &--long {
         @include page-title-size-long;
 
         line-height: 0.95;
     }
 
-    &--longest {
-        --word-width: 10.4;
+    &--amount {
+        text-wrap: wrap;
     }
 }

@@ -9,15 +9,3 @@
         display: none;
     }
 }
-
-.mino-product-packages {
-    .mino-package-more__title {
-        @include screen-phone {
-            font-size: 25px;
-        }
-
-        @include screen-short {
-            font-size: 22px;
-        }
-    }
-}
