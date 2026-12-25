@@ -48,7 +48,7 @@ export {
     requestJson,
 } from './request';
 export { ScrollLock } from './scroll-lock';
-export { ScrollRetreat } from './scroll-retreat';
+export { type BarPlace, ScrollRetreat } from './scroll-retreat';
 export { type EdgeAbove, ScrollReveals } from './scroll-reveals';
 export { Skeleton, type SkeletonPlace } from './skeleton';
 export { forgetTab, readTab, writeTab } from './tab-storage';

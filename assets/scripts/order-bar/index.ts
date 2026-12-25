@@ -1,6 +1,7 @@
 import { ScrollRetreat } from '~/scripts/utils';
 
 import { BarWay } from './bar-way';
+import { operatedRegions } from './operated';
 import {
     blockRegion,
     type EdgeAbove,
@@ -11,10 +12,11 @@ import {
 
 export { BarWay } from './bar-way';
 export { liftClearOfControls } from './covered';
-export { blockRegion, footerRegion, footerTop, isInside } from './regions';
+export { footerRegion, footerTop, fromBlockOn, isInside } from './regions';
 
 enum BarSelector {
     Bar = '[data-mino-order-bar]',
+    Holding = '[data-mino-bar-holds]',
     Retreating = '[data-mino-bar-retreats]',
     Rival = '[data-mino-bar-rival], main form[data-mino-form-check]',
     Footer = '.mino-footer',
@@ -22,6 +24,7 @@ enum BarSelector {
 
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
 const RIVAL_LEAVES_AT = 0.35;
+const WHOLE_SCREEN = 1;
 
 function regionsOf(rivals: readonly Element[]): Region[] {
     return rivals
@@ -57,14 +60,24 @@ export function initOrderBar(
     const retreat = bar.matches(BarSelector.Retreating)
         ? new ScrollRetreat(held)
         : null;
+    const holds = bar.matches(BarSelector.Holding);
     let rivals: readonly Element[] = [];
     leaveFocusOnSwipe(bar);
     new BarWay(bar, {
-        isAway: () => retreat?.read() ?? false,
-        refresh: () => {
+        isAway: (place) => retreat?.read(place) ?? false,
+        measure: () => {
             rivals = [...document.querySelectorAll(BarSelector.Rival)];
+
+            return holds || held ? [] : operatedRegions(bar);
         },
-        regions: () => [...regionsOf(rivals), footerRegion(edgeAbove(footer))],
+        regions: () => [
+            ...regionsOf(rivals),
+            footerRegion(edgeAbove(footer)),
+            ...(held && retreat
+                ? [{ from: retreat.end - window.scrollY, to: Infinity }]
+                : []),
+        ],
+        ...(holds ? { shortestStay: WHOLE_SCREEN } : {}),
         show: (isShown) => bar.classList.toggle(HIDDEN_CLASS, !isShown),
     });
 }

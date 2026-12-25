@@ -2,9 +2,9 @@ import type { CartResponse } from '~/scripts/types';
 
 import {
     BarWay,
-    blockRegion,
     footerRegion,
     footerTop,
+    fromBlockOn,
 } from '~/scripts/order-bar';
 import { CART_PAGE_BODY_SELECTOR } from '~/scripts/types';
 
@@ -126,7 +126,7 @@ export class CartPage {
                 element.hidden =
                     isEmpty !== (element.dataset.minoCartWhen === WHEN_EMPTY);
             });
-        this.way?.follow();
+        this.way?.change();
         this.showTotal();
     }
 
@@ -138,7 +138,7 @@ export class CartPage {
                     document.querySelector<HTMLElement>(FOOTER_SELECTOR);
 
                 return [
-                    checkout && blockRegion(checkout, 0),
+                    checkout && fromBlockOn(checkout),
                     footer && footerRegion(footerTop(footer)),
                 ].filter((region) => region !== null);
             },

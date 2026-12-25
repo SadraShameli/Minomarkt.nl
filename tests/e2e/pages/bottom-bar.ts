@@ -2,9 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 interface BarKind {
     bar: string;
+    comesBack: boolean;
     footerEdge: number;
     rivals: string;
-    rivalEdge: number;
 }
 
 interface Misstep {
@@ -15,14 +15,14 @@ interface Misstep {
 export const Bar = {
     Cart: {
         bar: '[data-mino-cart-bar]',
+        comesBack: false,
         footerEdge: 50,
-        rivalEdge: 0,
         rivals: '[data-mino-cart-checkout]',
     },
     Order: {
         bar: '[data-mino-order-bar]',
+        comesBack: true,
         footerEdge: 50,
-        rivalEdge: 0.35,
         rivals: '[data-mino-bar-rival], main form[data-mino-form-check], .mino-package-receipt, .mino-review-form',
     },
 } as const satisfies Record<string, BarKind>;
@@ -31,13 +31,16 @@ const STEP = 260;
 const PATIENCE = 2500;
 const BORDER = 60;
 const FADED = 450;
-const GAP = 12;
-const INSIDE = 20;
-const SHORTEST_STAY = 0.6;
-const CONTROLS =
-    'a, button, input, select, textarea, summary, label, .woocommerce-Price-amount, [data-mino-bar-clear]';
-const ORDER_CONTROLS =
-    '[data-mino-quick-view], [data-mino-bundle-add], [data-mino-dish-add], [data-mino-step]';
+const REST = 220;
+const REST_EVERY = 2;
+const READING_STEP = 130;
+const ON_THE_WAY = 110;
+const INSIDE = 4;
+const GRID = 14;
+const RIVAL_EDGE = 0.35;
+const WHOLE_SCREEN = 1;
+const OPERATED =
+    'button, input, select, textarea, summary, label, .mino-action, [data-mino-list-choice], [data-mino-bar-clear]';
 
 export class BottomBar {
     public readonly root: Locator;
@@ -88,15 +91,12 @@ export class BottomBar {
         const missteps = await this.page.evaluate(
             async ({
                 BORDER,
-                CONTROLS,
                 FADED,
-                GAP,
-                INSIDE,
                 kind,
-                ORDER_CONTROLS,
                 PATIENCE,
-                SHORTEST_STAY,
+                RIVAL_EDGE,
                 STEP,
+                WHOLE_SCREEN,
             }) => {
                 const bar = document.querySelector<HTMLElement>(kind.bar);
                 const footer =
@@ -118,95 +118,49 @@ export class BottomBar {
                 const isGone = (): boolean =>
                     bar.offsetWidth === 0 ||
                     getComputedStyle(bar).visibility === 'hidden';
-                const hasReason = (border: number): boolean =>
+                const isRivalAway = (rival: Element): boolean => {
+                    const { bottom } = rival.getBoundingClientRect();
+                    const end = footer.getBoundingClientRect().top;
+
+                    return (
+                        kind.comesBack &&
+                        bottom < innerHeight * RIVAL_EDGE &&
+                        end + kind.footerEdge - bottom >=
+                            innerHeight * (WHOLE_SCREEN + 1 - RIVAL_EDGE)
+                    );
+                };
+                const isDone = (border: number): boolean =>
                     footer.getBoundingClientRect().top <
                         innerHeight - kind.footerEdge - border ||
                     [...document.querySelectorAll(kind.rivals)].some(
                         (rival) => {
-                            const { bottom, height, top } =
+                            const { height, top } =
                                 rival.getBoundingClientRect();
 
                             return (
                                 height > 0 &&
                                 top < innerHeight - border &&
-                                bottom > innerHeight * kind.rivalEdge + border
+                                !isRivalAway(rival)
                             );
                         },
                     );
-                const isBetweenReasons = (): boolean => {
-                    const above = [
-                        ...document.querySelectorAll(kind.rivals),
-                    ].map(
-                        (rival) =>
-                            rival.getBoundingClientRect().bottom -
-                            innerHeight * kind.rivalEdge,
-                    );
-                    const below = [
-                        footer.getBoundingClientRect().top + kind.footerEdge,
-                        ...[...document.querySelectorAll(kind.rivals)].map(
-                            (rival) => rival.getBoundingClientRect().top,
-                        ),
-                    ].map((top) => top - innerHeight);
-                    const last = Math.max(
-                        -Infinity,
-                        ...above.filter((end) => end <= 0),
-                    );
-                    const next = Math.min(
-                        ...below.filter((start) => start >= 0),
-                    );
+                const isComingBack = (): boolean =>
+                    kind.comesBack &&
+                    [...document.querySelectorAll(kind.rivals)].some(
+                        (rival) => {
+                            const { bottom, height } =
+                                rival.getBoundingClientRect();
 
-                    return next - last < innerHeight * SHORTEST_STAY + BORDER;
-                };
-                const controls = bar.matches('[data-mino-bar-holds]')
-                    ? ORDER_CONTROLS
-                    : CONTROLS;
-                const isInText = (control: Element): boolean =>
-                    control instanceof HTMLAnchorElement &&
-                    (getComputedStyle(control).display === 'inline' ||
-                        control.querySelector('img, picture') !== null);
-                const coversControl = (margin: number): boolean => {
-                    const { offsetHeight, offsetWidth } = bar;
-                    const left = (innerWidth - offsetWidth) / 2 - margin;
-                    const right = left + offsetWidth + 2 * margin;
-                    const bottom =
-                        innerHeight -
-                        parseFloat(getComputedStyle(bar).bottom) +
-                        margin;
-                    const top = bottom - offsetHeight - 2 * margin;
-
-                    return [
-                        ...document.querySelectorAll(`main :is(${controls})`),
-                    ]
-                        .filter(
-                            (control) =>
-                                !bar.contains(control) &&
-                                !control.closest('[data-mino-bar-keeps]') &&
-                                !isInText(control) &&
-                                control.checkVisibility({
-                                    visibilityProperty: true,
-                                }),
-                        )
-                        .map((control) => control.getBoundingClientRect())
-                        .some(
-                            (box) =>
-                                box.left < right &&
-                                box.right > left &&
-                                box.top < bottom &&
-                                box.bottom > top,
-                        );
-                };
-                const isRight = (): boolean => {
-                    if (hasReason(BORDER) || coversControl(-INSIDE)) {
-                        return isGone();
-                    }
-
-                    return (
-                        hasReason(-BORDER) ||
-                        isBetweenReasons() ||
-                        coversControl(GAP + 2) ||
-                        isShown()
+                            return (
+                                height > 0 &&
+                                Math.abs(bottom - innerHeight * RIVAL_EDGE) <
+                                    BORDER
+                            );
+                        },
                     );
-                };
+                const isRight = (): boolean =>
+                    isComingBack() ||
+                    (isDone(BORDER) ? isGone() : isDone(-BORDER) || isShown());
                 const lowest =
                     document.documentElement.scrollHeight - innerHeight;
                 const wrong: Misstep[] = [];
@@ -224,7 +178,7 @@ export class BottomBar {
                     }
                     if (now - rightSince < FADED) {
                         wrong.push({
-                            expected: hasReason(BORDER) ? 'no bar' : 'the bar',
+                            expected: isDone(BORDER) ? 'no bar' : 'the bar',
                             y: Math.round(scrollY),
                         });
                     }
@@ -234,17 +188,137 @@ export class BottomBar {
             },
             {
                 BORDER,
-                CONTROLS,
                 FADED,
-                GAP,
-                INSIDE,
                 kind: this.kind,
-                ORDER_CONTROLS,
                 PATIENCE,
-                SHORTEST_STAY,
+                RIVAL_EDGE,
                 STEP,
+                WHOLE_SCREEN,
             },
         );
         expect(missteps, 'the bar is right at every place').toEqual([]);
+    }
+
+    public async isCalm(): Promise<void> {
+        const { covered, down, still, up } = await this.root.evaluate(
+            async (
+                bar: HTMLElement,
+                {
+                    GRID,
+                    INSIDE,
+                    ON_THE_WAY,
+                    OPERATED,
+                    READING_STEP,
+                    REST,
+                    REST_EVERY,
+                },
+            ) => {
+                const frame = (): Promise<number> =>
+                    new Promise(requestAnimationFrame);
+                const seen = {
+                    covered: [] as string[],
+                    down: 0,
+                    still: 0,
+                    up: 0,
+                };
+                let direction: 'down' | 'up' = 'down';
+                let movedAt = performance.now();
+                let isAway = bar.inert;
+                addEventListener(
+                    'scroll',
+                    () => {
+                        movedAt = performance.now();
+                    },
+                    { passive: true },
+                );
+                new MutationObserver(() => {
+                    if (bar.inert !== isAway) {
+                        isAway = bar.inert;
+                        seen[direction]++;
+                        seen.still += Number(
+                            performance.now() - movedAt > ON_THE_WAY,
+                        );
+                    }
+                }).observe(bar, { attributeFilter: ['inert'] });
+                const under = (): string[] => {
+                    if (bar.inert) {
+                        return [];
+                    }
+                    const { left, right } = bar.getBoundingClientRect();
+                    const bottom =
+                        innerHeight - parseFloat(getComputedStyle(bar).bottom);
+                    const parts = new Set<string>();
+                    for (let x = left + INSIDE; x < right; x += GRID) {
+                        for (
+                            let y = bottom - bar.offsetHeight + INSIDE;
+                            y < bottom;
+                            y += GRID
+                        ) {
+                            const part = document
+                                .elementsFromPoint(x, y)
+                                .find(
+                                    (element) =>
+                                        !bar.contains(element) &&
+                                        element.closest('main'),
+                                )
+                                ?.closest<HTMLElement>(OPERATED);
+                            if (
+                                part &&
+                                !part.closest('[data-mino-bar-keeps]')
+                            ) {
+                                parts.add(part.innerText.slice(0, 30));
+                            }
+                        }
+                    }
+
+                    return [...parts].map(
+                        (part) => `${String(Math.round(scrollY))}: ${part}`,
+                    );
+                };
+                const read = async (
+                    from: number,
+                    distance: number,
+                ): Promise<void> => {
+                    const steps = Math.ceil(Math.abs(distance) / READING_STEP);
+                    for (let step = 0; step <= steps; step++) {
+                        scrollTo({
+                            behavior: 'instant',
+                            top: from + (distance * step) / steps,
+                        });
+                        await frame();
+                        if (step % REST_EVERY === 0 || step === steps) {
+                            await new Promise((resolve) =>
+                                setTimeout(resolve, REST),
+                            );
+                            if (scrollY === 0) {
+                                seen.covered.push(...under());
+                            }
+                        }
+                    }
+                };
+                const lowest =
+                    document.documentElement.scrollHeight - innerHeight;
+                await read(0, lowest);
+                direction = 'up';
+                await read(lowest, -lowest);
+
+                return seen;
+            },
+            {
+                GRID,
+                INSIDE,
+                ON_THE_WAY,
+                OPERATED,
+                READING_STEP,
+                REST,
+                REST_EVERY,
+            },
+        );
+        expect(still, 'the bar never changes without scrolling').toBe(0);
+        expect(covered, 'the bar leaves the buttons at the top free').toEqual(
+            [],
+        );
+        expect(down, 'the bar only leaves on the way down').toBeLessThan(2);
+        expect(up, 'the bar only comes back on the way up').toBeLessThan(2);
     }
 }

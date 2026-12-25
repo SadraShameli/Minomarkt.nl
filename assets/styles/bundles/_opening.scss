@@ -33,7 +33,7 @@
         display: block;
         height: auto;
         object-fit: cover;
-        width: min(var(--screen-height) - 260px, 47vw, 480px);
+        width: min(max(var(--screen-height) - 444px, 300px), 47vw, 480px);
 
         @include screen-phone {
             display: none;

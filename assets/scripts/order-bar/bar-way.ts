@@ -1,15 +1,15 @@
-import { onLayoutMove } from '~/scripts/card-pile';
+import type { BarPlace } from '~/scripts/utils';
 
-import { coversControl } from './covered';
-import { isInside, type Region } from './regions';
+import { type Region, roomAbove } from './regions';
 
-const REST_MS = 150;
+const SETTLED_MS = 150;
 const FOCUSED = ':focus-visible';
 
 export interface BarRules {
-    readonly isAway?: () => boolean;
-    readonly refresh?: () => void;
+    readonly isAway?: (place: BarPlace) => boolean;
+    readonly measure?: () => readonly Region[];
     readonly regions: () => readonly Region[];
+    readonly shortestStay?: number;
     readonly show: (isShown: boolean) => void;
 }
 
@@ -18,45 +18,51 @@ export class BarWay {
 
     private isShown: boolean | null = null;
 
-    private rest = 0;
+    private settling = 0;
+
+    private operated: readonly Region[] = [];
 
     public constructor(
         private readonly bar: HTMLElement,
         private readonly rules: BarRules,
     ) {
-        const follow = (): void => this.follow();
-        window.addEventListener('scroll', follow, { passive: true });
-        window.addEventListener('resize', follow);
-        new ResizeObserver(follow).observe(document.body);
-        onLayoutMove(() => this.lookLater());
-        this.look();
+        const change = (): void => this.change();
+        window.addEventListener('scroll', () => this.follow(), {
+            passive: true,
+        });
+        window.addEventListener('resize', change);
+        new ResizeObserver(change).observe(document.body);
+        this.measure();
         bar.dataset.minoBarReady = '';
     }
 
-    public follow(): void {
+    public change(): void {
+        this.follow();
+        window.clearTimeout(this.settling);
+        this.settling = window.setTimeout(() => this.measure(), SETTLED_MS);
+    }
+
+    private follow(): void {
         this.frame ||= window.requestAnimationFrame(() => {
             this.frame = 0;
-            if (this.mustLeave()) {
-                this.turn(false);
-            }
-            this.lookLater();
+            this.look();
         });
     }
 
-    private lookLater(): void {
-        window.clearTimeout(this.rest);
-        this.rest = window.setTimeout(() => this.look(), REST_MS);
+    private measure(): void {
+        this.operated = this.rules.measure?.() ?? [];
+        this.look();
     }
 
     private look(): void {
-        this.rules.refresh?.();
-        this.turn(!this.mustLeave() && !coversControl(this.bar));
-    }
-
-    private mustLeave(): boolean {
-        const isAway = this.rules.isAway?.() ?? false;
-
-        return isAway || isInside(this.rules.regions());
+        const { scrollY } = window;
+        const { isAway, regions, shortestStay } = this.rules;
+        const room = roomAbove(regions(), shortestStay);
+        const isFree = !this.operated.some(
+            ({ from, to }) => from < scrollY && to > scrollY,
+        );
+        const retreats = isAway?.({ isFree, roomAbove: room }) ?? false;
+        this.turn(room > 0 && !retreats);
     }
 
     private turn(isShown: boolean): void {

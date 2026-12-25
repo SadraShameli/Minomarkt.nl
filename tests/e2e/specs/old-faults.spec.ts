@@ -48,6 +48,18 @@ test.describe('the tests turn red', { tag: '@phone' }, () => {
         );
     });
 
+    test('when the order bar comes and goes at every stop', async ({
+        oldFaults,
+        orderBar,
+        storefront,
+    }) => {
+        await storefront.open('/winkel/');
+        await oldFaults.barLooksAtEveryStop();
+        await expect(orderBar.isCalm()).rejects.toThrow(
+            'the bar never changes without scrolling',
+        );
+    });
+
     test('when the bar sticks to the footer after an order', async ({
         catalogue,
         hand,

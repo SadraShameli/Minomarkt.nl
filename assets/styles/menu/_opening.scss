@@ -66,11 +66,11 @@
     &__photos {
         @include screen-phone {
             grid-area: 2 / 2;
-            width: clamp(84px, 26vw, 150px);
+            width: clamp(84px, 26vw, 105px);
         }
 
         @include screen-short {
-            width: clamp(80px, 25vw, 110px);
+            width: clamp(80px, 27vw, 110px);
         }
 
         @include screen-desktop {
