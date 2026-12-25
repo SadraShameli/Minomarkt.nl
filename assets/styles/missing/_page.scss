@@ -121,6 +121,10 @@
             font-size: 20px;
             margin-top: 24px;
         }
+
+        @include screen-low {
+            margin-top: 14px;
+        }
     }
 
     .mino-panels &__heading {
