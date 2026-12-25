@@ -29,6 +29,9 @@ const orderSchema = z.object({
 
 const cartSchema = z.object({ count: z.number(), total: z.number().int() });
 
+const couponSchema = z.object({ amount: z.number().int(), code: z.string() });
+
+export type Coupon = z.infer<typeof couponSchema>;
 export type Order = z.infer<typeof orderSchema>;
 export type SavedCart = z.infer<typeof cartSchema>;
 
@@ -53,4 +56,8 @@ export async function handOver(
 
 export async function savedCart(visitor: string): Promise<SavedCart> {
     return cartSchema.parse(await askShop('cart', visitor));
+}
+
+export async function newCoupon(cents: number): Promise<Coupon> {
+    return couponSchema.parse(await askShop('coupon', String(cents)));
 }

@@ -67,6 +67,8 @@ export const catalogueSchema = z.object({
     }),
 });
 
+const SMALL = 500;
+
 export type Dish = z.infer<typeof dishSchema>;
 type Group = z.infer<typeof groupSchema>;
 type Option = z.infer<typeof optionSchema>;
@@ -141,6 +143,18 @@ export class Catalogue {
                 (dish) => isFree(dish) && dish.groups.length === 0,
             ),
             'dish without choices',
+        );
+    }
+
+    public get smallDish(): Dish {
+        return onSale(
+            this.dishes.find(
+                (dish) =>
+                    isFree(dish) &&
+                    dish.groups.length === 0 &&
+                    dish.price < SMALL,
+            ),
+            'small dish without choices',
         );
     }
 

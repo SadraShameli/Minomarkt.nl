@@ -31,10 +31,16 @@ export function applyCartResponse(
         totalHtml: response.cartTotalHtml,
     });
 
-    showCartMessages(response);
-
-    if (response.toast) {
-        emit('mino:toast', withDish(response.toast, response));
+    const { toast } = response;
+    const canUndo = (toast?.undoKeys?.length ?? 0) > 0;
+    if (canUndo) {
+        showCartMessages(response);
+    }
+    if (toast) {
+        emit('mino:toast', withDish(toast, response));
+    }
+    if (!canUndo) {
+        showCartMessages(response);
     }
 }
 

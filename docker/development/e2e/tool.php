@@ -19,6 +19,7 @@ enum Task: string
     case Cart = 'cart';
     case Catalogue = 'catalogue';
     case Clean = 'clean';
+    case Coupon = 'coupon';
     case HandOver = 'hand-over';
     case Order = 'order';
     case Payments = 'payments';
@@ -168,6 +169,7 @@ final readonly class Orders
             }
             $wpdb->delete($wpdb->prefix . 'mino_option_allocations', ['order_id' => $id], ['%d']);
         }
+        Coupons::clean();
         $addresses = array_map(static fn (int $number): string => md5(Visitor::address($number)), range(0, Visitor::MOST - 1));
         $counters = 0;
         foreach (array_chunk($addresses, 512) as $chunk) {
@@ -212,6 +214,29 @@ final readonly class Carts
     }
 }
 
+final readonly class Coupons
+{
+    /** @return array{code: string, amount: int} */
+    public static function create(int $cents): array
+    {
+        $coupon = new \WC_Coupon();
+        $coupon->set_code('e2e-' . wp_generate_password(8, false));
+        $coupon->set_discount_type('fixed_cart');
+        $coupon->set_amount((string) ($cents / 100));
+        $coupon->update_meta_data(TestRun::MARK, TestRun::current()->id);
+        $coupon->save();
+
+        return ['code' => $coupon->get_code(), 'amount' => $cents];
+    }
+
+    public static function clean(): void
+    {
+        foreach (get_posts(['post_type' => 'shop_coupon', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => TestRun::MARK]) as $id) {
+            wp_delete_post((int) $id, true);
+        }
+    }
+}
+
 final readonly class Payments
 {
     /** @return array<string, bool|string> */
@@ -233,6 +258,7 @@ $answer = match (Task::from($args[0] ?? '')) {
     Task::Cart => Carts::read($args[1] ?? ''),
     Task::Catalogue => Catalogue::read(),
     Task::Clean => Orders::clean(),
+    Task::Coupon => Coupons::create((int) ($args[1] ?? 0)),
     Task::HandOver => Orders::handOver((int) ($args[1] ?? 0), $args[2] ?? '', ($args[3] ?? '') === 'forget'),
     Task::Order => Orders::read((int) ($args[1] ?? 0)),
     Task::Payments => Payments::read(),

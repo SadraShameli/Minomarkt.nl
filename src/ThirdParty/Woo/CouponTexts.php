@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo;
 
 use App\Core\Bootable;
 use App\Core\Http\PostRequest;
+use App\Core\WooContext;
 use App\ThirdParty\Loyalty\LoyaltyCouponCode;
 use App\ThirdParty\Woo\WelcomeOffer\WelcomeOfferRepository;
 
@@ -31,12 +32,13 @@ final class CouponTexts implements Bootable
 
         $code = $coupon->get_code();
         $isPoints = LoyaltyCouponCode::fromCode($code) !== null;
-        $isWelcome = !$isPoints && wc_is_same_coupon($code, WelcomeOfferRepository::current()->code ?? '');
+        $offer = WelcomeOfferRepository::current();
+        $isWelcome = !$isPoints && wc_is_same_coupon($code, $offer->code ?? '');
 
         return match (is_numeric($messageCode) ? (int) $messageCode : 0) {
             \WC_Coupon::WC_COUPON_SUCCESS => match (true) {
                 $isPoints => __('Je Mino Punten-korting is toegepast.', 'minomarkt'),
-                $isWelcome => __('Je welkomstkorting is toegepast.', 'minomarkt'),
+                $isWelcome => sprintf(__('Je welkomstkorting van %s is toegepast.', 'minomarkt'), $offer->amount ?? ''),
                 default => sprintf(__('Kortingscode "%s" is toegepast.', 'minomarkt'), esc_html(self::asTyped($code))),
             },
             \WC_Coupon::WC_COUPON_REMOVED => match (true) {
@@ -60,7 +62,9 @@ final class CouponTexts implements Bootable
             };
         }
 
-        $text = self::refusal($code);
+        $text = $code === \WC_Coupon::E_WC_COUPON_INVALID_REMOVED && CouponMinimum::isMissedBy(WooContext::cart(), $coupon)
+            ? self::belowMinimum($coupon)
+            : self::refusal($code);
 
         return $text === null ? $message : sprintf(
             $text,
@@ -72,6 +76,15 @@ final class CouponTexts implements Bootable
     public function translate(string $translation, string $original): string
     {
         return str_contains($original, 'oupon') ? self::own($original) ?? $translation : $translation;
+    }
+
+    private static function belowMinimum(\WC_Coupon $coupon): string
+    {
+        $offer = WelcomeOfferRepository::current();
+
+        return $offer !== null && wc_is_same_coupon($offer->code, $coupon->get_code())
+            ? __('Je welkomstkorting geldt vanaf %2$s. Kom je daar weer boven, dan krijg je de korting vanzelf terug.', 'minomarkt')
+            : __('Kortingscode "%1$s" geldt vanaf %2$s en is uit je bestelling gehaald.', 'minomarkt');
     }
 
     private static function asTyped(string $code): string

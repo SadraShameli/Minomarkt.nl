@@ -100,6 +100,14 @@ export class CartPage {
         );
     }
 
+    public async useCode(code: string): Promise<void> {
+        await this.page.locator('[data-mino-coupon-input]').fill(code);
+        await this.hand.press(this.page.locator('[data-mino-coupon-apply]'));
+        await expect(
+            this.page.locator('[data-mino-coupon-remove]'),
+        ).toHaveCount(1);
+    }
+
     public async putBack(): Promise<void> {
         await this.hand.press(this.undo);
     }

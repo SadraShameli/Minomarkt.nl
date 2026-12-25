@@ -8,6 +8,7 @@ use App\Core\Bootable;
 use App\Core\WooContext;
 use App\Order\OrderQuery;
 use App\ThirdParty\Notifications\Sms\PhoneNumber;
+use App\ThirdParty\Woo\CouponMinimum;
 
 final class WelcomeOfferService implements Bootable
 {
@@ -15,13 +16,18 @@ final class WelcomeOfferService implements Bootable
 
     private const int GUARD_PRIORITY = 20;
 
+    private const int AFTER_TOTALS = 30;
+
     public function boot(): void
     {
         add_action('template_redirect', [$this, 'rememberOnLandingPage'], 5);
         add_action('template_redirect', [$this, 'applyRemembered'], 20);
-        add_action('woocommerce_add_to_cart', [$this, 'applyRemembered'], 20);
+        add_action('woocommerce_add_to_cart', [$this, 'applyRemembered'], self::AFTER_TOTALS);
+        add_action('woocommerce_check_cart_items', [$this, 'applyWhileShopping'], self::AFTER_TOTALS);
+        add_action('woocommerce_removed_coupon', [$this, 'rememberBelowMinimum']);
         add_action('woocommerce_after_checkout_validation', [$this, 'guardFirstOrder'], self::GUARD_PRIORITY, 2);
         add_action('woocommerce_before_pay_action', [$this, 'guardLaterPayment'], self::GUARD_PRIORITY);
+        add_action('woocommerce_checkout_order_processed', [$this, 'forget']);
         add_filter('wp_speculation_rules_href_exclude_paths', [$this, 'excludeLandingPage']);
     }
 
@@ -83,13 +89,33 @@ final class WelcomeOfferService implements Bootable
             return;
         }
 
-        if (is_wp_error((new \WC_Discounts($cart))->is_coupon_valid(new \WC_Coupon($code)))) {
+        if ($cart->get_applied_coupons() !== [] || is_wp_error((new \WC_Discounts($cart))->is_coupon_valid(new \WC_Coupon($code)))) {
             return;
         }
 
         $session->set(self::SESSION_KEY, null);
         if (!$cart->apply_coupon($code)) {
             error_log(sprintf('[Mino WelcomeOffer] Remembered coupon "%s" could not be applied to the cart', $code));
+        }
+    }
+
+    public function applyWhileShopping(): void
+    {
+        if (did_action('woocommerce_before_checkout_process') === 0) {
+            $this->applyRemembered();
+        }
+    }
+
+    public function forget(): void
+    {
+        WooContext::session()?->set(self::SESSION_KEY, null);
+    }
+
+    public function rememberBelowMinimum(string $code): void
+    {
+        $offer = WelcomeOfferRepository::current();
+        if ($offer !== null && wc_is_same_coupon($offer->code, $code) && CouponMinimum::isMissedBy(WooContext::cart(), new \WC_Coupon($code))) {
+            WooContext::session()?->set(self::SESSION_KEY, $offer->code);
         }
     }
 
