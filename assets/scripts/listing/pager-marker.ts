@@ -3,11 +3,14 @@ import { ActiveMarker } from '~/scripts/components/active-marker';
 const LIST_SELECTOR = '[data-mino-pager-list]';
 const CURRENT_SELECTOR = '[aria-current="page"]';
 const PAGE_ATTRIBUTE = 'data-mino-list-page';
+const PAGE_SELECTOR = `a[${PAGE_ATTRIBUTE}]:not([${PAGE_ATTRIBUTE}=""])`;
 const MARKER_CLASSES = {
     marked: 'mino-pager__list--marked',
     marker: 'mino-pager__marker',
     moving: 'mino-pager__marker--moving',
 };
+
+const markers = new WeakMap<HTMLElement, ActiveMarker>();
 
 function visible(element: HTMLElement | null): HTMLElement | null {
     return element !== null && element.offsetWidth > 0 ? element : null;
@@ -34,7 +37,28 @@ export function markPage(root: HTMLElement, previousPage: string): void {
         ),
     );
     const marker = new ActiveMarker(list, previous ?? current, MARKER_CLASSES);
+    markers.set(list, marker);
     if (previous && previous !== current) {
         requestAnimationFrame(() => marker.moveTo(current));
+    }
+}
+
+export function foreseePage(root: HTMLElement, url: URL): void {
+    const list = root.querySelector<HTMLElement>(LIST_SELECTOR);
+    const current = list?.querySelector<HTMLElement>(CURRENT_SELECTOR);
+    const next = [
+        ...(list?.querySelectorAll<HTMLAnchorElement>(PAGE_SELECTOR) ?? []),
+    ].find(
+        (link) => link.pathname === url.pathname && link.search === url.search,
+    );
+    if (!list || !next || next === current) {
+        return;
+    }
+
+    current?.removeAttribute('aria-current');
+    next.setAttribute('aria-current', 'page');
+    const shown = visible(next);
+    if (shown) {
+        markers.get(list)?.moveTo(shown);
     }
 }
