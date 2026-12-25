@@ -9,7 +9,9 @@ import { Messages } from './pages/messages.ts';
 import { OldFaults } from './pages/old-faults.ts';
 import { OrderWindow } from './pages/order-window.ts';
 import { Scrollbars } from './pages/scrollbars.ts';
+import { Sheets } from './pages/sheets.ts';
 import { Shopping } from './pages/shopping.ts';
+import { SlidingCards } from './pages/sliding-cards.ts';
 import { Storefront } from './pages/storefront.ts';
 import { TestBank } from './pages/test-bank.ts';
 import { RunNotes } from './server/run-notes.ts';
@@ -35,7 +37,9 @@ interface Fixtures extends Options {
     orderBar: BottomBar;
     orderWindow: OrderWindow;
     scrollbars: Scrollbars;
+    sheets: Sheets;
     shopping: Shopping;
+    slidingCards: SlidingCards;
     storefront: Storefront;
     visitor: number;
 }
@@ -146,8 +150,14 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     scrollbars: async ({ page }, use) => {
         await use(new Scrollbars(page));
     },
+    sheets: async ({ hand, page }, use) => {
+        await use(new Sheets(page, hand));
+    },
     shopping: async ({ catalogue, orderWindow, page, storefront }, use) => {
         await use(new Shopping(page, catalogue, storefront, orderWindow));
+    },
+    slidingCards: async ({ hand, page }, use) => {
+        await use(new SlidingCards(page, hand));
     },
     storefront: async ({ hand, page }, use) => {
         await use(new Storefront(page, hand));

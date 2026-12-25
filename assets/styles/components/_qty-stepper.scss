@@ -53,6 +53,7 @@
 
         &:disabled {
             cursor: not-allowed;
+            opacity: 0.35;
         }
     }
 
@@ -71,7 +72,10 @@
         width: calc(var(--stepper-size, #{size(60px)}) / 2);
 
         @include screen-phone {
-            width: calc(#{$touch-target-size} + 2 * var(--stepper-space));
+            width: var(
+                --stepper-number,
+                calc(#{$touch-target-size} + 2 * var(--stepper-space))
+            );
         }
 
         &:focus-visible {

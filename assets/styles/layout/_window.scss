@@ -1,3 +1,14 @@
+@mixin scrolled-line($color: var(--color-primary-100)) {
+    background-color: $color;
+    bottom: -2px;
+    content: '';
+    height: 2px;
+    inset-inline: 0;
+    opacity: 0;
+    position: absolute;
+    transition: opacity 0.2s;
+}
+
 .mino-window {
     --window-inset: 24px;
     --window-pad: #{space(36px)};
@@ -122,6 +133,8 @@
         }
 
         @include screen-desktop {
+            display: flex;
+            flex-direction: column;
             grid-row: 1 / span 2;
             overflow: hidden auto;
             overscroll-behavior: contain;
@@ -154,8 +167,8 @@
         width: 100%;
 
         &--small {
-            --wishlist-gap: 6px;
-            --wishlist-size: 36px;
+            --wishlist-gap: 4px;
+            --wishlist-size: 28px;
 
             @include screen-desktop {
                 display: none;
@@ -179,6 +192,18 @@
             overflow: hidden auto;
             overscroll-behavior: contain;
             scrollbar-gutter: stable both-edges;
+        }
+
+        &--dish {
+            @include screen-desktop {
+                display: flex;
+                flex-direction: column;
+                justify-content: safe center;
+
+                > * {
+                    flex: none;
+                }
+            }
         }
     }
 
@@ -207,6 +232,12 @@
             position: sticky;
             top: 0;
             z-index: 2;
+
+            &::after {
+                @include scrolled-line;
+
+                inset-inline: calc(var(--window-pad) * -1);
+            }
         }
 
         @include screen-narrow {
@@ -232,6 +263,10 @@
                 position: sticky;
                 top: 0;
                 z-index: 2;
+
+                &::after {
+                    @include scrolled-line;
+                }
             }
         }
     }
@@ -271,6 +306,7 @@
 
         &--part {
             font-size: text(36px);
+            text-wrap: wrap;
 
             @include screen-narrow {
                 font-size: 28px;
@@ -289,6 +325,12 @@
         }
 
         &--steps {
+            font-size: text(36px);
+
+            @include screen-narrow {
+                font-size: 30px;
+            }
+
             @include screen-phone {
                 background-color: var(--color-primary-200);
                 display: grid;
@@ -299,8 +341,17 @@
                 position: sticky;
                 top: 0;
                 z-index: 2;
+
+                &::after {
+                    @include scrolled-line(var(--color-primary-300));
+                }
             }
         }
+    }
+
+    &__columns[data-mino-scrolled] :is(&__head--dish, &__title--steps)::after,
+    &__main[data-mino-scrolled] &__head::after {
+        opacity: 1;
     }
 
     &__round {
@@ -410,7 +461,8 @@
         @include screen-phone {
             background-color: var(--color-primary-200);
             font-size: 16px;
-            padding: 0 var(--window-pad) 14px;
+            margin-top: -1px;
+            padding: 1px var(--window-pad) 14px;
         }
     }
 
@@ -418,6 +470,10 @@
         display: grid;
         gap: 8px;
         margin-top: space(22px);
+
+        @include screen-low {
+            margin-top: 14px;
+        }
 
         @include screen-phone {
             grid-auto-columns: minmax(0, 1fr);
@@ -472,6 +528,18 @@
         }
     }
 
+    &__steps--single {
+        @include screen-phone {
+            display: none;
+        }
+
+        .mino-window__step {
+            background: none;
+            min-height: size(64px);
+            padding-block: 0;
+        }
+    }
+
     &__step-media {
         display: block;
         position: relative;
@@ -504,6 +572,10 @@
         top: -4px;
         transition: scale 0.35s $storefront-ease;
         width: size(26px);
+
+        @include screen-phone {
+            right: -4px;
+        }
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
@@ -554,13 +626,32 @@
 
     &__rest {
         border-top: 2px solid var(--color-primary-300);
-        display: grid;
-        gap: 8px;
         margin-top: space(14px);
         padding-top: space(14px);
 
         @include screen-phone {
+            border-top: 0;
+            margin-top: 10px;
+            padding-top: 0;
+        }
+    }
+
+    &__rest-title {
+        @include screen-phone {
+            display: inline;
+        }
+
+        @include screen-desktop {
             display: none;
+        }
+    }
+
+    &__rest-list {
+        display: grid;
+        gap: 8px;
+
+        @include screen-phone {
+            display: inline;
         }
     }
 
@@ -571,6 +662,26 @@
         grid-template-columns: size(64px) minmax(0, 1fr);
         min-height: size(64px);
         padding: 0 space(10px);
+
+        @include screen-phone {
+            display: inline;
+            padding: 0;
+        }
+    }
+
+    &__rest-name {
+        @include screen-phone {
+            display: inline-block;
+            font-size: inherit;
+            line-height: inherit;
+            overflow: visible;
+        }
+    }
+
+    &__rest-item:not(:last-child) &__rest-name::after {
+        @include screen-phone {
+            content: ',';
+        }
     }
 
     &__rest-photo {
@@ -580,6 +691,35 @@
         justify-self: center;
         object-fit: cover;
         width: size(52px);
+
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__package {
+        container-type: size;
+        display: grid;
+        flex: 1 1 0;
+        min-height: 0;
+        place-items: end center;
+
+        @include screen-phone {
+            display: none;
+        }
+    }
+
+    &__package-photo {
+        aspect-ratio: 1;
+        border-radius: corner(28px);
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: min(100cqw, 100cqh - 24px, 340px);
+
+        @container (max-height: 143px) {
+            display: none;
+        }
     }
 
     &__part {
@@ -612,7 +752,11 @@
         }
 
         .mino-product-options {
-            margin-top: 0;
+            margin-top: 20px;
+
+            @include screen-phone {
+                margin-top: 9px;
+            }
         }
     }
 
@@ -678,6 +822,11 @@
         gap: space(12px);
         padding: space(16px) var(--window-pad) space(24px);
 
+        @include screen-desktop {
+            overflow: hidden;
+            scrollbar-gutter: stable both-edges;
+        }
+
         @include screen-phone {
             --stepper-size: 48px;
         }
@@ -692,11 +841,11 @@
 
         @include screen-phone {
             gap: 6px;
-            padding: 9px 11px 11px;
+            padding: 9px var(--window-pad) 11px;
         }
 
         @media (max-width: 379px) {
-            --stepper-size: 44px;
+            --stepper-number: 28px;
         }
     }
 
@@ -706,6 +855,7 @@
 
     &__foot &__submit {
         flex: 1 1 auto;
+        height: var(--stepper-size);
         line-height: 1.1;
         min-width: 0;
         white-space: normal;
@@ -713,7 +863,6 @@
         @include screen-phone {
             font-size: 16px;
             gap: 7px;
-            height: 48px;
             padding: 0 11px;
         }
 
@@ -724,7 +873,10 @@
         }
 
         @media (max-width: 379px) {
+            flex-wrap: wrap;
             font-size: 15px;
+            gap: 0 6px;
+            padding: 0 8px;
         }
     }
 

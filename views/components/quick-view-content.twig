@@ -11,7 +11,7 @@
                 {{ include('components/wishlist-toggle.twig', wishlist, with_context: false) }}
             </div>
         </div>
-        <div class="mino-window__main" data-mino-window-scroll>
+        <div {{ cs('mino-window__main', 'mino-window__main--dish') }} data-mino-window-scroll>
             <div {{ cs('mino-window__head', 'mino-window__head--dish') }}>
                 <div {{ cs('mino-window__media', 'mino-window__media--small') }}>
                     {{ include('components/order-window-photo.twig', {imageId: imageId, class: 'mino-window__thumb', sizes: {default: '112px'}}, with_context: false) }}
@@ -21,8 +21,8 @@
             </div>
 
             <div class="mino-window__text">
-                {{ include('components/product-labels.twig', {labels: labels, class: 'mino-window__labels'}, with_context: false) }}
                 {{ include('components/dish-notices.twig', {conflicts: allergenConflictNames, preorder: preorder}, with_context: false) }}
+                {{ include('components/product-labels.twig', {labels: labels, class: 'mino-window__labels'}, with_context: false) }}
                 {% if description %}
                     <div class="mino-window__description">{{ description|raw }}</div>
                 {% endif %}
@@ -42,9 +42,8 @@
     <div class="mino-window__foot">
         {% if can_add_to_cart(product) %}
             <div class="mino-window__stepper">
-                {{ include('components/qty-stepper.twig', {value: 1, min: 1, max: 99, productId: product.get_id()}, with_context: false) }}
+                {{ include('components/qty-stepper.twig', {value: 1, isLeast: true, min: 1, max: 99, productId: product.get_id()}, with_context: false) }}
             </div>
-            <button type="button" {{ cs('mino-window__round', 'mino-window__trash') }} data-mino-cart-trash aria-label="{{ __('Verwijderen uit winkelmandje', 'minomarkt') }}" hidden>{{ fetch_svg('line/trash') }}</button>
             <button type="submit" {{ cs('mino-action', 'mino-action--order', 'mino-window__submit') }} name="add-to-cart" value="{{ product.get_id() }}">
                 <span data-mino-window-label>{{ __('Bestellen', 'minomarkt') }}</span>
                 <span class="mino-window__amount" data-mino-window-total></span>

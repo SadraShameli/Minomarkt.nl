@@ -181,15 +181,26 @@ export function chosenNames(scope: HTMLElement): string[] {
     );
 }
 
-function refreshGroupState(group: HTMLFieldSetElement): boolean {
-    const result = validateGroup(group);
+function isAboveMost(group: HTMLElement): boolean {
+    const most = Number.parseInt(group.dataset.minoMax ?? '0', 10);
+
+    return most > 0 && getCheckedInputs(group).length > most;
+}
+
+function showError(group: HTMLFieldSetElement, error: string): void {
     const errorEl = group.querySelector<HTMLElement>(ERROR_SELECTOR);
     const textEl = group.querySelector<HTMLElement>(ERROR_TEXT_SELECTOR);
     if (errorEl && textEl) {
-        errorEl.hidden = result.valid;
-        textEl.textContent = result.error ?? '';
+        errorEl.hidden = error === '';
+        textEl.textContent = error;
     }
-    return result.valid;
+}
+
+function refreshGroupState(group: HTMLFieldSetElement): boolean {
+    const { error = '', valid } = validateGroup(group);
+    showError(group, error);
+
+    return valid;
 }
 
 export function firstInvalidGroup(
@@ -226,6 +237,13 @@ function handleChange(input: HTMLInputElement): void {
                 other.checked = false;
             }
         }
+    }
+    if (input.type === 'checkbox' && input.checked && isAboveMost(group)) {
+        const { error = '' } = validateGroup(group);
+        input.checked = false;
+        showError(group, error);
+
+        return;
     }
     applyConditions(root);
     refreshGroupState(group);

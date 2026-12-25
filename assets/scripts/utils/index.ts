@@ -1,4 +1,4 @@
-export { AddressChange, changeAddress, onReturn } from './address';
+export { AddressChange, changeAddress, onReturn, WindowStep } from './address';
 export { ajax, MinoApiError, refreshCart, rest } from './api';
 export { isBusy } from './busy';
 export { MinoCache } from './cache';

@@ -1,5 +1,8 @@
 import { emit } from '~/scripts/utils';
 
+const DECREASE_SELECTOR = '[data-mino-qty-decrease]';
+const INCREASE_SELECTOR = '[data-mino-qty-increase]';
+
 function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
 }
@@ -14,10 +17,45 @@ function setValue(input: HTMLInputElement, raw: number): void {
     input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+function switchButton(
+    stepper: HTMLElement,
+    selector: string,
+    other: string,
+    isOff: boolean,
+): void {
+    const button = stepper.querySelector<HTMLButtonElement>(selector);
+    if (!button || button.disabled === isOff) {
+        return;
+    }
+    const isFocused = document.activeElement === button;
+    button.disabled = isOff;
+    if (isOff && isFocused) {
+        stepper
+            .querySelector<HTMLButtonElement>(other)
+            ?.focus({ preventScroll: true });
+    }
+}
+
+function showLimits(stepper: HTMLElement, input: HTMLInputElement): void {
+    const value = Number(input.value);
+    switchButton(
+        stepper,
+        INCREASE_SELECTOR,
+        DECREASE_SELECTOR,
+        value >= Number(input.max || '99'),
+    );
+    switchButton(
+        stepper,
+        DECREASE_SELECTOR,
+        INCREASE_SELECTOR,
+        value <= Number(input.min || '1'),
+    );
+}
+
 document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
     const btn = target?.closest<HTMLElement>(
-        '[data-mino-qty-decrease], [data-mino-qty-increase]',
+        `${DECREASE_SELECTOR}, ${INCREASE_SELECTOR}`,
     );
     if (!btn) {
         return;
@@ -52,6 +90,9 @@ document.addEventListener('change', (event) => {
         return;
     }
 
+    if (stepper) {
+        showLimits(stepper, input);
+    }
     emit('mino:qty:change', {
         value,
         key: stepper?.dataset.minoQtyKey ?? null,

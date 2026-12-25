@@ -3,5 +3,5 @@
 
     <input type="number" class="mino-qty-stepper__input" name="{{ name|default('quantity') }}" value="{{ value|default(1) }}" min="{{ min|default(1) }}" max="{{ max|default(99) }}" step="{{ step|default(1) }}" inputmode="numeric" autocomplete="off" aria-label="{{ label|default(__('Aantal', 'minomarkt')) }}" data-mino-qty-input/>
 
-    <button type="button" class="mino-qty-stepper__btn mino-qty-stepper__btn--plus" aria-label="{{ __('Verhogen', 'minomarkt') }}" data-mino-qty-increase>+</button>
+    <button type="button" class="mino-qty-stepper__btn mino-qty-stepper__btn--plus" aria-label="{{ __('Verhogen', 'minomarkt') }}" data-mino-qty-increase{% if isMost|default(false) %} disabled{% endif %}>+</button>
 </div>

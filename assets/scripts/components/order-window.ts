@@ -6,7 +6,13 @@ import {
     formatCurrency,
     prepareOptions,
 } from '~/scripts/components/product-options';
-import { changeText, HeightGlide, isZoomedIn, Skeleton } from '~/scripts/utils';
+import {
+    changeText,
+    HeightGlide,
+    isZoomedIn,
+    Skeleton,
+    WindowStep,
+} from '~/scripts/utils';
 
 interface OrderWindowOptions {
     id: string;
@@ -24,6 +30,7 @@ const ANIMATED_CLASS = 'fade';
 const OPEN_CLASS = 'show';
 const WAITING_SELECTOR = '[data-mino-window-waiting]';
 const WAITING_PART_SELECTOR = '[data-mino-change="window"]';
+const SCROLLER_SELECTOR = '[data-mino-window-scroll]';
 const DETAILS_SELECTOR = '[data-mino-window-details]';
 
 function limitQuantity(input: HTMLInputElement): void {
@@ -46,6 +53,8 @@ export class OrderWindow {
         private readonly options: OrderWindowOptions,
     ) {
         this.modal = Modal.getOrCreateInstance(element);
+        const step = new WindowStep(() => this.hide());
+        element.addEventListener('show.bs.modal', () => step.hold());
         HeightGlide.on(body);
         element.addEventListener('change', ({ target }) => {
             if (
@@ -55,12 +64,28 @@ export class OrderWindow {
                 limitQuantity(target);
             }
         });
+        element.addEventListener(
+            'scroll',
+            ({ target }) => {
+                if (
+                    target instanceof HTMLElement &&
+                    target.matches(SCROLLER_SELECTOR)
+                ) {
+                    target.toggleAttribute(
+                        'data-mino-scrolled',
+                        target.scrollTop > 0,
+                    );
+                }
+            },
+            { capture: true, passive: true },
+        );
         element.addEventListener('shown.bs.modal', () => {
             element.classList.add(ANIMATED_CLASS);
             this.focusTitle();
         });
         element.addEventListener('hide.bs.modal', () => {
             this.closing = true;
+            step.release();
             BuyModalContent.cancelPendingOpen();
         });
         element.addEventListener('hidden.bs.modal', () => {

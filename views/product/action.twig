@@ -3,7 +3,7 @@
 {% if action == 'direct' %}
     <form class="mino-product-order" method="post" action="{{ page.product.get_permalink()|esc_url }}" data-mino-product-order="{{ page.product.get_id() }}">
         <input type="hidden" name="{{ constant('App\\ThirdParty\\Woo\\DirectOrder::FIELD') }}" value="1">
-        {{ include('components/qty-stepper.twig', {value: 1, min: 1, max: page.mostAtOnce, productId: page.product.get_id()}, with_context: false) }}
+        {{ include('components/qty-stepper.twig', {value: 1, isLeast: true, isMost: page.mostAtOnce <= 1, min: 1, max: page.mostAtOnce, productId: page.product.get_id()}, with_context: false) }}
         <button {{ cs('mino-action', 'mino-action--order', 'mino-product-order__button') }} type="submit" name="add-to-cart" value="{{ page.product.get_id() }}">
             {{ __('Bestellen', 'minomarkt') }}
             <span class="mino-product-order__total" data-mino-unit="{{ page.cost.current.amount }}">{{ page.cost.current.html()|raw }}</span>
