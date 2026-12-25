@@ -9,7 +9,7 @@
         <div {{ cs('mino-order__opening', {'mino-order__opening--drawn': drawing is not empty}) }}>
             <div>
                 {{ include('components/page-title.twig', {title: heading.title, content: heading.title, class: 'mino-account__title'}, with_context: false) }}
-                <p class="mino-account__introduction" data-mino-enter="rise">{{ heading.description }}</p>
+                <p class="mino-account__introduction mino-parts" data-mino-enter="rise">{{ include('components/parts.twig', {parts: heading.description|split(' · ')}, with_context: false) }}</p>
                 {% if order.status.explanation %}
                     <p class="mino-order__explanation" data-mino-enter="rise">{{ order.status.explanation }}</p>
                 {% endif %}

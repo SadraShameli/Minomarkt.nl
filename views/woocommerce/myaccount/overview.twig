@@ -17,9 +17,9 @@
                     <span class="mino-overview-pickup__time" data-mino-digits>{{ pickup.pickup.time }}</span>
                 </h2>
                 {{ include('components/account/order-bars.twig', {progress: pickup.progress}) }}
-                <p class="mino-overview-pickup__details">
-                    <strong>{{ pickup.statusLabel }}</strong><br>
-                    #{{ pickup.number }} · {{ _n('%d product', '%d producten', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount) }} · {{ pickup.totalHtml }}
+                <p class="mino-overview-pickup__details mino-parts">
+                    <strong>{{ pickup.statusLabel }}</strong>
+                    {{ include('components/parts.twig', {parts: ['#' ~ pickup.number, _n('%d product', '%d producten', pickup.itemsCount, 'minomarkt')|format(pickup.itemsCount), pickup.totalHtml]}, with_context: false) }}
                 </p>
                 <a class="mino-action mino-action--white mino-overview-pickup__action" href="{{ pickup.url|esc_url }}">{{ __('Volg bestelling', 'minomarkt') }}</a>
             </div>
@@ -29,9 +29,9 @@
         <article class="mino-overview-pickup" data-mino-enter="card">
             <div class="mino-overview-pickup__body">
                 <h2 class="mino-overview-pickup__title">{{ latest.isActive or latest.payUrl ? latest.statusLabel : __('Bestel dit opnieuw', 'minomarkt') }}</h2>
-                <p class="mino-overview-pickup__details">
-                    <strong>{{ latest.title.full|esc_html }}</strong><br>
-                    {% if latest.isActive and latest.pickup %}{{ __('Afhalen:', 'minomarkt') }} {{ latest.pickup.day }} · <span class="mino-overview-pickup__range">{{ latest.pickup.time }}</span>{% else %}{{ __('Besteld op %s', 'minomarkt')|format(latest.date) }}{% endif %} · {{ latest.totalHtml }}
+                <p class="mino-overview-pickup__details mino-parts">
+                    <strong>{{ latest.title.full|esc_html }}</strong>
+                    {{ include('components/parts.twig', {parts: latest.isActive and latest.pickup ? [__('Afhalen:', 'minomarkt') ~ ' ' ~ latest.pickup.day, latest.pickup.time, latest.totalHtml] : [__('Besteld op %s', 'minomarkt')|format(latest.date), latest.totalHtml]}, with_context: false) }}
                 </p>
                 {% if latest.payUrl %}
                     <a class="mino-action mino-action--order mino-overview-pickup__action" href="{{ latest.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}</a>
@@ -119,7 +119,7 @@
                             </div>
                         {% endif %}
                         <h3 class="mino-overview-order__title"><a class="mino-overview-order__link" href="{{ order.url|esc_url }}">{{ include('components/account/order-title.twig', {title: order.title}) }}</a></h3>
-                        <p class="mino-overview-order__details">{{ order.shortDate }} · {{ order.statusLabel }}</p>
+                        <p class="mino-overview-order__details mino-parts">{{ include('components/parts.twig', {parts: [order.shortDate, order.statusLabel]}, with_context: false) }}</p>
                         <div class="mino-overview-order__footer">
                             <strong class="mino-overview-order__total">{{ order.totalHtml }}</strong>
                             {{ include('components/account/order-action.twig', {order: order}) }}
