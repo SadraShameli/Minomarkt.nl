@@ -1,4 +1,4 @@
 <div class="mino-checkout-order">
     <p class="mino-checkout-order__total">{{ __('Totaal', 'minomarkt') }} <strong class="mino-checkout-order__amount"><span data-mino-cart-total data-mino-change="total">{{ payment.totalHtml|raw }}</span></strong></p>
-    <button {{ cs('mino-action', 'mino-action--order', 'mino-checkout-order__button') }} type="submit"{% if name|default('') %} name="{{ name }}"{% endif %} id="place_order" value="{{ payment.orderButtonText|e('html_attr') }}" data-value="{{ payment.orderButtonText|e('html_attr') }}">{{ payment.orderButtonText|e }}</button>
+    <button {{ cs('mino-action', 'mino-action--order', 'mino-checkout-order__button') }} type="submit"{% if name|default('') %} name="{{ name }}"{% endif %} id="place_order" value="{{ payment.orderButtonText|e('html_attr') }}" data-value="{{ payment.orderButtonText|e('html_attr') }}">{{ payment.chosenButtonText|e }}</button>
 </div>

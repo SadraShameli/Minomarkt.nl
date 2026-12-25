@@ -35,6 +35,7 @@ export {
 export { GlidingDialog } from './gliding-dialog';
 export { nameInHash } from './hash';
 export { HeightGlide } from './height-glide';
+export { holdPlace } from './hold-place';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';
