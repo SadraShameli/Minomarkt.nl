@@ -32,9 +32,12 @@ const PATIENCE = 2500;
 const BORDER = 60;
 const FADED = 450;
 const GAP = 12;
+const INSIDE = 20;
 const SHORTEST_STAY = 0.6;
 const CONTROLS =
     'a, button, input, select, textarea, summary, label, .woocommerce-Price-amount, [data-mino-bar-clear]';
+const ORDER_CONTROLS =
+    '[data-mino-quick-view], [data-mino-bundle-add], [data-mino-dish-add], [data-mino-step]';
 
 export class BottomBar {
     public readonly root: Locator;
@@ -88,7 +91,9 @@ export class BottomBar {
                 CONTROLS,
                 FADED,
                 GAP,
+                INSIDE,
                 kind,
+                ORDER_CONTROLS,
                 PATIENCE,
                 SHORTEST_STAY,
                 STEP,
@@ -152,22 +157,31 @@ export class BottomBar {
 
                     return next - last < innerHeight * SHORTEST_STAY + BORDER;
                 };
+                const controls = bar.matches('[data-mino-bar-holds]')
+                    ? ORDER_CONTROLS
+                    : CONTROLS;
+                const isInText = (control: Element): boolean =>
+                    control instanceof HTMLAnchorElement &&
+                    (getComputedStyle(control).display === 'inline' ||
+                        control.querySelector('img, picture') !== null);
                 const coversControl = (margin: number): boolean => {
                     const { offsetHeight, offsetWidth } = bar;
                     const left = (innerWidth - offsetWidth) / 2 - margin;
+                    const right = left + offsetWidth + 2 * margin;
                     const bottom =
-                        innerHeight - parseFloat(getComputedStyle(bar).bottom);
-                    const top = bottom - offsetHeight - margin;
+                        innerHeight -
+                        parseFloat(getComputedStyle(bar).bottom) +
+                        margin;
+                    const top = bottom - offsetHeight - 2 * margin;
 
                     return [
-                        ...document.querySelectorAll(`main :is(${CONTROLS})`),
+                        ...document.querySelectorAll(`main :is(${controls})`),
                     ]
                         .filter(
                             (control) =>
                                 !bar.contains(control) &&
                                 !control.closest('[data-mino-bar-keeps]') &&
-                                getComputedStyle(control).display !==
-                                    'inline' &&
+                                !isInText(control) &&
                                 control.checkVisibility({
                                     visibilityProperty: true,
                                 }),
@@ -175,19 +189,24 @@ export class BottomBar {
                         .map((control) => control.getBoundingClientRect())
                         .some(
                             (box) =>
-                                box.left < left + offsetWidth + 2 * margin &&
+                                box.left < right &&
                                 box.right > left &&
-                                box.top < bottom + margin &&
+                                box.top < bottom &&
                                 box.bottom > top,
                         );
                 };
-                const isRight = (): boolean =>
-                    hasReason(BORDER)
-                        ? isGone()
-                        : hasReason(-BORDER) ||
-                          isBetweenReasons() ||
-                          coversControl(GAP + 2) ||
-                          isShown();
+                const isRight = (): boolean => {
+                    if (hasReason(BORDER) || coversControl(-INSIDE)) {
+                        return isGone();
+                    }
+
+                    return (
+                        hasReason(-BORDER) ||
+                        isBetweenReasons() ||
+                        coversControl(GAP + 2) ||
+                        isShown()
+                    );
+                };
                 const lowest =
                     document.documentElement.scrollHeight - innerHeight;
                 const wrong: Misstep[] = [];
@@ -218,7 +237,9 @@ export class BottomBar {
                 CONTROLS,
                 FADED,
                 GAP,
+                INSIDE,
                 kind: this.kind,
+                ORDER_CONTROLS,
                 PATIENCE,
                 SHORTEST_STAY,
                 STEP,

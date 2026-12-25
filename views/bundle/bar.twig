@@ -1,4 +1,4 @@
-<div class="mino-order-bar mino-package-bar" role="group" aria-label="{{ bundle.title|e('html_attr') }}" data-mino-order-bar>
+<div class="mino-order-bar mino-package-bar" role="group" aria-label="{{ bundle.title|e('html_attr') }}" data-mino-order-bar data-mino-bar-holds>
     <span class="mino-package-bar__price">{{ bundle.priceHtml|raw }}</span>
     {{ include('components/bundle-add-button.twig', {bundle: bundle, look: 'order', short: not bundle.requiresConfiguration, class: 'mino-package-bar__button'}, with_context: false) }}
 </div>
