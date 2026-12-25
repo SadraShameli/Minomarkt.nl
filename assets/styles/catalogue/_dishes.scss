@@ -122,7 +122,7 @@ $dishes-tight: 360px;
             @include whole-words(#{text(18px)}, 100cqi);
 
             @media (max-width: 349px) {
-                font-size: 14px;
+                font-size: max(13px, min(14px, 100cqi / var(--word-width)));
                 letter-spacing: -0.05em;
             }
         }
