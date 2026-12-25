@@ -1,3 +1,4 @@
+import { LETTERS_PROPERTY } from '~/scripts/components/search-field';
 import {
     type AlgoliaConfig,
     algoliaConfig,
@@ -468,6 +469,7 @@ class SearchSuggestions {
 
         this.panel.hidden = false;
         this.input.setAttribute('aria-expanded', String(hits.length > 0));
+        this.scroller.scrollTop = 0;
         this.fitRows();
     }
 
@@ -486,6 +488,16 @@ class SearchSuggestions {
             this.scroller.getBoundingClientRect().bottom,
             this.allLink?.getBoundingClientRect().top ?? Infinity,
         );
+        const cut = end - this.beforeLoneTitle(this.atRow(end));
+        if (cut > 0) {
+            this.scroller.style.setProperty(
+                CUT_PROPERTY,
+                `${String(Math.ceil(cut))}px`,
+            );
+        }
+    }
+
+    private atRow(end: number): number {
         const [first, ...others] = this.options();
         const row = others.find((option) => {
             const { bottom, top } = option.getBoundingClientRect();
@@ -493,7 +505,7 @@ class SearchSuggestions {
             return top < end && bottom > end;
         });
         if (!first || !row) {
-            return;
+            return end;
         }
 
         const { height, top } = row.getBoundingClientRect();
@@ -501,13 +513,23 @@ class SearchSuggestions {
         const isWhole =
             shown >= height - parseFloat(getComputedStyle(row).paddingBottom);
         if (isWhole || top === first.getBoundingClientRect().top) {
-            return;
+            return end;
         }
 
-        this.scroller.style.setProperty(
-            CUT_PROPERTY,
-            `${String(Math.ceil(shown >= height / 2 ? shown - height / 2 : shown))}px`,
-        );
+        return shown >= height / 2 ? top + height / 2 : top;
+    }
+
+    private beforeLoneTitle(end: number): number {
+        const rows = this.options()
+            .map((option) => option.getBoundingClientRect().top)
+            .filter((top) => top < end);
+        const lone = [
+            ...this.list.querySelectorAll(SearchSuggestionsSelector.GroupTitle),
+        ]
+            .map((title) => title.getBoundingClientRect().top)
+            .find((top) => top < end && top > Math.max(...rows));
+
+        return rows.length > 0 && lone !== undefined ? lone : end;
     }
 
     private renderGroups(hits: readonly SuggestionHit[], query: string): void {
@@ -587,6 +609,7 @@ class SearchSuggestions {
         const title = option.querySelector<HTMLElement>(
             SearchSuggestionsSelector.Title,
         );
+        option.style.setProperty(LETTERS_PROPERTY, String(hit.title.length));
         if (title && hit.highlightedTitle !== null) {
             appendHighlighted(title, unbroken(hit.highlightedTitle));
         } else if (title) {

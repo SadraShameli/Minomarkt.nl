@@ -92,6 +92,7 @@ $tips-narrow: 440px;
         align-items: center;
         border-radius: corner(22px);
         display: grid;
+        font-size: 16px;
         gap: space(14px);
         grid-template-columns: 44px minmax(0, 1fr) auto;
         line-height: 1.2;
@@ -101,11 +102,13 @@ $tips-narrow: 440px;
         transition: background-color 0.2s;
 
         @include screen-desktop {
+            font-size: 19px;
             grid-template-columns: 56px minmax(0, 1fr) auto;
             min-height: 70px;
         }
 
         @container (max-width: #{$tips-narrow}) {
+            font-size: 16px;
             gap: 10px;
             padding-right: 8px;
         }
@@ -146,34 +149,27 @@ $tips-narrow: 440px;
     }
 
     &__copy {
+        container-type: inline-size;
         display: block;
         min-width: 0;
     }
 
     &__name {
         display: block;
-        font-size: 16px;
+        font-size: fitted-name(1em, 12px);
         font-weight: 700;
-
-        @include screen-desktop {
-            font-size: 19px;
-        }
-
-        @container (max-width: #{$tips-narrow}) {
-            font-size: 16px;
-        }
     }
 
     &__excerpt {
         display: block;
-        font-size: 15px;
+        font-size: fitted-name(15px, 12px);
         margin-top: 3px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
 
         @include screen-desktop {
-            font-size: 16px;
+            font-size: fitted-name(16px, 12px);
         }
     }
 
@@ -204,14 +200,14 @@ $tips-narrow: 440px;
 
     &__all {
         background-color: var(--color-white);
-        bottom: -11px;
+        bottom: -12px;
         display: flex;
         margin: 0 -11px -11px;
         padding: 12px 23px 6px;
         position: sticky;
 
         @include screen-desktop {
-            bottom: -18px;
+            bottom: -19px;
             margin: 0 -18px -18px;
             padding: 14px 30px 10px;
         }
