@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Deployment\ContentUpgrade\Texts;
+
+use App\Core\Content\PostType;
+use App\ThirdParty\ACF\PostTypes\PostTypeFAQ;
+
+final class PageTexts
+{
+    private const string SEARCH_RESULT = '_wds_metadesc';
+
+    /**
+     * @return list<TextChange>
+     */
+    public static function changes(): array
+    {
+        return [
+            ...self::pizzas(PostType::Page, ['homepage', 'over-ons', 'producten', 'menu', 'catering']),
+            ...self::pizzas(PostType::KnowledgeBase, ['turkse-pizza-lahmacun', 'halal-eten-afhalen-alkmaar', 'online-bestellen-en-afhalen', 'catering-hoeveel-eten-per-persoon', 'vegetarisch-eten-afhalen-alkmaar']),
+            TextChange::part(new PostMetaText(new KnownPost(PostTypeFAQ::$postTypeName, 'bieden-jullie-catering-aan'), 'answer'), 'izza\'s', 'izza’s'),
+            ...self::fries(['wat-is-een-kapsalon', 'verschil-doner-shoarma-gyros', 'wat-is-kumpir', 'vegetarisch-eten-afhalen-alkmaar']),
+            self::article('online-bestellen-en-afhalen', 'extra\'s', 'extra’s'),
+            self::article('wat-is-een-kapsalon', 'kapsalon pizza topping', 'kapsalon pizzatopping'),
+            self::article('wat-is-een-kapsalon', 'kipdöner box of kalfsdöner box', 'kipdönerbox of kalfsdönerbox'),
+            self::article('verschil-doner-shoarma-gyros', 'döner mix', 'dönermix'),
+            self::article('verschil-doner-shoarma-gyros', 'Mino mix schotel', 'Mino mixschotel'),
+            self::article('verschil-doner-shoarma-gyros', 'adana kebab', 'Adana kebab'),
+            self::article('turkse-pizza-lahmacun', 'döner mix', 'dönermix'),
+            self::article('vegetarisch-eten-afhalen-alkmaar', 'falafel schotel', 'falafelschotel'),
+            self::article('vegetarisch-eten-afhalen-alkmaar', 'mix salade', 'mixsalade'),
+            self::article('wat-is-kumpir', 'Kumpir Pizza Topping', 'Kumpir pizzatopping'),
+            self::article('wat-is-kumpir', 'Kumpir Vegetarisch', 'Kumpir vegetarisch'),
+        ];
+    }
+
+    /**
+     * @param list<string> $slugs
+     * @return list<TextChange>
+     */
+    private static function pizzas(PostType $type, array $slugs): array
+    {
+        return array_merge(...array_map(
+            static fn (string $slug): array => self::everywhere(new KnownPost($type->value, $slug), 'izza\'s', 'izza’s'),
+            $slugs,
+        ));
+    }
+
+    /**
+     * @param list<string> $slugs
+     * @return list<TextChange>
+     */
+    private static function fries(array $slugs): array
+    {
+        return array_merge(...array_map(
+            static fn (string $slug): array => self::everywhere(new KnownPost(PostType::KnowledgeBase->value, $slug), 'friet', 'patat'),
+            $slugs,
+        ));
+    }
+
+    /**
+     * @return list<TextChange>
+     */
+    private static function everywhere(KnownPost $post, string $old, string $new): array
+    {
+        return [
+            TextChange::part(new PostText($post, PostField::Content), $old, $new),
+            TextChange::part(new PostText($post, PostField::Excerpt), $old, $new),
+            TextChange::part(new PostMetaText($post, self::SEARCH_RESULT), $old, $new),
+        ];
+    }
+
+    private static function article(string $slug, string $old, string $new): TextChange
+    {
+        return TextChange::part(new PostText(new KnownPost(PostType::KnowledgeBase->value, $slug), PostField::Content), $old, $new);
+    }
+}
