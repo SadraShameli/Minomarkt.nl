@@ -50,14 +50,32 @@
                 height: 26px;
             }
 
-            .mino-dish-tiles:not(.mino-dish-tiles--beside)
-                &
-                .mino-photo-labels__text {
-                @include visually-hidden;
-            }
-
             .mino-photo-labels__label:has(.mino-photo-labels__text) {
                 padding: 0 6px;
+            }
+
+            .mino-dish-tiles:not(.mino-dish-tiles--beside) & {
+                --label-size: 26px;
+
+                container-type: inline-size;
+
+                .mino-photo-labels__label.mino-photo-labels__label {
+                    flex: none;
+                    height: var(--label-size);
+                    justify-content: center;
+                    padding: 0;
+                    width: var(--label-size);
+                }
+
+                .mino-photo-labels__text {
+                    @include visually-hidden;
+                }
+
+                .mino-photo-labels:has(:nth-child(3)) {
+                    --label-size: min(26px, (100cqw - 16px) / 3);
+
+                    gap: 2px;
+                }
             }
         }
 
