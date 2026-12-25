@@ -448,10 +448,7 @@ class SearchSuggestions {
         this.input.setAttribute('aria-expanded', String(hits.length > 0));
     }
 
-    private renderGroups(
-        hits: readonly SuggestionHit[],
-        query: string,
-    ): void {
+    private renderGroups(hits: readonly SuggestionHit[], query: string): void {
         const groupTemplate = this.template(
             SearchSuggestionsSelector.GroupTemplate,
         );

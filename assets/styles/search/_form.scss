@@ -98,9 +98,8 @@
         border-radius: 0;
         color: inherit;
         flex: 1;
-        font: 800
-            #{fitted-word(var(--page-title-size), 100px, 20px)} /
-            1.1 var(--font-family-display);
+        font: 800 #{fitted-word(var(--page-title-size), 100px, 20px)} / 1.1
+            var(--font-family-display);
         height: max(1.15 * var(--page-title-size), #{$touch-target-size});
         letter-spacing: -0.03em;
         min-width: 0;

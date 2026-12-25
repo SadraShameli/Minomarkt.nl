@@ -1,5 +1,6 @@
 const WHOLE_WORDS = '[data-mino-whole-words]';
-const LOOSE_END = /(?:[\s,;:.]|\s(?:de|een|en|het|in|met|naar|of|op|uit|van|voor))+$/i;
+const LOOSE_END =
+    /(?:[\s,;:.]|\s(?:de|een|en|het|in|met|naar|of|op|uit|van|voor))+$/i;
 const LEAST_KEPT = 0.6;
 
 const fullTexts = new WeakMap<Element, string>();

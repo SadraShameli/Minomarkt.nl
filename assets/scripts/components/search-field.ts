@@ -32,7 +32,10 @@ function clearField({ target }: MouseEvent): void {
 
 document.addEventListener('click', clearField);
 document.addEventListener('input', ({ target }) => {
-    if (target instanceof Element && target.matches(SearchFieldSelector.Input)) {
+    if (
+        target instanceof Element &&
+        target.matches(SearchFieldSelector.Input)
+    ) {
         countLetters(target);
     }
 });
