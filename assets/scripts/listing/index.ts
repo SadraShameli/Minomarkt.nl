@@ -2,7 +2,12 @@ import type { SkeletonPlace } from '~/scripts/utils';
 
 import { ListChoices } from './list-choices';
 import { HistoryEntry, LoadedList, type Visit } from './loaded-list';
-import { currentPage, foreseePage, markPage } from './pager-marker';
+import {
+    currentPage,
+    foreseePage,
+    markPage,
+    restorePage,
+} from './pager-marker';
 
 enum ListSelector {
     List = '[data-mino-list]',
@@ -145,6 +150,10 @@ export class List extends LoadedList<HTMLElement> {
         { isStill }: { isStill: boolean },
     ): SkeletonPlace {
         return this.changing(isStill ? [] : [this.results]);
+    }
+
+    protected override failed(): void {
+        restorePage(this.results);
     }
 
     protected override loaded(): void {

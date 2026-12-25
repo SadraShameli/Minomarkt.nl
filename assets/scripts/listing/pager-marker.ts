@@ -11,6 +11,7 @@ const MARKER_CLASSES = {
 };
 
 const markers = new WeakMap<HTMLElement, ActiveMarker>();
+const served = new WeakMap<HTMLElement, HTMLElement>();
 
 function visible(element: HTMLElement | null): HTMLElement | null {
     return element !== null && element.offsetWidth > 0 ? element : null;
@@ -24,9 +25,11 @@ export function currentPage(root: HTMLElement): string {
 
 export function markPage(root: HTMLElement, previousPage: string): void {
     const list = root.querySelector<HTMLElement>(LIST_SELECTOR);
-    const current = visible(
-        list?.querySelector<HTMLElement>(CURRENT_SELECTOR) ?? null,
-    );
+    const page = list?.querySelector<HTMLElement>(CURRENT_SELECTOR) ?? null;
+    if (list && page) {
+        served.set(list, page);
+    }
+    const current = visible(page);
     if (!list || !current) {
         return;
     }
@@ -43,15 +46,9 @@ export function markPage(root: HTMLElement, previousPage: string): void {
     }
 }
 
-export function foreseePage(root: HTMLElement, url: URL): void {
-    const list = root.querySelector<HTMLElement>(LIST_SELECTOR);
-    const current = list?.querySelector<HTMLElement>(CURRENT_SELECTOR);
-    const next = [
-        ...(list?.querySelectorAll<HTMLAnchorElement>(PAGE_SELECTOR) ?? []),
-    ].find(
-        (link) => link.pathname === url.pathname && link.search === url.search,
-    );
-    if (!list || !next || next === current) {
+function choosePage(list: HTMLElement, next: HTMLElement): void {
+    const current = list.querySelector<HTMLElement>(CURRENT_SELECTOR);
+    if (next === current) {
         return;
     }
 
@@ -60,5 +57,25 @@ export function foreseePage(root: HTMLElement, url: URL): void {
     const shown = visible(next);
     if (shown) {
         markers.get(list)?.moveTo(shown);
+    }
+}
+
+export function restorePage(root: HTMLElement): void {
+    const list = root.querySelector<HTMLElement>(LIST_SELECTOR);
+    const page = list ? served.get(list) : undefined;
+    if (list && page) {
+        choosePage(list, page);
+    }
+}
+
+export function foreseePage(root: HTMLElement, url: URL): void {
+    const list = root.querySelector<HTMLElement>(LIST_SELECTOR);
+    const next = [
+        ...(list?.querySelectorAll<HTMLAnchorElement>(PAGE_SELECTOR) ?? []),
+    ].find(
+        (link) => link.pathname === url.pathname && link.search === url.search,
+    );
+    if (list && next) {
+        choosePage(list, next);
     }
 }

@@ -2,9 +2,9 @@ import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { ListChoices } from '~/scripts/listing/list-choices';
 import { HistoryEntry, LoadedList } from '~/scripts/listing/loaded-list';
 import {
-    currentPage,
     foreseePage,
     markPage,
+    restorePage,
 } from '~/scripts/listing/pager-marker';
 import { initMovingRows } from '~/scripts/moving-row';
 import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
@@ -83,6 +83,10 @@ export class SearchResults extends LoadedList<HTMLElement> {
         };
     }
 
+    protected override failed(): void {
+        this.sections().forEach((section) => restorePage(section));
+    }
+
     protected override loaded(): void {
         this.group = groupIn(window.location.search);
         emit('mino:results:replaced', {});
@@ -103,7 +107,6 @@ export class SearchResults extends LoadedList<HTMLElement> {
 
     protected show(next: HTMLElement): void {
         const sections = this.sections(next);
-        const previousPage = currentPage(this.root);
         sections.forEach((section) => this.keepTogether(section));
         const nextFilters = next.querySelector<HTMLElement>(
             ResultsSelector.Filters,
@@ -130,7 +133,7 @@ export class SearchResults extends LoadedList<HTMLElement> {
         }
 
         for (const section of sections) {
-            markPage(section, previousPage);
+            markPage(section, '');
             initMovingRows(section);
         }
     }

@@ -55,7 +55,7 @@ final class OrderEmailContext
             $redeemed = $pointValue > 0
                 ? LoyaltyDiscountAmount::pointsForOrder($order, $pointValue)
                 : OrderLedgerPosition::of(LoyaltyAccount::loadFor((int) $order->get_customer_id()), (int) $order->get_id())->initialRedemption;
-            $details[] = new OrderEmailDetail(OrderEmailField::EarnedPoints, $earned > 0 ? (string) $earned : '');
+            $details[] = new OrderEmailDetail(OrderEmailField::EarnedPoints, $earned > 0 && ($sentToAdmin || $wrapped->isHandedOver()) ? (string) $earned : '');
             $details[] = new OrderEmailDetail(OrderEmailField::PendingPoints, $pending > 0 ? (string) $pending : '');
             $details[] = new OrderEmailDetail(OrderEmailField::RedeemedPoints, $redeemed > 0 ? (string) $redeemed : '');
         }

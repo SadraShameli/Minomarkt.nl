@@ -9,6 +9,7 @@ import {
     currentPage,
     foreseePage,
     markPage,
+    restorePage,
 } from '~/scripts/listing/pager-marker';
 import { elementsAfter, glideEdge, play } from '~/scripts/motion';
 import { initMovingRows } from '~/scripts/moving-row';
@@ -215,6 +216,7 @@ export class CataloguePage extends LoadedList<Document> {
         if (isStill) {
             return;
         }
+        restorePage(this.results);
         this.filters?.restore();
         this.unchosen.forEach((value, choices) => choices.mark(value));
         this.unchosen = new Map();
