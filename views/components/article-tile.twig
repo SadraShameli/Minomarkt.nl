@@ -5,7 +5,7 @@
         {% endif %}
     </div>
     <p class="mino-article-tile__meta"><time datetime="{{ card.dateIso|e('html_attr') }}">{{ card.date|e }}</time> · {{ card.readingTime|e }}</p>
-    <h3 class="mino-article-tile__title"><a class="mino-article-tile__link" href="{{ card.url|esc_url }}"><span class="mino-underline">{{ card.title|e }}</span></a></h3>
+    <h3 class="mino-article-tile__title" style="--longest-line: {{ page_title(card.title).longestOfTwoLines }}"><a class="mino-article-tile__link" href="{{ card.url|esc_url }}"><span class="mino-underline">{{ card.title|e }}</span></a></h3>
     {% if card.excerpt %}
         <p class="mino-article-tile__excerpt">{{ card.excerpt|e }}</p>
     {% endif %}

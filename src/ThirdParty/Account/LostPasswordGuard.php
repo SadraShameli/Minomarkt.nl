@@ -20,6 +20,8 @@ final class LostPasswordGuard implements Bootable
 {
     private const int GUARD_PRIORITY = 5;
 
+    private const string INVALID_LINK = 'This key is invalid or has already been used. Please reset your password again if needed.';
+
     private bool $isRequested = false;
 
     public function boot(): void
@@ -27,6 +29,12 @@ final class LostPasswordGuard implements Bootable
         add_action('wp_loaded', [$this, 'claimRequest'], 15);
         add_action('template_redirect', [$this, 'handleRequest'], 5);
         add_action('lostpassword_post', [$this, 'guardCoreRequest'], self::GUARD_PRIORITY, 2);
+        add_filter('gettext_woocommerce', [$this, 'explainInvalidLink'], 10, 2);
+    }
+
+    public function explainInvalidLink(string $translation, string $original): string
+    {
+        return $original === self::INVALID_LINK ? __('Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.', 'minomarkt') : $translation;
     }
 
     public function claimRequest(): void

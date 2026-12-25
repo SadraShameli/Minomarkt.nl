@@ -1,4 +1,6 @@
 @mixin article-alone {
+    --title-room: calc((100cqi - 20px) / 2);
+
     display: grid;
     gap: 10px 20px;
     grid-column: 1 / -1;
@@ -19,6 +21,11 @@
 
     .mino-article-tile__excerpt {
         grid-row: 4;
+    }
+
+    .mino-article-tile__link::after {
+        border-radius: 32px;
+        bottom: 0;
     }
 }
 
