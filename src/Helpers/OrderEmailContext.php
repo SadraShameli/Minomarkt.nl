@@ -38,7 +38,7 @@ final class OrderEmailContext
             new OrderEmailDetail(OrderEmailField::CollectorPhone, $wrapped->effectivePhone()),
             new OrderEmailDetail(OrderEmailField::PickupNotes, $notes !== trim($order->get_customer_note()) ? $notes : ''),
             new OrderEmailDetail(OrderEmailField::CreatedAt, self::date($order->get_date_created())),
-            new OrderEmailDetail(OrderEmailField::Status, $wrapped->statusLabel()),
+            new OrderEmailDetail(OrderEmailField::Status, $sentToAdmin ? $wrapped->statusLabel() : CustomerOrderStatus::of($order)->label),
             new OrderEmailDetail(OrderEmailField::PaidAt, self::date($order->get_date_paid())),
             new OrderEmailDetail(OrderEmailField::Coupons, implode("\n", array_map(
                 static fn (CouponView $coupon): string => $coupon->label . ': ' . HtmlText::plain($coupon->discountHtml),

@@ -61,7 +61,7 @@ final readonly class OrderThanks
             refreshUrl: $outcome === PaymentOutcome::Pending ? (string) $order->get_checkout_order_received_url() : '',
             ordersUrl: $isMember ? OrdersSection::url() : '',
             pendingPoints: PendingPoints::forOrder($order),
-            earnedPoints: $isMember && $isPaid ? PendingPoints::earnedFor($order) : 0,
+            earnedPoints: $isMember && Order::from($order)->isHandedOver() ? PendingPoints::earnedFor($order) : 0,
             joinUrl: $isPaid && !$isMember && !is_user_logged_in() && $options->loyalty()->isEnabled() ? (string) wc_get_page_permalink('myaccount') : '',
             reviewUrl: $isPaid && !$order->has_status(OrderStatus::NO_SHOW->value) ? $options->reviews()->googleReviewUrl() : '',
             address: ShopFacts::address(),
@@ -73,7 +73,7 @@ final readonly class OrderThanks
     private static function title(\WC_Order $order, PaymentOutcome $outcome): string
     {
         return match (true) {
-            self::isPastPreparing($order) => Order::from($order)->statusLabel(),
+            self::isPastPreparing($order) => CustomerOrderStatus::of($order)->label,
             MissedPickupMoment::isOf($order) => __('Betaling ontvangen', 'minomarkt'),
             default => $outcome->title(),
         };

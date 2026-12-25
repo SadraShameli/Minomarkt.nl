@@ -18,6 +18,7 @@ use App\ThirdParty\Account\SectionPlacement;
 use App\ThirdParty\Account\View\AccountPage;
 use App\ThirdParty\Account\View\SectionDrawing;
 use App\ThirdParty\Account\View\SectionHeading;
+use App\ThirdParty\Notifications\Sms\PhoneNumber;
 
 final class AddressSection extends AbstractAccountSection
 {
@@ -68,6 +69,7 @@ final class AddressSection extends AbstractAccountSection
     public function bootstrap(): void
     {
         add_action('template_redirect', [$this, 'handle'], 5);
+        add_action('woocommerce_save_account_details_errors', [$this, 'checkAccountForm']);
         add_action('woocommerce_save_account_details', [$this, 'saveFromAccountForm']);
         add_filter('woocommerce_checkout_get_value', [$this, 'prefillCheckout'], 10, 2);
         add_action('template_redirect', [$this, 'maybeFlushNotice']);
@@ -197,6 +199,13 @@ final class AddressSection extends AbstractAccountSection
         }
 
         return array_map(static fn (Address $a): array => $a->toAcfRow(), $customer->addressBook());
+    }
+
+    public function checkAccountForm(): void
+    {
+        if (PhoneNumber::isInvalid(sanitize_text_field((string) wp_unslash($_POST['mino_addr_phone'] ?? '')))) {
+            wc_add_notice(PhoneNumber::invalidMessage(), 'error', ['id' => 'mino_addr_phone']);
+        }
     }
 
     public function saveFromAccountForm(int $userId): void

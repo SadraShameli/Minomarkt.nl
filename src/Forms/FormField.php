@@ -56,7 +56,7 @@ final readonly class FormField
             FormControl::Email => __('Vul een geldig e-mailadres in.', 'minomarkt'),
             FormControl::Number => sprintf(__('Vul een getal vanaf %d in.', 'minomarkt'), $this->minimum ?? 0),
             FormControl::Date => __('Vul een datum in als dd/mm/jjjj.', 'minomarkt'),
-            FormControl::Phone => __('Vul een geldig telefoonnummer in.', 'minomarkt'),
+            FormControl::Phone => PhoneNumber::invalidMessage(),
             default => '',
         };
     }

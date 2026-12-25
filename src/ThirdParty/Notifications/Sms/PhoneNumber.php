@@ -18,6 +18,16 @@ final readonly class PhoneNumber
     {
     }
 
+    public static function invalidMessage(): string
+    {
+        return __('Vul een geldig telefoonnummer in.', 'minomarkt');
+    }
+
+    public static function isInvalid(string $input): bool
+    {
+        return trim($input) !== '' && self::fromInput($input) === null;
+    }
+
     public static function fromInput(string $input): ?self
     {
         $raw = trim($input);
