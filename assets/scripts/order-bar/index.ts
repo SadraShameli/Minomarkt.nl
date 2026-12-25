@@ -1,5 +1,18 @@
 import { ScrollRetreat } from '~/scripts/utils';
 
+import { BarWay } from './bar-way';
+import {
+    blockRegion,
+    type EdgeAbove,
+    footerRegion,
+    footerTop,
+    type Region,
+} from './regions';
+
+export { BarWay } from './bar-way';
+export { hasControlIn } from './covered';
+export { blockRegion, footerRegion, footerTop, isInside } from './regions';
+
 enum BarSelector {
     Bar = '[data-mino-order-bar]',
     Retreating = '[data-mino-bar-retreats]',
@@ -8,73 +21,30 @@ enum BarSelector {
 }
 
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
-const FOOTER_EDGE = 50;
-const RIVAL_VIEW = { rootMargin: '-35% 0px 0px' } as const;
+const RIVAL_LEAVES_AT = 0.35;
 
-type EdgeAbove = (footer: HTMLElement) => number;
+function regionsOf(footer: HTMLElement, edgeAbove: EdgeAbove): Region[] {
+    const rivals = [...document.querySelectorAll(BarSelector.Rival)]
+        .map((rival) => blockRegion(rival, RIVAL_LEAVES_AT))
+        .filter((region) => region !== null);
 
-const footerTop: EdgeAbove = (footer) => footer.getBoundingClientRect().top;
+    return [...rivals, footerRegion(edgeAbove(footer))];
+}
 
-export class OrderBar {
-    private readonly retreat: ScrollRetreat | null;
-
-    private readonly rivals = new Set<Element>();
-
-    public constructor(
-        private readonly bar: HTMLElement,
-        private readonly footer: HTMLElement,
-        private readonly edgeAbove: EdgeAbove,
-        held: HTMLElement | null,
-    ) {
-        this.retreat = bar.matches(BarSelector.Retreating)
-            ? new ScrollRetreat(held)
-            : null;
-        const update = (): void => this.update();
-        update();
-        this.watchRivals();
-        window.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update);
-        window.addEventListener('touchmove', () => this.leaveFocus(), {
-            passive: true,
-        });
-    }
-
-    private watchRivals(): void {
-        const observer = new IntersectionObserver((entries) => {
-            for (const { isIntersecting, target } of entries) {
-                if (isIntersecting) {
-                    this.rivals.add(target);
-                } else {
-                    this.rivals.delete(target);
-                }
+function leaveFocusOnSwipe(bar: HTMLElement): void {
+    window.addEventListener(
+        'touchmove',
+        () => {
+            const { activeElement } = document;
+            if (
+                activeElement instanceof HTMLElement &&
+                bar.contains(activeElement)
+            ) {
+                activeElement.blur();
             }
-            this.update();
-        }, RIVAL_VIEW);
-        document
-            .querySelectorAll(BarSelector.Rival)
-            .forEach((rival) => observer.observe(rival));
-    }
-
-    private leaveFocus(): void {
-        const { activeElement } = document;
-        if (
-            activeElement instanceof HTMLElement &&
-            this.bar.contains(activeElement)
-        ) {
-            activeElement.blur();
-        }
-    }
-
-    private update(): void {
-        const isAway = this.retreat?.read() ?? false;
-        const isAtFooter =
-            this.edgeAbove(this.footer) < window.innerHeight - FOOTER_EDGE;
-        const hidden =
-            (isAway || isAtFooter || this.rivals.size > 0) &&
-            this.bar.querySelector(':focus-visible') === null;
-        this.bar.classList.toggle(HIDDEN_CLASS, hidden);
-        this.bar.inert = hidden;
-    }
+        },
+        { passive: true },
+    );
 }
 
 export function initOrderBar(
@@ -83,7 +53,16 @@ export function initOrderBar(
 ): void {
     const bar = document.querySelector<HTMLElement>(BarSelector.Bar);
     const footer = document.querySelector<HTMLElement>(BarSelector.Footer);
-    if (bar && footer) {
-        new OrderBar(bar, footer, edgeAbove, held);
+    if (!bar || !footer) {
+        return;
     }
+    const retreat = bar.matches(BarSelector.Retreating)
+        ? new ScrollRetreat(held)
+        : null;
+    leaveFocusOnSwipe(bar);
+    new BarWay(bar, {
+        isAway: () => retreat?.read() ?? false,
+        regions: () => regionsOf(footer, edgeAbove),
+        show: (isShown) => bar.classList.toggle(HIDDEN_CLASS, !isShown),
+    });
 }

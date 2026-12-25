@@ -6,7 +6,7 @@
     <div class="mino-panels mino-cart" data-mino-page="cart">
         <section class="mino-panel mino-panel--sand mino-cart__opening">
             {{ include('components/trail.twig', {links: page_trail()}, with_context: false) }}
-            <div class="mino-cart__body" data-mino-cart-page-body data-mino-cart-hash="{{ page.cartHash|e('html_attr') }}">{{ include('cart/body.twig', page.body, with_context: false) }}</div>
+            <div class="mino-cart__body" data-mino-bar-keeps data-mino-cart-page-body data-mino-cart-hash="{{ page.cartHash|e('html_attr') }}">{{ include('cart/body.twig', page.body, with_context: false) }}</div>
             <p class="visually-hidden" role="status" data-mino-cart-status></p>
             <template data-mino-cart-undo>
                 <li class="mino-cart-undo" data-mino-cart-row="undo">

@@ -17,7 +17,7 @@
         translate 0.3s $storefront-ease,
         visibility 0.3s;
     width: fit-content;
-    z-index: 80;
+    z-index: 50;
 
     @include screen-desktop {
         bottom: calc(24px + max(24px, env(safe-area-inset-bottom, 0px)));
@@ -25,7 +25,22 @@
         margin-inline: 0;
         right: auto;
         transform: translateX(-50%);
-        z-index: 50;
+    }
+
+    &:not([data-mino-bar-ready]) {
+        @media (scripting: enabled) {
+            animation: mino-order-bar-late 0.3s 3s forwards;
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    @media (max-height: 480px) {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+
+        &[data-mino-bar-retreats] {
+            display: none;
+        }
     }
 
     &--hidden {
@@ -79,6 +94,13 @@
                 var(--color-primary-900)
             );
         }
+    }
+}
+
+@keyframes mino-order-bar-late {
+    to {
+        opacity: 1;
+        visibility: visible;
     }
 }
 

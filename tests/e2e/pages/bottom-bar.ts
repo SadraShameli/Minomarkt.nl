@@ -15,9 +15,9 @@ interface Misstep {
 export const Bar = {
     Cart: {
         bar: '[data-mino-cart-bar]',
-        footerEdge: 0,
+        footerEdge: 50,
         rivalEdge: 0,
-        rivals: '[data-mino-cart-checkout], [data-mino-summary="cart"]',
+        rivals: '[data-mino-cart-checkout]',
     },
     Order: {
         bar: '[data-mino-order-bar]',
@@ -31,6 +31,10 @@ const STEP = 260;
 const PATIENCE = 2500;
 const BORDER = 60;
 const FADED = 450;
+const GAP = 12;
+const SHORTEST_STAY = 0.6;
+const CONTROLS =
+    'a, button, input, select, textarea, summary, label, .woocommerce-Price-amount, [data-mino-bar-clear]';
 
 export class BottomBar {
     public readonly root: Locator;
@@ -79,7 +83,16 @@ export class BottomBar {
 
     public async isRightAllTheWay(): Promise<void> {
         const missteps = await this.page.evaluate(
-            async ({ BORDER, FADED, kind, PATIENCE, STEP }) => {
+            async ({
+                BORDER,
+                CONTROLS,
+                FADED,
+                GAP,
+                kind,
+                PATIENCE,
+                SHORTEST_STAY,
+                STEP,
+            }) => {
                 const bar = document.querySelector<HTMLElement>(kind.bar);
                 const footer =
                     document.querySelector<HTMLElement>('.mino-footer');
@@ -115,10 +128,66 @@ export class BottomBar {
                             );
                         },
                     );
+                const isBetweenReasons = (): boolean => {
+                    const above = [
+                        ...document.querySelectorAll(kind.rivals),
+                    ].map(
+                        (rival) =>
+                            rival.getBoundingClientRect().bottom -
+                            innerHeight * kind.rivalEdge,
+                    );
+                    const below = [
+                        footer.getBoundingClientRect().top + kind.footerEdge,
+                        ...[...document.querySelectorAll(kind.rivals)].map(
+                            (rival) => rival.getBoundingClientRect().top,
+                        ),
+                    ].map((top) => top - innerHeight);
+                    const last = Math.max(
+                        -Infinity,
+                        ...above.filter((end) => end <= 0),
+                    );
+                    const next = Math.min(
+                        ...below.filter((start) => start >= 0),
+                    );
+
+                    return next - last < innerHeight * SHORTEST_STAY + BORDER;
+                };
+                const coversControl = (margin: number): boolean => {
+                    const { offsetHeight, offsetWidth } = bar;
+                    const left = (innerWidth - offsetWidth) / 2 - margin;
+                    const bottom =
+                        innerHeight - parseFloat(getComputedStyle(bar).bottom);
+                    const top = bottom - offsetHeight - margin;
+
+                    return [
+                        ...document.querySelectorAll(`main :is(${CONTROLS})`),
+                    ]
+                        .filter(
+                            (control) =>
+                                !bar.contains(control) &&
+                                !control.closest('[data-mino-bar-keeps]') &&
+                                getComputedStyle(control).display !==
+                                    'inline' &&
+                                control.checkVisibility({
+                                    visibilityProperty: true,
+                                }),
+                        )
+                        .map((control) => control.getBoundingClientRect())
+                        .some(
+                            (box) =>
+                                box.left < left + offsetWidth + 2 * margin &&
+                                box.right > left &&
+                                box.top < bottom + margin &&
+                                box.bottom > top,
+                        );
+                };
                 const isRight = (): boolean =>
                     hasReason(BORDER)
                         ? isGone()
-                        : hasReason(-BORDER) || isShown();
+                        : hasReason(-BORDER) ||
+                          isBetweenReasons() ||
+                          coversControl(GAP + 2) ||
+                          isShown();
                 const lowest =
                     document.documentElement.scrollHeight - innerHeight;
                 const wrong: Misstep[] = [];
@@ -144,7 +213,16 @@ export class BottomBar {
 
                 return wrong;
             },
-            { BORDER, FADED, kind: this.kind, PATIENCE, STEP },
+            {
+                BORDER,
+                CONTROLS,
+                FADED,
+                GAP,
+                kind: this.kind,
+                PATIENCE,
+                SHORTEST_STAY,
+                STEP,
+            },
         );
         expect(missteps, 'the bar is right at every place').toEqual([]);
     }
