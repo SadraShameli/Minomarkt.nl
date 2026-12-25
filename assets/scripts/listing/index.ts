@@ -98,10 +98,9 @@ export class List extends LoadedList<HTMLElement> {
             HistoryEntry.Push,
         );
         if (clear) {
-            (
-                this.input ??
-                this.form.querySelector<HTMLElement>(ListSelector.Choice)
-            )?.focus({ preventScroll: true });
+            this.form
+                .querySelector<HTMLElement>(ListSelector.Choice)
+                ?.focus({ preventScroll: true });
         }
     }
 

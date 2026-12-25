@@ -1,7 +1,12 @@
 <div {{ cs('mino-review-slider', 'mino-review-slider--card', class|default('')) }} data-mino-review-slider>
-    {% if reviews.title %}
-        <h2 class="mino-review-slider__title" data-mino-enter="title">{{ reviews.title|e }}</h2>
-    {% endif %}
+    <div class="mino-moving-block__header">
+        {% if reviews.title %}
+            <h2 class="mino-review-slider__title" data-mino-enter="title">{{ reviews.title|e }}</h2>
+        {% endif %}
+        {% if reviews.items|length > 1 %}
+            {{ include('components/step-buttons.twig', {class: 'mino-review-slider__buttons mino-moving-block__buttons', previous: __('Vorige beoordeling', 'minomarkt'), next: __('Volgende beoordeling', 'minomarkt')}, with_context: false) }}
+        {% endif %}
+    </div>
     <ul class="mino-review-slider__list" aria-live="polite" data-mino-review-list data-mino-enter="rise">
         {% for review in reviews.items %}
             <li {{ cs('mino-review-slider__item', loop.first ? 'is-active', loop.index == 2 ? 'is-near') }} data-mino-review>
@@ -14,9 +19,6 @@
         {% endfor %}
     </ul>
     <div class="mino-review-slider__footer">
-        {% if reviews.items|length > 1 %}
-            {{ include('components/step-buttons.twig', {class: 'mino-review-slider__buttons', previous: __('Vorige beoordeling', 'minomarkt'), next: __('Volgende beoordeling', 'minomarkt')}, with_context: false) }}
-        {% endif %}
         {% if reviews.action %}
             {{ include('components/arrow-link.twig', {url: reviews.action.link.url, label: reviews.action.link.title|e, target: reviews.action.link.target}, with_context: false) }}
         {% endif %}

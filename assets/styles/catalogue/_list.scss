@@ -28,6 +28,10 @@
         }
     }
 
+    &:has(.mino-list-empty) &__count {
+        @include visually-hidden;
+    }
+
     &__kinds:not(:empty) {
         &:has(form) {
             margin-bottom: 11px;
@@ -35,6 +39,17 @@
             @include screen-desktop {
                 margin-bottom: 24px;
             }
+        }
+    }
+
+    &__kinds
+        .mino-list-bar__choices:not(:has(.mino-list-bar__choice:nth-child(4)))
+        .mino-list-bar__choice {
+        @media (min-width: 375px) and (max-width: $storefront-phone-max) {
+            flex: 1 1 auto;
+            justify-content: center;
+            max-width: 220px;
+            padding: 0 7px;
         }
     }
 

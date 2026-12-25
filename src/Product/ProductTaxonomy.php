@@ -42,7 +42,7 @@ enum ProductTaxonomy: string
             self::Ingredient => sprintf(__('Bekijk gerechten waarbij %s als ingrediënt is vermeld. Controleer per product de ingrediënten en beschikbare opties.', 'minomarkt'), self::inSentence($name)),
             self::Allergen => sprintf(__('Bij deze gerechten is %s als allergeen geregistreerd. Neem bij een allergie vóór het bestellen contact met ons op.', 'minomarkt'), self::inSentence($name)),
             self::Diet => sprintf(__('Bekijk gerechten die zijn ingedeeld bij %s. Bespreek specifieke dieetwensen vóór het bestellen met ons.', 'minomarkt'), self::inSentence($name)),
-            self::Tag => sprintf(__('Bekijk gerechten met het kenmerk %s.', 'minomarkt'), self::inSentence($name)),
+            self::Tag => sprintf(__('Deze gerechten zijn %s.', 'minomarkt'), self::inSentence($name)),
         };
     }
 

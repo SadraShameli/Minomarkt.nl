@@ -15,6 +15,7 @@ enum CatalogueParameter: string
     case Category = '_product_category';
     case Ingredient = '_product_ingredients';
     case Allergen = '_product_allergens';
+    case Label = '_product_labels';
     case Page = '_paged';
 
     /**

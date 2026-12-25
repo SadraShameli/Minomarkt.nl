@@ -1,5 +1,5 @@
-<div {{ cs('mino-moving-block', 'mino-moving-block--bare', 'mino-package-more') }} data-mino-row>
-    <div class="mino-search-section__header">
+<div {{ cs('mino-moving-block', 'mino-package-more') }} data-mino-row>
+    <div {{ cs('mino-search-section__header', 'mino-moving-block__header') }}>
         <h2 class="mino-search-section__title" id="{{ titleId }}" data-mino-enter="title">{{ title|e }}</h2>
         {% if cards|length > 1 %}
             {{ include('components/step-buttons.twig', {class: 'mino-search-section__buttons mino-moving-block__buttons', previous: __('Vorige pakketten', 'minomarkt'), next: __('Volgende pakketten', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}

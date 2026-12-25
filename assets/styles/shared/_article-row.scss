@@ -34,10 +34,6 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
     &__buttons {
         --step-disabled: var(--color-white);
 
-        @include screen-phone {
-            position: static;
-        }
-
         .mino-step-buttons__button {
             @include screen-low {
                 height: 46px;

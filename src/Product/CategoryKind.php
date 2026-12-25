@@ -38,6 +38,19 @@ enum CategoryKind: string
     }
 
     /**
+     * @return list<self>
+     */
+    public function companions(): array
+    {
+        return match ($this) {
+            self::Drinks => [],
+            self::Desserts => [self::Drinks],
+            self::Salads => [self::Drinks, self::Desserts],
+            default => [self::Drinks, self::Salads, self::Desserts],
+        };
+    }
+
+    /**
      * @return non-empty-list<SearchDrawing>
      */
     public function drawings(): array

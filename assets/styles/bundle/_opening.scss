@@ -5,7 +5,21 @@
 
     .mino-drawing-labels {
         @include screen-short {
-            display: none;
+            flex-wrap: wrap;
+            gap: 2px 12px;
+            margin-top: 8px;
+        }
+
+        &__item {
+            @include screen-short {
+                flex: none;
+            }
+        }
+
+        &__drawing {
+            @include screen-short {
+                display: none;
+            }
         }
     }
 
@@ -43,10 +57,16 @@
     }
 
     &__price {
-        --price-size: 39px;
+        --price-size: 32px;
         --price-compare: 17px;
 
-        margin-top: space(16px);
+        margin-top: 12px;
+
+        @include screen-short {
+            --price-size: 26px;
+
+            margin-top: 8px;
+        }
 
         @include screen-desktop {
             --price-size: 60px;
@@ -63,19 +83,6 @@
 
         @include screen-narrow {
             flex-wrap: wrap;
-        }
-
-        .mino-package-price__amount,
-        del {
-            @include screen-phone {
-                display: none;
-            }
-        }
-
-        &:not(:has(del)) {
-            @include screen-phone {
-                display: none;
-            }
         }
     }
 

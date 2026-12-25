@@ -10,7 +10,9 @@
                 <span>{{ _n('%s beoordeling', '%s beoordelingen', summary.reviewCount, 'minomarkt')|format(summary.reviewCount) }}</span>
             </p>
         {% endif %}
-        {% if reviews.reviews %}
+        {% if not reviews.reviews %}
+            <p class="mino-product-reviews__none" data-mino-enter="rise">{{ form.isOpen and not form.submission ? __('Nog geen beoordelingen. Schrijf de eerste.', 'minomarkt') : __('Nog geen beoordelingen.', 'minomarkt') }}</p>
+        {% else %}
             <ol class="mino-product-reviews__list">
                 {% for review in reviews.reviews %}
                     <li class="mino-product-reviews__item" data-mino-enter="card">
@@ -31,9 +33,6 @@
         {% endif %}
         {% if reviews.googleReviewUrl %}
             {{ include('components/arrow-link.twig', {url: reviews.googleReviewUrl, label: __('Beoordeel ons op Google', 'minomarkt'), target: '_blank', data: {'mino-enter': 'rise'}}, with_context: false) }}
-        {% endif %}
-        {% if not reviews.reviews and photo %}
-            {{ include('components/photo.twig', {photo: photo(photo, 'large'), class: 'mino-product-reviews__photo', sizes: {default: '470px'}, shape: 1, data: {'mino-enter': 'drawing'}}, with_context: false) }}
         {% endif %}
     </div>
     {{ include('product/review-place.twig', {form: form}, with_context: false) }}

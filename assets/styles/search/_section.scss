@@ -8,10 +8,15 @@
     }
 
     &__header {
-        align-items: end;
-        display: flex;
-        gap: space(32px);
-        justify-content: space-between;
+        margin-bottom: 20px;
+
+        @include screen-desktop {
+            margin-bottom: 32px;
+        }
+
+        .mino-search-section__title {
+            margin-bottom: 0;
+        }
     }
 
     &__title {
@@ -25,10 +30,6 @@
     }
 
     &__buttons {
-        @include screen-desktop {
-            margin-bottom: space(32px);
-        }
-
         &:not(:has(:enabled)) {
             display: none;
         }

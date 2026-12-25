@@ -52,7 +52,12 @@ final readonly class CatalogueBar
             return $group->title;
         }
 
-        $term = !$selection->isFixed() && count($selection->categories) === 1
+        $count = $selection->isFixed() ? 0 : count($selection->categories);
+        if ($count > 1) {
+            return sprintf(__('%d categorieën', 'minomarkt'), $count);
+        }
+
+        $term = $count === 1
             ? get_term_by('slug', $selection->categories[0], ProductTaxonomy::Category->value)
             : null;
 

@@ -85,18 +85,6 @@
             @include screen-phone {
                 display: none;
             }
-
-            @include screen-desktop {
-                position: absolute;
-                right: 0;
-                top: 0;
-            }
-        }
-
-        .mino-review-slider__title {
-            @include screen-desktop {
-                padding-right: 160px;
-            }
         }
 
         .mino-review-slider__list {

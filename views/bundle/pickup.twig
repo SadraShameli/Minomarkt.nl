@@ -1,12 +1,8 @@
 <section class="mino-panel mino-panel--sand mino-steps mino-package-pickup">
     <h2 class="mino-package-pickup__title" data-mino-enter="title">{{ __('Zo werkt afhalen', 'minomarkt') }}</h2>
     {{ include('components/step-list.twig', {steps: steps, class: 'mino-package-pickup__steps', data: {'mino-enter': 'card'}}, with_context: false) }}
-    <ul class="mino-package-pickup__facts" data-mino-enter="rise">
-        {% for fact in facts %}
-            <li class="mino-package-pickup__fact">
-                {{ fetch_svg(fact.icon.value) }}
-                <span><strong class="mino-package-pickup__fact-title">{{ fact.title }}</strong>{{ fact.text }}</span>
-            </li>
-        {% endfor %}
-    </ul>
+    <p class="mino-package-pickup__fact" data-mino-enter="rise">
+        {{ fetch_svg(fact.icon.value) }}
+        <span><strong class="mino-package-pickup__fact-title">{{ fact.title }}</strong>{{ fact.text }}</span>
+    </p>
 </section>

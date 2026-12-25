@@ -74,6 +74,7 @@ final class CatalogueContext
             'kinds' => self::kinds($catalogue->selection),
             'chosen' => CatalogueRows::removable($catalogue->selection),
             'filters' => CatalogueFilter::listOf($catalogue),
+            'clear' => self::clear($catalogue->selection),
             'filterUrl' => $catalogue->selection->isFixed() ? $catalogue->selection->address()->url : ShopFacts::shopUrl(),
             'filterFields' => self::filterFields($catalogue->selection),
             'list' => self::list($catalogue),
@@ -92,6 +93,13 @@ final class CatalogueContext
             'facts' => MenuFact::listOf($facts, ['clock' => Drawing::Clock, 'info' => Drawing::Cloche, 'user' => Drawing::Dinner]),
             'rest' => $blocks->except($hero, $overview, $packages, $facts),
         ];
+    }
+
+    private static function clear(CatalogueSelection $selection): PageLink
+    {
+        return $selection->search !== '' && CatalogueRows::removable($selection) === []
+            ? new PageLink(__('Wis zoekwoord', 'minomarkt'), $selection->withoutSearch()->address()->forPage(1))
+            : new PageLink(__('Wis filters', 'minomarkt'), ShopFacts::shopUrl());
     }
 
     private static function advice(CatalogueSelection $selection): string
@@ -195,16 +203,12 @@ final class CatalogueContext
     }
 
     /**
-     * @return array{title: string, text: string, photo: Image|null}|null
+     * @return array{title: string, text: string, photo: Image|null, isRepeated: bool}
      */
-    private static function about(PageBlock $overview, Catalogue $catalogue): ?array
+    private static function about(PageBlock $overview, Catalogue $catalogue): array
     {
         $heading = ProductArchiveContext::heading();
         $text = $heading !== null ? ProductArchiveContext::afterIntro() : wp_kses_post(wpautop($overview->html('content')));
-        if ($text === '') {
-            return null;
-        }
-
         $favourite = get_post(Favourites::productIds()[0] ?? 0);
         $pictured = $heading !== null
             ? array_find($catalogue->found, static fn (CatalogueDish $dish): bool => has_post_thumbnail($dish->post))->post ?? $favourite
@@ -214,6 +218,7 @@ final class CatalogueContext
             'title' => HtmlText::plain($heading ?? $overview->text('title')),
             'text' => $text,
             'photo' => $pictured instanceof \WP_Post ? PostImage::of($pictured) : null,
+            'isRepeated' => $text === '',
         ];
     }
 }

@@ -1,5 +1,5 @@
 {% if conflicts %}
-    {{ include('components/dish-notice.twig', {icon: 'line/alert', title: __('Bevat %s', 'minomarkt')|format(conflicts|join(', ')|lower), text: __('Je wilt dit vermijden', 'minomarkt'), data: data|default({})}, with_context: false) }}
+    {{ include('components/dish-notice.twig', {icon: 'line/alert', title: __('Bevat %s', 'minomarkt')|format(fn('wp_sprintf', '%l', conflicts)|lower), text: __('Je wilt dit vermijden', 'minomarkt'), data: data|default({})}, with_context: false) }}
 {% endif %}
 {% if preorder %}
     {% set isOrderable = preorder.isOpen and not preorder.isSoldOut %}

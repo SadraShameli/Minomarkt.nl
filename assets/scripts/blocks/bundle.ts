@@ -37,6 +37,7 @@ const BACK_SELECTOR = '[data-mino-bundle-configure-back]';
 const STEP_SELECTOR = '[data-mino-bundle-step]';
 const STEP_TITLE_SELECTOR = '[data-mino-bundle-step-title]';
 const GOTO_SELECTOR = '[data-mino-bundle-goto]';
+const TASK_SELECTOR = '[data-mino-bundle-task]';
 const CHOICES_SELECTOR = '[data-mino-bundle-choices]';
 const DONE_CLASS = 'mino-window__step--done';
 const BACKWARD_CLASS = 'mino-window__part--backward';
@@ -167,6 +168,11 @@ class BundleWindow {
         }
         this.reachedStep = steps.length;
         this.orderWindow.setQuantity(change.quantity);
+        const task =
+            this.orderWindow.body.querySelector<HTMLElement>(TASK_SELECTOR);
+        if (task) {
+            task.textContent = task.dataset.minoLabelChange ?? '';
+        }
     }
 
     private steps(): HTMLElement[] {

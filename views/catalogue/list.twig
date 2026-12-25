@@ -6,7 +6,7 @@
         {% endif %}
     </div>
     <div class="mino-catalogue-list__chosen no-prefetch" data-mino-catalogue-part="chosen">
-        {% if page.chosen or (page.dishes and page.list.isFiltered) %}
+        {% if page.chosen %}
             <ul class="mino-catalogue-chips">
                 {% for choice in page.chosen %}
                     <li><a class="mino-catalogue-chips__chip" href="{{ choice.url|esc_url }}" aria-label="{{ __('Verwijder filter %s', 'minomarkt')|format(choice.label)|e('html_attr') }}" data-mino-catalogue-remove="{{ choice.value|e('html_attr') }}">{{ choice.label|e }}{{ fetch_svg('line/close') }}</a></li>
@@ -25,7 +25,7 @@
                 {% endfor %}
             </ul>
         {% else %}
-            {{ include('components/list-empty.twig', {heading: 'h2', title: page.notice.title, text: page.notice.text, url: page.everythingUrl}, with_context: false) }}
+            {{ include('components/list-empty.twig', {heading: 'h2', title: page.notice.title, text: page.notice.text, url: page.clear.url, label: page.clear.title}, with_context: false) }}
         {% endif %}
         {{ include('components/pager.twig', {pager: page.list.pager, label: __('Paginering van producten', 'minomarkt')}, with_context: false) }}
     </div>

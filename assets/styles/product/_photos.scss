@@ -4,12 +4,26 @@
     justify-items: center;
 
     @include screen-phone {
+        --photo-room: 448px;
+        --photo-height: min(
+            100vw - 2 * var(--storefront-gutter),
+            var(--screen-height) - var(--photo-room)
+        );
+
         container-type: size;
-        flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
+        flex: 0 1 var(--photo-height);
         justify-items: start;
         margin-bottom: 14px;
         min-height: 0;
         place-content: center start;
+    }
+
+    @include screen-short {
+        --photo-room: 436px;
+    }
+
+    @include screen-smallest {
+        --photo-room: 460px;
     }
 
     @include screen-beside {
@@ -23,7 +37,7 @@
 
     .mino-product-opening--gallery & {
         @include screen-phone {
-            flex-basis: calc(100vw - 2 * var(--storefront-gutter) + 66px);
+            flex-basis: calc(var(--photo-height) + 66px);
             gap: 9px;
         }
 
@@ -35,7 +49,7 @@
     .mino-product-opening--long & {
         @include screen-phone {
             flex: none;
-            height: calc(100vw - 2 * var(--storefront-gutter));
+            height: var(--photo-height);
         }
 
         @include screen-beside {
