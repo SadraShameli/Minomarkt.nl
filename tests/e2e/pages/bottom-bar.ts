@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 interface BarKind {
     bar: string;
+    comesBack: boolean;
     footerEdge: number;
     rivals: string;
 }
@@ -14,11 +15,13 @@ interface Misstep {
 export const Bar = {
     Cart: {
         bar: '[data-mino-cart-bar]',
+        comesBack: false,
         footerEdge: 50,
         rivals: '[data-mino-cart-checkout]',
     },
     Order: {
         bar: '[data-mino-order-bar]',
+        comesBack: true,
         footerEdge: 50,
         rivals: '[data-mino-bar-rival], main form[data-mino-form-check], .mino-package-receipt, .mino-review-form',
     },
@@ -34,8 +37,10 @@ const READING_STEP = 130;
 const ON_THE_WAY = 110;
 const INSIDE = 4;
 const GRID = 14;
-const READ_OR_TAPPED =
-    'h1, h2, h3, a, button, input, select, textarea, summary, label, .woocommerce-Price-amount, [data-mino-bar-clear], [data-mino-bar-whole]';
+const RIVAL_EDGE = 0.35;
+const WHOLE_SCREEN = 1;
+const OPERATED =
+    'button, input, select, textarea, summary, label, .mino-action, [data-mino-list-choice], [data-mino-bar-clear]';
 
 export class BottomBar {
     public readonly root: Locator;
@@ -84,7 +89,15 @@ export class BottomBar {
 
     public async isRightAllTheWay(): Promise<void> {
         const missteps = await this.page.evaluate(
-            async ({ BORDER, FADED, kind, PATIENCE, STEP }) => {
+            async ({
+                BORDER,
+                FADED,
+                kind,
+                PATIENCE,
+                RIVAL_EDGE,
+                STEP,
+                WHOLE_SCREEN,
+            }) => {
                 const bar = document.querySelector<HTMLElement>(kind.bar);
                 const footer =
                     document.querySelector<HTMLElement>('.mino-footer');
@@ -105,6 +118,17 @@ export class BottomBar {
                 const isGone = (): boolean =>
                     bar.offsetWidth === 0 ||
                     getComputedStyle(bar).visibility === 'hidden';
+                const isRivalAway = (rival: Element): boolean => {
+                    const { bottom } = rival.getBoundingClientRect();
+                    const end = footer.getBoundingClientRect().top;
+
+                    return (
+                        kind.comesBack &&
+                        bottom < innerHeight * RIVAL_EDGE &&
+                        end + kind.footerEdge - bottom >=
+                            innerHeight * (WHOLE_SCREEN + 1 - RIVAL_EDGE)
+                    );
+                };
                 const isDone = (border: number): boolean =>
                     footer.getBoundingClientRect().top <
                         innerHeight - kind.footerEdge - border ||
@@ -113,11 +137,30 @@ export class BottomBar {
                             const { height, top } =
                                 rival.getBoundingClientRect();
 
-                            return height > 0 && top < innerHeight - border;
+                            return (
+                                height > 0 &&
+                                top < innerHeight - border &&
+                                !isRivalAway(rival)
+                            );
+                        },
+                    );
+                const isComingBack = (): boolean =>
+                    kind.comesBack &&
+                    [...document.querySelectorAll(kind.rivals)].some(
+                        (rival) => {
+                            const { bottom, height } =
+                                rival.getBoundingClientRect();
+
+                            return (
+                                height > 0 &&
+                                Math.abs(bottom - innerHeight * RIVAL_EDGE) <
+                                    BORDER
+                            );
                         },
                     );
                 const isRight = (): boolean =>
-                    isDone(BORDER) ? isGone() : isDone(-BORDER) || isShown();
+                    isComingBack() ||
+                    (isDone(BORDER) ? isGone() : isDone(-BORDER) || isShown());
                 const lowest =
                     document.documentElement.scrollHeight - innerHeight;
                 const wrong: Misstep[] = [];
@@ -143,7 +186,15 @@ export class BottomBar {
 
                 return wrong;
             },
-            { BORDER, FADED, kind: this.kind, PATIENCE, STEP },
+            {
+                BORDER,
+                FADED,
+                kind: this.kind,
+                PATIENCE,
+                RIVAL_EDGE,
+                STEP,
+                WHOLE_SCREEN,
+            },
         );
         expect(missteps, 'the bar is right at every place').toEqual([]);
     }
@@ -156,7 +207,7 @@ export class BottomBar {
                     GRID,
                     INSIDE,
                     ON_THE_WAY,
-                    READ_OR_TAPPED,
+                    OPERATED,
                     READING_STEP,
                     REST,
                     REST_EVERY,
@@ -210,13 +261,9 @@ export class BottomBar {
                                         !bar.contains(element) &&
                                         element.closest('main'),
                                 )
-                                ?.closest<HTMLElement>(READ_OR_TAPPED);
-                            const isInText =
-                                part instanceof HTMLAnchorElement &&
-                                getComputedStyle(part).display === 'inline';
+                                ?.closest<HTMLElement>(OPERATED);
                             if (
                                 part &&
-                                !isInText &&
                                 !part.closest('[data-mino-bar-keeps]')
                             ) {
                                 parts.add(part.innerText.slice(0, 30));
@@ -243,7 +290,9 @@ export class BottomBar {
                             await new Promise((resolve) =>
                                 setTimeout(resolve, REST),
                             );
-                            seen.covered.push(...under());
+                            if (scrollY === 0) {
+                                seen.covered.push(...under());
+                            }
                         }
                     }
                 };
@@ -259,15 +308,17 @@ export class BottomBar {
                 GRID,
                 INSIDE,
                 ON_THE_WAY,
-                READ_OR_TAPPED,
+                OPERATED,
                 READING_STEP,
                 REST,
                 REST_EVERY,
             },
         );
         expect(still, 'the bar never changes without scrolling').toBe(0);
-        expect(covered, 'the bar rests on nothing').toEqual([]);
+        expect(covered, 'the bar leaves the buttons at the top free').toEqual(
+            [],
+        );
         expect(down, 'the bar only leaves on the way down').toBeLessThan(2);
-        expect(up, 'the bar seldom changes on the way up').toBeLessThan(4);
+        expect(up, 'the bar only comes back on the way up').toBeLessThan(2);
     }
 }

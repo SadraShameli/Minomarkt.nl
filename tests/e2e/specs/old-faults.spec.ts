@@ -53,7 +53,7 @@ test.describe('the tests turn red', { tag: '@phone' }, () => {
         orderBar,
         storefront,
     }) => {
-        await storefront.open('/contact/');
+        await storefront.open('/winkel/');
         await oldFaults.barLooksAtEveryStop();
         await expect(orderBar.isCalm()).rejects.toThrow(
             'the bar never changes without scrolling',

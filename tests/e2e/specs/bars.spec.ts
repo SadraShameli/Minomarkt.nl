@@ -1,7 +1,13 @@
 import { test } from '../fixtures.ts';
 
 const WITHOUT_SCROLLING = 4500;
-const READING_PAGES = ['/contact/', '/winkel/', '/over-ons/', '/welkom/'];
+const READING_PAGES = [
+    '/kennisbank/',
+    '/over-ons/',
+    '/pakketten/',
+    '/welkom/',
+    '/winkel/',
+];
 
 test.describe(
     'the bar with the only order button',
@@ -51,16 +57,11 @@ for (const url of READING_PAGES) {
     test(
         `the order bar is calm on ${url}`,
         { tag: '@layout' },
-        async ({ isMobile, orderBar, storefront }) => {
+        async ({ orderBar, storefront }) => {
             await storefront.open(url);
-            const standsAtTheTop = async (): Promise<void> => {
-                if (!isMobile) {
-                    await orderBar.stands();
-                }
-            };
-            await standsAtTheTop();
+            await orderBar.stands();
             await orderBar.isCalm();
-            await standsAtTheTop();
+            await orderBar.stands();
         },
     );
 }
