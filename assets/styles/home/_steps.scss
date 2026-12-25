@@ -141,6 +141,9 @@
 
     &__text {
         grid-column: 1;
-        text-wrap: balance;
+
+        @media (min-width: 1181px) {
+            text-wrap: wrap;
+        }
     }
 }
