@@ -3,9 +3,9 @@
 {% block introduction %}
     <p class="mino-article-opening__meta" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
         <time datetime="{{ article.publishedIso|e('html_attr') }}">{{ article.published|e }}</time>
-        {% if article.isUpdated %}
-            · {{ __('Bijgewerkt op', 'minomarkt') }} <time datetime="{{ article.modifiedIso|e('html_attr') }}">{{ article.modified|e }}</time>
-        {% endif %}
-        · {{ article.readingTime|e }}
+        {%- if article.isUpdated -%}
+            &nbsp;· {{ __('Bijgewerkt op', 'minomarkt') }} <time datetime="{{ article.modifiedIso|e('html_attr') }}">{{ article.modified|e }}</time>
+        {%- endif -%}
+        &nbsp;· {{ article.readingTime|e }}
     </p>
 {% endblock %}

@@ -19,10 +19,13 @@ final class ConsentNotice implements Bootable
 
     public function render(): void
     {
+        $policy = LegalPage::CookiePolicy->url() !== '' ? LegalPage::CookiePolicy : LegalPage::PrivacyPolicy;
+
         Timber::render(self::VIEW, [
             'cards' => ConsentCard::cases(),
             'placement' => ConsentPlacement::current()->value,
-            'policyUrl' => LegalPage::CookiePolicy->url() ?: LegalPage::PrivacyPolicy->url(),
+            'policyUrl' => $policy->isPresent() ? '' : $policy->url(),
+            'isCookieDrawn' => LegalPage::CookiePolicy->isPresent(),
         ]);
     }
 }
