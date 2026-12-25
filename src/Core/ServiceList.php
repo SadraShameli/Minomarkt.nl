@@ -167,6 +167,7 @@ final class ServiceList
             MenuBoardPreloads::class,
             PrivateTitle::class,
             ExtendTwig::class,
+            UnbrokenText::class,
             Gutenberg::class,
             ImageQuality::class,
             PhotoLibrary::class,

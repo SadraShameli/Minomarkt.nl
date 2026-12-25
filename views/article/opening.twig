@@ -1,11 +1,13 @@
 {% extends 'components/page-opening.twig' %}
 
 {% block introduction %}
-    <p class="mino-article-opening__meta" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
-        <time datetime="{{ article.publishedIso|e('html_attr') }}">{{ article.published|e }}</time>
-        {% if article.isUpdated %}
-            · {{ __('Bijgewerkt op', 'minomarkt') }} <time datetime="{{ article.modifiedIso|e('html_attr') }}">{{ article.modified|e }}</time>
-        {% endif %}
-        · {{ article.readingTime|e }}
+    <p class="mino-article-opening__meta mino-parts" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
+        <span class="mino-parts__list">
+            <time class="mino-parts__part" datetime="{{ article.publishedIso|e('html_attr') }}">{{ article.published|e }}</time>
+            {% if article.isUpdated %}
+                <span class="mino-parts__part">{{ __('Bijgewerkt op', 'minomarkt') }} <time datetime="{{ article.modifiedIso|e('html_attr') }}">{{ article.modified|e }}</time></span>
+            {% endif %}
+            <span class="mino-parts__part">{{ article.readingTime|e }}</span>
+        </span>
     </p>
 {% endblock %}

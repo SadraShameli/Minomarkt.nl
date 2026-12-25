@@ -26,7 +26,7 @@
         }
 
         &:has(.mino-orders__link:focus-visible) {
-            outline: 3px solid var(--color-primary-500);
+            outline: 3px solid var(--color-primary-700);
             outline-offset: 3px;
         }
 
@@ -203,10 +203,6 @@
             vertical-align: -0.2em;
             width: size(19px);
         }
-    }
-
-    &__time {
-        white-space: nowrap;
     }
 
     &__amount {

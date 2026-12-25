@@ -4,7 +4,7 @@ import {
     clientFor,
     insightsFor,
 } from '~/scripts/search/algolia';
-import { emit, MOTION_QUERY, on, Skeleton } from '~/scripts/utils';
+import { emit, MOTION_QUERY, on, Skeleton, unbroken } from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -40,7 +40,7 @@ const NO_PICTURE =
 const WAITING_NAMES = [16, 11, 19, 13];
 const WAITING_ROW_ATTRIBUTE = 'data-mino-search-suggestions-option';
 const HITS_PER_PAGE = 8;
-const MOBILE_QUERY = '(max-width: 767.98px)';
+const MOBILE_QUERY = '(max-width: 47.99875em)';
 const PRODUCTS_GROUP = 'products';
 const HIGHLIGHT_TAG = 'EM';
 const MATCH_CLASS = 'mino-search-suggestions__match';
@@ -103,9 +103,12 @@ function highlightedTitle(record: object): string | null {
 
     const title: unknown = Reflect.get(highlight, 'title');
 
-    return typeof title === 'object' && title !== null
-        ? stringField(title, 'value')
-        : null;
+    const value =
+        typeof title === 'object' && title !== null
+            ? stringField(title, 'value')
+            : null;
+
+    return value === null ? null : unbroken(value);
 }
 
 function toHit(raw: unknown, index: number): SuggestionHit | null {
@@ -122,7 +125,7 @@ function toHit(raw: unknown, index: number): SuggestionHit | null {
 
     return {
         objectId,
-        title,
+        title: unbroken(title),
         highlightedTitle: highlightedTitle(raw),
         group: stringField(raw, 'group') ?? '',
         groupTitle: stringField(raw, 'groupTitle') ?? '',

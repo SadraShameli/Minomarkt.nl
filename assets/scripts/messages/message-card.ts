@@ -4,6 +4,7 @@ import {
     ToastSource,
     ToastType,
 } from '~/scripts/types';
+import { unbroken } from '~/scripts/utils';
 
 enum CardSelector {
     Body = '[data-mino-toast-body]',
@@ -68,11 +69,11 @@ export class MessageCard {
         element.querySelector(CardSelector.Message)?.replaceChildren(
             ...(message.lines?.map((line) =>
                 paragraph((place) => {
-                    place.innerHTML = line;
+                    place.innerHTML = unbroken(line);
                 }),
             ) ?? [
                 paragraph((place) => {
-                    place.textContent = message.message;
+                    place.textContent = unbroken(message.message);
                 }),
             ]),
         );

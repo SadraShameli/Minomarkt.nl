@@ -1,0 +1,21 @@
+.mino-parts {
+    overflow: clip;
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        margin-left: -1.1em;
+    }
+
+    &__part {
+        padding-left: 1.1em;
+        position: relative;
+        white-space: nowrap;
+
+        &::before {
+            content: '·' / '';
+            left: 0.4em;
+            position: absolute;
+        }
+    }
+}
