@@ -11,8 +11,9 @@ const DURATION = 1700;
 const STEP = 130;
 const VIEW_SHARE = 0.35;
 const LIFT_START = 0.24;
-const COVERED = 'inset(100% 0 0)';
-const UNCOVERED = 'inset(0)';
+const CORNER = 'round var(--plate-corner)';
+const COVERED = `inset(100% 0 0 ${CORNER})`;
+const UNCOVERED = `inset(0 ${CORNER})`;
 
 class Serving {
     private constructor(
@@ -62,9 +63,10 @@ class Serving {
                 {
                     easing: Easing.Glide,
                     offset: LIFT_START,
+                    opacity: 1,
                     transform: 'none',
                 },
-                { transform: 'translateY(-100%)' },
+                { opacity: 0, transform: 'translateY(-50%)' },
             ],
             timing,
         ).finished;

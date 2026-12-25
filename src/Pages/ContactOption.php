@@ -35,7 +35,7 @@ final readonly class ContactOption
         $street = ShopFacts::street();
 
         return array_values(array_filter([
-            $channels->phone === '' ? null : new self($phone->link->title ?? __('Bel ons', 'minomarkt'), $channels->phone, $channels->phoneUrl, Drawing::Headset),
+            $channels->phone === '' ? null : new self($phone->link->title ?? __('Bel ons', 'minomarkt'), $channels->phone, $channels->phoneUrl, Drawing::Receiver),
             $channels->whatsappUrl === '' ? null : new self(__('WhatsApp', 'minomarkt'), __('Stuur een appje', 'minomarkt'), $channels->whatsappUrl, Drawing::Chat, self::NEW_TAB),
             $email === null ? null : new self(__('E-mail', 'minomarkt'), $email->lines[0], $email->url, Drawing::Envelope),
             $street === '' ? null : new self(__('Route', 'minomarkt'), $street, ShopFacts::directionsUrl(), Drawing::Route, self::NEW_TAB),

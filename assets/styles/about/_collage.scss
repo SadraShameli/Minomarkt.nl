@@ -12,8 +12,8 @@
     }
 
     @include screen-narrow {
-        gap: 28px 24px;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr);
+        gap: 24px;
+        grid-template: auto auto / repeat(2, minmax(0, 1fr));
     }
 
     &__introduction {
@@ -22,6 +22,11 @@
         @include screen-desktop {
             align-self: end;
             grid-area: 1 / 2;
+        }
+
+        @include screen-narrow {
+            align-self: center;
+            grid-area: 1 / 1;
         }
     }
 
@@ -54,6 +59,12 @@
             margin-top: 0;
         }
 
+        @include screen-narrow {
+            aspect-ratio: 4 / 3;
+            grid-area: 1 / 2;
+            height: auto;
+        }
+
         &--left,
         &--right {
             grid-column: auto;
@@ -63,12 +74,14 @@
 
             @include screen-desktop {
                 align-self: center;
+                aspect-ratio: 3 / 5;
                 grid-row: 1 / 3;
-                height: 640px;
+                height: auto;
             }
 
             @include screen-narrow {
-                height: 520px;
+                aspect-ratio: 4 / 3;
+                grid-row: 2;
             }
 
             .mino-collage__photo {
@@ -95,6 +108,10 @@
 
             @include screen-desktop {
                 grid-column: 3;
+            }
+
+            @include screen-narrow {
+                grid-column: 2;
             }
         }
     }
