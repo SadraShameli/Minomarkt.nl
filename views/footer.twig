@@ -6,7 +6,7 @@
         <div class="mino-footer__top">
             {% if footer.links %}
                 <nav class="mino-footer__navigation" aria-label="{{ menus.footerOne.title|e('html_attr') }}">
-                    <ul class="mino-footer__links" data-mino-footer-reveal>
+                    <ul class="mino-footer__links" style="--footer-rows: {{ (footer.links|length / 2)|round(0, 'ceil') }}" data-mino-footer-reveal>
                         {% for link in footer.links %}
                             <li>
                                 {{ include('components/arrow-link.twig', {class: 'mino-footer__link', url: link.url, label: link.title, target: link.target}, with_context: false) }}
@@ -21,7 +21,7 @@
                     <h2 class="mino-footer__title">{{ __('Bezoek ons', 'minomarkt') }}</h2>
                     <p>{{ options.address.address }}<br>{{ options.address.postcode }} {{ options.address.city }}</p>
                     {% if footer.status %}
-                        <p data-mino-opening-status="{{ footer.status|json_encode|e('html_attr') }}">{{ footer.status.text }}</p>
+                        <p class="mino-footer__hours"><span class="mino-footer__hours-label">{{ footer.status.service.label }}</span> <span data-mino-opening-status="{{ footer.status|json_encode|e('html_attr') }}">{{ footer.status.text }}</span></p>
                     {% endif %}
                     {{ include('components/arrow-link.twig', {class: 'mino-footer__contact-link mino-footer__contact-link--route', url: get_link_directions(), label: __('Routebeschrijving', 'minomarkt'), target: '_blank'}, with_context: false) }}
                 </address>
@@ -73,7 +73,7 @@
         <div class="mino-footer__roller" data-mino-footer-reveal></div>
 
         {% if footerGroup.newsletter_form %}
-            <div class="mino-footer__newsletter mino-footer__group" data-mino-footer-reveal>
+            <div class="mino-footer__newsletter mino-footer__group" id="mino-footer-newsletter" data-mino-footer-reveal>
                 {% if footerGroup.newsletter_title %}
                     <h2 class="mino-footer__newsletter-title">{{ footerGroup.newsletter_title }}</h2>
                 {% endif %}
