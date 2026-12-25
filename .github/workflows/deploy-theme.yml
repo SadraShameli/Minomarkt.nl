@@ -135,7 +135,6 @@ jobs:
                         --exclude="/content/" \
                         --filter="P /dist/assets/**" \
                         --filter="H /.github/" \
-                        --filter="H /.husky/" \
                         --filter="H /.impeccable/" \
                         --filter="H /.vscode/" \
                         --filter="H /.env.example" \
