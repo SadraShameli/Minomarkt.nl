@@ -14,6 +14,11 @@ final class HtmlText
         return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text);
     }
 
+    public static function unbroken(string $value): string
+    {
+        return preg_replace('/\b(e)-(?=mail)/iu', "$1\u{2011}", $value) ?? $value;
+    }
+
     public static function excerpt(\WP_Post $post, int $words): string
     {
         $source = $post->post_excerpt !== '' ? $post->post_excerpt : $post->post_content;

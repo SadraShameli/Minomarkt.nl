@@ -8,6 +8,7 @@ final readonly class LoyaltyRow
 {
     public function __construct(
         public string $label,
+        public string $icon,
         public string $moment,
         public string $points,
         public string $value,

@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\View;
 
 use App\Helpers\CouponView;
+use App\Helpers\CustomerOrderStatus;
 use App\Helpers\FeeView;
 use App\Helpers\OrderAmounts;
 use App\Helpers\OrderProgress;
 use App\Helpers\PickupMoment;
 use App\Order\Order;
 use App\ThirdParty\Account\ReorderLink;
-use App\ThirdParty\Checkout\OrderPayGuard;
-use App\ThirdParty\Loyalty\PendingPoints;
 use App\ThirdParty\Woo\DepositFee;
 
 final readonly class OrderDetailView
@@ -22,8 +21,10 @@ final readonly class OrderDetailView
      * @param array<int, CouponView> $coupons
      * @param array<int, FeeView> $fees
      * @param list<array{label: string, amount: string}> $taxLines
+     * @param list<string> $points
      */
     public function __construct(
+        public CustomerOrderStatus $status,
         public ?OrderProgress $progress,
         public ?PickupMoment $pickup,
         public array $lines,
@@ -34,13 +35,11 @@ final readonly class OrderDetailView
         public array $taxLines,
         public string $totalHtml,
         public string $refundedHtml,
-        public int $pendingPoints,
-        public int $earnedPoints,
+        public array $points,
         public string $collectorName,
         public string $collectorPhone,
         public string $note,
         public string $reorderUrl,
-        public string $payUrl,
     ) {
     }
 
@@ -54,6 +53,7 @@ final readonly class OrderDetailView
         $refunded = (float) $order->get_total_refunded();
 
         return new self(
+            status: CustomerOrderStatus::of($order),
             progress: OrderProgress::of($order),
             pickup: PickupMoment::of($order),
             lines: OrderLineView::listOf($order),
@@ -64,13 +64,11 @@ final readonly class OrderDetailView
             taxLines: OrderAmounts::taxLinesOf($order),
             totalHtml: (string) wc_price($wrapped->total(), $currency),
             refundedHtml: $refunded > 0 ? (string) wc_price(-$refunded, $currency) : '',
-            pendingPoints: PendingPoints::forOrder($order),
-            earnedPoints: PendingPoints::earnedFor($order),
+            points: OrderPointsView::sentencesOf($order),
             collectorName: $wrapped->collectorName(),
             collectorPhone: $wrapped->collectorPhone(),
             note: $wrapped->customerNote(),
             reorderUrl: ReorderLink::url($order),
-            payUrl: OrderPayGuard::canPayAgain($order) ? (string) $order->get_checkout_payment_url() : '',
         );
     }
 }
