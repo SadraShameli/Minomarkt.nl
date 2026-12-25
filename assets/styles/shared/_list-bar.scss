@@ -106,6 +106,7 @@
         overscroll-behavior-x: contain;
         padding: 6px var(--storefront-gutter);
         position: relative;
+        scroll-padding-inline: var(--storefront-gutter);
         scrollbar-width: none;
 
         @include screen-desktop {

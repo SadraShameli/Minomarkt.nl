@@ -134,8 +134,13 @@
             top: auto;
         }
 
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            bottom: auto;
+            top: calc(100% + 10px);
+        }
+
         &__list {
-            max-height: min(
+            --list-height: min(
                 480px,
                 max(
                     130px,
@@ -147,18 +152,28 @@
             );
 
             @include media-breakpoint-up(md) {
-                max-height: calc(var(--missing-dish) + 120px);
+                --list-height: calc(var(--missing-dish) + 120px);
             }
 
             @include screen-desktop {
-                max-height: min(
+                --list-height: min(
                     480px,
                     max(170px, var(--screen-height) - 390px)
                 );
             }
 
+            @media (min-width: $storefront-desktop-min) and (max-height: 499px) {
+                --list-height: calc(var(--screen-height) - 154px);
+            }
+
             @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-                max-height: calc(var(--missing-dish) + 45px);
+                --list-above: calc(
+                    var(--missing-dish) + 310px + var(--keyboard, 0px)
+                );
+                --list-height: max(
+                    170px,
+                    var(--screen-height) - var(--list-above)
+                );
             }
         }
     }

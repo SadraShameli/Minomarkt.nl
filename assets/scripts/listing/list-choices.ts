@@ -143,9 +143,13 @@ export class ListChoices {
 
     private showInRow(choice: HTMLElement): void {
         const { clientWidth, scrollLeft, scrollWidth } = this.container;
+        const edge = parseFloat(
+            getComputedStyle(this.container).paddingInlineStart,
+        );
         const isCut =
-            choice.offsetLeft < scrollLeft ||
-            choice.offsetLeft + choice.offsetWidth > scrollLeft + clientWidth;
+            choice.offsetLeft < scrollLeft + edge ||
+            choice.offsetLeft + choice.offsetWidth >
+                scrollLeft + clientWidth - edge;
         if (scrollWidth > clientWidth && isCut) {
             this.container.scrollTo({
                 behavior: window.matchMedia(MOTION_QUERY).matches

@@ -1,4 +1,5 @@
 $header-bar-compact: 1080px;
+$header-bar-low: 499px;
 $header-bar-wide: 1081px;
 
 @keyframes mino-header-bar-follow {
@@ -10,7 +11,7 @@ $header-bar-wide: 1081px;
 .mino-header-dim {
     background-color: color-mix(
         in srgb,
-        var(--color-primary-950) 62%,
+        var(--color-primary-900) 72%,
         transparent
     );
     inset: 0;
@@ -219,6 +220,9 @@ $header-bar-wide: 1081px;
         --header-panel-ground: var(--color-primary-200);
         --header-panel-ink: var(--color-primary-950);
         --header-panel-corner: 28px;
+        --header-panel-room: calc(
+            100dvh - 64px - max(122px, var(--keyboard, 0px) + 24px)
+        );
         --storefront-focus: var(--color-primary-700);
 
         background-color: var(--header-panel-ground);
@@ -226,9 +230,7 @@ $header-bar-wide: 1081px;
         clip-path: inset(0 0 100% round var(--header-panel-corner));
         color: var(--header-panel-ink);
         left: 0;
-        max-height: calc(
-            100dvh - 64px - max(122px, var(--keyboard, 0px) + 24px)
-        );
+        max-height: calc(var(--header-panel-room) - var(--search-cut, 0px));
         overflow: hidden auto;
         overscroll-behavior: contain;
         padding: 12px 23px 23px;
@@ -252,10 +254,14 @@ $header-bar-wide: 1081px;
 
         @include screen-desktop {
             --header-panel-corner: 44px;
+            --header-panel-room: calc(100dvh - 120px - var(--keyboard, 0px));
 
-            max-height: calc(100dvh - 120px - var(--keyboard, 0px));
             padding: 44px 48px;
             top: 88px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-height: $header-bar-low) {
+            padding-block: 20px 24px;
         }
 
         @media (min-width: $header-bar-wide) {
@@ -269,6 +275,10 @@ $header-bar-wide: 1081px;
                 --header-panel-ink: var(--color-primary-200);
                 --storefront-focus: var(--header-panel-ink);
             }
+        }
+
+        &:has(> .mino-header-search-panel:not([hidden])) {
+            --search-cut: var(--list-cut, 0px);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -688,7 +698,7 @@ $header-bar-wide: 1081px;
         line-height: 1.1;
         margin-inline: -11px;
         padding: 7px 14px 7px 11px;
-        scroll-margin-block: 24px 80px;
+        scroll-margin-block: 24px 88px;
         transition:
             background-color 0.25s,
             color 0.25s;
@@ -739,14 +749,19 @@ $header-bar-wide: 1081px;
     }
 
     &__copy {
+        container-type: inline-size;
         display: grid;
         gap: 5px;
         grid-column: 2;
         min-width: 0;
     }
 
+    &__name {
+        font-size: fitted-name(1em, 12px);
+    }
+
     &__excerpt {
-        font-size: 15px;
+        font-size: fitted-name(15px, 12px);
         font-weight: 500;
         line-height: 1.3;
         overflow: hidden;
@@ -754,7 +769,7 @@ $header-bar-wide: 1081px;
         white-space: nowrap;
 
         @include screen-desktop {
-            font-size: 16px;
+            font-size: fitted-name(16px, 12px);
         }
     }
 
@@ -764,7 +779,7 @@ $header-bar-wide: 1081px;
         text-align: right;
 
         @include screen-phone {
-            max-width: 5.2em;
+            width: min-content;
         }
     }
 
@@ -774,15 +789,19 @@ $header-bar-wide: 1081px;
 
     &__all {
         background-color: var(--header-panel-ground);
-        bottom: -23px;
+        bottom: -24px;
         margin: 0 -14px -12px;
-        padding: 6px 14px 12px;
+        padding: 14px 14px 12px;
         position: sticky;
 
         @include screen-desktop {
-            bottom: -44px;
+            bottom: -45px;
             margin-bottom: -24px;
             padding-bottom: 24px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-height: $header-bar-low) {
+            position: static;
         }
 
         .mino-typing & {

@@ -111,7 +111,13 @@ export class SearchResults extends LoadedList<HTMLElement> {
     }
 
     protected firstLink(): HTMLElement | null {
-        return this.root.querySelector<HTMLElement>(ResultsSelector.CardLink);
+        return (
+            [
+                ...this.root.querySelectorAll<HTMLElement>(
+                    ResultsSelector.CardLink,
+                ),
+            ].find((link) => link.checkVisibility()) ?? null
+        );
     }
 
     protected show(next: HTMLElement): void {

@@ -2,6 +2,13 @@
     @return url('../' + $path);
 }
 
+@function fitted-name($size, $least) {
+    @return max(
+        #{$least},
+        min(#{$size}, 200cqi / (0.55 * max(1, var(--letters, 1))))
+    );
+}
+
 @function fitted-word($size, $beside, $least) {
     @return max(
         #{$least},
