@@ -93,6 +93,35 @@ export class HomeOpening {
         await this.hand.swipe(from, { ...from, x: from.x + direction * DRAW });
     }
 
+    public async arrowTops(): Promise<number[]> {
+        const boxes = await Promise.all([
+            this.previous.boundingBox(),
+            this.next.boundingBox(),
+        ]);
+
+        return boxes.map((box) => Math.round(box?.y ?? -1));
+    }
+
+    public async hiddenText(): Promise<number> {
+        return this.active
+            .locator('.mino-dish__text')
+            .evaluate((text) =>
+                Math.max(0, text.scrollHeight - text.clientHeight - 1),
+            );
+    }
+
+    public async spaceAbove(bar: Locator): Promise<number> {
+        const [order, below] = await Promise.all([
+            this.active.locator('.mino-dish__order').boundingBox(),
+            bar.boundingBox(),
+        ]);
+        if (!order || !below) {
+            throw new Error('The dish has no price or there is no bar.');
+        }
+
+        return below.y - (order.y + order.height);
+    }
+
     public async spaceAbovePrice(): Promise<number> {
         const [about, price] = await Promise.all([
             this.active.locator('.mino-dish__about').boundingBox(),
