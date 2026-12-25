@@ -85,12 +85,8 @@
     &__links {
         margin-top: 14px;
 
-        @media (max-width: 559px) and (max-height: 830px) {
-            display: none;
-        }
-
         @include screen-short {
-            display: none;
+            margin-top: 11px;
         }
 
         @include screen-desktop {

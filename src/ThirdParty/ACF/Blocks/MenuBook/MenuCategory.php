@@ -12,7 +12,7 @@ final readonly class MenuCategory
     private const string SENTENCE_END = '/(?<=[.!?])\s+/u';
 
     /**
-     * @param list<array{title: string, options: list<string>}> $facts
+     * @param list<MenuFact> $facts
      * @param non-empty-list<MenuDish> $dishes
      */
     private function __construct(
@@ -56,6 +56,17 @@ final readonly class MenuCategory
     }
 
     /**
+     * @return list<MenuExtra>
+     */
+    public function extrasOf(MenuDish $dish): array
+    {
+        return array_values(array_filter(
+            $dish->extras,
+            fn (MenuExtra $extra): bool => !array_any($this->facts, static fn (MenuFact $fact): bool => $fact->names($extra)),
+        ));
+    }
+
+    /**
      * @param array<string, mixed> $subsection
      * @param non-empty-list<MenuDish> $dishes
      */
@@ -70,7 +81,7 @@ final readonly class MenuCategory
             url: (string) $subsection['url'],
             summary: $sentences[0],
             details: $sentences[1] ?? '',
-            facts: $subsection['meta_options'] ?? [],
+            facts: array_map(static fn (array $group): MenuFact => MenuFact::of($group, $dishes), array_values($subsection['meta_options'] ?? [])),
             dishes: $dishes,
             layout: MenuCategoryLayout::for($dishes),
         );

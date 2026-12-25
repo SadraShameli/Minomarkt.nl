@@ -1,7 +1,7 @@
 <article {{ cs('mino-article-tile', featured|default(false) ? 'mino-article-tile--featured', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
     <div class="mino-article-tile__media">
         {% if card.image %}
-            {{ include('components/photo.twig', {photo: photo(card.image, 'medium_large'), class: 'mino-article-tile__image', sizes: featured|default(false) ? {800: ['calc(100vw - 40px)', '66.7vw'], 1180: ['50vw - 76px', '400px'], default: ['min(31.3vw - 41px, 409px)', 'min(27.5vw + 130px, 526px)']} : {800: '96px', 1180: 'calc(50vw - 46px)', default: 'min(33.4vw - 39px, 437px)'}, shape: 1, alt: card.image.alt ?: card.title, isFirst: featured|default(false)}, with_context: false) }}
+            {{ include('components/photo.twig', {photo: photo(card.image, 'medium_large'), class: 'mino-article-tile__image', sizes: featured|default(false) ? {800: 'calc(100vw - 40px)', 1180: ['50vw - 76px', '400px'], default: ['min(31.3vw - 41px, 409px)', 'min(27.5vw + 130px, 526px)']} : {800: '96px', 1180: 'calc(50vw - 46px)', default: 'min(33.4vw - 39px, 437px)'}, shape: 1, alt: card.image.alt ?: card.title, isFirst: featured|default(false)}, with_context: false) }}
         {% endif %}
     </div>
     <p class="mino-article-tile__meta"><time datetime="{{ card.dateIso|e('html_attr') }}">{{ card.date|e }}</time> · {{ card.readingTime|e }}</p>

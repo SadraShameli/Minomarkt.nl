@@ -24,6 +24,7 @@ final readonly class FormField
         string $placeholder = '',
         string $autocomplete = '',
         public ?int $minimum = null,
+        public int $leadDays = 0,
     ) {
         $this->autocomplete = $autocomplete !== '' ? $autocomplete : $control->autocomplete();
         $this->placeholder = $placeholder === '' && $control === FormControl::Date ? __('dd/mm/jjjj', 'minomarkt') : $placeholder;
@@ -39,12 +40,14 @@ final readonly class FormField
         return $this->control === FormControl::Date ? FormControl::DATE_PATTERN : '';
     }
 
+    public function pattern(): string
+    {
+        return $this->control === FormControl::Phone ? PhoneNumber::INPUT_PATTERN : '';
+    }
+
     public function requiredMessage(): string
     {
-        return match ($this->control) {
-            FormControl::Email => $this->invalidMessage(),
-            default => sprintf(__('%s is een verplicht veld.', 'minomarkt'), $this->label),
-        };
+        return sprintf(__('%s is een verplicht veld.', 'minomarkt'), $this->label);
     }
 
     public function invalidMessage(): string
@@ -60,7 +63,12 @@ final readonly class FormField
 
     public function pastMessage(): string
     {
-        return $this->control === FormControl::Date ? __('Kies een datum vanaf vandaag.', 'minomarkt') : '';
+        return match (true) {
+            $this->control !== FormControl::Date => '',
+            $this->leadDays === 0 => __('Kies een datum vanaf vandaag.', 'minomarkt'),
+            $this->leadDays === 1 => __('Kies een datum vanaf morgen.', 'minomarkt'),
+            default => sprintf(__('Kies een datum die minstens %d dagen na vandaag is.', 'minomarkt'), $this->leadDays),
+        };
     }
 
     public function error(string $value): string
@@ -70,7 +78,7 @@ final readonly class FormField
             $this->control === FormControl::Email && EmailAddress::isTooLong($value) => EmailAddress::tooLongMessage(),
             mb_strlen($value) > $this->control->longest() => sprintf(__('Gebruik maximaal %d tekens.', 'minomarkt'), $this->control->longest()),
             !$this->accepts($value) => $this->invalidMessage(),
-            $this->control === FormControl::Date && $this->control->stored($value) < current_time('Y-m-d') => $this->pastMessage(),
+            $this->control === FormControl::Date && $this->control->stored($value) < $this->earliestDate() => $this->pastMessage(),
             default => '',
         };
     }
@@ -81,6 +89,11 @@ final readonly class FormField
             FormControl::Textarea => sanitize_textarea_field($value),
             default => sanitize_text_field((string) $this->control->stored($value)),
         };
+    }
+
+    private function earliestDate(): string
+    {
+        return current_datetime()->modify(sprintf('+%d days', $this->leadDays))->format('Y-m-d');
     }
 
     private function accepts(string $value): bool

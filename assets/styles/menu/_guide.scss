@@ -1,3 +1,9 @@
+@keyframes mino-menu-guide-pass {
+    to {
+        opacity: 0;
+    }
+}
+
 .mino-menu-guide {
     --guide-color: var(--color-primary-200);
     --guide-ink: var(--color-primary-950);
@@ -142,11 +148,14 @@
         overscroll-behavior-x: contain;
         padding: 8px space(20px) 8px 4px;
         position: relative;
+        scroll-padding-left: 4px;
+        scroll-snap-type: x mandatory;
         scrollbar-width: none;
 
         @include screen-desktop {
             padding-left: 0;
             padding-right: var(--storefront-gutter);
+            scroll-padding-left: 0;
         }
     }
 
@@ -159,6 +168,7 @@
         font-weight: 700;
         height: size(48px);
         padding: 0 14px;
+        scroll-snap-align: start;
         transition:
             background-color 0.2s,
             color 0.3s;
@@ -167,6 +177,12 @@
         @include screen-desktop {
             font-size: 18px;
             padding: 0 20px;
+        }
+
+        @supports (animation-timeline: view(inline)) {
+            animation: mino-menu-guide-pass linear both;
+            animation-range: exit 0% exit 20%;
+            animation-timeline: view(inline);
         }
 
         &:hover {

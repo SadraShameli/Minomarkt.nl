@@ -37,7 +37,7 @@
     }
 
     .mino-opening__actions {
-        order: 2;
+        order: 3;
         position: relative;
         z-index: 1;
 
@@ -52,10 +52,6 @@
         @include screen-low {
             margin-top: 16px;
         }
-
-        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            margin-top: 40px;
-        }
     }
 
     .mino-opening__introduction {
@@ -66,7 +62,7 @@
 
     .mino-opening__text {
         margin-top: 12px;
-        order: 3;
+        order: 2;
 
         @include screen-smallest {
             margin-top: 9px;

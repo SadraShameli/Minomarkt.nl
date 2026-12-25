@@ -151,7 +151,8 @@ $menu-stacked-max: 1360px;
 
         @include screen-phone {
             @media (scripting: enabled) {
-                .mino-menu-category__head:not(.is-open) & {
+                .mino-menu-category__head:not(.is-open)
+                    &:not(:has(.mino-menu-category__fact--paid)) {
                     display: none;
                 }
             }
@@ -181,25 +182,18 @@ $menu-stacked-max: 1360px;
             }
         }
     }
-    &__sizes {
-        display: none;
 
-        @include screen-desktop {
-            display: grid;
-            font-size: 17px;
-            font-weight: 700;
-            gap: 6px;
-            grid-auto-columns: 96px;
-            grid-auto-flow: column;
-            justify-content: end;
-            padding-bottom: 10px;
-            text-align: center;
+    &__fact:not(&__fact--paid) {
+        @include screen-phone {
+            @media (scripting: enabled) {
+                .mino-menu-category__head:not(.is-open) & {
+                    display: none;
+                }
+            }
         }
     }
 
     &__dishes {
-        border-top: 2px solid var(--menu-line);
-
         .mino-menu-category--two-columns & {
             @include screen-desktop {
                 align-items: stretch;

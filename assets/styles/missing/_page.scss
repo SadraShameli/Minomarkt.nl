@@ -20,22 +20,23 @@
     }
 
     @include screen-desktop {
-        --missing-text: 424px;
+        --missing-text: 434px;
         --missing-digit: min(
             39vw,
+            (100vw - 2 * var(--storefront-gutter)) / 1.96,
             85svh - 207px,
             (var(--screen-height) - var(--missing-text)) / 0.75
         );
 
-        gap: 36px;
+        gap: 30px;
     }
 
     @include screen-narrow {
-        --missing-text: 496px;
+        --missing-text: 506px;
     }
 
     @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-        gap: 64px;
+        gap: 40px;
     }
 
     @media (min-width: $storefront-desktop-min) and (max-height: 499px) {
@@ -49,7 +50,7 @@
 
         @include screen-desktop {
             padding-bottom: 128px;
-            padding-top: 116px;
+            padding-top: 132px;
         }
 
         @media (max-width: $storefront-phone-max) and (min-height: 741px),
@@ -75,6 +76,7 @@
         @include screen-desktop {
             gap: calc(var(--missing-digit) * 0.035);
             margin-inline: 0;
+            translate: -0.006em 0;
         }
     }
 

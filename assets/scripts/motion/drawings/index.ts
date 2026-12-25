@@ -17,7 +17,6 @@ import { envelope } from './envelope';
 import { gathering } from './gathering';
 import { grill } from './grill';
 import { groceries } from './groceries';
-import { headset } from './headset';
 import { heart } from './heart';
 import { heartPizza } from './heart-pizza';
 import { house } from './house';
@@ -28,6 +27,7 @@ import { phone } from './phone';
 import { pizza } from './pizza';
 import { plate } from './plate';
 import { pointsPizza } from './points-pizza';
+import { receiver } from './receiver';
 import { review } from './review';
 import { route } from './route';
 import { roundDish, servedDish } from './served-dish';
@@ -55,7 +55,6 @@ export enum DrawingName {
     Gathering = 'gathering',
     Grill = 'grill',
     Groceries = 'groceries',
-    Headset = 'headset',
     Heart = 'heart',
     HeartPizza = 'heart-pizza',
     House = 'house',
@@ -68,6 +67,7 @@ export enum DrawingName {
     Platter = 'platter',
     PointsPizza = 'points-pizza',
     RoundDish = 'round-dish',
+    Receiver = 'receiver',
     Review = 'review',
     Route = 'route',
     ServedDish = 'served-dish',
@@ -96,7 +96,6 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.Gathering]: gathering,
     [DrawingName.Grill]: grill,
     [DrawingName.Groceries]: groceries,
-    [DrawingName.Headset]: headset,
     [DrawingName.Heart]: heart,
     [DrawingName.HeartPizza]: heartPizza,
     [DrawingName.House]: house,
@@ -109,6 +108,7 @@ export const DRAWINGS: Readonly<Record<DrawingName, Drawing>> = {
     [DrawingName.Platter]: pizza,
     [DrawingName.PointsPizza]: pointsPizza,
     [DrawingName.RoundDish]: roundDish,
+    [DrawingName.Receiver]: receiver,
     [DrawingName.Review]: review,
     [DrawingName.Route]: route,
     [DrawingName.ServedDish]: servedDish,

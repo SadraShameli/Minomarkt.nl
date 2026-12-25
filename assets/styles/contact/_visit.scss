@@ -9,43 +9,11 @@
         @include panel-text;
     }
 
-    &__statuses {
-        display: grid;
-        gap: 9px;
-        margin: 16px 0 9px;
+    .mino-hours {
+        margin-top: 16px;
 
         @include screen-desktop {
-            gap: 12px;
-            margin: 32px 0 12px;
-        }
-    }
-
-    &__status {
-        background-color: var(--color-primary-100);
-        border-radius: 19px;
-        padding: 12px 14px 12px 40px;
-        transition:
-            background-color 0.2s,
-            color 0.2s;
-
-        @include screen-desktop {
-            border-radius: 28px;
-            padding: 18px 22px 18px 48px;
-        }
-
-        &::before {
-            left: 14px;
-            top: calc(12px + 0.625em - 7px);
-
-            @include screen-desktop {
-                left: 22px;
-                top: calc(18px + 0.625em - 7px);
-            }
-        }
-
-        &:has([data-mino-open]) {
-            background-color: var(--color-primary-950);
-            color: var(--color-white);
+            margin-top: 32px;
         }
     }
 
@@ -82,10 +50,8 @@
 
         @include screen-desktop {
             display: flex;
-            flex: 1;
             flex-wrap: wrap;
-            gap: 20px 48px;
-            justify-content: space-between;
+            gap: 20px clamp(36px, 5vw, 80px);
         }
     }
 

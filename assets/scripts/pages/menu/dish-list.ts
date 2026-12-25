@@ -3,6 +3,7 @@ enum DishSelector {
     Category = '[data-mino-menu-category]',
     Dish = '[data-mino-menu-dish]',
     Entrance = '[data-mino-enter]',
+    Empty = '[data-mino-menu-empty]',
 }
 
 const FILTERED_CLASS = 'mino-menu-card--filtered';
@@ -78,11 +79,12 @@ export class DishList {
     }
 
     private skipEntrances(): void {
-        for (const category of this.categories) {
-            if (category.hidden) {
-                continue;
-            }
-            for (const element of category.querySelectorAll<HTMLElement>(
+        const shown = [
+            ...this.categories.filter(({ hidden }) => !hidden),
+            ...this.card.querySelectorAll<HTMLElement>(DishSelector.Empty),
+        ];
+        for (const box of shown) {
+            for (const element of box.querySelectorAll<HTMLElement>(
                 DishSelector.Entrance,
             )) {
                 element.dataset.minoEntered = 'shown';

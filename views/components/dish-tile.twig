@@ -30,7 +30,7 @@
     </div>
     <div class="mino-dish-tile__order">
         {% if priceHtml %}
-            <span class="mino-dish-tile__price">{{ priceHtml|raw }}</span>
+            <span class="mino-dish-tile__price">{% if dish.isPricedFrom %}<span class="mino-dish-tile__from">{{ __('vanaf', 'minomarkt') }} </span>{% endif %}{{ priceHtml|raw }}</span>
         {% endif %}
         {% if can_add_to_cart(dish.product) %}
             {% if inCart|default(null) %}

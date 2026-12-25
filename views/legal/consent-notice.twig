@@ -14,7 +14,9 @@
                     <div class="mino-consent__content">
                         <div class="mino-consent__head">
                             <h2 class="mino-consent__title" id="mino-consent-title-{{ card.value|e('html_attr') }}" tabindex="-1" data-mino-consent-heading>{{ card.title|e }}</h2>
-                            <div class="mino-consent__drawing">{{ fetch_svg(card.drawing) }}</div>
+                            {% if not (loop.first and isCookieDrawn) %}
+                                <div class="mino-consent__drawing">{{ fetch_svg(card.drawing) }}</div>
+                            {% endif %}
                         </div>
                         <p class="mino-consent__text" id="mino-consent-text-{{ card.value|e('html_attr') }}" data-mino-consent-text>{{ card.explanation|e }}</p>
                         <div class="mino-consent__choices">

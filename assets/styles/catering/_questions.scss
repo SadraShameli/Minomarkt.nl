@@ -27,12 +27,12 @@
         width: 100vw;
 
         @include screen-desktop {
-            border-radius: 0 0 44px;
-            height: calc(100% - 72px);
+            border-radius: 0 44px 44px 0;
+            height: calc(100% - 2 * var(--panel-space) - var(--panel-corner));
             left: 0;
             margin: 0;
             position: absolute;
-            top: 0;
+            top: calc(var(--panel-space) + var(--panel-corner));
             width: calc(50vw - 36px);
         }
     }

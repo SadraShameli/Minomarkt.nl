@@ -73,6 +73,18 @@ final readonly class CatalogPrices
         return array_map(static fn (ResolvedOption $option): CatalogPrice => $base->withOption($option, $option->label), $groups[$driving]);
     }
 
+    public function dependsOnChoice(\WC_Product $product): bool
+    {
+        return array_any(
+            $this->registry->getForProduct(self::ownerId($product)),
+            function (ResolvedOptionGroup $group): bool {
+                $options = $this->availableOptions($group);
+
+                return $group->isRequired && $options !== [] && self::spread($options) > 0;
+            },
+        );
+    }
+
     private static function ownerId(\WC_Product $product): int
     {
         $parentId = (int) $product->get_parent_id();

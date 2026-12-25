@@ -172,7 +172,12 @@
                 align-content: start;
                 column-gap: 14px;
                 display: grid;
-                grid-template-columns: auto minmax(0, 1fr);
+                grid-auto-flow: dense;
+                grid-template-columns: 20svh minmax(0, 1fr);
+
+                @include screen-smallest {
+                    grid-template-columns: 17svh minmax(0, 1fr);
+                }
 
                 .mino-opening__content,
                 .mino-opening__introduction {
@@ -192,20 +197,15 @@
                     align-content: start;
                     align-items: start;
                     flex-direction: column;
-                    grid-column: 1;
+                    grid-column: 2;
                     margin-top: 14px;
                 }
 
                 .mino-opening__photo {
                     align-self: start;
-                    grid-column: 2;
-                    justify-self: end;
+                    grid-column: 1;
                     margin-top: 14px;
-                    width: min(100%, 20svh);
-
-                    @include screen-smallest {
-                        width: min(100%, 17svh);
-                    }
+                    width: 100%;
                 }
             }
         }

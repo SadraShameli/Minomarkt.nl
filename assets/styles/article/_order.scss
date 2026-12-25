@@ -20,8 +20,12 @@
         @include screen-desktop {
             font-size: 22px;
             margin-top: 18px;
-            max-width: 36ch;
+            max-width: 34em;
         }
+    }
+
+    &__action {
+        justify-self: start;
     }
 
     &__dishes {

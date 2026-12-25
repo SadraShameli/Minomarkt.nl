@@ -19,9 +19,9 @@ final readonly class ArticleInvitation
     private function __construct(
         public string $title,
         public string $text,
-        public string $menuUrl,
+        public PageLink $action,
+        public bool $isOrder = false,
         public array $dishes = [],
-        public ?PageLink $action = null,
     ) {
     }
 
@@ -29,9 +29,10 @@ final readonly class ArticleInvitation
     {
         return self::toCatering($article) ?? new self(
             __('Zin gekregen?', 'minomarkt'),
-            sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),
-            ShopFacts::menuUrl(),
-            ArticleDishes::linkedIn($content),
+            HtmlText::withWholePlaceNames(sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city())),
+            new PageLink(__('Bestel online', 'minomarkt'), ShopFacts::shopUrl()),
+            isOrder: true,
+            dishes: ArticleDishes::linkedIn($content),
         );
     }
 
@@ -47,8 +48,7 @@ final readonly class ArticleInvitation
         return new self(
             __('Eten voor een groep?', 'minomarkt'),
             __('Vertel ons de datum, het aantal personen en je wensen. We nemen contact met je op over het menu, de prijs en het afhalen.', 'minomarkt'),
-            ShopFacts::menuUrl(),
-            action: new PageLink(__('Catering aanvragen', 'minomarkt'), $url . ($form->anchor() === '' ? '' : '#' . $form->anchor())),
+            new PageLink(__('Catering aanvragen', 'minomarkt'), $url . ($form->anchor() === '' ? '' : '#' . $form->anchor())),
         );
     }
 }

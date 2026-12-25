@@ -23,7 +23,6 @@ final readonly class PageVisit
         public string $text,
         public array $details,
         public array $hours,
-        public ?OpeningStatus $pickupStatus,
         public ?OpeningStatus $shopStatus,
         public bool $hasMap,
     ) {
@@ -42,7 +41,6 @@ final readonly class PageVisit
                 ? ContactDetails::build($map->isOn('show_address'), $map->isOn('show_phone'), $map->isOn('show_email'))
                 : [],
             $showsHours ? OpeningHoursTable::build() : [],
-            $showsHours ? OpeningStatus::build() : null,
             $showsHours ? OpeningStatus::build(OpeningService::Shop) : null,
             $map->isOn('show_map'),
         );

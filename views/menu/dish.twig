@@ -9,6 +9,9 @@
         {% if dish.description %}
             <p class="mino-menu-dish__text">{{ dish.description|e }}</p>
         {% endif %}
+        {% for extra in extras %}
+            <p class="mino-menu-dish__text">{{ __('Met %s', 'minomarkt')|format(extra.name|lower)|e }}&nbsp;<strong>{{ extra.costHtml|raw }}</strong></p>
+        {% endfor %}
         {% if showsAllergens and dish.allergens %}
             <p class="mino-menu-dish__text">{{ __('Allergenen', 'minomarkt') }}: {{ dish.allergens }}</p>
         {% endif %}

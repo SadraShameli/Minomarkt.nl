@@ -2,7 +2,7 @@
 
 {% block content %}
     <div class="mino-panels mino-welcome-page" data-mino-page="welcome">
-        {{ include('welcome/opening.twig', {opening: page.opening, offer: page.offer, order: page.order, layout: 'plain', tone: 'dark', class: 'mino-welcome-opening'}, with_context: false) }}
+        {{ include('welcome/opening.twig', {opening: page.opening, trail: page.trail, offer: page.offer, order: page.order, layout: 'plain', tone: 'dark', class: 'mino-welcome-opening'}, with_context: false) }}
         {% if page.offer %}
             {{ include('welcome/offer.twig', {offer: page.offer, state: page.offerState.value, cartUrl: page.cartUrl, order: page.order}, with_context: false) }}
         {% endif %}

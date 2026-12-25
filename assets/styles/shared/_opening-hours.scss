@@ -6,6 +6,7 @@
     color: var(--color-primary-950);
     font-size: clamp(14px, 3.95vw, 15.5px);
     font-variant-numeric: tabular-nums;
+    isolation: isolate;
     overflow: hidden;
     width: 100%;
 
@@ -88,6 +89,7 @@
         }
 
         &:last-child {
+            padding-left: 14px;
             padding-right: 11px;
 
             @include screen-desktop {
@@ -104,8 +106,21 @@
         font-weight: 700;
     }
 
-    thead th {
-        background-color: var(--color-primary-700);
+    tr {
+        position: relative;
+
+        &::before {
+            background-color: var(--row-color, transparent);
+            content: '';
+            inset: 0;
+            position: absolute;
+            z-index: -1;
+        }
+    }
+
+    thead tr {
+        --row-color: var(--color-primary-700);
+
         color: var(--color-white);
     }
 
@@ -118,9 +133,10 @@
     }
 
     &__day--today {
+        --row-color: var(--color-primary-200);
+
         th,
         td {
-            background-color: var(--color-primary-200);
             font-weight: 700;
         }
     }

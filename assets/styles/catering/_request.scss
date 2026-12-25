@@ -2,7 +2,6 @@
     display: grid;
     gap: space(24px);
     grid-template-columns: minmax(0, 1fr);
-    scroll-margin-top: 0;
 
     @include media-breakpoint-up(xl) {
         gap: space(44px) space(72px);
@@ -58,6 +57,10 @@
         margin-top: 14px;
 
         @include screen-desktop {
+            margin-top: 20px;
+        }
+
+        @include media-breakpoint-up(xl) {
             margin-top: 0;
         }
     }

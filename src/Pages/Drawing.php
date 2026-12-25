@@ -22,12 +22,12 @@ enum Drawing: string
     case Gathering = 'drawings/gathering';
     case Grill = 'drawings/grill';
     case Groceries = 'drawings/groceries';
-    case Headset = 'drawings/headset';
     case Lock = 'drawings/lock';
     case MenuScreen = 'drawings/menu-screen';
     case Parcel = 'drawings/parcel';
     case Phone = 'drawings/phone';
     case Pizza = 'drawings/pizza';
+    case Receiver = 'drawings/receiver';
     case Review = 'drawings/review';
     case ReviewDone = 'drawings/review-done';
     case ReviewFailed = 'drawings/review-failed';

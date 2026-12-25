@@ -12,6 +12,7 @@ final readonly class MenuDish
     /**
      * @param list<ProductLabel> $labels
      * @param list<MenuSize> $sizes
+     * @param list<MenuExtra> $extras
      */
     private function __construct(
         public int $id,
@@ -21,6 +22,7 @@ final readonly class MenuDish
         public string $allergens,
         public array $labels,
         public array $sizes,
+        public array $extras,
         public string $price,
         public bool $isOrderable,
         public bool $isInStock,
@@ -40,6 +42,7 @@ final readonly class MenuDish
             allergens: (string) $product['allergens'],
             labels: $product['labels'],
             sizes: $product['sizes'],
+            extras: $product['extras'],
             price: (string) $product['price'],
             isOrderable: (bool) $product['orderable'],
             isInStock: (bool) $product['in_stock'],
@@ -49,6 +52,11 @@ final readonly class MenuDish
     public function labelValues(): string
     {
         return implode(' ', array_map(static fn (ProductLabel $label): string => $label->value, $this->labels));
+    }
+
+    public function has(MenuExtra $extra): bool
+    {
+        return array_any($this->extras, static fn (MenuExtra $own): bool => $own->equals($extra));
     }
 
     /**

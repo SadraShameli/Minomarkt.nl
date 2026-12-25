@@ -6,8 +6,8 @@
         {% if visit.text %}
             <div class="mino-store-visit__text" data-mino-enter="rise">{{ visit.text }}</div>
         {% endif %}
-        {{ include('components/contact-details.twig', {class: 'mino-store-visit__details', details: visit.details, data: {'mino-enter': 'rise'}}, with_context: false) }}
     </div>
+    {{ include('components/contact-details.twig', {class: 'mino-store-visit__details', details: visit.details, data: {'mino-enter': 'rise'}}, with_context: false) }}
     {% if visit.hours %}
         <div class="mino-store-visit__hours">
             {% if visit.shopStatus %}
