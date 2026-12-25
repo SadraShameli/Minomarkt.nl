@@ -3,6 +3,10 @@
         &.mino-panel--tall {
             min-height: 0;
 
+            @include screen-desktop {
+                padding-bottom: 36px;
+            }
+
             @include screen-low {
                 padding-bottom: 24px;
             }
