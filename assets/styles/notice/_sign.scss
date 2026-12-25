@@ -82,6 +82,10 @@
         @include screen-desktop {
             height: 94px;
         }
+
+        @include screen-narrow {
+            width: 40%;
+        }
     }
 
     &__line {
@@ -290,7 +294,7 @@
     }
 
     &__field .mino-field__error {
-        text-wrap: balance;
+        white-space: pre-line;
     }
 
     &__field {
