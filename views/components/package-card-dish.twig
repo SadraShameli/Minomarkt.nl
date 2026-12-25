@@ -12,6 +12,6 @@
                 <span class="mino-package-card__dish-count" data-mino-photo-mark>{{ item.quantity }}×</span>
             {% endif %}
         </span>
-        <span class="mino-package-card__dish-name"><span class="mino-underline">{{ item.name }}</span></span>
+        <span class="mino-package-card__dish-name"><span class="mino-underline">{{ item.name|e }}</span></span>
     </a>
 </li>

@@ -16,7 +16,7 @@
                                     <span class="mino-window__step-done" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
                                 </span>
                                 <span class="mino-window__step-text">
-                                    <span class="mino-window__step-name">{{ item.quantity }}×&nbsp;{{ item.name }}</span>
+                                    <span class="mino-window__step-name">{{ item.quantity }}×&nbsp;{{ item.name|e }}</span>
                                     <span class="mino-window__step-choices" data-mino-bundle-choices data-mino-label-waiting="{{ __('Kies je opties', 'minomarkt')|e('html_attr') }}"></span>
                                 </span>
                             </{{ stepTag }}>
@@ -30,7 +30,7 @@
                             {% for item in rest %}
                                 <li class="mino-window__rest-item">
                                     {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__rest-photo', sizes: {default: '52px'}}, with_context: false) }}
-                                    <span {{ cs('mino-window__step-name', 'mino-window__rest-name') }}>{{ item.quantity }}×&nbsp;{{ item.name }}</span>
+                                    <span {{ cs('mino-window__step-name', 'mino-window__rest-name') }}>{{ item.quantity }}×&nbsp;{{ item.name|e }}</span>
                                 </li>
                             {% endfor %}
                         </ul>
@@ -48,7 +48,7 @@
                 <section class="mino-window__part" aria-label="{{ item.name|e('html_attr') }}" data-mino-bundle-item-index="{{ item.index }}" data-mino-bundle-quantity="{{ item.quantity }}" data-mino-bundle-step{% if not loop.first %} hidden{% endif %}>
                     <div class="mino-window__head">
                         {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__thumb', sizes: {1180: '96px', default: '150px'}}, with_context: false) }}
-                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} style="--longest-word: {{ page_title(item.name).longestWord }}" tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}×&nbsp;{{ item.name }}</h3>
+                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} style="--longest-word: {{ page_title(item.name).longestWord }}" tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}×&nbsp;{{ item.name|e }}</h3>
                     </div>
                     {{ include('components/product-options/groups.twig', {groups: item.groups, productId: item.productId, scope: 'bundle-' ~ item.index}, with_context: false) }}
                 </section>

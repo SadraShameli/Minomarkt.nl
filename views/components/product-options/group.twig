@@ -7,11 +7,11 @@
 {% set idBase = 'mino-opt-' ~ (scope ? scope ~ '-' : '') ~ productId ~ '-' ~ group.key %}
 <fieldset {{ cs('mino-product-options__group', 'mino-product-options__group--' ~ (isPill ? 'multi' : group.selectionType), not isMulti and options|length == 3 ? 'mino-product-options__group--three', options|filter(option => option.description) ? 'mino-product-options__group--described') }} aria-describedby="{{ idBase }}-error" data-mino-option-group="{{ group.key }}" data-mino-selection-type="{{ group.selectionType }}" data-mino-is-required="{{ group.isRequired ? '1' : '0' }}" data-mino-min="{{ group.minSelections }}" data-mino-max="{{ group.maxSelections }}"{% if group.condition %} data-mino-condition-group="{{ group.condition.groupKey }}" data-mino-condition-options="{{ group.condition.optionSlugs|join(',') }}" hidden disabled{% endif %}>
     <legend class="mino-product-options__legend">
-        <span class="mino-product-options__label" data-mino-option-label>{{ group.label }}</span>
+        <span class="mino-product-options__label" data-mino-option-label>{{ group.label|e }}</span>
         <span class="mino-product-options__rule">{{ group.isRequired ? __('Verplicht', 'minomarkt') : __('Optioneel', 'minomarkt') }}{% if hasLimit %}, {{ __('maximaal %d', 'minomarkt')|format(group.maxSelections) }}{% endif %}</span>
     </legend>
     {% if group.helpText %}
-        <p class="mino-product-options__help">{{ group.helpText }}</p>
+        <p class="mino-product-options__help">{{ group.helpText|e }}</p>
     {% endif %}
     <div class="mino-product-options__items" id="{{ idBase }}-items" data-mino-option-items>
         {% for option in options %}

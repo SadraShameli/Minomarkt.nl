@@ -5,7 +5,7 @@
     <dl class="mino-package-receipt__lines">
         {% for item in bundle.items %}
             <div class="mino-package-receipt__line">
-                <dt>{{ item.quantity }}× {{ item.name }}</dt>
+                <dt>{{ item.quantity }}× {{ item.name|e }}</dt>
                 <dd class="mino-package-receipt__value">{{ item.lineHtml|raw }}</dd>
             </div>
         {% endfor %}

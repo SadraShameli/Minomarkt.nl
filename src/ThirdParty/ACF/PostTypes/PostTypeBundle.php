@@ -38,10 +38,6 @@ final class PostTypeBundle extends BasePostType
                 'instructions' => 'De eerste zin noemt de inhoud. Wat erna komt, zoals "Om te delen.", staat op de pagina van het pakket.',
                 'rows' => 3,
             ])
-            ->addText('badge', [
-                'label' => 'Badge',
-                'instructions' => 'Bijv. "Bespaar 10%"',
-            ])
             ->addImage(self::SQUARE_IMAGE, [
                 'label' => 'Vierkante foto',
                 'instructions' => 'Voor de opening van de pakketpagina. Leeg: de gewone foto wordt vierkant bijgesneden.',

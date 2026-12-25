@@ -3,7 +3,7 @@
     <header class="mino-package-contents__header">
         <h2 class="mino-package-contents__title" data-mino-enter="title">{{ __('In dit pakket', 'minomarkt') }}</h2>
         {% if bundle.occasion %}
-            <p class="mino-package-contents__summary" data-mino-enter="rise">{{ bundle.occasion }}</p>
+            <p class="mino-package-contents__summary" data-mino-enter="rise">{{ bundle.occasion|e }}</p>
         {% endif %}
     </header>
     <ul class="mino-package-contents__dishes">

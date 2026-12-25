@@ -8,9 +8,9 @@
         {% endif %}
     </a>
     <div class="mino-package-dish__content">
-        <h3 class="mino-package-dish__name"><a href="{{ item.permalink|esc_url }}"><span class="mino-package-dish__count">{{ item.quantity }}×</span> <span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ item.name }}</span></a></h3>
+        <h3 class="mino-package-dish__name"><a href="{{ item.permalink|esc_url }}"><span class="mino-package-dish__count">{{ item.quantity }}×</span> <span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ item.name|e }}</span></a></h3>
         {% if item.description %}
-            <p class="mino-package-dish__text">{{ item.description }}</p>
+            <p class="mino-package-dish__text">{{ item.description|e }}</p>
         {% endif %}
         {{ include('components/product-labels.twig', {labels: item.labels, class: 'mino-package-dish__labels'}, with_context: false) }}
     </div>
