@@ -8,7 +8,7 @@
         @include screen-desktop {
             min-height: 0;
             padding: calc(118px + var(--account-room) * 0.1)
-                var(--storefront-gutter) calc(24px + var(--account-room) * 0.12);
+                var(--storefront-gutter) calc(20px + var(--account-room) * 0.12);
         }
 
         @include screen-narrow {

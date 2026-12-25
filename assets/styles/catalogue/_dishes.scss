@@ -122,7 +122,8 @@ $dishes-tight: 360px;
             font-size: text(18px);
 
             @media (max-width: 349px) {
-                font-size: 15px;
+                font-size: 14px;
+                letter-spacing: -0.05em;
             }
         }
     }
