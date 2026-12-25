@@ -1,7 +1,7 @@
 import chevron from '~/icons/line/chevron.svg?raw';
 import { freeView, MOTION_QUERY, on } from '~/scripts/utils';
 
-import { DateFormat } from './date-format';
+import { addDays, DateFormat, earliestDate, todayIn } from './date-format';
 
 const GAP = 8;
 const EDGE = 12;
@@ -18,10 +18,6 @@ const KEY_MONTHS: Readonly<Record<string, number>> = {
     PageDown: 1,
     PageUp: -1,
 };
-
-function addDays(date: Date, days: number): Date {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
 
 function addMonths(date: Date, months: number): Date {
     const lastDay = new Date(
@@ -55,7 +51,9 @@ function element(
 class Calendar {
     private readonly locale = document.documentElement.lang;
 
-    private readonly today = addDays(new Date(), 0);
+    private readonly today: Date;
+
+    private readonly earliest: Date;
 
     private readonly panel = element('div', 'mino-calendar');
 
@@ -69,11 +67,14 @@ class Calendar {
 
     private readonly format: DateFormat;
 
-    private shown = this.today;
+    private shown: Date;
 
     private isReturning = false;
 
     public constructor(private readonly input: HTMLInputElement) {
+        this.today = todayIn(input.dataset.minoTimeZone);
+        this.earliest = earliestDate(input.dataset);
+        this.shown = this.earliest;
         this.format = new DateFormat(input.dataset['minoDate'] ?? '');
         this.build();
         input.inputMode = 'none';
@@ -207,7 +208,7 @@ class Calendar {
             return;
         }
 
-        this.show(this.format.parse(this.input.value) ?? this.today);
+        this.show(this.format.parse(this.input.value) ?? this.earliest);
         this.panel.hidden = false;
         this.place();
     }
@@ -224,7 +225,7 @@ class Calendar {
     }
 
     private show(date: Date): void {
-        this.shown = date < this.today ? this.today : date;
+        this.shown = date < this.earliest ? this.earliest : date;
         const chosen = this.format.parse(this.input.value)?.getTime();
         const first = new Date(
             this.shown.getFullYear(),
@@ -239,7 +240,7 @@ class Calendar {
             month: 'long',
             year: 'numeric',
         }).format(first);
-        this.previous.disabled = first <= this.today;
+        this.previous.disabled = first <= this.earliest;
         this.days.replaceChildren(
             ...Array.from({ length: count }, (_, index) => {
                 const day = addDays(first, index);
@@ -247,7 +248,7 @@ class Calendar {
                 button.type = 'button';
                 button.className = 'mino-calendar__day';
                 button.textContent = String(day.getDate());
-                button.disabled = day < this.today;
+                button.disabled = day < this.earliest;
                 button.tabIndex =
                     day.getTime() === this.shown.getTime() ? 0 : -1;
                 button.setAttribute('aria-label', full.format(day));
@@ -310,11 +311,13 @@ class Calendar {
 
     private place(): void {
         const field = this.input.getBoundingClientRect();
+        const labelTop =
+            this.input.labels?.[0]?.getBoundingClientRect().top ?? field.top;
         const height = this.panel.offsetHeight + GAP;
         const missing = height + GAP - (window.innerHeight - field.bottom);
-        const above = field.top - freeView(field).top;
+        const above = labelTop - freeView(field).top;
         const isAbove = missing > 0 && above >= height;
-        const top = isAbove ? field.top - height : field.bottom + GAP;
+        const top = isAbove ? labelTop - height : field.bottom + GAP;
         const farthest =
             document.documentElement.clientWidth -
             this.panel.offsetWidth -

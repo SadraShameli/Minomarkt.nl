@@ -1,6 +1,10 @@
 .mino-contact-message {
     @include panel-columns(24px, 40px 80px, minmax(0, 1fr) minmax(0, 1.5fr));
 
+    @include screen-desktop {
+        align-items: start;
+    }
+
     &__title {
         @include panel-title;
     }

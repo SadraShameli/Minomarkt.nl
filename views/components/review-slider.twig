@@ -8,7 +8,7 @@
                 <blockquote class="mino-review-slider__quote">{{ review.quote|e }}</blockquote>
                 <p class="mino-review-slider__author"><cite class="mino-review-slider__name">{{ review.name|e }}</cite>{{ review.role ? ', ' ~ review.role|e }}</p>
                 {% if review.photo %}
-                    {{ include('components/photo.twig', {photo: photo(review.photo, 'large'), class: 'mino-review-slider__photo', sizes: layout|default('card') == 'half' ? {800: ['100vw', 'clamp(302px, 56vw, 440px)'], default: ['50vw - 36px', 'min(62.5vw - 45px, 700px)']} : {800: ['104px', '104px'], default: ['min(40vw - 54px, 518px)', 'min(31vw, 440px)']}}, with_context: false) }}
+                    {{ include('components/photo.twig', {photo: photo(review.photo, 'large'), class: 'mino-review-slider__photo', sizes: layout|default('card') == 'half' ? {800: ['100vw', 'clamp(302px, 56vw, 440px)'], 1180: ['50vw - 72px', 'min(62.5vw - 90px, 700px)'], default: ['50vw - 36px', 'min(62.5vw - 45px, 700px)']} : {800: ['104px', '104px'], default: ['min(40vw - 54px, 518px)', 'min(31vw, 440px)']}}, with_context: false) }}
                 {% endif %}
             </li>
         {% endfor %}

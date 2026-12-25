@@ -16,6 +16,14 @@ $panel-before-footer: var(--color-primary-100);
     :where(a, button, input, summary) {
         scroll-margin-block: below(96px) space(128px);
     }
+
+    > .mino-panel[id] {
+        scroll-margin-top: 28px;
+
+        @include screen-desktop {
+            scroll-margin-top: 0;
+        }
+    }
 }
 
 .content-wrapper:has(> .mino-panels) ~ .mino-footer {
@@ -76,6 +84,10 @@ $panel-before-footer: var(--color-primary-100);
 
     &:last-child {
         border-radius: 0;
+    }
+
+    &:where(:last-child) {
+        padding-bottom: calc(var(--panel-space) - var(--panel-corner));
     }
 
     @each $tone, $color in $panel-tones {

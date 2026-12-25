@@ -5,6 +5,10 @@
         @include screen-phone {
             min-height: 0;
         }
+
+        @media (min-width: 1181px) {
+            min-height: min(var(--screen-height) - var(--panel-peek), 960px);
+        }
     }
 
     &__drawing {
@@ -29,7 +33,7 @@
         }
 
         @include screen-low {
-            --platter: min(42vw, var(--screen-height) - 306px);
+            --platter: clamp(240px, var(--screen-height) - 306px, 42vw);
 
             top: 100px;
         }
@@ -38,11 +42,11 @@
             --platter: min(42vw, var(--screen-height) - 416px);
 
             @media (max-height: 800px) {
-                --platter: min(42vw, var(--screen-height) - 384px);
+                --platter: clamp(240px, var(--screen-height) - 384px, 42vw);
             }
 
             @media (orientation: portrait) {
-                --platter: clamp(320px, var(--screen-height) - 640px, 66vw);
+                --platter: clamp(320px, var(--screen-height) - 640px, 58vw);
 
                 bottom: 292px;
                 top: auto;

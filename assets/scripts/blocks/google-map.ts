@@ -3,6 +3,11 @@ import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
 const PIN_CLASS = 'mino-google-map__pin';
+const LAYER_CLASS = 'mino-google-map__layer';
+const CANVAS_CLASS = 'mino-google-map__tiles';
+const READY_CLASS = 'mino-google-map__layer--ready';
+const WAITING = '.mino-map-waiting';
+const LONGEST_LOAD = 15000;
 
 enum MapColor {
     Primary50 = '--color-primary-50',
@@ -179,7 +184,19 @@ function placeMarker(
     overlay.setMap(map);
 }
 
-async function initMap(el: HTMLElement): Promise<void> {
+function whenDrawn(map: google.maps.Map): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const timer = window.setTimeout(() => {
+            reject(new Error('The map drew no tiles in time'));
+        }, LONGEST_LOAD);
+        google.maps.event.addListenerOnce(map, 'tilesloaded', () => {
+            window.clearTimeout(timer);
+            resolve();
+        });
+    });
+}
+
+async function initMap(el: HTMLElement, canvas: HTMLElement): Promise<void> {
     const latitude = parseFloat(el.dataset.latitude ?? '0');
     const longitude = parseFloat(el.dataset.longitude ?? '0');
     const zoom = parseInt(el.dataset.zoom ?? '15', 10);
@@ -206,7 +223,8 @@ async function initMap(el: HTMLElement): Promise<void> {
         mapOptions.scrollwheel = false;
     }
 
-    const map = new google.maps.Map(el, mapOptions);
+    const map = new google.maps.Map(canvas, mapOptions);
+    const drawn = whenDrawn(map);
 
     if (placeId) {
         try {
@@ -227,6 +245,24 @@ async function initMap(el: HTMLElement): Promise<void> {
     } else {
         placeMarker(map, fallback);
     }
+
+    await drawn;
+}
+
+async function replaceWaiting(
+    el: HTMLElement,
+    layer: HTMLElement,
+): Promise<void> {
+    layer.classList.add(READY_CLASS);
+    await Promise.allSettled(
+        layer.getAnimations().map(({ finished }) => finished),
+    );
+    const waiting = el.querySelector(WAITING);
+    if (waiting?.contains(document.activeElement)) {
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+    }
+    waiting?.remove();
 }
 
 let optionsConfigured = false;
@@ -238,9 +274,17 @@ export async function showMap(el: HTMLElement, apiKey: string): Promise<void> {
     }
 
     await importLibrary('maps');
-    if (el.contains(document.activeElement)) {
-        el.tabIndex = -1;
-        el.focus({ preventScroll: true });
+    const layer = document.createElement('div');
+    layer.className = LAYER_CLASS;
+    const canvas = document.createElement('div');
+    canvas.className = CANVAS_CLASS;
+    layer.append(canvas);
+    el.append(layer);
+    try {
+        await initMap(el, canvas);
+    } catch (error) {
+        layer.remove();
+        throw error;
     }
-    await initMap(el);
+    await replaceWaiting(el, layer);
 }

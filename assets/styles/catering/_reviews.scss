@@ -13,10 +13,4 @@
             }
         }
     }
-
-    @include screen-narrow {
-        &:last-child .mino-review-slider__photo {
-            border-bottom-right-radius: 0;
-        }
-    }
 }

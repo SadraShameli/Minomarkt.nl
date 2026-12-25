@@ -6,6 +6,8 @@ namespace App\ThirdParty\Notifications\Sms;
 
 final readonly class PhoneNumber
 {
+    public const string INPUT_PATTERN = '(?=(?:\D*\d){10}|\D*0(?:\D*\d){8})\s*\+?[0-9\s\(\)\.\/\-]+';
+
     private const COUNTRY_CODE = '31';
 
     private const MIN_DIGITS = 10;
