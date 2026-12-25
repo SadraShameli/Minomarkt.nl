@@ -1,6 +1,5 @@
 import type { ComponentType } from 'react';
 
-import type { MenuItem } from '~/scripts/menu-book-tv/menu';
 import type { CremeText } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import type { CremeScreenProps } from '~/scripts/menu-book-tv/variants/creme/CremeScreenProps';
 
@@ -20,10 +19,6 @@ import {
 export interface TrioFields {
     eyebrow: CremeText;
     columns: readonly CremeList[];
-}
-
-function ColumnPhoto({ item }: { item: MenuItem | null }) {
-    return item && <FillerPhoto item={item} />;
 }
 
 export function TrioScreen({
@@ -101,7 +96,7 @@ export function TrioScreen({
                             </div>
                         );
                     })}
-                    <ColumnPhoto item={photos.get(field) ?? null} />
+                    <FillerPhoto item={photos.get(field) ?? null} />
                     {index === filled.length - 1 && <Legend footer />}
                 </section>
             ))}

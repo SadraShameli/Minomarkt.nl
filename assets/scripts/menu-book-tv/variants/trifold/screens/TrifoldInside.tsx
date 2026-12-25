@@ -67,6 +67,12 @@ export function TrifoldInside({
                         </InkPanel>
                     )}
                     <Facts facts={menu.facts(left, PIZZA_FACT_GROUPS)} />
+                    <div className="mino-tv-trifold__closing-row">
+                        <Legend />
+                        <span className="mino-tv-trifold__note">
+                            {config.text(TrifoldText.LeftNote)}
+                        </span>
+                    </div>
                 </div>
             </InsideColumn>
             <InsideColumn
@@ -83,14 +89,7 @@ export function TrifoldInside({
                 {...layout.right}
                 subtitle={config.text(TrifoldText.RightEyebrow)}
                 title={config.text(TrifoldText.RightTitle)}
-            >
-                <div className="mino-tv-trifold__closing mino-tv-trifold__closing--row">
-                    <Legend />
-                    <span className="mino-tv-trifold__note">
-                        {config.text(TrifoldText.LeftNote)}
-                    </span>
-                </div>
-            </InsideColumn>
+            />
         </KitSheet>
     );
 }

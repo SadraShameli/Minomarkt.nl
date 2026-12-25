@@ -7,9 +7,10 @@ import type { TrifoldConfig } from './TrifoldConfig';
 
 import { TrifoldList } from './TrifoldField';
 
-const COLUMN_UNITS = 60;
-const FLAP_HEAD_UNITS = 3;
-const CLOSING_UNITS = 4;
+const COLUMN_UNITS = 60.5;
+const FLAP_HEAD_UNITS = 6;
+const CLOSING_UNITS = 6;
+const BOX_UNITS = 2.5;
 const HEADER_UNITS = 1.3;
 const LINE_UNITS = 0.85;
 const LINE_CHARACTERS = 72;
@@ -40,25 +41,34 @@ export class InsideLayout implements CategoryPlacement {
     readonly shortLists: readonly number[];
 
     constructor(menu: MenuIndex, config: TrifoldConfig) {
+        const placed = new Set(config.placedCategories);
         const column = (field: TrifoldList, closing = 0): FilledColumn => {
-            const categoryIds = [...config.list(field)];
+            const filled: FilledColumn = { categoryIds: [], used: closing };
+            for (const id of config.list(field)) {
+                const units = sectionUnits(menu.items([id]));
+                if (
+                    filled.categoryIds.length > 0 &&
+                    filled.used + units > COLUMN_UNITS
+                ) {
+                    placed.delete(id);
+                    continue;
+                }
+                filled.categoryIds.push(id);
+                filled.used += units;
+            }
 
-            return {
-                categoryIds,
-                used: categoryIds.reduce(
-                    (total, id) => total + sectionUnits(menu.items([id])),
-                    closing,
-                ),
-            };
+            return filled;
         };
         const flap = column(TrifoldList.FlapCategories, FLAP_HEAD_UNITS);
         const left = column(TrifoldList.LeftCategories);
         const middle = column(TrifoldList.MiddleCategories, CLOSING_UNITS);
-        const right = column(TrifoldList.RightCategories);
-        const placed = new Set(config.placedCategories);
+        const right = column(TrifoldList.RightCategories, BOX_UNITS);
         const shortLists: number[] = [];
 
-        for (const { id } of unplacedCategories(menu, config)) {
+        for (const { id } of unplacedCategories(menu, {
+            boxedProducts: config.boxedProducts,
+            placedCategories: placed,
+        })) {
             const items = menu.items([id], config.boxedProducts);
             if (isShortList(items)) {
                 shortLists.push(id);

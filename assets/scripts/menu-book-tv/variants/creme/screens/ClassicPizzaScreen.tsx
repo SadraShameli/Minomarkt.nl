@@ -12,6 +12,7 @@ import {
 import {
     CategoryGroups,
     Facts,
+    FillerPhoto,
     ItemVariant,
     Legend,
 } from '~/scripts/menu-book-tv/variants/kit';
@@ -27,6 +28,12 @@ export function ClassicPizzaScreen({ config, menu, title }: CremeScreenProps) {
         units: kindUnits(menu.items([category.id], config.boxedProducts)),
     }));
     const columns = spreadKinds(kinds, PIZZA_COLUMNS);
+    const hero = menu.firstWithImage(categories);
+    const photoOf = (categoryIds: readonly number[]) =>
+        menu.firstWithImage(
+            categoryIds,
+            new Set(hero === null ? [] : [hero.id]),
+        );
     const header = (index: number) => {
         if (index === 0) {
             return <Legend />;
@@ -48,7 +55,7 @@ export function ClassicPizzaScreen({ config, menu, title }: CremeScreenProps) {
             compact
             subtitle={config.text(CremeText.ClassicEyebrow)}
             menu={menu}
-            photo={menu.firstWithImage(categories)}
+            photo={hero}
             title={title}
         >
             {columns.map((categoryIds, index) => (
@@ -64,6 +71,7 @@ export function ClassicPizzaScreen({ config, menu, title }: CremeScreenProps) {
                         menu={menu}
                         variant={ItemVariant.Large}
                     />
+                    <FillerPhoto item={photoOf(categoryIds)} />
                 </div>
             ))}
         </CremeScreen>

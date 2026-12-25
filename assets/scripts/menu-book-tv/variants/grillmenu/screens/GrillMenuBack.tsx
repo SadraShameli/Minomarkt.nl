@@ -76,7 +76,7 @@ export function GrillMenuBack({
                                         />
                                     );
                                 })}
-                            {filler && <FillerPhoto item={filler} />}
+                            <FillerPhoto item={filler} />
                             {featured && photo && (
                                 <figure className="mino-tv-grillmenu__feature">
                                     <ProductPhoto

@@ -56,7 +56,7 @@ export function MenuCardGrill({
         >
             <CardColumn>
                 {column(MenuCardList.GrillLeftCategories)}
-                {filler && <FillerPhoto item={filler} />}
+                <FillerPhoto item={filler} />
             </CardColumn>
             <CardDivider />
             <CardColumn>
