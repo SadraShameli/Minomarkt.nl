@@ -41,7 +41,7 @@
         border-radius: 999px;
         bottom: scaled(-18px);
         color: var(--color-tv-ink);
-        font-size: scaled(22px);
+        font-size: still-letters(22px);
         font-weight: 700;
         left: 50%;
         line-height: 1.2;
@@ -74,12 +74,13 @@
             background: var(--color-white);
             bottom: scaled(24px);
             color: var(--color-primary-950);
-            font-size: scaled(24px);
+            font-size: still-letters(24px);
             left: scaled(28px);
-            letter-spacing: 0.06em;
+            max-width: calc(100% - #{scaled(56px)});
             padding: scaled(8px) scaled(24px);
-            text-transform: uppercase;
             transform: none;
+            white-space: normal;
+            width: max-content;
         }
     }
 }

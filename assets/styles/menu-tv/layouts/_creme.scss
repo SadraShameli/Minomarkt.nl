@@ -1,4 +1,8 @@
 .mino-tv-creme {
+    --mino-tv-kind-size: 34px;
+    --mino-tv-section-title-size: 38px;
+    --mino-tv-section-title-space: 6px;
+
     height: 1080px;
     width: 1920px;
 
@@ -163,7 +167,6 @@
 
         &--columns {
             --mino-tv-item-price-gap: 12px;
-            --mino-tv-item-variation-width: 80px;
 
             column-gap: 56px;
             grid-auto-columns: minmax(0, 1fr);
@@ -193,25 +196,6 @@
 
     &__column--sections > .mino-tv-drinks {
         margin-top: 0;
-    }
-
-    &__filler {
-        container-type: size;
-        flex: 1 1 0%;
-        min-height: 0;
-        overflow: hidden;
-        padding: 12px 10px 24px;
-    }
-
-    &__filler-photo {
-        --mino-tv-photo-tilt: 2deg;
-
-        height: 100%;
-        width: 100%;
-
-        @container (max-height: 220px) {
-            display: none;
-        }
     }
 
     &__photos {
@@ -245,6 +229,13 @@
         &--staggered-end {
             top: 116px;
         }
+    }
+
+    &__note {
+        align-items: center;
+        display: flex;
+        flex: none;
+        height: fit(44px);
     }
 
     &__section {

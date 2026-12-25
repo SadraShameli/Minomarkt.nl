@@ -1,17 +1,15 @@
 import type { MenuItem } from '~/scripts/menu-book-tv/menu';
 
-import {
-    PhotoCaption,
-    ProductPhoto,
-} from '~/scripts/menu-book-tv/variants/kit';
+import { PhotoCaption } from './PhotoCaption';
+import { ProductPhoto } from './ProductPhoto';
 
 export function FillerPhoto({ item }: { item: MenuItem }) {
     return (
-        <div className="mino-tv-creme__filler">
+        <div className="mino-tv-filler">
             <ProductPhoto
                 caption
                 captionStyle={PhotoCaption.Tag}
-                className="mino-tv-creme__filler-photo"
+                className="mino-tv-filler__photo"
                 item={item}
                 rounded
             />

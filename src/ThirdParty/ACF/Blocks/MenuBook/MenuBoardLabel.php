@@ -102,7 +102,7 @@ enum MenuBoardLabel: string
     case Address = 'address';
     case Continued = 'continued';
     case AndMore = 'and_more';
-    case OverflowEyebrow = 'overflow_eyebrow';
+    case OverflowSubtitle = 'overflow_subtitle';
     case OrderOnline = 'order_online';
     case OrderAndPickup = 'order_and_pickup';
     case OrderViaDelivery = 'order_via_delivery';
@@ -216,7 +216,7 @@ enum MenuBoardLabel: string
             self::Address => __('Adres', 'minomarkt'),
             self::Continued => __('vervolg', 'minomarkt'),
             self::AndMore => __('meer', 'minomarkt'),
-            self::OverflowEyebrow => __('Ook op de kaart', 'minomarkt'),
+            self::OverflowSubtitle => __('Ook op de kaart', 'minomarkt'),
             self::OrderOnline => __('Online bestellen en afhalen', 'minomarkt'),
             self::OrderAndPickup => __('Bestellen en afhalen', 'minomarkt'),
             self::OrderViaDelivery => __('Of bestel via', 'minomarkt'),

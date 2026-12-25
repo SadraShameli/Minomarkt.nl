@@ -1,18 +1,17 @@
+import type { MenuItem } from '~/scripts/menu-book-tv/menu';
 import type { LayoutScreenProps } from '~/scripts/menu-book-tv/variants/LayoutScreenProps';
 import type { TableConfig } from '~/scripts/menu-book-tv/variants/table/TableConfig';
 
-import { MenuItem } from '~/scripts/menu-book-tv/menu';
 import {
     TintBox,
     TintBoxLayout,
     CategoryGroups,
     DrinksBox,
-    Eyebrow,
-    ItemList,
+    GroupedItems,
     ProductPhoto,
     SectionTitle,
-    SizeHeader,
     KitSheet,
+    Subtitle,
 } from '~/scripts/menu-book-tv/variants/kit';
 import {
     TableList,
@@ -21,8 +20,12 @@ import {
 
 import { TableFooter } from './TableFooter';
 
-function half(items: readonly MenuItem[]): number {
-    return Math.ceil(items.length / 2);
+function splitItems(items: readonly MenuItem[]): MenuItem[][] {
+    const single = items.filter(({ sizes }) => sizes.length === 0);
+    const sized = items.filter(({ sizes }) => sizes.length > 0);
+    const half = Math.ceil(single.length / 2);
+
+    return [single.slice(0, half), [...single.slice(half), ...sized]];
 }
 
 export function TableKapsalon({
@@ -39,8 +42,8 @@ export function TableKapsalon({
         <KitSheet className="mino-tv-table">
             <div className="mino-tv-table__head">
                 <div className="mino-tv-table__heading">
-                    <Eyebrow text={config.text(TableText.KapsalonEyebrow)} />
                     <h1 className="mino-tv-table__title">{title}</h1>
+                    <Subtitle text={config.text(TableText.KapsalonEyebrow)} />
                 </div>
                 <ProductPhoto
                     className="mino-tv-table__thumb"
@@ -68,28 +71,15 @@ export function TableKapsalon({
                 {second.length > 0 && (
                     <div className="mino-tv-table__group">
                         <SectionTitle title={menu.title(second)} />
-                        {MenuItem.sizeGroups(
-                            menu.items(second, config.boxedProducts),
-                        ).map((group) =>
-                            group.columns.length > 0 ? (
-                                <div key={group.columns.join('|')}>
-                                    <SizeHeader columns={group.columns} ruled />
-                                    <ItemList
-                                        columns={group.columns}
-                                        items={group.items}
-                                    />
+                        <div className="mino-tv-table__split">
+                            {splitItems(
+                                menu.items(second, config.boxedProducts),
+                            ).map((items, index) => (
+                                <div key={index}>
+                                    <GroupedItems items={items} />
                                 </div>
-                            ) : (
-                                <div className="mino-tv-table__split" key="">
-                                    {[
-                                        group.items.slice(0, half(group.items)),
-                                        group.items.slice(half(group.items)),
-                                    ].map((items, index) => (
-                                        <ItemList items={items} key={index} />
-                                    ))}
-                                </div>
-                            ),
-                        )}
+                            ))}
+                        </div>
                     </div>
                 )}
                 <DrinksBox

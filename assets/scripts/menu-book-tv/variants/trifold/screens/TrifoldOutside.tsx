@@ -1,8 +1,10 @@
 import type { LayoutScreenProps } from '~/scripts/menu-book-tv/variants/LayoutScreenProps';
+import type { InsideLayout } from '~/scripts/menu-book-tv/variants/trifold/InsideLayout';
 import type { TrifoldConfig } from '~/scripts/menu-book-tv/variants/trifold/TrifoldConfig';
 
 import { MenuLabel } from '~/scripts/menu-book-tv/menu';
 import {
+    DrinksBox,
     OpeningHours,
     StarIcon,
     PhotoFrame,
@@ -10,10 +12,7 @@ import {
     HalalSeal,
     KitSheet,
 } from '~/scripts/menu-book-tv/variants/kit';
-import {
-    TrifoldList,
-    TrifoldText,
-} from '~/scripts/menu-book-tv/variants/trifold/TrifoldField';
+import { TrifoldText } from '~/scripts/menu-book-tv/variants/trifold/TrifoldField';
 
 import { ContactList } from './ContactList';
 import { InsideColumn } from './InsideColumn';
@@ -22,22 +21,26 @@ const STAR_COUNT = 5;
 
 export function TrifoldOutside({
     config,
+    layout,
     menu,
-}: LayoutScreenProps<TrifoldConfig>) {
+}: LayoutScreenProps<TrifoldConfig> & { layout: InsideLayout }) {
     const { business } = menu;
     const rating = config.text(TrifoldText.QrRating);
 
     return (
         <KitSheet className="mino-tv-trifold">
             <InsideColumn
-                categoryIds={config.list(TrifoldList.FlapCategories)}
+                {...layout.flap}
                 excluded={config.boxedProducts}
-                eyebrow={config.text(TrifoldText.FlapEyebrow)}
+                subtitle={config.text(TrifoldText.FlapEyebrow)}
                 menu={menu}
                 title={config.text(TrifoldText.FlapTitle)}
             />
 
-            <section className="mino-tv-trifold__panel mino-tv-trifold__panel--order">
+            <section
+                className="mino-tv-trifold__panel mino-tv-trifold__panel--order"
+                data-mino-tv-fit-own
+            >
                 <div className="mino-tv-trifold__order-head">
                     <div className="mino-tv-trifold__heading">
                         <h2 className="mino-tv-trifold__title">
@@ -84,6 +87,14 @@ export function TrifoldOutside({
                     </div>
                 )}
                 <OpeningHours business={business} />
+                {layout.shortLists.map((id) => (
+                    <DrinksBox
+                        className="mino-tv-trifold__drinks"
+                        items={menu.items([id], config.boxedProducts)}
+                        key={id}
+                        title={menu.firstName([id])}
+                    />
+                ))}
             </section>
 
             <section className="mino-tv-trifold__panel mino-tv-trifold__panel--cover">

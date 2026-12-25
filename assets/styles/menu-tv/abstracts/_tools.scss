@@ -1,11 +1,3 @@
-$kit-font-family: 'Mino TV Sans';
-$kit-font-files: (
-    400: 'GeneralSans-Regular',
-    500: 'GeneralSans-Medium',
-    600: 'GeneralSans-Semibold',
-    700: 'GeneralSans-Bold',
-);
-
 @function scaled($size) {
     @return calc(#{$size} * var(--mino-tv-kit-scale, 1));
 }
@@ -18,6 +10,29 @@ $kit-font-files: (
 
 @function fitted($property, $fallback) {
     @return calc(var(#{$property}, #{$fallback}) * var(--mino-tv-kit-fit, 1));
+}
+
+@function readable($size, $minimum: --mino-tv-letter-min) {
+    @return max(var(#{$minimum}, 0px), #{$size});
+}
+
+@function letters($size) {
+    @return readable(fit($size));
+}
+
+@function still-letters($size) {
+    @return readable(scaled($size));
+}
+
+@function item-letters($size: 28px) {
+    @return readable(
+        fitted(--mino-tv-item-size, scaled($size)),
+        --mino-tv-name-min
+    );
+}
+
+@function price-column() {
+    @return calc(3.4 * #{item-letters()});
 }
 
 @mixin kit-tokens {
@@ -34,7 +49,7 @@ $kit-font-files: (
     --color-tv-raised: var(--color-white);
     --color-tv-surface: var(--color-primary-50);
     --color-tv-tint: var(--color-primary-100);
-    --color-tv-veg: var(--color-system-success-900);
+    --color-tv-veg: var(--color-primary-950);
 }
 
 @mixin inverse-tokens {
@@ -44,6 +59,7 @@ $kit-font-files: (
     --color-tv-line: color-mix(in srgb, var(--color-white) 20%, transparent);
     --color-tv-muted: var(--color-primary-200);
     --color-tv-price: var(--color-primary-300);
+    --color-tv-veg: var(--color-primary-100);
 }
 
 @mixin inverse($surface: var(--color-tv-inverse)) {

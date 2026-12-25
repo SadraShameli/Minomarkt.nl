@@ -8,6 +8,7 @@ const ITEM_UNITS = 1;
 const SIZED_ITEM_UNITS = 1.7;
 const COMPACT_ITEM_UNITS = 0.35;
 const MIN_LEADING_ITEMS = 3;
+const MIN_TRAILING_ITEMS = 2;
 
 interface SectionMetrics {
     header: number;
@@ -56,7 +57,9 @@ export function packColumns(
         while (remaining.length > 0) {
             const leading =
                 Math.min(remaining.length, MIN_LEADING_ITEMS) * item;
-            if (column.length > 0 && used + header + leading > columnUnits) {
+            const whole = header + remaining.length * item;
+            const least = whole <= columnUnits ? whole : header + leading;
+            if (column.length > 0 && used + least > columnUnits) {
                 closeColumn();
             }
 
@@ -64,10 +67,19 @@ export function packColumns(
                 1,
                 Math.floor((columnUnits - used - header) / item),
             );
-            const taken = remaining.slice(0, room);
-            column.push({ ...section, items: taken });
+            const left = remaining.length - room;
+            const count =
+                left > 0 && left < MIN_TRAILING_ITEMS
+                    ? Math.max(1, remaining.length - MIN_TRAILING_ITEMS)
+                    : room;
+            const taken = remaining.slice(0, count);
+            column.push({
+                ...section,
+                continued: remaining.length < section.items.length,
+                items: taken,
+            });
             used += header + taken.length * item;
-            remaining = remaining.slice(room);
+            remaining = remaining.slice(count);
 
             if (remaining.length > 0) {
                 closeColumn();

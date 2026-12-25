@@ -1,12 +1,14 @@
 .mino-tv-menucard {
+    --mino-tv-heading-min: 13px;
+    --mino-tv-letter-min: 9.35px;
+    --mino-tv-name-min: 10.2px;
     --mino-tv-kit-scale: 0.43;
     --mino-tv-item-meta-leading: 1.2;
     --mino-tv-item-meta-size: 10.5px;
     --mino-tv-item-padding: 2px;
     --mino-tv-item-price-gap: 4px;
-    --mino-tv-item-variation-width: 42px;
-    --mino-tv-section-title-color: var(--color-tv-heading);
-    --mino-tv-section-title-size: 15px;
+    --mino-tv-section-title-color: var(--color-tv-ink);
+    --mino-tv-section-title-size: 18px;
 
     display: flex;
     height: 1123px;
@@ -16,8 +18,6 @@
         color: var(--color-tv-label);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     &__muted {
@@ -126,8 +126,6 @@
         color: var(--color-tv-muted);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
@@ -145,7 +143,7 @@
 
     &__feature {
         flex: 0 0 auto;
-        height: 206px;
+        height: 232px;
         margin-bottom: 4px;
         position: relative;
     }
@@ -158,11 +156,11 @@
     }
 
     &__feature-badge {
-        --mino-tv-kit-scale: 0.53;
+        --mino-tv-kit-scale: 0.38;
 
-        bottom: 12px;
+        bottom: -14px;
         position: absolute;
-        right: 12px;
+        right: 4px;
         z-index: 2;
     }
 
@@ -294,6 +292,11 @@
     }
 
     &__back-main {
+        --mino-tv-item-meta-size: 11.4px;
+        --mino-tv-item-padding: 3.8px;
+        --mino-tv-item-size: 12px;
+        --mino-tv-kit-scale: 0.47;
+
         display: flex;
         flex: 1 1 0%;
         flex-direction: column;

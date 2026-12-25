@@ -31,7 +31,7 @@ export function SnacksScreen({ config, menu, title }: CremeScreenProps) {
     return (
         <CremeScreen
             body={CremeBody.Snacks}
-            eyebrow={config.text(CremeText.SnacksEyebrow)}
+            subtitle={config.text(CremeText.SnacksEyebrow)}
             menu={menu}
             title={title}
         >

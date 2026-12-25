@@ -95,7 +95,7 @@ export enum MenuLabel {
     Address = 'address',
     Continued = 'continued',
     AndMore = 'and_more',
-    OverflowEyebrow = 'overflow_eyebrow',
+    OverflowSubtitle = 'overflow_subtitle',
     OrderOnline = 'order_online',
     OrderAndPickup = 'order_and_pickup',
     OrderViaDelivery = 'order_via_delivery',

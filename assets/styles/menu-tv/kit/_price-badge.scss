@@ -14,16 +14,14 @@
     width: scaled(220px);
 
     &__label {
-        font-size: scaled(22px);
+        font-size: still-letters(22px);
         font-weight: 700;
-        letter-spacing: 0.08em;
         line-height: 1.15;
         max-width: scaled(160px);
-        text-transform: uppercase;
     }
 
     &__price {
-        font-size: scaled(50px);
+        font-size: still-letters(50px);
         font-weight: 700;
         letter-spacing: -0.02em;
         margin-top: scaled(6px);

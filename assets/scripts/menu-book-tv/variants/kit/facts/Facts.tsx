@@ -42,14 +42,12 @@ function formatValues(values: readonly string[]): string {
 export function Facts({
     facts,
     inline = false,
-    note = '',
 }: {
     facts: readonly Fact[];
     inline?: boolean;
-    note?: string;
 }) {
     const shown = facts.filter((fact) => fact.values.length > 0);
-    if (shown.length === 0 && note === '') {
+    if (shown.length === 0) {
         return null;
     }
 
@@ -60,7 +58,6 @@ export function Facts({
             {shown.map((fact) => (
                 <FactRow fact={fact} key={fact.label} />
             ))}
-            {note !== '' && <p className="mino-tv-facts__note">{note}</p>}
         </div>
     );
 }

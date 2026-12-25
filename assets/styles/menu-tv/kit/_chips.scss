@@ -6,10 +6,8 @@
 
     &__label {
         color: var(--color-tv-muted);
-        font-size: fit(22px);
+        font-size: letters(22px);
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     &__list {
@@ -22,7 +20,7 @@
         border: scaled(2px) solid var(--color-tv-label);
         border-radius: 999px;
         color: var(--color-tv-ink);
-        font-size: fit(22px);
+        font-size: letters(22px);
         font-weight: 700;
         line-height: 1.2;
         padding: fit(6px) fit(14px);

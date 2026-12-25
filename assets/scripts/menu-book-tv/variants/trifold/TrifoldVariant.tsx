@@ -32,11 +32,19 @@ export class TrifoldVariant extends ComposedVariant<TrifoldConfig> {
         menu: MenuIndex,
         config: TrifoldConfig,
     ): readonly ComposedScreen[] {
+        const layout = new InsideLayout(menu, config);
+
         return [
             {
                 key: 'buitenkant',
                 title: menu.labels.text(MenuLabel.SideOutside),
-                content: <TrifoldOutside config={config} menu={menu} />,
+                content: (
+                    <TrifoldOutside
+                        config={config}
+                        layout={layout}
+                        menu={menu}
+                    />
+                ),
             },
             {
                 key: 'binnenkant',
@@ -44,7 +52,7 @@ export class TrifoldVariant extends ComposedVariant<TrifoldConfig> {
                 content: (
                     <TrifoldInside
                         config={config}
-                        layout={new InsideLayout(menu, config)}
+                        layout={layout}
                         menu={menu}
                     />
                 ),
