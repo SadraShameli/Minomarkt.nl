@@ -90,6 +90,15 @@
                 padding-bottom: 37px;
             }
 
+            @include screen-beside {
+                &:has(.mino-opening__photo) {
+                    align-items: center;
+                    column-gap: 24px;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 44vw;
+                }
+            }
+
             @include screen-desktop {
                 align-items: center;
                 column-gap: clamp(28px, 4vw, 72px);
@@ -135,10 +144,14 @@
             margin-top: 16px;
             min-height: 0;
 
+            @include screen-beside {
+                align-self: center;
+                margin-top: 0;
+            }
+
             @include screen-desktop {
                 --photo-size: min(var(--screen-height) - 260px, 47vw, 640px);
 
-                align-self: center;
                 margin-top: 0;
                 width: var(--photo-size);
             }
@@ -159,7 +172,12 @@
                 align-content: start;
                 column-gap: 14px;
                 display: grid;
-                grid-template-columns: auto minmax(0, 1fr);
+                grid-auto-flow: dense;
+                grid-template-columns: 20svh minmax(0, 1fr);
+
+                @include screen-smallest {
+                    grid-template-columns: 17svh minmax(0, 1fr);
+                }
 
                 .mino-opening__content,
                 .mino-opening__introduction {
@@ -179,20 +197,15 @@
                     align-content: start;
                     align-items: start;
                     flex-direction: column;
-                    grid-column: 1;
+                    grid-column: 2;
                     margin-top: 14px;
                 }
 
                 .mino-opening__photo {
                     align-self: start;
-                    grid-column: 2;
-                    justify-self: end;
+                    grid-column: 1;
                     margin-top: 14px;
-                    width: min(100%, 20svh);
-
-                    @include screen-smallest {
-                        width: min(100%, 17svh);
-                    }
+                    width: 100%;
                 }
             }
         }

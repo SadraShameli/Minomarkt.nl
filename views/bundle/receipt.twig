@@ -1,14 +1,11 @@
 <aside class="mino-package-receipt" data-mino-bar-rival aria-labelledby="mino-package-receipt-title" data-mino-enter="card">
     <div class="mino-package-receipt__header">
         <h3 class="mino-package-receipt__title" id="mino-package-receipt-title">{{ __('Prijsoverzicht', 'minomarkt') }}</h3>
-        {% if bundle.badge %}
-            {{ include('components/package-badge.twig', {label: bundle.badge}, with_context: false) }}
-        {% endif %}
     </div>
     <dl class="mino-package-receipt__lines">
         {% for item in bundle.items %}
             <div class="mino-package-receipt__line">
-                <dt>{{ item.quantity }}× {{ item.name }}</dt>
+                <dt>{{ item.quantity }}× {{ item.name|e }}</dt>
                 <dd class="mino-package-receipt__value">{{ item.lineHtml|raw }}</dd>
             </div>
         {% endfor %}

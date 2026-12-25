@@ -8,7 +8,7 @@
                 {% set balance %}<span class="mino-points__number" data-mino-count>{{ view.balance }}</span> {{ unit }}{% endset %}
                 {{ include('components/page-title.twig', {title: view.balance ~ ' ' ~ unit, content: balance, class: 'mino-points__title'}, with_context: false) }}
                 {% if view.value %}
-                    <p class="mino-points__value" data-mino-enter="rise">{{ __('Waarde ≈ %s', 'minomarkt')|format(view.value) }}</p>
+                    <p class="mino-points__value" data-mino-enter="rise">{{ __('Waarde %s', 'minomarkt')|format(view.value) }}</p>
                 {% endif %}
             </div>
             <div class="mino-points__progress">
@@ -36,12 +36,12 @@
             {% else %}
                 <div class="mino-points-overview__list" data-mino-list>
                     {{ include('components/list-bar.twig', {list: view.list, data: {'mino-enter': 'rise'}}, with_context: false) }}
-                    <p class="visually-hidden" role="status" data-mino-list-count>{{ view.list.count }}</p>
+                    {{ include('components/list-status.twig', {list: view.list, data: {'mino-enter': 'rise'}}, with_context: false) }}
                     <div data-mino-list-results>
                         {% if view.rows %}
                             {{ include('components/account/points-table.twig', {view: view}, with_context: false) }}
                         {% else %}
-                            {{ include('components/list-empty.twig', {url: view.list.url, title: __('Geen regels gevonden', 'minomarkt'), text: __('Kies een ander filter.', 'minomarkt')}, with_context: false) }}
+                            {{ include('components/list-empty.twig', {url: view.list.url, title: __('Geen regels gevonden', 'minomarkt'), text: view.list.advice}, with_context: false) }}
                         {% endif %}
                         {{ include('components/pager.twig', {pager: view.list.pager, label: __('Paginering van het puntenoverzicht', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
                     </div>

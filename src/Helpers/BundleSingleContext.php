@@ -6,7 +6,6 @@ namespace App\Helpers;
 
 use App\Listing\RowLimit;
 use App\Pages\PageLink;
-use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleContents;
 use App\ThirdParty\Bundle\BundleHub;
@@ -26,22 +25,10 @@ final class BundleSingleContext
             'photo' => $bundle->squareImage(),
             'contents' => BundleContents::drawings($bundle),
             'configuration' => $detail->requiresConfiguration && $detail->isAvailable ? (new BundleWindow($bundle))->context() : null,
-            'facts' => self::facts(),
-            'steps' => PickupSteps::all(),
+            'fact' => new IconFact(SvgIcon::Check, __('100% halal', 'minomarkt'), __('Al ons vlees is halal en wordt elke dag vers bereid.', 'minomarkt')),
+            'steps' => PickupSteps::ofPackage($detail->requiresConfiguration),
             'more' => self::more($bundle),
             'overview' => new PageLink(__('Bekijk alle pakketten', 'minomarkt'), BundleHub::url()),
-        ];
-    }
-
-    /**
-     * @return list<IconFact>
-     */
-    private static function facts(): array
-    {
-        return [
-            new IconFact(SvgIcon::Clock, __('Jij kiest het afhaalmoment', 'minomarkt'), __('Warm en vers klaar op het tijdstip dat jou uitkomt.', 'minomarkt')),
-            new IconFact(SvgIcon::Check, __('100% halal', 'minomarkt'), __('Al ons vlees is halal en wordt elke dag vers bereid.', 'minomarkt')),
-            new IconFact(SvgIcon::MapPin, sprintf(__('Afhalen in %s', 'minomarkt'), ShopFacts::locality()), ShopFacts::address()),
         ];
     }
 

@@ -3,6 +3,10 @@
         &.mino-panel--tall {
             min-height: 0;
 
+            @include screen-desktop {
+                padding-bottom: 36px;
+            }
+
             @include screen-low {
                 padding-bottom: 24px;
             }
@@ -49,11 +53,9 @@
     }
 
     &__status {
-        font-size: clamp(14px, 3.75vw, 16px);
         margin-top: 4px;
 
         @include screen-desktop {
-            font-size: 18px;
             margin-top: 10px;
         }
 
@@ -83,12 +85,8 @@
     &__links {
         margin-top: 14px;
 
-        @media (max-width: 559px) and (max-height: 830px) {
-            display: none;
-        }
-
         @include screen-short {
-            display: none;
+            margin-top: 11px;
         }
 
         @include screen-desktop {

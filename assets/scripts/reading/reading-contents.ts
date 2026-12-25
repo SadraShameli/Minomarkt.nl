@@ -16,7 +16,11 @@ const MARKER_CLASSES = {
     marked: 'mino-contents__navigation--marked',
 } as const;
 
+const LEAVING_CLASS = 'mino-contents--leaving';
 const READING_LINE = 200;
+const READING_SHARE = 0.3;
+const LEAVING_MARGIN = 4;
+const LAST_SEEN = 120;
 const LIST_MARGIN = 14;
 const LONGEST_LANDING = 1500;
 
@@ -53,7 +57,6 @@ export class ReadingContents {
         navigation: HTMLElement,
         private readonly entries: ContentsEntry[],
         private readonly first: ContentsEntry,
-        private readonly text: HTMLElement,
         private readonly entrances: Entrances | null,
     ) {
         this.active = this.passed() ?? first;
@@ -64,6 +67,7 @@ export class ReadingContents {
             MARKER_CLASSES,
         );
         this.reveal();
+        this.leave();
 
         toggle.addEventListener('click', () => {
             const opens = toggle.getAttribute('aria-expanded') !== 'true';
@@ -100,7 +104,7 @@ export class ReadingContents {
         });
     }
 
-    public static mount(text: HTMLElement, entrances: Entrances | null): void {
+    public static mount(entrances: Entrances | null): void {
         const contents = document.querySelector<HTMLElement>(
             SELECTORS.contents,
         );
@@ -122,7 +126,6 @@ export class ReadingContents {
                 navigation,
                 entries,
                 first,
-                text,
                 entrances,
             );
         }
@@ -153,19 +156,58 @@ export class ReadingContents {
     }
 
     private passed(): ContentsEntry | undefined {
-        const screen = window.innerHeight;
-        const left = this.text.getBoundingClientRect().bottom - screen;
-        const line = Math.min(
-            screen,
-            READING_LINE + Math.max(0, screen - READING_LINE - left),
-        );
+        const line = this.readingLine();
 
         return this.entries.findLast(
             ({ heading }) => heading.getBoundingClientRect().top < line,
         );
     }
 
+    private readingLine(): number {
+        const screen = window.innerHeight;
+        const line = Math.max(READING_LINE, screen * READING_SHARE);
+        const last = this.entries.at(-1);
+        if (!last) {
+            return line;
+        }
+        const left = Math.min(
+            document.documentElement.scrollHeight - screen - window.scrollY,
+            this.scrollBeforeLeaving() - LAST_SEEN,
+        );
+        const lastAtEnd = last.heading.getBoundingClientRect().top - left;
+
+        return line + Math.max(0, lastAtEnd + 1 - line - left);
+    }
+
+    private scrollBeforeLeaving(): number {
+        const { parentElement } = this.contents;
+        const resting = this.restingTop();
+        if (!parentElement || Number.isNaN(resting)) {
+            return Infinity;
+        }
+
+        return (
+            parentElement.getBoundingClientRect().bottom -
+            resting -
+            this.contents.offsetHeight
+        );
+    }
+
+    private restingTop(): number {
+        return parseFloat(getComputedStyle(this.contents).top);
+    }
+
+    private leave(): void {
+        const resting = this.restingTop();
+        const { top } = this.contents.getBoundingClientRect();
+        this.contents.classList.toggle(
+            LEAVING_CLASS,
+            top < resting - LEAVING_MARGIN,
+        );
+    }
+
     private follow(): void {
+        this.leave();
         if (this.landing === 0) {
             this.chosen = null;
         }

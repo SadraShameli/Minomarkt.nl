@@ -29,6 +29,10 @@ $skeleton-soft: 0.26;
         svg {
             opacity: 0;
         }
+
+        &::after {
+            visibility: hidden;
+        }
     }
 
     &:is([data-mino-skeleton='text'], [data-mino-skeleton='leaving']) {
@@ -47,6 +51,7 @@ $skeleton-soft: 0.26;
     &[data-mino-skeleton='contents'] {
         :has(> [data-mino-skeleton='text']) {
             background-image: none;
+            color: transparent;
             -webkit-text-fill-color: transparent;
         }
     }

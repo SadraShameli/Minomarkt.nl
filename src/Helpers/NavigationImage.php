@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Core\Cache\EdgeCacheTag;
+use App\ThirdParty\Bundle\Bundle;
 use Timber\Image;
 use Timber\MenuItem;
 use Timber\Timber;
@@ -17,6 +19,13 @@ final class NavigationImage
         $value = get_field(self::FIELD, $item->ID);
         $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
-        return is_int($id) ? Timber::get_image($id) : null;
+        if (!is_int($id)) {
+            return null;
+        }
+
+        EdgeCacheTag::BundleNavigation->tag();
+        $package = array_find(Bundle::published(), static fn (Bundle $bundle): bool => $bundle->imageId === $id);
+
+        return $package !== null ? $package->squareImage() : Timber::get_image($id);
     }
 }

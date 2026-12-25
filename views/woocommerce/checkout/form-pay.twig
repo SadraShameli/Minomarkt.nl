@@ -17,15 +17,20 @@
                     {{ include('checkout/payment-methods.twig', {payment: p}, with_context: false) }}
                     {{ p.beforeSubmitHtml|raw }}
                     {{ include('checkout/place-order.twig', {payment: p}, with_context: false) }}
-                    <p class="mino-checkout__terms">{{ __('Door te betalen ga je akkoord met ons', 'minomarkt') }} <a href="{{ fn('get_privacy_policy_url')|esc_url }}" target="_blank" rel="noopener"><span class="mino-underline mino-underline--always">{{ __('privacybeleid', 'minomarkt') }}</span></a>.</p>
+                    <p class="mino-checkout__terms">{{ __('Door verder te gaan ga je akkoord met ons', 'minomarkt') }} <a href="{{ fn('get_privacy_policy_url')|esc_url }}" target="_blank" rel="noopener"><span class="mino-underline mino-underline--always">{{ __('privacybeleid', 'minomarkt') }}</span></a>.</p>
                     {{ p.afterSubmitHtml|raw }}
                     {{ p.nonceField|raw }}
                 </div>
             </section>
         {% else %}
-            <section class="mino-checkout-card">
-                <p class="mino-checkout__note">{{ fetch_svg('line/clock') }}<span>{{ __('Het afhaalmoment van deze bestelling is niet beschikbaar. Zet dezelfde bestelling opnieuw in je winkelmandje en kies een nieuw moment.', 'minomarkt') }}</span></p>
-                <a class="mino-action mino-action--order mino-checkout__again" href="{{ pay.reorderUrl|esc_url }}">{{ __('Opnieuw bestellen', 'minomarkt') }}</a>
+            <section class="mino-checkout-card mino-checkout__closed">
+                <p class="mino-checkout__note">{{ fetch_svg('line/clock') }}<span>{{ pay.closedExplanation }}</span></p>
+                <div class="mino-checkout__ways">
+                    {% if pay.reorderUrl %}
+                        <a class="mino-action mino-action--order" href="{{ pay.reorderUrl|esc_url }}">{{ __('Opnieuw bestellen', 'minomarkt') }}</a>
+                    {% endif %}
+                    {{ include('components/arrow-link.twig', {url: contact_url(), label: __('Contact', 'minomarkt')}, with_context: false) }}
+                </div>
             </section>
         {% endif %}
     </div>
@@ -35,6 +40,7 @@
             <h2 class="mino-order-overview__title" id="mino-pay-summary-title">{{ __('Jouw bestelling', 'minomarkt') }}</h2>
         </div>
         <ul class="mino-checkout-dishes">
+            {% set followsPackage = false %}
             {% for line in receipt.lines %}
                 {% if line.package %}
                     <li class="mino-checkout-dishes__package">
@@ -48,12 +54,15 @@
                 {{ include('checkout/dish.twig', {dish: {
                     photoId: line.photoId,
                     photoUrl: line.placeholderUrl,
-                    name: line.name|e,
+                    name: line.name,
                     quantity: line.quantity,
                     attributes: line.attributes,
                     unitPriceHtml: line.isInPackage ? '' : line.unitPriceHtml,
+                    priceUnit: line.priceUnit,
+                    followsPackage: followsPackage and not line.isInPackage,
                     totalHtml: line.subtotalHtml,
                 }}, with_context: false) }}
+                {% set followsPackage = line.isInPackage %}
             {% endfor %}
         </ul>
         {{ include('checkout/order-amounts.twig', {amounts: receipt.amounts}, with_context: false) }}

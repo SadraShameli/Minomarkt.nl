@@ -60,6 +60,7 @@ final class MenuBookProductFormatter
                     'catalog_product' => $catalogProduct,
                     'slug' => $product->post_name,
                     'sizes' => $this->buildSizes($wcProduct, $sizeGroupId),
+                    'extras' => $this->buildExtras($wcProduct, $sizeGroupId),
                 ] : [
                     'toppings' => $this->buildToppings($wcProduct),
                     'option_groups' => $this->buildOptionGroups($wcProduct),
@@ -174,6 +175,22 @@ final class MenuBookProductFormatter
         }
 
         return $sizes;
+    }
+
+    /**
+     * @return list<MenuExtra>
+     */
+    private function buildExtras(\WC_Product $product, ?int $sizeGroupId): array
+    {
+        $sizeGroup = $this->resolveBoundGroup($product->get_id(), $sizeGroupId, 'formaat');
+        $extras = [];
+        foreach (ProductOptions::registry()->getForProduct($product->get_id()) as $group) {
+            if ($group->isRequired && $group->id !== $sizeGroup?->id) {
+                array_push($extras, ...MenuExtra::paidIn($group));
+            }
+        }
+
+        return $extras;
     }
 
     private function resolveBoundGroup(int $productId, ?int $groupId, string $fallbackKey): ?ResolvedOptionGroup

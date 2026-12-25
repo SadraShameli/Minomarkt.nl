@@ -1,6 +1,6 @@
-<div {{ cs('mino-order-bar', 'mino-package-bar', 'mino-product-bar', page.action.value == 'direct' ? 'mino-product-bar--direct') }} role="group" aria-label="{{ page.opening.title|e('html_attr') }}" data-mino-order-bar>
+<div {{ cs('mino-order-bar', 'mino-package-bar', 'mino-product-bar', page.action.value == 'direct' ? 'mino-product-bar--direct') }} role="group" aria-label="{{ page.opening.title|e('html_attr') }}" data-mino-order-bar data-mino-bar-holds>
     {% if page.action.value != 'direct' and page.priceHtml %}
-        <div class="mino-package-bar__price mino-product-bar__price">{{ page.priceHtml|raw }}</div>
+        <div class="mino-package-bar__price mino-product-bar__price">{{ include('components/price.twig', {priceHtml: page.priceHtml, isFrom: page.isPricedFrom}, with_context: false) }}</div>
     {% endif %}
     {{ include('product/action.twig', {page: page, class: 'mino-package-bar__button'}, with_context: false) }}
 </div>

@@ -1,6 +1,8 @@
 $dish-tiles-four: 1001px;
 $dish-tiles-beside: 1181px;
 $dish-tiles-five: 1241px;
+$dish-tiles-three-max: 1000.98px;
+$dish-tiles-four-max: 1240.98px;
 
 .mino-dish-tiles {
     display: grid;
@@ -25,6 +27,19 @@ $dish-tiles-five: 1241px;
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
+    &__early {
+        @media (max-width: $dish-tiles-three-max),
+            (min-width: $dish-tiles-five) {
+            display: none;
+        }
+    }
+
+    &__late {
+        @media (min-width: $dish-tiles-four) and (max-width: $dish-tiles-four-max) {
+            display: none;
+        }
+    }
+
     &--beside {
         @media (min-width: $dish-tiles-four) {
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -35,9 +50,13 @@ $dish-tiles-five: 1241px;
         }
     }
 
-    &--row + .mino-step-buttons {
+    &--four {
         @include screen-desktop {
-            display: none;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: $dish-tiles-four) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
 

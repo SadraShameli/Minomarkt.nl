@@ -1,4 +1,5 @@
 import { initDrawingHovers, playDrawings } from '~/scripts/motion';
+import { footerRegion, footerTop, isInside } from '~/scripts/order-bar';
 import { MOTION_QUERY } from '~/scripts/utils';
 
 enum BarSelector {
@@ -12,13 +13,14 @@ enum BarSelector {
 }
 
 const HIDDEN_CLASS = 'mino-catalogue-bar--hidden';
-const FOOTER_SHARE = 0.6;
 const ESCAPE = 'Escape';
 
 export class CatalogueBar {
     private readonly motion = window.matchMedia(MOTION_QUERY);
 
-    private readonly footer = document.querySelector(BarSelector.Footer);
+    private readonly footer = document.querySelector<HTMLElement>(
+        BarSelector.Footer,
+    );
 
     private constructor(
         private readonly bar: HTMLElement,
@@ -44,6 +46,7 @@ export class CatalogueBar {
         const follow = (): void => this.follow();
         window.addEventListener('scroll', follow, { passive: true });
         window.addEventListener('resize', follow);
+        new ResizeObserver(follow).observe(document.body);
         initDrawingHovers(bar);
         this.showSearch(!search.hidden);
         this.follow();
@@ -132,11 +135,10 @@ export class CatalogueBar {
     }
 
     private follow(): void {
-        const top =
-            this.footer?.getBoundingClientRect().top ??
-            Number.POSITIVE_INFINITY;
         const isHidden =
-            !this.isSearching && top < window.innerHeight * FOOTER_SHARE;
+            !this.isSearching &&
+            this.footer !== null &&
+            isInside([footerRegion(footerTop(this.footer))]);
         this.bar.classList.toggle(HIDDEN_CLASS, isHidden);
         this.bar.inert = isHidden;
     }

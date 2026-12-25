@@ -133,9 +133,6 @@
     }
 
     &__list {
-        display: grid;
-        gap: space(20px);
-        grid-template-columns: minmax(0, 1fr);
         margin-top: 16px;
 
         @include screen-desktop {
@@ -224,6 +221,10 @@
 
     &__what {
         width: 26%;
+
+        @include screen-narrow {
+            width: 29%;
+        }
     }
 
     &__body &__what {
@@ -317,6 +318,10 @@
         text-align: right;
         width: 14%;
 
+        @include screen-narrow {
+            width: 12%;
+        }
+
         @include screen-phone {
             grid-area: 2 / 2;
             width: auto;
@@ -326,6 +331,10 @@
     &__points {
         text-align: right;
         width: 14%;
+
+        @include screen-narrow {
+            width: 12%;
+        }
 
         @include screen-phone {
             grid-area: 1 / 2;
@@ -442,7 +451,7 @@
     }
 
     &__text {
-        text-wrap: pretty;
+        text-wrap: balance;
     }
 
     &__conditions {

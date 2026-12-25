@@ -3,13 +3,13 @@
     <label class="visually-hidden" for="mino-header-bar-search-input">{{ __('Zoek een gerecht', 'minomarkt') }}</label>
     <div class="mino-header-search-panel__field">
         <span class="mino-header-search-panel__icon">{{ fetch_svg('line/search') }}</span>
-        <input class="mino-header-search-panel__input" id="mino-header-bar-search-input" type="search" name="{{ search.param|e('html_attr') }}" value="{{ search.query|e('html_attr') }}" placeholder="{{ __('Zoek een gerecht', 'minomarkt')|e('html_attr') }}" autocomplete="off" enterkeyhint="search" required data-mino-search-field-input data-mino-header-bar-focus{% if config %} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mino-header-bar-suggestions"{% endif %}>
+        <input class="mino-header-search-panel__input" id="mino-header-bar-search-input" type="search" name="{{ search.param|e('html_attr') }}" value="{{ search.query|e('html_attr') }}" placeholder="{{ __('Zoek een gerecht', 'minomarkt')|e('html_attr') }}" autocomplete="off" enterkeyhint="search" style="--letters: {{ search.query|length }}" data-mino-search-field-input data-mino-header-bar-focus{% if config %} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mino-header-bar-suggestions"{% endif %}>
         <button class="mino-header-search-panel__clear" type="button" aria-label="{{ __('Zoekterm wissen', 'minomarkt')|e('html_attr') }}" data-mino-search-field-clear><span class="mino-underline">{{ __('Wissen', 'minomarkt') }}</span></button>
     </div>
 
     {% if config %}
         <div class="mino-header-search-panel__results" data-mino-search-suggestions-panel hidden>
-            <div class="mino-header-search-panel__list" id="mino-header-bar-suggestions" role="listbox" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
+            <div class="mino-header-search-panel__list" id="mino-header-bar-suggestions" role="listbox" tabindex="-1" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
         </div>
 
         <template data-mino-search-suggestions-group>
@@ -20,17 +20,17 @@
 
         <template data-mino-search-suggestions-item>
             <a class="mino-header-search-panel__option" href="#" role="option" aria-selected="false" tabindex="-1" data-mino-search-suggestions-option>
-                <span class="mino-header-search-panel__media" data-mino-search-suggestions-media><img class="mino-header-search-panel__image" src="" alt="" width="80" height="80" loading="lazy" decoding="async" data-mino-search-suggestions-image></span>
+                <span class="mino-header-search-panel__media" data-mino-search-suggestions-media><img class="mino-header-search-panel__image" src="" alt="" width="80" height="80" decoding="async" data-mino-search-suggestions-image></span>
                 <span class="mino-header-search-panel__copy">
                     <span class="mino-header-search-panel__name" data-mino-search-suggestions-title></span>
-                    <span class="mino-header-search-panel__excerpt" data-mino-search-suggestions-excerpt></span>
+                    <span class="mino-header-search-panel__excerpt" data-mino-search-suggestions-excerpt data-mino-whole-words></span>
                 </span>
                 <b class="mino-header-search-panel__price" data-mino-search-suggestions-price></b>
             </a>
         </template>
 
         <template data-mino-search-suggestions-empty>
-            <p class="mino-header-search-panel__empty">{{ __('Geen producten gevonden. Probeer een ander woord, zoals döner of pizza.', 'minomarkt') }}</p>
+            <p class="mino-header-search-panel__empty">{{ __('Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza.', 'minomarkt') }}</p>
         </template>
 
         <template data-mino-search-suggestions-all>

@@ -1,0 +1,3 @@
+{% if change %}
+    <button class="mino-cart-change" type="button" {% if isPackage %}data-mino-bundle-add="{{ change.id }}" data-mino-bundle-needs-config="1"{% else %}data-mino-quick-view="{{ change.id }}"{% endif %} data-mino-cart-change="{{ change.choices|e('html_attr') }}" aria-label="{{ __('Wijzigen: %s', 'minomarkt')|format(name)|e('html_attr') }}"><span class="mino-underline">{{ __('Wijzigen', 'minomarkt') }}</span></button>
+{% endif %}

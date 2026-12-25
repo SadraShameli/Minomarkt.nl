@@ -1,3 +1,13 @@
+@mixin label-icon-only {
+    justify-content: center;
+    padding: 0;
+    width: size(30px);
+
+    .mino-photo-labels__text {
+        @include visually-hidden;
+    }
+}
+
 .mino-dish-tile {
     --tile-corner: 24px;
     --tile-photo: #{drawing(clamp(96px, 28vw, 132px))};
@@ -11,6 +21,10 @@
     min-width: 0;
     padding: 12px 12px 12px 16px;
     position: relative;
+
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
 
     @include screen-desktop {
         --tile-corner: 30px;
@@ -40,14 +54,75 @@
                 height: 26px;
             }
 
-            .mino-dish-tiles:not(.mino-dish-tiles--beside)
-                &
-                .mino-photo-labels__text {
-                @include visually-hidden;
-            }
-
             .mino-photo-labels__label:has(.mino-photo-labels__text) {
                 padding: 0 6px;
+            }
+
+            .mino-dish-tiles:not(.mino-dish-tiles--beside) & {
+                --label-size: 26px;
+
+                container-type: inline-size;
+
+                .mino-photo-labels__label.mino-photo-labels__label {
+                    flex: none;
+                    height: var(--label-size);
+                    justify-content: center;
+                    padding: 0;
+                    width: var(--label-size);
+                }
+
+                .mino-photo-labels__text {
+                    @include visually-hidden;
+                }
+
+                .mino-photo-labels:has(:nth-child(3)) {
+                    --label-size: min(26px, (100cqw - 16px) / 3);
+
+                    gap: 2px;
+                }
+            }
+        }
+
+        @include screen-desktop {
+            container-type: inline-size;
+
+            .mino-photo-labels {
+                flex-wrap: nowrap;
+            }
+
+            .mino-photo-labels__label {
+                flex: none;
+            }
+
+            .mino-photo-labels__label:nth-child(n + 2) {
+                @container (max-width: 225px) {
+                    @include label-icon-only;
+                }
+            }
+
+            .mino-photo-labels__label--allergy ~ .mino-photo-labels__label {
+                @container (max-width: 245px) {
+                    @include label-icon-only;
+                }
+            }
+
+            .mino-photo-labels:has(:nth-child(3))
+                .mino-photo-labels__label:nth-child(n + 2) {
+                @container (max-width: 330px) {
+                    @include label-icon-only;
+                }
+            }
+        }
+
+        @include screen-large-text {
+            grid-area: auto;
+            margin-bottom: 8px;
+            max-width: 100%;
+            width: var(--tile-photo);
+
+            .mino-photo-labels__label {
+                height: auto;
+                min-height: 26px;
             }
         }
     }
@@ -68,6 +143,8 @@
     }
 
     &__body {
+        container-type: inline-size;
+
         @include screen-desktop {
             padding: 14px 8px 0;
         }
@@ -83,8 +160,8 @@
 
     &__name {
         @include line-clamp(2);
+        @include whole-words(20px, 100cqi);
 
-        font-size: 20px;
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.08;
@@ -93,11 +170,16 @@
         text-wrap: balance;
 
         @media (max-width: 349px) {
-            font-size: 18px;
+            @include whole-words(18px, 100cqi);
         }
 
         @include screen-desktop {
-            font-size: 21px;
+            @include whole-words(21px, 100cqi);
+        }
+
+        @include screen-large-text {
+            display: block;
+            font-size: min(20px, 8.6vw);
         }
     }
 
@@ -107,7 +189,7 @@
 
             &::after {
                 outline: 3px solid
-                    var(--storefront-focus, var(--color-primary-500));
+                    var(--storefront-focus, var(--color-primary-700));
                 outline-offset: 3px;
             }
         }
@@ -183,6 +265,11 @@
             letter-spacing: 0;
             line-height: 1.2;
             margin-top: 4px;
+        }
+
+        .mino-price-from {
+            display: block;
+            margin-bottom: 3px;
         }
     }
 

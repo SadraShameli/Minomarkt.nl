@@ -13,7 +13,16 @@
         margin-top: 16px;
 
         @include screen-desktop {
-            margin-top: 56px;
+            display: flex;
+            margin-top: 40px;
+            position: relative;
+            width: fit-content;
+        }
+
+        .mino-knowledge-articles:has(.mino-pager) + & {
+            @include screen-desktop {
+                margin-top: -46px;
+            }
         }
     }
 }
@@ -21,5 +30,27 @@
 .mino-knowledge-articles {
     &__bar {
         --list-search: 420px;
+
+        .mino-list-bar__choices {
+            @include screen-phone {
+                flex-wrap: wrap;
+                overflow: visible;
+            }
+
+            @media (max-width: 380px) {
+                gap: 4px;
+            }
+        }
+
+        .mino-list-bar__choice {
+            @include screen-phone {
+                padding: 0 13px;
+            }
+
+            @media (max-width: 380px) {
+                font-size: 15px;
+                padding: 0 10px;
+            }
+        }
     }
 }

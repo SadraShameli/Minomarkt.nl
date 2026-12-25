@@ -8,6 +8,7 @@ use App\Addresses\CategoryAddress;
 use App\Helpers\ProductArchiveContext;
 use App\Listing\ListAddress;
 use App\Listing\ListChoices;
+use App\Product\ProductLabel;
 use App\Product\ProductTaxonomy;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Woo\HiddenDefaultProductCategory;
@@ -18,6 +19,7 @@ final readonly class CatalogueSelection
      * @param list<string> $categories
      * @param list<string> $ingredients
      * @param list<string> $allergens
+     * @param list<ProductLabel> $labels
      */
     private function __construct(
         public ?\WP_Term $archive,
@@ -25,6 +27,7 @@ final readonly class CatalogueSelection
         public array $ingredients = [],
         public array $allergens = [],
         public string $search = '',
+        public array $labels = [],
     ) {
     }
 
@@ -46,6 +49,10 @@ final readonly class CatalogueSelection
                 $archive?->taxonomy === ProductTaxonomy::Allergen->value ? [$archive->slug] : [],
             )),
             CatalogueParameter::Search->requested(),
+            array_values(array_filter(
+                ProductLabel::ofSlugs(CatalogueParameter::Label->chosen()),
+                static fn (ProductLabel $label): bool => $archive?->taxonomy !== $label->taxonomy()->value || $archive->slug !== $label->termSlug(),
+            )),
         );
     }
 
@@ -56,7 +63,7 @@ final readonly class CatalogueSelection
 
     public function isFiltered(): bool
     {
-        return $this->search !== '' || $this->ingredients !== [] || $this->allergens !== [] || $this->categories !== [];
+        return $this->search !== '' || $this->ingredients !== [] || $this->allergens !== [] || $this->labels !== [] || $this->categories !== [];
     }
 
     /**
@@ -72,7 +79,7 @@ final readonly class CatalogueSelection
      */
     public function withCategories(array $categories): self
     {
-        return new self($this->archive, $categories, $this->ingredients, $this->allergens, $this->search);
+        return new self($this->archive, $categories, $this->ingredients, $this->allergens, $this->search, $this->labels);
     }
 
     /**
@@ -80,7 +87,7 @@ final readonly class CatalogueSelection
      */
     public function withIngredients(array $ingredients): self
     {
-        return new self($this->archive, $this->categories, $ingredients, $this->allergens, $this->search);
+        return new self($this->archive, $this->categories, $ingredients, $this->allergens, $this->search, $this->labels);
     }
 
     /**
@@ -88,12 +95,20 @@ final readonly class CatalogueSelection
      */
     public function withAllergens(array $allergens): self
     {
-        return new self($this->archive, $this->categories, $this->ingredients, $allergens, $this->search);
+        return new self($this->archive, $this->categories, $this->ingredients, $allergens, $this->search, $this->labels);
+    }
+
+    /**
+     * @param list<ProductLabel> $labels
+     */
+    public function withLabels(array $labels): self
+    {
+        return new self($this->archive, $this->categories, $this->ingredients, $this->allergens, $this->search, $labels);
     }
 
     public function withoutSearch(): self
     {
-        return new self($this->archive, $this->categories, $this->ingredients, $this->allergens);
+        return new self($this->archive, $this->categories, $this->ingredients, $this->allergens, labels: $this->labels);
     }
 
     /**
@@ -107,6 +122,7 @@ final readonly class CatalogueSelection
         return array_values(array_filter($dishes, fn (CatalogueDish $dish): bool => $dish->hasAny(ProductTaxonomy::Category, $this->categories)
             && $dish->hasAny(ProductTaxonomy::Ingredient, $this->ingredients)
             && $dish->hasAny(ProductTaxonomy::Allergen, $this->allergens)
+            && array_all($this->labels, static fn (ProductLabel $label): bool => $dish->hasLabel($label))
             && ($fixed === null || $this->archive === null || $dish->hasAny($fixed, [$this->archive->slug]))));
     }
 
@@ -120,6 +136,7 @@ final readonly class CatalogueSelection
             CatalogueParameter::Category->value => $page?->taxonomy === ProductTaxonomy::Category->value ? '' : ListChoices::join($this->categories),
             CatalogueParameter::Ingredient->value => $page?->taxonomy === ProductTaxonomy::Ingredient->value ? '' : ListChoices::join($this->ingredients),
             CatalogueParameter::Allergen->value => ListChoices::join($this->allergens),
+            CatalogueParameter::Label->value => ListChoices::join(array_map(static fn (ProductLabel $label): string => $label->termSlug(), $this->labels)),
         ]);
     }
 

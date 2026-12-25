@@ -89,7 +89,7 @@ final class UnusedFields
         return match ($page) {
             StorefrontPage::Home => [
                 [BlockShopHero::class, ['eyebrow', 'description', 'buttons']],
-                [BlockProductSelection::class, ['title', 'description', 'button_type']],
+                [BlockProductSelection::class, ['title', 'description', 'button']],
                 [BlockSplitIcon::class, ['icons_icon', 'icons_button']],
                 [BlockSplitContent::class, ['button_type']],
                 [BlockLatestArticles::class, ['description', 'button', 'settings_tab', BlockLatestArticles::FIELD_COUNT]],

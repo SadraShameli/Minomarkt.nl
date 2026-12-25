@@ -7,7 +7,12 @@
                 </li>
             {% endfor %}
         </ul>
-        {{ include('components/arrow-link.twig', {class: 'mino-header-panel__overview', url: section.url, label: section.overviewLabel|e}, with_context: false) }}
+        <div class="mino-header-panel__closing">
+            {{ include('components/arrow-link.twig', {url: section.url, label: section.overviewLabel|e}, with_context: false) }}
+            {% if section.layout.value == 'shop' %}
+                <p class="mino-header-panel__text">{{ address }}{% if hours %}<br>{{ hours }}{% endif %}</p>
+            {% endif %}
+        </div>
     </div>
     <div>
         {% if section.photos %}
@@ -16,9 +21,6 @@
                     {{ include('components/photo.twig', {photo: photo(photo, 'woocommerce_single', 400), class: 'mino-header-panel__picture' ~ (loop.first ? ' mino-header-panel__picture--active' : ''), sizes: {default: 'min(46vh, 34vw, 430px)'}, shape: 1, isHidden: not loop.first, data: {'mino-header-bar-picture': photo.ID}}, with_context: false) }}
                 {% endfor %}
             </div>
-        {% endif %}
-        {% if section.layout.value == 'shop' %}
-            <p class="mino-header-panel__text">{{ address }}{% if hours %}<br>{{ hours }}{% endif %}</p>
         {% endif %}
     </div>
 </div>

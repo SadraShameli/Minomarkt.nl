@@ -26,24 +26,12 @@
     }
 
     &__map {
-        height: 258px;
-
         @include screen-desktop {
-            align-self: stretch;
-            height: auto;
-            min-height: 600px;
             order: -1;
         }
 
         @include screen-narrow {
-            height: 380px;
-            min-height: 0;
             order: 0;
-        }
-
-        .mino-map-card__canvas {
-            inset: 0;
-            position: absolute;
         }
     }
 }

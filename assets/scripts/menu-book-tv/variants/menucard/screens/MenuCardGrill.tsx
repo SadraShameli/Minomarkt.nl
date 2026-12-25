@@ -2,6 +2,7 @@ import type { LayoutScreenProps } from '~/scripts/menu-book-tv/variants/LayoutSc
 import type { MenuCardConfig } from '~/scripts/menu-book-tv/variants/menucard/MenuCardConfig';
 
 import {
+    FillerPhoto,
     PriceBadge,
     PhotoCaption,
     ProductPhoto,
@@ -20,6 +21,10 @@ export function MenuCardGrill({
     menu,
 }: LayoutScreenProps<MenuCardConfig>) {
     const [photo = null] = menu.itemsById(config.list(MenuCardList.GrillPhoto));
+    const filler = menu.photoBelow(
+        config.list(MenuCardList.GrillLeftCategories),
+        new Set(photo ? [photo.id] : []),
+    );
     const column = (field: MenuCardList) =>
         config
             .sections(menu, field)
@@ -49,7 +54,10 @@ export function MenuCardGrill({
             menu={menu}
             title={config.text(MenuCardText.GrillTitle)}
         >
-            <CardColumn>{column(MenuCardList.GrillLeftCategories)}</CardColumn>
+            <CardColumn>
+                {column(MenuCardList.GrillLeftCategories)}
+                <FillerPhoto item={filler} />
+            </CardColumn>
             <CardDivider />
             <CardColumn>
                 {photo && (

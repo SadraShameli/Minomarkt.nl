@@ -35,11 +35,8 @@ final class PostTypeBundle extends BasePostType
             ])
             ->addTextarea('description', [
                 'label' => 'Omschrijving',
+                'instructions' => 'De eerste zin noemt de inhoud. Wat erna komt, zoals "Om te delen.", staat op de pagina van het pakket.',
                 'rows' => 3,
-            ])
-            ->addText('badge', [
-                'label' => 'Badge',
-                'instructions' => 'Bijv. "Je bespaart 10%"',
             ])
             ->addImage(self::SQUARE_IMAGE, [
                 'label' => 'Vierkante foto',

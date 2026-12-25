@@ -1,44 +1,54 @@
+{% set isSingle = items|length == 1 %}
+{% set stepTag = isSingle ? 'div' : 'button' %}
 <form class="mino-window__form" method="post" novalidate data-mino-bundle-configure-form data-mino-bundle-id="{{ id }}" data-mino-bundle-price="{{ price }}">
     {{ include('components/order-window-close.twig', with_context: false) }}
     <div class="mino-window__columns" data-mino-window-scroll>
         <div class="mino-window__side">
-            <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" style="--longest-word: {{ page_title(__('Stel je pakket samen', 'minomarkt')).longestWord }}" tabindex="-1" data-mino-window-title>{{ __('Stel je pakket samen', 'minomarkt') }}</h2>
+            <h2 {{ cs('mino-window__title', 'mino-window__title--steps') }} id="mino-bundle-configure-title" style="--longest-word: {{ page_title(title).longestWord }}" tabindex="-1" data-mino-window-title>{{ title|e }}</h2>
             <div class="mino-window__overview">
-                <p>{{ __('Kies per gerecht je opties.', 'minomarkt') }}</p>
-                <ol class="mino-window__steps">
+                <p data-mino-bundle-task data-mino-label-change="{{ __('Wijzig je pakket.', 'minomarkt')|e('html_attr') }}">{{ isSingle ? __('Kies je opties.', 'minomarkt') : __('Kies per gerecht je opties.', 'minomarkt') }}</p>
+                <ol {{ cs('mino-window__steps', isSingle ? 'mino-window__steps--single') }}>
                     {% for item in items %}
                         <li>
-                            <button class="mino-window__step" type="button" data-mino-bundle-goto="{{ loop.index0 }}">
+                            <{{ stepTag }} class="mino-window__step"{% if not isSingle %} type="button" data-mino-bundle-goto="{{ loop.index0 }}"{% endif %}>
                                 <span class="mino-window__step-media">
                                     {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__step-photo', sizes: {800: '56px', default: '64px'}}, with_context: false) }}
                                     <span class="mino-window__step-done" aria-hidden="true">{{ fetch_svg('line/check') }}</span>
                                 </span>
                                 <span class="mino-window__step-text">
-                                    <span class="mino-window__step-name">{% if item.quantity > 1 %}{{ item.quantity }}× {% endif %}{{ item.name }}</span>
+                                    <span class="mino-window__step-name">{{ item.quantity }}×&nbsp;{{ item.name|e }}</span>
                                     <span class="mino-window__step-choices" data-mino-bundle-choices data-mino-label-waiting="{{ __('Kies je opties', 'minomarkt')|e('html_attr') }}"></span>
                                 </span>
-                            </button>
+                            </{{ stepTag }}>
                         </li>
                     {% endfor %}
                 </ol>
                 {% if rest %}
-                    <ul class="mino-window__rest">
-                        {% for item in rest %}
-                            <li class="mino-window__rest-item">
-                                {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__rest-photo', sizes: {default: '52px'}}, with_context: false) }}
-                                <span class="mino-window__step-name">{{ item.quantity }}× {{ item.name }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    <div class="mino-window__rest">
+                        <p class="mino-window__rest-title">{{ __('Zit er ook bij:', 'minomarkt') }}</p>
+                        <ul class="mino-window__rest-list">
+                            {% for item in rest %}
+                                <li class="mino-window__rest-item">
+                                    {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__rest-photo', sizes: {default: '52px'}}, with_context: false) }}
+                                    <span {{ cs('mino-window__step-name', 'mino-window__rest-name') }}>{{ item.quantity }}×&nbsp;{{ item.name|e }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
                 {% endif %}
             </div>
+            {% if imageId %}
+                <div class="mino-window__package">
+                    {{ include('components/order-window-photo.twig', {imageId: imageId, size: 'medium_large', class: 'mino-window__package-photo', sizes: {800: '1px', default: '320px'}}, with_context: false) }}
+                </div>
+            {% endif %}
         </div>
         <div class="mino-window__main" data-mino-window-scroll>
             {% for item in items %}
                 <section class="mino-window__part" aria-label="{{ item.name|e('html_attr') }}" data-mino-bundle-item-index="{{ item.index }}" data-mino-bundle-quantity="{{ item.quantity }}" data-mino-bundle-step{% if not loop.first %} hidden{% endif %}>
                     <div class="mino-window__head">
                         {{ include('components/order-window-photo.twig', {imageId: item.imageId, class: 'mino-window__thumb', sizes: {1180: '96px', default: '150px'}}, with_context: false) }}
-                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} style="--longest-word: {{ page_title(item.name).longestWord }}" tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}× {{ item.name }}</h3>
+                        <h3 {{ cs('mino-window__title', 'mino-window__title--part') }} style="--longest-word: {{ page_title(item.name).longestWord }}; --amount-letters: {{ (item.quantity ~ '× ')|length }}" tabindex="-1" data-mino-bundle-step-title>{{ item.quantity }}×&nbsp;{{ item.name|e }}</h3>
                     </div>
                     {{ include('components/product-options/groups.twig', {groups: item.groups, productId: item.productId, scope: 'bundle-' ~ item.index}, with_context: false) }}
                 </section>
@@ -49,7 +59,7 @@
     <div class="mino-window__foot">
         <button type="button" {{ cs('mino-window__round', 'mino-window__back') }} aria-label="{{ __('Terug', 'minomarkt') }}" data-mino-bundle-configure-back hidden>{{ fetch_svg('line/back') }}</button>
         <div class="mino-window__stepper">
-            {{ include('components/qty-stepper.twig', {value: 1, min: 1, max: maxPackages, label: __('Aantal pakketten', 'minomarkt')}, with_context: false) }}
+            {{ include('components/qty-stepper.twig', {value: 1, isLeast: true, isMost: maxPackages <= 1, min: 1, max: maxPackages, label: __('Aantal pakketten', 'minomarkt')}, with_context: false) }}
         </div>
         <button type="submit" {{ cs('mino-action', 'mino-action--order', 'mino-window__submit') }} data-mino-bundle-configure-next>
             <span data-mino-window-label data-mino-label-next="{{ __('Volgende', 'minomarkt')|e('html_attr') }}" data-mino-label-last="{{ __('Bestellen', 'minomarkt')|e('html_attr') }}"></span>

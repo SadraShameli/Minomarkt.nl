@@ -1,31 +1,75 @@
 const OPENING = 0.4;
-const DISTANCE = { away: 48, back: 72 } as const;
+const READING_ON = 48;
+const TOP = 1;
+const COMING_BACK = 1;
+const ROOM_AHEAD = 0.5;
+
+export interface BarPlace {
+    readonly isFree: boolean;
+    readonly roomAbove: number;
+}
 
 export class ScrollRetreat {
-    private isAway = false;
+    private isAway: boolean;
 
-    private turn = window.scrollY;
+    private turn: number;
 
-    public read(): boolean {
-        const { innerHeight, scrollY } = window;
-        const lowest = document.documentElement.scrollHeight - innerHeight;
-        const place = Math.min(Math.max(0, scrollY), lowest);
-        if (place <= innerHeight * OPENING) {
-            this.isAway = false;
-            this.turn = place;
+    public constructor(private readonly held: HTMLElement | null = null) {
+        this.turn = this.place;
+        this.isAway = this.turn > this.end;
+    }
 
-            return this.isAway;
-        }
+    public get end(): number {
+        return window.innerHeight * OPENING + this.start;
+    }
 
-        this.turn = this.isAway
-            ? Math.max(this.turn, place)
-            : Math.min(this.turn, place);
-        const distance = this.isAway ? DISTANCE.back : DISTANCE.away;
-        if (Math.abs(place - this.turn) > distance) {
+    public read(bar: BarPlace): boolean {
+        const { place } = this;
+        const mayTurn = this.isAway
+            ? this.isBack(place, bar)
+            : this.isLeaving(place, bar);
+        if (mayTurn) {
             this.isAway = !this.isAway;
             this.turn = place;
         }
 
         return this.isAway;
+    }
+
+    private get start(): number {
+        return this.held?.offsetHeight ?? 0;
+    }
+
+    private get place(): number {
+        const { innerHeight, scrollY } = window;
+        const lowest = document.documentElement.scrollHeight - innerHeight;
+
+        return Math.min(Math.max(0, scrollY), lowest);
+    }
+
+    private isBack(place: number, { isFree, roomAbove }: BarPlace): boolean {
+        const { innerHeight } = window;
+        this.turn = Math.max(this.turn, place);
+        const isUp =
+            this.turn - place >= innerHeight * COMING_BACK &&
+            roomAbove >= innerHeight * ROOM_AHEAD;
+
+        return isFree && roomAbove > 0 && (this.isAtStart(place) || isUp);
+    }
+
+    private isLeaving(place: number, { isFree, roomAbove }: BarPlace): boolean {
+        this.turn = Math.min(this.turn, place);
+        const readOn = place - this.turn;
+        const isOpening = place <= this.end;
+        const isInTheWay =
+            !isFree && (this.isAtStart(place) || (isOpening && readOn > 0));
+
+        return (
+            roomAbove <= 0 || isInTheWay || (!isOpening && readOn > READING_ON)
+        );
+    }
+
+    private isAtStart(place: number): boolean {
+        return place <= this.start + TOP;
     }
 }

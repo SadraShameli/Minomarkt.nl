@@ -1,3 +1,5 @@
+import { unbroken } from '~/scripts/utils';
+
 enum OpeningStatusSelector {
     Status = '[data-mino-opening-status]',
     Day = '[data-mino-opening-days]',
@@ -87,7 +89,7 @@ class OpeningStatus {
     public update(): void {
         const now = shopTime(this.data.clock);
         const isOpen = this.isOpen(now);
-        const text = this.text(now, isOpen);
+        const text = unbroken(this.text(now, isOpen));
         this.element.toggleAttribute(OPEN_ATTRIBUTE, isOpen);
         if (this.element.getAnimations().length > 0) {
             this.element.toggleAttribute(KNOWN_ATTRIBUTE, true);

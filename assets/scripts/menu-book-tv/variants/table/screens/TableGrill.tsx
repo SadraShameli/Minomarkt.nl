@@ -10,7 +10,6 @@ import {
     Box,
     ChipList,
     ItemList,
-    ItemVariant,
     PhotoCaption,
     ProductPhoto,
     HalalSeal,
@@ -60,14 +59,10 @@ export function TableGrill({ config, menu }: LayoutScreenProps<TableConfig>) {
                 />
                 <ItemList
                     items={menu.items(categories, config.boxedProducts)}
-                    variant={ItemVariant.Uppercase}
                 />
                 {boxItems.length > 0 && (
                     <Box raised>
-                        <ItemList
-                            items={boxItems}
-                            variant={ItemVariant.Uppercase}
-                        />
+                        <ItemList items={boxItems} />
                         <ChipList
                             inline
                             labels={glazes}

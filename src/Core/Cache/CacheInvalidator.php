@@ -17,6 +17,7 @@ use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
 use App\ThirdParty\ACF\PostTypes\PostTypePickupClosure;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Bundle\BundleMemory;
 use App\ThirdParty\Woo\ProductOptions\OptionGroupRegistry;
 
 final class CacheInvalidator implements Bootable
@@ -148,9 +149,16 @@ final class CacheInvalidator implements Bootable
         EdgeCacheTag::purgeProductOptions();
     }
 
+    private static function forgetBundles(): void
+    {
+        StampedCache::expire(CacheGroup::Bundle);
+        BundleMemory::forget();
+    }
+
     private function invalidateMenuNavigation(): void
     {
         Cache::flushGroup(CacheGroup::MenuSections);
+        StampedCache::expire(CacheGroup::CartExtras);
         EdgeCacheTag::MenuNavigation->purge();
     }
 
@@ -203,7 +211,7 @@ final class CacheInvalidator implements Bootable
 
     public function onOrderDragged(): void
     {
-        StampedCache::expire(CacheGroup::Bundle);
+        self::forgetBundles();
         EdgeCacheTag::BundleNavigation->purge();
         $this->invalidateMenuNavigation();
         EdgeCacheTag::purgeProductOptions();
@@ -221,7 +229,7 @@ final class CacheInvalidator implements Bootable
             return;
         }
 
-        StampedCache::expire(CacheGroup::Bundle);
+        self::forgetBundles();
         EdgeCacheTag::Bundles->purge();
         EdgeCacheTag::BundleNavigation->purge();
     }
@@ -240,7 +248,8 @@ final class CacheInvalidator implements Bootable
         }
 
         Cache::for(CacheGroup::OptionGroups)->delete(OptionGroupRegistry::cacheKey($postId));
-        StampedCache::expire(CacheGroup::Bundle);
+        StampedCache::expire(CacheGroup::CartExtras);
+        self::forgetBundles();
         EdgeCacheTag::purgeProductOptions();
     }
 

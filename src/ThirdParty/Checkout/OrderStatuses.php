@@ -167,8 +167,8 @@ final class OrderStatuses implements Bootable
     public static function customerTimeline(): array
     {
         return [
-            OrderStatus::RECEIVED->wcKey() => __('Bestelling ontvangen', 'minomarkt'),
-            OrderStatus::PREPARING->wcKey() => __('Wordt klaargemaakt', 'minomarkt'),
+            OrderStatus::RECEIVED->wcKey() => __('Ontvangen', 'minomarkt'),
+            OrderStatus::PREPARING->wcKey() => __('In voorbereiding', 'minomarkt'),
             OrderStatus::READY_PICKUP->wcKey() => __('Klaar voor afhalen', 'minomarkt'),
             OrderStatus::PICKED_UP->wcKey() => __('Opgehaald', 'minomarkt'),
         ];

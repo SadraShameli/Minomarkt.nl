@@ -13,7 +13,7 @@
             {% for row in view.rows %}
                 <tr {{ cs('mino-points-table__row', row.isPending ? 'mino-points-table__row--pending') }} role="row">
                     <th class="mino-points-table__what" scope="row" role="rowheader">
-                        <span class="mino-points-table__label"><span class="mino-points-table__icon" aria-hidden="true">{{ fetch_svg(row.isPending ? 'line/clock' : 'line/coin') }}</span>{{ row.label }}</span>
+                        <span class="mino-points-table__label"><span class="mino-points-table__icon" aria-hidden="true">{{ fetch_svg(row.icon) }}</span>{{ row.label }}</span>
                     </th>
                     <td class="mino-points-table__moment" role="cell">{{ row.moment }}</td>
                     <td class="mino-points-table__order" role="cell">

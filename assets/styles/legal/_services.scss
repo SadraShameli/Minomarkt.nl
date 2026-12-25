@@ -10,23 +10,52 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
     width: size(22px);
 }
 
+@mixin legal-row-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+
+    @include screen-desktop {
+        font-size: 21px;
+    }
+}
+
+@mixin legal-row-note {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: normal;
+
+    @include screen-desktop {
+        font-size: 16px;
+    }
+}
+
 .mino-legal__text {
+    --row-corner: 21px;
+    --row-gap: #{space(10px)};
+    --row-height: 56px;
+    --row-inset: 16px;
+
+    @include screen-desktop {
+        --row-corner: 28px;
+        --row-height: 76px;
+        --row-inset: 26px;
+    }
+
     details {
-        --service-inset: 16px;
+        --service-inset: var(--row-inset);
 
         background-color: var(--color-primary-100);
-        border-radius: 21px;
+        border-radius: var(--row-corner);
         margin-top: 14px;
 
         @include screen-desktop {
-            --service-inset: 26px;
-
-            border-radius: 28px;
             margin-top: 18px;
         }
 
         + details {
-            margin-top: space(10px);
+            margin-top: var(--row-gap);
         }
 
         > :not(summary) {
@@ -42,25 +71,24 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
         }
 
         > summary {
+            @include legal-row-name;
+
             align-items: center;
-            border-radius: 21px;
+            border-radius: var(--row-corner);
             cursor: pointer;
             display: flex;
-            font-size: 16px;
-            font-weight: 800;
             gap: 6px space(14px);
-            letter-spacing: -0.01em;
-            line-height: 1.2;
             list-style: none;
-            min-height: 56px;
-            padding: 11px 14px 11px 16px;
-            transition: background-color 0.2s;
+            min-height: var(--row-height);
+            padding: 11px 14px 11px var(--row-inset);
 
             @include screen-desktop {
-                border-radius: 28px;
-                font-size: 21px;
-                min-height: 76px;
-                padding: 14px 22px 14px 26px;
+                padding: 14px 22px 14px var(--row-inset);
+            }
+
+            @include screen-large-text {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
             }
 
             &::-webkit-details-marker {
@@ -71,16 +99,15 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
                 @include legal-chevron;
 
                 margin-left: auto;
+
+                @include screen-large-text {
+                    grid-area: 1 / 2 / span 2;
+                }
             }
 
             &:has(.mino-legal__kind)::after {
                 margin-left: 0;
             }
-        }
-
-        &:not([open]) > summary:hover,
-        &[data-mino-folding='closing'] > summary:hover {
-            background-color: var(--color-primary-200);
         }
 
         &[open]:not([data-mino-folding='closing']) > summary::after {
@@ -122,13 +149,13 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
     }
 
     .mino-legal__kind {
-        font-size: 14px;
-        font-weight: 500;
-        letter-spacing: normal;
+        @include legal-row-note;
+
         margin-left: auto;
 
-        @include screen-desktop {
-            font-size: 16px;
+        @include screen-large-text {
+            grid-area: 2 / 1;
+            margin-left: 0;
         }
     }
 }

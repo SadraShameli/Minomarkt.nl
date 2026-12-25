@@ -1,5 +1,5 @@
-<div {{ cs('mino-list-empty', class|default('')) }} data-mino-enter="card">
+<div {{ cs('mino-list-empty', class|default('')) }} data-mino-bar-rival data-mino-enter="card">
     <{{ heading|default('h3') }} class="mino-list-empty__title">{{ title|e }}</{{ heading|default('h3') }}>
     <p class="mino-list-empty__text">{{ text|e }}</p>
-    <a class="mino-action no-prefetch" href="{{ url|esc_url }}" data-mino-list-clear>{{ __('Wis filters', 'minomarkt') }}</a>
+    <a class="mino-action no-prefetch" href="{{ url|esc_url }}" data-mino-list-clear>{{ label|default(__('Wis filters', 'minomarkt'))|e }}</a>
 </div>

@@ -4,10 +4,10 @@ import type { ScreenFormat } from '~/scripts/menu-book-tv/format';
 import type { MenuIndex } from '~/scripts/menu-book-tv/menu';
 
 import { MenuLabel } from '~/scripts/menu-book-tv/menu';
-import { Eyebrow } from '~/scripts/menu-book-tv/variants/kit/eyebrow/Eyebrow';
 import { Legend } from '~/scripts/menu-book-tv/variants/kit/legend/Legend';
 import { HalalSeal } from '~/scripts/menu-book-tv/variants/kit/seal/HalalSeal';
 import { KitSheet } from '~/scripts/menu-book-tv/variants/kit/sheet/KitSheet';
+import { Subtitle } from '~/scripts/menu-book-tv/variants/kit/subtitle/Subtitle';
 
 import type { OverflowPage } from './OverflowPage';
 
@@ -39,10 +39,10 @@ export function OverflowScreen({
         >
             <header className="mino-tv-overflow__head">
                 <div className="mino-tv-overflow__heading">
-                    <Eyebrow
-                        text={menu.labels.text(MenuLabel.OverflowEyebrow)}
-                    />
                     <h1 className="mino-tv-overflow__title">{title}</h1>
+                    <Subtitle
+                        text={menu.labels.text(MenuLabel.OverflowSubtitle)}
+                    />
                 </div>
                 <div className="mino-tv-overflow__brand">
                     <img

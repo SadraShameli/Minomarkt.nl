@@ -1,6 +1,7 @@
 .mino-field-grid {
     display: grid;
     gap: space(20px);
+    grid-template-columns: minmax(0, 1fr);
 
     @include screen-desktop {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -42,6 +43,7 @@
 
         @include screen-desktop {
             flex-direction: row;
+            gap: 28px;
             justify-content: end;
         }
     }

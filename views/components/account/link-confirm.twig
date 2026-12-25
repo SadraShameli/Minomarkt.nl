@@ -3,9 +3,9 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block card %}
-    <p class="mino-login__introduction">{{ text }} <strong class="mino-login__address">{{ address|e }}</strong></p>
+    <p class="mino-login__introduction">{{ text|whole_email_word }} <strong class="mino-login__address">{{ address|e }}</strong></p>
     {% if explanation %}
-        <p class="mino-login__introduction">{{ explanation }}</p>
+        <p class="mino-login__introduction">{{ explanation|whole_email_word }}</p>
     {% endif %}
     <form method="post" action="{{ formUrl|esc_url }}">
         {{ fields|raw }}

@@ -24,41 +24,35 @@
         display: grid;
         gap: 32px;
         grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-        padding-bottom: 56px;
-    }
-
-    @include screen-low {
-        padding-bottom: 32px;
     }
 
     &.mino-panel--tall {
         min-height: 0;
-
-        @include screen-desktop {
-            min-height: min(640px, var(--screen-height) * 0.82);
-        }
-
-        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            min-height: 0;
-        }
     }
 
     &.mino-panel {
         @include screen-phone {
             padding-bottom: 23px;
         }
+
+        @include screen-desktop {
+            padding-bottom: 44px;
+            padding-top: 124px;
+        }
+
+        @include screen-low {
+            padding-bottom: 32px;
+            padding-top: 112px;
+        }
+
+        @include screen-narrow {
+            padding-top: 148px;
+        }
     }
 
     .mino-opening__title {
         @include screen-phone {
             overflow-wrap: normal;
-        }
-    }
-
-    .mino-opening__text {
-        @include screen-desktop {
-            font-size: 21px;
-            max-width: 34ch;
         }
     }
 
@@ -72,11 +66,11 @@
     &__photos {
         @include screen-phone {
             grid-area: 2 / 2;
-            width: clamp(84px, 26vw, 150px);
+            width: clamp(84px, 26vw, 105px);
         }
 
         @include screen-short {
-            width: clamp(80px, 25vw, 110px);
+            width: clamp(80px, 27vw, 110px);
         }
 
         @include screen-desktop {

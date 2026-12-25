@@ -1,4 +1,4 @@
-import type { MenuSection, MenuSubsection } from '~/scripts/menu-book-tv/types';
+import type { MenuProduct, MenuSection } from '~/scripts/menu-book-tv/types';
 
 import { ScreenFormat } from '~/scripts/menu-book-tv/format';
 import { MenuItem } from '~/scripts/menu-book-tv/menu';
@@ -18,8 +18,9 @@ export const COLUMN_WIDTH =
 const CATEGORY_GAP = 28;
 const SUBHEADER_GAP = 20;
 const PRODUCT_GAP = 12;
+const GROUP_GAP = 24;
 export const MAX_SCALE = 1.6;
-const MIN_PRODUCTS_AFTER_HEADER = 2;
+const MIN_PRODUCTS = 2;
 
 export function columnHeight(showHeader: boolean): number {
     return (
@@ -31,18 +32,22 @@ export function columnHeight(showHeader: boolean): number {
     );
 }
 
+interface Place {
+    readonly section: number;
+    readonly sub: number;
+}
+
+interface SizedPlace extends Place {
+    readonly columns: readonly string[];
+    readonly startsGroup: boolean;
+}
+
 export type FlowBlock =
     | { kind: 'category'; section: number }
-    | { kind: 'subheader'; section: number; sub: number }
-    | { kind: 'sizes'; section: number; sub: number }
-    | { kind: 'continued'; section: number; sub: number }
-    | { kind: 'product'; section: number; sub: number; product: number };
-
-export function subsectionSizes(subsection: MenuSubsection): string[] {
-    return MenuItem.sizeColumns(
-        subsection.products.map((product) => new MenuItem(product)),
-    );
-}
+    | ({ kind: 'subheader' } & Place)
+    | ({ kind: 'sizes' } & SizedPlace)
+    | ({ kind: 'continued' } & SizedPlace)
+    | ({ kind: 'product'; product: MenuProduct } & SizedPlace);
 
 export interface MeasuredBlock {
     block: FlowBlock;
@@ -89,20 +94,33 @@ export function buildBlocks(
                 });
             }
 
-            if (subsectionSizes(subsection).length > 0) {
-                blocks.push({
-                    kind: 'sizes',
-                    section: sectionIndex,
-                    sub: subIndex,
-                });
-            }
-
-            subsection.products.forEach((_, productIndex) => {
-                blocks.push({
-                    kind: 'product',
-                    section: sectionIndex,
-                    sub: subIndex,
-                    product: productIndex,
+            const products = new Map(
+                subsection.products.map((product) => [product.id, product]),
+            );
+            const groups = MenuItem.sizeGroups(
+                subsection.products.map((product) => new MenuItem(product)),
+            );
+            groups.forEach(({ columns, items }, groupIndex) => {
+                const place = { columns, section: sectionIndex, sub: subIndex };
+                const isSized = columns.length > 0;
+                if (isSized) {
+                    blocks.push({
+                        ...place,
+                        kind: 'sizes',
+                        startsGroup: groupIndex > 0,
+                    });
+                }
+                items.forEach(({ id }, itemIndex) => {
+                    const product = products.get(id);
+                    if (product) {
+                        blocks.push({
+                            ...place,
+                            kind: 'product',
+                            product,
+                            startsGroup:
+                                !isSized && groupIndex > 0 && itemIndex === 0,
+                        });
+                    }
                 });
             });
         });
@@ -111,41 +129,83 @@ export function buildBlocks(
     return blocks;
 }
 
-function gapFor(kind: FlowBlock['kind']): number {
-    if (kind === 'category') {
+function gapFor(block: FlowBlock): number {
+    if (block.kind === 'category') {
         return CATEGORY_GAP;
     }
-    if (kind === 'subheader') {
+    if (block.kind === 'subheader') {
         return SUBHEADER_GAP;
     }
-    return PRODUCT_GAP;
+    return block.startsGroup ? GROUP_GAP : PRODUCT_GAP;
 }
 
-function keepTogether(
-    measured: MeasuredBlock[],
+function startsKind({ block: { kind } }: MeasuredBlock): boolean {
+    return kind === 'category' || kind === 'subheader';
+}
+
+function restOfKind(
+    measured: readonly MeasuredBlock[],
     start: number,
+): readonly MeasuredBlock[] {
+    const rest = measured.slice(start);
+    const end = rest.findIndex(
+        (item, index) =>
+            startsKind(item) &&
+            rest.slice(0, index).some(({ block }) => block.kind === 'product'),
+    );
+
+    return end === -1 ? rest : rest.slice(0, end);
+}
+
+function productCount(blocks: readonly MeasuredBlock[]): number {
+    return blocks.filter(({ block }) => block.kind === 'product').length;
+}
+
+function heightOfProducts(
+    blocks: readonly MeasuredBlock[],
+    count: number,
     scale: number,
 ): number {
     let height = 0;
     let products = 0;
-    for (const item of measured.slice(start + 1)) {
-        const { kind } = item.block;
-        if (products > 0 && (kind === 'category' || kind === 'subheader')) {
-            break;
-        }
-        if (kind === 'product') {
+    for (const { block, height: own } of blocks) {
+        height += gapFor(block) * scale + own;
+        if (block.kind === 'product') {
             products += 1;
-        }
-        height += gapFor(kind) * scale + item.height;
-        if (products >= MIN_PRODUCTS_AFTER_HEADER) {
-            break;
+            if (products === count) {
+                break;
+            }
         }
     }
+
     return height;
 }
 
-export function continuedKey(section: number, sub: number): string {
-    return `${section}-${sub}`;
+function keptTogether(
+    measured: readonly MeasuredBlock[],
+    index: number,
+    scale: number,
+): number {
+    const rest = restOfKind(measured, index);
+    const products = productCount(rest);
+    const isProduct = measured[index]?.block.kind === 'product';
+    if (isProduct && products !== MIN_PRODUCTS) {
+        return heightOfProducts(rest, 1, scale);
+    }
+
+    return heightOfProducts(
+        rest,
+        products <= MIN_PRODUCTS + 1 ? products : MIN_PRODUCTS,
+        scale,
+    );
+}
+
+export function continuedKey(
+    section: number,
+    sub: number,
+    columns: readonly string[],
+): string {
+    return [section, sub, ...columns].join('-');
 }
 
 export function flowBlocks(
@@ -186,48 +246,42 @@ export function flowBlocks(
             continue;
         }
         const { block } = item;
-        const midSection = block.kind === 'product' || block.kind === 'sizes';
-
-        if (!midSection && !firstInCol) {
-            const needed =
-                gapFor(block.kind) * scale +
-                item.height +
-                keepTogether(measured, i, scale);
-            if (used + needed > colHeight) {
-                advance();
-            }
+        let gap = gapFor(block) * scale;
+        if (
+            !firstInCol &&
+            used + keptTogether(measured, i, scale) > colHeight
+        ) {
+            advance();
         }
 
-        if (firstInCol && midSection) {
+        if (
+            firstInCol &&
+            (block.kind === 'product' || block.kind === 'sizes')
+        ) {
+            const { columns, section, sub } = block;
             const continuedHeight = continuedHeights.get(
-                continuedKey(block.section, block.sub),
+                continuedKey(section, sub, columns),
             );
             if (continuedHeight) {
                 page[col]?.push({
-                    block: {
-                        kind: 'continued',
-                        section: block.section,
-                        sub: block.sub,
-                    },
+                    block: { ...block, kind: 'continued', startsGroup: false },
                     marginTop: 0,
                 });
                 used += continuedHeight;
                 firstInCol = false;
+                gap = PRODUCT_GAP * scale;
                 if (block.kind === 'sizes') {
                     continue;
                 }
             }
         }
 
-        const gap = firstInCol ? 0 : gapFor(block.kind) * scale;
-        if (firstInCol || used + gap + item.height <= colHeight) {
-            page[col]?.push({ block, marginTop: gap });
-            used += gap + item.height;
-            firstInCol = false;
-        } else {
-            advance();
-            i -= 1;
+        if (firstInCol) {
+            gap = 0;
         }
+        page[col]?.push({ block, marginTop: gap });
+        used += gap + item.height;
+        firstInCol = false;
     }
 
     return pages;

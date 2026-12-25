@@ -62,8 +62,9 @@ final class OrderEmailTables
     {
         $items = [];
         $orderItems = $args['items'] ?? [];
-        foreach (is_array($orderItems) ? $orderItems : [] as $item) {
-            if (!$item instanceof \WC_Order_Item_Product || !apply_filters('woocommerce_order_item_visible', true, $item)) {
+        $lines = OrderEmailLines::of($order);
+        foreach ($lines->sorted(is_array($orderItems) ? $orderItems : []) as $item) {
+            if (!apply_filters('woocommerce_order_item_visible', true, $item)) {
                 continue;
             }
 
@@ -73,6 +74,8 @@ final class OrderEmailTables
                 (bool) ($args['show_sku'] ?? false),
                 (bool) ($args['show_image'] ?? false),
                 (bool) ($args['show_purchase_note'] ?? false),
+                isInPackage: $lines->isInPackage($item),
+                package: $lines->packageBefore($item),
             );
         }
 

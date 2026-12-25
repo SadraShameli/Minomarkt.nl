@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\ThirdParty\Woo;
 
 use App\Core\Bootable;
+use App\Core\Http\PostRequest;
 use App\ThirdParty\Loyalty\LoyaltyCouponCode;
 use App\ThirdParty\Woo\WelcomeOffer\WelcomeOfferRepository;
 
 final class CouponTexts implements Bootable
 {
+    private const string TYPED_FIELD = 'code';
+
     public function boot(): void
     {
         add_filter('woocommerce_coupon_message', [$this, 'confirm'], 10, 3);
@@ -34,12 +37,12 @@ final class CouponTexts implements Bootable
             \WC_Coupon::WC_COUPON_SUCCESS => match (true) {
                 $isPoints => __('Je Mino Punten-korting is toegepast.', 'minomarkt'),
                 $isWelcome => __('Je welkomstkorting is toegepast.', 'minomarkt'),
-                default => sprintf(__('Kortingscode "%s" is toegepast.', 'minomarkt'), esc_html($code)),
+                default => sprintf(__('Kortingscode "%s" is toegepast.', 'minomarkt'), esc_html(self::asTyped($code))),
             },
             \WC_Coupon::WC_COUPON_REMOVED => match (true) {
                 $isPoints => __('Je Mino Punten-korting is verwijderd.', 'minomarkt'),
                 $isWelcome => __('Je welkomstkorting is verwijderd.', 'minomarkt'),
-                default => sprintf(__('Kortingscode "%s" is verwijderd.', 'minomarkt'), esc_html($code)),
+                default => sprintf(__('Kortingscode "%s" is verwijderd.', 'minomarkt'), esc_html(self::asTyped($code))),
             },
             default => $message,
         };
@@ -61,7 +64,7 @@ final class CouponTexts implements Bootable
 
         return $text === null ? $message : sprintf(
             $text,
-            esc_html($coupon->get_code()),
+            esc_html(self::asTyped($coupon->get_code())),
             wc_price((float) ($code === \WC_Coupon::E_WC_COUPON_MAX_SPEND_LIMIT_MET ? $coupon->get_maximum_amount() : $coupon->get_minimum_amount())),
         );
     }
@@ -69,6 +72,13 @@ final class CouponTexts implements Bootable
     public function translate(string $translation, string $original): string
     {
         return str_contains($original, 'oupon') ? self::own($original) ?? $translation : $translation;
+    }
+
+    private static function asTyped(string $code): string
+    {
+        $typed = PostRequest::text(self::TYPED_FIELD);
+
+        return wc_is_same_coupon($typed, $code) ? $typed : mb_strtoupper($code);
     }
 
     private static function own(string $original): ?string

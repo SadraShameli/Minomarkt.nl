@@ -1,4 +1,12 @@
+@mixin visit-facts-square {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: calc(var(--fact-size) * 0.36 + 10px);
+}
+
 .mino-visit {
+    --storefront-focus: var(--color-white);
+    --visit-photo: min(100% - var(--visit-rise) - 48px, 87.5vw);
     --visit-rise: 96px;
 
     background-color: var(--color-primary-950);
@@ -25,6 +33,10 @@
         @include screen-lowest {
             padding-bottom: 132px;
         }
+
+        @include screen-upright {
+            padding-bottom: 70px;
+        }
     }
 
     &__photo {
@@ -39,12 +51,17 @@
 
         @include screen-desktop {
             border-radius: 0 0 0 44px;
-            height: calc(100% - var(--visit-rise) - 48px);
+            height: var(--visit-photo);
             margin: 0;
+            object-position: 67% 50%;
             position: absolute;
             right: 0;
             top: 0;
             width: 50vw;
+        }
+
+        @include screen-upright {
+            object-position: 43% 50%;
         }
     }
 
@@ -62,6 +79,7 @@
         @include storefront-title;
 
         font-size: clamp(44px, 14.3vw, 67px);
+        line-height: 1;
         max-width: 5em;
 
         @include screen-desktop {
@@ -74,6 +92,10 @@
 
         @include screen-lowest {
             font-size: min(7.4vw, 9svh);
+        }
+
+        @include screen-large-text {
+            font-size: min(44px, 17vw);
         }
 
         &--long {
@@ -98,11 +120,14 @@
             @include screen-lowest {
                 font-size: min(5.8vw, 6.6svh, var(--title-fit));
             }
+
+            @include screen-large-text {
+                font-size: min(34px, 14.5vw);
+            }
         }
     }
 
     &__text {
-        color: var(--color-primary-100);
         font-size: 16px;
         margin: 14px 0 16px;
         max-width: 44ch;
@@ -124,10 +149,12 @@
     }
 
     &__facts {
-        margin-bottom: clamp(space(18px), 3svh, space(40px));
-        margin-top: calc(
-            var(--fact-size) * 0.36 + clamp(space(16px), 3.4svh, space(38px))
-        );
+        @include screen-desktop {
+            margin-bottom: clamp(18px, 3svh, 40px);
+            margin-top: calc(
+                var(--fact-size) * 0.36 + clamp(16px, 3.4svh, 38px)
+            );
+        }
 
         @include screen-lowest {
             --fact-size: 52px;
@@ -136,60 +163,42 @@
             margin-top: calc(var(--fact-size) * 0.36 + 14px);
         }
 
-        @include screen-phone {
-            gap: 9px;
-            grid-auto-flow: row;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            margin: 23px 0;
-
-            .mino-facts__item {
-                flex-direction: row;
-                font-size: clamp(15px, 4.25vw, 17px);
-                gap: 8px;
-                justify-content: flex-start;
-                min-height: 66px;
-                padding: 8px 8px 8px 9px;
-                text-align: left;
-            }
-
-            .mino-drawing {
-                flex: none;
-                height: 46px;
-                margin: 0;
-                width: 44px;
-            }
-        }
-
-        @media (max-width: 349px) {
-            .mino-facts__item {
-                font-size: 14px;
-                gap: 6px;
-                padding: 8px 4px 8px 6px;
-            }
-
-            .mino-drawing {
-                height: 42px;
-                width: 38px;
-            }
-        }
-
         @include screen-tablet {
-            grid-auto-flow: row;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            row-gap: calc(var(--fact-size) * 0.36 + 10px);
+            @include visit-facts-square;
+        }
+
+        @include screen-upright {
+            @include visit-facts-square;
+
+            margin-bottom: 48px;
+        }
+    }
+
+    .mino-hours :is(th, td) {
+        @include screen-upright {
+            height: 76px;
         }
     }
 
     &__map {
         aspect-ratio: 1;
-        margin-top: 14px;
+        height: auto;
+        margin-top: 16px;
 
         @include screen-desktop {
-            bottom: var(--visit-rise);
+            bottom: 64px;
             margin-top: 0;
             position: absolute;
             right: var(--storefront-gutter);
-            width: clamp(296px, min(28vw, 42svh), 380px);
+            width: clamp(296px, min(24vw, 42svh), 380px);
+        }
+
+        @include screen-upright {
+            --map-size: min(50vw - var(--storefront-gutter) - 24px, 34svh);
+
+            bottom: auto;
+            top: min(var(--visit-photo) - 72px, 100% - var(--map-size) - 90px);
+            width: var(--map-size);
         }
     }
 
@@ -209,6 +218,7 @@
         .mino-visit__map {
             @include screen-desktop {
                 bottom: 50%;
+                top: auto;
                 translate: 0 50%;
                 width: min(34vw - var(--storefront-gutter), 60svh);
             }

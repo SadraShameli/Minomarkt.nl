@@ -124,5 +124,9 @@
         font-size: text(20px);
         font-weight: 700;
         margin-right: auto;
+
+        @include screen-phone {
+            width: 100%;
+        }
     }
 }

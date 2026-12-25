@@ -27,7 +27,6 @@ final class FieldNotes
                 BlockShopHero::fieldKey('title') => 'Niet zichtbaar op de homepage. Google en schermlezers lezen deze kop wel.',
                 BlockShopHero::fieldKey('image') => self::PHOTO_IN_SEARCH,
                 BlockProductSelection::fieldKey('selected_products') => 'De groep Favorieten, bovenaan de homepage. Sleep de gerechten in de gewenste volgorde. Alleen zichtbare gerechten die op voorraad zijn staan erin.',
-                BlockProductSelection::fieldKey('button') => 'De link onder de gerechten bovenaan de homepage.',
                 BlockImageGrid::fieldKey('title') => 'Dit hele blok staat niet op de homepage. Alleen de zoekfunctie van de site leest deze titel, de tekst en de namen van de links.',
                 BlockSplitContent::fieldKey('title') => 'De kop van het deel over catering op de homepage.',
                 BlockSplitContent::fieldKey('button') => 'De knop van het deel over catering. Laat de link naar de cateringpagina gaan: daaraan herkent de homepage dit deel.',

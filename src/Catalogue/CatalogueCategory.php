@@ -57,7 +57,7 @@ final readonly class CatalogueCategory
 
     public static function pizzaName(): string
     {
-        return __('Pizza\'s', 'minomarkt');
+        return __('Pizza’s', 'minomarkt');
     }
 
     public function photo(): ?Image

@@ -10,7 +10,9 @@ import {
     sharesColumn,
     standingBars,
 } from '~/scripts/card-pile';
+import { liftClearOfControls } from '~/scripts/order-bar';
 import {
+    DESKTOP_QUERY,
     HAS_POPOVER,
     isVisible,
     keyboardHeight,
@@ -18,18 +20,21 @@ import {
     OPEN_POPOVER,
 } from '~/scripts/utils';
 
+const NOTICE = '.mino-consent:not([inert]) .mino-card-pile__reach';
 const OBSTACLES = [
-    '.mino-consent:not([inert]) .mino-card-pile__reach',
     '.mino-consent-button',
     '.mino-menu-receipt__action',
     '.mino-site-form__line:focus-within',
+    'main :is(input, select, textarea):focus',
 ].join(', ');
 const WINDOW_OBSTACLES =
     '.mino-window__foot, .mino-catalogue-filters__foot, .mino-catalogue-bar, .mino-screen-viewer__foot';
 const WINDOW_SHEET = '.mino-window__sheet';
 const OPEN_WINDOW_SELECTOR =
     'dialog[open]:not([data-mino-closing]), .modal.show';
+const SHOWN_CLASS = 'mino-messages-shown';
 const ARRIVING_MS = 600;
+const LIFT = { most: 120, step: 12 } as const;
 
 export interface PileOnPlace {
     readonly closedHeight: number;
@@ -85,6 +90,8 @@ function sheetsOf(opened: HTMLElement): HTMLElement[] {
 }
 
 export class MessagePlace {
+    private readonly desktop = window.matchMedia(DESKTOP_QUERY);
+
     private readonly floor: Floor;
 
     private readonly sheetSizes = new ResizeObserver(() => this.plan());
@@ -106,6 +113,8 @@ export class MessagePlace {
     private isFromBefore = false;
 
     private last: null | Reach = null;
+
+    private lift = 0;
 
     private openHeight = 0;
 
@@ -156,6 +165,7 @@ export class MessagePlace {
     }
 
     public show(): void {
+        document.body.classList.add(SHOWN_CLASS);
         this.arrivedAt = performance.now();
         this.moveTo(openWindow(this.closing) ?? document.body);
     }
@@ -165,7 +175,14 @@ export class MessagePlace {
         this.stands &&= !isAlone;
         this.isLeaving = false;
         this.isFromBefore = false;
+        if (isAlone) {
+            this.lift = 0;
+        }
         this.measure();
+        if (isAlone && this.region.parentElement === document.body) {
+            this.lift = this.freeLift();
+            this.measure();
+        }
         this.stands = true;
         if (isAlone) {
             this.isUnseen = true;
@@ -186,6 +203,8 @@ export class MessagePlace {
     }
 
     public hide(): void {
+        document.body.classList.remove(SHOWN_CLASS);
+        this.lift = 0;
         this.stands = false;
         this.isLeaving = false;
         if (HAS_POPOVER && this.region.matches(OPEN_POPOVER)) {
@@ -243,13 +262,30 @@ export class MessagePlace {
         );
     }
 
+    private get obstacles(): string {
+        return this.desktop.matches ? `${NOTICE}, ${OBSTACLES}` : OBSTACLES;
+    }
+
+    private freeLift(): number {
+        const { left, width } = this.region.getBoundingClientRect();
+        const { closedHeight } = this.pile;
+        const top = window.innerHeight - this.floor.current - closedHeight;
+        const lift = liftClearOfControls(
+            new DOMRect(left, top, width, closedHeight),
+            this.region,
+            LIFT,
+        );
+
+        return lift && this.floor.current + lift;
+    }
+
     private reach(column: Column): Reach {
         const host = this.region.parentElement;
         const openedWindow = host === document.body ? null : host;
         const boxes = openedWindow
             ? this.shown(openedWindow, WINDOW_OBSTACLES).map(filledBox)
             : [
-                  ...this.shown(document, OBSTACLES).map(restingBox),
+                  ...this.shown(document, this.obstacles).map(restingBox),
                   ...standingBars(column),
               ];
 
@@ -273,7 +309,11 @@ export class MessagePlace {
         const goal = this.belowHeader(
             floorClearOf(
                 boxes,
-                Math.max(rest, keyboard > 0 ? keyboard + BAR_GAP : 0),
+                Math.max(
+                    rest,
+                    reach.window ? 0 : this.lift,
+                    keyboard > 0 ? keyboard + BAR_GAP : 0,
+                ),
                 this.pile.closedHeight,
             ),
             reach,

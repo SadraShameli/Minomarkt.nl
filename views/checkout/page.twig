@@ -4,7 +4,7 @@
     {% if checkoutView.showsMenu %}
         {{ parent() }}
     {% else %}
-        {{ include('checkout/header.twig', {homeUrl: site.url, siteName: siteName, showsSteps: checkoutView.showsSteps, isPaying: checkoutView.isPaying}, with_context: false) }}
+        {{ include('checkout/header.twig', {homeUrl: site.url, siteName: siteName, showsSteps: checkoutView.showsSteps, isPaying: checkoutView.isPaying, hasPickupMoment: checkoutView.hasPickupMoment}, with_context: false) }}
     {% endif %}
 {% endblock %}
 

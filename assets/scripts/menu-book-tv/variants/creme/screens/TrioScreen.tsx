@@ -3,19 +3,17 @@ import type { ComponentType } from 'react';
 import type { CremeText } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import type { CremeScreenProps } from '~/scripts/menu-book-tv/variants/creme/CremeScreenProps';
 
-import { MenuItem } from '~/scripts/menu-book-tv/menu';
 import {
     CremeBody,
     CremeScreen,
 } from '~/scripts/menu-book-tv/variants/creme/components/CremeScreen';
-import { FillerPhoto } from '~/scripts/menu-book-tv/variants/creme/components/FillerPhoto';
 import { CremeList } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import {
     DrinksBox,
-    ItemList,
+    FillerPhoto,
+    GroupedItems,
     Legend,
     SectionTitle,
-    SizeHeader,
 } from '~/scripts/menu-book-tv/variants/kit';
 
 export interface TrioFields {
@@ -38,16 +36,28 @@ export function TrioScreen({
                     menu.items([categoryId], config.boxedProducts).length > 0,
             ),
     );
-    const photo = menu.firstWithImage(
-        filled.flatMap((field) =>
-            config.list(field).filter((id) => !drinks.has(id)),
-        ),
+    const dishes = (field: CremeList) =>
+        config.list(field).filter((id) => !drinks.has(id));
+    const shown = new Set<number>();
+    const photos = new Map(
+        filled.map((field) => {
+            const own = dishes(field);
+            const photo =
+                own.length > 0
+                    ? menu.photoBelow(own, shown)
+                    : menu.firstWithImage(filled.flatMap(dishes), shown);
+            if (photo !== null) {
+                shown.add(photo.id);
+            }
+
+            return [field, photo];
+        }),
     );
 
     return (
         <CremeScreen
             body={CremeBody.Columns}
-            eyebrow={config.text(fields.eyebrow)}
+            subtitle={config.text(fields.eyebrow)}
             menu={menu}
             title={title}
         >
@@ -74,7 +84,6 @@ export function TrioScreen({
                                 />
                             );
                         }
-                        const sizes = MenuItem.sizeColumns(items);
                         return (
                             <div
                                 className="mino-tv-creme__section"
@@ -83,17 +92,11 @@ export function TrioScreen({
                                 <SectionTitle
                                     title={menu.title([categoryId])}
                                 />
-                                {sizes.length > 0 && (
-                                    <SizeHeader columns={sizes} />
-                                )}
-                                <ItemList columns={sizes} items={items} />
+                                <GroupedItems items={items} />
                             </div>
                         );
                     })}
-                    {photo !== null &&
-                        config.list(field).every((id) => drinks.has(id)) && (
-                            <FillerPhoto item={photo} />
-                        )}
+                    <FillerPhoto item={photos.get(field) ?? null} />
                     {index === filled.length - 1 && <Legend footer />}
                 </section>
             ))}

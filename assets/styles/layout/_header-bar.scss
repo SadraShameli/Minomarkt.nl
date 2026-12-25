@@ -1,4 +1,5 @@
 $header-bar-compact: 1080px;
+$header-bar-low: 499px;
 $header-bar-wide: 1081px;
 
 @keyframes mino-header-bar-follow {
@@ -10,7 +11,7 @@ $header-bar-wide: 1081px;
 .mino-header-dim {
     background-color: color-mix(
         in srgb,
-        var(--color-primary-950) 62%,
+        var(--color-primary-900) 72%,
         transparent
     );
     inset: 0;
@@ -63,6 +64,11 @@ $header-bar-wide: 1081px;
         height: 56px;
         padding: 0 6px 0 16px;
 
+        @include screen-large-text {
+            height: auto;
+            min-height: 56px;
+        }
+
         @include screen-desktop {
             gap: 6px;
             height: 76px;
@@ -106,6 +112,10 @@ $header-bar-wide: 1081px;
         @include storefront-button(52px, 20px);
 
         gap: 8px;
+
+        &:focus-visible {
+            outline-offset: -3px;
+        }
 
         &:hover {
             background-color: var(--color-primary-100);
@@ -210,6 +220,9 @@ $header-bar-wide: 1081px;
         --header-panel-ground: var(--color-primary-200);
         --header-panel-ink: var(--color-primary-950);
         --header-panel-corner: 28px;
+        --header-panel-room: calc(
+            100dvh - 64px - max(122px, var(--keyboard, 0px) + 24px)
+        );
         --storefront-focus: var(--color-primary-700);
 
         background-color: var(--header-panel-ground);
@@ -217,9 +230,7 @@ $header-bar-wide: 1081px;
         clip-path: inset(0 0 100% round var(--header-panel-corner));
         color: var(--header-panel-ink);
         left: 0;
-        max-height: calc(
-            100dvh - 64px - max(122px, var(--keyboard, 0px) + 24px)
-        );
+        max-height: calc(var(--header-panel-room) - var(--search-cut, 0px));
         overflow: hidden auto;
         overscroll-behavior: contain;
         padding: 12px 23px 23px;
@@ -231,8 +242,7 @@ $header-bar-wide: 1081px;
         top: 64px;
         transition:
             clip-path 0.55s $storefront-ease,
-            visibility 0.55s,
-            background-color 0.3s;
+            visibility 0.55s;
         visibility: hidden;
 
         @include screen-phone {
@@ -244,10 +254,14 @@ $header-bar-wide: 1081px;
 
         @include screen-desktop {
             --header-panel-corner: 44px;
+            --header-panel-room: calc(100dvh - 120px - var(--keyboard, 0px));
 
-            max-height: calc(100dvh - 120px - var(--keyboard, 0px));
             padding: 44px 48px;
             top: 88px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-height: $header-bar-low) {
+            padding-block: 20px 24px;
         }
 
         @media (min-width: $header-bar-wide) {
@@ -263,6 +277,10 @@ $header-bar-wide: 1081px;
             }
         }
 
+        &:has(> .mino-header-search-panel:not([hidden])) {
+            --search-cut: var(--list-cut, 0px);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             transition: none;
         }
@@ -276,16 +294,20 @@ $header-bar-wide: 1081px;
         font-size: 14px;
         font-variant-numeric: tabular-nums;
         font-weight: 700;
-        height: size(22px);
-        line-height: size(22px);
+        height: max(#{size(22px)}, 1.35em);
+        left: 22px;
+        line-height: max(#{size(22px)}, 1.35em);
         min-width: size(22px);
         padding: 0 6px;
         position: absolute;
-        right: 2px;
         text-align: center;
         top: 2px;
         width: auto;
         z-index: 1;
+
+        @include screen-desktop {
+            left: 28px;
+        }
     }
 }
 
@@ -299,23 +321,28 @@ $header-bar-wide: 1081px;
         clip-path: inset(0 round var(--header-panel-corner));
         transition:
             clip-path 0.55s $storefront-ease,
-            visibility 0s,
-            background-color 0.3s;
+            visibility 0s;
         visibility: visible;
     }
 }
 
 .mino-header-panel {
+    --large-letter: clamp(21px, 4vw - 22px, 34px);
+    --menu-letter: clamp(18px, 2.4vw - 7px, 27px);
     --picture-size: min(46svh, 34vw, 430px);
 
     align-items: center;
     display: grid;
     gap: space(40px);
     grid-template-columns: minmax(0, 1fr) var(--picture-size);
+    min-height: max(
+        var(--picture-size),
+        calc(9 * (1.05 * var(--menu-letter) + 10px) + 68px)
+    );
 
     &__links {
         display: grid;
-        font-size: title(clamp(20px, 1.85vw, 27px));
+        font-size: var(--menu-letter);
         gap: 0 space(32px);
         grid-auto-flow: column;
         grid-template: repeat(6, auto) / repeat(2, minmax(0, max-content));
@@ -323,7 +350,7 @@ $header-bar-wide: 1081px;
     }
 
     &--dishes &__links {
-        font-size: title(clamp(28px, 2.8vw, 41px));
+        font-size: var(--large-letter);
         grid-template-rows: repeat(5, auto);
     }
 
@@ -332,7 +359,7 @@ $header-bar-wide: 1081px;
     }
 
     &--shop &__links {
-        font-size: title(clamp(28px, 2.8vw, 41px));
+        font-size: var(--large-letter);
         grid-auto-flow: row;
         grid-template: none / minmax(0, 1fr);
     }
@@ -345,9 +372,17 @@ $header-bar-wide: 1081px;
         line-height: 1.05;
         padding: 8px space(14px);
         transition: opacity 0.2s;
+
+        &[aria-current='page'] .mino-underline {
+            background-size: 100% var(--line-thickness);
+        }
     }
 
     &--menu &__link {
+        padding-block: 5px;
+    }
+
+    &--shop &__link {
         padding-block: 6px;
     }
 
@@ -355,7 +390,11 @@ $header-bar-wide: 1081px;
         opacity: 0.5;
     }
 
-    &__overview {
+    &__closing {
+        align-items: center;
+        display: flex;
+        gap: space(40px);
+        justify-content: space-between;
         margin-top: space(24px);
     }
 
@@ -381,14 +420,9 @@ $header-bar-wide: 1081px;
         }
     }
 
-    &--shop {
-        --picture-size: min(38svh, 34vw, 356px);
-    }
-
     &__text {
         font-size: text(17px);
-        margin-top: space(20px);
-        text-wrap: balance;
+        line-height: 1.3;
     }
 }
 
@@ -475,9 +509,18 @@ $header-bar-wide: 1081px;
         &--overview {
             justify-content: flex-start;
         }
+
+        &[aria-current='page'] .mino-underline {
+            background-size: 100% var(--line-thickness);
+        }
     }
 
     & &__image {
+        background-color: color-mix(
+            in srgb,
+            var(--header-panel-ink) 10%,
+            transparent
+        );
         border-radius: 10px;
         flex: none;
         height: 36px;
@@ -525,13 +568,16 @@ $header-bar-wide: 1081px;
 }
 
 .mino-header-search-panel {
-    @include screen-desktop {
-        min-height: 390px;
+    &:has(&__results[hidden]) {
+        @include screen-desktop {
+            min-height: 390px;
+        }
     }
 
     &__field {
         align-items: center;
         border-bottom: 3px solid var(--color-primary-950);
+        container-type: inline-size;
         display: flex;
         gap: 11px;
         padding: 8px 0 space(12px);
@@ -563,15 +609,21 @@ $header-bar-wide: 1081px;
         color: inherit;
         flex: 1;
         font-family: inherit;
-        font-size: clamp(23px, 7.1vw, 25px);
+        font-size: fitted-word(clamp(23px, 7.1vw, 25px), 106px, 16px);
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1.2;
+        min-height: 44px;
         min-width: 0;
         padding: 0;
+        text-overflow: ellipsis;
 
         @include screen-desktop {
-            font-size: clamp(30px, 4.4vw, 64px);
+            font-size: fitted-word(clamp(30px, 4.4vw, 64px), 150px, 24px);
+        }
+
+        @include screen-large-text {
+            font-size: min(23px, 8vw);
         }
 
         &:focus-visible {
@@ -615,10 +667,10 @@ $header-bar-wide: 1081px;
 
     &__group {
         display: grid;
-        gap: 0 space(40px);
+        gap: 4px space(40px);
         grid-template-columns: minmax(0, 1fr);
 
-        @include screen-desktop {
+        @media (min-width: 1000px) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
@@ -650,7 +702,7 @@ $header-bar-wide: 1081px;
         line-height: 1.1;
         margin-inline: -11px;
         padding: 7px 14px 7px 11px;
-        scroll-margin-block: 24px;
+        scroll-margin-block: 24px 88px;
         transition:
             background-color 0.25s,
             color 0.25s;
@@ -661,10 +713,15 @@ $header-bar-wide: 1081px;
             gap: 20px;
             grid-template-columns: 80px minmax(0, 1fr) auto;
             margin-inline: -14px;
-            padding: 14px 24px 14px 14px;
+            padding: 12px 24px 12px 14px;
         }
 
-        &:is(:hover, .is-active) {
+        @include screen-large-text {
+            grid-template-columns: 48px minmax(0, 1fr);
+        }
+
+        &.is-active,
+        :not(.is-steered) > * > &:hover {
             --color-link: var(--color-primary-200);
             --color-link-hover: var(--color-primary-200);
 
@@ -683,6 +740,11 @@ $header-bar-wide: 1081px;
 
     & &__image {
         aspect-ratio: 1;
+        background-color: color-mix(
+            in srgb,
+            var(--header-panel-ink) 10%,
+            transparent
+        );
         border-radius: 16px;
         display: block;
         height: auto;
@@ -695,14 +757,19 @@ $header-bar-wide: 1081px;
     }
 
     &__copy {
+        container-type: inline-size;
         display: grid;
         gap: 5px;
         grid-column: 2;
         min-width: 0;
     }
 
+    &__name {
+        font-size: fitted-name(1em, 12px);
+    }
+
     &__excerpt {
-        font-size: 15px;
+        font-size: fitted-name(15px, 12px);
         font-weight: 500;
         line-height: 1.3;
         overflow: hidden;
@@ -710,13 +777,28 @@ $header-bar-wide: 1081px;
         white-space: nowrap;
 
         @include screen-desktop {
-            font-size: 16px;
+            font-size: fitted-name(16px, 12px);
+        }
+
+        @include screen-large-text {
+            white-space: normal;
         }
     }
 
     &__price {
         font-variant-numeric: tabular-nums;
         font-weight: 700;
+        text-align: right;
+
+        @include screen-phone {
+            width: min-content;
+        }
+
+        @include screen-large-text {
+            grid-column: 2;
+            max-width: none;
+            text-align: left;
+        }
     }
 
     &__empty {
@@ -724,6 +806,24 @@ $header-bar-wide: 1081px;
     }
 
     &__all {
-        justify-self: start;
+        background-color: var(--header-panel-ground);
+        bottom: -24px;
+        margin: 0 -14px -12px;
+        padding: 14px 14px 12px;
+        position: sticky;
+
+        @include screen-desktop {
+            bottom: -45px;
+            margin-bottom: -24px;
+            padding-bottom: 24px;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-height: $header-bar-low) {
+            position: static;
+        }
+
+        .mino-typing & {
+            position: static;
+        }
     }
 }

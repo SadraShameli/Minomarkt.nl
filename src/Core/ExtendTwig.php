@@ -32,6 +32,7 @@ use App\ThirdParty\Woo\CartCount;
 use App\Forms\SiteForm;
 use Timber\Timber;
 use Twig\Environment;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
 
@@ -137,6 +138,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('photo_sizes', PhotoSizes::of(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
+        $twig->addFilter(new TwigFilter('whole_email_word', HtmlText::withWholeEmailWord(...)));
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));
 
         return $twig;

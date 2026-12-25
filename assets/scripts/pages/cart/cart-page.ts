@@ -1,10 +1,15 @@
 import type { CartResponse } from '~/scripts/types';
 
+import {
+    BarWay,
+    footerRegion,
+    footerTop,
+    fromBlockOn,
+} from '~/scripts/order-bar';
 import { CART_PAGE_BODY_SELECTOR } from '~/scripts/types';
 
 import { patchChildren } from './patch';
 import { confirmedQuantity, showQuantity } from './quantity-field';
-import { type RemovedRow, showUndo } from './removed-row';
 
 const ROW_SELECTOR = '[data-mino-cart-row]';
 const HEADING_SELECTOR = '[data-mino-cart-heading]';
@@ -12,35 +17,22 @@ const TOTAL_SELECTOR = '[data-mino-cart-total]';
 const BAR_SELECTOR = '[data-mino-cart-bar]';
 const BAR_TOTAL_SELECTOR = '[data-mino-cart-bar-total]';
 const CHECKOUT_SELECTOR = '[data-mino-cart-checkout]';
-const PRICES_SELECTOR = '[data-mino-summary="cart"]';
 const FOOTER_SELECTOR = '.mino-footer';
 const WHEN_SELECTOR = '[data-mino-cart-when]';
 const WHEN_EMPTY = 'empty';
 const PASSED_CLASS = 'mino-cart-bar--passed';
 
 export class CartPage {
-    public removed: RemovedRow | null = null;
-
-    private readonly rivals = new Set<Element>();
-
-    private readonly rivalView = new IntersectionObserver((entries) => {
-        for (const { isIntersecting, target } of entries) {
-            if (isIntersecting) {
-                this.rivals.add(target);
-            } else {
-                this.rivals.delete(target);
-            }
-        }
-        this.bar?.classList.toggle(PASSED_CLASS, this.rivals.size > 0);
-    });
-
     private readonly bar = document.querySelector<HTMLElement>(BAR_SELECTOR);
+
+    private readonly way: BarWay | null;
 
     private constructor(
         public readonly body: HTMLElement,
         private readonly wantedQuantity: (key: string) => number | null,
     ) {
         this.showAround();
+        this.way = this.bar && this.wayOf(this.bar);
     }
 
     public static find(
@@ -50,6 +42,10 @@ export class CartPage {
         const body = root.querySelector<HTMLElement>(CART_PAGE_BODY_SELECTOR);
 
         return body ? new CartPage(body, wantedQuantity) : null;
+    }
+
+    public get isEmpty(): boolean {
+        return this.body.querySelector(CHECKOUT_SELECTOR) === null;
     }
 
     public rowOf(element: Element): HTMLElement | null {
@@ -62,6 +58,19 @@ export class CartPage {
         );
     }
 
+    public rowWith(key: string): HTMLElement | null {
+        return this.body.querySelector<HTMLElement>(
+            `[data-mino-cart-keys~="${CSS.escape(key)}"]`,
+        );
+    }
+
+    public rename(oldKey: string, newKey: string): void {
+        const row = this.row(oldKey);
+        if (row) {
+            row.dataset.minoCartRow = newKey;
+        }
+    }
+
     public show({ cartPageHtml }: CartResponse): void {
         if (cartPageHtml === '') {
             return;
@@ -69,9 +78,6 @@ export class CartPage {
 
         const next = document.createElement('div');
         next.innerHTML = cartPageHtml;
-        if (this.removed) {
-            showUndo(next, this.removed);
-        }
 
         const hadFocus = this.body.contains(document.activeElement);
         patchChildren(this.body, next);
@@ -110,8 +116,7 @@ export class CartPage {
     }
 
     private showAround(): void {
-        const checkout = this.body.querySelector(CHECKOUT_SELECTOR);
-        const isEmpty = checkout === null;
+        const { isEmpty } = this;
         if (this.bar) {
             this.bar.hidden = isEmpty;
         }
@@ -121,15 +126,23 @@ export class CartPage {
                 element.hidden =
                     isEmpty !== (element.dataset.minoCartWhen === WHEN_EMPTY);
             });
-        this.rivalView.disconnect();
-        this.rivals.clear();
-        const footer = document.querySelector(FOOTER_SELECTOR);
-        const prices = this.body.querySelector(PRICES_SELECTOR);
-        for (const rival of [prices, checkout, footer]) {
-            if (rival) {
-                this.rivalView.observe(rival);
-            }
-        }
+        this.way?.change();
         this.showTotal();
+    }
+
+    private wayOf(bar: HTMLElement): BarWay {
+        return new BarWay(bar, {
+            regions: () => {
+                const checkout = this.body.querySelector(CHECKOUT_SELECTOR);
+                const footer =
+                    document.querySelector<HTMLElement>(FOOTER_SELECTOR);
+
+                return [
+                    checkout && fromBlockOn(checkout),
+                    footer && footerRegion(footerTop(footer)),
+                ].filter((region) => region !== null);
+            },
+            show: (isShown) => bar.classList.toggle(PASSED_CLASS, !isShown),
+        });
     }
 }

@@ -1,4 +1,4 @@
-import { emit, on, Patience } from '~/scripts/utils';
+import { emit, MOTION_QUERY, on, Patience } from '~/scripts/utils';
 
 type JQueryEventHandler = (event: unknown, ...args: unknown[]) => void;
 
@@ -17,6 +17,7 @@ interface MinoJQueryRequest {
 interface MinoJQueryFactory {
     (target: Document | HTMLElement | string): MinoJQueryElement;
     ajaxPrefilter?: (limit: (request: MinoJQueryRequest) => void) => void;
+    fx?: { off: boolean };
 }
 
 declare global {
@@ -28,6 +29,8 @@ declare global {
 const BRIDGED_EVENTS = ['updated_checkout', 'checkout_error'] as const;
 const UPDATE_EVENT = 'update_checkout';
 const UPDATE_REQUEST = 'update_order_review';
+const ORDER_REQUEST = 'wc-ajax=checkout';
+const ACCEPTED = 'success';
 const ABORTED = 'abort';
 const TOO_SLOW = 'timeout';
 const FORM_SELECTOR = 'form.checkout';
@@ -51,6 +54,23 @@ function textIn(value: unknown, name: string): string {
             : null;
 
     return typeof text === 'string' ? text : '';
+}
+
+function bridgeOrders(jQueryFactory: MinoJQueryFactory): void {
+    jQueryFactory(document).on(
+        'ajaxComplete',
+        (_event: unknown, request: unknown, settings: unknown) => {
+            if (textIn(settings, 'url').endsWith(ORDER_REQUEST)) {
+                emit('mino:checkout:answered', {
+                    isRefused:
+                        textIn(
+                            Reflect.get(Object(request), 'responseJSON'),
+                            'result',
+                        ) !== ACCEPTED,
+                });
+            }
+        },
+    );
 }
 
 function bridgeUpdates(jQueryFactory: MinoJQueryFactory): void {
@@ -102,6 +122,7 @@ function init(): void {
     const body = jQueryFactory(document.body);
     BRIDGED_EVENTS.forEach((name) => bridgeEvent(body, name));
     bridgeUpdates(jQueryFactory);
+    bridgeOrders(jQueryFactory);
 }
 
 if (document.readyState !== 'loading') {
@@ -128,6 +149,13 @@ export function updateWooCommerceCheckout(): Promise<void> {
         jQueryFactory(document.body).trigger(UPDATE_EVENT);
         isOwnUpdate = false;
     });
+}
+
+export function stopFoldingWithoutMotion(): void {
+    const effects = window.jQuery?.fx;
+    if (effects) {
+        effects.off = !window.matchMedia(MOTION_QUERY).matches;
+    }
 }
 
 export function stopWooCommerceScroll(): void {

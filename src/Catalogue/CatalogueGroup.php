@@ -14,6 +14,8 @@ final readonly class CatalogueGroup
 {
     private const string MAIN_MENU = 'desktop';
 
+    private const string PIZZA_ENDING = '/\s*pizza.s$/iu';
+
     /**
      * @param non-empty-array<string, string> $names
      */
@@ -33,6 +35,13 @@ final readonly class CatalogueGroup
     public static function chosen(CatalogueSelection $selection): ?self
     {
         return $selection->isFixed() ? null : array_find(self::all(), static fn (self $group): bool => $group->isWhole($selection));
+    }
+
+    public function shortName(string $name): string
+    {
+        $short = preg_replace(self::PIZZA_ENDING, '', $name) ?? '';
+
+        return $this->title === CatalogueCategory::pizzaName() && $short !== '' ? $short : $name;
     }
 
     /**
@@ -59,11 +68,12 @@ final readonly class CatalogueGroup
         }
 
         $pizzas = CatalogueCategory::pizzaKinds();
-        $found = count($pizzas) > 1 ? [new self(CatalogueCategory::pizzaName(), __('Alle pizza\'s', 'minomarkt'), $pizzas)] : [];
+        $found = count($pizzas) > 1 ? [new self(CatalogueCategory::pizzaName(), __('Alle pizza’s', 'minomarkt'), $pizzas)] : [];
         foreach (self::links((BaseMenu::getMenus()[self::MAIN_MENU] ?? null)?->get_items() ?? []) as $item) {
             $names = self::names((string) $item->link());
             if (count($names) > 1 && !array_any($found, static fn (self $group): bool => array_diff_key($names, $group->names) === [] && count($names) === count($group->names))) {
-                $found[] = new self(HtmlText::plain((string) $item->title()), __('Alles', 'minomarkt'), $names);
+                $title = HtmlText::plain((string) $item->title());
+                $found[] = new self($title, count($names) === 2 ? __('Allebei', 'minomarkt') : $title, $names);
             }
         }
 

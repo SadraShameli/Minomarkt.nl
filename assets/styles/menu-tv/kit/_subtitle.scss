@@ -1,0 +1,7 @@
+.mino-tv-subtitle {
+    color: var(--color-tv-muted);
+    font-size: still-letters(var(--mino-tv-subtitle-size, 28px));
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0;
+}

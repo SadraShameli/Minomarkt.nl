@@ -29,7 +29,7 @@
 
     &__row {
         display: grid;
-        font-size: fit(25px);
+        font-size: letters(25px);
         gap: fit(23px);
         grid-template-columns: fit(85px) 1fr;
         line-height: 1.35;
@@ -44,5 +44,9 @@
     &__names {
         color: var(--color-tv-ink);
         font-weight: 500;
+    }
+
+    &__name {
+        white-space: nowrap;
     }
 }

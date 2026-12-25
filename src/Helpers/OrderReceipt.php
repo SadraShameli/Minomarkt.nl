@@ -32,7 +32,7 @@ final readonly class OrderReceipt
         return new self(
             $wrapped->number(),
             (string) wp_date('j F Y · H:i', (int) $order->get_date_created()?->getTimestamp()),
-            $start !== null && $time !== '' ? (string) wp_date('l j F', $start->getTimestamp()) : '',
+            $start !== null && $time !== '' ? PickupMoment::dayLabel($start->getTimestamp()) : '',
             $time,
             $wrapped->customerNote(),
             OrderLineView::listOf($order),

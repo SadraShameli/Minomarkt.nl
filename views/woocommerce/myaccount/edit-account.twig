@@ -32,7 +32,7 @@
                                         name: emailPassword,
                                         type: 'password',
                                         label: __('Huidig wachtwoord', 'minomarkt'),
-                                        hint: __('Alleen nodig als je je e-mailadres wijzigt.', 'minomarkt'),
+                                        hint: __('Alleen nodig als je je e-mailadres wijzigt.', 'minomarkt')|whole_email_word,
                                         autocomplete: 'current-password',
                                         wide: true,
                                         error: errors[emailPassword]|default(''),
@@ -44,19 +44,19 @@
 
                     {% embed 'components/account/details-part.twig' with {
                         title: __('Standaardadres', 'minomarkt'),
-                        text: __('Wordt vooraf ingevuld bij het afrekenen.', 'minomarkt'),
+                        text: __('Wordt vooraf ingevuld bij het afrekenen. Je mag dit ook leeg laten.', 'minomarkt'),
                     } %}
                         {% block content %}
                             <div class="mino-field-grid">
                                 {% for field in [
-                                    {name: 'mino_addr_phone', label: __('Telefoon', 'minomarkt'), value: address.phone, autocomplete: 'tel', type: 'tel'},
+                                    {name: 'mino_addr_phone', label: __('Telefoon', 'minomarkt'), value: address.phone, autocomplete: 'tel', type: 'tel', pattern: constant('App\\ThirdParty\\Notifications\\Sms\\PhoneNumber::INPUT_PATTERN'), messages: {invalid: __('Vul een geldig telefoonnummer in.', 'minomarkt')}},
                                     {name: 'mino_addr_company', label: __('Bedrijf', 'minomarkt'), value: address.company, autocomplete: 'organization'},
                                     {name: 'mino_addr_address_1', label: __('Straat', 'minomarkt'), value: address.address_1, autocomplete: 'address-line1'},
-                                    {name: 'mino_addr_address_2', label: __('Huisnummer en toevoeging', 'minomarkt'), value: address.address_2, autocomplete: 'address-line2'},
-                                    {name: 'mino_addr_postcode', label: __('Postcode', 'minomarkt'), value: address.postcode, autocomplete: 'postal-code'},
+                                    {name: 'mino_addr_address_2', label: __('Nummer en toevoeging', 'minomarkt'), value: address.address_2, autocomplete: 'address-line2'},
+                                    {name: 'mino_addr_postcode', label: __('Postcode', 'minomarkt'), value: fn('wc_format_postcode', address.postcode, 'NL'), autocomplete: 'postal-code'},
                                     {name: 'mino_addr_city', label: __('Plaats', 'minomarkt'), value: address.city, autocomplete: 'address-level2'},
                                 ] %}
-                                    {{ include('components/field.twig', field|merge({id: field.name}), false) }}
+                                    {{ include('components/field.twig', field|merge({id: field.name, error: errors[field.name]|default('')}), false) }}
                                 {% endfor %}
                             </div>
                         {% endblock %}
@@ -97,7 +97,7 @@
                                     error: errors[field.name]|default(''),
                                 }), false) }}
                             {% endfor %}
-                            <p class="mino-field-grid__wide"><button class="mino-account-part__link" type="submit" form="mino-password-link"><span class="mino-underline">{{ __('Wachtwoord vergeten? Stuur een link per e-mail', 'minomarkt') }}</span></button></p>
+                            <p class="mino-field-grid__wide"><button class="mino-account-part__link" type="submit" form="mino-password-link"><span class="mino-underline">{{ __('Wachtwoord vergeten? Stuur een link per e-mail', 'minomarkt')|whole_email_word }}</span></button></p>
                         </div>
                     {% endblock %}
                 {% endembed %}

@@ -6,13 +6,20 @@
     display: flex;
     gap: space(12px);
 
+    @include screen-narrow {
+        --stepper-size: 52px;
+
+        gap: 8px;
+    }
+
     &__button {
-        @include screen-desktop {
-            min-width: 220px;
+        @include screen-narrow {
+            height: 52px;
+            padding: 0 22px;
         }
 
-        @include screen-narrow {
-            min-width: 0;
+        @media (min-width: 1280px) {
+            min-width: 220px;
         }
     }
 

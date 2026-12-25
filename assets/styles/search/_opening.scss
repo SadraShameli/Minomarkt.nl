@@ -47,6 +47,7 @@ $search-phone-smallest: 349px;
     }
 
     &__introduction {
+        container-type: inline-size;
         margin-top: 20px;
         padding-bottom: 37px;
 
@@ -68,14 +69,15 @@ $search-phone-smallest: 349px;
     &__status {
         @include line-clamp(3);
 
-        font-size: 22px;
+        font-size: fitted-word(22px, 0px, 14px);
         font-weight: 700;
         letter-spacing: -0.02em;
         line-height: 1.15;
         overflow-wrap: anywhere;
+        text-wrap: balance;
 
         @include screen-desktop {
-            font-size: clamp(26px, 2.2vw, 32px);
+            font-size: fitted-word(clamp(26px, 2.2vw, 32px), 0px, 20px);
         }
     }
 
@@ -96,6 +98,9 @@ $search-phone-smallest: 349px;
     }
 
     &__choice {
+        --color-link: var(--color-primary-950);
+        --color-link-hover: var(--color-primary-950);
+
         align-items: center;
         background-color: var(--color-primary-100);
         border-radius: var(--radius-pill);

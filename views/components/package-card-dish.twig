@@ -9,9 +9,9 @@
                 <img class="mino-package-card__dish-image" src="{{ fn('wc_placeholder_img_src', 'woocommerce_thumbnail')|esc_url }}" width="58" height="58" alt="" loading="lazy" decoding="async">
             {% endif %}
             {% if item.quantity > 1 %}
-                <span class="mino-package-card__dish-count">{{ item.quantity }}×</span>
+                <span class="mino-package-card__dish-count" data-mino-photo-mark>{{ item.quantity }}×</span>
             {% endif %}
         </span>
-        <span class="mino-package-card__dish-name"><span class="mino-underline">{{ item.name }}</span></span>
+        <span class="mino-package-card__dish-name"><span class="mino-underline">{{ item.name|e }}</span></span>
     </a>
 </li>

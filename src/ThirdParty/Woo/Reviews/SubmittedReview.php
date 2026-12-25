@@ -58,6 +58,7 @@ final class SubmittedReview
             'author' => $isGuest && $this->author === '' ? __('Vul je naam in.', 'minomarkt') : '',
             'email' => match (true) {
                 !$isGuest => '',
+                $this->email === '' => __('Vul je e-mailadres in.', 'minomarkt'),
                 is_email($this->email) === false => __('Vul een geldig e-mailadres in.', 'minomarkt'),
                 EmailAddress::isTooLong($this->email) => EmailAddress::tooLongMessage(),
                 default => '',

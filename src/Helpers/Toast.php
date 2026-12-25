@@ -42,6 +42,15 @@ final readonly class Toast implements \JsonSerializable
         return new self(ToastType::Success, $message, $link, $photo);
     }
 
+    public static function addedToCart(string $name, int $quantity = 1, ?string $photo = null): self
+    {
+        return self::success(
+            sprintf(__('%s toegevoegd aan winkelmandje', 'minomarkt'), $quantity > 1 ? $quantity . '× ' . $name : $name),
+            wc_get_cart_url(),
+            $photo,
+        );
+    }
+
     public static function info(string $message): self
     {
         return new self(ToastType::Info, $message);

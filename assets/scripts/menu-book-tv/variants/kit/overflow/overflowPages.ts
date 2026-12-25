@@ -2,6 +2,8 @@ import type { ScreenFormat } from '~/scripts/menu-book-tv/format';
 import type { MenuIndex } from '~/scripts/menu-book-tv/menu';
 import type { CategoryPlacement } from '~/scripts/menu-book-tv/variants/LayoutConfig';
 
+import { MenuItem } from '~/scripts/menu-book-tv/menu';
+
 import type { OverflowPage } from './OverflowPage';
 import type { OverflowSection } from './OverflowSection';
 
@@ -18,8 +20,11 @@ export function overflowPages(
         (category) => ({
             categoryId: category.id,
             compact: compact.has(category.id),
+            continued: false,
             title: category.name,
-            items: menu.items([category.id], placement.boxedProducts),
+            items: MenuItem.sizeGroups(
+                menu.items([category.id], placement.boxedProducts),
+            ).flatMap(({ items }) => items),
         }),
     );
 

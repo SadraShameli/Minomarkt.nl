@@ -51,6 +51,7 @@ interface Entrance {
 }
 
 const DISH_PRICES = 'button, p';
+const CLIPPING_ROW = '.mino-moving-row';
 const LINE_GAP = 8;
 const LAST_TABLE_STEP = 12;
 const READING = 420;
@@ -116,11 +117,12 @@ const title = (element: HTMLElement, delay: number, stage: Stage): void => {
 };
 
 const card = (element: HTMLElement, delay: number, stage: Stage): void => {
+    const start = element.closest(CLIPPING_ROW) ? 'none' : 'translateY(70px)';
     stage.add(
         play(
             element,
             [
-                { opacity: 0, transform: 'translateY(70px)' },
+                { opacity: 0, transform: start },
                 { offset: 0.4, opacity: 1 },
                 { opacity: 1, transform: 'none' },
             ],
@@ -200,17 +202,12 @@ const row = (element: HTMLElement, delay: number, stage: Stage): void => {
 };
 
 const table = (element: HTMLElement, delay: number, stage: Stage): void => {
-    element.querySelectorAll('tr').forEach((line, lineOrder) => {
-        [...line.children].forEach((cell, order) => {
-            stage.add(
-                play(cell, [{ opacity: 0, transform: 'translateX(-22px)' }], {
-                    delay:
-                        delay +
-                        Math.min(lineOrder, LAST_TABLE_STEP) * 75 +
-                        order * 40,
-                }),
-            );
-        });
+    element.querySelectorAll('tr').forEach((line, order) => {
+        stage.add(
+            play(line, [{ opacity: 0, transform: 'translateX(-22px)' }], {
+                delay: delay + Math.min(order, LAST_TABLE_STEP) * 75,
+            }),
+        );
     });
 };
 

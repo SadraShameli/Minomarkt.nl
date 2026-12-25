@@ -9,75 +9,17 @@
         @include panel-text;
     }
 
-    &__statuses {
-        display: grid;
-        gap: 9px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin: 16px 0 9px;
+    .mino-hours {
+        margin-top: 16px;
 
         @include screen-desktop {
-            gap: 12px;
-            margin: 32px 0 12px;
-        }
-    }
-
-    &__status {
-        align-content: start;
-        background-color: var(--color-primary-100);
-        border-radius: 19px;
-        display: grid;
-        font-size: 15px;
-        padding: 12px 12px 12px 34px;
-        text-wrap: balance;
-        transition:
-            background-color 0.2s,
-            color 0.2s;
-
-        @include screen-desktop {
-            border-radius: 28px;
-            font-size: 20px;
-            padding: 20px 22px 20px 48px;
-        }
-
-        &::before {
-            height: 12px;
-            left: 12px;
-            top: calc(12px + 0.625em - 6px);
-            width: 12px;
-
-            @include screen-desktop {
-                height: 14px;
-                left: 22px;
-                top: 26px;
-                width: 14px;
-            }
-        }
-
-        &:has([data-mino-open]) {
-            background-color: var(--color-primary-950);
-            color: var(--color-white);
-        }
-
-        .mino-status__label::after {
-            content: none;
+            margin-top: 32px;
         }
     }
 
     &__map {
-        min-height: 258px;
-
         @include screen-desktop {
-            align-self: stretch;
-            min-height: 560px;
-        }
-
-        @include screen-narrow {
-            min-height: 380px;
-        }
-
-        .mino-map-card__canvas {
-            inset: 0;
-            position: absolute;
+            align-self: center;
         }
     }
 
@@ -102,12 +44,14 @@
         column-gap: clamp(8px, 100vw - 312px, space(48px));
         grid-template-columns: max-content minmax(0, 1fr);
 
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         @include screen-desktop {
             display: flex;
-            flex: 1;
             flex-wrap: wrap;
-            gap: 20px 48px;
-            justify-content: space-between;
+            gap: 20px clamp(36px, 5vw, 80px);
         }
     }
 

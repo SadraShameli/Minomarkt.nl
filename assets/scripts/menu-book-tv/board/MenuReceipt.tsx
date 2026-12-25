@@ -4,14 +4,17 @@ import { useEffect, useId, useState } from 'react';
 import { ExportPhase } from '~/scripts/menu-book-tv/export';
 import { FileType } from '~/scripts/menu-book-tv/format';
 import { MenuLabel, useLabels } from '~/scripts/menu-book-tv/menu';
+import { footerRegion, footerTop, isInside } from '~/scripts/order-bar';
 
 import { useBoard } from './BoardContext';
+import { BoardWords } from './BoardWords';
 import { Icon } from './Icon';
 import { ReceiptAction, ReceiptExtra } from './ReceiptAction';
 import { ReceiptLine } from './ReceiptLine';
 import { ThemeChoice } from './ThemeChoice';
 
-const BESIDE_QUERY = '(min-width: 1001px)';
+const BESIDE_QUERY = '(min-width: 62.5625em)';
+const FOOTER = '.mino-footer';
 
 function useMedia(query: string): boolean {
     const [matches, setMatches] = useState(
@@ -28,10 +31,35 @@ function useMedia(query: string): boolean {
     return matches;
 }
 
+function useFooterInView(): boolean {
+    const [isInView, setIsInView] = useState(false);
+    useEffect(() => {
+        const footer = document.querySelector<HTMLElement>(FOOTER);
+        const update = (): void =>
+            setIsInView(
+                footer !== null && isInside([footerRegion(footerTop(footer))]),
+            );
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        const sizes = new ResizeObserver(update);
+        sizes.observe(document.body);
+
+        return () => {
+            sizes.disconnect();
+            window.removeEventListener('scroll', update);
+            window.removeEventListener('resize', update);
+        };
+    }, []);
+
+    return isInView;
+}
+
 export function MenuReceipt() {
     const labels = useLabels();
     const { actions, board, job, printTypes } = useBoard();
     const isBeside = useMedia(BESIDE_QUERY);
+    const isAway = useFooterInView() && !isBeside;
     const [isOpen, setIsOpen] = useState(false);
     const detailsId = useId();
     const { chosen, chosenDesigns, screens } = board;
@@ -41,7 +69,7 @@ export function MenuReceipt() {
     );
     const showsDetails = isBeside || isOpen;
     const title = (
-        <>
+        <span className="mino-menu-receipt__summary">
             <strong className="mino-menu-receipt__title">
                 {labels.text(MenuLabel.ReceiptTitle)}
             </strong>
@@ -50,7 +78,7 @@ export function MenuReceipt() {
                     ? labels.text(MenuLabel.ReceiptEmpty)
                     : labels.fill(MenuLabel.ReceiptCount, chosen.length)}
             </span>
-        </>
+        </span>
     );
 
     return (
@@ -58,11 +86,13 @@ export function MenuReceipt() {
             aria-label={labels.text(MenuLabel.ReceiptTitle)}
             className={clsx(
                 'mino-menu-receipt',
+                isAway && 'mino-menu-receipt--away',
                 isOpen && 'mino-menu-receipt--open',
                 (job.phase === ExportPhase.Busy ||
                     job.phase === ExportPhase.Failed) &&
                     'mino-menu-receipt--working',
             )}
+            inert={isAway}
         >
             <span
                 aria-hidden="true"
@@ -96,7 +126,7 @@ export function MenuReceipt() {
                         <ThemeChoice className="mino-theme-choice--full" />
                         {isEmpty ? (
                             <p className="mino-menu-receipt__hint">
-                                {labels.text(MenuLabel.ReceiptHint)}
+                                {new BoardWords(labels).hint(board.designs)}
                             </p>
                         ) : (
                             <ul className="mino-menu-receipt__lines">

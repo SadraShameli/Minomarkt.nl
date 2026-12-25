@@ -31,6 +31,7 @@ use App\Listing\Listing;
 use App\Listing\ListSearch;
 use App\Listing\Pager;
 use App\Listing\RowLimit;
+use App\Product\DishCategories;
 use App\Product\ProductTaxonomy;
 use App\Schema\PageTrail;
 use App\Shop\ShopFacts;
@@ -74,6 +75,7 @@ final class CatalogueContext
             'kinds' => self::kinds($catalogue->selection),
             'chosen' => CatalogueRows::removable($catalogue->selection),
             'filters' => CatalogueFilter::listOf($catalogue),
+            'clear' => self::clear($catalogue->selection),
             'filterUrl' => $catalogue->selection->isFixed() ? $catalogue->selection->address()->url : ShopFacts::shopUrl(),
             'filterFields' => self::filterFields($catalogue->selection),
             'list' => self::list($catalogue),
@@ -84,7 +86,7 @@ final class CatalogueContext
             'inCart' => array_map(static fn (DishTile $dish): DishInCart => DishInCart::of($dish->product), $dishes),
             'showsCategory' => $catalogue->mixesCategories(),
             'notice' => $catalogue->isAnswered
-                ? new SearchNotice(__('Geen producten gevonden', 'minomarkt'), self::advice($catalogue->selection))
+                ? new SearchNotice(__('Geen gerechten gevonden', 'minomarkt'), self::advice($catalogue->selection))
                 : new SearchNotice(__('Zoeken lukt nu even niet', 'minomarkt'), __('Probeer het zo nog eens, of kies een categorie.', 'minomarkt')),
             'packages' => $packages !== null ? self::packages($packages, $catalogue->selection) : null,
             'about' => $overview?->isOn('show_content') ? self::about($overview, $catalogue) : null,
@@ -92,6 +94,13 @@ final class CatalogueContext
             'facts' => MenuFact::listOf($facts, ['clock' => Drawing::Clock, 'info' => Drawing::Cloche, 'user' => Drawing::Dinner]),
             'rest' => $blocks->except($hero, $overview, $packages, $facts),
         ];
+    }
+
+    private static function clear(CatalogueSelection $selection): PageLink
+    {
+        return $selection->search !== '' && CatalogueRows::removable($selection) === []
+            ? new PageLink(__('Wis zoekwoord', 'minomarkt'), $selection->withoutSearch()->address()->forPage(1))
+            : new PageLink(__('Wis filters', 'minomarkt'), ShopFacts::shopUrl());
     }
 
     private static function advice(CatalogueSelection $selection): string
@@ -156,12 +165,9 @@ final class CatalogueContext
 
         return new Listing(
             url: $address->url,
-            count: match ($count) {
-                0 => __('Geen producten', 'minomarkt'),
-                default => sprintf(_n('%d product', '%d producten', $count, 'minomarkt'), $count),
-            },
+            count: DishCategories::countLabel($count, $selection->categories),
             isFiltered: $selection->search !== '' || CatalogueRows::removable($selection) !== [],
-            search: new ListSearch(CatalogueParameter::Search->value, $selection->search, __('Zoek naar een product', 'minomarkt')),
+            search: new ListSearch(CatalogueParameter::Search->value, $selection->search, __('Zoek een gerecht', 'minomarkt')),
             choices: null,
             pager: Pager::of($catalogue->shown->page, $catalogue->shown->pages, $address),
         );
@@ -195,11 +201,12 @@ final class CatalogueContext
     }
 
     /**
-     * @return array{title: string, text: string, photo: Image|null}
+     * @return array{title: string, text: string, photo: Image|null, isRepeated: bool}
      */
     private static function about(PageBlock $overview, Catalogue $catalogue): array
     {
         $heading = ProductArchiveContext::heading();
+        $text = $heading !== null ? ProductArchiveContext::afterIntro() : wp_kses_post(wpautop($overview->html('content')));
         $favourite = get_post(Favourites::productIds()[0] ?? 0);
         $pictured = $heading !== null
             ? array_find($catalogue->found, static fn (CatalogueDish $dish): bool => has_post_thumbnail($dish->post))->post ?? $favourite
@@ -207,8 +214,9 @@ final class CatalogueContext
 
         return [
             'title' => HtmlText::plain($heading ?? $overview->text('title')),
-            'text' => $heading !== null ? ProductArchiveContext::description() ?? '' : wp_kses_post(wpautop($overview->html('content'))),
+            'text' => $text,
             'photo' => $pictured instanceof \WP_Post ? PostImage::of($pictured) : null,
+            'isRepeated' => $text === '',
         ];
     }
 }

@@ -1,5 +1,7 @@
 @use 'sass:map';
 
+$footer-stacked: 1080px;
+
 html:has(.mino-footer) {
     --color-primary-200: #{map.get($mino-colors, 'primary-200')};
 
@@ -12,8 +14,8 @@ html:has(.mino-footer) {
     );
     --footer-corner: 28px;
     --footer-links-size: clamp(26px, min(3.1vw, 5.6svh), 48px);
+    --footer-room: 32px;
     --footer-rule: color-mix(in srgb, currentcolor 32%, transparent);
-    --storefront-focus: var(--color-primary-950);
     @include storefront-root;
 
     background-color: var(--color-primary-200);
@@ -97,6 +99,10 @@ html:has(.mino-footer) {
             grid-template-columns: minmax(0, 1fr) max-content;
         }
 
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         @include screen-desktop {
             column-gap: inherit;
             grid-template-columns: subgrid;
@@ -106,6 +112,11 @@ html:has(.mino-footer) {
 
     &__navigation {
         grid-column: 1 / -1;
+
+        @media (max-width: 349px) {
+            display: grid;
+            grid-template-columns: subgrid;
+        }
 
         @include screen-desktop {
             grid-column: 1;
@@ -117,15 +128,34 @@ html:has(.mino-footer) {
         display: grid;
         gap: 6px 14px;
         grid-auto-flow: column;
-        grid-template: repeat(3, auto) / repeat(2, minmax(0, 1fr));
+        grid-template: repeat(var(--footer-rows, 3), auto) / repeat(
+                2,
+                minmax(0, 1fr)
+            );
 
         @media (max-width: 380px) {
             column-gap: 8px;
         }
 
+        @media (max-width: 349px) {
+            grid-column: 1 / -1;
+            grid-template-columns: subgrid;
+        }
+
+        @include screen-large-text {
+            grid-auto-flow: row;
+            grid-template: none / minmax(0, 1fr);
+        }
+
         @include screen-desktop {
             gap: clamp(8px, 2.6svh, 28px) 0;
             grid-template-columns: var(--footer-column) max-content;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: $footer-stacked) {
+            grid-auto-flow: row;
+            grid-template: none / max-content;
+            row-gap: clamp(8px, 1.6svh, 14px);
         }
     }
 
@@ -144,9 +174,17 @@ html:has(.mino-footer) {
             font-size: 19px;
         }
 
+        @media (max-width: 349px) {
+            font-size: 17px;
+        }
+
         @include screen-desktop {
             font-size: var(--footer-links-size);
             min-height: 0;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (max-width: $footer-stacked) {
+            font-size: 24px;
         }
     }
 
@@ -183,6 +221,23 @@ html:has(.mino-footer) {
 
         @include screen-narrow {
             font-size: 17px;
+        }
+    }
+
+    &__hours {
+        line-height: 1.3;
+        padding-block: 6px;
+
+        @include screen-desktop {
+            padding-block: 4px;
+        }
+    }
+
+    &__hours-label {
+        display: block;
+
+        &::after {
+            content: ':';
         }
     }
 
@@ -285,7 +340,7 @@ html:has(.mino-footer) {
         background-color: var(--color-white);
         border-radius: corner(12px);
         display: flex;
-        height: 44px;
+        height: size(48px);
         overflow: clip;
         padding: 0 space(12px);
 
@@ -307,7 +362,7 @@ html:has(.mino-footer) {
     }
 
     & &__partner--filled &__partner-logo {
-        height: 44px;
+        height: size(48px);
     }
 
     &__newsletter {
@@ -401,11 +456,9 @@ html:has(.mino-footer) {
         p {
             color: var(--color-primary-900);
             grid-column: 1 / -1;
-            order: -1;
 
             @include screen-desktop {
                 line-height: 20px;
-                order: 0;
                 text-wrap: balance;
             }
         }
@@ -443,7 +496,7 @@ html:has(.mino-footer) {
         margin-top: 0;
 
         @include screen-phone {
-            padding-bottom: calc(102px + 100lvh - 100svh);
+            padding-bottom: space(40px);
             padding-top: 97px;
         }
 
@@ -459,6 +512,19 @@ html:has(.mino-footer) {
             padding-top: 112px;
         }
 
+        @include screen-upright {
+            border-radius: 0;
+            min-height: 0;
+            padding-bottom: 56px;
+            padding-top: 100px;
+            position: relative;
+            top: auto;
+        }
+
+        @include still {
+            border-radius: 0;
+        }
+
         &::before {
             content: none;
         }
@@ -468,8 +534,15 @@ html:has(.mino-footer) {
         @include screen-desktop {
             flex: 1;
             grid-template-rows:
-                minmax(0, 1fr) auto minmax(0, 1fr)
-                2px minmax(0, 1fr) auto minmax(0, 1fr);
+                minmax(0, 1fr) auto minmax(var(--footer-room), 1fr)
+                2px minmax(var(--footer-room), 1fr) auto minmax(
+                    var(--footer-room),
+                    1fr
+                );
+        }
+
+        @include screen-upright {
+            grid-template-rows: 0 auto 56px 2px 56px auto 0;
         }
     }
 

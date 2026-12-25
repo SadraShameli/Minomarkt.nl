@@ -1,6 +1,10 @@
 .mino-store-visit {
     @include panel-columns(28px, 48px 64px);
 
+    @include screen-desktop {
+        align-items: start;
+    }
+
     &__title {
         @include panel-title;
     }
@@ -10,14 +14,22 @@
     }
 
     &__details {
-        margin-top: 16px;
+        margin-top: -12px;
 
         @include screen-desktop {
-            margin-top: 32px;
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(3, max-content);
+            margin-top: 0;
         }
 
         @include screen-narrow {
-            grid-template-columns: repeat(3, max-content);
+            margin-top: -16px;
+        }
+    }
+
+    &__hours {
+        @media (min-width: 1181px) {
+            grid-area: 1 / 2;
         }
     }
 
@@ -25,17 +37,11 @@
         margin-bottom: 14px;
 
         @include screen-desktop {
-            font-size: 22px;
             margin-bottom: 18px;
         }
     }
 
     &__map {
         grid-column: 1 / -1;
-        height: 258px;
-
-        @include screen-desktop {
-            height: 440px;
-        }
     }
 }

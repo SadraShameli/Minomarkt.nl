@@ -9,6 +9,7 @@ use App\Core\Config\ShopSwitch;
 use App\Core\Feedback\FormReply;
 use App\Core\Feedback\SessionNotices;
 use App\Core\Http\ClientAddress;
+use App\Core\Http\PostRequest;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Customer\ConfirmedEmail;
@@ -62,7 +63,10 @@ final class MagicLink implements Bootable
 
         $email = sanitize_email((string) wp_unslash($_POST['username'] ?? ''));
         if (is_email($email) === false) {
-            wc_add_notice(__('Vul een geldig e-mailadres in.', 'minomarkt'), 'error', ['id' => AccountLoginContext::USERNAME]);
+            $message = PostRequest::text(AccountLoginContext::USERNAME) === ''
+                ? sprintf(__('%s is een verplicht veld.', 'minomarkt'), __('E-mailadres', 'minomarkt'))
+                : __('Vul een geldig e-mailadres in.', 'minomarkt');
+            wc_add_notice($message, 'error', ['id' => AccountLoginContext::USERNAME]);
             $this->refuse();
 
             return;
@@ -422,7 +426,7 @@ final class MagicLink implements Bootable
         return match ($code) {
             AuthError::Expired => __('Deze inloglink is verlopen. Vraag een nieuwe aan.', 'minomarkt'),
             AuthError::Used => __('Deze inloglink is al gebruikt. Vraag een nieuwe aan.', 'minomarkt'),
-            AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt.', 'minomarkt'),
+            AuthError::Invalid => __('Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan.', 'minomarkt'),
             AuthError::SignedOut => __('Je was intussen uitgelogd. Log in, dan ga je verder waar je was.', 'minomarkt'),
         };
     }

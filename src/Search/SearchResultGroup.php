@@ -46,7 +46,7 @@ enum SearchResultGroup: string
             self::Products => __('Gerechten', 'minomarkt'),
             self::Bundles => __('Pakketten', 'minomarkt'),
             self::Articles => __('Kennisbank', 'minomarkt'),
-            self::Pages => __('Pagina\'s', 'minomarkt'),
+            self::Pages => __('Pagina’s', 'minomarkt'),
         };
     }
 }

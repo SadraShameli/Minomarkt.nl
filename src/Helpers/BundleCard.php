@@ -18,6 +18,7 @@ final readonly class BundleCard
         public bool $isWide = false,
         public bool $isFlipped = false,
         public ?int $squareImageId = null,
+        public bool $isAlone = false,
     ) {
     }
 
@@ -32,20 +33,22 @@ final readonly class BundleCard
         $cards = [];
         foreach ($bundles as $index => $bundle) {
             $place = $index % $group;
+            $isWide = $place === 0 || ($place === 1 && $index === $last);
             $cards[] = new self(
                 BundleView::of($bundle),
                 self::LIST_TONES[$place],
-                isWide: $place === 0 || ($place === 1 && $index === $last),
+                isWide: $isWide,
                 isFlipped: $index % ($group * 2) === $group,
+                squareImageId: $isWide ? $bundle->squareImageId() : null,
             );
         }
 
         return $cards;
     }
 
-    public static function alone(Bundle $bundle): self
+    private static function alone(Bundle $bundle): self
     {
-        return new self(BundleView::of($bundle), BundleCardTone::Sand, isWide: true, squareImageId: $bundle->squareImageId());
+        return new self(BundleView::of($bundle), BundleCardTone::Sand, isWide: true, squareImageId: $bundle->squareImageId(), isAlone: true);
     }
 
     /**
@@ -55,6 +58,10 @@ final readonly class BundleCard
      */
     public static function inRow(array $bundles, array $tones = self::ROW_TONES): array
     {
+        if (count($bundles) === 1) {
+            return [self::alone($bundles[0])];
+        }
+
         $cards = [];
         foreach ($bundles as $index => $bundle) {
             $cards[] = new self(BundleView::of($bundle), $tones[$index % count($tones)]);

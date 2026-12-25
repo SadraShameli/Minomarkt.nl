@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Shop;
 
-use App\Core\Config\OptionsRepository;
+use App\Helpers\ContactChannels;
 use App\Helpers\OpeningHours;
+use App\Pages\PageLink;
 
 final readonly class ShopFact
 {
     public function __construct(
         public string $label,
         public string $value,
+        public ?PageLink $link = null,
     ) {
     }
 
@@ -20,23 +22,23 @@ final readonly class ShopFact
      */
     public static function practical(): array
     {
-        $facts = [new self(__('Adres', 'minomarkt'), ShopFacts::location())];
+        $facts = [new self(__('Adres', 'minomarkt'), mb_ucfirst(ShopFacts::location()))];
 
-        $phone = OptionsRepository::instance()->restaurant()->phone();
-        if ($phone !== '') {
-            $facts[] = new self(__('Telefoon', 'minomarkt'), $phone);
+        $channels = ContactChannels::current();
+        if ($channels->phone !== '') {
+            $facts[] = new self(__('Telefoon', 'minomarkt'), $channels->phone, new PageLink($channels->phone, $channels->phoneUrl));
         }
 
         $hours = OpeningHours::pickupSummary();
         if ($hours !== '') {
-            $facts[] = new self(__('Eten afhalen', 'minomarkt'), $hours);
+            $facts[] = new self(__('Eten afhalen', 'minomarkt'), mb_ucfirst($hours));
         }
 
         $facts[] = new self(__('Bestellen', 'minomarkt'), ShopFacts::pickupWindow());
 
-        $payments = ShopFacts::paymentMethods();
-        if ($payments !== []) {
-            $facts[] = new self(__('Betalen', 'minomarkt'), ShopFacts::list($payments));
+        $payments = ShopFacts::paymentSentence();
+        if ($payments !== '') {
+            $facts[] = new self(__('Betalen', 'minomarkt'), mb_ucfirst($payments));
         }
 
         $facts[] = new self(__('Parkeren', 'minomarkt'), ShopFacts::parkingSentence());
@@ -48,10 +50,10 @@ final readonly class ShopFact
     }
 
     /**
-     * @return array{label: string, value: string}
+     * @return array{label: string, value: string, link: PageLink|null}
      */
     public function toContext(): array
     {
-        return ['label' => $this->label, 'value' => $this->value];
+        return ['label' => $this->label, 'value' => $this->value, 'link' => $this->link];
     }
 }

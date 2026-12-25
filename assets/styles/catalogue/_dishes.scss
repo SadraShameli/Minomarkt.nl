@@ -10,12 +10,14 @@ $dishes-tight: 360px;
             gap: space(14px);
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
+
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     .mino-dish-tile {
         @include catalogue-stacked {
-            --tile-corner: #{corner(26px)};
-
             display: flex;
             flex-direction: column;
             padding: 8px;
@@ -30,12 +32,11 @@ $dishes-tight: 360px;
 
             align-self: stretch;
             container-type: inline-size;
-        }
-    }
 
-    .mino-dish-tile__photo {
-        @include catalogue-stacked {
-            --photo-corner: #{corner(20px)};
+            @include screen-large-text {
+                margin-bottom: 0;
+                width: auto;
+            }
         }
     }
 
@@ -74,6 +75,11 @@ $dishes-tight: 360px;
                 gap: 5px;
                 height: size(32px);
                 padding: 0 space(12px) 0 8px;
+            }
+
+            @include screen-large-text {
+                height: auto;
+                padding-block: 6px;
             }
 
             &:nth-child(n + 2) {
@@ -127,10 +133,11 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__name {
         @include catalogue-stacked {
-            font-size: text(18px);
+            @include whole-words(#{text(18px)}, 100cqi);
 
             @media (max-width: 349px) {
-                font-size: 15px;
+                font-size: max(13px, min(14px, 100cqi / var(--word-width)));
+                letter-spacing: -0.05em;
             }
         }
     }
@@ -183,7 +190,6 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__price {
         @include catalogue-stacked {
-            font-size: text(22px);
             letter-spacing: -0.01em;
 
             .mino-price-deposit {
@@ -202,6 +208,10 @@ $dishes-tight: 360px;
 
     .mino-dish-tile__button {
         @include catalogue-beside {
+            @include screen-narrow {
+                padding: 0 10px;
+            }
+
             > svg,
             .mino-dish-tile__badge {
                 display: none;
@@ -233,8 +243,8 @@ $dishes-tight: 360px;
                 display: block;
                 font-size: 14px;
                 font-variant-numeric: tabular-nums;
-                height: size(22px);
-                line-height: size(22px);
+                height: max(#{size(22px)}, 1.35em);
+                line-height: max(#{size(22px)}, 1.35em);
                 min-width: size(22px);
                 padding: 0 6px;
                 position: absolute;

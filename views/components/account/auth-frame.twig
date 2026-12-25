@@ -4,7 +4,7 @@
         {% block auth %}
             <div class="mino-login__column" data-mino-form-place="auth" data-mino-form-leaves>
                 {% set title %}{% block title %}{{ __('Mijn account', 'minomarkt') }}{% endblock %}{% endset %}
-                {{ include('components/page-title.twig', {title: title|trim, content: title|trim, class: 'mino-account__title mino-login__title', data: {'mino-login-title': '', 'mino-enter': 'title'}}, with_context: false) }}
+                {{ include('components/page-title.twig', {title: title|trim, content: title|trim|whole_email_word, class: 'mino-account__title mino-login__title', data: {'mino-login-title': '', 'mino-enter': 'title'}}, with_context: false) }}
                 <div class="mino-login__card" data-mino-login-card data-mino-enter="form">
                     {{ beforeLoginForm|default('')|raw }}
                     {% block card %}{% endblock %}
@@ -25,7 +25,7 @@
             <li class="mino-login__benefit" data-mino-enter="card">
                 <span class="mino-login__benefit-drawing" data-mino-drawing="heart" aria-hidden="true">{{ fetch_svg('account/heart') }}</span>
                 <h3 class="mino-login__benefit-title">{{ __('Verlanglijst', 'minomarkt') }}</h3>
-                <p class="mino-login__benefit-text">{{ __('Bewaar je favoriete producten om ze later snel terug te vinden en te bestellen.', 'minomarkt') }}</p>
+                <p class="mino-login__benefit-text">{{ __('Bewaar je favoriete gerechten om ze later snel terug te vinden en te bestellen.', 'minomarkt') }}</p>
             </li>
             <li class="mino-login__benefit" data-mino-enter="card">
                 <span class="mino-login__benefit-drawing" data-mino-drawing="house" aria-hidden="true">{{ fetch_svg('account/house') }}</span>

@@ -9,6 +9,7 @@ use App\Helpers\BundleCard;
 use App\Helpers\DishTile;
 use App\Helpers\PanelTone;
 use App\Helpers\ProductCardContext;
+use App\Listing\FilledRows;
 use App\Listing\ListAddress;
 use App\Listing\ListSlice;
 use App\Listing\Pager;
@@ -20,7 +21,7 @@ use App\ThirdParty\Bundle\Bundle;
  */
 final readonly class SearchSection
 {
-    private const int DISHES_PER_PAGE = 10;
+    private const int DISHES_PER_PAGE = 15;
 
     private const int TEXTS_PER_PAGE = 6;
 
@@ -32,6 +33,7 @@ final readonly class SearchSection
         public PanelTone $tone,
         public array $cards,
         public ?Pager $pager,
+        public ?FilledRows $rows,
     ) {
     }
 
@@ -44,16 +46,19 @@ final readonly class SearchSection
         $above = PanelTone::Dark;
         foreach ($chosen !== null ? [$chosen] : $findings->groups() as $group) {
             $above = self::tone($group, $above);
+            $found = $findings->in($group);
             $slice = ListSlice::of(
-                $findings->in($group),
+                $found,
                 $chosen !== null ? SearchParameter::Page->requestedPage() : 1,
                 self::perPage($group),
             );
+            $rows = $group === SearchResultGroup::Products ? FilledRows::of($found, $slice, self::DISHES_PER_PAGE) : null;
             $sections[] = new self(
                 $group,
                 $above,
-                self::cards($group, $slice->items),
+                self::cards($group, [...$rows->early ?? [], ...$slice->items]),
                 Pager::of($slice->page, $slice->pages, $address->with(SearchParameter::Group->value, $group->postType())),
+                $rows,
             );
         }
 

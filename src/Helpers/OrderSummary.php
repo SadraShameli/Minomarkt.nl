@@ -8,7 +8,7 @@ use App\Order\Order;
 use App\Order\OrderStatus;
 use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\OrderDetailSection;
-use App\ThirdParty\Checkout\OrderPayGuard;
+use App\ThirdParty\Bundle\OrderContents;
 
 final readonly class OrderSummary
 {
@@ -39,16 +39,17 @@ final readonly class OrderSummary
     public static function fromOrder(\WC_Order $order): self
     {
         $wrapped = Order::from($order);
+        $status = CustomerOrderStatus::of($order);
         $created = (int) $order->get_date_created()?->getTimestamp();
 
         return new self(
             number: $wrapped->number(),
             title: OrderTitle::fromOrder($order),
-            statusLabel: $wrapped->statusLabel(),
+            statusLabel: $status->label,
             isActive: $order->has_status(OrderStatus::activeValues()),
             progress: OrderProgress::of($order),
             pickup: PickupMoment::of($order),
-            itemsCount: (int) $order->get_item_count(),
+            itemsCount: OrderContents::marked($order)->count(),
             totalHtml: (string) wc_price($wrapped->total(), ['currency' => $order->get_currency()]),
             photoIds: self::photoIds($order),
             date: (string) wp_date('j F Y', $created),
@@ -56,7 +57,7 @@ final readonly class OrderSummary
             shortDate: (string) wp_date('j M Y', $created),
             url: OrderDetailSection::urlFor($wrapped->id()),
             reorderUrl: ReorderLink::url($order),
-            payUrl: OrderPayGuard::canPayAgain($order) ? (string) $order->get_checkout_payment_url() : '',
+            payUrl: $status->payUrl,
         );
     }
 

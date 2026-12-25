@@ -8,34 +8,38 @@
     grid-template-rows: minmax(max-content, 1fr) auto;
 
     @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-        --missing-digit: min(33vw, (var(--screen-height) - 500px) / 1.15);
+        --missing-digit: min(47vw, (var(--screen-height) - 491px) / 0.75);
 
         gap: 14px;
     }
 
     @media (max-width: $storefront-phone-max) and (max-height: 639px) {
-        --missing-digit: 22vw;
+        --missing-digit: max(
+            22vw,
+            min(47vw, (var(--screen-height) - 491px) / 0.75)
+        );
 
         gap: 12px;
     }
 
     @include screen-desktop {
-        --missing-text: 424px;
+        --missing-text: 434px;
         --missing-digit: min(
             39vw,
+            (100vw - 2 * var(--storefront-gutter)) / 1.96,
             85svh - 207px,
             (var(--screen-height) - var(--missing-text)) / 0.75
         );
 
-        gap: 36px;
+        gap: 30px;
     }
 
     @include screen-narrow {
-        --missing-text: 496px;
+        --missing-text: 506px;
     }
 
     @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-        gap: 64px;
+        gap: 40px;
     }
 
     @media (min-width: $storefront-desktop-min) and (max-height: 499px) {
@@ -49,7 +53,7 @@
 
         @include screen-desktop {
             padding-bottom: 128px;
-            padding-top: 116px;
+            padding-top: 132px;
         }
 
         @media (max-width: $storefront-phone-max) and (min-height: 741px),
@@ -75,6 +79,7 @@
         @include screen-desktop {
             gap: calc(var(--missing-digit) * 0.035);
             margin-inline: 0;
+            translate: -0.006em 0;
         }
     }
 
@@ -112,19 +117,21 @@
     }
 
     .mino-panels &__text {
-        margin-top: 11px;
+        margin-top: 12px;
+        text-wrap: balance;
 
         @include screen-desktop {
             font-size: 20px;
+            margin-top: 24px;
+        }
+
+        @include screen-low {
             margin-top: 14px;
         }
     }
 
     .mino-panels &__heading {
-        @include storefront-title;
-
-        font-size: title(clamp(40px, 5vw, 72px));
-        line-height: 0.92;
+        @include panel-title;
     }
 
     &__link {

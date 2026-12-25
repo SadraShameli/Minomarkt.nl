@@ -20,7 +20,7 @@
         display: flex;
         gap: space(10px);
 
-        & + &::before {
+        &:not(:last-child)::after {
             content: '/';
         }
     }

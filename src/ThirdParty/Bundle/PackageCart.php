@@ -16,8 +16,9 @@ final readonly class PackageCart
 
     /**
      * @param list<PackageLine> $lines
+     * @param list<string> $tokens
      */
-    public function add(Bundle $bundle, array $lines, int $times): ?string
+    public function add(Bundle $bundle, array $lines, int $times, array $tokens = []): ?string
     {
         $contents = $this->cart->get_cart_contents();
         $removed = $this->cart->get_removed_cart_contents();
@@ -25,7 +26,7 @@ final readonly class PackageCart
         wc_clear_notices();
 
         for ($package = 0; $package < $times; ++$package) {
-            if ($this->addOne($bundle, $lines)) {
+            if ($this->addOne($bundle, $lines, $tokens[$package] ?? wp_generate_uuid4())) {
                 continue;
             }
 
@@ -105,9 +106,9 @@ final readonly class PackageCart
     /**
      * @param list<PackageLine> $lines
      */
-    private function addOne(Bundle $bundle, array $lines): bool
+    private function addOne(Bundle $bundle, array $lines, string $token): bool
     {
-        $package = (new BundleReference($bundle->id, wp_generate_uuid4(), $bundle->title))->toCartData();
+        $package = (new BundleReference($bundle->id, $token, $bundle->title))->toCartData();
 
         return array_all($lines, function (PackageLine $line) use ($package): bool {
             $_POST[ProductOptionsPipeline::POST_KEY] = $line->selections;

@@ -22,6 +22,7 @@
         --color-tv-board-muted: var(--color-tv-muted);
         @include kit-tokens;
 
+        background-blend-mode: screen;
         background-color: var(--color-tv-board-bg);
         background-position: center;
         background-size: cover;
@@ -36,15 +37,6 @@
         position: relative;
         width: 1920px;
 
-        &::before {
-            background: var(--color-tv-board-bg);
-            content: '';
-            inset: 0;
-            opacity: 0.88;
-            position: absolute;
-            z-index: 0;
-        }
-
         & > * {
             position: relative;
             z-index: 1;
@@ -55,13 +47,20 @@
             --color-tv-board-bg: var(--color-primary-950);
             @include inverse-tokens;
 
+            background-blend-mode: normal;
+
+            &::before {
+                background: var(--color-tv-board-bg);
+                content: '';
+                inset: 0;
+                opacity: 0.94;
+                position: absolute;
+                z-index: 0;
+            }
+
             .mino-tv-board-footer {
                 border-top: 2px solid var(--color-tv-line);
             }
-        }
-
-        .mino-tv-board-footer {
-            font-family: inherit;
         }
     }
 
@@ -86,9 +85,7 @@
         font-family: inherit;
         font-size: calc(34px * var(--mino-tv-scale, 1));
         font-weight: 700;
-        letter-spacing: 0.02em;
         margin: 0;
-        text-transform: uppercase;
     }
 
     &__subsection-header {
@@ -126,7 +123,7 @@
     }
 
     &__product-head {
-        align-items: flex-start;
+        align-items: baseline;
         display: flex;
         gap: calc(16px * var(--mino-tv-scale, 1));
         justify-content: space-between;
@@ -153,15 +150,14 @@
     &__continued {
         display: flex;
         flex-direction: column;
-        gap: calc(6px * var(--mino-tv-scale, 1));
+        gap: calc(12px * var(--mino-tv-scale, 1));
     }
 
     &__continued-title {
         color: var(--color-tv-board-muted);
-        font-size: calc(14px * var(--mino-tv-scale, 1));
+        font-size: calc(20px * var(--mino-tv-scale, 1));
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        line-height: calc(26px * 1.2 * var(--mino-tv-scale, 1));
     }
 
     &__sizes {
@@ -173,10 +169,9 @@
 
     &__size-label {
         color: var(--color-tv-board-muted);
-        font-size: calc(12px * var(--mino-tv-scale, 1));
+        font-size: calc(15px * var(--mino-tv-scale, 1));
         font-weight: 600;
         text-align: right;
-        text-transform: uppercase;
         width: calc(66px * var(--mino-tv-scale, 1));
     }
 
@@ -216,6 +211,5 @@
 
     &__allergen-label {
         font-weight: 700;
-        text-transform: uppercase;
     }
 }

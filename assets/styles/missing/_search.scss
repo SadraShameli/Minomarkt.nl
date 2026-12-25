@@ -18,7 +18,7 @@
     }
 
     &:has(.mino-search-field__input:focus-visible) {
-        outline: 3px solid var(--color-primary-500);
+        outline: 3px solid var(--color-primary-700);
         outline-offset: 3px;
     }
 
@@ -68,6 +68,7 @@
         height: 44px;
         min-width: 0;
         padding: 0 4px;
+        text-overflow: ellipsis;
 
         @media (max-width: 380px) {
             font-size: 16px;
@@ -82,6 +83,10 @@
             font-size: 17px;
         }
 
+        @include screen-large-text {
+            font-size: min(16px, 4.8vw);
+        }
+
         &::placeholder {
             color: var(--color-primary-950);
         }
@@ -92,20 +97,13 @@
     }
 
     .mino-search-field__icon {
-        display: none;
-
-        @include screen-desktop {
-            display: flex;
-            height: 24px;
-            order: -1;
-            position: static;
-            transform: none;
-            width: 24px;
-        }
-
-        @media (min-width: $storefront-desktop-min) and (max-width: 950px) {
-            display: none;
-        }
+        display: flex;
+        flex: none;
+        height: 24px;
+        order: -1;
+        position: static;
+        transform: none;
+        width: 24px;
 
         &::before {
             background: var(--color-primary-950);
@@ -117,9 +115,7 @@
 
     .mino-search-field__input:not(:placeholder-shown)
         ~ .mino-search-field__icon {
-        @media (min-width: 951px) {
-            display: flex;
-        }
+        display: flex;
     }
 
     .mino-search-field__clear {
@@ -132,12 +128,9 @@
         }
     }
 
-    .mino-search-suggestions {
-        border: 0;
-        border-radius: corner(32px);
-        box-shadow: 0 8px 28px
-            color-mix(in srgb, var(--color-primary-950) 24%, transparent);
-        padding: space(10px);
+    .mino-search-tips {
+        left: 0;
+        right: 0;
         top: calc(100% + 10px);
 
         @include media-breakpoint-up(md) {
@@ -145,8 +138,13 @@
             top: auto;
         }
 
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            bottom: auto;
+            top: calc(100% + 10px);
+        }
+
         &__list {
-            max-height: min(
+            --list-height: min(
                 480px,
                 max(
                     130px,
@@ -156,111 +154,30 @@
                         )
                 )
             );
-            scrollbar-color: var(--color-primary-300) transparent;
 
             @include media-breakpoint-up(md) {
-                max-height: calc(var(--missing-dish) + 120px);
+                --list-height: calc(var(--missing-dish) + 120px);
             }
 
             @include screen-desktop {
-                max-height: min(
+                --list-height: min(
                     480px,
                     max(170px, var(--screen-height) - 390px)
                 );
             }
 
+            @media (min-width: $storefront-desktop-min) and (max-height: 499px) {
+                --list-height: calc(var(--screen-height) - 154px);
+            }
+
             @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-                max-height: calc(var(--missing-dish) + 45px);
-            }
-        }
-
-        &__group + &__group {
-            border: 0;
-        }
-
-        &__group:first-child > &__group-title {
-            .mino-typing & {
-                @include visually-hidden;
-            }
-        }
-
-        &__group-title {
-            color: var(--color-primary-900);
-            font-family: inherit;
-            font-size: text(16px);
-            font-weight: 700;
-            letter-spacing: 0;
-            padding: 8px space(12px) 4px;
-            text-transform: none;
-        }
-
-        &__option {
-            border-radius: corner(22px);
-            color: inherit;
-            gap: space(14px);
-            min-height: size(62px);
-            padding: 5px space(16px) 5px 6px;
-
-            &:hover,
-            &.is-active {
-                background-color: var(--color-primary-100);
-                color: inherit;
-            }
-        }
-
-        &__media {
-            background-color: var(--color-primary-200);
-            border-radius: corner(16px);
-            flex-basis: size(52px);
-            height: size(52px);
-        }
-
-        &__title {
-            font-size: text(18px);
-            font-weight: 700;
-            line-height: 1.15;
-        }
-
-        &__match {
-            background: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        &__excerpt {
-            color: var(--color-primary-900);
-            font-size: 16px;
-        }
-
-        &__empty {
-            color: inherit;
-            font-size: text(18px);
-            padding: space(14px) space(16px);
-        }
-
-        &__all {
-            align-items: center;
-            border: 0;
-            color: inherit;
-            display: flex;
-            font-size: text(18px);
-            font-weight: 700;
-            gap: space(9px);
-            margin: 0;
-            min-height: size(52px);
-            padding: 0 space(16px);
-
-            &::after {
-                background-color: currentcolor;
-                content: '';
-                height: 0.95em;
-                mask: root-asset('icons/line/arrow.svg') center / contain
-                    no-repeat;
-                width: 0.95em;
-            }
-
-            &:hover {
-                color: inherit;
+                --list-above: calc(
+                    var(--missing-dish) + 310px + var(--keyboard, 0px)
+                );
+                --list-height: max(
+                    170px,
+                    var(--screen-height) - var(--list-above)
+                );
             }
         }
     }

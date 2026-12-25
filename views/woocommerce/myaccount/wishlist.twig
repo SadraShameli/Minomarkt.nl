@@ -15,33 +15,14 @@
                 {{ include('components/list-bar.twig', {list: view.list, data: {'mino-enter': 'rise'}}, with_context: false) }}
                 {{ include('components/list-status.twig', {list: view.list, data: {'mino-enter': 'rise'}}, with_context: false) }}
                 <div data-mino-list-results>
-                    {% if view.products %}
-                        <ul class="mino-wishlist">
-                            {% for product in view.products %}
-                                {% set name = product.get_name() %}
-                                <li class="mino-wishlist__item" data-mino-enter="card" data-mino-wishlist-item="{{ product.get_id() }}">
-                                    <a class="mino-wishlist__media" href="{{ product.get_permalink()|esc_url }}" tabindex="-1" aria-hidden="true">
-                                        {% if product.get_image_id() %}
-                                            {{ include('components/photo.twig', {photo: photo(product.get_image_id(), 'medium_large'), class: 'mino-wishlist__photo', sizes: {800: '104px', 1180: '46vw', default: '412px'}, shape: 1}, with_context: false) }}
-                                        {% else %}
-                                            <img class="mino-wishlist__photo" src="{{ fn('wc_placeholder_img_src', 'medium_large')|esc_url }}" alt="" loading="lazy" decoding="async">
-                                        {% endif %}
-                                    </a>
-                                    <h2 class="mino-wishlist__title"><a class="mino-wishlist__link" href="{{ product.get_permalink()|esc_url }}"><span class="mino-wishlist__name"><span class="mino-underline mino-underline--strong">{{ name }}</span></span></a></h2>
-                                    {% if product.get_price_html() %}
-                                        <p class="mino-wishlist__price">{{ product.get_price_html() }}</p>
-                                    {% endif %}
-                                    <div class="mino-wishlist__actions">
-                                        {% if can_add_to_cart(product) %}
-                                            <button class="mino-action mino-action--order mino-wishlist__order" type="button" data-mino-quick-view="{{ product.get_id() }}">{{ __('Bestellen', 'minomarkt') }}<span class="visually-hidden"> {{ name }}</span></button>
-                                        {% endif %}
-                                        <button class="mino-wishlist__remove" type="button" data-mino-wishlist-toggle="{{ product.get_id() }}" aria-pressed="true"><span class="mino-underline">{{ __('Verwijderen', 'minomarkt') }}</span><span class="visually-hidden"> {{ name }}</span></button>
-                                    </div>
-                                </li>
+                    {% if view.dishes %}
+                        <ul class="mino-dish-tiles">
+                            {% for dish in view.dishes %}
+                                {{ include('components/dish-tile.twig', {dish: dish, heading: 'h2', listName: constant('App\\ThirdParty\\Analytics\\ItemListName::Wishlist').value}, with_context: false) }}
                             {% endfor %}
                         </ul>
                     {% else %}
-                        {{ include('components/list-empty.twig', {url: view.list.url, heading: 'h2', title: __('Geen producten gevonden', 'minomarkt'), text: __('Probeer een ander woord of wis de filters.', 'minomarkt')}, with_context: false) }}
+                        {{ include('components/list-empty.twig', {url: view.list.url, heading: 'h2', title: __('Geen gerechten gevonden', 'minomarkt'), text: view.list.advice, label: view.list.clearLabel}, with_context: false) }}
                     {% endif %}
                     {{ include('components/pager.twig', {pager: view.list.pager, label: __('Paginering van je verlanglijst', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
                 </div>

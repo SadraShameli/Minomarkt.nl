@@ -15,45 +15,17 @@
         }
     }
 
-    .mino-steps__item {
-        @include screen-desktop {
-            font-size: 18px;
-            padding: 0 28px 28px;
-        }
-
-        @include screen-narrow {
-            padding: 0 20px 24px;
-        }
-    }
-
-    .mino-steps__name {
-        @include screen-desktop {
-            font-size: 28px;
-        }
-
-        @include screen-narrow {
-            font-size: 24px;
-        }
-    }
-
-    &__facts {
-        display: grid;
-        gap: 16px;
-        margin-top: 23px;
-
-        @include screen-desktop {
-            gap: 20px;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            margin-top: 48px;
-        }
-    }
-
     &__fact {
         display: grid;
         font-size: text(17px);
         gap: 0 space(14px);
         grid-template-columns: size(32px) minmax(0, 1fr);
         line-height: 1.35;
+        margin-top: 23px;
+
+        @include screen-desktop {
+            margin-top: 48px;
+        }
 
         svg {
             color: var(--color-primary-700);

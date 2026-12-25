@@ -19,28 +19,30 @@ final class CartResponse
     private const SUMMARY_RESPONSE = 'summary';
     private const PHOTO_SIZE = 'thumbnail';
 
-    public static function send(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null, ?CartAddTiming $timing = null, ?Ga4Item $addedPackage = null): never
+    public static function send(?Toast $toast = null, int $status = 200, ?string $addedItemKey = null, ?CartAddTiming $timing = null, ?Ga4Item $addedPackage = null, ?string $replacedItemKey = null): never
     {
         $responseStart = $timing !== null ? microtime(true) : 0.0;
-        $payload = self::payload($toast, $status, $addedItemKey, $addedPackage);
+        $payload = self::payload($toast, $status, $addedItemKey, $addedPackage, $replacedItemKey);
         CartCount::send();
         $timing?->send($responseStart);
         wp_send_json($payload, $status);
     }
 
-    private static function payload(?Toast $toast, int $status, ?string $addedItemKey, ?Ga4Item $addedPackage): CartPayload
+    private static function payload(?Toast $toast, int $status, ?string $addedItemKey, ?Ga4Item $addedPackage, ?string $replacedItemKey): CartPayload
     {
         $cart = WooContext::cart();
+        $current = CartSummary::current();
         $summary = PostRequest::text(self::RESPONSE_FIELD) === self::SUMMARY_RESPONSE;
 
         return new CartPayload(
             ok: $status < 400,
-            cartCount: $cart?->get_cart_contents_count() ?? 0,
-            cartTotalHtml: $cart?->get_cart_subtotal() ?? '',
+            cartCount: $current->count,
+            cartTotalHtml: $current->subtotalHtml,
             items: self::items($cart, $addedItemKey, $summary),
             cartPageHtml: $summary ? '' : self::renderCartPage(),
             addedItemKey: $addedItemKey,
             addedPackage: $addedPackage,
+            replacedItemKey: $replacedItemKey,
             toast: $toast,
             messages: SessionNotices::take(),
         );

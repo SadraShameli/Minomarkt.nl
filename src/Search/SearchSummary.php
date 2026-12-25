@@ -17,7 +17,7 @@ final class SearchSummary
     {
         $summary = self::of($post);
 
-        return wp_trim_words($summary !== '' ? $summary : $fallback, $words, self::ELLIPSIS);
+        return $summary !== '' ? $summary : wp_trim_words($fallback, $words, self::ELLIPSIS);
     }
 
     public static function of(\WP_Post $post): string

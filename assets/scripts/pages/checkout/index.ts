@@ -6,8 +6,9 @@ import { CheckoutDraft } from './checkout-draft';
 import { CheckoutErrors } from './checkout-errors';
 import { coverCheckoutUpdates } from './checkout-skeleton';
 import { CheckoutSteps } from './checkout-steps';
-import { OrderContents } from './order-contents';
+import { bindOrderContents } from './order-contents';
 import { explainOrderFailure } from './order-failure';
+import { holdChosenPayment } from './payment-fold';
 import { PaymentState } from './payment-state';
 import { bindSavedAddresses } from './saved-addresses';
 import { SlotPicker } from './slot-picker';
@@ -40,6 +41,7 @@ function leaveWhenEmpty(form: HTMLFormElement): boolean {
 
 export function init(root: HTMLElement): void {
     showCardErrorAsToast();
+    holdChosenPayment(root);
 
     const form = root.querySelector<HTMLFormElement>(CheckoutSelector.Form);
     if (!form) {
@@ -50,7 +52,7 @@ export function init(root: HTMLElement): void {
     const slots = picker && new SlotPicker(picker);
     new CheckoutDraft(form, slots).keep();
     new PaymentState(form).keep();
-    coverCheckoutUpdates();
+    coverCheckoutUpdates(form);
     explainOrderFailure(form);
     new CheckoutErrors(form).watch();
 
@@ -66,7 +68,7 @@ export function init(root: HTMLElement): void {
         CheckoutSelector.Contents,
     );
     if (summary && contents) {
-        new OrderContents(summary, contents);
+        bindOrderContents(summary, contents);
     }
 
     let isUncertain = false;

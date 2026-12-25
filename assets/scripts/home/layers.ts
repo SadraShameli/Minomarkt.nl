@@ -43,6 +43,8 @@ export class LayerStack {
 
     private colors: string[] = [];
 
+    private cuts: number[] = [];
+
     private usesPointer = false;
 
     public constructor(private readonly backdrop: HTMLElement) {
@@ -105,7 +107,11 @@ export class LayerStack {
         const previous = this.layers[index - 1];
 
         return previous
-            ? Math.max(0, previous.panel.getBoundingClientRect().bottom)
+            ? Math.max(
+                  0,
+                  previous.panel.getBoundingClientRect().bottom -
+                      (this.cuts[index - 1] ?? 0),
+              )
             : 0;
     }
 
@@ -180,7 +186,12 @@ export class LayerStack {
                     : lift * (shape.gap + covered + lowered + shrink);
             const corner = index === last ? 0 : lift * shape.corner;
 
-            element.style.opacity = String(index <= current ? 1 : fade);
+            const isBelow = index === last && box.panelTop >= above - 1;
+
+            this.cuts[index] = cut;
+            element.style.opacity = String(
+                index <= current || isBelow ? 1 : fade,
+            );
             panel.style.setProperty('--layer-cut', `${cut}px`);
             panel.style.setProperty('--layer-corner', `${corner}px`);
         });

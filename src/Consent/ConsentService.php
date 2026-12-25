@@ -15,6 +15,7 @@ enum ConsentService
     case WordPress;
     case LiteSpeed;
     case GoogleSignIn;
+    case Mollie;
     case GoogleAnalytics;
     case OrderOrigin;
     case Clarity;
@@ -56,6 +57,7 @@ enum ConsentService
             self::WordPress => 'WordPress',
             self::LiteSpeed => 'LiteSpeed',
             self::GoogleSignIn => __('Inloggen met Google', 'minomarkt'),
+            self::Mollie => 'Mollie',
             self::GoogleAnalytics => 'Google Analytics',
             self::OrderOrigin => __('WooCommerce herkomst', 'minomarkt'),
             self::Clarity => 'Clarity',
@@ -69,7 +71,7 @@ enum ConsentService
     public function kind(): ConsentKind
     {
         return match ($this) {
-            self::Shop, self::WordPress, self::LiteSpeed, self::GoogleSignIn => ConsentKind::Functional,
+            self::Shop, self::WordPress, self::LiteSpeed, self::GoogleSignIn, self::Mollie => ConsentKind::Functional,
             self::GoogleAnalytics, self::OrderOrigin, self::Clarity, self::Algolia, self::WpmuDev => ConsentKind::Statistics,
             self::GoogleMaps, self::GoogleReviews => ConsentKind::Marketing,
         };
@@ -90,6 +92,7 @@ enum ConsentService
             self::WordPress => __('Inloggen in uw account.', 'minomarkt'),
             self::LiteSpeed => __('Laat pagina’s snel laden zonder gegevens van een ander te tonen.', 'minomarkt'),
             self::GoogleSignIn => __('Knop om met uw Google-account in te loggen, op de pagina’s Account en Afrekenen.', 'minomarkt'),
+            self::Mollie => __('Betalen met iDEAL of kaart. Laadt zodra u de pagina Afrekenen opent; Mollie krijgt dan uw IP-adres.', 'minomarkt'),
             self::GoogleAnalytics => __('Telt bezoekers en bestellingen. Loopt tot u weigert.', 'minomarkt'),
             self::OrderOrigin => __('Bewaart bij een bestelling via welke site u kwam. Loopt tot u weigert.', 'minomarkt'),
             self::Clarity => __('Laat zien hoe bezoekers een pagina gebruiken. Start pas na uw toestemming.', 'minomarkt'),
@@ -105,6 +108,7 @@ enum ConsentService
         return match ($this) {
             self::Shop, self::WordPress, self::LiteSpeed, self::OrderOrigin => __('Deze gegevens worden niet gedeeld met derden.', 'minomarkt'),
             self::GoogleSignIn, self::GoogleAnalytics, self::GoogleMaps, self::GoogleReviews => $this->sharedWith('Google'),
+            self::Mollie => $this->sharedWith('Mollie'),
             self::Clarity => $this->sharedWith('Microsoft'),
             self::Algolia => $this->sharedWith('Algolia'),
             self::WpmuDev => $this->sharedWith('WPMU DEV'),
@@ -125,7 +129,7 @@ enum ConsentService
                 new ConsentCookie('woocommerce_items_in_cart', $session, __('Onthoudt of er iets in uw winkelmandje ligt', 'minomarkt')),
                 new ConsentCookie(CartCount::COOKIE, __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Toont hoeveel er in uw winkelmandje ligt', 'minomarkt')),
                 new ConsentCookie('woocommerce_cart_hash', $session, __('Merkt dat uw winkelmandje is veranderd', 'minomarkt')),
-                new ConsentCookie('wp_woocommerce_session_*', __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Bewaart uw winkelmandje', 'minomarkt')),
+                new ConsentCookie('wp_woocommerce_session_*', __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Bewaart uw winkelmandje. Met een account blijft het ook daarna bewaard, tot u bestelt of het leegmaakt', 'minomarkt')),
                 new ConsentCookie('mino-checkout', $tab, __('Bewaart wat u bij het afrekenen invult', 'minomarkt')),
                 new ConsentCookie('mino-form-draft', $tab, __('Bewaart wat u in een formulier invult', 'minomarkt')),
                 new ConsentCookie('mino_account_tab*', $tab, __('Onthoudt waar u was in uw account', 'minomarkt')),
@@ -173,7 +177,7 @@ enum ConsentService
             self::GoogleMaps => [
                 new ConsentCookie(ConsentChoice::MAP_COOKIE, __('1 jaar', 'minomarkt'), __('Onthoudt dat u de kaart wilt zien', 'minomarkt')),
             ],
-            self::GoogleReviews => [],
+            self::Mollie, self::GoogleReviews => [],
         };
     }
 

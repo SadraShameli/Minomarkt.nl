@@ -1,10 +1,12 @@
 export enum CartAction {
     Get = 'mino_cart_get',
     Add = 'mino_cart_add',
+    Change = 'mino_cart_change',
     Update = 'mino_cart_update',
     Remove = 'mino_cart_remove',
     Restore = 'mino_cart_restore',
     BundleAdd = 'mino_bundle_add',
+    BundleChange = 'mino_bundle_change',
     BundleUpdate = 'mino_bundle_update',
     BundleRemove = 'mino_bundle_remove',
     CouponApply = 'mino_coupon_apply',

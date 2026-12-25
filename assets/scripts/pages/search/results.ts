@@ -1,13 +1,19 @@
 import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { ListChoices } from '~/scripts/listing/list-choices';
+import { HistoryEntry, LoadedList } from '~/scripts/listing/loaded-list';
 import {
-    HistoryEntry,
-    LoadedList,
-    type Visit,
-} from '~/scripts/listing/loaded-list';
-import { currentPage, markPage } from '~/scripts/listing/pager-marker';
+    foreseePage,
+    markPage,
+    restorePage,
+} from '~/scripts/listing/pager-marker';
 import { initMovingRows } from '~/scripts/moving-row';
-import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
+import {
+    emit,
+    Ga4Event,
+    isVisible,
+    pushEvent,
+    type SkeletonPlace,
+} from '~/scripts/utils';
 
 enum ResultsSelector {
     Page = '[data-mino-page="search"]',
@@ -18,6 +24,7 @@ enum ResultsSelector {
     Choice = '[data-mino-list-choice][href]',
     Section = '[data-mino-search-section]',
     Title = 'h2',
+    Row = '[data-mino-row-track]',
     CardLink = 'h3 a[href]',
 }
 
@@ -64,6 +71,7 @@ export class SearchResults extends LoadedList<HTMLElement> {
 
     protected override foresee(url: URL): void {
         this.choices?.mark(groupIn(url.search));
+        this.sections().forEach((section) => foreseePage(section, url));
     }
 
     protected waiting(url: string): SkeletonPlace {
@@ -73,7 +81,15 @@ export class SearchResults extends LoadedList<HTMLElement> {
             contents: this.sections()
                 .flatMap((section) => [...section.children])
                 .filter(
-                    (part) => !part.matches(`nav, ${ResultsSelector.Filters}`),
+                    (part) =>
+                        !part.matches(
+                            `nav, ${ResultsSelector.Filters}, ${ResultsSelector.Title}`,
+                        ),
+                )
+                .flatMap((part) =>
+                    part.querySelector(ResultsSelector.Title)
+                        ? [...part.querySelectorAll(ResultsSelector.Row)]
+                        : [part],
                 ),
             marks: () =>
                 changesGroup
@@ -82,10 +98,8 @@ export class SearchResults extends LoadedList<HTMLElement> {
         };
     }
 
-    protected override pageBefore(link: HTMLElement): string {
-        const section = link.closest<HTMLElement>(ResultsSelector.Section);
-
-        return section ? currentPage(section) : '';
+    protected override failed(): void {
+        this.sections().forEach((section) => restorePage(section));
     }
 
     protected override loaded(): void {
@@ -103,22 +117,32 @@ export class SearchResults extends LoadedList<HTMLElement> {
     }
 
     protected firstLink(): HTMLElement | null {
-        return this.root.querySelector<HTMLElement>(ResultsSelector.CardLink);
+        return (
+            [
+                ...this.root.querySelectorAll<HTMLElement>(
+                    ResultsSelector.CardLink,
+                ),
+            ].find(isVisible) ?? null
+        );
     }
 
-    protected show(next: HTMLElement, { previousPage }: Visit): void {
+    protected show(next: HTMLElement): void {
         const sections = this.sections(next);
+        sections.forEach((section) => this.keepTogether(section));
         const nextFilters = next.querySelector<HTMLElement>(
             ResultsSelector.Filters,
         );
         const nextChoices = nextFilters?.querySelector<HTMLElement>(
             ResultsSelector.Choices,
         );
+        const row = this.filters?.querySelector(ResultsSelector.Choices);
+        const rowPosition = row?.scrollLeft ?? 0;
         if (this.filters && nextFilters) {
             nextFilters.replaceWith(this.filters);
         }
         this.sections().forEach((section) => section.remove());
         this.root.querySelector(ResultsSelector.Opening)?.after(...sections);
+        row?.scrollTo({ behavior: 'instant', left: rowPosition });
         if (nextChoices) {
             this.choices?.update(nextChoices);
         }
@@ -130,7 +154,7 @@ export class SearchResults extends LoadedList<HTMLElement> {
         }
 
         for (const section of sections) {
-            markPage(section, previousPage);
+            markPage(section, '');
             initMovingRows(section);
         }
     }

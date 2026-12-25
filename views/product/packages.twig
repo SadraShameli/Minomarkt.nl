@@ -1,12 +1,7 @@
 {{ include('components/packages-row.twig', {
     tone: 'light',
     class: 'mino-product-packages',
-    title: __('Onderdeel van deze pakketten', 'minomarkt'),
+    title: _n('Onderdeel van dit pakket', 'Onderdeel van deze pakketten', cards|length, 'minomarkt'),
     overview: overview,
     cards: cards,
-    itemClass: 'mino-product-packages__item',
-    sizes: {
-        1: {800: 'calc(100vw - 60px)', default: 'min(44vw, 500px)'},
-        2: {479: 'calc(90.1vw - 50px)', 800: 'calc(66.7vw - 45px)', default: 'min(50vw - 64px, 642px)'},
-    }[cards|length]|default(null),
 }, with_context: false) }}

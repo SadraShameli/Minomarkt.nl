@@ -1,11 +1,15 @@
 import type { CartResponse } from '~/scripts/types';
 
 import { BuyModalContent } from '~/scripts/components/buy-modal-content';
+import { LineChange } from '~/scripts/components/line-change';
 import { OrderWindow } from '~/scripts/components/order-window';
 import {
     chosenNames,
+    fillChoices,
     firstInvalidGroup,
+    firstLostGroup,
     isActiveInput,
+    noteLostChoices,
     optionCosts,
     showInvalidGroup,
 } from '~/scripts/components/product-options';
@@ -35,6 +39,7 @@ const BACK_SELECTOR = '[data-mino-bundle-configure-back]';
 const STEP_SELECTOR = '[data-mino-bundle-step]';
 const STEP_TITLE_SELECTOR = '[data-mino-bundle-step-title]';
 const GOTO_SELECTOR = '[data-mino-bundle-goto]';
+const TASK_SELECTOR = '[data-mino-bundle-task]';
 const CHOICES_SELECTOR = '[data-mino-bundle-choices]';
 const DONE_CLASS = 'mino-window__step--done';
 const BACKWARD_CLASS = 'mino-window__part--backward';
@@ -87,6 +92,7 @@ async function addBundle(
     selections: Record<string, string>,
     trigger: HTMLElement,
     onAdded?: () => void,
+    change: LineChange | null = null,
 ): Promise<void> {
     if (isBusy(trigger)) {
         return;
@@ -95,9 +101,11 @@ async function addBundle(
     await withLoading(trigger, async () => {
         try {
             const response = await ajax<CartResponse>(
-                CartAction.BundleAdd,
+                change ? CartAction.BundleChange : CartAction.BundleAdd,
                 {
-                    bundle_id: bundleId,
+                    ...(change
+                        ? { bundle_token: change.key }
+                        : { bundle_id: bundleId }),
                     quantity,
                     ...selections,
                 },
@@ -117,6 +125,7 @@ async function addBundle(
 class BundleWindow {
     private currentStep = 0;
     private reachedStep = 0;
+    private change: LineChange | null = null;
 
     constructor(private readonly orderWindow: OrderWindow) {
         const { element } = orderWindow;
@@ -143,8 +152,40 @@ class BundleWindow {
         holdPress()();
         await this.orderWindow.open(bundleId, trigger, () => {
             this.reachedStep = 0;
-            this.show(0);
+            this.change = LineChange.of(trigger);
+            if (this.change) {
+                this.fillIn(this.change);
+            }
+            this.show(this.startWithLostChoice());
         });
+    }
+
+    private startWithLostChoice(): number {
+        const lost = this.steps().map(firstLostGroup);
+        const index = lost.findIndex((group) => group !== null);
+        const group = lost[index];
+        if (group) {
+            this.orderWindow.beginAt(() => showInvalidGroup(group));
+        }
+
+        return Math.max(0, index);
+    }
+
+    private fillIn(change: LineChange): void {
+        const steps = this.steps();
+        for (const step of steps) {
+            fillChoices(
+                step,
+                change.choicesOf(step.dataset.minoBundleItemIndex ?? ''),
+            );
+        }
+        this.reachedStep = steps.length;
+        this.orderWindow.setQuantity(change.quantity);
+        const task =
+            this.orderWindow.body.querySelector<HTMLElement>(TASK_SELECTOR);
+        if (task) {
+            task.textContent = task.dataset.minoLabelChange ?? '';
+        }
     }
 
     private steps(): HTMLElement[] {
@@ -164,13 +205,19 @@ class BundleWindow {
             step.classList.toggle(BACKWARD_CLASS, isBackward);
             step.hidden = i !== index;
         });
+        const step = steps[index];
+        if (step) {
+            noteLostChoices(step);
+        }
 
         const { body } = this.orderWindow;
         body.querySelectorAll<HTMLButtonElement>(GOTO_SELECTOR).forEach(
             (button, i) => {
                 button.classList.toggle(
                     DONE_CLASS,
-                    i < this.reachedStep && i !== index,
+                    i < this.reachedStep &&
+                        i !== index &&
+                        !firstLostGroup(steps[i] ?? button),
                 );
                 if (i === index) {
                     button.setAttribute('aria-current', 'step');
@@ -187,10 +234,11 @@ class BundleWindow {
         }
         const label = body.querySelector<HTMLElement>(LABEL_SELECTOR);
         if (label) {
-            label.textContent =
-                (isLast
-                    ? label.dataset.minoLabelLast
-                    : label.dataset.minoLabelNext) ?? '';
+            label.textContent = this.change
+                ? window.MinoData.i18n.cartSave
+                : ((isLast
+                      ? label.dataset.minoLabelLast
+                      : label.dataset.minoLabelNext) ?? '');
         }
         body.querySelectorAll(SCROLLER_SELECTOR).forEach((scroller) => {
             scroller.scrollTop = 0;
@@ -218,7 +266,7 @@ class BundleWindow {
             (choices, i) => {
                 const step = steps[i];
                 choices.textContent =
-                    step && i <= this.reachedStep
+                    step && i <= this.reachedStep && !firstLostGroup(step)
                         ? chosenNames(step).join(', ')
                         : (choices.dataset.minoLabelWaiting ?? '');
             },
@@ -262,7 +310,7 @@ class BundleWindow {
         }
 
         const steps = this.steps();
-        if (this.currentStep < steps.length - 1) {
+        if (!this.change && this.currentStep < steps.length - 1) {
             holdPress()();
             this.goTo(this.currentStep + 1);
             return;
@@ -300,6 +348,7 @@ class BundleWindow {
                     this.orderWindow.hide();
                 }
             },
+            this.change,
         );
     }
 }

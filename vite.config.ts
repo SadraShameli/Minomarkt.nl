@@ -8,11 +8,17 @@ import { defineConfig } from 'vite';
 
 import { documentColorAsset } from './assets/build/document-colors.ts';
 import { mouseHover } from './assets/build/mouse-hover.ts';
+import { browserTextSize } from './assets/build/text-size.ts';
 
 config({ quiet: true });
 
 const folderBuild = 'dist';
 const oldestBrowsers = ['chrome111', 'edge111', 'firefox114', 'safari16.0'];
+const fixedTextSizes = [
+    'assets/admin/',
+    'assets/styles/menu-tv/',
+    'assets/styles/receipt',
+];
 const isDevelopment = process.env.NODE_ENV === 'development';
 
 if (!fs.existsSync(folderBuild)) {
@@ -195,7 +201,7 @@ export default defineConfig({
         },
     },
     css: {
-        postcss: { plugins: [mouseHover()] },
+        postcss: { plugins: [mouseHover(), browserTextSize(fixedTextSizes)] },
         preprocessorOptions: {
             scss: {
                 api: 'modern-compiler' as const,

@@ -26,6 +26,36 @@ final class DishCategories
 
     public static function kindOf(string $slug): ?CategoryKind
     {
+        return self::kinds()[$slug] ?? null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function slugsOf(CategoryKind ...$kinds): array
+    {
+        return array_keys(array_filter(self::kinds(), static fn (?CategoryKind $kind): bool => in_array($kind, $kinds, true)));
+    }
+
+    /**
+     * @param list<string> $slugs
+     */
+    public static function countLabel(int $count, array $slugs): string
+    {
+        $isDrinks = $slugs !== [] && array_all($slugs, static fn (string $slug): bool => self::kindOf($slug) === CategoryKind::Drinks);
+
+        return match (true) {
+            $count === 0 => $isDrinks ? __('Geen dranken', 'minomarkt') : __('Geen gerechten', 'minomarkt'),
+            $isDrinks => sprintf(_n('%d drank', '%d dranken', $count, 'minomarkt'), $count),
+            default => sprintf(_n('%d gerecht', '%d gerechten', $count, 'minomarkt'), $count),
+        };
+    }
+
+    /**
+     * @return array<string, CategoryKind|null>
+     */
+    private static function kinds(): array
+    {
         if (self::$kinds === null) {
             self::$kinds = [];
             foreach (self::terms(['hide_empty' => false]) as $term) {
@@ -33,7 +63,7 @@ final class DishCategories
             }
         }
 
-        return self::$kinds[$slug] ?? null;
+        return self::$kinds;
     }
 
     public static function rootId(\WP_Term $term): int

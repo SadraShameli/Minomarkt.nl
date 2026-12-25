@@ -14,6 +14,10 @@
 
         @include media-breakpoint-up(xl) {
             min-height: 540px;
+
+            @media (min-height: 801px) {
+                min-height: min(var(--screen-height) - 365px, 540px);
+            }
         }
     }
 
@@ -28,7 +32,6 @@
     }
 
     .mino-opening__text {
-        color: var(--color-primary-200);
         max-width: 44ch;
 
         @include screen-phone {

@@ -1,6 +1,6 @@
 {% set star = 'M20 4L25 14.12L36.17 15.75L28.08 23.63L29.99 34.75L20 29.5L10.01 34.75L11.92 23.63L3.83 15.75L15 14.12Z' %}
 <svg class="mino-reviews__star" viewBox="0 0 40 40" aria-hidden="true">
     <clipPath id="{{ clip|e('html_attr') }}"><rect width="{{ width }}" height="40"/></clipPath>
-    <path d="{{ star }}" fill="var(--color-primary-800)" stroke="var(--color-primary-800)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="{{ star }}" fill="var(--color-primary-600)" stroke="var(--color-primary-600)" stroke-width="3" stroke-linejoin="round"/>
     <g clip-path="url(#{{ clip|e('html_attr') }})"><path class="mino-reviews__star-fill" d="{{ star }}" fill="var(--color-primary-400)" stroke="var(--color-primary-400)" stroke-width="3" stroke-linejoin="round"/></g>
 </svg>

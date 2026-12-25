@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\ThirdParty\Bundle\BundleDiscount;
+use App\ThirdParty\Woo\CartCount;
+
 final readonly class CartSummary
 {
     public function __construct(
@@ -22,9 +25,11 @@ final readonly class CartSummary
 
     public static function fromCart(\WC_Cart $cart): self
     {
+        $packageDiscounts = array_filter(FeeView::fromCart($cart), static fn (FeeView $fee): bool => BundleDiscount::isLabel($fee->label));
+
         return new self(
-            (int) $cart->get_cart_contents_count(),
-            (string) $cart->get_cart_subtotal(),
+            CartCount::of($cart),
+            (string) wc_price((float) $cart->get_displayed_subtotal() + array_sum(array_column($packageDiscounts, 'amount'))),
             (string) $cart->get_total(),
         );
     }

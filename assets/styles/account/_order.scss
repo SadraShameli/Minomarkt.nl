@@ -23,6 +23,25 @@
         @include screen-narrow {
             grid-template-columns: minmax(0, 1fr);
         }
+
+        &--drawn {
+            @include screen-desktop {
+                grid-template-columns: minmax(0, 1fr);
+                justify-items: start;
+                padding-right: 280px;
+            }
+        }
+    }
+
+    &__explanation {
+        font-size: 16px;
+        margin-top: 8px;
+        max-width: 34em;
+        text-wrap: pretty;
+
+        @include screen-desktop {
+            font-size: 20px;
+        }
     }
 
     &__moment {
@@ -120,6 +139,10 @@
         @include screen-narrow {
             align-items: start;
             grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > :only-child {
+                grid-column: 1 / -1;
+            }
         }
     }
 }
@@ -228,10 +251,22 @@
             font-size: 17px;
             margin-top: 6px;
         }
+
+        .mino-parts__list {
+            margin-left: -0.7em;
+        }
+
+        .mino-parts__part {
+            padding-left: 0.7em;
+
+            &::before {
+                left: 0.22em;
+            }
+        }
     }
 
     &__check {
-        background-color: var(--color-primary-950);
+        background-color: var(--color-primary-700);
         border-radius: 50%;
         color: var(--color-white);
         display: grid;
@@ -243,6 +278,7 @@
         width: 22px;
 
         @include screen-desktop {
+            background-color: var(--color-primary-950);
             height: calc(28px + var(--account-room) * 0.04);
             right: calc(12px + var(--account-room) * 0.027);
             top: calc(10px + var(--account-room) * 0.034);

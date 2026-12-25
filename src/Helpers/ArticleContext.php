@@ -6,7 +6,6 @@ namespace App\Helpers;
 
 use App\Core\Content\PostStatus;
 use App\Reading\TextHeadings;
-use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\PostTypes\PostTypeKnowledgeBase;
 use App\ThirdParty\ACF\Taxonomies\TaxonomyKnowledgeBaseTopic;
 
@@ -43,14 +42,9 @@ final class ArticleContext
             'modified' => self::modifiedDate($post),
             'modifiedIso' => (string) get_post_modified_time('c', false, $post),
             'isUpdated' => get_post_modified_time('Y-m-d', false, $post) !== get_post_time('Y-m-d', false, $post),
-            'content' => ArticleBody::animated($headings->mark($content)),
+            'content' => ArticleBody::animated(ArticleDishLinks::addTo($headings->mark($content))),
             'sections' => count($headings->sections) >= self::CONTENTS_FROM ? array_values($headings->sections) : [],
-            'cta' => [
-                'title' => __('Zin gekregen?', 'minomarkt'),
-                'text' => sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),
-                'menuUrl' => ShopFacts::menuUrl(),
-                'dishes' => ArticleDishes::linkedIn($content),
-            ],
+            'cta' => ArticleInvitation::for($post, $content),
             'related' => self::related($post),
         ];
     }
@@ -60,10 +54,10 @@ final class ArticleContext
      */
     public static function latest(int $limit, int $excludeId = 0): array
     {
-        return self::cards([
+        return array_map(self::card(...), self::published([
             'posts_per_page' => $limit,
             'post__not_in' => $excludeId > 0 ? [$excludeId] : [],
-        ]);
+        ]));
     }
 
     /**
@@ -100,48 +94,43 @@ final class ArticleContext
      */
     private static function related(\WP_Post $post): array
     {
-        $topics = wp_get_post_terms($post->ID, TaxonomyKnowledgeBaseTopic::$taxonomyName, ['fields' => 'ids']);
-        $related = is_array($topics) && $topics !== [] ? self::cards([
-            'posts_per_page' => self::RELATED_COUNT,
-            'post__not_in' => [$post->ID],
-            'tax_query' => [['taxonomy' => TaxonomyKnowledgeBaseTopic::$taxonomyName, 'terms' => $topics]],
-        ]) : [];
+        $articles = self::published(['posts_per_page' => -1]);
+        $place = array_search($post->ID, array_column($articles, 'ID'), true);
+        $others = $place === false ? $articles : [...array_slice($articles, $place + 1), ...array_slice($articles, 0, $place)];
+        $topics = self::topicsOf($post);
+        $isKindred = static fn (\WP_Post $article): bool => array_intersect(self::topicsOf($article), $topics) !== [];
+        $nearest = [
+            ...array_filter($others, $isKindred),
+            ...array_filter($others, static fn (\WP_Post $article): bool => !$isKindred($article)),
+        ];
 
-        if (count($related) >= self::RELATED_COUNT) {
-            return $related;
-        }
+        return array_map(self::card(...), array_slice($nearest, 0, self::RELATED_COUNT));
+    }
 
-        $seen = array_merge([$post->ID], array_column($related, 'id'));
-        $fill = self::cards([
-            'posts_per_page' => self::RELATED_COUNT - count($related),
-            'post__not_in' => $seen,
-        ]);
+    /**
+     * @return list<int>
+     */
+    private static function topicsOf(\WP_Post $post): array
+    {
+        $topics = get_the_terms($post, TaxonomyKnowledgeBaseTopic::$taxonomyName);
 
-        return array_merge($related, $fill);
+        return is_array($topics) ? array_column($topics, 'term_id') : [];
     }
 
     /**
      * @param array<string, mixed> $args
-     * @return list<ArticleCard>
+     * @return list<\WP_Post>
      */
-    private static function cards(array $args): array
+    private static function published(array $args): array
     {
         $posts = get_posts(array_merge([
             'post_type' => PostTypeKnowledgeBase::$postTypeName,
             'post_status' => PostStatus::Publish->value,
-            'orderby' => 'date',
-            'order' => 'DESC',
+            'orderby' => ['date' => 'DESC', 'ID' => 'DESC'],
             'no_found_rows' => true,
         ], $args));
 
-        $cards = [];
-        foreach ($posts as $post) {
-            if ($post instanceof \WP_Post) {
-                $cards[] = self::card($post);
-            }
-        }
-
-        return $cards;
+        return array_values(array_filter($posts, static fn (mixed $post): bool => $post instanceof \WP_Post));
     }
 
     private static function publishedDate(\WP_Post $post): string

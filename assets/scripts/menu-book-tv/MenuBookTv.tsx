@@ -70,7 +70,7 @@ function screensOf(
                     drafts.length,
                 ),
         ),
-        variant.leftOut(menu, design),
+        variant.onlyKinds(menu, design),
     );
 }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Helpers\DishTile;
+use App\Helpers\ProductSelection;
 use App\Homepage\HomeSteps;
 use App\Shop\ShopFacts;
 use App\ThirdParty\ACF\Blocks\BlockOrderingFacts;
@@ -15,6 +17,8 @@ use App\ThirdParty\Woo\WelcomeOffer\WelcomeOfferState;
 
 final class WelcomeContext
 {
+    private const int MOST_DISHES = 6;
+
     /**
      * @return array<string, mixed>
      */
@@ -39,7 +43,7 @@ final class WelcomeContext
             'favourites' => $selection !== null ? [
                 'title' => $selection->text('title'),
                 'text' => $selection->text('description'),
-                'dishes' => WelcomeDish::listOf($selection),
+                'dishes' => array_slice(DishTile::listOf(ProductSelection::build($selection->values('selected_products'))), 0, self::MOST_DISHES),
                 'action' => PageAction::fromFields($selection),
             ] : null,
             'steps' => HomeSteps::onFrontPage(),

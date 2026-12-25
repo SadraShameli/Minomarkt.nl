@@ -1,8 +1,6 @@
 .mino-legal__text .mino-switches {
-    --switch-row: 64px;
-
     display: grid;
-    gap: 8px;
+    gap: var(--row-gap);
     grid-template-columns: minmax(0, 1fr);
     margin-top: 12px;
     scroll-margin-top: 170px;
@@ -18,38 +16,30 @@
 
     &__item {
         background-color: var(--color-primary-100);
-        border-radius: corner(22px);
+        border-radius: var(--row-corner);
     }
 
     &__head {
         align-items: center;
-        border-radius: corner(22px);
         display: flex;
         gap: 8px;
-        min-height: var(--switch-row);
-        padding: 6px 8px 6px space(16px);
+        min-height: var(--row-height);
+        padding: 6px 4px 6px var(--row-inset);
         position: relative;
-        transition: background-color 0.2s;
 
         @include screen-desktop {
-            padding-left: 20px;
-        }
-
-        &:has([aria-expanded='false']:hover) {
-            background-color: var(--color-primary-200);
+            padding-right: 11px;
         }
     }
 
     &__title {
+        @include legal-row-name;
+
         flex: 1;
-        font-size: text(18px);
-        font-weight: 700;
-        line-height: 1.45;
     }
 
     &__fixed {
-        font-size: text(16px);
-        font-weight: 500;
+        @include legal-row-note;
     }
 
     &__switch {
@@ -126,7 +116,7 @@
         }
 
         &:focus-visible + .mino-switches__track {
-            outline: 3px solid var(--color-primary-500);
+            outline: 3px solid var(--color-primary-700);
             outline-offset: 3px;
         }
     }
@@ -141,13 +131,10 @@
 
         &::before {
             @include legal-chevron;
-
-            height: size(20px);
-            width: size(20px);
         }
 
         &::after {
-            border-radius: corner(22px);
+            border-radius: var(--row-corner);
             content: '';
             inset: 0;
             position: absolute;
@@ -161,10 +148,10 @@
     &__text {
         font-size: 16px;
         line-height: 1.5;
-        padding: 0 14px 14px;
+        padding: 0 var(--row-inset) 14px;
 
         @include screen-desktop {
-            padding: 0 20px 18px;
+            padding-bottom: 18px;
         }
 
         &[hidden] {

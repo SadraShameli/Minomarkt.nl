@@ -9,14 +9,7 @@
     }
 
     &__title {
-        @include storefront-title;
-
-        font-size: 34px;
-        line-height: 0.95;
-
-        @include screen-desktop {
-            font-size: clamp(40px, 5vw, 72px);
-        }
+        @include panel-title;
     }
 
     &__text {

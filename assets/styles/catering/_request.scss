@@ -2,7 +2,6 @@
     display: grid;
     gap: space(24px);
     grid-template-columns: minmax(0, 1fr);
-    scroll-margin-top: 0;
 
     @include media-breakpoint-up(xl) {
         gap: space(44px) space(72px);
@@ -14,14 +13,7 @@
     }
 
     &__text {
-        color: var(--color-primary-200);
-        margin-top: 11px;
-        text-wrap: pretty;
-
-        @include screen-desktop {
-            font-size: clamp(18px, 1.6vw, 23px);
-            margin-top: 20px;
-        }
+        @include panel-text;
     }
 
     &__form {
@@ -37,12 +29,15 @@
             padding-bottom: 70px;
 
             @include screen-desktop {
-                padding-bottom: 100px;
+                padding-bottom: 92px;
             }
         }
     }
 
     &__phone {
+        --color-link-hover: var(--color-primary-950);
+        --storefront-focus: var(--color-primary-700);
+
         bottom: 14px;
         color: var(--color-primary-950);
         left: 50%;
@@ -50,8 +45,8 @@
         translate: -50%;
 
         @include screen-desktop {
-            bottom: 40px;
-            left: 44px;
+            bottom: 32px;
+            left: 36px;
             translate: 0;
         }
     }
@@ -65,6 +60,10 @@
         margin-top: 14px;
 
         @include screen-desktop {
+            margin-top: 20px;
+        }
+
+        @include media-breakpoint-up(xl) {
             margin-top: 0;
         }
     }

@@ -10,6 +10,7 @@ use App\Listing\ListAddress;
 use App\Listing\ListChoice;
 use App\Listing\ListChoices;
 use App\Listing\Listing;
+use App\Search\SearchPrices;
 use App\Search\SearchRequest;
 use App\Search\SearchResultGroup;
 
@@ -38,9 +39,11 @@ final class SearchContext
             'keyword' => $keyword,
             'trail' => [new PageLink(__('Home', 'minomarkt'), home_url('/')), new PageLink(__('Zoeken', 'minomarkt'), '')],
             'status' => self::status($keyword, $findings, $chosen),
+            'longestWord' => self::longestWord($keyword),
             'quickChoices' => $keyword === '' ? self::quickChoices($address) : [],
             'drawing' => self::drawing($findings),
             'drawings' => SearchDrawing::perProduct(),
+            'prices' => SearchPrices::current(),
             'hints' => $keyword === '' ? SearchHint::all() : [],
             'filters' => $isFound ? self::filters($findings, $chosen, $address) : null,
             'sections' => $isFound ? SearchSection::listOf($findings, $chosen, $address) : [],
@@ -71,6 +74,11 @@ final class SearchContext
         return $count === 0
             ? sprintf(__('Geen resultaten voor “%s”', 'minomarkt'), $keyword)
             : sprintf(_n('%1$d resultaat voor “%2$s”', '%1$d resultaten voor “%2$s”', $count, 'minomarkt'), $count, $keyword);
+    }
+
+    private static function longestWord(string $keyword): int
+    {
+        return max(array_map(mb_strlen(...), explode(' ', sprintf('“%s”', $keyword))));
     }
 
     private static function drawing(?SearchFindings $findings): SearchDrawing

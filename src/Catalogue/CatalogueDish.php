@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalogue;
 
+use App\Product\ProductLabel;
 use App\Product\ProductTaxonomy;
 
 final readonly class CatalogueDish
@@ -46,6 +47,11 @@ final readonly class CatalogueDish
     public function hasAny(ProductTaxonomy $taxonomy, array $slugs): bool
     {
         return $slugs === [] || array_intersect($slugs, $this->reach[$taxonomy->value]) !== [];
+    }
+
+    public function hasLabel(ProductLabel $label): bool
+    {
+        return $this->hasAny($label->taxonomy(), [$label->termSlug()]);
     }
 
     /**

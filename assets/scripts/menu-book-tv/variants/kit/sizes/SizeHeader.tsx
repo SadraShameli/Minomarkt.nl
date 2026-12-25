@@ -17,7 +17,7 @@ export function SizeHeader({
             <span className="mino-tv-sizes__labels">
                 {columns.map((column) => (
                     <span className="mino-tv-sizes__label" key={column}>
-                        {column.replace(/\s+/g, '')}
+                        {column}
                     </span>
                 ))}
             </span>

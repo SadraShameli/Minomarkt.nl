@@ -10,31 +10,44 @@ final class ContentUpgrade
 
     private const string DONE_OPTION = 'mino_content_upgrades';
 
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function pending(bool $again = false): array
+    public static function pending(bool $again = false): ContentUpgradeReport
     {
-        return array_map(static fn (ContentUpgradeStep $step): array => $step->pending(), self::steps($again));
+        return self::summary(self::reports($again));
     }
 
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function run(bool $again = false): array
+    public static function run(bool $again = false): ContentUpgradeReport
     {
         wp_cache_flush();
-        $pending = self::pending($again);
-        self::together(static function () use ($again, $pending): void {
+        $reports = self::reports($again);
+        self::together(static function () use ($again, $reports): void {
             foreach (self::steps($again) as $name => $step) {
-                if ($pending[$name] !== []) {
+                if ($reports[$name]->changes !== []) {
                     $step->run();
                 }
                 self::remember($name);
             }
         });
 
-        return $pending;
+        return self::summary($reports);
+    }
+
+    /**
+     * @return array<string, ContentUpgradeReport>
+     */
+    private static function reports(bool $again): array
+    {
+        return array_map(
+            static fn (ContentUpgradeStep $step): ContentUpgradeReport => new ContentUpgradeReport($step->pending(), $step instanceof SkipsWhatIsMissing ? $step->skipped() : []),
+            self::steps($again),
+        );
+    }
+
+    /**
+     * @param array<string, ContentUpgradeReport> $reports
+     */
+    private static function summary(array $reports): ContentUpgradeReport
+    {
+        return array_reduce($reports, static fn (ContentUpgradeReport $all, ContentUpgradeReport $report): ContentUpgradeReport => $all->and($report), new ContentUpgradeReport([]));
     }
 
     /**
@@ -70,7 +83,7 @@ final class ContentUpgrade
     {
         $done = $again ? [] : self::done();
         $steps = [];
-        foreach ([new PageSettingsStep(), new CategorySettingsStep(), new HomepageStep(), new CateringStep(), new MenuStep(), new PackagesStep(), new PrivacyStep()] as $step) {
+        foreach ([new PageSettingsStep(), new CategorySettingsStep(), new HomepageStep(), new CateringStep(), new MenuStep(), new PackagesStep(), new PrivacyStep(), new PageTextsStep(), new ShopTextsStep(), new FooterMenuStep()] as $step) {
             if (!in_array($step->name(), $done, true)) {
                 $steps[$step->name()] = $step;
             }

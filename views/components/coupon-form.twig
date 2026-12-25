@@ -1,10 +1,6 @@
 <div class="mino-coupon" data-mino-coupon>
     {{ include('components/coupon-list.twig', {coupons: coupons}, with_context: false) }}
 
-    <template data-mino-coupon-waiting>
-        <li {{ cs('mino-coupon__tag', 'mino-coupon__tag--waiting') }} aria-hidden="true" data-mino-change="coupon"></li>
-    </template>
-
     <div class="mino-coupon__entry">
         {{ include('components/field.twig', {
             id: 'mino-coupon-code',
@@ -17,7 +13,7 @@
             describedBy: 'mino-coupon-error',
             attributes: {'data-mino-coupon-input': '', spellcheck: 'false', autocapitalize: 'characters', enterkeyhint: 'done'},
         }, with_context: false) }}
-        <button {{ cs('mino-action', 'mino-action--compact', 'mino-coupon__apply') }} type="button" data-mino-coupon-apply>{{ __('Toepassen', 'minomarkt') }}</button>
+        <button {{ cs('mino-action', 'mino-action--compact', 'mino-action--white', 'mino-coupon__apply') }} type="button" data-mino-coupon-apply>{{ __('Toepassen', 'minomarkt') }}</button>
     </div>
 
     <p id="mino-coupon-error" class="mino-coupon__error" role="alert" data-mino-coupon-error hidden></p>

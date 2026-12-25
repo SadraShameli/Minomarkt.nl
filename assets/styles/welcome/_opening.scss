@@ -37,8 +37,7 @@
     }
 
     .mino-opening__actions {
-        margin-top: space(18px);
-        order: 2;
+        order: 3;
         position: relative;
         z-index: 1;
 
@@ -53,10 +52,6 @@
         @include screen-low {
             margin-top: 16px;
         }
-
-        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            margin-top: 40px;
-        }
     }
 
     .mino-opening__introduction {
@@ -66,19 +61,19 @@
     }
 
     .mino-opening__text {
-        font-size: 16px;
-        line-height: 1.4;
-        margin-top: space(16px);
-        order: 3;
+        margin-top: 12px;
+        order: 2;
 
         @include screen-smallest {
-            line-height: 1.35;
-            margin-top: 11px;
+            margin-top: 9px;
         }
 
         @include screen-desktop {
-            font-size: clamp(18px, 1.5vw, 21px);
-            max-width: 34ch;
+            margin-top: 0;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            margin-top: 24px;
         }
     }
 

@@ -58,6 +58,8 @@
     }
 
     &--next {
+        --storefront-focus: var(--color-white);
+
         background-color: var(--color-primary-950);
         color: var(--color-white);
     }
@@ -158,6 +160,10 @@
 
         strong {
             font-weight: 700;
+        }
+
+        .mino-parts__part {
+            white-space: normal;
         }
     }
 
@@ -338,6 +344,17 @@ $tiles-tight: 900px;
     &__body {
         min-width: 0;
         position: relative;
+
+        .mino-overview-tile:not(.mino-overview-tile--large) > & {
+            @include screen-desktop {
+                align-self: start;
+                margin-top: 104px;
+            }
+
+            @include screen-narrow {
+                margin-top: 72px;
+            }
+        }
     }
 
     &__title {
@@ -377,7 +394,7 @@ $tiles-tight: 900px;
         white-space: nowrap;
     }
 
-    &:is(:hover, :focus-visible) &__title svg {
+    &:hover &__title svg {
         translate: 0.25em 0;
     }
 
@@ -538,22 +555,23 @@ $tiles-tight: 900px;
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    &__header {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
+    &__heading {
         margin-bottom: 16px;
 
         @include screen-desktop {
-            align-items: end;
-            flex-direction: row;
-            gap: 32px;
-            justify-content: space-between;
             margin-bottom: 44px;
         }
 
         @include screen-narrow {
             margin-bottom: 32px;
+        }
+    }
+
+    &__all {
+        margin-top: 16px;
+
+        @include screen-desktop {
+            margin-top: 28px;
         }
     }
 }
@@ -582,7 +600,7 @@ $tiles-tight: 900px;
     }
 
     &:has(&__link:focus-visible) {
-        outline: 3px solid var(--color-primary-500);
+        outline: 3px solid var(--color-primary-700);
         outline-offset: 3px;
     }
 

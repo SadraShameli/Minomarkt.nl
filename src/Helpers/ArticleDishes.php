@@ -17,7 +17,7 @@ final class ArticleDishes
     private const string CATEGORY_LINK = '~href="[^"]*/product-category/(?:[^/"]+/)*?([^/"]+)/?"~';
 
     /**
-     * @return list<ArticleDish>
+     * @return list<DishTile>
      */
     public static function linkedIn(string $content): array
     {
@@ -27,7 +27,7 @@ final class ArticleDishes
             return [];
         }
 
-        return array_slice(array_values(array_filter(array_map(ArticleDish::fromCard(...), ProductSelection::build($ids)))), 0, self::LIMIT);
+        return array_slice(DishTile::listOf(ProductSelection::build($ids)), 0, self::LIMIT);
     }
 
     /**
@@ -53,15 +53,26 @@ final class ArticleDishes
     private static function popularInCategories(string $content, array $linked): array
     {
         $categories = CategoryAddress::current(self::slugs(self::CATEGORY_LINK, $content));
-        if ($categories === []) {
-            return [];
+        $ranked = array_map(static fn (string $category): array => self::popularIn($category, $linked), $categories);
+        $ids = [];
+        for ($rank = 0; $rank < self::LIMIT; ++$rank) {
+            $ids = [...$ids, ...array_column($ranked, $rank)];
         }
 
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * @param list<int> $linked
+     * @return list<int>
+     */
+    private static function popularIn(string $category, array $linked): array
+    {
         $ids = wc_get_products([
             'status' => PostStatus::Publish->value,
             'visibility' => 'catalog',
             'stock_status' => 'instock',
-            'category' => $categories,
+            'category' => [$category],
             'orderby' => 'popularity',
             'order' => 'DESC',
             'limit' => self::LIMIT,

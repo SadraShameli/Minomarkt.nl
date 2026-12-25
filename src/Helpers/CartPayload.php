@@ -20,6 +20,7 @@ final readonly class CartPayload
         public string $cartPageHtml,
         public ?string $addedItemKey,
         public ?Ga4Item $addedPackage,
+        public ?string $replacedItemKey,
         public ?Toast $toast,
         public array $messages,
     ) {

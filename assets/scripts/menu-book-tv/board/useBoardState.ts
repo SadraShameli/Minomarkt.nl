@@ -1,5 +1,7 @@
 import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 
+import { AddressChange, changeAddress } from '~/scripts/utils';
+
 export interface QueryBinding<T> {
     param: string;
     encode: (value: T) => string;
@@ -46,7 +48,7 @@ function writeQuery<T>(binding: QueryBinding<T>, value: T, fallback: T): void {
     } else {
         url.searchParams.set(binding.param, encoded);
     }
-    window.history.replaceState(window.history.state, '', url);
+    changeAddress(AddressChange.Replace, url.href, window.history.state);
 }
 
 export function useBoardState<T>(

@@ -9,10 +9,8 @@
     }
 
     &__label {
-        color: var(--color-tv-muted);
-        font-size: fit(24px);
+        color: var(--color-tv-heading);
+        font-size: letters(var(--mino-tv-kind-size, 24px));
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 }

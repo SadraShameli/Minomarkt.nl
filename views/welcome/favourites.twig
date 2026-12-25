@@ -1,21 +1,21 @@
 <section class="mino-panel mino-panel--sand mino-welcome-favourites">
-    <div data-mino-row>
-        <div class="mino-welcome-favourites__header">
+    <div class="mino-moving-block" data-mino-row>
+        <div class="mino-moving-block__header">
             <h2 class="mino-welcome-favourites__title" data-mino-enter="title">{{ favourites.title|e }}</h2>
-            {% if favourites.text %}
-                <p class="mino-welcome-favourites__text" data-mino-enter="rise">{{ favourites.text|e }}</p>
-            {% endif %}
+            {{ include('components/step-buttons.twig', {class: 'mino-moving-block__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
         </div>
-        <ul class="mino-moving-row mino-welcome-favourites__list" data-mino-row-track>
-            {% for item in favourites.dishes %}
-                {{ include('welcome/dish.twig', {item: item}, with_context: false) }}
+        {% if favourites.text %}
+            <p class="mino-welcome-favourites__text" data-mino-enter="rise">{{ favourites.text|e }}</p>
+        {% endif %}
+        <ul {{ cs('mino-moving-row', 'mino-dish-tiles', 'mino-dish-tiles--row', 'mino-welcome-favourites__list') }} data-mino-row-track>
+            {% for dish in favourites.dishes %}
+                {{ include('components/dish-tile.twig', {dish: dish, listName: constant('App\\ThirdParty\\Analytics\\ItemListName::ProductSelection').value}, with_context: false) }}
             {% endfor %}
         </ul>
-        <div class="mino-welcome-favourites__footer">
-            {% if favourites.action %}
+        {% if favourites.action %}
+            <div class="mino-welcome-favourites__footer">
                 {{ include('components/arrow-link.twig', {url: favourites.action.link.url, label: favourites.action.link.title|e, target: favourites.action.link.target, data: {'mino-enter': 'rise'}}, with_context: false) }}
-            {% endif %}
-            {{ include('components/step-buttons.twig', {class: 'mino-welcome-favourites__buttons', previous: __('Vorige gerechten', 'minomarkt'), next: __('Volgende gerechten', 'minomarkt')}, with_context: false) }}
-        </div>
+            </div>
+        {% endif %}
     </div>
 </section>

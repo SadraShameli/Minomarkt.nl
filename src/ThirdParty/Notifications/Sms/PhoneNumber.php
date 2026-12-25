@@ -6,6 +6,8 @@ namespace App\ThirdParty\Notifications\Sms;
 
 final readonly class PhoneNumber
 {
+    public const string INPUT_PATTERN = '(?=(?:\D*\d){10}|\D*0(?:\D*\d){8})\s*\+?[0-9\s\(\)\.\/\-]+';
+
     private const COUNTRY_CODE = '31';
 
     private const MIN_DIGITS = 10;
@@ -14,6 +16,16 @@ final readonly class PhoneNumber
 
     private function __construct(private string $digits)
     {
+    }
+
+    public static function invalidMessage(): string
+    {
+        return __('Vul een geldig telefoonnummer in.', 'minomarkt');
+    }
+
+    public static function isInvalid(string $input): bool
+    {
+        return trim($input) !== '' && self::fromInput($input) === null;
     }
 
     public static function fromInput(string $input): ?self

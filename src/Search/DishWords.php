@@ -19,7 +19,7 @@ final class DishWords
     /** @var list<string> */
     private const array PARTS = [
         'shoarma', 'doner', 'gyros', 'filet', 'burgers', 'burger', 'spareribs', 'nuggets', 'bout', 'koteletten', 'sate', 'sis', 'salade',
-        'gehakt', 'bacon', 'ham', 'biefstuk', 'saus', 'drank', 'water', 'vleugels',
+        'gehakt', 'bacon', 'ham', 'biefstuk', 'saus', 'drank', 'water', 'vleugels', 'schotel', 'pizza', 'box', 'mix', 'topping',
     ];
 
     /** @var list<string> */
@@ -41,6 +41,17 @@ final class DishWords
         return self::extra(self::words($text), false);
     }
 
+    public static function shareMeat(string $category, string $dish): bool
+    {
+        $words = self::words($category);
+        $meats = array_filter(
+            array_keys(self::MEATS),
+            static fn (string $meat): bool => array_any($words, static fn (string $word): bool => str_starts_with($word, $meat)),
+        );
+
+        return array_intersect($meats, [...self::words($dish), ...self::ofName($dish)]) !== [];
+    }
+
     /**
      * @param list<string> $words
      * @return list<string>
@@ -51,13 +62,11 @@ final class DishWords
         $meats = [];
 
         foreach ($words as $word) {
-            $part = array_find(self::PARTS, static fn (string $part): bool => str_ends_with($word, $part));
-            $meat = self::meat($part !== null ? substr($word, 0, -strlen($part)) : $word);
+            [$parts, $stem] = self::split($word);
+            $found = [...$found, ...$parts];
+            $meat = self::meat($stem);
             if ($meat !== null) {
                 $meats[] = $meat;
-            }
-            if ($part !== null && $word !== $part && ($meat !== null || strlen($part) > 3)) {
-                $found[] = $part;
             }
         }
 
@@ -76,6 +85,25 @@ final class DishWords
         }
 
         return array_values(array_diff(array_unique($found), $words));
+    }
+
+    /**
+     * @return array{list<string>, string}
+     */
+    private static function split(string $word): array
+    {
+        $part = array_find(self::PARTS, static fn (string $part): bool => $word !== $part && str_ends_with($word, $part));
+        if ($part === null) {
+            return [[], $word];
+        }
+
+        [$parts, $stem] = self::split(substr($word, 0, -strlen($part)));
+        $isKnown = in_array($stem, self::PARTS, true);
+        if (strlen($part) <= 3 && $parts === [] && !$isKnown && self::meat($stem) === null) {
+            return [[], $word];
+        }
+
+        return [[$part, ...$parts, ...($isKnown && strlen($stem) > 3 ? [$stem] : [])], $stem];
     }
 
     private static function meat(string $word): ?string

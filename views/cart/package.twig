@@ -1,13 +1,14 @@
 <li class="mino-cart-package" data-mino-cart-row="{{ package.token|e('html_attr') }}" data-mino-cart-package data-mino-cart-keys="{{ package.keys|join(' ') }}" data-mino-cart-name="{{ package.title|e('html_attr') }}" data-mino-analytics-item="{{ package.analytics|json_encode|e('html_attr') }}">
     <div class="mino-cart-package__header">
         <div class="mino-cart-package__text">
-            <h2 class="mino-cart-package__title">{{ package.title }}</h2>
+            <h2 class="mino-cart-package__title">{{ package.title|e }}</h2>
             <p class="mino-cart-package__prices">
                 <span>{{ package.unitPriceHtml|raw }} {{ __('per stuk', 'minomarkt') }}</span>
                 {% if package.savingsHtml %}
                     <span class="mino-cart-package__savings">{{ __('Je bespaart', 'minomarkt') }} <span data-mino-change="row">{{ package.savingsHtml|raw }}</span></span>
                 {% endif %}
             </p>
+            {{ include('cart/change.twig', {change: package.change, name: package.title, isPackage: true}, with_context: false) }}
         </div>
         <div class="mino-cart-controls">
             {{ include('components/qty-stepper.twig', {value: package.quantity, isLeast: package.quantity <= 1, min: 1, max: 99, key: package.token, label: __('Aantal voor %s', 'minomarkt')|format(package.title)|e('html_attr')}, with_context: false) }}
@@ -26,7 +27,7 @@
                 {% endif %}
                 <div class="mino-cart-package__dish-text">
                     <h3 class="mino-cart-package__name">
-                        {% set name %}<span aria-hidden="true"><span data-mino-change="row">{{ dish.qty }}×</span> </span><span class="visually-hidden">{{ __('Aantal: %s', 'minomarkt')|format(dish.qty) }} </span><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name }}</span>{% endset %}
+                        {% set name %}<span aria-hidden="true"><span data-mino-change="row">{{ dish.qty }}×</span> </span><span class="visually-hidden">{{ __('Aantal: %s', 'minomarkt')|format(dish.qty) }} </span><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name|e }}</span>{% endset %}
                         {% if dish.permalink %}<a class="mino-cart-package__link" href="{{ dish.permalink|esc_url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}
                     </h3>
                     {{ include('components/dish-choices.twig', {choices: dish.attributes}, with_context: false) }}

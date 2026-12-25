@@ -38,7 +38,7 @@ final class OrderEmailContext
             new OrderEmailDetail(OrderEmailField::CollectorPhone, $wrapped->effectivePhone()),
             new OrderEmailDetail(OrderEmailField::PickupNotes, $notes !== trim($order->get_customer_note()) ? $notes : ''),
             new OrderEmailDetail(OrderEmailField::CreatedAt, self::date($order->get_date_created())),
-            new OrderEmailDetail(OrderEmailField::Status, $wrapped->statusLabel()),
+            new OrderEmailDetail(OrderEmailField::Status, $sentToAdmin ? $wrapped->statusLabel() : CustomerOrderStatus::of($order)->label),
             new OrderEmailDetail(OrderEmailField::PaidAt, self::date($order->get_date_paid())),
             new OrderEmailDetail(OrderEmailField::Coupons, implode("\n", array_map(
                 static fn (CouponView $coupon): string => $coupon->label . ': ' . HtmlText::plain($coupon->discountHtml),
@@ -55,7 +55,7 @@ final class OrderEmailContext
             $redeemed = $pointValue > 0
                 ? LoyaltyDiscountAmount::pointsForOrder($order, $pointValue)
                 : OrderLedgerPosition::of(LoyaltyAccount::loadFor((int) $order->get_customer_id()), (int) $order->get_id())->initialRedemption;
-            $details[] = new OrderEmailDetail(OrderEmailField::EarnedPoints, $earned > 0 ? (string) $earned : '');
+            $details[] = new OrderEmailDetail(OrderEmailField::EarnedPoints, $earned > 0 && ($sentToAdmin || $wrapped->isHandedOver()) ? (string) $earned : '');
             $details[] = new OrderEmailDetail(OrderEmailField::PendingPoints, $pending > 0 ? (string) $pending : '');
             $details[] = new OrderEmailDetail(OrderEmailField::RedeemedPoints, $redeemed > 0 ? (string) $redeemed : '');
         }

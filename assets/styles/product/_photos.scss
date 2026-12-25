@@ -4,25 +4,60 @@
     justify-items: center;
 
     @include screen-phone {
+        --photo-room: 448px;
+        --photo-height: min(
+            100vw - 2 * var(--storefront-gutter),
+            var(--screen-height) - var(--photo-room)
+        );
+
         container-type: size;
-        flex: 0 1 calc(100vw - 2 * var(--storefront-gutter));
+        flex: 0 1 var(--photo-height);
         justify-items: start;
-        margin-bottom: 14px;
+        margin-bottom: calc(14px - var(--words-air) / 3);
         min-height: 0;
         place-content: center start;
     }
 
+    @include screen-short {
+        --photo-room: 400px;
+    }
+
+    @include screen-smallest {
+        --photo-room: 424px;
+    }
+
+    @include screen-beside {
+        height: 44vw;
+        margin-bottom: 0;
+    }
+
+    @include screen-desktop {
+        align-self: start;
+    }
+
+    @include screen-upright {
+        align-self: center;
+    }
+
     .mino-product-opening--gallery & {
         @include screen-phone {
-            flex-basis: calc(100vw - 2 * var(--storefront-gutter) + 66px);
+            flex-basis: calc(var(--photo-height) + 66px);
             gap: 9px;
+        }
+
+        @include screen-beside {
+            height: calc(44vw + 66px);
         }
     }
 
     .mino-product-opening--long & {
         @include screen-phone {
             flex: none;
-            height: calc(100vw - 2 * var(--storefront-gutter));
+            height: var(--photo-height);
+        }
+
+        @include screen-beside {
+            height: 44vw;
         }
     }
 
@@ -39,6 +74,18 @@
         min-width: 0;
         position: relative;
         width: min(100cqw, 100cqh);
+
+        @include screen-short {
+            @supports (width: round(up, 1px, 1px)) {
+                --photo-missing: calc(
+                    var(--photo-height) - min(100cqw, 100cqh)
+                );
+
+                width: calc(
+                    var(--photo-height) - round(up, var(--photo-missing), 44px)
+                );
+            }
+        }
 
         @include screen-desktop {
             --wishlist-gap: 16px;

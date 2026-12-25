@@ -1,6 +1,13 @@
+import type { Choices } from '~/scripts/components/line-change';
+
 import { emit, fold, MOTION_QUERY } from '~/scripts/utils';
 
 type SelectionType = 'single' | 'multi';
+
+enum LostChoice {
+    Shown = 'shown',
+    Unseen = 'unseen',
+}
 
 type GroupValidation = {
     valid: boolean;
@@ -17,7 +24,9 @@ const ITEM_SELECTOR = '[data-mino-option-item]';
 const NAME_SELECTOR = '[data-mino-option-name]';
 const MORE_SELECTOR = '[data-mino-option-more]';
 const OPEN_CLASS = 'mino-product-options__group--open';
+const FOLDED_CLASS = 'mino-product-options__item--folded';
 
+const ALLERGENS = new Intl.ListFormat('nl');
 const THOUSANDS = /\B(?=(\d{3})+$)/g;
 
 let pressedChoice: HTMLInputElement | null = null;
@@ -123,6 +132,17 @@ function validateGroup(group: HTMLElement): GroupValidation {
 
     const { i18n } = window.MinoData;
 
+    const lost = group.dataset.minoOptionLost;
+    if (lost !== undefined) {
+        return {
+            valid: !isRequired && lost === (LostChoice.Shown as string),
+            error: (isRequired
+                ? i18n.optionGone
+                : i18n.optionGoneOptional
+            ).replace('%s', () => label),
+        };
+    }
+
     if (isRequired && checked.length === 0) {
         return {
             valid: false,
@@ -181,15 +201,26 @@ export function chosenNames(scope: HTMLElement): string[] {
     );
 }
 
-function refreshGroupState(group: HTMLFieldSetElement): boolean {
-    const result = validateGroup(group);
+function isAboveMost(group: HTMLElement): boolean {
+    const most = Number.parseInt(group.dataset.minoMax ?? '0', 10);
+
+    return most > 0 && getCheckedInputs(group).length > most;
+}
+
+function showError(group: HTMLFieldSetElement, error: string): void {
     const errorEl = group.querySelector<HTMLElement>(ERROR_SELECTOR);
     const textEl = group.querySelector<HTMLElement>(ERROR_TEXT_SELECTOR);
     if (errorEl && textEl) {
-        errorEl.hidden = result.valid;
-        textEl.textContent = result.error ?? '';
+        errorEl.hidden = error === '';
+        textEl.textContent = error;
     }
-    return result.valid;
+}
+
+function refreshGroupState(group: HTMLFieldSetElement): boolean {
+    const { error = '', valid } = validateGroup(group);
+    showError(group, error);
+
+    return valid;
 }
 
 export function firstInvalidGroup(
@@ -218,6 +249,7 @@ function handleChange(input: HTMLInputElement): void {
     if (!group || !root) {
         return;
     }
+    delete group.dataset.minoOptionLost;
     if (input.type === 'radio') {
         for (const other of group.querySelectorAll<HTMLInputElement>(
             INPUT_SELECTOR,
@@ -226,6 +258,13 @@ function handleChange(input: HTMLInputElement): void {
                 other.checked = false;
             }
         }
+    }
+    if (input.type === 'checkbox' && input.checked && isAboveMost(group)) {
+        const { error = '' } = validateGroup(group);
+        input.checked = false;
+        showError(group, error);
+
+        return;
     }
     applyConditions(root);
     refreshGroupState(group);
@@ -262,18 +301,25 @@ function releaseChoice(input: HTMLInputElement): void {
     }
 }
 
+function labelMore(button: HTMLElement, opens: boolean): void {
+    const label = button.querySelector('[data-mino-option-more-label]');
+    button.setAttribute('aria-expanded', String(opens));
+    if (label) {
+        label.textContent =
+            (opens
+                ? button.dataset.minoLabelLess
+                : button.dataset.minoLabelMore) ?? '';
+    }
+}
+
 function toggleFolded(button: HTMLElement): void {
     const group = button.closest<HTMLElement>(GROUP_SELECTOR);
     const items = group?.querySelector<HTMLElement>('[data-mino-option-items]');
-    const label = button.querySelector('[data-mino-option-more-label]');
-    if (!group || !items || !label) {
+    if (!group || !items) {
         return;
     }
     const opens = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(opens));
-    label.textContent =
-        (opens ? button.dataset.minoLabelLess : button.dataset.minoLabelMore) ??
-        '';
+    labelMore(button, opens);
     fold({
         box: items,
         opens,
@@ -312,13 +358,77 @@ function init(): void {
 export function prepareOptions(scope: ParentNode): void {
     for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         markAllergenConflicts(root);
+        settleGroups(root);
+    }
+}
+
+function settleGroups(root: HTMLElement): void {
+    for (const group of getGroups(root)) {
+        autoSelectRequiredSingle(group);
+    }
+    applyConditions(root);
+    for (const group of getGroups(root)) {
+        refreshGroupState(group);
+    }
+}
+
+function isAnyLost(group: HTMLElement, chosen: readonly string[]): boolean {
+    const offered = new Set(
+        [...group.querySelectorAll<HTMLInputElement>(INPUT_SELECTOR)]
+            .filter((input) => !input.disabled)
+            .map(({ value }) => value),
+    );
+
+    return chosen.some((slug) => !offered.has(slug));
+}
+
+function unfoldChosen(group: HTMLElement): void {
+    const more = group.querySelector<HTMLElement>(MORE_SELECTOR);
+    if (
+        more &&
+        checkedItems(group).some((item) =>
+            item.classList.contains(FOLDED_CLASS),
+        )
+    ) {
+        labelMore(more, true);
+        group.classList.add(OPEN_CLASS);
+    }
+}
+
+export function firstLostGroup(scope: ParentNode): HTMLFieldSetElement | null {
+    return (
+        [
+            ...scope.querySelectorAll<HTMLFieldSetElement>(
+                `${GROUP_SELECTOR}[data-mino-option-lost]`,
+            ),
+        ].find((group) => !group.disabled && !validateGroup(group).valid) ??
+        null
+    );
+}
+
+export function noteLostChoices(scope: ParentNode): void {
+    for (const group of scope.querySelectorAll<HTMLElement>(
+        `${GROUP_SELECTOR}[data-mino-option-lost]`,
+    )) {
+        group.dataset.minoOptionLost = LostChoice.Shown;
+    }
+}
+
+export function fillChoices(scope: ParentNode, choices: Choices): void {
+    for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         for (const group of getGroups(root)) {
-            autoSelectRequiredSingle(group);
+            const chosen = choices[group.dataset.minoOptionGroup ?? ''] ?? [];
+            for (const input of group.querySelectorAll<HTMLInputElement>(
+                INPUT_SELECTOR,
+            )) {
+                input.checked = !input.disabled && chosen.includes(input.value);
+            }
+            if (isAnyLost(group, chosen)) {
+                group.dataset.minoOptionLost = LostChoice.Unseen;
+            }
         }
-        applyConditions(root);
-        for (const group of getGroups(root)) {
-            refreshGroupState(group);
-        }
+        settleGroups(root);
+        getGroups(root).forEach(unfoldChosen);
     }
 }
 
@@ -352,7 +462,7 @@ function markAllergenConflicts(root: HTMLElement): void {
             if (reason && labels.length > 0) {
                 reason.textContent =
                     window.MinoData.i18n.optionAllergens.replace('%s', () =>
-                        labels.join(', '),
+                        ALLERGENS.format(labels),
                     );
                 reason.hidden = false;
             }
@@ -371,7 +481,10 @@ function autoSelectRequiredSingle(group: HTMLFieldSetElement): void {
     if (group.dataset.minoSelectionType !== 'single') {
         return;
     }
-    if (group.dataset.minoIsRequired !== '1') {
+    if (
+        group.dataset.minoIsRequired !== '1' ||
+        group.dataset.minoOptionLost !== undefined
+    ) {
         return;
     }
     const inputs = Array.from(

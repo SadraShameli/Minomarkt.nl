@@ -1,5 +1,7 @@
 {% extends 'components/page-opening.twig' %}
 
+{% block marks %} data-mino-bar-keeps{% endblock %}
+
 {% block picture_first %}
     {% if opening.photo %}
         {{ include('components/photo.twig', {photo: photo(opening.photo, 'large'), class: 'mino-package-opening__photo', sizes: {800: 'calc(100vw - 40px)', 1490: '47vw', default: '700px'}, shape: 1, alt: opening.photo.alt ?: opening.title, isFirst: true, data: {'mino-enter': 'drawing', 'mino-first': 0}}, with_context: false) }}
@@ -10,7 +12,7 @@
 
 {% block introduction %}
     {{ include('components/drawing-labels.twig', {items: package.contents, label: __('In dit pakket', 'minomarkt')}, with_context: false) }}
-    {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
+    {{ include('components/package-price.twig', {bundle: package.bundle, class: 'mino-package-opening__price', showsSavings: true, data: {'mino-enter': 'rise', 'mino-first': first_screen_beat('rise')}}, with_context: false) }}
 {% endblock %}
 
 {% block actions %}

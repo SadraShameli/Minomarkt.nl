@@ -4,9 +4,8 @@ import type { MenuIndex } from '~/scripts/menu-book-tv/menu';
 
 import {
     CategoryGroups,
-    DrinksBox,
-    Eyebrow,
     ProductPhoto,
+    Subtitle,
 } from '~/scripts/menu-book-tv/variants/kit';
 
 export function InsideColumn({
@@ -14,18 +13,16 @@ export function InsideColumn({
     categoryIds,
     children,
     excluded,
-    eyebrow,
+    subtitle,
     menu,
-    shortLists = [],
     title,
 }: {
     afterFirst?: ReactNode;
     categoryIds: readonly number[];
     children?: ReactNode;
     excluded: ReadonlySet<number>;
-    eyebrow: string;
+    subtitle: string;
     menu: MenuIndex;
-    shortLists?: readonly number[];
     title: string;
 }) {
     const heading = title || menu.firstName(categoryIds);
@@ -33,12 +30,12 @@ export function InsideColumn({
     return (
         <section
             className="mino-tv-trifold__panel mino-tv-trifold__panel--inside"
-            data-mino-tv-fit-column
+            data-mino-tv-fit-own
         >
             <header className="mino-tv-trifold__inside-head">
                 <div className="mino-tv-trifold__heading">
-                    <Eyebrow text={eyebrow} />
                     <h2 className="mino-tv-trifold__title">{heading}</h2>
+                    <Subtitle text={subtitle} />
                 </div>
                 <ProductPhoto
                     className="mino-tv-trifold__badge-photo"
@@ -52,13 +49,6 @@ export function InsideColumn({
                 hiddenLabel={heading}
                 menu={menu}
             />
-            {shortLists.map((id) => (
-                <DrinksBox
-                    items={menu.items([id], excluded)}
-                    key={id}
-                    title={menu.firstName([id])}
-                />
-            ))}
             {children}
         </section>
     );

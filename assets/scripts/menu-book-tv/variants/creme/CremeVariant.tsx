@@ -58,7 +58,7 @@ const DESIGNED_SCREENS: readonly DesignedScreen[] = [
         Component: SpecialPizzaScreen,
     },
     {
-        key: 'klassieke-pizzas',
+        key: 'pizzas',
         titleField: CremeText.ClassicTitle,
         categoryFields: [CremeList.ClassicCategories],
         productFields: [],
@@ -146,7 +146,7 @@ export class CremeVariant extends ComposedVariant<CremeConfig> {
                     return [];
                 }
 
-                const title = config.text(titleField) || menu.title(categories);
+                const title = menu.titleOr(config.text(titleField), categories);
 
                 return [
                     {

@@ -5,7 +5,22 @@
 
     .mino-drawing-labels {
         @include screen-short {
-            display: none;
+            flex-wrap: wrap;
+            gap: 2px 12px;
+            justify-content: flex-start;
+            margin-top: 8px;
+        }
+
+        &__item {
+            @include screen-short {
+                width: auto;
+            }
+        }
+
+        &__drawing {
+            @include screen-short {
+                display: none;
+            }
         }
     }
 
@@ -22,11 +37,17 @@
         object-fit: cover;
         width: auto;
 
+        @include screen-beside {
+            align-self: center;
+            height: auto;
+            margin-bottom: 0;
+            width: 100%;
+        }
+
         @include screen-desktop {
             --photo-corner: 44px;
             --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
 
-            align-self: center;
             height: var(--photo-size);
             margin-bottom: 0;
             width: var(--photo-size);
@@ -35,13 +56,27 @@
         @include screen-low {
             --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
         }
+
+        @include screen-upright {
+            align-self: center;
+        }
     }
 
     &__price {
-        --price-size: 39px;
+        --price-size: 32px;
         --price-compare: 17px;
 
-        margin-top: space(16px);
+        margin-top: 12px;
+
+        @include screen-phone {
+            margin-top: calc(12px + var(--words-air));
+        }
+
+        @include screen-short {
+            --price-size: 26px;
+
+            margin-top: 8px;
+        }
 
         @include screen-desktop {
             --price-size: 60px;
@@ -58,19 +93,6 @@
 
         @include screen-narrow {
             flex-wrap: wrap;
-        }
-
-        .mino-package-price__amount,
-        del {
-            @include screen-phone {
-                display: none;
-            }
-        }
-
-        &:not(:has(del)) {
-            @include screen-phone {
-                display: none;
-            }
         }
     }
 

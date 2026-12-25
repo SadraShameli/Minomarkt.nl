@@ -38,7 +38,8 @@ enum MenuBoardLabel: string
     case CardRemoveScreen = 'card_remove_screen';
     case CardRemovePage = 'card_remove_page';
     case CardOnReceipt = 'card_on_receipt';
-    case CardLeftOut = 'card_left_out';
+    case CardOnly = 'card_only';
+    case CardWhole = 'card_whole';
     case ReceiptTitle = 'receipt_title';
     case ReceiptEmpty = 'receipt_empty';
     case ReceiptCount = 'receipt_count';
@@ -101,7 +102,7 @@ enum MenuBoardLabel: string
     case Address = 'address';
     case Continued = 'continued';
     case AndMore = 'and_more';
-    case OverflowEyebrow = 'overflow_eyebrow';
+    case OverflowSubtitle = 'overflow_subtitle';
     case OrderOnline = 'order_online';
     case OrderAndPickup = 'order_and_pickup';
     case OrderViaDelivery = 'order_via_delivery';
@@ -151,11 +152,12 @@ enum MenuBoardLabel: string
             self::CardRemoveScreen => __('Dit scherm eraf', 'minomarkt'),
             self::CardRemovePage => __('Deze pagina eraf', 'minomarkt'),
             self::CardOnReceipt => __('Op de bon', 'minomarkt'),
-            self::CardLeftOut => __('Staat er niet op: %s.', 'minomarkt'),
+            self::CardOnly => __('Alleen %s.', 'minomarkt'),
+            self::CardWhole => __('Het hele menu staat erop.', 'minomarkt'),
             self::ReceiptTitle => __('Jouw bon', 'minomarkt'),
             self::ReceiptEmpty => __('leeg', 'minomarkt'),
             self::ReceiptCount => __('%s gekozen', 'minomarkt'),
-            self::ReceiptHint => __('Nog leeg. Klik op een ontwerp, of download alles in één keer.', 'minomarkt'),
+            self::ReceiptHint => __('Nog leeg. Kies "%s" bij een ontwerp, of download alles in één keer.', 'minomarkt'),
             self::ReceiptWhole => __('alle %s', 'minomarkt'),
             self::ReceiptPart => __('%1$s van %2$s', 'minomarkt'),
             self::ReceiptRemove => __('%s van de bon halen', 'minomarkt'),
@@ -214,7 +216,7 @@ enum MenuBoardLabel: string
             self::Address => __('Adres', 'minomarkt'),
             self::Continued => __('vervolg', 'minomarkt'),
             self::AndMore => __('meer', 'minomarkt'),
-            self::OverflowEyebrow => __('Ook op de kaart', 'minomarkt'),
+            self::OverflowSubtitle => __('Ook op de kaart', 'minomarkt'),
             self::OrderOnline => __('Online bestellen en afhalen', 'minomarkt'),
             self::OrderAndPickup => __('Bestellen en afhalen', 'minomarkt'),
             self::OrderViaDelivery => __('Of bestel via', 'minomarkt'),

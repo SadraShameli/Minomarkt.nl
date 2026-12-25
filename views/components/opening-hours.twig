@@ -3,15 +3,15 @@
         <tr>
             <th scope="col">{{ __('Dag', 'minomarkt') }}</th>
             <th scope="col">{{ __('Eten afhalen', 'minomarkt') }}</th>
-            <th scope="col">{{ __('Winkel en pakketservice', 'minomarkt') }}</th>
+            <th scope="col">{{ __('Winkel en pakketpunt', 'minomarkt') }}</th>
         </tr>
     </thead>
     <tbody>
         {% for row in hours %}
             <tr {{ cs('mino-hours__day', row.isToday ? 'mino-hours__day--today') }} data-mino-opening-days="{{ row.dayNumbers }}">
                 <th scope="row">{{ row.label }}</th>
-                <td>{{ row.pickup }}</td>
-                <td>{{ row.shop }}</td>
+                <td data-label="{{ __('Eten afhalen', 'minomarkt') }}">{{ row.pickup }}</td>
+                <td data-label="{{ __('Winkel en pakketpunt', 'minomarkt') }}">{{ row.shop }}</td>
             </tr>
         {% endfor %}
     </tbody>

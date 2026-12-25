@@ -8,9 +8,15 @@ use App\Helpers\HtmlText;
 
 final class LoyaltyAmount
 {
+    private const string MINUS = '–';
+
     public static function points(int $points): string
     {
-        return $points > 0 ? '+' . $points : (string) $points;
+        return match (true) {
+            $points > 0 => '+' . $points,
+            $points < 0 => self::MINUS . abs($points),
+            default => '0',
+        };
     }
 
     public static function value(int $points, float $pointValue): string
@@ -20,7 +26,7 @@ final class LoyaltyAmount
 
     public static function money(float $amount): string
     {
-        return ($amount < 0 ? '-' : '') . HtmlText::plain(wc_price(abs($amount)));
+        return ($amount < 0 ? self::MINUS : '') . HtmlText::plain(wc_price(abs($amount)));
     }
 
     public static function exactMoney(float $amount): string

@@ -27,7 +27,7 @@
                     {% endif %}
                 </{{ line.isInPackage ? 'h4' : 'h3' }}>
                 {% if not line.isInPackage %}
-                    <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ __('per stuk', 'minomarkt') }}</p>
+                    <p class="mino-order-lines__unit">{{ line.unitPriceHtml }} {{ line.priceUnit.label() }}</p>
                 {% endif %}
                 {{ include('components/dish-choices.twig', {choices: line.attributes}, with_context: false) }}
             </div>

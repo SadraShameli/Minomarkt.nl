@@ -221,6 +221,8 @@
             }
 
             &:focus-visible {
+                --storefront-focus: var(--color-primary-700);
+
                 box-shadow: 0 0 0 8px var(--color-white);
             }
 
@@ -273,7 +275,7 @@
 
         &:focus-visible {
             border-radius: 8px;
-            outline: 3px solid var(--color-primary-500);
+            outline: 3px solid var(--color-primary-700);
             outline-offset: 3px;
         }
     }
@@ -314,7 +316,7 @@
 
     &__text {
         padding-top: 8px;
-        text-wrap: pretty;
+        text-wrap: balance;
 
         @include screen-desktop {
             padding-top: 12px;

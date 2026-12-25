@@ -311,8 +311,16 @@ export class MenuFilter {
             return;
         }
 
-        const { minoMenuResultsMany: many = '', minoMenuResultsOne: one = '' } =
-            results.dataset;
+        const {
+            minoMenuResultsClearFilters: clearFilters = '',
+            minoMenuResultsClearWord: clearWord = '',
+            minoMenuResultsMany: many = '',
+            minoMenuResultsOne: one = '',
+        } = results.dataset;
+        for (const clear of results.querySelectorAll(FilterSelector.Clear)) {
+            (clear.querySelector('span') ?? clear).textContent =
+                this.labels.size > 0 ? clearFilters : clearWord;
+        }
         status.textContent = this.isActive
             ? count === 1
                 ? one

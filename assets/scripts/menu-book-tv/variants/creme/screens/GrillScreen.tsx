@@ -21,11 +21,11 @@ import {
     TintBox,
     TintBoxLayout,
     ChipList,
+    GroupedItems,
     ItemList,
     Legend,
     InkPanel,
     SectionTitle,
-    SizeHeader,
 } from '~/scripts/menu-book-tv/variants/kit';
 
 export function GrillScreen({ config, menu, title }: CremeScreenProps) {
@@ -38,13 +38,12 @@ export function GrillScreen({ config, menu, title }: CremeScreenProps) {
         config.list(CremeList.GrillPhotos),
     );
     const rightItems = menu.items(right, config.boxedProducts);
-    const rightColumns = MenuItem.sizeColumns(rightItems);
     const glazes = MenuItem.optionLabels(panelItems, OptionGroupLabel.Glaze);
 
     return (
         <CremeScreen
             body={CremeBody.Grill}
-            eyebrow={config.text(CremeText.GrillEyebrow)}
+            subtitle={config.text(CremeText.GrillEyebrow)}
             menu={menu}
             title={title}
         >
@@ -79,10 +78,7 @@ export function GrillScreen({ config, menu, title }: CremeScreenProps) {
                     intro={config.text(CremeText.GrillRightIntro)}
                     title={menu.title(right)}
                 />
-                {rightColumns.length > 0 && (
-                    <SizeHeader columns={rightColumns} />
-                )}
-                <ItemList columns={rightColumns} items={rightItems} />
+                <GroupedItems items={rightItems} />
                 <TintBox
                     layout={TintBoxLayout.Aside}
                     items={menu.itemsById(

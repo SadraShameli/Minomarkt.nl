@@ -17,7 +17,7 @@ enum OpeningService
     {
         return match ($this) {
             self::Pickup => __('Eten afhalen', 'minomarkt'),
-            self::Shop => __('Winkel en pakketservice', 'minomarkt'),
+            self::Shop => __('Winkel en pakketpunt', 'minomarkt'),
         };
     }
 

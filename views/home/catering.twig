@@ -11,7 +11,7 @@
             {% if catering.facts %}
                 {{ include('home/facts.twig', {facts: catering.facts, class: 'mino-catering__facts'}, with_context: false) }}
             {% endif %}
-            <a class="mino-catering__button" data-mino-reveal href="{{ catering.link.url|esc_url }}">{{ catering.link.title|e }}</a>
+            <a class="mino-catering__button" data-mino-bar-rival data-mino-reveal href="{{ catering.link.url|esc_url }}">{{ catering.link.title|e }}</a>
         </div>
     </section>
 </div>

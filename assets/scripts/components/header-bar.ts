@@ -1,4 +1,9 @@
-import { foldDetails, ScrollLock } from '~/scripts/utils';
+import {
+    foldDetails,
+    isVisible,
+    ScrollLock,
+    WindowStep,
+} from '~/scripts/utils';
 
 import { followLinksWithPictures } from './header-bar-pictures';
 
@@ -9,6 +14,9 @@ enum HeaderBarSelector {
     Panel = '[data-mino-header-bar-panel]',
     Section = '[data-mino-header-bar-section]',
     Focus = '[data-mino-header-bar-focus]',
+    Focusable = ':is(a[href], button, input, select, textarea, summary):not(:disabled, [tabindex="-1"])',
+    Fold = 'details[open]',
+    LatePhoto = 'img[loading="lazy"]:not([hidden])',
     Cart = '[data-mino-header-bar-cart]',
     Count = '[data-cart-count]',
     OrderBar = '[data-mino-order-bar]',
@@ -17,10 +25,11 @@ enum HeaderBarSelector {
 enum HeaderBarKey {
     Escape = 'Escape',
     Space = ' ',
+    Tab = 'Tab',
 }
 
 const OPEN_CLASS = 'mino-header-bar-open';
-const WIDE_QUERY = '(min-width: 1081px)';
+const WIDE_QUERY = '(min-width: 67.5625em)';
 
 interface CartLabels {
     empty: string;
@@ -34,6 +43,10 @@ export class HeaderBar {
     private readonly sections: readonly HTMLElement[];
 
     private readonly scrollLock: ScrollLock;
+
+    private readonly step = new WindowStep(() => this.close());
+
+    private readonly wide = window.matchMedia(WIDE_QUERY);
 
     private active: HTMLElement | null = null;
 
@@ -63,6 +76,7 @@ export class HeaderBar {
                 this.close();
             }
         });
+        root.addEventListener('keydown', (event) => this.guideFocus(event));
         root.addEventListener('focusout', ({ relatedTarget }) => {
             if (
                 relatedTarget instanceof Element &&
@@ -72,9 +86,7 @@ export class HeaderBar {
                 this.close(false);
             }
         });
-        window
-            .matchMedia(WIDE_QUERY)
-            .addEventListener('change', () => this.close(false));
+        this.wide.addEventListener('change', () => this.close(false));
         window.addEventListener('pageshow', ({ persisted }) => {
             if (persisted) {
                 this.close(false);
@@ -121,10 +133,23 @@ export class HeaderBar {
                 opened = section;
             }
         }
+        opened
+            ?.querySelectorAll<HTMLDetailsElement>(HeaderBarSelector.Fold)
+            .forEach((fold) => {
+                fold.open = false;
+            });
+        opened
+            ?.querySelectorAll<HTMLImageElement>(HeaderBarSelector.LatePhoto)
+            .forEach((photo) => {
+                photo.loading = 'eager';
+            });
         this.panel.scrollTop = 0;
         this.mark();
         document.body.classList.add(OPEN_CLASS);
         this.scrollLock.lock();
+        if (!this.wide.matches) {
+            this.step.hold();
+        }
         const target = opened?.querySelector<HTMLElement>(
             HeaderBarSelector.Focus,
         );
@@ -144,9 +169,57 @@ export class HeaderBar {
         this.mark();
         document.body.classList.remove(OPEN_CLASS);
         this.scrollLock.release();
+        this.step.release();
         if (restoreFocus) {
             active.focus({ preventScroll: true });
         }
+    }
+
+    private guideFocus(event: KeyboardEvent): void {
+        const { active } = this;
+        if (!active || event.key !== HeaderBarKey.Tab) {
+            return;
+        }
+
+        const controls = this.focusable(this.root).filter(
+            (element) => !this.panel.contains(element),
+        );
+        const inPanel = this.focusable(this.panel);
+        const place = controls.indexOf(active) + 1;
+        const order = [
+            ...controls.slice(0, place),
+            ...inPanel,
+            ...controls.slice(place),
+            ...this.focusable(document.body)
+                .filter((element) => this.isBelow(element))
+                .slice(0, 1),
+        ];
+        const current = order.findIndex(
+            (element) => element === document.activeElement,
+        );
+        const next = order[current + (event.shiftKey ? -1 : 1)];
+        if (current >= 0 && next) {
+            event.preventDefault();
+            next.focus();
+        }
+    }
+
+    private isBelow(element: HTMLElement): boolean {
+        return (
+            !this.root.contains(element) &&
+            (this.root.compareDocumentPosition(element) &
+                Node.DOCUMENT_POSITION_FOLLOWING) !==
+                0
+        );
+    }
+
+    private focusable(area: HTMLElement): HTMLElement[] {
+        return Array.from(
+            area.querySelectorAll<HTMLElement>(HeaderBarSelector.Focusable),
+        ).filter(
+            (element) =>
+                isVisible(element) && element.closest('[inert]') === null,
+        );
     }
 
     private mark(): void {

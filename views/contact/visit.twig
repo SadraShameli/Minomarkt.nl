@@ -8,11 +8,6 @@
                 <div class="mino-contact-visit__text" data-mino-enter="rise">{{ visit.text }}</div>
             {% endif %}
             {% if visit.hours %}
-                <div class="mino-contact-visit__statuses">
-                    {% for status in [visit.pickupStatus, visit.shopStatus]|filter(status => status is not null) %}
-                        {{ include('components/opening-status.twig', {class: 'mino-contact-visit__status', status: status, data: {'mino-enter': 'rise'}}, with_context: false) }}
-                    {% endfor %}
-                </div>
                 {{ include('components/opening-hours.twig', {hours: visit.hours, data: {'mino-enter': 'table'}}, with_context: false) }}
             {% endif %}
         </div>

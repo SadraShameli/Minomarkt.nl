@@ -1,10 +1,22 @@
 .mino-article-opening {
+    &.mino-panel--tall {
+        @media (max-width: $storefront-phone-max) and (min-height: 720px) {
+            max-height: calc(var(--screen-height) - 178px);
+        }
+    }
+
     &__meta {
         font-size: 15px;
         font-weight: 600;
 
         @include screen-desktop {
             font-size: 18px;
+        }
+    }
+
+    .mino-opening__photo {
+        @include screen-tablet {
+            --photo-size: min(var(--screen-height) - 260px, 38vw);
         }
     }
 }

@@ -3,6 +3,11 @@
         display: none;
     }
 
+    .mino-messages-shown & {
+        opacity: 0;
+        visibility: hidden;
+    }
+
     &__link {
         gap: space(12px);
     }

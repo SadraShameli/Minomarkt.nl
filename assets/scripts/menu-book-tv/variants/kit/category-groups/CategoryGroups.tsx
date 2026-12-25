@@ -12,7 +12,6 @@ export function CategoryGroups({
     categoryIds,
     excluded,
     hiddenLabel = '',
-    itemsOf,
     menu,
     variant = ItemVariant.Regular,
 }: {
@@ -20,7 +19,6 @@ export function CategoryGroups({
     categoryIds: readonly number[];
     excluded: ReadonlySet<number>;
     hiddenLabel?: string;
-    itemsOf?: (categoryId: number) => MenuItem[];
     menu: MenuIndex;
     variant?: ItemVariant;
 }) {
@@ -28,9 +26,7 @@ export function CategoryGroups({
         .categoriesById(categoryIds)
         .map((category) => ({
             category,
-            items: itemsOf
-                ? itemsOf(category.id)
-                : menu.items([category.id], excluded),
+            items: menu.items([category.id], excluded),
         }))
         .filter((group) => group.items.length > 0);
 

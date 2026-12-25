@@ -1,0 +1,18 @@
+.mino-tv-filler {
+    container-type: size;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+
+    & &__photo {
+        --mino-tv-photo-tilt: 2deg;
+
+        height: calc(100% - #{scaled(34px)});
+        margin: scaled(16px) scaled(10px) 0;
+        width: calc(100% - #{scaled(20px)});
+
+        @container (min-aspect-ratio: 3 / 1) or (max-height: 90px) {
+            display: none;
+        }
+    }
+}

@@ -1,85 +1,83 @@
 import { ScrollRetreat } from '~/scripts/utils';
 
+import { BarWay } from './bar-way';
+import { operatedRegions } from './operated';
+import {
+    blockRegion,
+    type EdgeAbove,
+    footerRegion,
+    footerTop,
+    type Region,
+} from './regions';
+
+export { BarWay } from './bar-way';
+export { liftClearOfControls } from './covered';
+export { footerRegion, footerTop, fromBlockOn, isInside } from './regions';
+
 enum BarSelector {
     Bar = '[data-mino-order-bar]',
+    Holding = '[data-mino-bar-holds]',
     Retreating = '[data-mino-bar-retreats]',
     Rival = '[data-mino-bar-rival], main form[data-mino-form-check]',
     Footer = '.mino-footer',
 }
 
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
-const FOOTER_EDGE = 50;
-const RIVAL_VIEW = { rootMargin: '-35% 0px 0px' } as const;
+const RIVAL_LEAVES_AT = 0.35;
+const WHOLE_SCREEN = 1;
 
-type EdgeAbove = (footer: HTMLElement) => number;
-
-const footerTop: EdgeAbove = (footer) => footer.getBoundingClientRect().top;
-
-export class OrderBar {
-    private readonly retreat: ScrollRetreat | null;
-
-    private readonly rivals = new Set<Element>();
-
-    public constructor(
-        private readonly bar: HTMLElement,
-        private readonly footer: HTMLElement,
-        private readonly edgeAbove: EdgeAbove,
-    ) {
-        this.retreat = bar.matches(BarSelector.Retreating)
-            ? new ScrollRetreat()
-            : null;
-        const update = (): void => this.update();
-        update();
-        this.watchRivals();
-        window.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update);
-        window.addEventListener('touchmove', () => this.leaveFocus(), {
-            passive: true,
-        });
-    }
-
-    private watchRivals(): void {
-        const observer = new IntersectionObserver((entries) => {
-            for (const { isIntersecting, target } of entries) {
-                if (isIntersecting) {
-                    this.rivals.add(target);
-                } else {
-                    this.rivals.delete(target);
-                }
-            }
-            this.update();
-        }, RIVAL_VIEW);
-        document
-            .querySelectorAll(BarSelector.Rival)
-            .forEach((rival) => observer.observe(rival));
-    }
-
-    private leaveFocus(): void {
-        const { activeElement } = document;
-        if (
-            activeElement instanceof HTMLElement &&
-            this.bar.contains(activeElement)
-        ) {
-            activeElement.blur();
-        }
-    }
-
-    private update(): void {
-        const isAway = this.retreat?.read() ?? false;
-        const isAtFooter =
-            this.edgeAbove(this.footer) < window.innerHeight - FOOTER_EDGE;
-        const hidden =
-            (isAway || isAtFooter || this.rivals.size > 0) &&
-            this.bar.querySelector(':focus-visible') === null;
-        this.bar.classList.toggle(HIDDEN_CLASS, hidden);
-        this.bar.inert = hidden;
-    }
+function regionsOf(rivals: readonly Element[]): Region[] {
+    return rivals
+        .map((rival) => blockRegion(rival, RIVAL_LEAVES_AT))
+        .filter((region) => region !== null);
 }
 
-export function initOrderBar(edgeAbove: EdgeAbove = footerTop): void {
+function leaveFocusOnSwipe(bar: HTMLElement): void {
+    window.addEventListener(
+        'touchmove',
+        () => {
+            const { activeElement } = document;
+            if (
+                activeElement instanceof HTMLElement &&
+                bar.contains(activeElement)
+            ) {
+                activeElement.blur();
+            }
+        },
+        { passive: true },
+    );
+}
+
+export function initOrderBar(
+    edgeAbove: EdgeAbove = footerTop,
+    held: HTMLElement | null = null,
+): void {
     const bar = document.querySelector<HTMLElement>(BarSelector.Bar);
     const footer = document.querySelector<HTMLElement>(BarSelector.Footer);
-    if (bar && footer) {
-        new OrderBar(bar, footer, edgeAbove);
+    if (!bar || !footer) {
+        return;
     }
+    const retreat = bar.matches(BarSelector.Retreating)
+        ? new ScrollRetreat(held)
+        : null;
+    const holds = bar.matches(BarSelector.Holding);
+    let rivals: readonly Element[] = [];
+    leaveFocusOnSwipe(bar);
+    new BarWay(bar, {
+        isAway: (place) => retreat?.read(place) ?? false,
+        measure: () => {
+            rivals = [...document.querySelectorAll(BarSelector.Rival)];
+
+            return holds || held ? [] : operatedRegions(bar);
+        },
+        regions: () => [
+            ...regionsOf(rivals),
+            footerRegion(edgeAbove(footer)),
+            ...(held && retreat
+                ? [{ from: retreat.end - window.scrollY, to: Infinity }]
+                : []),
+        ],
+        ...(holds ? { shortestStay: WHOLE_SCREEN } : {}),
+        show: (isShown) => bar.classList.toggle(HIDDEN_CLASS, !isShown),
+    });
 }

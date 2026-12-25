@@ -1,11 +1,15 @@
 .mino-menu-dish {
     align-items: center;
-    border-bottom: 2px solid var(--menu-line);
+    border-top: 2px solid var(--menu-line);
     display: grid;
     gap: 9px 12px;
     grid-template-columns: minmax(0, 1fr) auto;
     padding: space(14px) 0;
     position: relative;
+
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
 
     @include screen-desktop {
         gap: 4px 20px;
@@ -25,27 +29,10 @@
         display: none;
     }
 
-    &:last-child,
-    &:not(:has(~ .mino-menu-dish:not([hidden]))) {
-        @include screen-phone {
-            border-bottom: 0;
-        }
-
-        .mino-menu-category:not(.mino-menu-category--two-columns) & {
-            border-bottom: 0;
-        }
-    }
-
     &--sized {
         @include screen-phone {
             grid-template-columns: minmax(0, 1fr);
         }
-    }
-
-    &:has(.mino-menu-dish__link:focus-visible) {
-        border-radius: corner(12px);
-        outline: 3px solid currentcolor;
-        outline-offset: 4px;
     }
 
     &__name {
@@ -64,6 +51,8 @@
     }
 
     &__link {
+        flex: 1 0 100%;
+
         &::after {
             content: '';
             inset: 0;
@@ -72,6 +61,13 @@
 
         &:focus-visible {
             outline: 0;
+
+            &::after {
+                border-radius: corner(16px);
+                inset: 5px -12px;
+                outline: 3px solid
+                    var(--storefront-focus, var(--color-primary-700));
+            }
         }
     }
 
@@ -127,11 +123,19 @@
         position: relative;
         z-index: 1;
 
+        @include screen-large-text {
+            justify-content: start;
+        }
+
         .mino-menu-dish--sized & {
             @include screen-phone {
                 gap: 8px;
                 grid-auto-flow: row;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            @include screen-large-text {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
     }
@@ -146,7 +150,7 @@
         font-weight: 800;
         line-height: 1.1;
         min-height: size(48px);
-        min-width: 68px;
+        min-width: 72px;
         padding: 4px 9px;
         place-items: center;
         transition:
@@ -157,10 +161,6 @@
             font-size: 19px;
             min-width: 96px;
             padding: 4px 12px;
-
-            .mino-menu-category--two-columns & {
-                min-width: 80px;
-            }
         }
 
         .mino-menu-dish--sized & {
@@ -178,6 +178,12 @@
                 font-size: 15px;
                 gap: 4px;
             }
+
+            @include screen-large-text {
+                gap: 12px;
+                justify-content: space-between;
+                padding: 4px 16px;
+            }
         }
 
         &:not(#{&}--plain):hover {
@@ -194,15 +200,5 @@
         font-size: 14px;
         font-weight: 600;
         white-space: nowrap;
-
-        .mino-menu-category--size-columns & {
-            @include screen-desktop {
-                clip-path: inset(50%);
-                height: 1px;
-                overflow: hidden;
-                position: absolute;
-                width: 1px;
-            }
-        }
     }
 }

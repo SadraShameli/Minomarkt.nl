@@ -7,9 +7,9 @@ import {
     CremeBody,
     CremeScreen,
 } from '~/scripts/menu-book-tv/variants/creme/components/CremeScreen';
-import { FillerPhoto } from '~/scripts/menu-book-tv/variants/creme/components/FillerPhoto';
 import { CremeText } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import {
+    FillerPhoto,
     Legend,
     OverflowSectionView,
 } from '~/scripts/menu-book-tv/variants/kit';
@@ -33,7 +33,7 @@ export function ExtraScreen({
     return (
         <CremeScreen
             body={CremeBody.Columns}
-            eyebrow={config.text(CremeText.ExtraEyebrow)}
+            subtitle={config.text(CremeText.ExtraEyebrow)}
             menu={menu}
             title={title}
         >

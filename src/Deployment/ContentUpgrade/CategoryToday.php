@@ -36,9 +36,8 @@ enum CategoryToday: string
         return array_filter([
             CategoryField::Kind->value => $this->kind()->value,
             CategoryField::HiddenPlaces->value => $this->position() === null ? [CategoryPlace::Home->value] : [],
-            CategoryField::HomeName->value => $this->homeName(),
             CategoryField::HomePosition->value => $this->position() ?? 0,
-        ], static fn (int|string|array $value): bool => $value !== [] && $value !== '' && $value !== 0);
+        ], static fn (int|string|array $value): bool => $value !== [] && $value !== 0);
     }
 
     private function kind(): CategoryKind
@@ -56,17 +55,6 @@ enum CategoryToday: string
             self::Salads => CategoryKind::Salads,
             self::Drinks => CategoryKind::Drinks,
             self::Desserts => CategoryKind::Desserts,
-        };
-    }
-
-    private function homeName(): string
-    {
-        return match ($this) {
-            self::Wraps => 'Döner en wraps',
-            self::Burgers => 'Burgers',
-            self::TurkishPizzas => 'Turkse pizza',
-            self::Calzones => 'Calzone',
-            default => '',
         };
     }
 

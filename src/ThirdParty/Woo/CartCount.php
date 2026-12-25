@@ -6,6 +6,7 @@ namespace App\ThirdParty\Woo;
 
 use App\Core\Bootable;
 use App\Core\WooContext;
+use App\ThirdParty\Bundle\BundleReference;
 
 final class CartCount implements Bootable
 {
@@ -28,6 +29,22 @@ final class CartCount implements Bootable
         add_action('woocommerce_cart_emptied', self::send(...), self::AFTER_WOOCOMMERCE, 0);
     }
 
+    public static function of(\WC_Cart $cart): int
+    {
+        $dishes = 0;
+        $packages = [];
+        foreach ($cart->get_cart_contents() as $item) {
+            $token = BundleReference::inItem($item)->token ?? '';
+            if ($token === '') {
+                $dishes += (int) $item['quantity'];
+            } else {
+                $packages[$token] = true;
+            }
+        }
+
+        return $dishes + count($packages);
+    }
+
     public static function send(): void
     {
         WooContext::cart()?->maybe_set_cart_cookies();
@@ -46,7 +63,7 @@ final class CartCount implements Bootable
             return;
         }
 
-        $count = $cart->get_cart_contents_count();
+        $count = self::of($cart);
         $isNews = $count > 0 || isset($_COOKIE[self::COOKIE]) || self::$sent !== null;
         if (!$isNews || $count === self::$sent) {
             return;

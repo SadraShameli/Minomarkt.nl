@@ -8,6 +8,10 @@
         vertical-align: -0.07em;
         width: 0.86em;
 
+        &:first-child {
+            margin-left: 0.1em;
+        }
+
         &--vegetarian {
             color: var(--color-tv-veg);
         }

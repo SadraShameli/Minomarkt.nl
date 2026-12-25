@@ -5,6 +5,6 @@
             {{ include('components/list-bar.twig', {list: filters, data: {'mino-enter': 'rise'}}, with_context: false) }}
         </div>
     {% endif %}
-    {{ include('search/' ~ group ~ '.twig', {title: section.group.title, titleId: 'mino-search-' ~ group, cards: section.cards}, with_context: false) }}
+    {{ include('search/' ~ group ~ '.twig', {title: section.group.title, titleId: 'mino-search-' ~ group, cards: section.cards, rows: section.rows}, with_context: false) }}
     {{ include('components/pager.twig', {pager: section.pager, label: __('Paginering van %s', 'minomarkt')|format(section.group.title|lower)}, with_context: false) }}
 </section>

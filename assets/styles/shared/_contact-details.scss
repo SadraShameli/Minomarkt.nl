@@ -16,6 +16,10 @@
         gap: 16px 32px;
     }
 
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     &__item:has([href^='mailto:']) {
         @include screen-phone {
             grid-column: 1 / -1;
@@ -41,8 +45,19 @@
         align-items: center;
         display: flex;
         font-weight: 700;
-        margin-block: calc((1.45em - space(44px)) / 2);
+        margin-block: calc((1.45em - 44px) / 2);
         min-height: 44px;
         width: fit-content;
+
+        &:focus-visible {
+            outline: 0;
+
+            .mino-underline {
+                border-radius: 4px;
+                outline: 3px solid
+                    var(--storefront-focus, var(--color-primary-700));
+                outline-offset: 1px;
+            }
+        }
     }
 }

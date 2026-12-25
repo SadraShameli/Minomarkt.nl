@@ -17,6 +17,18 @@
     }
 }
 
+@mixin screen-beside {
+    @media (min-width: 600px) and (max-width: $storefront-phone-max) and (min-height: 741px) {
+        @content;
+    }
+}
+
+@mixin screen-large-text {
+    @media (max-width: 310px) {
+        @content;
+    }
+}
+
 @mixin screen-short {
     @media (max-width: $storefront-phone-max) and (max-height: 740px) {
         @content;
@@ -53,6 +65,12 @@
     }
 }
 
+@mixin screen-upright {
+    @media (min-width: $storefront-desktop-min) and (max-width: 1180px) and (orientation: portrait) {
+        @content;
+    }
+}
+
 @mixin screen-tablet {
     @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
         @content;
@@ -61,6 +79,12 @@
 
 @mixin motion {
     @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin still {
+    @media (scripting: none), (prefers-reduced-motion: reduce) {
         @content;
     }
 }
@@ -111,8 +135,16 @@
         font-style: normal;
     }
 
+    :where(h1, h2, h3, legend, summary) {
+        text-wrap: balance;
+    }
+
+    :where(p, li, dd, blockquote) {
+        text-wrap: pretty;
+    }
+
     :where(a, button, input, summary):focus-visible {
-        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline: 3px solid var(--storefront-focus, var(--color-primary-700));
         outline-offset: 3px;
     }
 
@@ -156,7 +188,7 @@
 
     &:has(:focus-visible) {
         border-radius: 4px;
-        outline: 3px solid var(--storefront-focus, var(--color-primary-500));
+        outline: 3px solid var(--storefront-focus, var(--color-primary-700));
         outline-offset: 3px;
     }
 }
@@ -197,6 +229,15 @@
         background-color 0.2s,
         color 0.2s;
     white-space: nowrap;
+
+    @include screen-large-text {
+        height: auto;
+        line-height: 1.15;
+        min-height: size($height);
+        padding-block: 6px;
+        text-align: center;
+        white-space: normal;
+    }
 }
 
 @mixin storefront-button-colors($background, $ink, $hover) {
@@ -219,7 +260,7 @@
         width: var(--arrow-size, 0.95em);
     }
 
-    &:is(:hover, :focus-visible) > svg {
+    &:hover > svg {
         translate: var(--arrow-shift, 0.25em) 0;
     }
 }
@@ -248,6 +289,7 @@
 
     @include storefront-line-always;
 
+    font-weight: 700;
     text-decoration: none;
 
     &:is(:hover, :focus-visible) {
@@ -311,6 +353,20 @@
     text-wrap: balance;
 }
 
+@mixin form-card {
+    --storefront-focus: var(--color-primary-700);
+
+    background-color: var(--color-white);
+    border-radius: 28px;
+    color: var(--color-primary-950);
+    padding: 20px 16px;
+
+    @include screen-desktop {
+        border-radius: 36px;
+        padding: 36px;
+    }
+}
+
 @mixin questions-beside-title($block) {
     display: block;
     min-height: 0;
@@ -340,6 +396,10 @@
 
     @include screen-desktop {
         font-size: clamp(40px, 5vw, 72px);
+    }
+
+    @include screen-large-text {
+        font-size: min(32px, 14vw);
     }
 }
 
@@ -472,6 +532,7 @@
 }
 
 @mixin cart-total {
+    align-self: baseline;
     font-size: 17px;
     font-variant-numeric: tabular-nums;
     font-weight: 800;
@@ -490,10 +551,27 @@
 @mixin photo-opening-frame {
     &.mino-panel--tall {
         @include screen-phone {
-            max-height: calc(var(--screen-height) - var(--panel-peek) - 40px);
+            --words-air: clamp(
+                0px,
+                (var(--screen-height) - 760px) * 0.15,
+                26px
+            );
+
+            justify-content: space-evenly;
+            max-height: calc(var(--screen-height) - var(--panel-peek));
+            min-height: calc(var(--screen-height) - var(--panel-peek));
+            padding-bottom: 84px;
+            padding-top: 79px;
+        }
+
+        @include screen-beside {
+            align-items: center;
+            column-gap: 24px;
+            display: grid;
+            grid-template-columns: 44vw minmax(0, 1fr);
+            max-height: none;
             min-height: 0;
             padding-bottom: 37px;
-            padding-top: 79px;
         }
 
         @include screen-desktop {
@@ -501,6 +579,7 @@
             column-gap: clamp(28px, 4vw, 72px);
             display: grid;
             grid-template-columns: auto minmax(0, 1fr);
+            min-height: 0;
             padding-bottom: 44px;
             padding-top: 124px;
         }
@@ -511,7 +590,6 @@
         }
 
         @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            min-height: 0;
             padding-top: 148px;
         }
     }
@@ -540,5 +618,15 @@
 
     .mino-opening__introduction {
         margin-top: 0;
+
+        @include screen-phone {
+            margin-top: calc(var(--words-air) * 0.7);
+        }
+    }
+
+    .mino-trail {
+        @include screen-phone {
+            margin-bottom: calc(4px + var(--words-air) / 2);
+        }
     }
 }

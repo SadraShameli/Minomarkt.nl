@@ -5,7 +5,12 @@
 {% block sign %}
     {% set action %}
         <div class="mino-sign__actions">
-            <a {{ cs('mino-action', 'mino-sign__button') }} href="{{ site.url|esc_url }}">{{ __('Terug naar de homepagina', 'minomarkt') }}</a>
+            {% if signsUpAgain %}
+                <a {{ cs('mino-action', 'mino-sign__button') }} href="#mino-footer-newsletter">{{ __('Opnieuw aanmelden', 'minomarkt') }}</a>
+                {{ include('components/arrow-link.twig', {url: site.url, label: __('Terug naar de homepagina', 'minomarkt')}, with_context: false) }}
+            {% else %}
+                <a {{ cs('mino-action', 'mino-sign__button') }} href="{{ site.url|esc_url }}">{{ __('Terug naar de homepagina', 'minomarkt') }}</a>
+            {% endif %}
         </div>
     {% endset %}
     {% set current %}{{ include('notice/face.twig', {face: face, entersDrawing: true, action: action}, with_context: false) }}{% endset %}

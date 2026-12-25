@@ -12,6 +12,7 @@ use App\Core\Content\PostStatus;
 use App\Helpers\HtmlText;
 use App\Shop\PriceSetting;
 use App\ThirdParty\Bundle\Bundle;
+use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 
 final readonly class SearchPrices
 {
@@ -43,7 +44,7 @@ final readonly class SearchPrices
     private static function key(): string
     {
         return (string) wp_json_encode([
-            'prices',
+            'prices-from',
             is_admin(),
             determine_locale(),
             wp_cache_get_last_changed('posts'),
@@ -55,13 +56,20 @@ final readonly class SearchPrices
         ]);
     }
 
+    private static function text(\WC_Product $product): string
+    {
+        $price = HtmlText::plain($product->get_price_html());
+
+        return $price !== '' && ProductOptions::prices()->dependsOnChoice($product) ? sprintf(__('vanaf %s', 'minomarkt'), $price) : $price;
+    }
+
     private static function read(int $now): self
     {
         $products = wc_get_products(['limit' => -1, 'status' => PostStatus::Publish->value, 'visibility' => 'search']);
         $texts = [];
         $validUntil = $now + HOUR_IN_SECONDS;
         foreach (is_array($products) ? $products : [] as $product) {
-            $texts[$product->get_id()] = HtmlText::plain($product->get_price_html());
+            $texts[$product->get_id()] = self::text($product);
             foreach ([$product->get_date_on_sale_from()?->getTimestamp(), $product->get_date_on_sale_to()?->getTimestamp()] as $change) {
                 if ($change !== null && $change >= $now) {
                     $validUntil = min($validUntil, $change);

@@ -16,10 +16,14 @@ export class TableMenuVariant extends ComposedVariant<TableConfig> {
 
     readonly format = ScreenFormat.A5Portrait;
 
-    override leftOut(menu: MenuIndex, design: MenuDesign): readonly string[] {
-        return unplacedCategories(menu, this.config(design)).map(
-            ({ name }) => name,
-        );
+    override onlyKinds(menu: MenuIndex, design: MenuDesign): readonly string[] {
+        const config = this.config(design);
+
+        return unplacedCategories(menu, config).length === 0
+            ? []
+            : menu
+                  .categoriesById([...config.placedCategories])
+                  .map(({ name }) => name);
     }
 
     protected config(design: MenuDesign): TableConfig {

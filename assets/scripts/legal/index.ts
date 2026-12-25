@@ -13,9 +13,7 @@ if (page) {
 
     const text = page.querySelector<HTMLElement>('[data-mino-legal-text]');
     const bar = document.querySelector<HTMLElement>('[data-mino-reading-bar]');
-    if (text) {
-        ReadingContents.mount(text, entrances);
-    }
+    ReadingContents.mount(entrances);
     if (text && bar) {
         initReadingBar(bar, text);
     }

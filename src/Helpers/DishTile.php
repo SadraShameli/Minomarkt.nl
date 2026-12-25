@@ -6,6 +6,7 @@ namespace App\Helpers;
 
 use App\Product\ProductLabel;
 use App\Product\ProductTaxonomy;
+use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use Timber\Image;
 
 /**
@@ -26,6 +27,7 @@ final readonly class DishTile
         public array $labels,
         public bool $hasAllergenConflict,
         public ?PreorderView $preorder,
+        public bool $isPricedFrom,
     ) {
     }
 
@@ -49,6 +51,7 @@ final readonly class DishTile
             labels: $card['productLabels'],
             hasAllergenConflict: $card['hasAllergenConflict'],
             preorder: PreorderView::forProduct($product),
+            isPricedFrom: ProductOptions::prices()->dependsOnChoice($product),
         );
     }
 

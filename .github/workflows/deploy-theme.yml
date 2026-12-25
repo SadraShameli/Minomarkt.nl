@@ -156,6 +156,7 @@ jobs:
                         --filter="H /package.json" \
                         --filter="H /phpstan.neon" \
                         --filter="H /prettier.config.js" \
+                        --filter="H /tests/" \
                         --filter="H /tsconfig.json" \
                         --filter="H /vite.config.ts" \
                         -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30" \

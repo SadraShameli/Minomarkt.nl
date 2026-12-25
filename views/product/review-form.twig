@@ -18,13 +18,14 @@
     {% if not form.isLoggedIn %}
         <div class="mino-field-grid">
             {{ include('components/field.twig', {id: 'mino-review-author', name: 'author', label: __('Naam', 'minomarkt'), maxlength: 245, autocomplete: 'name', required: true, value: form.entered.author|default(''), error: form.errors.author|default(''), messages: {required: __('Vul je naam in.', 'minomarkt')}}, with_context: false) }}
-            {{ include('components/field.twig', {id: 'mino-review-email', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), maxlength: 100, autocomplete: 'email', required: true, value: form.entered.email|default(''), error: form.errors.email|default('')}, with_context: false) }}
+            {{ include('components/field.twig', {id: 'mino-review-email', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), maxlength: 100, autocomplete: 'email', required: true, value: form.entered.email|default(''), error: form.errors.email|default(''), messages: {required: __('Vul je e-mailadres in.', 'minomarkt')}}, with_context: false) }}
         </div>
     {% endif %}
     <input type="hidden" name="{{ form.field }}" value="1">
     <input type="hidden" name="comment_post_ID" value="{{ form.postId }}">
     <input type="hidden" name="comment_parent" value="0">
     {{ include('components/field-trap.twig', {id: 'mino-review-hp', name: form.honeypotName}, with_context: false) }}
+    <button class="mino-action" type="submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>
     <p class="mino-review-form__terms" data-mino-field-part>
         {% if form.isLoggedIn %}
             {{ __('Je plaatst als <strong>%s</strong>.', 'minomarkt')|format(form.userName|e)|raw }}
@@ -34,5 +35,4 @@
             <a href="{{ form.privacyUrl|esc_url }}" target="_blank" rel="noopener"><span {{ cs('mino-underline', 'mino-underline--always') }}>{{ __('privacybeleid', 'minomarkt') }}</span></a>.
         {% endif %}
     </p>
-    <button class="mino-action" type="submit">{{ __('Beoordeling versturen', 'minomarkt') }}</button>
 </form>

@@ -27,30 +27,26 @@
         width: 100vw;
 
         @include screen-desktop {
-            border-radius: 0 0 0 44px;
-            height: calc(100% - var(--panel-space));
+            border-radius: 44px 0 0 44px;
+            height: calc(100% - 2 * var(--panel-space) - var(--panel-corner));
             margin: 0;
             position: absolute;
             right: 0;
-            top: 0;
+            top: calc(var(--panel-space) + var(--panel-corner));
             width: 42vw;
         }
 
         @include screen-narrow {
-            border-radius: 44px 0 0 44px;
             bottom: 0;
             height: 47.5vw;
             margin-block: auto;
+            top: 0;
             width: 38vw;
         }
     }
 
     &__title {
         @include panel-title;
-
-        @include screen-desktop {
-            font-size: clamp(40px, 4.3vw, 62px);
-        }
     }
 
     &__list {
@@ -65,7 +61,7 @@
         border-bottom: 2px solid var(--color-primary-200);
         display: grid;
         gap: 4px 12px;
-        grid-template-columns: 86px minmax(0, 1fr);
+        grid-template-columns: 5.375rem minmax(0, 1fr);
         padding: space(14px) 0;
 
         @include screen-phone {
@@ -75,10 +71,14 @@
 
         @include screen-desktop {
             gap: 4px 24px;
-            grid-template-columns: 128px minmax(0, 1fr);
+            grid-template-columns: 8rem minmax(0, 1fr);
         }
 
         @include screen-narrow {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include screen-large-text {
             grid-template-columns: minmax(0, 1fr);
         }
 

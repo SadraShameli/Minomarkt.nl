@@ -1,12 +1,12 @@
 <label {{ cs('mino-product-options__item', isFolded ? 'mino-product-options__item--folded') }} for="{{ inputId }}" data-mino-option-item data-mino-price-delta="{{ option.priceDelta }}" data-mino-option-allergens="{{ option.allergenIds|join(',') }}">
     <input class="mino-product-options__input" id="{{ inputId }}" type="{{ isMulti ? 'checkbox' : 'radio' }}" name="{{ inputName }}" value="{{ option.slug }}"{% if option.isDefault %} checked{% endif %} data-mino-option-input>
-    {% if isMulti %}
+    {% if isPill %}
         <span class="mino-product-options__sign" aria-hidden="true">{{ fetch_svg('line/plus') }}{{ fetch_svg('line/check') }}</span>
     {% endif %}
     <span class="mino-product-options__name">
-        <span data-mino-option-name>{{ option.label }}</span>
+        <span data-mino-option-name>{{ option.label|e }}</span>
         {% if option.description %}
-            <span class="mino-product-options__note">{{ option.description }}</span>
+            <span class="mino-product-options__note">{{ option.description|e }}</span>
         {% endif %}
         {% if option.allergenIds is not empty %}
             <span class="mino-product-options__note" data-mino-option-allergen-reason hidden></span>

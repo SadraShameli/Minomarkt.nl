@@ -5,25 +5,8 @@
 }
 
 .mino-package-more {
-    &__header {
-        align-items: end;
-        display: flex;
-        gap: space(32px);
-        justify-content: space-between;
-    }
-
     &__title {
         @include panel-title;
-
-        font-size: 29px;
-
-        @include screen-short {
-            font-size: 24px;
-        }
-
-        @include screen-desktop {
-            font-size: clamp(40px, min(5vw, var(--screen-height) * 0.08), 72px);
-        }
     }
 
     &__buttons {
@@ -38,8 +21,6 @@
     }
 
     :is(.mino-panel--light, .mino-panel--sand) > * &__buttons {
-        --step-disabled: var(--color-white);
-
         .mino-step-buttons__button:enabled {
             background-color: var(--color-primary-950);
             color: var(--color-white);
@@ -79,7 +60,11 @@
             )
         );
 
-        flex: none;
+        flex: 1 0 auto;
+
+        &:only-child {
+            width: 100%;
+        }
     }
 
     &__overview {
@@ -88,13 +73,10 @@
 
     .mino-package-card {
         --card-title: 25px;
-        --price-size: #{title(38px)};
 
         @include screen-short {
-            --card-dish: 44px;
             --card-padding: 16px;
             --card-title: 20px;
-            --price-size: 27px;
         }
 
         @include screen-desktop {
@@ -103,20 +85,27 @@
         }
 
         @include package-row-compact {
-            --card-dish: #{size(48px)};
             --card-padding: #{space(24px)};
             --card-title: #{title(28px)};
-            --price-size: #{title(34px)};
+        }
+
+        @include screen-narrow {
+            --card-padding: 20px;
+        }
+
+        @include screen-lowest {
+            --card-padding: 18px;
+            --card-title: 24px;
         }
     }
 
-    .mino-package-badge {
-        @include screen-short {
-            display: none;
+    .mino-package-card--alone {
+        @include screen-desktop {
+            --card-title: clamp(32px, 3.6vw, 52px);
         }
 
-        @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
-            display: none;
+        @include screen-lowest {
+            --card-title: 32px;
         }
     }
 
@@ -131,21 +120,6 @@
 
         @include package-row-compact {
             padding-top: space(16px);
-        }
-    }
-
-    .mino-package-card__order .mino-action {
-        font-size: text(18px);
-        height: size(54px);
-        padding: 0 space(24px);
-
-        @include screen-short {
-            height: 44px;
-        }
-
-        @include package-row-compact {
-            height: size(48px);
-            padding: 0 space(20px);
         }
     }
 }

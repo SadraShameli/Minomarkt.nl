@@ -28,7 +28,7 @@ export abstract class MenuVariant {
         return this.format.sizeLabel;
     }
 
-    leftOut(_menu: MenuIndex, _design: MenuDesign): readonly string[] {
+    onlyKinds(_menu: MenuIndex, _design: MenuDesign): readonly string[] {
         return [];
     }
 

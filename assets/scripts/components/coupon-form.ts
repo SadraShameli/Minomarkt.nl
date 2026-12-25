@@ -56,7 +56,6 @@ const SUMMARY_SELECTOR = '[data-mino-summary]';
 const TAX_LINE_SELECTOR = '[data-mino-tax-line]';
 const SUMMARY_TOTAL_SELECTOR = '[data-mino-summary-total]';
 const LIST_SELECTOR = '[data-mino-coupon-list]';
-const WAITING_SELECTOR = '[data-mino-coupon-waiting]';
 const DISCOUNT_LINE_SELECTOR = '[data-mino-coupon-discount-line]';
 
 function getInput(container: HTMLElement): HTMLInputElement | null {
@@ -128,7 +127,7 @@ function replaceTaxLines(html: string): void {
             summary
                 .querySelectorAll<HTMLElement>(TAX_LINE_SELECTOR)
                 .forEach((line) => line.remove());
-            totalLine.insertAdjacentHTML('beforebegin', html);
+            totalLine.insertAdjacentHTML('afterend', html);
         });
 }
 
@@ -139,13 +138,16 @@ function updateDOM(container: HTMLElement, data: CouponResponse): void {
         '[data-mino-coupon-discount-amount]',
     );
 
+    const wasLineHidden = line?.hidden === true;
     if (list) {
-        list.hidden = data.coupons.length === 0;
-        list.innerHTML = data.couponsHtml;
+        showCoupons(list, data);
     }
     if (line) {
         line.hidden = !data.discountHtml;
         if (discountAmount) discountAmount.innerHTML = data.discountHtml;
+        if (wasLineHidden && !line.hidden) {
+            glideOpen(line);
+        }
     }
     document
         .querySelectorAll<HTMLElement>('[data-mino-cart-total]')
@@ -173,49 +175,59 @@ function glide(
     }
 }
 
+function glideOpen(box: HTMLElement): void {
+    box.hidden = true;
+    glide(box, true);
+}
+
+function codesIn(list: HTMLElement): string[] {
+    return Array.from(
+        list.querySelectorAll<HTMLElement>(REMOVE_SELECTOR),
+        ({ dataset }) => dataset.minoCouponRemove ?? '',
+    );
+}
+
+function showCoupons(
+    list: HTMLElement,
+    { coupons, couponsHtml }: CouponResponse,
+): void {
+    const known = codesIn(list);
+    const wasHidden = list.hidden;
+    list.hidden = coupons.length === 0;
+    list.innerHTML = couponsHtml;
+    if (list.hidden) {
+        return;
+    }
+    if (wasHidden) {
+        glideOpen(list);
+
+        return;
+    }
+    for (const code of codesIn(list).filter(
+        (shown) => !known.includes(shown),
+    )) {
+        const tag = tagOf(list, code);
+        if (tag) {
+            glideOpen(tag);
+        }
+    }
+}
+
+function tagOf(list: HTMLElement | null, code: string): HTMLElement | null {
+    return (
+        list
+            ?.querySelector(`[data-mino-coupon-remove="${CSS.escape(code)}"]`)
+            ?.closest('li') ?? null
+    );
+}
+
 function discountLine(): HTMLElement | null {
     return document.querySelector<HTMLElement>(DISCOUNT_LINE_SELECTOR);
 }
 
-function waitingTag(container: HTMLElement): HTMLElement | null {
-    const list = container.querySelector<HTMLElement>(LIST_SELECTOR);
-    const template =
-        container.querySelector<HTMLTemplateElement>(WAITING_SELECTOR);
-    const tag = template
-        ? document.importNode(template.content, true).firstElementChild
-        : null;
-    if (!list || !(tag instanceof HTMLElement)) {
-        return null;
-    }
-    tag.hidden = !list.hidden;
-    list.append(tag);
-
-    return tag;
-}
-
-function makeRoom(container: HTMLElement): () => void {
-    const list = container.querySelector<HTMLElement>(LIST_SELECTOR);
-    const line = discountLine();
-    const wasHidden = line?.hidden ?? true;
-    const tag = waitingTag(container);
-    const isFirst = list?.hidden === true;
-    glide(isFirst ? list : tag, true);
-    glide(line, true);
-
-    return () => {
-        glide(isFirst ? list : tag, false, () => tag?.remove());
-        if (wasHidden) {
-            glide(line, false);
-        }
-    };
-}
-
 function closeRoom(container: HTMLElement, code: string): () => void {
     const list = container.querySelector<HTMLElement>(LIST_SELECTOR);
-    const tag =
-        list
-            ?.querySelector(`[data-mino-coupon-remove="${CSS.escape(code)}"]`)
-            ?.closest('li') ?? null;
+    const tag = tagOf(list, code);
     const isLast = list?.childElementCount === 1;
     const line = isLast ? discountLine() : null;
     const box = isLast ? list : tag;
@@ -234,15 +246,13 @@ async function change(
     code: string,
 ): Promise<string | null> {
     const skeleton = coverCart(action);
-    const restoreRoom =
-        action === CartAction.CouponApply
-            ? makeRoom(container)
-            : closeRoom(container, code);
+    const reopen =
+        action === CartAction.CouponRemove ? closeRoom(container, code) : null;
     try {
         const { data, success } = await ajax<CouponEnvelope>(action, { code });
         await skeleton.shown;
         if (!success) {
-            restoreRoom();
+            reopen?.();
             await skeleton.end();
 
             return data.message ?? window.MinoData.i18n.error;
@@ -258,7 +268,7 @@ async function change(
 
         return null;
     } catch (error) {
-        restoreRoom();
+        reopen?.();
         await skeleton.end();
 
         return failureText(error);

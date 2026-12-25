@@ -1,4 +1,6 @@
 .mino-screen-viewer {
+    --round-disabled: var(--color-primary-950);
+    --round-disabled-ink: var(--color-white);
     --storefront-focus: currentcolor;
 
     @include window-backdrop;
@@ -172,6 +174,7 @@
 }
 
 .mino-zoom-film {
+    border-radius: corner(12px);
     margin: 0 8px;
     outline-offset: -3px;
     overflow: auto;
@@ -185,7 +188,6 @@
     }
 
     &:focus-visible {
-        border-radius: corner(12px);
         outline: 3px solid currentcolor;
     }
 

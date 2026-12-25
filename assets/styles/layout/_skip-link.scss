@@ -9,4 +9,9 @@
         clip-path: inset(50%);
         pointer-events: none;
     }
+
+    &:focus-visible {
+        outline-color: var(--color-white);
+        outline-offset: -6px;
+    }
 }

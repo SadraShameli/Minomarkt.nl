@@ -1,10 +1,19 @@
+import { LETTERS_PROPERTY } from '~/scripts/components/search-field';
 import {
     type AlgoliaConfig,
     algoliaConfig,
     clientFor,
     insightsFor,
 } from '~/scripts/search/algolia';
-import { emit, MOTION_QUERY, on, Skeleton } from '~/scripts/utils';
+import {
+    emit,
+    isVisible,
+    keyboardHeight,
+    MOTION_QUERY,
+    on,
+    Skeleton,
+    unbroken,
+} from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -15,6 +24,7 @@ enum SearchSuggestionsSelector {
     GroupTitle = '[data-mino-search-suggestions-group-title]',
     ItemTemplate = '[data-mino-search-suggestions-item]',
     Option = '[data-mino-search-suggestions-option]',
+    HeaderPanel = '[data-mino-header-bar-panel]',
     PrefetchTrigger = '[data-mino-search-prefetch]',
     Media = '[data-mino-search-suggestions-media]',
     Image = '[data-mino-search-suggestions-image]',
@@ -33,6 +43,8 @@ enum SearchSuggestionsKey {
 }
 
 const ACTIVE_CLASS = 'is-active';
+const STEERED_CLASS = 'is-steered';
+const SEARCHABLE = /[\p{L}\p{N}]/u;
 const DEBOUNCE_MS = 200;
 const LOADING_DELAY_MS = 150;
 const NO_PICTURE =
@@ -40,10 +52,10 @@ const NO_PICTURE =
 const WAITING_NAMES = [16, 11, 19, 13];
 const WAITING_ROW_ATTRIBUTE = 'data-mino-search-suggestions-option';
 const HITS_PER_PAGE = 8;
-const MOBILE_QUERY = '(max-width: 767.98px)';
+const MOBILE_QUERY = '(max-width: 47.99875em)';
 const PRODUCTS_GROUP = 'products';
 const HIGHLIGHT_TAG = 'EM';
-const MATCH_CLASS = 'mino-search-suggestions__match';
+const CUT_PROPERTY = '--list-cut';
 const RETRIEVED_ATTRIBUTES = [
     'title',
     'group',
@@ -139,7 +151,6 @@ function appendHighlighted(container: HTMLElement, highlighted: string): void {
     for (const node of Array.from(parsed.body.childNodes)) {
         if (node instanceof Element && node.tagName === HIGHLIGHT_TAG) {
             const mark = document.createElement('mark');
-            mark.className = MATCH_CLASS;
             mark.textContent = node.textContent;
             container.append(mark);
         } else {
@@ -161,7 +172,13 @@ class SearchSuggestions {
 
     private queryId: string | null = null;
 
+    private shownQuery: string | null = null;
+
     private prefetched = false;
+
+    private allLink: HTMLAnchorElement | null = null;
+
+    private readonly scroller: HTMLElement;
 
     private readonly contained: boolean;
 
@@ -182,6 +199,11 @@ class SearchSuggestions {
     ) {
         this.contained =
             field.dataset.minoSearchSuggestionsContained !== undefined;
+        this.scroller = this.contained
+            ? (field.closest<HTMLElement>(
+                  SearchSuggestionsSelector.HeaderPanel,
+              ) ?? list)
+            : list;
         this.whenTyped =
             field.dataset.minoSearchSuggestionsWhenTyped !== undefined;
         this.hitsPerPage = Number(
@@ -212,6 +234,9 @@ class SearchSuggestions {
                 this.trackClick(option);
             }
         });
+        list.addEventListener('pointermove', () => {
+            this.releaseOptions();
+        });
         field.addEventListener('focusout', (event) => {
             const next = event.relatedTarget;
             if (
@@ -236,6 +261,9 @@ class SearchSuggestions {
                 this.close();
             }
         });
+        const fit = (): void => this.fitRows();
+        window.addEventListener('resize', fit);
+        window.visualViewport?.addEventListener('resize', fit);
         if (document.activeElement === input) {
             this.catchUp();
         }
@@ -262,7 +290,10 @@ class SearchSuggestions {
     }
 
     private focused(): void {
-        if (this.panel.hidden && !this.whenTyped) {
+        this.releaseOptions();
+        const isStale =
+            this.panel.hidden || this.shownQuery !== this.input.value.trim();
+        if (isStale && !this.whenTyped) {
             void this.fetch(this.input.value);
         }
         this.revealField();
@@ -372,6 +403,10 @@ class SearchSuggestions {
     }
 
     private async search(query: string): Promise<SuggestionResult> {
+        if (query !== '' && !SEARCHABLE.test(query)) {
+            return { hits: [], queryId: null };
+        }
+
         const [client, insights] = await Promise.all([
             clientFor(this.config),
             insightsFor(this.config),
@@ -418,24 +453,87 @@ class SearchSuggestions {
 
     private render(hits: readonly SuggestionHit[], query: string): void {
         this.list.replaceChildren();
+        this.allLink = null;
         this.activeIndex = -1;
+        this.shownQuery = query;
         this.input.removeAttribute('aria-activedescendant');
 
         if (hits.length === 0) {
             this.appendTemplate(SearchSuggestionsSelector.EmptyTemplate);
         } else {
-            this.renderGroups(hits);
+            this.renderGroups(hits, query);
         }
 
-        if (query !== '') {
+        if (query !== '' && hits.length > 0) {
             this.renderAllLink(query);
         }
 
         this.panel.hidden = false;
         this.input.setAttribute('aria-expanded', String(hits.length > 0));
+        this.scroller.scrollTop = 0;
+        this.fitRows();
     }
 
-    private renderGroups(hits: readonly SuggestionHit[]): void {
+    private fitRows(): void {
+        if (!isVisible(this.list)) {
+            return;
+        }
+
+        this.scroller.style.removeProperty(CUT_PROPERTY);
+        const { clientHeight, scrollHeight } = this.scroller;
+        if (keyboardHeight() > 0 || scrollHeight <= clientHeight) {
+            return;
+        }
+
+        const end = Math.min(
+            this.scroller.getBoundingClientRect().bottom,
+            this.allLink?.getBoundingClientRect().top ?? Infinity,
+        );
+        const cut = end - this.beforeLoneTitle(this.atRow(end));
+        if (cut > 0) {
+            this.scroller.style.setProperty(
+                CUT_PROPERTY,
+                `${String(Math.ceil(cut))}px`,
+            );
+        }
+    }
+
+    private atRow(end: number): number {
+        const [first, ...others] = this.options();
+        const row = others.find((option) => {
+            const { bottom, top } = option.getBoundingClientRect();
+
+            return top < end && bottom > end;
+        });
+        if (!first || !row) {
+            return end;
+        }
+
+        const { height, top } = row.getBoundingClientRect();
+        const shown = end - top;
+        const isWhole =
+            shown >= height - parseFloat(getComputedStyle(row).paddingBottom);
+        if (isWhole || top === first.getBoundingClientRect().top) {
+            return end;
+        }
+
+        return shown >= height / 2 ? top + height / 2 : top;
+    }
+
+    private beforeLoneTitle(end: number): number {
+        const rows = this.options()
+            .map((option) => option.getBoundingClientRect().top)
+            .filter((top) => top < end);
+        const lone = [
+            ...this.list.querySelectorAll(SearchSuggestionsSelector.GroupTitle),
+        ]
+            .map((title) => title.getBoundingClientRect().top)
+            .find((top) => top < end && top > Math.max(...rows));
+
+        return rows.length > 0 && lone !== undefined ? lone : end;
+    }
+
+    private renderGroups(hits: readonly SuggestionHit[], query: string): void {
         const groupTemplate = this.template(
             SearchSuggestionsSelector.GroupTemplate,
         );
@@ -446,7 +544,12 @@ class SearchSuggestions {
             return;
         }
 
-        const groups = new Map<string, SuggestionHit[]>();
+        const named = hits.find(
+            ({ title }) => title.toLowerCase() === query.toLowerCase(),
+        );
+        const groups = new Map<string, SuggestionHit[]>(
+            named ? [[named.group, []]] : [],
+        );
         for (const hit of hits) {
             groups.set(hit.group, [...(groups.get(hit.group) ?? []), hit]);
         }
@@ -507,10 +610,11 @@ class SearchSuggestions {
         const title = option.querySelector<HTMLElement>(
             SearchSuggestionsSelector.Title,
         );
+        option.style.setProperty(LETTERS_PROPERTY, String(hit.title.length));
         if (title && hit.highlightedTitle !== null) {
-            appendHighlighted(title, hit.highlightedTitle);
+            appendHighlighted(title, unbroken(hit.highlightedTitle));
         } else if (title) {
-            title.textContent = hit.title;
+            title.textContent = unbroken(hit.title);
         }
 
         const excerpt = option.querySelector<HTMLElement>(
@@ -554,6 +658,7 @@ class SearchSuggestions {
         const url = new URL(form.action);
         url.searchParams.set(this.input.name, query);
         link.href = url.toString();
+        this.allLink = link;
     }
 
     private appendTemplate(selector: string): Element | null {
@@ -593,11 +698,15 @@ class SearchSuggestions {
                 }
 
                 event.preventDefault();
+                this.list.classList.add(STEERED_CLASS);
                 const step =
                     event.key === SearchSuggestionsKey.ArrowDown ? 1 : -1;
                 this.activate(
                     options,
-                    (this.activeIndex + step + options.length) % options.length,
+                    this.activeIndex < 0 && step < 0
+                        ? options.length - 1
+                        : (this.activeIndex + step + options.length) %
+                              options.length,
                 );
 
                 return;
@@ -654,6 +763,19 @@ class SearchSuggestions {
         this.activeIndex = index;
     }
 
+    private releaseOptions(): void {
+        this.list.classList.remove(STEERED_CLASS);
+        if (this.activeIndex < 0) {
+            return;
+        }
+
+        const active = this.options()[this.activeIndex];
+        active?.classList.remove(ACTIVE_CLASS);
+        active?.setAttribute('aria-selected', 'false');
+        this.activeIndex = -1;
+        this.input.removeAttribute('aria-activedescendant');
+    }
+
     private revealField(): void {
         if (this.contained || !window.matchMedia(MOBILE_QUERY).matches) {
             return;
@@ -680,8 +802,12 @@ class SearchSuggestions {
 
         if (bounds.top < top) {
             this.list.scrollTop += bounds.top - top;
-        } else if (bounds.bottom > bottom) {
-            this.list.scrollTop += bounds.bottom - bottom;
+        } else {
+            const covered =
+                bounds.bottom +
+                parseFloat(getComputedStyle(option).scrollMarginBottom) -
+                bottom;
+            this.list.scrollTop += Math.max(0, covered);
         }
     }
 

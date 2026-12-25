@@ -1,6 +1,6 @@
 {% set first = groups[0] %}
 <div class="mino-layer" id="favorieten" data-mino-layer>
-    <section class="mino-layer__panel mino-dishes" data-mino-panel data-mino-dishes>
+    <section class="mino-layer__panel mino-dishes" data-mino-panel data-mino-dishes data-mino-bar-keeps>
         <div class="mino-dishes__stage" data-mino-dish-stage>
             <h1 class="visually-hidden">{{ title|e }}</h1>
 
@@ -36,9 +36,8 @@
                 {% endblock %}
             {% endembed %}
 
-            {{ include('components/arrow-link.twig', {class: 'mino-dishes__all', url: overview.url, label: overview.title}, with_context: false) }}
-
             <p class="visually-hidden" aria-live="polite" aria-atomic="true"><span data-mino-dish-name>{{ first.dishes[0].name|e }}</span>, {{ __('%1$s van %2$s', 'minomarkt')|e|format('<span data-mino-dish-number>1</span>', '<span data-mino-dish-total>' ~ first.dishes|length ~ '</span>')|raw }}</p>
         </div>
     </section>
+    <div class="mino-dishes-runway" style="--dish-count: {{ first.dishes|length }}" data-mino-dish-runway></div>
 </div>

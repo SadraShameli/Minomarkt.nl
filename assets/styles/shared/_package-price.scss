@@ -10,22 +10,16 @@
     }
 
     &__amount {
-        font-size: var(--price-size, 38px);
+        font-size: var(--price-size, #{title(34px)});
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
-
-        @include screen-desktop {
-            font-size: var(--price-size, 44px);
-        }
     }
 
-    &__compare {
-        display: grid;
+    &__before {
         font-size: var(--price-compare, 16px);
         font-weight: 600;
         line-height: 1.25;
-        white-space: nowrap;
     }
 }
 
@@ -39,4 +33,5 @@
     font-weight: 700;
     height: 36px;
     padding: 0 space(16px);
+    white-space: nowrap;
 }

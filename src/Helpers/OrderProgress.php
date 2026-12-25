@@ -26,14 +26,14 @@ final readonly class OrderProgress
             return null;
         }
 
+        $created = (int) $order->get_date_created()?->getTimestamp();
         $steps = [];
         foreach (array_keys($labels) as $index => $key) {
             $status = OrderStatus::from(substr($key, strlen('wc-')));
             $steps[] = new OrderStep(
                 $labels[$key],
-                (string) wc_get_order_status_name($status->value),
                 self::drawing($status),
-                $status === OrderStatus::RECEIVED ? (string) wp_date('j F · H:i', (int) $order->get_date_created()?->getTimestamp()) : '',
+                $status === OrderStatus::RECEIVED ? [(string) wp_date('j F', $created), (string) wp_date('H:i', $created)] : [],
                 $index < $current,
                 $index === $current,
                 $status->isFinal(),

@@ -1,9 +1,9 @@
 <div {{ cs('mino-package-price', class|default('')) }}{% for key, value in data|default({}) %} data-{{ key }}="{{ value|e('html_attr') }}"{% endfor %}>
     <span class="mino-package-price__amount">{{ bundle.priceHtml|raw }}</span>
     {% if bundle.hasSavings %}
-        <span class="mino-package-price__compare">
-            <del>{{ bundle.baseTotalHtml|raw }}</del>
-            <span>{{ __('Je bespaart', 'minomarkt') }} {{ bundle.savingsHtml|raw }}</span>
-        </span>
+        <del class="mino-package-price__before">{{ bundle.baseTotalHtml|raw }}</del>
+        {% if showsSavings|default(false) %}
+            {{ include('components/package-savings.twig', {bundle: bundle}, with_context: false) }}
+        {% endif %}
     {% endif %}
 </div>
