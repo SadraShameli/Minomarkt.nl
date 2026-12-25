@@ -48,9 +48,10 @@ function stepOf(link: HTMLElement): Step[] {
 function hasLanded({ part }: Step): boolean {
     const resting = parseFloat(getComputedStyle(part).scrollMarginTop);
 
+    const distance = part.getBoundingClientRect().top - resting;
+
     return (
-        isAtPageEnd() ||
-        Math.abs(part.getBoundingClientRect().top - resting) <= LANDING_MARGIN
+        Math.abs(distance) <= LANDING_MARGIN || (isAtPageEnd() && distance > 0)
     );
 }
 

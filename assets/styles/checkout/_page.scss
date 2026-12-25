@@ -119,6 +119,10 @@ $checkout-wide: 1001px;
     &__terms {
         font-size: text(17px);
         margin-top: space(18px);
+
+        a {
+            font-weight: 700;
+        }
     }
 
     .mino-payment > &__note {

@@ -33,7 +33,7 @@ final readonly class CustomerOrderStatus
         );
     }
 
-    public static function closedExplanation(\WC_Order $order): string
+    private static function closedExplanation(\WC_Order $order): string
     {
         return sprintf(
             self::isMomentOver($order)

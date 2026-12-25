@@ -26,7 +26,9 @@
             <section class="mino-checkout-card mino-checkout__closed">
                 <p class="mino-checkout__note">{{ fetch_svg('line/clock') }}<span>{{ pay.closedExplanation }}</span></p>
                 <div class="mino-checkout__ways">
-                    <a class="mino-action mino-action--order" href="{{ pay.reorderUrl|esc_url }}">{{ __('Opnieuw bestellen', 'minomarkt') }}</a>
+                    {% if pay.reorderUrl %}
+                        <a class="mino-action mino-action--order" href="{{ pay.reorderUrl|esc_url }}">{{ __('Opnieuw bestellen', 'minomarkt') }}</a>
+                    {% endif %}
                     {{ include('components/arrow-link.twig', {url: contact_url(), label: __('Contact', 'minomarkt')}, with_context: false) }}
                 </div>
             </section>

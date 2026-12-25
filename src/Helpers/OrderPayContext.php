@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\ThirdParty\Account\ReorderLink;
-use App\ThirdParty\Checkout\OrderPayGuard;
 
 final class OrderPayContext
 {
@@ -15,12 +14,14 @@ final class OrderPayContext
      */
     public static function build(\WC_Order $order, array $gateways, string $buttonText): array
     {
+        $status = CustomerOrderStatus::of($order);
+
         return [
             'receipt' => OrderReceipt::of($order),
             'payment' => PaymentContext::forOrder($order, $gateways, $buttonText),
-            'canPay' => OrderPayGuard::canPayAgain($order),
-            'closedExplanation' => CustomerOrderStatus::closedExplanation($order),
-            'reorderUrl' => ReorderLink::url($order),
+            'canPay' => $status->standing === PaymentStanding::Payable,
+            'closedExplanation' => $status->explanation,
+            'reorderUrl' => $status->standing->needsNewOrder() ? ReorderLink::url($order) : '',
         ];
     }
 }
