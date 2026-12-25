@@ -35,7 +35,6 @@ final class ArticleTexts
                 'Pizza Vegetarian, met spinazie, broccoli, maïs, olijven en kappertjes.' => 'Pizza Vegetarian, een pittige pizza met spinazie, broccoli, champignons, cherrytomaten, ui, paprika, jalapeño, maïs, olijven en kappertjes.',
                 'gepofte aardappel met boter, mozzarella, champignons, paprika, maïs en olijven.' => 'gepofte aardappel met boter, mozzarella, champignons, ui, paprika, maïs, olijven en diverse salade.',
                 'olijven en diverse salade.' => 'olijven en gemengde salade.',
-                '</strong>: de mixsalade en de Griekse salade' => '</strong>: de <a href="/product/mix-salade/">mixsalade</a> en de Griekse salade',
                 '<strong>Kumpir Vegetarisch</strong>' => '<strong>Kumpir vegetarisch</strong>',
                 'dunne bodem met aubergine, champignons, paprika en mozzarella.' => 'dunne bodem met tomatensaus, aubergine, champignons, maïs, olijven, paprika, ui en mozzarella.',
                 'Pizza Mushroom Delight, met champignons en mozzarella;' => 'Pizza Mushroom Delight, met tomatensaus, champignons en mozzarella;',
@@ -74,7 +73,6 @@ final class ArticleTexts
                 'met champignons, ui, paprika, maïs en olijven.' => 'met kruiden, champignons, ui, paprika, maïs en olijven.',
             ]),
             ...self::article('turkse-pizza-lahmacun', [
-                'Turkse pizza kipdöner, kalfsdöner of dönermix, belegd' => 'Turkse pizza kipdöner, <a href="/product/turkse-pizza-kalfsdoner/">kalfsdöner</a> of <a href="/product/turkse-pizza-doner-mix/">dönermix</a>, belegd',
                 'Turkse pizza vega, met aubergine, champignons, maïs, olijven, paprika en mozzarella;' => 'Turkse pizza vega, met tomatensaus, aubergine, champignons, maïs, olijven, paprika, ui en mozzarella;',
                 'olijven, paprika, ui en mozzarella;' => 'olijven, paprika, ui, knoflookgranulaat en mozzarella;',
             ]),

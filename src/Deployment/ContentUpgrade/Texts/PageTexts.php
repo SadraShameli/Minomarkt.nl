@@ -28,8 +28,10 @@ final class PageTexts
             self::article('verschil-doner-shoarma-gyros', 'Mino mix schotel', 'Mino mixschotel'),
             self::article('verschil-doner-shoarma-gyros', 'adana kebab', 'Adana kebab'),
             self::article('turkse-pizza-lahmacun', 'döner mix', 'dönermix'),
+            self::article('turkse-pizza-lahmacun', 'Turkse pizza kipdöner, kalfsdöner of dönermix, belegd', 'Turkse pizza kipdöner, <a href="/product/turkse-pizza-kalfsdoner/">kalfsdöner</a> of <a href="/product/turkse-pizza-doner-mix/">dönermix</a>, belegd'),
             self::article('vegetarisch-eten-afhalen-alkmaar', 'falafel schotel', 'falafelschotel'),
             self::article('vegetarisch-eten-afhalen-alkmaar', 'mix salade', 'mixsalade'),
+            self::article('vegetarisch-eten-afhalen-alkmaar', '</strong>: de mixsalade en de Griekse salade', '</strong>: de <a href="/product/mix-salade/">mixsalade</a> en de Griekse salade'),
             self::article('wat-is-kumpir', 'Kumpir Pizza Topping', 'Kumpir pizzatopping'),
             self::article('wat-is-kumpir', 'Kumpir Vegetarisch', 'Kumpir vegetarisch'),
         ];
