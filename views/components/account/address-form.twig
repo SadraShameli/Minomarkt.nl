@@ -14,13 +14,13 @@
             {name: 'phone', label: __('Telefoon', 'minomarkt'), autocomplete: 'tel', type: 'tel'},
             {name: 'company', label: __('Bedrijf', 'minomarkt'), autocomplete: 'organization'},
             {name: 'address_1', label: __('Straat', 'minomarkt'), autocomplete: 'address-line1', required: true},
-            {name: 'address_2', label: __('Huisnummer en toevoeging', 'minomarkt'), autocomplete: 'address-line2', required: true},
+            {name: 'address_2', label: __('Nummer en toevoeging', 'minomarkt'), autocomplete: 'address-line2', required: true},
             {name: 'postcode', label: __('Postcode', 'minomarkt'), autocomplete: 'postal-code', required: true, pattern: '[0-9]{4}\\s?[A-Za-z]{2}', messages: {invalid: __('Vul een postcode in zoals 1234 AB.', 'minomarkt')}},
             {name: 'city', label: __('Plaats', 'minomarkt'), autocomplete: 'address-level2', required: true},
         ] %}
             {{ include('components/field.twig', field|merge({
                 id: 'mino-address-' ~ field.name,
-                value: form.values[field.name]|default(''),
+                value: field.name == 'postcode' ? fn('wc_format_postcode', form.values.postcode|default(''), 'NL') : form.values[field.name]|default(''),
                 error: form.errors[field.name]|default(''),
             }), false) }}
         {% endfor %}
@@ -34,7 +34,7 @@
         </div>
 
         <div class="mino-field-grid__actions">
-            <a class="mino-action mino-action--soft" href="{{ sectionUrl|esc_url }}" data-mino-form-open>{{ __('Annuleren', 'minomarkt') }}</a>
+            <a class="mino-action mino-action--link" href="{{ sectionUrl|esc_url }}" data-mino-form-open><span class="mino-underline">{{ __('Annuleren', 'minomarkt') }}</span></a>
             <button class="mino-action" type="submit">{{ form.isNew ? __('Adres opslaan', 'minomarkt') : __('Wijzigingen opslaan', 'minomarkt') }}</button>
         </div>
     </form>

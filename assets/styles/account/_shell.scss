@@ -46,6 +46,10 @@
         display: flex;
         justify-content: space-between;
 
+        @media (max-width: 349px) {
+            margin-inline: -6px;
+        }
+
         @include screen-desktop {
             gap: 6px;
             justify-content: start;
@@ -67,8 +71,13 @@
             color 0.3s;
         white-space: nowrap;
 
-        @media (max-width: 359px) {
-            font-size: 14px;
+        @media (max-width: 379px) {
+            font-size: 13px;
+            letter-spacing: -0.01em;
+        }
+
+        @media (max-width: 349px) {
+            font-size: 12px;
             letter-spacing: -0.03em;
         }
 
@@ -130,11 +139,10 @@
 
         @include screen-desktop {
             align-items: center;
-            border-radius: var(--radius-pill);
             display: flex;
             font-weight: 700;
             height: 48px;
-            padding: 0 clamp(14px, 2.2vw, 22px);
+            line-height: 1.2;
         }
     }
 
@@ -186,6 +194,10 @@
             grid-template-columns: repeat(3, minmax(0, 1fr));
             margin-top: 40px;
         }
+
+        @include screen-narrow {
+            max-width: min(620px, 100% - 212px);
+        }
     }
 
     &__tab {
@@ -231,6 +243,12 @@
         .is-active,
         .is-active .mino-account__navigation-icon {
             background-color: transparent;
+        }
+    }
+
+    .mino-list-bar__choices {
+        @include screen-desktop {
+            flex-basis: auto;
         }
     }
 

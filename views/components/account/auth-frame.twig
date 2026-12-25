@@ -4,7 +4,7 @@
         {% block auth %}
             <div class="mino-login__column" data-mino-form-place="auth" data-mino-form-leaves>
                 {% set title %}{% block title %}{{ __('Mijn account', 'minomarkt') }}{% endblock %}{% endset %}
-                {{ include('components/page-title.twig', {title: title|trim, content: title|trim, class: 'mino-account__title mino-login__title', data: {'mino-login-title': '', 'mino-enter': 'title'}}, with_context: false) }}
+                {{ include('components/page-title.twig', {title: title|trim, content: title|trim|unbroken, class: 'mino-account__title mino-login__title', data: {'mino-login-title': '', 'mino-enter': 'title'}}, with_context: false) }}
                 <div class="mino-login__card" data-mino-login-card data-mino-enter="form">
                     {{ beforeLoginForm|default('')|raw }}
                     {% block card %}{% endblock %}
