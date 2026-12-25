@@ -8,14 +8,20 @@
     place-items: center;
 
     @include screen-phone {
+        --discount-room: calc((100vw - 2 * var(--storefront-gutter)) * 0.73);
+
         flex: none;
-        height: clamp(
-            62px,
-            (100vw - 2 * var(--storefront-gutter)) * 0.73,
-            var(--screen-height) - 480px
-        );
+        height: clamp(62px, var(--discount-room), var(--screen-height) - 669px);
         justify-items: end;
         min-height: 0;
+    }
+
+    @media (max-width: $storefront-phone-max) and (max-height: 850px) {
+        height: clamp(
+            62px,
+            max(var(--discount-room), var(--screen-height) - 565px),
+            var(--screen-height) - 480px
+        );
     }
 
     @include screen-short {
