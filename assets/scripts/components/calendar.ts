@@ -323,8 +323,7 @@ class Calendar {
             this.input.closest(CARD) ?? document.documentElement
         ).getBoundingClientRect();
         const spare = Math.max(0, (width - this.panel.offsetWidth) / 2);
-        const farthest =
-            right - this.panel.offsetWidth - Math.min(EDGE, spare);
+        const farthest = right - this.panel.offsetWidth - Math.min(EDGE, spare);
         this.panel.style.top = `${String(top + window.scrollY)}px`;
         this.panel.style.left = `${String(Math.max(EDGE, Math.min(field.left, farthest)))}px`;
         if (missing > 0 && !isAbove) {
