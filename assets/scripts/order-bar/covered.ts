@@ -1,12 +1,9 @@
-import { BAR_GAP, restingBox } from '~/scripts/card-pile';
+import { BAR_GAP } from '~/scripts/card-pile';
 
 const MAIN = 'main';
 const KEEPS_BAR = '[data-mino-bar-keeps]';
 const CONTROL =
     'a, button, input, select, textarea, summary, label, .woocommerce-Price-amount, [data-mino-bar-clear]';
-const HOLDING_BAR = '[data-mino-bar-holds]';
-const ORDER_CONTROL =
-    '[data-mino-quick-view], [data-mino-bundle-add], [data-mino-dish-add], [data-mino-step]';
 const PICTURE = 'img, picture';
 const STEP = 18;
 
@@ -32,16 +29,11 @@ function pointsFrom(start: number, end: number): number[] {
     );
 }
 
-function controlAt(
-    own: HTMLElement,
-    controls: string,
-    x: number,
-    y: number,
-): Element | null {
+function controlAt(own: HTMLElement, x: number, y: number): Element | null {
     const front = document
         .elementsFromPoint(x, y)
         .find((element) => !own.contains(element) && element.closest(MAIN));
-    const control = front?.closest(controls);
+    const control = front?.closest(CONTROL);
 
     return control && !control.closest(KEEPS_BAR) && !isInText(control)
         ? control
@@ -52,23 +44,6 @@ function columnsOf({ left, right }: DOMRect, gap: number): number[] {
     return pointsFrom(
         Math.max(0, left - gap),
         Math.min(right + gap, document.documentElement.clientWidth - 1),
-    );
-}
-
-function hasControlIn(
-    box: DOMRect,
-    own: HTMLElement,
-    controls = CONTROL,
-    gap = BAR_GAP,
-): boolean {
-    const rows = pointsFrom(
-        box.top - gap,
-        Math.min(box.bottom + gap, window.innerHeight - 1),
-    );
-    const columns = columnsOf(box, gap);
-
-    return rows.some((y) =>
-        columns.some((x) => controlAt(own, controls, x, y) !== null),
     );
 }
 
@@ -83,7 +58,7 @@ export function liftClearOfControls(
     let y = lowest;
     let isClear = false;
     while (!isClear) {
-        if (columns.some((x) => controlAt(own, CONTROL, x, y) !== null)) {
+        if (columns.some((x) => controlAt(own, x, y) !== null)) {
             while (box.bottom + BAR_GAP - lift >= y) {
                 lift += step;
             }
@@ -99,12 +74,4 @@ export function liftClearOfControls(
     }
 
     return lift;
-}
-
-export function coversControl(bar: HTMLElement): boolean {
-    const box = restingBox(bar);
-
-    return bar.matches(HOLDING_BAR)
-        ? hasControlIn(box, bar, ORDER_CONTROL, 0)
-        : hasControlIn(box, bar);
 }

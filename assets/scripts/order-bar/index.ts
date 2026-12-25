@@ -6,15 +6,18 @@ import {
     type EdgeAbove,
     footerRegion,
     footerTop,
+    fromBlockOn,
     type Region,
 } from './regions';
+import { takenRegions } from './taken';
 
 export { BarWay } from './bar-way';
 export { liftClearOfControls } from './covered';
-export { blockRegion, footerRegion, footerTop, isInside } from './regions';
+export { footerRegion, footerTop, fromBlockOn, isInside } from './regions';
 
 enum BarSelector {
     Bar = '[data-mino-order-bar]',
+    Holding = '[data-mino-bar-holds]',
     Retreating = '[data-mino-bar-retreats]',
     Rival = '[data-mino-bar-rival], main form[data-mino-form-check]',
     Footer = '.mino-footer',
@@ -23,9 +26,11 @@ enum BarSelector {
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
 const RIVAL_LEAVES_AT = 0.35;
 
-function regionsOf(rivals: readonly Element[]): Region[] {
+function regionsOf(rivals: readonly Element[], holds: boolean): Region[] {
     return rivals
-        .map((rival) => blockRegion(rival, RIVAL_LEAVES_AT))
+        .map((rival) =>
+            holds ? fromBlockOn(rival) : blockRegion(rival, RIVAL_LEAVES_AT),
+        )
         .filter((region) => region !== null);
 }
 
@@ -57,14 +62,23 @@ export function initOrderBar(
     const retreat = bar.matches(BarSelector.Retreating)
         ? new ScrollRetreat(held)
         : null;
+    const holds = bar.matches(BarSelector.Holding);
     let rivals: readonly Element[] = [];
     leaveFocusOnSwipe(bar);
     new BarWay(bar, {
-        isAway: () => retreat?.read() ?? false,
-        refresh: () => {
+        isAway: (roomAbove) => retreat?.read(roomAbove) ?? false,
+        measure: () => {
             rivals = [...document.querySelectorAll(BarSelector.Rival)];
+
+            return holds || held ? [] : takenRegions(bar);
         },
-        regions: () => [...regionsOf(rivals), footerRegion(edgeAbove(footer))],
+        regions: () => [
+            ...regionsOf(rivals, holds),
+            footerRegion(edgeAbove(footer)),
+            ...(held && retreat
+                ? [{ from: retreat.end - window.scrollY, to: Infinity }]
+                : []),
+        ],
         show: (isShown) => bar.classList.toggle(HIDDEN_CLASS, !isShown),
     });
 }

@@ -32,8 +32,29 @@ export function blockRegion(block: Element, leavesAt: number): Region | null {
         : null;
 }
 
-export function isInside(regions: readonly Region[]): boolean {
-    const shortest = window.innerHeight * SHORTEST_STAY;
+export function fromBlockOn(block: Element): Region | null {
+    const region = blockRegion(block, 0);
+
+    return region && { ...region, to: Infinity };
+}
+
+export function joined(regions: readonly Region[]): Region[] {
+    const whole: Region[] = [];
+    for (const { from, to } of [...regions].sort(
+        (one, other) => one.from - other.from,
+    )) {
+        const last = whole.at(-1);
+        if (last && from <= last.to) {
+            last.to = Math.max(last.to, to);
+        } else {
+            whole.push({ from, to });
+        }
+    }
+
+    return whole;
+}
+
+export function roomAbove(regions: readonly Region[]): number {
     const lastAbove = Math.max(
         -Infinity,
         ...regions.filter(({ from }) => from < 0).map(({ to }) => to),
@@ -43,5 +64,11 @@ export function isInside(regions: readonly Region[]): boolean {
         ...regions.filter(({ from }) => from >= 0).map(({ from }) => from),
     );
 
-    return lastAbove > 0 || firstBelow - lastAbove < shortest;
+    return firstBelow - lastAbove < window.innerHeight * SHORTEST_STAY
+        ? 0
+        : Math.max(0, -lastAbove);
+}
+
+export function isInside(regions: readonly Region[]): boolean {
+    return roomAbove(regions) === 0;
 }
