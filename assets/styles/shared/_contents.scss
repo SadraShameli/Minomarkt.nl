@@ -28,6 +28,23 @@
         padding: 22px 12px 14px;
         position: sticky;
         top: calc(120px + var(--wp-admin--admin-bar--height, 0px));
+        transition:
+            opacity 0.2s,
+            visibility 0.2s;
+    }
+
+    @include screen-low {
+        max-height: calc(
+            100dvh - 208px - var(--wp-admin--admin-bar--height, 0px)
+        );
+        padding: 16px 12px 10px;
+    }
+
+    &--leaving {
+        @include screen-desktop {
+            opacity: 0;
+            visibility: hidden;
+        }
     }
 
     &__title,
@@ -43,6 +60,10 @@
 
         @include screen-desktop {
             padding: 0 16px 10px;
+        }
+
+        @include screen-low {
+            padding-bottom: 4px;
         }
 
         @include screen-phone {
@@ -118,6 +139,20 @@
 
         @include screen-desktop {
             padding: 8px 16px;
+        }
+
+        @include screen-low {
+            font-size: 16px;
+            line-height: 1.2;
+            min-height: 36px;
+            padding-block: 4px;
+        }
+
+        @include screen-lowest {
+            font-size: 15px;
+            line-height: 1.15;
+            min-height: 30px;
+            padding-block: 3px;
         }
 
         &:hover {
