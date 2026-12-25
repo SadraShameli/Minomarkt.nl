@@ -2,7 +2,7 @@ import type { Bought } from '../pages/shopping.ts';
 
 import { expect, test } from '../fixtures.ts';
 import { Payment } from '../pages/checkout-page.ts';
-import { savedOrder } from '../shop/orders.ts';
+import { newCoupon, savedOrder } from '../shop/orders.ts';
 
 function sum(items: readonly Bought[]): number {
     return items.reduce((total, item) => total + item.total, 0);
@@ -99,6 +99,25 @@ test.describe('a new guest with the welcome discount', () => {
         await shopping.choicePackage();
         await storefront.cartHolds(1);
         await messages.inFront(DISCOUNT);
+    });
+
+    test('keeps a code of their own when the discount could come', async ({
+        cart,
+        catalogue,
+        shopping,
+        storefront,
+    }) => {
+        const coupon = await newCoupon(100);
+        const drink = await shopping.plainDish(catalogue.smallDish);
+        await storefront.cartHolds(1);
+        await cart.open();
+        await cart.useCode(coupon.code);
+        await cart.addsUpTo(drink.total - coupon.amount);
+
+        const dish = await shopping.choiceDish();
+        await storefront.cartHolds(2);
+        await cart.open();
+        await cart.addsUpTo(sum([dish, drink]) - coupon.amount);
     });
 
     test('loses it below the minimum and gets it back above', async ({
