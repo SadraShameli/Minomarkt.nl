@@ -236,6 +236,14 @@
             }
         }
 
+        .mino-review-slider__link {
+            @media (min-width: 350px) and (max-width: 389px) {
+                font-size: 15px;
+                letter-spacing: -0.01em;
+                white-space: nowrap;
+            }
+        }
+
         .mino-review-slider__buttons {
             @include screen-phone {
                 grid-area: 1 / 2;
@@ -294,9 +302,10 @@
             }
 
             @include screen-narrow {
-                border-radius: 44px 0 0 44px;
-                height: min(100%, (50vw - 36px) * 1.25);
+                border-radius: 44px;
+                height: min(100%, (50vw - 72px) * 1.25);
                 margin-block: auto;
+                width: calc(50vw - 72px);
             }
         }
 
