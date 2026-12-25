@@ -11,6 +11,7 @@ use App\Core\Http\PostRequest;
 use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Helpers\CartResponse;
+use App\Helpers\HtmlText;
 use App\Helpers\Toast;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleReference;
@@ -19,7 +20,7 @@ final class CartAjax extends AbstractAjaxHandler
 {
     public function boot(): void
     {
-        foreach (['get', 'add', 'update', 'remove', 'restore'] as $op) {
+        foreach (['get', 'add', 'change', 'update', 'remove', 'restore'] as $op) {
             add_action("wp_ajax_mino_cart_{$op}", [$this, "handle" . ucfirst($op)]);
             add_action("wp_ajax_nopriv_mino_cart_{$op}", [$this, "handle" . ucfirst($op)]);
         }
@@ -48,18 +49,38 @@ final class CartAjax extends AbstractAjaxHandler
             CartResponse::send(Toast::error(__('Ongeldig product.', 'minomarkt')), 400, timing: $timing);
         }
 
-        wc_clear_notices();
-
-        $passed = (bool) apply_filters('woocommerce_add_to_cart_validation', true, $productId, $quantity);
-        $cartItemKey = $passed ? $cart->add_to_cart($productId, $quantity) : false;
-
-        if (!is_string($cartItemKey) || $cartItemKey === '') {
-            $message = self::firstErrorNotice(__('Kan dit product niet toevoegen.', 'minomarkt'));
-            wc_clear_notices();
-            CartResponse::send(Toast::error($message), 400, timing: $timing);
+        $cartItemKey = self::addLine($cart, $productId, $quantity);
+        if ($cartItemKey === null) {
+            CartResponse::send(Toast::error(self::takeRefusal(__('Kan dit product niet toevoegen.', 'minomarkt'))), 400, timing: $timing);
         }
 
         CartResponse::send(Toast::addedToCart(self::nameIn($cart, $cartItemKey), $quantity), addedItemKey: $cartItemKey, timing: $timing);
+    }
+
+    public function handleChange(): void
+    {
+        $this->verifyNonce();
+        $this->throttle();
+        $cart = $this->requireCart();
+
+        $key = PostRequest::text('cart_item_key');
+        $line = $key === '' ? [] : $cart->get_cart_item($key);
+        if ($line === [] || BundleReference::inItem($line) !== null) {
+            $this->respond(Toast::error(__('Regel niet gevonden.', 'minomarkt')), 404);
+        }
+
+        $quantity = max(1, PostRequest::int('quantity', (int) $line['quantity']));
+        $changedKey = null;
+        $refusal = (new CartReplacement($cart))->replace([$key], function () use ($cart, $line, $quantity, &$changedKey): ?string {
+            $changedKey = self::addLine($cart, (int) $line['product_id'], $quantity, (int) $line['variation_id'], $line['variation']);
+
+            return $changedKey === null ? self::takeRefusal(__('Kan deze keuze niet opslaan.', 'minomarkt')) : null;
+        });
+        if ($refusal !== null) {
+            $this->respond(Toast::error($refusal), 400);
+        }
+
+        CartResponse::send(addedItemKey: $changedKey, replacedItemKey: $key);
     }
 
     public function handleUpdate(): void
@@ -105,11 +126,13 @@ final class CartAjax extends AbstractAjaxHandler
 
         $key = PostRequest::text('cart_item_key');
 
-        if ($key === '' || !(new CartRestoration($cart))->remove([$key])) {
+        $product = $key === '' ? null : $cart->get_cart_item($key)['data'] ?? null;
+
+        if (!$product instanceof \WC_Product || !(new CartRestoration($cart))->remove([$key])) {
             $this->respond(Toast::error(__('Kan deze regel niet verwijderen.', 'minomarkt')), 400);
         }
 
-        $this->respond(Toast::removed(__('Verwijderd uit winkelmandje', 'minomarkt'), [$key]));
+        $this->respond(Toast::removed(sprintf(__('%s verwijderd uit winkelmandje', 'minomarkt'), HtmlText::plain($product->get_name())), [$key]));
     }
 
     public function handleRestore(): void
@@ -181,6 +204,26 @@ final class CartAjax extends AbstractAjaxHandler
 
         return BundleReference::inItem($values)->title
             ?? ($product instanceof \WC_Product ? $product->get_name() : __('Gerecht', 'minomarkt'));
+    }
+
+    /**
+     * @param array<string, string> $variation
+     */
+    private static function addLine(\WC_Cart $cart, int $productId, int $quantity, int $variationId = 0, array $variation = []): ?string
+    {
+        wc_clear_notices();
+        $passed = (bool) apply_filters('woocommerce_add_to_cart_validation', true, $productId, $quantity, $variationId, $variation);
+        $key = $passed ? $cart->add_to_cart($productId, $quantity, $variationId, $variation) : false;
+
+        return is_string($key) && $key !== '' ? $key : null;
+    }
+
+    private static function takeRefusal(string $fallback): string
+    {
+        $message = self::firstErrorNotice($fallback);
+        wc_clear_notices();
+
+        return $message;
     }
 
     private function throttle(): void

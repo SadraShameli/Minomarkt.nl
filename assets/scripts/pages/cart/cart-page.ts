@@ -10,7 +10,6 @@ import { CART_PAGE_BODY_SELECTOR } from '~/scripts/types';
 
 import { patchChildren } from './patch';
 import { confirmedQuantity, showQuantity } from './quantity-field';
-import { type RemovedRow, showUndo } from './removed-row';
 
 const ROW_SELECTOR = '[data-mino-cart-row]';
 const HEADING_SELECTOR = '[data-mino-cart-heading]';
@@ -24,8 +23,6 @@ const WHEN_EMPTY = 'empty';
 const PASSED_CLASS = 'mino-cart-bar--passed';
 
 export class CartPage {
-    public removed: RemovedRow | null = null;
-
     private readonly bar = document.querySelector<HTMLElement>(BAR_SELECTOR);
 
     private readonly way: BarWay | null;
@@ -47,6 +44,10 @@ export class CartPage {
         return body ? new CartPage(body, wantedQuantity) : null;
     }
 
+    public get isEmpty(): boolean {
+        return this.body.querySelector(CHECKOUT_SELECTOR) === null;
+    }
+
     public rowOf(element: Element): HTMLElement | null {
         return element.closest<HTMLElement>(ROW_SELECTOR);
     }
@@ -57,6 +58,19 @@ export class CartPage {
         );
     }
 
+    public rowWith(key: string): HTMLElement | null {
+        return this.body.querySelector<HTMLElement>(
+            `[data-mino-cart-keys~="${CSS.escape(key)}"]`,
+        );
+    }
+
+    public rename(oldKey: string, newKey: string): void {
+        const row = this.row(oldKey);
+        if (row) {
+            row.dataset.minoCartRow = newKey;
+        }
+    }
+
     public show({ cartPageHtml }: CartResponse): void {
         if (cartPageHtml === '') {
             return;
@@ -64,9 +78,6 @@ export class CartPage {
 
         const next = document.createElement('div');
         next.innerHTML = cartPageHtml;
-        if (this.removed) {
-            showUndo(next, this.removed);
-        }
 
         const hadFocus = this.body.contains(document.activeElement);
         patchChildren(this.body, next);
@@ -105,8 +116,7 @@ export class CartPage {
     }
 
     private showAround(): void {
-        const checkout = this.body.querySelector(CHECKOUT_SELECTOR);
-        const isEmpty = checkout === null;
+        const { isEmpty } = this;
         if (this.bar) {
             this.bar.hidden = isEmpty;
         }

@@ -484,6 +484,7 @@
 }
 
 @mixin cart-total {
+    align-self: baseline;
     font-size: 17px;
     font-variant-numeric: tabular-nums;
     font-weight: 800;

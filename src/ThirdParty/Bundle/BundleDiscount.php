@@ -25,6 +25,11 @@ final readonly class BundleDiscount
         );
     }
 
+    public static function isLabel(string $label): bool
+    {
+        return str_starts_with($label, self::labelFor(''));
+    }
+
     public static function fromBundle(Bundle $bundle, string $label, ?\WC_Customer $customer): self
     {
         $baseTotal = $bundle->baseTotal();

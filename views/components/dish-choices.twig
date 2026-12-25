@@ -1,9 +1,10 @@
 {% if choices %}
     <dl class="mino-dish-choices">
         {% for choice in choices %}
+            {% set isLastChoice = loop.last %}
             <div class="mino-dish-choices__choice">
                 <dt {{ cs('mino-dish-choices__label', choice.showsLabel ? '' : 'visually-hidden') }}>{{ choice.label|e }}:</dt>
-                <dd class="mino-dish-choices__value">{% for chosen in choice.values %}{{ chosen.value|e }}{% if chosen.deltaHtml %}&nbsp;<strong class="mino-dish-choices__cost">{{ chosen.deltaHtml|raw }}</strong>{% endif %}{{ loop.last ? '' : ', ' }}{% endfor %}{{ loop.last ? '' : ',' }}</dd>
+                <dd class="mino-dish-choices__value">{% for chosen in choice.values %}<span class="mino-dish-choices__chosen">{{ chosen.value|e }}{% if chosen.deltaHtml %} <strong class="mino-dish-choices__cost">{{ chosen.deltaHtml|raw }}</strong>{% endif %}{{ isLastChoice and loop.last ? '' : ',' }}</span>{{ loop.last ? '' : ' ' }}{% endfor %}</dd>
             </div>
         {% endfor %}
     </dl>

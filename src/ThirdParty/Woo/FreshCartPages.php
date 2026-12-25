@@ -11,6 +11,7 @@ final class FreshCartPages implements Bootable
     public function boot(): void
     {
         add_filter('wp_speculation_rules_href_exclude_paths', $this->excludeCartPages(...));
+        add_filter('wp_headers', $this->neverKeepCart(...));
     }
 
     /**
@@ -19,6 +20,15 @@ final class FreshCartPages implements Bootable
     public static function addresses(): array
     {
         return function_exists('wc_get_cart_url') ? [wc_get_cart_url(), wc_get_checkout_url()] : [];
+    }
+
+    /**
+     * @param array<string, string> $headers
+     * @return array<string, string>
+     */
+    private function neverKeepCart(array $headers): array
+    {
+        return is_page(wc_get_page_id('cart')) ? [...$headers, 'Cache-Control' => wp_get_nocache_headers()['Cache-Control']] : $headers;
     }
 
     /**

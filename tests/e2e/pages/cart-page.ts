@@ -27,7 +27,9 @@ export class CartPage {
         this.rows = page.locator(
             '[data-mino-cart-row]:has([data-mino-qty-input])',
         );
-        this.undo = page.locator('[data-mino-cart-restore]');
+        this.undo = page.locator(
+            '[data-mino-toasts-stack] [data-mino-toast-undo]',
+        );
     }
 
     public async open(): Promise<void> {
@@ -84,6 +86,10 @@ export class CartPage {
         await this.hand.press(
             this.row(name).locator('[data-mino-qty-decrease]'),
         );
+    }
+
+    public async change(name: string): Promise<void> {
+        await this.hand.press(this.row(name).locator('[data-mino-cart-change]'));
     }
 
     public async remove(name: string): Promise<void> {

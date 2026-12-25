@@ -1,8 +1,10 @@
 import type { CartResponse } from '~/scripts/types';
 
 import { BuyModalContent } from '~/scripts/components/buy-modal-content';
+import { LineChange } from '~/scripts/components/line-change';
 import { OrderWindow } from '~/scripts/components/order-window';
 import {
+    fillChoices,
     firstInvalidGroup,
     optionCosts,
     showInvalidGroup,
@@ -32,6 +34,8 @@ const productIdOf = (trigger: HTMLElement): number =>
 class QuickView {
     private readonly body: HTMLElement;
 
+    private change: LineChange | null = null;
+
     constructor(private readonly orderWindow: OrderWindow) {
         const { body, element } = orderWindow;
         this.body = body;
@@ -46,6 +50,7 @@ class QuickView {
 
     async open(productId: number, trigger: HTMLElement): Promise<void> {
         holdPress()();
+        this.change = LineChange.of(trigger);
         await this.orderWindow.open(productId, trigger, () => {
             this.present(productId, trigger);
         });
@@ -54,8 +59,21 @@ class QuickView {
     private present(productId: number, trigger: HTMLElement): void {
         const form = this.getForm();
         this.selectSize(form, trigger.dataset.minoQuickViewSize);
+        if (form && this.change) {
+            this.fillIn(form, this.change);
+        } else {
+            this.emitViewed(productId, form);
+        }
         this.updateTotal();
-        this.emitViewed(productId, form);
+    }
+
+    private fillIn(form: HTMLFormElement, change: LineChange): void {
+        fillChoices(form, change.choicesOf('0'));
+        this.orderWindow.setQuantity(change.quantity);
+        const label = form.querySelector<HTMLElement>(LABEL_SELECTOR);
+        if (label) {
+            label.textContent = window.MinoData.i18n.cartSave;
+        }
     }
 
     private selectSize(form: HTMLFormElement | null, size = ''): void {
@@ -154,21 +172,29 @@ class QuickView {
         }
 
         const formData = new FormData(form);
+        const { change } = this;
         const quantity = Number.parseFloat(
             String(formData.get('quantity') ?? '1'),
         );
         await withLoading(submitBtn ?? form, async () => {
             try {
                 const response = await ajax<CartResponse>(
-                    CartAction.Add,
+                    change ? CartAction.Change : CartAction.Add,
                     {
-                        product_id: productId,
+                        ...(change
+                            ? { cart_item_key: change.key }
+                            : { product_id: productId }),
                         quantity,
                         ...this.collectOptions(formData),
                     },
                     { dedupe: true },
                 );
                 applyCartResponse(response, { updateCartPage: true });
+                if (change) {
+                    this.orderWindow.hide();
+
+                    return;
+                }
 
                 const cartItem = response.items.find(
                     (item) => item.key === response.addedItemKey,
