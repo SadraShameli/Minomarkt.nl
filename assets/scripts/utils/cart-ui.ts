@@ -31,11 +31,11 @@ export function applyCartResponse(
         totalHtml: response.cartTotalHtml,
     });
 
-    showCartMessages(response);
-
     if (response.toast) {
         emit('mino:toast', withDish(response.toast, response));
     }
+
+    showCartMessages(response);
 }
 
 function showCartMessages({ messages = [] }: CartResponse): void {

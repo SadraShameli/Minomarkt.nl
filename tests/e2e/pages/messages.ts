@@ -36,6 +36,10 @@ export class Messages {
         await this.hand.press(button);
     }
 
+    public async inFront(text: string): Promise<void> {
+        await this.cards.filter({ hasText: text }).click({ trial: true });
+    }
+
     public async film(): Promise<void> {
         await this.page.evaluate(() => {
             const frames: Frame[] = (window.e2eMessageFrames = []);

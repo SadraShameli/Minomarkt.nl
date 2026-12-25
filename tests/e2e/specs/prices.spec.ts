@@ -70,3 +70,61 @@ test('window, cart, checkout and the saved order agree on one total', async ({
         total + catalogue.choicePackage.savings,
     );
 });
+
+test.describe('a new guest with the welcome discount', () => {
+    const DISCOUNT = 'Je welkomstkorting van';
+
+    test.beforeEach(async ({ catalogue, storefront }) => {
+        await storefront.open(new URL('/welkom/', catalogue.pages.home).href);
+    });
+
+    test('sees it at the first dish', async ({
+        cart,
+        messages,
+        shopping,
+        storefront,
+    }) => {
+        const dish = await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await messages.inFront(DISCOUNT);
+        await cart.open();
+        await cart.addsUpTo(Math.round(dish.total * 0.9));
+    });
+
+    test('sees it at the first package', async ({
+        messages,
+        shopping,
+        storefront,
+    }) => {
+        await shopping.choicePackage();
+        await storefront.cartHolds(1);
+        await messages.inFront(DISCOUNT);
+    });
+
+    test('loses it below the minimum and gets it back above', async ({
+        cart,
+        catalogue,
+        page,
+        shopping,
+        storefront,
+    }) => {
+        const dish = await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        const drink = await shopping.plainDish(catalogue.smallDish);
+        await storefront.cartHolds(2);
+        const discounted = Math.round(sum([dish, drink]) * 0.9);
+        await cart.open();
+        await cart.addsUpTo(discounted);
+
+        await cart.remove(dish.name);
+        await cart.addsUpTo(drink.total);
+        await expect(
+            page.getByText('Je welkomstkorting geldt vanaf').first(),
+        ).toBeAttached();
+
+        await shopping.choiceDish();
+        await storefront.cartHolds(2);
+        await cart.open();
+        await cart.addsUpTo(discounted);
+    });
+});
