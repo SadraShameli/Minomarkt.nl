@@ -67,8 +67,16 @@
 
             @include screen-narrow {
                 gap: 24px;
-                grid-template-columns: 202px minmax(0, 1fr) auto;
+                grid-template-columns: 202px minmax(0, 1fr) minmax(70px, auto) auto;
                 padding: 28px;
+
+                .mino-orders__body {
+                    grid-column: 2 / 4;
+                }
+
+                .mino-orders__action {
+                    grid-column: 3 / -1;
+                }
             }
         }
 
@@ -232,12 +240,18 @@
             margin-top: 8px;
         }
 
-        &--pickup svg {
-            display: inline-block;
-            height: size(19px);
-            margin-right: 7px;
-            vertical-align: -0.2em;
-            width: size(19px);
+        &--pickup {
+            align-items: baseline;
+            display: flex;
+            gap: 7px;
+
+            svg {
+                flex: none;
+                height: size(19px);
+                position: relative;
+                top: 0.2em;
+                width: size(19px);
+            }
         }
     }
 

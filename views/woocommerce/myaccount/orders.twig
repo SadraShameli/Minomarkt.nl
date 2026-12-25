@@ -24,7 +24,7 @@
                                         {% if not order.isActive %}
                                             <p class="mino-orders__details mino-parts">{{ include('components/parts.twig', {parts: order.pickup ? [order.statusLabel, order.pickup.shortDay ~ ' · ' ~ order.pickup.time] : [order.statusLabel]}, with_context: false) }}</p>
                                         {% elseif order.pickup %}
-                                            <p class="mino-orders__details mino-orders__details--pickup mino-parts"><span class="mino-parts__list"><span class="mino-parts__part">{{ fetch_svg('line/clock') }}<span class="visually-hidden">{{ __('Afhaalmoment', 'minomarkt') }}: </span>{{ order.pickup.day }}</span><span class="mino-parts__part">{{ order.pickup.time }}</span></span></p>
+                                            <p class="mino-orders__details mino-orders__details--pickup">{{ fetch_svg('line/clock') }}<span class="visually-hidden">{{ __('Afhaalmoment', 'minomarkt') }}: </span><span class="mino-parts">{{ include('components/parts.twig', {parts: [order.pickup.day, order.pickup.time]}, with_context: false) }}</span></p>
                                         {% endif %}
                                     </div>
                                     <p class="mino-orders__amount">

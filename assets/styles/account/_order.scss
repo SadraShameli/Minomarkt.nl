@@ -251,6 +251,18 @@
             font-size: 17px;
             margin-top: 6px;
         }
+
+        .mino-parts__list {
+            margin-left: -0.7em;
+        }
+
+        .mino-parts__part {
+            padding-left: 0.7em;
+
+            &::before {
+                left: 0.22em;
+            }
+        }
     }
 
     &__check {

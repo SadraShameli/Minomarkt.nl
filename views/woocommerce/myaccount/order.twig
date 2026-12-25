@@ -35,8 +35,8 @@
                         <span class="mino-order-steps__drawing" aria-hidden="true" data-mino-drawing="{{ step.drawing|split('/')|last }}"{% if step.isCurrent %} data-mino-drawing-loop{% endif %}>{{ fetch_svg(step.drawing) }}</span>
                         <span class="mino-order-steps__body">
                             <strong class="mino-order-steps__label">{{ step.label }}</strong>
-                            {% if step.date %}
-                                <span class="mino-order-steps__date">{{ step.date }}</span>
+                            {% if step.moment %}
+                                <span class="mino-order-steps__date mino-parts">{{ include('components/parts.twig', {parts: step.moment}, with_context: false) }}</span>
                             {% endif %}
                         </span>
                         {% if step.isComplete or (step.isCurrent and step.isFinal) %}
