@@ -53,7 +53,7 @@ const HEADER_GAP = 24;
 const STACKED_GAP = 14;
 const CART_PARAMETER = '_cart';
 const PAGE_PARAMETER = '_paged';
-const STACKED_QUERY = '(max-width: 1000px)';
+const STACKED_QUERY = '(max-width: 62.5em)';
 const MOMENT_TIMING = { duration: 160, easing: 'ease-out' };
 const SIDE_MARKER = {
     marked: 'mino-side-list__rows--marked',

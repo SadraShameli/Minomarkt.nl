@@ -11,7 +11,7 @@ import { ReceiptAction, ReceiptExtra } from './ReceiptAction';
 import { ReceiptLine } from './ReceiptLine';
 import { ThemeChoice } from './ThemeChoice';
 
-const BESIDE_QUERY = '(min-width: 1001px)';
+const BESIDE_QUERY = '(min-width: 62.5625em)';
 
 function useMedia(query: string): boolean {
     const [matches, setMatches] = useState(
