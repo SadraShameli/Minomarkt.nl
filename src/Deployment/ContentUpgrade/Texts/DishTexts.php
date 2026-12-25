@@ -84,7 +84,7 @@ final class DishTexts
             ...self::name('kipsate-schotel', 'Kipsaté schotel', 'Kipsatéschotel'),
             self::intro('kipsate-schotel', 'Gegrilde kipsaté met satésaus, rijst of friet, salade en saus.', 'Gegrilde kipsaté met satésaus, rijst of patat, salade en saus.'),
             self::text('kipsate-schotel', 'Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of friet, een verse salade en saus naar keuze.', 'Mals gegrilde kipsaté overgoten met satésaus. Geserveerd met rijst of patat, een verse salade en saus naar keuze.'),
-            ...self::name('adana-kebab-schotel', 'Adana kebab schotel', 'Adana kebabschotel'),
+            ...self::name('adana-kebab-schotel', 'Adana kebab schotel', 'Adanakebabschotel'),
             self::intro('adana-kebab-schotel', 'Pittige Adana kebab van de grill met rijst of friet, salade en saus naar keuze.', 'Pittige Adana kebab van de grill met rijst of patat, salade en saus naar keuze.'),
             self::text('adana-kebab-schotel', 'Stevige schotel met malse, kruidige Adana kebab van de grill. Geserveerd met rijst of friet, een verse salade en saus naar keuze.', 'Stevige schotel met malse, kruidige Adana kebab van de grill. Geserveerd met rijst of patat, een verse salade en saus naar keuze.'),
             ...self::name('lamskotelet-schotel', 'Lamskoteletten schotel', 'Lamskoteletten-schotel'),
