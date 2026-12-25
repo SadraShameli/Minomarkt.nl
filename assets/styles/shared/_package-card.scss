@@ -6,7 +6,10 @@
 }
 
 .mino-package-card {
-    --card-padding: 20px;
+    --card-dish: 52px;
+    --card-dish-gap: 8px;
+    --card-dish-room: calc(20cqi - 0.8 * var(--card-dish-gap));
+    --card-padding: 18px;
     --card-title: 29px;
     --storefront-focus: currentcolor;
 
@@ -20,6 +23,8 @@
     width: 100%;
 
     @include screen-desktop {
+        --card-dish: 58px;
+        --card-dish-gap: 10px;
         --card-padding: 36px;
         --card-title: clamp(32px, 3.1vw, 46px);
 
@@ -110,11 +115,11 @@
     &__dishes {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: var(--card-dish-gap);
         margin-bottom: 16px;
+        margin-top: auto;
 
         @include screen-desktop {
-            gap: 10px;
             margin-bottom: 24px;
         }
 
@@ -145,17 +150,15 @@
     &__dish-image {
         --photo-corner: 14px;
 
+        aspect-ratio: 1;
         border-radius: var(--photo-corner);
         display: block;
-        height: var(--card-dish, 52px);
+        height: auto;
         object-fit: cover;
-        width: var(--card-dish, 52px);
+        width: min(var(--card-dish), var(--card-dish-room));
 
         @include screen-desktop {
             --photo-corner: 18px;
-
-            height: var(--card-dish, 58px);
-            width: var(--card-dish, 58px);
         }
     }
 
@@ -176,6 +179,10 @@
         top: -7px;
     }
 
+    &--terra &__dish-count {
+        background-color: var(--color-primary-950);
+    }
+
     &__dish-name {
         display: none;
 
@@ -188,10 +195,20 @@
         align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: space(12px) space(20px);
+        gap: space(12px) 8px;
         justify-content: space-between;
         margin-top: auto;
         width: 100%;
+
+        .mino-package-price {
+            align-items: flex-start;
+            flex-direction: column-reverse;
+            flex-wrap: nowrap;
+        }
+
+        .mino-action {
+            padding: 0 space(20px);
+        }
     }
 
     &--wide {
@@ -209,7 +226,26 @@
 
         .mino-package-card__media {
             @include screen-desktop {
+                align-self: stretch;
+                display: grid;
                 padding: 14px 0 14px 14px;
+            }
+
+            &::before {
+                @include screen-desktop {
+                    content: '';
+                    grid-area: 1 / 1;
+                    padding-top: calc(100% / 1.5);
+                }
+            }
+        }
+
+        .mino-package-card__image {
+            @include screen-desktop {
+                aspect-ratio: auto;
+                grid-area: 1 / 1;
+                height: 0;
+                min-height: 100%;
             }
         }
 
@@ -250,7 +286,7 @@
         }
     }
 
-    &--square {
+    &--alone {
         --card-square: min(44vw, 500px, var(--screen-height) - 270px);
 
         @include screen-desktop {
@@ -260,8 +296,16 @@
                 );
         }
 
+        .mino-package-card__media::before {
+            @include screen-desktop {
+                padding-top: 100%;
+            }
+        }
+
         .mino-package-card__image {
-            aspect-ratio: 1;
+            @include screen-phone {
+                aspect-ratio: 1;
+            }
         }
     }
 }
