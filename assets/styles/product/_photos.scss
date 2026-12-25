@@ -13,17 +13,17 @@
         container-type: size;
         flex: 0 1 var(--photo-height);
         justify-items: start;
-        margin-bottom: 14px;
+        margin-bottom: calc(14px - var(--words-air) / 3);
         min-height: 0;
         place-content: center start;
     }
 
     @include screen-short {
-        --photo-room: 436px;
+        --photo-room: 400px;
     }
 
     @include screen-smallest {
-        --photo-room: 460px;
+        --photo-room: 424px;
     }
 
     @include screen-beside {
@@ -74,6 +74,18 @@
         min-width: 0;
         position: relative;
         width: min(100cqw, 100cqh);
+
+        @include screen-short {
+            @supports (width: round(up, 1px, 1px)) {
+                --photo-missing: calc(
+                    var(--photo-height) - min(100cqw, 100cqh)
+                );
+
+                width: calc(
+                    var(--photo-height) - round(up, var(--photo-missing), 44px)
+                );
+            }
+        }
 
         @include screen-desktop {
             --wishlist-gap: 16px;

@@ -53,6 +53,14 @@
         }
     }
 
+    &__kinds
+        .mino-list-bar__choices:has(.mino-list-bar__choice:nth-child(8))
+        .mino-list-bar__choice {
+        @media (min-width: 1240px) and (max-width: 1299px) {
+            padding: 0 17px;
+        }
+    }
+
     &__chosen:has(ul) {
         margin-bottom: 12px;
 

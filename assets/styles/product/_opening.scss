@@ -94,6 +94,7 @@
 
         @include screen-phone {
             font-size: 15px;
+            margin-top: calc(11px + var(--words-air));
         }
 
         @include screen-short {

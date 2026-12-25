@@ -1,6 +1,7 @@
 $bar-chevron: 375px;
 $bar-roomy: 390px;
 $bar-tight: 360px;
+$bar-one-line: 412px;
 
 .mino-cart-link-bar {
     @include catalogue-stacked {
@@ -10,14 +11,20 @@ $bar-tight: 360px;
 
 body:has(.mino-catalogue-bar) {
     @include catalogue-stacked {
-        --order-bar-clearance: calc(
-            #{size(54px)} + 28px + max(16px, env(safe-area-inset-bottom, 0px))
-        );
+        --bar-button: #{size(54px)};
+        --bar-foot: max(16px, env(safe-area-inset-bottom, 0px));
+        --order-bar-clearance: calc(var(--bar-button) + 28px + var(--bar-foot));
 
         .mino-footer:not(.mino-footer--layered) {
             @include screen-phone {
                 padding-bottom: 33px;
             }
+        }
+    }
+
+    &:has(.mino-catalogue-bar__name--long) {
+        @media (max-width: #{$bar-one-line - 1px}) {
+            --bar-button: 56px;
         }
     }
 }
@@ -72,7 +79,7 @@ body:has(.mino-catalogue-bar) {
         flex: none;
         font-size: text(17px);
         font-weight: 700;
-        height: size(54px);
+        height: var(--bar-button);
         transition: background-color 0.2s;
 
         &:hover {
@@ -135,6 +142,12 @@ body:has(.mino-catalogue-bar) {
         }
     }
 
+    &__name--long {
+        @media (max-width: #{$bar-one-line - 1px}) {
+            width: min-content;
+        }
+    }
+
     &__filters {
         align-items: center;
         display: flex;
@@ -168,7 +181,7 @@ body:has(.mino-catalogue-bar) {
     &__loupe {
         display: grid;
         place-items: center;
-        width: size(54px);
+        width: var(--bar-button);
 
         svg {
             height: size(22px);
@@ -203,7 +216,7 @@ body:has(.mino-catalogue-bar) {
         }
 
         .mino-list-bar__search {
-            height: size(54px);
+            height: var(--bar-button);
         }
 
         .mino-list-bar__input:focus-visible {

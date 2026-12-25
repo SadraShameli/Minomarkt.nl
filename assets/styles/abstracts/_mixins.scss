@@ -547,6 +547,13 @@
 @mixin photo-opening-frame {
     &.mino-panel--tall {
         @include screen-phone {
+            --words-air: clamp(
+                0px,
+                (var(--screen-height) - 760px) * 0.15,
+                26px
+            );
+
+            justify-content: space-evenly;
             max-height: calc(var(--screen-height) - var(--panel-peek));
             min-height: calc(var(--screen-height) - var(--panel-peek));
             padding-bottom: 84px;
@@ -568,6 +575,7 @@
             column-gap: clamp(28px, 4vw, 72px);
             display: grid;
             grid-template-columns: auto minmax(0, 1fr);
+            min-height: 0;
             padding-bottom: 44px;
             padding-top: 124px;
         }
@@ -578,7 +586,6 @@
         }
 
         @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            min-height: 0;
             padding-top: 148px;
         }
     }
@@ -607,5 +614,15 @@
 
     .mino-opening__introduction {
         margin-top: 0;
+
+        @include screen-phone {
+            margin-top: calc(var(--words-air) * 0.7);
+        }
+    }
+
+    .mino-trail {
+        @include screen-phone {
+            margin-bottom: calc(4px + var(--words-air) / 2);
+        }
     }
 }
