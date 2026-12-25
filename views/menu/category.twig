@@ -16,25 +16,18 @@
         {% if category.facts %}
             <dl class="mino-menu-category__facts" data-mino-enter="text">
                 {% for fact in category.facts %}
-                    <div>
+                    <div {{ cs('mino-menu-category__fact', fact.isPaid ? 'mino-menu-category__fact--paid') }}>
                         <dt>{{ fact.title|e }}</dt>
-                        <dd>{% for option in fact.options %}<span>{{ option|e }}{{ loop.last ? '' : ' ·' }}</span>{{ loop.last ? '' : ' ' }}{% endfor %}</dd>
+                        <dd>{% for option in fact.options %}<span>{{ option.name|e }}{% if option.costHtml %}&nbsp;<strong>{{ option.costHtml|raw }}</strong>{% endif %}{{ loop.last ? '' : ' ·' }}</span>{{ loop.last ? '' : ' ' }}{% endfor %}</dd>
                     </div>
                 {% endfor %}
             </dl>
         {% endif %}
     </div>
     <div>
-        {% if category.layout.value == 'size-columns' %}
-            <div class="mino-menu-category__sizes" aria-hidden="true">
-                {% for size in category.dishes[0].sizes %}
-                    <span>{{ size.label|e }}</span>
-                {% endfor %}
-            </div>
-        {% endif %}
         <ul class="mino-menu-category__dishes">
             {% for dish in category.dishes %}
-                {{ include('menu/dish.twig', {dish: dish, showsAllergens: showsAllergens}, with_context: false) }}
+                {{ include('menu/dish.twig', {dish: dish, extras: category.extrasOf(dish), showsAllergens: showsAllergens}, with_context: false) }}
             {% endfor %}
         </ul>
     </div>
