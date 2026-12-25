@@ -167,6 +167,9 @@ export class List extends LoadedList<HTMLElement> {
     protected show(next: HTMLElement): void {
         const previousPage = currentPage(this.results);
         const results = next.querySelector(ListSelector.Results);
+        if (results) {
+            this.keepTogether(results);
+        }
         this.results.replaceChildren(...(results?.childNodes ?? []));
         markPage(this.results, previousPage);
 
@@ -177,11 +180,12 @@ export class List extends LoadedList<HTMLElement> {
         }
 
         const clear = this.root.querySelector<HTMLElement>(ListSelector.Clear);
-        clear?.toggleAttribute(
-            'hidden',
-            next.querySelector(ListSelector.Clear)?.hasAttribute('hidden') ??
-                true,
-        );
+        const nextClear = next.querySelector<HTMLElement>(ListSelector.Clear);
+        const isUnfiltered = nextClear?.hasAttribute('hidden') ?? true;
+        clear?.toggleAttribute('hidden', isUnfiltered);
+        if (clear && nextClear && !isUnfiltered) {
+            clear.replaceChildren(...nextClear.childNodes);
+        }
 
         const field = this.choiceField;
         const nextField = next.querySelector<HTMLInputElement>(

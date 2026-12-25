@@ -1,11 +1,11 @@
 import { syncWishlist } from '~/scripts/blocks/wishlist';
 import { ListChoices } from '~/scripts/listing/list-choices';
+import { HistoryEntry, LoadedList } from '~/scripts/listing/loaded-list';
 import {
-    HistoryEntry,
-    LoadedList,
-    type Visit,
-} from '~/scripts/listing/loaded-list';
-import { currentPage, markPage } from '~/scripts/listing/pager-marker';
+    currentPage,
+    foreseePage,
+    markPage,
+} from '~/scripts/listing/pager-marker';
 import { initMovingRows } from '~/scripts/moving-row';
 import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
 
@@ -64,6 +64,7 @@ export class SearchResults extends LoadedList<HTMLElement> {
 
     protected override foresee(url: URL): void {
         this.choices?.mark(groupIn(url.search));
+        this.sections().forEach((section) => foreseePage(section, url));
     }
 
     protected waiting(url: string): SkeletonPlace {
@@ -80,12 +81,6 @@ export class SearchResults extends LoadedList<HTMLElement> {
                     ? this.root.querySelectorAll(ResultsSelector.Status)
                     : [],
         };
-    }
-
-    protected override pageBefore(link: HTMLElement): string {
-        const section = link.closest<HTMLElement>(ResultsSelector.Section);
-
-        return section ? currentPage(section) : '';
     }
 
     protected override loaded(): void {
@@ -106,8 +101,10 @@ export class SearchResults extends LoadedList<HTMLElement> {
         return this.root.querySelector<HTMLElement>(ResultsSelector.CardLink);
     }
 
-    protected show(next: HTMLElement, { previousPage }: Visit): void {
+    protected show(next: HTMLElement): void {
         const sections = this.sections(next);
+        const previousPage = currentPage(this.root);
+        sections.forEach((section) => this.keepTogether(section));
         const nextFilters = next.querySelector<HTMLElement>(
             ResultsSelector.Filters,
         );

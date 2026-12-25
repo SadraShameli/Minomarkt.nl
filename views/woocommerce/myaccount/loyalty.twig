@@ -41,7 +41,7 @@
                         {% if view.rows %}
                             {{ include('components/account/points-table.twig', {view: view}, with_context: false) }}
                         {% else %}
-                            {{ include('components/list-empty.twig', {url: view.list.url, title: __('Geen regels gevonden', 'minomarkt'), text: __('Kies een ander filter.', 'minomarkt')}, with_context: false) }}
+                            {{ include('components/list-empty.twig', {url: view.list.url, title: __('Geen regels gevonden', 'minomarkt'), text: view.list.advice}, with_context: false) }}
                         {% endif %}
                         {{ include('components/pager.twig', {pager: view.list.pager, label: __('Paginering van het puntenoverzicht', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
                     </div>

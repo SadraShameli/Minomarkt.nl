@@ -3,10 +3,13 @@ import { centredIn, ListChoices } from '~/scripts/listing/list-choices';
 import {
     HistoryEntry,
     LoadedList,
-    showEntered,
     type Visit,
 } from '~/scripts/listing/loaded-list';
-import { currentPage, markPage } from '~/scripts/listing/pager-marker';
+import {
+    currentPage,
+    foreseePage,
+    markPage,
+} from '~/scripts/listing/pager-marker';
 import { elementsAfter, glideEdge, play } from '~/scripts/motion';
 import { initMovingRows } from '~/scripts/moving-row';
 import {
@@ -54,7 +57,6 @@ const HEADER_GAP = 24;
 const STACKED_GAP = 14;
 const CART_PARAMETER = '_cart';
 const PAGE_PARAMETER = '_paged';
-const STACKED_QUERY = '(max-width: 1000px)';
 const MOMENT_TIMING = { duration: 160, easing: 'ease-out' };
 const SIDE_MARKER = {
     marked: 'mino-side-list__rows--marked',
@@ -80,8 +82,6 @@ function groupOf(choices: Element | null): string {
 }
 
 export class CataloguePage extends LoadedList<Document> {
-    private readonly stacked = window.matchMedia(STACKED_QUERY);
-
     private readonly bar: CatalogueBar | null;
 
     private readonly sheet: CategorySheet | null;
@@ -166,6 +166,10 @@ export class CataloguePage extends LoadedList<Document> {
             this.fields.stopWaiting();
         }
         this.root.setAttribute('aria-busy', 'true');
+    }
+
+    protected override foresee(url: URL): void {
+        foreseePage(this.results, url);
     }
 
     protected read(page: Document): Document | null {
@@ -401,8 +405,8 @@ export class CataloguePage extends LoadedList<Document> {
         const glide = this.openingGlide();
         const previousPage = currentPage(this.results);
         const results = next.querySelector(PageSelector.Results);
-        if (results && this.stacked.matches) {
-            showEntered(results);
+        if (results) {
+            this.keepTogether(results);
         }
         this.bag?.update(next);
         this.fields.update(next, keepsTyped);

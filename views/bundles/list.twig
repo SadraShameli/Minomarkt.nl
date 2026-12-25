@@ -12,7 +12,7 @@
                 {% endfor %}
             </ul>
         {% else %}
-            {{ include('components/list-empty.twig', {url: list.url, heading: 'h2', title: __('Geen pakketten gevonden', 'minomarkt'), text: __('Probeer een ander woord of wis de filters.', 'minomarkt')}, with_context: false) }}
+            {{ include('components/list-empty.twig', {url: list.url, heading: 'h2', title: __('Geen pakketten gevonden', 'minomarkt'), text: list.advice, label: list.clearLabel}, with_context: false) }}
         {% endif %}
         {{ include('components/pager.twig', {pager: list.pager, label: __('Paginering van pakketten', 'minomarkt')}, with_context: false) }}
     </div>
