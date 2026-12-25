@@ -7,7 +7,13 @@ import {
     restorePage,
 } from '~/scripts/listing/pager-marker';
 import { initMovingRows } from '~/scripts/moving-row';
-import { emit, Ga4Event, pushEvent, type SkeletonPlace } from '~/scripts/utils';
+import {
+    emit,
+    Ga4Event,
+    isVisible,
+    pushEvent,
+    type SkeletonPlace,
+} from '~/scripts/utils';
 
 enum ResultsSelector {
     Page = '[data-mino-page="search"]',
@@ -116,7 +122,7 @@ export class SearchResults extends LoadedList<HTMLElement> {
                 ...this.root.querySelectorAll<HTMLElement>(
                     ResultsSelector.CardLink,
                 ),
-            ].find((link) => link.checkVisibility()) ?? null
+            ].find(isVisible) ?? null
         );
     }
 

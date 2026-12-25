@@ -7,6 +7,7 @@ import {
 } from '~/scripts/search/algolia';
 import {
     emit,
+    isVisible,
     keyboardHeight,
     MOTION_QUERY,
     on,
@@ -474,7 +475,7 @@ class SearchSuggestions {
     }
 
     private fitRows(): void {
-        if (!this.list.checkVisibility()) {
+        if (!isVisible(this.list)) {
             return;
         }
 
