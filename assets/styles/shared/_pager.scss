@@ -96,11 +96,7 @@
         }
 
         &[aria-disabled] {
-            cursor: default;
-
-            > svg {
-                translate: none;
-            }
+            visibility: hidden;
         }
     }
 
