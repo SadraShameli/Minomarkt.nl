@@ -1,7 +1,7 @@
 {% set isRejected = invalidField == 'credentials' %}
 {% if socialLoginButtons %}
     {{ socialLoginButtons|raw }}
-    <p class="mino-login__separator">{{ __('of met je e-mailadres', 'minomarkt')|unbroken }}</p>
+    <p class="mino-login__separator">{{ __('of met je e-mailadres', 'minomarkt')|whole_email_word }}</p>
 {% endif %}
 <form method="post" class="mino-login__form" data-mino-form-check data-mino-password-login>
     {{ fn('wp_nonce_field', 'woocommerce-login', 'woocommerce-login-nonce', true, false)|raw }}
@@ -47,6 +47,6 @@
         <button class="mino-action mino-action--wide" type="submit" name="login" value="{{ __('Inloggen', 'minomarkt')|e('html_attr') }}">{{ __('Inloggen', 'minomarkt') }}</button>
     </div>
     {% set switchLabels = {password: __('Liever inloggen met een wachtwoord?', 'minomarkt'), link: __('Liever een link per e-mail?', 'minomarkt')} %}
-    <a class="mino-login__link mino-login__switch" href="{{ (loginExpanded ? loginUrl : passwordUrl)|esc_url }}" data-mino-login-switch data-mino-label-password="{{ switchLabels.password|e('html_attr') }}" data-mino-label-link="{{ switchLabels.link|unbroken|e('html_attr') }}"><span class="mino-underline">{{ (loginExpanded ? switchLabels.link : switchLabels.password)|unbroken }}</span></a>
+    <a class="mino-login__link mino-login__switch" href="{{ (loginExpanded ? loginUrl : passwordUrl)|esc_url }}" data-mino-login-switch data-mino-label-password="{{ switchLabels.password|e('html_attr') }}" data-mino-label-link="{{ switchLabels.link|whole_email_word|e('html_attr') }}"><span class="mino-underline">{{ (loginExpanded ? switchLabels.link : switchLabels.password)|whole_email_word }}</span></a>
 </form>
 {{ afterLoginForm|default('')|raw }}

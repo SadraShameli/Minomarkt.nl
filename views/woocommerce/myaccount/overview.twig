@@ -95,7 +95,7 @@
                     <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="{{ tile.drawing }}">{{ fetch_svg('account/' ~ tile.drawing) }}</span>
                     <span class="mino-overview-tile__body">
                         {{ include('components/account/tile-title.twig', {title: tile.title}, with_context: false) }}
-                        <span class="mino-overview-tile__text">{{ tile.text|unbroken }}</span>
+                        <span class="mino-overview-tile__text">{{ tile.text|whole_email_word }}</span>
                     </span>
                 </a>
             {% endfor %}

@@ -13,10 +13,8 @@
     <div class="mino-package-card__body">
         {% if bundle.hasSavings %}
             {{ include('components/package-savings.twig', {bundle: bundle}, with_context: false) }}
-        {% elseif bundle.badge %}
-            <span class="mino-package-badge">{{ bundle.badge }}</span>
         {% endif %}
-        <{{ heading }} {{ cs('mino-package-card__title', page_title(bundle.title).endsWithAmount ? 'mino-package-card__title--amount') }}><a href="{{ bundle.permalink|esc_url }}"><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ bundle.title }}</span></a></{{ heading }}>
+        <{{ heading }} {{ cs('mino-package-card__title', page_title(bundle.title).endsWithAmount ? 'mino-package-card__title--amount') }}><a href="{{ bundle.permalink|esc_url }}"><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ bundle.title|e }}</span></a></{{ heading }}>
         <ul class="mino-package-card__dishes" aria-label="{{ __('In dit pakket', 'minomarkt')|e('html_attr') }}">
             {% for item in bundle.items %}
                 {{ include('components/package-card-dish.twig', {item: item}, with_context: false) }}

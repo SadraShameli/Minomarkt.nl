@@ -69,6 +69,9 @@ export interface MinoEventMap {
     'mino:coupon:applied': Record<string, never>;
     'mino:coupon:updated': Record<string, never>;
     'mino:coupon:rejected': Record<string, never>;
+    'mino:checkout:answered': {
+        isRefused: boolean;
+    };
     'mino:checkout:updating': Record<string, never>;
     'mino:checkout:settled': {
         isFailed: boolean;

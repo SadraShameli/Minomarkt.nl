@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Checkout;
 
 use App\Core\WooContext;
+use App\Order\Order;
 
 enum CheckoutView: string
 {
@@ -39,7 +40,7 @@ enum CheckoutView: string
     {
         $order = $this->isPaying() ? wc_get_order(absint(get_query_var(self::PAY_ENDPOINT))) : null;
 
-        return $order instanceof \WC_Order && OrderPayGuard::canPayAgain($order);
+        return $order instanceof \WC_Order && Order::from($order)->slotStart() !== null && OrderPayGuard::canPayAgain($order);
     }
 
     public function isPaying(): bool

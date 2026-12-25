@@ -14,19 +14,21 @@ final class ContentUpgradeCommand extends Command
 
     protected string $name = 'mino content upgrade';
 
-    protected string $shortDesc = 'Zet eenmalig in WordPress wat in de code stond: gekozen pagina\'s, instellingen van categorieën, foto\'s en teksten. Met --dry-run zie je alleen wat er gaat gebeuren. Met --again kijkt het ook naar stappen die al klaar zijn en vult alleen aan wat ontbreekt. De oude inhoud blijft als revisie bewaard.';
+    protected string $shortDesc = 'Zet eenmalig in WordPress wat in de code stond: gekozen pagina\'s, instellingen van categorieën, foto\'s en teksten. Met --dry-run zie je alleen wat er gaat gebeuren. Met --again kijkt het ook naar stappen die al klaar zijn en vult alleen aan wat ontbreekt. Alleen de oude tekst van pagina\'s en artikelen blijft als revisie bewaard. Van gerechten, pakketten, recensies, vragen, menu\'s, categorieën, foto\'s, instellingen en teksten voor zoekmachines niet: maak daarvoor eerst een back-up van de database.';
 
     public function handle(array $args, array $assoc): void
     {
         $isDryRun = isset($assoc[self::DRY_RUN]);
         $again = isset($assoc[self::AGAIN]);
-        $changes = array_merge(...array_values($isDryRun ? ContentUpgrade::pending($again) : ContentUpgrade::run($again)));
-        array_map(\WP_CLI::line(...), $changes);
+        $report = $isDryRun ? ContentUpgrade::pending($again) : ContentUpgrade::run($again);
+        array_map(\WP_CLI::line(...), $report->changes);
+        array_map(\WP_CLI::warning(...), $report->skippedLines());
 
         \WP_CLI::success(match (true) {
-            $changes === [] => 'Alles staat er al; niets gewijzigd.',
-            $isDryRun => sprintf('%d wijzigingen te doen; er is niets gewijzigd.', count($changes)),
-            default => sprintf('%d wijzigingen gedaan.', count($changes)),
+            $report->changes === [] && $report->skipped !== [] => 'Niets gewijzigd; zie de overgeslagen onderdelen hierboven.',
+            $report->changes === [] => 'Alles staat er al; niets gewijzigd.',
+            $isDryRun => sprintf('%d wijzigingen te doen; er is niets gewijzigd.', count($report->changes)),
+            default => sprintf('%d wijzigingen gedaan.', count($report->changes)),
         });
     }
 }

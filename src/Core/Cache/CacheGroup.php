@@ -17,6 +17,7 @@ enum CacheGroup: string
     case MenuSections = 'mino_menu_sections';
     case MenuHtml = 'mino_menu_html';
     case BlockFields = 'mino_block_fields';
+    case CartExtras = 'mino_cart_extras';
     case AdminConfirm = 'mino_admin_confirm';
     case ChatUpdateDedup = 'mino_chat_update';
     case ChatBotIdentity = 'mino_chat_bot_identity';
@@ -30,7 +31,7 @@ enum CacheGroup: string
         return match ($this) {
             self::RateLimit, self::MagicToken, self::FlashNotice, self::FormStart, self::AdminConfirm, self::ChatUpdateDedup => true,
             self::Postcode, self::PickupSlots, self::Bundle, self::OptionGroups, self::MenuSections, self::MenuHtml,
-            self::BlockFields, self::ChatBotIdentity, self::SearchField, self::SiteSearch, self::Analytics, self::SettingNames => false,
+            self::BlockFields, self::CartExtras, self::ChatBotIdentity, self::SearchField, self::SiteSearch, self::Analytics, self::SettingNames => false,
         };
     }
 

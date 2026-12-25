@@ -46,6 +46,7 @@ export class OrderWindow {
     private originIndex = 0;
     private originId = 0;
     private closing = false;
+    private startAt: (() => void) | null = null;
 
     private constructor(
         public readonly element: HTMLElement,
@@ -81,7 +82,7 @@ export class OrderWindow {
         );
         element.addEventListener('shown.bs.modal', () => {
             element.classList.add(ANIMATED_CLASS);
-            this.focusTitle();
+            this.focusStart();
         });
         element.addEventListener('hide.bs.modal', () => {
             this.closing = true;
@@ -131,10 +132,11 @@ export class OrderWindow {
                 this.body.replaceChildren(content);
                 prepareOptions(this.body);
                 this.hideOwnLink();
+                this.startAt = null;
                 prepare();
                 if (isWaiting) {
                     syncWishlist();
-                    this.focusTitle();
+                    this.focusStart();
                 } else {
                     this.show(trigger);
                 }
@@ -235,7 +237,18 @@ export class OrderWindow {
         }
     }
 
-    private focusTitle(): void {
+    beginAt(start: () => void): void {
+        this.startAt = start;
+    }
+
+    private focusStart(): void {
+        const start = this.startAt;
+        this.startAt = null;
+        if (start) {
+            start();
+
+            return;
+        }
         this.focus(this.body.querySelector<HTMLElement>(TITLE_SELECTOR));
     }
 

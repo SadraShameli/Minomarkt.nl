@@ -5,7 +5,7 @@
         <img class="mino-checkout-dishes__photo" src="{{ dish.photoUrl|esc_url }}" width="56" height="56" alt="" loading="lazy">
     {% endif %}
     <div class="mino-checkout-dishes__text">
-        <strong class="mino-checkout-dishes__name">{{ dish.quantity }}× {{ dish.name }}</strong>
+        <strong class="mino-checkout-dishes__name">{{ dish.quantity }}× {{ dish.name|e }}</strong>
         {% if dish.unitPriceHtml|default('') %}
             <p class="mino-checkout-dishes__unit">{{ dish.unitPriceHtml|raw }} {{ dish.priceUnit.label() }}</p>
         {% endif %}

@@ -10,9 +10,9 @@ use App\Deployment\ContentUpgrade\Texts\MenuTexts;
 use App\Deployment\ContentUpgrade\Texts\PackageTexts;
 use App\Deployment\ContentUpgrade\Texts\PageTexts;
 use App\Deployment\ContentUpgrade\Texts\ReviewTexts;
-use App\Deployment\ContentUpgrade\Texts\TextChange;
+use App\Deployment\ContentUpgrade\Texts\TextChanges;
 
-final readonly class ShopTextsStep implements ContentUpgradeStep
+final readonly class ShopTextsStep implements ContentUpgradeStep, SkipsWhatIsMissing
 {
     public function name(): string
     {
@@ -21,31 +21,28 @@ final readonly class ShopTextsStep implements ContentUpgradeStep
 
     public function pending(): array
     {
-        return array_map(
-            static fn (TextChange $change): string => $change->describe(),
-            array_values(array_filter(self::changes(), static fn (TextChange $change): bool => $change->isPending())),
-        );
+        return self::texts()->pending();
+    }
+
+    public function skipped(): array
+    {
+        return self::texts()->skipped();
     }
 
     public function run(): void
     {
-        foreach (self::changes() as $change) {
-            $change->run();
-        }
+        self::texts()->run();
     }
 
-    /**
-     * @return list<TextChange>
-     */
-    private static function changes(): array
+    private static function texts(): TextChanges
     {
-        return [
+        return new TextChanges(
             ...DishTexts::changes(),
             ...CategoryTexts::changes(),
             ...PackageTexts::changes(),
             ...MenuTexts::changes(),
             ...ReviewTexts::changes(),
             ...PageTexts::changes(),
-        ];
+        );
     }
 }

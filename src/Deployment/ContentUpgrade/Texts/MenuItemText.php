@@ -16,7 +16,7 @@ final readonly class MenuItemText implements TextPlace
 
     public function label(): string
     {
-        return sprintf('menu/%s', $this->menu);
+        return sprintf('menu/%s "%s"', $this->menu, $this->title);
     }
 
     public function read(): ?string

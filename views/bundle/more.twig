@@ -7,6 +7,6 @@
         <ul {{ cs('mino-package-more__track', 'mino-moving-row') }} data-mino-row-track aria-label="{{ __('Meer pakketten', 'minomarkt')|e('html_attr') }}">
             {{ include('components/package-row-cards.twig', {cards: cards}, with_context: false) }}
         </ul>
-        {{ include('components/arrow-link.twig', {class: 'mino-package-more__overview', url: overview.url, label: overview.title, data: {'mino-enter': 'rise'}}, with_context: false) }}
+        {{ include('components/arrow-link.twig', {class: 'mino-package-more__overview', url: overview.url, label: overview.title|e, data: {'mino-enter': 'rise'}}, with_context: false) }}
     </div>
 </section>

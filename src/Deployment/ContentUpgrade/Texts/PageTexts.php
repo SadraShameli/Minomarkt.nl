@@ -42,7 +42,7 @@ final class PageTexts
     private static function pizzas(PostType $type, array $slugs): array
     {
         return array_merge(...array_map(
-            static fn (string $slug): array => self::everywhere(new KnownPost($type->value, $slug), 'izza\'s', 'izza’s'),
+            static fn (string $slug): array => self::everywhere(TextChange::part(...), new KnownPost($type->value, $slug), 'izza\'s', 'izza’s'),
             $slugs,
         ));
     }
@@ -54,20 +54,21 @@ final class PageTexts
     private static function fries(array $slugs): array
     {
         return array_merge(...array_map(
-            static fn (string $slug): array => self::everywhere(new KnownPost(PostType::KnowledgeBase->value, $slug), 'friet', 'patat'),
+            static fn (string $slug): array => self::everywhere(TextChange::word(...), new KnownPost(PostType::KnowledgeBase->value, $slug), 'friet', 'patat'),
             $slugs,
         ));
     }
 
     /**
+     * @param \Closure(TextPlace, string, string): TextChange $change
      * @return list<TextChange>
      */
-    private static function everywhere(KnownPost $post, string $old, string $new): array
+    private static function everywhere(\Closure $change, KnownPost $post, string $old, string $new): array
     {
         return [
-            TextChange::part(new PostText($post, PostField::Content), $old, $new),
-            TextChange::part(new PostText($post, PostField::Excerpt), $old, $new),
-            TextChange::part(new PostMetaText($post, self::SEARCH_RESULT), $old, $new),
+            $change(new PostText($post, PostField::Content), $old, $new),
+            $change(new PostText($post, PostField::Excerpt), $old, $new),
+            $change(new PostMetaText($post, self::SEARCH_RESULT), $old, $new),
         ];
     }
 

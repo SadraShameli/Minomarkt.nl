@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Bundle;
 
 use App\Core\Config\OptionsRepository;
+use App\Helpers\HtmlText;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use App\ThirdParty\Woo\ProductOptions\ResolvedOptionGroup;
 
@@ -67,7 +68,7 @@ final readonly class BundleWindow
             $windowItems[] = new BundleWindowItem(
                 index: $index,
                 productId: $item->productId,
-                name: $product->get_name(),
+                name: HtmlText::plain($product->get_name()),
                 quantity: $item->quantity,
                 imageId: $imageId > 0 ? $imageId : null,
                 groups: array_values(array_map(

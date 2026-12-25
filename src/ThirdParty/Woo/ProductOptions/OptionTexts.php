@@ -11,6 +11,16 @@ final class OptionTexts
         return __('Maak nog een keuze bij %s.', 'minomarkt');
     }
 
+    public static function gone(): string
+    {
+        return __('Je keuze bij %s is niet meer beschikbaar. Kies iets anders.', 'minomarkt');
+    }
+
+    public static function goneOptional(): string
+    {
+        return __('Je keuze bij %s is niet meer beschikbaar. Kies iets anders of bestel zonder.', 'minomarkt');
+    }
+
     public static function tooFew(int $least): string
     {
         return _n('Maak minstens %1$d keuze bij %2$s.', 'Maak minstens %1$d keuzes bij %2$s.', $least, 'minomarkt');

@@ -12,6 +12,13 @@ final readonly class KnownPost
     ) {
     }
 
+    public static function ofId(int $id): self
+    {
+        $post = $id > 0 ? get_post($id) : null;
+
+        return $post instanceof \WP_Post ? new self($post->post_type, (string) get_page_uri($post)) : new self('', '');
+    }
+
     public function name(): string
     {
         return $this->type . '/' . $this->slug;
@@ -19,7 +26,7 @@ final readonly class KnownPost
 
     public function find(): ?\WP_Post
     {
-        $post = get_page_by_path($this->slug, OBJECT, $this->type);
+        $post = $this->slug === '' ? null : get_page_by_path($this->slug, OBJECT, $this->type);
 
         return $post instanceof \WP_Post ? $post : null;
     }

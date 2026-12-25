@@ -12,6 +12,7 @@ use App\Core\RateLimit\FixedWindowLimiter;
 use App\Core\RateLimit\RateLimitScope;
 use App\Core\WooContext;
 use App\Helpers\CartResponse;
+use App\Helpers\HtmlText;
 use App\Helpers\Toast;
 use App\Order\OrderMeta;
 use App\ThirdParty\Analytics\Ga4Items;
@@ -81,7 +82,7 @@ final class BundleCart extends AbstractAjaxHandler
         }
 
         CartResponse::send(Toast::addedToCart(
-            $bundle->title,
+            HtmlText::plain($bundle->title),
             $packages,
             $bundle->imageId !== null ? (string) wp_get_attachment_image_url($bundle->imageId, 'thumbnail') : null,
         ), timing: $timing, addedPackage: Ga4Items::addedToCart($cart, CartAdditions::since($cart, $before))->first());
@@ -149,7 +150,7 @@ final class BundleCart extends AbstractAjaxHandler
 
         (new CartRestoration($cart))->remove($package->keysOfLast($package->quantity()));
 
-        CartResponse::send(Toast::success(sprintf(__('%s verwijderd uit winkelmandje', 'minomarkt'), $package->title)));
+        CartResponse::send(Toast::success(sprintf(__('%s verwijderd uit winkelmandje', 'minomarkt'), HtmlText::plain($package->title))));
     }
 
     /**

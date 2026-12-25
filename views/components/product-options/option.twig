@@ -4,9 +4,9 @@
         <span class="mino-product-options__sign" aria-hidden="true">{{ fetch_svg('line/plus') }}{{ fetch_svg('line/check') }}</span>
     {% endif %}
     <span class="mino-product-options__name">
-        <span data-mino-option-name>{{ option.label }}</span>
+        <span data-mino-option-name>{{ option.label|e }}</span>
         {% if option.description %}
-            <span class="mino-product-options__note">{{ option.description }}</span>
+            <span class="mino-product-options__note">{{ option.description|e }}</span>
         {% endif %}
         {% if option.allergenIds is not empty %}
             <span class="mino-product-options__note" data-mino-option-allergen-reason hidden></span>

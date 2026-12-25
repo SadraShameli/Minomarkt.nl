@@ -16,7 +16,10 @@ use Throwable;
 
 final class HostingerDeployment
 {
-    public function finish(string $bundlePath): void
+    /**
+     * @return list<string>
+     */
+    public function finish(string $bundlePath): array
     {
         WordPressAuthentication::assertConfigured();
 
@@ -41,12 +44,14 @@ final class HostingerDeployment
             throw new RuntimeException('The managed Hostinger object cache is not active.');
         }
 
-        ContentUpgrade::run();
+        $upgrade = ContentUpgrade::run();
         LegalTexts::install();
         VatRates::installRates();
         CompletedOrderStart::fix();
         wp_cache_flush();
         do_action('litespeed_purge_all');
+
+        return $upgrade->skippedLines();
     }
 
     private function applyCredentials(string $path): void

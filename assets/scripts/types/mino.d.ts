@@ -18,6 +18,8 @@ interface MinoI18n {
     couponMissing: string;
     error: string;
     optionAllergens: string;
+    optionGone: string;
+    optionGoneOptional: string;
     optionMissing: string;
     optionTooFewMany: string;
     optionTooFewOne: string;

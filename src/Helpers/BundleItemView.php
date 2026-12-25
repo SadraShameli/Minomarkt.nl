@@ -39,8 +39,8 @@ final readonly class BundleItemView
 
         return new self(
             productId: $item->productId,
-            name: $product->get_name(),
-            description: Product::from($product)->blurb(),
+            name: HtmlText::plain($product->get_name()),
+            description: HtmlText::plain(Product::from($product)->blurb()),
             labels: ProductLabel::forProduct($item->productId),
             imageId: $imageId !== 0 ? $imageId : null,
             permalink: (string) get_permalink($item->productId),

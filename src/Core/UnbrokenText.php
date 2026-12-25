@@ -10,7 +10,7 @@ final class UnbrokenText implements Bootable
 
     private const string WORD_JOINER = "\u{2060}";
 
-    private const string TEXT = '~<(script|style|textarea|title)\b.*?</\1>(*SKIP)(*FAIL)|<[^>]*>(*SKIP)(*FAIL)|[^<]*?(?:\d|De Mare|Coca-Cola)[^<]*~s';
+    private const string TEXT = '~<(script|style|textarea|title)\b.*?</\1>(*SKIP)(*FAIL)|<[^>]*>(*SKIP)(*FAIL)|[^<]*?(?:\d|De Mare|Coca-Cola)[^<]*|[^<]+(*SKIP)(*FAIL)~s';
 
     private const string DAYS = 'maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|do|vr|za|zo';
 

@@ -29,7 +29,6 @@ final readonly class Bundle
         public ?int $imageId,
         public string $subtitle,
         public string $description,
-        public string $badge,
         public array $items,
         public BundlePriceMode $priceMode,
         public float $priceValue,
@@ -37,6 +36,11 @@ final readonly class Bundle
     }
 
     public static function find(int $id): ?self
+    {
+        return BundleMemory::find($id, static fn (): ?self => self::read($id));
+    }
+
+    private static function read(int $id): ?self
     {
         $post = get_post($id);
         if (!$post instanceof \WP_Post || $post->post_type !== self::POST_TYPE || $post->post_status !== PostStatus::Publish->value) {
@@ -51,7 +55,7 @@ final readonly class Bundle
      */
     public static function published(): array
     {
-        return StampedCache::open(CacheGroup::Bundle, DAY_IN_SECONDS)->remember('published', self::readPublished(...));
+        return BundleMemory::published(static fn (): array => StampedCache::open(CacheGroup::Bundle, DAY_IN_SECONDS)->remember('published_v2', self::readPublished(...)));
     }
 
     /**
@@ -85,7 +89,7 @@ final readonly class Bundle
     public static function containingProduct(int $productId): array
     {
         return StampedCache::open(CacheGroup::Bundle, DAY_IN_SECONDS)
-            ->remember('by_product_' . $productId, static fn () => self::computeContainingProduct($productId));
+            ->remember('by_product_v2_' . $productId, static fn () => self::computeContainingProduct($productId));
     }
 
     /**
@@ -142,7 +146,6 @@ final readonly class Bundle
             imageId: $thumbnailId > 0 ? $thumbnailId : null,
             subtitle: (string) get_field('subtitle', $post->ID),
             description: (string) get_field('description', $post->ID),
-            badge: (string) get_field('badge', $post->ID),
             items: $items,
             priceMode: BundlePriceMode::fromValue((string) (get_field('price_mode', $post->ID) ?: 'sum')),
             priceValue: (float) get_field('price_value', $post->ID),

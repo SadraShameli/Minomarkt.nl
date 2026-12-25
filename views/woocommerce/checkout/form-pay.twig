@@ -52,7 +52,7 @@
                 {{ include('checkout/dish.twig', {dish: {
                     photoId: line.photoId,
                     photoUrl: line.placeholderUrl,
-                    name: line.name|e,
+                    name: line.name,
                     quantity: line.quantity,
                     attributes: line.attributes,
                     unitPriceHtml: line.isInPackage ? '' : line.unitPriceHtml,

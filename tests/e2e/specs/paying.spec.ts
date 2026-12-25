@@ -65,8 +65,32 @@ test(
         await checkout.loseMoment();
 
         await checkout.stillHolds(chosen);
+
+        await checkout.open();
+
+        await checkout.asksConsentAgain(chosen);
     },
 );
+
+test('another cart after a refused order asks for consent again', async ({
+    checkout,
+    shopping,
+    storefront,
+}) => {
+    await shopping.choiceDish();
+    await storefront.cartHolds(1);
+    await checkout.open();
+    await checkout.fill(Payment.Cash);
+    const chosen = await checkout.choices();
+    await checkout.loseMoment();
+    await checkout.stillHolds(chosen);
+
+    await shopping.choiceDish();
+    await storefront.cartHolds(2);
+    await checkout.open();
+
+    await checkout.asksConsentAgain(chosen);
+});
 
 test(
     'the chosen payment stays in its place when the card fields close',

@@ -7,7 +7,9 @@ import {
     chosenNames,
     fillChoices,
     firstInvalidGroup,
+    firstLostGroup,
     isActiveInput,
+    noteLostChoices,
     optionCosts,
     showInvalidGroup,
 } from '~/scripts/components/product-options';
@@ -154,8 +156,19 @@ class BundleWindow {
             if (this.change) {
                 this.fillIn(this.change);
             }
-            this.show(0);
+            this.show(this.startWithLostChoice());
         });
+    }
+
+    private startWithLostChoice(): number {
+        const lost = this.steps().map(firstLostGroup);
+        const index = lost.findIndex((group) => group !== null);
+        const group = lost[index];
+        if (group) {
+            this.orderWindow.beginAt(() => showInvalidGroup(group));
+        }
+
+        return Math.max(0, index);
     }
 
     private fillIn(change: LineChange): void {
@@ -192,13 +205,19 @@ class BundleWindow {
             step.classList.toggle(BACKWARD_CLASS, isBackward);
             step.hidden = i !== index;
         });
+        const step = steps[index];
+        if (step) {
+            noteLostChoices(step);
+        }
 
         const { body } = this.orderWindow;
         body.querySelectorAll<HTMLButtonElement>(GOTO_SELECTOR).forEach(
             (button, i) => {
                 button.classList.toggle(
                     DONE_CLASS,
-                    i < this.reachedStep && i !== index,
+                    i < this.reachedStep &&
+                        i !== index &&
+                        !firstLostGroup(steps[i] ?? button),
                 );
                 if (i === index) {
                     button.setAttribute('aria-current', 'step');
@@ -247,7 +266,7 @@ class BundleWindow {
             (choices, i) => {
                 const step = steps[i];
                 choices.textContent =
-                    step && i <= this.reachedStep
+                    step && i <= this.reachedStep && !firstLostGroup(step)
                         ? chosenNames(step).join(', ')
                         : (choices.dataset.minoLabelWaiting ?? '');
             },

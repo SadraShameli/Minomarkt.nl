@@ -29,5 +29,8 @@ final readonly class PostText implements TextPlace
     public function write(string $text): void
     {
         PageText::save($this->post->get(), $this->field->with($text));
+        if ($this->read() !== $text) {
+            throw new \RuntimeException(sprintf('"%s" was not saved.', $this->label()));
+        }
     }
 }

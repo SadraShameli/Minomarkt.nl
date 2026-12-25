@@ -202,8 +202,8 @@ final class CartAjax extends AbstractAjaxHandler
         $values = $cart->get_cart_item($key);
         $product = $values['data'] ?? null;
 
-        return BundleReference::inItem($values)->title
-            ?? ($product instanceof \WC_Product ? $product->get_name() : __('Gerecht', 'minomarkt'));
+        return HtmlText::plain(BundleReference::inItem($values)->title
+            ?? ($product instanceof \WC_Product ? $product->get_name() : __('Gerecht', 'minomarkt')));
     }
 
     /**

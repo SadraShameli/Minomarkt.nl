@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shop;
 
 use App\Helpers\ContactChannels;
-use App\Helpers\HtmlText;
 use App\Helpers\OpeningHours;
 use App\Pages\PageLink;
 
@@ -55,6 +54,6 @@ final readonly class ShopFact
      */
     public function toContext(): array
     {
-        return ['label' => $this->label, 'value' => HtmlText::withWholePlaceNames($this->value), 'link' => $this->link];
+        return ['label' => $this->label, 'value' => $this->value, 'link' => $this->link];
     }
 }

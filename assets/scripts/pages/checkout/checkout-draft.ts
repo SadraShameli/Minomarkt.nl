@@ -4,8 +4,6 @@ import type { SlotPicker } from './slot-picker';
 
 const STORAGE_KEY = 'mino-checkout';
 const SLOT = 'mino_pickup_slot';
-const CONFIRMATION = 'mino_pickup_ack';
-const CONFIRMED = '1';
 const TYPED = [
     'billing_first_name',
     'billing_last_name',
@@ -51,23 +49,12 @@ export class CheckoutDraft {
         );
     }
 
-    private get confirmation(): HTMLInputElement | null {
-        const field = this.form.elements.namedItem(CONFIRMATION);
-
-        return field instanceof HTMLInputElement ? field : null;
-    }
-
     private restore(): void {
         for (const field of this.fields()) {
             const value = this.values.get(field.name);
             if (value !== undefined && field.value === field.defaultValue) {
                 field.value = value;
             }
-        }
-
-        const { confirmation } = this;
-        if (confirmation && this.values.get(CONFIRMATION) === CONFIRMED) {
-            confirmation.checked = true;
         }
 
         const slot = this.values.get(SLOT);
@@ -87,13 +74,6 @@ export class CheckoutDraft {
         }
         if (this.slots) {
             this.values.set(SLOT, this.slots.value);
-        }
-        const { confirmation } = this;
-        if (confirmation) {
-            this.values.set(
-                CONFIRMATION,
-                confirmation.checked ? CONFIRMED : '',
-            );
         }
         writeTab(STORAGE_KEY, JSON.stringify(Object.fromEntries(this.values)));
     }
