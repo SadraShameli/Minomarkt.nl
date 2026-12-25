@@ -53,7 +53,7 @@ export function PickupIcon({ className }: { className: string }) {
             viewBox="0 0 24 24"
         >
             <path
-                d="M12 18a9 9 0 0 0 7.5-14M12 18a9 9 0 0 1-7.5-4m7.5 4v3m-5 0h10m4-18-1.5 1m-15 10L3 15m14-6A5 5 0 1 1 7 9a5 5 0 0 1 10 0"
+                d="M5 8h14l1 11.2a1.6 1.6 0 0 1-1.6 1.8H5.6A1.6 1.6 0 0 1 4 19.2zM8.5 11V7a3.5 3.5 0 0 1 7 0v4"
                 stroke="currentColor"
                 strokeLinecap="round"
                 strokeLinejoin="round"

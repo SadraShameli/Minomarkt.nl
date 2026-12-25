@@ -15,6 +15,22 @@ import { MenuLabel } from './MenuLabel';
 
 const TITLE_NAMES = 3;
 
+function comparable(name: string): string {
+    return name.replaceAll('’', "'").toLocaleLowerCase('nl');
+}
+
+function sharedKind(names: readonly string[]): string | null {
+    const [kind] = names
+        .map((name) => name.split(' ').at(-1) ?? '')
+        .sort((one, other) => one.length - other.length);
+
+    return names.length > 1 &&
+        kind !== undefined &&
+        names.every((name) => comparable(name).endsWith(comparable(kind)))
+        ? kind.charAt(0).toLocaleUpperCase('nl') + kind.slice(1)
+        : null;
+}
+
 export class MenuIndex {
     private readonly categories = new Map<number, MenuSubsection>();
 
@@ -56,6 +72,10 @@ export class MenuIndex {
         const names = this.existing(categoryIds).map(
             (category) => category.name,
         );
+        const kind = sharedKind(names);
+        if (kind !== null) {
+            return kind;
+        }
         if (names.length > TITLE_NAMES) {
             names.splice(TITLE_NAMES - 1);
             names.push(this.labels.text(MenuLabel.AndMore));
@@ -65,6 +85,18 @@ export class MenuIndex {
             return '';
         }
         return names.length > 0 ? `${names.join(', ')} & ${last}` : last;
+    }
+
+    titleOr(chosen: string, categoryIds: readonly number[]): string {
+        const names = this.existing(categoryIds).map(({ name }) =>
+            comparable(name),
+        );
+        const namesOneOfMore =
+            names.length > 1 && names.includes(comparable(chosen));
+
+        return chosen === '' || namesOneOfMore
+            ? this.title(categoryIds)
+            : chosen;
     }
 
     items(

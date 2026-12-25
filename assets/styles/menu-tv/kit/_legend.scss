@@ -2,7 +2,7 @@
     align-items: center;
     color: var(--color-tv-muted);
     display: flex;
-    font-size: fit(22px);
+    font-size: letters(22px);
     font-weight: 600;
     gap: fit(32px);
 
@@ -13,8 +13,8 @@
     }
 
     &__icon {
-        height: fit(22px);
-        width: fit(22px);
+        height: letters(22px);
+        width: letters(22px);
 
         &--vegetarian {
             color: var(--color-tv-veg);

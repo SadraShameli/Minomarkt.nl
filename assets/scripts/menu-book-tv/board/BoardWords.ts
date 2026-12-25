@@ -41,10 +41,28 @@ export class BoardWords {
         ];
     }
 
-    leftOut({ leftOut }: DesignScreens): string {
+    kinds({ onlyKinds }: DesignScreens): string {
+        if (onlyKinds.length === 0) {
+            return this.labels.text(MenuLabel.CardWhole);
+        }
+        const and = ` ${this.labels.text(MenuLabel.DayAnd)} `;
+
         return this.labels.fill(
-            MenuLabel.CardLeftOut,
-            new Intl.ListFormat('nl').format(leftOut),
+            MenuLabel.CardOnly,
+            new Intl.ListFormat('nl').format(
+                onlyKinds.flatMap((name) =>
+                    name.toLocaleLowerCase('nl').split(and),
+                ),
+            ),
+        );
+    }
+
+    hint([first]: readonly DesignScreens[]): string {
+        return this.labels.fill(
+            MenuLabel.ReceiptHint,
+            first === undefined
+                ? this.labels.text(MenuLabel.CardAdd)
+                : this.addAll(first),
         );
     }
 

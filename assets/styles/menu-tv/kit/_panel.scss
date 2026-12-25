@@ -1,5 +1,5 @@
 .mino-tv-panel {
-    --mino-tv-item-padding: #{fit(7px)};
+    --mino-tv-item-padding: #{scaled(7px)};
     @include inverse;
 
     border-radius: fit(28px);
@@ -23,17 +23,15 @@
 
     &__title {
         color: var(--color-tv-label);
-        font-size: fit(34px);
+        font-size: letters(34px);
         font-weight: 700;
-        letter-spacing: 0.04em;
         line-height: 1.1;
         margin: 0;
-        text-transform: uppercase;
     }
 
     &__intro {
         color: var(--color-tv-muted);
-        font-size: fit(22px);
+        font-size: letters(22px);
         font-weight: 500;
         line-height: 1.35;
         margin: 0;

@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import type { MenuDesign, MenuIndex } from '~/scripts/menu-book-tv/menu';
 import type { ScreensListener } from '~/scripts/menu-book-tv/variants/MenuVariant';
 
+import { MenuItem } from '~/scripts/menu-book-tv/menu';
+
 import type { MeasuredBlock, PlacedBlock } from './layout';
 
 import { BlockView, ContinuedHeader } from './CategoryCard';
@@ -123,14 +125,27 @@ export function ClassicScreens({
                 </div>
             ))}
             {sections.flatMap((section, sectionIndex) =>
-                section.subsections.map((subsection, subIndex) => {
-                    const key = continuedKey(sectionIndex, subIndex);
-                    return (
-                        <div data-mino-tv-measure-continued={key} key={key}>
-                            <ContinuedHeader subsection={subsection} />
-                        </div>
-                    );
-                }),
+                section.subsections.flatMap((subsection, subIndex) =>
+                    MenuItem.sizeGroups(
+                        subsection.products.map(
+                            (product) => new MenuItem(product),
+                        ),
+                    ).map(({ columns }) => {
+                        const key = continuedKey(
+                            sectionIndex,
+                            subIndex,
+                            columns,
+                        );
+                        return (
+                            <div data-mino-tv-measure-continued={key} key={key}>
+                                <ContinuedHeader
+                                    columns={columns}
+                                    subsection={subsection}
+                                />
+                            </div>
+                        );
+                    }),
+                ),
             )}
         </div>,
         document.body,

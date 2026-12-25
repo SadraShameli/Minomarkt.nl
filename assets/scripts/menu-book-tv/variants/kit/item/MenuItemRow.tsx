@@ -33,13 +33,10 @@ export function MenuItemRow({
             </div>
             <span className="mino-tv-item__price">
                 {columns.length > 0 ? (
-                    columns.map((column, index) => (
+                    columns.map((column) => (
                         <Html
                             className="mino-tv-item__variation"
-                            html={
-                                item.priceFor(column) ??
-                                (index === 0 ? item.price : '')
-                            }
+                            html={item.priceFor(column) ?? ''}
                             key={column}
                         />
                     ))

@@ -1,4 +1,9 @@
 .mino-tv-trifold {
+    --mino-tv-heading-min: 13px;
+    --mino-tv-item-leading: 1.02;
+    --mino-tv-item-meta-leading: 1.06;
+    --mino-tv-letter-min: 9.35px;
+    --mino-tv-name-min: 10.2px;
     --mino-tv-kit-scale: 0.47;
 
     display: grid;
@@ -18,19 +23,46 @@
         &--order {
             @include inverse;
 
-            gap: 22px;
+            gap: 18px;
         }
 
         &--inside {
             --mino-tv-category-gap: #{scaled(18px)};
             --mino-tv-item-padding: 2px;
             --mino-tv-item-price-gap: 6px;
-            --mino-tv-item-variation-width: 42px;
 
-            padding: 40px 28px 30px;
+            --mino-tv-subtitle-size: 26px;
+
+            padding: 26px 22px 18px;
+
+            .mino-tv-category-groups__group > .mino-tv-sizes:first-child {
+                background: var(--color-tv-tint);
+                border-radius: 3px;
+                box-shadow: 0 0 0 3px var(--color-tv-tint);
+                margin-bottom: 4px;
+                padding-bottom: 0;
+            }
+
+            .mino-tv-item__meta {
+                letter-spacing: -0.01em;
+            }
+
+            .mino-tv-sizes {
+                align-items: baseline;
+                padding-bottom: 1px;
+
+                &__start {
+                    font-size: 0;
+                    line-height: 1.2;
+                }
+
+                &__labels {
+                    line-height: 1.2;
+                }
+            }
 
             .mino-tv-trifold__title {
-                font-size: 30px;
+                font-size: 28px;
             }
 
             .mino-tv-trifold__badge-photo {
@@ -57,23 +89,25 @@
     &--inside {
         .mino-tv-trifold__panel--inside {
             --mino-tv-category-gap: #{scaled(24px)};
-            --mino-tv-item-padding: calc(2.4px * var(--mino-tv-kit-fit, 1));
+            --mino-tv-item-padding: 2.4px;
 
-            padding: 30px 28px 24px;
+            padding: 16px 18px 14px;
         }
 
         .mino-tv-trifold__inside-head {
-            margin-bottom: 2px;
-            padding-bottom: 8px;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
         }
 
         .mino-tv-trifold__heading {
-            gap: 6px;
+            align-items: baseline;
+            flex-direction: row;
+            gap: 10px;
         }
 
         .mino-tv-trifold__badge-photo {
-            height: 46px;
-            width: 46px;
+            height: 36px;
+            width: 36px;
         }
 
         .mino-tv-category-groups {
@@ -81,42 +115,26 @@
             justify-content: space-between;
         }
 
+        .mino-tv-facts {
+            border-radius: 10px;
+            gap: 2px 12px;
+            padding: 6px 12px;
+        }
+
         .mino-tv-item {
             row-gap: 0;
         }
 
-        .mino-tv-item__name,
-        .mino-tv-item__price,
-        .mino-tv-drinks__row {
-            font-size: fit(28px);
-            line-height: 1.15;
-        }
-
         .mino-tv-item__meta {
-            font-size: fit(25px);
+            font-size: letters(25px);
             font-weight: 500;
-            line-height: 1.15;
         }
 
         .mino-tv-box__title,
         .mino-tv-category-groups__label,
         .mino-tv-side-surcharge,
         .mino-tv-sizes__label {
-            font-size: fit(25px);
-        }
-
-        .mino-tv-sizes {
-            align-items: baseline;
-            padding-bottom: 1px;
-
-            &__start {
-                font-size: 0;
-                line-height: 1.2;
-            }
-
-            &__labels {
-                line-height: 1.2;
-            }
+            font-size: letters(25px);
         }
     }
 
@@ -151,9 +169,12 @@
         color: var(--color-tv-label);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.08em;
         margin: 0;
-        text-transform: uppercase;
+    }
+
+    &__drinks {
+        background: var(--color-tv-inverse-raised);
+        margin: auto 0 0;
     }
 
     &__contact {
@@ -253,7 +274,7 @@
     }
 
     &__stars {
-        color: var(--color-secondary-base);
+        color: var(--color-primary-300);
         display: inline-flex;
         gap: 1px;
     }
@@ -347,8 +368,21 @@
     &__closing {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 6px;
         margin-top: auto;
-        padding-top: 12px;
+        padding-top: 8px;
+    }
+
+    &__closing-row {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+    }
+
+    &__note {
+        color: var(--color-tv-muted);
+        font-size: letters(22px);
+        font-weight: 600;
     }
 }

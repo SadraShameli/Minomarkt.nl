@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { Fragment } from 'react';
 
 import type { MenuItem } from '~/scripts/menu-book-tv/menu';
 
@@ -6,6 +7,7 @@ import { Html } from '~/scripts/menu-book-tv/components';
 import { Box } from '~/scripts/menu-book-tv/variants/kit/box/Box';
 import { SectionTitle } from '~/scripts/menu-book-tv/variants/kit/section-title/SectionTitle';
 
+const SEPARATOR = '\u00a0·';
 const THUMBNAILS = 4;
 
 interface PriceRow {
@@ -60,7 +62,15 @@ export function DrinksBox({
                             html={row.price}
                         />
                         <span className="mino-tv-drinks__names">
-                            {row.names.join('\u00a0· ')}
+                            {row.names.map((name, index) => (
+                                <Fragment key={name}>
+                                    <span className="mino-tv-drinks__name">
+                                        {name}
+                                        {index < row.names.length - 1 &&
+                                            SEPARATOR}
+                                    </span>{' '}
+                                </Fragment>
+                            ))}
                         </span>
                     </div>
                 ))}

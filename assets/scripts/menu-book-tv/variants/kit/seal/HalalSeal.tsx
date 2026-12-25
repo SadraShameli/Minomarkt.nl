@@ -6,7 +6,7 @@ import { useLabels, MenuLabel } from '~/scripts/menu-book-tv/menu';
 const RIM_RADIUS = 74;
 const RIM_LENGTH = Math.round(2 * Math.PI * RIM_RADIUS - 6);
 const RIM_REPEAT = 3;
-const SEAL_FONT = "'Mino TV Sans', sans-serif";
+const SEAL_FONT = 'gabarito, sans-serif';
 
 export function HalalSeal({ className }: { className: string }) {
     const id = useId();

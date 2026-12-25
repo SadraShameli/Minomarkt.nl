@@ -7,10 +7,10 @@ import type { MenuIndex, MenuItem } from '~/scripts/menu-book-tv/menu';
 import { MenuLabel } from '~/scripts/menu-book-tv/menu';
 import {
     BoardFooter,
-    Eyebrow,
     ProductPhoto,
     HalalSeal,
     KitSheet,
+    Subtitle,
 } from '~/scripts/menu-book-tv/variants/kit';
 
 export enum CremeBody {
@@ -25,7 +25,7 @@ export function CremeScreen({
     body,
     children,
     compact = false,
-    eyebrow,
+    subtitle,
     menu,
     photo,
     title,
@@ -33,7 +33,7 @@ export function CremeScreen({
     body: CremeBody;
     children: ReactNode;
     compact?: boolean;
-    eyebrow: string;
+    subtitle: string;
     menu: MenuIndex;
     photo?: MenuItem | null;
     title: string;
@@ -51,13 +51,13 @@ export function CremeScreen({
                     )}
                 >
                     <div className="mino-tv-creme__heading">
-                        <Eyebrow text={eyebrow} />
                         <h1
                             className="mino-tv-creme__title"
                             data-mino-tv-fit-title
                         >
                             {title}
                         </h1>
+                        <Subtitle text={subtitle} />
                     </div>
                     <div className="mino-tv-creme__brand">
                         {hero && (

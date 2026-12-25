@@ -45,25 +45,17 @@ export function TrifoldInside({
             <InsideColumn
                 {...shared}
                 {...layout.left}
-                eyebrow={config.text(TrifoldText.LeftEyebrow)}
+                subtitle={config.text(TrifoldText.LeftEyebrow)}
                 title={config.text(TrifoldText.LeftTitle)}
-            >
-                <div className="mino-tv-trifold__closing">
-                    <Facts
-                        facts={menu.facts(left, PIZZA_FACT_GROUPS)}
-                        note={config.text(TrifoldText.LeftNote)}
-                    />
-                    <Legend />
-                </div>
-            </InsideColumn>
+            />
             <InsideColumn
                 {...shared}
                 {...layout.middle}
-                eyebrow={config.text(TrifoldText.MiddleEyebrow)}
+                subtitle={config.text(TrifoldText.MiddleEyebrow)}
                 title={config.text(TrifoldText.MiddleTitle)}
             >
-                {panelItems.length > 0 && (
-                    <div className="mino-tv-trifold__closing">
+                <div className="mino-tv-trifold__closing">
+                    {panelItems.length > 0 && (
                         <InkPanel
                             title={config.text(TrifoldText.MiddlePanelTitle)}
                         >
@@ -73,8 +65,15 @@ export function TrifoldInside({
                                 title={menu.labels.text(MenuLabel.ChooseGlaze)}
                             />
                         </InkPanel>
+                    )}
+                    <Facts facts={menu.facts(left, PIZZA_FACT_GROUPS)} />
+                    <div className="mino-tv-trifold__closing-row">
+                        <Legend />
+                        <span className="mino-tv-trifold__note">
+                            {config.text(TrifoldText.LeftNote)}
+                        </span>
                     </div>
-                )}
+                </div>
             </InsideColumn>
             <InsideColumn
                 {...shared}
@@ -88,7 +87,7 @@ export function TrifoldInside({
                     />
                 }
                 {...layout.right}
-                eyebrow={config.text(TrifoldText.RightEyebrow)}
+                subtitle={config.text(TrifoldText.RightEyebrow)}
                 title={config.text(TrifoldText.RightTitle)}
             />
         </KitSheet>
