@@ -62,6 +62,10 @@
 
         margin-top: 12px;
 
+        @include screen-phone {
+            margin-top: calc(12px + var(--words-air));
+        }
+
         @include screen-short {
             --price-size: 26px;
 
