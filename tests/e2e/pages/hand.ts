@@ -85,6 +85,20 @@ export class Hand {
             .toEqual([]);
     }
 
+    public async tapAt(point: Point, milliseconds: number): Promise<void> {
+        const session = await this.page.context().newCDPSession(this.page);
+        await session.send('Input.dispatchTouchEvent', {
+            touchPoints: [point],
+            type: 'touchStart',
+        });
+        await this.page.waitForTimeout(milliseconds);
+        await session.send('Input.dispatchTouchEvent', {
+            touchPoints: [],
+            type: 'touchEnd',
+        });
+        await session.detach();
+    }
+
     public async swipe(from: Point, to: Point): Promise<void> {
         const session = await this.page.context().newCDPSession(this.page);
         const touch = (
