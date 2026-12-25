@@ -10,6 +10,7 @@ use App\Customer\Customer;
 use App\Order\Order;
 use App\Order\PaymentOutcome;
 use App\ThirdParty\Checkout\CheckoutView;
+use App\ThirdParty\Checkout\OrderPayGuard;
 
 final class CheckoutContext
 {
@@ -155,8 +156,18 @@ final class CheckoutContext
     private static function payPage(string $url): CheckoutPage
     {
         $html = self::captureOrderPay();
+        $hasPayForm = str_contains($html, '<form');
 
-        return new CheckoutPage(CheckoutView::Pay, $url, orderPayHtml: $html, hasPayForm: str_contains($html, '<form'));
+        return new CheckoutPage(CheckoutView::Pay, $url, orderPayHtml: $html, hasPayForm: $hasPayForm, payTitle: self::payTitle($hasPayForm));
+    }
+
+    private static function payTitle(bool $hasPayForm): string
+    {
+        $order = $hasPayForm ? CheckoutView::orderToPay() : null;
+
+        return $order === null || OrderPayGuard::canPayAgain($order)
+            ? __('Betaling afronden', 'minomarkt')
+            : CustomerOrderStatus::of($order)->label;
     }
 
     private static function captureOrderPay(): string

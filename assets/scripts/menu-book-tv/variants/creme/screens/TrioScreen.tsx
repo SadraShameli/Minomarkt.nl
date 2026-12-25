@@ -42,10 +42,10 @@ export function TrioScreen({
     const photos = new Map(
         filled.map((field) => {
             const own = dishes(field);
-            const photo = menu.firstWithImage(
-                own.length > 0 ? own : filled.flatMap(dishes),
-                shown,
-            );
+            const photo =
+                own.length > 0
+                    ? menu.photoBelow(own, shown)
+                    : menu.firstWithImage(filled.flatMap(dishes), shown);
             if (photo !== null) {
                 shown.add(photo.id);
             }

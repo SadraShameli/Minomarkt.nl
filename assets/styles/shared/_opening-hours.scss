@@ -86,6 +86,14 @@
                 padding-right: 0;
                 width: 36%;
             }
+
+            &::before {
+                background-color: var(--row-color, transparent);
+                content: '';
+                inset: 0;
+                position: absolute;
+                z-index: -1;
+            }
         }
 
         &:last-child {
@@ -108,14 +116,6 @@
 
     tr {
         position: relative;
-
-        &::before {
-            background-color: var(--row-color, transparent);
-            content: '';
-            inset: 0;
-            position: absolute;
-            z-index: -1;
-        }
     }
 
     thead tr {

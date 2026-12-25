@@ -71,6 +71,7 @@
         border-radius: corner(30px);
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr);
         max-height: calc(100dvh - 120px);
         padding: 6px 8px 6px space(20px);
 
@@ -100,6 +101,19 @@
         }
     }
 
+    &__summary {
+        align-items: baseline;
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        gap: 0 space(10px);
+        min-width: 0;
+
+        @include menu-board-beside {
+            display: contents;
+        }
+    }
+
     &__title {
         flex: none;
         font-size: text(20px);
@@ -113,17 +127,14 @@
     }
 
     &__count {
-        flex: 1;
+        flex: none;
         font-size: text(16px);
         font-weight: 400;
         white-space: nowrap;
-
-        @include menu-board-beside {
-            flex: none;
-        }
     }
 
     &__chevron {
+        flex: none;
         margin-right: space(10px);
         rotate: 180deg;
 

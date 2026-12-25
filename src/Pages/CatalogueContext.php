@@ -31,6 +31,7 @@ use App\Listing\Listing;
 use App\Listing\ListSearch;
 use App\Listing\Pager;
 use App\Listing\RowLimit;
+use App\Product\DishCategories;
 use App\Product\ProductTaxonomy;
 use App\Schema\PageTrail;
 use App\Shop\ShopFacts;
@@ -85,7 +86,7 @@ final class CatalogueContext
             'inCart' => array_map(static fn (DishTile $dish): DishInCart => DishInCart::of($dish->product), $dishes),
             'showsCategory' => $catalogue->mixesCategories(),
             'notice' => $catalogue->isAnswered
-                ? new SearchNotice(__('Geen producten gevonden', 'minomarkt'), self::advice($catalogue->selection))
+                ? new SearchNotice(__('Geen gerechten gevonden', 'minomarkt'), self::advice($catalogue->selection))
                 : new SearchNotice(__('Zoeken lukt nu even niet', 'minomarkt'), __('Probeer het zo nog eens, of kies een categorie.', 'minomarkt')),
             'packages' => $packages !== null ? self::packages($packages, $catalogue->selection) : null,
             'about' => $overview?->isOn('show_content') ? self::about($overview, $catalogue) : null,
@@ -164,12 +165,9 @@ final class CatalogueContext
 
         return new Listing(
             url: $address->url,
-            count: match ($count) {
-                0 => __('Geen producten', 'minomarkt'),
-                default => sprintf(_n('%d product', '%d producten', $count, 'minomarkt'), $count),
-            },
+            count: DishCategories::countLabel($count, $selection->categories),
             isFiltered: $selection->search !== '' || CatalogueRows::removable($selection) !== [],
-            search: new ListSearch(CatalogueParameter::Search->value, $selection->search, __('Zoek naar een product', 'minomarkt')),
+            search: new ListSearch(CatalogueParameter::Search->value, $selection->search, __('Zoek een gerecht', 'minomarkt')),
             choices: null,
             pager: Pager::of($catalogue->shown->page, $catalogue->shown->pages, $address),
         );

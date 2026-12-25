@@ -28,6 +28,7 @@ final readonly class PageTitle
     private function __construct(
         public PageTitleSize $size,
         public float $longestWord,
+        public float $longestOfTwoLines,
         public array $movingWords,
         public bool $endsWithAmount,
     ) {
@@ -46,9 +47,24 @@ final readonly class PageTitle
                 default => PageTitleSize::Normal,
             },
             longestWord: max([1, ...array_map(self::width(...), $words)]),
+            longestOfTwoLines: self::longestOfTwoLines(HtmlText::plain($title)),
             movingWords: $content === null || $content === $title ? self::movingWords($title) : [],
             endsWithAmount: preg_match(self::AMOUNT_OF_PEOPLE, HtmlText::plain($title)) === 1,
         );
+    }
+
+    private static function longestOfTwoLines(string $title): float
+    {
+        $words = explode(' ', $title);
+        $splits = array_map(
+            static fn (int $count): float => max(
+                self::width(implode(' ', array_slice($words, 0, $count))),
+                self::width(implode(' ', array_slice($words, $count))),
+            ),
+            range(1, count($words)),
+        );
+
+        return max(1, min($splits));
     }
 
     private static function width(string $word): float

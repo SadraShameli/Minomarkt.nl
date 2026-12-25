@@ -8,13 +8,16 @@
     grid-template-rows: minmax(max-content, 1fr) auto;
 
     @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-        --missing-digit: min(33vw, (var(--screen-height) - 500px) / 1.15);
+        --missing-digit: min(47vw, (var(--screen-height) - 491px) / 0.75);
 
         gap: 14px;
     }
 
     @media (max-width: $storefront-phone-max) and (max-height: 639px) {
-        --missing-digit: 22vw;
+        --missing-digit: max(
+            22vw,
+            min(47vw, (var(--screen-height) - 491px) / 0.75)
+        );
 
         gap: 12px;
     }

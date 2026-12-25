@@ -286,6 +286,10 @@
         }
     }
 
+    &__benefit-text {
+        text-wrap: balance;
+    }
+
     &__benefit-title {
         font-size: 23px;
         font-weight: 800;

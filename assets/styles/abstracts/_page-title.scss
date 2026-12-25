@@ -1,8 +1,5 @@
-@mixin whole-words($size, $room) {
-    --word-width: min(
-        var(--longest-word) * 0.53,
-        var(--longest-word) * 0.47 + 0.7
-    );
+@mixin whole-words($size, $room, $letters: var(--longest-word)) {
+    --word-width: min(#{$letters} * 0.53, #{$letters} * 0.47 + 0.7);
 
     font-size: min(#{$size}, #{$room} / var(--word-width));
 }

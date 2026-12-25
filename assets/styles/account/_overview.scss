@@ -161,10 +161,10 @@
         strong {
             font-weight: 700;
         }
-    }
 
-    &__range {
-        white-space: nowrap;
+        .mino-parts__part {
+            white-space: normal;
+        }
     }
 
     &__action {

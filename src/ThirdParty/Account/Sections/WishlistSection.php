@@ -54,7 +54,7 @@ final class WishlistSection extends AbstractAccountSection
     {
         return new SectionHeading(
             $this->label(),
-            __('Bewaar je favoriete producten om ze later snel terug te vinden en te bestellen.', 'minomarkt'),
+            __('Bewaar je favoriete gerechten om ze later snel terug te vinden en te bestellen.', 'minomarkt'),
         );
     }
 
@@ -93,7 +93,7 @@ final class WishlistSection extends AbstractAccountSection
                 self::dishes($slice->items),
                 new Listing(
                     url: $address->url,
-                    count: sprintf(_n('%d product', '%d producten', count($chosen), 'minomarkt'), count($chosen)),
+                    count: sprintf(_n('%d gerecht', '%d gerechten', count($chosen), 'minomarkt'), count($chosen)),
                     isFiltered: $search !== '' || $active !== '',
                     search: new ListSearch(AccountListParameter::Search->value, $search, __('Zoek in je verlanglijst', 'minomarkt')),
                     choices: ListChoices::withAll(

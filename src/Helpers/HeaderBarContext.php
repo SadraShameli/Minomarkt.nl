@@ -79,6 +79,6 @@ final class HeaderBarContext
 
         $summary = OpeningHours::pickupSummary();
 
-        return $summary !== '' ? sprintf(__('Eten afhalen %s', 'minomarkt'), $summary) : '';
+        return $summary !== '' ? sprintf(__('Eten afhalen: %s', 'minomarkt'), $summary) : '';
     }
 }

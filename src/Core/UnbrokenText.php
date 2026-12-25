@@ -54,10 +54,12 @@ final class UnbrokenText implements Bootable
             '~\b(?:' . self::DAYS . ')\K (?=\d{1,2}\b)~iu',
             '~\b(?:' . self::MONTHS . ')\K (?=\d{4}\b)~iu',
             '~(?:plein|straat|laan|weg)\K (?=\d)~u',
+            '~\b0\d{2}\K (?=\d{3} \d{4}\b)~u',
+            '~\b0\d{2}\x{A0}\d{3}\K (?=\d{4}\b)~u',
             '~\bDe\K (?=Mare\b)~u',
             '~\bCoca-\K(?=Cola\b)~u',
         ], [
-            ...array_fill(0, 11, self::FIXED_SPACE),
+            ...array_fill(0, 13, self::FIXED_SPACE),
             self::WORD_JOINER,
         ], $match[0]) ?? $match[0];
     }

@@ -22,7 +22,7 @@
         {% if showsCategory|default(false) and dish.category %}
             <p class="mino-dish-tile__category">{{ dish.category|e }}</p>
         {% endif %}
-        <{{ heading }} class="mino-dish-tile__name"><a class="mino-dish-tile__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name|e }}</span></a></{{ heading }}>
+        <{{ heading }} class="mino-dish-tile__name" style="--longest-word: {{ page_title(dish.name).longestWord }}"><a class="mino-dish-tile__link" href="{{ dish.url|esc_url }}" data-mino-analytics-select><span {{ cs('mino-underline', 'mino-underline--strong') }}>{{ dish.name|e }}</span></a></{{ heading }}>
         {% if dish.text %}
             <p class="mino-dish-tile__text" data-mino-whole-words>{{ dish.text|e }}</p>
         {% endif %}

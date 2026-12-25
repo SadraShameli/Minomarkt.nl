@@ -1,3 +1,5 @@
+$tips-narrow: 440px;
+
 .mino-search-tips {
     --storefront-focus: var(--color-primary-500);
 
@@ -41,7 +43,9 @@
     }
 
     &__list {
-        max-height: max(130px, 100dvh - 190px - var(--keyboard, 0px));
+        --list-height: max(130px, 100dvh - 190px - var(--keyboard, 0px));
+
+        max-height: calc(var(--list-height) - var(--list-cut, 0px));
         overflow: hidden auto;
         overscroll-behavior: contain;
         padding: 11px;
@@ -50,10 +54,11 @@
         scrollbar-width: thin;
 
         @include screen-desktop {
-            max-height: min(
+            --list-height: min(
                 560px,
                 calc(100dvh - 290px - var(--wp-admin--admin-bar--height, 0px))
             );
+
             padding: 18px;
         }
     }
@@ -87,17 +92,25 @@
         align-items: center;
         border-radius: corner(22px);
         display: grid;
+        font-size: 16px;
         gap: space(14px);
         grid-template-columns: 44px minmax(0, 1fr) auto;
         line-height: 1.2;
         min-height: 58px;
         padding: 7px space(14px) 7px 8px;
-        scroll-margin-bottom: 64px;
+        scroll-margin-bottom: 72px;
         transition: background-color 0.2s;
 
         @include screen-desktop {
+            font-size: 19px;
             grid-template-columns: 56px minmax(0, 1fr) auto;
             min-height: 70px;
+        }
+
+        @container (max-width: #{$tips-narrow}) {
+            font-size: 16px;
+            gap: 10px;
+            padding-right: 8px;
         }
 
         &.is-active,
@@ -136,30 +149,27 @@
     }
 
     &__copy {
+        container-type: inline-size;
         display: block;
         min-width: 0;
     }
 
     &__name {
         display: block;
-        font-size: 16px;
+        font-size: fitted-name(1em, 12px);
         font-weight: 700;
-
-        @include screen-desktop {
-            font-size: 19px;
-        }
     }
 
     &__excerpt {
         display: block;
-        font-size: 15px;
+        font-size: fitted-name(15px, 12px);
         margin-top: 3px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
 
         @include screen-desktop {
-            font-size: 16px;
+            font-size: fitted-name(16px, 12px);
         }
     }
 
@@ -170,11 +180,16 @@
         text-align: right;
 
         @include screen-phone {
-            max-width: 5.2em;
+            width: min-content;
         }
 
         @include screen-desktop {
             font-size: 19px;
+        }
+
+        @container (max-width: #{$tips-narrow}) {
+            font-size: 16px;
+            width: min-content;
         }
     }
 
@@ -185,16 +200,16 @@
 
     &__all {
         background-color: var(--color-white);
-        bottom: -11px;
+        bottom: -12px;
         display: flex;
         margin: 0 -11px -11px;
-        padding: 6px 23px;
+        padding: 12px 23px 6px;
         position: sticky;
 
         @include screen-desktop {
-            bottom: -18px;
+            bottom: -19px;
             margin: 0 -18px -18px;
-            padding: 6px 30px 10px;
+            padding: 14px 30px 10px;
         }
 
         .mino-typing & {

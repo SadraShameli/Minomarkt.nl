@@ -4,7 +4,7 @@ enum SearchFieldSelector {
     Clear = '[data-mino-search-field-clear]',
 }
 
-const LETTERS_PROPERTY = '--letters';
+export const LETTERS_PROPERTY = '--letters';
 
 function countLetters(input: Element): void {
     if (input instanceof HTMLInputElement) {

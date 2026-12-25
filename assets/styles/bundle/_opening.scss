@@ -7,12 +7,13 @@
         @include screen-short {
             flex-wrap: wrap;
             gap: 2px 12px;
+            justify-content: flex-start;
             margin-top: 8px;
         }
 
         &__item {
             @include screen-short {
-                flex: none;
+                width: auto;
             }
         }
 
@@ -37,6 +38,7 @@
         width: auto;
 
         @include screen-beside {
+            align-self: center;
             height: auto;
             margin-bottom: 0;
             width: 100%;
@@ -54,6 +56,10 @@
         @include screen-low {
             --photo-size: min(var(--screen-height) - 178px, 47vw, 700px);
         }
+
+        @include screen-upright {
+            align-self: center;
+        }
     }
 
     &__price {
@@ -61,6 +67,10 @@
         --price-compare: 17px;
 
         margin-top: 12px;
+
+        @include screen-phone {
+            margin-top: calc(12px + var(--words-air));
+        }
 
         @include screen-short {
             --price-size: 26px;

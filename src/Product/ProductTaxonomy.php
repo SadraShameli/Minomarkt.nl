@@ -39,7 +39,7 @@ enum ProductTaxonomy: string
     {
         return match ($this) {
             self::Category => sprintf(__('Bekijk ons assortiment %1$s. Bestel online en haal je bestelling op bij %2$s in Alkmaar.', 'minomarkt'), self::inSentence($name), ShopFacts::name()),
-            self::Ingredient => sprintf(__('Bekijk gerechten waarbij %s als ingrediënt is vermeld. Controleer per product de ingrediënten en beschikbare opties.', 'minomarkt'), self::inSentence($name)),
+            self::Ingredient => sprintf(__('Bekijk gerechten waarbij %s als ingrediënt is vermeld. Controleer per gerecht de ingrediënten en beschikbare opties.', 'minomarkt'), self::inSentence($name)),
             self::Allergen => sprintf(__('Bij deze gerechten is %s als allergeen geregistreerd. Neem bij een allergie vóór het bestellen contact met ons op.', 'minomarkt'), self::inSentence($name)),
             self::Diet => sprintf(__('Bekijk gerechten die zijn ingedeeld bij %s. Bespreek specifieke dieetwensen vóór het bestellen met ons.', 'minomarkt'), self::inSentence($name)),
             self::Tag => sprintf(__('Deze gerechten zijn %s.', 'minomarkt'), self::inSentence($name)),

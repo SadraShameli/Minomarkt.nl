@@ -21,7 +21,7 @@ export function MenuCardGrill({
     menu,
 }: LayoutScreenProps<MenuCardConfig>) {
     const [photo = null] = menu.itemsById(config.list(MenuCardList.GrillPhoto));
-    const filler = menu.firstWithImage(
+    const filler = menu.photoBelow(
         config.list(MenuCardList.GrillLeftCategories),
         new Set(photo ? [photo.id] : []),
     );

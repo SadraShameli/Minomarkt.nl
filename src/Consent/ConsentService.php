@@ -125,7 +125,7 @@ enum ConsentService
                 new ConsentCookie('woocommerce_items_in_cart', $session, __('Onthoudt of er iets in uw winkelmandje ligt', 'minomarkt')),
                 new ConsentCookie(CartCount::COOKIE, __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Toont hoeveel er in uw winkelmandje ligt', 'minomarkt')),
                 new ConsentCookie('woocommerce_cart_hash', $session, __('Merkt dat uw winkelmandje is veranderd', 'minomarkt')),
-                new ConsentCookie('wp_woocommerce_session_*', __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Bewaart uw winkelmandje', 'minomarkt')),
+                new ConsentCookie('wp_woocommerce_session_*', __('2 dagen, met een account 7 dagen', 'minomarkt'), __('Bewaart uw winkelmandje. Met een account blijft het ook daarna bewaard, tot u bestelt of het leegmaakt', 'minomarkt')),
                 new ConsentCookie('mino-checkout', $tab, __('Bewaart wat u bij het afrekenen invult', 'minomarkt')),
                 new ConsentCookie('mino-form-draft', $tab, __('Bewaart wat u in een formulier invult', 'minomarkt')),
                 new ConsentCookie('mino_account_tab*', $tab, __('Onthoudt waar u was in uw account', 'minomarkt')),

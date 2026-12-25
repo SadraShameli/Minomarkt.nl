@@ -202,17 +202,12 @@ const row = (element: HTMLElement, delay: number, stage: Stage): void => {
 };
 
 const table = (element: HTMLElement, delay: number, stage: Stage): void => {
-    element.querySelectorAll('tr').forEach((line, lineOrder) => {
-        [...line.children].forEach((cell, order) => {
-            stage.add(
-                play(cell, [{ opacity: 0, transform: 'translateX(-22px)' }], {
-                    delay:
-                        delay +
-                        Math.min(lineOrder, LAST_TABLE_STEP) * 75 +
-                        order * 40,
-                }),
-            );
-        });
+    element.querySelectorAll('tr').forEach((line, order) => {
+        stage.add(
+            play(line, [{ opacity: 0, transform: 'translateX(-22px)' }], {
+                delay: delay + Math.min(order, LAST_TABLE_STEP) * 75,
+            }),
+        );
     });
 };
 

@@ -22,6 +22,7 @@
         --color-tv-board-muted: var(--color-tv-muted);
         @include kit-tokens;
 
+        background-blend-mode: screen;
         background-color: var(--color-tv-board-bg);
         background-position: center;
         background-size: cover;
@@ -36,15 +37,6 @@
         position: relative;
         width: 1920px;
 
-        &::before {
-            background: var(--color-tv-board-bg);
-            content: '';
-            inset: 0;
-            opacity: 0.94;
-            position: absolute;
-            z-index: 0;
-        }
-
         & > * {
             position: relative;
             z-index: 1;
@@ -54,6 +46,17 @@
             --color-tv-board-accent: var(--color-primary-300);
             --color-tv-board-bg: var(--color-primary-950);
             @include inverse-tokens;
+
+            background-blend-mode: normal;
+
+            &::before {
+                background: var(--color-tv-board-bg);
+                content: '';
+                inset: 0;
+                opacity: 0.94;
+                position: absolute;
+                z-index: 0;
+            }
 
             .mino-tv-board-footer {
                 border-top: 2px solid var(--color-tv-line);
@@ -147,13 +150,14 @@
     &__continued {
         display: flex;
         flex-direction: column;
-        gap: calc(6px * var(--mino-tv-scale, 1));
+        gap: calc(12px * var(--mino-tv-scale, 1));
     }
 
     &__continued-title {
         color: var(--color-tv-board-muted);
         font-size: calc(20px * var(--mino-tv-scale, 1));
         font-weight: 700;
+        line-height: calc(26px * 1.2 * var(--mino-tv-scale, 1));
     }
 
     &__sizes {

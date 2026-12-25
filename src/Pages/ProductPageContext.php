@@ -85,7 +85,7 @@ final class ProductPageContext
         $hasOwnLink = is_array($link) && !empty($link['url']) && !empty($link['title']);
 
         return [
-            'title' => (string) (get_field('fallbacks_fallback_related_title', $productId) ?: __('Gerelateerde producten', 'minomarkt')),
+            'title' => (string) (get_field('fallbacks_fallback_related_title', $productId) ?: __('Gerelateerde gerechten', 'minomarkt')),
             'text' => (string) get_field('fallbacks_fallback_related_text', $productId),
             'dishes' => array_slice(DishTile::listOf(RelatedProducts::cards($productId)), 0, RowLimit::CARDS),
             'overview' => $hasOwnLink

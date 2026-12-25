@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Deployment\ContentUpgrade\Texts;
 
+use App\Addresses\SitePage;
+use App\Deployment\ContentUpgrade\PageSettingsStep;
 use App\ThirdParty\ACF\PostTypes\PostTypeMenuDesign;
 use App\ThirdParty\ACF\PostTypes\PostTypeOptionGroup;
 
@@ -28,7 +30,9 @@ final class MenuTexts
     public static function changes(): array
     {
         $changes = [];
+        $menuPage = PageSettingsStep::pageId(SitePage::Menu);
         foreach (self::MENUS as $menu) {
+            $changes[] = TextChange::whole(new MenuOverviewText($menu, $menuPage), 'Bekijk het hele menu', 'Bekijk het menu');
             foreach (self::LINKS as $old => $new) {
                 $changes[] = TextChange::whole(new MenuItemText($menu, $old), $old, $new);
             }

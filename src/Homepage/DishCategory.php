@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Homepage;
 
+use App\Catalogue\CatalogueCategory;
 use App\Helpers\HtmlText;
 use App\Product\CategoryField;
 use App\Product\CategoryKind;
@@ -47,7 +48,7 @@ final readonly class DishCategory
             $group = $categories[$key] ?? null;
             $categories[$key] = new self(
                 $key,
-                $isPizza ? __('Pizza', 'minomarkt') : (CategoryField::HomeName->text($term) ?: HtmlText::plain($term->name)),
+                $isPizza ? CatalogueCategory::pizzaName() : (CategoryField::HomeName->text($term) ?: HtmlText::plain($term->name)),
                 [...$group->slugs ?? [], $term->slug],
                 min($position, $group->position ?? PHP_INT_MAX),
             );

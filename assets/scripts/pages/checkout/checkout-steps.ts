@@ -10,6 +10,8 @@ const STEP = '[data-mino-checkout-step]';
 const DONE_TEXT = '[data-mino-checkout-step-done]';
 const READING_LINE = 0.35;
 const PAGE_END = 2;
+const LONGEST_LANDING = 1500;
+const LANDING_MARGIN = 4;
 const OWN_MOVES = ['keydown', 'touchmove', 'wheel'] as const;
 
 const REQUIRED_FIELDS: Readonly<Record<string, string>> = {
@@ -43,6 +45,16 @@ function stepOf(link: HTMLElement): Step[] {
     return part && fields ? [{ fields, link, part }] : [];
 }
 
+function hasLanded({ part }: Step): boolean {
+    const resting = parseFloat(getComputedStyle(part).scrollMarginTop);
+
+    const distance = part.getBoundingClientRect().top - resting;
+
+    return (
+        Math.abs(distance) <= LANDING_MARGIN || (isAtPageEnd() && distance > 0)
+    );
+}
+
 function isAtPageEnd(): boolean {
     return (
         window.scrollY + window.innerHeight >=
@@ -58,6 +70,8 @@ export class CheckoutSteps {
     private current: Step | null = null;
 
     private tapped: Step | null = null;
+
+    private landing = 0;
 
     private marker: ActiveMarker | null = null;
 
@@ -92,8 +106,7 @@ export class CheckoutSteps {
 
         for (const step of this.steps) {
             step.link.addEventListener('click', () => {
-                this.tapped = step;
-                this.follow();
+                this.goTo(step);
             });
         }
         for (const move of OWN_MOVES) {
@@ -105,10 +118,37 @@ export class CheckoutSteps {
                 { passive: true },
             );
         }
-        window.addEventListener('scroll', () => this.followSoon(), {
-            passive: true,
-        });
+        window.addEventListener('scrollend', () => this.land());
+        window.addEventListener(
+            'scroll',
+            () => {
+                if (this.landing === 0) {
+                    this.tapped = null;
+                }
+                this.followSoon();
+            },
+            { passive: true },
+        );
         this.follow();
+    }
+
+    private goTo(step: Step): void {
+        this.tapped = step;
+        window.clearTimeout(this.landing);
+        this.landing = window.setTimeout(() => this.land(), LONGEST_LANDING);
+        this.follow();
+    }
+
+    private land(): void {
+        if (this.landing === 0) {
+            return;
+        }
+        window.clearTimeout(this.landing);
+        this.landing = 0;
+        if (this.tapped && !hasLanded(this.tapped)) {
+            this.tapped = null;
+            this.follow();
+        }
     }
 
     private followSoon(): void {

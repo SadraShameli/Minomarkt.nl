@@ -1,3 +1,9 @@
+@mixin visit-facts-square {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: calc(var(--fact-size) * 0.36 + 10px);
+}
+
 .mino-visit {
     --storefront-focus: var(--color-white);
     --visit-photo: min(100% - var(--visit-rise) - 48px, 87.5vw);
@@ -26,6 +32,10 @@
 
         @include screen-lowest {
             padding-bottom: 132px;
+        }
+
+        @include screen-upright {
+            padding-bottom: 70px;
         }
     }
 
@@ -146,9 +156,19 @@
         }
 
         @include screen-tablet {
-            grid-auto-flow: row;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            row-gap: calc(var(--fact-size) * 0.36 + 10px);
+            @include visit-facts-square;
+        }
+
+        @include screen-upright {
+            @include visit-facts-square;
+
+            margin-bottom: 48px;
+        }
+    }
+
+    .mino-hours :is(th, td) {
+        @include screen-upright {
+            height: 76px;
         }
     }
 
@@ -166,8 +186,11 @@
         }
 
         @include screen-upright {
+            --map-size: min(50vw - var(--storefront-gutter) - 24px, 34svh);
+
             bottom: auto;
-            top: calc(var(--visit-photo) - 180px);
+            top: min(var(--visit-photo) - 72px, 100% - var(--map-size) - 90px);
+            width: var(--map-size);
         }
     }
 

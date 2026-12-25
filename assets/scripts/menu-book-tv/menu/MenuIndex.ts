@@ -139,6 +139,19 @@ export class MenuIndex {
         );
     }
 
+    photoBelow(
+        categoryIds: readonly number[],
+        excluded: ReadonlySet<number> = new Set(),
+    ): MenuItem | null {
+        const lowest = categoryIds.findLast(
+            (id) => this.items([id]).length > 0,
+        );
+
+        return lowest === undefined
+            ? null
+            : this.firstWithImage([lowest], excluded);
+    }
+
     facts(
         categoryIds: readonly number[],
         groups: readonly OptionGroupLabel[],

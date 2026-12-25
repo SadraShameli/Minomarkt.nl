@@ -52,6 +52,8 @@ export class CheckoutPage {
 
     private readonly note: Locator;
 
+    private readonly steps: Locator;
+
     public constructor(
         private readonly page: Page,
         private readonly hand: Hand,
@@ -70,6 +72,7 @@ export class CheckoutPage {
             '[data-mino-slot-day]:not([hidden]) [data-mino-slot-time]',
         );
         this.placeOrder = page.locator('#place_order');
+        this.steps = page.locator('[data-mino-checkout-step]');
     }
 
     public async open(): Promise<void> {
@@ -96,6 +99,36 @@ export class CheckoutPage {
             );
         }
         await expect(agreed).toBeChecked();
+    }
+
+    public async tapFirstStep(): Promise<void> {
+        await this.hand.press(this.steps.first());
+        await expect
+            .poll(() => this.page.evaluate(() => window.scrollY), {
+                message: 'the page goes to the tapped step',
+            })
+            .toBeGreaterThan(0);
+        await this.marksStep(this.steps.first());
+    }
+
+    public async dragToEnd(): Promise<void> {
+        await this.page.evaluate(() => {
+            window.scrollTo({
+                behavior: 'smooth',
+                top: document.documentElement.scrollHeight,
+            });
+        });
+    }
+
+    public async marksLastStep(): Promise<void> {
+        await this.marksStep(this.steps.last());
+    }
+
+    private async marksStep(step: Locator): Promise<void> {
+        await expect(step, 'the step in view is marked').toHaveAttribute(
+            'aria-current',
+            'step',
+        );
     }
 
     public async leaveNote(note: string): Promise<void> {

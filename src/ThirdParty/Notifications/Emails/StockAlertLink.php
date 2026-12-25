@@ -30,6 +30,6 @@ final class StockAlertLink implements Bootable
 
         $url = admin_url(sprintf('post.php?post=%d&action=edit', $product->get_parent_id() ?: $product->get_id()));
 
-        return $message . "\n\n" . __('Product bekijken', 'minomarkt') . ': ' . $url;
+        return $message . "\n\n" . __('Gerecht bekijken', 'minomarkt') . ': ' . $url;
     }
 }

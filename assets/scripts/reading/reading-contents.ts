@@ -20,6 +20,7 @@ const LEAVING_CLASS = 'mino-contents--leaving';
 const READING_LINE = 200;
 const READING_SHARE = 0.3;
 const LEAVING_MARGIN = 4;
+const LAST_SEEN = 120;
 const LIST_MARGIN = 14;
 const LONGEST_LANDING = 1500;
 
@@ -169,15 +170,35 @@ export class ReadingContents {
         if (!last) {
             return line;
         }
-        const left =
-            document.documentElement.scrollHeight - screen - window.scrollY;
+        const left = Math.min(
+            document.documentElement.scrollHeight - screen - window.scrollY,
+            this.scrollBeforeLeaving() - LAST_SEEN,
+        );
         const lastAtEnd = last.heading.getBoundingClientRect().top - left;
 
         return line + Math.max(0, lastAtEnd + 1 - line - left);
     }
 
+    private scrollBeforeLeaving(): number {
+        const { parentElement } = this.contents;
+        const resting = this.restingTop();
+        if (!parentElement || Number.isNaN(resting)) {
+            return Infinity;
+        }
+
+        return (
+            parentElement.getBoundingClientRect().bottom -
+            resting -
+            this.contents.offsetHeight
+        );
+    }
+
+    private restingTop(): number {
+        return parseFloat(getComputedStyle(this.contents).top);
+    }
+
     private leave(): void {
-        const resting = parseFloat(getComputedStyle(this.contents).top);
+        const resting = this.restingTop();
         const { top } = this.contents.getBoundingClientRect();
         this.contents.classList.toggle(
             LEAVING_CLASS,
