@@ -48,6 +48,16 @@
             border-width: 3px;
         }
 
+        &[type='number'] {
+            appearance: textfield;
+
+            &::-webkit-inner-spin-button,
+            &::-webkit-outer-spin-button {
+                appearance: none;
+                margin: 0;
+            }
+        }
+
         &[data-mino-date] {
             cursor: pointer;
             padding-right: space(52px);

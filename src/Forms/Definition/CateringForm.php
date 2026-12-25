@@ -12,12 +12,14 @@ use App\Pages\Drawing;
 
 final readonly class CateringForm implements FormDefinition
 {
+    private const int LEAD_DAYS = 1;
+
     public function fields(): array
     {
         return [
             new FormField(1, FormControl::Text, __('Naam', 'minomarkt'), autocomplete: 'name'),
             new FormField(2, FormControl::Phone, __('Telefoon', 'minomarkt')),
-            new FormField(4, FormControl::Date, __('Datum', 'minomarkt'), isPaired: true),
+            new FormField(4, FormControl::Date, __('Datum', 'minomarkt'), isPaired: true, leadDays: self::LEAD_DAYS),
             new FormField(6, FormControl::Number, __('Aantal personen', 'minomarkt'), isPaired: true, minimum: 1),
             new FormField(8, FormControl::Textarea, __('Wensen', 'minomarkt'), isRequired: false, isWide: true, isLow: true, placeholder: __('Bijv. tijd, gerechten, allergieën', 'minomarkt')),
         ];

@@ -1,3 +1,33 @@
+export function addDays(date: Date, days: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+export function todayIn(timeZone = 'UTC'): Date {
+    const parts = new Map(
+        new Intl.DateTimeFormat('en', {
+            day: 'numeric',
+            month: 'numeric',
+            timeZone,
+            year: 'numeric',
+        })
+            .formatToParts(new Date())
+            .map(({ type, value }) => [type, Number(value)]),
+    );
+
+    return new Date(
+        parts.get('year') ?? NaN,
+        (parts.get('month') ?? NaN) - 1,
+        parts.get('day'),
+    );
+}
+
+export function earliestDate({
+    minoLeadDays,
+    minoTimeZone,
+}: DOMStringMap): Date {
+    return addDays(todayIn(minoTimeZone), Number(minoLeadDays ?? 0));
+}
+
 export class DateFormat {
     private readonly order: readonly string[];
 
