@@ -9,6 +9,7 @@ export const CookieAnswer = {
 
 type CookieAnswerName = (typeof CookieAnswer)[keyof typeof CookieAnswer];
 
+const LONGER_THAN_A_DOUBLE_TAP = 600;
 const CART_COUNT = '[data-mino-header-bar] [data-cart-count]';
 
 export class Storefront {
@@ -43,6 +44,7 @@ export class Storefront {
     }
 
     public async order(id: number): Promise<void> {
+        await this.page.waitForTimeout(LONGER_THAN_A_DOUBLE_TAP);
         await this.hand.press(this.orderButton(id));
     }
 
