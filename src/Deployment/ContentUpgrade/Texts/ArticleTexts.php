@@ -55,6 +55,8 @@ final class ArticleTexts
                 'Populaire halal gerechten om af te halen:' => 'Halal gerechten om af te halen:',
                 '<a href="/product-category/kapsalon/">kapsalon</a> met kipdöner,' => '<a href="/product-category/kapsalon/">kapsalon</a> met <a href="/product/kapsalon-doner-klein/">kipdöner</a>,',
                 '<a href="/product-category/schotels/">schotels</a> met adana kebab,' => '<a href="/product-category/schotels/">schotels</a> met <a href="/product/adana-kebab-schotel/">Adana kebab</a>,',
+                '</a>, kalfsdöner of lamsshoarma;' => '</a>, <a href="/product/kapsalon-kalfsdoner-klein/">kalfsdöner</a> of <a href="/product/kapsalon-lamsshoarma/">lamsshoarma</a>;',
+                '</a>, kipsis, lamskoteletten of kalfsspareribs;' => '</a>, <a href="/product/kipsis-schotel/">kipsis</a>, <a href="/product/lamskotelet-schotel/">lamskoteletten</a> of <a href="/product/kalfsspareribs-schotel-500-g/">kalfsspareribs</a>;',
                 '<a href="/product-category/burgers-en-snacks/">burgers</a> met huisgemaakte runderburger;' => '<a href="/product-category/burgers-en-snacks/">burgers</a> met <a href="/product/mino-burger/">huisgemaakte runderburger</a>;',
                 'zoals de Pizza Dubbele Salami en' => 'zoals de <a href="/product/pizza-dubbele-salami/">Pizza Dubbele Salami</a> en',
                 'zoals de Mino King Kebab Special.' => 'zoals de <a href="/product/mino-king-kebab-special/">Mino King Kebab Special</a>.',
