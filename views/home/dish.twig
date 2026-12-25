@@ -18,6 +18,6 @@
         {% endif %}
     </div>
     <div class="mino-dish__photo" data-mino-dish-photo data-mino-analytics-view>
-        {{ include('components/photo.twig', {photo: photo(dish.photo, 'medium_large'), class: 'mino-dish__image', sizes: {600: 'min(100vw - 98px, 100vh - 440px)', 900: 'min(100vw - 138px, 100vh - 440px, 680px)', default: 'min(38vw, 580px)'}, shape: 1, alt: dish.name, isFirst: eager, isFixed: true}, with_context: false) }}
+        {{ include('components/photo.twig', {photo: photo(dish.photo, 'medium_large'), class: 'mino-dish__image', sizes: {600: 'max(186px, min(100vw - 98px, 100vh - 440px))', 900: 'max(186px, min(100vw - 138px, 100vh - 440px, 680px))', default: 'min(38vw, 580px)'}, shape: 1, alt: dish.name, isFirst: eager, isFixed: true}, with_context: false) }}
     </div>
 </article>
