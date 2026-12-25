@@ -13,7 +13,6 @@ use App\Order\Order;
 use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Checkout\OrderPayGuard;
 use App\ThirdParty\Loyalty\PendingPoints;
-use App\ThirdParty\Woo\DepositFee;
 
 final readonly class OrderDetailView
 {
@@ -48,20 +47,18 @@ final readonly class OrderDetailView
     {
         $wrapped = Order::from($order);
         $currency = ['currency' => $order->get_currency()];
-        $coupons = CouponView::fromOrder($order);
-        $fees = FeeView::fromOrder($order);
-        $deposit = DepositFee::orderIncludedTotal($order);
+        $amounts = OrderAmounts::of($order);
         $refunded = (float) $order->get_total_refunded();
 
         return new self(
             progress: OrderProgress::of($order),
             pickup: PickupMoment::of($order),
             lines: OrderLineView::listOf($order),
-            subtotalHtml: $coupons !== [] || $fees !== [] ? (string) wc_price(OrderAmounts::subtotalOf($order), $currency) : '',
-            coupons: $coupons,
-            fees: $fees,
-            depositHtml: $deposit > 0 ? (string) wc_price($deposit, $currency) : '',
-            taxLines: OrderAmounts::taxLinesOf($order),
+            subtotalHtml: $amounts->coupons !== [] || $amounts->fees !== [] ? $amounts->subtotalHtml : '',
+            coupons: $amounts->coupons,
+            fees: $amounts->fees,
+            depositHtml: $amounts->depositHtml,
+            taxLines: $amounts->taxLines,
             totalHtml: (string) wc_price($wrapped->total(), $currency),
             refundedHtml: $refunded > 0 ? (string) wc_price(-$refunded, $currency) : '',
             pendingPoints: PendingPoints::forOrder($order),

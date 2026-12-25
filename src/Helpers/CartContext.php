@@ -10,6 +10,7 @@ use App\Product\Product;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Analytics\Ga4Items;
 use App\ThirdParty\Bundle\BundleCart;
+use App\ThirdParty\Bundle\BundleDiscount;
 use App\ThirdParty\Bundle\BundleReference;
 use App\ThirdParty\Bundle\CartPackage;
 use App\ThirdParty\Pickup\PreorderCart;
@@ -71,7 +72,7 @@ final class CartContext
             'taxLines' => self::buildTaxLines($cart),
             'coupons' => self::buildCoupons($cart),
             'discountHtml' => $discountTotal > 0 ? (string) wc_price(-$discountTotal) : '',
-            'fees' => array_map(static fn (FeeView $f): array => $f->toArray(), FeeView::fromCart($cart)),
+            'fees' => self::buildFees($cart),
             'depositIncludedHtml' => self::buildDepositIncludedHtml($cart),
             'totalHtml' => $summary->totalHtml,
             'totalRaw' => (float) $cart->get_total('edit'),
@@ -87,6 +88,16 @@ final class CartContext
         if ($cart->get_fees() === [] && (float) $cart->get_fee_total() !== 0.0) {
             $cart->calculate_totals();
         }
+    }
+
+    /**
+     * @return array<int, array{label: string, amountHtml: string, isDiscount: bool}>
+     */
+    private static function buildFees(\WC_Cart $cart): array
+    {
+        $fees = array_filter(FeeView::fromCart($cart), static fn (FeeView $fee): bool => !BundleDiscount::isLabel($fee->label));
+
+        return array_map(static fn (FeeView $fee): array => $fee->toArray(), array_values($fees));
     }
 
     private static function buildDepositIncludedHtml(\WC_Cart $cart): string
@@ -276,7 +287,7 @@ final class CartContext
         $lines = [];
         foreach ($cart->get_tax_totals() as $tax) {
             $lines[] = [
-                'label' => (string) $tax->label,
+                'label' => TaxDisplay::includedLabel((string) $tax->label),
                 'amount' => (string) $tax->formatted_amount,
             ];
         }

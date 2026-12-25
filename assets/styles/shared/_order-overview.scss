@@ -179,9 +179,24 @@
 
     &__link {
         font-size: text(17px);
+        margin-top: space(12px);
+        min-height: 0;
+        position: relative;
 
         @media (max-width: 379px) {
             font-size: 15px;
+        }
+
+        &::after {
+            content: '';
+            height: $touch-target-size;
+            inset-inline: 0;
+            position: absolute;
+            top: calc(50% - #{$touch-target-size} / 2);
+        }
+
+        &:focus-visible {
+            outline-offset: 5px;
         }
     }
 }
@@ -228,10 +243,6 @@
 
         &[hidden] {
             display: none;
-        }
-
-        &--waiting {
-            min-height: 44px;
         }
     }
 
@@ -302,7 +313,8 @@
         font-size: text(17px);
         font-weight: 600;
         line-height: 1.35;
-        margin: space(10px) 6px 0;
+        margin: space(10px) 0 0;
+        text-wrap: balance;
 
         &[hidden] {
             display: none;

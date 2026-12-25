@@ -89,16 +89,16 @@
                                     <dd class="mino-order-card__value">{{ order.depositHtml }}</dd>
                                 </div>
                             {% endif %}
+                            <div class="mino-order-card__row mino-order-card__row--total">
+                                <dt>{{ __('Totaal', 'minomarkt') }}</dt>
+                                <dd class="mino-order-card__value">{{ order.totalHtml }}</dd>
+                            </div>
                             {% for tax in order.taxLines %}
                                 <div class="mino-order-card__row">
                                     <dt>{{ tax.label }}</dt>
                                     <dd class="mino-order-card__value">{{ tax.amount }}</dd>
                                 </div>
                             {% endfor %}
-                            <div class="mino-order-card__row mino-order-card__row--total">
-                                <dt>{{ __('Totaal', 'minomarkt') }}</dt>
-                                <dd class="mino-order-card__value">{{ order.totalHtml }}</dd>
-                            </div>
                             {% if order.refundedHtml %}
                                 <div class="mino-order-card__row">
                                     <dt>{{ __('Terugbetaald', 'minomarkt') }}</dt>

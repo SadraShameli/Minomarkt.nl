@@ -21,9 +21,9 @@
             <dd>{{ fee.amountHtml|raw }}</dd>
         </div>
     {% endfor %}
-    {{ include('components/summary-tax-lines.twig', {taxLines: amounts.taxLines}, with_context: false) }}
     <div class="mino-order-overview__line mino-order-overview__line--total">
         <dt>{{ __('Totaal', 'minomarkt') }}</dt>
         <dd>{{ amounts.totalHtml|raw }}</dd>
     </div>
+    {{ include('components/summary-tax-lines.twig', {taxLines: amounts.taxLines}, with_context: false) }}
 </dl>

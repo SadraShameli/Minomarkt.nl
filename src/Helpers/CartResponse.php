@@ -31,12 +31,13 @@ final class CartResponse
     private static function payload(?Toast $toast, int $status, ?string $addedItemKey, ?Ga4Item $addedPackage): CartPayload
     {
         $cart = WooContext::cart();
+        $current = CartSummary::current();
         $summary = PostRequest::text(self::RESPONSE_FIELD) === self::SUMMARY_RESPONSE;
 
         return new CartPayload(
             ok: $status < 400,
-            cartCount: $cart?->get_cart_contents_count() ?? 0,
-            cartTotalHtml: $cart?->get_cart_subtotal() ?? '',
+            cartCount: $current->count,
+            cartTotalHtml: $current->subtotalHtml,
             items: self::items($cart, $addedItemKey, $summary),
             cartPageHtml: $summary ? '' : self::renderCartPage(),
             addedItemKey: $addedItemKey,

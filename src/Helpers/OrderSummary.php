@@ -8,6 +8,7 @@ use App\Order\Order;
 use App\Order\OrderStatus;
 use App\ThirdParty\Account\ReorderLink;
 use App\ThirdParty\Account\Sections\OrderDetailSection;
+use App\ThirdParty\Bundle\OrderContents;
 use App\ThirdParty\Checkout\OrderPayGuard;
 
 final readonly class OrderSummary
@@ -48,7 +49,7 @@ final readonly class OrderSummary
             isActive: $order->has_status(OrderStatus::activeValues()),
             progress: OrderProgress::of($order),
             pickup: PickupMoment::of($order),
-            itemsCount: (int) $order->get_item_count(),
+            itemsCount: OrderContents::marked($order)->count(),
             totalHtml: (string) wc_price($wrapped->total(), ['currency' => $order->get_currency()]),
             photoIds: self::photoIds($order),
             date: (string) wp_date('j F Y', $created),

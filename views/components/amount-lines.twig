@@ -18,8 +18,8 @@
         <dd><span data-mino-change="package-discount">{{ fee.amountHtml|raw }}</span></dd>
     </div>
 {% endfor %}
-{{ include('components/summary-tax-lines.twig', {taxLines: cart.taxLines}, with_context: false) }}
 <div class="mino-order-overview__line mino-order-overview__line--total" data-mino-summary-total>
     <dt>{{ __('Totaal', 'minomarkt') }}</dt>
     <dd><span data-mino-cart-total data-mino-change="total">{{ cart.totalHtml|raw }}</span></dd>
 </div>
+{{ include('components/summary-tax-lines.twig', {taxLines: cart.taxLines}, with_context: false) }}
