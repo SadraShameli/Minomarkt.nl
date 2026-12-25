@@ -4,7 +4,14 @@ import {
     clientFor,
     insightsFor,
 } from '~/scripts/search/algolia';
-import { emit, MOTION_QUERY, on, Skeleton, unbroken } from '~/scripts/utils';
+import {
+    emit,
+    keyboardHeight,
+    MOTION_QUERY,
+    on,
+    Skeleton,
+    unbroken,
+} from '~/scripts/utils';
 
 enum SearchSuggestionsSelector {
     Field = '[data-mino-search-suggestions]',
@@ -15,6 +22,7 @@ enum SearchSuggestionsSelector {
     GroupTitle = '[data-mino-search-suggestions-group-title]',
     ItemTemplate = '[data-mino-search-suggestions-item]',
     Option = '[data-mino-search-suggestions-option]',
+    HeaderPanel = '[data-mino-header-bar-panel]',
     PrefetchTrigger = '[data-mino-search-prefetch]',
     Media = '[data-mino-search-suggestions-media]',
     Image = '[data-mino-search-suggestions-image]',
@@ -45,6 +53,7 @@ const HITS_PER_PAGE = 8;
 const MOBILE_QUERY = '(max-width: 47.99875em)';
 const PRODUCTS_GROUP = 'products';
 const HIGHLIGHT_TAG = 'EM';
+const CUT_PROPERTY = '--list-cut';
 const RETRIEVED_ATTRIBUTES = [
     'title',
     'group',
@@ -165,6 +174,10 @@ class SearchSuggestions {
 
     private prefetched = false;
 
+    private allLink: HTMLAnchorElement | null = null;
+
+    private readonly scroller: HTMLElement;
+
     private readonly contained: boolean;
 
     private readonly whenTyped: boolean;
@@ -184,6 +197,11 @@ class SearchSuggestions {
     ) {
         this.contained =
             field.dataset.minoSearchSuggestionsContained !== undefined;
+        this.scroller = this.contained
+            ? (field.closest<HTMLElement>(
+                  SearchSuggestionsSelector.HeaderPanel,
+              ) ?? list)
+            : list;
         this.whenTyped =
             field.dataset.minoSearchSuggestionsWhenTyped !== undefined;
         this.hitsPerPage = Number(
@@ -241,6 +259,9 @@ class SearchSuggestions {
                 this.close();
             }
         });
+        const fit = (): void => this.fitRows();
+        window.addEventListener('resize', fit);
+        window.visualViewport?.addEventListener('resize', fit);
         if (document.activeElement === input) {
             this.catchUp();
         }
@@ -430,6 +451,7 @@ class SearchSuggestions {
 
     private render(hits: readonly SuggestionHit[], query: string): void {
         this.list.replaceChildren();
+        this.allLink = null;
         this.activeIndex = -1;
         this.shownQuery = query;
         this.input.removeAttribute('aria-activedescendant');
@@ -446,6 +468,46 @@ class SearchSuggestions {
 
         this.panel.hidden = false;
         this.input.setAttribute('aria-expanded', String(hits.length > 0));
+        this.fitRows();
+    }
+
+    private fitRows(): void {
+        if (!this.list.checkVisibility()) {
+            return;
+        }
+
+        this.scroller.style.removeProperty(CUT_PROPERTY);
+        const { clientHeight, scrollHeight } = this.scroller;
+        if (keyboardHeight() > 0 || scrollHeight <= clientHeight) {
+            return;
+        }
+
+        const end = Math.min(
+            this.scroller.getBoundingClientRect().bottom,
+            this.allLink?.getBoundingClientRect().top ?? Infinity,
+        );
+        const [first, ...others] = this.options();
+        const row = others.find((option) => {
+            const { bottom, top } = option.getBoundingClientRect();
+
+            return top < end && bottom > end;
+        });
+        if (!first || !row) {
+            return;
+        }
+
+        const { height, top } = row.getBoundingClientRect();
+        const shown = end - top;
+        const isWhole =
+            shown >= height - parseFloat(getComputedStyle(row).paddingBottom);
+        if (isWhole || top === first.getBoundingClientRect().top) {
+            return;
+        }
+
+        this.scroller.style.setProperty(
+            CUT_PROPERTY,
+            `${String(Math.ceil(shown >= height / 2 ? shown - height / 2 : shown))}px`,
+        );
     }
 
     private renderGroups(hits: readonly SuggestionHit[], query: string): void {
@@ -572,6 +634,7 @@ class SearchSuggestions {
         const url = new URL(form.action);
         url.searchParams.set(this.input.name, query);
         link.href = url.toString();
+        this.allLink = link;
     }
 
     private appendTemplate(selector: string): Element | null {

@@ -2,8 +2,10 @@
     align-content: center;
     align-items: center;
     display: grid;
-    gap: 4px 14px;
-    grid-template-columns: size(112px) minmax(0, 1fr);
+    gap: 4px 12px;
+    grid-template-columns:
+        clamp(64px, 55cqi - 90px, #{size(112px)})
+        minmax(0, 1fr);
     position: relative;
 
     @include screen-desktop {
@@ -48,7 +50,7 @@
 
     &__title {
         align-self: start;
-        font-size: 17px;
+        font-size: clamp(14px, 3.08cqi + 5.2px, 17px);
         font-weight: 800;
         letter-spacing: -0.01em;
         line-height: 1.15;
