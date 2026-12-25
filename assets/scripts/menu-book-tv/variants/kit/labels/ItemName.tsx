@@ -6,18 +6,19 @@ import { useLabels } from '~/scripts/menu-book-tv/menu';
 
 import { LABEL_TEXT, LabelIcon } from './LabelIcon';
 
+const NO_BREAK_SPACE = '\u00a0';
+
 export function ItemName({ item }: { item: MenuItem }) {
     const labels = useLabels();
     if (item.labels.length === 0) {
         return item.title;
     }
-    const split = item.title.lastIndexOf(' ') + 1;
 
     return (
         <>
-            {item.title.slice(0, split)}
+            {item.title}
             <span className="mino-tv-item-name">
-                {item.title.slice(split)}
+                {NO_BREAK_SPACE}
                 {item.labels.map((label) => (
                     <span
                         aria-label={labels.text(LABEL_TEXT[label])}
