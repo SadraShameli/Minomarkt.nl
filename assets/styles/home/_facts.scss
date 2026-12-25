@@ -22,6 +22,10 @@
         margin: 23px 0 16px;
     }
 
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     &__item {
         align-items: center;
         background-color: var(--color-primary-100);

@@ -148,6 +148,7 @@
 
         @include screen-large-text {
             flex-wrap: wrap;
+            max-width: var(--copy-width);
         }
 
         @media #{$dishes-stacked} {

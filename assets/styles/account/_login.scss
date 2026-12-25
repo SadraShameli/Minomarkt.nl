@@ -73,6 +73,11 @@
 
         .mino-action {
             height: var(--field-height);
+
+            @include screen-large-text {
+                height: auto;
+                padding-inline: 14px;
+            }
         }
 
         .mino-field__toggle {

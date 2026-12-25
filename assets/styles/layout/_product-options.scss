@@ -39,6 +39,11 @@
             font-size: 21px;
             margin-bottom: 11px;
         }
+
+        @include screen-large-text {
+            flex-wrap: wrap;
+            row-gap: 0;
+        }
     }
 
     &__rule {
@@ -60,6 +65,10 @@
         @include screen-phone {
             gap: 8px;
         }
+
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     &__group--three &__items {
@@ -67,6 +76,10 @@
 
         @media (max-width: 349px) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 

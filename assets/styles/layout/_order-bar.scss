@@ -43,7 +43,7 @@
         }
     }
 
-    @media (max-height: 480px) {
+    @media (max-height: 480px) and (min-aspect-ratio: 1 / 2) {
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 
         &[data-mino-bar-retreats] {

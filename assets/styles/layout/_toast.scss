@@ -19,7 +19,7 @@
     position: fixed;
     right: var(--toasts-side);
     top: auto;
-    width: min(400px, 100vw - 2 * var(--toasts-side));
+    width: min(25rem, 100vw - 2 * var(--toasts-side));
     z-index: 1090;
 
     @include screen-desktop {
@@ -239,6 +239,11 @@
         @include screen-phone {
             font-size: 15px;
             white-space: nowrap;
+        }
+
+        @include screen-large-text {
+            margin-bottom: 0;
+            white-space: normal;
         }
 
         &[hidden] {

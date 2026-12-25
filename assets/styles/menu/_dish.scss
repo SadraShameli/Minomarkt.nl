@@ -7,6 +7,10 @@
     padding: space(14px) 0;
     position: relative;
 
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     @include screen-desktop {
         gap: 4px 20px;
         min-height: 92px;
@@ -61,7 +65,8 @@
             &::after {
                 border-radius: corner(16px);
                 inset: 5px -12px;
-                outline: 3px solid currentcolor;
+                outline: 3px solid
+                    var(--storefront-focus, var(--color-primary-700));
             }
         }
     }
@@ -118,11 +123,19 @@
         position: relative;
         z-index: 1;
 
+        @include screen-large-text {
+            justify-content: start;
+        }
+
         .mino-menu-dish--sized & {
             @include screen-phone {
                 gap: 8px;
                 grid-auto-flow: row;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            @include screen-large-text {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
     }
@@ -164,6 +177,12 @@
             @media (max-width: 374px) {
                 font-size: 15px;
                 gap: 4px;
+            }
+
+            @include screen-large-text {
+                gap: 12px;
+                justify-content: space-between;
+                padding: 4px 16px;
             }
         }
 

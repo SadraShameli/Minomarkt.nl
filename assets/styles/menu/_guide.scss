@@ -8,7 +8,6 @@
     --guide-color: var(--color-primary-200);
     --guide-ink: var(--color-primary-950);
     --guide-soft: color-mix(in srgb, var(--guide-ink) 11%, transparent);
-    --storefront-focus: currentcolor;
 
     align-self: start;
     color: var(--guide-ink);
@@ -54,11 +53,13 @@
     &[data-tone='dark'] {
         --guide-color: var(--color-primary-950);
         --guide-ink: var(--color-white);
+        --storefront-focus: var(--color-white);
     }
 
     &[data-tone='terra'] {
         --guide-color: var(--color-primary-700);
         --guide-ink: var(--color-white);
+        --storefront-focus: var(--color-white);
     }
 
     .mino-menu-card--empty & {

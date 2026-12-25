@@ -127,6 +127,11 @@
         padding: 5px;
         position: relative;
 
+        @include screen-large-text {
+            gap: 14px;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         &::before {
             background-color: var(--color-white);
             border: 2px solid var(--color-primary-700);
@@ -202,6 +207,12 @@
 
             @media (max-width: 349px) {
                 padding: 0 10px;
+            }
+
+            @include screen-large-text {
+                grid-area: auto;
+                margin-inline: -5px;
+                width: auto;
             }
         }
     }

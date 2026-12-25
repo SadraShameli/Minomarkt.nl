@@ -97,6 +97,21 @@ $dishes-lying: '(min-width: 540px) and (max-height: 500px)';
         --bar-room: 116px;
     }
 
+    @include screen-large-text {
+        --bar-room: 140px;
+        --copy-width: calc(100vw - 2 * var(--edge) - var(--step-size) - 8px);
+        --order-room: calc(2 * var(--price-line) + var(--price-gap));
+        --photo-width: max(
+            -1 * var(--photo-gap),
+            min(var(--photo-side), var(--photo-room))
+        );
+        --steps-height: min(280px, var(--stage-height) - var(--copy-top) - 20px);
+        --steps-left: calc(100vw - var(--edge) - var(--step-size));
+        --steps-top: var(--copy-top);
+        --text-lines: 7;
+        --title-gap: 12px;
+    }
+
     @media #{$dishes-tall} {
         --title-size: clamp(44px, 7vw, 58px);
         --title-room: calc(0.94 * var(--title-size));

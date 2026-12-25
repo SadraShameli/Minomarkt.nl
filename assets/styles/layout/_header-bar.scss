@@ -294,9 +294,9 @@ $header-bar-wide: 1081px;
         font-size: 14px;
         font-variant-numeric: tabular-nums;
         font-weight: 700;
-        height: size(22px);
+        height: max(#{size(22px)}, 1.35em);
         left: 22px;
-        line-height: size(22px);
+        line-height: max(#{size(22px)}, 1.35em);
         min-width: size(22px);
         padding: 0 6px;
         position: absolute;
@@ -622,6 +622,10 @@ $header-bar-wide: 1081px;
             font-size: fitted-word(clamp(30px, 4.4vw, 64px), 150px, 24px);
         }
 
+        @include screen-large-text {
+            font-size: min(23px, 8vw);
+        }
+
         &:focus-visible {
             outline: 0;
         }
@@ -712,6 +716,10 @@ $header-bar-wide: 1081px;
             padding: 12px 24px 12px 14px;
         }
 
+        @include screen-large-text {
+            grid-template-columns: 48px minmax(0, 1fr);
+        }
+
         &.is-active,
         :not(.is-steered) > * > &:hover {
             --color-link: var(--color-primary-200);
@@ -771,6 +779,10 @@ $header-bar-wide: 1081px;
         @include screen-desktop {
             font-size: fitted-name(16px, 12px);
         }
+
+        @include screen-large-text {
+            white-space: normal;
+        }
     }
 
     &__price {
@@ -780,6 +792,12 @@ $header-bar-wide: 1081px;
 
         @include screen-phone {
             width: min-content;
+        }
+
+        @include screen-large-text {
+            grid-column: 2;
+            max-width: none;
+            text-align: left;
         }
     }
 

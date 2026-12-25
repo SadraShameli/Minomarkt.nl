@@ -12,6 +12,10 @@
         position: relative;
         white-space: nowrap;
 
+        @include screen-large-text {
+            white-space: normal;
+        }
+
         &::before {
             content: '·' / '';
             left: 0.4em;

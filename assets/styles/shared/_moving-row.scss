@@ -34,8 +34,16 @@
             gap: space(32px);
         }
 
+        @include screen-large-text {
+            flex-wrap: wrap;
+        }
+
         > :first-child {
             min-width: 0;
+
+            @include screen-large-text {
+                flex: 1 0 100%;
+            }
         }
     }
 
