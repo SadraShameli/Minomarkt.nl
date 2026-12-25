@@ -1,5 +1,7 @@
 import type { ScriptPart } from '~/scripts/types';
 
+import { fitWholeWords } from '~/scripts/utils';
+
 import './checkout-events-bridge';
 import './focus-ring';
 import './form-sender';
@@ -39,6 +41,7 @@ async function loadedPart(
 }
 
 void loadedPart('app', null);
+void fitWholeWords(document.body);
 if (document.querySelector('[data-mino-form-check]')) {
     void import('./form-check');
 }
