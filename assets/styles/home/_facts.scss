@@ -15,6 +15,13 @@
         gap: 8px;
     }
 
+    @include screen-phone {
+        gap: 9px;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 23px 0 16px;
+    }
+
     &__item {
         align-items: center;
         background-color: var(--color-primary-100);
@@ -39,10 +46,41 @@
         @include screen-narrow {
             font-size: 15px;
         }
+
+        @include screen-phone {
+            flex-direction: row;
+            font-size: clamp(15px, 4.25vw, 17px);
+            justify-content: flex-start;
+            min-height: 66px;
+            padding: 8px 8px 8px 9px;
+            text-align: left;
+
+            &:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 349px) {
+            font-size: 14px;
+            gap: 6px;
+            padding: 8px 4px 8px 6px;
+        }
     }
 
     .mino-drawing {
         height: var(--fact-size);
         margin-top: calc(var(--fact-size) * -0.36);
+
+        @include screen-phone {
+            flex: none;
+            height: 46px;
+            margin: 0;
+            width: 44px;
+        }
+
+        @media (max-width: 349px) {
+            height: 42px;
+            width: 38px;
+        }
     }
 }

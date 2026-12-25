@@ -1,5 +1,5 @@
 .mino-home--live {
-    .mino-drawing {
+    .mino-drawing:not(:where(.mino-map-waiting *)) {
         opacity: 0;
         transform: translateY(20px) scale(0.8);
         transform-origin: 50% 100%;

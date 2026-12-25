@@ -44,6 +44,7 @@ html {
     --layer-rest: 72px;
     --layer-round: 28px;
     --layer-pause: 0.4;
+    --panel-end: calc(var(--layer-peek) + 37px);
 
     position: relative;
     scroll-margin-top: 0;
@@ -61,6 +62,10 @@ html {
 
     & + &,
     &--last {
+        @include still {
+            margin-top: calc(-1 * var(--layer-round));
+        }
+
         @include motion {
             margin-top: calc(-1 * var(--layer-height));
         }
@@ -86,6 +91,20 @@ html {
         }
     }
 
+    &--last {
+        @include screen-upright {
+            @include motion {
+                margin-top: 0;
+            }
+        }
+
+        &::after {
+            @include screen-upright {
+                display: none;
+            }
+        }
+    }
+
     @for $layer from 1 through 6 {
         &:nth-child(#{$layer + 1}) {
             z-index: #{7 - $layer};
@@ -98,12 +117,19 @@ html {
 
     &__panel {
         min-height: var(--layer-height);
-        padding: below(104px) var(--storefront-gutter) space(128px);
+        padding: below(104px) var(--storefront-gutter) 152px;
         position: relative;
 
         @include screen-desktop {
-            padding-bottom: 152px;
             padding-top: max(132px, 8vw);
+        }
+
+        @include screen-phone {
+            padding-bottom: var(--panel-end);
+        }
+
+        @include still {
+            border-radius: 0 0 var(--layer-round) var(--layer-round);
         }
 
         @include motion {
@@ -116,11 +142,16 @@ html {
         }
     }
 
-    .mino-home__backdrop + & {
-        @media (prefers-reduced-motion: reduce), (scripting: none) {
-            background-color: var(--color-primary-950);
-        }
+    .mino-home__backdrop + & + & {
+        --layer-gap: calc(var(--layer-peek) + var(--layer-lowered));
+        --layer-rise: calc(var(--layer-gap) + 100lvh - 100svh);
 
+        @include still {
+            margin-top: calc(-1 * (var(--layer-round) + var(--layer-rise)));
+        }
+    }
+
+    .mino-home__backdrop + & {
         > .mino-layer__panel {
             --layer-corner: var(--layer-round);
             --layer-cut: calc(

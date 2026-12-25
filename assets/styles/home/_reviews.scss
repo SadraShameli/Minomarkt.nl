@@ -4,7 +4,9 @@
     overflow: clip;
 
     &.mino-layer__panel {
-        padding-bottom: 115px;
+        @include screen-phone {
+            padding-bottom: calc(var(--panel-end) + 16px);
+        }
 
         @include screen-desktop {
             padding-bottom: 160px;
@@ -40,6 +42,12 @@
             gap: 14px 0;
             min-height: calc(var(--screen-height) - 270px);
         }
+
+        @include screen-upright {
+            align-content: center;
+            gap: 40px 28px;
+            grid-template: auto auto auto / repeat(2, minmax(0, 1fr));
+        }
     }
 
     &__title {
@@ -63,6 +71,13 @@
         @include screen-narrow {
             font-size: 42px;
             padding-left: 20px;
+        }
+
+        @include screen-upright {
+            align-self: end;
+            font-size: clamp(56px, 7.6vw, 76px);
+            grid-area: 1 / 2;
+            padding-left: 0;
         }
     }
 
@@ -99,6 +114,11 @@
 
         @include screen-low {
             height: 56svh;
+        }
+
+        @include screen-upright {
+            grid-area: 1 / 1 / 3 / 2;
+            width: 100%;
         }
     }
 
@@ -148,6 +168,14 @@
                 transform-origin: 100% 100%;
             }
 
+            @include screen-upright {
+                align-self: start;
+                border-bottom-left-radius: 6px;
+                border-bottom-right-radius: 32px;
+                grid-area: 2 / 2;
+                transform-origin: 0 100%;
+            }
+
             .mino-drawing {
                 height: calc(var(--review-drawing) - 11px);
                 margin-bottom: space(9px);
@@ -160,6 +188,14 @@
                 grid-area: 1 / 3;
                 transform-origin: 0 100%;
             }
+
+            @include screen-upright {
+                align-self: stretch;
+                border-bottom-left-radius: 32px;
+                border-top-right-radius: 6px;
+                grid-area: 3 / 1;
+                transform-origin: 100% 0;
+            }
         }
 
         &:nth-child(3) {
@@ -167,6 +203,14 @@
                 border-top-right-radius: 6px;
                 grid-area: 2 / 1;
                 transform-origin: 100% 50%;
+            }
+
+            @include screen-upright {
+                align-self: stretch;
+                border-top-left-radius: 6px;
+                border-top-right-radius: 32px;
+                grid-area: 3 / 2;
+                transform-origin: 0 0;
             }
         }
 
@@ -207,8 +251,10 @@
     }
 
     &__name {
+        display: block;
         font-size: text(20px);
         font-weight: 800;
+        padding-right: calc(var(--review-drawing) * 0.8);
 
         @include screen-low {
             font-size: 17px;
