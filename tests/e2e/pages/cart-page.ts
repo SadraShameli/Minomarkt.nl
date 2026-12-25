@@ -89,7 +89,9 @@ export class CartPage {
     }
 
     public async change(name: string): Promise<void> {
-        await this.hand.press(this.row(name).locator('[data-mino-cart-change]'));
+        await this.hand.press(
+            this.row(name).locator('[data-mino-cart-change]'),
+        );
     }
 
     public async remove(name: string): Promise<void> {

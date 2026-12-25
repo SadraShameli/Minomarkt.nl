@@ -66,11 +66,7 @@
 
         &:has(.mino-login__password:not([hidden])) {
             @include screen-desktop {
-                --account-room: clamp(
-                    0px,
-                    var(--screen-height) - 710px,
-                    300px
-                );
+                --account-room: clamp(0px, var(--screen-height) - 710px, 300px);
             }
         }
 

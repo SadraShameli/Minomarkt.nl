@@ -374,8 +374,7 @@ export function fillChoices(scope: ParentNode, choices: Choices): void {
             for (const input of group.querySelectorAll<HTMLInputElement>(
                 INPUT_SELECTOR,
             )) {
-                input.checked =
-                    !input.disabled && chosen.includes(input.value);
+                input.checked = !input.disabled && chosen.includes(input.value);
             }
         }
         settleGroups(root);

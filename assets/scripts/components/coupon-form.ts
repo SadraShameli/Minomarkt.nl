@@ -203,7 +203,9 @@ function showCoupons(
 
         return;
     }
-    for (const code of codesIn(list).filter((shown) => !known.includes(shown))) {
+    for (const code of codesIn(list).filter(
+        (shown) => !known.includes(shown),
+    )) {
         const tag = tagOf(list, code);
         if (tag) {
             glideOpen(tag);
