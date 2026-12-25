@@ -42,7 +42,7 @@ final class ShopFacts
     public static function summary(): string
     {
         return sprintf(
-            __('%1$s in %2$s, %3$s: halal pizza\'s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.', 'minomarkt'),
+            __('%1$s in %2$s, %3$s: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.', 'minomarkt'),
             self::name(),
             self::locality(),
             self::city(),

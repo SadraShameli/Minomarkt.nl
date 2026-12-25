@@ -195,11 +195,16 @@ final class CatalogueContext
     }
 
     /**
-     * @return array{title: string, text: string, photo: Image|null}
+     * @return array{title: string, text: string, photo: Image|null}|null
      */
-    private static function about(PageBlock $overview, Catalogue $catalogue): array
+    private static function about(PageBlock $overview, Catalogue $catalogue): ?array
     {
         $heading = ProductArchiveContext::heading();
+        $text = $heading !== null ? ProductArchiveContext::afterIntro() : wp_kses_post(wpautop($overview->html('content')));
+        if ($text === '') {
+            return null;
+        }
+
         $favourite = get_post(Favourites::productIds()[0] ?? 0);
         $pictured = $heading !== null
             ? array_find($catalogue->found, static fn (CatalogueDish $dish): bool => has_post_thumbnail($dish->post))->post ?? $favourite
@@ -207,7 +212,7 @@ final class CatalogueContext
 
         return [
             'title' => HtmlText::plain($heading ?? $overview->text('title')),
-            'text' => $heading !== null ? ProductArchiveContext::description() ?? '' : wp_kses_post(wpautop($overview->html('content'))),
+            'text' => $text,
             'photo' => $pictured instanceof \WP_Post ? PostImage::of($pictured) : null,
         ];
     }

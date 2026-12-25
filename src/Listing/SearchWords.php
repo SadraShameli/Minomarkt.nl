@@ -42,6 +42,6 @@ final readonly class SearchWords
 
     private static function plain(string $text): string
     {
-        return mb_strtolower(remove_accents($text));
+        return str_replace('’', '\'', mb_strtolower(remove_accents($text)));
     }
 }

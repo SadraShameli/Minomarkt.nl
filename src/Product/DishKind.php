@@ -79,7 +79,7 @@ enum DishKind
     {
         return match ($this) {
             self::Ayran => sprintf(__('%d ayran', 'minomarkt'), $count),
-            self::Baklava => sprintf(__('%d baklava', 'minomarkt'), $count),
+            self::Baklava => sprintf(_n('%d portie baklava', '%d porties baklava', $count, 'minomarkt'), $count),
             self::Burger => sprintf(_n('%d burger', '%d burgers', $count, 'minomarkt'), $count),
             self::Cola => sprintf(__('%d cola', 'minomarkt'), $count),
             self::Dish => sprintf(_n('%d gerecht', '%d gerechten', $count, 'minomarkt'), $count),
@@ -87,11 +87,11 @@ enum DishKind
             self::Fries => sprintf(__('%d patat', 'minomarkt'), $count),
             self::Kapsalon => sprintf(_n('%d kapsalon', '%d kapsalons', $count, 'minomarkt'), $count),
             self::Nuggets => $count === 1 ? __('kipnuggets', 'minomarkt') : sprintf(__('%d kipnuggets', 'minomarkt'), $count),
-            self::Pizza => sprintf(_n('%d pizza', '%d pizza\'s', $count, 'minomarkt'), $count),
+            self::Pizza => sprintf(_n('%d pizza', '%d pizza’s', $count, 'minomarkt'), $count),
             self::Platter => sprintf(_n('%d schotel', '%d schotels', $count, 'minomarkt'), $count),
             self::Salad => sprintf(_n('%d salade', '%d salades', $count, 'minomarkt'), $count),
-            self::Sandwich => sprintf(_n('%d broodje', '%d broodjes', $count, 'minomarkt'), $count),
-            self::TurkishPizza => sprintf(_n('%d Turkse pizza', '%d Turkse pizza\'s', $count, 'minomarkt'), $count),
+            self::Sandwich => sprintf(_n('%d wrap of broodje', '%d wraps of broodjes', $count, 'minomarkt'), $count),
+            self::TurkishPizza => sprintf(_n('%d Turkse pizza', '%d Turkse pizza’s', $count, 'minomarkt'), $count),
             self::Wings => sprintf(__('%d wings', 'minomarkt'), $count),
             self::Wrap => sprintf(_n('%d wrap', '%d wraps', $count, 'minomarkt'), $count),
         };
