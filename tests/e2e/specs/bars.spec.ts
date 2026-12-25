@@ -51,9 +51,16 @@ for (const url of READING_PAGES) {
     test(
         `the order bar is calm on ${url}`,
         { tag: '@layout' },
-        async ({ orderBar, storefront }) => {
+        async ({ isMobile, orderBar, storefront }) => {
             await storefront.open(url);
+            const standsAtTheTop = async (): Promise<void> => {
+                if (!isMobile) {
+                    await orderBar.stands();
+                }
+            };
+            await standsAtTheTop();
             await orderBar.isCalm();
+            await standsAtTheTop();
         },
     );
 }
