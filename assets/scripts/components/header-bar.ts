@@ -179,6 +179,9 @@ export class HeaderBar {
             ...controls.slice(0, place),
             ...inPanel,
             ...controls.slice(place),
+            ...this.focusable(document.body)
+                .filter((element) => this.isBelow(element))
+                .slice(0, 1),
         ];
         const current = order.findIndex(
             (element) => element === document.activeElement,
@@ -188,6 +191,15 @@ export class HeaderBar {
             event.preventDefault();
             next.focus();
         }
+    }
+
+    private isBelow(element: HTMLElement): boolean {
+        return (
+            !this.root.contains(element) &&
+            (this.root.compareDocumentPosition(element) &
+                Node.DOCUMENT_POSITION_FOLLOWING) !==
+                0
+        );
     }
 
     private focusable(area: HTMLElement): HTMLElement[] {
