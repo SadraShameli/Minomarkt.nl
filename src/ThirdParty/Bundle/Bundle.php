@@ -8,6 +8,7 @@ use App\Core\Cache\CacheGroup;
 use App\Core\Cache\StampedCache;
 use App\Core\Content\PostStatus;
 use App\Core\Content\PostType;
+use App\Helpers\HtmlText;
 use App\ThirdParty\ACF\PostTypes\PostTypeBundle;
 use App\ThirdParty\Woo\ProductOptions\ProductOptions;
 use Timber\Image;
@@ -16,6 +17,8 @@ use Timber\Timber;
 final readonly class Bundle
 {
     public const POST_TYPE = PostType::Bundle->value;
+
+    private const string SENTENCE_END = '/(?<=[.!?])\s+/u';
 
     /**
      * @param array<int, BundleItem> $items
@@ -144,6 +147,13 @@ final readonly class Bundle
             priceMode: BundlePriceMode::fromValue((string) (get_field('price_mode', $post->ID) ?: 'sum')),
             priceValue: (float) get_field('price_value', $post->ID),
         );
+    }
+
+    public function occasion(): string
+    {
+        $sentences = preg_split(self::SENTENCE_END, HtmlText::plain($this->description), 2);
+
+        return $sentences[1] ?? '';
     }
 
     public function squareImageId(): ?int

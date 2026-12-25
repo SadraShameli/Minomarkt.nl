@@ -12,10 +12,14 @@ use App\Listing\ListSearch;
 use App\Listing\ListSlice;
 use App\Listing\Pager;
 use App\Listing\SearchWords;
+use App\Product\CategoryKind;
+use App\Product\DishCategories;
+use App\Product\DishKind;
 use App\Product\ProductTaxonomy;
 use App\Search\SearchQuery;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
+use App\ThirdParty\Bundle\BundleItem;
 use App\ThirdParty\Search\SiteSearchFactory;
 
 final readonly class BundleList
@@ -41,16 +45,21 @@ final readonly class BundleList
             $categories[$bundle->id] = self::categoriesOf($bundle);
             $labels += $categories[$bundle->id];
         }
+        $labels = self::narrowing($labels, $categories);
+        if (!self::hasBurger($bundles)) {
+            $snacks = array_fill_keys(DishCategories::slugsOf(CategoryKind::Burgers), __('Patat en snacks', 'minomarkt'));
+            $labels = array_replace($labels, array_intersect_key($snacks, $labels));
+        }
         asort($labels, SORT_NATURAL | SORT_FLAG_CASE);
         $active = array_values(array_intersect(BundleListParameter::Category->requestedValues(), array_map(strval(...), array_keys($labels))));
 
         $found = self::matching($bundles, $keyword);
         $chosen = $active === [] ? $found : array_values(array_filter(
             $found,
-            static fn (Bundle $bundle): bool => array_any($active, static fn (string $category): bool => isset($categories[$bundle->id][$category])),
+            static fn (Bundle $bundle): bool => array_all($active, static fn (string $category): bool => isset($categories[$bundle->id][$category])),
         ));
         $available = [];
-        foreach ($found as $bundle) {
+        foreach ($chosen as $bundle) {
             $available += $categories[$bundle->id];
         }
 
@@ -131,5 +140,34 @@ final readonly class BundleList
         }
 
         return $categories;
+    }
+
+    /**
+     * @param array<array-key, string> $labels
+     * @param array<int, array<array-key, string>> $categories
+     * @return array<array-key, string>
+     */
+    private static function narrowing(array $labels, array $categories): array
+    {
+        return array_filter(
+            $labels,
+            static fn (int|string $slug): bool => array_any($categories, static fn (array $ofBundle): bool => !isset($ofBundle[$slug])),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
+    /**
+     * @param list<Bundle> $bundles
+     */
+    private static function hasBurger(array $bundles): bool
+    {
+        return array_any($bundles, static fn (Bundle $bundle): bool => array_any(
+            $bundle->items,
+            static function (BundleItem $item): bool {
+                $product = wc_get_product($item->productId);
+
+                return $product instanceof \WC_Product && DishKind::ofProduct($product) === DishKind::Burger;
+            },
+        ));
     }
 }

@@ -16,8 +16,7 @@ final readonly class BundleView
     private function __construct(
         public int $id,
         public string $title,
-        public string $subtitle,
-        public string $description,
+        public string $occasion,
         public string $badge,
         public ?int $imageId,
         public string $permalink,
@@ -42,8 +41,7 @@ final readonly class BundleView
         return new self(
             id: $bundle->id,
             title: $bundle->title,
-            subtitle: $bundle->subtitle,
-            description: $bundle->description,
+            occasion: $bundle->occasion(),
             badge: $bundle->badge,
             imageId: $bundle->imageId,
             permalink: (string) get_permalink($bundle->id),

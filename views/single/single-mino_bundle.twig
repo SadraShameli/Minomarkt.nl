@@ -4,7 +4,7 @@
     <article class="mino-panels mino-package" id="post-{{ post.ID }}" data-mino-page="bundle">
         {{ include('bundle/opening.twig', {opening: {title: bundlePage.bundle.title, photo: bundlePage.photo}, package: bundlePage, buyFormUntil: buyFormUntil, layout: 'plain', tone: 'dark', class: 'mino-package-opening'}, with_context: false) }}
         {{ include('bundle/contents.twig', {package: bundlePage}, with_context: false) }}
-        {{ include('bundle/pickup.twig', {steps: bundlePage.steps, facts: bundlePage.facts}, with_context: false) }}
+        {{ include('bundle/pickup.twig', {steps: bundlePage.steps, fact: bundlePage.fact}, with_context: false) }}
         {% if bundlePage.more %}
             {{ include('bundle/more.twig', {cards: bundlePage.more, overview: bundlePage.overview}, with_context: false) }}
         {% endif %}
