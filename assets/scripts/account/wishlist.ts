@@ -1,11 +1,11 @@
-import type { List } from '~/scripts/listing';
-
+import { syncWishlist } from '~/scripts/blocks/wishlist';
+import { type List, LIST_LOADED_EVENT } from '~/scripts/listing';
 import { MOTION_QUERY, on } from '~/scripts/utils';
 
 enum WishlistSelector {
     Wishlist = '[data-mino-wishlist]',
     Empty = '[data-mino-wishlist-empty]',
-    Item = '[data-mino-wishlist-item]',
+    Item = 'li',
     Remove = '[data-mino-wishlist-toggle]',
     Clear = '[data-mino-list-clear]:not([hidden])',
 }
@@ -31,6 +31,7 @@ class WishlistPage {
         private readonly empty: HTMLElement,
         private readonly list: List,
     ) {
+        root.addEventListener(LIST_LOADED_EVENT, syncWishlist);
         on('mino:wishlist:removed', ({ productId }) => {
             void this.remove(productId);
         });
@@ -49,14 +50,18 @@ class WishlistPage {
 
     private get items(): HTMLElement[] {
         return [
-            ...this.root.querySelectorAll<HTMLElement>(WishlistSelector.Item),
-        ];
+            ...this.root.querySelectorAll<HTMLElement>(WishlistSelector.Remove),
+        ]
+            .map((remove) => remove.closest<HTMLElement>(WishlistSelector.Item))
+            .filter((item) => item !== null);
     }
 
     private async remove(productId: number): Promise<void> {
         const items = this.items;
         const place = items.findIndex(
-            (item) => item.dataset.minoWishlistItem === String(productId),
+            (item) =>
+                item.querySelector<HTMLElement>(WishlistSelector.Remove)
+                    ?.dataset.minoWishlistToggle === String(productId),
         );
         const item = items[place];
         if (item) {
