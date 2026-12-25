@@ -6,7 +6,7 @@
             <div class="mino-switches__head">
                 <span class="mino-switches__title" id="{{ title|e('html_attr') }}">{{ kind.label|e }}</span>
                 {% if kind.isAlwaysOn %}
-                    <span class="mino-switches__fixed">{{ __('Altijd actief', 'minomarkt') }}</span>
+                    <span class="mino-switches__fixed">{{ __('Altijd aan', 'minomarkt') }}</span>
                 {% else %}
                     <label class="mino-switches__switch">
                         <input class="mino-switches__input" type="checkbox" role="switch" aria-labelledby="{{ title|e('html_attr') }}" value="{{ kind.value|e('html_attr') }}"{{ kind.isOnAtStart ? ' checked' : '' }} data-mino-consent-switch>
