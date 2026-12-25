@@ -8,14 +8,8 @@
     next: __('Volgende pakketten', 'minomarkt'),
     overview: overview,
     cards: cards,
-    itemClass: itemClass|default(''),
-    sizes: sizes|default({479: 'calc(90.1vw - 50px)', 800: 'calc(66.7vw - 45px)', 1099: 'calc(43.5vw - 64px)', default: 'min(35.8vw - 61px, 490px)'}),
 } only %}
     {% block cards %}
-        {% for card in cards %}
-            <li {{ cs('mino-package-more__item', itemClass) }} data-mino-enter="card">
-                {{ include('components/package-card.twig', {card: card, sizes: sizes}, with_context: false) }}
-            </li>
-        {% endfor %}
+        {{ include('components/package-row-cards.twig', {cards: cards}, with_context: false) }}
     {% endblock %}
 {% endembed %}

@@ -195,7 +195,8 @@
         gap: 7px;
         min-height: 44px;
 
-        &[hidden] {
+        &[hidden],
+        [data-mino-list]:has(.mino-list-empty) & {
             display: none;
         }
 

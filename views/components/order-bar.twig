@@ -1,6 +1,6 @@
 <nav class="mino-order-bar" aria-label="{{ __('Bestellen', 'minomarkt')|e('html_attr') }}" data-mino-order-bar data-mino-bar-retreats data-mino-order-choices="{{ choices.placement|e('html_attr') }}">
     <a class="mino-order-bar__link mino-order-bar__link--primary" href="{{ choices.pickup.url|esc_url }}" data-mino-order-pickup>{{ choices.pickup.title }}</a>
     {% if choices.delivery %}
-        <a class="mino-order-bar__link" href="{{ choices.delivery.url|esc_url }}" target="{{ choices.delivery.target|e('html_attr') }}" rel="noopener" data-mino-delivery-link data-mino-delivery-placement="{{ choices.placement|e('html_attr') }}"><span class="mino-underline">{{ choices.delivery.title }}</span>{{ fetch_svg('line/outward') }}</a>
+        <a class="mino-order-bar__link" href="{{ choices.delivery.url|esc_url }}" target="{{ choices.delivery.target|e('html_attr') }}" rel="noopener" data-mino-delivery-link data-mino-delivery-placement="{{ choices.placement|e('html_attr') }}">{{ choices.delivery.title }}{{ fetch_svg('line/outward') }}</a>
     {% endif %}
 </nav>

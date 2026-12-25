@@ -1,18 +1,33 @@
 .mino-login {
     &__opening.mino-panel {
-        overflow: clip;
-        padding: min(97px, calc(69px + var(--account-room) * 0.11))
+        --beside-column: 620px;
+
+        padding: min(97px, calc(86px + var(--account-room) * 0.11))
             var(--storefront-gutter) calc(23px + var(--account-room) * 0.04);
 
         @include screen-desktop {
-            padding: calc(106px + var(--account-room) * 0.14)
-                var(--storefront-gutter) calc(24px + var(--account-room) * 0.2);
+            min-height: 0;
+            padding: calc(118px + var(--account-room) * 0.1)
+                var(--storefront-gutter) calc(24px + var(--account-room) * 0.12);
         }
 
-        &:has(.mino-login__password:not([hidden])) {
-            @include screen-desktop {
-                --account-room: clamp(0px, var(--screen-height) - 710px, 300px);
-            }
+        @include screen-narrow {
+            --beside-column: clamp(440px, 56vw, 620px);
+        }
+    }
+
+    &__opening > .mino-turning-drawing--beside {
+        --beside-room: calc(385px + var(--account-room) * 0.85);
+        --beside-size: min(
+            var(--beside-room),
+            100vw - 2 * var(--storefront-gutter) - var(--beside-column) - 40px
+        );
+        --beside-spare: calc(var(--beside-room) - var(--beside-size));
+
+        @include screen-desktop {
+            top: calc(
+                118px + var(--account-room) * 0.1 + var(--beside-spare) / 2
+            );
         }
     }
 
@@ -30,22 +45,9 @@
         @include screen-desktop {
             margin: 0 0 calc(16px + var(--account-room) * 0.054);
         }
-
-        &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
-            @media (max-width: $storefront-phone-max) and (max-height: 700px) {
-                @include visually-hidden;
-            }
-        }
-
-        &:has(+ .mino-login__card .mino-login__password:not([hidden])) {
-            @media (min-width: $storefront-desktop-min) and (max-height: 740px) {
-                @include visually-hidden;
-            }
-        }
     }
 
     &__card {
-
         --field-height: min(
             #{size(60px)},
             #{size(48px)} + var(--account-room) * 0.04
@@ -61,6 +63,12 @@
 
         @include screen-lowest {
             padding-block: 14px 6px;
+        }
+
+        &:has(.mino-login__password:not([hidden])) {
+            @include screen-desktop {
+                --account-room: clamp(0px, var(--screen-height) - 710px, 300px);
+            }
         }
 
         .mino-action {
@@ -150,6 +158,16 @@
 
         @include screen-lowest {
             gap: 7px;
+        }
+    }
+
+    &__note {
+        font-size: text(16px);
+        line-height: 1.35;
+        text-wrap: pretty;
+
+        .mino-login__form:has(.mino-login__password:not([hidden])) > & {
+            display: none;
         }
     }
 
@@ -278,6 +296,10 @@
         @include screen-desktop {
             font-size: 34px;
             margin-bottom: 10px;
+        }
+
+        @include screen-narrow {
+            font-size: 26px;
         }
     }
 }

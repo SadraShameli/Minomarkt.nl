@@ -9,36 +9,3 @@
         display: none;
     }
 }
-
-.mino-product-packages {
-    .mino-package-card {
-        @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
-            --card-dish: 40px;
-            --card-padding: 18px;
-            --card-title: 24px;
-            --price-size: 30px;
-        }
-    }
-
-    .mino-package-card--square {
-        @include screen-desktop {
-            --card-dish: 58px;
-            --card-title: clamp(32px, 3.6vw, 52px);
-            --price-size: 44px;
-        }
-
-        @include screen-lowest {
-            --card-dish: 48px;
-            --card-title: 32px;
-            --price-size: 36px;
-        }
-    }
-
-    &__item {
-        flex-grow: 1;
-
-        &:only-child {
-            width: 100%;
-        }
-    }
-}

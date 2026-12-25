@@ -2,7 +2,7 @@ $checkout-wide: 1001px;
 
 .mino-checkout {
     &__heading {
-        align-items: end;
+        align-items: baseline;
         display: flex;
         flex-wrap: wrap;
         gap: 4px space(32px);
@@ -84,16 +84,36 @@ $checkout-wide: 1001px;
 
         &__summary {
             position: sticky;
-            top: min(116px, calc(100svh - var(--summary-height, 0px) - 24px));
+            top: 116px;
         }
 
         &__layout:not(&__layout--pay) &__summary {
             grid-area: summary;
         }
+
+        &__layout--pay:has(&__closed) {
+            align-items: stretch;
+        }
+
+        &__closed {
+            align-content: center;
+        }
+
+        &__summary .mino-order-overview__title {
+            font-size: clamp(27px, 2.4vw, 34px);
+            white-space: nowrap;
+        }
+
+        &__summary .mino-checkout-dishes {
+            max-height: clamp(280px, 100svh - 560px, 560px);
+            overflow: hidden auto;
+            scrollbar-color: currentcolor transparent;
+            scrollbar-width: thin;
+        }
     }
 
     &__confirmation .checkout-inline-error-message {
-        padding-left: space(42px);
+        padding-left: calc(#{size(28px)} + #{space(14px)});
     }
 
     &__terms {
@@ -103,10 +123,6 @@ $checkout-wide: 1001px;
 
     .mino-payment > &__note {
         margin-bottom: space(24px);
-    }
-
-    &__again {
-        margin-top: space(20px);
     }
 
     .woocommerce-billing-fields {
@@ -126,7 +142,7 @@ $checkout-wide: 1001px;
     }
 
     .mino-field__input--textarea {
-        height: size(112px);
+        min-height: size(112px);
     }
 }
 

@@ -24,7 +24,7 @@ enum ConsentKind: string
         return match ($this) {
             self::Functional => __('Nodig om de site te laten werken, zoals je winkelmandje.', 'minomarkt'),
             self::Statistics => sprintf(
-                __('%1$s telt tot je weigert, %2$s pas na je ja.', 'minomarkt'),
+                __('%1$s telt bezoekers tot je weigert. %2$s doen dat alleen als je ja zegt.', 'minomarkt'),
                 ConsentService::GoogleAnalytics->title(),
                 wp_sprintf('%l', ConsentService::measuringAfterYes()),
             ),
@@ -40,7 +40,7 @@ enum ConsentKind: string
         return match ($this) {
             self::Functional => __('Nodig om de site te laten werken, zoals uw winkelmandje.', 'minomarkt'),
             self::Statistics => sprintf(
-                __('%1$s telt tot u weigert, %2$s pas na uw toestemming.', 'minomarkt'),
+                __('%1$s telt bezoekers tot u weigert. %2$s doen dat alleen als u ja zegt.', 'minomarkt'),
                 ConsentService::GoogleAnalytics->title(),
                 wp_sprintf('%l', ConsentService::measuringAfterYes()),
             ),

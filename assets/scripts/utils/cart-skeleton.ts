@@ -40,10 +40,12 @@ const COUPON_PARTS = [
 const PARTS: Readonly<Record<CartAction, readonly ChangingPart[]>> = {
     [CartAction.Get]: [...PACKAGE_PARTS, ChangingPart.Redeem],
     [CartAction.Add]: DISH_PARTS,
+    [CartAction.Change]: DISH_PARTS,
     [CartAction.Update]: DISH_PARTS,
     [CartAction.Remove]: DISH_PARTS,
     [CartAction.Restore]: PACKAGE_PARTS,
     [CartAction.BundleAdd]: PACKAGE_PARTS,
+    [CartAction.BundleChange]: PACKAGE_PARTS,
     [CartAction.BundleUpdate]: PACKAGE_PARTS,
     [CartAction.BundleRemove]: PACKAGE_PARTS,
     [CartAction.CouponApply]: COUPON_PARTS,

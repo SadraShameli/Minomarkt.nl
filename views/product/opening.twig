@@ -1,5 +1,7 @@
 {% extends 'components/page-opening.twig' %}
 
+{% block marks %} data-mino-bar-keeps{% endblock %}
+
 {% block picture_first %}
     <div {{ cs('mino-product-photos', page.isUnavailable ? 'mino-product-photos--unavailable') }}>
         <div class="mino-product-photos__frame">
@@ -11,7 +13,7 @@
             {{ include('components/wishlist-toggle.twig', {productId: page.product.get_id(), onPhoto: true}, with_context: false) }}
         </div>
         {% if opening.photos|length > 1 %}
-            <div class="mino-product-photos__choices" role="group" aria-label="{{ __('Foto\'s', 'minomarkt')|e('html_attr') }}" data-mino-enter="rise" data-mino-first="10">
+            <div class="mino-product-photos__choices" role="group" aria-label="{{ __('Foto’s', 'minomarkt')|e('html_attr') }}" data-mino-enter="rise" data-mino-first="10">
                 {% for photo in opening.photos %}
                     <button class="mino-product-photos__choice" type="button" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ __('Foto %d', 'minomarkt')|format(loop.index)|e('html_attr') }}" data-mino-photo-choice>
                         {{ include('components/photo.twig', {photo: photo(photo, 'thumbnail', 0, 300), class: 'mino-product-photos__thumb', sizes: {default: '72px'}, shape: 1}, with_context: false) }}

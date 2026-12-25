@@ -1,6 +1,7 @@
 import type { MenuIndex } from '~/scripts/menu-book-tv/menu';
 
 import { MenuLabel } from '~/scripts/menu-book-tv/menu';
+import { Legend } from '~/scripts/menu-book-tv/variants/kit';
 
 export function TableFooter({
     menu,
@@ -27,6 +28,7 @@ export function TableFooter({
                     src={settings.logo}
                 />
             )}
+            <Legend />
             <span className="mino-tv-table__footer-details">
                 {details.filter((part) => part !== '').join(' · ')}
             </span>

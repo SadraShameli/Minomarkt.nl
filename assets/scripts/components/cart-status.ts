@@ -6,7 +6,7 @@ function textOf(element: Element | null): string {
     return element?.textContent?.trim().replace(/\s+/g, ' ') ?? '';
 }
 
-export function announce(message: string): void {
+function announce(message: string): void {
     const status = document.querySelector<HTMLElement>(STATUS_SELECTOR);
     if (!status) {
         return;

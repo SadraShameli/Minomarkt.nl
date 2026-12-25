@@ -6,7 +6,6 @@ namespace App\Pages;
 
 use App\Core\Config\OptionsRepository;
 use App\Core\Config\Section\RestaurantOptions;
-use App\Helpers\ContactChannels;
 use App\Shop\ShopFact;
 
 final readonly class WelcomeFact
@@ -26,12 +25,10 @@ final readonly class WelcomeFact
     public static function all(): array
     {
         $restaurant = OptionsRepository::instance()->restaurant();
-        $channels = ContactChannels::current();
-        $phone = new PageLink($channels->phone, $channels->phoneUrl);
         $delivery = new PageLink(RestaurantOptions::DELIVERY_SERVICE, $restaurant->deliveryUrl() ?? '', '_blank');
 
         return array_map(static fn (ShopFact $fact): self => match (true) {
-            $fact->value === $restaurant->phone() => new self($fact->label, '', $phone),
+            $fact->link !== null => new self($fact->label, '', $fact->link),
             $delivery->url !== '' && str_contains($fact->value, $delivery->title) => self::linked($fact, $delivery),
             default => new self($fact->label, $fact->value),
         }, ShopFact::practical());

@@ -7,7 +7,7 @@
         {% if text %}
             <p class="mino-product-row__text" data-mino-enter="rise">{{ text|e }}</p>
         {% endif %}
-        <ul {{ cs('mino-package-more__track', 'mino-moving-row') }} data-mino-row-track aria-label="{{ title|e('html_attr') }}">
+        <ul {{ cs('mino-package-more__track', 'mino-moving-row', trackClass|default('')) }} data-mino-row-track aria-label="{{ title|e('html_attr') }}">
             {% block cards %}{% endblock %}
         </ul>
         {{ include('components/arrow-link.twig', {class: 'mino-package-more__overview mino-moving-block__link', url: overview.url, label: overview.title|e, target: overview.target, data: {'mino-enter': 'rise'}}, with_context: false) }}

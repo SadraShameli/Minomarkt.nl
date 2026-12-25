@@ -65,7 +65,7 @@
         white-space: pre;
     }
 
-    &__left-out {
+    &__kinds {
         font-size: text(15px);
         line-height: 1.35;
         margin: space(10px) 4px 0;
@@ -101,6 +101,15 @@
         &:focus-visible {
             border-radius: 10px;
             outline-offset: -4px;
+        }
+
+        &::after {
+            border: 2px solid transparent;
+            border-radius: inherit;
+            content: '';
+            inset: 0;
+            pointer-events: none;
+            position: absolute;
         }
     }
 
@@ -199,6 +208,10 @@
         --storefront-focus: currentcolor;
 
         color: var(--color-white);
+    }
+
+    &--whole &__view::after {
+        border-color: var(--color-primary-700);
     }
 
     &--whole &__add {

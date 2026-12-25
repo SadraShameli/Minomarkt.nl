@@ -36,6 +36,7 @@ export const cartResponseSchema = z.object({
     items: z.array(cartItemSchema),
     addedItemKey: z.optional(z.nullable(z.string())),
     addedPackage: z.optional(z.nullable(addedPackageSchema)),
+    replacedItemKey: z.optional(z.nullable(z.string())),
     messages: z.optional(z.array(toastSchema)),
     toast: z.optional(z.nullable(toastSchema)),
 });

@@ -59,13 +59,27 @@ final readonly class OrderContents
     public static function recognised(\WC_Order $order): self
     {
         $contents = self::marked($order);
-        $marked = array_map(
-            static fn (OrderedPackage $package): string => $package->title,
-            array_filter($contents->entries, static fn (\WC_Order_Item_Product|OrderedPackage $entry): bool => $entry instanceof OrderedPackage),
-        );
-        $recognition = new PackageRecognition($order, array_diff_key(PackageRecognition::discounts($order), array_flip($marked)));
+        $recognition = new PackageRecognition($order, array_diff_key(PackageRecognition::discounts($order), array_flip($contents->packageTitles())));
 
         return new self(...$recognition->read($contents->entries));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function packageTitles(): array
+    {
+        $packages = array_filter($this->entries, static fn (\WC_Order_Item_Product|OrderedPackage $entry): bool => $entry instanceof OrderedPackage);
+
+        return array_values(array_map(static fn (OrderedPackage $package): string => $package->title, $packages));
+    }
+
+    public function count(): int
+    {
+        return array_sum(array_map(
+            static fn (\WC_Order_Item_Product|OrderedPackage $entry): int => $entry instanceof OrderedPackage ? $entry->quantity() : (int) $entry->get_quantity(),
+            $this->entries,
+        ));
     }
 
     /**

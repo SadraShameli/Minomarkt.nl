@@ -7,8 +7,10 @@ namespace App\Pages;
 use App\Core\Cache\EdgeCacheTag;
 use App\Core\Config\OptionsRepository;
 use App\Helpers\BundleCard;
+use App\Helpers\DishTile;
 use App\Helpers\PreorderView;
 use App\Helpers\ProductReviewsContext;
+use App\Helpers\RelatedProducts;
 use App\Listing\RowLimit;
 use App\Shop\ShopFacts;
 use App\ThirdParty\Bundle\Bundle;
@@ -70,11 +72,11 @@ final class ProductPageContext
     {
         $packages = array_slice(array_values(Bundle::containingProduct($productId)), 0, RowLimit::CARDS);
 
-        return count($packages) === 1 ? [BundleCard::alone($packages[0])] : BundleCard::inRow($packages);
+        return BundleCard::inRow($packages);
     }
 
     /**
-     * @return array{title: string, text: string, dishes: list<RelatedDish>, overview: PageLink}
+     * @return array{title: string, text: string, dishes: list<DishTile>, overview: PageLink}
      */
     private static function related(int $productId): array
     {
@@ -84,7 +86,7 @@ final class ProductPageContext
         return [
             'title' => (string) (get_field('fallbacks_fallback_related_title', $productId) ?: __('Gerelateerde producten', 'minomarkt')),
             'text' => (string) get_field('fallbacks_fallback_related_text', $productId),
-            'dishes' => RelatedDish::listFor($productId),
+            'dishes' => array_slice(DishTile::listOf(RelatedProducts::cards($productId)), 0, RowLimit::CARDS),
             'overview' => $hasOwnLink
                 ? new PageLink((string) $link['title'], (string) $link['url'], (string) ($link['target'] ?? ''))
                 : new PageLink(__('Bekijk alle gerechten', 'minomarkt'), ShopFacts::shopUrl()),

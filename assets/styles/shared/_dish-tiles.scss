@@ -35,6 +35,16 @@ $dish-tiles-five: 1241px;
         }
     }
 
+    &--four {
+        @include screen-desktop {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: $dish-tiles-four) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
     &--row + .mino-step-buttons {
         @include screen-desktop {
             display: none;

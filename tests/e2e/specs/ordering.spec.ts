@@ -37,7 +37,7 @@ test.describe('from its own page', () => {
             (sum, { quantity }) => sum + quantity,
             0,
         );
-        await storefront.cartHolds(count);
+        await storefront.cartHolds(1);
         expect(await shopping.savedCart()).toEqual({ count, total: box.total });
         await cart.open();
         await cart.contains([box]);
@@ -137,6 +137,31 @@ test('the amount in the cart can go up and down', async ({
     await cart.addsUpTo(each * 2);
     await storefront.cartHolds(2);
     expect(await shopping.savedCart()).toEqual({ count: 2, total: each * 2 });
+});
+
+test('the choices of a dish can change from the cart', async ({
+    cart,
+    catalogue,
+    orderWindow,
+    shopping,
+    storefront,
+}) => {
+    const dish = await shopping.choiceDish(2);
+    const box = await shopping.choicePackage();
+    await cart.open();
+    await cart.change(dish.name);
+    await orderWindow.isReady();
+    expect(
+        catalogue.choiceDish.price +
+            (await orderWindow.costOf(catalogue.choiceDish)),
+    ).toBe(dish.each);
+    await orderWindow.shows(dish.total);
+    await orderWindow.increase(1);
+    await orderWindow.order();
+    const changed = { ...dish, quantity: 3, total: dish.each * 3 };
+    await cart.contains([changed, box]);
+    await cart.addsUpTo(changed.total + box.total);
+    await storefront.cartHolds(4);
 });
 
 test('a removed dish comes back with undo', async ({ cart, shopping }) => {

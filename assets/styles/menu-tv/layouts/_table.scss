@@ -1,10 +1,18 @@
 .mino-tv-table {
+    --mino-tv-heading-min: 13px;
+    --mino-tv-item-leading: 1.08;
+    --mino-tv-item-meta-leading: 1.1;
+    --mino-tv-letter-min: 9.35px;
+    --mino-tv-name-min: 10.2px;
     --mino-tv-kit-scale: 0.52;
+    --mino-tv-section-title-color: var(--color-tv-ink);
+    --mino-tv-section-title-size: 20px;
+    --mino-tv-section-title-space: 6px;
 
     display: flex;
     flex-direction: column;
     height: 794px;
-    padding: 34px 40px 30px;
+    padding: 28px 34px 24px;
     width: 559px;
 
     &__top {
@@ -35,7 +43,7 @@
     &__heading {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 6px;
     }
 
     &__title {
@@ -59,6 +67,7 @@
     &__banner {
         --mino-tv-photo-tilt: -2deg;
 
+        flex: none;
         height: 150px;
         margin-top: 18px;
         width: 100%;
@@ -67,7 +76,7 @@
     &__thumb {
         --mino-tv-photo-tilt: 3deg;
 
-        height: 88px;
+        height: 76px;
         width: 158px;
     }
 
@@ -75,7 +84,7 @@
         display: flex;
         flex: 1 1 0%;
         flex-direction: column;
-        margin-top: 18px;
+        margin-top: 12px;
         min-height: 0;
         overflow: hidden;
     }
@@ -106,8 +115,8 @@
         gap: 12px;
         justify-content: space-between;
         line-height: 1.4;
-        margin-top: 16px;
-        padding-top: 10px;
+        margin-top: 12px;
+        padding-top: 8px;
     }
 
     &__footer-logo {

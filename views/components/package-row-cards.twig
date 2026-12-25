@@ -1,0 +1,11 @@
+{% set sizes = {479: 'calc(90.1vw - 50px)', 800: 'calc(66.7vw - 45px)', 1099: 'calc(43.5vw - 64px)', default: 'min(35.8vw - 61px, 490px)'} %}
+{% if cards|length == 1 %}
+    {% set sizes = {800: 'calc(100vw - 60px)', default: 'min(44vw, 500px)'} %}
+{% elseif cards|length == 2 %}
+    {% set sizes = {479: 'calc(90.1vw - 50px)', 800: 'calc(66.7vw - 45px)', default: 'min(50vw - 64px, 642px)'} %}
+{% endif %}
+{% for card in cards %}
+    <li class="mino-package-more__item" data-mino-enter="card">
+        {{ include('components/package-card.twig', {card: card, sizes: sizes}, with_context: false) }}
+    </li>
+{% endfor %}

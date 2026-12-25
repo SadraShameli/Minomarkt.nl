@@ -8,6 +8,7 @@ final readonly class FeeView
 {
     public function __construct(
         public string $label,
+        public float $amount,
         public string $amountHtml,
         public bool $isDiscount,
     ) {
@@ -28,10 +29,10 @@ final readonly class FeeView
             if (self::roundsToZero($amount)) {
                 continue;
             }
-            $views[] = new self((string) ($fee->name ?? ''), (string) wc_price($amount), $total < 0);
+            $views[] = new self((string) ($fee->name ?? ''), $amount, (string) wc_price($amount), $total < 0);
         }
 
-        return $views;
+        return PackageFeeOrder::ofCart($cart)->sorted($views, static fn (self $view): string => $view->label);
     }
 
     /**
@@ -48,10 +49,10 @@ final readonly class FeeView
             if (self::roundsToZero($total)) {
                 continue;
             }
-            $views[] = new self((string) $fee->get_name(), (string) wc_price($total), $total < 0);
+            $views[] = new self((string) $fee->get_name(), $total, (string) wc_price($total), $total < 0);
         }
 
-        return $views;
+        return PackageFeeOrder::ofOrder($order)->sorted($views, static fn (self $view): string => $view->label);
     }
 
     /**

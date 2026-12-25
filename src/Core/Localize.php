@@ -86,6 +86,7 @@ final class Localize implements Bootable
     {
         return [
             'cartAdded' => __('Toegevoegd aan winkelmandje', 'minomarkt'),
+            'cartSave' => __('Opslaan', 'minomarkt'),
             'cartUpdated' => __('Winkelmandje bijgewerkt', 'minomarkt'),
             'couponMissing' => __('Voer een kortingscode in.', 'minomarkt'),
             'error' => __('Er ging iets mis. Probeer het opnieuw.', 'minomarkt'),

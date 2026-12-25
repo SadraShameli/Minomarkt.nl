@@ -24,6 +24,7 @@ enum SearchDrawing: string
     case Fries = 'dishes/fries';
     case Kapsalon = 'dishes/kapsalon';
     case Kumpir = 'dishes/kumpir';
+    case NoDish = 'drawings/bag';
     case Nuggets = 'dishes/nuggets';
     case Pizza = 'dishes/pizza';
     case Platter = 'dishes/platter';
@@ -61,7 +62,7 @@ enum SearchDrawing: string
         }
         arsort($counts);
 
-        return self::tryFrom((string) array_key_first($counts)) ?? self::Platter;
+        return self::tryFrom((string) array_key_first($counts)) ?? self::NoDish;
     }
 
     /**

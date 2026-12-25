@@ -14,11 +14,18 @@ const PARTS = [
     ChangingPart.Total,
     ChangingPart.Points,
 ];
+const CHOSEN_METHOD = 'input[name="payment_method"]:checked';
 
-export function coverCheckoutUpdates(): void {
+export function coverCheckoutUpdates(form: HTMLFormElement): void {
+    const method = (): string =>
+        form.querySelector<HTMLInputElement>(CHOSEN_METHOD)?.value ?? '';
+    let priced = method();
     let skeleton: Skeleton | null = null;
     on('mino:checkout:updating', () => {
-        skeleton ??= coverParts(PARTS);
+        if (method() === priced) {
+            skeleton ??= coverParts(PARTS);
+        }
+        priced = method();
     });
     on('mino:checkout:settled', ({ isFailed, isTooSlow }) => {
         const { i18n } = window.MinoData;
@@ -27,7 +34,7 @@ export function coverCheckoutUpdates(): void {
         if (!isFailed) {
             forgetFailures(ToastSource.CheckoutUpdate);
         }
-        void settled?.end().then(() => {
+        void (settled?.end() ?? Promise.resolve()).then(() => {
             if (isFailed) {
                 emit('mino:toast', {
                     message: isTooSlow ? i18n.tooSlow : i18n.error,

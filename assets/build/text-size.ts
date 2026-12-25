@@ -8,7 +8,7 @@ enum BrowserUnit {
 const BROWSER_TEXT_SIZE = 16;
 const PIXELS = /(?<![\w#.])(\d*\.?\d+)px\b/g;
 const TEXT_PROPERTY =
-    /^(?:font|font-size|line-height|--(?:line|text)-\d+|--(?:card-title|footer-links-size|page-title-size|price-compare|price-size|text-line|title-size))$/;
+    /^(?:font|font-size|line-height|--(?:line|text)-\d+|--(?:card-title|footer-links-size|large-letter|menu-letter|page-title-size|price-compare|price-size|text-line|text-size|title-size))$/;
 
 function inBrowserSize(value: string, unit: BrowserUnit): string {
     return value.replace(PIXELS, (_match, pixels: string) => {

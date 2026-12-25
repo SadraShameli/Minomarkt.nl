@@ -20,7 +20,7 @@ use App\ThirdParty\Bundle\Bundle;
  */
 final readonly class SearchSection
 {
-    private const int DISHES_PER_PAGE = 10;
+    private const int DISHES_PER_PAGE = 15;
 
     private const int TEXTS_PER_PAGE = 6;
 

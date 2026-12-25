@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\Sections;
 
 use App\Customer\Customer;
+use App\Helpers\DishTile;
 use App\Helpers\PanelTone;
+use App\Helpers\ProductCardContext;
 use App\Listing\ListAddress;
 use App\Listing\ListChoices;
 use App\Listing\Listing;
@@ -88,7 +90,7 @@ final class WishlistSection extends AbstractAccountSection
 
         return $this->view('woocommerce/myaccount/wishlist.twig', [
             'view' => new WishlistView(
-                $slice->items,
+                self::dishes($slice->items),
                 new Listing(
                     url: $address->url,
                     count: sprintf(_n('%d product', '%d producten', count($chosen), 'minomarkt'), count($chosen)),
@@ -131,6 +133,20 @@ final class WishlistSection extends AbstractAccountSection
         }
 
         return $products;
+    }
+
+    /**
+     * @param list<\WC_Product> $products
+     * @return list<DishTile>
+     */
+    private static function dishes(array $products): array
+    {
+        $posts = array_filter(
+            array_map(static fn (\WC_Product $product): ?\WP_Post => get_post($product->get_id()), $products),
+            static fn (?\WP_Post $post): bool => $post !== null,
+        );
+
+        return DishTile::listOf(array_map(ProductCardContext::build(...), array_values($posts)));
     }
 
     /**

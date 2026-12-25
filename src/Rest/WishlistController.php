@@ -22,6 +22,7 @@ final class WishlistController extends BaseController
                 'permission_callback' => [$this, 'authorize'],
                 'args' => [
                     'product_id' => ['type' => 'integer', 'required' => true, 'sanitize_callback' => 'absint'],
+                    'place' => ['type' => 'integer', 'minimum' => 0],
                 ],
             ],
         ]);
@@ -62,7 +63,8 @@ final class WishlistController extends BaseController
             return $this->error('not_found', __('Product niet gevonden.', 'minomarkt'), 404);
         }
 
-        $customer->setWishlist($customer->wishlist()->with($productId));
+        $place = $request->get_param('place');
+        $customer->setWishlist($customer->wishlist()->with($productId, is_int($place) ? $place : null));
 
         return $this->respond();
     }

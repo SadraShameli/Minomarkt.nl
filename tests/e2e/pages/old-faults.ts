@@ -73,6 +73,23 @@ export class OldFaults {
         });
     }
 
+    public async choicesAreForgotten(): Promise<void> {
+        await this.page.addInitScript(() => {
+            sessionStorage.removeItem('mino-checkout');
+        });
+    }
+
+    public async cardFieldsVanish(): Promise<void> {
+        await this.page.addStyleTag({
+            content:
+                '.mino-choice:not(:has(> :checked)) > .payment_box { display: none !important; }',
+        });
+        await this.page.evaluate(() => {
+            document.documentElement.style.overflowAnchor = 'none';
+            window.scrollBy = () => undefined;
+        });
+    }
+
     public async cartTotalIsWrong(): Promise<void> {
         await this.page.evaluate(() => {
             const total = document.querySelector(

@@ -14,6 +14,7 @@ final class PaymentContext
      *     beforeSubmitHtml: string,
      *     afterSubmitHtml: string,
      *     orderButtonText: string,
+     *     chosenButtonText: string,
      *     nonceField: string,
      *     totalHtml: string,
      *     emptyMessage: string
@@ -34,7 +35,9 @@ final class PaymentContext
         $gateways = [];
         $paymentGatewaysObj = function_exists('WC') ? WC()->payment_gateways() : null;
         if ($needsPayment && $paymentGatewaysObj instanceof \WC_Payment_Gateways) {
-            $gateways = self::gatewayViews($paymentGatewaysObj->get_available_payment_gateways());
+            $available = $paymentGatewaysObj->get_available_payment_gateways();
+            $paymentGatewaysObj->set_current_gateway($available);
+            $gateways = self::gatewayViews($available);
         }
 
         ob_start();
@@ -63,6 +66,7 @@ final class PaymentContext
             'beforeSubmitHtml' => $beforeSubmitHtml,
             'afterSubmitHtml' => $afterSubmitHtml,
             'orderButtonText' => $orderButtonText,
+            'chosenButtonText' => $orderButtonText,
             'nonceField' => $nonceField,
             'totalHtml' => $cart instanceof \WC_Cart ? (string) $cart->get_total() : '',
             'emptyMessage' => self::emptyMessage(),
@@ -78,6 +82,7 @@ final class PaymentContext
      *     beforeSubmitHtml: string,
      *     afterSubmitHtml: string,
      *     orderButtonText: string,
+     *     chosenButtonText: string,
      *     nonceField: string,
      *     totalHtml: string,
      *     emptyMessage: string
@@ -86,6 +91,8 @@ final class PaymentContext
     public static function forOrder(\WC_Order $order, array $gateways, string $buttonText): array
     {
         $needsPayment = $order->needs_payment();
+        $views = $needsPayment ? array_map(self::confirmedAtPickup(...), self::gatewayViews($gateways)) : [];
+        $chosen = array_find($views, static fn (array $view): bool => $view['chosen']);
 
         ob_start();
         do_action('woocommerce_pay_order_before_submit');
@@ -97,11 +104,12 @@ final class PaymentContext
 
         return [
             'needsPayment' => $needsPayment,
-            'gateways' => $needsPayment ? self::gatewayViews($gateways) : [],
+            'gateways' => $views,
             'afterPaymentHtml' => '',
             'beforeSubmitHtml' => $beforeSubmitHtml,
             'afterSubmitHtml' => $afterSubmitHtml,
             'orderButtonText' => $buttonText,
+            'chosenButtonText' => ($chosen['orderButtonText'] ?? '') !== '' ? $chosen['orderButtonText'] : $buttonText,
             'nonceField' => (string) wp_nonce_field('woocommerce-pay', 'woocommerce-pay-nonce', true, false),
             'totalHtml' => (string) $order->get_formatted_order_total(),
             'emptyMessage' => self::emptyMessage(),
@@ -131,7 +139,7 @@ final class PaymentContext
                 'iconHtml' => (string) $gateway->get_icon(),
                 'chosen' => (bool) $gateway->chosen,
                 'orderButtonText' => (string) $gateway->order_button_text,
-                'descriptionHtml' => $hasFields ? '' : trim($fieldsHtml),
+                'descriptionHtml' => $hasFields || self::repeatsTitle($gateway, $fieldsHtml) ? '' : trim($fieldsHtml),
                 'fieldsHtml' => $hasFields ? trim($fieldsHtml) : '',
             ];
         }
@@ -141,6 +149,24 @@ final class PaymentContext
         }
 
         return $views;
+    }
+
+    private static function repeatsTitle(\WC_Payment_Gateway $gateway, string $descriptionHtml): bool
+    {
+        $title = preg_quote(HtmlText::plain((string) $gateway->get_title()), '/');
+
+        return $title !== '' && preg_match('/^' . $title . '[^.!?]*[.!?]?$/iu', HtmlText::plain($descriptionHtml)) === 1;
+    }
+
+    /**
+     * @param array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, descriptionHtml: string, fieldsHtml: string} $view
+     * @return array{id: string, title: string, iconHtml: string, chosen: bool, orderButtonText: string, descriptionHtml: string, fieldsHtml: string}
+     */
+    private static function confirmedAtPickup(array $view): array
+    {
+        return $view['id'] === \WC_Gateway_COD::ID
+            ? ['orderButtonText' => __('Bestelling bevestigen', 'minomarkt')] + $view
+            : $view;
     }
 
     private static function emptyMessage(): string

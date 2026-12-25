@@ -1,4 +1,5 @@
 <ul class="mino-checkout-dishes" data-mino-checkout-dishes>
+    {% set followsPackage = false %}
     {% for row in cart.rows %}
         {% if row.type == 'bundle' %}
             <li class="mino-checkout-dishes__package">
@@ -17,8 +18,11 @@
                 quantity: item.qty|number_format(0),
                 attributes: item.attributes,
                 unitPriceHtml: row.type == 'bundle' ? '' : item.unitPriceHtml,
+                priceUnit: item.priceUnit,
+                followsPackage: followsPackage and row.type != 'bundle',
                 totalHtml: item.lineSubtotalHtml,
             }}, with_context: false) }}
         {% endfor %}
+        {% set followsPackage = row.type == 'bundle' %}
     {% endfor %}
 </ul>

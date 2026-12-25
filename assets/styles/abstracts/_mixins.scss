@@ -65,6 +65,12 @@
     }
 }
 
+@mixin screen-upright {
+    @media (min-width: $storefront-desktop-min) and (max-width: 1180px) and (orientation: portrait) {
+        @content;
+    }
+}
+
 @mixin screen-tablet {
     @media (min-width: $storefront-desktop-min) and (max-width: $storefront-tablet-max) {
         @content;
@@ -73,6 +79,12 @@
 
 @mixin motion {
     @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin still {
+    @media (scripting: none), (prefers-reduced-motion: reduce) {
         @content;
     }
 }
@@ -516,6 +528,7 @@
 }
 
 @mixin cart-total {
+    align-self: baseline;
     font-size: 17px;
     font-variant-numeric: tabular-nums;
     font-weight: 800;
@@ -534,9 +547,9 @@
 @mixin photo-opening-frame {
     &.mino-panel--tall {
         @include screen-phone {
-            max-height: calc(var(--screen-height) - var(--panel-peek) - 40px);
-            min-height: 0;
-            padding-bottom: 37px;
+            max-height: calc(var(--screen-height) - var(--panel-peek));
+            min-height: calc(var(--screen-height) - var(--panel-peek));
+            padding-bottom: 84px;
             padding-top: 79px;
         }
 
@@ -545,6 +558,9 @@
             column-gap: 24px;
             display: grid;
             grid-template-columns: 44vw minmax(0, 1fr);
+            max-height: none;
+            min-height: 0;
+            padding-bottom: 37px;
         }
 
         @include screen-desktop {

@@ -8,7 +8,7 @@ import {
     GrillMenuText,
 } from '~/scripts/menu-book-tv/variants/grillmenu/GrillMenuField';
 import {
-    ProductPhoto,
+    FillerPhoto,
     FactValues,
     HalalSeal,
     KitSheet,
@@ -31,9 +31,11 @@ export function GrillMenuFront({
     );
     const facts = menu.facts(categoryIds, PIZZA_FACT_GROUPS);
     const [specials, ...rest] = sections;
-    const columns = balanceColumns(rest, photo !== null);
-    const title =
-        config.text(GrillMenuText.FrontTitle) || menu.title(categoryIds);
+    const columns = balanceColumns(rest);
+    const title = menu.titleOr(
+        config.text(GrillMenuText.FrontTitle),
+        categoryIds,
+    );
 
     return (
         <KitSheet className="mino-tv-grillmenu">
@@ -44,9 +46,6 @@ export function GrillMenuFront({
                     src={menu.settings.logo}
                 />
                 <div className="mino-tv-grillmenu__heading">
-                    <span className="mino-tv-grillmenu__eyebrow">
-                        {config.text(GrillMenuText.FrontEyebrow)}
-                    </span>
                     <h1
                         className="mino-tv-grillmenu__title"
                         data-mino-tv-fit-title
@@ -55,6 +54,9 @@ export function GrillMenuFront({
                     </h1>
                     <span className="mino-tv-grillmenu__intro">
                         {config.text(GrillMenuText.FrontIntro)}
+                    </span>
+                    <span className="mino-tv-grillmenu__services">
+                        {config.text(GrillMenuText.FrontEyebrow)}
                     </span>
                 </div>
                 <HalalSeal className="mino-tv-grillmenu__seal" />
@@ -74,11 +76,7 @@ export function GrillMenuFront({
                                 />
                             ))}
                             {photo && index === columns.length - 1 && (
-                                <ProductPhoto
-                                    className="mino-tv-grillmenu__flow-photo"
-                                    item={photo}
-                                    rounded
-                                />
+                                <FillerPhoto item={photo} />
                             )}
                         </div>
                     ))}

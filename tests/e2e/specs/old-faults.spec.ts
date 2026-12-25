@@ -138,6 +138,40 @@ test.describe('the tests turn red', { tag: '@phone' }, () => {
         );
     });
 
+    test('when a refused order forgets the choices', async ({
+        checkout,
+        oldFaults,
+        shopping,
+        storefront,
+    }) => {
+        await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await checkout.open();
+        await checkout.fill(Payment.Cash);
+        const chosen = await checkout.choices();
+        await oldFaults.choicesAreForgotten();
+        await checkout.loseMoment();
+        await expect(checkout.stillHolds(chosen)).rejects.toThrow(
+            'the customer finds every choice back',
+        );
+    });
+
+    test('when the card fields vanish at once', async ({
+        checkout,
+        oldFaults,
+        shopping,
+        storefront,
+    }) => {
+        await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await checkout.open();
+        await checkout.openCardFields();
+        await oldFaults.cardFieldsVanish();
+        await expect(checkout.leaveCardFieldsFor(Payment.Cash)).rejects.toThrow(
+            'the chosen payment stays in its place',
+        );
+    });
+
     test.describe('with the cookie notice open', () => {
         test.use({ hasAnsweredCookies: false });
 

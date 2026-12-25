@@ -71,18 +71,33 @@
     }
 
     &__drawing {
-        display: none;
+        bottom: -34px;
+        position: absolute;
+        right: var(--storefront-gutter);
+        z-index: 1;
 
         @include screen-desktop {
             align-self: end;
+            bottom: auto;
             display: grid;
             margin-bottom: calc(-48px - var(--opening-foot));
             place-items: center;
+            position: static;
         }
 
         svg {
-            height: auto;
-            width: clamp(150px, min(19vw, var(--screen-height) * 0.32), 280px);
+            display: block;
+            height: 62px;
+            width: auto;
+
+            @include screen-desktop {
+                height: auto;
+                width: clamp(
+                    150px,
+                    min(19vw, var(--screen-height) * 0.32),
+                    280px
+                );
+            }
         }
     }
 
@@ -327,6 +342,12 @@
     overflow: hidden;
     padding: 0;
 
+    @include screen-desktop {
+        .mino-map-card__route {
+            left: 36px;
+        }
+    }
+
     &__map {
         border-radius: 0;
         height: size(300px);
@@ -336,7 +357,7 @@
         padding: 16px 16px 18px;
 
         @include screen-desktop {
-            padding: 22px 28px 26px;
+            padding: 22px 36px 26px;
         }
 
         strong {

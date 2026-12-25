@@ -5,13 +5,13 @@ import {
     CremeBody,
     CremeScreen,
 } from '~/scripts/menu-book-tv/variants/creme/components/CremeScreen';
-import { FillerPhoto } from '~/scripts/menu-book-tv/variants/creme/components/FillerPhoto';
 import {
     CremeList,
     CremeText,
 } from '~/scripts/menu-book-tv/variants/creme/CremeField';
 import {
     Facts,
+    FillerPhoto,
     ItemList,
     ItemVariant,
     Legend,
@@ -36,7 +36,7 @@ export function SpecialPizzaScreen({ config, menu, title }: CremeScreenProps) {
     return (
         <CremeScreen
             body={CremeBody.Feature}
-            eyebrow={config.text(CremeText.SpecialEyebrow)}
+            subtitle={config.text(CremeText.SpecialEyebrow)}
             menu={menu}
             photo={hero}
             title={title}

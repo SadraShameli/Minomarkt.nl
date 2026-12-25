@@ -11,7 +11,6 @@ use App\Product\DishCategories;
 use App\ThirdParty\Bundle\Bundle;
 use App\ThirdParty\Bundle\BundleHub;
 use Timber\Image;
-use Timber\Timber;
 
 final readonly class SearchCategory
 {
@@ -49,13 +48,13 @@ final readonly class SearchCategory
     private static function packages(): ?self
     {
         $packages = Bundle::published();
-        $imageId = array_find($packages, static fn (Bundle $bundle): bool => (int) $bundle->imageId > 0)?->imageId;
+        $photo = array_find($packages, static fn (Bundle $bundle): bool => (int) $bundle->squareImageId() > 0)?->squareImage();
 
         return $packages === [] ? null : new self(
             __('Pakketten', 'minomarkt'),
             BundleHub::url(),
             sprintf(_n('%d pakket', '%d pakketten', count($packages), 'minomarkt'), count($packages)),
-            $imageId !== null ? Timber::get_image($imageId) : null,
+            $photo,
         );
     }
 }

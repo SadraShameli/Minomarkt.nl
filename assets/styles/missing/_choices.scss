@@ -1,0 +1,9 @@
+.mino-missing-choices {
+    .mino-category-cards {
+        margin: 20px 0 14px;
+
+        @include screen-desktop {
+            margin: 40px 0 28px;
+        }
+    }
+}

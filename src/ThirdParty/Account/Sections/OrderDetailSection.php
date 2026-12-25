@@ -60,16 +60,17 @@ final class OrderDetailSection extends AbstractAccountSection
     {
         $orderId = (int) trim($subpath, '/');
         $order = $orderId > 0 ? self::ownOrder($orderId) : null;
+        $view = $order === null ? null : OrderDetailView::fromOrder($order);
 
         return $this->view('woocommerce/myaccount/order.twig', [
-            'order' => $order === null ? null : OrderDetailView::fromOrder($order),
+            'order' => $view,
             'ordersUrl' => OrdersSection::url(),
             'emptyText' => $orderId > 0
                 ? __('Bekijk en volg de status van je bestellingen.', 'minomarkt')
                 : __('Selecteer een bestelling om de status te volgen.', 'minomarkt'),
         ], match (true) {
-            $order !== null => new SectionHeading(
-                (string) wc_get_order_status_name($order->get_status()),
+            $order !== null && $view !== null => new SectionHeading(
+                $view->status->label,
                 sprintf(
                     __('Bestelling #%s', 'minomarkt'),
                     (string) $order->get_order_number(),
@@ -77,7 +78,7 @@ final class OrderDetailSection extends AbstractAccountSection
             ),
             $orderId > 0 => new SectionHeading(__('Bestelling niet gevonden', 'minomarkt')),
             default => new SectionHeading($this->label()),
-        }, $order === null ? SectionDrawing::Bag : null);
+        }, $view?->progress === null ? SectionDrawing::Bag : null);
     }
 
     public static function urlFor(int $orderId): string

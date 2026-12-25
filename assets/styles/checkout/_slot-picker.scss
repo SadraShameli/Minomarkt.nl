@@ -22,7 +22,7 @@
         }
 
         @include screen-desktop {
-            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
         }
 
         &--single {
@@ -84,6 +84,10 @@
 
         @include screen-desktop {
             font-size: 20px;
+        }
+
+        @media (min-width: 1001px) and (max-width: 1180px) {
+            font-size: 17px;
         }
     }
 

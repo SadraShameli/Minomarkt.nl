@@ -84,17 +84,17 @@
         border-radius: 50%;
         color: var(--color-white);
         display: flex;
-        height: 15px;
+        height: 12px;
         justify-content: center;
+        left: calc(50% - 6px);
         opacity: 0;
         position: absolute;
-        right: 1px;
         scale: 0.4;
-        top: 4px;
+        top: 2px;
         transition:
             opacity 0.2s,
             scale 0.3s $storefront-ease;
-        width: 15px;
+        width: 12px;
 
         @include screen-desktop {
             background: none;
@@ -106,9 +106,9 @@
         }
 
         svg {
-            height: 11px;
-            stroke-width: 3.4;
-            width: 11px;
+            height: 9px;
+            stroke-width: 3.6;
+            width: 9px;
 
             @include screen-desktop {
                 height: 20px;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Core\Config\OptionsRepository;
+use App\Core\Config\ShopSwitch;
 use App\ThirdParty\Account\AccountHook;
 use App\ThirdParty\Account\MagicLink;
 use App\ThirdParty\Account\MagicLinkReturn;
@@ -17,7 +18,7 @@ final class AccountLoginContext
     private const string PASSWORD_FIELD = 'wachtwoord';
 
     /**
-     * @return array{account: array{isAuthenticated: false}, loginUrl: string, passwordUrl: string, linkSent: bool, beforeLoginForm: string, invalidField: string, rejection: string, usernameError: string, enteredUsername: string, socialLoginButtons: string, magicLinkForm: array{actionUrl: string, nonceField: string, returnTo: string}, afterLoginForm: string, returnField: string, returnTo: string, loginExpanded: bool, showPoints: bool}
+     * @return array{account: array{isAuthenticated: false}, loginUrl: string, passwordUrl: string, linkSent: bool, beforeLoginForm: string, invalidField: string, rejection: string, usernameError: string, enteredUsername: string, socialLoginButtons: string, magicLinkForm: array{actionUrl: string, nonceField: string, returnTo: string}, afterLoginForm: string, returnField: string, returnTo: string, loginExpanded: bool, createsAccount: bool, showPoints: bool}
      */
     public static function build(): array
     {
@@ -42,6 +43,7 @@ final class AccountLoginContext
             'returnField' => MagicLinkReturn::REQUEST_FIELD,
             'returnTo' => $return === MagicLinkReturn::Dashboard ? '' : $return->value,
             'loginExpanded' => $triedPassword || isset($_GET['password-reset']) || isset($_GET[self::PASSWORD_FIELD]),
+            'createsAccount' => ShopSwitch::isOn('woocommerce_enable_myaccount_registration'),
             'showPoints' => OptionsRepository::instance()->loyalty()->isEnabled(),
         ];
     }

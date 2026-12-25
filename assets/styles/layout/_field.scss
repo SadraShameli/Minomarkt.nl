@@ -59,13 +59,15 @@
 
         &--textarea {
             display: block;
-            height: size(170px);
+            field-sizing: content;
+            height: auto;
+            min-height: size(170px);
             padding-block: space(16px);
-            resize: vertical;
+            resize: none;
         }
 
         &--low {
-            height: calc(3lh + 2 * #{space(16px)} + 4px);
+            min-height: calc(3lh + 2 * #{space(16px)} + 4px);
         }
 
         &--select {

@@ -2,14 +2,12 @@
     [data-mino-reveal]:not(
         .is-revealed,
         .mino-reviews__stars,
-        .mino-hours,
         .mino-article-row__track,
         .mino-article-row__header
     ) {
         opacity: 0;
     }
 
-    .mino-hours:not(.is-revealed) tr,
     .mino-reviews__stars:not(.is-revealed) .mino-reviews__star,
     .mino-article-row__track:not(.is-revealed) .mino-article-row__link,
     .mino-article-row__header:not(.is-revealed) > * {
@@ -65,7 +63,7 @@
     .mino-hours.is-revealed {
         @for $row from 1 through 7 {
             tbody tr:nth-child(#{$row}) {
-                @include entrance(deal, 0.7s, $row * 0.12s);
+                @include entrance(deal, 0.6s, $row * 0.07s);
             }
         }
 

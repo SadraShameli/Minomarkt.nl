@@ -61,7 +61,7 @@ final class LlmsText implements Bootable
             '# ' . ShopFacts::name(),
             '',
             '> ' . sprintf(
-                __('Halal grill en winkel voor Perzische en Midden-Oosterse boodschappen in %1$s, %2$s. Pizza\'s, döner, kapsalons, schotels en salades om online te bestellen en af te halen.', 'minomarkt'),
+                __('Halal grill en winkel voor Turkse en Perzische boodschappen in %1$s, %2$s. Pizza’s, döner, kapsalons, schotels en salades om online te bestellen en af te halen.', 'minomarkt'),
                 ShopFacts::locality(),
                 ShopFacts::city(),
             ),

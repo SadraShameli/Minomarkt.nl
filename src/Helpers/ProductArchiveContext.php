@@ -8,6 +8,8 @@ use App\Product\ProductTaxonomy;
 
 final class ProductArchiveContext
 {
+    private const string FIRST_SENTENCE = '/^.+?[.!?](?=\s|$)/us';
+
     public static function title(): ?string
     {
         return self::term()?->name;
@@ -15,14 +17,19 @@ final class ProductArchiveContext
 
     public static function description(): ?string
     {
-        $term = self::term();
-        if ($term === null) {
-            return null;
+        $source = self::source();
+
+        return $source === null ? null : trim(wpautop($source));
+    }
+
+    public static function afterIntro(): string
+    {
+        $source = self::source() ?? '';
+        if (preg_match(self::FIRST_SENTENCE, $source, $match) !== 1 || HtmlText::plain($match[0]) !== self::intro()) {
+            return trim(wpautop($source));
         }
 
-        $description = trim(wpautop(wp_kses_post($term->description)));
-
-        return $description !== '' ? $description : ProductTaxonomy::tryFrom($term->taxonomy)?->description($term->name);
+        return trim(wpautop(substr($source, strlen($match[0]))));
     }
 
     public static function intro(): ?string
@@ -33,7 +40,7 @@ final class ProductArchiveContext
         }
 
         $plain = HtmlText::plain($description);
-        $sentence = preg_match('/^.+?[.!?](?=\s|$)/us', $plain, $match) === 1 ? $match[0] : $plain;
+        $sentence = preg_match(self::FIRST_SENTENCE, $plain, $match) === 1 ? $match[0] : $plain;
 
         return $sentence !== '' ? $sentence : null;
     }
@@ -57,6 +64,18 @@ final class ProductArchiveContext
         $uri = $_SERVER['REQUEST_URI'] ?? '';
 
         return is_string($uri) ? self::fromPath($uri) : null;
+    }
+
+    private static function source(): ?string
+    {
+        $term = self::term();
+        if ($term === null) {
+            return null;
+        }
+
+        $description = trim(wp_kses_post($term->description));
+
+        return $description !== '' ? $description : ProductTaxonomy::tryFrom($term->taxonomy)?->description($term->name);
     }
 
     private static function fromPath(string $uri): ?\WP_Term

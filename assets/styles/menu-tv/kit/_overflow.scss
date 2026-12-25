@@ -1,4 +1,7 @@
 .mino-tv-overflow {
+    --mino-tv-heading-min: 13px;
+    --mino-tv-letter-min: 9.35px;
+    --mino-tv-name-min: 10.2px;
     display: flex;
     flex-direction: column;
 
@@ -97,7 +100,6 @@
 
     &--a4-portrait {
         --mino-tv-item-price-gap: 8px;
-        --mino-tv-item-variation-width: 43px;
         --mino-tv-kit-scale: 0.45;
 
         height: 1123px;
@@ -112,7 +114,6 @@
     &--a4-landscape {
         --mino-tv-item-padding: 2px;
         --mino-tv-item-price-gap: 6px;
-        --mino-tv-item-variation-width: 42px;
         --mino-tv-kit-scale: 0.47;
 
         height: 794px;

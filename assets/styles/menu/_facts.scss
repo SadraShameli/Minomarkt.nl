@@ -101,6 +101,7 @@
     &__link {
         @include facts-stacked {
             justify-self: start;
+            white-space: nowrap;
         }
     }
 }

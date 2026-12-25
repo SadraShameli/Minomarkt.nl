@@ -10,6 +10,7 @@ use App\Product\Product;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Analytics\Ga4Items;
 use App\ThirdParty\Bundle\BundleCart;
+use App\ThirdParty\Bundle\BundleDiscount;
 use App\ThirdParty\Bundle\BundleReference;
 use App\ThirdParty\Bundle\CartPackage;
 use App\ThirdParty\Pickup\PreorderCart;
@@ -19,7 +20,7 @@ use App\ThirdParty\Woo\ProductOptions\DishChoice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
- * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<CartItemView>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}
+ * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<CartItemView>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null, change: CartLineChange|null}
  */
 final class CartContext
 {
@@ -71,7 +72,7 @@ final class CartContext
             'taxLines' => self::buildTaxLines($cart),
             'coupons' => self::buildCoupons($cart),
             'discountHtml' => $discountTotal > 0 ? (string) wc_price(-$discountTotal) : '',
-            'fees' => array_map(static fn (FeeView $f): array => $f->toArray(), FeeView::fromCart($cart)),
+            'fees' => self::buildFees($cart),
             'depositIncludedHtml' => self::buildDepositIncludedHtml($cart),
             'totalHtml' => $summary->totalHtml,
             'totalRaw' => (float) $cart->get_total('edit'),
@@ -87,6 +88,16 @@ final class CartContext
         if ($cart->get_fees() === [] && (float) $cart->get_fee_total() !== 0.0) {
             $cart->calculate_totals();
         }
+    }
+
+    /**
+     * @return array<int, array{label: string, amountHtml: string, isDiscount: bool}>
+     */
+    private static function buildFees(\WC_Cart $cart): array
+    {
+        $fees = array_filter(FeeView::fromCart($cart), static fn (FeeView $fee): bool => !BundleDiscount::isLabel($fee->label));
+
+        return array_map(static fn (FeeView $fee): array => $fee->toArray(), array_values($fees));
     }
 
     private static function buildDepositIncludedHtml(\WC_Cart $cart): string
@@ -138,7 +149,7 @@ final class CartContext
         foreach ($cart->get_cart() as $key => $item) {
             $token = BundleReference::inItem($item)->token ?? '';
             if ($token === '') {
-                $rows[] = self::dishRow(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE));
+                $rows[] = self::dishRow(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE), CartLineChange::ofDish($item));
             } elseif (isset($packages[$token])) {
                 $rows[] = self::packageRow($token, $packages[$token], $savings[$token]['discount'] ?? 0.0);
                 unset($packages[$token]);
@@ -151,7 +162,7 @@ final class CartContext
     /**
      * @return CartRow
      */
-    private static function dishRow(CartItemView $dish): array
+    private static function dishRow(CartItemView $dish, ?CartLineChange $change): array
     {
         return [
             'type' => 'item',
@@ -164,6 +175,7 @@ final class CartContext
             'totalHtml' => $dish->lineSubtotalHtml,
             'items' => [$dish],
             'analytics' => null,
+            'change' => $change,
         ];
     }
 
@@ -191,6 +203,7 @@ final class CartContext
             'totalHtml' => (string) wc_price($unitPrice * $quantity),
             'items' => $dishes,
             'analytics' => Ga4Item::fromPackage($package, $savings, $quantity)->toArray(),
+            'change' => CartLineChange::ofPackage($package),
         ];
     }
 
@@ -276,7 +289,7 @@ final class CartContext
         $lines = [];
         foreach ($cart->get_tax_totals() as $tax) {
             $lines[] = [
-                'label' => (string) $tax->label,
+                'label' => TaxDisplay::includedLabel((string) $tax->label),
                 'amount' => (string) $tax->formatted_amount,
             ];
         }

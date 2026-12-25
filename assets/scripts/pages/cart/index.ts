@@ -1,6 +1,6 @@
 import type { CartResponse, MinoAnalyticsItem } from '~/scripts/types';
 
-import { announce, announceTotals } from '~/scripts/components/cart-status';
+import { announceTotals } from '~/scripts/components/cart-status';
 import { CartAction } from '~/scripts/types';
 import {
     ajax,
@@ -13,10 +13,11 @@ import {
     on,
     readAnalyticsItem,
     refreshCart,
-    type Skeleton,
+    Skeleton,
 } from '~/scripts/utils';
 
 import { CartPage } from './cart-page';
+import { glideRow } from './glide-row';
 import { QuantityChanges } from './quantity-changes';
 import {
     allowedQuantity,
@@ -28,9 +29,8 @@ import { type RemovedRow, removedRowOf } from './removed-row';
 const ROW_SELECTOR = '[data-mino-cart-row]';
 const REMOVE_SELECTOR = '[data-mino-cart-remove]';
 const PACKAGE_REMOVE_SELECTOR = '[data-mino-cart-bundle-remove]';
-const RESTORE_SELECTOR = '[data-mino-cart-restore]';
+const ANY_REMOVE_SELECTOR = `${REMOVE_SELECTOR}, ${PACKAGE_REMOVE_SELECTOR}`;
 const PACKAGE_ATTRIBUTE = 'data-mino-cart-package';
-const PRODUCT_NAME_SEPARATOR = ': ';
 
 function reportChange(
     item: MinoAnalyticsItem | null,
@@ -67,7 +67,7 @@ class CartActions {
 
     public constructor(root: HTMLElement) {
         this.page = CartPage.find(root, (key) => this.changes.wanted(key));
-        on('mino:cart:received', (response) => this.page?.show(response));
+        on('mino:cart:received', (response) => this.receive(response));
         on('mino:cart:elsewhere', () => void this.follow());
         on('mino:coupon:updated', () => {
             this.page?.showTotal();
@@ -88,6 +88,35 @@ class CartActions {
         }
     }
 
+    private receive(response: CartResponse): void {
+        const { addedItemKey, replacedItemKey } = response;
+        const row = replacedItemKey ? this.page?.row(replacedItemKey) : null;
+        if (!row || !replacedItemKey || !addedItemKey) {
+            this.page?.show(response);
+
+            return;
+        }
+
+        const before = confirmedQuantity(row);
+        const isPackage = row.hasAttribute(PACKAGE_ATTRIBUTE);
+        const merged =
+            addedItemKey === replacedItemKey
+                ? null
+                : this.page?.row(addedItemKey);
+        const already = merged ? confirmedQuantity(merged) : 0;
+        this.page?.rename(replacedItemKey, addedItemKey);
+        this.page?.show(response);
+        const changed = this.page?.row(addedItemKey);
+        if (changed) {
+            reportChange(
+                readAnalyticsItem(changed),
+                isPackage,
+                confirmedQuantity(changed) - already - before,
+            );
+        }
+        announceTotals(window.MinoData.i18n.cartUpdated);
+    }
+
     private catchUp(root: HTMLElement): void {
         for (const row of root.querySelectorAll<HTMLElement>(ROW_SELECTOR)) {
             const typed = typedQuantity(row);
@@ -98,9 +127,12 @@ class CartActions {
     }
 
     private async follow(): Promise<void> {
-        const skeleton = coverCart(CartAction.Get);
+        const skeletons = [
+            coverCart(CartAction.Get),
+            Skeleton.start({ contents: this.page ? [this.page.body] : [] }),
+        ];
         await refreshCart().catch(() => undefined);
-        await skeleton.end();
+        await Promise.all(skeletons.map((skeleton) => skeleton.end()));
     }
 
     private cover(key: string): Skeleton {
@@ -156,14 +188,10 @@ class CartActions {
     }
 
     private click(target: Element): void {
-        const remove = target.closest(
-            `${REMOVE_SELECTOR}, ${PACKAGE_REMOVE_SELECTOR}`,
-        );
+        const remove = target.closest(ANY_REMOVE_SELECTOR);
         const row = remove ? this.page?.rowOf(remove) : null;
         if (row) {
             void this.remove(row);
-        } else if (target.closest(RESTORE_SELECTOR) && this.page?.removed) {
-            void this.restore(this.page.removed);
         }
     }
 
@@ -181,38 +209,30 @@ class CartActions {
             const response = await this.sendRemoval(row, key);
             const item = readAnalyticsItem(row);
             const isPackage = row.hasAttribute(PACKAGE_ATTRIBUTE);
-            const quantity = confirmedQuantity(row);
             const hadFocus =
                 row.contains(document.activeElement) ||
                 document.activeElement === document.body;
             const removed = removedRowOf(row);
-            const isLast = response.cartCount === 0;
-            page.removed = isLast ? null : removed;
+            const nearby = row.nextElementSibling ?? row.previousElementSibling;
+            if (nearby) {
+                await glideRow(row, false);
+            }
             applyCartResponse(
-                {
-                    ...response,
-                    toast:
-                        isLast && response.toast
-                            ? {
-                                  ...response.toast,
-                                  photo: row.querySelector('img')?.currentSrc,
-                                  undoKeys: removed.keys,
-                              }
-                            : null,
-                },
+                { ...response, toast: null },
                 { updateCartPage: true },
             );
-            reportChange(item, isPackage, -quantity);
-            if (response.toast && !isLast) {
-                announce(
-                    removed.name +
-                        PRODUCT_NAME_SEPARATOR +
-                        response.toast.message,
-                );
+            reportChange(item, isPackage, -removed.quantity);
+            if (response.toast) {
+                emit('mino:toast', {
+                    ...response.toast,
+                    photo: row.querySelector('img')?.currentSrc,
+                    undo: () => void this.restore(removed),
+                    undoKeys: removed.keys,
+                });
             }
-            if (hadFocus && !isLast) {
-                page.body
-                    .querySelector<HTMLElement>(RESTORE_SELECTOR)
+            if (hadFocus) {
+                nearby
+                    ?.querySelector<HTMLElement>(ANY_REMOVE_SELECTOR)
                     ?.focus({ preventScroll: true });
             }
         } catch (error) {
@@ -232,41 +252,41 @@ class CartActions {
 
     private async restore(removed: RemovedRow): Promise<void> {
         const page = this.page;
-        const undo = page?.row('undo');
-        if (!page || !undo || undo.getAttribute('aria-busy') === 'true') {
+        if (!page) {
             return;
         }
 
         const releasePress = holdPress();
-        undo.setAttribute('aria-busy', 'true');
         try {
             const response = await ajax<CartResponse>(CartAction.Restore, {
                 before_key: removed.beforeKey,
                 cart_item_keys: removed.keys,
             });
-            page.removed = null;
+            const [key = ''] = removed.keys;
+            const isBack = page.rowWith(key) !== null;
+            const wasEmpty = page.isEmpty;
             applyCartResponse(
                 { ...response, toast: null },
                 { updateCartPage: true },
             );
-            const row = page.body.querySelector<HTMLElement>(
-                `[data-mino-cart-keys~="${CSS.escape(removed.keys[0] ?? '')}"]`,
-            );
+            const row = page.rowWith(key);
             if (row) {
                 reportChange(
                     readAnalyticsItem(row),
                     row.hasAttribute(PACKAGE_ATTRIBUTE),
                     removed.quantity,
                 );
+                row.querySelector<HTMLElement>(ANY_REMOVE_SELECTOR)?.focus({
+                    preventScroll: true,
+                });
+                if (!isBack && !wasEmpty) {
+                    await glideRow(row, true);
+                }
             }
-            row?.querySelector<HTMLElement>(
-                `${REMOVE_SELECTOR}, ${PACKAGE_REMOVE_SELECTOR}`,
-            )?.focus({ preventScroll: true });
             announceTotals(window.MinoData.i18n.cartUpdated);
         } catch (error) {
             emitCartErrorToast(error);
         } finally {
-            undo.removeAttribute('aria-busy');
             releasePress();
         }
     }

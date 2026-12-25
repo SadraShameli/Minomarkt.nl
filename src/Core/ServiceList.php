@@ -85,7 +85,9 @@ use App\ThirdParty\Notifications\Emails\MailLayoutWrapper;
 use App\ThirdParty\Notifications\Emails\StockAlertLink;
 use App\ThirdParty\Mollie\CancelledPayment;
 use App\ThirdParty\Mollie\CardFieldStyle;
+use App\ThirdParty\Mollie\IdealLogo;
 use App\ThirdParty\Mollie\PaymentOnReturn;
+use App\ThirdParty\Mollie\PaymentTexts;
 use App\ThirdParty\Mollie\UnclaimedPayment;
 use App\ThirdParty\Pickup\LatePaymentNote;
 use App\ThirdParty\Pickup\Pickup;
@@ -234,6 +236,8 @@ final class ServiceList
             UnclaimedPayment::class,
             CancelledPayment::class,
             CardFieldStyle::class,
+            IdealLogo::class,
+            PaymentTexts::class,
             ClosedPayLink::class,
             LatePaymentNote::class,
             StockAlertNotifier::class,

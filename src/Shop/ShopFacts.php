@@ -42,7 +42,7 @@ final class ShopFacts
     public static function summary(): string
     {
         return sprintf(
-            __('%1$s in %2$s, %3$s: halal pizza\'s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.', 'minomarkt'),
+            __('%1$s in %2$s, %3$s: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.', 'minomarkt'),
             self::name(),
             self::locality(),
             self::city(),
@@ -174,24 +174,24 @@ final class ShopFacts
         return sprintf(__('Liever laten bezorgen? Kijk dan op %s of jouw adres in het bezorggebied ligt.', 'minomarkt'), RestaurantOptions::DELIVERY_SERVICE);
     }
 
-    /**
-     * @return list<string>
-     */
-    public static function paymentMethods(): array
+    public static function paymentSentence(): string
     {
         if (!function_exists('WC')) {
-            return [];
+            return '';
         }
 
-        $titles = [];
+        $ways = [];
         foreach (WC()->payment_gateways()->get_available_payment_gateways() as $gateway) {
             $title = trim(wp_strip_all_tags($gateway->get_title()));
-            if ($title !== '') {
-                $titles[] = $title;
+            $way = PaymentWay::tryFrom($gateway->id)?->inSentence() ?? ($title !== '' ? sprintf(__('met %s', 'minomarkt'), $title) : '');
+            if ($way !== '') {
+                $ways[] = $way;
             }
         }
 
-        return $titles;
+        $last = array_pop($ways) ?? '';
+
+        return $ways === [] ? $last : sprintf(__('%1$s, of %2$s', 'minomarkt'), implode(', ', $ways), $last);
     }
 
     public static function menuUrl(): string
@@ -204,19 +204,5 @@ final class ShopFacts
         $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : '';
 
         return $shopUrl !== '' ? $shopUrl : home_url('/');
-    }
-
-    /**
-     * @param list<string> $items
-     */
-    public static function list(array $items): string
-    {
-        if (count($items) < 2) {
-            return implode('', $items);
-        }
-
-        $last = array_pop($items);
-
-        return sprintf(__('%1$s en %2$s', 'minomarkt'), implode(', ', $items), $last);
     }
 }

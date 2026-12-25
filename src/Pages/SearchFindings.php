@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Pages;
 
 use App\Core\Content\PostStatus;
+use App\Helpers\HtmlText;
 use App\Search\SearchablePostTypes;
 use App\Search\SearchQuery;
 use App\Search\SearchResultGroup;
@@ -16,13 +17,18 @@ final readonly class SearchFindings
     /**
      * @param array<string, list<\WP_Post>> $posts
      */
-    private function __construct(private array $posts)
+    private function __construct(private array $posts, private ?SearchResultGroup $first = null)
     {
     }
 
     public static function of(string $keyword): ?self
     {
-        $ids = SiteSearchFactory::create()->answer(new SearchQuery($keyword, SearchablePostTypes::all()));
+        $query = new SearchQuery($keyword, SearchablePostTypes::all());
+        if (!$query->hasWords()) {
+            return new self([]);
+        }
+
+        $ids = SiteSearchFactory::create()->answer($query);
         if ($ids === null) {
             return null;
         }
@@ -32,7 +38,12 @@ final readonly class SearchFindings
             $posts[self::groupOf($post)->value][] = $post;
         }
 
-        return new self($posts);
+        $namesPage = array_any(
+            $posts[SearchResultGroup::Pages->value] ?? [],
+            static fn (\WP_Post $page): bool => mb_strtolower(HtmlText::plain(get_the_title($page))) === mb_strtolower(trim($keyword)),
+        );
+
+        return new self($posts, $namesPage ? SearchResultGroup::Pages : null);
     }
 
     /**
@@ -40,7 +51,11 @@ final readonly class SearchFindings
      */
     public function groups(): array
     {
-        return array_values(array_filter(SearchResultGroup::cases(), fn (SearchResultGroup $group): bool => $this->in($group) !== []));
+        $groups = array_values(array_filter(SearchResultGroup::cases(), fn (SearchResultGroup $group): bool => $this->in($group) !== []));
+
+        return $this->first === null
+            ? $groups
+            : [$this->first, ...array_values(array_filter($groups, fn (SearchResultGroup $group): bool => $group !== $this->first))];
     }
 
     /**

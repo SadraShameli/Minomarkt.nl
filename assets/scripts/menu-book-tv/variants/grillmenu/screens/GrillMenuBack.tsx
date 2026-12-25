@@ -1,7 +1,8 @@
+import type { MenuItem } from '~/scripts/menu-book-tv/menu';
 import type { GrillMenuConfig } from '~/scripts/menu-book-tv/variants/grillmenu/GrillMenuConfig';
 import type { LayoutScreenProps } from '~/scripts/menu-book-tv/variants/LayoutScreenProps';
 
-import { MenuItem, MenuLabel } from '~/scripts/menu-book-tv/menu';
+import { MenuLabel } from '~/scripts/menu-book-tv/menu';
 import {
     BACK_COLUMNS,
     GrillMenuList,
@@ -10,14 +11,13 @@ import {
 import {
     PriceBadge,
     OpeningHours,
-    PhotoCaption,
-    ItemList,
+    FillerPhoto,
+    GroupedItems,
     Legend,
     ProductPhoto,
     HalalSeal,
     SectionTitle,
     KitSheet,
-    SizeHeader,
 } from '~/scripts/menu-book-tv/variants/kit';
 
 function BackSection({
@@ -30,14 +30,7 @@ function BackSection({
     return (
         <section className="mino-tv-grillmenu__back-section">
             <SectionTitle rule title={title} />
-            {MenuItem.sizeGroups(items).map((group) => (
-                <div key={group.columns.join('|')}>
-                    {group.columns.length > 0 && (
-                        <SizeHeader columns={group.columns} ruled />
-                    )}
-                    <ItemList columns={group.columns} items={group.items} />
-                </div>
-            ))}
+            <GroupedItems items={items} />
         </section>
     );
 }
@@ -65,7 +58,7 @@ export function GrillMenuBack({
                     return (
                         <div
                             className="mino-tv-grillmenu__column"
-                            data-mino-tv-fit-own
+                            data-mino-tv-fit-column
                             key={field}
                         >
                             {menu
@@ -83,17 +76,7 @@ export function GrillMenuBack({
                                         />
                                     );
                                 })}
-                            {filler && (
-                                <div className="mino-tv-grillmenu__filler">
-                                    <ProductPhoto
-                                        caption
-                                        captionStyle={PhotoCaption.Tag}
-                                        className="mino-tv-grillmenu__filler-photo"
-                                        item={filler}
-                                        rounded
-                                    />
-                                </div>
-                            )}
+                            <FillerPhoto item={filler} />
                             {featured && photo && (
                                 <figure className="mino-tv-grillmenu__feature">
                                     <ProductPhoto

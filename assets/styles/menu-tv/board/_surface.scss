@@ -1,34 +1,6 @@
-$surface-font:
-    'General Sans',
-    -apple-system,
-    blinkmacsystemfont,
-    'Segoe UI',
-    roboto,
-    oxygen-sans,
-    ubuntu,
-    cantarell,
-    'Helvetica Neue',
-    sans-serif;
-
-@font-face {
-    font-display: swap;
-    font-family: 'General Sans';
-    font-style: normal;
-    font-weight: 500;
-    src: url('~fonts/general-sans/GeneralSans-Medium.woff2') format('woff2');
-}
-
-@font-face {
-    font-display: swap;
-    font-family: 'General Sans';
-    font-style: normal;
-    font-weight: 600;
-    src: url('~fonts/general-sans/GeneralSans-Semibold.woff2') format('woff2');
-}
-
 .mino-tv-surface {
-    --font-family-body: #{$surface-font};
-    --font-family-heading: #{$surface-font};
+    --font-family-body: var(--font-family-display);
+    --font-family-heading: var(--font-family-display);
 
     color: var(--color-body);
     font-family: var(--font-family-body);

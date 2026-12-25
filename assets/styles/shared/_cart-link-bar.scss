@@ -3,6 +3,11 @@
         display: none;
     }
 
+    body:has(.mino-toasts:popover-open) & {
+        opacity: 0;
+        visibility: hidden;
+    }
+
     &__link {
         gap: space(12px);
     }

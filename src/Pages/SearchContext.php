@@ -10,6 +10,7 @@ use App\Listing\ListAddress;
 use App\Listing\ListChoice;
 use App\Listing\ListChoices;
 use App\Listing\Listing;
+use App\Search\SearchPrices;
 use App\Search\SearchRequest;
 use App\Search\SearchResultGroup;
 
@@ -41,6 +42,7 @@ final class SearchContext
             'quickChoices' => $keyword === '' ? self::quickChoices($address) : [],
             'drawing' => self::drawing($findings),
             'drawings' => SearchDrawing::perProduct(),
+            'prices' => SearchPrices::current(),
             'hints' => $keyword === '' ? SearchHint::all() : [],
             'filters' => $isFound ? self::filters($findings, $chosen, $address) : null,
             'sections' => $isFound ? SearchSection::listOf($findings, $chosen, $address) : [],

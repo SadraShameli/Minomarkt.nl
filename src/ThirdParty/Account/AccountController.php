@@ -16,11 +16,14 @@ final class AccountController
 
     public const QUERY_SUBPATH = 'account_subpath';
 
+    private const int BEFORE_FORMS = 1;
+
     public function __construct(private readonly AccountRegistry $registry)
     {
         add_action('init', [$this, 'bootstrapSections'], 5);
         add_action('init', [$this, 'registerRewrites'], 10);
         add_action('init', [$this, 'hijackShortcode'], 999);
+        add_action('template_redirect', [$this, 'redirectShopAddress'], self::BEFORE_FORMS);
         add_filter('query_vars', [$this, 'addQueryVars']);
         add_filter('woocommerce_logout_default_redirect_url', static fn (): string => (string) wc_get_page_permalink('myaccount'));
         add_filter('woocommerce_get_endpoint_url', [$this, 'rewriteEndpointUrl'], 10, 4);
@@ -63,6 +66,24 @@ final class AccountController
             'index.php?pagename=' . $slug . '&' . self::QUERY_SECTION . '=$matches[1]',
             'top',
         );
+    }
+
+    public function redirectShopAddress(): void
+    {
+        $requested = get_query_var(self::QUERY_SECTION);
+        $endpoint = is_string($requested) ? ShopEndpoint::tryFrom($requested) : null;
+        if ($endpoint === null || !is_account_page() || !isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
+            return;
+        }
+
+        $url = $endpoint->url($this->resolveSubpath());
+        if (str_contains($url, '/' . $endpoint->value . '/')) {
+            return;
+        }
+
+        $query = isset($_SERVER['QUERY_STRING']) && is_string($_SERVER['QUERY_STRING']) ? wp_unslash($_SERVER['QUERY_STRING']) : '';
+        wp_safe_redirect($query !== '' ? $url . '?' . $query : $url, 301);
+        exit;
     }
 
     public function maybeFlushOnDirty(): void

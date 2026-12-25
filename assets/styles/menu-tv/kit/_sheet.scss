@@ -1,13 +1,3 @@
-@each $weight, $file in $kit-font-files {
-    @font-face {
-        font-display: swap;
-        font-family: $kit-font-family;
-        font-style: normal;
-        font-weight: $weight;
-        src: url('~fonts/general-sans/#{$file}.woff2') format('woff2');
-    }
-}
-
 @font-face {
     font-display: block;
     font-family: Vazirmatn;
@@ -22,7 +12,7 @@
 
     background: var(--color-tv-surface);
     color: var(--color-tv-ink);
-    font-family: $kit-font-family, sans-serif;
+    font-family: var(--font-family-display);
     overflow: hidden;
     position: relative;
     text-rendering: geometricprecision;

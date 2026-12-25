@@ -1,4 +1,4 @@
-export { AddressChange, changeAddress, onReturn } from './address';
+export { AddressChange, changeAddress, onReturn, WindowStep } from './address';
 export { ajax, MinoApiError, refreshCart, rest } from './api';
 export { isBusy } from './busy';
 export { MinoCache } from './cache';
@@ -35,6 +35,7 @@ export {
 export { GlidingDialog } from './gliding-dialog';
 export { nameInHash } from './hash';
 export { HeightGlide } from './height-glide';
+export { holdPlace } from './hold-place';
 export { LOADING_CLASS, markBusy, withLoading } from './loading';
 export { DESKTOP_QUERY, MOTION_QUERY } from './media';
 export { HAS_POPOVER, OPEN_POPOVER } from './popover';
@@ -56,4 +57,5 @@ export { whenNearViewport } from './viewport';
 export { isVisible } from './visible';
 export { isZoomedIn, keyboardHeight } from './visible-view';
 export { onWindowWhilePlaced } from './while-placed';
+export { fitWholeWords } from './whole-words';
 export { changeText } from './width-glide';

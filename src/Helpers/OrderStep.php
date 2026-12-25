@@ -8,7 +8,6 @@ final readonly class OrderStep
 {
     public function __construct(
         public string $label,
-        public string $statusLabel,
         public string $drawing,
         public string $date,
         public bool $isComplete,

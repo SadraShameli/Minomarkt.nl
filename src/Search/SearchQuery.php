@@ -19,6 +19,11 @@ final readonly class SearchQuery
     ) {
     }
 
+    public function hasWords(): bool
+    {
+        return preg_match('/[\p{L}\p{N}]/u', $this->keyword) === 1;
+    }
+
     public function isTooLongForFuzzyMatching(): bool
     {
         return mb_strlen($this->keyword) > self::LONGEST_KEYWORD

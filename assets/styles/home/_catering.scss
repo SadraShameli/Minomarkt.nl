@@ -5,7 +5,7 @@
     &.mino-layer__panel {
         display: flex;
         flex-direction: column;
-        padding-bottom: calc(105px + 100lvh - 100svh);
+        padding-bottom: calc(var(--panel-end) + 100lvh - 100svh);
         padding-top: 0;
 
         @include screen-desktop {
@@ -68,6 +68,7 @@
                 clamp(46px, min(7.2vw, 11.6svh), 118px),
                 (50vw - var(--storefront-gutter) - 56px) / 6.05
             );
+            line-height: 0.94;
         }
 
         @include screen-lowest {
@@ -89,21 +90,14 @@
     }
 
     &__facts {
-        margin-bottom: 16px;
         max-width: 480px;
-
-        @include screen-phone {
-            --fact-size: 66px;
-
-            gap: 8px;
-
-            .mino-facts__item {
-                font-size: 15px;
-            }
-        }
 
         @include screen-desktop {
             margin-bottom: clamp(18px, 3.4svh, 32px);
+        }
+
+        @include screen-tablet {
+            --fact-size: 58px;
         }
     }
 

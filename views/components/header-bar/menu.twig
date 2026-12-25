@@ -23,7 +23,7 @@
             <a class="mino-header-menu__button" href="{{ accountUrl|esc_url }}">{{ fetch_svg('line/user') }}{{ accountLabel }}</a>
         {% endif %}
         {% if contactUrl %}
-            <a class="mino-header-menu__button" href="{{ contactUrl|esc_url }}">{{ __('Contact', 'minomarkt') }}</a>
+            <a class="mino-header-menu__button" href="{{ contactUrl|esc_url }}">{{ fetch_svg('line/pin') }}{{ __('Contact', 'minomarkt') }}</a>
         {% endif %}
     </div>
 </nav>

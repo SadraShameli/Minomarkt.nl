@@ -13,8 +13,6 @@ import { ItemName, SideSurcharge } from '~/scripts/menu-book-tv/variants/kit';
 import type { ClassicConfig } from './ClassicConfig';
 import type { FlowBlock } from './layout';
 
-import { subsectionSizes } from './layout';
-
 function ProductRow({
     columns,
     product,
@@ -43,13 +41,10 @@ function ProductRow({
                 </h4>
                 {columns.length > 0 ? (
                     <span className="mino-tv__product-prices">
-                        {columns.map((column, index) => (
+                        {columns.map((column) => (
                             <Html
                                 className="mino-tv__product-price"
-                                html={
-                                    item.priceFor(column) ??
-                                    (index === 0 ? item.price : '')
-                                }
+                                html={item.priceFor(column) ?? ''}
                                 key={column}
                             />
                         ))}
@@ -118,19 +113,18 @@ function SubsectionHeader({
 }
 
 function SizesRow({
+    columns,
     style,
-    subsection,
 }: {
+    columns: readonly string[];
     style?: CSSProperties;
-    subsection: MenuSubsection;
 }) {
-    const sizes = subsectionSizes(subsection);
-    if (sizes.length === 0) {
+    if (columns.length === 0) {
         return null;
     }
     return (
         <div className="mino-tv__sizes" style={style}>
-            {sizes.map((size) => (
+            {columns.map((size) => (
                 <span className="mino-tv__size-label" key={size}>
                     {size}
                 </span>
@@ -140,9 +134,11 @@ function SizesRow({
 }
 
 export function ContinuedHeader({
+    columns,
     style,
     subsection,
 }: {
+    columns: readonly string[];
     style?: CSSProperties;
     subsection: MenuSubsection;
 }) {
@@ -154,7 +150,7 @@ export function ContinuedHeader({
                     {subsection.name} · {labels.text(MenuLabel.Continued)}
                 </span>
             )}
-            <SizesRow subsection={subsection} />
+            <SizesRow columns={columns} />
         </div>
     );
 }
@@ -199,22 +195,23 @@ export function BlockView({
     }
 
     if (block.kind === 'sizes') {
-        return <SizesRow style={style} subsection={subsection} />;
+        return <SizesRow columns={block.columns} style={style} />;
     }
 
     if (block.kind === 'continued') {
-        return <ContinuedHeader style={style} subsection={subsection} />;
-    }
-
-    const product = subsection.products[block.product];
-    if (!product) {
-        return null;
+        return (
+            <ContinuedHeader
+                columns={block.columns}
+                style={style}
+                subsection={subsection}
+            />
+        );
     }
 
     return (
         <ProductRow
-            columns={subsectionSizes(subsection)}
-            product={product}
+            columns={block.columns}
+            product={block.product}
             config={config}
             style={style}
         />

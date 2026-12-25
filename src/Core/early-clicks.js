@@ -15,6 +15,9 @@
     const mainScript = 'mino-scripts-js';
     const longestWait = 20000;
     const longestSending = 30000;
+    const pressable =
+        'a[href], button, input, label, select, summary, textarea';
+    const untilClick = 100;
     const waiting = new Set(Object.keys(parts));
     /** @type {Set<string>} */
     const missing = new Set();
@@ -22,6 +25,8 @@
     const sending = new WeakSet();
     /** @type {{ control: Element, part: string }[]} */
     let kept = [];
+    /** @type {Animation[]} */
+    let halted = [];
 
     /** @param {Element} target */
     function partOf(target) {
@@ -119,7 +124,50 @@
         [...waiting].forEach(failed);
     }
 
+    function moveOn() {
+        for (const animation of halted)
+            if (animation.playState === 'paused') animation.play();
+        halted = [];
+    }
+
+    /** @param {Animation} animation */
+    function isSliding({ effect, playState }) {
+        return (
+            playState === 'running' &&
+            effect?.getTiming().iterations !== Infinity
+        );
+    }
+
+    /** @param {Element | null} part */
+    function isOnTheWay(part) {
+        while (part) {
+            if (part.getAnimations().some(isSliding)) return true;
+            part = part.parentElement;
+        }
+        return false;
+    }
+
+    /** @param {PointerEvent} event */
+    function standStill({ isPrimary, target }) {
+        if (!isPrimary || !(target instanceof Element)) return;
+        moveOn();
+        if (!isOnTheWay(target.closest(pressable))) return;
+        halted = document
+            .getAnimations()
+            .filter(
+                (animation) =>
+                    !(animation instanceof CSSTransition) &&
+                    isSliding(animation),
+            );
+        for (const animation of halted) animation.pause();
+    }
+
     window.minoEarlyClicks = { failed, ready };
+    window.addEventListener('pointerdown', standStill, true);
+    window.addEventListener('pointercancel', moveOn);
+    window.addEventListener('pointerup', () =>
+        window.setTimeout(moveOn, untilClick),
+    );
     window.addEventListener('click', keep, true);
     window.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;

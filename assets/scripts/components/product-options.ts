@@ -1,3 +1,5 @@
+import type { Choices } from '~/scripts/components/line-change';
+
 import { emit, fold, MOTION_QUERY } from '~/scripts/utils';
 
 type SelectionType = 'single' | 'multi';
@@ -17,6 +19,7 @@ const ITEM_SELECTOR = '[data-mino-option-item]';
 const NAME_SELECTOR = '[data-mino-option-name]';
 const MORE_SELECTOR = '[data-mino-option-more]';
 const OPEN_CLASS = 'mino-product-options__group--open';
+const FOLDED_CLASS = 'mino-product-options__item--folded';
 
 const THOUSANDS = /\B(?=(\d{3})+$)/g;
 
@@ -181,15 +184,26 @@ export function chosenNames(scope: HTMLElement): string[] {
     );
 }
 
-function refreshGroupState(group: HTMLFieldSetElement): boolean {
-    const result = validateGroup(group);
+function isAboveMost(group: HTMLElement): boolean {
+    const most = Number.parseInt(group.dataset.minoMax ?? '0', 10);
+
+    return most > 0 && getCheckedInputs(group).length > most;
+}
+
+function showError(group: HTMLFieldSetElement, error: string): void {
     const errorEl = group.querySelector<HTMLElement>(ERROR_SELECTOR);
     const textEl = group.querySelector<HTMLElement>(ERROR_TEXT_SELECTOR);
     if (errorEl && textEl) {
-        errorEl.hidden = result.valid;
-        textEl.textContent = result.error ?? '';
+        errorEl.hidden = error === '';
+        textEl.textContent = error;
     }
-    return result.valid;
+}
+
+function refreshGroupState(group: HTMLFieldSetElement): boolean {
+    const { error = '', valid } = validateGroup(group);
+    showError(group, error);
+
+    return valid;
 }
 
 export function firstInvalidGroup(
@@ -227,6 +241,13 @@ function handleChange(input: HTMLInputElement): void {
             }
         }
     }
+    if (input.type === 'checkbox' && input.checked && isAboveMost(group)) {
+        const { error = '' } = validateGroup(group);
+        input.checked = false;
+        showError(group, error);
+
+        return;
+    }
     applyConditions(root);
     refreshGroupState(group);
     emit('mino:product-options:change', {});
@@ -262,18 +283,25 @@ function releaseChoice(input: HTMLInputElement): void {
     }
 }
 
+function labelMore(button: HTMLElement, opens: boolean): void {
+    const label = button.querySelector('[data-mino-option-more-label]');
+    button.setAttribute('aria-expanded', String(opens));
+    if (label) {
+        label.textContent =
+            (opens
+                ? button.dataset.minoLabelLess
+                : button.dataset.minoLabelMore) ?? '';
+    }
+}
+
 function toggleFolded(button: HTMLElement): void {
     const group = button.closest<HTMLElement>(GROUP_SELECTOR);
     const items = group?.querySelector<HTMLElement>('[data-mino-option-items]');
-    const label = button.querySelector('[data-mino-option-more-label]');
-    if (!group || !items || !label) {
+    if (!group || !items) {
         return;
     }
     const opens = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(opens));
-    label.textContent =
-        (opens ? button.dataset.minoLabelLess : button.dataset.minoLabelMore) ??
-        '';
+    labelMore(button, opens);
     fold({
         box: items,
         opens,
@@ -312,13 +340,45 @@ function init(): void {
 export function prepareOptions(scope: ParentNode): void {
     for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         markAllergenConflicts(root);
+        settleGroups(root);
+    }
+}
+
+function settleGroups(root: HTMLElement): void {
+    for (const group of getGroups(root)) {
+        autoSelectRequiredSingle(group);
+    }
+    applyConditions(root);
+    for (const group of getGroups(root)) {
+        refreshGroupState(group);
+    }
+}
+
+function unfoldChosen(group: HTMLElement): void {
+    const more = group.querySelector<HTMLElement>(MORE_SELECTOR);
+    if (
+        more &&
+        checkedItems(group).some((item) =>
+            item.classList.contains(FOLDED_CLASS),
+        )
+    ) {
+        labelMore(more, true);
+        group.classList.add(OPEN_CLASS);
+    }
+}
+
+export function fillChoices(scope: ParentNode, choices: Choices): void {
+    for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         for (const group of getGroups(root)) {
-            autoSelectRequiredSingle(group);
+            const chosen = choices[group.dataset.minoOptionGroup ?? ''] ?? [];
+            for (const input of group.querySelectorAll<HTMLInputElement>(
+                INPUT_SELECTOR,
+            )) {
+                input.checked = !input.disabled && chosen.includes(input.value);
+            }
         }
-        applyConditions(root);
-        for (const group of getGroups(root)) {
-            refreshGroupState(group);
-        }
+        settleGroups(root);
+        getGroups(root).forEach(unfoldChosen);
     }
 }
 

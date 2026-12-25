@@ -43,6 +43,7 @@
 
         @include screen-desktop {
             flex-direction: row;
+            gap: 28px;
             justify-content: end;
         }
     }

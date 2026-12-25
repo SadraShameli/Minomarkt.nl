@@ -31,7 +31,6 @@ final readonly class OrderProgress
             $status = OrderStatus::from(substr($key, strlen('wc-')));
             $steps[] = new OrderStep(
                 $labels[$key],
-                (string) wc_get_order_status_name($status->value),
                 self::drawing($status),
                 $status === OrderStatus::RECEIVED ? (string) wp_date('j F · H:i', (int) $order->get_date_created()?->getTimestamp()) : '',
                 $index < $current,

@@ -101,7 +101,7 @@ final class OrderLimits implements Bootable
         $messages = [];
 
         if ($totalItems > $maxItems) {
-            $messages[] = sprintf(__('Maximaal %d producten per bestelling.', 'minomarkt'), $maxItems);
+            $messages[] = sprintf(__('Maximaal %d producten per bestelling. Elk gerecht in een pakket telt mee.', 'minomarkt'), $maxItems);
         }
 
         if ($totalWeight > $maxWeight) {

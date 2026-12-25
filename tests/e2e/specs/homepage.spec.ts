@@ -49,17 +49,40 @@ test('a dot chooses a dish and scrolling goes on from there', async ({
     await opening.shows(3);
 });
 
+test('the arrows go one dish further and back', async ({ hand, opening }) => {
+    await expect(opening.previous).toBeDisabled();
+    await hand.press(opening.next);
+    await opening.shows(2);
+    await hand.press(opening.previous);
+    await opening.shows(1);
+    await hand.press(opening.dots.last());
+    await expect(opening.next).toBeDisabled();
+});
+
 test(
-    'the arrows go one dish further and back',
-    { tag: '@computer' },
+    'the arrows stay in place in every category',
+    { tag: '@layout' },
     async ({ hand, opening }) => {
-        await expect(opening.previous).toBeDisabled();
-        await hand.press(opening.next);
-        await opening.shows(2);
-        await hand.press(opening.previous);
-        await opening.shows(1);
-        await hand.press(opening.dots.last());
-        await expect(opening.next).toBeDisabled();
+        const before = await opening.arrowTops();
+        for (const category of await opening.categories.all()) {
+            await hand.press(category);
+            await opening.shows(1);
+            expect(await opening.arrowTops()).toEqual(before);
+        }
+    },
+);
+
+test(
+    'every text is whole and stays clear of the bar',
+    { tag: '@layout' },
+    async ({ opening, orderBar }) => {
+        for (let number = 1; number <= (await opening.count()); number++) {
+            await opening.scrollTo(number);
+            await opening.shows(number);
+            expect(await opening.hiddenText()).toBe(0);
+            await orderBar.stands();
+            expect(await opening.spaceAbove(orderBar.root)).toBeGreaterThan(0);
+        }
     },
 );
 

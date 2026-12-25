@@ -13,6 +13,7 @@ interface MinoNonces {
 
 interface MinoI18n {
     cartAdded: string;
+    cartSave: string;
     cartUpdated: string;
     couponMissing: string;
     error: string;

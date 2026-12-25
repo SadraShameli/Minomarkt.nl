@@ -4,7 +4,7 @@ import {
     ToastSource,
     ToastType,
 } from '~/scripts/types';
-import { unbroken } from '~/scripts/utils';
+import { DESKTOP_QUERY, unbroken } from '~/scripts/utils';
 
 enum CardSelector {
     Body = '[data-mino-toast-body]',
@@ -16,7 +16,7 @@ enum CardSelector {
     Undo = '[data-mino-toast-undo]',
 }
 
-const SHOWN_MS = 6000;
+const SHOWN_MS = { desktop: 6000, phone: 4000 } as const;
 const SHORTEST_MS = 1200;
 
 function templateOf(type: string): HTMLTemplateElement | null {
@@ -41,7 +41,7 @@ export class MessageCard {
 
     public readonly text: string;
 
-    private left = SHOWN_MS;
+    private left: number = SHOWN_MS.desktop;
 
     private startedAt = 0;
 
@@ -56,6 +56,9 @@ export class MessageCard {
         public readonly undo?: () => void,
     ) {
         this.text = textOf(element.querySelector(CardSelector.Message));
+        if (this.onlyConfirms && !window.matchMedia(DESKTOP_QUERY).matches) {
+            this.left = SHOWN_MS.phone;
+        }
     }
 
     public static of(message: ToastMessage): MessageCard | null {

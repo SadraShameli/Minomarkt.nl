@@ -12,19 +12,45 @@ export const Payment = {
 
 type PaymentName = (typeof Payment)[keyof typeof Payment];
 
+interface Choices {
+    isAgreed: boolean;
+    moment: string;
+    name: string;
+    note: string;
+    payment: string;
+    phone: string;
+}
+
+interface FoldFrame {
+    height: number;
+    top: number;
+}
+
+declare global {
+    interface Window {
+        e2eFoldFrames?: FoldFrame[];
+    }
+}
+
 const CUSTOMER = { name: 'E2e Proef', phone: '0612345678' } as const;
 const PAST_MOMENT = '2020-01-01 12:00:00|2020-01-01 12:15:00';
 const RECEIVED = /\/order-received\/(\d+)|\/bestelling-ontvangen\/(\d+)/;
 const UNPAID = /\/order-pay\/(\d+)/;
 const REFRESHED = /wc-ajax=update_order_review/;
 const ORDER_TIME = 25_000;
+const LEAST_CARD_FIELDS = 200;
+const STILL = 2;
 
 export class CheckoutPage {
     public readonly paymentProblem: Locator;
 
     public readonly placeOrder: Locator;
 
+    private readonly cardFields: Locator;
+
     private readonly moment: Locator;
+
+    private readonly note: Locator;
 
     public constructor(
         private readonly page: Page,
@@ -36,6 +62,10 @@ export class CheckoutPage {
             .locator('[data-mino-toasts-stack] [data-mino-toast="error"]')
             .or(page.locator('main [role="alert"]:visible'))
             .first();
+        this.cardFields = page.locator(
+            `.payment_box.payment_method_${Payment.Card}`,
+        );
+        this.note = page.locator('#pickup_notes');
         this.moment = page.locator(
             '[data-mino-slot-day]:not([hidden]) [data-mino-slot-time]',
         );
@@ -66,6 +96,67 @@ export class CheckoutPage {
             );
         }
         await expect(agreed).toBeChecked();
+    }
+
+    public async leaveNote(note: string): Promise<void> {
+        await this.note.fill(note);
+    }
+
+    public async choices(): Promise<Choices> {
+        return {
+            isAgreed: await this.page.locator('#mino_pickup_ack').isChecked(),
+            moment: await this.moment.inputValue(),
+            name: await this.page.locator('#billing_first_name').inputValue(),
+            note: await this.note.inputValue(),
+            payment: await this.page
+                .locator('input[name="payment_method"]:checked')
+                .inputValue(),
+            phone: await this.page.locator('#billing_phone').inputValue(),
+        };
+    }
+
+    public async stillHolds(chosen: Choices): Promise<void> {
+        await expect
+            .poll(() => this.choices(), {
+                message: 'the customer finds every choice back',
+            })
+            .toEqual(chosen);
+    }
+
+    public async openCardFields(): Promise<void> {
+        await this.choosePayment(Payment.Card);
+        await expect
+            .poll(async () => (await this.cardFields.boundingBox())?.height, {
+                message: 'the card fields are open',
+            })
+            .toBeGreaterThan(LEAST_CARD_FIELDS);
+        await this.isSettled();
+    }
+
+    public async leaveCardFieldsFor(payment: PaymentName): Promise<void> {
+        await this.filmFold(payment);
+        await this.choosePayment(payment);
+        await expect(this.cardFields).toBeHidden();
+        await this.isSettled();
+        const frames = await this.page.evaluate(
+            () => window.e2eFoldFrames ?? [],
+        );
+        const [first] = frames;
+        expect(first?.height, 'the fold was filmed').toBeGreaterThan(
+            LEAST_CARD_FIELDS,
+        );
+        expect(
+            frames.filter(
+                ({ top }) => !first || Math.abs(top - first.top) > STILL,
+            ),
+            'the chosen payment stays in its place',
+        ).toEqual([]);
+        expect(
+            frames.filter(
+                ({ height }) => height > 0 && height < LEAST_CARD_FIELDS,
+            ).length,
+            'the card fields fold away softly',
+        ).toBeGreaterThan(0);
     }
 
     public async addsUpTo(cents: number): Promise<void> {
@@ -118,6 +209,33 @@ export class CheckoutPage {
     public async payAgain(payment: PaymentName): Promise<void> {
         await this.choosePayment(payment);
         await this.hand.press(this.placeOrder);
+    }
+
+    private async filmFold(payment: PaymentName): Promise<void> {
+        await this.page.evaluate(
+            ({ choice, fields }) => {
+                const frames: FoldFrame[] = (window.e2eFoldFrames = []);
+                const look = (): void => {
+                    const label = document.querySelector(choice);
+                    const box = document.querySelector<HTMLElement>(fields);
+                    if (label && box) {
+                        frames.push({
+                            height: box.offsetHeight,
+                            top: label.getBoundingClientRect().top,
+                        });
+                    }
+                    requestAnimationFrame(look);
+                };
+                document.addEventListener('pointerdown', look, {
+                    capture: true,
+                    once: true,
+                });
+            },
+            {
+                choice: `label[for="payment_method_${payment}"]`,
+                fields: `.payment_box.payment_method_${Payment.Card}`,
+            },
+        );
     }
 
     private async choosePayment(payment: PaymentName): Promise<void> {

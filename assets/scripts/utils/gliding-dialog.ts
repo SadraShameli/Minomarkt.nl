@@ -1,7 +1,10 @@
+import { WindowStep } from './address';
 import { ScrollLock } from './scroll-lock';
 
 export class GlidingDialog {
     private readonly lock: ScrollLock;
+
+    private readonly step = new WindowStep(() => this.close());
 
     public constructor(
         private readonly dialog: HTMLDialogElement,
@@ -25,12 +28,14 @@ export class GlidingDialog {
         dialog.addEventListener('close', () => {
             delete dialog.dataset.minoClosing;
             this.lock.release();
+            this.step.release();
         });
     }
 
     public open(): void {
         this.dialog.showModal();
         this.lock.lock();
+        this.step.hold();
     }
 
     public close(): void {
@@ -41,6 +46,7 @@ export class GlidingDialog {
 
         dialog.dataset.minoClosing = '';
         this.lock.release();
+        this.step.release();
         const glides = dialog
             .getAnimations()
             .filter((animation) => animation instanceof CSSTransition);

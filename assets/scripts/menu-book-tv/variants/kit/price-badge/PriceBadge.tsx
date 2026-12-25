@@ -22,7 +22,8 @@ export function PriceBadge({
         isLowest ? labels.text(MenuLabel.PriceFrom) : '',
     ]
         .filter((part) => part !== '')
-        .join(' ');
+        .join(' ')
+        .replace(/^./, (letter) => letter.toLocaleUpperCase('nl'));
 
     return (
         <span className={clsx('mino-tv-price-badge', className)}>

@@ -1,4 +1,4 @@
-import { emit, on, Patience } from '~/scripts/utils';
+import { emit, MOTION_QUERY, on, Patience } from '~/scripts/utils';
 
 type JQueryEventHandler = (event: unknown, ...args: unknown[]) => void;
 
@@ -17,6 +17,7 @@ interface MinoJQueryRequest {
 interface MinoJQueryFactory {
     (target: Document | HTMLElement | string): MinoJQueryElement;
     ajaxPrefilter?: (limit: (request: MinoJQueryRequest) => void) => void;
+    fx?: { off: boolean };
 }
 
 declare global {
@@ -128,6 +129,13 @@ export function updateWooCommerceCheckout(): Promise<void> {
         jQueryFactory(document.body).trigger(UPDATE_EVENT);
         isOwnUpdate = false;
     });
+}
+
+export function stopFoldingWithoutMotion(): void {
+    const effects = window.jQuery?.fx;
+    if (effects) {
+        effects.off = !window.matchMedia(MOTION_QUERY).matches;
+    }
 }
 
 export function stopWooCommerceScroll(): void {

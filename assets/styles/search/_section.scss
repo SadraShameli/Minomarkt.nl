@@ -38,4 +38,8 @@
         .mino-list-bar__choice[aria-current]::before {
         background-color: transparent;
     }
+
+    .mino-package-more__track {
+        margin-top: 0;
+    }
 }
