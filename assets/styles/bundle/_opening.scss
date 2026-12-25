@@ -22,11 +22,16 @@
         object-fit: cover;
         width: auto;
 
+        @include screen-beside {
+            height: auto;
+            margin-bottom: 0;
+            width: 100%;
+        }
+
         @include screen-desktop {
             --photo-corner: 44px;
             --photo-size: min(var(--screen-height) - 198px, 47vw, 700px);
 
-            align-self: center;
             height: var(--photo-size);
             margin-bottom: 0;
             width: var(--photo-size);

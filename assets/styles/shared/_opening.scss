@@ -90,6 +90,15 @@
                 padding-bottom: 37px;
             }
 
+            @include screen-beside {
+                &:has(.mino-opening__photo) {
+                    align-items: center;
+                    column-gap: 24px;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 44vw;
+                }
+            }
+
             @include screen-desktop {
                 align-items: center;
                 column-gap: clamp(28px, 4vw, 72px);
@@ -135,10 +144,14 @@
             margin-top: 16px;
             min-height: 0;
 
+            @include screen-beside {
+                align-self: center;
+                margin-top: 0;
+            }
+
             @include screen-desktop {
                 --photo-size: min(var(--screen-height) - 260px, 47vw, 640px);
 
-                align-self: center;
                 margin-top: 0;
                 width: var(--photo-size);
             }

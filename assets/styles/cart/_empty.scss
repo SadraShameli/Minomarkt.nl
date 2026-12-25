@@ -13,11 +13,11 @@
     }
 
     &__text {
-        margin: 14px 0 18px;
+        margin: 12px 0 16px;
 
         @include screen-desktop {
-            font-size: 21px;
-            margin: 22px 0 30px;
+            font-size: 20px;
+            margin: 24px 0;
         }
     }
 

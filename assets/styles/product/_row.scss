@@ -11,16 +11,6 @@
 }
 
 .mino-product-packages {
-    .mino-package-more__title {
-        @include screen-phone {
-            font-size: 25px;
-        }
-
-        @include screen-short {
-            font-size: 22px;
-        }
-    }
-
     .mino-package-card {
         @media (min-width: $storefront-desktop-min) and (max-height: 700px) {
             --card-dish: 40px;

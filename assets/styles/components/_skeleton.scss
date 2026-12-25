@@ -47,6 +47,7 @@ $skeleton-soft: 0.26;
     &[data-mino-skeleton='contents'] {
         :has(> [data-mino-skeleton='text']) {
             background-image: none;
+            color: transparent;
             -webkit-text-fill-color: transparent;
         }
     }

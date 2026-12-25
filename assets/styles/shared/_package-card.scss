@@ -8,7 +8,6 @@
 .mino-package-card {
     --card-padding: 20px;
     --card-title: 29px;
-    --storefront-focus: currentcolor;
 
     border-radius: 28px;
     color: var(--color-primary-950);
@@ -31,7 +30,14 @@
     }
 
     &--sand {
+        --storefront-focus: var(--color-primary-700);
+
         background-color: var(--color-primary-200);
+    }
+
+    &--dark,
+    &--terra {
+        --storefront-focus: var(--color-white);
     }
 
     &--dark {
@@ -104,6 +110,10 @@
 
         a {
             @include tap-target;
+        }
+
+        &--amount {
+            text-wrap: wrap;
         }
     }
 

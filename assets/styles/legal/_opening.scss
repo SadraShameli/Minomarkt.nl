@@ -45,7 +45,7 @@
     & &__introduction {
         align-self: start;
         font-size: 16px;
-        margin-top: 14px;
+        margin-top: 12px;
         max-width: 44ch;
 
         @include screen-phone {
@@ -65,28 +65,20 @@
     }
 
     & &__consent {
-        font-size: 16px;
         grid-column: 1;
         grid-row: 4;
-        height: 44px;
         justify-self: start;
         margin-top: 16px;
-        padding: 0 20px;
 
         @include screen-smallest {
-            height: 44px;
             margin-top: 12px;
         }
 
         @include screen-desktop {
-            font-size: 19px;
-            height: 60px;
-            margin-top: 28px;
-            padding: 0 30px;
+            margin-top: 24px;
         }
 
         @media (max-width: 375px) {
-            font-size: 15px;
             padding: 0 16px;
         }
     }

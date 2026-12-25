@@ -112,19 +112,17 @@
     }
 
     .mino-panels &__text {
-        margin-top: 11px;
+        margin-top: 12px;
+        text-wrap: balance;
 
         @include screen-desktop {
             font-size: 20px;
-            margin-top: 14px;
+            margin-top: 24px;
         }
     }
 
     .mino-panels &__heading {
-        @include storefront-title;
-
-        font-size: title(clamp(40px, 5vw, 72px));
-        line-height: 0.92;
+        @include panel-title;
     }
 
     &__link {

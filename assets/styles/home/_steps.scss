@@ -136,10 +136,14 @@
         @include screen-low {
             font-size: 28px;
         }
+
+        @include screen-narrow {
+            font-size: 24px;
+        }
     }
 
     &__text {
         grid-column: 1;
-        text-wrap: pretty;
+        text-wrap: balance;
     }
 }

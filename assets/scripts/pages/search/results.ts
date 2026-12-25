@@ -18,6 +18,7 @@ enum ResultsSelector {
     Choice = '[data-mino-list-choice][href]',
     Section = '[data-mino-search-section]',
     Title = 'h2',
+    Row = '[data-mino-row-track]',
     CardLink = 'h3 a[href]',
 }
 
@@ -73,7 +74,15 @@ export class SearchResults extends LoadedList<HTMLElement> {
             contents: this.sections()
                 .flatMap((section) => [...section.children])
                 .filter(
-                    (part) => !part.matches(`nav, ${ResultsSelector.Filters}`),
+                    (part) =>
+                        !part.matches(
+                            `nav, ${ResultsSelector.Filters}, ${ResultsSelector.Title}`,
+                        ),
+                )
+                .flatMap((part) =>
+                    part.querySelector(ResultsSelector.Title)
+                        ? [...part.querySelectorAll(ResultsSelector.Row)]
+                        : [part],
                 ),
             marks: () =>
                 changesGroup

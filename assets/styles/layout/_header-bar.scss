@@ -63,6 +63,11 @@ $header-bar-wide: 1081px;
         height: 56px;
         padding: 0 6px 0 16px;
 
+        @include screen-large-text {
+            height: auto;
+            min-height: 56px;
+        }
+
         @include screen-desktop {
             gap: 6px;
             height: 76px;
@@ -106,6 +111,10 @@ $header-bar-wide: 1081px;
         @include storefront-button(52px, 20px);
 
         gap: 8px;
+
+        &:focus-visible {
+            outline-offset: -3px;
+        }
 
         &:hover {
             background-color: var(--color-primary-100);

@@ -42,12 +42,6 @@
         }
     }
 
-    &:has(.mino-menu-dish__link:focus-visible) {
-        border-radius: corner(12px);
-        outline: 3px solid currentcolor;
-        outline-offset: 4px;
-    }
-
     &__name {
         align-items: center;
         display: flex;
@@ -72,6 +66,12 @@
 
         &:focus-visible {
             outline: 0;
+
+            &::after {
+                border-radius: corner(16px);
+                inset: 5px -12px;
+                outline: 3px solid currentcolor;
+            }
         }
     }
 

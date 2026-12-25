@@ -3,6 +3,11 @@
     isolation: isolate;
     position: relative;
 
+    @include screen-large-text {
+        flex-wrap: wrap;
+        justify-content: end;
+    }
+
     @include screen-desktop {
         gap: 4px;
     }
@@ -24,6 +29,10 @@
             font-size: 14px;
             letter-spacing: -0.03em;
             padding: 0 6px;
+        }
+
+        @include screen-large-text {
+            font-size: min(14px, 5.4vw);
         }
 
         @include screen-desktop {

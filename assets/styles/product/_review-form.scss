@@ -1,6 +1,7 @@
 .mino-review-form {
     display: grid;
     gap: space(20px);
+    grid-template-columns: minmax(0, 1fr);
     justify-items: stretch;
 
     &__title {
@@ -50,7 +51,7 @@
         }
 
         &:has(:focus-visible) {
-            outline: 3px solid var(--color-primary-500);
+            outline: 3px solid var(--color-primary-700);
         }
     }
 

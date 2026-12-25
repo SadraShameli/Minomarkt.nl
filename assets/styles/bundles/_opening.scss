@@ -22,14 +22,7 @@
     }
 
     .mino-opening__text {
-        font-size: 16px;
-        line-height: 1.4;
         max-width: 31em;
-
-        @include screen-desktop {
-            font-size: 18px;
-            line-height: 1.45;
-        }
     }
 
     &__photo {

@@ -73,6 +73,7 @@ $search-phone-smallest: 349px;
         letter-spacing: -0.02em;
         line-height: 1.15;
         overflow-wrap: anywhere;
+        text-wrap: balance;
 
         @include screen-desktop {
             font-size: clamp(26px, 2.2vw, 32px);

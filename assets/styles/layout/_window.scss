@@ -105,6 +105,7 @@
             min-height: 0;
             overflow: hidden auto;
             overscroll-behavior: contain;
+            scroll-padding-block: 120px 56px;
         }
 
         @include screen-desktop {
@@ -178,6 +179,7 @@
             min-height: 0;
             overflow: hidden auto;
             overscroll-behavior: contain;
+            scroll-padding-block: 120px 56px;
             scrollbar-gutter: stable both-edges;
         }
     }
@@ -621,7 +623,6 @@
     }
 
     &__waiting {
-        border-radius: corner(18px);
         width: 100%;
 
         &--title {
@@ -647,12 +648,11 @@
         &--stepper {
             border-radius: var(--radius-pill);
             flex: none;
-            height: size(60px);
-            width: size(150px);
+            height: var(--stepper-size);
+            width: calc(2.5 * var(--stepper-size) - 8px);
 
             @include screen-phone {
-                height: 48px;
-                width: 110px;
+                width: calc(2 * var(--stepper-size) + #{$touch-target-size});
             }
         }
 

@@ -12,10 +12,23 @@
         place-content: center start;
     }
 
+    @include screen-beside {
+        height: 44vw;
+        margin-bottom: 0;
+    }
+
+    @include screen-desktop {
+        align-self: start;
+    }
+
     .mino-product-opening--gallery & {
         @include screen-phone {
             flex-basis: calc(100vw - 2 * var(--storefront-gutter) + 66px);
             gap: 9px;
+        }
+
+        @include screen-beside {
+            height: calc(44vw + 66px);
         }
     }
 
@@ -23,6 +36,10 @@
         @include screen-phone {
             flex: none;
             height: calc(100vw - 2 * var(--storefront-gutter));
+        }
+
+        @include screen-beside {
+            height: 44vw;
         }
     }
 

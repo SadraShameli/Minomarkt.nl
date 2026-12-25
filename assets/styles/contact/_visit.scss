@@ -12,7 +12,6 @@
     &__statuses {
         display: grid;
         gap: 9px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         margin: 16px 0 9px;
 
         @include screen-desktop {
@@ -22,34 +21,25 @@
     }
 
     &__status {
-        align-content: start;
         background-color: var(--color-primary-100);
         border-radius: 19px;
-        display: grid;
-        font-size: 15px;
-        padding: 12px 12px 12px 34px;
-        text-wrap: balance;
+        padding: 12px 14px 12px 40px;
         transition:
             background-color 0.2s,
             color 0.2s;
 
         @include screen-desktop {
             border-radius: 28px;
-            font-size: 20px;
-            padding: 20px 22px 20px 48px;
+            padding: 18px 22px 18px 48px;
         }
 
         &::before {
-            height: 12px;
-            left: 12px;
-            top: calc(12px + 0.625em - 6px);
-            width: 12px;
+            left: 14px;
+            top: calc(12px + 0.625em - 7px);
 
             @include screen-desktop {
-                height: 14px;
                 left: 22px;
-                top: 26px;
-                width: 14px;
+                top: calc(18px + 0.625em - 7px);
             }
         }
 
@@ -57,27 +47,11 @@
             background-color: var(--color-primary-950);
             color: var(--color-white);
         }
-
-        .mino-status__label::after {
-            content: none;
-        }
     }
 
     &__map {
-        min-height: 258px;
-
         @include screen-desktop {
-            align-self: stretch;
-            min-height: 560px;
-        }
-
-        @include screen-narrow {
-            min-height: 380px;
-        }
-
-        .mino-map-card__canvas {
-            inset: 0;
-            position: absolute;
+            align-self: center;
         }
     }
 
@@ -101,6 +75,10 @@
     &__details {
         column-gap: clamp(8px, 100vw - 312px, space(48px));
         grid-template-columns: max-content minmax(0, 1fr);
+
+        @include screen-large-text {
+            grid-template-columns: minmax(0, 1fr);
+        }
 
         @include screen-desktop {
             display: flex;

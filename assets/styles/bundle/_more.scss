@@ -14,16 +14,6 @@
 
     &__title {
         @include panel-title;
-
-        font-size: 29px;
-
-        @include screen-short {
-            font-size: 24px;
-        }
-
-        @include screen-desktop {
-            font-size: clamp(40px, min(5vw, var(--screen-height) * 0.08), 72px);
-        }
     }
 
     &__buttons {
@@ -38,8 +28,6 @@
     }
 
     :is(.mino-panel--light, .mino-panel--sand) > * &__buttons {
-        --step-disabled: var(--color-white);
-
         .mino-step-buttons__button:enabled {
             background-color: var(--color-primary-950);
             color: var(--color-white);

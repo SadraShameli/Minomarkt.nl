@@ -1,4 +1,6 @@
 .mino-screen-viewer {
+    --round-disabled: var(--color-primary-950);
+    --round-disabled-ink: var(--color-white);
     --storefront-focus: currentcolor;
 
     @include window-backdrop;

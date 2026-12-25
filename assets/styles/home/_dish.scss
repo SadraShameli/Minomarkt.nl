@@ -136,6 +136,10 @@
         position: relative;
         z-index: 3;
 
+        @include screen-large-text {
+            flex-wrap: wrap;
+        }
+
         @media (max-width: 900px) {
             margin-top: calc(var(--price-gap) + min(var(--spare) * 0.2, 16px));
         }
@@ -178,14 +182,13 @@
     }
 
     &__button {
-        @include storefront-button(54px, 30px, 18px);
+        @include storefront-button;
         @include storefront-button-colors(
             var(--color-primary-700),
             var(--color-white),
             var(--color-primary-800)
         );
 
-        margin-top: 3px;
         pointer-events: none;
 
         @media (max-width: 349px) {
@@ -194,12 +197,6 @@
 
         .is-active & {
             pointer-events: auto;
-        }
-
-        @media (min-width: 901px) {
-            font-size: 19px;
-            height: 60px;
-            margin-top: 0;
         }
 
         @media (scripting: none) {

@@ -49,11 +49,9 @@
     }
 
     &__status {
-        font-size: clamp(14px, 3.75vw, 16px);
         margin-top: 4px;
 
         @include screen-desktop {
-            font-size: 18px;
             margin-top: 10px;
         }
 

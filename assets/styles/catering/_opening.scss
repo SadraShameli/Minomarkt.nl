@@ -136,23 +136,13 @@
         }
 
         .mino-opening__actions {
-            @include screen-desktop {
-                margin-top: 32px;
-            }
-
             @include screen-low {
                 margin-top: 14px;
             }
         }
 
         .mino-opening__text {
-            @include screen-desktop {
-                font-size: clamp(18px, 1.6vw, 23px);
-                max-width: 30ch;
-            }
-
             @include screen-low {
-                max-width: 42ch;
                 text-wrap: balance;
             }
         }

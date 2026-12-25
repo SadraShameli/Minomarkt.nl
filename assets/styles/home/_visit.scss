@@ -102,7 +102,6 @@
     }
 
     &__text {
-        color: var(--color-primary-100);
         font-size: 16px;
         margin: 14px 0 16px;
         max-width: 44ch;
@@ -182,6 +181,7 @@
 
     &__map {
         aspect-ratio: 1;
+        height: auto;
         margin-top: 14px;
 
         @include screen-desktop {

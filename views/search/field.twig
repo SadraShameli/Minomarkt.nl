@@ -8,7 +8,7 @@
     </div>
     {% if config %}
         <div class="mino-search-tips" data-mino-search-suggestions-panel hidden>
-            <div class="mino-search-tips__list" id="mino-search-page-suggestions" role="listbox" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
+            <div class="mino-search-tips__list" id="mino-search-page-suggestions" role="listbox" tabindex="-1" aria-label="{{ __('Zoeksuggesties', 'minomarkt')|e('html_attr') }}" data-mino-search-suggestions-list></div>
         </div>
 
         <template data-mino-search-suggestions-group>

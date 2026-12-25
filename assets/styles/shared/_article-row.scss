@@ -43,6 +43,9 @@
     &__track {
         --row-gap: 14px;
 
+        margin-block: -8px;
+        padding-block: 8px;
+
         @include screen-desktop {
             --row-gap: 24px;
         }
@@ -89,7 +92,6 @@
 
         &:focus-visible {
             border-radius: corner(28px);
-            outline-offset: -3px;
         }
     }
 

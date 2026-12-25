@@ -46,6 +46,7 @@ const BOXES = 'img, button, input, .mino-action';
 const ORNAMENTS = 'svg, .mino-wishlist-toggle, .mino-photo-labels';
 const LEFT_ALONE = 'nav, [hidden], .visually-hidden';
 const AMOUNTS = '.woocommerce-Price-amount';
+const WORDS = `${AMOUNTS}, mark`;
 const BADGES = '[data-cart-count]';
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const SPOKEN = '[aria-live], [role="status"]';
@@ -92,8 +93,7 @@ function shapeOf(element: Element): Shape | null {
 
 function isWords(node: ChildNode): boolean {
     return (
-        node instanceof Text ||
-        (node instanceof Element && node.matches(AMOUNTS))
+        node instanceof Text || (node instanceof Element && node.matches(WORDS))
     );
 }
 

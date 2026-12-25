@@ -25,8 +25,6 @@
     }
 
     &__buttons {
-        --step-disabled: var(--color-white);
-
         @include screen-desktop {
             margin-bottom: space(32px);
         }
