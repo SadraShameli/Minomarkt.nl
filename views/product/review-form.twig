@@ -18,7 +18,7 @@
     {% if not form.isLoggedIn %}
         <div class="mino-field-grid">
             {{ include('components/field.twig', {id: 'mino-review-author', name: 'author', label: __('Naam', 'minomarkt'), maxlength: 245, autocomplete: 'name', required: true, value: form.entered.author|default(''), error: form.errors.author|default(''), messages: {required: __('Vul je naam in.', 'minomarkt')}}, with_context: false) }}
-            {{ include('components/field.twig', {id: 'mino-review-email', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), maxlength: 100, autocomplete: 'email', required: true, value: form.entered.email|default(''), error: form.errors.email|default('')}, with_context: false) }}
+            {{ include('components/field.twig', {id: 'mino-review-email', name: 'email', type: 'email', label: __('E-mailadres', 'minomarkt'), maxlength: 100, autocomplete: 'email', required: true, value: form.entered.email|default(''), error: form.errors.email|default(''), messages: {required: __('Vul je e-mailadres in.', 'minomarkt')}}, with_context: false) }}
         </div>
     {% endif %}
     <input type="hidden" name="{{ form.field }}" value="1">
