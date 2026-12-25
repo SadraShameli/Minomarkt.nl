@@ -32,6 +32,10 @@
         margin-bottom: space(24px);
     }
 
+    &__none {
+        margin-bottom: space(14px);
+    }
+
     &__average {
         font-size: text(48px);
         font-weight: 800;
@@ -47,7 +51,7 @@
 
     &__item {
         background-color: var(--color-primary-200);
-        border-radius: corner(32px) corner(32px) corner(32px) 0;
+        border-radius: corner(32px);
         padding: 18px 20px;
 
         @include screen-desktop {
@@ -92,20 +96,6 @@
 
     &__date {
         margin-left: auto;
-    }
-
-    &__photo {
-        aspect-ratio: 1;
-        border-radius: corner(36px);
-        display: block;
-        height: auto;
-        margin-top: space(24px);
-        object-fit: cover;
-        width: min(100%, 470px);
-
-        @media (max-width: 1180px) {
-            display: none;
-        }
     }
 
     .mino-form-card {

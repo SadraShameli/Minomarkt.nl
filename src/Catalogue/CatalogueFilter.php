@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Catalogue;
 
 use App\Helpers\HtmlText;
+use App\Product\ProductLabel;
 use App\Product\ProductTaxonomy;
 
 final readonly class CatalogueFilter
@@ -30,9 +31,27 @@ final readonly class CatalogueFilter
         $selection = $catalogue->selection;
 
         return array_values(array_filter([
+            self::labels($selection->filter($catalogue->searched), $selection),
             self::categories($selection->withCategories([])->filter($catalogue->searched), $selection->categories),
             self::ingredients($selection->withIngredients([])->filter($catalogue->searched), $selection->ingredients),
         ], static fn (self $filter): bool => $filter->options !== []));
+    }
+
+    /**
+     * @param list<CatalogueDish> $found
+     */
+    private static function labels(array $found, CatalogueSelection $selection): self
+    {
+        $options = [];
+        foreach (ProductLabel::cases() as $label) {
+            $isChosen = in_array($label, $selection->labels, true);
+            $isFixed = $selection->archive?->taxonomy === $label->taxonomy()->value && $selection->archive->slug === $label->termSlug();
+            if ($isChosen || (!$isFixed && array_any($found, static fn (CatalogueDish $dish): bool => $dish->hasLabel($label)))) {
+                $options[] = new CatalogueFilterOption($label->termSlug(), $label->label(), $isChosen);
+            }
+        }
+
+        return new self(__('Voorkeur', 'minomarkt'), CatalogueParameter::Label->value, $options, isFolding: false);
     }
 
     /**

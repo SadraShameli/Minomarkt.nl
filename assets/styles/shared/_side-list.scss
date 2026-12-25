@@ -41,7 +41,20 @@
         min-height: 0;
         overflow: hidden auto;
         overscroll-behavior: contain;
-        scrollbar-width: none;
+
+        @supports not selector(::-webkit-scrollbar) {
+            scrollbar-color: var(--color-primary-700) transparent;
+            scrollbar-width: thin;
+        }
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: var(--color-primary-700);
+            border-radius: var(--radius-pill);
+        }
     }
 
     &__rows {

@@ -21,6 +21,7 @@ const MORE_SELECTOR = '[data-mino-option-more]';
 const OPEN_CLASS = 'mino-product-options__group--open';
 const FOLDED_CLASS = 'mino-product-options__item--folded';
 
+const ALLERGENS = new Intl.ListFormat('nl');
 const THOUSANDS = /\B(?=(\d{3})+$)/g;
 
 let pressedChoice: HTMLInputElement | null = null;
@@ -412,7 +413,7 @@ function markAllergenConflicts(root: HTMLElement): void {
             if (reason && labels.length > 0) {
                 reason.textContent =
                     window.MinoData.i18n.optionAllergens.replace('%s', () =>
-                        labels.join(', '),
+                        ALLERGENS.format(labels),
                     );
                 reason.hidden = false;
             }

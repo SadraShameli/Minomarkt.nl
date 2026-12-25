@@ -22,6 +22,15 @@ enum ProductLabel: string
         ));
     }
 
+    /**
+     * @param list<string> $slugs
+     * @return list<self>
+     */
+    public static function ofSlugs(array $slugs): array
+    {
+        return array_values(array_filter(self::cases(), static fn (self $label): bool => in_array($label->termSlug(), $slugs, true)));
+    }
+
     public function taxonomy(): ProductTaxonomy
     {
         return match ($this) {

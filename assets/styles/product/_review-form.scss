@@ -23,7 +23,7 @@
 
     &__stars {
         display: flex;
-        margin-left: -7px;
+        margin-left: calc((38px - #{size(52px)}) / 2 - 5px);
         width: fit-content;
     }
 
