@@ -55,4 +55,5 @@ export { whenNearViewport } from './viewport';
 export { isVisible } from './visible';
 export { isZoomedIn, keyboardHeight } from './visible-view';
 export { onWindowWhilePlaced } from './while-placed';
+export { fitWholeWords } from './whole-words';
 export { changeText } from './width-glide';
