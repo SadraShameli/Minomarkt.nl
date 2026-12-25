@@ -46,6 +46,41 @@ test('a customer whose moment is gone picks another one and still orders', async
     });
 });
 
+test(
+    'a refused order keeps everything the customer chose',
+    { tag: '@core' },
+    async ({ checkout, shopping, storefront }) => {
+        await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await checkout.open();
+        await checkout.leaveNote('Zonder ui');
+        await checkout.fill(Payment.Cash);
+        const chosen = await checkout.choices();
+        expect(chosen).toMatchObject({
+            isAgreed: true,
+            note: 'Zonder ui',
+            payment: Payment.Cash,
+        });
+
+        await checkout.loseMoment();
+
+        await checkout.stillHolds(chosen);
+    },
+);
+
+test(
+    'the chosen payment stays in its place when the card fields close',
+    { tag: '@core' },
+    async ({ checkout, shopping, storefront }) => {
+        await shopping.choiceDish();
+        await storefront.cartHolds(1);
+        await checkout.open();
+        await checkout.openCardFields();
+
+        await checkout.leaveCardFieldsFor(Payment.Cash);
+    },
+);
+
 test.describe('with iDEAL', () => {
     test.beforeEach(async ({ checkout, hand, shopping, storefront }) => {
         await shopping.choiceDish();

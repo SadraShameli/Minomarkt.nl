@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ThirdParty\Account\View;
 
 use App\Helpers\TaxDisplay;
+use App\Product\PriceUnit;
 use App\ThirdParty\Bundle\OrderContents;
 use App\ThirdParty\Bundle\OrderedPackage;
 use App\ThirdParty\Woo\ProductOptions\DishChoice;
@@ -21,6 +22,7 @@ final readonly class OrderLineView
         public string $url,
         public int $quantity,
         public string $unitPriceHtml,
+        public PriceUnit $priceUnit,
         public string $subtotalHtml,
         public array $attributes,
         public bool $isInPackage,
@@ -65,6 +67,7 @@ final readonly class OrderLineView
             url: $product instanceof \WC_Product && $product->is_visible() ? (string) $product->get_permalink() : '',
             quantity: $quantity,
             unitPriceHtml: (string) wc_price($quantity > 0 ? $subtotal / $quantity : 0.0, $currency),
+            priceUnit: PriceUnit::ofDish((string) $item->get_name()),
             subtotalHtml: (string) wc_price($subtotal, $currency),
             attributes: DishChoice::inOrder($item),
             isInPackage: $isInPackage,

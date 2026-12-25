@@ -27,3 +27,21 @@
         margin-bottom: 6px;
     }
 }
+
+.mino-payment .mollie-components-description {
+    align-items: center;
+    display: flex;
+    gap: 0.35em;
+
+    svg {
+        flex: none;
+
+        path {
+            fill: var(--color-primary-950);
+        }
+
+        use {
+            stroke: var(--color-primary-950);
+        }
+    }
+}

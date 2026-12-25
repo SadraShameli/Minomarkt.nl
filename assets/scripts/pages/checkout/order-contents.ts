@@ -1,13 +1,30 @@
-import { foldDetails } from '~/scripts/utils';
+import { foldDetails, holdPlace } from '~/scripts/utils';
 
-export class OrderContents {
-    public constructor(summary: HTMLElement, contents: HTMLDetailsElement) {
-        foldDetails([contents]);
-        new ResizeObserver(() => {
-            summary.style.setProperty(
-                '--summary-height',
-                `${String(summary.offsetHeight)}px`,
-            );
-        }).observe(summary);
-    }
+const BESIDE_QUERY = '(min-width: 1001px)';
+const FOLDING_MS = 600;
+
+function bindPlace(summary: HTMLElement): void {
+    const { nextElementSibling: payment, previousElementSibling: pickup } =
+        summary;
+    const beside = window.matchMedia(BESIDE_QUERY);
+    const place = (): void => {
+        const before = beside.matches ? payment : pickup;
+        if (before && before.nextElementSibling !== summary) {
+            before.after(summary);
+        }
+    };
+    place();
+    beside.addEventListener('change', place);
+}
+
+export function bindOrderContents(
+    summary: HTMLElement,
+    contents: HTMLDetailsElement,
+): void {
+    bindPlace(summary);
+    const toggle = contents.querySelector('summary');
+    toggle?.addEventListener('click', () => {
+        holdPlace({ box: summary, duration: FOLDING_MS, find: () => toggle });
+    });
+    foldDetails([contents]);
 }

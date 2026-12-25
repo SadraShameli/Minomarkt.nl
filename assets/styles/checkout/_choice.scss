@@ -6,9 +6,16 @@
     line-height: 1.35;
     padding: space(14px) space(18px);
     position: relative;
-    transition: border-color 0.2s;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+
+    &:hover {
+        background-color: var(--color-primary-200);
+    }
 
     &:has(> :checked) {
+        background-color: var(--color-primary-100);
         border-color: var(--color-primary-700);
     }
 
@@ -80,7 +87,7 @@
 
         img {
             display: block;
-            height: size(24px);
+            height: size(30px);
             width: auto;
         }
     }
@@ -88,17 +95,13 @@
     &__text,
     &__fields {
         font-size: text(17px);
-        padding-left: space(40px);
+        padding-left: calc(#{size(26px)} + #{space(14px)});
     }
 
     &__fields {
         margin-top: space(10px);
         position: relative;
         z-index: 1;
-
-        .mino-choice:not(:has(> :checked)) > & {
-            display: none;
-        }
     }
 }
 

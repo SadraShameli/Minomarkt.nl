@@ -12,6 +12,6 @@
         <div class="mino-choice__text">{{ textHtml|raw }}</div>
     {% endif %}
     {% if fieldsHtml|default('') %}
-        <div {{ cs('mino-choice__fields', fieldsClass|default('')) }}>{{ fieldsHtml|raw }}</div>
+        <div {{ cs('mino-choice__fields', fieldsClass|default('')) }}{% if not input.isChecked %} style="display: none;"{% endif %}>{{ fieldsHtml|raw }}</div>
     {% endif %}
 </{{ tag }}>

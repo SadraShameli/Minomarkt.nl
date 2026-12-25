@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Product\PriceUnit;
 use App\ThirdParty\Analytics\Ga4Item;
 use App\ThirdParty\Bundle\BundleReference;
 use App\ThirdParty\Woo\CartLinePrice;
@@ -21,6 +22,7 @@ final readonly class CartItemView
         public string $name,
         public float $qty,
         public string $unitPriceHtml,
+        public PriceUnit $priceUnit,
         public float $unitPrice,
         public float $lineSubtotal,
         public string $lineSubtotalHtml,
@@ -61,6 +63,7 @@ final readonly class CartItemView
             name: (string) $product->get_name(),
             qty: (float) $item['quantity'],
             unitPriceHtml: (string) wc_price($price->unit),
+            priceUnit: PriceUnit::ofDish((string) $product->get_name()),
             unitPrice: $price->unit,
             lineSubtotal: $price->line,
             lineSubtotalHtml: (string) wc_price($price->line),
