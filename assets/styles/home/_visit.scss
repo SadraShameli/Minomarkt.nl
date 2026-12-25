@@ -186,9 +186,11 @@
         }
 
         @include screen-upright {
+            --map-size: min(50vw - var(--storefront-gutter) - 24px, 34svh);
+
             bottom: auto;
-            top: calc(var(--visit-photo) - 72px);
-            width: calc(50vw - var(--storefront-gutter) - 24px);
+            top: min(var(--visit-photo) - 72px, 100% - var(--map-size) - 90px);
+            width: var(--map-size);
         }
     }
 
