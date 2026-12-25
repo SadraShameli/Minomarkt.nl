@@ -7,7 +7,7 @@
             {% for department in departments %}
                 {% set item = department.item %}
                 {% set id = 'mino-department-' ~ loop.index %}
-                <li {{ cs('mino-departments__item', loop.first ? 'is-open') }} data-mino-enter="card" data-mino-drawing-area data-mino-department>
+                <li {{ cs('mino-departments__item', loop.first ? 'is-open') }} data-mino-enter="card" data-mino-drawing-area data-mino-bar-whole data-mino-department>
                     {% if department.photo %}
                         {{ include('components/photo.twig', {photo: department.photo, class: 'mino-departments__photo', sizes: {800: ['calc(100vw - 40px)', '58vw'], default: ['50vw', 'clamp(380px, 100svh - 353px, 640px)']}, alt: department.photo.alt}, with_context: false) }}
                     {% elseif item.drawing %}
