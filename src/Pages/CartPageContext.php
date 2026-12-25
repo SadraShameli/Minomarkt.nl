@@ -8,9 +8,7 @@ use App\Core\Feedback\SessionNotices;
 use App\Core\WooContext;
 use App\Helpers\BundleCard;
 use App\Helpers\CartContext;
-use App\Helpers\DishTile;
 use App\Helpers\PreorderView;
-use App\Helpers\ProductSelection;
 use App\Helpers\ToastSource;
 use App\Homepage\Favourites;
 use App\Listing\RowLimit;
@@ -34,19 +32,11 @@ final class CartPageContext
             'body' => self::body($cart),
             'cartHash' => WooContext::cart()?->get_cart_hash() ?? '',
             'favourites' => Favourites::tiles(),
-            'crossSells' => $cart === null || $cart->isOn('show_cross_sells') ? self::crossSells() : [],
+            'crossSells' => $cart === null || $cart->isOn('show_cross_sells') ? CartExtras::tiles(WooContext::cart()) : [],
             'dishesOverview' => new PageLink(__('Bekijk alle gerechten', 'minomarkt'), BlockCart::resolveContinueShoppingUrl()),
             'packages' => $packages !== null ? self::packages($packages) : null,
             'rest' => $blocks->except($cart, $packages),
         ];
-    }
-
-    /**
-     * @return list<DishTile>
-     */
-    private static function crossSells(): array
-    {
-        return DishTile::listOf(ProductSelection::build(WooContext::cart()?->get_cross_sells() ?? []));
     }
 
     /**

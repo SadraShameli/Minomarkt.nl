@@ -68,7 +68,9 @@
         outline: 0;
         padding: 0;
         text-align: center;
-        width: calc(var(--stepper-size, #{size(60px)}) / 2);
+        width: calc(
+            var(--stepper-size, #{size(60px)}) / 2 + 2 * var(--stepper-space)
+        );
 
         @include screen-phone {
             width: calc(#{$touch-target-size} + 2 * var(--stepper-space));

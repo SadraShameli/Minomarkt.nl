@@ -1,12 +1,12 @@
 .mino-dish-choices {
     background-color: var(--dish-choice, var(--color-primary-100));
     border-radius: 14px;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.4;
     margin: 8px 0 0;
     max-width: 100%;
     overflow-wrap: break-word;
-    padding: 8px 12px;
+    padding: 8px 11px;
     width: fit-content;
 
     @include screen-desktop {
@@ -22,6 +22,11 @@
         display: inline;
         font-weight: 400;
         margin: 0;
+    }
+
+    &__chosen {
+        display: inline-block;
+        max-width: 100%;
     }
 
     &__cost {
