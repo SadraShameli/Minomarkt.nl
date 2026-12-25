@@ -2,7 +2,7 @@ import type { SkeletonPlace } from '~/scripts/utils';
 
 import { ListChoices } from './list-choices';
 import { HistoryEntry, LoadedList, type Visit } from './loaded-list';
-import { currentPage, markPage } from './pager-marker';
+import { currentPage, foreseePage, markPage } from './pager-marker';
 
 enum ListSelector {
     List = '[data-mino-list]',
@@ -116,6 +116,7 @@ export class List extends LoadedList<HTMLElement> {
     }
 
     protected override foresee(url: URL): void {
+        foreseePage(this.results, url);
         const field = this.choiceField;
         if (field) {
             const value = url.searchParams.get(field.name) ?? '';

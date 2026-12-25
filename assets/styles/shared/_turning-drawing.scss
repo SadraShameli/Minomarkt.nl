@@ -19,12 +19,12 @@
             54vw,
             780px,
             var(--screen-height) - 176px,
-            100vw - var(--storefront-gutter) - var(--beside-column) - 64px
+            100vw - 2 * var(--storefront-gutter) - var(--beside-column) - 40px
         );
 
         display: none;
         position: absolute;
-        right: max(32px, calc(50vw - 900px));
+        right: var(--storefront-gutter);
         top: calc((var(--screen-height) + 82px - var(--beside-size)) / 2);
         width: var(--beside-size);
 

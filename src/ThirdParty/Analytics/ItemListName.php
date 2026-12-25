@@ -10,4 +10,5 @@ enum ItemListName: string
     case ProductSelection = 'product_selection';
     case RelatedProducts = 'related_products';
     case SearchResults = 'search_results';
+    case Wishlist = 'wishlist';
 }

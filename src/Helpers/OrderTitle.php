@@ -12,6 +12,8 @@ final readonly class OrderTitle
 
     private const UNLIMITED = 9999;
 
+    private const PAIR = 2;
+
     /**
      * @param list<OrderTitleVariant> $variants
      */
@@ -45,11 +47,13 @@ final readonly class OrderTitle
         $variants = [];
         $fitsUntil = self::UNLIMITED;
 
-        for ($shown = count($names); $shown > 0; $shown--) {
+        $fewest = count($names) === self::PAIR ? self::PAIR : 1;
+
+        for ($shown = count($names); $shown >= $fewest; $shown--) {
             $text = $shown === count($names)
                 ? $full
                 : sprintf(__('%1$s en nog %2$d', 'minomarkt'), implode(', ', array_slice($names, 0, $shown)), count($names) - $shown);
-            $fitsFrom = $shown === 1 ? 0 : self::shortestLine($text);
+            $fitsFrom = $shown === $fewest ? 0 : self::shortestLine($text);
             if ($fitsFrom >= $fitsUntil || $fitsFrom > self::LONGEST_LINE) {
                 continue;
             }

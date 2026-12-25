@@ -50,13 +50,16 @@ final readonly class Wishlist
         return in_array($productId, $this->productIds, true);
     }
 
-    public function with(int $productId): self
+    public function with(int $productId, ?int $place = null): self
     {
         if ($this->has($productId)) {
             return $this;
         }
 
-        return new self([...$this->productIds, $productId]);
+        $productIds = $this->productIds;
+        array_splice($productIds, $place ?? count($productIds), 0, [$productId]);
+
+        return new self($productIds);
     }
 
     public function without(int $productId): self

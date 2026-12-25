@@ -31,7 +31,7 @@
                 <h2 class="mino-overview-pickup__title">{{ latest.isActive or latest.payUrl ? latest.statusLabel : __('Bestel dit opnieuw', 'minomarkt') }}</h2>
                 <p class="mino-overview-pickup__details">
                     <strong>{{ latest.title.full|esc_html }}</strong><br>
-                    {{ latest.date }} · {{ latest.totalHtml }}
+                    {% if latest.isActive and latest.pickup %}{{ __('Afhalen:', 'minomarkt') }} {{ latest.pickup.day }} · <span class="mino-overview-pickup__range">{{ latest.pickup.time }}</span>{% else %}{{ __('Besteld op %s', 'minomarkt')|format(latest.date) }}{% endif %} · {{ latest.totalHtml }}
                 </p>
                 {% if latest.payUrl %}
                     <a class="mino-action mino-action--order mino-overview-pickup__action" href="{{ latest.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}</a>
@@ -74,7 +74,7 @@
                         {% if loyalty.pointsToReward > 0 and loyalty.rewardValueHtml %}
                             <span class="mino-overview-tile__text">{{ _n('Nog %1$d punt tot %2$s korting', 'Nog %1$d punten tot %2$s korting', loyalty.pointsToReward, 'minomarkt')|format(loyalty.pointsToReward, loyalty.rewardValueHtml) }}</span>
                         {% elseif loyalty.balanceValueHtml %}
-                            <span class="mino-overview-tile__text">{{ __('≈ %s te besteden', 'minomarkt')|format(loyalty.balanceValueHtml) }}</span>
+                            <span class="mino-overview-tile__text">{{ __('%s te besteden', 'minomarkt')|format(loyalty.balanceValueHtml) }}</span>
                         {% endif %}
                     </span>
                 </a>
@@ -95,7 +95,7 @@
                     <span class="mino-overview-tile__drawing" aria-hidden="true" data-mino-drawing="{{ tile.drawing }}">{{ fetch_svg('account/' ~ tile.drawing) }}</span>
                     <span class="mino-overview-tile__body">
                         {{ include('components/account/tile-title.twig', {title: tile.title}, with_context: false) }}
-                        <span class="mino-overview-tile__text">{{ tile.text }}</span>
+                        <span class="mino-overview-tile__text">{{ tile.text|unbroken }}</span>
                     </span>
                 </a>
             {% endfor %}
@@ -107,10 +107,7 @@
 
     {% if account.recentOrders is not empty %}
         <section class="mino-panel">
-            <div class="mino-overview-orders__header">
-                <h2 class="mino-account__heading" data-mino-enter="title">{{ __('Recente bestellingen', 'minomarkt') }}</h2>
-                {{ include('components/arrow-link.twig', {url: account.endpoints.orderTracking, label: __('Bekijk alle', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
-            </div>
+            <h2 class="mino-account__heading mino-overview-orders__heading" data-mino-enter="title">{{ __('Recente bestellingen', 'minomarkt') }}</h2>
             <ul class="mino-overview-orders">
                 {% for order in account.recentOrders %}
                     <li class="mino-overview-order" data-mino-enter="card">
@@ -130,6 +127,7 @@
                     </li>
                 {% endfor %}
             </ul>
+            {{ include('components/arrow-link.twig', {class: 'mino-overview-orders__all', url: account.endpoints.orderTracking, label: __('Bekijk alle bestellingen', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
             {{ include('components/account/logout-link.twig', {url: navigation.logoutUrl}, with_context: false) }}
         </section>
     {% endif %}

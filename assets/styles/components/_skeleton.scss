@@ -29,6 +29,10 @@ $skeleton-soft: 0.26;
         svg {
             opacity: 0;
         }
+
+        &::after {
+            visibility: hidden;
+        }
     }
 
     &:is([data-mino-skeleton='text'], [data-mino-skeleton='leaving']) {

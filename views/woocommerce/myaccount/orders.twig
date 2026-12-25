@@ -36,7 +36,7 @@
                                             {{ include('components/account/order-bars.twig', {progress: order.progress}) }}
                                             <ol class="mino-orders__steps">
                                                 {% for step in order.progress.steps %}
-                                                    <li {{ cs('mino-orders__step', {'mino-orders__step--current': step.isCurrent}) }}{% if step.isCurrent %} aria-current="step"{% endif %}>{{ step.statusLabel }}</li>
+                                                    <li {{ cs('mino-orders__step', {'mino-orders__step--current': step.isCurrent}) }}{% if step.isCurrent %} aria-current="step"{% endif %}>{{ step.label }}</li>
                                                 {% endfor %}
                                             </ol>
                                         </div>

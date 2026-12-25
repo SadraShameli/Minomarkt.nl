@@ -52,7 +52,7 @@ final readonly class AddressRequest
     {
         $required = [
             'address_1' => [$this->address1, __('Straat', 'minomarkt')],
-            'address_2' => [$this->address2, __('Huisnummer en toevoeging', 'minomarkt')],
+            'address_2' => [$this->address2, __('Nummer en toevoeging', 'minomarkt')],
             'postcode' => [$this->postcode, __('Postcode', 'minomarkt')],
             'city' => [$this->city, __('Plaats', 'minomarkt')],
         ];

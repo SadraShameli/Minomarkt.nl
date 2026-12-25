@@ -6,20 +6,23 @@
     {% if not order %}
         {{ include('components/page-title.twig', {title: heading.title, content: heading.title, class: 'mino-account__title'}, with_context: false) }}
     {% else %}
-        <div class="mino-order__opening">
+        <div {{ cs('mino-order__opening', {'mino-order__opening--drawn': drawing is not empty}) }}>
             <div>
                 {{ include('components/page-title.twig', {title: heading.title, content: heading.title, class: 'mino-account__title'}, with_context: false) }}
                 <p class="mino-account__introduction" data-mino-enter="rise">{{ heading.description }}</p>
+                {% if order.status.explanation %}
+                    <p class="mino-order__explanation" data-mino-enter="rise">{{ order.status.explanation }}</p>
+                {% endif %}
             </div>
-            {% if order.pickup or order.payUrl %}
+            {% if order.pickup or order.status.payUrl %}
                 <div {{ cs('mino-order__moment', {'mino-order__moment--bare': not order.pickup}) }} data-mino-enter="card">
                     {% if order.pickup %}
                         <h2 class="mino-order__moment-label">{{ __('Afhaalmoment', 'minomarkt') }}</h2>
                         <p class="mino-order__moment-time" data-mino-digits>{{ order.pickup.time }}</p>
                         <p class="mino-order__moment-day">{{ order.pickup.day }}</p>
                     {% endif %}
-                    {% if order.payUrl %}
-                        <a class="mino-action mino-action--order mino-action--wide mino-order__pay" href="{{ order.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}</a>
+                    {% if order.status.payUrl %}
+                        <a class="mino-action mino-action--order mino-action--wide mino-order__pay" href="{{ order.status.payUrl|esc_url }}">{{ __('Nu betalen', 'minomarkt') }}</a>
                     {% endif %}
                 </div>
             {% endif %}
@@ -106,17 +109,17 @@
                                 </div>
                             {% endif %}
                         </dl>
-                        {% if order.pendingPoints > 0 or order.earnedPoints > 0 %}
-                            <p class="mino-order-card__points">
+                        {% if order.points %}
+                            <div class="mino-order-card__points">
                                 <span class="mino-order-card__coin" aria-hidden="true" data-mino-drawing="coin">{{ fetch_svg('account/coin') }}</span>
-                                {% if order.pendingPoints > 0 %}
-                                    {{ _n('Je spaart %d Mino Punt zodra deze bestelling is opgehaald.', 'Je spaart %d Mino Punten zodra deze bestelling is opgehaald.', order.pendingPoints, 'minomarkt')|format(order.pendingPoints) }}
-                                {% else %}
-                                    {{ _n('Je hebt %d Mino Punt gespaard met deze bestelling.', 'Je hebt %d Mino Punten gespaard met deze bestelling.', order.earnedPoints, 'minomarkt')|format(order.earnedPoints) }}
-                                {% endif %}
-                            </p>
+                                <div>
+                                    {% for sentence in order.points %}
+                                        <p>{{ sentence }}</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
                         {% endif %}
-                        <a {{ cs('mino-action', 'mino-action--wide', 'mino-order-card__action', order.payUrl ? 'mino-action--soft' : 'mino-action--order') }} href="{{ order.reorderUrl|esc_url }}">{{ __('Bestel dit opnieuw', 'minomarkt') }}</a>
+                        <a {{ cs('mino-action', 'mino-action--wide', 'mino-order-card__action', order.status.payUrl ? 'mino-action--soft' : 'mino-action--order') }} href="{{ order.reorderUrl|esc_url }}">{{ __('Bestel dit opnieuw', 'minomarkt') }}</a>
                     </div>
 
                     {% if order.collectorName or order.collectorPhone or order.note %}

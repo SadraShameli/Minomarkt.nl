@@ -158,6 +158,7 @@ final class LoyaltySection extends AbstractAccountSection
     {
         return new LoyaltyRow(
             label: __('Onderweg', 'minomarkt'),
+            icon: 'line/clock',
             moment: __('Bijgeschreven na afhalen', 'minomarkt'),
             points: LoyaltyAmount::points($pending->points),
             value: LoyaltyAmount::value($pending->points, $pointValue),
@@ -173,6 +174,7 @@ final class LoyaltySection extends AbstractAccountSection
 
         return new LoyaltyRow(
             label: $entry->type->label(),
+            icon: $entry->type->icon(),
             moment: self::formatDate($entry->date),
             points: LoyaltyAmount::points($entry->points),
             value: LoyaltyAmount::value($entry->points, $pointValue),

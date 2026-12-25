@@ -24,4 +24,15 @@ enum LedgerEntryType: string
             self::ManualAdjustment => __('Correctie', 'minomarkt'),
         };
     }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Earned => 'line/coin',
+            self::Redeemed => 'line/cart',
+            self::Reversed, self::Restored => 'line/back',
+            self::Expired => 'line/calendar',
+            self::ManualAdjustment => 'line/info',
+        };
+    }
 }
