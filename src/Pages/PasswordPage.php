@@ -40,7 +40,7 @@ final readonly class PasswordPage
             fieldId: 'mino-page-password-' . $page,
             action: site_url('wp-login.php?action=postpass', 'login_post'),
             returnUrl: $url,
-            error: self::wasRefused($url) ? __('Dit wachtwoord klopt niet. Probeer het opnieuw.', 'minomarkt') : '',
+            error: self::wasRefused($url) ? __("Dit wachtwoord klopt niet.\nProbeer het opnieuw.", 'minomarkt') : '',
             trail: [
                 new PageLink(__('Home', 'minomarkt'), home_url('/')),
                 new PageLink(__('Beveiligde pagina', 'minomarkt'), ''),

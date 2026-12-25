@@ -186,6 +186,14 @@
         }
     }
 
+    &__from {
+        display: block;
+        font-size: text(15px);
+        font-weight: 600;
+        letter-spacing: 0;
+        margin-bottom: 3px;
+    }
+
     &__button {
         font-size: text(16px);
         height: size(46px);

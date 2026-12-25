@@ -29,6 +29,7 @@ const SIDE_MARKER_CLASSES: ActiveMarkerClasses = {
     moving: 'mino-side-list__marker--moving',
 };
 const FILTERED_TONE = 'sand';
+const DARK_TONE = 'dark';
 const LEAVING_DISTANCE = 8;
 const READING_DISTANCE = 140;
 const LONGEST_LANDING = 1600;
@@ -39,6 +40,8 @@ export class MenuGuide {
     private target: HTMLElement | null = null;
 
     private origin: Element | null = null;
+
+    private landed: HTMLElement | null = null;
 
     private landing = 0;
 
@@ -125,6 +128,7 @@ export class MenuGuide {
         const chosen = this.dishes.categories.find(
             (category) => category.id === id && !category.hidden,
         );
+        this.landed = chosen ?? null;
         (
             chosen ?? this.guide.closest<HTMLElement>(GuideSelector.Card)
         )?.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -146,6 +150,7 @@ export class MenuGuide {
                 ?.querySelector<HTMLElement>(GuideSelector.Title)
                 ?.focus({ preventScroll: true });
         }
+        this.landed = this.target;
         this.target = null;
         this.follow();
     }
@@ -184,8 +189,7 @@ export class MenuGuide {
         if (this.side) {
             this.side.dataset.tone = isFiltered
                 ? FILTERED_TONE
-                : (this.toneAt(window.innerHeight / 2) ??
-                  this.side.dataset.tone);
+                : (this.toneBeside(this.side) ?? this.side.dataset.tone);
         }
         if (this.target) {
             return;
@@ -194,15 +198,49 @@ export class MenuGuide {
         const categories = this.dishes.categories.filter(
             ({ hidden }) => !hidden,
         );
+        const middle = (bottom + window.innerHeight) / 2;
         const current =
+            this.stillLanded(bottom) ??
             categories.findLast(
-                (category) =>
-                    category.getBoundingClientRect().top <=
-                    bottom + READING_DISTANCE,
-            ) ?? categories[0];
+                (category) => category.getBoundingClientRect().top <= middle,
+            ) ??
+            categories[0];
         if (current) {
             this.activate(current);
         }
+    }
+
+    private stillLanded(line: number): HTMLElement | null {
+        if (this.landed) {
+            const { bottom, top } = this.landed.getBoundingClientRect();
+            if (
+                this.landed.hidden ||
+                bottom <= line ||
+                Math.abs(top - line) > READING_DISTANCE
+            ) {
+                this.landed = null;
+            }
+        }
+
+        return this.landed;
+    }
+
+    private toneBeside(side: HTMLElement): string | undefined {
+        const { bottom, top } = (
+            side.firstElementChild ?? side
+        ).getBoundingClientRect();
+        const isBesideDark = this.dishes.panels.some((panel) => {
+            const box = panel.getBoundingClientRect();
+
+            return (
+                !panel.hidden &&
+                panel.dataset.minoMenuPanel === DARK_TONE &&
+                box.top < bottom &&
+                box.bottom > top
+            );
+        });
+
+        return isBesideDark ? DARK_TONE : this.toneAt(window.innerHeight / 2);
     }
 
     private toneAt(line: number): string | undefined {

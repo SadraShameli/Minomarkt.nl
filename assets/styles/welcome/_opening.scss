@@ -38,7 +38,7 @@
 
     .mino-opening__actions {
         margin-top: space(18px);
-        order: 2;
+        order: 3;
         position: relative;
         z-index: 1;
 
@@ -55,7 +55,7 @@
         }
 
         @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
-            margin-top: 40px;
+            margin-top: 32px;
         }
     }
 
@@ -69,7 +69,7 @@
         font-size: 16px;
         line-height: 1.4;
         margin-top: space(16px);
-        order: 3;
+        order: 2;
 
         @include screen-smallest {
             line-height: 1.35;
@@ -79,6 +79,10 @@
         @include screen-desktop {
             font-size: clamp(18px, 1.5vw, 21px);
             max-width: 34ch;
+        }
+
+        @media (min-width: $storefront-desktop-min) and (orientation: portrait) {
+            margin-top: 40px;
         }
     }
 
