@@ -167,9 +167,9 @@ test.describe('the tests turn red', { tag: '@phone' }, () => {
         await checkout.open();
         await checkout.openCardFields();
         await oldFaults.cardFieldsVanish();
-        await expect(
-            checkout.leaveCardFieldsFor(Payment.Cash),
-        ).rejects.toThrow('the chosen payment stays in its place');
+        await expect(checkout.leaveCardFieldsFor(Payment.Cash)).rejects.toThrow(
+            'the chosen payment stays in its place',
+        );
     });
 
     test.describe('with the cookie notice open', () => {

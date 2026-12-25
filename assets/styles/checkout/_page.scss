@@ -104,7 +104,7 @@ $checkout-wide: 1001px;
             white-space: nowrap;
         }
 
-        &__summary .mino-checkout-contents .mino-checkout-dishes {
+        &__summary .mino-checkout-dishes {
             max-height: clamp(280px, 100svh - 560px, 560px);
             overflow: hidden auto;
             scrollbar-color: currentcolor transparent;
