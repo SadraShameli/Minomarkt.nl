@@ -7,7 +7,7 @@
             {% for fact in facts %}
                 <div class="mino-ordering-facts__item">
                     <dt class="mino-ordering-facts__label">{{ fact.label|e }}</dt>
-                    <dd class="mino-ordering-facts__value">{{ fact.value|e }}</dd>
+                    <dd class="mino-ordering-facts__value">{% if fact.link %}<a class="mino-ordering-facts__link" href="{{ fact.link.url|esc_url }}"><span class="mino-underline mino-underline--always">{{ fact.link.title|e }}</span></a>{% else %}{{ fact.value|e }}{% endif %}</dd>
                 </div>
             {% endfor %}
         </dl>
