@@ -15,6 +15,16 @@ final class LegalPageTexts
 
     private const string PARTNERS = '<p>Bij sommige diensten op onze site gaan gegevens naar een ander bedrijf: Google (Inloggen met Google, Google Analytics, Google Maps en Google klantbeoordelingen), Microsoft (Clarity), Algolia of WPMU DEV. In ons <a href="/cookiebeleid/">Cookiebeleid</a> staat wat elke dienst doet en of die pas start na uw toestemming.</p>';
 
+    private const string ANALYTICS = '<p>Voor Google Analytics hebben we met Google een Verwerkersovereenkomst gesloten.</p>';
+
+    private const string PARAGRAPH = "\n\n<!-- wp:paragraph -->\n";
+
+    private const string PARAGRAPH_END = "\n<!-- /wp:paragraph -->";
+
+    private const string NEXT_PARAGRAPH = self::PARAGRAPH_END . self::PARAGRAPH;
+
+    private const string ORDER_RECORD = self::PARAGRAPH . '<p>Bij elke bestelling bewaart onze site ook uw IP-adres en gegevens van uw browser. Hebt u statistieken niet geweigerd, dan bewaren we ook via welke site u kwam.</p>' . self::PARAGRAPH_END;
+
     /**
      * @return list<TextChange>
      */
@@ -66,9 +76,46 @@ final class LegalPageTexts
             $page->inSection('<summary>1.2 Nieuwsbrieven', self::CONSENT, 'Na het verlenen van toestemming.'),
             $page->content('<summary>1.3 Leveringen</summary>', '<summary>1.3 Bestellingen</summary>'),
             $page->inSection('<summary>1.3 Bestellingen', self::CONSENT, 'Wij hebben deze gegevens nodig om uw bestelling uit te voeren.'),
-            $page->content('<p>We hebben met Google een Verwerkersovereenkomst gesloten.</p>', self::PARTNERS . "\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n" . '<p>Voor Google Analytics hebben we met Google een Verwerkersovereenkomst gesloten.</p>'),
+            $page->content('<p>We hebben met Google een Verwerkersovereenkomst gesloten.</p>', self::PARTNERS . self::NEXT_PARAGRAPH . self::ANALYTICS),
             $page->content('Google mag de gegevens niet gebruiken', 'Google mag de gegevens van Google Analytics niet gebruiken'),
             $page->content('<p>De opname van volledige IP-adressen wordt door ons geblokkeerd.</p>', '<p>Bij Google Analytics wordt de opname van volledige IP-adressen door ons geblokkeerd. Laat u de kaart van Google Maps zien, dan krijgt Google wel uw IP-adres.</p>'),
+            $page->inSection('<summary>1.1 Contact', self::points(
+                'Een voor- en achternaam',
+                'Accountnaam of alias',
+                'Een thuis- of ander fysiek adres, inclusief straatnaam en naam van een stad of dorp',
+                'Een e-mailadres',
+                'Een telefoonnummer',
+                'Geboortedatum',
+            ), self::points(
+                'Een naam',
+                'Een e-mailadres',
+                'Een telefoonnummer',
+                'Uw bericht of uw wensen',
+                'Bij een aanvraag voor catering: de datum en het aantal personen',
+                'De pagina waarop u het formulier invulde en het tijdstip',
+            )),
+            $page->inSection('<summary>1.2 Nieuwsbrieven', self::points(
+                'Een voor- en achternaam',
+                'Accountnaam of alias',
+                'Een thuis- of ander fysiek adres, inclusief straatnaam en naam van een stad of dorp',
+                'Een e-mailadres',
+            ), self::points(
+                'Een e-mailadres',
+                'Hebt u een account: ook uw voornaam, het aantal opgehaalde bestellingen en de datum van de laatste',
+            )),
+            $page->inSection('<summary>1.3 Bestellingen', self::points(
+                'Een voor- en achternaam',
+                'Accountnaam of alias',
+                'Een e-mailadres',
+                'Een thuis- of ander fysiek adres, inclusief straatnaam en naam van een stad of dorp',
+                'Een telefoonnummer',
+            ), self::points(
+                'Een voor- en achternaam',
+                'Een telefoonnummer',
+                'Uw afhaalmoment en uw opmerkingen',
+                'Hebt u een account: ook uw e-mailadres, uw accountnaam en de adressen die u zelf opslaat',
+            ) . self::ORDER_RECORD),
+            $page->content(self::PARTNERS . self::NEXT_PARAGRAPH . self::ANALYTICS, self::PARTNERS . self::NEXT_PARAGRAPH . self::receivers() . self::ANALYTICS),
             $page->content('sites van derden waar naar wordt verwezen via links op deze sites', 'sites van derden waarnaar wordt verwezen via links op deze site'),
             $page->content('voor u gebruik maakt van deze sites', 'voor u gebruikmaakt van deze sites'),
             ...self::rights($page),
@@ -87,6 +134,22 @@ final class LegalPageTexts
             $page->content('uw gegevens te verwerken, heeft u het recht om die toestemming', 'uw gegevens te verwerken, hebt u het recht om die toestemming'),
             $page->content('en deze in zijn geheel over te dragen', 'en deze in hun geheel over te dragen'),
         ];
+    }
+
+    private static function receivers(): string
+    {
+        return '<p>Ook deze bedrijven krijgen gegevens als u onze site gebruikt:</p>' . self::PARAGRAPH_END . "\n\n" . self::points(
+            '<strong>Mollie</strong> (betalingen): opent u de pagina Afrekenen, dan laadt uw browser een onderdeel van Mollie en krijgt Mollie uw IP-adres. Betaalt u met iDEAL of kaart, dan krijgt Mollie ook het nummer, de inhoud en het bedrag van uw bestelling en uw telefoonnummer. Hebt u een account, dan krijgt Mollie ook uw naam en e-mailadres. Uw kaartgegevens vult u rechtstreeks bij Mollie in. Lees de <a href="https://www.mollie.com/nl/legal/privacy">privacyverklaring van Mollie</a>.',
+            '<strong>Brevo</strong> (nieuwsbrief): meldt u zich aan voor de nieuwsbrief, dan krijgt Brevo uw e-mailadres. Brevo verstuurt de e-mail waarmee u uw aanmelding bevestigt en de nieuwsbrief zelf. Hebt u een account, dan krijgt Brevo ook uw voornaam, het aantal opgehaalde bestellingen en de datum van de laatste. Lees de <a href="https://www.brevo.com/legal/privacypolicy/">privacyverklaring van Brevo</a> (in het Engels).',
+            '<strong>Sentry</strong> (foutmeldingen): gaat er op onze server iets mis terwijl u de site gebruikt, dan gaat er een melding naar de servers van Sentry in Duitsland. Dat geldt vanaf uw eerste bezoek. In de melding kunnen staan: uw IP-adres, gegevens van uw browser, de cookies van onze site, de pagina, wat u op dat moment verstuurde en, als u bent ingelogd, het nummer van uw account. Lees de <a href="https://sentry.io/privacy/">privacyverklaring van Sentry</a> (in het Engels).',
+        ) . self::PARAGRAPH;
+    }
+
+    private static function points(string ...$points): string
+    {
+        $items = array_map(static fn (string $point): string => "<!-- wp:list-item -->\n<li>" . $point . "</li>\n<!-- /wp:list-item -->", $points);
+
+        return "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode("\n\n", $items) . "</ul>\n<!-- /wp:list -->";
     }
 
     private static function page(SitePage $page): PostChanges
