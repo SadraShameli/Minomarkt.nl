@@ -38,6 +38,20 @@ final class DishCategories
     }
 
     /**
+     * @param list<string> $slugs
+     */
+    public static function countLabel(int $count, array $slugs): string
+    {
+        $isDrinks = $slugs !== [] && array_all($slugs, static fn (string $slug): bool => self::kindOf($slug) === CategoryKind::Drinks);
+
+        return match (true) {
+            $count === 0 => $isDrinks ? __('Geen dranken', 'minomarkt') : __('Geen gerechten', 'minomarkt'),
+            $isDrinks => sprintf(_n('%d drank', '%d dranken', $count, 'minomarkt'), $count),
+            default => sprintf(_n('%d gerecht', '%d gerechten', $count, 'minomarkt'), $count),
+        };
+    }
+
+    /**
      * @return array<string, CategoryKind|null>
      */
     private static function kinds(): array
