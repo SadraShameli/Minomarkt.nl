@@ -10,7 +10,7 @@ import {
     sharesColumn,
     standingBars,
 } from '~/scripts/card-pile';
-import { hasControlIn } from '~/scripts/order-bar';
+import { liftClearOfControls } from '~/scripts/order-bar';
 import {
     DESKTOP_QUERY,
     HAS_POPOVER,
@@ -32,6 +32,7 @@ const WINDOW_OBSTACLES =
 const WINDOW_SHEET = '.mino-window__sheet';
 const OPEN_WINDOW_SELECTOR =
     'dialog[open]:not([data-mino-closing]), .modal.show';
+const SHOWN_CLASS = 'mino-messages-shown';
 const ARRIVING_MS = 600;
 const LIFT = { most: 120, step: 12 } as const;
 
@@ -164,6 +165,7 @@ export class MessagePlace {
     }
 
     public show(): void {
+        document.body.classList.add(SHOWN_CLASS);
         this.arrivedAt = performance.now();
         this.moveTo(openWindow(this.closing) ?? document.body);
     }
@@ -201,6 +203,7 @@ export class MessagePlace {
     }
 
     public hide(): void {
+        document.body.classList.remove(SHOWN_CLASS);
         this.lift = 0;
         this.stands = false;
         this.isLeaving = false;
@@ -267,14 +270,13 @@ export class MessagePlace {
         const { left, width } = this.region.getBoundingClientRect();
         const { closedHeight } = this.pile;
         const top = window.innerHeight - this.floor.current - closedHeight;
-        for (let lift = 0; lift <= LIFT.most; lift += LIFT.step) {
-            const box = new DOMRect(left, top - lift, width, closedHeight);
-            if (!hasControlIn(box, this.region)) {
-                return lift && this.floor.current + lift;
-            }
-        }
+        const lift = liftClearOfControls(
+            new DOMRect(left, top, width, closedHeight),
+            this.region,
+            LIFT,
+        );
 
-        return 0;
+        return lift && this.floor.current + lift;
     }
 
     private reach(column: Column): Reach {
