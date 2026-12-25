@@ -8,6 +8,7 @@
                     <span class="mino-cart-package__savings">{{ __('Je bespaart', 'minomarkt') }} <span data-mino-change="row">{{ package.savingsHtml|raw }}</span></span>
                 {% endif %}
             </p>
+            {{ include('cart/change.twig', {change: package.change, name: package.title, isPackage: true}, with_context: false) }}
         </div>
         <div class="mino-cart-controls">
             {{ include('components/qty-stepper.twig', {value: package.quantity, isLeast: package.quantity <= 1, min: 1, max: 99, key: package.token, label: __('Aantal voor %s', 'minomarkt')|format(package.title)|e('html_attr')}, with_context: false) }}

@@ -8,12 +8,6 @@
             {{ include('components/trail.twig', {links: page_trail()}, with_context: false) }}
             <div class="mino-cart__body" data-mino-cart-page-body data-mino-cart-hash="{{ page.cartHash|e('html_attr') }}">{{ include('cart/body.twig', page.body, with_context: false) }}</div>
             <p class="visually-hidden" role="status" data-mino-cart-status></p>
-            <template data-mino-cart-undo>
-                <li class="mino-cart-undo" data-mino-cart-row="undo">
-                    <p class="mino-cart-undo__text"><strong class="mino-cart-undo__name" data-mino-cart-undo-name></strong>{{ __('Verwijderd uit winkelmandje', 'minomarkt') }}</p>
-                    <button class="mino-cart-undo__button" type="button" data-mino-cart-restore><span class="mino-underline">{{ __('Ongedaan maken', 'minomarkt') }}</span></button>
-                </li>
-            </template>
         </section>
         {% if page.favourites %}
             {{ include('cart/dishes.twig', {title: __('Favorieten', 'minomarkt'), dishes: page.favourites, overview: page.dishesOverview, when: 'empty', isHidden: not isEmpty}, with_context: false) }}

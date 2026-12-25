@@ -161,6 +161,15 @@ export class OrderWindow {
         return Number(input?.value ?? 1);
     }
 
+    setQuantity(quantity: number): void {
+        const input =
+            this.body.querySelector<HTMLInputElement>(QUANTITY_SELECTOR);
+        if (input) {
+            input.value = String(quantity);
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
     showTotal(unitPrice: number): void {
         const total = this.body.querySelector(TOTAL_SELECTOR);
         const spoken = this.body.querySelector(SPOKEN_SELECTOR);

@@ -62,6 +62,14 @@ final readonly class CartPackage
         return isset($this->copies[$token]);
     }
 
+    /**
+     * @return list<string>
+     */
+    public function tokens(): array
+    {
+        return array_keys($this->copies);
+    }
+
     public function quantity(): int
     {
         return count($this->copies);

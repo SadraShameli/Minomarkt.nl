@@ -1,3 +1,5 @@
+import type { Choices } from '~/scripts/components/line-change';
+
 import { emit, fold, MOTION_QUERY } from '~/scripts/utils';
 
 type SelectionType = 'single' | 'multi';
@@ -17,6 +19,7 @@ const ITEM_SELECTOR = '[data-mino-option-item]';
 const NAME_SELECTOR = '[data-mino-option-name]';
 const MORE_SELECTOR = '[data-mino-option-more]';
 const OPEN_CLASS = 'mino-product-options__group--open';
+const FOLDED_CLASS = 'mino-product-options__item--folded';
 
 const THOUSANDS = /\B(?=(\d{3})+$)/g;
 
@@ -262,18 +265,25 @@ function releaseChoice(input: HTMLInputElement): void {
     }
 }
 
+function labelMore(button: HTMLElement, opens: boolean): void {
+    const label = button.querySelector('[data-mino-option-more-label]');
+    button.setAttribute('aria-expanded', String(opens));
+    if (label) {
+        label.textContent =
+            (opens
+                ? button.dataset.minoLabelLess
+                : button.dataset.minoLabelMore) ?? '';
+    }
+}
+
 function toggleFolded(button: HTMLElement): void {
     const group = button.closest<HTMLElement>(GROUP_SELECTOR);
     const items = group?.querySelector<HTMLElement>('[data-mino-option-items]');
-    const label = button.querySelector('[data-mino-option-more-label]');
-    if (!group || !items || !label) {
+    if (!group || !items) {
         return;
     }
     const opens = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(opens));
-    label.textContent =
-        (opens ? button.dataset.minoLabelLess : button.dataset.minoLabelMore) ??
-        '';
+    labelMore(button, opens);
     fold({
         box: items,
         opens,
@@ -312,13 +322,46 @@ function init(): void {
 export function prepareOptions(scope: ParentNode): void {
     for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         markAllergenConflicts(root);
+        settleGroups(root);
+    }
+}
+
+function settleGroups(root: HTMLElement): void {
+    for (const group of getGroups(root)) {
+        autoSelectRequiredSingle(group);
+    }
+    applyConditions(root);
+    for (const group of getGroups(root)) {
+        refreshGroupState(group);
+    }
+}
+
+function unfoldChosen(group: HTMLElement): void {
+    const more = group.querySelector<HTMLElement>(MORE_SELECTOR);
+    if (
+        more &&
+        checkedItems(group).some((item) =>
+            item.classList.contains(FOLDED_CLASS),
+        )
+    ) {
+        labelMore(more, true);
+        group.classList.add(OPEN_CLASS);
+    }
+}
+
+export function fillChoices(scope: ParentNode, choices: Choices): void {
+    for (const root of scope.querySelectorAll<HTMLElement>(ROOT_SELECTOR)) {
         for (const group of getGroups(root)) {
-            autoSelectRequiredSingle(group);
+            const chosen = choices[group.dataset.minoOptionGroup ?? ''] ?? [];
+            for (const input of group.querySelectorAll<HTMLInputElement>(
+                INPUT_SELECTOR,
+            )) {
+                input.checked =
+                    !input.disabled && chosen.includes(input.value);
+            }
         }
-        applyConditions(root);
-        for (const group of getGroups(root)) {
-            refreshGroupState(group);
-        }
+        settleGroups(root);
+        getGroups(root).forEach(unfoldChosen);
     }
 }
 

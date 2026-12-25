@@ -20,7 +20,7 @@ use App\ThirdParty\Woo\ProductOptions\DishChoice;
 use App\ThirdParty\Woo\ProductOptions\ProductOptionsPipeline;
 
 /**
- * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<CartItemView>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null}
+ * @phpstan-type CartRow array{type: string, token: string, keys: list<string>, title: string, quantity: int, unitPriceHtml: string, savingsHtml: string, totalHtml: string, items: list<CartItemView>, analytics: array{item_id: string, item_name: string, price: float, quantity: int}|null, change: CartLineChange|null}
  */
 final class CartContext
 {
@@ -149,7 +149,7 @@ final class CartContext
         foreach ($cart->get_cart() as $key => $item) {
             $token = BundleReference::inItem($item)->token ?? '';
             if ($token === '') {
-                $rows[] = self::dishRow(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE));
+                $rows[] = self::dishRow(CartItemView::fromCartItem((string) $key, $item, self::PHOTO_SIZE), CartLineChange::ofDish($item));
             } elseif (isset($packages[$token])) {
                 $rows[] = self::packageRow($token, $packages[$token], $savings[$token]['discount'] ?? 0.0);
                 unset($packages[$token]);
@@ -162,7 +162,7 @@ final class CartContext
     /**
      * @return CartRow
      */
-    private static function dishRow(CartItemView $dish): array
+    private static function dishRow(CartItemView $dish, ?CartLineChange $change): array
     {
         return [
             'type' => 'item',
@@ -175,6 +175,7 @@ final class CartContext
             'totalHtml' => $dish->lineSubtotalHtml,
             'items' => [$dish],
             'analytics' => null,
+            'change' => $change,
         ];
     }
 
@@ -202,6 +203,7 @@ final class CartContext
             'totalHtml' => (string) wc_price($unitPrice * $quantity),
             'items' => $dishes,
             'analytics' => Ga4Item::fromPackage($package, $savings, $quantity)->toArray(),
+            'change' => CartLineChange::ofPackage($package),
         ];
     }
 

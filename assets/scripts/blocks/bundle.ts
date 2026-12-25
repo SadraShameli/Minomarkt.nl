@@ -1,9 +1,11 @@
 import type { CartResponse } from '~/scripts/types';
 
 import { BuyModalContent } from '~/scripts/components/buy-modal-content';
+import { LineChange } from '~/scripts/components/line-change';
 import { OrderWindow } from '~/scripts/components/order-window';
 import {
     chosenNames,
+    fillChoices,
     firstInvalidGroup,
     isActiveInput,
     optionCosts,
@@ -87,6 +89,7 @@ async function addBundle(
     selections: Record<string, string>,
     trigger: HTMLElement,
     onAdded?: () => void,
+    change: LineChange | null = null,
 ): Promise<void> {
     if (isBusy(trigger)) {
         return;
@@ -95,9 +98,11 @@ async function addBundle(
     await withLoading(trigger, async () => {
         try {
             const response = await ajax<CartResponse>(
-                CartAction.BundleAdd,
+                change ? CartAction.BundleChange : CartAction.BundleAdd,
                 {
-                    bundle_id: bundleId,
+                    ...(change
+                        ? { bundle_token: change.key }
+                        : { bundle_id: bundleId }),
                     quantity,
                     ...selections,
                 },
@@ -117,6 +122,7 @@ async function addBundle(
 class BundleWindow {
     private currentStep = 0;
     private reachedStep = 0;
+    private change: LineChange | null = null;
 
     constructor(private readonly orderWindow: OrderWindow) {
         const { element } = orderWindow;
@@ -143,8 +149,24 @@ class BundleWindow {
         holdPress()();
         await this.orderWindow.open(bundleId, trigger, () => {
             this.reachedStep = 0;
+            this.change = LineChange.of(trigger);
+            if (this.change) {
+                this.fillIn(this.change);
+            }
             this.show(0);
         });
+    }
+
+    private fillIn(change: LineChange): void {
+        const steps = this.steps();
+        for (const step of steps) {
+            fillChoices(
+                step,
+                change.choicesOf(step.dataset.minoBundleItemIndex ?? ''),
+            );
+        }
+        this.reachedStep = steps.length;
+        this.orderWindow.setQuantity(change.quantity);
     }
 
     private steps(): HTMLElement[] {
@@ -187,10 +209,11 @@ class BundleWindow {
         }
         const label = body.querySelector<HTMLElement>(LABEL_SELECTOR);
         if (label) {
-            label.textContent =
-                (isLast
-                    ? label.dataset.minoLabelLast
-                    : label.dataset.minoLabelNext) ?? '';
+            label.textContent = this.change
+                ? window.MinoData.i18n.cartSave
+                : ((isLast
+                      ? label.dataset.minoLabelLast
+                      : label.dataset.minoLabelNext) ?? '');
         }
         body.querySelectorAll(SCROLLER_SELECTOR).forEach((scroller) => {
             scroller.scrollTop = 0;
@@ -262,7 +285,7 @@ class BundleWindow {
         }
 
         const steps = this.steps();
-        if (this.currentStep < steps.length - 1) {
+        if (!this.change && this.currentStep < steps.length - 1) {
             holdPress()();
             this.goTo(this.currentStep + 1);
             return;
@@ -300,6 +323,7 @@ class BundleWindow {
                     this.orderWindow.hide();
                 }
             },
+            this.change,
         );
     }
 }
