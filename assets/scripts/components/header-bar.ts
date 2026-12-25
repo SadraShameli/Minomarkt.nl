@@ -9,6 +9,9 @@ enum HeaderBarSelector {
     Panel = '[data-mino-header-bar-panel]',
     Section = '[data-mino-header-bar-section]',
     Focus = '[data-mino-header-bar-focus]',
+    Focusable = 'a[href]:not([tabindex="-1"]), button, input, summary',
+    Fold = 'details[open]',
+    LatePhoto = 'img[loading="lazy"]:not([hidden])',
     Cart = '[data-mino-header-bar-cart]',
     Count = '[data-cart-count]',
     OrderBar = '[data-mino-order-bar]',
@@ -17,6 +20,7 @@ enum HeaderBarSelector {
 enum HeaderBarKey {
     Escape = 'Escape',
     Space = ' ',
+    Tab = 'Tab',
 }
 
 const OPEN_CLASS = 'mino-header-bar-open';
@@ -63,6 +67,7 @@ export class HeaderBar {
                 this.close();
             }
         });
+        root.addEventListener('keydown', (event) => this.guideFocus(event));
         root.addEventListener('focusout', ({ relatedTarget }) => {
             if (
                 relatedTarget instanceof Element &&
@@ -121,6 +126,16 @@ export class HeaderBar {
                 opened = section;
             }
         }
+        opened
+            ?.querySelectorAll<HTMLDetailsElement>(HeaderBarSelector.Fold)
+            .forEach((fold) => {
+                fold.open = false;
+            });
+        opened
+            ?.querySelectorAll<HTMLImageElement>(HeaderBarSelector.LatePhoto)
+            .forEach((photo) => {
+                photo.loading = 'eager';
+            });
         this.panel.scrollTop = 0;
         this.mark();
         document.body.classList.add(OPEN_CLASS);
@@ -147,6 +162,40 @@ export class HeaderBar {
         if (restoreFocus) {
             active.focus({ preventScroll: true });
         }
+    }
+
+    private guideFocus(event: KeyboardEvent): void {
+        const { active } = this;
+        if (!active || event.key !== HeaderBarKey.Tab) {
+            return;
+        }
+
+        const controls = this.focusable(this.root).filter(
+            (element) => !this.panel.contains(element),
+        );
+        const inPanel = this.focusable(this.panel);
+        const place = controls.indexOf(active) + 1;
+        const order = [
+            ...controls.slice(0, place),
+            ...inPanel,
+            ...controls.slice(place),
+        ];
+        const current = order.findIndex(
+            (element) => element === document.activeElement,
+        );
+        const next = order[current + (event.shiftKey ? -1 : 1)];
+        if (current >= 0 && next) {
+            event.preventDefault();
+            next.focus();
+        }
+    }
+
+    private focusable(area: HTMLElement): HTMLElement[] {
+        return Array.from(
+            area.querySelectorAll<HTMLElement>(HeaderBarSelector.Focusable),
+        ).filter((element) =>
+            element.checkVisibility({ visibilityProperty: true }),
+        );
     }
 
     private mark(): void {
