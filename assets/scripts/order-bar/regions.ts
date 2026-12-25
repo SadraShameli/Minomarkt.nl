@@ -38,23 +38,10 @@ export function fromBlockOn(block: Element): Region | null {
     return region && { ...region, to: Infinity };
 }
 
-export function joined(regions: readonly Region[]): Region[] {
-    const whole: Region[] = [];
-    for (const { from, to } of [...regions].sort(
-        (one, other) => one.from - other.from,
-    )) {
-        const last = whole.at(-1);
-        if (last && from <= last.to) {
-            last.to = Math.max(last.to, to);
-        } else {
-            whole.push({ from, to });
-        }
-    }
-
-    return whole;
-}
-
-export function roomAbove(regions: readonly Region[]): number {
+export function roomAbove(
+    regions: readonly Region[],
+    shortestStay = SHORTEST_STAY,
+): number {
     const lastAbove = Math.max(
         -Infinity,
         ...regions.filter(({ from }) => from < 0).map(({ to }) => to),
@@ -64,7 +51,7 @@ export function roomAbove(regions: readonly Region[]): number {
         ...regions.filter(({ from }) => from >= 0).map(({ from }) => from),
     );
 
-    return firstBelow - lastAbove < window.innerHeight * SHORTEST_STAY
+    return firstBelow - lastAbove < window.innerHeight * shortestStay
         ? 0
         : Math.max(0, -lastAbove);
 }

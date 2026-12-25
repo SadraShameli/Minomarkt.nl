@@ -1,5 +1,5 @@
 <section class="mino-panel mino-panel--light mino-welcome-offer-panel" aria-label="{{ offer.discount|e('html_attr') }}">
-    <div {{ cs('mino-welcome-ticket', state == 'used' ? 'mino-welcome-ticket--used') }} data-mino-bar-whole data-mino-enter="fold">
+    <div {{ cs('mino-welcome-ticket', state == 'used' ? 'mino-welcome-ticket--used') }} data-mino-enter="fold">
         <div class="mino-welcome-ticket__offer">
             {% if state == 'used' %}
                 <p class="mino-welcome-ticket__message">{{ __('De welkomstkorting geldt alleen voor je eerste online bestelling.', 'minomarkt') }}</p>

@@ -4,6 +4,11 @@ const TOP = 1;
 const COMING_BACK = 1;
 const ROOM_AHEAD = 0.5;
 
+export interface BarPlace {
+    readonly isFree: boolean;
+    readonly roomAbove: number;
+}
+
 export class ScrollRetreat {
     private isAway: boolean;
 
@@ -18,11 +23,11 @@ export class ScrollRetreat {
         return window.innerHeight * OPENING + this.start;
     }
 
-    public read(roomAbove: number): boolean {
+    public read(bar: BarPlace): boolean {
         const { place } = this;
         const mayTurn = this.isAway
-            ? this.isBack(place, roomAbove)
-            : this.isLeaving(place, roomAbove);
+            ? this.isBack(place, bar)
+            : this.isLeaving(place, bar);
         if (mayTurn) {
             this.isAway = !this.isAway;
             this.turn = place;
@@ -42,22 +47,29 @@ export class ScrollRetreat {
         return Math.min(Math.max(0, scrollY), lowest);
     }
 
-    private isBack(place: number, roomAbove: number): boolean {
+    private isBack(place: number, { isFree, roomAbove }: BarPlace): boolean {
         const { innerHeight } = window;
         this.turn = Math.max(this.turn, place);
+        const isUp =
+            this.turn - place >= innerHeight * COMING_BACK &&
+            roomAbove >= innerHeight * ROOM_AHEAD;
 
-        return place <= this.start + TOP
-            ? roomAbove > 0
-            : this.turn - place >= innerHeight * COMING_BACK &&
-                  roomAbove >= innerHeight * ROOM_AHEAD;
+        return isFree && roomAbove > 0 && (this.isAtStart(place) || isUp);
     }
 
-    private isLeaving(place: number, roomAbove: number): boolean {
+    private isLeaving(place: number, { isFree, roomAbove }: BarPlace): boolean {
         this.turn = Math.min(this.turn, place);
+        const readOn = place - this.turn;
+        const isOpening = place <= this.end;
+        const isInTheWay =
+            !isFree && (this.isAtStart(place) || (isOpening && readOn > 0));
 
         return (
-            roomAbove <= 0 ||
-            (place > this.end && place - this.turn > READING_ON)
+            roomAbove <= 0 || isInTheWay || (!isOpening && readOn > READING_ON)
         );
+    }
+
+    private isAtStart(place: number): boolean {
+        return place <= this.start + TOP;
     }
 }

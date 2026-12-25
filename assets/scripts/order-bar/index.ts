@@ -1,15 +1,14 @@
 import { ScrollRetreat } from '~/scripts/utils';
 
 import { BarWay } from './bar-way';
+import { operatedRegions } from './operated';
 import {
     blockRegion,
     type EdgeAbove,
     footerRegion,
     footerTop,
-    fromBlockOn,
     type Region,
 } from './regions';
-import { takenRegions } from './taken';
 
 export { BarWay } from './bar-way';
 export { liftClearOfControls } from './covered';
@@ -25,12 +24,11 @@ enum BarSelector {
 
 const HIDDEN_CLASS = 'mino-order-bar--hidden';
 const RIVAL_LEAVES_AT = 0.35;
+const WHOLE_SCREEN = 1;
 
-function regionsOf(rivals: readonly Element[], holds: boolean): Region[] {
+function regionsOf(rivals: readonly Element[]): Region[] {
     return rivals
-        .map((rival) =>
-            holds ? fromBlockOn(rival) : blockRegion(rival, RIVAL_LEAVES_AT),
-        )
+        .map((rival) => blockRegion(rival, RIVAL_LEAVES_AT))
         .filter((region) => region !== null);
 }
 
@@ -66,19 +64,20 @@ export function initOrderBar(
     let rivals: readonly Element[] = [];
     leaveFocusOnSwipe(bar);
     new BarWay(bar, {
-        isAway: (roomAbove) => retreat?.read(roomAbove) ?? false,
+        isAway: (place) => retreat?.read(place) ?? false,
         measure: () => {
             rivals = [...document.querySelectorAll(BarSelector.Rival)];
 
-            return holds || held ? [] : takenRegions(bar);
+            return holds || held ? [] : operatedRegions(bar);
         },
         regions: () => [
-            ...regionsOf(rivals, holds),
+            ...regionsOf(rivals),
             footerRegion(edgeAbove(footer)),
             ...(held && retreat
                 ? [{ from: retreat.end - window.scrollY, to: Infinity }]
                 : []),
         ],
+        ...(holds ? { shortestStay: WHOLE_SCREEN } : {}),
         show: (isShown) => bar.classList.toggle(HIDDEN_CLASS, !isShown),
     });
 }

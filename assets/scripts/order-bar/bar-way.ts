@@ -1,12 +1,15 @@
+import type { BarPlace } from '~/scripts/utils';
+
 import { type Region, roomAbove } from './regions';
 
 const SETTLED_MS = 150;
 const FOCUSED = ':focus-visible';
 
 export interface BarRules {
-    readonly isAway?: (roomAbove: number) => boolean;
+    readonly isAway?: (place: BarPlace) => boolean;
     readonly measure?: () => readonly Region[];
     readonly regions: () => readonly Region[];
+    readonly shortestStay?: number;
     readonly show: (isShown: boolean) => void;
 }
 
@@ -17,7 +20,7 @@ export class BarWay {
 
     private settling = 0;
 
-    private taken: readonly Region[] = [];
+    private operated: readonly Region[] = [];
 
     public constructor(
         private readonly bar: HTMLElement,
@@ -47,21 +50,19 @@ export class BarWay {
     }
 
     private measure(): void {
-        this.taken = this.rules.measure?.() ?? [];
+        this.operated = this.rules.measure?.() ?? [];
         this.look();
     }
 
     private look(): void {
         const { scrollY } = window;
-        const room = roomAbove([
-            ...this.rules.regions(),
-            ...this.taken.map(({ from, to }) => ({
-                from: from - scrollY,
-                to: to - scrollY,
-            })),
-        ]);
-        const isAway = this.rules.isAway?.(room) ?? false;
-        this.turn(room > 0 && !isAway);
+        const { isAway, regions, shortestStay } = this.rules;
+        const room = roomAbove(regions(), shortestStay);
+        const isFree = !this.operated.some(
+            ({ from, to }) => from < scrollY && to > scrollY,
+        );
+        const retreats = isAway?.({ isFree, roomAbove: room }) ?? false;
+        this.turn(room > 0 && !retreats);
     }
 
     private turn(isShown: boolean): void {
