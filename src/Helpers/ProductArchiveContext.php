@@ -10,6 +10,14 @@ final class ProductArchiveContext
 {
     private const string FIRST_SENTENCE = '/^.+?[.!?](?=\s|$)/us';
 
+    private const string FIRST_SENTENCE_IN_HTML = '/^.+?[.!?](?=\s|<|$)/us';
+
+    private const string TAG = '/<[^>]+>/';
+
+    private const string EMPTY_AT_START = '~^((?:\s*<\w+[^>]*>)*?)\s*<(\w+)[^>]*>(?:\s|<br\s*/?>)*</\2>\s*~';
+
+    private const string BREAK_AT_START = '~^((?:\s*<(?!br\b)\w+[^>]*>)*)(?:\s|<br\s*/?>)+~';
+
     public static function title(): ?string
     {
         return self::term()?->name;
@@ -24,12 +32,18 @@ final class ProductArchiveContext
 
     public static function afterIntro(): string
     {
-        $source = self::source() ?? '';
-        if (preg_match(self::FIRST_SENTENCE, $source, $match) !== 1 || HtmlText::plain($match[0]) !== self::intro()) {
-            return trim(wpautop($source));
+        $description = self::description() ?? '';
+        if (preg_match(self::FIRST_SENTENCE_IN_HTML, $description, $match) !== 1 || HtmlText::plain($match[0]) !== self::intro()) {
+            return $description;
         }
 
-        return trim(wpautop(substr($source, strlen($match[0]))));
+        preg_match_all(self::TAG, $match[0], $opened);
+        $rest = implode('', $opened[0]) . substr($description, strlen($match[0]));
+        do {
+            $rest = preg_replace([self::EMPTY_AT_START, self::BREAK_AT_START], '$1', $rest, count: $removed) ?? $rest;
+        } while ($removed > 0 && $rest !== '');
+
+        return trim($rest);
     }
 
     public static function intro(): ?string
