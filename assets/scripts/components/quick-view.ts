@@ -6,6 +6,8 @@ import { OrderWindow } from '~/scripts/components/order-window';
 import {
     fillChoices,
     firstInvalidGroup,
+    firstLostGroup,
+    noteLostChoices,
     optionCosts,
     showInvalidGroup,
 } from '~/scripts/components/product-options';
@@ -69,6 +71,13 @@ class QuickView {
 
     private fillIn(form: HTMLFormElement, change: LineChange): void {
         fillChoices(form, change.choicesOf('0'));
+        const lost = firstLostGroup(form);
+        if (lost) {
+            this.orderWindow.beginAt(() => {
+                showInvalidGroup(lost);
+                noteLostChoices(form);
+            });
+        }
         this.orderWindow.setQuantity(change.quantity);
         const label = form.querySelector<HTMLElement>(LABEL_SELECTOR);
         if (label) {

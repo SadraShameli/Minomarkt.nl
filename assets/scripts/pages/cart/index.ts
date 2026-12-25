@@ -58,6 +58,10 @@ function reportChange(
 class CartActions {
     private readonly page: CartPage | null;
 
+    private answers = 0;
+
+    private shownAnswer = 0;
+
     private readonly changes = new QuantityChanges({
         cover: (key) => this.cover(key),
         refuse: emitCartErrorToast,
@@ -89,6 +93,7 @@ class CartActions {
     }
 
     private receive(response: CartResponse): void {
+        this.shownAnswer = ++this.answers;
         const { addedItemKey, replacedItemKey } = response;
         const row = replacedItemKey ? this.page?.row(replacedItemKey) : null;
         if (!row || !replacedItemKey || !addedItemKey) {
@@ -207,6 +212,7 @@ class CartActions {
         row.setAttribute('aria-busy', 'true');
         try {
             const response = await this.sendRemoval(row, key);
+            const answer = ++this.answers;
             const item = readAnalyticsItem(row);
             const isPackage = row.hasAttribute(PACKAGE_ATTRIBUTE);
             const hadFocus =
@@ -217,10 +223,12 @@ class CartActions {
             if (nearby) {
                 await glideRow(row, false);
             }
-            applyCartResponse(
-                { ...response, toast: null },
-                { updateCartPage: true },
-            );
+            if (answer > this.shownAnswer) {
+                applyCartResponse(
+                    { ...response, toast: null },
+                    { updateCartPage: true },
+                );
+            }
             reportChange(item, isPackage, -removed.quantity);
             if (response.toast) {
                 emit('mino:toast', {

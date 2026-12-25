@@ -1,3 +1,11 @@
+import { on } from '~/scripts/utils';
+
+import {
+    forgetRefusedOrder,
+    rememberRefusedOrder,
+    takeRefusedOrder,
+} from './refused-order';
+
 const CONFIRMATION = '#mino_pickup_ack';
 const REPLACED_WITHOUT_ID = '[data-mino-loyalty-summary]';
 
@@ -7,7 +15,8 @@ export class PaymentState {
     private focused: HTMLElement | null = null;
 
     public constructor(private readonly form: HTMLFormElement) {
-        this.isConfirmed = this.confirmation?.checked ?? false;
+        this.isConfirmed = takeRefusedOrder(form);
+        this.showConfirmed();
     }
 
     public keep(): void {
@@ -26,6 +35,31 @@ export class PaymentState {
             this.focused = target instanceof HTMLElement ? target : null;
         });
         document.addEventListener('updated_checkout', () => this.restore());
+        on('mino:checkout:answered', ({ isRefused }) => {
+            if (isRefused && this.isConfirmed) {
+                rememberRefusedOrder(this.form);
+            } else {
+                forgetRefusedOrder();
+            }
+        });
+        on('mino:cart:elsewhere', () => this.askAgain());
+        window.addEventListener('pageshow', ({ persisted }) => {
+            if (persisted) {
+                this.askAgain();
+            }
+        });
+    }
+
+    private askAgain(): void {
+        this.isConfirmed = false;
+        this.showConfirmed();
+    }
+
+    private showConfirmed(): void {
+        const { confirmation } = this;
+        if (confirmation) {
+            confirmation.checked = this.isConfirmed;
+        }
     }
 
     private get confirmation(): HTMLInputElement | null {
@@ -33,10 +67,8 @@ export class PaymentState {
     }
 
     private restore(): void {
-        const { confirmation, focused } = this;
-        if (confirmation) {
-            confirmation.checked = this.isConfirmed;
-        }
+        const { focused } = this;
+        this.showConfirmed();
         if (
             !focused ||
             focused.isConnected ||

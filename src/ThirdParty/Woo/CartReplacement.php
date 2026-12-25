@@ -17,20 +17,41 @@ final readonly class CartReplacement
     public function replace(array $keys, \Closure $addAgain): ?string
     {
         $contents = $this->cart->get_cart_contents();
+        $removed = $this->cart->get_removed_cart_contents();
         $coupons = $this->cart->get_applied_coupons();
-        $this->cart->set_cart_contents(array_diff_key($contents, array_flip($keys)));
-        $before = CartAdditions::quantities($this->cart);
 
-        $refusal = $addAgain();
-        if ($refusal !== null) {
-            $this->cart->set_cart_contents($contents);
-            $this->cart->set_applied_coupons($coupons);
-        } else {
-            $this->takePlaceOf($keys, array_keys($contents), array_keys(CartAdditions::since($this->cart, $before)));
+        try {
+            $this->cart->set_cart_contents(array_diff_key($contents, array_flip($keys)));
+            $before = CartAdditions::quantities($this->cart);
+            $refusal = $addAgain();
+            if ($refusal === null) {
+                $this->takePlaceOf($keys, array_keys($contents), array_keys(CartAdditions::since($this->cart, $before)));
+                $this->cart->calculate_totals();
+            }
+        } catch (\Throwable $error) {
+            $this->putBack($contents, $removed, $coupons);
+
+            throw $error;
         }
-        $this->cart->calculate_totals();
+        if ($refusal !== null) {
+            $this->putBack($contents, $removed, $coupons);
+        }
 
         return $refusal;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $contents
+     * @param array<string, array<string, mixed>> $removed
+     * @param array<array-key, string> $coupons
+     */
+    private function putBack(array $contents, array $removed, array $coupons): void
+    {
+        $this->cart->set_cart_contents($contents);
+        $this->cart->set_removed_cart_contents($removed);
+        $this->cart->set_applied_coupons($coupons);
+        (new \WC_Cart_Session($this->cart))->set_session();
+        $this->cart->calculate_totals();
     }
 
     /**

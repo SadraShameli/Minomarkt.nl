@@ -4,6 +4,7 @@
         name: 'mino_pickup_ack',
         required: true,
         checked: checked|default(false),
+        attributes: {autocomplete: 'off'},
         labelHtml: __('Ik begrijp dat ik mijn bestelling zelf moet ophalen. Wij bezorgen niet. Door je bestelling te plaatsen ga je akkoord met ons %s.', 'minomarkt')|format('<a href="' ~ fn('get_privacy_policy_url')|esc_url ~ '" target="_blank" rel="noopener">' ~ __('privacybeleid', 'minomarkt')|e ~ '</a>'),
     }, with_context: false) }}
 </p>

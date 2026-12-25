@@ -123,6 +123,10 @@ export class CheckoutPage {
             .toEqual(chosen);
     }
 
+    public async asksConsentAgain(chosen: Choices): Promise<void> {
+        await this.stillHolds({ ...chosen, isAgreed: false });
+    }
+
     public async openCardFields(): Promise<void> {
         await this.choosePayment(Payment.Card);
         await expect
