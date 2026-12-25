@@ -492,6 +492,11 @@
                 grid-auto-columns: max(164px, 48%);
             }
         }
+
+        @include screen-large-text {
+            grid-auto-flow: row;
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     &__step {
@@ -608,6 +613,10 @@
             line-clamp: 2;
             overflow: hidden;
             overflow-wrap: break-word;
+        }
+
+        @include screen-large-text {
+            display: block;
         }
     }
 
@@ -877,6 +886,12 @@
             font-size: 15px;
             gap: 0 6px;
             padding: 0 8px;
+        }
+
+        @include screen-large-text {
+            height: auto;
+            min-height: var(--stepper-size);
+            padding-block: 6px;
         }
     }
 

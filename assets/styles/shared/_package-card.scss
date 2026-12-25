@@ -183,7 +183,7 @@
         display: grid;
         font-size: 14px;
         font-weight: 800;
-        height: size(24px);
+        height: max(#{size(24px)}, 1.4em);
         line-height: 1;
         min-width: size(28px);
         padding: 0 6px;

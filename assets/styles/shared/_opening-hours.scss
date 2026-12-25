@@ -12,7 +12,6 @@
 
     @include screen-large-text {
         display: block;
-        overflow-x: auto;
     }
 
     @include screen-phone {
@@ -126,6 +125,51 @@
 
     td {
         white-space: nowrap;
+
+        &:nth-child(n + 2) {
+            @include screen-large-text {
+                display: block;
+                height: auto;
+                padding: 4px 16px;
+            }
+        }
+
+        &::before {
+            @include screen-large-text {
+                content: attr(data-label);
+                display: block;
+                font-weight: 500;
+            }
+        }
+    }
+
+    thead {
+        @include screen-large-text {
+            clip-path: inset(50%);
+            position: absolute;
+        }
+    }
+
+    tbody,
+    tbody tr {
+        @include screen-large-text {
+            display: block;
+        }
+    }
+
+    tbody tr {
+        @include screen-large-text {
+            padding-block: 10px;
+        }
+    }
+
+    tbody th:first-child {
+        @include screen-large-text {
+            display: block;
+            height: auto;
+            padding: 4px 16px;
+            width: auto;
+        }
     }
 
     &--white {

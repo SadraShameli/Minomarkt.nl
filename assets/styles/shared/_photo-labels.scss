@@ -24,6 +24,11 @@
         line-height: 1;
         padding: 0 space(11px) 0 8px;
 
+        @include screen-large-text {
+            height: auto;
+            padding-block: 6px;
+        }
+
         svg {
             color: var(--color-primary-700);
             height: size(16px);

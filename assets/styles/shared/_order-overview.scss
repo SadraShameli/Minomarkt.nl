@@ -21,6 +21,10 @@
         gap: space(16px);
         justify-content: space-between;
         margin-bottom: space(20px);
+
+        @include screen-large-text {
+            flex-wrap: wrap;
+        }
     }
 
     &__title {
@@ -51,6 +55,11 @@
         justify-content: space-between;
         padding: 4px 0;
 
+        @include screen-large-text {
+            flex-wrap: wrap;
+            row-gap: 0;
+        }
+
         dt {
             font-weight: 400;
             text-wrap: balance;
@@ -62,6 +71,11 @@
             margin: 0;
             min-width: 5em;
             text-align: right;
+
+            @include screen-large-text {
+                margin-left: auto;
+                min-width: 0;
+            }
 
             > :empty {
                 border-radius: 0.4em;
@@ -99,6 +113,10 @@
                 letter-spacing: -0.02em;
                 line-height: 1;
                 min-width: 3.4em;
+
+                @include screen-large-text {
+                    min-width: 0;
+                }
             }
         }
 
@@ -121,6 +139,10 @@
         display: flex;
         gap: space(10px);
         line-height: 1.35;
+
+        @include screen-large-text {
+            font-size: 5.4vw;
+        }
 
         svg {
             color: var(--color-primary-300);

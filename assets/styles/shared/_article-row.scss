@@ -14,6 +14,11 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
         @include screen-low {
             margin-bottom: 12px;
         }
+
+        @include screen-large-text {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
     }
 
     &__title {
@@ -21,6 +26,10 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1;
+
+        @include screen-large-text {
+            flex: 1 0 100%;
+        }
 
         @include screen-desktop {
             font-size: 40px;
@@ -33,6 +42,8 @@ $article-row-tall: '(min-width: 801px) and (max-width: 1180px) and (max-aspect-r
 
     &__buttons {
         --step-disabled: var(--color-white);
+
+        margin-left: auto;
 
         .mino-step-buttons__button {
             @include screen-low {

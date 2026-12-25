@@ -84,6 +84,10 @@
             font-size: min(7.4vw, 9svh);
         }
 
+        @include screen-large-text {
+            font-size: min(44px, 17vw);
+        }
+
         &--long {
             font-size: clamp(34px, 10.4vw, 50px);
             max-width: 9em;
@@ -105,6 +109,10 @@
 
             @include screen-lowest {
                 font-size: min(5.8vw, 6.6svh, var(--title-fit));
+            }
+
+            @include screen-large-text {
+                font-size: min(34px, 14.5vw);
             }
         }
     }

@@ -397,6 +397,10 @@
     @include screen-desktop {
         font-size: clamp(40px, 5vw, 72px);
     }
+
+    @include screen-large-text {
+        font-size: min(32px, 14vw);
+    }
 }
 
 @mixin panel-text {

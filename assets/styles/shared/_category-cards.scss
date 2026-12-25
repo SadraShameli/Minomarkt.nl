@@ -6,6 +6,10 @@ $categories-four: 1060px;
     gap: space(10px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     @media (min-width: $categories-three) {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -38,6 +42,10 @@ $categories-four: 1060px;
         @media (max-width: 349px) {
             align-content: start;
             grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include screen-large-text {
+            grid-template-columns: 44px minmax(0, 1fr);
         }
 
         @media (min-width: $categories-three) {

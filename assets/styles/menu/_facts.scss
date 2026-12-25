@@ -103,5 +103,10 @@
             justify-self: start;
             white-space: nowrap;
         }
+
+        @include screen-large-text {
+            grid-column: 1 / -1;
+            white-space: normal;
+        }
     }
 }

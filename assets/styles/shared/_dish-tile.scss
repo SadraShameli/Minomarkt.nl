@@ -12,6 +12,10 @@
     padding: 12px 12px 12px 16px;
     position: relative;
 
+    @include screen-large-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     @include screen-desktop {
         --tile-corner: 30px;
 
@@ -48,6 +52,18 @@
 
             .mino-photo-labels__label:has(.mino-photo-labels__text) {
                 padding: 0 6px;
+            }
+        }
+
+        @include screen-large-text {
+            grid-area: auto;
+            margin-bottom: 8px;
+            max-width: 100%;
+            width: var(--tile-photo);
+
+            .mino-photo-labels__label {
+                height: auto;
+                min-height: 26px;
             }
         }
     }
@@ -98,6 +114,11 @@
 
         @include screen-desktop {
             font-size: 21px;
+        }
+
+        @include screen-large-text {
+            display: block;
+            font-size: min(20px, 8.6vw);
         }
     }
 

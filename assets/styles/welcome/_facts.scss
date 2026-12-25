@@ -61,7 +61,7 @@
         border-bottom: 2px solid var(--color-primary-200);
         display: grid;
         gap: 4px 12px;
-        grid-template-columns: 86px minmax(0, 1fr);
+        grid-template-columns: 5.375rem minmax(0, 1fr);
         padding: space(14px) 0;
 
         @include screen-phone {
@@ -71,10 +71,14 @@
 
         @include screen-desktop {
             gap: 4px 24px;
-            grid-template-columns: 128px minmax(0, 1fr);
+            grid-template-columns: 8rem minmax(0, 1fr);
         }
 
         @include screen-narrow {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include screen-large-text {
             grid-template-columns: minmax(0, 1fr);
         }
 

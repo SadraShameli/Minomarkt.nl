@@ -159,6 +159,12 @@
         @include screen-desktop {
             padding: 16px 28px;
         }
+
+        @include screen-large-text {
+            align-items: stretch;
+            flex-direction: column;
+            gap: 0;
+        }
     }
 
     &__clear {
@@ -172,6 +178,10 @@
         @media (max-width: 380px) {
             padding: 0 4px;
         }
+
+        @include screen-large-text {
+            justify-content: center;
+        }
     }
 
     &__show {
@@ -181,6 +191,10 @@
             font-size: 15px;
             min-width: 0;
             padding: 0 9px;
+        }
+
+        @include screen-large-text {
+            flex: none;
         }
     }
 

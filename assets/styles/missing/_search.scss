@@ -83,6 +83,10 @@
             font-size: 17px;
         }
 
+        @include screen-large-text {
+            font-size: min(16px, 4.8vw);
+        }
+
         &::placeholder {
             color: var(--color-primary-950);
         }

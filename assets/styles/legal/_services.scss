@@ -86,6 +86,11 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
                 padding: 14px 22px 14px var(--row-inset);
             }
 
+            @include screen-large-text {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
             &::-webkit-details-marker {
                 display: none;
             }
@@ -94,6 +99,10 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
                 @include legal-chevron;
 
                 margin-left: auto;
+
+                @include screen-large-text {
+                    grid-area: 1 / 2 / span 2;
+                }
             }
 
             &:has(.mino-legal__kind)::after {
@@ -143,5 +152,10 @@ $legal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
         @include legal-row-note;
 
         margin-left: auto;
+
+        @include screen-large-text {
+            grid-area: 2 / 1;
+            margin-left: 0;
+        }
     }
 }

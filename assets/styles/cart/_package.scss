@@ -65,7 +65,7 @@
         font-size: text(16px);
         font-weight: 700;
         gap: 0.3em;
-        height: size(32px);
+        height: max(#{size(32px)}, 1.45em);
         padding: 0 11px;
         white-space: nowrap;
 

@@ -12,6 +12,11 @@
             margin-top: 0;
         }
 
+        @include screen-large-text {
+            hyphenate-limit-chars: 20 8 8;
+            hyphens: auto;
+        }
+
         p,
         ul,
         ol {
@@ -28,6 +33,10 @@
 
         a {
             @include storefront-line-redraw;
+
+            @include screen-large-text {
+                hyphens: manual;
+            }
         }
 
         h2 {
@@ -44,6 +53,11 @@
                 margin-bottom: 18px;
                 margin-top: 64px;
                 scroll-margin-top: 124px;
+            }
+
+            @include screen-large-text {
+                font-size: min(28px, 9.6vw);
+                hyphens: manual;
             }
         }
 

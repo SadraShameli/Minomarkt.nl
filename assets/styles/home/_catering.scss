@@ -90,7 +90,7 @@
     }
 
     &__facts {
-        max-width: 480px;
+        max-width: 30rem;
 
         @include screen-desktop {
             margin-bottom: clamp(18px, 3.4svh, 32px);
