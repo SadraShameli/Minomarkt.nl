@@ -53,7 +53,7 @@
 
 {% block actions %}
     <div class="mino-product-opening__order" data-mino-enter="rise" data-mino-first="{{ first_screen_beat('rise') }}">
-        {{ include('product/price.twig', {cost: page.cost, priceHtml: page.priceHtml, note: page.priceNote}, with_context: false) }}
+        {{ include('product/price.twig', {cost: page.cost, priceHtml: page.priceHtml, isFrom: page.isPricedFrom, note: page.priceNote}, with_context: false) }}
         {{ include('product/action.twig', {page: page, isPrimary: true}, with_context: false) }}
     </div>
 {% endblock %}

@@ -9,7 +9,7 @@
         <div class="mino-product-price__note">{{ cost.suffixHtml()|raw }}</div>
     {% endif %}
 {% elseif priceHtml %}
-    <div class="mino-product-price">{{ priceHtml|raw }}</div>
+    <div class="mino-product-price">{{ include('components/price.twig', {priceHtml: priceHtml, isFrom: isFrom}, with_context: false) }}</div>
     {% if note %}
         <div class="mino-product-price__note">{{ note|raw }}</div>
     {% endif %}
