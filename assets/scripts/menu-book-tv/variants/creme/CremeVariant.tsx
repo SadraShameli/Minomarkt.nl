@@ -58,7 +58,7 @@ const DESIGNED_SCREENS: readonly DesignedScreen[] = [
         Component: SpecialPizzaScreen,
     },
     {
-        key: 'klassieke-pizzas',
+        key: 'pizzas',
         titleField: CremeText.ClassicTitle,
         categoryFields: [CremeList.ClassicCategories],
         productFields: [],

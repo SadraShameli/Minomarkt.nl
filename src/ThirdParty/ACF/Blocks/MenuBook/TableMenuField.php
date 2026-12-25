@@ -58,7 +58,7 @@ enum TableMenuField: string implements LayoutField
             self::GrillTitle => 'Van de',
             self::GrillAccent => 'grill.',
             self::GrillAside => '100% halal vlees',
-            self::KapsalonEyebrow => 'Klein of groot · met Gouda',
+            self::KapsalonEyebrow => 'Klein of groot',
             self::KapsalonBoxTitle => 'Dönerbox',
             default => '',
         };
