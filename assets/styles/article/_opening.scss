@@ -7,4 +7,16 @@
             font-size: 18px;
         }
     }
+
+    .mino-page-title--longest {
+        @include screen-tablet {
+            --word-width: 9;
+        }
+    }
+
+    .mino-opening__photo {
+        @include screen-tablet {
+            --photo-size: min(var(--screen-height) - 260px, 38vw);
+        }
+    }
 }

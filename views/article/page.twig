@@ -13,11 +13,7 @@
                     <h2 class="mino-article-order__title" data-mino-enter="title">{{ article.cta.title|e }}</h2>
                     <p class="mino-article-order__text" data-mino-enter="rise">{{ article.cta.text|e }}</p>
                 </div>
-                {% if article.cta.action %}
-                    <a class="mino-action" href="{{ article.cta.action.url|esc_url }}" data-mino-enter="rise">{{ article.cta.action.title|e }}</a>
-                {% else %}
-                    {{ include('components/arrow-link.twig', {url: article.cta.menuUrl, label: __('Bekijk het menu', 'minomarkt'), data: {'mino-enter': 'rise'}}, with_context: false) }}
-                {% endif %}
+                <a {{ cs('mino-action', article.cta.isOrder ? 'mino-action--order', 'mino-article-order__action') }} href="{{ article.cta.action.url|esc_url }}" data-mino-enter="rise" data-mino-bar-rival>{{ article.cta.action.title|e }}</a>
             </div>
             {% if article.cta.dishes %}
                 <ul {{ cs('mino-dish-tiles', 'mino-dish-tiles--four', 'mino-article-order__dishes') }}>
