@@ -794,10 +794,12 @@
             border-radius: var(--radius-pill);
             flex: none;
             height: var(--stepper-size);
-            width: calc(2.5 * var(--stepper-size) - 8px);
+            width: calc(2.5 * var(--stepper-size));
 
             @include screen-phone {
-                width: calc(2 * var(--stepper-size) + #{$touch-target-size});
+                $number: 'var(--stepper-number, #{$touch-target-size + 8px})';
+
+                width: calc(2 * var(--stepper-size) - 8px + #{$number});
             }
         }
 
