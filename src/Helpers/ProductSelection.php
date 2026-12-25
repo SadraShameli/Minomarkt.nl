@@ -29,8 +29,12 @@ final class ProductSelection
             }
         }
 
+        $ids = array_values(array_unique($ids));
+        _prime_post_caches($ids);
+        _prime_post_caches(array_filter(array_map(get_post_thumbnail_id(...), $ids)), false);
+
         $cards = [];
-        foreach (array_unique($ids) as $id) {
+        foreach ($ids as $id) {
             if (count($cards) === self::MAX_PRODUCTS) {
                 break;
             }

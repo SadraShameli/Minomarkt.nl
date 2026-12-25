@@ -32,7 +32,7 @@
                                         name: emailPassword,
                                         type: 'password',
                                         label: __('Huidig wachtwoord', 'minomarkt'),
-                                        hint: __('Alleen nodig als je je e-mailadres wijzigt.', 'minomarkt')|unbroken,
+                                        hint: __('Alleen nodig als je je e-mailadres wijzigt.', 'minomarkt')|whole_email_word,
                                         autocomplete: 'current-password',
                                         wide: true,
                                         error: errors[emailPassword]|default(''),
@@ -97,7 +97,7 @@
                                     error: errors[field.name]|default(''),
                                 }), false) }}
                             {% endfor %}
-                            <p class="mino-field-grid__wide"><button class="mino-account-part__link" type="submit" form="mino-password-link"><span class="mino-underline">{{ __('Wachtwoord vergeten? Stuur een link per e-mail', 'minomarkt')|unbroken }}</span></button></p>
+                            <p class="mino-field-grid__wide"><button class="mino-account-part__link" type="submit" form="mino-password-link"><span class="mino-underline">{{ __('Wachtwoord vergeten? Stuur een link per e-mail', 'minomarkt')|whole_email_word }}</span></button></p>
                         </div>
                     {% endblock %}
                 {% endembed %}

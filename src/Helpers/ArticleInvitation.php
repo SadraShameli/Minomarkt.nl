@@ -29,7 +29,7 @@ final readonly class ArticleInvitation
     {
         return self::toCatering($article) ?? new self(
             __('Zin gekregen?', 'minomarkt'),
-            HtmlText::withWholePlaceNames(sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city())),
+            sprintf(__('Bestel online bij %1$s en haal je eten warm op in %2$s, %3$s.', 'minomarkt'), ShopFacts::name(), ShopFacts::locality(), ShopFacts::city()),
             new PageLink(__('Bestel online', 'minomarkt'), ShopFacts::shopUrl()),
             isOrder: true,
             dishes: ArticleDishes::linkedIn($content),

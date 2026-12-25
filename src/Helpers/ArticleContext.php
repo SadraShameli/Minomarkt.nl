@@ -42,7 +42,7 @@ final class ArticleContext
             'modified' => self::modifiedDate($post),
             'modifiedIso' => (string) get_post_modified_time('c', false, $post),
             'isUpdated' => get_post_modified_time('Y-m-d', false, $post) !== get_post_time('Y-m-d', false, $post),
-            'content' => HtmlText::withWholePlaceNames(ArticleBody::animated(ArticleDishLinks::addTo($headings->mark($content)))),
+            'content' => ArticleBody::animated(ArticleDishLinks::addTo($headings->mark($content))),
             'sections' => count($headings->sections) >= self::CONTENTS_FROM ? array_values($headings->sections) : [],
             'cta' => ArticleInvitation::for($post, $content),
             'related' => self::related($post),
@@ -69,7 +69,7 @@ final class ArticleContext
             'id' => $post->ID,
             'title' => self::title($post),
             'url' => (string) get_permalink($post),
-            'excerpt' => HtmlText::withWholePlaceNames(HtmlText::excerpt($post, self::EXCERPT_WORDS)),
+            'excerpt' => HtmlText::excerpt($post, self::EXCERPT_WORDS),
             'date' => self::publishedDate($post),
             'dateIso' => (string) get_post_time('c', false, $post),
             'readingTime' => self::readingTime($post),
@@ -86,7 +86,7 @@ final class ArticleContext
     {
         $words = count(preg_split('/\s+/u', HtmlText::plain($post->post_content), -1, PREG_SPLIT_NO_EMPTY) ?: []);
 
-        return HtmlText::unbroken(sprintf(__('%d min lezen', 'minomarkt'), max(1, (int) ceil($words / self::WORDS_PER_MINUTE))));
+        return sprintf(__('%d min lezen', 'minomarkt'), max(1, (int) ceil($words / self::WORDS_PER_MINUTE)));
     }
 
     /**

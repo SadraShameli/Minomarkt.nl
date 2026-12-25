@@ -138,7 +138,7 @@ final class ExtendTwig implements Bootable
         $twig->addFunction(new TwigFunction('photo_sizes', PhotoSizes::of(...)));
         $twig->addFunction(new TwigFunction('mino_analytics_item', [$this, 'getAnalyticsItem']));
 
-        $twig->addFilter(new TwigFilter('unbroken', HtmlText::withWholeEmailWord(...)));
+        $twig->addFilter(new TwigFilter('whole_email_word', HtmlText::withWholeEmailWord(...)));
         $twig->addTest(new TwigTest('array', [&$this, 'isArray']));
 
         return $twig;

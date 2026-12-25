@@ -37,13 +37,13 @@ final class ProductCardContext
      */
     private static function terms(int $productId, string $taxonomy): array
     {
-        $terms = wp_get_post_terms($productId, $taxonomy, ['fields' => 'all']);
+        $terms = get_the_terms($productId, $taxonomy);
         if (is_wp_error($terms)) {
             error_log(sprintf('[Mino ProductCard] product=%d taxonomy=%s error=%s', $productId, $taxonomy, $terms->get_error_code()));
 
             return [];
         }
 
-        return array_values($terms);
+        return is_array($terms) ? array_values($terms) : [];
     }
 }
