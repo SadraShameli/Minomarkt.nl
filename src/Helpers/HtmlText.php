@@ -28,7 +28,7 @@ final class HtmlText
         return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text);
     }
 
-    public static function unbroken(string $value): string
+    public static function withWholeEmailWord(string $value): string
     {
         return preg_replace('/\b(e)-(?=mail)/iu', "$1\u{2011}", $value) ?? $value;
     }
