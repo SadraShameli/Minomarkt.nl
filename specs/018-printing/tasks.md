@@ -127,7 +127,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Done when: staff are refused at the owner's addresses, an uncertain job needs its confirmation, and an invoice without the shop's VAT number is refused
   - Tests: `printing-routes.test.ts` with both roles per address
 
-- [ ] **P18-T020 [P] Documents that were missed**
+- [x] **P18-T020 [P] Documents that were missed**
   - Files: `apps/medusa/src/jobs/missing-documents.ts`
   - Does: every 15 minutes, with `defineJob`: finds received orders without a print job, waiting jobs with an old fingerprint, refunds that are done without a refund receipt and picked up orders without their receipt mail while it is on, over the last 7 days and never from before the switch, and starts the steps of T012 with the same keys
   - Lines: FR-054
