@@ -1,10 +1,12 @@
 import { company } from './company.ts';
 import { hours } from './hours.ts';
+import { keys } from './keys.ts';
 import { restaurant } from './restaurant.ts';
 
 const parts = {
     company,
     hours,
+    keys,
     restaurant,
 };
 
