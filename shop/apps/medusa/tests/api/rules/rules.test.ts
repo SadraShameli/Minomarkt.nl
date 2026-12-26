@@ -137,6 +137,8 @@ describe('what is open', () => {
     it.each([
         ['GET', '/admin/users/me', Access.SettingUp],
         ['GET', '/admin/layouts/order.list/configuration', Access.SettingUp],
+        ['GET', '/admin/layouts/configurations', Access.SettingUp],
+        ['GET', '/admin/users/user_1/auth-providers', Access.Owner],
         ['POST', '/admin/users/me', Access.Staff],
         ['POST', '/admin/invites/accept', Access.Invited],
         ['GET', '/admin/stores', Access.SettingUp],
