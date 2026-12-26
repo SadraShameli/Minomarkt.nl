@@ -27,13 +27,13 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T001
   - Done when: the tests cover a good answer, a refusal, no answer, an answer in another shape, and a request from another website, from the staff address and without an origin
-- [ ] **P06-T004** Make the site's side of the staff sign-in and the file for a customer's session, with unit tests.
+- [x] **P06-T004** Make the site's side of the staff sign-in and the file for a customer's session, with unit tests.
   - Files: `apps/web/src/content/sign-in/strategy.ts`, `apps/web/src/content/sign-in/strategy.test.ts`, `apps/web/src/content/collections/users.ts`, `apps/web/src/content/admin/{to-staff-address,leave,owners-only}.tsx`, `apps/web/src/app/staff/start/route.ts`, `apps/web/src/app/staff/callback/route.ts`, `apps/web/src/app/staff/leave/route.ts`, `apps/web/src/server/session.ts`, `apps/web/src/server/session.test.ts`
   - Holds: steps 1, 3, 5 and 6 of the plan; one sentence for staff who are no owner; `readSession`, `writeSession` and `clearSession` for the cookie `__Host-mino_customer`, by the section "The session of a customer"
   - Lines: FR-055
   - Waits for: P06-T003
   - Done when: scenarios 1 to 6 of the spec can be followed on the local shop, and no other file of the site names the cookie of a customer
-- [ ] **P06-T005** Write the access rules, with their unit tests.
+- [x] **P06-T005** Write the access rules, with their unit tests.
   - Files: `apps/web/src/content/access/{owner,planned-job,published-file,nobody}.ts`, `apps/web/src/content/access/access.test.ts`
   - Holds: the table "Who may do what" of the plan
   - Lines: FR-055, FR-070
