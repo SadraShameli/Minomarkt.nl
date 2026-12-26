@@ -6,26 +6,26 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Base
 
-- [ ] **P19-T001** Periods: Dutch days, closed week and month, period before, same period last year, same time of day, who may see which period
+- [x] **P19-T001** Periods: Dutch days, closed week and month, period before, same period last year, same time of day, who may see which period
   - Files: `shop/apps/medusa/src/workflows/reports/read/period.ts`, `shop/apps/medusa/src/workflows/reports/read/period.test.ts`
   - Lines: FR-045; Staff: comparison with earlier periods; See sales over a chosen period
   - Waits for: P02-T001 to T011; P03-T005
   - Done when: Right around midnight, both clock changes, the turn of the year and 29 February; staff get only today
 
-- [ ] **P19-T002** [P] Facts per order: pickup day, placed, state, origin, way of paying, notes
+- [x] **P19-T002** [P] Facts per order: pickup day, placed, state, origin, way of paying, notes
   - Files: `shop/apps/medusa/src/workflows/reports/read/order-facts.ts`, `shop/apps/medusa/src/workflows/reports/read/order-facts.test.ts`
   - Lines: FR-044
   - Waits for: P02-T001 to T011; P03-T005; P19-T001
   - Done when: A cancelled order still has its last pickup day; an order without a time is counted apart
 
-- [ ] **P19-T003** [P] Money per order and per period from the ledger; money received; open amount
+- [x] **P19-T003** [P] Money per order and per period from the ledger; money received; open amount
   - Files: `shop/apps/medusa/src/workflows/reports/read/money-facts.ts`, `shop/apps/medusa/src/workflows/reports/read/money-facts.test.ts`
   - Lines: FR-052; Staff: cash received and still due
   - Waits for: P02-T001 to T011, T038, T046; P03-T005; P19-T001
   - Holds: pairs a `reversed` with the `sale` that follows on it; money through `readOrderMoney`
   - Done when: An order paid online with a difference paid at pickup is right in both ways of paying; a failed refund is taken off again; an order that moved over a tax day, one picked up after "not picked up", and one whose pickup was put back each count once
 
-- [ ] **P19-T004** [P] Helpers that build a `ReportView`, with the line that names the date and what is in it
+- [x] **P19-T004** [P] Helpers that build a `ReportView`, with the line that names the date and what is in it
   - Files: `shop/apps/medusa/src/workflows/reports/read/view.ts`, `shop/apps/medusa/src/workflows/reports/read/view.test.ts`
   - Lines: FR-045
   - Waits for: P02-T001 to T011; P03-T005

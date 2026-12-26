@@ -23,7 +23,13 @@ export const SearchList = { Site: 'site', Dishes: 'dishes' } as const;
 
 export type SearchList = (typeof SearchList)[keyof typeof SearchList];
 
-export const TOO_FEW_DOCUMENTS = 'too_few_documents';
+const TOO_FEW_DOCUMENTS = 'too_few_documents';
+
+export const TooFewDocuments = z.object({
+    code: z.literal(TOO_FEW_DOCUMENTS),
+    found: z.int().nonnegative(),
+    present: z.int().nonnegative(),
+});
 
 const SMALLEST_COMPARED_LIST = 20;
 const LARGEST_LIST = 1000;
@@ -191,10 +197,13 @@ async function readAll(
         count >= SMALLEST_COMPARED_LIST &&
         documents.length < count / 2
     ) {
-        throw new MedusaError(
-            MedusaError.Types.UNEXPECTED_STATE,
-            `The list "${list}" holds ${count} documents and would get ${documents.length}.`,
-            TOO_FEW_DOCUMENTS,
+        throw Object.assign(
+            new MedusaError(
+                MedusaError.Types.UNEXPECTED_STATE,
+                `The list "${list}" would lose too many documents.`,
+                TOO_FEW_DOCUMENTS,
+            ),
+            { found: documents.length, present: count },
         );
     }
     return changesOf(

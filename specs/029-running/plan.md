@@ -72,7 +72,7 @@ A new server: `make-applications.ts` makes every Dokploy application from one ty
 
 ## Releasing
 
-A merge to `release` that touches `shop/` starts a release, as the owner is used to. Until the switch this is off with the repository variable `SHOP_LIVE`. A tag `shop-release-*` on a commit starts one by hand; that is how the image of the final round goes live unchanged. Merging and tagging are the owner's word (C27).
+A merge to `release` that touches `shop/` starts a release, as the owner is used to. Until the switch this is off with the repository variable `SHOP_LIVE`. A tag `shop-release-*` on a commit starts one by hand; that is how the image of the final round goes live unchanged. A tag `shop-release-first-*` starts the form `first` below. A tag never builds an image: without one, step 1 stops. Merging and tagging are the owner's word (C27).
 
 | Step | What | When it fails |
 | --- | --- | --- |
@@ -91,6 +91,8 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | Step 6 looks at | The shop's address from outside | The new server's own address, with the shop's host name and its certificate: the browser is told where that name lives (`--host-resolver-rules`), and nothing in the address records changes |
 | What it expects | Ordering on, or its text | Ordering off, with the hour of opening, and the mode of the settings: `test` in a rehearsal, `live` on the evening |
 | When a step fails | All four programs get the previous commit | All four programs stop. No visitor has seen them, and the old shop is still there |
+
+**After a way back of the evening.** When the first release was good and the owner still chooses way back 1 or 2 of [switch-plan.md](../001-nextjs-shop/switch-plan.md#way-back), the lead takes `live` out of the note, which is the description of the application `step` in Dokploy. Otherwise the form `first` is refused on the next evening. The guide `running.md` (T026) and `evening.md` of P30 have this as a step.
 
 **Open pages during a release.** A page that somebody opened before a release asks for files of that version. Each image has the commit as Next.js' `deploymentId`: when a page notices another version, it loads itself again at the next step instead of breaking (Next.js' own [setting](https://nextjs.org/docs/app/api-reference/config/next-config-js/deploymentId)). What is typed in the checkout stays, because it is kept in the tab. When a file still cannot be loaded, `showMissingPart` of P05 says so. Today the old files stay for 30 days; that is not needed any more.
 

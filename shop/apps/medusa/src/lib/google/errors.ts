@@ -1,0 +1,107 @@
+import * as z from 'zod';
+
+const FAULT_NAME = 'GoogleFault';
+const ENDED_TOKEN = 'invalid_grant';
+const WRONG_CLIENTS: readonly string[] = [
+    'invalid_client',
+    'unauthorized_client',
+];
+const REQUEST_TIMEOUT = 408;
+const TOO_MANY = 429;
+const FIRST_SERVER_FAULT = 500;
+
+export const GoogleFault = {
+    Busy: 'busy',
+    ClientChanged: 'client_changed',
+    ClientMissing: 'client_missing',
+    ClientRefused: 'client_refused',
+    Ended: 'ended',
+    HeldBack: 'held_back',
+    NoAnswer: 'no_answer',
+    NotConnected: 'not_connected',
+    PermissionMissing: 'permission_missing',
+    Refused: 'refused',
+    Unreadable: 'unreadable',
+    WrongAnswer: 'wrong_answer',
+} as const;
+
+export type GoogleFault = (typeof GoogleFault)[keyof typeof GoogleFault];
+
+export const GoogleAction = {
+    Connect: 'connect',
+    SignIn: 'sign_in',
+} as const;
+
+export type GoogleAction = (typeof GoogleAction)[keyof typeof GoogleAction];
+
+const ThrownFault = z.object({
+    action: z.string(),
+    fault: z.enum(GoogleFault),
+    name: z.literal(FAULT_NAME),
+    status: z.number().nullable(),
+});
+
+export type ThrownFault = z.infer<typeof ThrownFault>;
+
+const Answered = z.object({
+    response: z.object({
+        data: z.unknown(),
+        status: z.number(),
+    }),
+});
+
+const TokenRefusal = z.object({ error: z.string() });
+
+function makeGoogleFault(
+    action: string,
+    fault: GoogleFault,
+    status: number | null,
+): Error & ThrownFault {
+    return Object.assign(
+        new Error(`Google: ${action} failed (${status ?? fault})`),
+        { action, fault, name: FAULT_NAME, status } as const,
+    );
+}
+
+export function throwGoogleFault(
+    action: string,
+    fault: GoogleFault,
+    status: number | null = null,
+): never {
+    throw makeGoogleFault(action, fault, status);
+}
+
+export function readGoogleFault(error: unknown): ThrownFault | null {
+    const thrown = ThrownFault.safeParse(error);
+    return thrown.success ? thrown.data : null;
+}
+
+function faultOfStatus(status: number): GoogleFault {
+    return status === REQUEST_TIMEOUT ||
+        status === TOO_MANY ||
+        status >= FIRST_SERVER_FAULT
+        ? GoogleFault.Busy
+        : GoogleFault.Refused;
+}
+
+function faultOfAnswer(data: unknown, status: number): GoogleFault {
+    const refusal = TokenRefusal.safeParse(data);
+    if (refusal.success && refusal.data.error === ENDED_TOKEN) {
+        return GoogleFault.Ended;
+    }
+    return refusal.success && WRONG_CLIENTS.includes(refusal.data.error)
+        ? GoogleFault.ClientRefused
+        : faultOfStatus(status);
+}
+
+export function asGoogleFault(
+    action: string,
+    error: unknown,
+): Error & ThrownFault {
+    const answered = Answered.safeParse(error);
+    if (!answered.success) {
+        return makeGoogleFault(action, GoogleFault.NoAnswer, null);
+    }
+    const { data, status } = answered.data.response;
+    return makeGoogleFault(action, faultOfAnswer(data, status), status);
+}

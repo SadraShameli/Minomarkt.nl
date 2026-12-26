@@ -1,0 +1,229 @@
+import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import { generateEntityId } from '@medusajs/framework/utils';
+import { addMinutes } from '@minomarkt/shared/dates';
+import {
+    PaymentOutcome,
+    type PaymentPurpose,
+    PaymentState,
+    PayMethod,
+} from '@minomarkt/shared/values/order';
+
+import { readEnvironment } from '../../environment.ts';
+import {
+    closePayment,
+    createPayment,
+    findPayment,
+    MollieResult,
+    readPayment,
+} from '../../modules/mollie/client.ts';
+import {
+    type PaymentAtMollie,
+    payKey,
+} from '../../modules/mollie/schemas.ts';
+import type { OrderRow } from '../../modules/orders/history.ts';
+import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
+import type { MolliePayment } from '../../modules/payments/models/mollie-payment.ts';
+import type { PaymentsService } from '../../modules/payments/service.ts';
+import { orderAddresses } from '../orders/order-messages.ts';
+
+const ATTEMPT_ID = 'molpay';
+const KEY_WORKS_MINUTES = 50;
+const MAY_STILL_APPEAR_MINUTES = 2;
+
+export type AttemptRow = InferTypeOf<typeof MolliePayment>;
+
+export interface NewAttempt {
+    readonly orderId: string;
+    readonly amountCents: number;
+    readonly method: PayMethod | null;
+    readonly purpose: PaymentPurpose;
+}
+
+export const OPEN_ATTEMPTS: readonly PaymentState[] = [
+    PaymentState.Creating,
+    PaymentState.Open,
+    PaymentState.Pending,
+];
+
+const AT_MOLLIE: readonly PaymentState[] = [
+    PaymentState.Open,
+    PaymentState.Pending,
+];
+
+function dateOf(moment: string | null): Date | null {
+    return moment === null ? null : new Date(moment);
+}
+
+function isOlderThan({ created_at }: AttemptRow, minutes: number): boolean {
+    return addMinutes(new Date(created_at), minutes) <= new Date();
+}
+
+function serviceOf(scope: MedusaContainer): PaymentsService {
+    return scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+}
+
+export function readAttempts(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<AttemptRow[]> {
+    return serviceOf(scope).listMolliePayments(
+        { order_id: orderId },
+        { order: { attempt: 'DESC' } },
+    );
+}
+
+export function isOpenAttempt({ outcome, state }: AttemptRow): boolean {
+    return outcome === PaymentOutcome.None && OPEN_ATTEMPTS.includes(state);
+}
+
+export function saveAnswerOfMollie(
+    scope: MedusaContainer,
+    attempt: AttemptRow,
+    payment: PaymentAtMollie,
+): Promise<AttemptRow> {
+    return serviceOf(scope).updateMolliePayments({
+        id: attempt.id,
+        mollie_id: payment.id,
+        state: payment.status,
+        method: payment.method ?? attempt.method,
+        pay_address: payment.payAddress,
+        can_be_closed: payment.canBeClosed,
+        made_at: dateOf(payment.createdAt),
+        paid_at: dateOf(payment.paidAt),
+        ended_at: dateOf(payment.endedAt),
+    });
+}
+
+function endAttempt(
+    scope: MedusaContainer,
+    { id }: AttemptRow,
+    state: PaymentState,
+): Promise<AttemptRow> {
+    return serviceOf(scope).updateMolliePayments({
+        id,
+        state,
+        pay_address: null,
+        ended_at: new Date(),
+    });
+}
+
+export async function makeAttempt(
+    scope: MedusaContainer,
+    { amountCents, method, orderId, purpose }: NewAttempt,
+): Promise<AttemptRow> {
+    const [last] = await readAttempts(scope, orderId);
+    const id = generateEntityId(undefined, ATTEMPT_ID);
+    return serviceOf(scope).createMolliePayments({
+        id,
+        order_id: orderId,
+        attempt: (last?.attempt ?? 0) + 1,
+        method,
+        amount_cents: amountCents,
+        purpose,
+        key: payKey(id),
+    });
+}
+
+async function lookUpAttempt(
+    scope: MedusaContainer,
+    attempt: AttemptRow,
+): Promise<AttemptRow> {
+    const found = await findPayment(attempt.id, new Date(attempt.created_at));
+    if (found.result === MollieResult.Done) {
+        return saveAnswerOfMollie(scope, attempt, found.value);
+    }
+    return found.result === MollieResult.NotFound &&
+        isOlderThan(attempt, MAY_STILL_APPEAR_MINUTES)
+        ? endAttempt(scope, attempt, PaymentState.Failed)
+        : attempt;
+}
+
+async function askForPayment(
+    attempt: AttemptRow,
+    order: OrderRow,
+    cardToken: string | null,
+) {
+    const number = String(order.visible_number);
+    const { address } = orderAddresses(number, order.access_key);
+    return createPayment({
+        attemptId: attempt.id,
+        orderId: order.order_id,
+        orderNumber: number,
+        amountCents: attempt.amount_cents,
+        returnAddress: new URL(address, readEnvironment().SITE_ADDRESS).href,
+        method: attempt.method,
+        cardToken,
+    });
+}
+
+export async function sendNewAttempt(
+    scope: MedusaContainer,
+    attempt: AttemptRow,
+    order: OrderRow,
+    cardToken: string | null,
+): Promise<AttemptRow> {
+    const answer = await askForPayment(attempt, order, cardToken);
+    switch (answer.result) {
+        case MollieResult.Done:
+            return saveAnswerOfMollie(scope, attempt, answer.value);
+        case MollieResult.Refused:
+            return endAttempt(scope, attempt, PaymentState.Failed);
+        case MollieResult.NoAnswer:
+            return attempt;
+    }
+}
+
+export async function repeatAttempt(
+    scope: MedusaContainer,
+    attempt: AttemptRow,
+    order: OrderRow,
+): Promise<AttemptRow> {
+    if (
+        attempt.method === PayMethod.CreditCard ||
+        isOlderThan(attempt, KEY_WORKS_MINUTES)
+    ) {
+        return lookUpAttempt(scope, attempt);
+    }
+    const answer = await askForPayment(attempt, order, null);
+    switch (answer.result) {
+        case MollieResult.Done:
+            return saveAnswerOfMollie(scope, attempt, answer.value);
+        case MollieResult.Refused:
+            return lookUpAttempt(scope, attempt);
+        case MollieResult.NoAnswer:
+            return attempt;
+    }
+}
+
+export async function closeOneAttempt(
+    scope: MedusaContainer,
+    attempt: AttemptRow,
+): Promise<AttemptRow> {
+    const known =
+        attempt.mollie_id === null
+            ? await lookUpAttempt(scope, attempt)
+            : attempt;
+    if (known.mollie_id === null) {
+        return known.state === PaymentState.Failed
+            ? known
+            : endAttempt(scope, known, PaymentState.Replaced);
+    }
+    if (!OPEN_ATTEMPTS.includes(known.state)) {
+        return known;
+    }
+    const closed = await closePayment(known.mollie_id);
+    const answer =
+        closed.result === MollieResult.Done
+            ? closed
+            : await readPayment(known.mollie_id);
+    switch (answer.result) {
+        case MollieResult.Done:
+            return AT_MOLLIE.includes(answer.value.status)
+                ? endAttempt(scope, known, PaymentState.Replaced)
+                : saveAnswerOfMollie(scope, known, answer.value);
+        case MollieResult.NoAnswer:
+            return endAttempt(scope, known, PaymentState.Replaced);
+        case MollieResult.NotFound:
+            return endAttempt(scope, known, PaymentState.Canceled);
+    }
+}
