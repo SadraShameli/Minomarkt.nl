@@ -133,7 +133,7 @@
   - **Does**: Title, price per package, "Je bespaart ...", amount, bin "Verwijder pakket ...", total, and each dish with its amount, choices and warnings. "Wijzigen" opens the package window at the first lost choice.
   - **Done when**: No control changes a single dish of the package.
 
-- [ ] **P12-T018** [P] Removing and undo
+- [x] **P12-T018** [P] Removing and undo
   - **Files**: `shop/apps/web/src/features/cart/page/line-list.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T014, P12-T016, P12-T017

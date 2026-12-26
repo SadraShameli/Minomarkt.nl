@@ -91,7 +91,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Check of the stock of choices
   - Waits for: P10-T007
   - Done when: the tests repair a missing, a double and a left-over reservation, change nothing the second time, and give the alert `choice_stock_wrong` once
-- [ ] **P10-T014** [P] Alert for dishes that need attention, with tests against a started Medusa.
+- [x] **P10-T014** [P] Alert for dishes that need attention, with tests against a started Medusa.
   - Files: `M/workflows/catalogue/check-dish.ts`, `M/workflows/catalogue/check-dish.test.ts`, `M/subscribers/catalogue/dish-alerts.ts`, `M/jobs/offers.ts` (the first step only)
   - Holds: at every `shop.dish.changed`, and as the first step of the job `offers` for events that were lost: dish without a VAT rate (`dish_no_vat`) and preorder without a stock number (`preorder_no_limit`); `raiseAlert` of P04. Low, empty and below stock belong to P02
   - Lines: Dishes, Dish
@@ -156,7 +156,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Package, Packages
   - Waits for: P10-T012, P10-T016, P10-T021
   - Done when: scenarios 22 and 23 can be followed, with versions, planning and preview
-- [ ] **P10-T025** [P] Make the widgets at Medusa's own price list page, which is called "Aanbiedingen".
+- [x] **P10-T025** [P] Make the widgets at Medusa's own price list page, which is called "Aanbiedingen".
   - Files: `M/admin/widgets/offer-check.tsx`, `M/admin/widgets/offer-history.tsx`
   - Holds: per dish the normal price, the offer, the saving, the "was" price that customers see or why there is none yet; a sentence on what this screen refuses: customer groups, amounts, regions and the type "Overschrijving"; the price history of the dishes in the list
   - Lines: Start and end of offer prices, Dish
