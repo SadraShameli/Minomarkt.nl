@@ -24,13 +24,13 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T001, T002
   - Done when: No search word in an address or log; each opened person is one line in the log; the file with rules holds every address of the plan
 
-- [ ] **P21-T004** [P] Widgets on Medusa's customer page: points, saved dishes, messages and blocked address, allergens
+- [x] **P21-T004** [P] Widgets on Medusa's customer page: points, saved dishes, messages and blocked address, allergens
   - Files: `shop/apps/medusa/src/admin/widgets/customer-points.tsx`, `shop/apps/medusa/src/admin/widgets/customer-dishes.tsx`, `shop/apps/medusa/src/admin/widgets/customer-messages.tsx`, `shop/apps/medusa/src/admin/widgets/customer-allergens.tsx`, `shop/apps/medusa/src/admin/lib/customers/api.ts`, `shop/apps/medusa/src/admin/i18n/customers.ts`, `shop/apps/medusa/src/api/admin/shop/customers/[id]/address-block/route.ts`
   - Lines: FR-036; FR-031
   - Waits for: P02-T001 to T011; P03-T003, T005, T013; P21-T002, T003
   - Done when: Every row of the spec's table "One customer" shows, also empty, loading and with a fault; points, dishes and allergens stand in `customer.details`, messages in `customer.details.side`; only the owner can release an address
 
-- [ ] **P21-T005** [P] Page "Klantgegevens" with search, a guest without an address, and the tab for data
+- [x] **P21-T005** [P] Page "Klantgegevens" with search, a guest without an address, and the tab for data
   - Files: `shop/apps/medusa/src/admin/routes/klantgegevens/page.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/search.tsx`, `shop/apps/medusa/src/admin/routes/klantgegevens/parts/person.tsx`
   - Lines: FR-036
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003

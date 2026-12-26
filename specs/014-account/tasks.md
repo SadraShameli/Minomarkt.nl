@@ -196,7 +196,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T014, P12-T012
   - Done when: each row of the table "Ordering again" has its text in the test, with links to dish and package
-- [ ] **P14-T031** [P] Build asking a copy and removing the account.
+- [x] **P14-T031** [P] Build asking a copy and removing the account.
   - Files: `apps/web/src/features/account/privacy/own-data.tsx`, `actions.ts`
   - Holds: Alert Dialog before asking to remove, with what stays and why; "Er loopt nog een bestelling. We verwijderen je account zodra die klaar is."
   - Lines: FR-029
@@ -217,7 +217,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
 
 ## Added after the contracts were settled
 
-- [ ] **P14-T034** Make an account for an order that asked for one.
+- [x] **P14-T034** Make an account for an order that asked for one.
   - Files: `apps/medusa/src/workflows/account/make-account-from-order.ts`, `make-account-from-order.test.ts`, `apps/medusa/src/subscribers/account/order-received.ts`, `apps/medusa/src/jobs/order-accounts.ts`
   - Holds: the table "An account for an order that asked for one" of the plan; only at `shop.order.received`, or by the job `order-accounts` when that event got lost, for an order with the mark "wants an account" and without a customer; `finish-sign-in`'s own step for a new account, without signing anyone in; the link of T004; only the mail `sign_in_link_checkout` and never `account_created` next to it; the alert `account_new`; the mail counts in "Account mail total"; "Register ip" does not count here, because no visitor asks
   - Lines: FR-028, FR-029

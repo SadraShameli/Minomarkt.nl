@@ -501,7 +501,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 5: Proof
 
-- [ ] **P02-T057** (B) Setting for the workflow tests
+- [x] **P02-T057** (B) Setting for the workflow tests
   - **Files**: `tests/money/setup.ts`, `tests/money/shop.ts`, `tests/money/mollie.ts`, `tests/money/together.ts`
   - **Lines**: SC-006
   - **Rules**: M2
