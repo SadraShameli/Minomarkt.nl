@@ -393,12 +393,12 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails export` | P20's file `scripts/shop/mails.ts`. Only to an address of a staff member |
 | newsletter signups and template | `newsletter signups [id=] [retry]`, `newsletter template [export]` | P22, `send-signup`, `prepare-template` |
 | stock of choices | `choices stock [order=]` | P10, `check-choice-stock` |
-| orders | `orders today [state=]`, `orders open` | P16, `readBoard`, `findOrders` |
+| orders | `orders today [state=]`, `orders open` | P16, `readBoard` |
 | photos | `content:photos count`, `content:photos make [seconds=]`, in the site's container | Counts photos without a file or alternative text, and asks the site for each size once, so the first visitor does not wait. May be stopped and started again |
-| closing and moving pickup | `pickup close day= [reason=]`, `pickup reopen day=`, `pickup move order= to= [full]` | P02, `close-day`, `reopen-day`, `move-order` |
+| closing and moving pickup | `pickup close day= [reason=]`, `pickup reopen day=`, `pickup move order= to="morgen 17:30" [full]`. A day may be typed as in Telegram | P02, `close-day`, `reopen-day`, `move-order` |
 | preorders | `preorders` | P19, `readPreorders` |
 | print | `print status [order=]`, `print again order=` | P18, `readPrinting`, `print-receipt` |
-| reminders | `reminders customers [order=]`, `reminders staff` | P20, `send-reminders`; P17, job `order-alerts` |
+| reminders | `reminders customers [order=]`, `reminders staff`. With a number also before the last 4 hours and once more, as today, but never for an order that is not open, was placed less than 6 hours before, or for who refused | P20, `send-reminders`; P17, job `order-alerts` |
 | review requests | `reviews request [order=]` | P20, `send-review-requests` |
 | screens as text | `screen <command> [words]` | Any of P17's 33 screens, written as text |
 | Commands that send can also run without sending | The word `test`, for every command that sends or changes | The runner refuses a command file that sends and has no `test` |
