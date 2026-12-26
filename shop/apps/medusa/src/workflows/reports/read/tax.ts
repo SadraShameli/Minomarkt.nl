@@ -69,7 +69,7 @@ const PARTS: readonly {
     },
 ];
 
-const KIND_NAMES = {
+export const KIND_NAMES = {
     [Sale]: 'Verkoop',
     [Change]: 'Wijziging',
     [Refund]: 'Terugbetaling',
@@ -91,7 +91,7 @@ const RATE_COLUMNS = [
     'Btw',
 ];
 
-const AMOUNTS = [
+export const AMOUNTS = [
     'gross_cents',
     'package_cents',
     'coupon_cents',
