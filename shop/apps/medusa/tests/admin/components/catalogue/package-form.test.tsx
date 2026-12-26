@@ -134,7 +134,7 @@ describe('the price in the package form', () => {
 });
 
 describe('saving a package', () => {
-    it('sends the version that was read and keeps what was typed', async () => {
+    it('sends only the change with its version, and keeps what was typed', async () => {
         const asked = show(
             Response.json(
                 {
@@ -149,16 +149,10 @@ describe('saving a package', () => {
         fireEvent.click(screen.getByRole('button', { name: 'form.save' }));
         await waitFor(() => expect(warning).toHaveBeenCalledTimes(1));
         expect(field('title')).toHaveProperty('value', 'Groot pakket');
-        expect(asked.find(({ address }) => address === ONE)?.body).toMatchObject(
-            {
-                change: {
-                    handle: 'verzonnen-pakket',
-                    status: 'draft',
-                    title: 'Groot pakket',
-                },
-                version: 'version_1',
-            },
-        );
+        expect(asked.find(({ address }) => address === ONE)?.body).toEqual({
+            change: { title: 'Groot pakket' },
+            version: 'version_1',
+        });
     });
 });
 
