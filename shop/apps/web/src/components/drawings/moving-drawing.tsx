@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '~/lib/utils';
 import { type ReactNode, useCallback, useRef } from 'react';
 
 import { useMouseArrival } from '~/components/motion/pointer';

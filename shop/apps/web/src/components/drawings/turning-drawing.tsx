@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '~/lib/utils';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { ReactNode } from 'react';
 

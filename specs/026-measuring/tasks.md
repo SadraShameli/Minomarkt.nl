@@ -20,7 +20,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T001
   - Done when: new results start a new count, a page change starts a new count, and staff give no `login`, `sign_up` or `review_submit`
   - Tests: `list-views.test.ts`, `search-words.test.ts`, `flash.test.ts`, `link-clicks.test.tsx`
-- [ ] **P26-T003 [P] Page speed**
+- [x] **P26-T003 [P] Page speed**
   - Files: `apps/web/src/features/measuring/page-speed.tsx`
   - Does: `web_vital` from Next.js' own report for TTFB, LCP, CLS and INP, with the difference since the last report; waits while refused
   - Lines: `In the browser: web_vital`
@@ -82,7 +82,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T009
   - Done when: a filter, a word and a page number follow the rule of the plan, and Next.js still sees every change
   - Tests: `page-views.test.ts`: the tag wraps once, twice and late, a call from inside the tag, Next.js and nuqs still get every change
-- [ ] **P26-T011 [P] Algolia measuring in the browser**
+- [x] **P26-T011 [P] Algolia measuring in the browser**
   - Files: `apps/web/src/features/measuring/algolia-insights.ts`
   - Does: the one place that says if Algolia may measure, gives the visitor token, keeps the last 20 clicks in the cookie, reads them for the order, and stops and clears at a refusal. P15 sends "Result Viewed" and "Result Clicked" through react-instantsearch with it
   - Lines: `Algolia: dish viewed`; `Algolia: result clicked`
