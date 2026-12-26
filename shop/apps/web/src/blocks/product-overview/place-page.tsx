@@ -1,0 +1,137 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+
+import { environment } from '~/environment';
+import {
+    categoryMetadata,
+    type MetadataFacts,
+    missingMetadata,
+    tagMetadata,
+    termMetadata,
+} from '~/features/findability';
+import { readCatalogueBase } from '~/features/menu/catalogue/read-catalogue';
+import {
+    askedPage,
+    type CataloguePlace,
+    pathOfPlace,
+    type PlaceKind,
+    placeOfPath,
+} from '~/features/menu/catalogue/selection';
+import {
+    findPlace,
+    PlaceSort,
+    placeTexts,
+} from '~/features/menu/catalogue/term-texts';
+import { readPageById, readPageLinks, readSite } from '~/server/content';
+import { readSettings } from '~/server/shop';
+import type { PageContent, SearchParams } from '~/views/types';
+
+import { OrderPage } from './order-page';
+
+export interface PlacePageProps {
+    readonly address: string;
+    readonly kind: PlaceKind;
+    readonly path?: string;
+    readonly searchParams: SearchParams;
+}
+
+async function readPlace(kind: PlaceKind, address: string) {
+    await connection();
+    const [{ book, menu, orderPageName }, settings] = await Promise.all([
+        readCatalogueBase(),
+        readSettings(),
+    ]);
+    if (isProblem(settings)) {
+        throw new Error(`The settings gave no answer: ${settings.code}`);
+    }
+    const place: CataloguePlace | null = placeOfPath(
+        pathOfPlace({ address, kind }),
+        book,
+    );
+    const found = place && findPlace(place, menu, book);
+    return {
+        book,
+        found,
+        orderPageName,
+        place,
+        town: settings.company.address,
+    };
+}
+
+async function readOrderPage(
+    name: string,
+    address: string,
+): Promise<PageContent> {
+    const { order } = await readPageLinks();
+    const page = order && (await readPageById(order.id));
+    return page && !page.needsPassword
+        ? page
+        : { address, blocks: [], id: 'order-page', text: null, title: name };
+}
+
+export async function describePlace({
+    address,
+    kind,
+    searchParams,
+}: PlacePageProps): Promise<Metadata> {
+    const { found, place, town } = await readPlace(kind, address);
+    if (found === null || place === null) {
+        return missingMetadata();
+    }
+    const facts: MetadataFacts = {
+        place: town,
+        site: await readSite(),
+        siteAddress: environment.SITE_ADDRESS,
+    };
+    const path = pathOfPlace(place);
+    const pageNumber = askedPage(await searchParams);
+    switch (found.kind) {
+        case PlaceSort.Category:
+            return categoryMetadata(
+                { ...found.category, address: path },
+                facts,
+                pageNumber,
+            );
+        case PlaceSort.Tag:
+            return tagMetadata(
+                { address: path, name: found.name },
+                facts,
+                pageNumber,
+            );
+        case PlaceSort.Term:
+            return termMetadata(
+                { ...found.term, address: path },
+                facts,
+                pageNumber,
+            );
+    }
+}
+
+export async function PlacePage({
+    address,
+    kind,
+    path,
+    searchParams,
+}: PlacePageProps) {
+    const { book, found, orderPageName, place, town } = await readPlace(
+        kind,
+        address,
+    );
+    if (found === null || place === null) {
+        notFound();
+    }
+
+    return (
+        <main>
+            <OrderPage
+                page={await readOrderPage(orderPageName, book.orderPage)}
+                path={path ?? pathOfPlace(place)}
+                place={place}
+                placeTexts={placeTexts(found, town)}
+                searchParams={searchParams}
+            />
+        </main>
+    );
+}
