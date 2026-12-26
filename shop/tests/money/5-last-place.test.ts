@@ -1,5 +1,8 @@
 import { Modules } from '@medusajs/framework/utils';
+import { addToCartWorkflow } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
+import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     BookingState,
@@ -13,11 +16,21 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expireHolds } from '../../apps/medusa/src/jobs/expire-holds.ts';
 import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
 import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
+import { addDish } from '../../apps/medusa/src/workflows/cart/add-dish.ts';
+import { againWhenShort } from '../../apps/medusa/src/workflows/cart/again-when-short.ts';
+import { changeLine } from '../../apps/medusa/src/workflows/cart/change-line.ts';
+import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
+import { CHECKED_LINES } from '../../apps/medusa/src/workflows/hooks/cart-lines.ts';
 import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
 import { enterOrder } from '../../apps/medusa/src/workflows/orders/enter-order.ts';
 import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
-import { askedBy } from '../integration/money/invented-order.ts';
-import { prepareChange } from './change.ts';
+import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import { askedBy, problemOf } from '../integration/money/invented-order.ts';
+import {
+    changeDishes,
+    prepareChange,
+    type WantedChange,
+} from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish, TestOrder } from './shop.ts';
@@ -71,14 +84,52 @@ function only(done: readonly TestOrder[]): string {
     return done[0]?.orderId ?? '';
 }
 
-function soldOut({ id }: TestDish) {
+function soldOut(
+    { id }: Pick<TestDish, 'id'>,
+    name: unknown = expect.stringMatching(/^gerecht-/),
+    left = 0,
+) {
     return {
         code: ProblemCode.NotEnoughStock,
-        values: {
-            item: { id, name: expect.stringMatching(/^gerecht-/) },
-            left: 0,
-        },
+        values: { item: { id, name }, left },
     };
+}
+
+async function changeTwoOrders(
+    ordered: TestDish,
+    wantedFor: (lineId: string) => WantedChange,
+) {
+    await setPlaces(PEOPLE);
+    const inputs: ChangeOrderInput[] = [];
+    for (let order = 0; order < 2; order += 1) {
+        const { orderId } = await shop.order(
+            { dishes: [{ dishId: ordered.id }] },
+            WayToPay.Cash,
+        );
+        const [lineId = ''] = await lineIdsOf(orderId);
+        const { input } = await prepareChange(
+            shop,
+            owner,
+            orderId,
+            wantedFor(lineId),
+        );
+        inputs.push(input);
+    }
+    const { done, refused } = await together(
+        inputs.map((input) => () => changeOrder(shop.scope, input)),
+    );
+    const open = await Promise.all(
+        inputs.map(async ({ orderId }) => shop.checkMoney(orderId)),
+    );
+    return {
+        done: done.length,
+        openCents: open.map(({ openCents }) => openCents).toSorted(),
+        refused,
+    };
+}
+
+function add(dishId: string, choices: ChoiceAnswers = []): WantedChange {
+    return { newDishes: [{ choices, dishId, pieces: 1 }] };
 }
 
 function setPlaces(ordersPerSlot: number): Promise<void> {
@@ -191,35 +242,6 @@ describe('money check 5: the last one', () => {
         expect(refused).toEqual([soldOut(dish)]);
     });
 
-    it('two orders take the last portion in a change', async () => {
-        await setPlaces(PEOPLE);
-        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 3 });
-        const changes = [];
-        for (let order = 0; order < 2; order += 1) {
-            const { orderId } = await shop.order(
-                { dishes: [{ dishId: dish.id }] },
-                WayToPay.Cash,
-            );
-            const [lineId = ''] = await lineIdsOf(orderId);
-            const { input } = await prepareChange(shop, owner, orderId, {
-                lines: [{ lineId, pieces: 2 }],
-            });
-            changes.push(input);
-        }
-        const { done, refused } = await together(
-            changes.map((input) => () => changeOrder(shop.scope, input)),
-        );
-        expect(done).toHaveLength(1);
-        expect(refused).toEqual([soldOut(dish)]);
-        const pieces = await Promise.all(
-            changes.map(async ({ orderId }) => {
-                const { openCents } = await shop.checkMoney(orderId);
-                return openCents / DISH_CENTS;
-            }),
-        );
-        expect(pieces.toSorted()).toEqual([1, 2]);
-    });
-
     it('the end of a hold frees place and portion for the next', async () => {
         await setPlaces(1);
         const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 1 });
@@ -240,5 +262,168 @@ describe('money check 5: the last one', () => {
         await expireHolds(shop.scope);
         expect(await shop.readState(orderId)).toBe(OrderState.PaymentExpired);
         expect(only((await placeTogether([second])).done)).not.toBe(orderId);
+    });
+});
+
+describe('two orders that change at the same moment', () => {
+    const oneOfTwo = {
+        done: 1,
+        openCents: [DISH_CENTS, 2 * DISH_CENTS],
+    };
+    let ordered: TestDish;
+
+    beforeAll(async () => {
+        ordered = await shop.newDish({ priceCents: DISH_CENTS });
+    });
+
+    it('raise the same line: one gets the last portion', async () => {
+        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 3 });
+        expect(
+            await changeTwoOrders(dish, (lineId) => ({
+                lines: [{ lineId, pieces: 2 }],
+            })),
+        ).toEqual({ ...oneOfTwo, refused: [soldOut(dish)] });
+    });
+
+    it('add the same dish: one gets the last portion', async () => {
+        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 1 });
+        expect(await changeTwoOrders(ordered, () => add(dish.id))).toEqual({
+            ...oneOfTwo,
+            refused: [soldOut(dish)],
+        });
+    });
+
+    it('add the same choice: one gets the last portion', async () => {
+        const dish = await shop.newDish({ priceCents: DISH_CENTS });
+        const group = await shop.newChoiceGroup({
+            choices: [{ label: 'Truffel', stock: 1 }],
+            dishId: dish.id,
+        });
+        const [choiceId = ''] = group.choiceIds;
+        const answers = [{ choiceIds: [choiceId], groupId: group.id }];
+        expect(
+            await changeTwoOrders(ordered, () => add(dish.id, answers)),
+        ).toEqual({
+            ...oneOfTwo,
+            refused: [soldOut({ id: choiceId }, 'Truffel')],
+        });
+    });
+
+    it('both get a dish that may go below zero', async () => {
+        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 1 });
+        await shop.scope
+            .resolve(Modules.PRODUCT)
+            .updateProductVariants(dish.variantId, { allow_backorder: true });
+        expect(await changeTwoOrders(ordered, () => add(dish.id))).toEqual({
+            done: 2,
+            openCents: [2 * DISH_CENTS, 2 * DISH_CENTS],
+            refused: [],
+        });
+    });
+
+    it('an order keeps its own last portion with other choices', async () => {
+        const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 1 });
+        const group = await shop.newChoiceGroup({
+            choices: [{ label: 'Mild' }, { label: 'Pittig' }],
+            dishId: dish.id,
+            isRequired: true,
+        });
+        const [mild = '', hot = ''] = group.choiceIds;
+        const { orderId } = await shop.order(
+            {
+                dishes: [
+                    {
+                        choices: [{ choiceIds: [mild], groupId: group.id }],
+                        dishId: dish.id,
+                    },
+                ],
+            },
+            WayToPay.Cash,
+        );
+        const [lineId = ''] = await lineIdsOf(orderId);
+        await changeDishes(shop, owner, orderId, {
+            lines: [
+                {
+                    choices: [{ choiceIds: [hot], groupId: group.id }],
+                    lineId,
+                    pieces: 1,
+                },
+            ],
+        });
+        const { lines } = await readOrder(shop.scope, orderId);
+        expect(
+            lines
+                .filter(({ pieces }) => pieces > 0)
+                .map(({ choices }) => choices.map(({ label }) => label)),
+        ).toEqual([['Pittig']]);
+    });
+});
+
+describe('a cart with more than there is', () => {
+    const FREE = 2;
+    let dish: TestDish;
+    let cartId: string;
+    let lineId: string;
+
+    const change = (pieces: number) =>
+        changeLine(shop.scope).run({
+            input: { ...askedBy(owner), cartId, lineId, pieces },
+        });
+
+    beforeAll(async () => {
+        await setPlaces(PEOPLE);
+        dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 5 });
+        cartId = await shop.newCart({
+            dishes: [{ dishId: dish.id, pieces: 5 }],
+        });
+        lineId = (await readCart(shop.scope, cartId)).lines[0]?.id ?? '';
+        await shop.order(
+            { dishes: [{ dishId: dish.id, pieces: 5 - FREE }] },
+            WayToPay.Cash,
+        );
+    });
+
+    it('may always become smaller, and not larger', async () => {
+        await change(4);
+        const { lines } = await readCart(shop.scope, cartId);
+        expect(lines).toMatchObject([
+            { dishCents: DISH_CENTS, id: lineId, pieces: 4 },
+        ]);
+        expect(await problemOf(change(5))).toEqual(
+            soldOut(dish, undefined, FREE),
+        );
+    });
+
+    it('names the dish when Medusa finds too little', async () => {
+        const emptyCartId = await shop.newCart({});
+        const atMedusa = () =>
+            addToCartWorkflow(shop.scope).run({
+                input: {
+                    additional_data: CHECKED_LINES,
+                    cart_id: emptyCartId,
+                    items: [
+                        { quantity: FREE + 1, variant_id: dish.variantId },
+                    ],
+                },
+            });
+        const ours = () =>
+            addDish(shop.scope).run({
+                input: {
+                    ...askedBy(owner),
+                    cartId: emptyCartId,
+                    choices: [],
+                    dishId: dish.id,
+                    pieces: FREE + 1,
+                },
+            });
+        let times = 0;
+        const adding = againWhenShort<unknown>(() => {
+            times += 1;
+            return times === 1 ? atMedusa() : ours();
+        });
+        expect(await problemOf(adding)).toEqual(
+            soldOut(dish, undefined, FREE),
+        );
+        expect(times).toBe(2);
     });
 });

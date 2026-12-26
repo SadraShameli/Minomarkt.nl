@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ChangeActionType,
     ContainerRegistrationKeys,
+    Modules,
 } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -20,6 +21,7 @@ import {
     emitEventStep,
     orderEditAddNewItemWorkflow,
     orderEditUpdateItemQuantityWorkflow,
+    updateOrderChangeActionsStep,
 } from '@medusajs/medusa/core-flows';
 import { priceOfPiece, toEuros } from '@minomarkt/money';
 import { ShopEvent } from '@minomarkt/shared/events';
@@ -337,6 +339,18 @@ const requireNotPaid = createStep(
               ),
 );
 
+const readNewLineActions = createStep(
+    'read-new-line-actions',
+    async ({ changeId }: { changeId: string }, { container }) => {
+        const actions = await container
+            .resolve(Modules.ORDER)
+            .listOrderChangeActions({ order_change_id: changeId });
+        return new StepResponse(
+            actions.filter(({ action }) => action === ChangeActionType.ITEM_ADD),
+        );
+    },
+);
+
 const closeCash = createWorkflow(
     'close-cash-for-change',
     (input: WorkflowData<{ orderId: string }>) => {
@@ -479,6 +493,15 @@ const saveChange = createWorkflow(
                         ),
                 ),
             });
+            const newLines = readNewLineActions({ changeId: change.id });
+            updateOrderChangeActionsStep(
+                transform({ newLines }, (given) =>
+                    given.newLines.map(({ details, id }) => ({
+                        details: { ...details, allow_backorder: false },
+                        id,
+                    })),
+                ),
+            );
             confirmOrderEditRequestWorkflow.runAsStep({
                 input: transform({ input }, ({ input: given }) => ({
                     confirmed_by: idOfActor(given.actor) ?? undefined,
