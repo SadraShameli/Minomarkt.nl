@@ -18,6 +18,7 @@ import { readTelegramPerson } from '../../src/modules/staff/access/telegram-pers
 import { TelegramRefusal } from '../../src/modules/staff/access/telegram-refusal.ts';
 import { requireScreen } from '../../src/telegram/access.ts';
 import { makeBot } from '../../src/telegram/bot.ts';
+import { noteArrival } from '../../src/telegram/late.ts';
 import type { ShopContext } from '../../src/telegram/context.ts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
@@ -56,12 +57,20 @@ const OWN_CHAT = { first_name: 'Invented', id: 1001, type: 'private' };
 const GROUP = { id: -100, title: 'Invented', type: 'supergroup' };
 
 const scope = {
-    resolve: () => ({ listTelegramSessions: async () => [] }),
+    resolve: () => ({
+        listTelegramChats: async () => [],
+        listTelegramSessions: async () => [],
+    }),
 } as unknown as MedusaContainer;
 const call = vi.fn<(method: string, payload: object) => void>();
 const work = vi.fn<(context: ShopContext) => Promise<void>>();
 
-async function receive(update: object): Promise<void> {
+async function receive(
+    given: object,
+    arrivedAt = new Date(),
+): Promise<void> {
+    const update = { update_id: 7, ...given } as Update;
+    noteArrival(update, arrivedAt);
     const api = new Api(TOKEN);
     api.config.use(async (_, method, payload) => {
         call(method, payload);
@@ -75,7 +84,7 @@ async function receive(update: object): Promise<void> {
         handlers,
     );
     call.mockClear();
-    await bot.handleUpdate({ update_id: 7, ...update } as Update);
+    await bot.handleUpdate(update);
 }
 
 function typed(text: string, chat: object = OWN_CHAT) {
@@ -276,6 +285,19 @@ describe('the limits', () => {
             expect(work).toHaveBeenCalledOnce();
         },
     );
+});
+
+describe('a message that waited more than ten minutes', () => {
+    it('changes nothing and says so', async () => {
+        const arrivedAt = new Date(Date.now() - 11 * 60_000);
+        await receive(tapped('2:a:os:1234.ready:', OWN_CHAT), arrivedAt);
+        expect(work).not.toHaveBeenCalled();
+        expect(countAttempt).not.toHaveBeenCalled();
+        expect(call).toHaveBeenCalledWith(
+            'editMessageText',
+            expect.objectContaining({ text: Notice.TooLate }),
+        );
+    });
 });
 
 describe('a screen with a role', () => {

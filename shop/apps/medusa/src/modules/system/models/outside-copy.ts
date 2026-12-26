@@ -11,6 +11,8 @@ export const OutsideCopy = model
         attempts: model.number().default(0),
         next_attempt_at: model.dateTime().nullable(),
         failing_since: model.dateTime().nullable(),
+        lease_until: model.dateTime().nullable(),
+        asked_again: model.boolean().default(false),
         error: model.text().nullable(),
     })
     .indexes([
