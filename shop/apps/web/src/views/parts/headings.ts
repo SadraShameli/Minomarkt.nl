@@ -13,6 +13,12 @@ const CONTENTS_FROM = 3;
 const SECTION_TAG = 'h2';
 const NAMELESS = 'deel';
 
+const HeadingNode = z.object({ [HEADING_ID]: z.string().optional() });
+
+export function headingIdOf(node: unknown): string | undefined {
+    return HeadingNode.parse(node)[HEADING_ID];
+}
+
 const Block = z.looseObject({ blockType: z.string(), id: z.string() });
 const BlockTitle = z.object({
     showContent: z.boolean().nullish(),
