@@ -30,7 +30,7 @@ function missing(name: AddressText): string {
     return `${ADDRESS_LABELS[name]} is een verplicht veld.`;
 }
 
-function optional() {
+export function optional() {
     return z.string().trim().max(LONGEST_NAME, TOO_LONG);
 }
 
@@ -61,6 +61,18 @@ export const PhoneOrNothing = optional().refine(
     (phone) => phone === '' || cleanPhone(phone) !== null,
     WRONG_PHONE,
 );
+
+export const PostcodeOrNothing = z
+    .string()
+    .transform(cleanPostcode)
+    .pipe(
+        z
+            .string()
+            .refine(
+                (postcode) => postcode === '' || isPostcode(postcode),
+                WRONG_POSTCODE,
+            ),
+    );
 
 export const AddressEntry = z.object({
     address_1: z.string(),

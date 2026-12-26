@@ -20,11 +20,11 @@ vi.mock('~/features/account/sign-in/actions', () => ({
 const EMAIL = 'gast@example.test';
 const assign = vi.fn();
 
-function show(hasEnded = false): void {
+function show(notice?: string): void {
     render(
         <SignInColumn
             address="/account/bestellingen/"
-            hasEnded={hasEnded}
+            notice={notice}
             returnTo={AccountPlace.Dashboard}
         />,
     );
@@ -176,7 +176,7 @@ describe('signing in with a password', () => {
     });
 });
 
-it('says why somebody has to sign in again', () => {
-    show(true);
-    expect(screen.getByText(/Je was intussen uitgelogd/)).toBeDefined();
+it('says why somebody has to sign in', () => {
+    show('Je was intussen uitgelogd.');
+    expect(screen.getByText('Je was intussen uitgelogd.')).toBeDefined();
 });

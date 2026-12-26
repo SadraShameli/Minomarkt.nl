@@ -41,6 +41,8 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Sent mail, SMS and Telegram | Notification, with a unique key | See [contracts/events-and-messages.md](contracts/events-and-messages.md) |
 | VAT | Tax region NL with a low and a high rate, and one rule per dish | No rate for "everything else". The percentage comes from `vat_rate`. A dish without a rule cannot be published |
 
+Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `search-indexes.ts` makes them, because it runs after the tables of every module.
+
 ## Own tables, by module
 
 Each module is a folder in `shop/apps/medusa/src/modules/`.
@@ -173,7 +175,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `customer_profile`, one per customer | display name, confirmed email address, `sessions_valid_after`, allergens to avoid with the time and text of the consent (an empty time means: moved, consent still to be asked by P14; "no" deletes them), preferred pickup time, choice per kind of message, newsletter consent with text and time, refused measuring |
+| `customer_profile`, one per customer | display name, confirmed email address, `sessions_valid_after`, last sign-in (`last_sign_in_at`, written by `finish-sign-in`), allergens to avoid with the time and text of the consent (an empty time means: moved, consent still to be asked by P14; "no" deletes them), preferred pickup time, choice per kind of message, newsletter consent with text and time, refused measuring |
 | `saved_dish` | customer, dish. Unique together |
 | `one_time_link` | kind (`sign_in`, `email_change`, `email_undo`, `set_password`, `claim_orders`, `newsletter`, `privacy`, `stock_alert`, `shop_mailbox`), hash of the code (`code_hash`, unique), subject, target, expires at, used at. A `newsletter` link has no end and may be used again: the state of the signup decides |
 | `message_refusal` | `email_key` or `phone_key`, kind (`review`, `newsletter`, `reminder`), key in the stop link (`stop_key`), time |

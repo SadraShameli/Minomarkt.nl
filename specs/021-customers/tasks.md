@@ -118,7 +118,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 
 ## Data of a person
 
-- [ ] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
+- [x] **P21-T017** The list of sources with personal data: finding, exporting and erasing, one file per source
   - Files: `shop/apps/medusa/src/workflows/customers/read/person-data.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.ts`, `shop/apps/medusa/src/workflows/customers/erase/account.ts`, `shop/apps/medusa/src/workflows/customers/erase/people.ts`, `shop/apps/medusa/src/workflows/customers/erase/orders.ts`, `shop/apps/medusa/src/workflows/customers/erase/order-extras.ts`, `shop/apps/medusa/src/workflows/customers/erase/documents.ts`, `shop/apps/medusa/src/workflows/customers/erase/points.ts`, `shop/apps/medusa/src/workflows/customers/erase/reviews.ts`, `shop/apps/medusa/src/workflows/customers/erase/requests.ts`, `shop/apps/medusa/src/workflows/customers/erase/messages.ts`, `shop/apps/medusa/src/workflows/customers/erase/telegram.ts`, `shop/apps/medusa/src/workflows/customers/erase/outside.ts`, `shop/apps/medusa/src/workflows/customers/erase/carts.ts`, `shop/apps/medusa/src/workflows/customers/erase/coupons.ts`, `shop/apps/medusa/src/workflows/customers/erase/index.test.ts`
   - Lines: FR-030
   - Waits for: P02-T001 to T011; P03-T003, T005; P14-T016; P21-T001; P22-T016

@@ -27,6 +27,7 @@ export type PaymentCheckValues = AlertValues<
 export type SetupValues = AlertValues<
     | typeof AlertKind.DishNoVat
     | typeof AlertKind.PreorderNoLimit
+    | typeof AlertKind.PublishRefused
     | typeof AlertKind.KeysUnreadable
 >;
 
@@ -119,6 +120,14 @@ export function setupText(values: SetupValues): AlertText {
                 paragraphs: [
                     `${values.name} is een pre-order zonder voorraad, dus er is geen maximum.`,
                     'Vul bij het gerecht in hoeveel je er kunt maken.',
+                ],
+            };
+        case AlertKind.PublishRefused:
+            return {
+                title: 'Niet online gezet',
+                paragraphs: [
+                    `${values.name} zou nu op de site komen, maar dat is niet gelukt. ${values.reason}`,
+                    'Los het op, dan komt het binnen een kwartier vanzelf online.',
                 ],
             };
         case AlertKind.KeysUnreadable:

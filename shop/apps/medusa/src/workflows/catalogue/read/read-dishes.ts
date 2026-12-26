@@ -4,15 +4,15 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
-import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
 import { HiddenProduct } from '../../../lib/hidden-products.ts';
 import { DISH_MODULE } from '../../../modules/dish/index.ts';
 import type { DishService } from '../../../modules/dish/service.ts';
 import { readPeople } from '../../settings/read/owner-settings.ts';
-import { requireSubject } from '../dish-variant.ts';
+import { readDishVariantId } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
+import { type DishStock, readDishStock } from '../set-dish-stock.ts';
 import { PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
 import { type DishVersion, readDishContent } from '../write-version.ts';
 
@@ -47,6 +47,7 @@ export interface DishForStaff {
     readonly id: string;
     readonly isAvailable: boolean;
     readonly offUntil: string | null;
+    readonly stock: DishStock;
     readonly version: string | null;
 }
 
@@ -99,10 +100,11 @@ export async function readDishForStaff(
     scope: MedusaContainer,
     id: string,
 ): Promise<DishForStaff> {
-    await requireSubject(scope, id, VersionSubject.Dish);
-    const [dish, version, [details], { data }] = await Promise.all([
+    const variantId = await readDishVariantId(scope, id);
+    const [dish, version, stock, [details], { data }] = await Promise.all([
         readDishContent(scope, id),
         readLastVersionId(scope, id),
+        readDishStock(scope, variantId),
         scope
             .resolve<DishService>(DISH_MODULE)
             .listDishDetails({ product_id: id }),
@@ -124,6 +126,7 @@ export async function readDishForStaff(
         offUntil: details?.off_until
             ? new Date(details.off_until).toISOString()
             : null,
+        stock,
         version,
     };
 }

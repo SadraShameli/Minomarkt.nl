@@ -1,0 +1,54 @@
+import { defineRouteConfig } from '@medusajs/admin-sdk';
+import { ShoppingBag } from '@medusajs/icons';
+import { Heading, Tabs } from '@medusajs/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
+
+import {
+    type OpenWindow,
+    OrderWindows,
+} from '../../components/orders/order-windows.tsx';
+import { Open } from './board/open.tsx';
+import { Today } from './board/today.tsx';
+
+const TABS = ['today', 'open'] as const;
+
+export default function PickupPage() {
+    const [search, setSearch] = useSearchParams();
+    const [opened, setOpened] = useState<OpenWindow | null>(null);
+    const { t } = useTranslation('orders');
+    const tab = TABS.find((name) => name === search.get('tab')) ?? 'today';
+    return (
+        <div className="flex flex-col gap-y-4">
+            <Heading>{t('board.title')}</Heading>
+            <Tabs
+                onValueChange={(wanted) =>
+                    setSearch({ tab: wanted }, { replace: true })
+                }
+                value={tab}
+            >
+                <Tabs.List>
+                    {TABS.map((name) => (
+                        <Tabs.Trigger key={name} value={name}>
+                            {t(`board.tabs.${name}`)}
+                        </Tabs.Trigger>
+                    ))}
+                </Tabs.List>
+                <Tabs.Content className="pt-4" value="today">
+                    <Today onOpen={setOpened} />
+                </Tabs.Content>
+                <Tabs.Content className="pt-4" value="open">
+                    <Open onOpen={setOpened} />
+                </Tabs.Content>
+            </Tabs>
+            <OrderWindows onClose={() => setOpened(null)} window={opened} />
+        </div>
+    );
+}
+
+export const config = defineRouteConfig({
+    icon: ShoppingBag,
+    label: 'board.title',
+    translationNs: 'orders',
+});

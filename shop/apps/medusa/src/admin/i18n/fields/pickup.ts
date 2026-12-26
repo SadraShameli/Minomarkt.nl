@@ -1,6 +1,16 @@
 export const pickup = {
-    blocks: { times: 'Afhaalmomenten' },
+    blocks: { days: 'Uitzonderingsdagen', times: 'Afhaalmomenten' },
     fields: {
+        days: {
+            closed: { label: 'Gesloten' },
+            closes: {
+                fault: 'De sluitingstijd moet later zijn dan de openingstijd.',
+                label: 'Dicht',
+            },
+            day: { fault: 'Kies vandaag of een dag daarna.', label: 'Datum' },
+            opens: { label: 'Open' },
+            reason: { label: 'Reden' },
+        },
         daysAhead: {
             fault: 'Vul een getal in van 1 tot en met 30.',
             hint: 'Klanten lezen dit aantal ook op de site.',
@@ -26,5 +36,16 @@ export const pickup = {
             label: 'Duur van een afhaalmoment',
         },
     },
-    notices: {},
+    notices: {
+        closed: 'Gesloten',
+        days: 'Feestdagen, vakanties en dagen met andere tijden. Je ziet eerst welke bestellingen er al zijn.',
+        failed: 'De dagen kunnen nu niet worden gelezen. Probeer het zo nog eens.',
+        hours: 'Open van {{opens}} tot {{closes}}',
+        keptHours: 'Na het openen: {{opens}} tot {{closes}}',
+        noDays: 'Er zijn geen uitzonderingen.',
+        ordinary: 'Gewone tijden terugzetten',
+        reopen: 'Weer openen',
+        save: 'Dag opslaan',
+        who: 'Door {{person}}',
+    },
 };
