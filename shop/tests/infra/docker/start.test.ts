@@ -1,0 +1,85 @@
+import { spawnSync } from 'node:child_process';
+import {
+    chmodSync,
+    cpSync,
+    mkdirSync,
+    mkdtempSync,
+    realpathSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+const script = resolve(import.meta.dirname, '../../../infra/docker/start.sh');
+const PRETEND_BUN = `#!/usr/bin/env bash
+printf '%s\\n' "$PWD" "$SHOP_PROGRAM" "$PORT" "\${WORKER_MODE:-}" "$*"
+`;
+
+let shop: string;
+
+function start(...words: readonly string[]) {
+    return spawnSync('bash', [join(shop, 'infra/docker/start.sh'), ...words], {
+        encoding: 'utf8',
+        env: { PATH: `${join(shop, 'programs')}:${process.env.PATH ?? ''}` },
+    });
+}
+
+beforeEach(() => {
+    shop = realpathSync(mkdtempSync(join(tmpdir(), 'shop-start-')));
+    for (const folder of [
+        'apps/medusa/.medusa/server',
+        'apps/web',
+        'infra/docker',
+        'programs',
+    ]) {
+        mkdirSync(join(shop, folder), { recursive: true });
+    }
+    cpSync(script, join(shop, 'infra/docker/start.sh'));
+    writeFileSync(join(shop, 'programs/bun'), PRETEND_BUN);
+    chmodSync(join(shop, 'programs/bun'), 0o755);
+});
+
+afterEach(() => {
+    rmSync(shop, { recursive: true });
+});
+
+describe('the start of the shop image', () => {
+    it.each([
+        ['web', 'apps/web', '3000', '', 'web/node_modules/.bin/next'],
+        [
+            'medusa',
+            'apps/medusa/.medusa/server',
+            '9000',
+            'server',
+            'medusa/node_modules/.bin/medusa',
+        ],
+        [
+            'worker',
+            'apps/medusa/.medusa/server',
+            '9000',
+            'worker',
+            'medusa/node_modules/.bin/medusa',
+        ],
+    ])(
+        'starts %s with the watcher first',
+        (program, folder, port, mode, command) => {
+            expect(start(program).stdout.split('\n')).toEqual([
+                join(shop, folder),
+                program,
+                port,
+                mode,
+                `--bun --preload ${shop}/infra/docker/restart-watch.ts ${shop}/apps/${command} start`,
+                '',
+            ]);
+        },
+    );
+
+    it.each([[[]], [['render']]])('refuses %j', (words) => {
+        const { status, stderr } = start(...words);
+        expect(status).toBe(1);
+        expect(stderr).toContain('web, medusa or worker');
+    });
+});
