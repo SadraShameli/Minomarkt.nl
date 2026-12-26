@@ -329,7 +329,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T011, T013
   - **Done when**: every step can run twice with the same result, and its undo gives back exactly what it took
 
-- [ ] **P02-T037** (B) Taking place, coupon and points at the checkout
+- [x] **P02-T037** (B) Taking place, coupon and points at the checkout
   - **Files**: `medusa/workflows/hooks/complete-cart.ts`, `medusa/workflows/payments/take-again.ts`, `medusa/workflows/hooks/complete-cart.test.ts`, `medusa/workflows/payments/take-again.test.ts`
   - **Lines**: FR-016, SC-006
   - **Rules**: M14, M15, M18, M19

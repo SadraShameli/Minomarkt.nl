@@ -57,7 +57,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Lines: FR-083
   - Waits for: P29-T005, P02-T045, P04-T002
   - Done when: a payment with an order is left to `sync-payments`, one without is shown once with amount, time and description
-- [ ] **P29-T009** [P] Write the job that watches the copies.
+- [x] **P29-T009** [P] Write the job that watches the copies.
   - Files: `apps/medusa/src/jobs/backup-check.ts`, `apps/medusa/src/workflows/running/read-backup-state.ts`, `apps/medusa/src/workflows/running/read-backup-state.test.ts`
   - Holds: every 5 minutes the last change sent; at 06:00 also the last copy, last photo copy and last restore test; writes the settings of the group `errors` in Redis again; the alert `backup_late` once per fault, with what to do
   - Lines: FR-083, FR-084

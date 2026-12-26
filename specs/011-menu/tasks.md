@@ -61,7 +61,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: shadcn Toggle with "Bewaar in verlanglijst", shown only when signed in. The address adds or removes a dish, with its former place for undo. Messages "Toegevoegd aan verlanglijst" and "Verwijderd uit verlanglijst" with the dish photo, the second with "Ongedaan maken". When the session has ended: "Log in om je verlanglijst te gebruiken."
   - **Done when**: All hearts of one dish on a page change together, and pressing quickly keeps the order of the presses.
 
-- [ ] **P11-T008** [P] Dish card
+- [x] **P11-T008** [P] Dish card
   - **Files**: `shop/apps/web/src/features/menu/dish-card.tsx`, `shop/apps/web/src/features/menu/dish-count.tsx`, `shop/apps/web/src/features/menu/dish-card.test.tsx`
   - **Lines**: FR-001, FR-002, FR-004
   - **Waits for**: P11-T001, P11-T005, P11-T006, P11-T007, P05-T011, P05-T014
