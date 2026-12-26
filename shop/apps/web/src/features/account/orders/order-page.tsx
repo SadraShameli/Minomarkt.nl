@@ -18,7 +18,6 @@ import {
     OrderExtra,
     type OrderExtraLine,
     OrderLines,
-    OrderSlot,
     orderState,
     type OrderStateView,
     OrderSteps,
@@ -51,7 +50,7 @@ const [
 ]);
 
 const CARD =
-    'min-w-0 rounded-[24px] bg-white px-4 pt-[18px] pb-5 desktop:rounded-[32px] desktop:px-8 desktop:pt-7 desktop:pb-8';
+    'min-w-0 rounded-[24px] bg-white px-4 pt-[18px] pb-5 has-[>h2:only-child]:hidden desktop:rounded-[32px] desktop:px-8 desktop:pt-7 desktop:pb-8';
 
 const CARD_TITLE =
     'mb-space-12 text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]';
@@ -232,7 +231,7 @@ function ReviewLinks({
     return (
         state === OrderState.PickedUp &&
         dishes.size > 0 && (
-            <OrderSlot title="Hoe was het?">
+            <OrderCard title="Hoe was het?">
                 <p className="mb-space-10">
                     Schrijf een beoordeling bij je gerecht.
                 </p>
@@ -248,7 +247,7 @@ function ReviewLinks({
                         </li>
                     ))}
                 </ul>
-            </OrderSlot>
+            </OrderCard>
         )
     );
 }
@@ -319,9 +318,9 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                         </OrderCard>
                         <PickupDetails order={order} />
                         {order.receivedAt !== null && (
-                            <OrderSlot title="Bonnen">
+                            <OrderCard title="Bonnen">
                                 <ReceiptLinks accessKey={null} order={order} />
-                            </OrderSlot>
+                            </OrderCard>
                         )}
                         <ReviewLinks order={order} />
                     </div>

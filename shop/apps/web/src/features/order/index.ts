@@ -6,7 +6,6 @@ export {
 } from './order-amounts';
 export { vatPerRate } from './order-contents';
 export { DishChoices, OrderLines, unitOf } from './order-lines';
-export { OrderSlot } from './order-slot';
 export {
     OrderAction,
     type OrderAround,
