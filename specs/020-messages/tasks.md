@@ -97,8 +97,8 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Tests: `customers/accounts.test.ts`: validity in the text equals the validity of the link in `packages/shared`
 
 - [ ] **P20-T008 [P] Mails for staff who sign in, and the shop's mailbox address**
-  - Files: in `packages/emails/src/messages/staff/`: `staff-invite.tsx`, `staff-password-reset.tsx`, `staff-email-confirm.tsx`; in `messages/shop/`: `shop-mailbox-confirm.tsx`, `shop-mailbox-changed.tsx`, `shop-password-changed.tsx`; `apps/medusa/src/subscribers/staff-messages/password.ts`, `verification.ts`; `apps/medusa/src/workflows/shop-mailbox/change-mailbox.ts`
-  - Does: the mails, the listeners on Medusa's events, which act only for staff; P28 queues the invitation; and the change of the mailbox for shop alerts that counts only after confirming
+  - Files: in `packages/emails/src/messages/staff/`: `staff-invite.tsx`, `staff-password-reset.tsx`, `staff-email-confirm.tsx`; in `messages/shop/`: `shop-mailbox-confirm.tsx`, `shop-mailbox-changed.tsx`, `shop-password-changed.tsx`; `apps/medusa/src/subscribers/staff-messages/password.ts`, `verification.ts`; `apps/medusa/src/workflows/shop-mailbox/change-mailbox.ts`, `apps/medusa/src/api/store/shop/mailbox/confirm/route.ts`, `apps/web/src/app/(site)/winkelmail/page.tsx`, `apps/web/src/app/(site)/winkelmail/actions.ts`
+  - Does: the mails, the listeners on Medusa's events, which act only for staff; P28 queues the invitation; and the change of the mailbox for shop alerts that counts only after confirming: the link in `shop_mailbox_confirm` opens `/winkelmail/`, with one button that calls `POST /store/shop/mailbox/confirm`. The listener for a staff password link first asks `maySendPasswordLink` of P28
   - Lines in table D: To customers (34): WordPress: inloggegevens; WordPress: nieuw wachtwoord; WordPress: nieuw e-mailadres bevestigen
   - Lines in table E: To the shop's mailbox (16): nieuw beheeradres bevestigen; beheeradres gewijzigd
   - Lines in table G: Beheer: wachtwoord gewijzigd

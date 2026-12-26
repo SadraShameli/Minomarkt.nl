@@ -8,7 +8,7 @@ This file divides the shop into parts. It is not a list of phases: **all parts a
 
 - A requirement and an inventory line belong to exactly one part, the one that must finish it. Other parts may help; the contracts say how.
 - A task starts when the tasks it waits for are merged. It waits for nothing else. The table "Exact waits" is precise to the task and wins over words such as "P02", "Foundation" or "all tasks wait for" in the files of the parts.
-- The amounts of P02 (T014 to T017) are used by other parts only after the second reader has read them (P02-T021). For everything else of P02 a part does not wait for its last reading (T061, T062), although P02's own file says so; a finding there is changed in every user of it in the same merge.
+- The amounts of P02 (T014 to T017) are used by other parts only after the second reader has read them (P02-T021). For everything else of P02 a part does not wait for its last reading (T061, T062) before it starts, but it is merged into `nextjs-shop` only after T062; a finding there is changed in every user of it in the same merge.
 - Calling an address or a function that a contract or plan fixes needs no wait. Only seeing the page with real answers does.
 - A part writes its own unit and browser tests, and runs none.
 - A part that finds something missing in a contract stops, tells the lead, and goes on when the contract is changed.
@@ -75,7 +75,7 @@ Two parts never change the same file. The first column belongs to the second; th
 | `packages/shared/src/mode.ts` | P01 | Every call to the outside asks `mayLeave` |
 | Rest of `packages/shared`, `packages/money`, hooks, the list of modules | P02 | Ask the lead |
 | Service of a module whose tables P02 makes | `staff` and the settings of `system` P03, `documents` and `printing` P18, `reviews` P21, `requests` P22, `people` P14, `telegram` P17 | P02 makes the tables and an empty service, and does not touch them after its first merge |
-| `medusa-config.ts`, `proxy.ts`, `next.config.ts`, `turbo.json`, every `package.json` after P01-T003, `bun.lock` | Lead | A part hands over the exact lines. P18, P02 and P05 fill the `package.json` of their own package once, at their first task |
+| `medusa-config.ts`, `proxy.ts`, `next.config.ts`, `turbo.json`, every `package.json` after P01-T003, `bun.lock` | Lead | A part hands over the exact lines. P02, P04, P05, P18 and P29 fill the `package.json` of their own package once, at their first task |
 | `app/(site)/layout.tsx`, `app/(site)/slots.tsx` | P05; after its merge the lead | Each part gives its piece for a named place. The place `providers` stands around all pages, for the visitor (P11) and the cart (P12) |
 | `app/(site)/page.tsx` | P01 makes an empty one, then P23 | |
 | `server/shop.ts`, `server/content.ts`, `server/session.ts` | P06 | Used by all pages. P14 is the only one that writes the session |
@@ -84,7 +84,7 @@ Two parts never change the same file. The first column belongs to the second; th
 | `packages/observing` | P29 | Every program starts it |
 | `packages/theme` | P05 | Ask the lead for a new value |
 | `apps/render` | P01 | Used by P18, P19 and P24 |
-| `infra/` | P01: `local`, `docker`, `start-data`, `final-round`; P29: the rest | |
+| `infra/` | P01: `local`, `docker`, `redis`, `start-data`, `final-round`; P29: the rest, and `docker/postgres.Dockerfile` | |
 | `apps/medusa/src/start-data/` | 010 to 099 P01; 110 to 149, the catalogue with choices, packages and coupons, P10; 150 and on, the orders, P02 | P02 needs the dishes for its orders, so P02-T056 waits for P10-T028 |
 | `scripts/shop/` | P28 | `mails.ts` belongs to P20 |
 | `components/problem-text/` | One file per part in the folder: P12, P13, P14 | P11 uses the file of P12 |
@@ -117,7 +117,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | **P03 Access**, all | P01-T005 |
 | P03-T001 | P02-T001 |
 | P03-T002, T003, T004, T012, T019 | P02-T010 |
-| P03-T020 | P02-T009 |
+| P03-T020, T027 | P02-T009 |
 | P03-T022 | P02-T004, T010 |
 | **P04 Messages base**, all | P01-T003, T005 |
 | P04-T002 | P02-T001, T003, T010; P03-T022 |
@@ -155,7 +155,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P11-T038 | P26-T001, T002 |
 | P11-T040 | P01-T018; P05-T029; P12-T012 |
 | **P12 Cart**, all | P02-T025, T027 to T031 |
-| P12-T003 | P03-T005, T008 |
+| P12-T003 | P02-T063; P03-T005, T008 |
 | P12-T009 | P06-T016 |
 | P12-T012 | P11-T001 |
 | P12-T013 | P05-T024 |
@@ -170,7 +170,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P13-T001 | P03-T022 |
 | P13-T002 | P02-T032 |
 | P13-T003 | P02-T039, T040 |
-| P13-T004 | P02-T038, T046 |
+| P13-T004 | P02-T038, T046, T063 |
 | P13-T005 | P02-T043, T049 |
 | P13-T006 | P04-T002 |
 | P13-T007 | P03-T005 |
@@ -211,10 +211,9 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P15-T016, T017 | P11-T015 |
 | P15-T019 | P26-T001, T002 |
 | **P16 Orders for staff**, all | P02-T001 to T011; P03-T005, T007, T013, T016 |
-| P16-T002 | P02-T038, T046; P04-T012 |
+| P16-T002 | P02-T038, T046; P04-T012; P11-T037 |
 | P16-T003 | P03-T003 |
 | P16-T005 | P02-T032, T052 |
-| P16-T006 | P11-T037 |
 | P16-T007 | P02-T050 to T052 |
 | P16-T008 | P02-T049 |
 | P16-T009 | P02-T047, T048 |
@@ -350,6 +349,7 @@ The browser tests of every part need P01-T018. The evening and the rehearsals (P
 | P28-T011 | P02-T052; P16-T005 |
 | P28-T018 | P27-T002, T003 |
 | P28-T019 | P20-T001 |
+| P28-T020 | P02-T052 |
 | P28-T021 | P06-T019 |
 | P28-T022 | P03-T014; P04-T002 |
 | P28-T029 | P04-T012 |
@@ -388,8 +388,8 @@ These are merged on their own as soon as they are read, because most other work 
 | Order | Tasks | Why |
 | --- | --- | --- |
 | 1 | P01-T001, T003 to T006 | Nothing can be started or imported before |
-| 2 | P02-T001 to T011, with T013 | Types and tables: used by 15 parts |
-| 3 | P03-T005, T007, T010, T022 | Own rules file, open addresses, limits, settings: 14 parts |
+| 2 | P02-T001 to T011, with T013 and T063 | Types and tables: used by 15 parts |
+| 3 | P03-T005, T007, T010, T022, T027 | Own rules file, open addresses, limits, settings: 14 parts |
 | 4 | P04-T001, then P20-T001 | Every message kind, so other parts can queue |
 | 5 | P26-T001 | The event functions, called from every page |
 | 6 | P27-T001 | Google's client, for P19 |

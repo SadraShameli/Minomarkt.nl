@@ -64,7 +64,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Files: `apps/medusa/src/workflows/content/{replace-photo,photo-use}.ts`, `apps/medusa/src/workflows/content/replace-photo.test.ts`, `apps/medusa/src/api/internal/photos/route.ts`, `apps/medusa/src/api/admin/shop/photos/route.ts`, `apps/medusa/src/api/rules/content.ts`, `apps/web/src/app/internal/photos/route.ts`, `apps/web/src/content/hooks/photo-changed.ts`, `apps/web/src/content/hooks/photo-in-use.ts`
   - Holds: number and address of the photo at product images, thumbnails, categories, packages and terms, and at the settings `company.logo` and `restaurant.photo`, which are saved with a version like every setting; undo of each write; the answer where a photo is used; searching photos by name and folder for the dashboard, only for the owner; the mark "nog doorgeven"
   - Lines: FR-055, Photos
-  - Waits for: P06-T006, P03-T005
+  - Waits for: P06-T006, P03-T005, P03-T023
   - Done when: the tests replace a photo that is used in all seven places, repeat it, and refuse to delete a used one
 
 ## Content

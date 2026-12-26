@@ -28,7 +28,7 @@ One site for customers (Next.js, with Payload for the pages inside it) and one s
 
 **Limits**: whole cents, no double payment or booking, no personal data in this repository, WCAG 2.2 AA, at most 5 minutes of data lost, open again within 2 hours.
 
-**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 33 staff actions, 82 emails and 3 per form, 39 limits.
+**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 33 staff actions, 82 emails and 3 per form, 40 limits.
 
 ## How it fits together
 

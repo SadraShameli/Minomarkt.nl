@@ -135,7 +135,8 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `OrderAgainButton` | P14 | `features/order-again/index.ts` | P13, P14 |
 | `endSessions` | P14 | `workflows/account/customer-token.ts`: `(customerId)` | P21 |
 | `ReceiptLinks` | P18 | `features/receipt/index.ts` | P13, P14 |
-| `forgetPerson`, `clearOldContent` | P18 | `modules/documents/service.ts`, `modules/printing/service.ts` | P21, P29 |
+| `maySendPasswordLink` | P28 | `workflows/staff/may-send-password-link.ts`: `(scope, userId) => Promise<boolean>`; counts the limit "Staff password mail" | P20 |
+| `forgetPerson` in both services, `clearOldContent` in the second | P18 | `modules/documents/service.ts`, `modules/printing/service.ts` | P21, P29 |
 | `forget-card` | P17 | `workflows/telegram/forget-card.ts` | P21, P29 |
 | `googleClient` | P27 | `lib/google/client.ts`: `(permission) => Promise<client>` or a refusal | P19 |
 | `NewsletterForm`, `RequestForm`, `RequestStart` | P22 | `features/requests/index.ts` | P05, P23 |

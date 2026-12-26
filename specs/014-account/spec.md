@@ -130,7 +130,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 | | Could not be put back | "Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op." |
 | | Dead | "Deze link werkt niet. Klopt er iets niet? Neem contact op." |
 
-### Password, `/account/lost-password/`
+### Password, `/account/wachtwoord-vergeten/`
 
 | State | Shown |
 | --- | --- |

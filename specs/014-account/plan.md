@@ -117,7 +117,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `/account/bestellingen/`, `/account/bestelgegevens/<number>/` | Orders, one order |
 | `/account/loyaliteit/`, `/account/verlanglijst/` | Points, saved dishes |
 | `/account/bewerken/`, `/account/adres/`, `/account/voorkeuren/` | Details, addresses, preferences |
-| `/account/lost-password/` | Forgotten and new password |
+| `/account/wachtwoord-vergeten/` | Forgotten and new password. `/account/lost-password/` goes there with its parameters, as now |
 | `/account/link/open` | Where a link in a mail arrives. It moves the code into the cookie `__Host-mino_account_link` and goes to the next address |
 | `/account/link/` | Page after a link in a mail |
 | `/account/google/` | Return from Google |

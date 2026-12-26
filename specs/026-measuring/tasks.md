@@ -138,12 +138,12 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Done when: only orders with a yes are sent
   - Tests: `send-algolia-order.test.ts`: with and without a click, two indexes, no token
 - [ ] **P26-T018 [P] Refusing afterwards**
-  - Files: `apps/medusa/src/workflows/measuring/refuse-measuring.ts`, `apps/web/src/app/api/measuring/refusal/route.ts`
-  - Does: the site's route that the browser calls and that passes the number on to `/refusals` of P20; removing the measuring values of every order with that number; only the right form of a number is taken
+  - Files: `apps/medusa/src/workflows/measuring/refuse-measuring.ts`, `apps/medusa/src/workflows/measuring/forget.ts`, `apps/web/src/app/api/measuring/refusal/route.ts`
+  - Does: the site's route that the browser calls and that passes the number on to `/refusals` of P20; removing the measuring values of every order with that number; `forgetMeasuring(orderIds)` for P21, which removes the measuring values of these orders and the visitor token at Algolia; only the right form of a number is taken
   - Lines: `FR-061`
   - Waits for: P01-T006; P02-T002, T008; P20-T013; P26-T014
   - Done when: the answer is the same for a known and an unknown number, and a pickup afterwards sends nothing
-  - Tests: `refuse-measuring.test.ts`, `route.test.ts`
+  - Tests: `refuse-measuring.test.ts`, `forget.test.ts`, `route.test.ts`
 
 ## Group F: Proof
 

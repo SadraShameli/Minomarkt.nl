@@ -111,7 +111,7 @@ Every limit of the inventory, with its number and what happens without a counter
 | Menu files | 120 in 10 minutes | Refuse | `/menu-bestanden/` on the site (P24) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 
-The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data".
+The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which skips only this count and never the check of the person.
 
 ## Cooling-off period
 

@@ -49,7 +49,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/afrekenen/order-received/<number>/?key=`, `/afrekenen/order-pay/<number>/?key=` | Private order page and pay link, as in old messages | P13 |
 | `/afrekenen/order-received/<number>/bon/?key=` | The receipt as PDF | P18 |
 | `/account/`, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/`, `/account/voorkeuren/`, `/account/loyaliteit/`, `/account/verlanglijst/`, `/account/adres/` | Account | P14 |
-| `/account/wachtwoord-vergeten/`, `/account/lost-password/`, `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
+| `/account/wachtwoord-vergeten/` (as now; `/account/lost-password/` goes there with its parameters), `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
 | `/?s=` | Search. `proxy.ts` shows the page `/zoeken/` there with a rewrite, so the home page can come from the cache | P15 |
 | `/nieuwsbrief/bevestigd/` | Result of the link in the newsletter mail | P22 |
 | `/afmelden/` | Stop review requests or reminders; one button | P20 |

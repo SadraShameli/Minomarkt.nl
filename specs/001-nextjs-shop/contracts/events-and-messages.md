@@ -28,7 +28,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `auth.password_reset`, `auth.verification_requested`, only for staff | Mail (P20), after the limit and the check of P28 |
 | `user.created` | Links an accepted invitation (P28) |
 
-An alert has no event of its own: `raise-alert` writes its rows in the same workflow as the change.
+An alert has no event of its own: `raise-alert` writes its rows in the same workflow as the change. The dashboard sees an alert through the question that `useLive` asks every 10 seconds.
 
 A listener may be started twice. It must give the same result: by a unique key, or by comparing a fingerprint. Exactly one subscriber refreshes the site for `shop.settings.changed`: `subscribers/site/refresh.ts` of P06.
 

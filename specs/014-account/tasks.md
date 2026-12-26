@@ -129,7 +129,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Waits for: P14-T005, P14-T009, P14-T016, P14-T017
   - Done when: every row of the table "After a link" can be seen, and opening the link twice without pressing changes nothing
 - [ ] **P14-T020** Build the pages for a password.
-  - Files: `apps/web/src/features/account/password/ask-password.tsx`, `new-password.tsx`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/lost-password/page.tsx`
+  - Files: `apps/web/src/features/account/password/ask-password.tsx`, `new-password.tsx`, `actions.ts`, `schema.ts`, `apps/web/src/app/(site)/account/wachtwoord-vergeten/page.tsx`
   - Lines: FR-028
   - Waits for: P14-T008, P14-T017
   - Done when: an old link from WordPress shows the form with the reason, and a password manager offers to save the new password with the right address
@@ -220,7 +220,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Files: `apps/medusa/src/workflows/account/make-account-from-order.ts`, `make-account-from-order.test.ts`, `apps/medusa/src/subscribers/account/order-received.ts`
   - Holds: the table "An account for an order that asked for one" of the plan; only at `shop.order.received` for an order with the mark "wants an account" and without a customer; `finish-sign-in`'s own step for a new account, without signing anyone in; the link of T004; only the mail `sign_in_link_checkout` and never `account_created` next to it; the alert `account_new`; the mail counts in "Account mail total"; "Register ip" does not count here, because no visitor asks
   - Lines: FR-028, FR-029
-  - Waits for: P14-T003, P14-T004, P14-T005
+  - Waits for: P14-T003, P14-T004, P14-T005, P04-T009
   - Done when: the tests have an order with and without the mark, an address with an account, an address that is too long, the same event twice, and two orders of one address at the same moment; an order without the mark starts nothing
 - [ ] **P14-T035** [P] Ask consent for allergens that moved.
   - Files: `apps/web/src/features/account/preferences/allergen-consent.tsx`, `allergen-consent-action.ts`, `allergen-consent.test.tsx`
@@ -229,8 +229,8 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Waits for: P14-T017, P14-T029
   - Done when: yes, no, leaving without an answer and a refusal can be seen; after "no" the hearts, orders and other choices are unchanged and no dish warns
 - [ ] **P14-T036** [P] Keep the old account addresses working.
-  - Files: `apps/web/src/app/(site)/account/orders/route.ts`, `apps/web/src/app/(site)/account/view-order/[number]/route.ts`, `apps/web/src/app/(site)/account/edit-account/route.ts`, `apps/web/src/app/(site)/account/edit-address/[[...kind]]/route.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`, `apps/web/src/app/wp-admin/admin-post.php/route.ts`, `apps/web/src/features/account/frame/old-addresses.ts`, `old-addresses.test.ts`
-  - Holds: one permanent step to `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/` and `/account/adres/`; signing out only after a press; `admin-post.php` answers only `action=mino_reorder` with number and key, which goes to `/account/opnieuw/`, and gives 404 for everything else
+  - Files: `apps/web/src/app/(site)/account/orders/route.ts`, `apps/web/src/app/(site)/account/lost-password/route.ts`, `apps/web/src/app/(site)/account/view-order/[number]/route.ts`, `apps/web/src/app/(site)/account/edit-account/route.ts`, `apps/web/src/app/(site)/account/edit-address/[[...kind]]/route.ts`, `apps/web/src/app/(site)/account/customer-logout/page.tsx`, `apps/web/src/app/wp-admin/admin-post.php/route.ts`, `apps/web/src/features/account/frame/old-addresses.ts`, `old-addresses.test.ts`
+  - Holds: one permanent step to `/account/wachtwoord-vergeten/` with its parameters, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/` and `/account/adres/`; signing out only after a press; `admin-post.php` answers only `action=mino_reorder` with number and key, which goes to `/account/opnieuw/`, and gives 404 for everything else
   - Lines: FR-029
   - Waits for: P14-T017, P14-T018, P14-T030
   - Done when: every row of the spec's table "Links in old messages" that this part answers has a test, and opening the old address for signing out changes nothing by itself

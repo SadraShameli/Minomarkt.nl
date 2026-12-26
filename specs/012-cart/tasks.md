@@ -27,7 +27,7 @@
 - [ ] **P12-T003** [P] Rules and limits of the addresses
   - **Files**: `shop/apps/medusa/src/api/rules/cart.ts`
   - **Lines**: FR-011, FR-014
-  - **Waits for**: P03-T005, P03-T008
+  - **Waits for**: P03-T005, P03-T008, P02-T063
   - **Does**: Open addresses of this part with their input schema, who may use a cart, and the limits "Ajax nonce" (making a cart), "Ajax cart" (lines and points), "Ajax bundle" and "Ajax coupon".
   - **Done when**: A cart of someone else and an unknown cart give the same answer.
 
@@ -225,7 +225,7 @@
   - **Files**: `shop/tests/load/cart.ts`
   - **Lines**: SC-004
   - **Waits for**: P12-T004, P12-T009
-  - **Does**: k6 script that measures reading, adding, changing and removing in a cart with 1 and with 15 lines, next to the current shop's numbers in the overall spec, with 0.32 seconds as the limit for 95 of 100 requests. Repairs in this part's code what costs a second round trip.
+  - **Does**: k6 script on the shared base of P01-T019 that measures reading, adding, changing and removing in a cart with 1 and with 15 lines, next to the current shop's numbers in the overall spec, with 0.32 seconds as the limit for 95 of 100 requests. Repairs in this part's code what costs a second round trip.
   - **Done when**: Each change is one call from site to Medusa, and the script is ready for the final round.
 
 - [ ] **P12-T031** [P] Browser tests: cart

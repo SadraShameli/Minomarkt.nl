@@ -92,7 +92,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
 
 - [ ] **P28-T020** **Stop and restart ordering.** `api/admin/shop/ordering/route.ts`, `ordering-route.test.ts` in the same folder, `admin/components/settings/ordering-switch.tsx`. The address starts `stop-ordering` or `start-ordering` of P02 (P02-T052).
   - Lines: FR-023; "Stop or restart online ordering"
-  - Waits for: P28-T001, P28-T004
+  - Waits for: P28-T001, P28-T004, P02-T052
   - Done when: `place-order` refuses with `ordering_off` from that moment, `enter-order` and paying a placed order still work, the switch shows who and when, and stopping twice gives `already_done`
 - [ ] **P28-T021** **Empty the caches, and restart.** `workflows/system/refresh-site.ts`, `restart.ts`, `refresh-site.test.ts`, `api/admin/shop/system/refresh/route.ts`, `api/admin/shop/system/restart/route.ts`, `admin/components/settings/system-actions.tsx`.
   - Lines: "Empty the caches"

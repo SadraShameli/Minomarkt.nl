@@ -213,8 +213,8 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
 
 After day 8 and on the owner's word. The git history stays (C32).
 
-- [ ] **L045** Change the start command of the print connector
-  - Does: On each computer in the shop, from the old folder to `shop/packages/connector`. Pairing stays
+- [ ] **L045** Check the start command of the print connector
+  - Does: P30-T031 changed it before the switch, from the old folder to `shop/packages/connector`. Look on each computer in the shop that nothing starts from the old folder any more
   - Waits for: L042
   - Done when: A receipt is printed after a restart of each computer
 - [ ] **L046** Take out the bridge to the old shop
@@ -222,8 +222,8 @@ After day 8 and on the owner's word. The git history stays (C32).
   - Waits for: L041, L042, L043
   - Done when: Nothing in the new shop knows a way back any more. Old links in mails and old numbers keep working
 - [ ] **L047** Take the old shop's code out of the repository
-  - Does: One pull request: `src/`, `views/`, `assets/`, `deployment/`, `tests/e2e`, the theme's files in the root and the old deploy file. Before that a search that nothing under `shop/` or in a start command uses them
-  - Waits for: L045, L046
+  - Does: One pull request: `src/`, `views/`, `assets/`, `deployment/`, `tests/e2e`, and the theme's files in the root. The old deploy file is already gone (P30-T035). Before that a search that nothing under `shop/` or in a start command uses them
+  - Waits for: L045, L046, P30-T035
   - Done when: The new shop builds and releases from what is left, and the images under `shop/` are the same
 - [ ] **L048** Write the rules for what is left
   - Does: Root `CLAUDE.md` and `README.md` without WordPress; the rules of `shop/` count for the whole repository

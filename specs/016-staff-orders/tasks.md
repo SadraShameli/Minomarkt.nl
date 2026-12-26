@@ -29,7 +29,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `workflows/staff-orders/read/read-order.ts`, `workflows/staff-orders/read/history.ts`, `api/admin/shop/orders/[id]/route.ts`
   - Does: `readOrder` gives `OrderForStaff` with dishes, choices, allergens per line through `lineAllergens` of P11, amounts per line, VAT per rate, payments, refunds, chargebacks, points of attention, contact, origin, notes; the joined history. Used by P17 too
   - Lines: FR-046
-  - Waits for: P02-T038, P02-T046, P04-T012
+  - Waits for: P02-T038, P02-T046, P04-T012, P11-T037
   - Done when: all fields of the spec's table "Order page" come from this answer, and amounts come only from the saved rows
   - Tests: `read-order.test.ts` (old order with a gone dish, two rates, a line without checked allergens, a dish inside a package, erased person, late payment), `history.test.ts` (order of events, no double line)
 
@@ -61,7 +61,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `workflows/staff-orders/read/board.ts`, `api/admin/shop/board/route.ts`
   - Does: `readBoard`: today's orders per time with the figures on top, all open orders in the six groups with the filters of today, and which orders are ready to hand over
   - Lines: FR-032
-  - Waits for: P16-T002, P11-T037
+  - Waits for: P16-T002
   - Done when: each group and filter gives the same orders as `OpenGroup` and `OpenFilter` in the current code
   - Tests: `board.test.ts` with an order at each border: just before and after the end, two hours ahead, yesterday, no time
 
