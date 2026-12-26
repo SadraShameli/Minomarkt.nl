@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 export const Easing = {
     Soft: [0.16, 1, 0.3, 1],
     Spring: [0.3, 1.5, 0.5, 1],
@@ -6,6 +8,8 @@ export const Easing = {
 } as const;
 
 export type Easing = (typeof Easing)[keyof typeof Easing];
+
+export type MotionStyle = CSSProperties & Record<`--${string}`, string>;
 
 export const LONGEST_WAIT = 1400;
 
