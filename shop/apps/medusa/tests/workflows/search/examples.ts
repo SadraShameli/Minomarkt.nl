@@ -24,6 +24,7 @@ export function makeCategory(
         bestSoldDishIds: [],
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
         ...values,
     };
 }
@@ -52,6 +53,7 @@ export function makePackage(
         salesRank: null,
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-04T09:00:00.000Z',
         ...values,
     };
 }

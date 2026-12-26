@@ -39,6 +39,7 @@ import {
     count,
     DateName,
     day,
+    type Figure,
     figure,
     figuresBlock,
     ORDER_CONTENTS,
@@ -397,6 +398,10 @@ export function originsBlock({ origins }: StaffFigures): ReportBlock {
     );
 }
 
+export function notesFigure(notes: number): Figure {
+    return figure('Met een opmerking', count(notes));
+}
+
 function timesBlock({
     firstTime,
     lastTime,
@@ -408,21 +413,18 @@ function timesBlock({
             firstTime === null ? null : text(firstTime),
         ),
         figure('Laatste afhaaltijd', lastTime === null ? null : text(lastTime)),
-        figure('Met een opmerking', count(notes)),
+        notesFigure(notes),
     ]);
 }
 
-export function cashBlock(
-    title: string,
-    { cashCents, openCashCents }: StaffFigures,
-): ReportBlock {
-    return figuresBlock(title, [
-        figure(
-            'Contant ontvangen, na terugbetalingen',
-            cents(cashCents),
-        ),
+export function cashFigures({
+    cashCents,
+    openCashCents,
+}: StaffFigures): Figure[] {
+    return [
+        figure('Contant ontvangen, na terugbetalingen', cents(cashCents)),
         figure('Nog contant te ontvangen', cents(openCashCents)),
-    ]);
+    ];
 }
 
 function shownDays(
@@ -485,7 +487,7 @@ function blocksOf(
     return [
         salesBlock(figures),
         ...comparison,
-        cashBlock('Contant', figures),
+        figuresBlock('Contant', cashFigures(figures)),
         outcomeBlock(figures),
         timesBlock(figures),
         hoursBlock(figures),

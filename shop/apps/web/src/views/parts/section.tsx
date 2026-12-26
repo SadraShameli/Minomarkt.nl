@@ -68,7 +68,7 @@ function SectionPhotos({ photos }: { readonly photos: readonly PhotoView[] }) {
 export interface SectionProps {
     readonly actions?: readonly PageAction[];
     readonly children?: ReactNode;
-    readonly lines?: readonly string[];
+    readonly lines?: readonly ReactNode[];
     readonly photos?: readonly PhotoView[];
     readonly text?: string | TextView | null;
     readonly title?: string;
@@ -92,12 +92,12 @@ export function Section({
             {text !== null && text !== '' && <SectionText text={text} />}
             {lines.length > 0 && (
                 <ul className="grid gap-2 not-first:mt-space-16">
-                    {lines.map((line) => (
+                    {lines.map((line, place) => (
                         <li
                             className="relative pl-space-28 before:absolute before:top-[0.58em] before:left-1 before:size-[9px] before:rounded-pill before:bg-primary-600"
-                            key={line}
+                            key={place}
                         >
-                            {unbroken(line)}
+                            {typeof line === 'string' ? unbroken(line) : line}
                         </li>
                     ))}
                 </ul>

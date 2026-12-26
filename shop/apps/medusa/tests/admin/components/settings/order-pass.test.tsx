@@ -1,0 +1,42 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { OrderPass } from '../../../../src/admin/components/settings/order-pass.tsx';
+
+const { run, useOrderingState } = vi.hoisted(() => ({
+    run: vi.fn(),
+    useOrderingState: vi.fn(),
+}));
+
+vi.mock('../../../../src/admin/components/access/use-confirmed-action.tsx', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
+vi.mock('../../../../src/admin/components/settings/ordering-switch.tsx', () => ({
+    useOrderingState,
+}));
+
+beforeEach(() => {
+    vi.resetAllMocks();
+});
+
+describe('one test order', () => {
+    it('is not offered while ordering is on', () => {
+        useOrderingState.mockReturnValue({ data: { isOrderingOn: true } });
+        const { container } = render(<OrderPass />);
+        expect(container.textContent).toBe('');
+    });
+
+    it('shows the link after confirming', async () => {
+        useOrderingState.mockReturnValue({ data: { isOrderingOn: false } });
+        const address = 'https://example.test/afrekenen/testbestelling/?code=x';
+        run.mockResolvedValue({
+            answer: { address, until: '2030-01-09T13:00:00.000Z' },
+            isDone: true,
+        });
+        render(<OrderPass />);
+        fireEvent.click(screen.getByRole('button'));
+        expect((await screen.findByRole('link')).getAttribute('href')).toBe(
+            address,
+        );
+    });
+});

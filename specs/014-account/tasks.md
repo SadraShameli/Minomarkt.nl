@@ -166,7 +166,7 @@ All tasks wait for P02-T001 to T011 and for P03-T005 and T007. "Waits for" names
   - Lines: FR-029
   - Waits for: P14-T011, P14-T023
   - Done when: `rules.test.ts` has every combination of the settings, and the states none, negative and off can be seen
-- [ ] **P14-T026** [P] Build the page of saved dishes.
+- [x] **P14-T026** [P] Build the page of saved dishes.
   - Files: `apps/web/src/features/account/saved/saved-page.tsx`, `apps/web/src/app/(site)/account/verlanglijst/page.tsx`
   - Holds: tiles and heart from `features/menu` (P11); removing with undo in the same place; the last one removed shows the empty state
   - Lines: FR-029

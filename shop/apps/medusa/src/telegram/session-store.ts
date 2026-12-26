@@ -97,10 +97,10 @@ async function remove(scope: MedusaContainer, key: string): Promise<void> {
 }
 
 export function keyOfForm(
-    { chat, from }: Pick<Context, 'chat' | 'from'>,
+    { from }: Pick<Context, 'from'>,
     bot: string,
 ): string | undefined {
-    return chat && from ? `${bot}:${chat.id}:${from.id}` : undefined;
+    return from ? `${bot}:${from.id}` : undefined;
 }
 
 export function formStorage<C extends Context>(
@@ -122,6 +122,24 @@ export function formStorage<C extends Context>(
         type: 'key',
         version: FORMS_VERSION,
     };
+}
+
+export async function removeOldForm(
+    scope: MedusaContainer,
+    bot: string,
+    context: Pick<Context, 'from'>,
+): Promise<boolean> {
+    const key = `${KeyStart.Form}${keyOfForm(context, bot)}`;
+    const content = await read(scope, key);
+    if (content === null) {
+        return false;
+    }
+    const [, version] = FormState.parse(content).version;
+    if (version === FORMS_VERSION) {
+        return false;
+    }
+    await remove(scope, key);
+    return true;
 }
 
 export async function saveArgument(

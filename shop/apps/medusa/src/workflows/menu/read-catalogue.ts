@@ -32,6 +32,7 @@ import {
 import { offerNow } from './dish-price.ts';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
 import { dishText } from './dish-text.ts';
+import { lastOf, momentsOf, priceMoments } from './last-change.ts';
 import {
     readStoredCatalogue,
     type Stars,
@@ -181,6 +182,21 @@ function groupsOf(
     );
 }
 
+function choiceMoments(dishId: string, stored: StoredCatalogue): Date[] {
+    const links = stored.dishGroups.filter(
+        ({ product_id }) => product_id === dishId,
+    );
+    const groupIds = new Set(links.map(({ group_id }) => group_id));
+    return momentsOf([
+        ...links,
+        ...stored.groups.filter(({ id }) => groupIds.has(id)),
+        ...stored.choices.filter(({ group_id }) => groupIds.has(group_id)),
+        ...stored.dishChoices.filter(
+            ({ product_id }) => product_id === dishId,
+        ),
+    ]);
+}
+
 function toDish(
     product: StoredProduct,
     stored: StoredCatalogue,
@@ -290,6 +306,12 @@ function toDish(
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
+        updatedAt: lastOf(product.updated_at, [
+            ...(stored.versionMoments.get(product.id) ?? []),
+            ...priceMoments(stored.priceRows.get(variant?.id ?? '') ?? [], now),
+            ...momentsOf(stored.terms.filter(({ id }) => termIds.has(id))),
+            ...choiceMoments(product.id, stored),
+        ]),
     };
 }
 
@@ -391,6 +413,13 @@ function toPackage(
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
+        updatedAt: lastOf(product.updated_at, [
+            ...(stored.versionMoments.get(product.id) ?? []),
+            ...momentsOf(items),
+            ...items.flatMap(
+                ({ product_id }) => dishes.get(product_id)?.updatedAt ?? [],
+            ),
+        ]),
     };
 }
 
@@ -418,6 +447,7 @@ function toCategory(
         name,
         parent_category_id,
         rank,
+        updated_at,
     }: StoredCategory,
     dishes: readonly Dish[],
 ): Category {
@@ -439,6 +469,12 @@ function toCategory(
         bestSoldDishIds: bestSoldIn(id, dishes),
         searchTitle: metadata?.search_title ?? '',
         searchDescription: metadata?.search_description ?? '',
+        updatedAt: lastOf(
+            updated_at,
+            dishes
+                .filter(({ categoryIds }) => categoryIds.includes(id))
+                .map(({ updatedAt }) => updatedAt),
+        ),
     };
 }
 

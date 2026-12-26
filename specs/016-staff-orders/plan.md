@@ -77,7 +77,7 @@ Telegram (P17) reads through the same functions as this dashboard. They are expo
 One way for all, so no screen has a rule of its own:
 
 1. `actions-per-state.ts` gives the buttons for a state and a role. It asks `ORDER_STEPS` for steps, and holds only what is no step: delay, move, change, contact, refund, note. The table in the spec is its test.
-2. The button sends the action with what the person saw: `seenState`, and `seenStart` for a delay or move. The server compares inside the lock. A step that was done gives `already_done` with person and time; another state gives `not_possible_now` with that state; another time gives `changed_meanwhile` with that time.
+2. The button sends the action with what the person saw: `seenState`, and `seenStart` for a delay or move. The server compares inside the lock. A step that was done gives `already_done` with person and time; a state from which the action is not possible gives `not_possible_now` with that state; another state from which it still is possible gives `changed_meanwhile` with that state, person and time of the change; another pickup time gives `changed_meanwhile` with the new pickup time in `at` and no person.
 3. An action that needs a confirmation is first sent without a code. The answer is `needs_confirmation` with a code, the end time and the lines to show, made by the server. P03's `useConfirmedAction` shows them. The second call has only the code: what was stored is what runs. The workflow compares again under the lock. A refund and a change have their own window, which shows the preview and sends the same code.
 4. The answer replaces the order in the query cache; the live connection refreshes other screens. There is no optimistic change: a step is shown when the server says so.
 
