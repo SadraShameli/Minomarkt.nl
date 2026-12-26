@@ -14,6 +14,10 @@ import { readPeople } from '../../settings/read/owner-settings.ts';
 import { requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { type DishVersion, readDishContent } from '../write-version.ts';
+import {
+    type DishChoicesForOwner,
+    readDishChoices,
+} from './read-dish-choices.ts';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 
@@ -41,6 +45,7 @@ export interface ListedDish {
 
 export interface DishForStaff {
     readonly checkedBy: NamedPerson | null;
+    readonly choices: DishChoicesForOwner;
     readonly dish: DishVersion;
     readonly googleId: string;
     readonly id: string;
@@ -99,8 +104,9 @@ export async function readDishForStaff(
     id: string,
 ): Promise<DishForStaff> {
     await requireSubject(scope, id, VersionSubject.Dish);
-    const [dish, version, [details], { data }] = await Promise.all([
+    const [dish, choices, version, [details], { data }] = await Promise.all([
         readDishContent(scope, id),
+        readDishChoices(scope, id),
         readLastVersionId(scope, id),
         scope
             .resolve<DishService>(DISH_MODULE)
@@ -116,6 +122,7 @@ export async function readDishForStaff(
     const metadata = GoogleId.parse(data[0]?.metadata);
     return {
         checkedBy: people.get(checkedBy ?? '') ?? null,
+        choices,
         dish,
         googleId: metadata?.google_id ?? id,
         id,
