@@ -71,6 +71,45 @@ Read on the live shop on 26 December 2026 (L002), all switched on and permanent.
 | `/product/pizza-tonnano/` | `/product/mino-tuna-special/` |
 | `/product/pizza-tuna/` | `/product/mino-tuna-special/` |
 
+### Old names of dishes
+
+WordPress also remembers the old name of a dish and sends visitors on by itself, or guesses a name that begins the same. These are not among the 22. Google knows 26 of them, read on the live shop on 26 December 2026. The move (P30) takes them over as redirects to the dish, together with every other `_wp_old_slug` in the database:
+
+| Old address | Goes to |
+| --- | --- |
+| `/product/aa-drink-330ml/` | `/product/aa-drink-330-ml/` |
+| `/product/baklava-100-gram/` | `/product/baklava-100-g/` |
+| `/product/calzone-barbecue-mino-special/` | `/product/calzone-mix-special/` |
+| `/product/calzone-gyros-speciaal/` | `/product/calzone-full-of-chicken/` |
+| `/product/calzone-king-kebab/` | `/product/calzone-king-doner-kebab/` |
+| `/product/carbonara-america/` | `/product/pizza-carbonara-america/` |
+| `/product/chocomel-250ml/` | `/product/chocomel-250-ml/` |
+| `/product/coca-cola-330ml/` | `/product/coca-cola-330-ml/` |
+| `/product/coca-cola-zero-sugar-330ml/` | `/product/coca-cola-zero-sugar-330-ml/` |
+| `/product/fanta-cassis-330ml/` | `/product/fanta-cassis-330-ml/` |
+| `/product/fanta-exotic-330ml/` | `/product/fanta-exotic-330-ml/` |
+| `/product/fanta-orange-330ml/` | `/product/fanta-orange-330-ml/` |
+| `/product/fanta-strawberry-kiwi-330ml/` | `/product/fanta-strawberry-kiwi-330-ml/` |
+| `/product/kalfspareribs-500g/` | `/product/kalfsspareribs-schotel-500-g/` |
+| `/product/kapsalon-shoarma-klein/` | `/product/kapsalon-lamsshoarma/` |
+| `/product/mino-chicken-pesto/` | `/product/mino-chicken-pesto-special/` |
+| `/product/pizza-barbecue-di-mama/` | `/product/pizza-pepperoni-di-mama/` |
+| `/product/pizza-creamy-gyros/` | `/product/pizza-rodos-gyros/` |
+| `/product/pizza-double-peperoni-and-cheese/` | `/product/pizza-dubbele-pepperoni/` |
+| `/product/pizza-double-salami-and-cheese/` | `/product/pizza-dubbele-salami/` |
+| `/product/pizza-peperoni/` | `/product/pizza-dubbele-pepperoni/` |
+| `/product/pizza-salami/` | `/product/pizza-dubbele-salami/` |
+| `/product/red-bull-energy-drink-spring-edition-250ml/` | `/product/red-bull-spring-edition-250-ml/` |
+| `/product/shoarma-schotel/` | `/product/lamsshoarma-schotel/` |
+| `/product/shoarma/` | `/product/lamsshoarma/` |
+| `/product/turkse-pizza-shoarma/` | `/product/turkse-pizza-lamsshoarma/` |
+
+### Old addresses without a page
+
+**The 30 old addresses under `/afhalen/`.** `/afhalen/` itself goes to `/producten/`, as one of the 22. The other 29 were pages about a neighbourhood or village (akersloot, alkmaar-centrum, alkmaar-west, alkmaar-zuid, bergen, broek-op-langedijk, castricum, daalmeer-koedijk, de-mare, de-rijp, egmond-aan-den-hoef, egmond-aan-zee, egmond-binnen, heerhugowaard, heiloo, huiswaard, limmen, noord-scharwoude, oterleek, oudorp, overdie, schermerhorn, schoorl, sint-pancras, stompetoren, uitgeest, ursem, vroonermeer, zuid-scharwoude). The owner had them taken away on 22 December 2026, on purpose. They have no page that replaces them, so they answer 404, as in the old shop: Google reads a redirect to a page about something else as a page that is not there.
+
+**Already gone in the old shop.** These 12 answer 404 today and do so in the new shop, until the owner makes a redirect: `/ingredient/jalapeno-peper/`, `/product/mino-barbecue-speciaal/`, `/product/mino-cheese-lovers-special/`, `/product/mino-feta-delight-special/`, `/product/mino-gyros-special/`, `/product/mino-meatlovers-speciaal/`, `/product/mino-steek-speciaal/`, `/product/mino-vegetarian-special/`, `/product/pizza-di-papa/`, `/product/pizza-full-of-tuna/`, `/product/pizza-kalfsdoner-kebab/`, `/product/wrap-roast-beef/`.
+
 ### Why the lookup is in the proxy
 
 Next.js cannot change the status any more once it has started sending. A redirect that a page decides late becomes a page with "200" that moves in the browser, and a late `notFound()` gives 200 as well (read: Next.js docs, `guides/streaming.md`). Google would see "page found". The documentation names the proxy as the place to decide earlier.
@@ -184,7 +223,9 @@ One sitemap: far below the 50,000 addresses for which a second is needed. `lastM
 
 ### The list for SC-008
 
-`tests/e2e/findability/addresses.json` has per old address what must happen: the page itself or the one new address. Sources: the public sitemap; the redirects of today; the addresses in the mail templates; the QR codes; and what Search Console knows. The first three can be read from the repository and the public site. The redirects of today stand above. The lead hands over the export of Search Console, without anything after a question mark that could be a key. A small script joins them, removes doubles and refuses an entry with `key=`, `token` or `@`, because the repository is public.
+`tests/e2e/findability/addresses.json` has per old address what must happen: the page itself, the one new address, or gone with the reason. `join-addresses.ts` makes it from the public sitemap, the redirects of today above, the public links in mails, on printed codes and on the television, and the export of Search Console that the lead hands over. It asks the old shop what each address answers, one step at a time, removes doubles, and stops at an entry with `key=`, `token`, `@`, a long number or a private page, because the repository is public. After `?` only `utm_` parts stay.
+
+Photos and filter addresses are not in it: they are no pages. `unknown.spec.ts` and `old-filter-addresses.spec.ts` test them with invented data. The unit test `old-addresses.test.ts` runs the shop's own rules over the whole list. `old-addresses.spec.ts` opens it in a shop that has the moved data, so at the rehearsals of P30: it needs `MOVED_SHOP_ADDRESS`.
 
 ## Limits and faults
 
