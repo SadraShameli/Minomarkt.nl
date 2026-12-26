@@ -43,14 +43,13 @@ export async function makeCoupon(
     {
         conditions = {},
         discount = TEN_PERCENT,
-        ...period
+        startsOn = null,
     }: {
         readonly conditions?: Partial<
             Record<keyof typeof NO_CONDITIONS, unknown>
         >;
         readonly discount?: object;
-        readonly endsOn?: string;
-        readonly startsOn?: string;
+        readonly startsOn?: string | null;
     } = {},
 ): Promise<string> {
     const code = `E${randomUUID().slice(0, 8).toUpperCase()}`;
@@ -59,8 +58,7 @@ export async function makeCoupon(
         conditions: { ...NO_CONDITIONS, ...conditions },
         discount,
         endsOn: null,
-        startsOn: null,
-        ...period,
+        startsOn,
     });
     return code;
 }

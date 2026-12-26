@@ -19,7 +19,7 @@ const OFFER = dishOf('burger-moestuin');
 const SALAD = dishOf('salade-boomgaard');
 const WITH_WINDOW = 'pizza-kompas';
 const FAR_AWAY = '2099-01-01';
-const LONG_AGO = '2020-01-01';
+const EXPIRED = 'PROEFOUD';
 const WITH_OWNER = 180_000;
 
 test.setTimeout(WITH_OWNER);
@@ -81,9 +81,9 @@ test(
             'BESTAATNIET',
             'Kortingscode "BESTAATNIET" bestaat niet.',
         );
+        await steps.refused(EXPIRED, `Kortingscode "${EXPIRED}" is verlopen.`);
 
         const refusals = [
-            [{ endsOn: LONG_AGO }, 'is verlopen.'],
             [{ startsOn: FAR_AWAY }, 'is niet geldig.'],
             [{ conditions: { minimumCents: 5000 } }, 'geldt vanaf € 50,00.'],
             [
