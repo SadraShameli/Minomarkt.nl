@@ -97,7 +97,7 @@ describe('with a station that releases by itself', () => {
         });
     });
 
-    it('a paid order goes to the queue at once', async () => {
+    it('a paid order goes to the queue at once (scenario 1)', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await vi.waitFor(
             async () => expect(await jobsOf(shop, orderId)).toHaveLength(1),
@@ -119,7 +119,7 @@ describe('with a station that releases by itself', () => {
         expect(job?.fingerprint).toHaveLength(64);
     });
 
-    it('an uncertain job stops a new print', async () => {
+    it('an uncertain job stops a new print (scenario 9)', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await printFirst(shop.scope, orderId);
         const { id } = await askAgain(orderId);

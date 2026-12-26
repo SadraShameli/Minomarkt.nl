@@ -40,7 +40,7 @@ function placeOf(number: string): number {
 }
 
 describe('numbers of documents', () => {
-    it('follow each other when ten are made at once', async () => {
+    it('follow each other when ten are made at once (scenario 20)', async () => {
         const made = await Promise.all(
             Array.from({ length: AT_ONCE }, (_, place) =>
                 make(`order_${place}`),

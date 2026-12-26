@@ -90,7 +90,7 @@ async function questionOf(work: Promise<unknown>): Promise<string> {
 }
 
 describe('a print job', () => {
-    it('is released once, and the second hears by whom', async () => {
+    it('is released once, and the second hears by whom (scenario 2)', async () => {
         const { jobId, orderId } = await heldJob();
         await handle(sam, jobId, JobWork.Release);
         expect(
