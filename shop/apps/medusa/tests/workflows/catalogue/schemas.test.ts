@@ -57,6 +57,7 @@ describe('a change of a dish', () => {
         { handle: 'Met Hoofdletters' },
         { vat_class: null },
         { details: { deposit_cents: 20 } },
+        { details: { related_address: 'javascript:alert(1)' } },
         { details: { preorder_day: 'morgen' } },
         { details: { available: false } },
         { stock: 3 },

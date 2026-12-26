@@ -202,7 +202,9 @@ function describeDetails(
             ? addDays(today, dish.preorder.pickupInDays)
             : null,
         publish_at: dish.publishAt ? dateOf(dish.publishAt) : null,
-        related_button: dish.related?.button ?? null,
+        related_address: dish.related?.button.address ?? null,
+        related_button: dish.related?.button.text ?? null,
+        related_new_tab: dish.related?.button.opensNewTab ?? false,
         related_text: dish.related?.text ?? null,
         related_title: dish.related?.title ?? null,
         search_description: dish.searchDescription || null,
