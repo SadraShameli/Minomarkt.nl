@@ -33,7 +33,10 @@ function Request() {
                     key={name}
                     name={name}
                     onChange={({ target }) => {
-                        setEntry({ ...entry, [name]: target.value });
+                        setEntry((before) => ({
+                            ...before,
+                            [name]: target.value,
+                        }));
                     }}
                     value={entry[name]}
                 />
