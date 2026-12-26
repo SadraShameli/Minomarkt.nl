@@ -111,23 +111,32 @@ export function questionScreen(
     };
 }
 
-export async function askFirst(
-    { shop: { person, scope } }: ShopContext,
-    work: AskedWork,
+export async function orQuestion(
+    about: Pick<AskedWork, 'action' | 'code' | 'look'>,
+    work: () => Promise<Screen>,
 ): Promise<Screen> {
-    const { action, content, lines, orders, subject } = work;
     try {
-        return await askConfirmation(scope, person, action, content, lines, {
-            orders,
-            subject,
-        });
+        return await work();
     } catch (error) {
         const problem = readProblem(error);
         if (problem?.code !== ProblemCode.NeedsConfirmation) {
             throw error;
         }
-        return questionScreen(problem.values, work);
+        return questionScreen(problem.values, about);
     }
+}
+
+export async function askFirst(
+    { shop: { person, scope } }: ShopContext,
+    work: AskedWork,
+): Promise<Screen> {
+    const { action, content, lines, orders, subject } = work;
+    return orQuestion(work, () =>
+        askConfirmation(scope, person, action, content, lines, {
+            orders,
+            subject,
+        }),
+    );
 }
 
 function textIfGone(error: unknown): string {
