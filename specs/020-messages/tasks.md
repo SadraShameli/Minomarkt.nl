@@ -145,7 +145,7 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: each text fits one part with an ordinary name, except the ones with a link or a note, which are at most three
   - Tests: `sms/sms.test.ts`: number of parts, letters outside the simple set, a name of 40 letters
 
-- [ ] **P20-T012 [P] Reminder**
+- [x] **P20-T012 [P] Reminder**
   - Files: `apps/medusa/src/workflows/order-messages/send-reminders.ts`, `apps/medusa/src/jobs/reminders.ts`
   - Does: the workflow `send-reminders` and its job, which also finds refund mails and stock alerts whose event was lost, over the last 7 days
   - Lines:

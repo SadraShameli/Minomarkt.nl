@@ -193,15 +193,15 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
 
 ## Group G: Browser tests
 
-- [ ] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
+- [x] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
   - Lines: FR-039, FR-055 as far as settings go
   - Waits for: P28-T005 to P28-T019, P28-T042
   - Done when: story 1 is followed step by step
-- [ ] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
+- [x] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
   - Lines: FR-023
   - Waits for: P28-T020, P28-T043, P01-T018, P11-T020, P12-T023, P13-T020, P16-T014
   - Done when: story 2 is followed step by step
-- [ ] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
+- [x] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
   - Lines: FR-041, FR-042
   - Waits for: P28-T024, P28-T027, P28-T029
   - Done when: stories 3, 4 and 5 are followed step by step, with a pretend bot, printer and mail service

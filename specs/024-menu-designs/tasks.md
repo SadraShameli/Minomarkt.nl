@@ -131,7 +131,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: both sides look as today on A4
   - Tests: `balance.test.ts`: one section, two equal ones, a very long one
 
-- [ ] **P24-T015 [P] Menu card**
+- [x] **P24-T015 [P] Menu card**
   - Files: `apps/web/src/features/menu-designs/designs/menucard/`
   - Does: front with photo and price, pizza page over two columns, grill page with halal line, back with split drinks, how to order, address, hours and catering
   - Lines: `a menu card for print`

@@ -130,7 +130,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T003, T005; P21-T003, T017
   - Done when: Nothing of another person is in it; `privacy_copy_ready` is queued for a customer; the link in the mail opens `/mijn-gegevens/` with one button, which calls `POST /store/shop/privacy/file`; the customer's file can be opened again and again within the limit "Site form", also after a download that broke off, and is gone after 7 days
 
-- [ ] **P21-T019** [P] Erasing with waiting for open orders, going on after a fault, mail and result; starting `export-person` or `erase-person` at `shop.privacy.confirmed`
+- [x] **P21-T019** [P] Erasing with waiting for open orders, going on after a fault, mail and result; starting `export-person` or `erase-person` at `shop.privacy.confirmed`
   - Files: `shop/apps/medusa/src/workflows/customers/erase-person.ts`, `shop/apps/medusa/src/workflows/customers/release-waiting-requests.ts`, `shop/apps/medusa/src/subscribers/customers/order-finished.ts`, `shop/apps/medusa/src/subscribers/customers/privacy-confirmed.ts`, `shop/apps/medusa/src/jobs/privacy-requests.ts`, `shop/apps/medusa/src/api/admin/shop/people/erase/route.ts`, `shop/apps/medusa/src/api/admin/shop/people/requests/route.ts`, `shop/apps/medusa/src/workflows/customers/erase-person.test.ts`
   - Lines: FR-030; Erase the data of a customer or guest
   - Waits for: P02-T001 to T011; P03-T003, T005; P04-T002; P21-T003, T017, T018

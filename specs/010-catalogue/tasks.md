@@ -106,7 +106,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
 
 ## Dashboard
 
-- [ ] **P10-T016** Make the shared parts of the screens.
+- [x] **P10-T016** Make the shared parts of the screens.
   - Files: `M/admin/components/catalogue/{form-section,order-list,dish-choice,photo-choice,save-bar,version-list,term-choice}.tsx`, `M/admin/components/catalogue/catalogue-client.ts`
   - Holds: choosing photos from Payload through `/admin/shop/photos`, by folder and name; order with buttons and a field; what was typed stays after a refusal
   - Lines: Dish, Category, Package
