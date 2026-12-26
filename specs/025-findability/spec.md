@@ -1,0 +1,67 @@
+# Spec: P25 Being Found
+
+**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Part**: P25 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+
+This file repeats no rule. Where it is shorter than the overall spec, the overall spec counts.
+
+## What it does
+
+**For visitors:** every old address opens the right page, at once or with one step. A shared link shows a title, a text and a photo.
+
+**For Google and AI services:** titles, descriptions, structured data, sitemap, robots file, news feed and a text summary, always from the current content.
+
+**For the owner:** a renamed page, article, dish, package, category or term redirects by itself. Addresses that were not found stand in a list, with one button to make a redirect.
+
+## Its lines from coverage.md
+
+| Line | Where it stands there |
+| --- | --- |
+| FR-058 | Requirements |
+| FR-059 | Requirements |
+| SC-008 | Success criteria |
+| News feed (RSS) of the articles | Other things customers have |
+
+## Scenarios
+
+### Addresses
+
+1. **Given** an address from the list of old addresses, **When** it is opened, **Then** it gives the page itself, or one permanent redirect to the page that replaces it.
+2. **Given** an old address without a slash at the end that also has a redirect, **When** it is opened, **Then** there is still one step and not two.
+3. **Given** a page that was renamed twice, **When** the first address is opened, **Then** it goes to the newest address in one step.
+4. **Given** a category, dish, package, article or term that gets another address, **When** the owner saves, **Then** the old address redirects within one minute, without anyone making a redirect.
+5. **Given** a redirect from an address, **When** a new page is published on that address, **Then** the page is shown and the redirect is off.
+6. **Given** a redirect to a page that is a draft or gone, **When** it is opened, **Then** the visitor gets the error page and not a redirect to nothing.
+7. **Given** a redirect that would lead back to itself, **When** the owner saves it, **Then** it is refused.
+8. **Given** an address with a question mark part, such as `utm_` parts or an old filter, **When** it redirects, **Then** that part is kept.
+9. **Given** an address that does not exist, **When** it is opened, **Then** the answer is a real 404, and the owner sees the address in the list with the number of times.
+10. **Given** a link in an old mail or article to an old photo, **When** it is opened, **Then** the photo is shown, also when the link names a small copy of it.
+11. **Given** `/.well-known/change-password`, **When** a password program opens it, **Then** it comes at the page where the customer changes the password.
+
+### Google and sharing
+
+12. **Given** any public page, **When** its source is read, **Then** it has one title, one description, one fixed address (canonical), and a title, text and photo for social media.
+13. **Given** a page of which the owner filled in the search title or description, **When** it is opened, **Then** exactly that text is used.
+14. **Given** a dish without own search texts, **When** it is opened, **Then** title and description are made by the rules of today.
+15. **Given** search results, an allergen, ingredient or diet page, a page with a password, or a preview, **When** a search engine reads it, **Then** it is told not to keep it.
+16. **Given** the sitemap, **When** it is read, **Then** it has all public pages, articles, packages, dishes, categories and tags with their date and photos, and no cart, checkout, account, search, term, draft or closed page.
+17. **Given** a dish that is sold out, off, or a preorder that is closed, **When** Google reads it, **Then** the structured data says so.
+18. **Given** any type of page, **When** Google's check runs, **Then** the structured data has no error, and it says nothing that the visitor cannot see.
+19. **Given** the news feed, **When** a reader opens it, **Then** it has the published articles, newest first, with title, address, date, summary and photo.
+20. **Given** `/llms.txt`, **When** it is read, **Then** it has the practical facts, the menu, the categories and the articles of this moment.
+21. **Given** a test version of the shop, **When** a search engine finds it, **Then** nothing of it is kept.
+
+## Edge cases
+
+- Capitals, encoded letters and double slashes in an old address: they find the same page, still in one step.
+- The same old address is in the 22 redirects of today and was also an old page: the redirect made by a person wins.
+- A page of Payload and a dish get the same address: P06 refuses it, because fixed addresses such as `/product/` are taken.
+- Someone sends thousands of invented addresses: the list stays small, and the shop stays fast.
+- An unknown address holds a key or an email address after the question mark: that part is never stored.
+- Medusa or Payload gives no answer: known addresses keep working from memory. Nothing gives a 404 because of a fault.
+- A dish has no photo: its own social picture is left out and the standard one of the shop is used.
+- The feed of today is empty, because WordPress fills it with posts and not with articles. The inventory asks for the articles, so the new one has them.
+- The shop's name, address or hours change: titles, structured data and `/llms.txt` follow by themselves.
+
+## What this part leaves to others
+
+What pages look like, also the error page (P23); the place of redirects and unknown addresses in Payload (P06); the fields for search title and description (P06 and P10); reading filters in the address (P11); links in old messages with a key (P13, P14, P21, P22); addresses for machines (P02, P17, P18, P22); filling in the redirects of today (P30); Google's menu and products (P27).

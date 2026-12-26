@@ -1,0 +1,97 @@
+# Spec: P10 Catalogue
+
+**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Part**: P10 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+
+This file repeats no rule. Where it is shorter than the overall spec, the overall spec counts.
+
+## What it does
+
+**For the owner:** everything about dishes, choices, packages and categories in Medusa's dashboard, in Dutch: texts, price, VAT, photos from Payload, allergens, ingredients, diets, deposit, preorder, order in the list, offers with dates, stock, earlier versions, preview, import and export.
+
+**For staff:** one page that shows what is off, and switches a dish or choice off, off until tomorrow, or on.
+
+**For customers:** nothing of its own. A change is on the site within one minute (P06), and the cart always reads the current price and stock (P02).
+
+## Its lines from coverage.md
+
+| Line | Where it stands there |
+| --- | --- |
+| FR-035 | Requirements |
+| Packages | Live values |
+| Dishes | Live values |
+| Choice groups | Live values |
+| Switch a dish or choice on or off | Staff actions |
+| Set stock numbers, or change a choice for one dish | Staff actions |
+| Check of the stock of choices | Background work |
+| Start and end of offer prices | Background work |
+| Dish | Fields per kind of content |
+| Choices of a dish | Fields per kind of content |
+| Choice group | Fields per kind of content |
+| Package | Fields per kind of content |
+| Category | Fields per kind of content |
+
+It also builds the dish and package half of FR-055 (edit, preview, publish, restore, copy, reorder, import, export), which P06 finishes, and keeps the price history that FR-022 needs.
+
+## Scenarios
+
+### On and off
+
+1. **Given** a dish that is on, **When** staff switch it off until tomorrow, **Then** it cannot be ordered from that moment, and it is on again after midnight in Dutch time.
+2. **Given** a dish that is off until tomorrow, **When** someone switches it off for good or on before midnight, **Then** midnight changes nothing.
+3. **Given** a choice in a shared group, **When** staff switch it off, **Then** it is off for every dish with that group.
+4. **Given** a choice, **When** the owner hides it for one dish, **Then** other dishes keep it.
+5. **Given** two people who press the same button, **When** both arrive, **Then** it changes once and the second one reads that it was already done.
+6. **Given** something was switched off, **When** the page shows it, **Then** it says who did it, since when and until when, and reminds to do the same at Thuisbezorgd, with the link.
+7. **Given** a dish with a stock number, **When** staff switch it off and on again, **Then** its number has not changed.
+
+### Dishes
+
+8. **Given** a new dish, **When** the owner fills in name, price, VAT and category, **Then** it exists as a draft that no visitor sees.
+9. **Given** a dish without a VAT rate, **When** the owner publishes it, in our screen, in Medusa's own screen or through an import, **Then** it is refused with the reason.
+10. **Given** a dish whose allergens were not checked, **When** the owner publishes it, **Then** they are asked first, and the shop tells customers that they were not checked (FR-003).
+11. **Given** a changed price, **When** it is saved, **Then** the old and the new price stand in the history with their dates, and existing orders keep theirs.
+12. **Given** a preorder day without a last time to order, **When** it is saved, **Then** it is refused. Without a stock number it is saved with a warning.
+13. **Given** a planned dish, **When** its time comes, **Then** it is published within 15 minutes, by the same rules as by hand.
+14. **Given** an earlier version, **When** the owner restores it, **Then** texts, price, photos, terms, choices and settings are as they were. Stock numbers and what is off stay as they are now.
+15. **Given** a draft dish, **When** the owner opens the preview, **Then** they see the page, and the link stops after one hour.
+16. **Given** a dish, **When** the owner copies it, **Then** the copy is a draft with its own address, without product number, stock and reviews.
+
+### Choices
+
+17. **Given** a group that shows only after an answer in another group, **When** the owner makes a circle of such groups, **Then** it is refused.
+18. **Given** a group with one answer that is linked to an ingredient, **When** a dish has that ingredient, **Then** the editor shows that this answer starts as chosen, as today.
+19. **Given** a dish, **When** the owner gives one answer another price, name or its own stock, **Then** only that dish changes, and an empty field means "as in the group".
+20. **Given** a group that dishes still use, **When** the owner deletes it, **Then** it is refused with their names.
+21. **Given** a choice with stock 0 for a dish, **When** a visitor opens that dish, **Then** it cannot be chosen.
+
+### Packages and offers
+
+22. **Given** a package, **When** the owner changes the rule or a dish, **Then** the screen shows at once the sum, the discount and the price, by the same calculation as the cart.
+23. **Given** a package with a dish that is a draft or gone, **When** the owner publishes it, **Then** it is refused with that dish's name.
+24. **Given** an offer with a start and end, **When** the start comes, **Then** the new price counts, and after the end the normal price is back, both without anyone doing something.
+25. **Given** an offer, **When** the owner makes it, **Then** they read which "was" price customers will see, or why there is none yet (FR-022).
+26. **Given** two offers for one dish on the same day, **When** the second is saved, **Then** it is refused.
+
+### Import, export and checks
+
+27. **Given** a file with 100 changed dishes, **When** the owner uploads it, **Then** they first see what will be new, what changes and which rows are wrong. Nothing changes before they agree.
+28. **Given** one row that fails during the import, **When** it stops, **Then** no dish of that file has changed.
+29. **Given** an exported file, **When** it is imported again unchanged, **Then** nothing changes.
+30. **Given** an order whose held choice stock does not fit the order any more, **When** the check runs, **Then** it is put right once, or staff get an alert.
+
+## Edge cases
+
+- A dish that is in a package is deleted: refused with the names of the packages. It can always be made a draft.
+- A category with dishes is deleted: Medusa allows it; the dishes stay and the owner sees how many have no category left.
+- The clock goes back or forward at night: "until tomorrow" means the next Dutch midnight.
+- Staff open a page that is for the owner: refused and written down.
+- Two owners edit the same dish: the second save is refused with "Iemand anders heeft dit gerecht net gewijzigd", and what was typed stays.
+- A restored version names a category, term or group that is gone: it is left out and named.
+- An offer is higher than or equal to the normal price: refused.
+- A stock number below what is held for open orders: allowed, because the kitchen may have less than it thought; the screen shows the shortage.
+- A photo was deleted in Payload: P06 refuses that while a dish uses it.
+- Names of dishes with a sign that a spreadsheet reads as a formula: the export makes them harmless.
+
+## What this part leaves to others
+
+How dishes look and are chosen (P11), prices in the cart, holding stock and all tables (P02), the photo files (P06), search (P15), Telegram's `/uit`, `/aan`, `/voorraad` and `/preorders` (P17), the deposit overview (P19), coupons and reviews (P21), redirects of a renamed dish (P25), Google's product file (P27).
