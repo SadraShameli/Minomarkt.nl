@@ -3,7 +3,7 @@ import { Button, DropdownMenu, IconButton, Text, toast } from '@medusajs/ui';
 import { amountText } from '@minomarkt/emails/lib/dutch';
 import { momentOf } from '@minomarkt/shared/dates';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { OrderState, RefundState } from '@minomarkt/shared/values/order';
+import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ export type OrderToAct = Pick<
     'id' | 'number' | 'pickup' | 'state'
 > &
     Partial<
-        Pick<OrderForStaff, 'leftToRefundCents' | 'paidCents' | 'refunds'>
+        Pick<OrderForStaff, 'attention' | 'leftToRefundCents' | 'paidCents'>
     >;
 
 export type WindowAction =
@@ -57,10 +57,10 @@ function isOnCard(action: OrderAction): boolean {
     );
 }
 
-export function hasFailedRefund({
-    refunds = [],
-}: Pick<OrderToAct, 'refunds'>): boolean {
-    return refunds.some(({ state }) => state === RefundState.Failed);
+function hasFailedRefund({
+    attention = [],
+}: Pick<OrderToAct, 'attention'>): boolean {
+    return attention.some(({ kind }) => kind === AttentionKind.RefundFailed);
 }
 
 export function OrderActions({ onOpen, order }: OrderActionsProps) {
