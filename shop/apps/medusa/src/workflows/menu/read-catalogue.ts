@@ -49,14 +49,16 @@ type StoredGroup = StoredCatalogue['groups'][number];
 type StoredItem = StoredCatalogue['packageItems'][number];
 
 interface Placed {
-    readonly name: string;
+    readonly googleId: string;
     readonly position: number;
 }
 
 function inOrder(one: Placed, other: Placed): number {
     return (
         one.position - other.position ||
-        one.name.localeCompare(other.name, 'nl')
+        one.googleId.localeCompare(other.googleId, 'en', {
+            numeric: true,
+        })
     );
 }
 
