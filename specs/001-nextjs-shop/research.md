@@ -43,7 +43,7 @@ The money rules that follow from this, with every Medusa fault behind them, are 
 
 | Part | Use | Checked and refused | Own code that is left, and why |
 | --- | --- | --- | --- |
-| Telegram | grammY with its own conversations, menu and auto-retry plugins. The plugins have few stars, but are grammY's own and exist since 2021 and 2022. Medusa's official Slack guide as the pattern for order messages | Telegraf (last release 2024); Medusa Telegram plugins (4 stars, or up to 600 downloads) | One order card per chat that updates itself, approved chats, topics, a reply for buttons on old cards |
+| Telegram | grammY with its own conversations and auto-retry plugins, and buttons with grammY's own `InlineKeyboard`. The plugins have few stars, but are grammY's own and exist since 2021 and 2022. Medusa's official Slack guide as the pattern for order messages | grammY's menu plugin: a menu cannot be sent through `bot.api.sendMessage`, and the worker sends cards and alerts that way; Telegraf (last release 2024); Medusa Telegram plugins (4 stars, or up to 600 downloads) | One order card per chat that updates itself, approved chats, topics, a reply for buttons on old cards |
 | Staff actions | Medusa workflows for cancel, refund, order change, coupons and stock | A second action layer in the bot | Workflows for delay, closing a day, moving a time, "off until tomorrow" and points; a confirmation that works once |
 | Roles and action log | Medusa users | Medusa's own are Enterprise: paid | A small table with role and Telegram account, one check on the staff routes, one log table |
 | Second sign-in step | Built into Medusa, with Dutch texts | Nothing else needed | Making it compulsory |
@@ -76,7 +76,7 @@ Most of the 38,756 script lines and 34,025 style lines are replaced or disappear
 | Folding parts, menus, loading shapes | shadcn Accordion, Collapsible, Navigation Menu, Skeleton | The browser's own `details`: no height animation in Safari and Firefox | When the order bar hides |
 | Filters | nuqs with shadcn | InstantSearch routing: ties filters to Algolia | Reading the old filter addresses |
 | Forms | shadcn Field, react-hook-form, zod, Server Actions | Payload's form builder: only checks that a value is not empty | The schemas and texts |
-| Search | Algolia with Medusa's guide, react-instantsearch 7.49.1 inside shadcn | Medusa's own Search Module: no synonyms or highlighting; small Algolia plugins | Record fields, synonyms, best-seller order |
+| Search | Algolia behind Medusa's Search Module with an own provider, react-instantsearch 7.49.1 inside shadcn; the same module's PostgreSQL provider when Algolia is down. See "Algolia through the Search Module" below | Medusa's Algolia guide: deprecated since 2.21.1; the PostgreSQL provider alone: no synonyms or highlighting; `@medusajs/instantsearch-adapter` (since 2026, 138,538 downloads): sends every search through `/store/search`, which stays closed; small Algolia plugins | The provider, record fields, synonyms, best-seller order |
 | Statistics | Tag Manager through Next.js' own package; Medusa's Analytics Module for orders | GA4 plugin for Medusa (made for 2.5.1) | Consent before Tag Manager, no private links, one request to Google per order |
 | Map | @vis.gl/react-google-maps (12.9 million) | Google's embed: not our colours | The pin |
 | Content | Payload blocks, settings, drafts, versions, live preview, import and export | Nothing else needed: Payload has all of it | The field lists |
@@ -155,6 +155,33 @@ With invented data, Bun 1.5.0, on a Mac. The owner stopped them (C37); this is w
 | Tailwind theme | Made from the current values and measured from the live page; the comparison of a page was not finished |
 
 
+## Settled after the parts were written
+
+Read on 26 December 2026 in the packages of Medusa 2.25.5 and its documents. Nothing was run.
+
+### Algolia through the Search Module
+
+Medusa's [Algolia guide](https://docs.medusajs.com/resources/integrations/guides/algolia) is deprecated since 2.21.1. It names a [Search Module Provider](https://docs.medusajs.com/resources/references/search/provider) for Algolia as the way to go on. There is no ready one: the [list](https://docs.medusajs.com/resources/infrastructure-modules/search/providers) has PostgreSQL and Medusa's own cloud service. The guide for writing one is official. Can it do what the shop needs?
+
+| Need | Answer | Where it was read |
+| --- | --- | --- |
+| Synonyms | Yes. The definition's `settings.provider_options` reaches `upsertIndex`, where the provider sends settings and synonyms to Algolia | `@medusajs/types`, `search/index-definition.d.ts` |
+| Parts of words | Yes. `seed` and `consume` are our own functions, so a record may hold any extra words | The same file |
+| Best-seller order | Yes. The rank is a number in the record, and Algolia's own order stands in `provider_options` | The same file |
+| Pages and articles | Yes. The `seed` of the list reads them from the site and yields them next to the dishes, so a rebuild keeps them. A changed page goes in through `upsertDocuments`, which takes documents "that no event describes, such as data coming from a third-party system" | `search/service.d.ts` |
+| Replacing everything without a gap | Yes. `reindex` fills a new version and then changes over | The same file |
+| The browser asks Algolia directly | Yes, with care. Each version has its own name at Algolia (`<name>_v3`), which changes with a new version. The provider gets the active name at every search and returns it in `provider_metadata.index`. P15's `readSearchList` reads it, and `GET /settings` gives it to the browser ([store-api.md](contracts/store-api.md), "Search"). The version before stays until the next build, so an open page keeps working | `@medusajs/search`, `utils/versions.js`; `search/result.d.ts` |
+
+So the provider comes before an own subscriber (C2). It replaces our own sending, comparing of fingerprints and full refresh. Dishes and packages have two definitions with the same `seed`: one for Algolia and one for PostgreSQL. Left as own code: the provider, the words, and the clicks.
+
+### Places of widgets in the dashboard
+
+The endings `.before` and `.after` still show a widget, but their place is ignored: `getWidgetsForSections` in `@medusajs/dashboard` (`src/dashboard-app/dashboard-app.tsx`) cuts them off, and the guide in `@medusajs/admin-shared` says never to add new ones. Only `login.before`, `login.after` and `sidebar.settings.before` still mean what they say. So every widget uses the plain names, such as `order.details`, `order.details.side`, `order.list`, `product.details.side` and `customer.details`, and its place comes from Medusa's layout (P03-T015).
+
+### Mollie's package
+
+`@mollie/api-client` 4.7.0 calls itself "in maintenance mode" (`dist/types/Options.d.ts`). Its successor `mollie-api-typescript` (1.13.11, first published in 2025, 24 stars, 112,761 downloads a month) is too young (C3). The old one stays: it is Mollie's own and the most used (297 stars, 659,428 downloads). Only one file imports it, so changing later touches one file.
+
 ## Settled between the reports
 
 - **Medusa's Payload guide** copies dishes into Payload. We use only its connection part, because nothing is stored twice.
@@ -177,65 +204,137 @@ Every chosen package, read from the npm registry, npm's download figures for the
 
 | Package | Version, date | First year | Licence | Stars | Downloads a month |
 | --- | --- | --- | --- | --- | --- |
-| [@base-ui/react](https://www.npmjs.com/package/@base-ui/react) | 1.10.0, 2026-12-18 | 2025 | MIT | 11,745 | 146,855,439 |
-| [@date-fns/tz](https://www.npmjs.com/package/@date-fns/tz) | 1.5.0, 2026-05-21 | 2024 | MIT | 36,673 | 201,013,748 |
-| [@getbrevo/brevo](https://www.npmjs.com/package/@getbrevo/brevo) | 6.5.0, 2026-12-21 | 2023 | MIT | 123 | 1,546,504 |
-| [@google-analytics/data](https://www.npmjs.com/package/@google-analytics/data) | 7.4.1, 2026-12-17 | 2020 | Apache-2.0 | 3,221 | 3,211,576 |
-| [@googleapis/businessprofileperformance](https://www.npmjs.com/package/@googleapis/businessprofileperformance) | 9.0.3, 2026-11-12 | 2022 | Apache-2.0 | 12,305 | 50,500 |
-| [@googleapis/searchconsole](https://www.npmjs.com/package/@googleapis/searchconsole) | 11.1.0, 2026-12-03 | 2021 | Apache-2.0 | 12,305 | 515,149 |
-| [@grammyjs/auto-retry](https://www.npmjs.com/package/@grammyjs/auto-retry) | 2.0.2, 2024-07-30 | 2021 | MIT | 10 | 246,732 |
-| [@grammyjs/conversations](https://www.npmjs.com/package/@grammyjs/conversations) | 2.1.1, 2025-11-20 | 2022 | MIT | 66 | 90,231 |
-| [@grammyjs/menu](https://www.npmjs.com/package/@grammyjs/menu) | 1.5.0, 2026-08-27 | 2021 | MIT | 36 | 69,681 |
-| [@medusajs/medusa](https://www.npmjs.com/package/@medusajs/medusa) | 2.25.5, 2026-12-25 | 2020 | MIT | 37,902 | 1,444,895 |
-| [@medusajs/test-utils](https://www.npmjs.com/package/@medusajs/test-utils) | 2.25.5, 2026-12-25 | 2024 | MIT | 37,902 | 1,133,745 |
-| [@mollie/api-client](https://www.npmjs.com/package/@mollie/api-client) | 4.7.0, 2026-11-27 | 2018 | BSD-3-Clause | 297 | 659,428 |
-| [@next/third-parties](https://www.npmjs.com/package/@next/third-parties) | 16.5.3, 2026-12-17 | 2023 | MIT | 144,071 | 15,811,230 |
-| [@payloadcms/plugin-import-export](https://www.npmjs.com/package/@payloadcms/plugin-import-export) | 3.97.0, 2026-12-16 | 2025 | MIT | 46,395 | 257,224 |
-| [@payloadcms/plugin-redirects](https://www.npmjs.com/package/@payloadcms/plugin-redirects) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 880,815 |
-| [@payloadcms/plugin-search](https://www.npmjs.com/package/@payloadcms/plugin-search) | 3.97.0, 2026-12-16 | 2022 | MIT | 46,395 | 613,554 |
-| [@payloadcms/plugin-seo](https://www.npmjs.com/package/@payloadcms/plugin-seo) | 3.97.0, 2026-12-16 | 2022 | MIT | 46,395 | 1,556,461 |
-| [@playwright/test](https://www.npmjs.com/package/@playwright/test) | 1.66.1, 2026-12-17 | 2020 | Apache-2.0 | 103,490 | 594,106,604 |
-| [@sentry/bun](https://www.npmjs.com/package/@sentry/bun) | 11.29.0, 2026-12-21 | 2023 | MIT | 8,818 | 11,652,620 |
-| [@sentry/nextjs](https://www.npmjs.com/package/@sentry/nextjs) | 11.29.0, 2026-12-21 | 2021 | MIT | 8,818 | 75,151,960 |
-| [@t3-oss/env-nextjs](https://www.npmjs.com/package/@t3-oss/env-nextjs) | 0.13.11, 2026-03-22 | 2023 | MIT | 4,029 | 16,292,465 |
-| [@vis.gl/react-google-maps](https://www.npmjs.com/package/@vis.gl/react-google-maps) | 1.10.2, 2026-10-30 | 2023 | MIT | 1,968 | 12,852,636 |
 | [algoliasearch](https://www.npmjs.com/package/algoliasearch) | 5.68.0, 2026-12-15 | 2013 | MIT | 1,384 | 41,801,169 |
 | [altcha](https://www.npmjs.com/package/altcha) | 3.9.2, 2026-12-23 | 2023 | MIT | 2,996 | 1,769,344 |
+| [altcha-lib](https://www.npmjs.com/package/altcha-lib) | 2.10.0, 2026-11-21 | 2024 | MIT | 121 | 2,685,324 |
+| [@axe-core/playwright](https://www.npmjs.com/package/@axe-core/playwright) | 4.14.1, 2026-11-24 | 2021 | MPL-2.0 | 749 | 132,782,890 |
+| [@base-ui/react](https://www.npmjs.com/package/@base-ui/react) | 1.10.0, 2026-12-18 | 2025 | MIT | 11,745 | 146,855,439 |
 | [bcryptjs](https://www.npmjs.com/package/bcryptjs) | 3.0.3, 2025-11-02 | 2013 | BSD-3-Clause | 3,797 | 87,669,002 |
+| [class-variance-authority](https://www.npmjs.com/package/class-variance-authority) | 0.7.1, 2024-11-26 | 2022 | Apache-2.0 | 6,931 | 385,371,820 |
+| [cmdk](https://www.npmjs.com/package/cmdk) | 1.1.1, 2025-03-14 | 2020 | MIT | 13,523 | 218,231,347 |
+| [cn](https://www.npmjs.com/package/cn) | 0.5.2, 2026-11-02 | 2013 | MIT | 1,843 | 124,345,264 |
 | [date-fns](https://www.npmjs.com/package/date-fns) | 4.4.0, 2026-05-29 | 2014 | MIT | 36,673 | 535,596,663 |
+| [@date-fns/tz](https://www.npmjs.com/package/@date-fns/tz) | 1.5.0, 2026-05-21 | 2024 | MIT | 36,673 | 201,013,748 |
 | [embla-carousel-react](https://www.npmjs.com/package/embla-carousel-react) | 8.6.0, 2025-04-04 | 2019 | MIT | 8,694 | 121,508,125 |
 | [eslint](https://www.npmjs.com/package/eslint) | 10.17.0, 2026-12-11 | 2013 | MIT | 27,816 | 938,116,146 |
+| [eslint-plugin-react-hooks](https://www.npmjs.com/package/eslint-plugin-react-hooks) | 7.1.1, 2026-04-17 | 2018 | MIT | 251,633 | 522,275,716 |
+| [feed](https://www.npmjs.com/package/feed) | 6.0.0, 2026-07-05 | 2013 | MIT | 1,417 | 10,317,740 |
 | [fflate](https://www.npmjs.com/package/fflate) | 0.8.4, 2026-12-07 | 2020 | MIT | 3,153 | 773,925,882 |
+| [@getbrevo/brevo](https://www.npmjs.com/package/@getbrevo/brevo) | 6.5.0, 2026-12-21 | 2023 | MIT | 123 | 1,546,504 |
+| [@google-analytics/data](https://www.npmjs.com/package/@google-analytics/data) | 7.4.1, 2026-12-17 | 2020 | Apache-2.0 | 3,221 | 3,211,576 |
 | [google-auth-library](https://www.npmjs.com/package/google-auth-library) | 11.4.1, 2026-12-14 | 2015 | Apache-2.0 | 3,221 | 659,065,284 |
+| [@googleapis/businessprofileperformance](https://www.npmjs.com/package/@googleapis/businessprofileperformance) | 9.0.3, 2026-11-12 | 2022 | Apache-2.0 | 12,305 | 50,500 |
+| [@googleapis/searchconsole](https://www.npmjs.com/package/@googleapis/searchconsole) | 11.1.0, 2026-12-03 | 2021 | Apache-2.0 | 12,305 | 515,149 |
 | [grammy](https://www.npmjs.com/package/grammy) | 1.48.1, 2026-12-25 | 2021 | MIT | 3,832 | 13,595,243 |
+| [@grammyjs/auto-retry](https://www.npmjs.com/package/@grammyjs/auto-retry) | 2.0.2, 2024-07-30 | 2021 | MIT | 10 | 246,732 |
+| [@grammyjs/conversations](https://www.npmjs.com/package/@grammyjs/conversations) | 2.1.1, 2025-11-20 | 2022 | MIT | 66 | 90,231 |
+| [graphql](https://www.npmjs.com/package/graphql) | 16.12.0, 2025-11-01, for Payload; 17.1.0 is newest, 2026-11-04 | 2015 | MIT | 20,383 | 321,678,464 |
+| [iconv-lite](https://www.npmjs.com/package/iconv-lite) | 0.7.3, 2026-07-03 | 2011 | MIT | 3,189 | 1,992,220,153 |
+| [input-otp](https://www.npmjs.com/package/input-otp) | 1.5.0, 2026-08-18 | 2024 | MIT | 3,409 | 125,042,733 |
+| [jsdom](https://www.npmjs.com/package/jsdom) | 31.3.0, 2026-12-13 | 2011 | MIT | 21,787 | 736,763,824 |
+| [json-2-csv](https://www.npmjs.com/package/json-2-csv) | 5.7.4, 2026-12-22 | 2014 | MIT | 458 | 9,980,395 |
 | [knip](https://www.npmjs.com/package/knip) | 6.58.0, 2026-12-23 | 2022 | ISC | 12,909 | 157,129,588 |
 | [lettermint](https://www.npmjs.com/package/lettermint) | 3.4.0, 2026-12-02 | 2025 | MIT | 12 | 197,906 |
 | [libphonenumber-js](https://www.npmjs.com/package/libphonenumber-js) | 1.13.19, 2026-12-17 | 2016 | MIT | 3,010 | 203,404,423 |
 | [lucide-react](https://www.npmjs.com/package/lucide-react) | 1.96.0, 2026-12-23 | 2020 | ISC | 26,772 | 634,404,342 |
+| [@medusajs/admin-sdk](https://www.npmjs.com/package/@medusajs/admin-sdk) | 2.25.5, 2026-12-25 | 2023 | MIT | 37,904 | 1,273,484 |
+| [@medusajs/cli](https://www.npmjs.com/package/@medusajs/cli) | 2.25.5, 2026-12-25 | 2024 | MIT | 37,904 | 1,394,782 |
+| [@medusajs/core-flows](https://www.npmjs.com/package/@medusajs/core-flows) | 2.25.5, 2026-12-25 | 2023 | MIT | 37,904 | 1,409,393 |
+| [@medusajs/dashboard](https://www.npmjs.com/package/@medusajs/dashboard) | 2.25.5, 2026-12-25 | 2024 | MIT | 37,904 | 1,348,566 |
+| [@medusajs/framework](https://www.npmjs.com/package/@medusajs/framework) | 2.25.5, 2026-12-25 | 2024 | MIT | 37,904 | 1,424,896 |
+| [@medusajs/medusa](https://www.npmjs.com/package/@medusajs/medusa) | 2.25.5, 2026-12-25 | 2020 | MIT | 37,902 | 1,444,895 |
+| [@medusajs/ui](https://www.npmjs.com/package/@medusajs/ui) | 4.3.12, 2026-12-25 | 2023 | MIT | 37,904 | 1,655,894 |
+| [@mollie/api-client](https://www.npmjs.com/package/@mollie/api-client) | 4.7.0, 2026-11-27 | 2018 | BSD-3-Clause | 297 | 659,428 |
 | [motion](https://www.npmjs.com/package/motion) | 15.0.3, 2026-12-15 | 2013 | MIT | 37,421 | 173,813,095 |
+| [@napi-rs/keyring](https://www.npmjs.com/package/@napi-rs/keyring) | 2.1.3, 2026-12-14 | 2023 | MIT | 109 | 36,302,108 |
 | [next](https://www.npmjs.com/package/next) | 16.5.3, 2026-12-17 | 2011 | MIT | 144,071 | 399,563,064 |
+| [@next/third-parties](https://www.npmjs.com/package/@next/third-parties) | 16.5.3, 2026-12-17 | 2023 | MIT | 144,071 | 15,811,230 |
 | [nuqs](https://www.npmjs.com/package/nuqs) | 2.10.3, 2026-11-10 | 2023 | MIT | 10,935 | 36,437,367 |
 | [payload](https://www.npmjs.com/package/payload) | 3.97.0, 2026-12-16 | 2015 | MIT | 46,395 | 6,629,030 |
+| [@payloadcms/db-postgres](https://www.npmjs.com/package/@payloadcms/db-postgres) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 4,528,285 |
+| [@payloadcms/live-preview-react](https://www.npmjs.com/package/@payloadcms/live-preview-react) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 1,657,036 |
+| [@payloadcms/next](https://www.npmjs.com/package/@payloadcms/next) | 3.97.0, 2026-12-16 | 2024 | MIT | 46,395 | 6,069,521 |
+| [@payloadcms/plugin-import-export](https://www.npmjs.com/package/@payloadcms/plugin-import-export) | 3.97.0, 2026-12-16 | 2025 | MIT | 46,395 | 257,224 |
+| [@payloadcms/plugin-redirects](https://www.npmjs.com/package/@payloadcms/plugin-redirects) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 880,815 |
+| [@payloadcms/plugin-search](https://www.npmjs.com/package/@payloadcms/plugin-search) | 3.97.0, 2026-12-16 | 2022 | MIT | 46,395 | 613,554 |
+| [@payloadcms/plugin-seo](https://www.npmjs.com/package/@payloadcms/plugin-seo) | 3.97.0, 2026-12-16 | 2022 | MIT | 46,395 | 1,556,461 |
+| [@payloadcms/richtext-lexical](https://www.npmjs.com/package/@payloadcms/richtext-lexical) | 3.97.0, 2026-12-16 | 2023 | MIT | 46,395 | 5,641,740 |
+| [@payloadcms/translations](https://www.npmjs.com/package/@payloadcms/translations) | 3.97.0, 2026-12-16 | 2024 | MIT | 46,395 | 6,426,218 |
+| [@payloadcms/ui](https://www.npmjs.com/package/@payloadcms/ui) | 3.97.0, 2026-12-16 | 2024 | MIT | 46,395 | 6,331,712 |
+| [@playwright/test](https://www.npmjs.com/package/@playwright/test) | 1.66.1, 2026-12-17 | 2020 | Apache-2.0 | 103,490 | 594,106,604 |
+| [postcss](https://www.npmjs.com/package/postcss) | 8.5.35, 2026-12-11 | 2013 | MIT | 29,013 | 1,962,276,866 |
 | [prettier](https://www.npmjs.com/package/prettier) | 3.10.3, 2026-12-14 | 2017 | MIT | 52,858 | 855,448,759 |
 | [puppeteer-core](https://www.npmjs.com/package/puppeteer-core) | 26.3.0, 2026-12-17 | 2018 | Apache-2.0 | 96,008 | 154,708,000 |
 | [qrcode](https://www.npmjs.com/package/qrcode) | 1.5.4, 2024-08-05 | 2010 | MIT | 8,197 | 191,055,975 |
 | [rate-limiter-flexible](https://www.npmjs.com/package/rate-limiter-flexible) | 11.9.0, 2026-12-20 | 2018 | ISC | 3,614 | 22,823,166 |
+| [react](https://www.npmjs.com/package/react) | 19.3.1, 2026-10-14 | 2011 | MIT | 251,632 | 1,231,023,148 |
 | [react-day-picker](https://www.npmjs.com/package/react-day-picker) | 10.0.3, 2026-12-13 | 2014 | MIT | 6,975 | 232,677,970 |
+| [react-dom](https://www.npmjs.com/package/react-dom) | 19.3.1, 2026-10-14 | 2014 | MIT | 251,632 | 1,165,843,378 |
 | [react-email](https://www.npmjs.com/package/react-email) | 6.11.23, 2026-12-23 | 2016 | MIT | 20,098 | 35,691,030 |
 | [react-hook-form](https://www.npmjs.com/package/react-hook-form) | 7.94.0, 2026-12-18 | 2019 | MIT | 44,964 | 291,696,598 |
 | [react-instantsearch](https://www.npmjs.com/package/react-instantsearch) | 7.49.1 chosen; 8.0.1 is newest, 2026-12-22 | 2016 | MIT | 4,066 | 3,540,001 |
+| [react-resizable-panels](https://www.npmjs.com/package/react-resizable-panels) | 4.28.1, 2026-12-24 | 2022 | MIT | 5,505 | 141,620,704 |
 | [react-zoom-pan-pinch](https://www.npmjs.com/package/react-zoom-pan-pinch) | 4.4.0, 2026-11-19 | 2019 | MIT | 1,980 | 16,960,492 |
 | [recharts](https://www.npmjs.com/package/recharts) | 3.11.3, 2026-11-29 | 2015 | MIT | 27,971 | 302,915,875 |
+| [redis](https://www.npmjs.com/package/redis) | 6.4.0, 2026-11-23 | 2010 | MIT | 17,603 | 100,209,431 |
 | [schema-dts](https://www.npmjs.com/package/schema-dts) | 2.1.0, 2026-10-02 | 2018 | Apache-2.0 | 1,278 | 18,235,131 |
+| [search-insights](https://www.npmjs.com/package/search-insights) | 2.17.3, 2024-11-18 | 2018 | MIT | 58 | 17,439,617 |
+| [@sentry/bun](https://www.npmjs.com/package/@sentry/bun) | 11.29.0, 2026-12-21 | 2023 | MIT | 8,818 | 11,652,620 |
+| [@sentry/nextjs](https://www.npmjs.com/package/@sentry/nextjs) | 11.29.0, 2026-12-21 | 2021 | MIT | 8,818 | 75,151,960 |
 | [shadcn](https://www.npmjs.com/package/shadcn) | 4.24.1, 2026-12-04 | 2024 | MIT | 131,667 | 80,312,681 |
+| [sharp](https://www.npmjs.com/package/sharp) | 0.35.6, 2026-11-28 | 2013 | Apache-2.0 | 32,967 | 783,919,443 |
 | [stylelint](https://www.npmjs.com/package/stylelint) | 18.3.0, 2026-12-23 | 2014 | MIT | 11,582 | 65,515,501 |
+| [svgo](https://www.npmjs.com/package/svgo) | 4.1.0, 2026-08-24 | 2012 | MIT | 22,894 | 230,458,920 |
+| [@t3-oss/env-nextjs](https://www.npmjs.com/package/@t3-oss/env-nextjs) | 0.13.11, 2026-03-22 | 2023 | MIT | 4,029 | 16,292,465 |
 | [tailwindcss](https://www.npmjs.com/package/tailwindcss) | 4.3.5, 2026-11-06 | 2017 | MIT | 99,237 | 838,550,009 |
+| [@tailwindcss/postcss](https://www.npmjs.com/package/@tailwindcss/postcss) | 4.3.5, 2026-11-06 | 2024 | MIT | 99,241 | 262,348,363 |
+| [@testing-library/react](https://www.npmjs.com/package/@testing-library/react) | 16.3.3, 2026-08-27 | 2019 | MIT | 19,718 | 452,336,620 |
 | [turbo](https://www.npmjs.com/package/turbo) | 2.11.17, 2026-12-17 | 2013 | MIT | 31,536 | 214,742,963 |
+| [tw-animate-css](https://www.npmjs.com/package/tw-animate-css) | 1.5.0, 2026-12-15 | 2025 | MIT | 829 | 226,597,658 |
+| [@types/bun](https://www.npmjs.com/package/@types/bun) | 1.5.0, 2026-12-19 | 2023 | MIT | 51,546 | 139,220,144 |
+| [@types/react](https://www.npmjs.com/package/@types/react) | 19.3.4, 2026-12-14 | 2016 | MIT | 51,546 | 1,125,321,419 |
+| [@types/react-dom](https://www.npmjs.com/package/@types/react-dom) | 19.3.0, 2026-09-09 | 2016 | MIT | 51,546 | 942,366,362 |
+| [typescript](https://www.npmjs.com/package/typescript) | 6.0.3 chosen, 2026-04-16; 7.1.2 is newest, 2026-12-17 | 2012 | Apache-2.0 | 112,202 | 2,028,191,356 |
+| [typescript-eslint](https://www.npmjs.com/package/typescript-eslint) | 8.77.0, 2026-12-21 | 2019 | MIT | 16,515 | 536,280,252 |
 | [vanilla-cookieconsent](https://www.npmjs.com/package/vanilla-cookieconsent) | 3.3.1, 2026-12-05 | 2021 | MIT | 5,828 | 3,437,122 |
+| [@vis.gl/react-google-maps](https://www.npmjs.com/package/@vis.gl/react-google-maps) | 1.10.2, 2026-10-30 | 2023 | MIT | 1,968 | 12,852,636 |
 | [vitest](https://www.npmjs.com/package/vitest) | 5.1.2, 2026-11-25 | 2021 | MIT | 17,686 | 870,587,416 |
 | [zod](https://www.npmjs.com/package/zod) | 4.6.7, 2026-10-12 | 2020 | MIT | 44,714 | 2,046,689,930 |
 
-Services and programs: pgBackRest (4,565 stars, MIT), Uptime Kuma (95,942, MIT), gitleaks (32,154, MIT), k6 (32,624, AGPL), PostgreSQL 18, Redis 8, Dokploy.
+Services and programs: pgBackRest (4,565 stars, MIT), restic (38,229, BSD-2-Clause), Uptime Kuma (95,942, MIT), gitleaks (32,154, MIT), k6 (32,624, AGPL), PostgreSQL 18, Redis 8, Dokploy.
+
+What the added packages are for:
+
+| Package | For |
+| --- | --- |
+| `@axe-core/playwright` | The WCAG check in the browser tests; the axe rules themselves have 8,083 stars |
+| `@testing-library/react`, `jsdom` | Tests of parts of a screen (`.test.tsx`) in Vitest, which P28 and other parts write |
+| `@medusajs/ui`, `@medusajs/admin-sdk`, `@medusajs/dashboard`, `@medusajs/core-flows` | Own pages, widgets and workflows inside Medusa |
+| Payload's `next`, `ui`, `db-postgres`, `richtext-lexical`, `translations`, `live-preview-react` | Payload inside the site, in Dutch, with previews |
+| `sharp`, `svgo` | Payload needs sharp to rewrite photos; svgo cleans a drawing, because Payload only refuses a dangerous one |
+| `feed`, `json-2-csv` | News feed; table files. Medusa itself uses json-2-csv |
+| `altcha-lib`, `search-insights` | The server's half of the spam check; Algolia's clicks after a yes |
+| `redis` | The counter of attempts. Medusa's framework asks for `^6.3.0`, so the app takes the same one |
+| `@napi-rs/keyring`, `iconv-lite` | The print connector, which moves unchanged |
+| `class-variance-authority`, `cn`, `cmdk`, `input-otp`, `react-resizable-panels`, `tw-animate-css` | Come along with the shadcn parts that P05 installs, read from shadcn's own list for the style `base-nova` |
+| `eslint-plugin-react-hooks`, `typescript-eslint`, `postcss`, `@tailwindcss/postcss`, `@types/bun` | Checks and building |
+
+- **Part of `@medusajs/medusa` itself**, so not listed apart: its modules for customers, notifications, analytics, search, locks, events and workflows on Redis, with `@medusajs/notification-local` and the PostgreSQL provider for search.
+- **TypeScript stays at 6.0.3.** Version 7.1.2 is newest, but `typescript-eslint` 8.77.0 asks for a version below 6.1.0.
+- **recharts:** shadcn's `chart` asks for 3.8.0. We pin 3.11.3 for the site and the dashboard, so there is one version. Its look is checked when the page with all parts is opened.
+- **GraphQL:** Payload asks for 16. Version 17 comes with Medusa's side; `isolated` keeps them apart.
+- `sonner`, `next-themes`, `vaul` and `@shadcn/react` are not added: none of the parts that P05 installs brings them.
+
+Young or little used, and why they stay (C3):
+
+| Package | Why |
+| --- | --- |
+| `cn` | The name is from 2013, but shadcn took it over; the repository is from August 2026. It is shadcn's own, every shadcn part of today imports it, and it has 124 million downloads a month. Without it no part could be installed as it is |
+| `tw-animate-css` | From 2025 with 829 stars, but shadcn's own style file names it: 226 million downloads |
+| `altcha-lib` | 121 stars, but the maker's own other half of ALTCHA, which was chosen already |
+| `search-insights` | 58 stars and no release since 2024, but Algolia's own, used today, 17 million downloads |
+| `@napi-rs/keyring` | 109 stars, 36 million downloads. The connector uses it today and must stay unchanged (FR-043) |
+| `json-2-csv` | 458 stars, since 2014, and already part of Medusa |
 
 Used for one thing: `@payloadcms/plugin-search` sends pages to Algolia, `libphonenumber-js` checks phone numbers, `qrcode` makes the codes on the print menus, `react-zoom-pan-pinch` is the viewer of the menu designs.
 

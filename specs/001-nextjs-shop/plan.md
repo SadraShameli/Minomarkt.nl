@@ -6,7 +6,7 @@
 
 This is the one plan for the whole shop: how it is built up, what each part may count on, and the foundation. Each part gets its own short spec, plan and tasks through `roadmap.md` afterwards.
 
-**Status**: final for the start of the parts. There are no trials before building (C37); "Not proven yet" says where each open point is checked.
+**Status**: final. The gaps that the writers of the parts found are worked in (26 December 2026). What the lead does himself is in [tasks.md](tasks.md), what people will notice in [differences.md](differences.md). There are no trials before building (C37); "Not proven yet" says where each open point is checked.
 
 ## Summary
 
@@ -14,21 +14,21 @@ One site for customers (Next.js, with Payload for the pages inside it) and one s
 
 ## Technical Context
 
-**Language and versions**: TypeScript 6, Bun 1.5.0, React 19.3.1, Next.js 16.5.3, Medusa 2.25.5, Payload 3.97.0. Every version is pinned exactly; the full list with sources is in [research.md](research.md), section 5.
+**Language and versions**: TypeScript 6.0.3, Bun 1.5.0, React 19.3.1, Next.js 16.5.3, Medusa 2.25.5, Payload 3.97.0. Every version is pinned exactly; the full list with sources is in [research.md](research.md), section 5.
 
 **Main libraries**: as decided in [technical-direction.md](technical-direction.md). No agent adds one without the evidence of constitution VI.
 
 **Storage**: PostgreSQL 18 with two databases, `medusa` and `payload`. Redis 8 for events, workflows, locks, sessions and limits; it saves to disk and never throws work away. Photos on a lasting disk. Only Medusa writes the first database, only Payload the second. See [data-model.md](data-model.md).
 
-**Testing**: new unit tests next to the code, tests of modules and workflows against a started Medusa, both with Vitest, browser tests with Playwright, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
+**Testing**: new unit tests next to the code, tests of modules and workflows against a started Medusa, both with Vitest, browser tests with Playwright and axe, load with k6. All run once at the end ([quickstart.md](quickstart.md)).
 
-**Runs on**: Dokploy, six containers. Browsers: the last two versions of Chrome, Safari, Firefox and Edge, and Safari on iOS from version 17.
+**Runs on**: Dokploy, six containers, and a seventh, `step`, only during a release. Browsers: the last two versions of Chrome, Safari, Firefox and Edge, and Safari on iOS from version 17.
 
 **Speed**: cart and checkout at most 0.32 seconds where the old cart took 0.64 to 0.81 (SC-004); Google's three page measures "good" on a phone (SC-005); 50 people ordering at once without a fault (SC-006).
 
 **Limits**: whole cents, no double payment or booking, no personal data in this repository, WCAG 2.2 AA, at most 5 minutes of data lost, open again within 2 hours.
 
-**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 33 staff actions, 79 emails and 3 per form, 37 limits.
+**Size**: 89 requirements, 115 dishes, 12 packages, 15 pages, 26 page blocks, 6 menu designs, 33 Telegram commands, 33 staff actions, 82 emails and 3 per form, 39 limits.
 
 ## How it fits together
 
@@ -47,6 +47,7 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render containe
 | `render` | Bun with `puppeteer-core` and Chromium; inside only | 1 GB |
 | `postgres` | PostgreSQL 18 with pgBackRest | 2 GB |
 | `redis` | Redis 8 | 0.5 GB |
+| `step` | The image of `medusa` or `web`, only during a release: changes the tables and asks each program which version it runs. Serves nobody (P29) | 1 GB |
 
 The final round sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
 
@@ -63,6 +64,7 @@ The final round sets the final limits. Images are built by GitHub Actions from `
 | [machine-addresses.md](contracts/machine-addresses.md) | Every public address |
 | [content.md](contracts/content.md) | Payload next to Medusa, cache, staff sign-in |
 | [data-move.md](contracts/data-move.md) | Old to new |
+| [between-parts.md](contracts/between-parts.md) | Functions that one part makes and another calls |
 
 ## Constitution Check
 
@@ -83,13 +85,13 @@ Checked before writing and again after the contracts.
 | --- | --- |
 | C1 | "Requirements and their home"; every fallback below keeps the function, none removes it |
 | C2, C4 | "Own code"; research.md |
-| C3 | research.md, section 5; no package outside that list |
+| C3 | research.md, section 5, with the reason for each young or small package; no package outside that list |
 | C5 | technical-direction.md, "shadcn first"; `components/ui` holds shadcn's parts only |
-| C6, C7 | quickstart.md; the hook in `.claude/hooks`; no automatic check on GitHub besides the search for secrets |
-| C8 | "Who builds what"; at most 20 agents, each with its own folder |
+| C6, C7 | quickstart.md; tasks.md, "The one test round"; the hook in `.claude/hooks`; no automatic check on GitHub besides the search for secrets |
+| C8 | "Who builds what"; roadmap.md, with the exact waits and at most 20 agents per wave |
 | C9 | The order of building below; no date is a reason to leave something out |
 | C10 | "How it fits together" |
-| C11 | `packages/theme`, made from the current colours and sizes before any page |
+| C11 | `packages/theme`, made from the current colours and sizes before any page. Receipts too are written in Tailwind and compiled to one stylesheet per paper size with `@page` (P18) |
 | C12 | switch-plan.md |
 | C13, C36 | data-move.md |
 | C14 | One set of workflows for both, admin-api.md |
@@ -101,10 +103,10 @@ Checked before writing and again after the contracts.
 | C20 | data-model.md, "How long data stays" |
 | C21 | `review_request`, `message_refusal`, notice in the checkout |
 | C22 | Findings are listed per review and closed before the next step |
-| C23, C24 | Open questions for the owner are only the four under "What only the owner can give" |
+| C23, C24 | Open questions for the owner are only the five under "What only the owner can give" |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
 | C26 | Bun images, `bunfig.toml`; no tool needs Node.js; Vitest, Playwright and k6 ran on Bun on 26 December |
-| C27 | `shop/CLAUDE.md`; gitleaks before every push |
+| C27 | `shop/CLAUDE.md`; gitleaks before every push. All texts say "je", also the legal pages, the cookie notice and the cookie list |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
 | C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
 | C30 | `review`, with the order line for a real buyer |
@@ -127,29 +129,40 @@ shop/
 │   │       ├── modules/       dish, choices, packages, pickup, coupons, points, orders, payments,
 │   │       │                  ledger, documents, printing, people, reviews, requests, staff,
 │   │       │                  telegram, system, and the providers mollie, lettermint, bird,
-│   │       │                  telegram-chat, vat, sign-in-link, old-password
+│   │       │                  telegram-chat, vat, sign-in-link, old-password,
+│   │       │                  google-analytics, algolia
 │   │       ├── links/
 │   │       ├── workflows/     one folder per group of contracts/workflows.md, and hooks/
-│   │       ├── api/           middlewares.ts, store/shop/, admin/shop/, wp-json/, live/
+│   │       ├── telegram/      bot, commands and screens
+│   │       ├── search/        the two definitions for Medusa's Search Module
+│   │       ├── lib/           small tools for more than one group, such as google/ and locks
+│   │       ├── api/           middlewares.ts, rules/, limits/, store/shop/, admin/shop/ with live/,
+│   │       │                  internal/, wp-json/
 │   │       ├── subscribers/   one folder per outside service
 │   │       ├── jobs/
+│   │       ├── migration-scripts/  what every shop needs once: region, VAT, pickup way
+│   │       ├── start-data/    invented data, for the local shop only
+│   │       ├── scripts/       commands for the server
 │   │       └── admin/         routes/, widgets/, i18n/, components/
 │   ├── web/
 │   │   └── src/
 │   │       ├── app/(site)/    pages; app/(payload)/ the content admin; proxy.ts the addresses
 │   │       ├── blocks/        one folder per page block
+│   │       ├── views/         the own design of each known page
 │   │       ├── content/       collections, globals, access of Payload
 │   │       ├── features/      menu, dish, cart, checkout, order, account, search, consent,
-│   │       │                  requests, reviews, menu-designs, measuring
+│   │       │                  requests, reviews, menu-designs, measuring,
+│   │       │                  addresses, findability
 │   │       ├── components/ui/ shadcn; components/ parts used by more than one feature
 │   │       └── server/        shop.ts, content.ts, session.ts
 │   └── render/                PDF and image
 ├── packages/
 │   ├── shared/                contracts/shared-types.md, limits, dates
 │   ├── money/                 calculateAmounts, divideAmount, cents and euros
-│   ├── print/                 protocol and receipt layout, moved unchanged
+│   ├── print/                 protocol, moved unchanged; receipt layout, styled in Tailwind
 │   ├── connector/             the print connector, moved unchanged
 │   ├── emails/                all mail, SMS and Telegram texts
+│   ├── observing/             cleaning error reports, measuring slow pages
 │   └── theme/                 Tailwind theme and fonts
 ├── tests/
 │   ├── browser/               one folder per part, pages/ and fixtures shared
@@ -162,21 +175,21 @@ shop/
 
 ## Foundation, in this order
 
-One small group builds this first, because everything else stands on it. A second agent then reads the money part line by line against Medusa's source.
+One small group builds this first, because everything else stands on it. The exact waits, down to the task, are in [roadmap.md](roadmap.md) and win over this table. A second agent then reads the money part line by line against Medusa's source.
 
 | Step | What | Waits for |
 | --- | --- | --- |
 | F1 | Folder, Bun workspaces, configuration, `shop/CLAUDE.md`, local start with one command | |
 | F2 | `packages/shared` and `packages/money`, with the 100 example carts written from the current code | F1 |
 | F3 | `packages/theme`, all shadcn components, header, footer, basic page | F1 |
-| F4 | Modules `dish`, `choices`, `packages`, `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger`, `system`, `staff`, with their tables and links | F2 |
+| F4 | Modules `dish`, `choices`, `packages`, `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger`, `system`, `staff`, `people`, `reviews`, `requests`, `telegram`, `printing`, `documents`, with their tables and links. Of `printing`, `documents`, `people`, `reviews`, `requests` and `telegram` only the tables; the work belongs to their parts | F2 |
 | F5 | Hooks and cart workflows | F4 |
 | F6 | Mollie provider, `place-order` and the payment workflows | F5 |
 | F7 | Cancel, refund, change, order steps, stock of choices | F6 |
 | F8 | Routes with their lists, roles, action log, confirmations, limits | F4 |
 | F9 | `queueMessage`, notification providers, `job_run`, live connection | F4 |
 | F10 | Payload with collections, sign-in, `server/shop.ts` and `server/content.ts` | F1 |
-| F11 | Images, release and restore scripts, invented start data for building | F1 |
+| F11 | Images and invented start data for building. The release and restore scripts belong to P29 | F1 |
 
 F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done; parts that need no money (pages, menu designs, emails, search, redirects) start as soon as F3, F4 and F10 are there.
 
@@ -184,7 +197,8 @@ F3, F10 and F11 run next to F2 to F9. The second reading starts when F7 is done;
 
 | Rule | Detail |
 | --- | --- |
-| One folder, one owner | A task names its files; two agents never have the same file. Shared files (`middlewares.ts`, `medusa-config.ts`, `proxy.ts`, `packages/*`) belong to the lead or the foundation group |
+| One folder, one owner | A task names its files; two agents never have the same file. Shared files (`middlewares.ts`, `medusa-config.ts`, `proxy.ts`, `packages/*`) belong to the lead or the foundation group; the full list is in roadmap.md |
+| Migrations | Each Medusa module has its own, made by the part that owns the tables. Payload's are made once by the lead, when all fields are merged; locally Payload makes the tables itself |
 | Lists instead of shared files | Commands, dashboard pages, page blocks, jobs, mail templates and settings are each one file in a folder, so adding one changes no other file |
 | Contracts first | A change to a contract is made in the document, announced, and applied everywhere in the same merge |
 | Tests with the code | Unit tests next to it, browser tests in the part's own folder. Written, not run |
@@ -233,6 +247,7 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 | Own code | Reason in one line |
 | --- | --- |
 | Mollie provider and payment table | No plugin handles an order that is not paid yet; the biggest has 33 stars |
+| Provider for Algolia | Medusa's Search Module has an official way to write one, and none is ready. Synonyms, word parts and best-seller order fit in it ([research.md](research.md)) |
 | `packages/money` | Medusa divides and rounds discounts differently, which moves cents and VAT |
 | Pickup times and bookings | Medusa has none |
 | Choice groups with conditions | Medusa's guide has only required text fields |
@@ -268,6 +283,7 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 2. The shop's VAT number, before the receipts are shown to customers.
 3. The Bird account and key, and the Postcode.eu key, before the final round.
 4. The word for working on the server and with DNS, for a copy of the live data, for the date of the switch and for every deploy.
+5. Google connected once more, with the extra permission for Merchant Center, and the new return address added at Google. Before the first rehearsal.
 
 ## Verification and Acceptance
 

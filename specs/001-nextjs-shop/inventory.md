@@ -133,6 +133,14 @@ A function that is not used today is still built (C1). This list says with which
 - **Error reports:** General, Sentry inschakelen, Omgeving, Stuur PII mee, PHP, PHP DSN, Traces sample rate, Browser, Browser DSN, Browser traces sample rate, Session replay rate, Error replay rate
 - **Welcome offer:** Welkomstaanbieding actief, Kortingscode, Welkomstpagina
 
+**Added on 26 December 2026.** These settings exist in today's code and were missing above:
+
+- **Also in use, missing above:** Site logo, Icoon van een social link, Foto van de zaak, Brevo API-sleutel, Brevo lijst-ID, Client ID voor Inloggen met Google, Client secret voor Inloggen met Google
+
+The first three stand under "Shop, company", the Brevo two under "Newsletter", the last two in a plugin.
+
+Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, are read once from the live shop, without changing anything, before P27 is finished (lead's task L004).
+
 ## Background work
 
 | Job | When |
@@ -200,6 +208,14 @@ All of them have the shop's own look: logo, colours, own letter type, dish photo
 
 The newsletter itself is written and sent in Brevo, with the shop's template there. That does not change.
 
+**Added on 26 December 2026.** Today's code sends these three as well. The test list above does not name them:
+
+- **Also sent today, missing in the test list (3):** Maak je account aan; Inloggen op je account; E-mailadres handmatig terugzetten
+
+"Maak je account aan" goes to a new address that asks for a sign-in link, "Inloggen op je account" to a staff member who asks for one, and "E-mailadres handmatig terugzetten" to the shop's mailbox when an address could not be put back by itself.
+
+"Inloglink na afrekenen" can only start for an order with the mark "make an account" (`src/ThirdParty/Checkout/GuestCheckout.php`). No screen in today's code sets that mark, so no new order sends it. The mail and its moment are still built (C1): when an order with that mark is received or paid, a new customer is made and gets the link.
+
 ## Reports
 
 - Staff: sales, orders, best-selling dishes, busiest hours, figures per day, order source, payment method, outcome, comparison with earlier periods, cash received and still due
@@ -241,33 +257,33 @@ Two for the shop TV, a tri-fold, a table menu, a grill menu and a menu card for 
 
 ## Page blocks
 
-Every block with the fields the owner fills in (26):
+Every block with the fields the owner fills in (26). Every block also has an Anchor: the name of its place on the page, for links with `#`. A button or link always has a kind: a filled button or a link with an arrow.
 
-- **Accordion:** Titel, Tekst, Vragen, Vraag, Vragen uit het menu FAQ gebruiken, Zelf vragen kiezen, Groepen vragen, Gekozen vragen
+- **Accordion:** Titel, Tekst, Vragen, Vraag, Vragen uit het menu FAQ gebruiken, Zelf vragen kiezen, Groepen vragen, Gekozen vragen, Antwoord, Foto, Link
 - **Account dashboard:** Heading, Intro tekst
 - **Bundle:** Titel, Selecteer pakketten
 - **Cart:** Heading, Intro tekst, Toon cross-sells
 - **Checkout:** Heading, Intro tekst
-- **Company details:** Titel, Tekst
+- **Company details:** Titel, Tekst, Link
 - **Consent switches:** no own fields
 - **Cookie list:** no own fields
 - **Counter:** Cijfers, Voor het cijfer, Cijfer, Na het cijfer, Tekst
 - **Form:** Titel, Tekst, Formulier, Hoeveel eten, Gerechten met advies, Naam, Advies, Foto van gerecht, Artikel uit de kennisbank
-- **Google map:** Titel, Titel en tekst tonen, Contactgegevens tonen, Openingstijden tonen, Kaart tonen, Adres tonen, Telefoon tonen, E-mail tonen
-- **Hero header compact:** Titel
-- **Image grid:** Titel, Tekst, Foto's met een link, Link
+- **Google map:** Titel, Tekst, Titel en tekst tonen, Contactgegevens tonen, Openingstijden tonen, Kaart tonen, Adres tonen, Telefoon tonen, E-mail tonen
+- **Hero header compact:** Titel, Foto
+- **Image grid:** Titel, Tekst, Foto's met een link, Foto, Link
 - **Knowledge base:** Titel
-- **Latest articles:** Titel, Tekst, Aantal artikelen
+- **Latest articles:** Titel, Tekst, Aantal artikelen, Link
 - **Menu board:** no own fields
 - **Menu book:** Welke categorieën, Categorieën, Categorie, Kolom met keuzes, Extra keuzes, Gerechten, Hoog vak op het scherm, Ingrediënten tonen, Allergenen tonen
 - **Ordering facts:** Titel
 - **Photo gallery:** Titel, Tekst, Foto’s
 - **Product overview:** Titel, Tekst, Titel en tekst tonen, Volgorde van de categorieën
-- **Product selection:** Titel, Tekst, Gerechten
-- **Shop hero:** Regel boven de titel, Titel, Tekst, Gerechten in de opening, Knoppen
-- **Slider quote:** Titel, Beoordelingen
-- **Split content:** Titel, Korte weetjes, Woord, Tekening, Uitleg voor schermlezers, Gerechten op de foto's
-- **Split icon:** Titel, Onderdelen
+- **Product selection:** Titel, Tekst, Gerechten, Link
+- **Shop hero:** Regel boven de titel, Titel, Tekst, Gerechten in de opening, Knoppen, Knop, Foto
+- **Slider quote:** Titel, Beoordelingen, Link
+- **Split content:** Titel, Tekst, Knop, Foto, Korte weetjes, Woord, Tekening, Uitleg voor schermlezers, Gerechten op de foto's
+- **Split icon:** Titel, Onderdelen, and per part Tekening, Titel, Tekst, Foto, Link
 - **Welcome offer:** Titel, Tekst, Voordelen van direct bestellen, Voordeel
 
 ## Fields per kind of content
@@ -278,7 +294,7 @@ Every block with the fields the owner fills in (26):
 - **Package:** Subtitel, Omschrijving, Vierkante foto, Producten in dit pakket, Product, Aantal, Prijsmodus, Waarde (percentage of bedrag)
 - **Category:** Soort gerecht, Hier niet tonen, Korte naam op de homepage, Plek op de homepage; also name, text, photo, order
 - **Menu item:** Tekst overzichtslink, Link onderaan submenu, Pakketten in submenu, Menusecties in submenu; also a picture. There are three menus: main, footer and legal
-- **Quote:** name, role, text. **Partner logo:** picture, link. **Question:** question, answer, group. **Article:** title, text, photo, topic
+- **Quote:** name, role, text, photo. **Partner logo:** picture, link. **Question:** question, answer, group. **Article:** title, text, photo, topic
 - **Address of a customer:** Adressenboek, ID, Label, Voornaam, Achternaam, Bedrijf, Postcode, Straat, Huisnummer, Plaats, Telefoon, Standaardadres
 - **All content:** drafts, planned publishing, earlier versions, a page behind a password, logos and drawings as SVG, cleaned on upload
 
@@ -287,6 +303,7 @@ Every block with the fields the owner fills in (26):
 - Preferred pickup time in the account, chosen beforehand at the checkout
 - WhatsApp as a way to contact, in the footer and on Contact
 - News feed (RSS) of the articles
+- Pages per diet, next to the ones per allergen and ingredient
 - In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article
 - Search that keeps working when Algolia is down
 - The hint "order before ... for today" near closing time
@@ -355,6 +372,15 @@ The names are the ones in the code. The last column is what happens when the cou
 | Admin interaction | 10 in 1 minute | Refuse |
 | Admin personal data | 20 in 1 minute | Refuse |
 | Measuring refusal | 30 in 1 hour | Let through |
+
+**New in the new shop.** Today nothing limits these two. They are added because one starts a browser on the server and the other can be guessed:
+
+| New limit | Limit | Without counter |
+| --- | --- | --- |
+| Menu files | 120 in 10 minutes | Refuse |
+| Page password | 10 in 15 minutes | Refuse |
+
+A page that refreshes itself is not counted by "Admin personal data", so two open pages of the dashboard never block each other.
 
 ## Tools for maintenance
 

@@ -2,7 +2,7 @@
 
 **Plan**: [plan.md](plan.md) | **Rule**: C6 in [owner-constraints.md](owner-constraints.md)
 
-The command names below are fixed now and made in foundation steps F1 and F11. Everything runs with Bun.
+The command names below are fixed now and made by P01. Everything runs with Bun.
 
 ## While building: start and look
 
@@ -34,12 +34,28 @@ Only after every line of the whole project is written, refactored and merged, an
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit | All green |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
 | 8 | Speed (SC-004, SC-005) | Cart and checkout twice as fast; page measures good |
-| 9 | Keyboard, screen reader, WCAG 2.2 AA (SC-013) | No finding |
-| 10 | Every old address (SC-008) | Right page, at most one redirect |
+| 9 | Keyboard, screen reader, WCAG 2.2 AA with `@axe-core/playwright` (SC-013) | No finding |
+| 10 | Every old address (SC-008), also the 22 redirects and what Search Console knows | Right page, at most one redirect |
 | 11 | Structured data per page type | No errors at Google's check |
 | 12 | Everything closed that must be closed: addresses of Medusa, other people's orders, roles, limits | Refused, and written down |
 | 13 | On the server: a bad version, a restore, a day under load within the memory limits | Within the limits of FR-083 and FR-085, no restart, steady memory |
 | 14 | The unchanged print connector with a pretend printer: once, uncertain, changed order, two connectors, wrong key | As in [machine-addresses.md](contracts/machine-addresses.md) |
+
+### Who runs what
+
+The round is split over at most 20 agents side by side. The money checks start first, because their faults take longest to repair. Agents share the computer or the server, so what measures speed or load runs alone, after everything else.
+
+| Order | Agents | Parts of the table |
+| --- | --- | --- |
+| First | 1 | 1: the image, then everything else uses it |
+| At once after it | 4 | 2 and 3: money checks 1 and 2, 3 and 4, 5 and 6, 7 and 8 with the example carts. Each with its own database and its own test payments |
+| Next to them | 3 | 4: types; ESLint with Stylelint and Prettier; Knip |
+| Next to them | 4 | 5: unit tests, and the tests against a started Medusa in three groups |
+| Next to them | 6 | 6 and 9: browser tests by part, with the check for WCAG in each |
+| Next to them | 2 | 10, 11, 12 and 14 |
+| Alone, one after the other | 1 | 7, 8 and 13: load, speed and the server |
+
+The tasks and their order are in [tasks.md](tasks.md). A finding goes to the agent of that part. After the fixes the failed parts run again, then the whole round once more.
 
 ### Flows the browser tests follow
 
@@ -72,4 +88,4 @@ Each is one story of [spec.md](spec.md), with its scenarios:
 
 ## Only on the owner's word
 
-A copy of the live data, everything on the server or with DNS, every deploy, the date of the switch, one real payment on the evening, messages to real customers, and deleting old data.
+A copy of the live data, everything on the server or with DNS, every deploy, the date of the switch, one real payment on the evening, messages to real customers, a push that deploys, signing in at Google with the real account, and deleting old data.

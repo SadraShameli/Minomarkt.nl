@@ -293,7 +293,7 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Shop, company, opening hours, services and pages: Product Overview Page | P23 |
 | Shop, company, opening hours, services and pages: Menupagina | P23 |
 | Shop, company, opening hours, services and pages: Winkelpagina | P23 |
-| Shop, company, opening hours, services and pages: Pagina Over ons | P28 |
+| Shop, company, opening hours, services and pages: Pagina Over ons | P23 |
 | Shop, company, opening hours, services and pages: Contactpagina | P23 |
 | Shop, company, opening hours, services and pages: Cateringpagina | P23 |
 | Shop, company, opening hours, services and pages: Kennisbank pagina | P23 |
@@ -387,6 +387,13 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Welcome offer: Welkomstaanbieding actief | P28 |
 | Welcome offer: Kortingscode | P28 |
 | Welcome offer: Welkomstpagina | P28 |
+| Also in use, missing above: Site logo | P28 |
+| Also in use, missing above: Icoon van een social link | P28 |
+| Also in use, missing above: Foto van de zaak | P28 |
+| Also in use, missing above: Brevo API-sleutel | P28 |
+| Also in use, missing above: Brevo lijst-ID | P28 |
+| Also in use, missing above: Client ID voor Inloggen met Google | P28 |
+| Also in use, missing above: Client secret voor Inloggen met Google | P28 |
 
 ## Background work
 
@@ -555,6 +562,9 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | From WordPress, WooCommerce or plugins, to check on the live shop (29): Voorraadmelding bevestigd | P20 |
 | From WordPress, WooCommerce or plugins, to check on the live shop (29): Weer op voorraad | P20 |
 | From WordPress, WooCommerce or plugins, to check on the live shop (29): Beoordeling vragen, van WooCommerce | P20 |
+| Also sent today, missing in the test list (3): Maak je account aan | P20 |
+| Also sent today, missing in the test list (3): Inloggen op je account | P20 |
+| Also sent today, missing in the test list (3): E-mailadres handmatig terugzetten | P20 |
 
 ## Reports
 
@@ -659,6 +669,8 @@ The part that prepares the proof. The proof itself is in the final round, the re
 
 ## Page blocks
 
+The line of a block stands for all its fields in inventory.md, also the ones added on 26 December 2026.
+
 | Line | Part |
 | --- | --- |
 | Accordion | P23 |
@@ -686,6 +698,7 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Slider quote | P23 |
 | Split content | P23 |
 | Split icon | P23 |
+| Anchor of every block | P23 |
 | Welcome offer | P12 |
 
 ## Fields per kind of content
@@ -709,6 +722,7 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Preferred pickup time in the account, chosen beforehand at the checkout | P14 |
 | WhatsApp as a way to contact, in the footer and on Contact | P23 |
 | News feed (RSS) of the articles | P25 |
+| Pages per diet, next to the ones per allergen and ingredient | P11 |
 | In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article | P23 |
 | Search that keeps working when Algolia is down | P15 |
 | The hint "order before ... for today" near closing time | P13 |
@@ -800,6 +814,8 @@ The part that prepares the proof. The proof itself is in the final round, the re
 | Admin interaction | P03 |
 | Admin personal data | P03 |
 | Measuring refusal | P03 |
+| Menu files | P03 |
+| Page password | P03 |
 
 ## Tools for maintenance
 
