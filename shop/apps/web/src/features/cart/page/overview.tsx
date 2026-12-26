@@ -9,9 +9,10 @@ import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { orderingOffText } from '~/components/problem-text/checkout';
-import { Button } from '~/components/ui/button';
+import { Button, buttonVariants } from '~/components/ui/button';
 import { useVisitor } from '~/features/menu';
 import { preorderDayText, startText } from '~/lib/dutch';
+import { cn } from '~/lib/utils';
 
 import { closedText } from '../refusal-text';
 import { CHECKOUT_ADDRESS, WaitingLink } from '../waiting-link';
@@ -93,13 +94,15 @@ export function CheckoutButton({
         );
     }
     return reason === null ? (
-        <Button
-            className={className}
-            nativeButton={false}
-            render={<WaitingLink href={CHECKOUT_ADDRESS} />}
+        <WaitingLink
+            className={cn(buttonVariants(), className)}
+            data-size="default"
+            data-slot="button"
+            data-variant="default"
+            href={CHECKOUT_ADDRESS}
         >
             {TO_CHECKOUT}
-        </Button>
+        </WaitingLink>
     ) : (
         <>
             <Button
