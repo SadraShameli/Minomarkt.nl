@@ -24,7 +24,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
   - Done when: Key per chat and person, version, end time; an expired row counts as not there
 
-- [ ] **P17-T004** One bot per connection with grammY and auto-retry; person, chat and role through `requireTelegramPerson`; limits; the screen with the own Telegram number
+- [x] **P17-T004** One bot per connection with grammY and auto-retry; person, chat and role through `requireTelegramPerson`; limits; the screen with the own Telegram number
   - Files: `shop/apps/medusa/src/telegram/bot.ts`, `shop/apps/medusa/src/telegram/access.ts`, `shop/apps/medusa/src/telegram/access.test.ts`
   - Lines: FR-037
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P04-T006; P17-T001 to T003
