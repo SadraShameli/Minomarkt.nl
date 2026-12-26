@@ -57,12 +57,12 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: the two official images; databases `medusa` and `payload`, each with its own user that cannot read the other; Redis with saving to disk and `noeviction`; ports only on this computer
   - Waits for: P01-T001
   - Done when: both start healthy and keep their data after a stop
-- [ ] **P01-T010** [P] Write the local gateway.
+- [x] **P01-T010** [P] Write the local gateway.
   - Files: `infra/local/gateway.ts`, `infra/local/certificate.ts`
   - Holds: `x-forwarded-proto: https` on every request to Medusa and the site, because Medusa sends its secure session cookie only then
   - Waits for: P01-T001
   - Done when: site and dashboard open on `https://localhost`, someone can sign in at the dashboard and stays signed in, and live connections and the reload of Next.js pass through
-- [ ] **P01-T011** [P] Write the invented data.
+- [x] **P01-T011** [P] Write the invented data.
   - Files: `infra/start-data/data/{dishes,choices,packages,terms,customers,orders,settings,pages,requests}.ts`, `infra/start-data/data/photos/`
   - Holds: enough of every kind to see every state: all choice kinds with a condition, both VAT rates, deposit, preorder, offer, stock, switched off, the four package rules, every order state, guest and customer, all three forms; addresses that end in `example.test`, numbers from a range that nobody has; photos that are drawn or free to use
   - Waits for: P01-T003
@@ -72,17 +72,17 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: files in order of their number, from both apps; a loader that finds its data does nothing; region, tax, pickup way and hidden products are there already, because `shop-base.ts` of P02 runs with the tables; 110 to 149 are P10's loaders and 150 and on P02's; refuses in the mode `live`; a staff member and a customer with passwords that the start shows on the screen
   - Waits for: P01-T005, P01-T011
   - Done when: loading twice gives the same shop, and a loader that is not there yet is named and skipped
-- [ ] **P01-T013** [P] Write the pretend Mollie, with its unit tests.
+- [x] **P01-T013** [P] Write the pretend Mollie, with its unit tests.
   - Files: `infra/local/mollie/{server,store,page}.ts`, `infra/local/mollie/server.test.ts`
   - Holds: making, reading, closing and listing payments; refunds; chargebacks; the list of payment methods; the key against repeating; a page with the choices paid, failed, expired, cancelled, late, double, no answer, refund refused, refund queued; the message to the shop's own address
   - Waits for: P01-T001
   - Done when: `@mollie/api-client` with `apiEndpoint` can use every one of these, and the page says in large letters that it is not real
-- [ ] **P01-T014** [P] Write the pretend printer.
+- [x] **P01-T014** [P] Write the pretend printer.
   - Files: `infra/local/printer/{server,page}.ts`
   - Holds: IPP and ESC/POS; the answers printed, slow, silent and stopped halfway; a list of receipts that can be opened. The private example `test-tools/harness` may be the start
   - Waits for: P01-T001
   - Done when: `bun run printer` shows its two addresses and keeps every receipt it gets, with the number of the job
-- [ ] **P01-T015** [P] Write the page with all messages.
+- [x] **P01-T015** [P] Write the page with all messages.
   - Files: `infra/local/mails/{server,page}.ts`
   - Holds: a list of every template file in `packages/emails`, shown wide, on a phone, dark and as plain text; SMS with its length; Telegram texts; next to it the messages that the local shop kept instead of sending
   - Waits for: P01-T003
@@ -95,25 +95,25 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Tests and the final round
 
-- [ ] **P01-T017** [P] Set up the unit and module tests.
+- [x] **P01-T017** [P] Set up the unit and module tests.
   - Files: `vitest.config.ts`, `tests/integration/start.ts`
   - Holds: unit tests in `tests/` of each app and package (shop/CLAUDE.md, "Tests"); tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `happy-dom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
   - Lines: FR-089
   - Waits for: P01-T003
   - Done when: a part can add a `.test.ts` file without touching this setup
-- [ ] **P01-T018** [P] Set up the browser tests.
+- [x] **P01-T018** [P] Set up the browser tests.
   - Files: `tests/e2e/playwright.config.ts`, `tests/e2e/fixtures/{shop,staff,mollie,messages}.ts`, `tests/e2e/pages/README.md`, `tests/flows.ts`
   - Holds: phone and computer, Chromium and WebKit; the 14 flows of quickstart.md as a typed list, each with the part that writes it; nothing outside this computer is called except Mollie in test mode
   - Lines: FR-089
   - Waits for: P01-T003
   - Done when: each part has its own folder in `tests/e2e/`, and shared steps stand in `pages/` and `fixtures/`
-- [ ] **P01-T019** [P] Set up the load test.
+- [x] **P01-T019** [P] Set up the load test.
   - Files: `tests/load/shop.js`, `tests/load/README.md`
   - Holds: the shared base for k6: the address and the site key of the local shop, 50 people who start at the same moment, how a run ends red, and where each part puts its script. The script that orders, with the counts of SC-006, is P02-T060
   - Lines: FR-089
   - Waits for: P01-T001
   - Done when: a part adds a load script with only its own steps, and one red count makes the whole result red
-- [ ] **P01-T020** [P] Set up the code checks.
+- [x] **P01-T020** [P] Set up the code checks.
   - Files: `bunfig.toml` (the parts `[lint]` and `[fmt]`), `lint/`, `stylelint.config.ts`, `knip.config.ts`
   - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
   - Waits for: P01-T001
