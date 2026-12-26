@@ -1,0 +1,152 @@
+# Rules of `shop/`
+
+For everyone who writes code in this folder. Inside `shop/` this file wins over the root `CLAUDE.md`: of that file only "The owner's hard rules" count here, and what else counts is repeated below. How an agent works and reports: [building.md](../specs/001-nextjs-shop/building.md). Every decision of the owner: [owner-constraints.md](../specs/001-nextjs-shop/owner-constraints.md).
+
+## Hard rules
+
+1. **Nothing is dropped, postponed or half done.** No TODO, no empty function that pretends to work.
+2. **Existing solutions first**: Medusa, then Payload, Next.js, PostgreSQL or the browser; an official plugin or guide; an extension of one; a widely used library; own code last, with the evidence written down. No package outside [research.md](../specs/001-nextjs-shop/research.md), section 5. Versions are exact, without `^`.
+3. **Write tests with the code, run nothing.** No test, lint, format, type check or build before the lead opens the final round. A hook blocks them; never work around it.
+4. **Same design as now, in Tailwind.** Site screens come from shadcn. Staff use Medusa's dashboard and Payload's admin as they are, extended only with their own systems.
+5. **Bun only**: `bun`, `bunx`, `bun --bun`. Never `node`, `npm`, `npx`, `pnpm` or `yarn`, also not in a script or image.
+6. **This repository is public**: no customer data, secrets, server addresses, private names or sales figures in code, tests, texts or screenshots. Invented data only, with addresses that end in `example.test`.
+
+## Code
+
+- **No comments in any file**, also no dividers, `TODO` or JSDoc. Names explain the code; a reason goes in the report.
+- **No `any`**, no `@ts-ignore`, no `!` to silence a nullable. Data from outside is `unknown` until a zod schema accepts it. Guard every nullable.
+- **Fixed values** are `as const` objects with a type of the same name, never loose strings.
+- **One source.** A value is calculated in one place and reused. What a contract or `packages/shared` has is never written again.
+- **Simple code.** No dead code, no option nobody uses, no second way for the same thing. When two patterns conflict, follow the contract and report the other.
+- **Surgical changes.** Only files your task names, in their existing style.
+- **Fail loud.** No swallowed error. Report what is missing or unchecked.
+
+### Names
+
+| What | Rule | Example |
+| --- | --- | --- |
+| Files and folders | kebab-case, English. Paths in a plan or contract win, such as `<Name>.tsx` of a block | `place-order.ts` |
+| Addresses customers or staff see | Dutch | `app/(site)/pakketten/`, `admin/routes/afhalen/` |
+| Exports | Named. A default export only where the framework asks for it | |
+| Components, types, `as const` objects | PascalCase | `OrderState` |
+| Functions, hooks, values | camelCase; `read...` only reads, `use...` is a hook unless a contract names it otherwise | `readBoard` |
+| Fixed maps and limits | Capitals | `ORDER_STEPS` |
+| Tables and columns | snake_case, exactly as in [data-model.md](../specs/001-nextjs-shop/data-model.md) | `email_key` |
+| Tests | Next to the code | `divide.test.ts` |
+
+### Imports
+
+- A package by name: `@minomarkt/money`. `packages/shared` has no `index.ts`: open the file by its path, `@minomarkt/shared/values/order`.
+- In `apps/web`: `@/` is `src/`. In `apps/medusa` and in packages: relative paths. No `baseUrl` in a `tsconfig.json`.
+- Code that is not merged yet: import it by the path and name in [between-parts.md](../specs/001-nextjs-shop/contracts/between-parts.md#calls-to-a-part-that-is-not-merged-yet).
+
+## Borders
+
+- `packages/*` use no app. Nothing secret is in `packages/shared`, because the browser loads it.
+- The site never reads Medusa's database, Medusa never Payload's. The browser talks only to the site.
+- `apps/web/src/server/shop.ts` (Medusa) and `content.ts` (Payload) are the only doors to data. Only `session.ts` touches the cookie of a signed-in customer.
+- A feature uses another feature only through its `index.ts`, or a path that between-parts.md fixes.
+- A Medusa module knows no other module. Workflows and `links/` join them.
+- Every call to an outside service first asks `mayLeave(service, receiver?)` of `packages/shared/src/mode.ts`. Without `SHOP_MODE` the shop is `test`.
+- Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. No `NEXT_PUBLIC_` value depends on a place.
+- Keys the owner can change are read with `readKey` at each use, and never logged.
+
+The folder tree is in [plan.md](../specs/001-nextjs-shop/plan.md#folder).
+
+## Medusa: `apps/medusa/src/`
+
+`medusa-config.ts` uses `require` and `module.exports`. Never copy Medusa's rules into own code: read its source in `node_modules` first.
+
+| Piece | Layout |
+| --- | --- |
+| **Module** `modules/<name>/` | `models/`, `migrations/`, `service.ts`, `index.ts`. `index.ts` exports `<NAME>_MODULE = "<name>"` and, as default, `Module(<NAME>_MODULE, { service })`. A provider has `index.ts` and `service.ts` and exports `ModuleProvider` as default. P02 makes all tables; the service belongs to the part in [between-parts.md](../specs/001-nextjs-shop/contracts/between-parts.md#who-builds-what-in-medusa). A new column goes through the lead |
+| **Workflow** `workflows/<group>/<name>.ts` | One workflow per file with its steps. The id is the name in [workflows.md](../specs/001-nextjs-shop/contracts/workflows.md); the export is that name in camelCase: `place-order` is `placeOrder`. Every step that writes has an undo |
+| **Reading** `workflows/<group>/read/<name>.ts`, or the path in the contract | A function with `scope` first that returns a shape of `packages/shared`. It checks no role: the caller did |
+| **Hook** `workflows/hooks/` | One handler per hook, all P02's: [hooks.md](../specs/001-nextjs-shop/contracts/hooks.md) |
+| **Route** `api/store/shop/` (site), `api/admin/shop/` (staff), `api/internal/` | `route.ts` exports `GET`, `POST` or `DELETE` and does four things: who is it, check the input with a shared schema, start one workflow or reading function, answer. No rule of the shop stands in a route |
+| **Rule of a route** `api/rules/<part>.ts` | Every address is closed until its row is here, in the same merge as the route. Limits, roles and body size stand in that row. Never write middleware |
+| **Job** `jobs/<name>.ts` | Made with `defineJob`, also exports Medusa's `config`. Only `worker-state` does without. Safe to run twice |
+| **Subscriber** `subscribers/<service>/<name>.ts` | Wrapped in `listen(event, name, handler, { foundBy })`. `foundBy` names the job that finds lost work. Safe to run twice |
+| **Helper** `lib/` | Never in `jobs/` or `subscribers/`: Medusa loads every file there and stops at one without `config` |
+| **Dashboard** `admin/routes/<dutch-name>/page.tsx`, `admin/widgets/`, `admin/components/<part>/` | Only `@medusajs/ui`, no shadcn or own look. Texts in `admin/i18n/<part>.ts`. Role and confirmation through `useStaff`, `OwnerOnly` and `useConfirmedAction` |
+| **Telegram** `telegram/` | Starts the same workflows and reading functions as the dashboard |
+
+Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contracts/workflows.md#rules-for-every-workflow) before you write one. In short:
+
+- The outermost workflow takes the locks, in the fixed order, through `lib/locks.ts`. A Medusa workflow that runs as a step skips its own lock.
+- What changes money, points, stock or messages has a key: the same key changes nothing the second time.
+- Every start has an actor. A staff action ends with `logAction`, also when it is refused.
+- Events go out after the outermost workflow, with ids and field names only: [events-and-messages.md](../specs/001-nextjs-shop/contracts/events-and-messages.md).
+- Mail, SMS and Telegram go only through `queueMessage` and `raiseAlert`, never straight to a provider.
+- No answer from an outside service is "unknown", never "failed".
+
+## Site: `apps/web/src/`
+
+| Piece | Layout |
+| --- | --- |
+| **Page** `app/(site)/<dutch-address>/page.tsx` | Thin: reads through `server/`, places a feature or view. Server Component unless it needs the browser |
+| **Feature** `features/<name>/` | Components in the folder, `server/` for its Server Actions and calls to `server/shop.ts`, `index.ts` with only what others may use |
+| **Block** `blocks/<name>/` | `config.ts` with Payload's fields and `<Name>.tsx`, which gets `{ block, page, place }`. A block that is a screen only places its feature |
+| **View** `views/<name>/` | The own design of a known page (P23) |
+| **Content** `content/{collections,globals,plugins,designs}/<name>.ts` | One file each. `make-lists.ts` finds it; never edit a made list |
+| **Components** | `components/ui/` holds only shadcn parts. `components/<name>/` holds what more than one feature uses |
+| **Frame** `app/(site)/slots.tsx` | You export your piece; the lead puts it in its place |
+
+- A Server Action checks its input with the shared schema, calls one address, and returns the view (`CartView`, `OrderView`) or a `ShopProblem`.
+- A cached part never holds anything of one visitor. Cache names: [content.md](../specs/001-nextjs-shop/contracts/content.md#reading). What may be kept how long: [store-api.md](../specs/001-nextjs-shop/contracts/store-api.md#fresh-data).
+- A new cookie or browser storage goes in [store-api.md](../specs/001-nextjs-shop/contracts/store-api.md#cookies-and-storage) first, through the lead.
+- Forms: react-hook-form with zod and shadcn's `field`. Menu filters in the address: nuqs. No state library.
+- Visitor events only through `features/measuring/index.ts`.
+
+## Look
+
+- Tailwind with the names of `packages/theme` only. Tailwind's own colours, corners, shadows and text sizes are off. No SCSS, CSS modules, `style` for looks, ID selectors, or values in brackets for a colour.
+- **Colours only from the theme**: no hex, `rgb()` or named colour. See-through with the slash form, `bg-primary-950/40`. A missing value: ask the lead.
+- **Never red**, also not for errors, warnings or removing. Error and warning text is `primary-700`. A bin button stays `primary-950`, without another colour on hover or focus.
+- Order for a part: shadcn block, shadcn component, components together, established library, own component with a written reason. Install with `bunx shadcn@4.24.1 add <name>`; P05 has installed the usual ones. Classes are joined with `cn`.
+- Phone first, WCAG 2.2 AA, and calm with reduced motion. Which colours may stand on each other: [plan of P05](../specs/006-design-base/plan.md#colours-together).
+- Icons from `components/icons`, photos through `components/photo/Photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
+
+## Money, time and people
+
+- Amounts are whole cents: fields end in `Cents`, columns in `_cents`. Medusa keeps euros; only `packages/money` converts, divides and rounds.
+- The server calculates every amount. An amount from the browser is only compared.
+- Moments are UTC. A day is text, `2027-01-09`, in Europe/Amsterdam, through `packages/shared/src/dates.ts`.
+- Log and send to Sentry no name, address, phone number, key or token.
+- The rules M1 to M19: [money-rules.md](../specs/001-nextjs-shop/money-rules.md).
+
+## Texts and errors
+
+- All visible text is Dutch with "je", short and plain. Food first. Code, names and tests are English.
+- A refusal is a `ShopProblem` with a code of [shared-types.md](../specs/001-nextjs-shop/contracts/shared-types.md#shopproblem): `throwProblem(code, values)`, read with `readProblem(error)`. Never `instanceof`, never a free text from Medusa. A new code goes through the lead.
+- The code becomes Dutch at the edge: on the site in `components/problem-text/<part>.ts`, and in one file each for the dashboard and Telegram.
+- An unknown error gives the customer one general sentence, and Sentry the error.
+- Mail, SMS and Telegram texts live in `packages/emails`.
+
+## Tests
+
+| Kind | Place |
+| --- | --- |
+| Unit, Vitest | Next to the code: `<name>.test.ts`, `.test.tsx` |
+| Modules and workflows against a started Medusa | Where your plan says, with the start of `tests/medusa/` |
+| Browser, Playwright | `tests/browser/<part>/`; shared steps in `pages/` and `fixtures/` |
+| Load, k6 | `tests/load/` |
+
+Test our own rules, not Medusa, Payload or a library. Report them as "written, not run".
+
+## Files with one owner
+
+Do not change these. Put the exact lines you need in your report. The full list is in [roadmap.md](../specs/001-nextjs-shop/roadmap.md#files-with-one-owner) and wins over this table.
+
+| File | Owner |
+| --- | --- |
+| `medusa-config.ts`, `proxy.ts`, `next.config.ts`, `turbo.json`, every `package.json` after P01-T003, `bun.lock`, Payload's migrations | Lead |
+| `packages/shared`, `packages/money`, `workflows/hooks/`, `modules/index.ts`, all tables | P02, except `mode.ts` (P01) and `limits.ts` (P03) |
+| `api/middlewares.ts`, `api/rules/index.ts` | P03. Your own `api/rules/<part>.ts` is yours |
+| `packages/theme` | P05 |
+| `app/(site)/layout.tsx`, `app/(site)/slots.tsx`, `components/frame/page-base.tsx` | P05, after its merge the lead |
+| `server/shop.ts`, `server/content.ts`, `server/session.ts`, `payload.config.ts` | P06 |
+| `packages/emails` | P04; `src/messages`, `src/layout`, `src/lib`, `src/samples` P20; `src/chat` P17 |
+| `apps/render`, `infra/` for the local start and images | P01; the rest of `infra/` P29 |
+
+A contract changes only through the lead, in the document first, and everywhere in the same merge.
