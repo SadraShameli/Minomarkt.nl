@@ -121,7 +121,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each drawing next to its current SVG shows no difference
   - Tests: `index.test.ts`: every name has a drawing, and every part a movement names exists in it
 
-- [ ] **P05-T013 [P] Base of movement**
+- [x] **P05-T013 [P] Base of movement**
   - Files: `apps/web/src/components/motion/timing.ts`, `in-view.ts`, `reduced.ts`, `pointer.ts`
   - Does: the four easings, the order in which parts of one view follow each other (at most 1400 ms), one answer for reduced motion, and "a mouse came in" (not touch, not after scrolling under a still mouse)
   - Lines: `SC-013`
@@ -290,7 +290,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each rule of the plan's table "Reachable for everyone" has a check here or a line in the list for looking by hand (screen reader VoiceOver and NVDA)
   - Tests: itself
 
-- [ ] **P05-T034 [P] The door for events**
+- [x] **P05-T034 [P] The door for events**
   - Files: `apps/web/src/lib/measure.ts`, `apps/web/src/lib/measure.test.ts`
   - Does: `measure(event: BrowserEvent) => void` and `connectMeasure(send)` as in the plan: keeps events until P26 connects it, passes them on in order, does nothing without consent
   - Lines: `SC-013`; it also helps `FR-061`, which P26 finishes
