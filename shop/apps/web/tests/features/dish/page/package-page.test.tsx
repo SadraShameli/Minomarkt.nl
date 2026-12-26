@@ -140,7 +140,7 @@ it('adds up the package as the shop does', () => {
 
 it('starts pickup with choosing only when there is something to choose', () => {
     show();
-    expect(screen.getByText('Bestel dit pakket')).toBeInTheDocument();
+    expect(screen.getByText('Bestel dit pakket')).toBeDefined();
     cleanup();
     show([
         {
@@ -149,7 +149,7 @@ it('starts pickup with choosing only when there is something to choose', () => {
         },
         COLA,
     ]);
-    expect(screen.getByText('Stel dit pakket samen')).toBeInTheDocument();
+    expect(screen.getByText('Stel dit pakket samen')).toBeDefined();
 });
 
 it('leads to all dishes when nothing can be ordered', () => {
@@ -157,6 +157,8 @@ it('leads to all dishes when nothing can be ordered', () => {
     show();
     const bar = screen.getByRole('group', { name: 'Avond thuis' });
     expect(
-        within(bar).getByRole('link', { name: 'Bekijk alle gerechten' }),
-    ).toHaveAttribute('href', '/producten/');
+        within(bar)
+            .getByRole('link', { name: 'Bekijk alle gerechten' })
+            .getAttribute('href'),
+    ).toBe('/producten/');
 });

@@ -10,13 +10,12 @@ import { HOME_ADDRESS } from '~/content/fields/address';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import { CartScreen } from '~/features/cart/page/cart-screen';
 import { loadCart } from '~/features/cart/server/load-cart';
-import { BreadcrumbKind } from '~/features/findability';
 import { PackageRow } from '~/features/menu';
 import { readPage, readPageLinks } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
 import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
-import { readTrail } from '~/views/parts/read-trail';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { Blocks } from '~/views/render-blocks';
 import type { BlockProps } from '~/views/types';
 
@@ -50,7 +49,7 @@ async function readFavourites(): Promise<DishCard[]> {
 
 export async function Cart({ block, page, searchParams }: BlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
-    const { address, blocks } = page;
+    const { blocks } = page;
     const [favourites, links, loaded, menu, settings, trail] =
         await Promise.all([
             readFavourites(),
@@ -58,11 +57,7 @@ export async function Cart({ block, page, searchParams }: BlockProps) {
             loadCart(),
             readMenu(),
             readSettings(),
-            readTrail({
-                above: [],
-                current: { address, name: page.title },
-                kind: BreadcrumbKind.Page,
-            }),
+            readPageBreadcrumb(page).then(trailOf),
         ]);
     const addressOf = (link: PageLink): string =>
         links[link]?.address ?? `/${PAGE_LINKS[link].usualAddress}/`;

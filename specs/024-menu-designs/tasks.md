@@ -100,7 +100,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: with the invented menu and the four settings each screen looks as today, light and dark
   - Tests: `flow.test.ts`: heading never alone, two dishes together, "vervolg", exact fit, scale
 
-- [ ] **P24-T011 [P] Crème for the TV**
+- [x] **P24-T011 [P] Crème for the TV**
   - Files: `apps/web/src/features/menu-designs/designs/creme/`
   - Does: the seven screens, special pizzas with dark panel, pizzas in two columns, three screens of three columns, grill, snacks, and extra screens with a photo and the drinks in a free column
   - Lines: `two designs for the shop TV`

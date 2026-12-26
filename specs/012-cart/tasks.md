@@ -126,14 +126,14 @@
   - **Does**: Photo with heart, name with link, price per piece or kilo, choices with their extra price, "Afhalen op ..." for a preorder, "Wijzigen", warnings, amount 1 to 99, bin "Verwijder Kapsalon", total. "Wijzigen" opens P11's window filled in.
   - **Done when**: It matches the current cart at 390, 800 and 1280 px, and focus follows plan.md.
 
-- [ ] **P12-T017** [P] Package with its dishes
+- [x] **P12-T017** [P] Package with its dishes
   - **Files**: `shop/apps/web/src/features/cart/page/package-line.tsx`
   - **Lines**: FR-010, FR-011
   - **Waits for**: P12-T016
   - **Does**: Title, price per package, "Je bespaart ...", amount, bin "Verwijder pakket ...", total, and each dish with its amount, choices and warnings. "Wijzigen" opens the package window at the first lost choice.
   - **Done when**: No control changes a single dish of the package.
 
-- [ ] **P12-T018** [P] Removing and undo
+- [x] **P12-T018** [P] Removing and undo
   - **Files**: `shop/apps/web/src/features/cart/page/line-list.tsx`
   - **Lines**: FR-010
   - **Waits for**: P12-T014, P12-T016, P12-T017
@@ -161,21 +161,21 @@
   - **Does**: The texts of plan.md for guest, member below the minimum, member who can spend, and already spent. Hidden when the programme is off. Also exported for the checkout.
   - **Done when**: Each state has its text, with one and with more points.
 
-- [ ] **P12-T022** [P] Empty cart, extras, favourites
+- [x] **P12-T022** [P] Empty cart, extras, favourites
   - **Files**: `shop/apps/web/src/features/cart/page/empty-cart.tsx`, `shop/apps/web/src/features/cart/page/cart-extras.tsx`
   - **Lines**: FR-010, Cart
   - **Waits for**: P12-T002, P12-T012, P11-T015
   - **Does**: Empty with drawing and button; "Lekker erbij" when filled and the switch is on; "Favorieten" when empty, the dishes chosen on the home page; both as P11's row on `MovingRow` with "Bekijk alle gerechten".
   - **Done when**: The rows change with the cart without moving what the customer is looking at.
 
-- [ ] **P12-T023** Cart page
+- [x] **P12-T023** Cart page
   - **Files**: `shop/apps/web/src/features/cart/page/cart-screen.tsx`, `shop/apps/web/src/features/cart/page/cart-bar.tsx`, `shop/apps/web/src/features/cart/page/cart-notices.tsx`
   - **Lines**: FR-010, FR-011, Cart
   - **Waits for**: P12-T018, P12-T019, P12-T020, P12-T021, P12-T022
   - **Does**: Puts everything together, with title, number, introduction, the link "Verder winkelen" back to the order page, notice of a preorder, notice of an order that is not paid, what was removed since last time, the bar on a phone, soft shapes while the cart is read, and a text that is read out after each change: "Winkelmandje bijgewerkt: 3 producten, Totaal € 31,50".
   - **Done when**: Every state in "States of the cart page" can be seen on the local shop.
 
-- [ ] **P12-T024** [P] Block Cart
+- [x] **P12-T024** [P] Block Cart
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
@@ -205,7 +205,7 @@
   - **Does**: Ticket with "Wordt automatisch toegepast in je winkelmandje.", "Of gebruik de code" with the code of `GET /settings` as it is typed, "Kopieer", and the conditions with minimum and end date. After pressing it says "Gekopieerd"; when copying is refused, the code is selected and it says "Geselecteerd". The result is read out, and the label returns after 2.5 seconds; "De welkomstkorting zit al in je winkelmandje."; or "... geldt alleen voor je eerste online bestelling." Benefits with a drawing each.
   - **Done when**: The three states and an offer that is switched off, expired or without a coupon are covered; then the ticket is not shown at all.
 
-- [ ] **P12-T028** [P] Block Welcome offer
+- [x] **P12-T028** [P] Block Welcome offer
   - **Files**: `shop/apps/web/src/blocks/welcome-offer/config.ts`, `shop/apps/web/src/blocks/welcome-offer/welcome-offer.tsx`, `shop/apps/web/src/features/cart/welcome/welcome-screen.tsx`
   - **Lines**: Welcome offer
   - **Waits for**: P12-T026, P12-T027, P11-T009
@@ -221,7 +221,7 @@
   - **Does**: Sends `add_to_cart`, `remove_from_cart`, `view_cart`, `coupon_applied` and `coupon_rejected` with today's names and content through the functions of `features/measuring` (P26), after the shop accepted the change and with the difference in amount. A package counts as one item with its own id.
   - **Done when**: An undo, a change of choices and a refused change give the right event or none.
 
-- [ ] **P12-T030** [P] Speed of the cart
+- [x] **P12-T030** [P] Speed of the cart
   - **Files**: `shop/tests/load/cart.ts`
   - **Lines**: SC-004
   - **Waits for**: P12-T004, P12-T009

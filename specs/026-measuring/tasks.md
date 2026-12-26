@@ -153,7 +153,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Lines: `SC-011`; `From Tag Manager: contact_click (phone, email, WhatsApp, directions)`; `From Tag Manager: scroll_depth (25, 50, 75, 100)`
   - Waits for: P01-T006; P02-T002
   - Done when: someone who never saw the container can check it line by line, and both shares of SC-011 come out of the same steps
-- [ ] **P26-T020 Browser tests**
+- [x] **P26-T020 Browser tests**
   - Files: `tests/e2e/measuring/consent.spec.ts`, `tests/e2e/measuring/events.spec.ts`, `tests/e2e/measuring/map.spec.ts`, `tests/e2e/measuring/cookies.spec.ts`
   - Does: every scenario of the spec with a pretend Google, Microsoft and Algolia that write down each request: what loads per choice, every event with its details from a visit that uses the whole shop, page views with filters, private pages, the cookies and storage met against the list, and what Mollie's card fields store in Mollie's test mode
   - Lines: `FR-061`; `Functional: Shop, sign-in, page cache, Google sign-in, Mollie`; `Google map`; `Consent switches`; `Cookie list`

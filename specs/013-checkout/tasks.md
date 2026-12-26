@@ -157,7 +157,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
 
 ## Browser tests
 
-- [ ] **P13-T024** Write the tests for ordering.
+- [x] **P13-T024** Write the tests for ordering.
   - Files: `tests/e2e/checkout/ordering.spec.ts`, `pickup.spec.ts`, `under-two-minutes.spec.ts`, `checkout-page.ts`, `tests/load/checkout.ts`
   - Holds: stories 1 and 2; what today's own tests guard (`tests/e2e/specs/paying.spec.ts`): after a refusal every choice, the note and the box are still there, after opening the page again only the box is empty, also with another cart; the marked step follows the page; the chosen way to pay stays in place when the card fields close; window, cart, checkout and the saved order agree on one total; two browsers for the last place; the order at the pace of a person, 80 milliseconds per letter and one second per choice, on a phone, from the menu to the private page; the whole checkout with the keyboard
   - Measures: `tests/load/checkout.ts` does for the calls of the checkout what `tests/load/cart.ts` does for the cart: at most 0.32 seconds for 95 of 100 requests
@@ -183,7 +183,7 @@ All tasks wait for P02-T001 to T011. "Waits for" names what comes on top of that
   - Lines: FR-018
   - Waits for: nothing more
   - Done when: the test covers an address with a key, without one, with other words, and a number that is not a number
-- [ ] **P13-T028** Open the cart of an unpaid order again.
+- [x] **P13-T028** Open the cart of an unpaid order again.
   - Files: `apps/medusa/src/workflows/checkout/reopen-cart.ts`, `reopen-cart.test.ts`, `apps/medusa/src/api/store/shop/orders/[id]/change/route.ts`
   - Holds: `reopen-cart` with the six steps of the plan; the check of T004 on who asks; only in `waiting_for_payment` and `payment_expired`; `make-cart`, `add-dish`, `add-package`, `set-details`, `add-coupon`, `set-points`, `settle-payment` and `cancel-order` of P02, which closes the open attempt itself; the locks of order and cart one after the other; the limit "Reorder"
   - Lines: FR-010; FR-018

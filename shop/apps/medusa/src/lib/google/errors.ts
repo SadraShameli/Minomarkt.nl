@@ -27,11 +27,27 @@ export const GoogleFault = {
 
 export type GoogleFault = (typeof GoogleFault)[keyof typeof GoogleFault];
 
+const WITHOUT_CONNECTION: readonly GoogleFault[] = [
+    GoogleFault.ClientChanged,
+    GoogleFault.ClientMissing,
+    GoogleFault.ClientRefused,
+    GoogleFault.Ended,
+    GoogleFault.HeldBack,
+    GoogleFault.NotConnected,
+    GoogleFault.PermissionMissing,
+    GoogleFault.Unreadable,
+];
+
 export const GoogleAction = {
     Connect: 'connect',
+    FindSource: 'find_source',
+    MakeSource: 'make_source',
     ReadLocation: 'read_location',
     ReadMenu: 'read_menu',
+    ReadProducts: 'read_products',
+    RemoveProduct: 'remove_product',
     SendMenu: 'send_menu',
+    SendProduct: 'send_product',
     SignIn: 'sign_in',
 } as const;
 
@@ -49,7 +65,10 @@ export type ThrownFault = z.infer<typeof ThrownFault>;
 const Answered = z.union([
     z
         .object({
-            response: z.object({ data: z.unknown(), status: z.number() }),
+            response: z.object({
+                data: z.unknown().optional(),
+                status: z.number(),
+            }),
         })
         .transform(({ response: { data, status } }) => ({ data, status })),
     z
@@ -84,6 +103,12 @@ export function throwGoogleFault(
 export function readGoogleFault(error: unknown): ThrownFault | null {
     const thrown = ThrownFault.safeParse(error);
     return thrown.success ? thrown.data : null;
+}
+
+export function isWithoutConnection(
+    thrown: ThrownFault | null,
+): thrown is ThrownFault {
+    return thrown !== null && WITHOUT_CONNECTION.includes(thrown.fault);
 }
 
 function faultOfStatus(status: number): GoogleFault {

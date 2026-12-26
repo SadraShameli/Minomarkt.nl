@@ -10,6 +10,8 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { DISH_MODULE } from '../../modules/dish/index.ts';
+import type { DishService } from '../../modules/dish/service.ts';
 import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
 import type { PackagesService } from '../../modules/packages/service.ts';
 import {
@@ -24,6 +26,7 @@ import { readDishContent, readPackageContent } from './write-version.ts';
 
 const OWN_FIELDS = [
     'images',
+    'metadata',
     'option_ids',
     'sales_channels',
     'shipping_profile_id',
@@ -117,6 +120,25 @@ export async function requireChangeableProduct(
     if (asksAboutAllergens(before, after)) {
         requireDetails([ALLERGENS_CHECKED]);
     }
+}
+
+export async function forgetPlannedMoment(
+    scope: MedusaContainer,
+    productId: string,
+): Promise<void> {
+    const dishes = scope.resolve<DishService>(DISH_MODULE);
+    const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
+    const planned = { product_id: productId, publish_at: { $ne: null } };
+    const [ofDish, ofPackage] = await Promise.all([
+        dishes.listDishDetails(planned, { select: ['id'] }),
+        packages.listPackageDetails(planned, { select: ['id'] }),
+    ]);
+    await dishes.updateDishDetails(
+        ofDish.map(({ id }) => ({ id, publish_at: null })),
+    );
+    await packages.updatePackageDetails(
+        ofPackage.map(({ id }) => ({ id, publish_at: null })),
+    );
 }
 
 export async function requireRemovableProduct(

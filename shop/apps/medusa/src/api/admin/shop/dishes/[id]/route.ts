@@ -15,6 +15,7 @@ import {
     type SavedDish,
     startSavingDish,
 } from '../../../../../workflows/catalogue/save-dish.ts';
+import { confirmedOr } from '../../../../../workflows/catalogue/schemas.ts';
 import { readInput } from '../../../../read-input.ts';
 
 export async function GET(
@@ -35,7 +36,7 @@ export async function POST(
             scope,
             person,
             readInput(Id, params.id),
-            readInput(SaveDishBody, body),
+            readInput(confirmedOr(SaveDishBody, body), body),
         ),
     );
 }

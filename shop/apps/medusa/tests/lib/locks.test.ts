@@ -18,6 +18,7 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    holdCatalogueLonger,
     SmallLock,
     underSmallLock,
     withCartLock,
@@ -105,6 +106,22 @@ const changeInside = createWorkflow(
 const changeCatalogue = createWorkflow(
     'locks-test-change-catalogue',
     () => new WorkflowResponse(withCatalogueLock(() => doWork())),
+);
+
+const holdLonger = createStep(
+    'locks-test-hold-longer',
+    async ({ ownerId }: { ownerId: string }, { container }) => {
+        await holdCatalogueLonger(container, ownerId);
+        return new StepResponse(await work());
+    },
+);
+
+const changeMany = createWorkflow(
+    'locks-test-change-many',
+    () =>
+        new WorkflowResponse(
+            withCatalogueLock((ownerId) => holdLonger({ ownerId })),
+        ),
 );
 
 function ownersOfAcquire(): string[] {
@@ -224,6 +241,19 @@ describe('withOrderLock and withCartLock', () => {
 });
 
 describe('withCatalogueLock', () => {
+    it('can be held longer by its own owner', async () => {
+        await changeMany(scope).run();
+        const owners = ownersOfAcquire();
+        expect(owners).toHaveLength(2);
+        expect(new Set(owners).size).toBe(1);
+        expect(locks.holders.size).toBe(0);
+    });
+
+    it('is not held longer once another has it', async () => {
+        locks.holders.set('catalogue', 'other');
+        await expect(holdCatalogueLonger(scope, 'mine')).rejects.toThrow();
+    });
+
     it('is one lock for the whole catalogue', async () => {
         work = async () =>
             locks.holders.has('catalogue') ? 'held' : 'free';

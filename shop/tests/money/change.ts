@@ -1,4 +1,5 @@
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { WayToPay } from '@minomarkt/shared/values/order';
 
 import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
@@ -11,6 +12,7 @@ type Wanted = Pick<ChangeOrderInput, 'lines' | 'newDishes' | 'newPackages'>;
 
 export async function changeDishes(
     shop: MoneyShop,
+    owner: Actor,
     orderId: string,
     wanted: Partial<Wanted>,
     payDifference: WayToPay = WayToPay.Online,
@@ -22,9 +24,15 @@ export async function changeDishes(
         newPackages: [],
         ...wanted,
     };
-    const { key } = await previewChange(shop.scope, { orderId, ...change });
+    const asked = askedBy(owner);
+    const { key } = await previewChange(shop.scope, {
+        ...change,
+        actor: asked.actor,
+        orderId,
+        payDifference,
+    });
     await changeOrder(shop.scope, {
-        ...askedBy(await shop.newStaff()),
+        ...asked,
         ...change,
         orderId,
         payDifference,

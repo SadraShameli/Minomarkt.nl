@@ -24,6 +24,7 @@ import {
 
 import listener from '../../../apps/medusa/src/subscribers/addresses/moved.ts';
 import { reportEveryMove } from '../../../apps/medusa/src/workflows/addresses/report-moved.ts';
+import { changeCategoryMetadata } from '../../../apps/medusa/src/workflows/catalogue/category-metadata.ts';
 import {
     dishesOf,
     makeCategory,
@@ -107,6 +108,7 @@ describe('a renamed thing', () => {
     it('tells the site by itself, also the second time', async () => {
         const { handle, id } = await knownCategory();
         const [second, third] = [randomUUID(), randomUUID()];
+        await changeCategoryMetadata(shop.scope, id, { kind: 'pizza' });
         const rename = (to: string) =>
             updateProductCategoriesWorkflow(shop.scope).run({
                 input: { selector: { id }, update: { handle: to } },
@@ -122,7 +124,10 @@ describe('a renamed thing', () => {
             const { metadata } = await shop.scope
                 .resolve(Modules.PRODUCT)
                 .retrieveProductCategory(id);
-            expect(metadata?.reported_address).toBe(second);
+            expect(metadata).toEqual({
+                kind: 'pizza',
+                reported_address: second,
+            });
         }, LONGEST_WAIT);
         await rename(third);
         await vi.waitFor(() => {
