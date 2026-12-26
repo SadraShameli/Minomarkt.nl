@@ -14,7 +14,7 @@ import { toPackagePrice } from '../../menu/read-catalogue.ts';
 import { readDishVariantId, requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { PackageInput } from '../schemas.ts';
-import { PACKAGE_TYPE } from '../subjects.ts';
+import { PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
 import { readMedusaPrices } from '../write-price-change.ts';
 import { type PackageVersion, readPackageContent } from '../write-version.ts';
 

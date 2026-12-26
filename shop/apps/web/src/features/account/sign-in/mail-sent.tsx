@@ -2,11 +2,11 @@
 
 import { type ReactNode, useEffect, useRef } from 'react';
 
-import { DrawingName } from '~/components/drawings';
+import { Envelope } from '~/components/drawings/envelope';
+import { MovementName } from '~/components/drawings/motions';
+import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { unbroken } from '~/lib/unbroken';
-
-import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
 
 interface MailSentProps {
     readonly children?: ReactNode;
@@ -27,11 +27,12 @@ export function MailSent({ children, text }: MailSentProps) {
             role="status"
             tabIndex={-1}
         >
-            <AccountDrawing
-                className="mb-2 h-size-112 [&_svg]:h-full [&_svg]:w-auto"
-                name={DrawingName.Envelope}
-                shadow={DrawingShadow.Small}
-            />
+            <MovingDrawing
+                className="mb-2 h-size-112"
+                movement={MovementName.Envelope}
+            >
+                <Envelope className="h-full w-auto drop-shadow-[0_10px_9px] drop-shadow-primary-950/26" />
+            </MovingDrawing>
             <p>{unbroken(wholeEmailWord(text))}</p>
             {children}
         </div>

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ask, savedBody, showGroup } from './groups/show-group.tsx';
 
 const LOGO = {
-    address: 'https://example.test/logo.png',
+    address: '/api/media/file/logo.png',
     alternativeText: 'Verzonnen logo',
     id: '7',
 };
@@ -35,6 +35,9 @@ describe('choosing a photo', () => {
         fireEvent.click(screen.getByRole('button', { name: 'photos.choose' }));
         const nameless = await screen.findByText('photos.needsText');
         expect(nameless.closest('button')?.disabled).toBe(true);
+        expect(
+            screen.getByAltText('Verzonnen logo').getAttribute('src'),
+        ).toBe('https://example.test/api/media/file/logo.png');
         fireEvent.click(screen.getByText('Verzonnen logo'));
         expect(await savedBody()).toMatchObject({ content: { photo: LOGO } });
     });

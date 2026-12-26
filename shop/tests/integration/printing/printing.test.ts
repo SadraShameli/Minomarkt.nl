@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { subHours, subMinutes } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
@@ -33,12 +33,16 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 async function loseEvent(orderId: string, madeAt: Date): Promise<void> {
+    await vi.waitFor(
+        async () => expect(await jobsOf(shop, orderId)).toHaveLength(1),
+        { timeout: 20_000 },
+    );
     const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     const [record] = await orders.listOrderRecords({ order_id: orderId });
     await orders.updateOrderRecords({
         created_at: madeAt,
         id: record?.id ?? '',
-        received_at: subMinutes(new Date(), 10),
+        received_at: addMinutes(new Date(), -10),
     });
     await printingOf(shop).deletePrintJobs(
         (await jobsOf(shop, orderId)).map(({ id }) => id),
@@ -48,7 +52,7 @@ async function loseEvent(orderId: string, madeAt: Date): Promise<void> {
 describe('the board', () => {
     it('finds an order of which the event was lost', async () => {
         const orderId = await newSoupOrder(shop, dish);
-        await loseEvent(orderId, subMinutes(new Date(), 11));
+        await loseEvent(orderId, addMinutes(new Date(), -11));
         await catchUpPrinting(shop.scope);
         await catchUpPrinting(shop.scope);
         expect(await jobsOf(shop, orderId)).toHaveLength(1);
@@ -64,7 +68,7 @@ describe('the board', () => {
     it('shows order, station and steps, also beside a broken one', async () => {
         const { id: stationId } = await addStation(printingOf(shop));
         const orderId = await newSoupOrder(shop, dish);
-        await loseEvent(orderId, subHours(new Date(), 1));
+        await loseEvent(orderId, addMinutes(new Date(), -60));
         await catchUpPrinting(shop.scope);
         const broken = `order_${randomUUID()}`;
         await printingOf(shop).makeJob(
@@ -90,7 +94,7 @@ describe('the board', () => {
 
     it('gives only the jobs of one order when that is asked', async () => {
         const orderId = await newSoupOrder(shop, dish);
-        await loseEvent(orderId, subMinutes(new Date(), 11));
+        await loseEvent(orderId, addMinutes(new Date(), -11));
         await catchUpPrinting(shop.scope);
         const { jobs } = await readPrinting(shop.scope, orderId);
         expect(jobs.map((job) => job.orderId)).toEqual([orderId]);

@@ -168,7 +168,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: The order page for one term, with its own title and text or today's standard ones, such as "Gerechten met geregistreerd allergeen: gluten". Allergen, ingredient, diet and tag stay fixed while other filters change. Unknown term: 404 before sending.
   - **Done when**: Existing allergen addresses show the dishes that contain it, and pages for allergen, ingredient and diet are marked to stay out of Google.
 
-- [ ] **P11-T023** [P] Blocks Product selection and Bundle
+- [x] **P11-T023** [P] Blocks Product selection and Bundle
   - **Files**: `shop/apps/web/src/blocks/product-selection/config.ts`, `shop/apps/web/src/blocks/product-selection/product-selection.tsx`, `shop/apps/web/src/blocks/bundle/config.ts`, `shop/apps/web/src/blocks/bundle/bundle.tsx`
   - **Lines**: Product selection, Bundle
   - **Waits for**: P11-T015
