@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    fieldKeyOf,
     useCatalogueSave,
     wrongFieldsOf,
 } from '../../../../src/admin/components/catalogue/catalogue-client.ts';
@@ -70,6 +71,11 @@ function press(name: string): void {
     fireEvent.click(screen.getByRole('button', { name }));
 }
 
+beforeEach(() => {
+    success.mockClear();
+    warning.mockClear();
+});
+
 describe('a form of the catalogue', () => {
     it('shows its buttons only after a change, and puts it back', () => {
         showWithShop(<DishForm />, () => ({}));
@@ -110,6 +116,37 @@ describe('a form of the catalogue', () => {
         expect(field('price_cents').getAttribute('aria-invalid')).toBe('false');
         expect(warning).toHaveBeenCalledTimes(1);
     });
+
+    it('saves again after a refusal about something without a field', async () => {
+        const refusal = {
+            code: 'details_missing',
+            values: {
+                fields: [{ fault: 'invalid', field: 'choices.preselected' }],
+            },
+        };
+        const answer = vi
+            .fn()
+            .mockReturnValue({})
+            .mockReturnValueOnce(Response.json(refusal, { status: 400 }));
+        showWithShop(<DishForm />, answer);
+        type('title', 'Pizza');
+        press('form.save');
+        await waitFor(() => expect(warning).toHaveBeenCalled());
+        await waitFor(() => {
+            press('form.save');
+            expect(answer.mock.calls.length).toBeGreaterThan(1);
+        });
+    });
+});
+
+describe('fieldKeyOf', () => {
+    it.each([
+        ['title', 'fields.title'],
+        ['choices.12.label', 'fields.choices.each.label'],
+        ['choices.preselected', 'fields.choices.preselected'],
+    ])('finds the text of %s', (name, key) => {
+        expect(fieldKeyOf(name)).toBe(key);
+    });
 });
 
 describe('wrongFieldsOf', () => {
@@ -121,12 +158,14 @@ describe('wrongFieldsOf', () => {
                     fields: [
                         { fault: 'required', field: 'vat_class' },
                         { fault: 'invalid', field: 'change.details.unit' },
+                        { fault: 'required', field: 'group.choices.0.label' },
                     ],
                 },
             }),
         ).toEqual([
             { isEmpty: true, name: 'vat_class' },
             { isEmpty: false, name: 'details.unit' },
+            { isEmpty: true, name: 'choices.0.label' },
         ]);
         expect(wrongFieldsOf({ code: 'busy', values: {} })).toEqual([]);
         expect(wrongFieldsOf(null)).toEqual([]);

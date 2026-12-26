@@ -66,7 +66,10 @@ export function FormSection<Values extends FieldValues>({
             <FormProvider {...form}>
                 <form
                     noValidate
-                    onSubmit={(event) => void form.handleSubmit(save)(event)}
+                    onSubmit={(event) => {
+                        form.clearErrors();
+                        void form.handleSubmit(save)(event);
+                    }}
                 >
                     <div className="flex flex-col gap-y-6 px-6 py-4">
                         {children}
