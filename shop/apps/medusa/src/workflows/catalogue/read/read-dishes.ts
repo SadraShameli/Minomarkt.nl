@@ -7,13 +7,12 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../../lib/hidden-products.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
 import { DISH_MODULE } from '../../../modules/dish/index.ts';
 import type { DishService } from '../../../modules/dish/service.ts';
 import { readPeople } from '../../settings/read/owner-settings.ts';
 import { requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
-import { PACKAGE_TYPE } from '../subjects.ts';
 import { type DishVersion, readDishContent } from '../write-version.ts';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);

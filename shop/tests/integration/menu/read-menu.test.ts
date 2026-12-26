@@ -18,6 +18,7 @@ import {
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { CHOICES_MODULE } from '../../../apps/medusa/src/modules/choices/index.ts';
 import type { ChoicesService } from '../../../apps/medusa/src/modules/choices/service.ts';
 import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
@@ -26,7 +27,6 @@ import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index
 import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
 import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
 import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
 import { readDish } from '../../../apps/medusa/src/workflows/menu/read-dish.ts';
 import { readMenu } from '../../../apps/medusa/src/workflows/menu/read-menu.ts';
 import { readPackage } from '../../../apps/medusa/src/workflows/menu/read-package.ts';

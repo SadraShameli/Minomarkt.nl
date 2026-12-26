@@ -9,12 +9,12 @@ import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
+import { PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
 import { offerNow } from '../../menu/dish-price.ts';
 import { toPackagePrice } from '../../menu/read-catalogue.ts';
 import { readDishVariantId, requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { PackageInput } from '../schemas.ts';
-import { PACKAGE_TYPE } from '../subjects.ts';
 import { readMedusaPrices } from '../write-price-change.ts';
 import { type PackageVersion, readPackageContent } from '../write-version.ts';
 

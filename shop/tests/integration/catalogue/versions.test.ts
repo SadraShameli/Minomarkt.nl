@@ -11,6 +11,7 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
 import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
 import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
@@ -19,7 +20,6 @@ import {
     readVersions,
 } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
 import { restoreVersion } from '../../../apps/medusa/src/workflows/catalogue/restore-version.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
 import {
     keepVersions,
     readDishContent,

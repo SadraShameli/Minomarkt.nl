@@ -6,6 +6,7 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
 import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
 import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
 import { calculatePackage } from '../../../apps/medusa/src/workflows/catalogue/read/read-packages.ts';
@@ -15,7 +16,6 @@ import {
     type SavedPackage,
 } from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
 import type { PackageChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/workflows/catalogue/subjects.ts';
 import { readPackageContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
 import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
