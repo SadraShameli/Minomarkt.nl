@@ -1,0 +1,10 @@
+import { Leave as Leave_fa585bf85aa414bd488afeaa7de48f6c } from '../../../content/admin/leave'
+import { ToStaffAddress as ToStaffAddress_de2a2107aea5c813497696af45fce8b2 } from '../../../content/admin/to-staff-address'
+import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+
+/** @type import('payload').ImportMap */
+export const importMap = {
+  "/content/admin/leave#Leave": Leave_fa585bf85aa414bd488afeaa7de48f6c,
+  "/content/admin/to-staff-address#ToStaffAddress": ToStaffAddress_de2a2107aea5c813497696af45fce8b2,
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+}

@@ -6,13 +6,13 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Frame
 
-- [ ] **P06-T001** Make Payload start inside the site, in Dutch.
+- [x] **P06-T001** Make Payload start inside the site, in Dutch.
   - Files: `apps/web/src/payload.config.ts`, `apps/web/src/app/(payload)/layout.tsx`, `apps/web/src/app/(payload)/admin/[[...segments]]/page.tsx`, `apps/web/src/app/(payload)/admin/[[...segments]]/not-found.tsx`, `apps/web/src/app/(payload)/admin/importMap.js`, `apps/web/src/app/(payload)/api/[...slug]/route.ts`
   - Holds: own database; `push` only in the mode `local`; Dutch; GraphQL and telemetry off; `csrf` with the shop's own address; upload limit of the plan; jobs every minute; folders with browsing
   - Lines: FR-055
   - Waits for: nothing more
   - Done when: `/admin` opens with an empty shop and every text of Payload itself is Dutch
-- [ ] **P06-T002** Write the maker of the lists, with its unit tests.
+- [x] **P06-T002** Write the maker of the lists, with its unit tests.
   - Files: `apps/web/src/content/lists/make-lists.ts`, `apps/web/src/content/lists/make-lists.test.ts`, `apps/web/src/content/lists/.gitignore`
   - Holds: the four folders of the plan; order of the alphabet; the blocks twice, once with their fields for Payload and once with the part that shows them for the site, so Payload's own commands load no page; an empty folder gives an empty list; two files with the same slug stop it with both names
   - Lines: FR-055
@@ -21,19 +21,19 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
 
 ## Sign-in and rights
 
-- [ ] **P06-T003** [P] Ask Medusa who the person is, with unit tests.
+- [x] **P06-T003** [P] Ask Medusa who the person is, with unit tests.
   - Files: `apps/web/src/content/sign-in/{medusa-staff,cookies,own-origin}.ts`, `apps/web/src/content/sign-in/medusa-staff.test.ts`
   - Holds: `exchange` and `check` of P03 (P03-T017) with `x-site-key`; the two cookies of the plan; own origin for every change; 3 seconds, and no answer counts as not signed in
   - Lines: FR-055
   - Waits for: P06-T001
   - Done when: the tests cover a good answer, a refusal, no answer, an answer in another shape, and a request from another website, from the staff address and without an origin
-- [ ] **P06-T004** Make the site's side of the staff sign-in and the file for a customer's session, with unit tests.
+- [x] **P06-T004** Make the site's side of the staff sign-in and the file for a customer's session, with unit tests.
   - Files: `apps/web/src/content/sign-in/strategy.ts`, `apps/web/src/content/sign-in/strategy.test.ts`, `apps/web/src/content/collections/users.ts`, `apps/web/src/content/admin/{to-staff-address,leave,owners-only}.tsx`, `apps/web/src/app/staff/start/route.ts`, `apps/web/src/app/staff/callback/route.ts`, `apps/web/src/app/staff/leave/route.ts`, `apps/web/src/server/session.ts`, `apps/web/src/server/session.test.ts`
   - Holds: steps 1, 3, 5 and 6 of the plan; one sentence for staff who are no owner; `readSession`, `writeSession` and `clearSession` for the cookie `__Host-mino_customer`, by the section "The session of a customer"
   - Lines: FR-055
   - Waits for: P06-T003
   - Done when: scenarios 1 to 6 of the spec can be followed on the local shop, and no other file of the site names the cookie of a customer
-- [ ] **P06-T005** Write the access rules, with their unit tests.
+- [x] **P06-T005** Write the access rules, with their unit tests.
   - Files: `apps/web/src/content/access/{owner,planned-job,published-file,nobody}.ts`, `apps/web/src/content/access/access.test.ts`
   - Holds: the table "Who may do what" of the plan
   - Lines: FR-055, FR-070

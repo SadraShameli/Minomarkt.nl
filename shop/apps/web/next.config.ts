@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
+import { withPayload } from '@payloadcms/next/withPayload';
 import type { NextConfig } from 'next';
 import {
     PHASE_DEVELOPMENT_SERVER,
@@ -37,5 +38,5 @@ export default async function readConfig(phase: string): Promise<NextConfig> {
     if (STARTING_PHASES.includes(phase)) {
         await import('./src/environment.ts');
     }
-    return config;
+    return withPayload(config);
 }

@@ -1,0 +1,59 @@
+import { type NextRequest, NextResponse } from 'next/server';
+import * as z from 'zod';
+
+import { STAFF_SESSION, STAFF_STATE } from '~/content/sign-in/cookies';
+import { exchangeCode } from '~/content/sign-in/medusa-staff';
+import { environment } from '~/environment';
+
+const Return = z.object({
+    code: z.string().min(1).max(200),
+    state: z.string().regex(/^[\w-]{43}$/),
+});
+
+const REFUSED_PAGE = `<!doctype html>
+<html lang="nl">
+<head><meta charset="utf-8"><title>Inloggen is niet gelukt</title></head>
+<body>
+<h1>Inloggen is niet gelukt</h1>
+<p>De link is al gebruikt of te oud. <a href="/staff/start">Probeer het opnieuw</a>.</p>
+</body>
+</html>
+`;
+
+async function readHandle(request: NextRequest): Promise<string | null> {
+    const given = Return.safeParse(
+        Object.fromEntries(request.nextUrl.searchParams),
+    );
+    if (
+        !given.success ||
+        given.data.state !== request.cookies.get(STAFF_STATE.name)?.value
+    ) {
+        return null;
+    }
+    return exchangeCode(given.data.code, given.data.state);
+}
+
+function refuse(): NextResponse {
+    return new NextResponse(REFUSED_PAGE, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        status: 401,
+    });
+}
+
+function letIn(handle: string): NextResponse {
+    const response = NextResponse.redirect(
+        new URL('/admin', environment.SITE_ADDRESS),
+        303,
+    );
+    response.cookies.set({ ...STAFF_SESSION, value: handle });
+    return response;
+}
+
+export async function GET(request: NextRequest): Promise<NextResponse> {
+    const handle = await readHandle(request);
+    const response = handle === null ? refuse() : letIn(handle);
+    response.headers.set('Cache-Control', 'no-store');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    response.cookies.set({ ...STAFF_STATE, maxAge: 0, value: '' });
+    return response;
+}
