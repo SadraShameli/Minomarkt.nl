@@ -20,6 +20,7 @@ export const DashboardPage = {
     Dishes: '/products',
     Requests: '/aanvragen',
     Reviews: '/beoordelingen',
+    Receipts: '/bonnen',
     Figures: '/cijfers',
     Settings: '/settings/winkel',
     Staff: '/settings/medewerkers',
