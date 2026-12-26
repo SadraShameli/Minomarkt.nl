@@ -86,6 +86,25 @@ describe('the pretend Mollie', () => {
     });
 });
 
+describe('the pretend Telegram', () => {
+    const withTelegram = {
+        ...complete,
+        TELEGRAM_API_ROOT: 'http://127.0.0.1:5001',
+    };
+
+    it('is accepted in local', () => {
+        vi.stubEnv('SHOP_MODE', 'local');
+        expect(readEnvironment(withTelegram)).toEqual(withTelegram);
+    });
+
+    it.each(['test', 'live', undefined])('is refused in %s', (mode) => {
+        vi.stubEnv('SHOP_MODE', mode);
+        expect(() => readEnvironment(withTelegram)).toThrow(
+            'TELEGRAM_API_ROOT',
+        );
+    });
+});
+
 describe('the monitors of the jobs', () => {
     it('are read as job name and address', () => {
         const monitors = { messages: 'https://monitor.example.test/push/1' };

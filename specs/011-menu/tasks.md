@@ -54,35 +54,35 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Badges "Vegetarisch", "Pittig" and "Allergie"; "Uitverkocht"; preorder texts; Alerts for "Bevat ..., Je wilt dit vermijden", "Niet op voorraad", "Bestel tot ..." and allergens that are not checked.
   - **Done when**: The table "States of a dish" is complete, with icons and text and never colour alone.
 
-- [ ] **P11-T007** [P] Heart
+- [x] **P11-T007** [P] Heart
   - **Files**: `shop/apps/web/src/features/menu/save-dish.tsx`, `shop/apps/medusa/src/api/store/shop/me/dishes/route.ts`, `shop/apps/medusa/src/workflows/menu/save-dish-for-customer.ts`
   - **Lines**: FR-006
   - **Waits for**: P11-T004, P05-T004 to P05-T009
   - **Does**: shadcn Toggle with "Bewaar in verlanglijst", shown only when signed in. The address adds or removes a dish, with its former place for undo. Messages "Toegevoegd aan verlanglijst" and "Verwijderd uit verlanglijst" with the dish photo, the second with "Ongedaan maken". When the session has ended: "Log in om je verlanglijst te gebruiken."
   - **Done when**: All hearts of one dish on a page change together, and pressing quickly keeps the order of the presses.
 
-- [ ] **P11-T008** [P] Dish card
+- [x] **P11-T008** [P] Dish card
   - **Files**: `shop/apps/web/src/features/menu/dish-card.tsx`, `shop/apps/web/src/features/menu/dish-count.tsx`, `shop/apps/web/src/features/menu/dish-card.test.tsx`
   - **Lines**: FR-001, FR-002, FR-004
   - **Waits for**: P11-T001, P11-T005, P11-T006, P11-T007, P05-T011, P05-T014
   - **Does**: Card with photo, labels, heart, category when asked, name in at most 2 lines, text in at most 2 lines with `ShortText` of P05-T004, preorder text, price and "Bestellen". The whole card links to the dish; the button lies above it. On the order page, a dish without choices gets the counter: plus, amount, minus, and a bin at 1; a dish with choices shows how many are in the cart. Photo on the right on a phone, above on a computer.
   - **Done when**: It matches the current card at 390, 800 and 1280 px, and the counter follows `OrderActions` with the pressed amount shown at once.
 
-- [ ] **P11-T009** [P] Row of dishes
+- [x] **P11-T009** [P] Row of dishes
   - **Files**: `shop/apps/web/src/features/menu/dish-row.tsx`
   - **Lines**: Product selection, FR-006
   - **Waits for**: P11-T008, P05-T020
   - **Does**: `MovingRow` of the design base (shadcn Carousel) with title, text, "Vorige gerechten", "Volgende gerechten" and a link below. Swiping, keys and buttons work; the buttons are off at the ends; no loop. The photos load only near the screen.
   - **Done when**: It shows 1 to 12 dishes without an empty place and without moving the page.
 
-- [ ] **P11-T010** [P] Package card and row
+- [x] **P11-T010** [P] Package card and row
   - **Files**: `shop/apps/web/src/features/menu/package-card.tsx`, `shop/apps/web/src/features/menu/package-price.tsx`, `shop/apps/web/src/features/menu/package-row.tsx`
   - **Lines**: Bundle, FR-001
   - **Waits for**: P11-T001, P11-T005
   - **Does**: Card with photo, "Je bespaart ...", title, small photos of the dishes with "2×", package price, struck price of the dishes apart, and "Stel samen" or "In winkelmandje". Tones sand, dark and terracotta in turn, wide and turned cards as in the current list, one single card larger. The row uses the same Carousel.
   - **Done when**: The card fits the list, a row and a row with one package.
 
-- [ ] **P11-T011** [P] Choice groups
+- [x] **P11-T011** [P] Choice groups
   - **Files**: `shop/apps/web/src/features/dish/choice-group.tsx`, `shop/apps/web/src/features/dish/choice-state.ts`, `shop/apps/web/src/features/dish/choice-state.test.ts`
   - **Lines**: FR-002, FR-003, FR-004
   - **Waits for**: P11-T004, P05-T004 to P05-T009
@@ -175,7 +175,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`. The fields go through `forPages` of P23-T038.
   - **Done when**: An id that is gone shows nothing on the page and a note to staff in Payload.
 
-- [ ] **P11-T024** [P] Packages page settings
+- [x] **P11-T024** [P] Packages page settings
   - **Files**: `shop/apps/web/src/content/globals/packages-page.ts`
   - **Lines**: Packages page: Titel, Packages page: Tekst, Packages page: Omschrijving voor Google, Packages page: Foto van pakket
   - **Waits for**: P06-T018
@@ -270,7 +270,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Does**: Form with an email address on a dish that is off, shown only when `stock_alert_confirm` is on in `messages` (off today). Limit "Site form". Writes `stock_alert` as not confirmed and queues `stock_alert_confirm` with a `one_time_link`; the mails and the confirming page are P20's.
   - **Done when**: The same address for the same dish is kept once, and the answer is the same whether it was known or not.
 
-- [ ] **P11-T037** [P] Allergens at pickup
+- [x] **P11-T037** [P] Allergens at pickup
   - **Files**: `shop/apps/medusa/src/workflows/menu/line-allergens.ts`, `shop/apps/medusa/src/workflows/menu/line-allergens.test.ts`
   - **Lines**: FR-003
   - **Waits for**: P11-T002
