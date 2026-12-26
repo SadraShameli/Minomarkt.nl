@@ -13,6 +13,7 @@ import {
     HandOverInput,
     PlaceOrderInput,
 } from '../../src/shapes/order.ts';
+import { CustomerReview, GuestReview } from '../../src/shapes/people.ts';
 import { ChosenTime } from '../../src/shapes/pickup.ts';
 import { receiptDataSchema } from '../../src/shapes/receipt.ts';
 import { SendRefundInput } from '../../src/shapes/refund.ts';
@@ -336,5 +337,41 @@ describe('receiptDataSchema', () => {
             i18n: { totalLabel: 'Totaal' },
         };
         expect(receiptDataSchema.parse(data)).toEqual(data);
+    });
+});
+
+describe('CustomerReview and GuestReview', () => {
+    const review = { dishId: 'prod_invented', stars: 5, text: 'Lekker.' };
+    const guest = {
+        ...review,
+        email: 'gast@example.test',
+        name: 'Verzonnen Gast',
+    };
+
+    it('ask a name and address only from a guest', () => {
+        expect(CustomerReview.safeParse(review).success).toBe(true);
+        expect(GuestReview.safeParse(review).success).toBe(false);
+        expect(GuestReview.safeParse(guest).success).toBe(true);
+    });
+
+    it.each([
+        { stars: 0 },
+        { stars: 6 },
+        { stars: 4.5 },
+        { text: ' ' },
+        { text: 'x'.repeat(2001) },
+        { name: 'x'.repeat(246) },
+        { email: `${'x'.repeat(90)}@example.test` },
+    ])('refuse %j', (wrong) => {
+        expect(GuestReview.safeParse({ ...guest, ...wrong }).success).toBe(
+            false,
+        );
+    });
+
+    it('leave out a key that can never be right', () => {
+        const orderKey = 'x'.repeat(201);
+        expect(CustomerReview.parse({ ...review, orderKey }).orderKey).toBe(
+            undefined,
+        );
     });
 });

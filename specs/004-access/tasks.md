@@ -10,19 +10,19 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: FR-040 (which actions ask)
   - Waits for: P02-T001
   - Done when: a missing `StaffAction` is a type error, and the test compares roles and confirmations with the table of the contract, row by row
-- [ ] **P03-T002** [P] **Lock on the log.** One new migration, `modules/staff/migrations/Migration<timestamp>.ts`, with a later timestamp than P02's, because all modules share one migrations table and run by name: a trigger that refuses changing and deleting a row of `action_log` younger than 7 years, and refuses emptying the table. With its way back.
+- [x] **P03-T002** [P] **Lock on the log.** One new migration, `modules/staff/migrations/Migration<timestamp>.ts`, with a later timestamp than P02's, because all modules share one migrations table and run by name: a trigger that refuses changing and deleting a row of `action_log` younger than 7 years, and refuses emptying the table. With its way back.
   - Lines: base for FR-042 (P28)
   - Waits for: P02-T010
   - Done when: also Medusa's own soft delete of such a row is refused
-- [ ] **P03-T003** **Writing the log.** `modules/staff/access/log.ts`, `workflows/access/log-action.ts` with the step `logAction`, `log.test.ts`. Schema of details per action, key per action so a repeat writes one row, `failed` when the workflow fails, a view once per person, subject and 10 minutes. The step also queues the line in the topic "Log" (`staff_log`, one per chat) for the actions that the plan names, through `queueMessage` of P04, called by its path.
+- [x] **P03-T003** **Writing the log.** `modules/staff/access/log.ts`, `workflows/access/log-action.ts` with the step `logAction`, `log.test.ts`. Schema of details per action, key per action so a repeat writes one row, `failed` when the workflow fails, a view once per person, subject and 10 minutes. The step also queues the line in the topic "Log" (`staff_log`, one per chat) for the actions that the plan names, through `queueMessage` of P04, called by its path.
   - Lines: base for FR-042 (P28)
   - Waits for: P03-T001, P03-T002, P02-T010
   - Done when: a detail outside the schema, such as an email address, is refused in the test, the five results can all be written, and each action that the plan names queues one line per chat, also when the workflow is repeated
-- [ ] **P03-T004** **One check for a person.** `modules/staff/access/require-staff.ts` with `requireStaff` and `requireRole`, `require-staff.test.ts`, `api/admin/shop/me/route.ts`. The seven steps of the plan, in that order, read from the database every time.
+- [x] **P03-T004** **One check for a person.** `modules/staff/access/require-staff.ts` with `requireStaff` and `requireRole`, `require-staff.test.ts`, `api/admin/shop/me/route.ts`. The seven steps of the plan, in that order, read from the database every time.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T001, P03-T003, P02-T010
   - Done when: the tests cover API key, customer, removed user, no `staff_member` row, switched off, old session, no second step, second step not done, wrong role, and the good case
-- [ ] **P03-T027** [P] **One check for a customer.** `modules/people/access/require-customer.ts`, `require-customer.test.ts`. `requireCustomer(scope, auth)` gives `{ customerId }`: Medusa's `authenticate`, then the moment of the token against `sessions_valid_after` of `customer_profile`, read from the database every time.
+- [x] **P03-T027** [P] **One check for a customer.** `modules/people/access/require-customer.ts`, `require-customer.test.ts`. `requireCustomer(scope, auth)` gives `{ customerId }`: Medusa's `authenticate`, then the moment of the token against `sessions_valid_after` of `customer_profile`, read from the database every time.
   - Lines: base for FR-067 and FR-069
   - Waits for: P02-T009
   - Done when: the tests cover nobody, a staff member, an old token, a token of the same second, a customer without a `customer_profile` row, and the good case, and P11 to P14 and P18 need no check of their own
@@ -112,11 +112,11 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-055 (P23) and the settings of P28
   - Waits for: nothing
   - Done when: the tests cover a changed letter, another main key, and an empty value
-- [ ] **P03-T022** **Reading.** `modules/system/settings/read.ts`, `read-at-start.ts`, `read.test.ts`, `api/store/shop/settings/route.ts`. `readSettings(group, { fresh? })` and `readKey(group, name)` work without a container, so a provider can call them. The site gets `SiteSettings`: the table "Settings for the site" of store-api.md, with the list in use from P15's `readSearchList`, and the code of the welcome offer only while that offer is on, valid and has a coupon.
+- [x] **P03-T022** **Reading.** `modules/system/settings/read.ts`, `read-at-start.ts`, `read.test.ts`, `api/store/shop/settings/route.ts`. `readSettings(group, { fresh? })` and `readKey(group, name)` work without a container, so a provider can call them. The site gets `SiteSettings`: the table "Settings for the site" of store-api.md, with the list in use from P15's `readSearchList`, and the code of the welcome offer only while that offer is on, valid and has a coupon.
   - Lines: same
   - Waits for: P03-T021, P02-T004, P02-T010
   - Done when: an unknown or missing field gives the start value, and the test proves that no field outside that table and no closed key leaves through the site's address; a key that cannot be read raises `keys_unreadable` once a day per service
-- [ ] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[id]/restore/route.ts`.
+- [x] **P03-T023** **Saving and versions.** `workflows/settings/save-settings.ts`, `restore-settings.ts`, `save-settings.test.ts`, `api/admin/shop/settings/[group]/route.ts`, `api/admin/shop/settings/[group]/versions/route.ts`, `api/admin/shop/settings/[group]/versions/[id]/restore/route.ts`.
   - Lines: same
   - Waits for: P03-T003, P03-T005, P03-T022
   - Done when: two owners at once give one save and one `changed_meanwhile`; an empty key field keeps the key; `shop.settings.changed` names the group and the changed fields; after the save P28's `after-settings` starts; a restore keeps the keys and is a new version

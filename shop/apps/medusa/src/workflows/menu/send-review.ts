@@ -15,10 +15,9 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { Id, LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import type { CustomerReview } from '@minomarkt/shared/shapes/people';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, ReviewState } from '@minomarkt/shared/values/people';
-import { z } from 'zod';
 
 import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
@@ -31,27 +30,13 @@ import type { PeopleService } from '../../modules/people/service.ts';
 import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
 import type { ReviewsService } from '../../modules/reviews/service.ts';
 
-const MOST_STARS = 5;
-const LONGEST_REVIEW = 2000;
-const LONGEST_REVIEWER_NAME = 245;
-
-export const CustomerReview = z.object({
-    dishId: Id,
-    stars: z.int().min(1).max(MOST_STARS),
-    text: z.string().trim().min(1).max(LONGEST_REVIEW),
-    orderKey: Id.optional().catch(undefined),
-});
-export type CustomerReview = z.infer<typeof CustomerReview>;
-
-export const GuestReview = CustomerReview.extend({
-    name: z.string().trim().min(1).max(LONGEST_REVIEWER_NAME),
-    email: z.string().trim().min(1).max(LONGEST_EMAIL).pipe(z.email()),
-});
-export type GuestReview = z.infer<typeof GuestReview>;
-
 export type Reviewer =
     | { kind: typeof ActorKind.Customer; customerId: string }
-    | { kind: typeof ActorKind.Guest; name: string };
+    | {
+          kind: typeof ActorKind.Guest;
+          emailKey: string | null;
+          name: string;
+      };
 
 export interface SendReviewInput {
     readonly actor: Reviewer;
@@ -71,6 +56,10 @@ interface SaveReviewInput {
 
 function customerOf(actor: Reviewer): string | null {
     return actor.kind === ActorKind.Customer ? actor.customerId : null;
+}
+
+function emailKeyOf(actor: Reviewer): string | null {
+    return actor.kind === ActorKind.Guest ? actor.emailKey : null;
 }
 
 async function readPickedUpOrders(
@@ -222,6 +211,7 @@ const saveReviewStep = createStep(
             .createReviews({
                 customer_id: customerOf(sent.actor),
                 dish_id: dishId,
+                email_key: emailKeyOf(sent.actor),
                 name,
                 order_line_id: line?.lineId ?? null,
                 received_at: new Date(),

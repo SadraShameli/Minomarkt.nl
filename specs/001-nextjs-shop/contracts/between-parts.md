@@ -9,7 +9,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | Address | On | Does | Part | Used by |
 | --- | --- | --- | --- | --- |
 | `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
-| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer. Render gives only commit and mode | P01 | P29 (release, watching) |
+| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | P29 (release, watching) |
 | `POST /internal/refresh` | Site | Clears cache names, or all of them | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
 | `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload | P06 | P29 |
@@ -33,6 +33,7 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 | --- | --- | --- |
 | `restart:wanted` | Workflow `restart` (P28) | JSON: `{ id, order: ["worker", "web", "medusa"] }`. Ends by itself after 10 minutes |
 | `restart:started:<program>` | Every program at its start (P01) | The id it found at its start, empty without a mark. Written when the program answers its health address; removed just before it stops |
+| `state:worker` | Job `worker-state` (P01), every minute, ends after 3 minutes | `{ commit, mode }` of the worker, because it has no routes |
 
 Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
@@ -91,12 +92,13 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | Function | Path | Signature |
 | --- | --- | --- |
 | `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | `withOrderLock(id, steps)` and `withCartLock(id, steps)` around the steps of a workflow; `underSmallLock(scope, SmallLock.<name>(...), work)` in a step. `SmallLock` makes every other name of [workflows.md](workflows.md#rules-for-every-workflow) |
+| `lockedTransaction` | `lib/locked-transaction.ts` | `(scope, lock, repository, work)`: the small lock, and inside it the same lock in PostgreSQL for the one transaction that counts and writes. For everything that may be taken only once |
 | `ShopProblem`, `readProblem` | `shop/packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
 | `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
 | `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |
-| Points service | `modules/points/service.ts` | `hold`, `finish`, `giveBack`, `earn`, `reverse`, `add`, `expiringBy`, `nextExpiry`, each with a unique key |
+| Points service | `modules/points/service.ts` | `hold`, `finish`, `giveOrder`, `giveBack`, `earn`, `reverse`, `add`, `expire`, `readBalance`, `expiringBy`, `nextExpiry`. `scope` comes first in all that write, and each has a key: a moment that can come again needs a new key, such as one with the id of the state change. Held points change with `hold`, pending ones with `earn`. `giveOrder` and `finish` give `false` when nothing was there. Never call one inside its own small lock |
 | Pickup service | `modules/pickup/service.ts`, `times.ts` | `take`, `keep`, `free`, `move`, `giveOrder`, `extend`; one function for days and times, for the list and for the check. `keep` takes the end of the hold away when the order is received |
-| Coupon service | `modules/coupons/service.ts` | `take`, `giveOrder`, `use`, `giveBack`, `takeAgain`. `use` goes from `held` to `used` when the order is received |
+| Coupon service | `modules/coupons/service.ts` | `take`, `giveOrder`, `use`, `giveBack`, `takeAgain`, `countUse(promotionId, person, cartId?) => { byPerson, inTotal }`. `use` goes from `held` to `used` when the order is received |
 | `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel. Started only when no lock on the order is held |
 | `takeAgain` | `workflows/payments/take-again.ts` | Place, stock, coupon and points once more, for paying again, another way of paying and a late payment |
 | `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `shop/packages/money/src/` | Pure, whole cents |

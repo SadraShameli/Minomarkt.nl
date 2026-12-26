@@ -6,7 +6,15 @@ export {
     priceOfPiece,
     type SpentPoints,
 } from './calculate-amounts.ts';
+export {
+    type ChangeAmounts,
+    changeAmounts,
+    type ChangeInput,
+    type LedgerRow,
+    openRows,
+} from './change-amounts.ts';
 export { roundToCents, toCents, toEuros } from './cents.ts';
+export { oppositeRows } from './columns.ts';
 export {
     type Discount,
     DiscountKind,
@@ -15,6 +23,11 @@ export {
     type PerProductDiscount,
 } from './discounts.ts';
 export { divideAmount } from './divide.ts';
+export {
+    type MoveAmounts,
+    moveAmounts,
+    type MoveInput,
+} from './move-amounts.ts';
 export { type PackageCopy, packageSaving } from './packages.ts';
 export {
     pointsAfterRefund,
@@ -25,4 +38,12 @@ export {
     readPointsRules,
     worthOfPoints,
 } from './points.ts';
+export {
+    type OrderedLine,
+    type PaymentLeft,
+    type RefundAmounts,
+    refundAmounts,
+    type RefundInput,
+    type RefundPart,
+} from './refund-amounts.ts';
 export { vatInside } from './vat.ts';

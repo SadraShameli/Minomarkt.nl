@@ -1,0 +1,91 @@
+import type { AuthContext } from '@medusajs/framework/http';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
+
+import { throwProblem } from '../../../lib/problem.ts';
+import { isIssuedAfter, throwUnauthorized } from '../../../lib/session.ts';
+import { STAFF_ACTIONS } from './actions.ts';
+import { actorOf, writeRefused } from './log.ts';
+import { findMember, toStaffPerson } from './staff-person.ts';
+
+const STAFF_ACTOR = 'user';
+
+const MFA_ENABLED = 'enabled';
+
+async function hasSecondStep(
+    scope: MedusaContainer,
+    identityId: string,
+): Promise<boolean> {
+    const [factor] = await scope
+        .resolve(Modules.AUTH)
+        .listAuthMfa(
+            { auth_identity_id: identityId, status: MFA_ENABLED },
+            { select: ['id'], take: 1 },
+        );
+    return factor !== undefined;
+}
+
+export function hasRole(
+    { role }: Pick<StaffPerson, 'role'>,
+    needed: Role,
+): boolean {
+    return role === Role.Owner || role === needed;
+}
+
+export async function requireRole(
+    scope: MedusaContainer,
+    person: StaffPerson,
+    action: StaffAction,
+    channel: Channel,
+): Promise<StaffPerson> {
+    if (!hasRole(person, STAFF_ACTIONS[action].role)) {
+        await writeRefused(scope, actorOf(person), {
+            action,
+            channel,
+            details: { problem: ProblemCode.NotAllowed },
+            subject: null,
+        });
+        throwProblem(ProblemCode.NotAllowed, {});
+    }
+    return person;
+}
+
+export async function requireStaffSettingUp(
+    scope: MedusaContainer,
+    auth: AuthContext | undefined,
+): Promise<StaffPerson> {
+    if (
+        auth?.actor_type !== STAFF_ACTOR ||
+        !auth.actor_id ||
+        !auth.auth_identity_id
+    ) {
+        throwUnauthorized();
+    }
+    const member = await findMember(scope, { user_id: auth.actor_id });
+    if (!member || !isIssuedAfter(auth, member.sessions_valid_after)) {
+        throwUnauthorized();
+    }
+    const isSetUp = await hasSecondStep(scope, auth.auth_identity_id);
+    if (isSetUp && !auth.mfa_challenge_completed_at) {
+        throwUnauthorized();
+    }
+    return toStaffPerson(member, isSetUp);
+}
+
+export async function requireStaff(
+    scope: MedusaContainer,
+    auth: AuthContext | undefined,
+    action?: StaffAction,
+): Promise<StaffPerson> {
+    const person = await requireStaffSettingUp(scope, auth);
+    if (!person.secondStepDone) {
+        throwProblem(ProblemCode.SecondStepNeeded, {});
+    }
+    return action === undefined
+        ? person
+        : requireRole(scope, person, action, Channel.Dashboard);
+}

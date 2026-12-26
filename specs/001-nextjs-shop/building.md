@@ -32,6 +32,7 @@ The tasks sometimes say that a test stands "next to" its code, or name it there.
 - One commit per task, Conventional Commits, scope `shop`, no trailer, for example `feat(shop): write the three modes (P01-T004)`. Stage paths by name. Never push, never stash. Merging `nextjs-shop-build` into your own branch is allowed; the lead merges the other way, also while you still work. So **never rewrite a commit** (no amend, no rebase): a correction is a new commit.
 - Do not tick tasks in `tasks.md`. The lead does that at the merge.
 - Start no other agents. Do not start the shop, databases or containers unless your brief says so: they are shared by everyone on this computer.
+- **Never print the environment or a file with settings**, also not through a script, `env`, `printenv`, `process.env`, `docker inspect` or a dump of an error: this computer holds real keys. Start programs with only the settings they need.
 - Temporary files only in your own folder from `mktemp -d`; remove only that folder.
 - Work fast. Do not write long reflections. Do not read what you do not need.
 

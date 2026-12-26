@@ -13,7 +13,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002
   - Done when: a wrong or missing detail is a type error, and each function gives `measure` exactly the details of today
   - Tests: `events.test.ts`, `reasons.test.ts`, `private-address.test.ts`, `choice.test.ts`: per event the whole object, `no_time_left` as `pickup_slot_missing`, a package, a refused choice, every private address, every code of `ShopProblem`
-- [ ] **P26-T002 [P] Lists, search words and events after a full load**
+- [x] **P26-T002 [P] Lists, search words and events after a full load**
   - Files: `apps/web/src/features/measuring/list-views.ts`, `search-words.ts`, `flash.ts`, `link-clicks.tsx` in the same folder
   - Does: half a card in view with bundles of 400 ms and one time per dish and list, position from 1, opening from a card; the pause of 1.2 seconds; writing and reading `mino_analytics_flash`; one listener for links to Thuisbezorgd
   - Lines: `In the browser: view_item_list`; `In the browser: select_item`; `In the browser: search`; `In the browser: login`; `In the browser: sign_up`; `In the browser: review_submit`; `In the browser: delivery_click`
@@ -30,14 +30,14 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 ## Group B: The choice
 
-- [ ] **P26-T004 [P] Services and cookies**
+- [x] **P26-T004 [P] Services and cookies**
   - Files: `apps/web/src/features/consent/services.ts`, `apps/web/src/features/consent/notice/texts.ts`
   - Does: every service with kind, use, sharing, start and cookies with purpose and period, and the texts of notice and switches, taken over from the current shop with "je" in place of "u", without the services that are gone
   - Lines: `The list of cookies per service, with purpose and period`; `Functional: Shop, sign-in, page cache, Google sign-in, Mollie`; `Statistics: Google Analytics, order origin`; `Statistics: Microsoft Clarity, Algolia clicks`; `Marketing: Google Maps (or with its own button), Google customer reviews`
   - Waits for: P01-T006; P02-T002
   - Done when: both tables of "Cookies in the list" are complete and equal to "Cookies and storage" of the contract, no text says "u" or "uw", and the names that the library clears come from this one list, only those of the kinds statistics and marketing
   - Tests: `services.test.ts`: every service has a kind and a start, no cookie stands twice, no service that is gone, no "u" or "uw"
-- [ ] **P26-T005 Keeping the choice**
+- [x] **P26-T005 Keeping the choice**
   - Files: `apps/web/src/features/consent/consent.ts`, `apps/web/src/features/consent/index.ts`
   - Does: vanilla-cookieconsent with our kinds, saving a choice, the map permission, taking over the old cookie and writing it along, other tabs, the page from the browser's memory
   - Lines: `FR-061`; `Statistics: Google Analytics, order origin`; `Statistics: Microsoft Clarity, Algolia clicks`
@@ -89,7 +89,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
   - Waits for: P01-T006; P02-T002; P26-T005
   - Done when: P15 needs no knowledge of the choice, and without a yes there is no token, no cookie and no script of Algolia's measuring
   - Tests: `algolia-insights.test.ts`
-- [ ] **P26-T012 [P] Google customer reviews**
+- [x] **P26-T012 [P] Google customer reviews**
   - Files: `apps/web/src/features/measuring/customer-reviews.tsx`
   - Does: the question of Google on the order page with its five fields and conditions, once per order
   - Lines: `Marketing: Google Maps (or with its own button), Google customer reviews`

@@ -15,7 +15,7 @@ const settings: PointsForSite = {
     enabled: true,
     earnRate: 1,
     rounding: 'floor',
-    pointValueCents: 500,
+    pointValueHundredths: 500,
     minimumPoints: 50,
     maximumKind: 'none',
     maximumValue: 0,

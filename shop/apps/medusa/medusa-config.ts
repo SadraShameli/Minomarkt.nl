@@ -1,5 +1,6 @@
 import utils = require('@medusajs/framework/utils');
 import settings = require('./src/environment');
+import own = require('./src/modules/index');
 
 const environment = settings.readEnvironment();
 const redisUrl = environment.REDIS_URL;
@@ -81,5 +82,6 @@ module.exports = utils.defineConfig({
                 ],
             },
         },
+        ...own.shopModules,
     ],
 });

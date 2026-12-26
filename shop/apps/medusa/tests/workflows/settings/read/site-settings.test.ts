@@ -120,7 +120,7 @@ describe('what leaves through the address of the site', () => {
                 'maximumKind',
                 'maximumValue',
                 'minimumPoints',
-                'pointValueCents',
+                'pointValueHundredths',
                 'reverseOnCancel',
                 'rounding',
             ],

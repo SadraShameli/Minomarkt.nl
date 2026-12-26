@@ -56,3 +56,21 @@ export const PersonForStaff = z.object({
     lastSignInAt: Moment.nullable(),
 });
 export type PersonForStaff = z.infer<typeof PersonForStaff>;
+
+const MOST_STARS = 5;
+export const LONGEST_REVIEW = 2000;
+export const LONGEST_REVIEWER_NAME = 245;
+
+export const CustomerReview = z.object({
+    dishId: Id,
+    stars: z.int().min(1).max(MOST_STARS),
+    text: z.string().trim().min(1).max(LONGEST_REVIEW),
+    orderKey: Id.optional().catch(undefined),
+});
+export type CustomerReview = z.infer<typeof CustomerReview>;
+
+export const GuestReview = CustomerReview.extend({
+    name: z.string().trim().min(1).max(LONGEST_REVIEWER_NAME),
+    email: z.string().trim().min(1).max(LONGEST_EMAIL).pipe(z.email()),
+});
+export type GuestReview = z.infer<typeof GuestReview>;

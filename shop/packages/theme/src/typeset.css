@@ -222,6 +222,18 @@
             margin-block-start: var(--spacing-space-10);
         }
 
+        &:where(.nestedListItem) {
+            counter-increment: none;
+        }
+
+        &:where(.nestedListItem)::before {
+            content: none;
+        }
+
+        &:where(.nestedListItem > *) {
+            margin-block-start: 0;
+        }
+
         &:where(summary, dt) {
             font-weight: 700;
         }
@@ -388,7 +400,7 @@
     .typeset-site > :where(:first-child),
     .typeset-site
         :where(
-            li > :first-child,
+            li > p:first-child,
             blockquote > :first-child,
             td > :first-child,
             th > :first-child,
