@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { expect, test } from '../fixtures/shop.ts';
 
-const REVIEWED_DISH = 'kumpir-duinpad';
+const REVIEWED_DISH = 'aardappel-duinpad';
 const OFFERED_DISH = 'taart-honingraat';
 const OFFER_EUROS = 1.23;
 const ONE_PROJECT = 'computer chromium';

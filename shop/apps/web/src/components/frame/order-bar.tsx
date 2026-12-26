@@ -57,7 +57,7 @@ export function OrderBar({
     return (
         <Bar
             aria-label="Bestellen"
-            className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
+            className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible short:in-[body:has([data-sign-in-form])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
             role="navigation"
             {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname) }}
         >
