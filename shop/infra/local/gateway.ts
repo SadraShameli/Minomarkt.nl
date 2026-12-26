@@ -8,6 +8,8 @@ import { z } from 'zod';
 import { prepareCertificate } from './certificate.ts';
 
 const HOST = 'localhost';
+const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
+const PHOTO = /^\/api\/media\/file\/[^/?]+(?:\?.*)?$/;
 const NOT_READY = 'Dit programma start nog. Laad de pagina zo opnieuw.';
 
 interface Door {
@@ -90,13 +92,23 @@ function passLiveConnection(
     socket.on('close', () => onward.destroy());
 }
 
+function isPhoto({ method = '', url = '' }: http.IncomingMessage): boolean {
+    return READING_METHODS.includes(method) && PHOTO.test(url);
+}
+
 export async function openDoor(
     port: number,
     programPort: number,
+    photoPort = programPort,
 ): Promise<Door> {
     const server = https.createServer(
         await prepareCertificate(),
-        (request, response) => passRequest(programPort, request, response),
+        (request, response) =>
+            passRequest(
+                isPhoto(request) ? photoPort : programPort,
+                request,
+                response,
+            ),
     );
     server.on('upgrade', (request, socket, head) =>
         passLiveConnection(programPort, request, socket, head),
@@ -130,6 +142,7 @@ if (import.meta.main) {
     const dashboard = await openDoor(
         ports.GATEWAY_DASHBOARD_PORT,
         ports.MEDUSA_PORT,
+        ports.SITE_PORT,
     );
     console.log(`Site: ${site.address}`);
     console.log(`Dashboard: ${dashboard.address}/app`);

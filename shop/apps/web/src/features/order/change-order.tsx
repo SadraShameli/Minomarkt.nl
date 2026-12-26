@@ -4,13 +4,14 @@ import type { ComponentProps } from 'react';
 
 import { Button } from '~/components/ui/button';
 
-import { submitChange } from './actions';
+import { changeWithoutScripts, submitChange } from './actions';
 import type { AskedOrder } from './order-address';
+import { PressForm } from './press-form';
 import { useOrderPress } from './use-order-press';
 
 interface ChangeOrderProps extends Pick<
     ComponentProps<typeof Button>,
-    'children' | 'className' | 'size' | 'variant'
+    'children' | 'size' | 'variant'
 > {
     readonly order: AskedOrder;
 }
@@ -19,12 +20,14 @@ export function ChangeOrder({ order, ...button }: ChangeOrderProps) {
     const { isBusy, press } = useOrderPress(order, submitChange);
 
     return (
-        <Button
-            aria-disabled={isBusy}
-            onClick={() => {
+        <PressForm
+            onPress={() => {
                 void press();
             }}
-            {...button}
-        />
+            order={order}
+            submit={changeWithoutScripts}
+        >
+            <Button aria-disabled={isBusy} type="submit" {...button} />
+        </PressForm>
     );
 }

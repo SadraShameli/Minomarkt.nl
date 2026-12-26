@@ -8,11 +8,11 @@ import { type ReactNode, useId } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
-import { Button, buttonVariants } from '~/components/ui/button';
+import { Button } from '~/components/ui/button';
 import { useVisitor } from '~/features/menu';
 import { preorderDayText, startText } from '~/lib/dutch';
-import { cn } from '~/lib/utils';
 
 import { closedText } from '../refusal-text';
 import { CHECKOUT_ADDRESS, WaitingLink } from '../waiting-link';
@@ -94,15 +94,13 @@ export function CheckoutButton({
         );
     }
     return reason === null ? (
-        <WaitingLink
-            className={cn(buttonVariants(), className)}
-            data-size="default"
-            data-slot="button"
-            data-variant="default"
+        <ButtonLink
+            as={WaitingLink}
+            className={className}
             href={CHECKOUT_ADDRESS}
         >
             {TO_CHECKOUT}
-        </WaitingLink>
+        </ButtonLink>
     ) : (
         <>
             <Button

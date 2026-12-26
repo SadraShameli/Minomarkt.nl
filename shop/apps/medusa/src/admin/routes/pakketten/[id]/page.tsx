@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { OwnerOnly } from '../../../components/access/owner-only.tsx';
+import { CopyPackage } from '../../../components/catalogue/copy-package.tsx';
 import { usePackage } from '../../../components/catalogue/package-client.ts';
 import { PackageForm } from '../../../components/catalogue/package-form.tsx';
 import { PreviewButton } from '../../../components/catalogue/preview-button.tsx';
@@ -51,6 +52,7 @@ function NewPackage() {
 
 function StoredPackage({ id }: { readonly id: string }) {
     const { t } = useTranslation('catalogue');
+    const navigate = useNavigate();
     const { data, isError, refetch } = usePackage(id);
     if (data === undefined) {
         return (
@@ -74,6 +76,12 @@ function StoredPackage({ id }: { readonly id: string }) {
         <>
             <Top title={data.package.title}>
                 <PreviewButton productId={id} />
+                <CopyPackage
+                    onCopied={(copyId) =>
+                        void navigate(`${LIST}/${encodeURIComponent(copyId)}`)
+                    }
+                    stored={data}
+                />
                 <Link
                     className="text-ui-fg-interactive"
                     to={`/products/${encodeURIComponent(id)}`}

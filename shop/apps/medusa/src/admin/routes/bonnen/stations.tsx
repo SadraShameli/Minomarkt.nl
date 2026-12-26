@@ -17,7 +17,6 @@ import { useConfirmedAction } from '../../components/access/use-confirmed-action
 import { PRINT_ADDRESSES } from '../../lib/printing/api.ts';
 import { isOnline } from '../../lib/printing/show-jobs.ts';
 import { PairDrawer } from './pair-drawer.tsx';
-import { PrintSettings } from './print-settings.tsx';
 
 interface StationsProps {
     readonly board: PrintBoard;
@@ -60,7 +59,7 @@ function Station({
                     <Text size="small">{t(`papers.${station.paper}`)}</Text>
                 </div>
                 {station.message !== '' && (
-                    <Text className="text-ui-tag-orange-text" size="small">
+                    <Text size="small" weight="plus">
                         {station.message}
                     </Text>
                 )}
@@ -110,9 +109,6 @@ export function Stations({ board, now, onChanged }: StationsProps) {
                     </ul>
                 )}
             </Container>
-            <OwnerOnly>
-                <PrintSettings stations={board.stations} />
-            </OwnerOnly>
         </>
     );
 }

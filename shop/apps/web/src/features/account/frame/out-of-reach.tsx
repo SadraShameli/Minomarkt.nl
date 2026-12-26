@@ -1,7 +1,7 @@
+import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { buttonVariants } from '~/components/ui/button';
 
 import { ACCOUNT_TEXT } from './account-frame';
 
@@ -13,15 +13,14 @@ export function AccountOutOfReach({ address }: { readonly address: string }) {
                 <p className={ACCOUNT_TEXT} role="alert">
                     {GENERAL_FAULT}
                 </p>
-                <a
-                    className={buttonVariants({
-                        className: 'mt-space-24',
-                        variant: 'dark',
-                    })}
+                <ButtonLink
+                    as="a"
+                    className="mt-space-24"
                     href={address}
+                    variant="dark"
                 >
                     Probeer opnieuw
-                </a>
+                </ButtonLink>
             </Panel>
         </Panels>
     );

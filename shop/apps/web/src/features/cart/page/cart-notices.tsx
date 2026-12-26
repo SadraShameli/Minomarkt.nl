@@ -6,14 +6,17 @@ import { CartSubject } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
-import { removedCouponText } from '~/components/problem-text/cart';
+import { ButtonLink } from '~/components/page/button-link';
+import {
+    removedCouponText,
+    shownCode,
+} from '~/components/problem-text/cart';
 import {
     Alert,
     AlertAction,
     AlertContent,
     AlertTitle,
 } from '~/components/ui/alert';
-import { buttonVariants } from '~/components/ui/button';
 import { orderUntilText, preorderTitle } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 
@@ -28,7 +31,7 @@ function changeText({
 }: CartView['changes'][number]): string {
     switch (subject) {
         case CartSubject.Coupon:
-            return removedCouponText(name.toUpperCase(), problem);
+            return removedCouponText(shownCode(name), problem);
         case CartSubject.Package:
             return `${name}: ${refusalText(problem)}`;
         default:
@@ -78,16 +81,14 @@ export function CartNotices({
                             Je hebt deze bestelling nog niet betaald.
                         </AlertTitle>
                         <AlertAction>
-                            <a
-                                className={buttonVariants({
-                                    className:
-                                        'bg-none text-white! no-underline',
-                                    size: 'sm',
-                                })}
+                            <ButtonLink
+                                as="a"
+                                className="bg-none text-white! no-underline"
                                 href={openOrder.address}
+                                size="sm"
                             >
                                 Verder met betalen
-                            </a>
+                            </ButtonLink>
                         </AlertAction>
                     </AlertContent>
                 </Alert>

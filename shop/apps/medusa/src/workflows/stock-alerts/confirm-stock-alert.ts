@@ -130,7 +130,6 @@ const writeConfirmedStep = createStep(
             receiver: alert.email,
             subject: { id: alert.id, type: STOCK_ALERT },
             values: {
-                accountAddress: null,
                 dish: mailDishOf(dish),
                 stopAddress: stopAddressOf(alert.id),
             },

@@ -59,7 +59,7 @@ beforeEach(() => {
             },
             email: 'shop@example.test',
             logo: null,
-            phone: '0721234567',
+            phone: '0200001234',
         },
         hours: { groups: [] },
         ordering: { depositMode: 'off' },

@@ -63,7 +63,7 @@ describe('a receipt', () => {
         expect(valueOf(rows, 'Betaling')).toBe('iDEAL');
         expect(valueOf(rows, 'Betaalstatus')).toBe('Betaald');
         expect(rows.find(({ label }) => label === 'Afhaal')?.value).toContain(
-            '17:00 - 17:15',
+            '17:00\u00A0-\u00A017:15',
         );
     });
 
@@ -132,12 +132,12 @@ describe('a receipt', () => {
     it('shows the phone of who collects an old order', () => {
         const receipt = inventReceipt(
             inventOrder([SOUP], {
-                collector: { name: 'Robin', phone: '+31611111111' },
+                collector: { name: 'Robin', phone: '+31600000011' },
             }),
         );
         expect(receipt.customer).toEqual({
             name: 'Sam Voorbeeld',
-            phone: '+31611111111',
+            phone: '+31600000011',
         });
     });
 

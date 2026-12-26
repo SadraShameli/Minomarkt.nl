@@ -335,7 +335,7 @@ export const catalogue = {
         },
         help_text: { label: 'Hulptekst' },
         items: {
-            fault: 'Kies minstens één gerecht.',
+            fault: 'Kies minstens één gerecht en haal weg wat niet meer bestaat.',
             label: 'Gerechten in dit pakket',
         },
         kind: { label: 'Soort' },
@@ -472,7 +472,8 @@ export const catalogue = {
     },
     export: 'Exporteren',
     import: {
-        agree: '{{amount}} gerechten opslaan',
+        agree_one: '{{count}} gerecht opslaan',
+        agree_other: '{{count}} gerechten opslaan',
         amounts: {
             changed: '{{amount}} gewijzigd.',
             new: '{{amount}} nieuw.',
@@ -566,8 +567,12 @@ export const catalogue = {
     packages: {
         amount: 'Aantal van {{name}}',
         back: 'Terug naar alle pakketten',
+        copy: 'Kopie maken',
         dishOff: 'Niet online',
         dishes: 'Volgorde van de gerechten',
+        edit: 'Pakket aanpassen',
+        editorHint:
+            'De gerechten, de prijs en de foto’s van dit pakket pas je op een eigen pagina aan.',
         empty: 'Er zijn nog geen pakketten.',
         form: 'Pakket',
         list: { name: 'Naam', photo: 'Foto', status: 'Status' },
@@ -578,7 +583,7 @@ export const catalogue = {
         ownerOnly: 'Alleen de eigenaar kan pakketten aanpassen.',
         price: {
             dishes: 'Gerechten samen',
-            failed: 'De prijs is nu niet te berekenen. Controleer of alle gerechten nog bestaan.',
+            failed: 'De prijs is nu niet te berekenen. Wacht even en probeer het opnieuw, of controleer of alle gerechten nog bestaan.',
             noAmount: 'Vul de korting of de prijs in, dan zie je wat klanten betalen.',
             noDishes: 'Kies eerst een gerecht, dan zie je wat klanten betalen.',
             noPrice: 'Een van deze gerechten heeft nog geen prijs.',

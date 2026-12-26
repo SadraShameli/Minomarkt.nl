@@ -1,12 +1,10 @@
-import Link from 'next/link';
-
 import { DrawingName } from '~/components/drawings';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Trail } from '~/components/page/trail';
-import { buttonVariants } from '~/components/ui/button';
 import { PageLink } from '~/content/page-link-list';
 import { ConsentOpener } from '~/features/consent';
 import { unbroken } from '~/lib/unbroken';
@@ -93,12 +91,14 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                     {address !== null && (
                         <Enter
                             beat={BUTTON_BEAT}
-                            className={cn(
-                                buttonVariants({ variant: 'dark' }),
-                                'col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 smallest:mt-3 desktop:mt-6 print:hidden',
-                            )}
                             effect={EntranceEffect.Lead}
-                            render={<Link href={address} />}
+                            render={
+                                <ButtonLink
+                                    className="col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 smallest:mt-3 desktop:mt-6 print:hidden"
+                                    href={address}
+                                    variant="dark"
+                                />
+                            }
                         >
                             Beheer toestemming
                         </Enter>

@@ -304,7 +304,7 @@ export const shopEmailByHand = defineAlertMail({
             text: 'Klant bekijken',
         },
         facts: [
-            { label: 'Klant', value: name },
+            ...(name === '' ? [] : [{ label: 'Klant', value: name }]),
             { label: 'Oude e-mailadres', value: oldEmail },
         ],
         paragraphs: [

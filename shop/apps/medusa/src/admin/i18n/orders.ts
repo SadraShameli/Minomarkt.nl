@@ -19,6 +19,8 @@ export const orders = {
         customerTold: 'Klant ingelicht',
     },
     answers: {
+        callCustomer:
+            'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.',
         cancelled: 'De bestelling is geannuleerd.',
         cancelRunning:
             'Annuleren loopt. De terugbetaling is nog niet rond; kijk bij de bestelling wat je kunt doen.',
@@ -347,6 +349,8 @@ export const orders = {
         refund_waiting: 'Wacht op Mollie',
         time_full: 'Het moment om {{start}} is vol.',
         time_not_offered: 'Het moment om {{start}} kan niet worden gekozen.',
+        total_changed:
+            'Het totaal is veranderd van {{before}} naar {{after}}. Je ziet nu de nieuwe bedragen.',
         too_many_attempts:
             'Je hebt dit net te vaak gedaan. Wacht {{seconds}} seconden en probeer het opnieuw.',
     },

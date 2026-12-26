@@ -246,7 +246,7 @@ Read from the public Menu TV page on 26 December 2026:
 4. That page shows only the screens, each on its own sheet. It sets `data-ready` when fonts and photos are there and the letters fit, and `data-failed` with the name of a photo that did not load.
 5. The file goes back with its name. The browser counts, keeps it, and saves one file or a bundle.
 
-When a file is not made, the browser reads the answer like this (`features/menu-designs/files/ask-file.ts`): status 429 is the limit per visitor; another fault with the body `{ "photo": "<name>" }` (`MenuFileFault`) names the photo that did not load; every other fault is "het bestand kon niet worden gemaakt." A PDF of one page, asked from the viewer, comes from `menu-<design>.pdf?screens=<key>`, and the browser saves it as `menu-<design>-<key>.pdf`, as today.
+When a file is not made, the browser reads the answer like this (`features/menu-designs/files/ask-file.ts`): status 429 is the limit per visitor; another fault has the body of `files/file-fault.ts`, which names the photo that did not load; every other fault is "het bestand kon niet worden gemaakt." A PDF of one page, asked from the viewer, comes from `menu-<design>.pdf?screens=<key>`, and the browser saves it as `menu-<design>-<key>.pdf`, as today.
 
 A PDF now holds real letters instead of a picture, so it is sharper and smaller; it looks the same.
 

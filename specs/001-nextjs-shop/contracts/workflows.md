@@ -50,7 +50,7 @@ All made by P02. All lock the cart and end with `applyAmounts` (see [hooks.md](h
 | `add-package`, `change-package`, `remove-package` | Site | All dishes of a package as one. Refused with the name of the dish that is not available | P02 |
 | `add-coupon`, `remove-coupon` | Site | Our own checks (M15), then Medusa's `refreshCartItemsWorkflow` with the new list of `promo_codes`. Not `updateCartPromotionsWorkflow` by itself: that one never reaches our amounts step | P02 |
 | `set-points` | Site | How many points to spend; nothing is held yet | P02 |
-| `remember-welcome` | Site, after the welcome page | Puts the offer on the cart when it qualifies and no other coupon is there | P02 |
+| `remember-welcome` | Site, after the welcome page | Puts the offer on the cart when it qualifies and no other coupon and no points are there | P02 |
 | `join-carts` | Site, at sign-in | Guest cart into the account's cart; nothing is lost | P02 |
 | `set-details` | Site | Name, phone, email, note, chosen time, way and method of paying. Survives a reload. When the tax day changes with the chosen day, it refreshes the cart with `force_refresh`, because Medusa keeps the old VAT lines otherwise | P02 |
 
@@ -69,7 +69,7 @@ The cart keeps the order in which coupons and points were added (`discountOrder`
 
 **Once per key.** Every change of a cart carries the key of its action. The last 50 keys stand with their answer in `CartNotes.handledActions`, so the same key gives the same answer and changes nothing, also when it is pressed twice at once. `make-cart` has no cart to keep a key in: pressed twice it makes a second, empty cart.
 
-**What stays in the cart.** `join-carts` checks no limit, stock or availability: what is off or above a limit is kept, and `CartView` names it. A coupon that waits for an email address stays without a discount. The remembered welcome offer is judged at every calculation: it gives way to a code of the customer and comes back when that one goes.
+**What stays in the cart.** `join-carts` checks no limit, stock or availability: what is off or above a limit is kept, and `CartView` names it. A coupon that waits for an email address stays without a discount. The remembered welcome offer is judged at every calculation: it comes by itself only while no code of the customer and no points are there. Once it is on the cart it counts as any other coupon.
 
 **Points.** `set-points` refuses with `points_minimum`, `points_too_few` (more than what is free to spend, or points are off) and `points_maximum` (more than this cart can use, with the highest number as `maximum`). 0 takes the points off.
 
@@ -135,7 +135,7 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 | `expire-hold` | Job, every minute | Order | M18: first asks Mollie, then frees place, stock, coupon and points. For a checkout without an order: only when Medusa has no link between that cart and an order | P02 |
 | `end-unpaid` | Job | Order | Cancels an unpaid order after its pickup time | P02 |
 | `sync-payments` | Job, every 5 minutes | Per order | M2: all open payments, refunds that are not done, payments with the outcome `paid_back` without a refund, what we owe because of a cheaper order without a refund, cancels that are not finished, and chargebacks and refunds made at Mollie. Reads both lists of Mollie back to the start of the last complete turn (`job_run`) minus 24 hours, or 180 days when there is none; a turn that stopped halfway does not count. Without a key of Mollie, or with one that may not be used in this mode, both lists are left out as long as the shop has no online payment; with one, the job fails | P02 |
-| `reopen-cart` | Site, private order page: "Bestelling wijzigen" | Order for the payment and the cancel, the new cart for its lines, never both at once | Only in `waiting_for_payment` and `payment_expired`. Reads the payment, puts dishes, choices, packages and details in a cart, closes the order with `cancel-order` and the cause `changed`, then puts coupon, points and welcome offer on the cart. The six steps are in the plan of P13 | P13 |
+| `reopen-cart` | Site, private order page: "Bestelling wijzigen" | Order for the payment and the cancel, the new cart for its lines, never both at once | Only in `waiting_for_payment` and `payment_expired`, and for an order that ended before the shop received it: that one is not closed again. Refuses an unpaid order while ordering is off. Reads the payment, puts dishes, choices, packages and details in a cart, closes the order with `cancel-order` and the cause `changed`, then puts coupon, points and welcome offer on the cart. The six steps are in the plan of P13 | P13 |
 
 ### `cancel-order` and refunds
 

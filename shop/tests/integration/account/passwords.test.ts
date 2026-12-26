@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -59,6 +60,25 @@ describe('asking a link for a password', () => {
         expect(
             await accounts.post('account/password', { email: newAddress() }),
         ).toEqual(known);
+        await vi.waitFor(async () => {
+            expect(await accounts.kindsAbout(customerId)).toEqual([
+                'password_reset',
+            ]);
+        });
+    });
+});
+
+describe('the mails for accounts of one day', () => {
+    it('are not used up by addresses without an account', async () => {
+        const most = LIMITS[LimitName.AccountMailTotal].number;
+        for (let asked = 0; asked <= most; asked += 1) {
+            expect(
+                await accounts.post('account/password', {
+                    email: newAddress(),
+                }),
+            ).toMatchObject({ status: 200 });
+        }
+        await accounts.post('account/password', { email });
         await vi.waitFor(async () => {
             expect(await accounts.kindsAbout(customerId)).toEqual([
                 'password_reset',

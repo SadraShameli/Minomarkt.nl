@@ -105,23 +105,21 @@ export async function placeCashOrder(
         await readCart(scope, cartId),
     );
     const totalCents = amounts.total.netCents;
-    const { result } = await placeOrder(scope).run({
-        input: {
-            ...guest(),
-            agreedChanges: [],
-            cartId,
-            expectedTotalCents: totalCents,
-            measuring: null,
-            method: null,
-            orderPass: null,
-            origin: { detail: '', source: OrderSource.Direct },
-            overTheLimit: false,
-            pickup,
-            pickupConfirmed: true,
-            way: WayToPay.Cash,
-        },
+    const { orderId } = await placeOrder(scope, {
+        ...guest(),
+        agreedChanges: [],
+        cartId,
+        expectedTotalCents: totalCents,
+        measuring: null,
+        method: null,
+        orderPass: null,
+        origin: { detail: '', source: OrderSource.Direct },
+        overTheLimit: false,
+        pickup,
+        pickupConfirmed: true,
+        way: WayToPay.Cash,
     });
-    return { orderId: result.orderId, totalCents };
+    return { orderId, totalCents };
 }
 
 export async function cook(

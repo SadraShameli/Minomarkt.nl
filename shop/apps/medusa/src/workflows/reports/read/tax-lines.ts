@@ -41,8 +41,12 @@ const LINE_COLUMNS = [
     'Btw',
 ];
 
-const NO_NAME =
-    'Elk bedrag dat meetelt voor de btw, per bestelling, soort en tarief. Zonder namen.';
+const CONTENTS = [
+    'Elk bedrag dat meetelt voor de btw, per bestelling, soort en tarief.',
+    'Zonder onbetaalde bestellingen.',
+    'Geannuleerde bestellingen en terugbetalingen hebben eigen regels.',
+    'Zonder namen.',
+].join(' ');
 
 export interface ComparedLine {
     readonly kind: AmountRowKind;
@@ -196,7 +200,7 @@ export async function readTaxLinesReport(
                 ]),
             ),
         ],
-        contents: NO_NAME,
+        contents: CONTENTS,
         date: DateName.TaxDay,
         madeAt: now,
         period,

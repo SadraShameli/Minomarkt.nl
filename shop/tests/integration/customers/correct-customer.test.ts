@@ -11,6 +11,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
 import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
 import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
 import {
@@ -166,6 +167,22 @@ describe('correcting an account', () => {
         );
     });
 
+    it('asks a new address to confirm the newsletter', async () => {
+        await accounts.people.changeProfile(customerId, {
+            newsletter_consent: true,
+            newsletter_consent_at: new Date(),
+        });
+        const next = newAddress();
+        await correct({ email: next, work: CorrectionWork.Email });
+        const signups = await accounts.people.listNewsletterSignups({
+            email_key: personKeys({ email: next }).emailKey ?? '',
+        });
+        expect(signups.map(({ state }) => state)).toEqual(['confirming']);
+        expect(
+            (await accounts.profileOf(customerId))?.newsletter_consent,
+        ).toBe(false);
+    });
+
     it('refuses an address in use, also when it was free before', async () => {
         const next = newAddress();
         const correction = { email: next, work: CorrectionWork.Email } as const;
@@ -184,6 +201,23 @@ describe('correcting an account', () => {
         expect((await problemOf(ask(correction)))?.code).toBe(
             ProblemCode.AddressInUse,
         );
+    });
+
+    it('names an address that changed after the question', async () => {
+        const { code } = await questionOf(
+            ask({ work: CorrectionWork.SignOut }),
+        );
+        await correct({ email: newAddress(), work: CorrectionWork.Email });
+        const late = await problemOf(
+            confirmCorrection(
+                shop.scope,
+                act(),
+                customerId,
+                { works: [CorrectionWork.SignOut] },
+                { confirmation: code },
+            ),
+        );
+        expect(late?.code).toBe(ProblemCode.ChangedMeanwhile);
     });
 
     it('makes an account for a guest, once', async () => {

@@ -1,15 +1,16 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ComponentProps, useRef } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
-import { Button } from '~/components/ui/button';
+import { linkTarget } from '~/components/page/arrow-link';
+import { ButtonLink } from '~/components/page/button-link';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
 import { cn } from '~/lib/utils';
 
 import { barLinks, placeOfBar } from './bar-rules';
+import { useChosenPages } from './chosen-pages';
 import { useFooterEdge } from './footer-edge';
 import { useBarRoom } from './use-bar-room';
 
@@ -49,7 +50,8 @@ export function OrderBar({
     readonly isOrderingOn: boolean;
 }) {
     const pathname = usePathname();
-    const links = barLinks({ deliveryUrl, isOrderingOn, pathname });
+    const pages = useChosenPages();
+    const links = barLinks({ deliveryUrl, isOrderingOn, pages, pathname });
     if (links.length === 0) {
         return null;
     }
@@ -59,22 +61,19 @@ export function OrderBar({
             aria-label="Bestellen"
             className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible short:in-[body:has([data-sign-in-form])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
             role="navigation"
-            {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname) }}
+            {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname, pages) }}
         >
             {links.map(({ address, isDelivery, text }) => (
-                <Button
+                <ButtonLink
                     className="shrink max-[359px]:px-3.5"
                     key={text}
-                    nativeButton={false}
-                    render={
-                        isDelivery ? (
-                            <a href={address} rel="noopener" target="_blank" />
-                        ) : (
-                            <Link href={address} />
-                        )
-                    }
                     size="bar"
                     variant={isDelivery ? 'outline' : 'dark'}
+                    {...linkTarget({
+                        opensNewTab: isDelivery,
+                        title: text,
+                        url: address,
+                    })}
                 >
                     {text}
                     {isDelivery && (
@@ -83,7 +82,7 @@ export function OrderBar({
                             name={IconName.Outward}
                         />
                     )}
-                </Button>
+                </ButtonLink>
             ))}
         </Bar>
     );

@@ -71,7 +71,7 @@ describe('the lines of two carts', () => {
                 phone: '0612345678',
             },
         });
-        const filled = { ...account, firstName: 'Ander', phone: '0687654321' };
+        const filled = { ...account, firstName: 'Ander', phone: '0600000021' };
         expect(joining(filled, guest).contact).toEqual({});
     });
 });

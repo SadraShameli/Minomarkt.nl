@@ -61,12 +61,20 @@ beforeEach(() => {
 });
 
 describe('finding people', () => {
-    it('searches without a line in the log', async () => {
+    it('writes a line for a search, without the words', async () => {
         calls.findPeople.mockResolvedValue([]);
         await ask({ words: ' noor ' });
         expect(calls.findPeople).toHaveBeenCalledWith({}, 'noor');
         expect(json).toHaveBeenCalledWith({ people: [] });
-        expect(calls.logView).not.toHaveBeenCalled();
+        expect(calls.logView).toHaveBeenCalledExactlyOnceWith(
+            {},
+            {
+                channel: Channel.Dashboard,
+                person: { staffId: 'staff_1' },
+                screen: 'people-find',
+                subject: 'customers',
+            },
+        );
     });
 
     it('refuses one letter', async () => {
@@ -75,16 +83,27 @@ describe('finding people', () => {
             code: ProblemCode.DetailsMissing,
             values: { fields: [{ field: 'words' }] },
         });
+        expect(calls.logView).not.toHaveBeenCalled();
     });
 
     it('shows what is kept about one address, and writes a line', async () => {
         calls.previewPersonData.mockResolvedValue({
             orders: [{ id: 'order_1' }],
+            parts: [{ count: 1, title: 'Bestellingen' }],
         });
         await ask({ contact: 'noor@example.test' });
         expect(calls.logView.mock.calls[0]?.[1]).toMatchObject({
             subject: 'order_1',
         });
+    });
+
+    it.each([
+        [[{ count: 1, title: 'Account' }], 1],
+        [[], 0],
+    ])('writes a line without orders when something is kept', async (parts, lines) => {
+        calls.previewPersonData.mockResolvedValue({ orders: [], parts });
+        await ask({ contact: 'noor@example.test' });
+        expect(calls.logView).toHaveBeenCalledTimes(lines);
     });
 
     it('writes a line for an opened guest, with only the key', async () => {

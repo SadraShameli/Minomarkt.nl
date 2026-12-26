@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { takeSentences } from './message-cookie';
 import { AgainMessage } from './result-messages';
 
 const STORAGE_NAME = 'mino-order-again';
@@ -14,7 +15,7 @@ export function keepMessages(messages: readonly AgainMessage[]): void {
     }
 }
 
-export function takeMessages(): readonly AgainMessage[] {
+function takeFromTab(): readonly AgainMessage[] {
     try {
         const kept: unknown = JSON.parse(
             window.sessionStorage.getItem(STORAGE_NAME) ?? '[]',
@@ -25,4 +26,11 @@ export function takeMessages(): readonly AgainMessage[] {
         reportError(error);
         return [];
     }
+}
+
+export function takeMessages(): readonly AgainMessage[] {
+    return [
+        ...takeFromTab(),
+        ...takeSentences().map((text) => ({ kind: 'info', text }) as const),
+    ];
 }

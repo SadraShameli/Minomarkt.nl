@@ -13,6 +13,7 @@ import {
 } from '~/components/frame/navigation';
 import type { MenuItemView, MenuLinkView } from '~/server/content';
 
+const ORDER_PAGE = '/producten/';
 const NO_MENU: HeaderMenu = { categories: [], dishes: [], packages: [] };
 
 function photo(id: string): Photo {
@@ -100,7 +101,12 @@ function urlsOf(
     menu: HeaderMenu = NO_MENU,
     sections = [{ address: '/menu/#pizza', name: 'Pizza' }],
 ): string[] {
-    const [shown] = navigationOf({ items: [one], menu, sections });
+    const [shown] = navigationOf({
+        items: [one],
+        menu,
+        orderPage: ORDER_PAGE,
+        sections,
+    });
     return shown?.links.map(({ url }) => url) ?? [];
 }
 
@@ -130,6 +136,7 @@ describe('navigationOf', () => {
         const [shown] = navigationOf({
             items: [item('/pakketten/', { showPackages: true })],
             menu,
+            orderPage: ORDER_PAGE,
             sections: [],
         });
         expect(shown?.layout).toBe('bundles');
@@ -154,6 +161,7 @@ describe('navigationOf', () => {
                 }),
             ],
             menu: { ...NO_MENU, packages: [packageOf('a')] },
+            orderPage: ORDER_PAGE,
             sections: [],
         });
         expect(shown?.links[0]?.photo?.id).toBe('square-a');
@@ -165,6 +173,7 @@ describe('navigationOf', () => {
                 navigationOf({
                     items: [item('/winkel/', { overviewText })],
                     menu: NO_MENU,
+                    orderPage: ORDER_PAGE,
                     sections: [],
                 })[0]?.overview,
         );
@@ -207,6 +216,19 @@ describe('categories on the ordering page', () => {
         expect(urlsOf(item('/winkel/'), menu)).toEqual([]);
     });
 
+    it('follows the chosen ordering page', () => {
+        const items = [item('/producten/'), item('/eten/')];
+        const shown = navigationOf({
+            items,
+            menu,
+            orderPage: '/eten/',
+            sections: [],
+        });
+        expect(shown.map(({ layout }) => layout)).toEqual(['shop', 'dishes']);
+        expect(shown[0]?.links).toEqual([]);
+        expect(shown[1]?.links).toHaveLength(3);
+    });
+
     it('leaves out a category that a link names', () => {
         const children = [
             link('/product-category/pizza'),
@@ -222,6 +244,7 @@ describe('categories on the ordering page', () => {
         const [shown] = navigationOf({
             items: [item('/producten/')],
             menu,
+            orderPage: ORDER_PAGE,
             sections: [],
         });
         expect(shown?.links.map(({ photo: own }) => own?.id ?? null)).toEqual([

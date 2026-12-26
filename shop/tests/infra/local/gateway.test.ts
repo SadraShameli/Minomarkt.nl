@@ -79,3 +79,36 @@ it('says that a program is not there yet', async () => {
 
     expect((await fetch(door.address, { tls })).status).toBe(502);
 });
+
+it('passes only the reading of one photo on to the site', async () => {
+    const site = Bun.serve({
+        fetch: () => new Response('foto'),
+        hostname: '127.0.0.1',
+        port: 0,
+    });
+    const staffDoor = await openDoor(0, program.port ?? 0, site.port);
+    const ask = async (path: string, method = 'GET'): Promise<string> => {
+        const answer = await fetch(`${staffDoor.address}${path}`, {
+            method,
+            tls,
+        });
+        return answer.text();
+    };
+    try {
+        expect(await ask('/api/media/file/soep.webp')).toBe('foto');
+        expect(await ask('/api/media/file/soep.webp?prefix=a')).toBe('foto');
+        for (const [path, method] of [
+            ['/api/media/file/soep.webp', 'POST'],
+            ['/api/media/file/soep.webp', 'DELETE'],
+            ['/api/media/file/', 'GET'],
+            ['/api/media/file/a/b', 'GET'],
+            ['/api/media/1', 'GET'],
+            ['/api/pages', 'GET'],
+        ] as const) {
+            expect(await ask(path, method)).toBe('');
+        }
+    } finally {
+        staffDoor.stop();
+        await site.stop(true);
+    }
+});

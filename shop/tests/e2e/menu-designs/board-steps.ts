@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { expect } from '../fixtures/shop.ts';
+import { openWindow } from '../menu/order-steps.ts';
 
 export const DESIGN = {
     Classic: { address: 'proefscherm-klassiek', name: 'Proefscherm klassiek' },
@@ -31,7 +32,7 @@ export class BoardSteps {
 
     public constructor(private readonly page: Page) {
         this.receipt = page.getByRole('region', { name: 'Jouw bon' });
-        this.viewer = page.getByRole('dialog');
+        this.viewer = openWindow(page);
     }
 
     public async open(question = ''): Promise<void> {

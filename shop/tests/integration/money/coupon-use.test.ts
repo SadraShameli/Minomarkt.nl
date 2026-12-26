@@ -1,7 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { CouponUseState } from '@minomarkt/shared/values/order';
+import {
+    CouponUseState,
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
@@ -11,6 +22,11 @@ import type {
     CouponPerson,
     CouponsService,
 } from '../../../apps/medusa/src/modules/coupons/service.ts';
+import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
+import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
+import { settleUses } from '../../../apps/medusa/src/workflows/customers/settle-coupon-use.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const CODE = 'VERZONNEN10';
@@ -116,7 +132,7 @@ describe('one person', () => {
     it('is not every guest without an address', async () => {
         const promotionId = await newCoupon({ times_per_person: 1 });
         await take(promotionId, personWith({ phone: '0612345678' }));
-        const other = personWith({ phone: '0687654321' });
+        const other = personWith({ phone: '0600000021' });
         expect(await coupons.countUse(promotionId, other)).toEqual({
             byPerson: 0,
             inTotal: 1,
@@ -267,5 +283,143 @@ describe('taking again', () => {
         });
         const { inTotal } = await coupons.countUse(promotionId, person);
         expect(inTotal).toBe(2);
+    });
+});
+
+describe('after a refund', () => {
+    const PAID_CENTS = 2500;
+    let lastNumber = 760_000;
+
+    async function usedOrder(state: OrderState = OrderState.PickedUp) {
+        const promotionId = await newCoupon({
+            times_in_total: 1,
+            times_per_person: 1,
+        });
+        const person = somebody();
+        const cartId = `cart_${randomUUID()}`;
+        const orderId = `order_${randomUUID()}`;
+        const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+        lastNumber += 1;
+        await shop.scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .createOrderRecords({
+                access_key: randomUUID(),
+                channel: Channel.Site,
+                order_id: orderId,
+                placed_at: new Date(),
+                state,
+                visible_number: lastNumber,
+                way_to_pay: WayToPay.Online,
+            });
+        const payment = await payments.createMolliePayments({
+            amount_cents: PAID_CENTS,
+            key: randomUUID(),
+            order_id: orderId,
+            outcome: PaymentOutcome.Booked,
+            state: PaymentState.Paid,
+        });
+        await take(promotionId, person, cartId);
+        await coupons.giveOrder(shop.scope, {
+            cartId,
+            holdUntil: null,
+            orderId,
+            promotionId,
+        });
+        await coupons.use(shop.scope, { orderId, promotionId });
+
+        const refund = async (amountCents: number): Promise<string> => {
+            const { id } = await payments.createRefundRecords({
+                amount_cents: amountCents,
+                key: randomUUID(),
+                mollie_payment_id: payment.id,
+                order_id: orderId,
+                purpose: RefundPurpose.Order,
+                requested_at: new Date(),
+                source: RefundSource.Staff,
+                state: RefundState.AtMollie,
+                way: RefundWay.Online,
+            });
+            await settleUses(shop.scope, { orderId, refundId: id });
+            return id;
+        };
+        return {
+            again: (refundId: string) =>
+                settleUses(shop.scope, { orderId, refundId }),
+            chargeBack: () =>
+                payments.createChargebacks({
+                    amount_cents: PAID_CENTS,
+                    charged_back_on: '2027-01-09',
+                    mollie_id: `chb_${randomUUID()}`,
+                    mollie_payment_id: payment.id,
+                }),
+            count: () => coupons.countUse(promotionId, person),
+            fail: async (refundId: string) => {
+                await payments.updateRefundRecords({
+                    id: refundId,
+                    state: RefundState.Failed,
+                });
+                await settleUses(shop.scope, { orderId, refundId });
+            },
+            orderId,
+            promotionId,
+            refund,
+            states: async () =>
+                (
+                    await coupons.listCouponUses({ promotion_id: promotionId })
+                ).map((use) => use.state),
+            takeByOther: () => problemOf(take(promotionId, somebody())),
+        };
+    }
+
+    const ONE = { byPerson: 1, inTotal: 1 };
+    const NONE = { byPerson: 0, inTotal: 0 };
+
+    it('comes back when everything is refunded, and only once', async () => {
+        const order = await usedOrder();
+        await order.refund(1000);
+        expect(await order.count()).toEqual(ONE);
+        const last = await order.refund(1500);
+        expect(await order.count()).toEqual(NONE);
+        await order.again(last);
+        await order.again(last);
+        expect(await order.states()).toEqual([CouponUseState.GivenBack]);
+        expect(await order.takeByOther()).toBeNull();
+        expect(await order.takeByOther()).toEqual(USED);
+    });
+
+    it('is not given back by a chargeback, before or after', async () => {
+        const order = await usedOrder();
+        await order.chargeBack();
+        const part = await order.refund(1000);
+        expect(await order.count()).toEqual(ONE);
+        await order.again(part);
+        expect(await order.states()).toEqual([CouponUseState.Used]);
+
+        const refunded = await usedOrder();
+        const whole = await refunded.refund(PAID_CENTS);
+        await refunded.chargeBack();
+        await refunded.again(whole);
+        expect(await refunded.states()).toEqual([CouponUseState.GivenBack]);
+    });
+
+    it('counts again while a refund failed, and not after the next', async () => {
+        const order = await usedOrder();
+        const first = await order.refund(PAID_CENTS);
+        await order.fail(first);
+        await order.fail(first);
+        expect(await order.states()).toEqual([CouponUseState.Used]);
+        await order.refund(PAID_CENTS);
+        expect(await order.states()).toEqual([CouponUseState.GivenBack]);
+    });
+
+    it('stays free when the refund of a cancelled order fails', async () => {
+        const order = await usedOrder(OrderState.CancelRequested);
+        await coupons.giveBack(shop.scope, {
+            orderId: order.orderId,
+            promotionId: order.promotionId,
+        });
+        const refundId = await order.refund(PAID_CENTS);
+        await order.fail(refundId);
+        expect(await order.states()).toEqual([CouponUseState.GivenBack]);
     });
 });

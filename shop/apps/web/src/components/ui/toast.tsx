@@ -131,5 +131,6 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
+  toastActionLook,
   useToastManager,
 }

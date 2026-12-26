@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
-import { OrderSteps } from './order-steps.ts';
+import { openWindow, OrderSteps } from './order-steps.ts';
 import { dishPage } from './shop-data.ts';
 
 const PHONE_WIDTH = 801;
@@ -137,7 +137,7 @@ for (const [name, address] of Object.entries(PAGES)) {
             .getByRole('banner')
             .getByRole('button', { exact: true, name: 'Menu' })
             .click();
-        await expect(page.getByRole('dialog')).toBeVisible();
+        await expect(openWindow(page)).toBeVisible();
         const { movedLayout, pressMs } = await readSpeed(page);
         expect(movedLayout).toBeLessThanOrEqual(GOOD.movedLayout);
         expect(pressMs).toBeLessThanOrEqual(GOOD.pressMs);

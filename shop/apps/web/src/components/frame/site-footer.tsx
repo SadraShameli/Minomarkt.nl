@@ -332,6 +332,7 @@ export function SiteFooter({
                     LAST_PANEL_COLOR,
                     'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pb-space-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
                     '[:has([data-slot=panels])~&]:mt-0 desktop:[:has([data-slot=panels])~&]:mt-0',
+                    'max-desktop:in-[body:has([data-menu-board])]:pb-space-124 desktop:max-[1000px]:in-[body:has([data-menu-board])]:pb-space-124',
                     AS_LAYER,
                     LAST_OF_STACK,
                 )}

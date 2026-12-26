@@ -39,6 +39,7 @@ export const catalogue: PartRules = {
                     'core:ProductVariantSection',
                 ),
                 ...inOrder(
+                    'package-editor',
                     'dish-photos',
                     'dish-choices',
                     'dish-terms',
@@ -58,6 +59,11 @@ export const catalogue: PartRules = {
                 'core:ProductAttributeSection': { order: 7 },
             },
             zone: 'product.details',
+        },
+        {
+            roles: Object.values(Role),
+            widgets: { 'widget:dish-list-actions': { order: -1 } },
+            zone: 'product.list',
         },
     ],
     rules: [
