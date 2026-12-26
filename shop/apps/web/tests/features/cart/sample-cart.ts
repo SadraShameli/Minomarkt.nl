@@ -19,6 +19,8 @@ export function sampleLine(
         position: 0,
         problems: [],
         totalCents: 1000 * (changes.pieces ?? 1),
+        hasChoices: false,
+        preorder: null,
         wasPieceCents: null,
         ...changes,
     };

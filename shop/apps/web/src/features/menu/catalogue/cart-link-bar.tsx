@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 
 import { PageBar } from '~/components/frame/page-bar';
-import { Button } from '~/components/ui/button';
+import { ButtonLink } from '~/components/page/button-link';
 
 import { useOrderActions } from '../order-actions';
 
@@ -17,10 +16,10 @@ export function CartLinkBar() {
             className="max-[1000px]:hidden in-[body:has([data-messages])]:invisible in-[body:has([data-messages])]:opacity-0"
             role="navigation"
         >
-            <Button
+            <ButtonLink
                 className="gap-space-12"
-                nativeButton={false}
-                render={<Link href="/cart/" prefetch={false} />}
+                href="/cart/"
+                prefetch={false}
                 size="bar"
                 variant="dark"
             >
@@ -28,7 +27,7 @@ export function CartLinkBar() {
                 <span className="min-w-size-30 rounded-pill bg-white px-2 text-center text-16 leading-(--spacing-size-30) font-bold text-primary-950 tabular-nums">
                     {count}
                 </span>
-            </Button>
+            </ButtonLink>
         </PageBar>
     );
 }

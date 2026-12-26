@@ -254,7 +254,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T012 to T039
   - Done when: Written, not run. Every scenario of the spec is one named test
 
-- [ ] **P17-T041** Reading the whole part against the spec, the inventory and today's screens in `src/Admin`; fixing what is missing
+- [x] **P17-T041** Reading the whole part against the spec, the inventory and today's screens in `src/Admin`; fixing what is missing
   - Files: The files above
   - Lines: FR-037; FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P17-T001 to T040

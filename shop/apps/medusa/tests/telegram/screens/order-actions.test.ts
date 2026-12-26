@@ -114,7 +114,7 @@ describe('a step', () => {
         expect(showOrder).not.toHaveBeenCalled();
         vi.mocked(isOnScreen).mockResolvedValue(true);
         await step('1042.received.preparing');
-        expect(showOrder).toHaveBeenCalledWith(context, '1042');
+        expect(showOrder).toHaveBeenCalledWith(context, '1042', null);
     });
 
     it.each(['1042', '1042.received.cancelled', 'x.received.preparing'])(

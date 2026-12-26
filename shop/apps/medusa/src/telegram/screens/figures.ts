@@ -28,8 +28,9 @@ import {
     PeriodChoice,
     PeriodQuestion,
 } from '../../workflows/reports/read/period.ts';
+import { FiguresBlock } from '../../workflows/reports/read/staff-figures.ts';
 import type { ShopContext } from '../context.ts';
-import { answerShort, deliverFile } from '../deliver.ts';
+import { answerFirst, answerShort, deliverFile } from '../deliver.ts';
 import { toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
@@ -61,6 +62,15 @@ const REFUSAL_TEXTS: ReadonlyMap<string | null, string> = new Map([
         'Het bestand kon niet worden gemaakt. Probeer het over een minuut opnieuw.',
     ],
 ]);
+
+const DETAILS = {
+    blocks: new Set([
+        FiguresBlock.Outcome,
+        FiguresBlock.Origins,
+        FiguresBlock.Ways,
+    ]),
+    title: 'Meer verkoopdetails',
+} as const;
 
 export const FILL_IN_DAYS: ScreenButton = {
     data: writeButton({
@@ -117,6 +127,7 @@ export function showFigures(
     const subject = subjectOf(question);
     return showReport(context, askedOf(question), {
         code: ScreenCode.Figures,
+        folded: DETAILS,
         page,
         rows: [
             ...(isOwner ? [tabs(question)] : []),
@@ -189,6 +200,7 @@ async function sendFile(
         actionFor(kindOf(asked)),
         Channel.Telegram,
     );
+    await answerFirst(context, 'Het bestand wordt gemaakt…');
     const answer = await makeFile(context, asked, file.type);
     if (typeof answer === 'string') {
         await answerShort(context, answer);

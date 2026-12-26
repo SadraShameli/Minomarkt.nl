@@ -20,6 +20,7 @@ import { TRY_CANCEL_AGAIN } from '../card.ts';
 import { questionScreen, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import { answerFirst, answerShort, isOnScreen } from '../deliver.ts';
+import { listButtonOn } from '../list-place.ts';
 import { toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
@@ -127,7 +128,9 @@ async function tryAgain(
         await answerShort(context, problemText(problem));
         return null;
     }
-    return (await isOnScreen(context)) ? showOrder(context, number) : null;
+    return (await isOnScreen(context)) 
+        ? showOrder(context, number, listButtonOn(context))
+        : null;
 }
 
 async function start(

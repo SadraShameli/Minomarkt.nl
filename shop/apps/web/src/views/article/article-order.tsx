@@ -1,16 +1,14 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import Link from 'next/link';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
+import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { buttonVariants } from '~/components/ui/button';
 import { DishCard } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
-import { cn } from '~/lib/utils';
 
 import type { ArticleInvitation } from './article-invitation';
 
@@ -41,15 +39,15 @@ export function ArticleOrder({
                     </Enter>
                 </div>
                 <Enter
-                    className={cn(
-                        buttonVariants({
-                            variant: isOrder ? 'default' : 'dark',
-                        }),
-                        'justify-self-start',
-                    )}
                     data-bar-rival=""
                     effect={EntranceEffect.Rise}
-                    render={<Link href={action.url} />}
+                    render={
+                        <ButtonLink
+                            className="justify-self-start"
+                            href={action.url}
+                            variant={isOrder ? 'default' : 'dark'}
+                        />
+                    }
                 >
                     {action.title}
                 </Enter>

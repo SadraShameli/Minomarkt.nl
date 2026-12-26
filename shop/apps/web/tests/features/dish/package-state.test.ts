@@ -105,6 +105,8 @@ function orderedLine(
         position: 0,
         problems: [],
         totalCents: 1000,
+        hasChoices: false,
+        preorder: null,
         wasPieceCents: null,
     };
 }

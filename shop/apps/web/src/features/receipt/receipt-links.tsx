@@ -1,7 +1,7 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 
-import { Button } from '~/components/ui/button';
+import { ButtonLink } from '~/components/page/button-link';
 
 const TEXTS = {
     [DocumentKind.Receipt]: 'Bon bekijken',
@@ -67,16 +67,12 @@ export function ReceiptLinks({
         <ul className="flex flex-wrap gap-space-12">
             {linksOf(receipts).map(({ id, text }) => (
                 <li key={text}>
-                    <Button
-                        nativeButton={false}
-                        render={
-                            <a
-                                href={addressOf(number, accessKey, id)}
-                                rel="noopener noreferrer nofollow"
-                                target="_blank"
-                            />
-                        }
+                    <ButtonLink
+                        as="a"
+                        href={addressOf(number, accessKey, id)}
+                        rel="noopener noreferrer nofollow"
                         size="sm"
+                        target="_blank"
                         variant="secondary"
                     >
                         {text}
@@ -84,7 +80,7 @@ export function ReceiptLinks({
                             {' '}
                             (PDF, opent in een nieuw tabblad)
                         </span>
-                    </Button>
+                    </ButtonLink>
                 </li>
             ))}
         </ul>

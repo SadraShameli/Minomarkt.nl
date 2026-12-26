@@ -32,8 +32,8 @@ const ON_THE_MENU = [
     'pizzas',
     'rollen',
     'dranken',
-    'gevouwen',
     'aardappels',
+    'gevouwen',
     'plaatbroden',
     'bakken',
     'schalen',
@@ -79,7 +79,6 @@ function faultText(fault: MenuFault, dish: string | null = null): string {
 async function makeReady(google: GoogleShop): Promise<void> {
     await google.fillIn();
     await google.connect();
-    await google.hideDishesWithoutOnePrice();
 }
 
 async function takeMenuPageAway(
@@ -238,12 +237,26 @@ test.describe('the menu on Google', () => {
         expect(await google.countAlerts(AlertKind.GoogleFailed)).toBe(1);
     });
 
-    test('scenario 2.6: is shown first, and nothing goes to Google', async ({
+    test('a dish without a single price stops the whole menu by name', async ({
         google,
     }) => {
         const { page } = google;
-        await google.fillIn();
-        await google.connect();
+        await makeReady(google);
+        await google.runJob();
+        const before = await google.keptMenus();
+        expect(before).not.toBeNull();
+        const { dish: burger } = await google.readDish(
+            await google.idOf('burger-tractor'),
+        );
+        await google.changeDish('pizza-zonnewijzer', {
+            category_ids: burger.category_ids,
+        });
+        const { menu } = await google.runJob();
+        expect(menu).toMatchObject({
+            failure: { fault: MenuFault.NoFixedPrice },
+            state: MenuRunState.Failed,
+        });
+        expect(await google.keptMenus()).toBe(before);
         await page.goto(dashboard(GOOGLE_PAGE));
         await page
             .getByRole('button', { name: 'Bekijk het voorbeeld' })
@@ -256,10 +269,19 @@ test.describe('the menu on Google', () => {
                 ),
             ),
         ).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Burgers' })).toHaveCount(
+            0,
+        );
+    });
 
-        await google.hideDishesWithoutOnePrice();
+    test('scenario 2.6: is shown first, and nothing goes to Google', async ({
+        google,
+    }) => {
+        const { page } = google;
+        await makeReady(google);
+        await page.goto(dashboard(GOOGLE_PAGE));
         await page
-            .getByRole('button', { name: 'Maak het voorbeeld opnieuw' })
+            .getByRole('button', { name: 'Bekijk het voorbeeld' })
             .click();
         await expect(
             page.getByText('Voorbeeld. Er is niets naar Google gestuurd: 11'),

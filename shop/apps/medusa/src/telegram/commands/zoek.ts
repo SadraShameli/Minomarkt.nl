@@ -159,7 +159,9 @@ export function searchScreen({
         ],
         isPrivate: true,
         isProtected: true,
-        items: items.map((order) => orderButton(order)),
+        items: items.map((order) =>
+            orderButton(order, { code: ScreenCode.Search, page, subject }),
+        ),
         pages: { code: ScreenCode.Search, page, subject, total },
         rows: [
             ...(dishes.length === 0

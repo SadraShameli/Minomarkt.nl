@@ -17,6 +17,7 @@ import type { PointsService } from '../../../apps/medusa/src/modules/points/serv
 import loadCatalogue from '../../../apps/medusa/src/start-data/020-catalogue.ts';
 import loadCustomers from '../../../apps/medusa/src/start-data/030-customers.ts';
 import loadStaff from '../../../apps/medusa/src/start-data/040-staff.ts';
+import loadSettings from '../../../apps/medusa/src/start-data/045-settings.ts';
 import loadTerms from '../../../apps/medusa/src/start-data/110-terms.ts';
 import loadChoices from '../../../apps/medusa/src/start-data/120-choices.ts';
 import loadPackages from '../../../apps/medusa/src/start-data/130-packages.ts';
@@ -31,6 +32,7 @@ const LOADERS = [
     loadCatalogue,
     loadCustomers,
     loadStaff,
+    loadSettings,
     loadTerms,
     loadChoices,
     loadPackages,

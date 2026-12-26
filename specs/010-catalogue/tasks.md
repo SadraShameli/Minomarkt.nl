@@ -130,7 +130,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish"
   - Waits for: P10-T007, P10-T016
   - Done when: scenarios 4, 18, 19 and 21 can be followed
-- [ ] **P10-T020** [P] Make the actions above the list of dishes.
+- [x] **P10-T020** [P] Make the actions above the list of dishes.
   - Files: `M/admin/widgets/dish-list-actions.tsx`, `M/admin/components/catalogue/{new-dish,dish-order,dish-import}.tsx`, `M/api/admin/shop/catalogue-order/route.ts`, `M/workflows/catalogue/save-order.ts`, `M/workflows/catalogue/save-order.test.ts`
   - Holds: new dish, copy, order of dishes and packages, import with its look, export
   - Lines: Dishes, Dish
@@ -146,7 +146,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: FR-035, Switch a dish or choice on or off
   - Waits for: P10-T009, P10-T016
   - Done when: staff can follow scenarios 1, 2, 3, 5 and 6 on a phone with one hand
-- [ ] **P10-T023** [P] Make the page Keuzes.
+- [x] **P10-T023** [P] Make the page Keuzes.
   - Files: `M/admin/routes/keuzes/page.tsx`, `M/admin/routes/keuzes/[id]/page.tsx`, `M/admin/components/catalogue/{choice-group-form,choice-form}.tsx`
   - Lines: Choice group, Choice groups
   - Waits for: P10-T006, P10-T016

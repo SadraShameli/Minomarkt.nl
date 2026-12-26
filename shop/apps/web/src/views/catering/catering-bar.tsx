@@ -1,5 +1,5 @@
 import { PageBar } from '~/components/frame/page-bar';
-import { Button } from '~/components/ui/button';
+import { ButtonLink } from '~/components/page/button-link';
 
 export function CateringBar({
     anchor,
@@ -12,25 +12,25 @@ export function CateringBar({
 }) {
     return (
         <PageBar aria-label={title} holds={false} role="navigation">
-            <Button
+            <ButtonLink
+                as="a"
                 className="shrink max-[359px]:px-3.5"
-                nativeButton={false}
-                render={<a href={`#${anchor}`} />}
+                href={`#${anchor}`}
                 size="bar"
                 variant="dark"
             >
                 {title}
-            </Button>
+            </ButtonLink>
             {phoneUrl && (
-                <Button
+                <ButtonLink
+                    as="a"
                     className="shrink max-[359px]:px-3.5"
-                    nativeButton={false}
-                    render={<a href={phoneUrl} />}
+                    href={phoneUrl}
                     size="bar"
                     variant="outline"
                 >
                     Bel ons
-                </Button>
+                </ButtonLink>
             )}
         </PageBar>
     );

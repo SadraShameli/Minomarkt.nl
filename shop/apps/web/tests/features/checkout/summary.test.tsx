@@ -38,6 +38,8 @@ const DISH: CartLine = {
     position: 1,
     problems: [],
     totalCents: 2100,
+    hasChoices: true,
+    preorder: null,
     wasPieceCents: null,
 };
 
