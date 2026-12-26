@@ -213,6 +213,18 @@ test('6.1 a link leads to the form with its title', async ({ page }) => {
     await expect(formWith(page, 'Versturen')).toBeInViewport();
 });
 
+test('6.2 the advice about amounts stands above the form', async ({
+    page,
+}) => {
+    await page.goto('/catering/');
+    const main = page.getByRole('main');
+    await expect(main.getByText('Hoeveel heb je nodig?')).toBeVisible();
+    await expect(
+        main.getByText('Een schaal voor twee mensen'),
+    ).toBeVisible();
+    await expect(main.getByText('Een stuk per persoon')).toBeVisible();
+});
+
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
