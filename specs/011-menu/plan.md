@@ -1,0 +1,129 @@
+# Implementation Plan: P11 Menu and Dish
+
+**Spec**: [spec.md](spec.md) | **Tasks**: [tasks.md](tasks.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Date**: 2026-12-26
+
+Nothing here was run. Facts about today's shop come from its code, facts about Medusa from the source of 2.25.5 (C37).
+
+## Contracts it follows
+
+[store-api.md](../001-nextjs-shop/contracts/store-api.md) (`/menu`, `/dishes`, `/packages`, `/me/dishes`, `/me/allergens`, `/reviews`, `/stock-alerts`), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) (`Dish`, `DishCard`, `ChoiceGroup`, `LineChoices`, `Package`, `ShopProblem`), [content.md](../001-nextjs-shop/contracts/content.md) (cache names, blocks), [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) (pages and old filter addresses), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (`shop.review.received`).
+
+## What is used first
+
+| Need | Existing solution | Left for us |
+| --- | --- | --- |
+| Reading dishes with price, terms and stock | Medusa's `query.graph` over products, variants, categories, tags and our linked modules | Putting it in one answer (`/menu`) |
+| Price of dish and choices | `packages/money` and shared choice rules | Nothing; this part never adds up a price in another way |
+| Filters in the address | nuqs with `shallow: false`, history `push` for the first change and `replace` for the next ones | Reading several values with a comma |
+| Lists that change without a new page | Next.js server components with a transition | Keeping the scroll place |
+| Saved dishes, reviews | The pattern of Medusa's official Wishlist and Product Reviews guides, on our modules `people` and `reviews` | Our own rules |
+| Forms | shadcn Field, react-hook-form, zod, Server Action | Texts |
+| Photos | `next/image` | The right `sizes` per place |
+| Movement | CSS and Motion from the design base | The few movements named below |
+
+## Screens and shadcn
+
+| Screen or piece | First choice from shadcn | Own component, with reason |
+| --- | --- | --- |
+| Dish card, package card | Card, Badge, Button | None |
+| Row of dishes or packages | Carousel, through `MovingRow` of the design base, never looping | None |
+| Counter on a card, amount | Button Group with Button and Input | The bin at 1 is only another icon |
+| Heart | Toggle | None |
+| Filters | Sheet, Checkbox, Field, Badge for the number | None |
+| Chosen filters | Badge as a link with a cross | None |
+| Categories beside the list | Item in a `nav`, Scroll Area | None. The `sidebar` block is a frame for a whole app and does not fit beside a list |
+| Categories on a phone | Drawer with Item | None |
+| Kinds inside a category | Toggle Group look on links, because each has an address | None |
+| List with search, pages of a list | Input Group, Toggle Group, Pagination, through `ListBar`, `ListStatus` and `Pager` of the design base | None |
+| Opening, breadcrumb, nothing found | Breadcrumb; Empty, through `PageOpening`, `Trail` and `ListEmpty` of the design base | None |
+| Dish and package window | Drawer on a phone, Dialog on a computer (from 801 px) | None |
+| Choices | Radio Group, Checkbox, Field Set, Field Error, Collapsible for "Toon alle" | None |
+| Steps of a package | Item with Button | The row of steps itself: shadcn has no stepper |
+| Notices | Alert | None |
+| Photos of a dish | Toggle Group for the small photos | None |
+| Reviews | Card, Pagination is not needed (20 at most) | None |
+| Stars | Radio Group with star icons | shadcn has no rating part |
+| Whole menu card index | Sheet | None |
+| Guide with gliding marker | Item links with Motion's shared layout | The rule which category is in view: no shadcn part follows scrolling |
+| Drawn bag, magnifier and dishes | None | The shop's own drawings, from the design base |
+| Order bar at the bottom of a phone | Button in the bar of the design base | None here; the bar is P05's |
+
+Waiting: buttons show nothing extra. Lists, prices and windows use Skeleton with a soft fade. With reduced motion everything changes at once and nothing moves by itself.
+
+## Files
+
+Web files are under `shop/apps/web/src/`, Medusa files under `shop/apps/medusa/src/`.
+
+| Folder | Holds |
+| --- | --- |
+| `features/menu/` | Order actions, visitor, prices, badges, heart, cards, rows |
+| `features/menu/catalogue/` | Order page, categories, filters |
+| `features/menu/card/` | Menu card of `/menu/` |
+| `features/menu/packages/` | List of packages |
+| `features/dish/` | Choices, windows, dish page, package page, allergen settings, stock alert |
+| `features/reviews/` | Reviews with form |
+| `blocks/product-overview/`, `blocks/product-selection/`, `blocks/bundle/` | The three blocks |
+| `content/globals/packages-page.ts` | The four settings of the packages page |
+| `app/(site)/product/`, `product-category/`, `product-tag/`, `allergen/`, `ingredient/`, `diet/`, `pakketten/` | Pages |
+| Medusa `api/store/shop/{menu,dishes,packages,reviews,stock-alerts}/`, `api/store/shop/me/{dishes,allergens}/`, `api/rules/menu.ts` | Routes and their rules |
+| Medusa `workflows/menu/` | Reading steps, and the small workflows of customers |
+
+Other features use only `features/menu/index.ts`, `features/dish/index.ts` and `features/reviews/index.ts`.
+
+### How the window and the cart know each other
+
+The window must add to the cart (P12), and the cart opens the window to change choices. To keep one direction, this part defines `OrderActions` in `features/menu/order-actions.ts`: `addDish`, `changeDish`, `addPackage`, `changePackage`, `setAmount`, `amountOf` and `isBusy`, each returning a `CartView` or a `ShopProblem`. The cart gives the working version through its provider. P11 imports nothing from P12.
+
+### Cached pages and one visitor
+
+Pages come from the cache and hold nothing of one visitor (content.md). `VisitorProvider` loads allergens and saved dishes after the page is there, and only for a signed-in visitor. Warnings and hearts fade in without moving anything. The server checks allergens again at every add, so a slow warning can never lead to a wrong order.
+
+## Rules worth writing down
+
+| Subject | Rule, as today |
+| --- | --- |
+| "vanaf" | Only when a required group has available answers with different prices |
+| Action on the dish page | Choices: window. No choices: straight into the cart with an amount. Not orderable: "Bekijk alle gerechten" |
+| Order of dishes | First the block's categories in their order, then the dish's own position |
+| Filters | Within one filter "or", between filters "and"; "Vegetarisch" and "Pittig" together mean both |
+| Address of one category | Its own page `/product-category/<category>/`; several categories stay in the parameter |
+| Pizza kinds | Shown as one category "Pizza's" with the kinds as a row; the rule uses the kind of the category |
+| Ingredients in the filter | The 16 most used, the rest behind "Toon alle 98 ingrediënten", in order of the alphabet |
+| Dishes per page | 12 on the order page, 6 packages per page, rows of at most 6, chosen dishes at most 12, reviews 20 |
+| Related dishes | Next dishes of the same kind, then in turn drinks, salads and desserts; own title, text and link of the dish when filled |
+| Packages row on the order page | Packages with a dish of the chosen category; none fits: all chosen packages |
+| Largest amount of a package | What the limits per dish and per order still allow |
+| Package price in the window | Package price on the basic dish prices, plus extra costs of choices times the amount of that dish |
+| Text on the order button | "Bestellen", "Volgende" inside a package, "Opslaan" when changing |
+
+## Limits and faults
+
+| What | Handling |
+| --- | --- |
+| Product options, 300 in 1 hour | On `/dishes` and `/packages` through `api/rules/menu.ts`; a full window reads its data from the page or the menu when it is already there |
+| Product review, 5 in 1 hour | "Je hebt het afgelopen uur al een paar beoordelingen geplaatst. Probeer het later opnieuw." |
+| Medusa gives no answer | The cached page stays; a window that needs fresh data closes with "Er ging iets mis. Probeer het opnieuw." |
+| Answer takes longer than 20 seconds | "Dit duurt te lang. Controleer je internet en probeer het opnieuw." |
+| Search gives no answer | State "Zoeken lukt nu even niet", see P15 |
+| Old page, new price | The server uses today's price; the cart shows it |
+
+## Own code, and why
+
+| Own code | Reason |
+| --- | --- |
+| Choice window logic (order of groups, folded choices, lost choices) | Medusa's Product Builder guide has only required text fields; the rules come from the shared package |
+| Steps of a package | shadcn has no stepper; searched its component list on 26 December 2026 |
+| Guide that follows the scroll | shadcn has none; the browser's IntersectionObserver through Motion's `useInView` does the watching |
+| `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Medusa's own guides are examples to copy, not packages |
+
+## Contract points this part relies on
+
+These are reported to the lead. A task that needs one starts only when the contract has it: the kind of a category, what a block gets from its page, a place for providers in `slots.tsx`, the browser events function, a code for "too few choices", the addresses for diets and the other filter names, and the workflows for reviews, saved dishes, allergens and stock alerts. The choice rules themselves are in `packages/shared/src/choices/` (P02).
+
+## Constitution check
+
+- [x] VI Existing solutions first: tables above. No new library.
+- [x] V and C11: same design, colours from the theme only, errors in the brown of the theme, never red.
+- [x] III: no visitor data in cached pages; allergens only after consent; no private data in events.
+- [x] VII: every state of today's cards, windows and pages is in spec.md.
+- [x] VIII: tests are written in the tasks and not run.
