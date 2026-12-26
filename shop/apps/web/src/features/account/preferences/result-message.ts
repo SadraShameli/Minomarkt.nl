@@ -1,27 +1,29 @@
 import { NewsletterChange } from '@minomarkt/shared/shapes/account';
 
-import { MessageType, type showMessage } from '~/components/messages';
+import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
 
-type Message = Parameters<typeof showMessage>[0];
+interface Message extends PassedMessage {
+    readonly stays?: boolean;
+}
 
 const SAVED: Message = {
-    kind: MessageType.Success,
+    kind: 'success',
     text: 'Voorkeuren opgeslagen.',
 };
 
 const RESULTS: Readonly<Record<NewsletterChange, Message>> = {
     [NewsletterChange.Busy]: {
-        kind: MessageType.Info,
+        kind: 'info',
         stays: true,
         text: 'Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan.',
     },
     [NewsletterChange.Failed]: {
-        kind: MessageType.Error,
+        kind: 'error',
         text: 'Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw.',
     },
     [NewsletterChange.Invited]: {
-        kind: MessageType.Info,
+        kind: 'info',
         stays: true,
         text: `Voorkeuren opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} die we je sturen om je aan te melden voor de nieuwsbrief.`,
     },
