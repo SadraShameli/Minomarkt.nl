@@ -5,12 +5,12 @@ import {
     type OwnOrders,
     type OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import { readOrderView } from '../checkout/read-order-view.ts';
+import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
 const PER_PAGE = 10;
 const MOST_WORDS = 6;
@@ -114,7 +114,9 @@ export function readViews(
     orders: readonly OwnOrder[],
 ): Promise<OrderView[]> {
     return Promise.all(
-        orders.map(({ orderId }) => readOrderView(scope, orderId)),
+        orders.map(async ({ orderId }) =>
+            OrderView.parse(await readCustomerOrder(scope, orderId)),
+        ),
     );
 }
 

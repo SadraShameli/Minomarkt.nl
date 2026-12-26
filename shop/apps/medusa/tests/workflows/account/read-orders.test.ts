@@ -1,14 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { OwnOrdersQuestion } from '@minomarkt/shared/shapes/account';
+import { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
 import { readOrders } from '../../../src/workflows/account/read-orders.ts';
 
-vi.mock('../../../src/workflows/checkout/read-order-view.ts', () => ({
-    readOrderView: async (_: unknown, orderId: string) => ({ orderId }),
+vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+    readCustomerOrder: async (_: unknown, orderId: string) => ({ orderId }),
 }));
 
 interface Row {
@@ -75,6 +76,9 @@ function mine(number: number, state: OrderState, ...dishes: string[]): Row {
 }
 
 beforeEach(() => {
+    vi.spyOn(OrderView, 'parse').mockImplementation(
+        (order) => order as OrderView,
+    );
     rows = [
         mine(1001, OrderState.PickedUp, 'Köfte schotel', 'Cola'),
         mine(1002, OrderState.Ready, 'Pizza Salami'),
