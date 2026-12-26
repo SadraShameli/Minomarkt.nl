@@ -141,7 +141,7 @@ const PAGES: readonly (readonly [string, readonly string[]])[] = [
     [dishPage('burger-tractor'), [...PLACED, 'Product']],
     [packagePage('duo'), [...PLACED, 'Product']],
     ['/winkel/', ['GroceryStore', 'BreadcrumbList']],
-    ['/catering/', [...PLACED, 'Service']],
+    ['/catering/', [...PLACED, 'Service', 'FAQPage']],
     ['/over-ons/', [...PLACED, 'AboutPage']],
     ['/contact/', [...PLACED, 'ContactPage']],
     [
@@ -279,7 +279,10 @@ test('every question for Google stands on the page', async ({ page }) => {
     expect(mainEntity.map(({ name }) => name)).toEqual(
         expect.arrayContaining(
             questions
-                .filter(({ key }) => key !== 'vraag-ander')
+                .filter(
+                    ({ group, key }) =>
+                        group !== 'groepen' && key !== 'vraag-ander',
+                )
                 .map(({ question }) => question),
         ),
     );
