@@ -1,5 +1,3 @@
-import { tz } from '@date-fns/tz';
-import { SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
 import {
     DetailFault,
     ProblemCode,
@@ -7,8 +5,8 @@ import {
     type ShopProblem,
 } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import { format } from 'date-fns';
-import { nl } from 'date-fns/locale';
+
+import { momentText } from '~/lib/dutch';
 
 export const ProblemPlace = {
     Field: 'field',
@@ -71,13 +69,6 @@ function asMessage(text: string): CheckoutProblemText {
 
 function onPage(text: string): CheckoutProblemText {
     return { place: ProblemPlace.Page, text };
-}
-
-function momentText(moment: Moment): string {
-    return format(moment, "EEEE d MMMM 'om' HH:mm", {
-        in: tz(SHOP_TIME_ZONE),
-        locale: nl,
-    });
 }
 
 function orderingOffText(reopensAt: Moment | null): string {
