@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { BotKey, botKeyName } from '@minomarkt/shared/settings/telegram';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,16 +50,20 @@ beforeEach(() => {
             return true;
         },
         listActionLogs: async (wanted: {
-            person: string;
-            subject: string;
-            time: { $gt: Date };
+            key?: string[];
+            person?: string;
+            subject?: string;
+            time?: { $gt: Date };
         }) =>
-            rows.filter(
-                ({ person, subject, time }) =>
-                    person === wanted.person &&
-                    subject === wanted.subject &&
-                    time > wanted.time.$gt,
-            ),
+            rows
+                .filter(
+                    ({ key, person, subject, time }) =>
+                        (!wanted.key || wanted.key.includes(key)) &&
+                        (!wanted.person || person === wanted.person) &&
+                        (!wanted.subject || subject === wanted.subject) &&
+                        (!wanted.time || time > wanted.time.$gt),
+                )
+                .toReversed(),
     };
     scope = { resolve: () => staff } as unknown as MedusaContainer;
 });
@@ -95,7 +100,36 @@ describe('writeLog', () => {
     it('writes the second try after a failed one', async () => {
         await writeLog(scope, { ...STEP, result: ActionResult.Failed });
         await writeLog(scope, STEP);
+        await writeLog(scope, STEP);
         expect(rows.map(({ result }) => result)).toEqual(['failed', 'done']);
+    });
+
+    it('writes done again after an action that was undone', async () => {
+        await writeLog(scope, STEP);
+        vi.advanceTimersByTime(1000);
+        await writeLog(scope, { ...STEP, result: ActionResult.Failed });
+        vi.advanceTimersByTime(1000);
+        expect(await writeLog(scope, STEP)).toBe(true);
+        expect(await writeLog(scope, STEP)).toBe(false);
+        expect(rows.map(({ result }) => result)).toEqual([
+            'done',
+            'failed',
+            'done',
+        ]);
+    });
+
+    it('takes the names of changed keys of a bot', async () => {
+        const field = botKeyName('kitchen-1', BotKey.Token);
+        await writeLog(scope, {
+            ...STEP,
+            action: LoggedAction.SettingsChange,
+            details: { fields: [field], group: 'telegram' },
+            subject: null,
+        });
+        expect(rows[0]?.details).toEqual({
+            fields: ['kitchen-1:token'],
+            group: 'telegram',
+        });
     });
 
     it('keeps orders with one key of the same confirmation apart', async () => {
