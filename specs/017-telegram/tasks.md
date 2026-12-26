@@ -160,7 +160,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T010
   - Done when: The orders are in a private message; closing a closed day says so; the reason and person are shown
 
-- [ ] **P17-T026** [P] `/verzet` with choosing a time, a full time and typed values
+- [x] **P17-T026** [P] `/verzet` with choosing a time, a full time and typed values
   - Files: `shop/apps/medusa/src/telegram/commands/verzet.ts`, `shop/apps/medusa/src/telegram/screens/free-times.ts`, `shop/apps/medusa/src/telegram/forms/move.ts`, `shop/apps/medusa/src/telegram/screens/free-times.test.ts`
   - Lines: /verzet
   - Waits for: P02-T001 to T011, T052; P03-T010, T012, T019; P16-T005; P17-T007, T008, T010

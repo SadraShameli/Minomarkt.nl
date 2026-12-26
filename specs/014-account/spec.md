@@ -42,6 +42,8 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 10. **Given** a visitor who signs in from the checkout, **When** they are signed in, **Then** they are back at the checkout, and the dishes of both carts are there (P12).
 11. **Given** "Ingelogd blijven", **When** the browser is closed and opened after a week, **Then** the customer is still signed in. Without it they are not.
 
+12. **Given** an account whose address was never confirmed and whose password was made in the new shop, **When** a link by mail confirms the address for the first time, **Then** that password is removed, its other sessions end, and the customer reads "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." and chooses one at once. A password that came from the old shop stays.
+
 ### 2. Password (P1)
 
 1. **Given** a forgotten password, **When** the customer opens the mail within 24 hours and types a new one twice, **Then** it is saved, every other device is signed out and the mail "Wachtwoord gewijzigd" goes out.
@@ -123,6 +125,8 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 | | Used, too old, unknown | "Deze inloglink is al gebruikt. Vraag een nieuwe aan.", "Deze inloglink is verlopen. Vraag een nieuwe aan.", "Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan." |
 | | Used, and already signed in | Overview, without a message |
 | | Good, while somebody is signed in | The same page with the address of the link. The button signs in as that address; the account that was open in this browser is left. Without a press nothing changes |
+| | After it, an unproven password was removed | Page for a new password with "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." The customer is signed in already |
+| Earlier orders | After it | How many orders were added, as on the overview. With none: the overview |
 | New address | Good | "E-mailadres bevestigen", "Dit wordt het nieuwe e-mailadres van je account: `<adres>`", button "Bevestigen" |
 | | After it | "Je e-mailadres is gewijzigd." |
 | | Refused | "Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.", "Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.", "Deze link is al gebruikt. Je e-mailadres staat bij je gegevens." |

@@ -51,8 +51,17 @@ export const printing = {
         title: 'Factuur maken',
         vat: 'Btw-nummer van het bedrijf (mag leeg blijven)',
     },
+    kinds: {
+        invoice: 'Factuur',
+        receipt: 'Bon',
+        refund_receipt: 'Terugbetaalbon',
+    },
     menu: 'Bonnen',
     order: {
+        failed: 'De bonnen van deze bestelling kunnen nu niet worden gelezen.',
+        loading: 'Bonnen laden…',
+        madeOn: 'Gemaakt op',
+        retry: 'Opnieuw proberen',
         download: 'Bon downloaden',
         empty: 'Van deze bestelling is nog geen bon afgedrukt.',
         image: 'Afbeelding',
