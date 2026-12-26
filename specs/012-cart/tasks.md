@@ -179,7 +179,7 @@
   - **Files**: `shop/apps/web/src/blocks/cart/config.ts`, `shop/apps/web/src/blocks/cart/cart.tsx`
   - **Lines**: Cart
   - **Waits for**: P12-T023
-  - **Does**: Payload block with Heading ("Winkelmandje"), Intro tekst, Toon cross-sells and Anchor. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
+  - **Does**: Payload block with Titel ("Winkelmandje"), Introtekst, "Lekker erbij" tonen and Anker. It is a screen block: it gets the whole page and shows the page's other blocks itself. Places the cart page; the packages row of the page stands below it.
   - **Done when**: The owner can fill the fields and sees them on `/cart/`.
 
 - [x] **P12-T025** [P] Joining at sign-in

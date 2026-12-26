@@ -7,8 +7,45 @@ import type { PartRules } from './types.ts';
 
 const EVERYONE = Object.values(Role);
 
+const MENU = [
+    'afhalen',
+    'orders',
+    'bonnen',
+    'beschikbaarheid',
+    'aanvragen',
+    'products',
+    'keuzes',
+    'pakketten',
+    'kenmerken',
+    'inventory',
+    'price-lists',
+    'promotions',
+    'customers',
+    'klantgegevens',
+    'punten',
+    'beoordelingen',
+    'cijfers',
+    'btw',
+    'inhoud',
+] as const;
+
 export const access: PartRules = {
     layouts: [
+        {
+            roles: EVERYONE,
+            widgets: Object.fromEntries(
+                MENU.map((page, place) => [
+                    `core:nav:/${page}`,
+                    { order: place + 1 },
+                ]),
+            ),
+            zone: 'sidebar',
+        },
+        {
+            roles: [Role.Staff],
+            widgets: hide('core:Notifications'),
+            zone: 'topbar',
+        },
         {
             roles: EVERYONE,
             widgets: hide(
@@ -36,6 +73,7 @@ export const access: PartRules = {
             roles: EVERYONE,
             widgets: hide(
                 'core:settings-nav:/settings/events',
+                'core:settings-nav:/settings/refund-reasons',
                 'core:settings-nav:/settings/return-reasons',
                 'core:settings-nav:/settings/translations',
                 'core:settings-nav:/settings/users',
@@ -49,7 +87,6 @@ export const access: PartRules = {
                 'core:settings-nav:/settings/product-tags',
                 'core:settings-nav:/settings/product-types',
                 'core:settings-nav:/settings/publishable-api-keys',
-                'core:settings-nav:/settings/refund-reasons',
                 'core:settings-nav:/settings/regions',
                 'core:settings-nav:/settings/sales-channels',
                 'core:settings-nav:/settings/search',

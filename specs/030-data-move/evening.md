@@ -56,7 +56,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | --- | --- | --- |
 | **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET` and `PAYLOAD_SECRET` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable | The query at the end of step 9 is good in the rehearsal | Lead |
 | **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more | The hash of a known refusal is equal in both shops (`compare 12`) | Lead |
-| `write/.env-evening` names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | With migrations and not by push: `WAITS` L015, see the end | Lead |
+| `write/.env-evening` names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | The last line of Payload says that all migrations were carried out, and both templates are there | Lead |
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
 | Copies of the old database of the last 30 days stand in one folder, each with its day in the name | The oldest is more than 30 days old | Lead |
@@ -355,14 +355,9 @@ The lead sends the owner: green or red, the number of orders, customers and dish
 
 Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
-1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. Then read the key with which the site asks Medusa. It belongs to the database, so the one of the prepared shop does not count any more:
-
-```bash
-ask medusa <<<"SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL ORDER BY created_at LIMIT 1"
-```
-
-2. In Dokploy, in the environment of the shop: `MEDUSA_PUBLISHABLE_KEY` gets that key, and `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read both from there.
-3. Open the environment again and read both lines back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
+1. Write the present `MEDUSA_PUBLISHABLE_KEY` of Dokploy down in `evening/out/prepared-key`, because way back 1 needs it. The key belongs to the database. The release of step 13 reads the new one and writes it in Dokploy by itself, so leave the line as it is.
+2. In Dokploy, in the environment of the shop: `SHOP_MODE` gets `live`. Save. All five programs `web`, `medusa`, `worker`, `render` and `step` read it from there.
+3. Open the environment again and read the line back. Look that the settings of each of the five programs still say `${{environment.SHOP_MODE}}`, and that the description of `step` holds no `live`.
 
 - **Good:** all of that. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
 - **When it fails:** set it again.
@@ -379,7 +374,7 @@ gh run list --repo "$GITHUB_REPO" --workflow shop-release.yml --limit 1
 gh run watch --repo "$GITHUB_REPO" <number of that run>
 ```
 
-It saves the data, changes the tables, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout at the new server's own address, with the shop's host name and ordering off.
+It saves the data, changes the tables, writes the publishable key of the new database in Dokploy, starts the four programs, asks each for commit and mode, and looks at the home page, menu, cart and checkout at the new server's own address, with the shop's host name and ordering off.
 
 - **Good:** the last line is `The shop runs <COMMIT>`. `inside postgres 'gosu postgres pgbackrest info'` shows a copy of tonight.
 - **"The form first is refused":** the description of `step` still names a live version of an earlier evening. Take `live` out of it, look why it was there, and start again with another tag.
@@ -694,7 +689,6 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 
 | Step | Waits for | What comes here |
 | --- | --- | --- |
-| Before, 13 | L015 | Payload's own migrations. The template is made by push today. `payload migrate` then finds the mark of a push, asks a question that nobody answers, and ends **as if it went well** without changing anything. So first the migrations, and then a template that is made with `payload migrate` |
 | 4, 5, way back 1 | Repairs 2, 3, 13, 14, 15 and 16 of the reading of P30-T024 | Until then the rules at the top, the look at once in step 4, emptying the caches by hand, and "The old shop does not open" stand in for them |
 | 6 | Repair 11 | An order without an answer moves as "waiting for payment" |
 | 6 to 9 | Repairs 4 and 12 | Until then the settings are read back by hand, and `out/` is emptied first |

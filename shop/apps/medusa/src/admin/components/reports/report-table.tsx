@@ -6,7 +6,8 @@ import {
 } from '@minomarkt/emails/lib/report-value';
 import {
     type ReportBlock,
-    ReportBlockKind,
+    type ReportBlockKind,
+    ReportValueKind,
 } from '@minomarkt/shared/shapes/report';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,6 +51,10 @@ function Cell({
         );
     }
     return valueText(value);
+}
+
+function staysOnOneLine(value: ReportCell): boolean {
+    return isNumber(value) || value?.kind === ReportValueKind.Day;
 }
 
 function sortState(
@@ -125,8 +130,10 @@ export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
                                     {shown.map(({ column, place }) => (
                                         <Table.Cell
                                             className={
-                                                isNumber(row[place] ?? null)
-                                                    ? 'tabular-nums'
+                                                staysOnOneLine(
+                                                    row[place] ?? null,
+                                                )
+                                                    ? 'whitespace-nowrap tabular-nums'
                                                     : ''
                                             }
                                             key={place}

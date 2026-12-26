@@ -18,7 +18,7 @@ This file says what the part does and which states it has. It points to the over
 | FR-011 | Limits on items, items per dish and weight, each with its explanation |
 | FR-014 | Every condition of a coupon with its refusal; remembering, applying and removing the welcome offer |
 | SC-004 | A cart that answers at least twice as fast |
-| Cart | Block with Heading, Intro tekst and Toon cross-sells |
+| Cart | Block with Titel, Introtekst and "Lekker erbij" tonen |
 | Welcome offer | Block with Titel, Tekst, Voordelen van direct bestellen, Voordeel |
 
 ## Scenarios

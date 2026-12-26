@@ -17,6 +17,7 @@ import {
     createTaxRatesWorkflow,
     createTaxRegionsWorkflow,
     linkSalesChannelsToStockLocationWorkflow,
+    updateSalesChannelsWorkflow,
     updateStoresWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { VatClass } from '@minomarkt/shared/values/order';
@@ -292,6 +293,12 @@ export default async function makeShopBase({
     await createDefaultsWorkflow(container).run();
     const [found] = await container.resolve(Modules.STORE).listStores();
     const store = StoreWithChannel.parse(found);
+    await updateSalesChannelsWorkflow(container).run({
+        input: {
+            selector: { id: store.default_sales_channel_id },
+            update: { description: 'Site en winkel', name: SHOP_NAME },
+        },
+    });
     const regionId = await makeRegion(container);
     await makeVat(container);
     const locationId = await makeLocation(
