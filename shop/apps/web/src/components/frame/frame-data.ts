@@ -11,6 +11,7 @@ import * as z from 'zod';
 
 import { SLOTS } from '~/app/(site)/slots';
 import { MenuPlace } from '~/content/collections/menus';
+import { LinkKind } from '~/content/fields/link';
 import {
     type LinkView,
     type LogoView,
@@ -21,11 +22,12 @@ import {
     readMenus,
     readPageLinks,
 } from '~/server/content';
+import { addressOf } from '~/server/content-address';
 import { routeAddress } from '~/components/map/shop-map';
 import { pickupSummary } from '~/components/page/opening-text';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
-import { navigationOf, type NavigationSource } from './navigation';
+import { type HeaderMenu, navigationOf } from './navigation';
 import { type PageAddresses, USUAL_ADDRESSES } from './page-addresses';
 import type { SiteFooterProps } from './site-footer';
 import type { SiteHeaderProps } from './site-header';
@@ -67,7 +69,7 @@ const FooterChoices = z.object({
 type FooterChoices = z.infer<typeof FooterChoices>;
 
 const HOME_ADDRESS = '/';
-const NO_MENU: NavigationSource['menu'] = {
+const NO_MENU: HeaderMenu = {
     categories: [],
     dishes: [],
     packages: [],
@@ -153,6 +155,24 @@ function newsletterOf(
         : null;
 }
 
+function headerMenuOf({
+    categories,
+    dishes,
+    packages,
+}: HeaderMenu): HeaderMenu {
+    return {
+        categories: categories.map((category) => ({
+            ...category,
+            address: addressOf(LinkKind.Category, category.address),
+        })),
+        dishes,
+        packages: packages.map((offered) => ({
+            ...offered,
+            address: addressOf(LinkKind.Package, offered.address),
+        })),
+    };
+}
+
 function pagesOf(
     links: PageLinksView | null,
     phone: string,
@@ -227,7 +247,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             logo: company?.logo ?? null,
             items: navigationOf({
                 items: menus?.[MenuPlace.Main] ?? FIXED_ITEMS,
-                menu: menu ?? NO_MENU,
+                menu: headerMenuOf(menu ?? NO_MENU),
                 orderPage: pages.order,
                 sections: sections ?? [],
             }),
