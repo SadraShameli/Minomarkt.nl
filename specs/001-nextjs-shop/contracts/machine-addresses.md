@@ -50,7 +50,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/afrekenen/` | Checkout | P13 |
 | `/afrekenen/order-received/<number>/?key=`, `/afrekenen/order-pay/<number>/?key=` | Private order page and pay link, as in old messages | P13 |
 | `/afrekenen/testbestelling/?code=` | The owner's own test order while ordering is off: one button, then the menu. Another code or an old one shows the ordinary text that ordering is off. Never in Google | P13 |
-| `/afrekenen/order-received/<number>/bon/?key=` | The receipt as PDF | P18 |
+| `/afrekenen/order-received/<number>/bon/?key=`, with `&document=<id>` for one document | The receipt as PDF | P18 |
 | `/account/`, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/`, `/account/voorkeuren/`, `/account/loyaliteit/`, `/account/verlanglijst/`, `/account/adres/` | Account | P14 |
 | `/account/wachtwoord-vergeten/` (as now; `/account/lost-password/` goes there with its parameters), `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
 | `/?s=` | Search. `proxy.ts` shows the page `/zoeken/` there with a rewrite, so the home page can come from the cache | P15 |

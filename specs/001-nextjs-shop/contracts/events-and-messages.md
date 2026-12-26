@@ -103,7 +103,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | `payment_returned` | Customer | Refund | P02 |
 | `order_details` | Customer | Change, or `again` | P02, P20 |
 | `order_reminder` | Customer | `first` or move | P20 |
-| `order_refunded`, `order_part_refunded` | Customer | Refund | P20 |
+| `order_refunded`, `order_part_refunded` | Customer | Refund: the first `refund_record` of the action. All records of one refund have the same `requested_at`, so a refund over two payments gives one mail. It goes out when no record of the action is open any more, and links to the private order page, where the refund receipt appears as soon as it is made | P20 |
 | `order_note` | Customer | Note | P20 |
 | `review_request` | Customer | None. Each link to a dish carries the order's `access_key`, the key of the private page, so `POST /reviews` can mark the review as a real buyer's | P20 |
 | `receipt`, `receipt_refunded`, `receipt_part_refunded` | Customer | Document | P18 |
