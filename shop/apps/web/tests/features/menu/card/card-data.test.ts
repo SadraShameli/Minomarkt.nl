@@ -178,6 +178,35 @@ describe('the categories', () => {
         ).toEqual(['cola']);
     });
 
+    it('stand in the chosen order, with their dishes, before the others', () => {
+        const row = {
+            columnGroupId: null,
+            dishIds: [],
+            extraGroupIds: [],
+        };
+        const automatic = cardCategories(MENU, AUTOMATIC);
+        const drinks = automatic.find(({ address }) => address === 'drinken');
+        const turned = (drinks?.dishes ?? []).map(({ id }) => id).toReversed();
+        const categories = cardCategories(MENU, {
+            ...AUTOMATIC,
+            categories: [
+                { ...row, categoryId: 'nagerechten' },
+                { ...row, categoryId: 'weg' },
+                { ...row, categoryId: 'drinken', dishIds: turned },
+            ],
+        });
+        expect(categories.map(({ address }) => address)).toEqual([
+            'nagerechten',
+            'drinken',
+            ...automatic
+                .map(({ address }) => address)
+                .filter(
+                    (address) => !['drinken', 'nagerechten'].includes(address),
+                ),
+        ]);
+        expect(categories[1]?.dishes.map(({ id }) => id)).toEqual(turned);
+    });
+
     it('split their text after the first sentence', () => {
         expect(only(menuWith(pizza('a')))).toMatchObject({
             details: 'Met verse groente! Elke dag.',

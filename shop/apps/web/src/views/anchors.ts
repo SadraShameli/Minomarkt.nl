@@ -15,13 +15,19 @@ function blocksIn(node: TextNode): ContentBlock[] {
     return (node.children ?? []).flatMap(blocksIn);
 }
 
-export function anchorsOf({
+export function blocksOnPage({
     blocks,
     text,
-}: Pick<PageContent, 'blocks' | 'text'>): ReadonlyMap<string, string> {
+}: Pick<PageContent, 'blocks' | 'text'>): ContentBlock[] {
+    return [...(text ? blocksIn(text.root) : []), ...blocks];
+}
+
+export function anchorsOf(
+    page: Pick<PageContent, 'blocks' | 'text'>,
+): ReadonlyMap<string, string> {
     const taken = new Set<string>();
     const anchors = new Map<string, string>();
-    for (const block of [...(text ? blocksIn(text.root) : []), ...blocks]) {
+    for (const block of blocksOnPage(page)) {
         const anchor = Anchor.safeParse(block[ANCHOR]).data ?? '';
         if (anchor !== '' && !taken.has(anchor)) {
             taken.add(anchor);

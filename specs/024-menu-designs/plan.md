@@ -84,15 +84,15 @@ Not taken over, because a library or the render service does it: `ScreenCapture`
 
 | Field | Label | Rule |
 | --- | --- | --- |
-| `selection_mode` | Welke categorieën | "Automatisch (alle categorieën)" or "Zelf kiezen" |
-| `manual_categories` | Categorieën | Only with "Zelf kiezen" |
+| `selectionMode` | Welke categorieën | "Automatisch (alle categorieën)" or "Zelf kiezen" |
+| `categories` | Categorieën | Only with "Zelf kiezen" |
 | `category` | Categorie | Needed, one |
-| `header_column` | Kolom met keuzes | One choice group. Empty: the group "Formaat" |
-| `meta_group` | Extra keuzes | Choice groups, such as sauces |
-| `products` | Gerechten | Empty: all dishes of the category |
-| `is_tall` | Hoog vak op het scherm | Field of today that no current design reads. It moves and stays, with a help text that says so |
-| `show_ingredients` | Ingrediënten tonen | Starts on |
-| `show_allergens` | Allergenen tonen | Starts on |
+| `columnGroup` | Kolom met keuzes | One choice group. Empty: the group "Formaat" |
+| `extraGroups` | Extra keuzes | Choice groups, such as sauces |
+| `dishes` | Gerechten | Empty: all dishes of the category |
+| `isTall` | Hoog vak op het scherm | Field of today that no current design reads. It moves and stays, with a help text that says so |
+| `showIngredients` | Ingrediënten tonen | Starts on |
+| `showAllergens` | Allergenen tonen | Starts on |
 | `anchor` | Anchor | Name of the place on the page |
 
 `menu-settings.ts` turns them into the settings type of `MenuCard` (P11). `sections.ts` gives name and place of each category for the header (the place `menuSections` of P05, which this part fills), by the same rule of P11, so header and page can never differ. It reads the published menu page through the door of P06.
