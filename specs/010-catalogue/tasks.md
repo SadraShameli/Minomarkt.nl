@@ -124,7 +124,7 @@ Paths start in `shop/`. In this file `M` stands for `apps/medusa/src`. Nobody ru
   - Lines: Dish, Dishes
   - Waits for: P10-T002, P10-T005, P10-T016, P06-T006
   - Done when: every row of the table "Dish" can be changed somewhere
-- [ ] **P10-T019** [P] Make the widget with the choices of a dish.
+- [x] **P10-T019** [P] Make the widget with the choices of a dish.
   - Files: `M/admin/widgets/dish-choices.tsx`
   - Holds: groups with their order; per answer: as in the group, on, off, price, name, stock; which answer starts as chosen
   - Lines: Choices of a dish, "Set stock numbers, or change a choice for one dish"
