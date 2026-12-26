@@ -107,7 +107,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: P16, P18 and P22 can use `useLive` without own connections, and only ids go over it
   - Tests: `route.test.ts` (no session, removed person, closed page cleans up), browser test `tests/e2e/messages-base/live.spec.ts` with two dashboards
 
-- [ ] **P04-T012 [P] Messages for "Status" and for an order**
+- [x] **P04-T012 [P] Messages for "Status" and for an order**
   - Files: `apps/medusa/src/workflows/messages/message-overview.ts`
   - Does: `readMessages`, `readMessagesOfOrder` and `readJobs` for P16, P20, P21 and P28: open, failed and not needed messages, numbers sent and failed in the past 7 days per channel, the messages of one order, the last run of each job. "Try again" is `send-message` for one row, and P28 builds its address
   - Lines: FR-065
