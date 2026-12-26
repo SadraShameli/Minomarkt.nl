@@ -167,6 +167,46 @@ const system = {
     waiting: '{{program}} is nog niet opnieuw gestart.',
 };
 
+const log = {
+    all: 'Alles',
+    channels: { dashboard: 'Dashboard', system: 'Winkel zelf', telegram: 'Telegram' },
+    columns: {
+        action: 'Actie',
+        channel: 'Kanaal',
+        person: 'Persoon',
+        result: 'Uitkomst',
+        subject: 'Bestelling',
+        time: 'Wanneer',
+    },
+    details: {
+        fields: 'Velden',
+        group: 'Groep',
+        orders: 'Bestellingen',
+        problem: 'Reden',
+        role: 'Rol',
+        subject: 'Onderwerp',
+        work: 'Wat',
+    },
+    download: 'Downloaden',
+    failed: 'Het logboek kan met deze filters niet worden gelezen. Controleer het bestelnummer en de dagen.',
+    filters: {
+        action: 'Actie',
+        channel: 'Kanaal',
+        from: 'Vanaf',
+        order: 'Bestelnummer',
+        person: 'Persoon',
+        result: 'Uitkomst',
+        until: 'Tot en met',
+    },
+    none: 'Niets gevonden.',
+    of: 'van',
+    open: 'Details',
+    pages: 'pagina’s',
+    reset: 'Filters wissen',
+    results: 'regels',
+    title: 'Logboek',
+};
+
 const page = {
     back: 'Alle instellingen',
     menu: 'Winkel',
@@ -284,6 +324,7 @@ export const settings = {
     form,
     groups,
     keyStates,
+    log,
     notices,
     ordering,
     orderPass,
