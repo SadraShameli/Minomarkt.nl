@@ -40,7 +40,7 @@ const planAddedCoupon = createStep(
             code,
         ]);
         const added = checked.find((coupon) => coupon.code === code);
-        if (added?.problem && !staysOnCart(added)) {
+        if (added?.problem && (standsAlone || !staysOnCart(added))) {
             throwProblem(added.problem.code, added.problem.values);
         }
         const replacesWelcome =
