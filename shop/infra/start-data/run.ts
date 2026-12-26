@@ -70,9 +70,9 @@ const EXPECTED = {
     [App.Web]: [
         '010-photos',
         '020-content',
-        '030-pages',
-        '040-menus',
         '050-menu-designs',
+        '160-pages',
+        '170-menus',
     ],
 } as const satisfies Record<App, readonly string[]>;
 
