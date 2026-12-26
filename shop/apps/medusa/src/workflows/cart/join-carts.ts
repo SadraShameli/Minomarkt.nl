@@ -42,7 +42,7 @@ function requireOwnCart({ customer }: ShopCart, customerId: string): void {
     }
 }
 
-async function findCartOfAccount(
+export async function findCartOfAccount(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<string | null> {

@@ -65,7 +65,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: each group and filter gives the same orders as `OpenGroup` and `OpenFilter` in the current code
   - Tests: `board.test.ts` with an order at each border: just before and after the end, two hours ahead, yesterday, no time
 
-- [ ] **P16-T007 [P] Steps, a step back, several at once, delay and move**
+- [x] **P16-T007 [P] Steps, a step back, several at once, delay and move**
   - Files: `api/admin/shop/orders/[id]/step/route.ts`, `api/admin/shop/orders/[id]/correct-step/route.ts`, `api/admin/shop/orders/steps/route.ts`, `api/admin/shop/orders/hand-over/route.ts`, `api/admin/shop/orders/[id]/delay/route.ts`, `api/admin/shop/orders/[id]/move/route.ts`
   - Does: checks `seenState` and `seenStart`, starts the workflow of the contract, and gives person and time with `already_done`. One step back for the owner through `correct-step`, with reason and confirmation. Preparing, ready, picked up or not picked up for up to 50 orders with one confirmation; every order through its own workflow, and every skipped order named with its reason. A full time gives a second confirmation
   - Lines: Change the order status, Change the status of several orders at once, Put a wrong step right, Mark several orders picked up, Delay an order by 15 minutes, Move an order to another time, FR-033, FR-034

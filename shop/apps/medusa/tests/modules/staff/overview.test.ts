@@ -46,6 +46,7 @@ const COOK = {
     accounts: [{ telegram_user_id: '1001' }],
     email: 'cook@example.test',
     id: 'staff_cook',
+    last_sign_in_at: '2030-01-09T12:00:00.000Z',
     name: 'Invented Cook',
     on: true,
     role: Role.Staff,
@@ -73,6 +74,7 @@ describe('reading staff', () => {
         ]);
         expect(staff[1]).toMatchObject({
             invitation: null,
+            lastSignInAt: '2030-01-09T12:00:00.000Z',
             secondStepDone: true,
             telegramNumbers: ['1001'],
         });

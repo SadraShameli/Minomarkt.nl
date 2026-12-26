@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Sign } from '@minomarkt/emails/chat/texts';
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import {
     BotKey,
     botKeyName,
@@ -132,7 +133,8 @@ export function webhookAddress({
     id,
     localWebhookUrl,
 }: Pick<BotSettings, 'id' | 'localWebhookUrl'>): string {
-    const start = localWebhookUrl || readEnvironment().SITE_ADDRESS;
+    const ownAddress = readMode() === ShopMode.Local ? localWebhookUrl : '';
+    const start = ownAddress || readEnvironment().SITE_ADDRESS;
     return `${start.replace(/\/+$/, '')}${WEBHOOK_PATH}${id}`;
 }
 

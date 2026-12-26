@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
     begin,
@@ -99,6 +99,10 @@ describe('with a station that releases by itself', () => {
 
     it('a paid order goes to the queue at once', async () => {
         const orderId = await newSoupOrder(shop, dish);
+        await vi.waitFor(
+            async () => expect(await jobsOf(shop, orderId)).toHaveLength(1),
+            { timeout: 20_000 },
+        );
         await printingOf(shop).deletePrintJobs(
             (await jobsOf(shop, orderId)).map(({ id }) => id),
         );

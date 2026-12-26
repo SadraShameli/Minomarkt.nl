@@ -106,7 +106,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T006; P17-T010
   - Done when: The six groups and the tab "Nu" follow the spec around midnight and at the clock change
 
-- [ ] **P17-T017** [P] `/bestelling` and `/zoek`
+- [x] **P17-T017** [P] `/bestelling` and `/zoek`
   - Files: `shop/apps/medusa/src/telegram/commands/bestelling.ts`, `shop/apps/medusa/src/telegram/commands/zoek.ts`, `shop/apps/medusa/src/telegram/commands/zoek.test.ts`
   - Lines: /bestelling; /zoek
   - Waits for: P02-T001 to T011; P03-T010, T012, T019; P16-T004; P17-T010, T012
