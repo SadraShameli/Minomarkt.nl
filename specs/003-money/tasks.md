@@ -109,7 +109,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T001, P01-T005
   - **Done when**: P03, P04 and P19 find every field that data-model.md names
 
-- [ ] **P02-T011** (B) Links and the list of modules
+- [x] **P02-T011** (B) Links and the list of modules
   - **Files**: `medusa/links/`, one file per link, `medusa/modules/index.ts`
   - **Lines**: FR-024
   - **Rules**: M1
@@ -143,7 +143,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 2: Amounts
 
-- [ ] **P02-T014** (A) Cents, dividing and VAT
+- [x] **P02-T014** (A) Cents, dividing and VAT
   - **Files**: `packages/money/package.json`, `packages/money/src/cents.ts`, `divide.ts`, `vat.ts`, `cents.test.ts`, `divide.test.ts`, `vat.test.ts`
   - **Lines**: FR-008, VAT
   - **Rules**: M9
@@ -151,7 +151,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T002
   - **Done when**: `divideAmount` always gives back exactly the amount, also with weights of zero
 
-- [ ] **P02-T015** (A) Discounts and packages
+- [x] **P02-T015** (A) Discounts and packages
   - **Files**: `packages/money/src/discounts.ts`, `packages.ts`, `discounts.test.ts`, `packages.test.ts`
   - **Lines**: FR-008, FR-012, FR-013
   - **Rules**: M9, M10
@@ -159,7 +159,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T014
   - **Done when**: each rule can be read next to the PHP function that the plan names, and the tests have K1, K3 to K5, K7, K8 and K11 of carts.md
 
-- [ ] **P02-T016** (A) Points and `calculateAmounts`
+- [x] **P02-T016** (A) Points and `calculateAmounts`
   - **Files**: `packages/money/src/points.ts`, `calculate-amounts.ts`, `index.ts`, `points.test.ts`, `calculate-amounts.test.ts`
   - **Lines**: FR-008, FR-009, FR-012, Deposit
   - **Rules**: M9, M10, M15
@@ -167,7 +167,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T015
   - **Done when**: lines, rates and total agree for every input that the tests make at random
 
-- [ ] **P02-T017** (A) Amounts of refunds and changes
+- [x] **P02-T017** (A) Amounts of refunds and changes
   - **Files**: `packages/money/src/refund-amounts.ts`, `change-amounts.ts`, `move-amounts.ts`, `refund-amounts.test.ts`, `change-amounts.test.ts`, `move-amounts.test.ts`
   - **Lines**: FR-009, FR-049
   - **Rules**: M7, M8, M13
@@ -175,7 +175,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T016
   - **Done when**: any row of refunds that ends with "everything" adds up to the order, per rate and part; a cheaper order that is then refunded in full ends at zero (path 14); a change after a refund takes only what was left (paths 46 and 47); an unpaid difference is taken back exactly (path 13)
 
-- [ ] **P02-T018** [P] (B) Example carts 1 to 67
+- [x] **P02-T018** [P] (B) Example carts 1 to 67
   - **Files**: `tests/carts/schema.ts`, `tests/carts/dishes.ts`, `tests/carts/lines.ts`, `tests/carts/coupons.ts`, `tests/carts/welcome.ts`, `tests/carts/points.ts`
   - **Lines**: SC-002
   - **Rules**: M9, M10, M15
@@ -183,7 +183,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T002
   - **Done when**: another person can follow every expected cent, and builder A has not opened cart-amounts.md before T017 is written
 
-- [ ] **P02-T019** [P] (B) Example carts 68 to 112
+- [x] **P02-T019** [P] (B) Example carts 68 to 112
   - **Files**: `tests/carts/packages.ts`, `tests/carts/deposit.ts`, `tests/carts/limits.ts`, `tests/carts/refunds.ts`
   - **Lines**: SC-002, FR-009, FR-013, Order limits
   - **Rules**: M10, M13
@@ -191,7 +191,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T002
   - **Done when**: all 112 numbers of carts.md exist once
 
-- [ ] **P02-T020** (B) Comparing the carts
+- [x] **P02-T020** (B) Comparing the carts
   - **Files**: `tests/carts/index.ts`, `tests/carts/carts.test.ts`, `tests/carts/current-shop.php`, `tests/carts/compare.ts`
   - **Lines**: SC-002
   - **Rules**: M10
@@ -225,7 +225,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T013, T016, T033
   - **Done when**: scenario 47 holds, each refusal has its own code and a test, K1 to K11 of carts.md stand in the tests, a coupon leaves the cart by itself when a change breaks its condition, and a start from Medusa's own address with a new code is refused
 
-- [ ] **P02-T024** (A) Guards on Medusa's cart workflows
+- [x] **P02-T024** (A) Guards on Medusa's cart workflows
   - **Files**: `medusa/workflows/hooks/cart-lines.ts`, `medusa/workflows/hooks/cart-lines.test.ts`
   - **Lines**: FR-008
   - **Rules**: M9, M17
@@ -233,7 +233,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T013
   - **Done when**: no way through Medusa puts a line or code in a cart without our checks
 
-- [ ] **P02-T025** (A) VAT by date
+- [x] **P02-T025** (A) VAT by date
   - **Files**: `medusa/modules/vat/index.ts`, `modules/vat/service.ts`, `modules/vat/service.test.ts`, `medusa/modules/ledger/service.ts`, `medusa/workflows/hooks/tax-day.ts`, `medusa/workflows/vat/set-vat-rate.ts`, `medusa/workflows/vat/set-vat-rate.test.ts`
   - **Lines**: FR-053, VAT
   - **Rules**: M8, M9
@@ -289,7 +289,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T029, T030
   - **Done when**: nothing of either cart is gone without being named
 
-- [ ] **P02-T032** [P] (B) Pickup times and places
+- [x] **P02-T032** [P] (B) Pickup times and places
   - **Files**: `medusa/modules/pickup/service.ts`, `modules/pickup/times.ts`, `modules/pickup/count.ts`, `modules/pickup/times.test.ts`, `modules/pickup/count.test.ts`
   - **Lines**: FR-016, SC-006
   - **Rules**: M14
@@ -297,7 +297,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T003, T007, T013
   - **Done when**: a place that was kept still counts a day later; the tests give the answers of today's code for overlap, a last time that does not fit, and both clock changes
 
-- [ ] **P02-T033** [P] (B) Coupon use per person
+- [x] **P02-T033** [P] (B) Coupon use per person
   - **Files**: `medusa/modules/coupons/service.ts`, `medusa/modules/coupons/service.test.ts`
   - **Lines**: FR-012
   - **Rules**: M15
@@ -305,7 +305,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T007, T013
   - **Done when**: the same person with another spelling of the address or phone number counts as one
 
-- [ ] **P02-T034** [P] (B) Points with lots
+- [x] **P02-T034** [P] (B) Points with lots
   - **Files**: `medusa/modules/points/service.ts`, `modules/points/lots.ts`, `modules/points/lots.test.ts`, `modules/points/service.test.ts`
   - **Lines**: FR-012
   - **Rules**: M15, M16

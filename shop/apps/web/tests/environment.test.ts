@@ -5,9 +5,11 @@ const SECRET = 'invented-secret-of-this-test-only';
 
 const settings = {
     ALTCHA_SECRET: SECRET,
+    DASHBOARD_ADDRESS: 'https://staff.example.test',
     MEDUSA_URL: 'http://medusa.example.test:9000',
     PAYLOAD_DATABASE_URL: `postgres://payload:${SECRET}@example.test/payload`,
     PAYLOAD_SECRET: SECRET,
+    PHOTOS_FOLDER: '/photos',
     REDIS_URL: 'redis://example.test:6379',
     SITE_ADDRESS: 'https://shop.example.test',
     SITE_KEY: SECRET,

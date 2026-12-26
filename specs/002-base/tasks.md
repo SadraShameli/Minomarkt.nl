@@ -44,7 +44,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Holds: `POST /pdf` and `POST /image` with HTML or a path of the site itself, paper size or pixels, scale, waiting for `data-ready`, the text of `data-failed` as error, and the `x-site-key`; at most 10 MB of HTML, an answer of at most 40 MB, 20 seconds; `GET /internal/alive` and `/internal/state`; the limits of the plan
   - Waits for: P01-T004
   - Done when: both addresses give a file for a small page, and an address outside the shop is refused
-- [ ] **P01-T008** [P] Make the addresses for alive and state.
+- [x] **P01-T008** [P] Make the addresses for alive and state.
   - Files: `apps/medusa/src/api/internal/state/route.ts`, `apps/medusa/src/jobs/worker-state.ts`, `apps/web/src/app/internal/{alive,state}/route.ts`, `infra/docker/health.sh`
   - Holds: alive says only that the program runs; state gives commit, mode, database and Redis; the job `worker-state` with the worker's commit and mode in Redis every minute, with an end after 3 minutes, without `defineJob` so that it also runs while jobs are stopped; the health script asks alive, never state, and uses Bash only, as sadra.nl does, because the Bun image has no `curl`
   - Waits for: P01-T005, P01-T006, P01-T007
@@ -133,7 +133,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 ## Images
 
-- [ ] **P01-T022** [P] Write the images.
+- [x] **P01-T022** [P] Write the images.
   - Files: `infra/docker/shop.Dockerfile`, `infra/docker/render.Dockerfile`
   - Holds: `oven/bun:1.5.0-slim` in every stage; packages first and code after, so layers are kept; the step `make-files` before the programs are built, with its results in the image; own user without rights; the health script; start commands of `web`, `medusa` and `worker` that load `restart-watch.ts` first; the commit as a label, as a setting and as Next.js' `deploymentId`; Chromium and the fonts only in `render`
   - Waits for: P01-T008, P01-T024

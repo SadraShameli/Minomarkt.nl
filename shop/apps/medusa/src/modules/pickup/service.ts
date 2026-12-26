@@ -1,8 +1,433 @@
+import { LockMode } from '@medusajs/framework/mikro-orm/core';
+import type {
+    Context,
+    DAL,
+    FindConfig,
+    InferTypeOf,
+    MedusaContainer,
+} from '@medusajs/framework/types';
 import { MedusaService } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
+import {
+    BookingState,
+    PickupTimeState,
+} from '@minomarkt/shared/values/order';
+
+import { lockedTransaction } from '../../lib/locked-transaction.ts';
+import { SmallLock } from '../../lib/locks.ts';
+import { throwProblem } from '../../lib/problem.ts';
+import { isHeld, laterEnd, type TimeSpan } from './count.ts';
 import { PickupBooking } from './models/pickup-booking.ts';
 import { PickupDay } from './models/pickup-day.ts';
+import {
+    chosenTimeOf,
+    dayOfWanted,
+    daysToOffer,
+    judgeTime,
+    type OfferedDay,
+    offerDays,
+    type PickupRules,
+    type Situation,
+    TimeRule,
+    type WantedTime,
+} from './times.ts';
+
+type BookingRow = InferTypeOf<typeof PickupBooking>;
+
+export type Booking = Omit<
+    BookingRow,
+    'created_at' | 'updated_at' | 'deleted_at'
+>;
+
+const FOR_CHANGE: FindConfig<BookingRow> = {
+    options: { lockMode: LockMode.PESSIMISTIC_WRITE },
+};
+
+export type BookingOwner =
+    | { readonly cartId: string }
+    | { readonly orderId: string };
+
+type OfferedWish = Extract<WantedTime, { rule: typeof TimeRule.Offered }>;
+
+export type WantedPlace =
+    | OfferedWish
+    | {
+          readonly rule: Exclude<WantedTime, OfferedWish>['rule'];
+          readonly startsAt: Date | Moment;
+          readonly endsAt: Date | Moment;
+      };
+
+export interface PlaceRequest extends PickupRules {
+    readonly wanted: WantedPlace;
+    readonly mayGoOver: { readonly person: string | null } | null;
+}
+
+export interface TakeRequest extends PlaceRequest {
+    readonly owner: BookingOwner;
+    readonly holdUntil: Date | Moment | null;
+}
+
+export interface MoveRequest extends PlaceRequest {
+    readonly orderId: string;
+}
+
+export interface DaysRequest extends PickupRules {
+    readonly onlyDay: Day | null;
+    readonly leaveOut: BookingOwner | null;
+}
+
+export interface TimeQuestion extends PickupRules {
+    readonly wanted: WantedPlace;
+    readonly leaveOut: BookingOwner | null;
+}
+
+function columnOf(owner: BookingOwner) {
+    return 'cartId' in owner
+        ? { cart_id: owner.cartId }
+        : { order_id: owner.orderId };
+}
+
+function withDates(wanted: WantedPlace): WantedTime {
+    return wanted.rule === TimeRule.Offered
+        ? wanted
+        : {
+              rule: wanted.rule,
+              startsAt: new Date(wanted.startsAt),
+              endsAt: new Date(wanted.endsAt),
+          };
+}
+
+function isHeldAt(
+    own: Booking | null,
+    { startsAt, endsAt }: TimeSpan,
+    now: Date,
+): own is Booking {
+    return (
+        own !== null &&
+        isHeld(own, now) &&
+        own.starts_at.getTime() === startsAt.getTime() &&
+        own.ends_at.getTime() === endsAt.getTime()
+    );
+}
 
 export class PickupService extends MedusaService({
     PickupBooking,
     PickupDay,
-}) {}
+}) {
+    protected readonly baseRepository_: DAL.RepositoryService;
+
+    constructor(container: { baseRepository: DAL.RepositoryService }) {
+        super(container);
+        this.baseRepository_ = container.baseRepository;
+    }
+
+    async readDays({
+        onlyDay,
+        leaveOut,
+        ...rules
+    }: DaysRequest): Promise<OfferedDay[]> {
+        const now = new Date();
+        const own =
+            leaveOut === null ? null : await this.findActive(leaveOut, {});
+        const days = daysToOffer(now, rules.pickup.daysAhead, onlyDay);
+        return offerDays(
+            await this.readSituation(now, days, rules, own, {}),
+            onlyDay,
+        );
+    }
+
+    async readState({
+        wanted: place,
+        leaveOut,
+        ...rules
+    }: TimeQuestion): Promise<PickupTimeState> {
+        const now = new Date();
+        const wanted = withDates(place);
+        const own =
+            leaveOut === null ? null : await this.findActive(leaveOut, {});
+        const time = judgeTime(
+            wanted,
+            await this.readSituation(
+                now,
+                [dayOfWanted(wanted)],
+                rules,
+                own,
+                {},
+            ),
+        );
+        if (time === null) {
+            return PickupTimeState.NotOffered;
+        }
+        return time.isFull && !isHeldAt(own, time, now)
+            ? PickupTimeState.Full
+            : PickupTimeState.Free;
+    }
+
+    take(
+        scope: MedusaContainer,
+        { owner, holdUntil, ...request }: TakeRequest,
+    ): Promise<Booking> {
+        const end = holdUntil === null ? null : new Date(holdUntil);
+        return this.changeDay(
+            scope,
+            dayOfWanted(withDates(request.wanted)),
+            async (context) => {
+                const own = await this.findOwnForChange(owner, context);
+                const { holdsIt, ...place } = await this.judgePlace(
+                    request,
+                    own,
+                    context,
+                );
+                if (own === null) {
+                    return this.createPickupBookings(
+                        {
+                            cart_id: null,
+                            order_id: null,
+                            ...columnOf(owner),
+                            ...place,
+                            hold_until: end,
+                            state: BookingState.Active,
+                        },
+                        context,
+                    );
+                }
+                return this.updatePickupBookings(
+                    {
+                        id: own.id,
+                        ...place,
+                        hold_until: holdsIt
+                            ? laterEnd(own.hold_until, end)
+                            : end,
+                    },
+                    context,
+                );
+            },
+        );
+    }
+
+    move(
+        scope: MedusaContainer,
+        { orderId, ...request }: MoveRequest,
+    ): Promise<Booking> {
+        return this.changeDay(
+            scope,
+            dayOfWanted(withDates(request.wanted)),
+            async (context) => {
+                const own = await this.findOwnForChange({ orderId }, context);
+                if (own === null) {
+                    return throwProblem(ProblemCode.NotFound, {});
+                }
+                const { holdsIt, ...place } = await this.judgePlace(
+                    request,
+                    own,
+                    context,
+                );
+                return holdsIt
+                    ? own
+                    : this.updatePickupBookings(
+                          { id: own.id, ...place },
+                          context,
+                      );
+            },
+        );
+    }
+
+    giveOrder(
+        scope: MedusaContainer,
+        cartId: string,
+        orderId: string,
+    ): Promise<Booking | null> {
+        return this.changeOwn(scope, { cartId }, async (own, context) =>
+            own.order_id === orderId
+                ? own
+                : this.updatePickupBookings(
+                      { id: own.id, order_id: orderId },
+                      context,
+                  ),
+        );
+    }
+
+    extend(
+        scope: MedusaContainer,
+        owner: BookingOwner,
+        holdUntil: Date | Moment,
+    ): Promise<Booking | null> {
+        return this.changeHold(scope, owner, new Date(holdUntil));
+    }
+
+    keep(
+        scope: MedusaContainer,
+        owner: BookingOwner,
+    ): Promise<Booking | null> {
+        return this.changeHold(scope, owner, null);
+    }
+
+    free(
+        scope: MedusaContainer,
+        owner: BookingOwner,
+    ): Promise<Booking | null> {
+        return this.changeOwn(scope, owner, async (own, context) =>
+            this.markFreed(own, context),
+        );
+    }
+
+    freeEnded(
+        scope: MedusaContainer,
+        owner: BookingOwner,
+    ): Promise<Booking | null> {
+        return this.changeOwn(scope, owner, async (own, context) =>
+            isHeld(own, new Date()) ? null : this.markFreed(own, context),
+        );
+    }
+
+    private changeHold(
+        scope: MedusaContainer,
+        owner: BookingOwner,
+        holdUntil: Date | null,
+    ): Promise<Booking | null> {
+        return this.changeOwn(scope, owner, async (own, context) =>
+            isHeld(own, new Date())
+                ? this.updatePickupBookings(
+                      {
+                          id: own.id,
+                          hold_until: laterEnd(own.hold_until, holdUntil),
+                      },
+                      context,
+                  )
+                : null,
+        );
+    }
+
+    private markFreed({ id }: Booking, context: Context): Promise<Booking> {
+        return this.updatePickupBookings(
+            { id, state: BookingState.Freed },
+            context,
+        );
+    }
+
+    private changeDay<Result>(
+        scope: MedusaContainer,
+        day: Day,
+        work: (context: Context) => Promise<Result>,
+    ): Promise<Result> {
+        return lockedTransaction(
+            scope,
+            SmallLock.pickup(day),
+            this.baseRepository_,
+            work,
+        );
+    }
+
+    private async changeOwn(
+        scope: MedusaContainer,
+        owner: BookingOwner,
+        work: (own: Booking, context: Context) => Promise<Booking | null>,
+    ): Promise<Booking | null> {
+        const before = await this.findActive(owner, {});
+        if (before === null) {
+            return null;
+        }
+        return this.changeDay(scope, before.day, async (context) => {
+            const own = await this.findOwnForChange(owner, context);
+            if (own === null) {
+                return null;
+            }
+            return own.day === before.day
+                ? work(own, context)
+                : throwProblem(ProblemCode.Busy, {});
+        });
+    }
+
+    private findOwnForChange(
+        owner: BookingOwner,
+        context: Context,
+    ): Promise<Booking | null> {
+        return this.findActive(owner, context, { ...FOR_CHANGE });
+    }
+
+    private async findActive(
+        owner: BookingOwner,
+        context: Context,
+        config: FindConfig<BookingRow> = {},
+    ): Promise<Booking | null> {
+        const [booking] = await this.listPickupBookings(
+            { ...columnOf(owner), state: BookingState.Active },
+            config,
+            context,
+        );
+        return booking ?? null;
+    }
+
+    private async readSituation(
+        now: Date,
+        days: Day[],
+        rules: PickupRules,
+        own: Booking | null,
+        context: Context,
+    ): Promise<Situation> {
+        const otherDays = await this.listPickupDays({ day: days }, {}, context);
+        const bookings = await this.listPickupBookings(
+            { day: days, state: BookingState.Active },
+            {},
+            context,
+        );
+        return {
+            pickup: rules.pickup,
+            hours: rules.hours,
+            now,
+            otherDays,
+            bookings: bookings
+                .filter(
+                    (booking) => booking.id !== own?.id && isHeld(booking, now),
+                )
+                .map(({ starts_at, ends_at }) => ({
+                    startsAt: starts_at,
+                    endsAt: ends_at,
+                })),
+        };
+    }
+
+    private async judgePlace(
+        { wanted: wantedPlace, mayGoOver, ...rules }: PlaceRequest,
+        own: Booking | null,
+        context: Context,
+    ) {
+        const now = new Date();
+        const wanted = withDates(wantedPlace);
+        const day = dayOfWanted(wanted);
+        const time = judgeTime(
+            wanted,
+            await this.readSituation(now, [day], rules, own, context),
+        );
+        const label =
+            wanted.rule === TimeRule.Offered
+                ? wanted.chosen
+                : chosenTimeOf(wanted);
+        if (time === null) {
+            return throwProblem(ProblemCode.TimeNotOffered, label);
+        }
+        const place = {
+            day,
+            starts_at: time.startsAt,
+            ends_at: time.endsAt,
+        };
+        if (isHeldAt(own, time, now)) {
+            return {
+                ...place,
+                over_limit: own.over_limit,
+                person: own.person,
+                holdsIt: true,
+            };
+        }
+        if (time.isFull && mayGoOver === null) {
+            return throwProblem(ProblemCode.TimeFull, label);
+        }
+        return {
+            ...place,
+            over_limit: time.isFull,
+            person: time.isFull ? (mayGoOver?.person ?? null) : null,
+            holdsIt: false,
+        };
+    }
+}
