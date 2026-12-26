@@ -1,8 +1,13 @@
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
+import type { MailDish } from '../lib/values.ts';
 import { defineAlert, toOrder, toStock } from './alert.ts';
 
 const ELSEWHERE = 'Zet het product ook uit op Thuisbezorgd.';
+
+function nameOf({ choices, name }: MailDish): string {
+    return [name, ...choices].join(', ');
+}
 
 export const stockLow = defineAlert(AlertKind.StockLow, {
     isSilent: true,
@@ -12,7 +17,7 @@ export const stockLow = defineAlert(AlertKind.StockLow, {
         paragraphs: [
             `Voorraad: ${left}. Vul de voorraad aan, of zet het product op tijd uit op Thuisbezorgd.`,
         ],
-        title: `${dish.name} is bijna op`,
+        title: `${nameOf(dish)} is bijna op`,
     }),
 });
 
@@ -21,7 +26,7 @@ export const stockOut = defineAlert(AlertKind.StockOut, {
     tell: ({ dish }) => ({
         links: [toStock()],
         paragraphs: [`Voorraad: 0. ${ELSEWHERE}`],
-        title: `${dish.name} is uitverkocht op de website`,
+        title: `${nameOf(dish)} is uitverkocht op de website`,
     }),
 });
 
@@ -35,6 +40,6 @@ export const stockBelow = defineAlert(AlertKind.StockBelow, {
             } te weinig.`,
             `Maak het gerecht bij, of bel de klant als het niet meer lukt. ${ELSEWHERE}`,
         ],
-        title: `Te weinig voorraad: ${dish.name}`,
+        title: `Te weinig voorraad: ${nameOf(dish)}`,
     }),
 });
