@@ -21,6 +21,7 @@ import type { SeveralAnswer } from '../../workflows/staff-orders/shapes.ts';
 import {
     askToHandOver,
     carryOutHandOver,
+    MOST_ORDERS,
 } from '../../workflows/staff-orders/step-many.ts';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
@@ -221,7 +222,9 @@ async function check(
         readReady(context),
         readNumbers(context, subject),
     ]);
-    const chosen = ready.filter(({ number }) => numbers.includes(number));
+    const chosen = ready
+        .filter(({ number }) => numbers.includes(number))
+        .slice(0, MOST_ORDERS);
     if (chosen.length === 0) {
         return showHandOver(context, { page: 1, subject: '' });
     }
