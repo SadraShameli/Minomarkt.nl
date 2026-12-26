@@ -19,6 +19,7 @@ export {
     priceNow,
 } from './dish-price';
 export {
+    DirectOrderField,
     type DishChange,
     type OrderActions,
     OrderActionsContext,
