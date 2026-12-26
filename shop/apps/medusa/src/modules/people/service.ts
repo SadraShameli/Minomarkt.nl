@@ -144,7 +144,7 @@ export class PeopleService extends MedusaService({
                 kind: [...kinds],
                 subject,
                 used_at: null,
-                ...(since && { created_at: { $gt: since } }),
+                ...(since && { created_at: { $gte: since } }),
             },
             {},
             context,
