@@ -151,7 +151,6 @@ async function saveBot(shop: StartedShop, owner: Actor): Promise<string> {
     const secret = await readKey(
         SettingGroup.Telegram,
         botKeyName(BOT, BotKey.WebhookSecret),
-        { fresh: true },
     );
     if (!isFollowedUp || !secret.ok) {
         throw new Error('The pretend bot was not set up');
