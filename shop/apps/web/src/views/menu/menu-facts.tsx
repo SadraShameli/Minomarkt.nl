@@ -3,8 +3,9 @@ import * as z from 'zod';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
-import { Panel } from '~/components/page/panels';
+import { Panel, PanelTone } from '~/components/page/panels';
 import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 
 import { actionOf } from '../parts/actions';
@@ -28,15 +29,17 @@ const DRAWING =
 export function MenuFacts({
     block,
     id,
+    tone,
 }: {
     readonly block: ContentBlock;
     readonly id: string | undefined;
+    readonly tone?: PanelTone;
 }) {
     const { parts, title } = Values.parse(block);
 
     return (
         parts.length > 0 && (
-            <Panel id={id}>
+            <Panel id={id} tone={tone}>
                 <PanelTitle>{title}</PanelTitle>
                 <ul className={LIST}>
                     {parts.map(
@@ -44,7 +47,10 @@ export function MenuFacts({
                             const link = actionOf(button);
                             return (
                                 <Enter
-                                    className={ITEM}
+                                    className={cn(
+                                        ITEM,
+                                        tone === PanelTone.Light && 'bg-white',
+                                    )}
                                     data-drawing-area=""
                                     effect={EntranceEffect.Card}
                                     key={key}
