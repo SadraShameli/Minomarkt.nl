@@ -8,7 +8,7 @@ import { isSameSecret } from '../../lib/same-secret.ts';
 import type { OrderRow } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import { requireCustomer } from '../../modules/people/access/require-customer.ts';
+import { readCustomer } from '../../modules/people/access/require-customer.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
@@ -38,14 +38,11 @@ async function isOwner(
     auth: AuthContext | undefined,
     { order_id }: OrderRow,
 ): Promise<boolean> {
-    if (!auth?.actor_id) {
-        return false;
-    }
-    const [{ customerId }, ownerId] = await Promise.all([
-        requireCustomer(scope, auth),
-        readCustomerOf(scope, order_id),
-    ]);
-    return customerId === ownerId;
+    const customer = await readCustomer(scope, auth);
+    return (
+        customer !== null &&
+        customer.customerId === (await readCustomerOf(scope, order_id))
+    );
 }
 
 export async function findAskedOrder(
@@ -61,10 +58,16 @@ export async function findAskedOrder(
         : throwProblem(ProblemCode.NotFound, {});
 }
 
+export async function viewOfOrder(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<OrderView> {
+    return OrderView.parse(await readCustomerOrder(scope, orderId));
+}
+
 export async function readOrderView(
     scope: MedusaContainer,
     asked: AskedOrder,
 ): Promise<OrderView> {
-    const orderId = await findAskedOrder(scope, asked);
-    return OrderView.parse(await readCustomerOrder(scope, orderId));
+    return viewOfOrder(scope, await findAskedOrder(scope, asked));
 }

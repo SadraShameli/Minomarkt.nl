@@ -6,4 +6,5 @@ export const grillMenu: Design = {
     key: DesignKey.GrillMenu,
     purpose: DesignPurpose.Print,
     screens: () => [{ content: null, key: 'voorkant', title: '' }],
+    sizeWord: 'size_a4_portrait',
 };

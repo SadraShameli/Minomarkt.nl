@@ -124,7 +124,7 @@ export function judgeRestoreTest(rows: unknown, now: Date): PartState {
     return { good: good && lastWasGood, lastGoodAt };
 }
 
-async function askMonitor(
+export async function askMonitor(
     question: (database: Bun.SQL) => PromiseLike<unknown>,
 ): Promise<unknown> {
     const address = readEnvironment().MONITOR_DATABASE_URL;

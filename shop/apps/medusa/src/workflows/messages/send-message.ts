@@ -69,7 +69,6 @@ const NotNeeded = {
 type NotNeeded = (typeof NotNeeded)[keyof typeof NotNeeded];
 
 export interface SendMessageInput {
-    readonly again?: boolean;
     readonly messageId: string;
 }
 
@@ -341,6 +340,27 @@ async function trySending(
     }
 }
 
+async function refuseAgain(
+    scope: MedusaContainer,
+    id: string,
+): Promise<never> {
+    const row = await readRow(scope, id);
+    if (row === null) {
+        return throwProblem(ProblemCode.NotFound, {});
+    }
+    return row.state === MessageState.Sent
+        ? throwProblem(ProblemCode.AlreadyDone, {
+              at: row.sent_at?.toISOString() ?? null,
+              person: null,
+              state: null,
+          })
+        : throwProblem(ProblemCode.NotPossibleNow, {
+              at: null,
+              person: null,
+              state: null,
+          });
+}
+
 async function reopen(scope: MedusaContainer, id: string): Promise<void> {
     const row = await readRow(scope, id);
     const values = row?.values
@@ -350,34 +370,38 @@ async function reopen(scope: MedusaContainer, id: string): Promise<void> {
         values === null ||
         !(await systemOf(scope).reopenMessage(id, values))
     ) {
-        throwProblem(ProblemCode.NotPossibleNow, {
-            at: null,
-            person: null,
-            state: null,
-        });
+        await refuseAgain(scope, id);
     }
 }
 
 export async function sendOneMessage(
     scope: MedusaContainer,
-    { again, messageId }: SendMessageInput,
-): Promise<MessageState | null> {
-    if (again) {
-        await reopen(scope, messageId);
-    }
+    { messageId }: SendMessageInput,
+): Promise<MessageRow | null> {
     while (await systemOf(scope).takeMessage(messageId)) {
         const row = await readRow(scope, messageId);
         if (row) {
             await trySending(scope, row);
         }
     }
-    return (await readRow(scope, messageId))?.state ?? null;
+    return readRow(scope, messageId);
+}
+
+export async function sendMessageAgain(
+    scope: MedusaContainer,
+    messageId: string,
+): Promise<MessageRow> {
+    await reopen(scope, messageId);
+    const row = await sendOneMessage(scope, { messageId });
+    return row ?? throwProblem(ProblemCode.NotFound, {});
 }
 
 const sendMessageStep = createStep(
     'send-message',
-    async (input: SendMessageInput, { container }) =>
-        new StepResponse(await sendOneMessage(container, input)),
+    async (input: SendMessageInput, { container }) => {
+        const row = await sendOneMessage(container, input);
+        return new StepResponse(row?.state ?? null);
+    },
 );
 
 export const sendMessage = createWorkflow(

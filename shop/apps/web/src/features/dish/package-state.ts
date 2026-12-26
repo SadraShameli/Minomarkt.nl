@@ -42,6 +42,11 @@ export interface FaultyStep {
     readonly state: PackageState;
 }
 
+export interface ChoiceOff {
+    readonly choiceId: Id;
+    readonly dishId: Id;
+}
+
 export interface RoomInOrder {
     readonly inCart: number;
     readonly maxItems: number;
@@ -136,13 +141,18 @@ export function fillPackage(
 
 export function settlePackage(
     state: PackageState,
-    offIds: readonly Id[],
+    off: readonly ChoiceOff[],
     avoidedIds: AvoidedIds,
 ): PackageState {
     return {
         ...state,
         steps: state.steps.map((step) => {
-            const dish = withoutChoices(step.dish, offIds);
+            const dish = withoutChoices(
+                step.dish,
+                off
+                    .filter(({ dishId }) => dishId === step.dish.id)
+                    .map(({ choiceId }) => choiceId),
+            );
             return {
                 ...step,
                 dish,
@@ -200,11 +210,7 @@ export function goToStep(
 
 export function losePackageChoice(
     state: PackageState,
-    lost: {
-        readonly choiceId: Id;
-        readonly dishId: Id;
-        readonly groupId: Id;
-    },
+    lost: ChoiceOff & { readonly groupId: Id },
     avoidedIds: AvoidedIds,
 ): PackageState {
     const steps = state.steps.map((step) => {

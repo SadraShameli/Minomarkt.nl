@@ -12,7 +12,6 @@ import {
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COUPONS_MODULE } from '../../../../src/modules/coupons/index.ts';
 import { DISH_MODULE } from '../../../../src/modules/dish/index.ts';
 import { DOCUMENTS_MODULE } from '../../../../src/modules/documents/index.ts';
 import { ORDERS_MODULE } from '../../../../src/modules/orders/index.ts';
@@ -36,12 +35,6 @@ vi.mock('../../../../src/workflows/menu/line-allergens.ts', () => ({
             allergens: [],
             allergensChecked: dishId === 'prod_1',
         })),
-}));
-vi.mock('../../../../src/workflows/orders/order-messages.ts', () => ({
-    orderAddresses: (number: string, key: string) => ({
-        address: `/afrekenen/order-received/${number}/?key=${key}`,
-        againAddress: `/account/opnieuw/?order=${number}&key=${key}`,
-    }),
 }));
 vi.mock('../../../../src/workflows/place/read-order-money.ts', () => ({
     readOrderMoney: async () => money.current,
@@ -155,6 +148,7 @@ interface Shop {
     readonly attempts?: readonly object[];
     readonly booking?: object;
     readonly chargebacks?: readonly object[];
+    readonly collector?: object | null;
     readonly customer?: object | null;
     readonly entries?: readonly object[];
     readonly moves?: readonly object[];
@@ -168,6 +162,7 @@ function makeScope({
     attempts = [ATTEMPT],
     booking = {},
     chargebacks = [],
+    collector = null,
     customer = null,
     entries = [],
     moves = [],
@@ -179,6 +174,7 @@ function makeScope({
     const order = {
         customer,
         email: 'sam@example.test',
+        promotions: [{ code: 'TEST', id: 'promo_1' }],
         items: [
             {
                 id: 'deposit',
@@ -199,7 +195,7 @@ function makeScope({
         shipping_address: {
             first_name: 'Sam',
             last_name: null,
-            metadata: null,
+            metadata: collector === null ? null : { collector },
             phone: '0612345678',
         },
     };
@@ -209,11 +205,9 @@ function makeScope({
                 data: {
                     order: [order],
                     product: product === null ? [] : [product],
-                    promotion: [],
                 }[entity],
             }),
         },
-        [COUPONS_MODULE]: { listCouponUses: async () => [] },
         [DISH_MODULE]: {
             listDishDetails: async () => [
                 { mail_note: 'Heet', packaged: null, product_id: 'prod_1' },
@@ -268,12 +262,11 @@ beforeEach(() => {
 describe('an order as its customer sees it', () => {
     it('fits the shape of the contract', async () => {
         const order = await read();
-        const { address, againAddress, collector, paidAt, ...view } = order;
+        const { address, againAddress, paidAt, ...view } = order;
         expect(OrderView.parse(view)).toEqual(view);
-        expect({ address, againAddress, collector, paidAt }).toEqual({
+        expect({ address, againAddress, paidAt }).toEqual({
             address: '/afrekenen/order-received/1042/?key=secret-key',
             againAddress: '/account/opnieuw/?order=1042&key=secret-key',
-            collector: null,
             paidAt: '2027-01-09T16:01:00.000Z',
         });
     });
@@ -426,6 +419,12 @@ describe('around the order', () => {
         ).toMatchObject({ account: false, points: null });
     });
 
+    it('names another collector of an old order', async () => {
+        expect((await read()).collector).toBeNull();
+        const collector = { name: 'Alex Voorbeeld', phone: '0687654321' };
+        expect((await read({ collector })).collector).toEqual(collector);
+    });
+
     it('says that the time was changed', async () => {
         expect((await read()).pickupChanged).toBe(false);
         expect((await read({ moves: [{ id: 'log_1' }] })).pickupChanged).toBe(
@@ -442,6 +441,14 @@ describe('around the order', () => {
         const { possible } = await read({
             record: { received_at: null, state: OrderState.PaymentExpired },
         });
+        expect(readRefusalToTakeAgain).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                coupons: [{ code: 'TEST', promotionId: 'promo_1' }],
+                time: { endsAt: ENDS, startsAt: STARTS },
+            }),
+            expect.any(Date),
+        );
         expect(possible.pay).toEqual({ possible: false, reason });
         expect(possible.change).toEqual({ possible: true });
     });
