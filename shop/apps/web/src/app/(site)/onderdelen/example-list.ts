@@ -18,6 +18,7 @@ import { NoticeExample } from './examples/notice';
 import { OpeningsExample } from './examples/openings';
 import { OrderBarExample } from './examples/order-bar';
 import { OrderDrawingsExample } from './examples/order-drawings';
+import { OrdersExample } from './examples/orders';
 import { PeopleDrawingsExample } from './examples/people-drawings';
 import { PhoneMenuExample } from './examples/phone-menu';
 import { RowsExample } from './examples/rows';
@@ -92,4 +93,5 @@ export const EXAMPLES: readonly ListedExample[] = [
     { name: 'order-bar', title: 'Bestelbalk', Example: OrderBarExample },
     { name: 'footer', title: 'Voettekst', Example: FooterExample },
     { name: 'waiting', title: 'Wachten', Example: WaitingExample },
+    { name: 'orders', title: 'Bestellingen', Example: OrdersExample },
 ];
