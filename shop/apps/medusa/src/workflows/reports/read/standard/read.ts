@@ -32,19 +32,30 @@ interface Description {
     readonly title: string;
 }
 
-const SOLD =
-    'Zonder geannuleerde bestellingen, na terugbetalingen. Netto omzet is zonder btw.';
+const SOLD = [
+    'Zonder onbetaalde en geannuleerde bestellingen, na terugbetalingen.',
+    'Betalen in de winkel telt mee vanaf het aannemen.',
+    'Netto omzet is zonder btw.',
+].join(' ');
 
 const REPORTS: Readonly<Record<PeriodReport, Description>> = {
     [StandardReport.Sales]: {
-        contents:
-            'Bruto omzet is met btw en voor kortingen. Netto omzet is zonder btw, na kortingen en terugbetalingen.',
+        contents: [
+            'Zonder onbetaalde bestellingen.',
+            'Betalen in de winkel telt mee vanaf het aannemen.',
+            'Een geannuleerde bestelling telt mee in Bruto omzet en gaat er bij Teruggegeven weer af.',
+            'Bruto omzet is met btw en voor kortingen.',
+            'Netto omzet is zonder btw, na kortingen en terugbetalingen.',
+        ].join(' '),
         read: salesReport,
         title: 'Omzet',
     },
     [StandardReport.Orders]: {
-        contents:
-            'Elke bestelling met een bedrag in deze periode, ook geannuleerd. Netto omzet is zonder btw, na terugbetalingen.',
+        contents: [
+            'Zonder onbetaalde bestellingen, met geannuleerde.',
+            'Betalen in de winkel telt mee vanaf het aannemen.',
+            'Netto omzet is zonder btw, na terugbetalingen.',
+        ].join(' '),
         read: ordersReport,
         title: 'Bestellingen',
     },
@@ -59,20 +70,27 @@ const REPORTS: Readonly<Record<PeriodReport, Description>> = {
         title: 'Categorieën',
     },
     [StandardReport.Coupons]: {
-        contents:
-            'Gebruikte kortingscodes, zonder geannuleerde bestellingen. Korting is met btw.',
+        contents: [
+            'Gebruikte kortingscodes, zonder onbetaalde en geannuleerde bestellingen.',
+            'Korting is met btw en voor terugbetalingen.',
+        ].join(' '),
         read: couponsReport,
         title: 'Kortingscodes',
     },
     [StandardReport.Customers]: {
-        contents:
-            'Klanten met een bestelling in deze periode en nieuwe accounts. Bedragen met btw en statiegeld, na terugbetalingen.',
+        contents: [
+            'Klanten met een bestelling in deze periode en nieuwe accounts.',
+            'Zonder onbetaalde en geannuleerde bestellingen.',
+            'Bedragen met btw en statiegeld, na terugbetalingen.',
+        ].join(' '),
         read: customersReport,
         title: 'Klanten',
     },
     [StandardReport.Vat]: {
-        contents:
-            'Dezelfde bedragen als het btw-rapport, met terugbetalingen eraf.',
+        contents: [
+            'Dezelfde bedragen als het btw-rapport, zonder onbetaalde bestellingen.',
+            'Geannuleerde bestellingen en terugbetalingen gaan eraf op hun eigen dag.',
+        ].join(' '),
         read: vatReport,
         title: 'Btw per tarief',
     },
