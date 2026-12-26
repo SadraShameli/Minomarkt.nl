@@ -139,7 +139,7 @@ async function resultOf(
         : EmailUndoResult.ByHand;
 }
 
-async function readLinkSubjects(
+export async function readLinkSubjects(
     scope: MedusaContainer,
     { customerId, email }: AccountContact,
 ): Promise<string[]> {

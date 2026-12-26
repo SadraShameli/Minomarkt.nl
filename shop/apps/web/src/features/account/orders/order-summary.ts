@@ -16,12 +16,20 @@ const UNPAID_STATES: readonly OrderState[] = [
     OrderState.PaymentExpired,
 ];
 
-const FOLLOWED_STATES: readonly OrderState[] = [
-    OrderState.WaitingForPayment,
+const STATES_IN_HAND: readonly OrderState[] = [
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
 ];
+
+const FOLLOWED_STATES: readonly OrderState[] = [
+    OrderState.WaitingForPayment,
+    ...STATES_IN_HAND,
+];
+
+export function isInHand({ state }: Pick<OrderView, 'state'>): boolean {
+    return STATES_IN_HAND.includes(state);
+}
 
 export const OrderStepToTake = {
     Again: 'again',

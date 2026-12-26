@@ -1,0 +1,27 @@
+import { toast } from '@medusajs/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+
+import { CUSTOMERS_KEY } from '../../lib/customers/api.ts';
+import {
+    type ConfirmedAction,
+    useConfirmedAction,
+} from '../access/use-confirmed-action.tsx';
+
+export function useCorrection() {
+    const { t } = useTranslation('customers');
+    const client = useQueryClient();
+    const { isRunning, run } = useConfirmedAction();
+
+    async function correct(action: ConfirmedAction): Promise<unknown> {
+        const outcome = await run(action);
+        if (!outcome.isDone) {
+            return null;
+        }
+        toast.success(t('account.saved'));
+        await client.invalidateQueries({ queryKey: CUSTOMERS_KEY });
+        return outcome.answer;
+    }
+
+    return { correct, isRunning };
+}

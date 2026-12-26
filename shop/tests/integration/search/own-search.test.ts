@@ -95,3 +95,32 @@ it('makes no difference to a list that is up to date', async () => {
     }
     expect(changes).toEqual([]);
 });
+
+it('gives first what sold more, of two equally good results', async () => {
+    const products = await shop.scope.resolve(Modules.PRODUCT).createProducts(
+        ['Soep maan', 'Soep zon'].map((title) => ({
+            status: ProductStatus.PUBLISHED,
+            title,
+        })),
+    );
+    await shop.scope.resolve<DishService>(DISH_MODULE).createDishDetails(
+        products.map(({ id, title }) => ({
+            product_id: id,
+            sales_rank: title === 'Soep zon' ? 1 : 2,
+        })),
+    );
+    for (const { id, title } of products) {
+        names.set(id, title);
+    }
+    await expect
+        .poll(
+            async () => {
+                await shop.scope
+                    .resolve(Modules.SEARCH)
+                    .reindex({ index: 'dishes' });
+                return find('soep');
+            },
+            { timeout: 60_000 },
+        )
+        .toEqual(['Soep zon', 'Soep maan']);
+});

@@ -67,7 +67,7 @@ const CART: CartView = {
 
 describe('Summary', () => {
     it('shows every dish and package with the amounts of the cart', () => {
-        const { container } = render(<Summary cart={CART} />);
+        const { container } = render(<Summary cart={CART} faults={[]} />);
         const text = container.textContent;
         expect(text).toContain('3 producten');
         expect(text).toContain('2× Kapsalon');
@@ -80,7 +80,7 @@ describe('Summary', () => {
     });
 
     it('changes together with the cart', () => {
-        const { container, rerender } = render(<Summary cart={CART} />);
+        const { container, rerender } = render(<Summary cart={CART} faults={[]} />);
         rerender(
             <Summary
                 cart={{
@@ -89,15 +89,19 @@ describe('Summary', () => {
                     lines: [{ ...DISH, pieces: 1, totalCents: 1050 }],
                     packages: [],
                 }}
+                faults={['Kapsalon is niet beschikbaar.']}
             />,
         );
         expect(container.textContent).toContain('1 product');
         expect(container.textContent).toContain('1× Kapsalon');
         expect(container.textContent).not.toContain('Familiepakket');
+        expect(container.textContent).toContain(
+            'Kapsalon is niet beschikbaar.',
+        );
     });
 
     it('folds the dishes open and closed', () => {
-        render(<Summary cart={CART} />);
+        render(<Summary cart={CART} faults={[]} />);
         const button = screen.getByRole('button', {
             name: 'Producten bekijken',
         });

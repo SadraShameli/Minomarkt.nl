@@ -5,6 +5,7 @@ import { dayText } from '@minomarkt/emails/lib/dutch';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, Day } from '@minomarkt/shared/shapes/basics';
 import { CloseDayInput, type PickupDay } from '@minomarkt/shared/shapes/pickup';
+import { Channel } from '@minomarkt/shared/values/people';
 import {
     SettingGroup,
     StaffAction,
@@ -35,15 +36,19 @@ import {
     readToTell,
 } from './read/to-tell.ts';
 
-const { reason: ClosingReason } = CloseDayInput.shape;
+const MOST_IN_A_MESSAGE = 8;
+
+export const { reason: ClosingReason } = CloseDayInput.shape;
 
 const Closing = z.strictObject({
     day: Day,
     key: ActionKey,
     reason: ClosingReason,
 });
+type Closing = z.infer<typeof Closing>;
 
 const Reopening = Closing.omit({ reason: true });
+type Reopening = z.infer<typeof Reopening>;
 
 export const CloseDayBody = z.union([
     Confirmed,
@@ -79,6 +84,7 @@ function requireSameDay(asked: Day, stored: Day): void {
 
 async function closingLines(
     scope: MedusaContainer,
+    { channel }: Asker,
     day: Day,
     reason: string,
 ): Promise<string[]> {
@@ -86,13 +92,19 @@ async function closingLines(
         scope,
         await readBookedOn(scope, day),
     );
+    const named =
+        channel === Channel.Telegram
+            ? orders.slice(0, MOST_IN_A_MESSAGE)
+            : orders;
+    const left = orders.length - named.length;
     return [
         `Afhalen sluiten op ${dayText(day)}.`,
         ...(reason === '' ? [] : [`Reden: ${reason}`]),
         orders.length === 0
             ? 'Nog geen bestellingen voor deze dag.'
             : `Al geplande bestellingen (${orders.length}):`,
-        ...orders.map(orderLine),
+        ...named.map(orderLine),
+        ...(left === 0 ? [] : [`… en nog ${left}`]),
         'Klanten kunnen deze dag niet kiezen voor nieuwe bestellingen.',
         ...(orders.length === 0
             ? []
@@ -122,13 +134,81 @@ async function reopeningLines(
     ];
 }
 
+function actOf({ channel, person }: Asker) {
+    return { actor: actorOf(person), channel };
+}
+
+export async function askToClose(
+    scope: MedusaContainer,
+    asker: Asker,
+    day: Day,
+    reason: string,
+): Promise<never> {
+    const key = randomUUID();
+    await checkDayChange(scope, {
+        ...actOf(asker),
+        closing: { reason },
+        day,
+        key,
+    });
+    return askConfirmation(
+        scope,
+        asker.person,
+        StaffAction.PickupClose,
+        { day, key, reason },
+        await closingLines(scope, asker, day, reason),
+        { subject: day },
+    );
+}
+
+export async function askToReopen(
+    scope: MedusaContainer,
+    asker: Asker,
+    day: Day,
+): Promise<never> {
+    const key = randomUUID();
+    await checkDayChange(scope, {
+        ...actOf(asker),
+        closing: null,
+        day,
+        key,
+    });
+    return askConfirmation(
+        scope,
+        asker.person,
+        StaffAction.PickupReopen,
+        { day, key },
+        await reopeningLines(scope, day),
+        { subject: day },
+    );
+}
+
+export async function carryOutClosing(
+    scope: MedusaContainer,
+    asker: Asker,
+    content: unknown,
+): Promise<Closing> {
+    const closing = Closing.parse(content);
+    await closeDay(scope).run({ input: { ...actOf(asker), ...closing } });
+    return closing;
+}
+
+export async function carryOutReopening(
+    scope: MedusaContainer,
+    asker: Asker,
+    content: unknown,
+): Promise<Reopening> {
+    const reopening = Reopening.parse(content);
+    await reopenDay(scope).run({ input: { ...actOf(asker), ...reopening } });
+    return reopening;
+}
+
 export async function startClosingDay(
     scope: MedusaContainer,
     asker: Asker,
     day: Day,
     body: CloseDayBody,
 ): Promise<DayForStaff> {
-    const act = { actor: actorOf(asker.person), channel: asker.channel };
     if ('confirmation' in body) {
         const closing = await readConfirmed(
             scope,
@@ -138,20 +218,10 @@ export async function startClosingDay(
             Closing,
         );
         requireSameDay(day, closing.day);
-        await closeDay(scope).run({ input: { ...act, ...closing } });
+        await carryOutClosing(scope, asker, closing);
         return readDayForStaff(scope, day);
     }
-    const { reason } = body;
-    const key = randomUUID();
-    await checkDayChange(scope, { ...act, closing: { reason }, day, key });
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.PickupClose,
-        { day, key, reason },
-        await closingLines(scope, day, reason),
-        { subject: day },
-    );
+    return askToClose(scope, asker, day, body.reason);
 }
 
 export async function startReopeningDay(
@@ -160,7 +230,6 @@ export async function startReopeningDay(
     day: Day,
     body: ReopenDayBody,
 ): Promise<DayForStaff> {
-    const act = { actor: actorOf(asker.person), channel: asker.channel };
     if ('confirmation' in body) {
         const reopening = await readConfirmed(
             scope,
@@ -170,17 +239,8 @@ export async function startReopeningDay(
             Reopening,
         );
         requireSameDay(day, reopening.day);
-        await reopenDay(scope).run({ input: { ...act, ...reopening } });
+        await carryOutReopening(scope, asker, reopening);
         return readDayForStaff(scope, day);
     }
-    const key = randomUUID();
-    await checkDayChange(scope, { ...act, closing: null, day, key });
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.PickupReopen,
-        { day, key },
-        await reopeningLines(scope, day),
-        { subject: day },
-    );
+    return askToReopen(scope, asker, day);
 }
