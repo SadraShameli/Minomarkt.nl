@@ -31,6 +31,7 @@ export {
 export { OrderButton } from './order-button';
 export {
     looksInList,
+    looksInRow,
     PackageCard,
     type PackageLook,
     PackageTone,
