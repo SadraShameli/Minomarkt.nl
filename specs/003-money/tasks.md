@@ -555,7 +555,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 T056 is merged after P10-T028, and so after T062. T061 does not wait for it.
 
-- [ ] **P02-T056** [P] (B) Start data for looking at the shop
+- [x] **P02-T056** [P] (B) Start data for looking at the shop
   - **Files**: `medusa/start-data/150-orders.ts`
   - **Lines**: SC-002
   - **Rules**: M1
