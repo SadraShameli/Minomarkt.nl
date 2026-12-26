@@ -4,6 +4,14 @@ import {
     ConnectionOutcome,
     PermissionState,
 } from '../../lib/google/permissions.ts';
+import { GoogleDiet } from '../../workflows/google/menu-labels.ts';
+
+const diets = {
+    [GoogleDiet.GlutenFree]: 'Glutenvrij',
+    [GoogleDiet.Halal]: 'Halal',
+    [GoogleDiet.Vegan]: 'Veganistisch',
+    [GoogleDiet.Vegetarian]: 'Vegetarisch',
+} as const satisfies Readonly<Record<GoogleDiet, string>>;
 
 const outcomes = {
     [ConnectionOutcome.Cancelled]:
@@ -56,6 +64,7 @@ export const google = {
             'Vul dit adres bij Google in als omleidings-URI van de Client ID.',
         title: 'Verbinding',
     },
+    diets,
     help: {
         ended: 'De verbinding met Google is gestopt. Verbind Google opnieuw. De rest van de winkel werkt gewoon door.',
         missing:
@@ -63,6 +72,18 @@ export const google = {
         never: 'Druk op de knop en geef in het venster van Google overal toestemming voor.',
         noClient:
             'Vul eerst de Client ID en het Client secret in en sla ze op.',
+    },
+    menu: {
+        again: 'Maak het voorbeeld opnieuw',
+        choices_one: '{{count}} keuze met een eigen prijs',
+        choices_other: '{{count}} keuzes met een eigen prijs',
+        dishes_one: '{{count}} gerecht',
+        dishes_other: '{{count}} gerechten',
+        failed: 'Het voorbeeld kan nu niet worden gemaakt. Probeer het zo nog eens.',
+        show: 'Bekijk het voorbeeld',
+        spicy: 'Pittig',
+        title: 'Menukaart op Google',
+        use: 'Bekijk wat er naar Google zou gaan. Er wordt niets verstuurd.',
     },
     outcomes,
     permissions,

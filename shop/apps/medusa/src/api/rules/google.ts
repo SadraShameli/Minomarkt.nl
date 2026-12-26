@@ -23,5 +23,11 @@ export const google: PartRules = {
             method: Method.Get,
             role: Access.Owner,
         },
+        {
+            action: StaffAction.GoogleConnect,
+            address: '/admin/shop/google/menu',
+            method: Method.Get,
+            role: Access.Owner,
+        },
     ],
 };
