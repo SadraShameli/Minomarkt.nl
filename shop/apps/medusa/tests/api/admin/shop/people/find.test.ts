@@ -80,11 +80,21 @@ describe('finding people', () => {
     it('shows what is kept about one address, and writes a line', async () => {
         calls.previewPersonData.mockResolvedValue({
             orders: [{ id: 'order_1' }],
+            parts: [{ count: 1, title: 'Bestellingen' }],
         });
         await ask({ contact: 'noor@example.test' });
         expect(calls.logView.mock.calls[0]?.[1]).toMatchObject({
             subject: 'order_1',
         });
+    });
+
+    it.each([
+        [[{ count: 1, title: 'Account' }], 1],
+        [[], 0],
+    ])('writes a line without orders when something is kept', async (parts, lines) => {
+        calls.previewPersonData.mockResolvedValue({ orders: [], parts });
+        await ask({ contact: 'noor@example.test' });
+        expect(calls.logView).toHaveBeenCalledTimes(lines);
     });
 
     it('writes a line for an opened guest, with only the key', async () => {

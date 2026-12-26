@@ -131,6 +131,24 @@ describe('the buttons of an order', () => {
         });
     });
 
+    it.each([
+        [true, 0],
+        [false, 1],
+    ])('asks to call when nobody told the customer: %s', async (isTold, times) => {
+        answerWith(200, { ...assembleOrder(inventFacts()), isTold });
+        show();
+        fireEvent.click(button('actions.delay'));
+        await waitFor(() =>
+            expect(button('actions.delay').hasAttribute('disabled')).toBe(
+                false,
+            ),
+        );
+        expect(ask.mock.calls[0]?.[0]).toBe(
+            '/admin/shop/orders/order_1/delay',
+        );
+        expect(warning).toHaveBeenCalledTimes(times);
+    });
+
     it('says who was first', async () => {
         answerWith(409, {
             code: ProblemCode.AlreadyDone,
