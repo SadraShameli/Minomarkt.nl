@@ -9,7 +9,11 @@ import {
 import { addMinutes } from '@minomarkt/shared/dates';
 import { LINK_MINUTES } from '@minomarkt/shared/link-validity';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { LinkKind } from '@minomarkt/shared/values/people';
+import {
+    LinkKind,
+    type PrivacyKind,
+    PrivacyState,
+} from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '../../lib/problem.ts';
 import { hashLinkCode, makeLinkCode } from './link-code.ts';
@@ -181,6 +185,45 @@ export class PeopleService extends MedusaService({
             context,
         );
         return before;
+    }
+
+    @InjectTransactionManager()
+    async takePrivacyRequest(
+        {
+            id,
+            kind,
+            until,
+        }: {
+            readonly id: string;
+            readonly kind: PrivacyKind;
+            readonly until: Date;
+        },
+        @MedusaContext() context: Context<EntityManager> = {},
+    ): Promise<boolean> {
+        const now = new Date();
+        const taken = await context.transactionManager?.execute<
+            { id: string }[]
+        >(
+            `update "privacy_request"
+            set "state" = ?, "attempts" = "attempts" + 1,
+                "next_attempt_at" = ?, "updated_at" = ?
+            where "id" = ? and "kind" = ? and "deleted_at" is null
+                and ("state" in (?, ?)
+                    or ("state" = ? and "next_attempt_at" <= ?))
+            returning "id"`,
+            [
+                PrivacyState.Working,
+                until,
+                now,
+                id,
+                kind,
+                PrivacyState.Confirmed,
+                PrivacyState.Waiting,
+                PrivacyState.Working,
+                now,
+            ],
+        );
+        return taken?.length === 1;
     }
 
     private async findOpenLink(

@@ -10,6 +10,11 @@ import {
     logView,
 } from '../../../../../modules/staff/access/log.ts';
 import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { AskedPerson } from '../../../../../workflows/customers/privacy-question.ts';
+import {
+    type DataPreview,
+    previewPersonData,
+} from '../../../../../workflows/customers/read/data-preview.ts';
 import {
     type FoundPeople,
     OpenPerson,
@@ -22,14 +27,33 @@ import { readBody } from '../../../../../workflows/settings/input.ts';
 
 const SCREEN = 'people-find';
 
+const AsksForData = z.object({ contact: z.unknown().refine(Boolean) });
+
 const AsksForPerson = z.object({ person: z.unknown().refine(Boolean) });
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<FoundPeople | PersonPage>,
+    response: MedusaResponse<DataPreview | FoundPeople | PersonPage>,
 ): Promise<void> {
     const staff = await requireStaff(scope, auth);
     response.set('cache-control', 'no-store');
+    if (AsksForData.safeParse(body).success) {
+        const preview = await previewPersonData(
+            scope,
+            readBody(AskedPerson, body),
+        );
+        const [order] = preview.orders;
+        if (order) {
+            await logView(scope, {
+                channel: Channel.Dashboard,
+                person: actorOf(staff),
+                screen: SCREEN,
+                subject: order.id,
+            });
+        }
+        response.json(preview);
+        return;
+    }
     if (!AsksForPerson.safeParse(body).success) {
         response.json(await searchPeople(scope, readBody(SearchPeople, body)));
         return;
