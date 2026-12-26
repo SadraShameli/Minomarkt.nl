@@ -4,7 +4,6 @@ import {
     Modules,
 } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
-import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import { throwProblem } from '../../../lib/problem.ts';
@@ -12,6 +11,7 @@ import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
 import type { OrdersService } from '../../../modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
 import type { PaymentsService } from '../../../modules/payments/service.ts';
+import { NOT_FINISHED, REFUND_ENDED } from '../../account/privacy-request.ts';
 import { exportPersonData } from '../erase/index.ts';
 import type { PersonData } from '../erase/source.ts';
 import { type AskedPerson, questionOf } from '../privacy-question.ts';
@@ -20,20 +20,6 @@ import {
     type FoundPersonData,
     type OrderToChoose,
 } from './person-data.ts';
-
-const NOT_FINISHED: readonly OrderState[] = [
-    OrderState.WaitingForPayment,
-    OrderState.PaymentExpired,
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-    OrderState.CancelRequested,
-];
-
-const REFUND_ENDED: readonly RefundState[] = [
-    RefundState.Done,
-    RefundState.Failed,
-];
 
 const Contacts = z.array(
     z.object({
