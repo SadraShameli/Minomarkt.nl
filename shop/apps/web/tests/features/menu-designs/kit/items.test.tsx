@@ -3,11 +3,13 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import {
+    CategoryGroups,
     Facts,
     GroupedItems,
     ItemList,
     PriceText,
 } from '~/features/menu-designs/kit/items';
+import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
 import { sampleItem, sizes } from '../menu/sample-item';
 
@@ -18,6 +20,32 @@ function textsOf(slot: string): (string | null)[] {
         ({ textContent }) => textContent,
     );
 }
+
+it('keeps what follows the first category when no category has dishes', () => {
+    const business = {
+        addressLine: '',
+        deliveryService: '',
+        deliveryUrl: '',
+        email: '',
+        locality: '',
+        logo: null,
+        name: '',
+        openingGroups: [],
+        phone: '',
+        siteHost: '',
+        storePhoto: null,
+        streetAndCity: '',
+    };
+    render(
+        <CategoryGroups
+            afterFirst="Kader"
+            categoryIds={[]}
+            excluded={new Set()}
+            menu={indexMenu({ business, categories: [], items: [] })}
+        />,
+    );
+    expect(textsOf('category-groups')).toEqual(['Kader']);
+});
 
 describe('dishes on a design', () => {
     it('have a price below each size', () => {
