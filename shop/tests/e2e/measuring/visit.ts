@@ -95,13 +95,17 @@ export async function addDish(page: Page, pieces = 1): Promise<void> {
     ).toBeVisible();
 }
 
-export async function openCheckout(page: Page): Promise<Locator> {
-    await addDish(page);
+export async function fillCheckout(page: Page): Promise<Locator> {
     await page.goto('/afrekenen/');
     const main = page.getByRole('main');
     await main.getByLabel('Voornaam').fill('Verzonnen');
     await main.getByLabel('Telefoon').fill('020 000 0042');
     return main;
+}
+
+export async function openCheckout(page: Page): Promise<Locator> {
+    await addDish(page);
+    return fillCheckout(page);
 }
 
 export async function orderAndPayLater(
