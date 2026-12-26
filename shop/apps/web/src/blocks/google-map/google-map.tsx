@@ -1,6 +1,5 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { RichText } from '@payloadcms/richtext-lexical/react';
 
 import { ShopMap } from '~/components/map/shop-map';
@@ -10,6 +9,7 @@ import {
 } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { readSettings } from '~/server/shop';
+import { answerOrNull } from '~/views/parts/shop-answer';
 
 type Shown = boolean | null;
 
@@ -40,8 +40,7 @@ export function contactPartsOf(block: GoogleMapBlock): ContactPart[] {
 }
 
 export async function GoogleMap({ block }: { readonly block: GoogleMapBlock }) {
-    const settings = await readSettings();
-    const known = isProblem(settings) ? null : settings;
+    const known = answerOrNull(await readSettings());
     const parts = contactPartsOf(block);
     const hoursOf = (isPickup: boolean) =>
         (known?.hours.groups ?? [])
