@@ -90,6 +90,14 @@ it('does one press once, however often it was pressed', () => {
     expect(done).toHaveBeenCalledExactlyOnceWith('dish');
 });
 
+it('holds a press on a link that opens a panel once scripts run', () => {
+    const link = part('<a data-press-waits href="#menu" id="menu">Menu</a>');
+    expect(press(link).defaultPrevented).toBe(true);
+    expect(done).not.toHaveBeenCalled();
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('menu');
+});
+
 it('counts every press on a counting button', () => {
     const group = part(
         '<div data-slot="button-group"><button type="button">+</button></div>',

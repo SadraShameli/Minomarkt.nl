@@ -63,6 +63,7 @@ import {
 } from '../../checkout/order-possibilities.ts';
 import { lineAllergens } from '../../menu/line-allergens.ts';
 import { readOrderMoney } from '../../place/read-order-money.ts';
+import { depositOf } from '../../place/save-line-amounts.ts';
 import {
     addColumns,
     amountsOfRemovedLines,
@@ -609,6 +610,7 @@ export async function readCustomerOrder(
     const amounts = orderAmounts(
         lines,
         amountsOfRemovedLines({ money: { lines: rows, refunds } }),
+        depositOf(rows),
         {
             earned: points?.earned || points?.expected || 0,
             spent: points?.spent ?? 0,

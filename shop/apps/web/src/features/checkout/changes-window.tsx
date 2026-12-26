@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { ProblemCode, ProblemValues } from '@minomarkt/shared/problems';
 import { TotalChangeKind } from '@minomarkt/shared/values/order';
 
@@ -13,7 +14,6 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
-import { amountText } from '~/lib/dutch';
 
 export type ChangedTotal = ProblemValues<typeof ProblemCode.TotalChanged>;
 

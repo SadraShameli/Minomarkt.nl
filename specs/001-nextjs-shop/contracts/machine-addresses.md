@@ -87,7 +87,7 @@ Payload's collections never have the names `requests`, `measuring`, `menu`, `afm
 | `/bestelling-ontvangen/<number>/` | Goes to the private order page. Not in use on the live shop on 26 December 2026, where `/afrekenen/order-received/<number>/` answers; it stays for old links | P13 |
 | `/kennisbank-onderwerp/<topic>/` | Redirect to `/kennisbank/?_kb_category=<topic>`, as today | P25 |
 | `/wp-content/uploads/...` | Goes to the photo with that old address | P25 |
-| The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, permanent, in one step | P25 |
+| The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, in one step: 308 when lasting, 307 when temporary, 410 with the error page when the owner says it is gone for good | P25 |
 | Other addresses of WordPress | The fixed table in the plan of P25 | P25 |
 
 Every page keeps its slash at the end; an address without it goes there permanently. That is done in `proxy.ts`, for pages only, with Next.js' `skipTrailingSlashRedirect` on. The usual `trailingSlash: true` would also redirect the machine addresses, and the print connector would stop. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.

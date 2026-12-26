@@ -10,12 +10,12 @@ import {
     Text,
 } from 'react-email';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { Contact } from '@minomarkt/shared/shapes/people';
 
 import type { ShopDetails } from '../define.ts';
 import { type LinkAddress, onSite } from '../lib/addresses.ts';
-import { amountText } from '../lib/dutch.ts';
 import { photoAddress } from '../lib/photo-address.ts';
 import { fullName, type MailDish } from '../lib/values.ts';
 

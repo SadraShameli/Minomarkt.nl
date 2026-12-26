@@ -153,6 +153,15 @@ async function readPagesOrNothing(
     }
 }
 
+async function readPagesToFill(
+    scope: MedusaContainer,
+    held: number,
+): Promise<ListDocument[]> {
+    return held > 0
+        ? readPageDocuments()
+        : ((await readPagesOrNothing(scope)) ?? []);
+}
+
 async function readDifferences(
     scope: MedusaContainer,
     list: SearchList,
@@ -188,11 +197,13 @@ async function readAll(
     list: SearchList,
     lastId: string,
 ): Promise<ListChange[]> {
+    const { count } = await readHeld(scope, list, 1);
     const documents = [
         ...menuDocuments(await readCatalogue(scope)),
-        ...(list === SearchList.Site ? await readPageDocuments() : []),
+        ...(list === SearchList.Site
+            ? await readPagesToFill(scope, count)
+            : []),
     ];
-    const { count } = await readHeld(scope, list, 1);
     if (
         count >= SMALLEST_COMPARED_LIST &&
         documents.length < count / 2

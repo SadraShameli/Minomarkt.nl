@@ -11,7 +11,7 @@ export function keepPresses({
     readyEvent,
 }: PressSettings): void {
     const SCRIPTED =
-        'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [role="checkbox"], [role="radio"], [role="switch"]';
+        'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
     const FOLLOWERS = 'a[href], [type="submit"]';
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE = 'a[href], button, input, label, select, summary, textarea';

@@ -85,6 +85,8 @@ describe('all addresses of the site', () => {
                 [12, '/contact/'],
             ],
             redirects: [],
+            removed: [],
+            temporary: [],
         });
     });
 
@@ -121,6 +123,24 @@ describe('all addresses of the site', () => {
         ]);
         expect(await read()).toMatchObject({
             redirects: [['/oud/', address]],
+        });
+    });
+
+    it('name what is temporary, and what is gone for good', async () => {
+        const row = { goal: { address: '/', type: 'address' }, madeBy: 'owner' };
+        readers.readRedirects.mockResolvedValue([
+            { ...row, from: '/actie/', isTemporary: true },
+            {
+                from: '/voorbij/',
+                goal: { type: 'gone' },
+                isTemporary: false,
+                madeBy: 'owner',
+            },
+        ]);
+        expect(await read()).toMatchObject({
+            redirects: [['/actie/', '/']],
+            removed: ['/voorbij/'],
+            temporary: ['/actie/'],
         });
     });
 

@@ -44,6 +44,7 @@ export interface AmountSettings {
 export interface CalculatedCart {
     readonly amounts: Amounts;
     readonly coupons: readonly CheckedCoupon[];
+    readonly depositMode: DepositMode;
 }
 
 interface CouponLink {
@@ -172,6 +173,7 @@ export async function calculateCart(
             points: readPointsRules(points),
         }),
         coupons,
+        depositMode: ordering.depositMode,
     };
 }
 

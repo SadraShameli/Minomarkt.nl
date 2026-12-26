@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type {
     Category,
     Dish,
@@ -16,7 +17,6 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 import type { TrailLink } from '~/components/page/trail';
 import {
-    amountText,
     DishAllergens,
     DishLabels,
     DishNotices,

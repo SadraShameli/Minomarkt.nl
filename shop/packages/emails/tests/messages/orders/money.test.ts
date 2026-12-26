@@ -52,8 +52,8 @@ const ROWS = [
     [
         MessageKind.PaymentReturned,
         'Gewoon',
-        'We betalen € 28,30 aan je terug',
-        'We kregen een betaling te veel van je. € 28,30 gaat terug naar je rekening.',
+        'We betalen €28,30 aan je terug',
+        'We kregen een betaling te veel van je. €28,30 gaat terug naar je rekening.',
     ],
     [
         MessageKind.OrderRefunded,
@@ -71,7 +71,7 @@ const ROWS = [
         MessageKind.OrderPartRefunded,
         'Na een wijziging',
         'Je bestelling #1042 is gedeeltelijk terugbetaald',
-        'Het verschil van € 3,50 gaat naar je terug.',
+        'Het verschil van €3,50 gaat naar je terug.',
     ],
 ] as const;
 

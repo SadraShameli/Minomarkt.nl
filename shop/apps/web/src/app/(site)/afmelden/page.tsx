@@ -4,7 +4,7 @@ import { StopLink } from './stop-link';
 import { StopNotice, WrongStopLink } from './stop-notice';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     robots: { follow: false, index: false },
     title: 'Afmelden',
 };

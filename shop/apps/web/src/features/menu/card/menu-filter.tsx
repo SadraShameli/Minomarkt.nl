@@ -31,7 +31,7 @@ import type { MenuFilterState } from './use-menu-filter';
 
 export const MENU_WORD_ID = 'menu-word';
 
-const PLACEHOLDER = 'Zoek een gerecht';
+const PLACEHOLDER = 'Waar ben je naar op zoek?';
 const FIELD_BUTTON =
     'rounded-full hover:bg-primary-100 focus-visible:rounded-full focus-visible:-outline-offset-3';
 

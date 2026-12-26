@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type {
     DocumentReference,
     Receipt,
@@ -10,7 +11,6 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import {
-    amountText,
     dateText,
     DOCUMENT_NAMES,
     momentText,

@@ -1,6 +1,6 @@
 import { EllipsisHorizontal } from '@medusajs/icons';
 import { Button, DropdownMenu, IconButton, Text, toast } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { momentOf } from '@minomarkt/shared/dates';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';

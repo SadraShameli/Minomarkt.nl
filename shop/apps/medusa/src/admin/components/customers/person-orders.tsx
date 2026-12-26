@@ -1,4 +1,5 @@
 import { Table } from '@medusajs/ui';
+import { amountText } from '@minomarkt/shared/amounts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -8,7 +9,6 @@ import { momentText } from '../../lib/moment-text.ts';
 import { StateBadge } from '../orders/state-badge.tsx';
 import { Line, PersonBlock } from './block.tsx';
 import { Pages } from './pages.tsx';
-import { euroText } from './texts.ts';
 
 const PER_PAGE = 20;
 
@@ -42,7 +42,9 @@ function OrdersTable({ orders }: { readonly orders: readonly PersonOrder[] }) {
                             <Table.Cell className="whitespace-nowrap">
                                 {momentText(order.placedAt)}
                             </Table.Cell>
-                            <Table.Cell>{euroText(order.totalCents)}</Table.Cell>
+                            <Table.Cell>
+                                {amountText(order.totalCents)}
+                            </Table.Cell>
                         </Table.Row>
                     ))}
                 </Table.Body>

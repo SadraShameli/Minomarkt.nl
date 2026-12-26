@@ -3,32 +3,37 @@ import { connection } from 'next/server';
 
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
-import { readArticles, readPageLinks } from '~/server/content';
+import { readArticles, readPageLinks, readPages } from '~/server/content';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
 const ORDER_PAGE = '/producten/';
 
 export async function GET(): Promise<Response> {
     await connection();
-    const [menu, settings, status, articles, links] = await Promise.all([
+    const [menu, settings, status, articles, links, pages] = await Promise.all([
         readMenu(),
         readSettings(),
         readStatus(),
         readArticles(),
         readPageLinks(),
+        readPages(),
     ]);
     if (isProblem(menu) || isProblem(settings) || isProblem(status)) {
         return new Response(null, { status: 503 });
     }
     const { articles: articlesPage } = links;
+    const isShown = (address: string | undefined) =>
+        !pages.some((page) => page.address === address && page.isOutOfGoogle);
     const text = aiText({
-        articles,
+        articles: articles.filter(({ isOutOfGoogle }) => !isOutOfGoogle),
         articlesPage: articlesPage?.address
             ? { address: articlesPage.address, name: articlesPage.name }
             : null,
         menu,
         menuAddress:
-            links.menu?.address ?? links.order?.address ?? ORDER_PAGE,
+            [links.menu?.address, links.order?.address].find(
+                (address) => address && isShown(address),
+            ) ?? ORDER_PAGE,
         pickupHours: status.pickupHours,
         settings,
         siteAddress: environment.SITE_ADDRESS,
