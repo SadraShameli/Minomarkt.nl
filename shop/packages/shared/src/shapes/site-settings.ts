@@ -115,7 +115,7 @@ export const PointsForSite = z.object({
     enabled: z.boolean(),
     earnRate: z.number().nonnegative(),
     rounding: z.enum(PointsRounding),
-    pointValueCents: z.int().nonnegative(),
+    pointValueHundredths: z.int().nonnegative(),
     minimumPoints: z.int().nonnegative(),
     maximumKind: z.enum(PointsMaximum),
     maximumValue: z.number().nonnegative(),

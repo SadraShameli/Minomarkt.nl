@@ -9,9 +9,11 @@ export const environment = createEnv({
     experimental__runtimeEnv: {},
     server: {
         ALTCHA_SECRET: z.string().min(32),
+        DASHBOARD_ADDRESS: webAddress,
         MEDUSA_URL: webAddress,
         PAYLOAD_DATABASE_URL: z.url({ protocol: /^postgres(?:ql)?$/ }),
         PAYLOAD_SECRET: z.string().min(32),
+        PHOTOS_FOLDER: z.string().startsWith('/'),
         REDIS_URL: z.url({ protocol: /^rediss?$/ }),
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),

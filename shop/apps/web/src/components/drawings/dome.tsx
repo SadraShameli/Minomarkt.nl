@@ -1,0 +1,45 @@
+import { Drawing, type DrawingProps } from './drawing';
+
+export function Dome({ className }: DrawingProps) {
+    return (
+        <Drawing className={className} viewBox="16 20 152 120">
+            <ellipse
+                cx="92"
+                cy="130"
+                fill="var(--color-primary-300)"
+                rx="74"
+                ry="10"
+            />
+            <path
+                d="M22 126C22 78 52 44 92 44s70 34 70 82c0 12-140 12-140 0z"
+                fill="var(--color-white)"
+            />
+            <path
+                d="M162 126c0-48-30-82-70-82 26 12 42 42 42 91 16-2 28-5 28-9z"
+                fill="var(--color-primary-200)"
+            />
+            <path
+                d="M42 108c2-20 12-34 26-42"
+                fill="none"
+                stroke="var(--color-primary-300)"
+                strokeLinecap="round"
+                strokeWidth="7"
+            />
+            <ellipse
+                cx="92"
+                cy="34"
+                fill="var(--color-primary-600)"
+                rx="12"
+                ry="12"
+            />
+            <rect
+                fill="var(--color-primary-950)"
+                height="9"
+                rx="4.5"
+                width="28"
+                x="78"
+                y="40"
+            />
+        </Drawing>
+    );
+}

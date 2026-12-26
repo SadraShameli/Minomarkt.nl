@@ -174,8 +174,8 @@ export type Menu = z.infer<typeof Menu>;
 
 export const DishReview = z.object({
     id: Id,
-    name: z.string(),
-    stars: z.int().min(1).max(5),
+    name: z.string().nullable(),
+    stars: z.int().min(1).max(5).nullable(),
     text: z.string(),
     realBuyer: z.boolean(),
     answer: z.string().nullable(),

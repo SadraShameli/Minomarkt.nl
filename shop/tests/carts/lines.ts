@@ -1,0 +1,378 @@
+import { ChoiceKey, DishKey, exampleCarts } from './schema.ts';
+
+export const lineCarts = exampleCarts([
+    {
+        number: 1,
+        proves: 'Smallest order, VAT inside the price',
+        items: [{ dish: DishKey.Soup }],
+        steps: [
+            'Soup: 550',
+            'VAT, Soup: 550 x 9 / 109 = 45.4128, half down 45',
+            'Total: 550',
+            'Points earned: 550 / 100 x 1 = 5.5, down 5',
+        ],
+        expected: {
+            lines: [{ grossCents: 550, netCents: 550, vatCents: 45 }],
+            vat: [{ vatRate: 900, vatCents: 45 }],
+            goodsCents: 550,
+            totalCents: 550,
+            pointsEarned: 5,
+        },
+    },
+    {
+        number: 2,
+        proves: 'VAT per line, not per piece (A8)',
+        items: [{ dish: DishKey.Fries, pieces: 3 }],
+        steps: [
+            'Fries: 333 x 3 = 999',
+            'VAT, Fries: 999 x 9 / 109 = 82.4862, half down 82',
+            'Total: 999',
+            'Points earned: 999 / 100 x 1 = 9.99, down 9',
+        ],
+        expected: {
+            lines: [{ grossCents: 999, netCents: 999, vatCents: 82 }],
+            vat: [{ vatRate: 900, vatCents: 82 }],
+            goodsCents: 999,
+            totalCents: 999,
+            pointsEarned: 9,
+        },
+    },
+    {
+        number: 3,
+        proves: 'VAT per line differs from the VAT of the sum',
+        items: [
+            { dish: DishKey.Fries },
+            { dish: DishKey.Fries },
+        ],
+        steps: [
+            'Fries 1: 333',
+            'Fries 2: 333',
+            'Dishes: 333 + 333 = 666',
+            'VAT, Fries 1: 333 x 9 / 109 = 27.4954, half down 27',
+            'VAT, Fries 2: 333 x 9 / 109 = 27.4954, half down 27',
+            'Total: 666',
+            'Points earned: 666 / 100 x 1 = 6.66, down 6',
+        ],
+        expected: {
+            lines: [
+                { grossCents: 333, netCents: 333, vatCents: 27 },
+                { grossCents: 333, netCents: 333, vatCents: 27 },
+            ],
+            vat: [{ vatRate: 900, vatCents: 54 }],
+            goodsCents: 666,
+            totalCents: 666,
+            pointsEarned: 6,
+        },
+    },
+    {
+        number: 4,
+        proves: 'Choice without a price',
+        items: [{ dish: DishKey.Grill }],
+        steps: [
+            'Grill: 1245',
+            'VAT, Grill: 1245 x 9 / 109 = 102.7982, half down 103',
+            'Total: 1245',
+            'Points earned: 1245 / 100 x 1 = 12.45, down 12',
+        ],
+        expected: {
+            lines: [{ grossCents: 1245, netCents: 1245, vatCents: 103 }],
+            vat: [{ vatRate: 900, vatCents: 103 }],
+            goodsCents: 1245,
+            totalCents: 1245,
+            pointsEarned: 12,
+        },
+    },
+    {
+        number: 5,
+        proves: 'Extra prices added (A1)',
+        items: [
+            {
+                dish: DishKey.Grill,
+                choices: [ChoiceKey.Truffle, ChoiceKey.Cheese, ChoiceKey.Egg],
+            },
+        ],
+        steps: [
+            'Grill: 1245 + 300 = 1545',
+            'VAT, Grill: 1545 x 9 / 109 = 127.5688, half down 128',
+            'Total: 1545',
+            'Points earned: 1545 / 100 x 1 = 15.45, down 15',
+        ],
+        expected: {
+            lines: [{ grossCents: 1545, netCents: 1545, vatCents: 128 }],
+            vat: [{ vatRate: 900, vatCents: 128 }],
+            goodsCents: 1545,
+            totalCents: 1545,
+            pointsEarned: 15,
+        },
+    },
+    {
+        number: 6,
+        proves: 'Extra price times the amount',
+        items: [
+            { dish: DishKey.Grill, pieces: 7, choices: [ChoiceKey.Truffle] },
+        ],
+        steps: [
+            'Grill: (1245 + 75) x 7 = 9240',
+            'VAT, Grill: 9240 x 9 / 109 = 762.9358, half down 763',
+            'Total: 9240',
+            'Points earned: 9240 / 100 x 1 = 92.4, down 92',
+        ],
+        expected: {
+            lines: [{ grossCents: 9240, netCents: 9240, vatCents: 763 }],
+            vat: [{ vatRate: 900, vatCents: 763 }],
+            goodsCents: 9240,
+            totalCents: 9240,
+            pointsEarned: 92,
+        },
+    },
+    {
+        number: 7,
+        proves: 'Two lines of one dish',
+        items: [
+            { dish: DishKey.Grill },
+            { dish: DishKey.Grill, choices: [ChoiceKey.Truffle] },
+        ],
+        steps: [
+            'Grill 1: 1245',
+            'Grill 2: 1245 + 75 = 1320',
+            'Dishes: 1245 + 1320 = 2565',
+            'VAT, Grill 1: 1245 x 9 / 109 = 102.7982, half down 103',
+            'VAT, Grill 2: 1320 x 9 / 109 = 108.9908, half down 109',
+            'Total: 2565',
+            'Points earned: 2565 / 100 x 1 = 25.65, down 25',
+        ],
+        expected: {
+            lines: [
+                { grossCents: 1245, netCents: 1245, vatCents: 103 },
+                { grossCents: 1320, netCents: 1320, vatCents: 109 },
+            ],
+            vat: [{ vatRate: 900, vatCents: 212 }],
+            goodsCents: 2565,
+            totalCents: 2565,
+            pointsEarned: 25,
+        },
+    },
+    {
+        number: 8,
+        proves: '21%',
+        items: [{ dish: DishKey.Beer }],
+        steps: [
+            'Beer: 370',
+            'VAT, Beer: 370 x 21 / 121 = 64.2149, half down 64',
+            'Total: 370',
+            'Points earned: 370 / 100 x 1 = 3.7, down 3',
+        ],
+        expected: {
+            lines: [{ grossCents: 370, netCents: 370, vatCents: 64 }],
+            vat: [{ vatRate: 2100, vatCents: 64 }],
+            goodsCents: 370,
+            totalCents: 370,
+            pointsEarned: 3,
+        },
+    },
+    {
+        number: 9,
+        proves: 'Two rates, totals per rate',
+        items: [
+            { dish: DishKey.Soup },
+            { dish: DishKey.Beer },
+        ],
+        steps: [
+            'Soup: 550',
+            'Beer: 370',
+            'Dishes: 550 + 370 = 920',
+            'VAT, Soup: 550 x 9 / 109 = 45.4128, half down 45',
+            'VAT, Beer: 370 x 21 / 121 = 64.2149, half down 64',
+            'Total: 920',
+            'Points earned: 920 / 100 x 1 = 9.2, down 9',
+        ],
+        expected: {
+            lines: [
+                { grossCents: 550, netCents: 550, vatCents: 45 },
+                { grossCents: 370, netCents: 370, vatCents: 64 },
+            ],
+            vat: [
+                { vatRate: 900, vatCents: 45 },
+                { vatRate: 2100, vatCents: 64 },
+            ],
+            goodsCents: 920,
+            totalCents: 920,
+            pointsEarned: 9,
+        },
+    },
+    {
+        number: 10,
+        proves: 'Many pieces, two rates',
+        items: [
+            { dish: DishKey.MintTea, pieces: 20 },
+            { dish: DishKey.Fries, pieces: 20 },
+            { dish: DishKey.Beer, pieces: 20 },
+        ],
+        steps: [
+            'Mint tea: 295 x 20 = 5900',
+            'Fries: 333 x 20 = 6660',
+            'Beer: 370 x 20 = 7400',
+            'Dishes: 5900 + 6660 + 7400 = 19960',
+            'VAT, Mint tea: 5900 x 9 / 109 = 487.156, half down 487',
+            'VAT, Fries: 6660 x 9 / 109 = 549.9083, half down 550',
+            'VAT, Beer: 7400 x 21 / 121 = 1284.2975, half down 1284',
+            'Total: 19960',
+            'Points earned: 19960 / 100 x 1 = 199.6, down 199',
+        ],
+        expected: {
+            lines: [
+                { grossCents: 5900, netCents: 5900, vatCents: 487 },
+                { grossCents: 6660, netCents: 6660, vatCents: 550 },
+                { grossCents: 7400, netCents: 7400, vatCents: 1284 },
+            ],
+            vat: [
+                { vatRate: 900, vatCents: 1037 },
+                { vatRate: 2100, vatCents: 1284 },
+            ],
+            goodsCents: 19_960,
+            totalCents: 19_960,
+            pointsEarned: 199,
+        },
+    },
+    {
+        number: 11,
+        proves: 'One cent, VAT zero',
+        items: [{ dish: DishKey.Sample }],
+        steps: [
+            'Sample: 1',
+            'VAT, Sample: 1 x 9 / 109 = 0.0826, half down 0',
+            'Total: 1',
+            'Points earned: 1 / 100 x 1 = 0.01, down 0',
+        ],
+        expected: {
+            lines: [{ grossCents: 1, netCents: 1, vatCents: 0 }],
+            vat: [{ vatRate: 900, vatCents: 0 }],
+            goodsCents: 1,
+            totalCents: 1,
+            pointsEarned: 0,
+        },
+    },
+    {
+        number: 12,
+        proves: 'VAT of eleven cents',
+        items: [{ dish: DishKey.Sample, pieces: 11 }],
+        steps: [
+            'Sample: 1 x 11 = 11',
+            'VAT, Sample: 11 x 9 / 109 = 0.9083, half down 1',
+            'Total: 11',
+            'Points earned: 11 / 100 x 1 = 0.11, down 0',
+        ],
+        expected: {
+            lines: [{ grossCents: 11, netCents: 11, vatCents: 1 }],
+            vat: [{ vatRate: 900, vatCents: 1 }],
+            goodsCents: 11,
+            totalCents: 11,
+            pointsEarned: 0,
+        },
+    },
+    {
+        number: 13,
+        proves: 'Dish without a price keeps its place',
+        items: [
+            { dish: DishKey.Gift },
+            { dish: DishKey.Soup },
+        ],
+        steps: [
+            'Gift: 0',
+            'Soup: 550',
+            'Dishes: 0 + 550 = 550',
+            'VAT, Gift: 0 x 9 / 109 = 0',
+            'VAT, Soup: 550 x 9 / 109 = 45.4128, half down 45',
+            'Total: 550',
+            'Points earned: 550 / 100 x 1 = 5.5, down 5',
+        ],
+        expected: {
+            lines: [
+                { grossCents: 0, netCents: 0, vatCents: 0 },
+                { grossCents: 550, netCents: 550, vatCents: 45 },
+            ],
+            vat: [{ vatRate: 900, vatCents: 45 }],
+            goodsCents: 550,
+            totalCents: 550,
+            pointsEarned: 5,
+        },
+    },
+    {
+        number: 14,
+        proves: 'Rates with odd cents',
+        items: [
+            { dish: DishKey.Wine },
+            { dish: DishKey.Toast, pieces: 3, choices: [ChoiceKey.Brown] },
+        ],
+        steps: [
+            'Wine: 1899',
+            'Toast: (795 + 35) x 3 = 2490',
+            'Dishes: 1899 + 2490 = 4389',
+            'VAT, Wine: 1899 x 21 / 121 = 329.5785, half down 330',
+            'VAT, Toast: 2490 x 9 / 109 = 205.5963, half down 206',
+            'Total: 4389',
+            'Points earned: 4389 / 100 x 1 = 43.89, down 43',
+        ],
+        expected: {
+            lines: [
+                { grossCents: 1899, netCents: 1899, vatCents: 330 },
+                { grossCents: 2490, netCents: 2490, vatCents: 206 },
+            ],
+            vat: [
+                { vatRate: 900, vatCents: 206 },
+                { vatRate: 2100, vatCents: 330 },
+            ],
+            goodsCents: 4389,
+            totalCents: 4389,
+            pointsEarned: 43,
+        },
+    },
+    {
+        number: 15,
+        proves: "Price per dish wins over the group's",
+        items: [
+            {
+                dish: DishKey.Grill,
+                choices: [ChoiceKey.Garlic, ChoiceKey.Cheese],
+            },
+        ],
+        dishChanges: [
+            {
+                dish: DishKey.Grill,
+                choicePrices: [{ choice: ChoiceKey.Cheese, priceCents: 60 }],
+            },
+        ],
+        steps: [
+            'Grill: 1245 + 60 = 1305',
+            'VAT, Grill: 1305 x 9 / 109 = 107.7523, half down 108',
+            'Total: 1305',
+            'Points earned: 1305 / 100 x 1 = 13.05, down 13',
+        ],
+        expected: {
+            lines: [{ grossCents: 1305, netCents: 1305, vatCents: 108 }],
+            vat: [{ vatRate: 900, vatCents: 108 }],
+            goodsCents: 1305,
+            totalCents: 1305,
+            pointsEarned: 13,
+        },
+    },
+    {
+        number: 16,
+        proves: 'Offer is the basic price',
+        items: [{ dish: DishKey.Toast }],
+        dishChanges: [{ dish: DishKey.Toast, offerCents: 649 }],
+        steps: [
+            'Toast: 649',
+            'VAT, Toast: 649 x 9 / 109 = 53.5872, half down 54',
+            'Total: 649',
+            'Points earned: 649 / 100 x 1 = 6.49, down 6',
+        ],
+        expected: {
+            lines: [{ grossCents: 649, netCents: 649, vatCents: 54 }],
+            vat: [{ vatRate: 900, vatCents: 54 }],
+            goodsCents: 649,
+            totalCents: 649,
+            pointsEarned: 6,
+        },
+    },
+]);

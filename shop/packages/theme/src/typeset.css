@@ -1,0 +1,440 @@
+@layer components {
+    .typeset-site {
+        --typeset-size: 17px;
+        --typeset-leading: 1.55;
+        --typeset-flow: 16px;
+        --typeset-block-flow: var(--spacing-space-26);
+        --typeset-h2-size: 27px;
+        --typeset-h2-leading: 1;
+        --typeset-h2-tracking: -0.03em;
+        --typeset-h2-flow: 36px;
+        --typeset-h2-after: 12px;
+        --typeset-h3-size: 21px;
+        --typeset-h3-leading: 1.15;
+        --typeset-h3-tracking: -0.02em;
+        --typeset-h3-flow: 23px;
+        --typeset-h3-under-h2: 16px;
+        --typeset-item-inset: var(--spacing-space-30);
+        --typeset-dot-color: var(--color-primary-500);
+        --typeset-dot-size: 10px;
+        --typeset-dot-top: 0.58em;
+        --typeset-landing: 91px;
+
+        font-size: var(--typeset-size);
+        line-height: var(--typeset-leading);
+        overflow-wrap: break-word;
+
+        &::after {
+            clear: both;
+            content: '';
+            display: block;
+        }
+
+        @media (width >= 801px) {
+            --typeset-size: 21px;
+            --typeset-flow: 22px;
+            --typeset-h2-size: clamp(30px, 2.9vw, 42px);
+            --typeset-h2-flow: 56px;
+            --typeset-h2-after: 16px;
+            --typeset-h3-size: 26px;
+            --typeset-h3-flow: 36px;
+            --typeset-h3-under-h2: 22px;
+            --typeset-landing: 124px;
+        }
+    }
+
+    .typeset-legal {
+        --typeset-size: 16px;
+        --typeset-flow: 12px;
+        --typeset-h2-size: calc(
+            clamp(28px, 2.7vw, 40px) * var(--title-scale)
+        );
+        --typeset-h2-leading: 1.05;
+        --typeset-h2-tracking: -0.02em;
+        --typeset-h3-size: 18px;
+        --typeset-h3-leading: 1.2;
+        --typeset-h3-tracking: -0.01em;
+        --typeset-h3-flow: 21px;
+        --typeset-h3-under-h2: var(--spacing-space-22);
+        --typeset-item-inset: var(--spacing-space-28);
+        --typeset-dot-color: var(--color-primary-600);
+        --typeset-dot-size: 9px;
+        --typeset-dot-top: 0.62em;
+        --typeset-landing: 84px;
+
+        @media (width >= 801px) {
+            --typeset-size: 19px;
+            --typeset-leading: 1.6;
+            --typeset-flow: 18px;
+            --typeset-h2-flow: 64px;
+            --typeset-h2-after: 18px;
+            --typeset-h3-size: 23px;
+            --typeset-h3-flow: 32px;
+            --typeset-landing: 124px;
+        }
+
+        @media (max-width: 310px) {
+            --typeset-h2-size: min(28px, 9.6vw);
+
+            hyphenate-limit-chars: 20 8 8;
+            hyphens: auto;
+        }
+    }
+
+    .typeset-answer {
+        --typeset-size: 1em;
+        --typeset-flow: var(--spacing-space-10);
+
+        line-height: inherit;
+    }
+
+    .typeset-site
+        *:not(
+            :where(
+                .not-typeset,
+                [data-not-typeset],
+                .not-typeset *,
+                [data-not-typeset] *,
+                .typeset-site [data-slot],
+                .typeset-site [data-slot] *
+            )
+        ) {
+        &:where(
+            p, ul, ol, dl, details, pre, h4, h5, h6, .typeset-scroll
+        ) {
+            margin-block: var(--typeset-flow) 0;
+        }
+
+        &:where(p:empty) {
+            display: none;
+        }
+
+        &:where(figure, blockquote, table, img, video, iframe) {
+            margin-block: var(--typeset-block-flow) 0;
+        }
+
+        &:where(:is(figure, blockquote, table, .typeset-scroll) + *) {
+            margin-block-start: var(--typeset-block-flow);
+        }
+
+        &:where(h1, h2) {
+            font-size: var(--typeset-h2-size);
+            font-weight: 800;
+            letter-spacing: var(--typeset-h2-tracking);
+            line-height: var(--typeset-h2-leading);
+            margin-block: var(--typeset-h2-flow) 0;
+        }
+
+        &:where(h3) {
+            font-size: var(--typeset-h3-size);
+            font-weight: 800;
+            letter-spacing: var(--typeset-h3-tracking);
+            line-height: var(--typeset-h3-leading);
+            margin-block: var(--typeset-h3-flow) 0;
+        }
+
+        &:where(h4, h5, h6) {
+            font-size: 1em;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        &:where([id]) {
+            scroll-margin-block-start: var(--typeset-landing);
+        }
+
+        &:where(:is(h1, h2) + *) {
+            margin-block-start: var(--typeset-h2-after);
+        }
+
+        &:where(:is(h1, h2) + h3) {
+            margin-block-start: var(--typeset-h3-under-h2);
+        }
+
+        &:where(h3 + p) {
+            margin-block-start: 8px;
+        }
+
+        &:where(a) {
+            @apply link-line-always;
+
+            font-weight: 700;
+            hyphens: manual;
+        }
+
+        &:where(h1, h2, h3) {
+            hyphens: manual;
+        }
+
+        &:where(mark) {
+            background-color: var(--color-primary-200);
+            color: inherit;
+            padding: 0.05em 0.15em;
+        }
+
+        &:where(abbr[title]) {
+            cursor: help;
+            text-decoration: underline dotted;
+        }
+
+        &:where(ul, ol) {
+            display: grid;
+            gap: var(--spacing-space-10);
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &:where(ol) {
+            counter-reset: typeset-step;
+        }
+
+        &:where(li) {
+            padding-inline-start: var(--typeset-item-inset);
+            position: relative;
+        }
+
+        &:where(li)::before {
+            left: 4px;
+            position: absolute;
+        }
+
+        &:where(ul > li)::before {
+            background-color: var(--typeset-dot-color);
+            border-radius: 50%;
+            content: '';
+            height: var(--typeset-dot-size);
+            top: var(--typeset-dot-top);
+            width: var(--typeset-dot-size);
+        }
+
+        &:where(ol > li) {
+            counter-increment: typeset-step;
+            padding-inline-start: var(--spacing-space-40);
+        }
+
+        &:where(ol > li)::before {
+            color: var(--color-primary-700);
+            content: counter(typeset-step);
+            font-weight: 800;
+        }
+
+        &:where(li > *) {
+            margin-block-start: var(--spacing-space-10);
+        }
+
+        &:where(.nestedListItem) {
+            counter-increment: none;
+        }
+
+        &:where(.nestedListItem)::before {
+            content: none;
+        }
+
+        &:where(.nestedListItem > *) {
+            margin-block-start: 0;
+        }
+
+        &:where(summary, dt) {
+            font-weight: 700;
+        }
+
+        &:where(kbd, code) {
+            background-color: var(--color-primary-100);
+            border-radius: var(--radius-xs);
+            font-size: 0.85em;
+            padding: 0.125em 0.35em;
+        }
+
+        &:where(pre) {
+            background-color: var(--color-primary-100);
+            border-radius: var(--radius-corner-24);
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        &:where(pre code) {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        &:where(blockquote) {
+            background-color: var(--color-primary-100);
+            border-radius: var(--radius-corner-28);
+            font-size: 1.1em;
+            font-weight: 700;
+            line-height: 1.35;
+            padding: 20px;
+
+            @media (width >= 801px) {
+                padding: 32px 36px;
+            }
+        }
+
+        &:where(blockquote p + p) {
+            margin-block-start: var(--spacing-space-10);
+        }
+
+        &:where(cite) {
+            display: block;
+            font-size: var(--text-16);
+            font-weight: 500;
+            margin-block-start: var(--spacing-space-12);
+        }
+
+        &:where(hr) {
+            background-color: var(--color-primary-200);
+            border: 0;
+            border-radius: var(--radius-pill);
+            height: 2px;
+            margin-block: var(--spacing-space-36);
+        }
+
+        &:where(img, video, iframe) {
+            border-radius: var(--radius-corner-28);
+            display: block;
+            height: auto;
+            max-width: 100%;
+        }
+
+        &:where(iframe) {
+            aspect-ratio: 16 / 9;
+            border: 0;
+            width: 100%;
+        }
+
+        &:where(figcaption, caption) {
+            color: var(--color-primary-900);
+            font-size: var(--text-16);
+            line-height: 1.4;
+            margin-block-start: var(--spacing-space-10);
+            text-align: start;
+        }
+
+        &:where(caption) {
+            caption-side: bottom;
+        }
+
+        &:where(.aligncenter) {
+            display: table;
+            margin-inline: auto;
+        }
+
+        &:where(.alignleft, .alignright) {
+            @media (width >= 801px) {
+                max-width: 50%;
+            }
+        }
+
+        &:where(.alignleft) {
+            @media (width >= 801px) {
+                float: left;
+                margin-inline-end: 20px;
+            }
+        }
+
+        &:where(.alignright) {
+            @media (width >= 801px) {
+                float: right;
+                margin-inline-start: 20px;
+            }
+        }
+
+        &:where(.typeset-scroll) {
+            margin-block-start: var(--typeset-block-flow);
+            overflow-x: auto;
+        }
+
+        &:where(table) {
+            background-color: var(--color-primary-100);
+            border-collapse: separate;
+            border-radius: var(--radius-corner-24);
+            border-spacing: 0;
+            font-size: var(--text-17);
+            line-height: 1.35;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        &:where(th, td) {
+            padding: var(--spacing-space-13) var(--spacing-space-14);
+            text-align: start;
+            vertical-align: top;
+        }
+
+        &:where(:is(th, td):first-child) {
+            padding-inline-start: var(--spacing-space-22);
+        }
+
+        &:where(:is(th, td):last-child) {
+            padding-inline-end: var(--spacing-space-22);
+        }
+
+        &:where(thead th) {
+            background-color: var(--color-primary-950);
+            color: var(--color-white);
+            font-weight: 700;
+        }
+
+        &:where(tbody tr + tr > *) {
+            border-block-start: 2px solid var(--color-white);
+        }
+    }
+
+    .typeset-site:not(.typeset-legal, .typeset-answer)
+        > :where(p:first-child) {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.3;
+
+        @media (width >= 801px) {
+            font-size: clamp(22px, 2.1vw, 30px);
+            line-height: 1.22;
+        }
+    }
+
+    .typeset-site > :where([data-slot]) {
+        margin-block-start: var(--typeset-block-flow);
+    }
+
+    .typeset-site > :where(:first-child),
+    .typeset-site
+        :where(
+            li > p:first-child,
+            blockquote > :first-child,
+            td > :first-child,
+            th > :first-child,
+            figure > :first-child,
+            .typeset-scroll > *
+        ):not(:where([data-slot] *)) {
+        margin-block-start: 0;
+    }
+
+    @media (width >= 801px) {
+        .typeset-columns {
+            --typeset-h2-size: clamp(32px, 3.3vw, 48px);
+            --typeset-h2-flow: 72px;
+            --typeset-h2-after: 72px;
+            --typeset-h3-under-h2: 72px;
+
+            > :where(*) {
+                margin-inline-start: 42%;
+                max-width: 34em;
+            }
+
+            > :where(h2) {
+                clear: both;
+                float: left;
+                margin-inline-start: 0;
+                max-width: none;
+                width: 36%;
+            }
+        }
+
+        .typeset-columns.typeset-site > :where(p:first-child) {
+            font-size: clamp(24px, 2.7vw, 40px);
+            margin-inline-start: 0;
+            max-width: none;
+        }
+    }
+}
