@@ -18,6 +18,17 @@ const Changed = z.object({ id: z.number(), updatedAt: z.string() });
 
 const WEIGHTS = { articles: 1.5, pages: 1 } as const;
 
+const DUTCH_LABELS: Readonly<Record<string, string>> = {
+    doc: 'Pagina of artikel',
+    priority: 'Gewicht',
+    title: 'Titel',
+};
+
+function inDutch(field: Field): readonly Field[] {
+    const label = 'name' in field ? DUTCH_LABELS[field.name] : undefined;
+    return label === undefined ? [] : [{ ...field, label } as Field];
+}
+
 function readOnly(name: string, label: string, type: 'text' | 'textarea') {
     return {
         admin: { readOnly: true },
@@ -95,7 +106,7 @@ export const search = searchPlugin({
                 'Wat bezoekers vinden als ze zoeken. Dit gaat vanzelf: je hoeft hier niets te doen.',
         },
         fields: ({ defaultFields }) => [
-            ...defaultFields,
+            ...defaultFields.flatMap(inDutch),
             readOnly('address', 'Adres', 'text'),
             readOnly('summary', 'Korte tekst', 'textarea'),
             readOnly('text', 'Tekst', 'textarea'),

@@ -59,6 +59,7 @@ export const ADMIN_TEXTS = {
         dashboard: 'Overzicht',
         documentOutOfDate:
             'Iemand anders heeft dit net aangepast. Wat je ziet is verouderd.',
+        globals: 'Vaste onderdelen',
         moveConfirm:
             'Je verplaatst {{count}} {{label}} naar <1>{{destination}}</1>. Weet je het zeker?',
         noResultsDescription:
@@ -69,6 +70,7 @@ export const ADMIN_TEXTS = {
         unsavedChangesDuplicate:
             'Je hebt wijzigingen die niet zijn opgeslagen. Wil je toch een kopie maken?',
     },
+    'plugin-seo': { bestPractices: 'de uitleg van Google (in het Engels)' },
     upload: { bulkUpload: 'Meer bestanden tegelijk uploaden' },
     version: {
         aboutToRestore:
@@ -82,5 +84,6 @@ export const ADMIN_TEXTS = {
             'Je haalt dit offline in {{locale}}. Weet je het zeker?',
         aboutToUnpublishSelection:
             'Je haalt alle gekozen {{label}} offline. Weet je het zeker?',
+        upcomingEvents: 'Al gepland',
     },
 } as const;

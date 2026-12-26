@@ -80,6 +80,7 @@ export const media: CollectionConfig = {
                 },
                 position: 'sidebar',
             },
+            label: 'Vorige foto',
             name: 'earlierPhoto',
             type: 'ui',
         },
