@@ -6,6 +6,7 @@ import {
     readAddressesOfOldRecords,
     readArticle,
     readArticles,
+    readDraft,
     readGlobal,
     readMenuDesigns,
     noteUnknownAddress,
@@ -22,10 +23,13 @@ import {
 
 type Row = Readonly<Record<string, unknown>>;
 
-const { find, findGlobal, getPayload, readMenu, tagsOf } = vi.hoisted(() => ({
+const { find, findByID, findGlobal, getPayload, isOwner, readMenu, tagsOf } =
+    vi.hoisted(() => ({
     find: vi.fn(),
+    findByID: vi.fn(),
     findGlobal: vi.fn(),
     getPayload: vi.fn(),
+    isOwner: vi.fn(),
     readMenu: vi.fn(),
     tagsOf: new Map<string, readonly string[]>(),
 }));
@@ -44,6 +48,7 @@ vi.mock('payload', async (load) => ({
     ...(await load<typeof import('payload')>()),
     getPayload,
 }));
+vi.mock('~/content/sign-in/is-owner', () => ({ isOwner }));
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/payload.config', () => ({
     default: Promise.resolve({
@@ -148,6 +153,7 @@ function fits(row: Row, where: Row): boolean {
 }
 
 beforeEach(() => {
+    findByID.mockReset();
     tagsOf.clear();
     stored = { pages: [ABOUT, PLANNED, CLOSED] };
     globals = {};
@@ -261,6 +267,32 @@ describe('a page', () => {
             ],
         });
         expect(JSON.stringify(page)).not.toContain('secret');
+    });
+});
+
+describe('a draft', () => {
+    beforeEach(() => {
+        isOwner.mockResolvedValue(true);
+        findByID.mockResolvedValue({ ...PLANNED, address: null });
+        getPayload.mockResolvedValue({ find, findByID, findGlobal });
+    });
+
+    it('is for the owner only', async () => {
+        await expect(readDraft('pages', '2')).resolves.toMatchObject({
+            id: '2',
+            title: 'Gepland',
+        });
+        isOwner.mockResolvedValue(false);
+        await expect(readDraft('pages', '2')).resolves.toBeNull();
+    });
+
+    it.each([
+        ['users', '1'],
+        ['media', '1'],
+        ['pages', 'x'],
+    ])('is never asked of %s %s', async (collection, id) => {
+        await expect(readDraft(collection, id)).resolves.toBeNull();
+        expect(findByID).not.toHaveBeenCalled();
     });
 });
 

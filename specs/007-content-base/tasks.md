@@ -131,7 +131,7 @@ Paths start in `shop/`. Nobody runs a test, lint, format, type check or build. `
   - Lines: FR-055
   - Waits for: P06-T016, P06-T017
   - Done when: a changed page, dish and setting are on the site at the next visit, and within 60 seconds when the message is lost
-- [ ] **P06-T020** Make the previews, with unit tests.
+- [x] **P06-T020** Make the previews, with unit tests.
   - Files: `apps/web/src/app/(site)/voorbeeld/route.ts`, `apps/web/src/app/(site)/voorbeeld/[collection]/[id]/page.tsx`, `apps/web/src/content/admin/live-preview.tsx`, `apps/web/src/server/preview.ts`, `apps/web/src/server/preview.test.ts`
   - Holds: the two ways of the plan; `noindex` and `no-store`; one hour; only the dish that the code names
   - Lines: FR-055, All content
