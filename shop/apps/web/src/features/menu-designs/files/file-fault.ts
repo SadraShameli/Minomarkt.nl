@@ -8,7 +8,7 @@ export interface FileFault {
 export const NOT_MADE: FileFault = { text: word('failed_other') };
 
 export const TOO_MANY_FILES: FileFault = {
-    text: 'Te veel aanvragen. Probeer het later opnieuw.',
+    text: word('failed_limit'),
 };
 
 export function photoFault(photo: string): FileFault {
