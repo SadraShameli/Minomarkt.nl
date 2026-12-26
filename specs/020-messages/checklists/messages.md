@@ -14,6 +14,7 @@
 
 ## Clear
 
+- [ ] CHK014 Has every value of `AlertKind` a mail kind and a start value equal to the contract?
 - [ ] CHK007 Is the moment the name of a workflow, job or event from the contracts, and not a description?
 - [ ] CHK008 Is it impossible that two mails say the same thing to one person at one moment, or is that today's behaviour?
 - [ ] CHK009 Is it clear which part queues each message? [Plan, "Who queues what"]

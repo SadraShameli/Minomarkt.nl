@@ -33,9 +33,11 @@ All under `shop/apps/medusa/src/` unless another folder is named.
 
 ```text
 lib/google/                     client.ts, connection.ts, permissions.ts, errors.ts
-workflows/google/               connect.ts, finish-connect.ts, sync-menu.ts, build-menu.ts,
-                                menu-price.ts, menu-labels.ts, send-product.ts, build-product.ts, removed-products.ts
+workflows/google/               start-google-connection.ts, finish-google-connection.ts, sync-google-menu.ts,
+                                build-menu.ts, menu-price.ts, menu-labels.ts, send-product.ts, build-product.ts,
+                                remove-product.ts, compare-products.ts
 jobs/google-menu.ts
+outside-copies/merchant.ts      what the job of P04 sends again
 subscribers/merchant/           dish-changed.ts
 api/admin/shop/google/          connect/route.ts, callback/route.ts, menu/route.ts
 api/rules/google.ts             P03 made it empty for this part
@@ -45,16 +47,16 @@ shop/apps/web/src/app/internal/menu-book/route.ts
 shop/tests/browser/google/
 ```
 
-**Asked from the lead**: `google-auth-library` in the Medusa app, exact, and nothing else.
+**The lead's work** (L008): `google-auth-library` in the Medusa app, exact, and nothing else.
 
 ## The connection
 
 | Step | What |
 | --- | --- |
-| 1 | The owner presses "Verbind Google" (P28's page, our part `connection.tsx`). `POST /admin/shop/google/connect` answers Google's address |
+| 1 | The owner presses "Verbind Google" (P28's page, our part `connection.tsx`). `POST /admin/shop/google/connect` starts `start-google-connection` and answers Google's address |
 | 2 | Before that, a random state and a PKCE code are stored in Redis for 10 minutes: only hashes of the state and the session, with the person and the fingerprint of the client |
 | 3 | Google sends the owner back to `GET /admin/shop/google/callback` on the staff address. State, session, person and fingerprint must fit; they are used once |
-| 4 | The code is exchanged. The lasting token, the permissions really given and the fingerprint are saved encrypted in the group `google` |
+| 4 | `finish-google-connection` exchanges the code. The lasting token is saved encrypted as `google.refreshToken`, the permissions really given with the fingerprint in `google.permissions` |
 | 5 | Back to the settings page, which shows each permission |
 
 | Permission | For |
@@ -64,13 +66,15 @@ shop/tests/browser/google/
 | `https://www.googleapis.com/auth/webmasters.readonly` | Search figures (P19) |
 | `https://www.googleapis.com/auth/content` | Merchant Center. New: today the plugin has its own connection |
 
+Each permission works by itself. One that is missing stops only its own work, and P28 shows the four apart with `connectionState`.
+
 `googleClient(permission)` is the only way to Google for P19 and this part. It refuses when the permission is missing, the client changed, or the shop is not live. The fingerprint is a hash of client id, secret and address of the shop, so a copied database never uses the connection. Access tokens stay in memory. A call stops after 30 seconds. Errors name the action and the status, never the answer's text or a token.
 
-An ended connection gives one alert "Verbind Google opnieuw" per day at most, to the owner. Its text is P20's kind "keys that cannot be used".
+An ended connection raises `keys_unreadable` with "Verbind Google opnieuw", once a day at most for the service Google.
 
 ## The menu on Google
 
-`google-menu` runs every hour and, as today, sends the whole menu each time, because someone may have changed it at Google.
+The job `google-menu` runs every hour, starts `sync-google-menu` and, as today, sends the whole menu each time, because someone may have changed it at Google.
 
 | Step | What | When it does not fit |
 | --- | --- | --- |
@@ -81,13 +85,13 @@ An ended connection gives one alert "Verbind Google opnieuw" per day at most, to
 | 5 | `PATCH` the same address with `updateMask=menus` | Tried again the next hour |
 | 6 | The answer has the right name and one menu. Fingerprint and time in `outside_copy`, service `business_profile` | Counts as failed |
 
-**Alerts** go out once, when a run fails after one that worked, and not again each hour.
+**Alerts** are of the kind `google_failed` and go out once, when a run fails after one that worked, and not again each hour.
 
 ### From the menu page to Google
 
 | Google's field | From |
 | --- | --- |
-| Menu name, `sourceUrl` | Title and address of the menu page of the setting "Menupagina" |
+| Menu name, `sourceUrl` | Title and address of the menu page: the page link "Menupagina" in `page-links` of Payload |
 | Sections | The block "Menu book" of that page: its chosen categories and order, then every category that is not in the list, without the ones that are not shown on the menu. A category with a parent is named "Parent: Name", unless both are equal. Empty ones stay away |
 | Items | Dishes in the order of the page; published, not hidden, no preorder. A dish that is switched off stays, as now |
 | `displayName` | Name, 140 characters; with a choice "Name (choice)", where the name is cut and never the choice |
@@ -103,7 +107,7 @@ Allergens and stock are not sent, as now.
 
 ### Reading the menu page
 
-The block's fields are in Payload, the job is in Medusa. The site answers `GET /internal/menu-book` with the internal key: title, address, and the list of category ids with the dish ids that were chosen by hand (G1). The page must be published and hold exactly one such block. Texts and prices always come from Medusa.
+The block's fields are in Payload, the job is in Medusa. The site answers `GET /internal/menu-book` with the internal key: title, address, and the list of category ids with the dish ids that were chosen by hand ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#internal-addresses)). The page must be published and hold exactly one such block. Texts and prices always come from Medusa.
 
 ## Merchant Center
 
@@ -119,19 +123,19 @@ One entry per dish, API Merchant v1, language `nl`, feed label `NL`.
 | `availability` | `IN_STOCK` or `OUT_OF_STOCK`: switched off, sold out, or a choice that is required and has no answer |
 | `productTypes` | Path of each category, "Parent > Name", at most 10 |
 
-No shipping, because the shop has none. Prices are the basic price of the dish, as the plugin sends today. Packages were never sent and are not sent. Fields that someone filled in inside the plugin are not in the inventory (G5).
+No shipping, because the shop has none. Prices are the basic price of the dish, as the plugin sends today. Packages were never sent and are not sent. Fields that someone filled in inside the plugin, and local stock sent by hand, are read once from the live shop by the lead (L004). P27-T008 gives each field found there its place in this table, or writes down why nothing uses it.
 
 | Moment | Does |
 | --- | --- |
-| `shop.dish.changed` | Builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
-| Not published, hidden or removed | Delete, and the row in `outside_copy` is closed |
-| Job `outside-copies`, every 5 minutes | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour; rows older than 25 days |
+| `shop.dish.changed` | `send-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
+| Not published, hidden or removed | `remove-product`: delete, and the row in `outside_copy` is closed |
+| Job `outside-copies`, every 5 minutes | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour, without an end; rows older than 25 days. The rules stand in `outside-copies/merchant.ts`, made with `defineOutsideCopy` |
 | Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares the list of dishes with `outside_copy`, for a change that came in another way |
 
 - `versionNumber` is the time of the change in Medusa. Google answers 409 to an older one, which counts as done.
 - At most 10 calls at once; 429 and 5xx wait as Google asks.
 - Google accepts the entry first and judges it afterwards. The state per dish is read in the first hourly run of each day (`products.get`) and shown under "Status" (P28) as a number of refused dishes with Google's reason.
-- Entries belong to a data source of the kind API. It is found by language and label, or made at the first send. Its name is kept in the settings. The plugin's old source must be ended first, or each dish stands there twice: that is one line for the evening (G4).
+- Entries belong to a data source of the kind API. It is found by language and label, or made at the first send. The account is `google.merchantAccountId`; the name of the source is kept in `google.merchantDataSource`. The plugin's old source must be ended first, or each dish stands there twice: that is step 6 of the evening ([switch-plan.md](../001-nextjs-shop/switch-plan.md)).
 
 ## Numbers that stay the same (FR-060)
 
@@ -142,7 +146,7 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 | Statistics, a package | `bundle_<id>` | The old number of the package, or Medusa's id for a new one |
 | Structured data (P25) | As P25 writes it | Same fields |
 
-`google_id` is the old number. A dish made after the switch gets Medusa's own id there, as P10 fixed, so it can never meet an old number. A dish without it is not sent and gives an alert.
+`google_id` is the old number. A dish made after the switch gets Medusa's own id there, as P10 fixed, so it can never meet an old number. A dish without it is not sent and raises `google_failed`.
 
 ## For other parts
 
@@ -150,14 +154,14 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 | --- | --- |
 | `googleClient(permission)`, `connectionState()` | P19 (figures), P28 (status) |
 | `GoogleConnection`, `GoogleMenuPreview` | P28's settings page |
-| `sync-menu` with `previewOnly` | P28's command `google-menu` |
+| `sync-google-menu` with `previewOnly` | P28's command `google-menu` |
 
 ## Limits and faults
 
 | Fault | Handling |
 | --- | --- |
 | Google silent or full | Waits and tries again; the shop never waits for Google, because everything runs in the worker |
-| Permission taken away | One alert, jobs skip until the owner connects again |
+| Permission taken away | `keys_unreadable`, the work that needs it skips until the owner connects again |
 | The site does not answer for the menu page | The run stops, the menu at Google stays, next hour again |
 | Wrong shape in an answer | zod refuses it; counts as a fault with status and action |
 | Two workers | Turn in `job_run`, lock `google-menu`, one row per dish |
@@ -176,16 +180,14 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 | That Google's sign-in comes back with Medusa's session cookie on the staff address | Final round, with the owner's word for the real client |
 | That the new data source takes over the entries of the plugin under the same ids | On the evening, after the plugin's source is ended; shown by reading one entry back |
 
-## Contract points
+## Settled in the contracts
 
-Reported to the lead. The tasks count on the proposed text.
-
-| | Point |
+| Point | Answer |
 | --- | --- |
-| G1 | `content.md`: Medusa cannot read which categories the menu page shows |
-| G2 | `admin-api.md`: no addresses and no staff action for connecting Google and the preview |
-| G3 | `data-model.md`: the settings of `google` miss Merchant's number and data source |
-| G4 | `switch-plan.md`: ending the plugin's connection with Merchant Center; `plan.md`: what only the owner can give misses Google |
-| G5 | `inventory.md`: fields filled in inside Google for WooCommerce, and local stock for the shop's address |
-| G6 | `roadmap.md`: P19 uses `googleClient` and does not wait for P27; P27 itself also waits for P02, P06 and the block of P24. P28's plan counts three permissions as one connection |
-| G7 | `events-and-messages.md`: nobody owns the job `outside-copies` |
+| How Medusa reads the menu page | `GET /internal/menu-book`, made here ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#internal-addresses)) |
+| Addresses and staff action | `google.connect`, `POST /google/connect`, `GET /google/callback`, `GET /google/menu` ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md)) |
+| Settings | `google.merchantAccountId`, `google.merchantDataSource`, `google.refreshToken`, `google.permissions` ([data-model.md](../001-nextjs-shop/data-model.md#settings)) |
+| End of the plugin's connection, and connecting once more | [switch-plan.md](../001-nextjs-shop/switch-plan.md), step 6; the owner's fifth item in [plan.md](../001-nextjs-shop/plan.md) |
+| Fields inside Google for WooCommerce | The lead's task L004, then P27-T008 |
+| `googleClient` for P19 | P27-T001 is merged early ([roadmap.md](../001-nextjs-shop/roadmap.md)) |
+| Job `outside-copies` | P04 owns the job, this part the file `outside-copies/merchant.ts` |

@@ -13,3 +13,4 @@
 - [ ] CHK009 Is the answer to a button of the old shop described for both of its forms?
 - [ ] CHK010 Are topics, silent messages and chosen events per chat described?
 - [ ] CHK011 Is said when an alert is no longer useful and is not sent?
+- [ ] CHK012 Has every value of `AlertKind` a text for the chat, its own or the general one?

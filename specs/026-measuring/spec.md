@@ -26,7 +26,7 @@ It carries the statistics half of FR-060, which P27 finishes. The parts that own
 
 | Kind | Service | Before a choice | Refused | Yes |
 | --- | --- | --- | --- | --- |
-| Functional | Shop, Google sign-in, Mollie | Runs | Runs | Runs |
+| Functional | Shop, Google sign-in, Mollie | Runs | Runs | Runs. Mollie's card fields load only when the customer chooses the card |
 | Statistics | Google Analytics, order origin | Runs | Stops at once, cookies removed | Runs |
 | Statistics | Microsoft Clarity, Algolia clicks | Off | Off, cookies removed | Starts at once |
 | Marketing | Google Maps | Off, opens with its own button | Same | Opens by itself |
@@ -57,7 +57,7 @@ It carries the statistics half of FR-060, which P27 finishes. The parts that own
 
 1. **Given** no choice yet, **When** the block with switches is shown, **Then** it asks for both kinds with "Aan" and "Uit", nothing chosen, and saves both together.
 2. **Given** a saved choice, **When** a switch is changed, **Then** it counts at once and a message says "Opgeslagen".
-3. **Given** the cookie list, **When** a service is opened, **Then** it shows what it is used for, with whom data is shared, and each cookie with purpose and period. Only services and cookies that exist in the new shop are there.
+3. **Given** the cookie list, **When** a service is opened, **Then** it shows what it is used for, with whom data is shared, and each cookie or stored value with purpose and period, in texts that say "je". Only services and cookies that exist in the new shop are there.
 
 ### 4. The map
 

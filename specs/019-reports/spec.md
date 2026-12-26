@@ -19,7 +19,7 @@ From [coverage.md](../001-nextjs-shop/coverage.md):
 - Background work: "Morning report", "Evening report", "Google figures to the owners, …".
 - Reports: all 26 lines, from "Staff: sales" to "Downloads: image and table file".
 
-The commands in Telegram belong to P17, the points themselves to P21, a VAT rate from a chosen day to P02 (FR-053), the connection with Google to P27, showing a file as PDF or image to the render container of P01.
+The commands in Telegram belong to P17, the points themselves to P21, the workflow that changes a VAT rate to P02 (FR-053), the connection with Google to P27, showing a file as PDF or image to the render container of P01. This part does make the page and the address with which the owner changes a rate.
 
 ## Dates
 
@@ -30,7 +30,7 @@ Every report names its date in its first line (FR-045). There are four, and no r
 | Afhaaldag | The day of the pickup time. After a cancel: the last time the order had | Last row of the order in `pickup_booking`, field day |
 | Besteldag | The day the customer placed the order | `order_record`, placed at, in Dutch time |
 | Boekdag | The day the amount was booked: the sale when the order was received (paid, or placed when paying in the shop), a refund or chargeback on its own day | `amount_row.booked_on` |
-| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `vat_day` (the bookkeeper's answer, FR-053). A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [plan.md](plan.md), "The tax day" |
+| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [plan.md](plan.md), "The tax day" |
 
 Under the date each report says in one line what is in it: "Met statiegeld en btw. Zonder onbetaalde en geannuleerde bestellingen. Terugbetalingen staan apart."
 
@@ -93,7 +93,7 @@ This is today's division, also in Telegram.
 | Holds | Pickup hours of today, or that pickup is closed; orders so far with their value; comparison at the same time; busiest hours; notes; orders of the coming two hours, the first three by number and time; what is off on the website (at most 15 names, then "en n meer") with the reminder for Thuisbezorgd | Bestelwaarde, orders, average; paid, refunded, still to receive; comparison; outcome; busiest hours; notes; "Afsluiten": cash received after refunds, cash still due, orders that are still open; top 3 dishes; value per way of paying; origin |
 | On a day without orders | "Nog geen bestellingen voor vandaag." | "Er waren vandaag geen bestellingen om in dit rapport op te nemen." |
 | Goes to | Every chat that is on, topic "Rapporten", silent | Same |
-| Once by | Key `report:morning:<day>` per chat | Key `report:evening:<day>` per chat |
+| Once by | Key `report:morning:<day>:<chat>` | Key `report:evening:<day>:<chat>` |
 
 Both can be opened at any time, in Telegram and in the dashboard, and then show the present moment.
 
@@ -110,7 +110,7 @@ Always about a closed period. **Day**: yesterday, or the last day a source has c
 
 A source that has no complete figures for the period, or does not answer, shows "Niet beschikbaar" with the reason. The other blocks still come. A missing comparison shows a dash. A figure from Google is kept for one day.
 
-**By itself**, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th. Only to the owners' own chats.
+**By itself**, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th. Only to the owners' own chats. The keys are `report:google_day:<day>:<chat>`, and the same with `google_week` and `google_month`.
 
 ## Reports on request
 
@@ -167,13 +167,17 @@ Page "Btw", owner only. Period: day, month, quarter or own period. Date: **btw-d
 Rules:
 
 1. Amounts are added in whole cents and never calculated again. No VAT is taken from a total.
-2. The page adds up all orders and refunds of the period one by one and compares them with the totals. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, and the download carries the warning (FR-052).
+2. The page adds up all orders and refunds of the period one by one and compares them with the totals. Equal: "Klopt: n bestellingen en n terugbetalingen". Not equal: the difference and the orders are shown, the download carries the warning, and the owners get the alert `figures_differ` (FR-052).
 3. A rate that changed inside the period gives two rows, one per rate.
 4. A quarter that has passed gives the same figures every time it is opened, because rows are never changed. A correction is a new row on its own day and is named under "Correcties na afloop" when it belongs to an order of an earlier period.
 5. An order that was erased keeps its amounts (FR-050).
 6. The file says: the shop's name, KvK and VAT number, period, btw-dag, made on and by whom, whether the comparison was equal.
 
 Files: PDF for reading, table with one line per block and rate, and a table with one line per `amount_row` with order number, day, kind, rate and amounts. No name, phone or address in any of them.
+
+## The VAT percentages
+
+On the page "Btw", owner only. A table shows each class (low, high) with its percentages and the day from which each counts. "Percentage wijzigen" asks the class, the new percentage and the first day, which is after today. The confirmation shows old and new, and says that earlier orders keep their VAT. A percentage whose day has come can no longer be changed. The workflow is `set-vat-rate` of P02.
 
 ## Comparison with Mollie
 
@@ -204,6 +208,7 @@ Payments that started in the old shop are in it too, because they were moved to 
 10. **Given** the server was down at 21:00 and starts at 21:40, **When** the job runs, **Then** the evening report still comes once; at 22:10 it does not come any more.
 11. **Given** a payment that is missing here, **When** the owner compares January with Mollie, **Then** it stands under "Alleen bij Mollie".
 12. **Given** a download as PDF, image or table, **When** it is opened, **Then** it shows the same amounts as the screen at the moment of asking.
+13. **Given** a new percentage from the first day of next month, **When** the owner confirms it twice, **Then** it is in the table once, and orders before that day keep their VAT.
 
 ## Edge cases
 

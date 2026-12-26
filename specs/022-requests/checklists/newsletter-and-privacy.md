@@ -18,7 +18,7 @@ A reviewer ticks a question only when the documents answer it. A tick says nothi
 - [ ] CHK007 Are number of attempts, waiting times and both daily limits numbers and not words? [Plan, Newsletter]
 - [ ] CHK008 Is a crash between the request and the signup covered? [Plan, Limits and faults]
 - [ ] CHK009 Is a changed list or key covered for signups that wait? [Spec, Edge cases]
-- [ ] CHK010 Do links from old mails have an end or an explanation? [G8]
+- [ ] CHK010 Do links from old mails have an end or an explanation? [Plan, Newsletter]
 
 ## Personal data
 

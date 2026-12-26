@@ -12,3 +12,4 @@
 - [ ] CHK008 Is a search word kept out of addresses and logs?
 - [ ] CHK009 Is the reminder about the kept copy of the old shop there (FR-080)?
 - [ ] CHK010 Is the file for a customer protected, and does it end?
+- [ ] CHK011 Is it said that every way to sign in is removed, and not only the first?

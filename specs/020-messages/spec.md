@@ -16,7 +16,7 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 ## Lines from coverage.md
 
-All 121 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a table of [plan.md](plan.md) that the task names.
+All 124 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a table of [plan.md](plan.md) that the task names.
 
 | Chapter in coverage.md | Lines | Where |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ All 121 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a ta
 | Every email: To the shop's mailbox (16) | 16 | Plan, table E |
 | Every email: Per form | 3 | Plan, table F |
 | Every email: From WordPress, WooCommerce or plugins | 29 | Plan, table G |
+| Every email: Also sent today, missing in the test list (3) | 3 | Plan, tables B, D and H |
 
 ## Scenarios
 

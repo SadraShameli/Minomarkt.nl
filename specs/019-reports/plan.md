@@ -1,6 +1,6 @@
 # Implementation Plan: P19 Reports and VAT
 
-**Spec**: [spec.md](spec.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Waits for**: P02, P03, P04
+**Spec**: [spec.md](spec.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Waits for**: P02, P03, P04, P27-T001; per task in [roadmap.md](../001-nextjs-shop/roadmap.md)
 
 ## Summary
 
@@ -39,26 +39,27 @@ shop/apps/medusa/src/
 │   ├── standard/<report>.ts   one file per standard report
 │   ├── tax.ts                 only amount_row
 │   └── mollie.ts              comparison
-├── workflows/reports/         make-report.ts, make-tax-report.ts, send-report.ts, table-file.ts
+├── workflows/reports/         make-report.ts, make-tax-report.ts, send-report.ts, table-file.ts,
+│                              file-layout.tsx and file-layout.css: the layout of a report file
 ├── jobs/                      morning-report.ts, evening-report.ts, google-figures.ts
 ├── api/admin/shop/figures/    route.ts, file/route.ts, owner/route.ts, requests/[name]/route.ts,
 │                              standard/[name]/route.ts
-├── api/admin/shop/tax/        route.ts, file/route.ts, mollie/route.ts
+├── api/admin/shop/tax/        route.ts, file/route.ts, mollie/route.ts, rates/route.ts
 ├── api/rules/reports.ts
 └── admin/
     ├── routes/cijfers/        page.tsx with tabs, parts next to it
     ├── routes/btw/            page.tsx, parts next to it
     └── i18n/reports.ts
-shop/apps/render/src/reports/  the HTML layout of a report file
-shop/packages/emails/src/chat/ report.ts (any report as a Telegram message): P17
 shop/tests/browser/reports/
 ```
 
-"Btw" also holds the rates with a start date. That block, its address `/tax/rates` and the workflow `set-vat-rate` are P02's (FR-053). This part leaves a fixed place for it on the page.
+"Btw" also holds the rates with a start date. That block and its address `GET` and `POST /tax/rates` (`tax.rate`, owner, with confirmation) are made here; the workflow `set-vat-rate` and the reading of `vat_rate` are P02's (FR-053).
+
+A report as a Telegram message is P17's (`packages/emails/src/chat/report.ts`). The render service is P01's and gets ready HTML through `POST /pdf` and `POST /image`, so this part puts no file there. The layout is written in Tailwind and compiled with Tailwind's own command to one stylesheet, as the receipts of P18 (C11). The line for that command goes to the lead, who owns `package.json`.
 
 ## One shape for every report
 
-Every read function returns the same shape, `ReportView`: title, name of the date, what is in it, made on, and blocks with rows. A block is `figures` (label, value, earlier values), `table` (columns and rows), `bars` or `text`. A value has a kind (`cents`, `count`, `percent`, `text`, `day`), so each place writes it in its own way. The shape belongs in `packages/shared`; the lead is asked to add it.
+Every read function returns the same shape, `ReportView`: title, name of the date, what is in it, made on, and blocks with rows. A block is `figures` (label, value, earlier values), `table` (columns and rows), `bars` or `text`. A value has a kind (`cents`, `count`, `percent`, `text`, `day`), so each place writes it in its own way. It stands in `packages/shared` ([shared-types.md](../001-nextjs-shop/contracts/shared-types.md#main-shapes)).
 
 So P17 shows any report with one function, and the files have one layout. A report has no HTML and no ready text for an amount.
 
@@ -77,19 +78,21 @@ So P17 shows any report with one function, and the files have one layout. A repo
 | `readTaxReport` | Period | Owner | Page "Btw", files |
 | `compareWithMollie` | Period | Owner | Page "Btw" |
 
+Names and files are fixed in [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions). For "what is off" the morning report uses `readAvailability` of P10.
+
 The role is checked in the route, the command or the job, with `figures.download`, `figures.period` and `tax.download`. A function that gets a period that staff may not see is never called: `periodAllowed(role, period)` is one function for all callers.
 
 ## The tax day
 
-FR-053 wants one date for rate and report. `amount_row` has only `booked_on`. Taking the day from the order when the report is made would change a closed quarter when an order moves to another day. So the row itself must hold its tax day:
+FR-053 wants one date for rate and report. `amount_row` holds its own tax day, so a closed quarter never changes when an order moves. P02 writes it by the rules in [data-model.md](../001-nextjs-shop/data-model.md#ledger):
 
 | Row | Tax day |
 | --- | --- |
-| `sale`, `change` | The order's tax day by `vat_day` at the moment of writing |
+| `sale`, `change` | The order's tax day by `ordering.vatDay` at the moment of writing |
 | `refund`, `refund_failed`, `chargeback`, `chargeback_reversed` | The booked day |
 | `reversed` | The tax day of the sale it takes back when that day is still to come, else the booked day |
 
-When an order moves over a tax day while `vat_day` is the pickup day, the ledger writes `reversed` on the old day and `sale` on the new day. The column and this last rule belong to P02 and are reported to the lead. `tax.ts` reads only this column, so with the answer "besteldag" nothing else changes.
+When an order moves over a tax day while `ordering.vatDay` is the pickup day, P02 writes `reversed` on the old day and `sale` on the new day. `tax.ts` reads only this column, so with the answer "besteldag" nothing else changes.
 
 ## How the figures are read
 
@@ -101,7 +104,7 @@ When an order moves over a tax day while `vat_day` is the pickup day, the ledger
 
 ## Google
 
-- One access function gives a signed-in Google client. It belongs to P27 ("connection with Google"); this part only asks for it. The three needed rights are `analytics.readonly`, `webmasters.readonly` and `business.manage`, the ones of today. The name of that function is asked from the lead.
+- `googleClient(permission)` of P27 (`lib/google/client.ts`) gives a signed-in Google client or a refusal. This part asks for `analytics.readonly`, `webmasters.readonly` and `business.manage`. Each permission works by itself, so one that is missing empties only its own block.
 - Property, Search Console site and location come from the setting group `google`.
 - Last complete day: Analytics yesterday; Search Console the newest day in the past 10 days; business profile the newest day in the past 14 days. As today.
 - The business profile gives a week or month only when each day has figures; else "Nog niet volledig".
@@ -136,13 +139,13 @@ The file is made from the `ReportView` that was shown, asked again with the same
 | Mollie slow or down | 10 seconds per page of its list; no half comparison |
 | Mollie's list is long | Read newest first until a payment is older than the period with a margin of 31 days, because a payment can be made before the period and paid in it |
 | Render container down | The table file still works; PDF and PNG say "Probeer het later opnieuw" |
-| Sums differ (FR-052) | Shown on the page and in the file, alert to the owner once per period and difference |
+| Sums differ (FR-052) | Shown on the page and in the file. `make-tax-report` raises `figures_differ`, once per period and difference; `GET /tax` starts the same workflow without a file, so the alert has one place |
 | Too long a period | At most 10 years; the choice stops at the first order |
 | A report asked twice at once | Two readings, no lock: nothing is written |
 
 ## Contracts
 
-[data-model.md](../001-nextjs-shop/data-model.md) (`ledger`, `orders`, `payments`, `pickup`, `points`, `reviews`), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) (`figures.*`, `tax.download`, pages "Cijfers" and "Btw"), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (keys, jobs), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md).
+[data-model.md](../001-nextjs-shop/data-model.md) (`ledger`, `orders`, `payments`, `pickup`, `points`, `reviews`), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) (`figures.*`, `tax.download`, `tax.rate`, pages "Cijfers" and "Btw"), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) (keys, jobs, `ReportKind`, `figures_differ`), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md), [shared-types.md](../001-nextjs-shop/contracts/shared-types.md).
 
 ## Own code, and why
 

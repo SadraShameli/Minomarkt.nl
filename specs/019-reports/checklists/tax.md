@@ -12,3 +12,4 @@
 - [ ] CHK008 Is SC-012 possible with what this part delivers?
 - [ ] CHK009 Are the bookkeeper's three open answers named where they change something?
 - [ ] CHK010 Are the files free of names, phone numbers and addresses?
+- [ ] CHK011 Is it said who may change a percentage, from which day, and that earlier orders keep their VAT?

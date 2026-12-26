@@ -174,29 +174,37 @@ Each alert is sent once per event, to every chat that is on, when that alert is 
 | Line of the inventory | Alert | When | Topic, sound | Text says | Buttons |
 | --- | --- | --- | --- | --- | --- |
 | New order, and order cancelled or failed | Card | See above | Bestellingen, sound | The card | The card |
-| | `order_failed` | An online order ended without payment | Meldingen, silent | Number, amount, that the time is free again and that nothing has to be made | "Bekijk bestelling" |
+| | `order_failed` | An online order ended without payment, or Mollie says "failed" | Meldingen, silent | Number, amount, that the time is free again and that nothing has to be made | "Bekijk bestelling" |
 | Order due in 60 minutes, or overdue | `order_due` | Received or preparing, and the pickup time starts within 60 minutes | Bestellingen, sound | "Maak bestelling #n klaar. De klant kan over x minuten afhalen." | Next step |
 | | `order_overdue` | The end of the time has passed, at most 24 hours ago, and the order is open | Meldingen, sound | Not ready yet, or ready and waiting for the customer, with the minutes | Next step, "15 min later" |
-| Automatic refund failed | `refund_failed` | A refund was refused, failed later, or got no answer | Meldingen, sound | Amount, reason, and whether the order is "annulering aangevraagd" | "Bekijk bestelling" |
+| Automatic refund failed | `refund_failed` | A refund was refused, failed later, or had no answer for 20 minutes | Meldingen, sound | Amount, reason, and whether the order is "annulering aangevraagd" | "Bekijk bestelling" |
 | Chargeback, or a refund made outside the shop | `chargeback`, `outside_refund` | `sync-payments` finds one | Meldingen, sound | Amount, day, that the order keeps its state and that amount can no longer be paid back | "Bekijk bestelling" |
 | SMS failed: call the customer | `sms_failed` | An SMS was refused, or there is no usable number | Meldingen, sound | Which SMS, the reason and the phone number: "Bel de klant." | "Bekijk bestelling" |
 | Payment arrived late for a pickup time that is full or impossible | `late_payment` | A payment after the hold, for such a time | Meldingen, sound | Full: make it anyway or call for another time. Impossible: call for a new time | "Bekijk bestelling"; owner "Afhaaltijd verzetten…" |
 | Online payment on a cash, paid or cancelled order, or with another amount | `paid_online_after_all` | An unpaid cash order was paid online | Meldingen, sound | Do not let the customer pay again, also when the receipt says cash | "Bekijk bestelling" |
-| | `payment_returned` | A second payment, or one for a cancelled order, was paid back by itself (C33) | Meldingen, sound | Amount, why, and that the customer is told | "Bekijk bestelling" |
-| | `payment_check` | Any other difference | Meldingen, sound | Amount expected and received, and to check it at Mollie | "Bekijk bestelling" |
-| Dish sold out or low in stock | `stock_out`, `stock_low` | The number reaches zero, or the limit for "low" | Meldingen, sound for sold out, silent for low | The number left; switch it off at Thuisbezorgd too | "Open voorraad" |
+| | `payment_sent_back` | A second payment, or one for a cancelled order, was paid back by itself (C33) | Meldingen, sound | Amount, why, and that the customer is told | "Bekijk bestelling" |
+| | `payment_check` | Any other difference in a payment, or Mollie has no answer for 15 minutes at the end of a hold | Meldingen, sound | Amount expected and received, and to check it at Mollie | "Bekijk bestelling" |
+| Dish sold out or low in stock | `stock_out`, `stock_low` | The number reaches zero, or `ordering.lowStockAt` | Meldingen, sound for sold out, silent for low | The number left; switch it off at Thuisbezorgd too | "Open voorraad" |
 | Points booking failed, skipped or short, or a negative balance | `points_failed`, `points_skipped`, `points_short`, `points_negative` | A booking stopped, could not get its lock, found too few points, or left the balance below zero | Meldingen, sound | Order, points needed and there, what to check | "Bekijk bestelling" |
-| Welcome offer used a second time (as a note on the order) | Note, no alert | The order is received and this person already paid for another order with the offer | On the card, with the sign for a note | "Let op: welkomstkorting op een extra bestelling. Deze klant heeft ook betaald voor bestelling … Er is niets geannuleerd; beslis zelf of je de korting laat staan." | The card |
-| New form request, and new review to approve | `form_request` | A request came in and its form is chosen | Formulieren, silent | Form, time, phone, answers; a doubtful one starts with why | "Bekijk inzending", "Open in het dashboard" |
-| | `review_waiting` | A review came in | Meldingen, silent | Dish, stars, real buyer or not | "Te controleren in het dashboard" |
+| Welcome offer used a second time (as a note on the order) | `welcome_twice`, as a note and not as a message | The order is received and this person already paid for another order with the offer. P02 writes the note | On the card, with the sign for a note | "Let op: welkomstkorting op een extra bestelling. Deze klant heeft ook betaald voor bestelling … Er is niets geannuleerd; beslis zelf of je de korting laat staan." | The card |
+| New form request, and new review to approve | `request_new` | A request came in and its form is chosen | Formulieren, silent | Form, time, phone, answers; a doubtful one starts with why | "Bekijk inzending", "Open in het dashboard" |
+| | `review_new` | A review came in | Meldingen, silent | Dish, stars, real buyer or not | "Te controleren in het dashboard" |
 | Telegram bot removed or blocked, or made administrator; Telegram group with a new number | `bot_removed`, `bot_blocked`, `bot_promoted`, `chat_renumbered` | Telegram says so | Meldingen, sound | Which chat, and what stops working. After "administrator" the topics are made. After a new number the chat is changed by itself and the text says so | "Open instellingen" |
 | New customer account | `account_new` | A customer made an account | Meldingen, silent | Name and time | "Bekijk klant" |
-| Newsletter opt-out that did not reach Brevo | `optout_stuck` | Trying again did not help | Meldingen, sound | Remove the address at Brevo by hand | "Bekijk klant" |
-| Email address that must be put back by hand | `email_put_back` | The undo link could not put the old address back | Meldingen, sound | Why, and to correct the account | "Bekijk klant" |
-| Dish sold below its stock | `stock_below_zero` | An order was accepted with more than there was | Meldingen, sound | Dish, number short, orders that have it | "Open voorraad" |
-| Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read | `dish_no_vat`, `preorder_no_limit`, `keys_unreadable` | Seen at a change of the dish, or when the shop starts | Meldingen, silent; keys with sound | Which dish or key, and where to fill it in. Never the key itself | "Open in het dashboard" |
+| Newsletter opt-out that did not reach Brevo | `opt_out_failed` | Trying again did not help | Meldingen, sound | Remove the address at Brevo by hand | "Bekijk klant" |
+| Email address that must be put back by hand | `email_by_hand` | The undo link could not put the old address back | Meldingen, sound | Why, and to correct the account | "Bekijk klant" |
+| Dish sold below its stock | `stock_below` | An order was accepted with more than there was | Meldingen, sound | Dish, number short, orders that have it | "Open voorraad" |
+| Dish without a VAT rate, preorder dish without a stock limit, keys that cannot be read | `dish_no_vat`, `preorder_no_limit`, `keys_unreadable` | Seen at a change of the dish. A key cannot be read, is refused by its service, or its credit is used up; Google's permission was taken away. Keys once a day per service | Meldingen, silent; keys with sound | Which dish or service, and where to fill it in. Never the key itself | "Open in het dashboard" |
 
-Two more messages use the same way: "message keeps failing" (one per message, [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md)), and a line in the topic "Log" of a group when someone empties the caches, corrects points, makes a coupon, switches a dish, or closes or reopens a day, as today.
+**Alerts without an own line in the inventory.** They come from [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), "Alerts to staff". They share one general text in the topic Meldingen: a title in Dutch, what happened, what to do, and "Open in het dashboard".
+
+| Alert | In the chat at the start |
+| --- | --- |
+| `message_failed`, `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `job_failed`, `backup_late`, `restore_check` | On, with sound |
+| `figures_differ`, `erase_failed` | On, with sound, only the owners' own chats |
+| `password_changed`, `privacy_request`, `withdrawal`, `mailbox_confirm`, `mailbox_changed`, `payment_way_on` | Off; the owner can switch them on. The text names the subject and never an address or phone number |
+
+One more message uses the same way: a line in the topic "Log" of a group when someone empties the caches, corrects points, makes a coupon, switches a dish, or closes or reopens a day, as today.
 
 ## Topics
 

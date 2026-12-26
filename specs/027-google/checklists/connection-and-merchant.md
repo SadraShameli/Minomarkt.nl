@@ -10,7 +10,7 @@ A reviewer ticks a question only when the documents answer it. A tick says nothi
 - [ ] CHK002 Is each permission tied to the job that needs it? [Plan]
 - [ ] CHK003 Is it clear what still works when one permission is missing? [Spec 1.2]
 - [ ] CHK004 Are tokens kept out of logs, errors, addresses and this repository? [Plan]
-- [ ] CHK005 Is it said who must do what at Google, and when? [G4]
+- [ ] CHK005 Is it said who must do what at Google, and when? [switch-plan.md, step 6]
 
 ## Ids
 
@@ -24,5 +24,5 @@ A reviewer ticks a question only when the documents answer it. A tick says nothi
 - [ ] CHK010 Is the 30 days of Google covered for dishes that never change? [Spec 3.4]
 - [ ] CHK011 Is the newest change the winner when two arrive in the wrong order? [Plan]
 - [ ] CHK012 Is the difference between accepted and approved visible to staff? [Spec 3.6]
-- [ ] CHK013 Are fields that the plugin holds today known? [G5]
+- [ ] CHK013 Are fields that the plugin holds today known? [L004, P27-T008]
 - [ ] CHK014 Is it said that packages are not sent, and why? [Spec, Edge cases]

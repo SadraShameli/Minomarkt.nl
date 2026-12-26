@@ -4,7 +4,7 @@
 
 ## Summary
 
-One choice, kept by vanilla-cookieconsent, shown in shadcn cards. One small script before everything else tells Google the choice. One module, `features/measuring`, is the only door to Tag Manager; other parts call its typed functions and know nothing of Google. The server sends the two order events through Medusa's Analytics Module.
+One choice, kept by vanilla-cookieconsent, shown in shadcn cards. One small script before everything else tells Google the choice. One module, `features/measuring`, is the only door to measuring; other parts call its typed functions and know nothing of Google. Those functions use `measure` of P05, and this part connects `measure` to Tag Manager. The server sends the two order events through Medusa's Analytics Module.
 
 Read in the current code: `src/Consent`, `src/ThirdParty/Analytics`, `src/ThirdParty/Algolia/Algolia{Conversions,ClickAttribution,InsightsClient,PurchaseLine}.php`, `src/Order/Order{Source,Origin}.php`, `src/ThirdParty/Google/ReviewsConsent.php`, `src/Rest/MeasuringRefusalController.php`, `assets/scripts/{consent,legal}`, `assets/scripts/utils/{consent,ga4}.ts`, every `*-analytics.ts`, `web-vitals.ts`, `consent-gate.ts`, `form-place.ts`, `search/algolia-insights.ts`, `blocks/{map-start,google-map}.ts`, the filters of menu, catalogue, search and packages, and the views of notice, switches, cookie list and map.
 
@@ -17,7 +17,7 @@ Read in the current code: `src/Consent`, `src/ThirdParty/Analytics`, `src/ThirdP
 | Tag Manager | `GoogleTagManager` of `@next/third-parties` 16.5.3 | Source read. Its `sendGTMEvent` pushes one plain object, so consent commands need the small `gtag` function that Google documents |
 | Page speed | `useReportWebVitals` of Next.js | Next.js documentation. No package `web-vitals` is needed |
 | Order events | Medusa's Analytics Module with an own provider | Module source read: it accepts exactly one provider. PostHog and a local one exist, none for Google; no `@medusajs/analytics-ga4` on npm |
-| Algolia clicks | The measuring of react-instantsearch 7.49.1, which P15 uses for the search, with `search-insights` 2.17.3, Algolia's own (MIT, since 2018, 17,439,617 downloads in the past month) | Source read: without a given client it fetches `search-insights` from a public server of jsDelivr. So we give it our own copy. Not in research.md yet, see G8 |
+| Algolia clicks | The measuring of react-instantsearch 7.49.1, which P15 uses for the search, with `search-insights` 2.17.3, Algolia's own (MIT, since 2018, 17,439,617 downloads in the past month) | Source read: without a given client it fetches `search-insights` from a public server of jsDelivr. So we give it our own copy. In research.md, section 5 |
 | Map | `@vis.gl/react-google-maps` 1.10.2 | Type files: `Map`, `useMap`, `useMapsLibrary` |
 
 **Consent order.** Google: the default must be set before any command that sends data ([consent guide](https://developers.google.com/tag-platform/security/guides/consent)).
@@ -51,7 +51,7 @@ apps/web/src/features/consent/
 ├── switches.tsx, cookie-table.tsx
 apps/web/src/features/measuring/
 ├── index.ts                the functions other parts call
-├── early.ts, early-script.tsx, tag-manager.tsx, clarity.ts
+├── early.ts, early-script.tsx, connect.ts, tag-manager.tsx, clarity.ts
 ├── events.ts, items.ts, reasons.ts, page-types.ts
 ├── list-views.ts, page-views.ts, page-speed.tsx, link-clicks.tsx, search-words.ts, flash.ts
 ├── private-address.ts, order-origin.ts, order-measuring.ts
@@ -60,7 +60,8 @@ apps/web/src/app/api/measuring/refusal/route.ts
 apps/web/src/components/map/    shop-map.tsx, map-waiting.tsx, map-colors.ts, pin.tsx
 apps/web/src/blocks/            consent-switches/, cookie-list/, google-map/
 apps/medusa/src/modules/google-analytics/   index.ts, service.ts, schemas.ts
-apps/medusa/src/workflows/measuring/        order-event.ts, order-items.ts, algolia-order.ts, refuse-measuring.ts
+apps/medusa/src/workflows/measuring/        send-order-event.ts, order-items.ts, send-algolia-order.ts, refuse-measuring.ts
+apps/medusa/src/outside-copies/             google_analytics.ts, algolia_orders.ts
 apps/medusa/src/subscribers/google-analytics/   placed.ts, picked-up.ts
 apps/medusa/src/subscribers/algolia-events/     received.ts
 docs/measuring.md
@@ -75,7 +76,7 @@ tests/browser/measuring/
 | Mode | `opt-out`, with `statistics` enabled and `marketing` not. So Google Analytics may run before a choice. "Yes" is only true with a saved choice (`validConsent`) |
 | Cookie | `mino_cookies`, 1 year, `SameSite=Lax`, `Secure`, whole site |
 | Map | `mino_map=1`, 1 year. Removed when a choice is saved, as now: from then on marketing decides, and the button can allow the map again |
-| Old cookie | `mino_consent`, for example `1.statistics.marketing`. Read once when `mino_cookies` is missing, then written into the library. While the way back is open, each saved choice also writes the old form, so going back never forgets a refusal. After day 8 the lead takes out this writing and its line in the list, together with the old deploy (G9) |
+| Old cookie | `mino_consent`, for example `1.statistics.marketing`. Read once when `mino_cookies` is missing, then written into the library. While the way back is open, each saved choice also writes the old form, so going back never forgets a refusal. After day 8 the lead takes out this writing and its line in the list, together with the old deploy (L046) |
 | New version | A new kind of service raises the library's `revision`; then the notice asks again |
 | Other tabs | Read again on `visibilitychange` and `pageshow` |
 
@@ -124,10 +125,10 @@ An ad tag can be added in Tag Manager and follows the three signals for ads (C28
 
 ## Private addresses
 
-Private: `/afrekenen/order-received/`, `/afrekenen/order-pay/`, and every address with one of `key`, `id`, `login`, `email`, `token`, `rm_key`, `rm_token`, `_wpnonce`, `mino_auth`, `mino_email_link`, `mino_email_undo`, `mino_nieuwsbrief`, `mino_review_optout`.
+Private: `/afrekenen/order-received/`, `/afrekenen/order-pay/`, and every address with one of `key`, `id`, `login`, `email`, `token`, `rm_key`, `rm_token`, `_wpnonce`, `mino_auth`, `mino_email_link`, `mino_email_undo`, `mino_nieuwsbrief`, `mino_review_optout`, `code`. Also `/account/link/`, `/account/google/`, `/account/opnieuw/`, `/nieuwsbrief/bevestigd/`, `/afmelden/`, `/voorraadmelding/` and `/voorbeeld/`, because a link in a mail or a code leads there.
 
 - No Tag Manager, no Clarity, no Algolia measuring, no page speed there.
-- Someone can come there without a new load of the page, with Tag Manager already running. So `openPrivatePage(address)` loads the page fully, and links out of a private page are plain links. P13 and P14 use both (G2).
+- Someone can come there without a new load of the page, with Tag Manager already running. So `openPrivatePage(address)` loads the page fully, and links out of a private page are plain links. P13 and P14 use both.
 - The page has the header `Referrer-Policy: strict-origin`, so the next page gets no private part.
 - An event function that is called on a private page does nothing.
 
@@ -145,9 +146,11 @@ With each real page the memory of list views, `begin_checkout` and page speed st
 
 ## Events in the browser
 
-Consent for all: Google Analytics may run (yes or not chosen), live shop, not a private page. When refused, the function returns before it touches `dataLayer`, so nothing is sent afterwards.
+Consent for all: Google Analytics may run (yes or not chosen), live shop, not a private page. When refused, or on a private page, the function returns before it calls `measure`, so nothing is sent afterwards.
 
-An **item** is `item_id`, `item_name`, `price` in euros with two decimals including VAT, `quantity`. Shop events first push `{ ecommerce: null }` and then `{ event, ecommerce: { currency: "EUR", ... } }`. Other events push `{ event, ... }`.
+**The road of an event.** A function of `events.ts` checks the details, builds one `BrowserEvent` (`packages/shared`) and calls `measure(event)` of P05 (`src/lib/measure.ts`). `measure` keeps events until `connect.ts` of this part connects it, and does nothing without consent. `connect.ts` turns each event into the pushes below. No other file of the site touches `dataLayer` or calls `measure`.
+
+An **item** is `item_id`, `item_name`, `price` in euros with two decimals including VAT, `quantity`. For a shop event `connect.ts` first pushes `{ ecommerce: null }` and then `{ event, ecommerce: { currency: "EUR", ... } }`. For other events it pushes `{ event, ... }`.
 
 | Event | Moment | Details | Called by |
 | --- | --- | --- | --- |
@@ -179,7 +182,7 @@ An **item** is `item_id`, `item_name`, `price` in euros with two decimals includ
 | `price` of a package | What one costs after the package discount |
 | `item_list_name` | `catalogue`: the ordering page. `product_selection`: home page, welcome page, start of search, cart. `related_products`: under a dish and in an article. `search_results`. `wishlist` |
 | `facet_name` | `product_category`, `product_ingredients`, `product_labels`, `product_allergens`: the old filter name without its first line, with several values joined by a comma. `menu_label` on the menu card. `site_type` in search. `bundle_search`, `bundle_category` on packages |
-| `payment_type` | `mollie_wc_gateway_ideal`, `mollie_wc_gateway_creditcard`, `cod`, the values of today. A new way of paying gets a line here (G3) |
+| `payment_type` | `mollie_wc_gateway_ideal`, `mollie_wc_gateway_creditcard`, `cod`, the values of today. A new way of paying gets a line here. The way comes from `PayMethod`; `cash` is a `WayToPay` and gives `cod` |
 | `device_type` | `mobile` under 768 pixels, `tablet` under 992, `desktop` |
 | `page_type` | `home`, `catalogue`, `menu`, `product`, `cart`, `checkout`, `account`, `search`, `article`, `knowledge_base`, `bundle`, `bundles`, `menu_tv`, `form`, `welcome_offer`, `legal`, `store`, `about`, `contact`, `catering`, `404`, `notice`, `page`, `other` |
 
@@ -188,17 +191,17 @@ Next.js also reports FCP. It is not sent, because today it is not.
 | New refusal (`ShopProblem`) | `reason`, as today |
 | --- | --- |
 | `ordering_off` | `shopping_disabled` |
-| `time_missing` | `pickup_slot_missing` |
+| `time_missing`, `no_time_left` | `pickup_slot_missing` |
 | `time_full` | `pickup_slot_full` |
-| `time_not_offered`, `day_closed`, `no_time_left` | `pickup_slot_not_offered` |
-| A time that is no time at all | `pickup_slot_invalid` |
+| `time_not_offered`, `day_closed` | `pickup_slot_not_offered` |
+| `time_invalid` | `pickup_slot_invalid` |
 | `pickup_not_confirmed` | `pickup_ack_missing` |
 | `invalid_phone` | `invalid_phone` |
 | `too_many_items`, `too_many_of_dish`, `too_heavy` | `order_limit` |
 | `preorder_other_day`, `preorder_too_late` | `preorder_cart_issue` |
 | `too_many_attempts` | `rate_limited` |
 | `coupon_used` | `coupon_usage_limit` |
-| `details_missing` | `field_invalid` |
+| `details_missing`, `invalid_email` | `field_invalid` |
 | Every other code, and no answer | `other` |
 
 **After a full load.** Signing in with Google, a new account, a review or order again can end in a new page. The server then sets `mino_analytics_flash` for 2 minutes with the names, only when statistics are not refused; the next page sends them and removes it. `flash.ts` gives both halves.
@@ -224,11 +227,11 @@ The container is not changed by this part. `docs/measuring.md` lists what it mus
 
 Both send: `transaction_id` the visible order number, `currency`, `value` the total of the order including VAT, `payment_type`, `items`, `engagement_time_msec` 1, `session_id` when known, and the visitor's number as `client_id`. The items are the lines of the order at that time, a complete package as one item. A refund before the pickup changes neither, as today. The body also has `timestamp_micros` of the moment itself, so a second try keeps the right time, and `consent` with `ad_user_data` and `ad_personalization`: granted only when marketing was allowed at ordering.
 
-Provider: `POST https://www.google-analytics.com/mp/collect`, 5 seconds at most. Google answers 2xx also for a wrong body, so the shape is checked with zod before sending. Google says a request with another answer must not be sent unchanged again; no answer, 429 and 5xx wait for the job `outside-copies`, for at most 72 hours, because Google refuses older events. Other answers go to Sentry once. The secret comes from the settings and is never logged.
+Provider: `POST https://www.google-analytics.com/mp/collect`, 5 seconds at most. Google answers 2xx also for a wrong body, so the shape is checked with zod before sending. Google says a request with another answer must not be sent unchanged again; no answer, 429 and 5xx wait for the job `outside-copies`. The file `outside-copies/google_analytics.ts`, made with `defineOutsideCopy`, sends again after 5, 10, 20 and 40 minutes and then every hour, for at most 72 hours, because Google refuses older events. Other answers go to Sentry once. The secret comes from the settings and is never logged.
 
-**What an order keeps** (90 days, then P29 removes it): origin with detail, and `measuring`: statistics (`yes`, `not_chosen`, `refused`), marketing, `client_id` from `_ga`, `session_id` from `_ga_<id>`, and with a yes the Algolia token and the clicks. `order-measuring.ts` reads this from the cookies on the site's server when the order is placed; the browser is not asked for it. Refused: nothing is kept.
+**What an order keeps** (90 days, then P29 removes it): origin with detail (`OrderOrigin`), and `OrderMeasuring`: statistics (`yes`, `not_chosen`, `refused`), marketing, `client_id` from `_ga`, `session_id` from `_ga_<id>`, and with a yes the Algolia token and the clicks. `order-measuring.ts` reads this from the cookies on the site's server when the order is placed, and P13 passes both shapes on in `POST /cart/:id/place`; the browser is not asked for it. Refused: nothing is kept.
 
-**Refusing afterwards.** `refuse-measuring`, called by P20's address `/refusals` with the number of the `_ga` cookie, removes these values from every order with that number and counts for the limit "Measuring refusal". A customer who refused in their profile gives orders without values.
+**Refusing afterwards.** `refuse-measuring`, called by P20's address `POST /refusals` with the number of the `_ga` cookie, removes these values from every order with that number and counts for the limit "Measuring refusal". A customer who refused in their profile gives orders without values.
 
 ## Algolia
 
@@ -240,7 +243,7 @@ Only after a saved yes to statistics, only on the live shop.
 | Result clicked | `clickedObjectIDsAfterSearch`, or `clickedObjectIDs` without a query number, "Result Clicked" | A result is opened | Index, id, place in the list, query number |
 | Order completed | `conversion`, subtype `purchase`, "Order Completed" | `shop.order.received` | Index, visitor token or `order-<number>`, ids, and per line price without VAT, number and query number; `currency`, `value` |
 
-`_ALGOLIA` holds the visitor token, 6 months. `mino_algolia_attribution` holds the last 20 clicked dishes with query number and index, 14 days. P15 sends the first two events from its search window and asks `algoliaMeasuring()` for the token, the answer whether it may measure, and the place to keep a click; without a yes the answer is empty and `search-insights` is not even loaded. P26 owns both cookies, so there is one writer (G10). The order goes to Algolia from an own subscriber, because Medusa's Analytics Module takes one provider. Once per order through `outside_copy`.
+`_ALGOLIA` holds the visitor token, 6 months. `mino_algolia_attribution` holds the last 20 clicked dishes with query number and index, 14 days. P15 sends the first two events from its search window and asks `algoliaMeasuring()` for the token, the answer whether it may measure, and the place to keep a click; without a yes the answer is empty and `search-insights` is not even loaded. P26 owns both cookies, so there is one writer. The name of the list in use changes at each full rebuild; the browser gets it from `GET /settings`, the server from `readSearchList` of P15. The order goes to Algolia from an own subscriber with `send-algolia-order`, because Medusa's Analytics Module takes one provider. Once per order through `outside_copy`, service `algolia_orders`; `outside-copies/algolia_orders.ts` sends again with the same waiting times and at most 72 hours.
 
 ## Where an order came from
 
@@ -267,25 +270,56 @@ For the known sources the detail is medium and campaign. A detail is at most 80 
 
 A small own script, as decided in technical-direction.md. On the order page after ordering, with a yes to marketing, an email address, an order that did not fail and no earlier question for that order, it loads `https://apis.google.com/js/platform.js` and calls `surveyoptin.render` with `merchant_id`, `order_id` (visible number), `email`, `delivery_country` `NL` and `estimated_delivery_date` (the pickup day). Fields read in [Google's guide](https://support.google.com/merchants/answer/14629205). The badge is not shown, as now.
 
-The order page has a private address, and FR-060 says that such an address never reaches a measuring service. So the script is only added when the key is out of the address bar (G4).
+The order page has a private address, and FR-060 says that such an address never reaches a measuring service. So the script is only added when the key is out of the address bar. This is the one exception in [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#statistics). "Asked for a Google review at" on `order_record` remembers that the question was asked.
 
 ## Cookies in the list
 
-Texts are taken over from `src/Consent/ConsentService.php`, in the polite form that the legal pages use today. WordPress, LiteSpeed and WPMU DEV go out; "Page cache" needs no cookie any more, because a cached page holds nothing of a visitor.
+The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-shop/contracts/store-api.md#cookies-and-storage), complete and equal. The texts come from `src/Consent/ConsentService.php` and `ConsentKind.php`, with "je" in place of "u" (C27). WordPress, LiteSpeed and WPMU DEV go out; the page cache needs no cookie any more, because a cached page holds nothing of a visitor.
 
-| Service | Kind | Cookies and storage |
+| Service | Kind | Text |
 | --- | --- | --- |
-| Mino Grill & Toast | Functional | `mino_cookies` 1 year; `mino_consent` 1 year, "Onthoudt uw keuze voor de vorige winkel", as long as the way back is open; the cart, sign-in, checkout and form cookies of P12, P13, P14 with their periods (G5) |
-| Inloggen met Google | Functional | Cookies of the sign-in at Google (G5) |
-| Mollie | Functional | None. The visitor pays on Mollie's own page, so Mollie gets data only from there |
-| Google Analytics | Statistics | `_ga` 2 years, `_ga_*` 2 years, `mino_analytics_flash` 2 minutes |
-| Herkomst van bestellingen | Statistics | `mino_origin` until the browser closes |
-| Clarity | Statistics | `_clck` 1 year, `_clsk` 1 day |
-| Algolia | Statistics | `_ALGOLIA` 6 months, `mino_algolia_attribution` 14 days |
-| Google Maps | Marketing | `mino_map` 1 year |
-| Google klantbeoordelingen | Marketing | None |
+| Mino Grill & Toast | Functional | "Winkelmandje, bestellen, inloggen in je account en je keuze voor cookies." |
+| Inloggen met Google | Functional | "Knop om met je Google-account in te loggen, op de pagina's Account en Afrekenen." |
+| Mollie | Functional | "Betalen met iDEAL of kaart. De velden voor je kaart komen van Mollie en laden pas als je kaart kiest. Mollie krijgt dan je IP-adres." |
+| Google Analytics | Statistics | "Telt bezoekers en bestellingen. Loopt tot je weigert." |
+| Herkomst van bestellingen | Statistics | "Bewaart bij een bestelling via welke site je kwam. Loopt tot je weigert." |
+| Clarity | Statistics | "Laat zien hoe bezoekers een pagina gebruiken. Start pas na je toestemming." |
+| Algolia | Statistics | "Meet welke zoekresultaten worden gekozen. Start pas na je toestemming." |
+| Google Maps | Marketing | "Toont de kaart met onze winkel. Laadt pas na je toestemming, of als je op Kaart tonen klikt. Google krijgt dan je IP-adres." |
+| Google klantbeoordelingen | Marketing | "Vraagt na een bestelling of Google je om een beoordeling mag mailen. Start pas na je toestemming." |
+| Alleen voor medewerkers | Functional | "Inloggen en werken in het beheer. Bezoekers krijgen deze cookies niet." |
 
-The same list feeds the library's clearing of cookies, so a cookie that is shown is also removed. A browser test compares the cookies it meets with this list.
+| Cookie or storage | Service | Purpose | Period |
+| --- | --- | --- | --- |
+| `__Host-mino_cart` | Mino Grill & Toast | Bewaart je winkelmandje | 2 dagen, met een account 7 dagen |
+| `mino_cart_count` | Same | Toont hoeveel er in je winkelmandje ligt | Same |
+| `__Host-mino_customer` | Same | Houdt je ingelogd | 14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen |
+| `__Host-mino_account_link` | Same | Bewaart de link uit je e-mail tot je op de knop klikt | Tot je de link gebruikt, hooguit 1 uur |
+| `mino_page_*` | Same | Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld | 10 dagen |
+| `mino_cookies` | Same | Onthoudt je keuze voor cookies | 1 jaar |
+| `mino_consent` | Same | Onthoudt je keuze voor de vorige winkel. Goes out on day 8 (L046) | 1 jaar |
+| `mino-checkout-draft`, tab | Same | Bewaart wat je bij het afrekenen invult | Tot je bestelt of het tabblad sluit |
+| `mino-form-draft`, tab | Same | Bewaart wat je in een formulier van je account invult | 1 uur, of tot je het tabblad sluit |
+| `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download`, browser | Same | Onthoudt je keuzes op de pagina Menu TV | Tot je ze wist |
+| `__Host-mino_google_state` | Inloggen met Google | Zorgt dat alleen jij de aanmelding bij Google afmaakt | 20 minuten |
+| None | Mollie | See below | |
+| `_ga`, `_ga_*` | Google Analytics | Herkent een terugkerende bezoeker | 2 jaar |
+| `mino_analytics_flash` | Google Analytics | Telt inloggen, een nieuw account, een beoordeling of opnieuw bestellen na een nieuwe pagina | 2 minuten |
+| `mino_origin` | Herkomst van bestellingen | Onthoudt via welke site je kwam | Tot je de browser sluit |
+| `_clck`, `_clsk` | Clarity | Herkent een terugkerende bezoeker; voegt pagina's van een bezoek samen | 1 jaar; 1 dag |
+| `_ALGOLIA` | Algolia | Herkent een bezoeker die zoekt | 6 maanden |
+| `mino_algolia_attribution` | Algolia | Onthoudt welk zoekresultaat je koos | 14 dagen |
+| `mino_map` | Google Maps | Onthoudt dat je de kaart wilt zien | 1 jaar |
+| None | Google klantbeoordelingen | | |
+| `__Host-staff`, `__Host-medusa` | Alleen voor medewerkers | Houdt een medewerker ingelogd | 10 uur |
+| `__Host-staff_state` | Same | Verbindt het inloggen met deze browser | 10 minuten |
+| `__Host-mino_preview` | Same | Toont een gerecht voordat het online staat | 1 uur |
+| `__prerender_bypass` | Same | Toont een pagina voordat die online staat | Tot je de browser sluit |
+| `payload-*` | Same | Onthoudt taal en kleuren van het beheer | 1 jaar |
+
+**What Mollie's card fields store.** Nothing was found in Mollie's own files, read on 26 December 2026 and not run: [mollie.js](https://js.mollie.com/v1/mollie.js), and the scripts of its two kinds of frame, `js.mollie.com/v1/component/` and `js.mollie.com/v1/controller/`. None of the answers sets a cookie. The only code that can write a cookie or browser storage is the library `loglevel`, under the name `loglevel`, and all three files start it with "do not keep", so it writes nothing. [Mollie's guide](https://docs.mollie.com/docs/mollie-components) says nothing about cookies or storage, so this is what the files show and not a promise of Mollie. The check of the bank (3-D Secure) runs on a page of Mollie or the bank, outside our address. P26-T020 looks once more, with a card in Mollie's test mode, before going live.
+
+The same list feeds the library's clearing of cookies. A refusal clears only the cookies of the refused kind, statistics or marketing. Functional cookies and those of staff are never cleared, so nobody loses a cart or is signed out. A browser test compares the cookies and storage it meets with this list.
 
 ## The map
 
@@ -293,9 +327,9 @@ The same list feeds the library's clearing of cookies, so a cookie that is shown
 
 Used by P13 (order page) and P23 (home, shop, about, contact) as `ShopMap`.
 
-## Asked from the lead
+## The lead's work
 
-These files are the lead's or P05's:
+These files are the lead's (L008 to L011):
 
 | File | What |
 | --- | --- |
@@ -307,7 +341,7 @@ These files are the lead's or P05's:
 
 ## For other parts
 
-`features/measuring/index.ts` is made first (P26-T001), with every function of the table typed and working, together with `choice.ts`, which only reads the choice. P11 to P15, P22 and P23 call it at the moments of the tables (G1).
+`features/measuring/index.ts` is made first (P26-T001), with every function of the table typed and working, together with `choice.ts`, which only reads the choice. P11 to P15, P22 and P23 call it at the moments of the tables. Paths and names stand in [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts). "Half a card in view" is built here and called by P11; P15 sends the first two events of Algolia.
 
 ## Limits and faults
 
@@ -333,21 +367,17 @@ These files are the lead's or P05's:
 | Tag Manager counts scrolling again on a page without a full load | Final round, with the live container in preview, on the owner's word |
 | Hits that wait in Google's tag at the moment of a refusal are held back | Browser test |
 
-## Contract points
+## Settled in the contracts
 
-Reported to the lead. The tasks count on the proposed text.
-
-| | Point |
+| Point | Answer |
 | --- | --- |
-| G1 | `roadmap.md`: `features/measuring/index.ts`, `features/consent/index.ts` and `components/map` are used by parts that do not wait for P26 |
-| G2 | `store-api.md` or `roadmap.md`: private pages are opened and left with a full load |
-| G3 | `shared-types.md`: the way of paying per method, and the shapes for origin and measuring |
-| G4 | `events-and-messages.md`: "no measuring at all" on a private page against Google customer reviews on the order page |
-| G5 | `store-api.md`: names and periods of the cookies are fixed nowhere |
-| G6 | `workflows.md`, `store-api.md`: `place-order` gets no origin, choice or measuring ids; `refuse-measuring` is missing |
-| G7 | `data-model.md`: services for Analytics and Algolia orders in `outside_copy`, the mark for the survey, the settings for measuring, and the old number of a package |
-| G8 | `research.md`: `search-insights` in section 5. `plan.md`: provider `google-analytics` in the list of modules |
-| G9 | `switch-plan.md`: the old cookie is written along until the way back closes |
-| G10 | P15-T013 and P11-T038 build the same as P26-T011 and P26-T002: one owner is needed |
-| G11 | `roadmap.md`: P26 also waits for P02, P03 and P04 |
-| G12 | The legal pages say "u", C27 says "je": which of the two counts |
+| Who uses `features/measuring`, `features/consent` and `components/map`, and full loads of private pages | [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-other-parts), [roadmap.md](../001-nextjs-shop/roadmap.md) |
+| `PayMethod`, `WayToPay`, `OrderOrigin`, `OrderMeasuring`, `BrowserEvent` | [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) |
+| Google customer reviews on the order page | [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#statistics) |
+| Names and periods of cookies | [store-api.md](../001-nextjs-shop/contracts/store-api.md#cookies-and-storage) |
+| Origin and measuring at `place-order`; `refuse-measuring`, `send-order-event`, `send-algolia-order` | [workflows.md](../001-nextjs-shop/contracts/workflows.md) |
+| Services in `outside_copy`; `google.tagManagerId`, `google.measurementId`, `google.measurementSecret` | [data-model.md](../001-nextjs-shop/data-model.md) |
+| End of the old cookie `mino_consent` | [switch-plan.md](../001-nextjs-shop/switch-plan.md), L046 |
+| "u" or "je" | "je" everywhere (C27). This part writes the notice and the cookie list, P29-T021 the two legal texts |
+
+**Open in the contracts:** the name of the function in `src/lib/measure.ts` with which `connect.ts` connects `measure`.

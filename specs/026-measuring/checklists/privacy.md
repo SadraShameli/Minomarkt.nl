@@ -9,7 +9,7 @@ A reviewer ticks a question only when the documents answer it. A tick says nothi
 - [ ] CHK001 Is the list of private addresses complete, with old links? [Plan, Private addresses]
 - [ ] CHK002 Is coming to and leaving a private page without a full load covered? [Plan]
 - [ ] CHK003 Does the next page hide where the visitor came from? [Plan]
-- [ ] CHK004 Is Google customer reviews kept away from the private address? [G4]
+- [ ] CHK004 Is Google customer reviews kept away from the private address? [Plan, Google customer reviews]
 
 ## What is sent
 

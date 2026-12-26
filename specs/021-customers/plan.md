@@ -1,6 +1,6 @@
 # Implementation Plan: P21 Customers for Staff
 
-**Spec**: [spec.md](spec.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Waits for**: P02, P03, P04
+**Spec**: [spec.md](spec.md) | **Overall plan**: [plan.md](../001-nextjs-shop/plan.md) | **Waits for**: P02, P03, P04; per task in [roadmap.md](../001-nextjs-shop/roadmap.md)
 
 ## Summary
 
@@ -13,7 +13,7 @@ Medusa's customers, promotions and dashboard do most of the work. We add what th
 | List and page of a customer | Medusa's own, with widgets | `@medusajs/dashboard` 2.25.5 has the zones `customer.details` and `customer.details.side` |
 | Search | Medusa's `q` on customers: first and last name, email, phone, company are searchable | `@medusajs/customer` 2.25.5, `models/customer.js` |
 | Changing a customer | `updateCustomersWorkflow` | `@medusajs/core-flows` 2.25.5 |
-| Removing an account with its sign-in | `removeCustomerAccountWorkflow` | Same. It stops with "Auth identity not found" when an account has no sign-in, so that case uses `deleteCustomersWorkflow` |
+| Removing an account | `deleteCustomersWorkflow`, after an own step removed every sign-in identity of the customer through the Auth Module | Same. `removeCustomerAccountWorkflow` is not used: it removes only the first identity, and stops with "Auth identity not found" when there is none |
 | Coupon | `createPromotionsWorkflow`, `updatePromotionsWorkflow`, `updatePromotionsStatusWorkflow`, `createCampaignsWorkflow`, `updateCampaignsWorkflow` | Same |
 | Points | The points service with lots, `packages/money` | [P02](../003-money/plan.md) |
 | Reviews | Pattern of Medusa's official Product Reviews guide | research.md |
@@ -38,7 +38,8 @@ shop/apps/medusa/src/
 │   ├── export-person.ts, erase-person.ts, erase/<source>.ts
 │   └── release-waiting-requests.ts
 ├── modules/reviews/service.ts
-├── subscribers/customers/     order-points.ts, order-finished.ts
+├── subscribers/customers/     order-points.ts, order-finished.ts, review-received.ts,
+│                              privacy-confirmed.ts
 ├── jobs/                      expire-points.ts, privacy-requests.ts
 ├── api/admin/shop/
 │   ├── people/{find,export,erase}/route.ts, people/requests/route.ts
@@ -56,9 +57,18 @@ shop/tests/browser/customers/
 
 ## Finding
 
-`findPeople(term)` asks Medusa's customers with `q`, then the orders of guests without an email address by name and by phone. The phone number is compared by its digits without the leading 0 or 31, on an index P02 is asked for. The results are joined as the spec says and cut at 24. Medusa makes a customer record for a guest with an email address and none without one (read in `find-or-create-customer.js`), so the second search is needed.
+`findPeople(term)` asks Medusa's customers with `q`, then the orders of guests without an email address by name and by phone. The phone number is compared by its digits without the leading 0 or 31, on an index. The results are joined as the spec says and cut at 24. Medusa makes a customer record for a guest with an email address and none without one (read in `find-or-create-customer.js`), so the second search is needed.
 
-`readPerson` gives contact, counts, balance and next expiry; `readPersonOrders` and `readPointsHistory` give pages. The widgets, "Klantgegevens" and `/klant` use the same three.
+`readPerson` returns `PersonForStaff`: contact, counts, balance and next expiry; `readPersonOrders` and `readPointsHistory` give pages. The widgets, "Klantgegevens" and `/klant` use the same three. With `findPeople` and `readCoupons` they are the shared functions of this part in [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions).
+
+## Widgets
+
+Only plain zone names; their order is set in the layout per role ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md#widgets)).
+
+| Widget | Zone |
+| --- | --- |
+| `customer-points`, `customer-dishes`, `customer-allergens` | `customer.details` |
+| `customer-messages` (message choices, blocked address), `customer-account` | `customer.details.side` |
 
 ## Points
 
@@ -68,7 +78,7 @@ shop/tests/browser/customers/
 | `expire-points` | Job at 03:00: for each customer with a balance, the points service says how much expired; one row `expired` | Same lock; key `expire:<customer>:<day>` |
 | `check-order-points` | After `shop.order.received`, `picked_up`, `ended`, `shop.refund.changed`: asks the points service what the order should have booked and compares. Equal: nothing. Different: books with the key the money workflow would have used. Not possible: `points_failed`, `points_short`, `points_negative` or `points_skipped` | Same lock |
 
-The rules stand once, in P02's service. `check-order-points` is a listener, so it may start twice and gives the same result. It is needed because [workflows.md](../001-nextjs-shop/contracts/workflows.md) books points inside `hand-over` and [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) lets a listener do it; with a check afterwards, points are right whichever of the two the lead keeps, and FR-015 has one place that shows it.
+The rules stand once, in P02's service. `check-order-points` is a listener, so it may start twice and gives the same result. P02 books points inside its own workflows, such as `hand-over`; this check comes after each event and books nothing that is already right. So FR-015 has one place that shows it.
 
 Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, state `final`, on an index over customer and state.
 
@@ -89,9 +99,11 @@ Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, 
 
 `approve-review` takes a decision: `approved`, `refused` or `waiting`. `answer-review` saves or removes the answer. Both send `shop.dish.changed` for that dish, so the site and the average are fresh within a minute. The average is calculated by P11 from approved rows. "Echte koper" is filled when the review is sent (P11) and is only shown here.
 
+`review-received.ts` listens to `shop.review.received` and raises `review_new`. A second start raises nothing new, because the key holds the review.
+
 ## Correcting an account
 
-`correct-customer` runs under the lock `address:<email_key>` of P14 for a change of address: check that no account has it, change the customer, change the identity of the password sign-in, end sessions through P14's round, close open links, queue the two mails. Medusa's own page already leaves the address of an account locked, but its address in the interface accepts it (read in `customers/validators.js`), so the lead is asked to close that way.
+`correct-customer` runs under the lock `address:<email_key>` of P14 for a change of address: check that no account has it, change the customer, change the identity of the password sign-in, end sessions with `endSessions` of P14, close open links, queue `email_changed` to the old address. It also makes an account for a guest with an address, without a password, and queues `account_created_set_password`. That starts at the same `POST /customers/:id`, with the id of the customer record that Medusa keeps for such a guest. Medusa's own page already leaves the address of an account locked, and its address in the interface is replaced: it answers `needs_confirmation` and points here ([admin-api.md](../001-nextjs-shop/contracts/admin-api.md)).
 
 ## Erasing
 
@@ -99,24 +111,27 @@ Nothing stores a balance. The list "Punten" adds up in PostgreSQL per customer, 
 
 | Source | Uses |
 | --- | --- |
-| account | `removeCustomerAccountWorkflow`, P14's round |
+| account | All sign-in identities through the Auth Module, then `deleteCustomersWorkflow`; `endSessions` of P14 |
 | people | profile, saved dishes, links, signups, stock alerts |
 | orders | The Order Module directly. `updateOrderWorkflow` refuses a cancelled order (read in `update-order.d.ts`), and those must be erased too |
 | order-extras | `order_note`, `order_record`: note, collector, measuring numbers |
 | documents, prints | `forgetPerson` of [P18](../018-printing/plan.md) |
 | points | Customer taken off the entries |
 | reviews | Name and text emptied, state `refused` |
-| requests | P22 |
+| requests | `findRequestsOfPerson`, `eraseRequestsOfPerson` of [P22](../022-requests/plan.md) |
 | messages | `forgetReceiver` of P04 |
 | telegram | `forget-card` of [P17](../017-telegram/plan.md) for each order |
-| brevo, algolia | Through their own parts, P22 and P15 |
+| brevo | `forgetContact` of P22 |
+| lettermint, algolia | Open in the contracts: no function is named yet that erases at these two. What this shop itself holds of them goes with `messages` and `order-extras` |
 | medusa-guest | The customer record without an account |
 
-Order of work: find, mail "gewist" and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then an alert. The result on `privacy_request` holds sources and numbers, no contact, once it is finished.
+Order of work: find, mail `privacy_erased` and wait until it was sent or has failed for good, outside services, own tables, account last, so a second start still finds the person. A source that fails is noted on `privacy_request` and tried again by the job `privacy-requests` every 15 minutes, at most 7 days, then the alert `erase_failed`. The result on `privacy_request` holds sources and numbers, no contact, once it is finished.
 
-"Not finished" is: `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `cancel_requested`, or a `refund_record` that is not `done` or `failed`. `not_picked_up` counts as finished, as today. `order-finished.ts` starts the waiting ones.
+"Not finished" is: `waiting_for_payment`, `payment_expired`, `received`, `preparing`, `ready`, `cancel_requested`, or a `refund_record` that is not `done` or `failed`. `not_picked_up` counts as finished, as today. `order-finished.ts` starts `release-waiting-requests` at `shop.order.picked_up`, `shop.order.ended` and `shop.refund.changed`.
 
-The data file is made from the same sources. HTML is one template without outside files; JSON has the same content. Staff download it at once. For a customer it is stored encrypted for 7 days and opened by a link of the kind `privacy`.
+A request from the site starts at `shop.privacy.confirmed` (P14): `privacy-confirmed.ts` starts `export-person` or `erase-person`. A second start finds the state on `privacy_request` and does nothing.
+
+The data file is made from the same sources. HTML is one template without outside files; JSON has the same content. Staff download it at once. For a customer it is stored encrypted for 7 days and opened by a link of the kind `privacy`, which ends with the file. The mail is `privacy_copy_ready`.
 
 ## Roles
 
@@ -152,7 +167,9 @@ Searches go by `POST`, so a name or phone number is never in an address or a ser
 
 ## Contracts
 
-[admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [data-model.md](../001-nextjs-shop/data-model.md) (`people`, `points`, `coupons`, `reviews`), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md) (`POST /privacy`).
+[admin-api.md](../001-nextjs-shop/contracts/admin-api.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md), [data-model.md](../001-nextjs-shop/data-model.md) (`people`, `points`, `coupons`, `reviews`), [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), [store-api.md](../001-nextjs-shop/contracts/store-api.md) (`POST /privacy`), [between-parts.md](../001-nextjs-shop/contracts/between-parts.md).
+
+**Open in the contracts:** the address where a customer opens the copy of their data.
 
 ## Constitution check
 

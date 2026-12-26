@@ -51,7 +51,8 @@ Owner only, with a confirmation that shows old and new.
 | Action | What happens |
 | --- | --- |
 | Name or phone | Changed on the account. Placed orders keep theirs |
-| Email address | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old and the new address both get the mail "Je e-mailadres is gewijzigd" |
+| Email address | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old address gets the mail "Het e-mailadres van je account is gewijzigd" |
+| Account maken voor een gast | A guest with an email address gets an account without a password, with the mail "Nieuw account, wachtwoord instellen". Refused when the address has an account |
 | Wachtwoordlink sturen | A link to choose a password, for 24 hours. At most 5 a day per customer |
 | Overal uitloggen | Every session of that customer ends |
 | Google ontkoppelen | Only when another way to sign in is left, or together with a password link |
@@ -143,7 +144,7 @@ Staff read, the owner decides. Tabs "Te controleren", "Goedgekeurd", "Geweigerd"
 | Beantwoorden, wijzigen, wissen | One answer of the shop below the review, at most 2,000 characters. Only shown when the review is approved |
 | Terug naar te controleren | Undo of a decision |
 
-Text, stars and name of a customer can never be changed. A review is refused for what it says about people or for advertising, and not because it has few stars; the page says so, because the site explains how reviews are checked (FR-022). A new review gives an alert once.
+Text, stars and name of a customer can never be changed. A review is refused for what it says about people or for advertising, and not because it has few stars; the page says so, because the site explains how reviews are checked (FR-022). A new review gives the alert `review_new` once.
 
 ## Data of a person
 
@@ -179,7 +180,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 
 | Data | What happens |
 | --- | --- |
-| Account with sign-in, addresses, profile, allergens, saved dishes, links | Gone; all devices are signed out |
+| Account with every way to sign in, addresses, profile, allergens, saved dishes, links | Gone; all devices are signed out |
 | Orders | Name, email, phone, address, notes of the customer and of staff, other collector and measuring numbers go. Number, dishes, amounts, VAT, payment numbers and days stay (FR-050) |
 | Receipts and prints | Name and contact replaced; the rest stays |
 | Points | The entries stay without a customer. Open pending or held points cannot exist at that moment |
@@ -188,7 +189,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Reviews | Removed from the site; dish and stars stay without name and text, and do not count any more |
 | Form requests | Gone |
 | Newsletter, waiting signups, stock alerts | Gone, also the contact at Brevo |
-| Messages and their receivers | Address and content gone, also the statistics at Lettermint as far as it lets us |
+| Messages and their receivers | Address and content gone, also at Lettermint as far as it lets us |
 | Cards in Telegram | Made anonymous as far as Telegram allows |
 | Algolia | Holds no names; the measuring number of the customer is removed |
 | Action log | Holds no personal data; the erasing itself is one line |

@@ -22,7 +22,7 @@ grammY receives Telegram's messages and calls Telegram. Our own code is only wha
 
 ### The menu plugin is not used
 
-Research.md names grammY's menu plugin. Read in its type file (1.5.0, `menu.d.ts`, line 590): "Sending the menu is not directly possible via `bot.api.sendMessage`, only via the context object". Our cards, alerts and reports are sent by the worker, without such a context, and open the same screens as the commands. Using the plugin for the commands alone would give two kinds of buttons for one screen. It also writes its own button content (menu, row, column), while [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) fixes action, subject and code. So every button is grammY's own `InlineKeyboard` with one `callback_query` handler. The lead is asked to change the sentence in research.md and technical-direction.md.
+As research.md says. Read in its type file (1.5.0, `menu.d.ts`, line 590): "Sending the menu is not directly possible via `bot.api.sendMessage`, only via the context object". Our cards, alerts and reports are sent by the worker, without such a context, and open the same screens as the commands. Using the plugin for the commands alone would give two kinds of buttons for one screen. It also writes its own button content (menu, row, column), while [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) fixes action, subject and code. So every button is grammY's own `InlineKeyboard` with one `callback_query` handler.
 
 ## Files
 
@@ -42,14 +42,15 @@ shop/apps/medusa/src/
 │   ├── screens/<name>.ts      one file per screen that a button opens
 │   └── forms/<name>.ts        note, points, coupon, move, period
 ├── workflows/telegram/        telegram-setup, save-telegram-update, sync-card, repair-cards, forget-card, move-chat
-├── subscribers/telegram/      order card, staff log, updates, welcome note
+├── subscribers/telegram/      order card, staff log, updates, membership
 ├── jobs/order-alerts.ts
 └── api/
     ├── wp-json/mino/v1/telegram/webhook/[channel]/route.ts
     ├── admin/shop/telegram/{commands,connect}/route.ts
     └── rules/telegram.ts
 shop/packages/emails/src/chat/       buttons.ts, codes.ts, texts, and one file per alert:
-                                     topic, sound, text, buttons, still useful. Shown by "bun run mails"
+                                     topic, sound, text, buttons, still useful; general.ts for the
+                                     alerts without an own file; report.ts. Shown by "bun run mails"
 shop/tests/telegram/                 tests with a pretend Telegram
 ```
 
@@ -59,8 +60,8 @@ Unit tests stand next to the file they test.
 
 1. Telegram calls `POST /wp-json/mino/v1/telegram/webhook/<channel>`. The site passes it on unchanged.
 2. The route checks the volume limit, the failed-proof limit, and the secret header in constant time. Wrong: 401. An unknown or switched-off channel: 200 without doing anything, so nobody can test channels.
-3. It saves the message under its number and answers 200. A number that exists is not saved again.
-4. The worker takes the lock of that chat and person and gives the message to grammY's `bot.handleUpdate`.
+3. `save-telegram-update` saves the message in `telegram_update`, under bot and Telegram's number, and only then the answer is 200. A number that exists is not saved again. After that the event `shop.telegram.update` is sent.
+4. At that event the worker takes the lock of that chat and person and gives the message to grammY's `bot.handleUpdate`.
 5. Middleware: person and chat, then limits, then a running form, then command or button.
 6. The screen reads, the action starts its workflow, and the answer changes the same message. A button is answered with `answerCallbackQuery` before the work when the work can take longer than a second (cancel, file, connection).
 7. The row is marked handled. A row still open after one minute is taken again by the job `order-alerts`. A message older than 10 minutes is answered with "Deze knop is te laat verwerkt. Open het menu opnieuw." and changes nothing, so an old tap never cancels an order later.
@@ -103,36 +104,48 @@ The command list marks commands with `is_ephemeral`, so also the question is onl
 
 ## Reading: functions of other parts
 
-"Each command only reads through the same functions as the dashboard." The contracts give no names for them yet. The parts put them in `workflows/<group>/read/`. This plan counts on the names below; the lead is asked to fix them in a contract.
+Every command reads only through the functions of [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions). That table fixes name, file, input and output. All return shapes of `packages/shared`.
 
-| Function | Part | Gives |
+| Function | Part | Used here by |
 | --- | --- | --- |
-| `readBoard`, `findOrders`, `readOrder`, `readPickupDay`, `readFreeTimes`, `readClosings` | P16 | Orders per group, one order with notes and history, a day with its times |
-| `readAvailability` | P10 | What is off, search, one item with its version. P10 has the address `/availability` and no function by name yet |
-| `readPrinting` | P18 | Stations, jobs, jobs of one order |
-| `readStaffFigures`, `readOwnerFigures`, `readMorningReport`, `readEveningReport`, `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | [plan of P19](../019-reports/plan.md) |
-| `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory`, `readCoupons` | P21 | [plan of P21](../021-customers/plan.md) |
-| `readRequests` | P22 | Requests with filters, one request |
-| `readStaff`, `readLog`, `readStatus` | P28 | Staff with accounts, action log, state of jobs and connections |
+| `readBoard`, `findOrders`, `readOrder` | P16 | `/menu`, `/vandaag`, `/open`, `/bestelling`, `/zoek`, `/notities`, `/opgehaald`, the card |
+| `readPickupDay`, `readFreeTimes`, `readClosings` | P16 | `/menu`, `/afhalen`, `/sluiten`, `/verzet`, `/beheer` |
+| `readAvailability` | P10 | `/menu`, `/zoek`, `/voorraad`, `/uit`, `/aan` |
+| `readPrinting` | P18 | `/printer`, the receipt of one order |
+| `readStaffFigures`, `readOwnerFigures`, `readMorningReport`, `readEveningReport`, `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | The reports |
+| `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory`, `readCoupons` | P21 | `/klant`, `/punten`, `/coupon` |
+| `readRequests` | P22 | `/formulieren` |
+| `readStaff`, `readLog`, `readStatus` | P28 | `/wie`, `/log`, "Systeemstatus" |
 
 ### Who raises which alert
 
-A part that sees something raises it with `raiseAlert`, in the same workflow. This part gives the kind its Telegram text and buttons, P20 the mail.
+A part that sees something raises it with `raiseAlert`, in the same workflow. This part gives each kind its Telegram text and buttons, P20 the mail. The list is `AlertKind` in [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md#alerts-to-staff).
 
 | Alerts | Raised by |
 | --- | --- |
-| Refund, chargeback, late payment, payment on another order, unpaid order that ended, stock, points at an order | P02 |
-| Points that expire or are corrected, a review that waits | P21 |
-| Dish without a VAT rate, preorder without a limit, sold below its stock | P10 |
-| SMS, a message that keeps failing, a chat that blocks the bot | P04 |
-| New account, email address to put back | P14 |
-| New request, opt-out at Brevo | P22 |
-| Keys that cannot be read | P03, with the settings |
-| Order due or overdue, the bot's own state, the note about the welcome offer | This part |
+| `order_new`, `order_cancelled`, `order_failed`, `refund_failed`, `chargeback`, `outside_refund`, `late_payment`, `paid_online_after_all`, `payment_sent_back`, `payment_check`, `stock_low`, `stock_out`, `stock_below`, `welcome_twice` | P02 |
+| `points_failed`, `points_skipped`, `points_short`, `points_negative` | P02, P21 |
+| `review_new`, `erase_failed` | P21 |
+| `dish_no_vat`, `preorder_no_limit`, `choice_stock_wrong` | P10 |
+| `sms_failed`, `message_failed`, `bot_blocked` | P04 |
+| `account_new`, `password_changed`, `email_by_hand`, `privacy_request` | P14 |
+| `withdrawal` | P13 |
+| `request_new`, `opt_out_failed` | P22 |
+| `keys_unreadable` | P03, P04, P15, P27 |
+| `google_failed` | P27 |
+| `search_refresh_refused` | P15 |
+| `figures_differ` | P19 |
+| `mailbox_confirm`, `mailbox_changed` | P20 |
+| `payment_way_on` | P28 |
+| `job_failed` | P04, P29 |
+| `backup_late`, `restore_check` | P29 |
+| `order_due`, `order_overdue`, `bot_removed`, `bot_promoted`, `chat_renumbered` | This part |
 
-The setting `messages` says per alert whether it goes to the chat. The start values are in [P20's plan](../020-messages/plan.md#alerts-to-staff): new account, opt-out and email address start with mail only, as today.
+`order_new` and `order_cancelled` are the card itself. `welcome_twice` is a note that P02 writes on the order; the card shows it and no message goes out.
 
-This part can be written next to those parts, because both sides follow the shapes in `packages/shared`.
+The setting `messages` says per alert whether it goes to the chat. The start values are in the same contract.
+
+**Open in the contracts:** what starts a line in the topic "Log". Its key is fixed, but no event or step is named. P17-T032 holds the text and the choice of actions.
 
 ## Contracts
 
@@ -142,8 +155,9 @@ This part can be written next to those parts, because both sides follow the shap
 | [workflows.md](../001-nextjs-shop/contracts/workflows.md) | Every change |
 | [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) | Events, keys, trying again, "not useful any more", job `order-alerts` |
 | [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) | The address for Telegram and its proof |
-| [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) | `ChatTopic`, `ShopProblem`, `OrderForStaff`, `StaffPerson` |
-| [data-model.md](../001-nextjs-shop/data-model.md) | `telegram_chat`, `telegram_card`, `telegram_session` |
+| [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) | `ChatTopic`, `AlertKind`, `ReportKind`, `ShopProblem`, `OrderForStaff`, `StaffPerson`, `ReportView` |
+| [between-parts.md](../001-nextjs-shop/contracts/between-parts.md) | Every read function and every function of another part |
+| [data-model.md](../001-nextjs-shop/data-model.md) | `telegram_chat`, `telegram_card`, `telegram_session`, `telegram_update` |
 
 ## Limits and faults
 
@@ -167,7 +181,7 @@ This part can be written next to those parts, because both sides follow the shap
 - The bot's token and secret are read decrypted only in the worker and in the route, never logged. Calls in the error report lose the token in the address.
 - Personal screens are private, protected and logged. The log holds the subject, not the content.
 - Test systems use a pretend Telegram through grammY's `apiRoot`. Without a real token nothing can leave.
-- `telegram_session` is emptied after 7 days; a saved message from Telegram after it was handled for 7 days.
+- `telegram_session` is emptied after 7 days; a row of `telegram_update` 7 days after it was handled.
 
 ## Own code, and why
 

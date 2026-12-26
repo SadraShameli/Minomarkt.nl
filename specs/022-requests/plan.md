@@ -14,7 +14,7 @@ Read in the current code: `src/Forms`, `src/ThirdParty/Newsletter`, `src/Rest/Ne
 | --- | --- | --- |
 | Fields, errors, buttons | shadcn Field, Input, Textarea, Calendar with Popover, Button, Spinner, Alert, Empty (P05) | [technical-direction.md](../001-nextjs-shop/technical-direction.md), "shadcn first" |
 | Form state | react-hook-form with zod and Next.js Server Actions, which also work without scripts | research.md, section 3 |
-| Spam check | `altcha` 3.9.2 in the browser, `altcha-lib` 2.10.0 on the server, the maker's own package (MIT, since 2024, 2,685,324 downloads in the past month, works on Bun 1 and up according to its README) | Read in both packages on 26 December 2026. `altcha-lib` is not in research.md yet, see G5 |
+| Spam check | `altcha` 3.9.2 in the browser, `altcha-lib` 2.10.0 on the server, the maker's own package (MIT, since 2024, 2,685,324 downloads in the past month, works on Bun 1 and up according to its README) | Read in both packages on 26 December 2026; both stand in research.md, section 5 |
 | Staff page | Medusa's `DataTable`, `StatusBadge`, `CommandBar`, `usePrompt`, `Drawer`, `Toaster` from `@medusajs/ui` | Folders of `@medusajs/ui`; research.md, section 2, chose this page over Payload |
 | Counting, locks, messages, jobs, alerts | `countAttempt` and `isReached` (P03), Medusa's locking, `queueMessage`, `raiseAlert`, `defineJob`, `listen`, `outside-copy.ts` (P04) | Their plans |
 | Brevo | `@getbrevo/brevo` 6.5.0: `createDoiContact`, `createContact`, `getContactInfo`, `updateContact`, `deleteContact`, `removeContactFromList`, `getSmtpTemplates`, `createSmtpTemplate`, `updateSmtpTemplate` | Names read in its type files. Pattern: Medusa's Mailchimp guide |
@@ -57,6 +57,7 @@ apps/medusa/src/
 │                                   opt-out.ts, update-contact.ts, forget-contact.ts, prepare-template.ts, states.ts
 ├── lib/brevo/                      client.ts, answers.ts
 ├── subscribers/brevo/              picked-up.ts
+├── outside-copies/brevo.ts         what the job of P04 sends again
 ├── jobs/newsletter-signups.ts
 ├── api/store/shop/requests/        route.ts, challenge/route.ts, start/route.ts
 ├── api/store/shop/newsletter/      route.ts, confirm/route.ts
@@ -67,11 +68,11 @@ apps/medusa/src/
 tests/browser/requests/
 ```
 
-**Asked from the lead**, because these files are the lead's: in `proxy.ts` the way from `/?mino_nieuwsbrief=` to the page of the result; in `slots.tsx` the line for `newsletterForm`; `altcha` and `altcha-lib` in the two apps; the secret for ALTCHA in the environment.
+**The lead's work** (L008, L010, L011): in `proxy.ts` the way from `/?mino_nieuwsbrief=` to the page of the result; in `slots.tsx` the line for `newsletterForm`; `altcha` and `altcha-lib` in the two apps; the secret for ALTCHA in the environment.
 
 ## The three forms
 
-The list of fields is one typed list per form in `packages/shared` (G1). Site, Medusa, dashboard, mail and Telegram read it, so a label or a check exists once.
+The list of fields is one typed list per form in `packages/shared`: `RequestForms`, with `RequestInput`, `RequestForStaff`, `RequestAction` and `SignupState` ([shared-types.md](../001-nextjs-shop/contracts/shared-types.md)). Site, Medusa, dashboard, mail and Telegram read it, so a label or a check exists once.
 
 | Form | `form_id` for statistics | Name in the answers | Label | Kind and check | Old number |
 | --- | --- | --- | --- | --- | --- |
@@ -112,8 +113,8 @@ The autofill names are `name`, `tel` and `email`; the date has none. The thanks 
 4. Look for an earlier one, table "Repeated".
 5. Doubtful newsletter entry: `countAttempt("doubtful_newsletter_entry")`. Reached: nothing is kept, the visitor reads the text of a signup that waits.
 6. Write `form_request` with page and time, and `form_request_event`.
-7. Queue the mails, table below, in the same workflow.
-8. After the workflow: `shop.request.received`, only for a new request that is not spam. For the newsletter: `signup`, only when the request is in the inbox.
+7. Queue the mails, table below, and raise the alert `request_new` for a new request that is not spam, in the same workflow. The alert goes only to the chats that chose this form. The mail to the shop is not part of the alert: it goes only through `queueMessage`, with its own key `request:<id>:<kind>`, and `request_new` writes no row for the mailbox, so nobody gets two mails.
+8. After the workflow: `shop.request.received`, only for a new request that is not spam. Only the dashboard listens to it. For the newsletter: `signup`, only when the request is in the inbox.
 
 | Judge, first match counts | Box |
 | --- | --- |
@@ -138,6 +139,7 @@ The autofill names are `name`, `tel` and `email`; the date has none. The thanks 
 | --- | --- | --- |
 | `shop_form_new` | Catering and contact, in the inbox | "Form mail total" |
 | `shop_form_doubtful` | Catering and contact, doubtful | "Doubtful form mail", then "Form mail total" |
+| `shop_form_newsletter` | Newsletter, in the inbox or doubtful. Off at the start, as today | "Form mail total" |
 | `form_receipt` | In the inbox, with an email address, not the newsletter | "Form receipt" for the address, then "Form mail total" |
 
 A limit that is reached skips the mail and leaves a line in `form_request_event`, so the request's page shows it.
@@ -157,7 +159,7 @@ A limit that is reached skips the mail and leaves a line in `form_request_event`
 | `close`, `reopen` | Markeer als afgehandeld, Heropenen | In the inbox | No |
 
 - Only the owner, with a confirmation that works once (`request.handle`), in the dashboard and in Telegram, through this one workflow.
-- Opening a request marks it as read, for staff and owner, without a question. That is `POST /admin/shop/requests/:id/read` (G3).
+- Opening a request marks it as read, for staff and owner, without a question. That is `POST /admin/shop/requests/:id/read`.
 - `restore` of a newsletter request without a signup starts `signup`.
 - `delete` removes the row, its events and a waiting signup. The action log keeps only the number.
 - `closed_at` is written by `close` and emptied by `reopen`. Together with "last touched" it gives P29's clean-up the period of one year.
@@ -199,7 +201,7 @@ New requests appear by themselves through `useLive` (P04). Staff who are not the
 
 The first attempt runs right after the form, within the same request and at most 5 seconds, so the visitor reads the real result. The job `newsletter-signups` takes at most 50 that are due, every 5 minutes.
 
-**The link.** `/?mino_nieuwsbrief=<code>`, as in the mails that are out now. `proxy.ts` sends it to the page `/nieuwsbrief/bevestigd/` (G6). The code is stored as a hash in `one_time_link`, with the signup or the customer as subject. It has no end of its own and may be clicked again: the state decides what the page says. The page has `noindex`, `no-referrer`, is never cached and loads no measuring. `confirm-signup` puts the address on the list, sets `accepted`, switches the account's newsletter on with the time of consent, and removes an older refusal.
+**The link.** `/?mino_nieuwsbrief=<code>`, as in the mails that are out now. `proxy.ts` sends it to the page `/nieuwsbrief/bevestigd/`. The code is stored as a hash in `one_time_link`, with the signup or the customer as subject. It has no end of its own and may be clicked again: the state decides what the page says. The page has `noindex`, `no-referrer`, is never cached and loads no measuring. `confirm-signup` puts the address on the list, sets `accepted`, switches the account's newsletter on with the time of consent, and removes an older refusal.
 
 | Result | Page |
 | --- | --- |
@@ -207,13 +209,15 @@ The first attempt runs right after the form, within the same request and at most
 | Failed | "Aanmelden niet gelukt": "Deze link is verlopen of al gebruikt. Meld je onderaan deze pagina opnieuw aan.", button "Opnieuw aanmelden" |
 | Brevo silent | "Even geduld": "We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de e-mail." |
 
-**`set-newsletter`**, from the account (P14) with the customer: on follows steps 1 to 5 at once and answers `on`, `invited`, `busy` or `failed`. Off removes the choice, the consent, waiting signups and an open invitation first, then takes the address off Brevo's list. If Brevo refuses, a row in `outside_copy` lets the job try again, and `raiseAlert("opt_out_failed")` goes out after the last try, as P20's table says.
+**`set-newsletter`**, from the account (P14) with the customer: on follows steps 1 to 5 at once and answers `on`, `invited`, `busy` or `failed`. Off removes the choice, the consent, waiting signups and an open invitation first, then takes the address off Brevo's list. If Brevo refuses, a row in `outside_copy` (service `brevo`) lets the job `outside-copies` try again, and `opt_out_failed` is raised when the row is 7 days old.
 
 **From Brevo.** `POST /wp-json/mino/v1/newsletter/brevo?token=<secret>`: compared in constant time, 60 a minute, at most 64 kB and 500 events. Only `unsubscribe` does something: `opt-out` cancels signups, switches the account off, removes the consent and writes `message_refusal`. Wrong secret 401, storage fault 503 so Brevo sends it again, everything else 200.
 
 **After a pickup.** `subscribers/brevo/picked-up.ts` on `shop.order.picked_up`: only a customer with an account, the newsletter on and a stored time of consent. It sends `FIRSTNAME`, `LAST_ORDER_AT` (day in Amsterdam) and `ORDER_COUNT` (orders picked up). An address Brevo does not know counts as done. The fingerprint in `outside_copy` prevents a second call; a fault is tried again by the job `outside-copies`.
 
-**The template.** `prepare-template` puts P20's mail with Brevo's `{{ params.DOIurl }}` in Brevo under the name of today, with the tag `optin`, and checks that Brevo accepted it as a double sign-up template. Its number is stored in the settings. It runs only by the command of P28, on the owner's word.
+**`outside-copies/brevo.ts`** is this part's one file for P04's job, made with `defineOutsideCopy`. It sends an open opt-out or contact update again after 5, 10, 20 and 40 minutes and then every hour, for at most 7 days. After that the row is closed; for an opt-out `opt_out_failed` is raised. An opt-out always goes before an update of the same address.
+
+**The template.** `prepare-template` puts P20's mail `newsletter_confirm` with Brevo's `{{ params.DOIurl }}` in Brevo under the name of today, with the tag `optin`, and checks that Brevo accepted it as a double sign-up template. Its number is stored in `newsletter.brevoTemplateId`. It runs only by the command of P28, on the owner's word.
 
 **Outside live** the Brevo client answers from a pretend Brevo (`mayLeave`, P01). Nothing leaves the computer.
 
@@ -222,7 +226,7 @@ The first attempt runs right after the form, within the same request and at most
 | Function | For |
 | --- | --- |
 | `NewsletterForm`, `RequestForm`, `RequestStart` from `features/requests` | Footer slot (P05), pages (P23) |
-| `readRequests`, `handle-request` | Telegram (P17), command (P28) |
+| `readRequests` (`workflows/requests/read-requests.ts`), `handle-request` | Telegram (P17), command (P28) |
 | `set-newsletter` | Account (P14) |
 | `findRequestsOfPerson`, `eraseRequestsOfPerson`, `forgetContact` | Finding, copying and erasing by email or phone (P21) |
 | `send-signup`, `prepare-template` | Commands (P28) |
@@ -248,19 +252,15 @@ Requests stay 1 year after closing (FR-071, P29). `newsletter_signup` keeps the 
 - [x] One source: fields, checks and labels once in `packages/shared`.
 - [x] Not proven: that ALTCHA's invisible widget works in every supported browser and with a screen reader, and that a sent form without scripts gives the same page. Both are browser tests of the final round.
 
-## Contract points
+## Settled in the contracts
 
-Reported to the lead. The tasks count on the proposed text.
-
-| | Point |
+| Point | Answer |
 | --- | --- |
-| G1 | `shared-types.md`: the shapes `RequestForms` (fields per form), `RequestInput`, `RequestForStaff`, `RequestAction`, `SignupState` are missing |
-| G2 | `store-api.md`: the addresses for the challenge, the start and the confirmation of the newsletter are missing |
-| G3 | `admin-api.md`: marking as read when opening is not the owner's confirmed action |
-| G4 | `workflows.md`: the newsletter workflows and three names of locks are missing |
-| G5 | `research.md`: `altcha-lib` is missing in section 5 |
-| G6 | `machine-addresses.md`: `/nieuwsbrief/bevestigd/`, and the answers and name of the secret of Brevo's address |
-| G7 | `data-model.md`: `newsletter_signup` misses request, list and last answer; a `newsletter` link has no end |
-| G8 | `data-move.md`: the links of open signups are signed with a key of WordPress; the move stores the hash of each whole code |
-| G9 | `events-and-messages.md`: the mailbox stands both as listener of `shop.request.received` and as a queued message |
-| G10 | `roadmap.md`: P22 also waits for P06, because it makes a page block |
+| Shapes and values of a request | [shared-types.md](../001-nextjs-shop/contracts/shared-types.md) |
+| Addresses for the challenge, the start and the confirmation | [store-api.md](../001-nextjs-shop/contracts/store-api.md#forms-newsletter-and-refusals) |
+| Opening marks as read, for staff too | [admin-api.md](../001-nextjs-shop/contracts/admin-api.md#more-addresses) |
+| Workflows and locks | [workflows.md](../001-nextjs-shop/contracts/workflows.md) |
+| `/nieuwsbrief/bevestigd/`, and Brevo's address with its answers | [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) |
+| Fields of `newsletter_signup`; a `newsletter` link without an end | [data-model.md](../001-nextjs-shop/data-model.md#people) |
+| Links of open signups from the old shop | [data-move.md](../001-nextjs-shop/contracts/data-move.md), row 12 |
+| The mailbox gets queued messages and listens to nothing | [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) |

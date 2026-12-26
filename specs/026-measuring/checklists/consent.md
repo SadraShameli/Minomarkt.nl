@@ -20,7 +20,8 @@ A reviewer ticks a question only when the documents answer it. A tick says nothi
 - [ ] CHK009 Are all steps of a refusal in a fixed order, with hits that wait? [Plan, The choice]
 - [ ] CHK010 Can the map open without marketing, and is that permission separate? [Spec 4.2]
 - [ ] CHK011 Is it fixed what must be true before an ad tag may listen? [C28]
-- [ ] CHK012 Does the list hold every cookie and storage of every part, and none that is gone? [G5]
+- [ ] CHK012 Does the list hold every cookie and storage of every part, and none that is gone, equal to the contract? [Plan, Cookies in the list]
+- [ ] CHK016 Do all texts of the notice, the switches and the list say "je"? [C27]
 
 ## Use
 
