@@ -42,7 +42,7 @@ export function SectionTitle({
                 )}
             </h2>
             {intro !== '' && (
-                <p className="mt-[calc(10*var(--kit-fit-unit))] mb-[calc(8*var(--kit-fit-unit))] text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-medium text-pretty text-kit-quiet">
+                <p className="mt-[calc(10*var(--kit-fit-unit))] text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] leading-[1.3] font-medium text-pretty text-kit-quiet">
                     {intro}
                 </p>
             )}
