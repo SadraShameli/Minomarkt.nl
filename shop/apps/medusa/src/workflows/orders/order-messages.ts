@@ -168,10 +168,12 @@ export function queueCancelled(
     order: WorkflowData<MessageOrder>,
     isWanted: WorkflowData<boolean>,
 ): void {
-    when('cancel-of-received-order', { isWanted }, (given) =>
-        given.isWanted,
-    ).then(() => {
-        const cancelled = queueMessage(
+    const cancelled = when(
+        'cancel-of-received-order',
+        { isWanted },
+        (given) => given.isWanted,
+    ).then(() =>
+        queueMessage(
             transform({ order }, ({ order: { customer, orderId } }) => ({
                 subject: { type: SubjectType.Order, id: orderId },
                 values: { order: customer },
@@ -179,21 +181,21 @@ export function queueCancelled(
                 key: `order:${orderId}:${MessageKind.OrderCancelled}`,
                 kind: MessageKind.OrderCancelled,
             })),
-        ).config({ name: 'queue-order-cancelled' });
-        when(
-            'cancel-message-is-off',
-            { cancelled },
-            (queued) => queued.cancelled === MESSAGE_OFF,
-        ).then(() => {
-            queueMessage(
-                transform({ order }, ({ order: { customer, orderId } }) => ({
-                    subject: { type: SubjectType.Order, id: orderId },
-                    values: { order: customer },
-                    key: `order:${orderId}:${MessageKind.OrderCancelledShort}`,
-                    kind: MessageKind.OrderCancelledShort,
-                })),
-            ).config({ name: 'queue-order-cancelled-short' });
-        });
+        ).config({ name: 'queue-order-cancelled' }),
+    );
+    when(
+        'cancel-message-is-off',
+        { cancelled },
+        (queued) => queued.cancelled === MESSAGE_OFF,
+    ).then(() => {
+        queueMessage(
+            transform({ order }, ({ order: { customer, orderId } }) => ({
+                subject: { type: SubjectType.Order, id: orderId },
+                values: { order: customer },
+                key: `order:${orderId}:${MessageKind.OrderCancelledShort}`,
+                kind: MessageKind.OrderCancelledShort,
+            })),
+        ).config({ name: 'queue-order-cancelled-short' });
     });
 }
 

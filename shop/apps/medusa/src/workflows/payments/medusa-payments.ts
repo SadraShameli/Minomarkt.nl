@@ -7,10 +7,12 @@ import {
 } from '@medusajs/framework/utils';
 import {
     createStep,
+    createWorkflow,
     StepResponse,
     transform,
     when,
     type WorkflowData,
+    WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { createPaymentSessionsWorkflow } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
@@ -125,6 +127,19 @@ export function findOpenCollection(
     );
 }
 
+export function canTakePayment(
+    collections: readonly PaymentCollection[],
+    willBeClosed: (payment: PaymentAtMedusa) => boolean,
+): boolean {
+    const afterClosing = collections.map((collection) => ({
+        ...collection,
+        payments: collection.payments.filter(
+            (payment) => !willBeClosed(payment),
+        ),
+    }));
+    return findOpenCollection(afterClosing) !== null;
+}
+
 function sessionOfMollie(
     collection: PaymentCollection,
 ): SessionAtMedusa | null {
@@ -224,7 +239,7 @@ const saveSession = createStep(
     },
 );
 
-export function putAttemptOnSession(input: WorkflowData<AttemptOnSession>) {
+function putAttemptOnSession(input: WorkflowData<AttemptOnSession>) {
     const found = findSession(input);
     when(
         'collection-has-no-session-of-mollie',
@@ -245,6 +260,12 @@ export function putAttemptOnSession(input: WorkflowData<AttemptOnSession>) {
         })),
     );
 }
+
+export const attemptOnSession = createWorkflow(
+    'put-attempt-on-session',
+    (input: WorkflowData<AttemptOnSession>) =>
+        new WorkflowResponse(putAttemptOnSession(input)),
+);
 
 export const cancelWaitingSessions = createStep(
     'cancel-waiting-sessions',
