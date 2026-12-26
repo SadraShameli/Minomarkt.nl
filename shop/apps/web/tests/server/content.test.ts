@@ -528,6 +528,21 @@ describe('the other doors', () => {
         ]);
     });
 
+    it('keep every redirect when one goes to a page that was deleted', async () => {
+        const row = { madeBy: 'itself', on: true };
+        stored.redirects = [
+            { ...row, from: '/a/', to: { type: 'reference' } },
+            { ...row, from: '/b/', to: { reference: null, type: 'reference' } },
+            { ...row, from: '/c/', to: { type: 'custom', url: '/d/' } },
+        ];
+        const redirects = await readRedirects();
+        expect(redirects.map(({ goal }) => goal)).toEqual([
+            { collection: null, record: null, type: 'content' },
+            { collection: null, record: null, type: 'content' },
+            { address: '/d/', type: 'address' },
+        ]);
+    });
+
     it('know the old numbers and the old photos', async () => {
         stored.pages = [
             { ...ABOUT, oldId: 12 },

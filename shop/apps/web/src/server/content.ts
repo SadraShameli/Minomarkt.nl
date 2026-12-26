@@ -302,7 +302,7 @@ export type PageLinksView = Readonly<Record<PageLink, RecordView | null>>;
 export type RedirectGoal =
     | { readonly address: string; readonly type: 'address' }
     | {
-          readonly collection: string;
+          readonly collection: string | null;
           readonly record: RecordView | null;
           readonly type: 'content';
       }
@@ -728,6 +728,8 @@ export async function readGlobal<Shape extends z.ZodType>(
     );
 }
 
+const NO_RECORD = { relationTo: null, value: null } as const;
+
 function goalOf({
     from,
     to,
@@ -735,11 +737,11 @@ function goalOf({
     if (to.type === RedirectTarget.OwnAddress && to.url) {
         return { address: to.url, type: 'address' };
     }
-    if (to.type === RedirectTarget.Content && to.reference) {
-        const { relationTo, value } = to.reference;
+    if (to.type === RedirectTarget.Content) {
+        const { relationTo, value } = to.reference ?? NO_RECORD;
         return {
             collection: relationTo,
-            record: recordFrom(relationTo, value),
+            record: relationTo === null ? null : recordFrom(relationTo, value),
             type: 'content',
         };
     }
