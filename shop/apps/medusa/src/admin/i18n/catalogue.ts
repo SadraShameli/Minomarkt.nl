@@ -21,6 +21,89 @@ export const catalogue = {
         },
         title: 'Categorie op de site',
     },
+    dish: {
+        offer: {
+            always: 'Zonder begin en einde.',
+            change: 'Aanpassen',
+            close: 'Sluiten',
+            explanation:
+                'Zonder begin geldt de aanbieding meteen, zonder einde tot je haar stopt.',
+            from: 'Vanaf {{start}}.',
+            fromUntil: 'Van {{start}} tot {{end}}.',
+            insteadOf: 'in plaats van {{price}}',
+            new: 'Nieuwe aanbieding',
+            noWas: {
+                not_cheaper:
+                    'Klanten zien geen oude prijs: dit gerecht was in de 30 dagen ervoor al zo goedkoop.',
+                too_new:
+                    'Klanten zien nog geen oude prijs: de prijs van de 30 dagen ervoor is nog niet bekend.',
+            },
+            none: 'Dit gerecht heeft geen aanbieding.',
+            openList: 'Open de hele aanbieding',
+            priceFirst: 'Vul eerst een prijs in bij "Prijs en btw".',
+            refusals: {
+                details_missing: 'Controleer de prijs en de datums.',
+                double: 'In deze dagen loopt al de aanbieding "{{offer}}".',
+                end: 'Het einde moet na het begin liggen.',
+                noPrice: 'Dit gerecht heeft nog geen gewone prijs. Vul die eerst in.',
+                tooHigh:
+                    'De aanbieding moet lager zijn dan de gewone prijs.',
+            },
+            shared: 'Deze aanbieding geldt ook voor {{names}}. Begin en einde pas je daar aan.',
+            states: {
+                draft: 'Concept',
+                ended: 'Afgelopen',
+                planned: 'Gepland',
+                running: 'Loopt nu',
+            },
+            stop: 'Stoppen',
+            stopQuestion:
+                'Klanten betalen dan meteen weer de gewone prijs voor dit gerecht.',
+            stopped: 'De aanbieding is gestopt.',
+            title: 'Aanbieding',
+            until: 'Tot {{end}}.',
+            was: 'Klanten zien als oude prijs {{price}}.',
+        },
+        preorder: {
+            explanation:
+                'Vul een dag in om dit gerecht alleen op die dag te laten afhalen. De voorraad is hoeveel je die dag aankunt. Leeg is een gewoon gerecht.',
+            noNumber:
+                'Deze voorbestelling heeft geen vast aantal. Vul bij "Voorraad en beschikbaarheid" in hoeveel er voor de afhaaldag besteld kan worden.',
+            noNumberTitle: 'Let op',
+            title: 'Voorbestelling',
+        },
+        price: {
+            noDeposit: 'Geen',
+            title: 'Prijs en btw',
+            units: { kilo: 'Kilo', piece: 'Stuk' },
+            vat: { high: '21%', low: '9%' },
+        },
+        retry: 'Opnieuw proberen',
+        showing: {
+            states: { draft: 'Concept', published: 'Op de site' },
+            title: 'Tonen',
+        },
+        stock: {
+            actions: {
+                off: 'Uitzetten',
+                off_until_tomorrow: 'Uit tot morgen',
+                on: 'Aanzetten',
+            },
+            delivery: 'Zet dit gerecht ook uit bij Thuisbezorgd.',
+            failed: 'We weten nu niet of dit gerecht aan staat. Ververs de pagina.',
+            held: 'Open bestellingen houden er {{count}} vast. Er zijn er nog {{free}} vrij.',
+            offSince: 'Uit sinds {{moment}}.',
+            offSinceBy: 'Uit sinds {{moment}}, door {{name}}.',
+            openDelivery: 'Open Thuisbezorgd',
+            short: 'Er zijn er {{count}} te weinig voor de open bestellingen.',
+            states: {
+                off: 'Uit',
+                off_until_tomorrow: 'Uit tot morgen',
+                on: 'Aan',
+            },
+            title: 'Voorraad en beschikbaarheid',
+        },
+    },
     dishes: {
         add: 'Gerecht toevoegen',
         failed: 'De gerechten zijn nu niet bereikbaar. Ververs de pagina.',
@@ -59,6 +142,7 @@ export const catalogue = {
             label: 'Webadres',
         },
         allow_backorder: {
+            fault: 'Dit kan niet bij een voorbestelling.',
             hint: 'Klanten kunnen dan blijven bestellen als het aantal op nul staat.',
             label: 'Ook bestellen als de voorraad op is',
         },
@@ -164,6 +248,10 @@ export const catalogue = {
             label: 'Gerechten in dit pakket',
         },
         kind: { label: 'Soort' },
+        low_stock_at: {
+            hint: '$t(catalogue:fields.details.low_stock_at.hint)',
+            label: '$t(catalogue:fields.details.low_stock_at.label)',
+        },
         maximum: {
             hint: '0 betekent geen maximum.',
             label: 'Hoogstens',
@@ -178,6 +266,24 @@ export const catalogue = {
             label: 'Omschrijving',
         },
         other: { label: 'Kenmerk dat verdwijnt' },
+        number: {
+            hint: 'Laat dit leeg als er altijd genoeg is.',
+            label: 'Voorraad',
+        },
+        offer: {
+            ends_at: {
+                fault: 'Het einde moet na het begin liggen.',
+                label: 'Einde',
+            },
+            price_cents: {
+                fault: 'Vul een bedrag in dat lager is dan de gewone prijs.',
+                label: 'Aanbiedingsprijs',
+            },
+            starts_at: { label: 'Begin' },
+        },
+        one_per_order: {
+            label: '$t(catalogue:fields.details.one_per_order.label)',
+        },
         photos: { label: "Foto's" },
         position: { label: 'Plek in de lijst' },
         price: {
