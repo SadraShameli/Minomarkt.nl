@@ -347,7 +347,7 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
         ),
         handStep(
             8,
-            'checkout-speed',
+            'checkout-beside-today',
             'Afrekenen twee keer zo snel',
             'Meet het afrekenen op het release-image, naast de huidige winkel.',
         ),

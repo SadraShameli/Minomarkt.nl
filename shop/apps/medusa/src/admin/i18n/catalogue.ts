@@ -566,6 +566,7 @@ export const catalogue = {
     packages: {
         amount: 'Aantal van {{name}}',
         back: 'Terug naar alle pakketten',
+        copy: 'Kopie maken',
         dishOff: 'Niet online',
         dishes: 'Volgorde van de gerechten',
         edit: 'Pakket aanpassen',
