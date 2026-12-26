@@ -124,7 +124,14 @@ async function fillShop(
         isEmptyShop ? 'Medewerkers maken...' : 'Voorbeeldgegevens laden...',
     );
     try {
-        const missing = await loadStartData({ isEmptyShop, settings, stop });
+        const { missing, skipped } = await loadStartData({
+            isEmptyShop,
+            settings,
+            stop,
+        });
+        for (const what of skipped) {
+            console.log(`  Overgeslagen: ${what}`);
+        }
         if (missing.length > 0) {
             const names = missing.map(({ app, name }) => `${app}/${name}`);
             console.log(
