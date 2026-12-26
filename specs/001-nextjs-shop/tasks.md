@@ -16,6 +16,7 @@ Only the lead's own work. The parts have their own `tasks.md`; the data move is 
   - Does: The two lists of [plan.md](plan.md#what-only-the-owner-can-give), word for word. **At the go**, in writing: the VAT cents of example orders 84 and 85, with the rare carts in which the total differs by some cents; the lines with "Your choice" in differences.md; one yes for the list of young or little used packages; Uptime Kuma on Node.js. **Later**, each with its date: the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and the word for the server, DNS, live data, deploys and the date
   - Waits for: Nothing
   - Done when: Every point of the first list has an answer, and every point of the second an answer or a date. Until the bookkeeper answers, today's rules count
+  - Result so far: 26 December 2026, the first list is answered with yes (C39). The second list is still open
 
 ## Before the building
 
@@ -116,7 +117,7 @@ These tasks come back at every merge.
 Starts on the owner's word, after every line is written, refactored and merged (C6). At most 20 agents side by side, as in [quickstart.md](quickstart.md). `bun run final-round` keeps the result per part. The number in brackets is the row in quickstart.md.
 
 - [ ] **L021** Open the round
-  - Does: Makes the file `.claude/final-round`, which opens the hook and the command
+  - Does: Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
   - Waits for: L019, L020, L006, L014
   - Done when: The checks may run, and only on this branch
 - [ ] **L022** Build the release image once (1)

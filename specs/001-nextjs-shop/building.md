@@ -1,0 +1,36 @@
+# How an Agent Builds
+
+Every agent that writes code for the new shop reads this file first, then the files it names. The owner gave the go on 26 December 2026 (C39).
+
+## Before the first line
+
+1. `git switch -c <your branch> nextjs-shop-build`. Your brief gives the name; it starts with `nextjs-shop-`. You work in your own worktree and nowhere else.
+2. Read [owner-constraints.md](owner-constraints.md), [shop/CLAUDE.md](../../shop/CLAUDE.md) when it exists, `spec.md`, `plan.md` and your tasks in the folder of your part, and only those contracts in `contracts/` and sections of research.md that your tasks and plan point to.
+3. Look at the code that is already there. Use what exists; never write a second version of it.
+
+## The owner's hard rules
+
+1. Nothing is dropped, postponed or half done. No "later", no empty function that pretends to work, no TODO. What a task says in "Holds" is all built.
+2. Existing solutions first: Medusa, then Payload, Next.js, PostgreSQL or the browser, then an official plugin or guide, an extension of one, a widely used library, and own code last. The plan of your part already chose; follow it.
+3. **Run no test, lint, format, type check or build.** Write the tests with the code and report them as "written, not run". A hook blocks these commands. Never work around it.
+4. Same design as now, in Tailwind, with the parts of shadcn from `components/ui`. Staff screens use Medusa's own dashboard with its own components, and Payload's own admin.
+5. Bun only: `bun`, `bunx`, `bun --bun`. Never `node`, `npm`, `npx`, `pnpm` or `yarn`.
+6. The repository is public: no customer data, secrets, server addresses, private names or sales figures. Invented data only.
+7. No comments in any file. Names explain the code. No `any`, fixed values as `as const` or enums, colours only from the theme, never red, Dutch texts with "je".
+8. Simple code: no dead code, no options that nobody uses, no second way for the same thing.
+
+## While you work
+
+- Change only the files that your tasks name. `package.json` (except where your task names it), `bun.lock`, `medusa-config.ts`, `proxy.ts`, `next.config.ts`, `turbo.json` and the other files under "Files with one owner" in [roadmap.md](roadmap.md) are changed by their owner. Put the exact lines you need in your report.
+- When a contract or plan is wrong or misses something: choose the smallest answer that fits the owner's rules when it touches only your own files, and report it. When it touches another part, build the rest, and report the gap with a proposal.
+- Read the source of a library in `node_modules` before you rely on how it behaves.
+- Code of a part that is not merged yet: import it by the path and name that its plan or the contract fixes.
+- One commit per task, Conventional Commits, scope `shop`, no trailer, for example `feat(shop): write the three modes (P01-T004)`. Stage paths by name. Never push, never merge, never stash.
+- Do not tick tasks in `tasks.md`. The lead does that at the merge.
+- Start no other agents. Do not start the shop, databases or containers unless your brief says so: they are shared by everyone on this computer.
+- Temporary files only in your own folder from `mktemp -d`; remove only that folder.
+- Work fast. Do not write long reflections. Do not read what you do not need.
+
+## Your report
+
+At most 40 lines: the branch and last commit; per task "written" or what is missing and why; lines for shared files, exact; gaps in contracts; what you could not check. Nothing private in it.
