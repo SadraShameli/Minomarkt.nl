@@ -107,10 +107,46 @@ const REOPEN_MESSAGE = `
     returning "id"
 `;
 
+const FORGET_MESSAGES = `
+    update "message" set
+        "receiver" = null,
+        "person" = null,
+        "values" = null,
+        "lease_until" = null,
+        "state" = case when "state" in (?, ?) then ? else "state" end,
+        "updated_at" = now()
+    where "id" in (
+        select "id" from "message"
+        where "created_at" < ? and (
+            "receiver" is not null
+            or "person" is not null
+            or "values" is not null
+        )
+        limit ?
+    )
+    returning "id"
+`;
+
 const EMPTY_SENT_MESSAGES = `
     update "message" set "values" = null, "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
 `;
+
+const COUNT_SEARCH_WORD = `
+    insert into "search_word" ("id", "day", "words", "results")
+    values (?, ?, ?, ?)
+    on conflict ("day", "words") where "deleted_at" is null
+    do update set
+        "results" = excluded."results",
+        "times" = "search_word"."times" + 1,
+        "updated_at" = now()
+`;
+
+export interface SearchedWords {
+    readonly day: string;
+    readonly results: number;
+    readonly words: string;
+}
 
 export interface WaitingCopies {
     readonly nextAttemptAt: Date;
@@ -304,6 +340,21 @@ export class SystemService extends MedusaService({
         return reopened.length === 1;
     }
 
+    async forgetOldMessages(before: Date, atOnce: number): Promise<number> {
+        const forgotten = await this.baseRepository_.transaction<
+            SqlEntityManager
+        >((manager) =>
+            manager.execute<{ id: string }[]>(FORGET_MESSAGES, [
+                MessageState.Open,
+                MessageState.Sending,
+                MessageState.NotNeeded,
+                before,
+                atOnce,
+            ]),
+        );
+        return forgotten.length;
+    }
+
     async emptySentMessages(sentBefore: Date): Promise<void> {
         await this.baseRepository_.transaction<SqlEntityManager>(
             (manager) =>
@@ -367,6 +418,22 @@ export class SystemService extends MedusaService({
                 }
                 return added;
             },
+        );
+    }
+
+    async countSearchWord({
+        day,
+        results,
+        words,
+    }: SearchedWords): Promise<void> {
+        await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute(COUNT_SEARCH_WORD, [
+                    generateEntityId(undefined, 'word'),
+                    day,
+                    words,
+                    results,
+                ]),
         );
     }
 

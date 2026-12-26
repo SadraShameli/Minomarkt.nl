@@ -11,8 +11,8 @@ import {
 } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
+import { measureTitle } from '~/components/page/title-measure';
 import { DialogFooter } from '~/components/ui/dialog';
-import { longestWord } from '~/lib/longest-word';
 import { cn } from '~/lib/utils';
 
 export const WindowSide = {
@@ -128,7 +128,7 @@ export function OrderWindowTitle({
     const { focusWhenStarted, title } = start;
     const focusOnce = useRef(focusWhenStarted);
     const style: MotionStyle = {
-        '--longest-word': String(longestWord(children)),
+        '--longest-word': String(measureTitle(children).longestWord),
     };
 
     useEffect(() => {
