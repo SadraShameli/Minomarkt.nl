@@ -40,11 +40,6 @@ function pieces(count: number): string {
     return count === 1 ? '1 stuk' : `${count} stuks`;
 }
 
-function minutes(seconds: number): string {
-    const count = Math.max(1, Math.ceil(seconds / 60));
-    return count === 1 ? '1 minuut' : `${count} minuten`;
-}
-
 const TEXTS: Texts = {
     [ProblemCode.OrderingOff]: ({ reopensAt }) =>
         reopensAt === null
@@ -101,8 +96,7 @@ const TEXTS: Texts = {
         `Van ${dish.name} kunnen er hoogstens ${pieces(maximum)} in een bestelling.`,
     [ProblemCode.TooHeavy]: ({ maximumKg }) =>
         `Deze bestelling is zwaarder dan ${maximumKg} kg.`,
-    [ProblemCode.TooManyAttempts]: ({ waitSeconds }) =>
-        `${Notice.TooMany} Dat kan over ${minutes(waitSeconds)}.`,
+    [ProblemCode.TooManyAttempts]: () => Notice.TooMany,
     [ProblemCode.CouponUnknown]: ({ code }) =>
         `De kortingscode ${code} bestaat niet.`,
     [ProblemCode.CouponExpired]: ({ code, moment }) =>
