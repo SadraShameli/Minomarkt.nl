@@ -31,7 +31,8 @@ vi.mock('~/features/menu', () => ({ PackageRow: Packages }));
 vi.mock('~/server/content', () => content);
 vi.mock('~/server/shop', () => shop);
 vi.mock('~/views/parts/read-trail', () => ({
-    readTrail: () => Promise.resolve([]),
+    readPageBreadcrumb: () => Promise.resolve({ links: [] }),
+    trailOf: () => [],
 }));
 vi.mock('~/views/render-blocks', () => ({
     Blocks: ({ blocks }: { blocks: { blockType: string }[] }) =>
