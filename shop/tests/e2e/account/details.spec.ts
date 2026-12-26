@@ -5,6 +5,7 @@ import { pages } from '../../../infra/start-data/data/pages.ts';
 import {
     addEarlierOrders,
     expect,
+    inMain,
     orderPage,
     test,
 } from './customer-orders.ts';
@@ -148,12 +149,29 @@ test('the address on this page becomes the default address', async ({
     await expect(main.getByText('Standaard', { exact: true })).toHaveCount(1);
 });
 
+for (const [name, way] of [
+    ['mino_auth', 'Ga verder'],
+    ['mino_email_link', 'Naar je gegevens'],
+    ['mino_email_undo', 'Neem contact op'],
+] as const) {
+    test(`an old mail link with ${name} says it is over and goes on`, async ({
+        page,
+    }) => {
+        await page.goto(`/?${new URLSearchParams({ [name]: 'verzonnen' })}`);
+        await expect(page).toHaveURL(/\/account\/link\//);
+        expect(page.url()).not.toContain('verzonnen');
+        await expect(
+            page.getByText(/^Deze\s+(?:inlog)?link\s/).first(),
+        ).toBeVisible();
+        await expect(inMain(page, way)).toBeVisible();
+    });
+}
+
 test('every page fits a small screen and text twice as large', async ({
     account,
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const order = await orders.place(email);
     await addEarlierOrders(page);

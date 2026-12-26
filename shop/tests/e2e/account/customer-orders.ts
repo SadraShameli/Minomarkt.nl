@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
@@ -50,10 +50,6 @@ export function pickupDayInWords(day: Day): string {
     return day === dayOf(new Date())
         ? 'Vandaag'
         : `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
-}
-
-export function inDays(days: number): Day {
-    return addDays(dayOf(new Date()), days);
 }
 
 export function inMain(page: Page, name: RegExp | string): Locator {
@@ -178,7 +174,8 @@ interface AccountFixtures {
 }
 
 export const test = base.extend<AccountFixtures>({
-    account: async ({ messages, page }, use) => {
+    account: async ({ messages, page }, use, testInfo) => {
+        testInfo.slow();
         await use(new AccountPage(page, messages));
     },
     orders: async ({ playwright, staffPage }, use) => {

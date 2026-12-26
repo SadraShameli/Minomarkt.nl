@@ -10,6 +10,7 @@ import { heldByUnitTests } from './unit-tests.ts';
 const ADDRESSES = '/account/adres/';
 const NO_SEARCH =
     'Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.';
+const SHORT_WAIT_MS = 1000;
 const HOME = {
     label: 'Thuis',
     number: '1',
@@ -122,22 +123,29 @@ test('6.2 a street that the browser filled in gives its number away', async ({
 }) => {
     await account.makeAccount(MessageKind.SignInLinkNew);
     await account.open(`${ADDRESSES}?add=1`);
-    await field(page, 'Straat').evaluate((input: HTMLInputElement) => {
-        Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            'value',
-        )?.set?.call(input, 'Verzonnenlaan 12a');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await expect(field(page, 'Straat')).toHaveValue('Verzonnenlaan');
-    await expect(field(page, 'Nummer en toevoeging')).toHaveValue('12a');
+    await expect(async () => {
+        await field(page, 'Straat').evaluate((input: HTMLInputElement) => {
+            Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                'value',
+            )?.set?.call(input, 'Verzonnenlaan 12a');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await expect(field(page, 'Straat')).toHaveValue(
+            'Verzonnenlaan',
+            { timeout: SHORT_WAIT_MS },
+        );
+        await expect(field(page, 'Nummer en toevoeging')).toHaveValue(
+            '12a',
+            { timeout: SHORT_WAIT_MS },
+        );
+    }).toPass();
 });
 
 test('6.3 another default address leaves exactly one', async ({
     account,
     page,
 }) => {
-    test.slow();
     await account.makeAccount(MessageKind.SignInLinkNew);
     await addAddress(account, HOME, true);
     await addAddress(account, WORK, false);
@@ -161,7 +169,6 @@ test('6.4 without a default the checkout uses the first address', async ({
     account,
     page,
 }) => {
-    test.slow();
     await account.makeAccount(MessageKind.SignInLinkNew);
     await addAddress(account, HOME, false);
     await addAddress(account, WORK, true);

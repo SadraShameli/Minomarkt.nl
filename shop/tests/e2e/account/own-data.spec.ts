@@ -68,7 +68,6 @@ test('8.1 a copy comes by mail after a confirmation', async ({
     messages,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     await account.open(DETAILS);
     await account.button('Vraag een kopie van je gegevens aan').click();
@@ -110,7 +109,6 @@ test('8.2 the account goes, and its order keeps the amounts', async ({
     page,
     staffPage,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const order = await orders.place(email);
     await orders.pickUp(order);
@@ -133,7 +131,6 @@ test('8.2 with an open order the account waits, and says so', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const order = await orders.place(email);
     await addEarlierOrders(page);

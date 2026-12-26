@@ -61,7 +61,6 @@ test('7.1 balance, value, goal and history agree', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     await account.open(POINTS);
     await expect(
@@ -113,7 +112,6 @@ test(
     '7.4 undo puts a removed dish back in its place',
     { tag: FlowTag.Account },
     async ({ account, page }) => {
-        test.slow();
         await account.makeAccount(MessageKind.SignInLinkNew);
         await account.open(SAVED);
         await expect(

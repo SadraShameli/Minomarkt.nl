@@ -69,7 +69,6 @@ test('5.1 three guest orders come in, with their points', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const placed = [
         await orders.place(email),
@@ -104,7 +103,6 @@ test('5.2 an address that is not confirmed asks for a mail first', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const order = await orders.place(email);
     await unconfirmEmail(email);
@@ -143,7 +141,6 @@ test('5.3 two devices at the same moment add everything once', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const other = new AccountPage(await newVisitor(), messages);
     await other.signInByLink(email);
@@ -177,7 +174,6 @@ test('5.5 a paid order that asks for an account gets one', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = inventEmail();
     const order = await payMarkedOrder(page, orders, mollie, email);
     const link = await account.linkInMail(
@@ -203,7 +199,6 @@ test('5.6 the same mark makes no second account and no mail', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     await payMarkedOrder(page, orders, mollie, email);
     await messages.waitFor({

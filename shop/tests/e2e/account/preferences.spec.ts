@@ -78,7 +78,6 @@ test('6.5 the checkout opens on the first day with the preferred time', async ({
     orders,
     page,
 }) => {
-    test.slow();
     await account.makeAccount(MessageKind.SignInLinkNew);
     await account.open(PREFERENCES);
     const time = page.getByLabel('Voorkeur afhaaltijd');
@@ -124,7 +123,6 @@ test(
     '6.7 every page asks about allergens of the old shop, which still warn',
     { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
-        test.slow();
         const email = await customerOfOldShop(account, orders);
         for (const address of PAGES) {
             await page.goto(address);
@@ -146,7 +144,6 @@ test(
     '6.8 "yes" keeps the allergens with time and text, and asks no more',
     { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
-        test.slow();
         const email = await customerOfOldShop(account, orders);
         await account.open();
         await question(page)
@@ -171,7 +168,6 @@ test(
     '6.8 "no" removes the allergens at once, and nothing warns',
     { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
-        test.slow();
         const email = await customerOfOldShop(account, orders);
         await account.open();
         await question(page)

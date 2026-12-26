@@ -103,7 +103,6 @@ test('4.1 the overview starts with the next pickup and its state', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const order = theOnly(
         await ordersOfNewCustomer(account, page, orders, [
             { chooseTime: ([first]) => first },
@@ -125,7 +124,6 @@ test('4.2 an order that can still be paid offers it everywhere', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const order = theOnly(
         await ordersOfNewCustomer(account, page, orders, [
             { way: WayToPay.Online },
@@ -142,7 +140,6 @@ test('4.3 the search shows own orders and its address can be kept', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const [calzone, burger] = await ordersOfNewCustomer(account, page, orders, [
         { dishAddresses: [CALZONE.address] },
         { dishAddresses: [BURGER.address] },
@@ -179,7 +176,6 @@ test("4.4 somebody else's order looks the same as none", async ({
     orders,
     page,
 }) => {
-    test.slow();
     await account.makeAccount(MessageKind.SignInLinkNew);
     const stranger = await orders.place(inventEmail());
     const seen: string[] = [];
@@ -199,7 +195,6 @@ test(
     '4.5 ordering again adds to the cart and names what is missing',
     { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
-        test.slow();
         const order = theOnly(
             await ordersOfNewCustomer(account, page, orders, [
                 { dishAddresses: [CALZONE.address, BURGER.address] },
@@ -236,7 +231,6 @@ test('4.6 a package that is gone comes in as separate dishes', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const { address, items, name } = packageOf('duo');
     const order = theOnly(
         await ordersOfNewCustomer(account, page, orders, [
@@ -291,7 +285,6 @@ test('4.8 two quick presses add the dishes once', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const order = theOnly(
         await ordersOfNewCustomer(account, page, orders, [{}]),
     );
@@ -315,7 +308,6 @@ test('the old addresses of the account go to the new ones', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const { number } = theOnly(
         await ordersOfNewCustomer(account, page, orders, [{}]),
     );
@@ -364,7 +356,6 @@ test('the list of orders works with the keyboard only', async ({
     orders,
     page,
 }) => {
-    test.slow();
     const [open, ended] = await ordersOfNewCustomer(account, page, orders, [
         { dishAddresses: [BURGER.address] },
         { dishAddresses: [CALZONE.address] },
