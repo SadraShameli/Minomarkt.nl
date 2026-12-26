@@ -30,6 +30,7 @@ import {
     isOfProvider,
     readIdentitiesOf,
 } from '../account/password-identity.ts';
+import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
 import {
     correctAddress,
     readAddresses,
@@ -370,12 +371,13 @@ async function carryOut(
         correction.work === CorrectionWork.Email
             ? [email, correction.email]
             : [email];
-    return underAddressLocks(scope, emails, async () => {
+    const result = await underAddressLocks(scope, emails, async () => {
         const account = await readContact(scope, customerId);
         if (account.email !== cleanAddress(seenEmail)) {
             throwProblem(ProblemCode.ChangedMeanwhile, {
                 at: null,
                 person: null,
+                start: null,
                 state: null,
             });
         }
@@ -437,6 +439,14 @@ async function carryOut(
             }
         }
     });
+    if (correction.work === CorrectionWork.Email) {
+        await sendMovedNewsletter(scope, {
+            customerId,
+            newEmail: correction.email,
+            oldEmail: email,
+        });
+    }
+    return result;
 }
 
 export function askCorrection(

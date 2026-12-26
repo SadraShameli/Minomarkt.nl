@@ -4,6 +4,7 @@ import { DrawingName, DRAWINGS } from '~/components/drawings';
 import {
     drawingOfOldIcon,
     FACT_DRAWING_OPTIONS,
+    OldIconPage,
     PART_DRAWING_OPTIONS,
 } from '~/views/parts/drawing-choices';
 
@@ -24,19 +25,26 @@ function valuesOf(options: typeof PART_DRAWING_OPTIONS) {
 
 describe('the drawings of a block', () => {
     it.each(EVERYWHERE)('gives the old icon %s its drawing', (icon, name) => {
-        expect(drawingOfOldIcon(icon, false)).toBe(name);
-        expect(drawingOfOldIcon(icon, true)).toBe(name);
+        expect(drawingOfOldIcon(icon, OldIconPage.Other)).toBe(name);
+        expect(drawingOfOldIcon(icon, OldIconPage.Menu)).toBe(name);
     });
 
     it.each([
-        ['map-pin', null, DrawingName.Bag],
-        ['info', null, DrawingName.Wheat],
-        ['user', DrawingName.Dinner, DrawingName.Cloche],
-        ['heart', null, null],
-        ['', null, null],
-    ])('knows the menu page for %j', (icon, elsewhere, onMenu) => {
-        expect(drawingOfOldIcon(icon, false)).toBe(elsewhere);
-        expect(drawingOfOldIcon(icon, true)).toBe(onMenu);
+        ['map-pin', null, DrawingName.Bag, null],
+        ['info', null, DrawingName.Wheat, DrawingName.Cloche],
+        [
+            'user',
+            DrawingName.Dinner,
+            DrawingName.Cloche,
+            DrawingName.Dinner,
+        ],
+        ['clock', DrawingName.Grill, DrawingName.Grill, DrawingName.Clock],
+        ['heart', null, null, null],
+        ['', null, null, null],
+    ])('knows the page for %j', (icon, elsewhere, onMenu, onOrder) => {
+        expect(drawingOfOldIcon(icon, OldIconPage.Other)).toBe(elsewhere);
+        expect(drawingOfOldIcon(icon, OldIconPage.Menu)).toBe(onMenu);
+        expect(drawingOfOldIcon(icon, OldIconPage.Order)).toBe(onOrder);
     });
 
     it('lets the owner choose every drawing an old icon becomes', () => {
@@ -44,7 +52,8 @@ describe('the drawings of a block', () => {
         for (const [, name] of EVERYWHERE) {
             expect(choices).toContain(name);
         }
-        expect(choices).toHaveLength(10);
+        expect(choices).toContain(DrawingName.Clock);
+        expect(choices).toHaveLength(11);
         expect(FACT_DRAWING_OPTIONS).toHaveLength(7);
     });
 

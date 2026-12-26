@@ -22,6 +22,7 @@ import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
+import { countAccountMail } from './allow-mail.ts';
 import { noteConfirmedAddress } from './confirmed-address.ts';
 import {
     type AccountContact,
@@ -60,6 +61,7 @@ interface AskedChange extends ChangePasswordInput {
 const sendPasswordLink = createWorkflow(
     'ask-password-link',
     (account: WorkflowData<AccountContact>) => {
+        countAccountMail(MessageKind.PasswordReset);
         const link = makeOneTimeLink({
             kind: LinkKind.SetPassword,
             subject: account.customerId,

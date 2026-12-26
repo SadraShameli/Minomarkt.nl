@@ -10,7 +10,7 @@ import { ConsentRoot } from './notice/root';
 
 const USUAL_POLICY_ADDRESS = '/cookiebeleid/';
 
-export async function ConsentPlace() {
+export async function ConsentPlace({ nonce }: { nonce?: string }) {
     const [settings, links] = await Promise.all([
         readSettings(),
         readPageLinks(),
@@ -23,6 +23,7 @@ export async function ConsentPlace() {
             deliveryUrl={known?.restaurant.deliveryUrl ?? ''}
             mayMeasure={mayLeave(OutsideService.Statistics)}
             measurementId={known?.google.measurementId ?? ''}
+            nonce={nonce}
             policyAddress={links.cookies?.address ?? USUAL_POLICY_ADDRESS}
         />
     );

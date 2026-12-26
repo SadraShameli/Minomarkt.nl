@@ -10,7 +10,10 @@ import {
 import { type OrderedLine, refundAmounts } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import {
+    type BookChargebackInput,
+    RefundWhat,
+} from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     PaymentOutcome,
@@ -61,8 +64,7 @@ interface RefundPiece {
     readonly purpose: RefundPurpose;
 }
 
-interface ChargebackToBook {
-    readonly chargebackId: string;
+interface ChargebackToBook extends BookChargebackInput {
     readonly orderId: string;
 }
 
@@ -243,7 +245,10 @@ const bookLockedChargeback = createWorkflow(
     (input: WorkflowData<ChargebackToBook>) => {
         withOrderLock(input.orderId, () => {
             bookChargeback.runAsStep({
-                input: { chargebackId: input.chargebackId },
+                input: {
+                    chargebackId: input.chargebackId,
+                    reversedOn: input.reversedOn,
+                },
             });
         });
         return new WorkflowResponse(input.chargebackId);
@@ -270,14 +275,15 @@ async function takeChargeback(
         }));
     const input = { chargebackId: row.id, orderId: payment.order_id };
     if (row.reversed_on === null) {
-        await bookLockedChargeback(scope).run({ input });
+        await bookLockedChargeback(scope).run({
+            input: { ...input, reversedOn: null },
+        });
     }
     if (chargeback.reversedAt !== null) {
-        await payments.updateChargebacks({
-            id: row.id,
-            reversed_on: dayOf(new Date(chargeback.reversedAt)),
+        const reversedOn = dayOf(new Date(chargeback.reversedAt));
+        await bookLockedChargeback(scope).run({
+            input: { ...input, reversedOn },
         });
-        await bookLockedChargeback(scope).run({ input });
     }
 }
 

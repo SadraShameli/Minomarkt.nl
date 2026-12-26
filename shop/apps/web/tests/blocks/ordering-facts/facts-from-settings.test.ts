@@ -29,7 +29,7 @@ function withPickup(days: Days): FactSettings['hours'] {
 function settings(changes: Partial<FactSettings> = {}): FactSettings {
     const { company, restaurant } = facts.settings;
     return {
-        company: { ...company, phone: '+31201234567' },
+        company: { ...company, phone: '+31200001234' },
         hours: withPickup(daysOpen(Object.values(Weekday))),
         ordering: {
             payMethods: [PayMethod.Ideal],

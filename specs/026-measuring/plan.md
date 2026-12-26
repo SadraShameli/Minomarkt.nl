@@ -304,6 +304,7 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | `mino_cart_count` | Same | Toont hoeveel er in je winkelmandje ligt | Same |
 | `__Host-mino_customer` | Same | Houdt je ingelogd | 14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen |
 | `__Host-mino_account_link` | Same | Bewaart de link uit je e-mail tot je op de knop klikt | Tot je de link gebruikt, hooguit 1 uur |
+| `mino_messages` | Same | Bewaart wat er na het inloggen in je winkelmandje veranderde | Tot je het hebt gezien, hooguit 10 minuten |
 | `mino_page_*` | Same | Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld | 10 dagen |
 | `mino_cookies` | Same | Onthoudt je keuze voor cookies | 1 jaar |
 | `mino_consent` | Same | Onthoudt je keuze voor de vorige winkel. Goes out on day 8 (L046) | 1 jaar |
@@ -319,6 +320,7 @@ The names are the list "Cookies and storage" of [store-api.md](../001-nextjs-sho
 | `_clck`, `_clsk` | Clarity | Herkent een terugkerende bezoeker; voegt pagina's van een bezoek samen | 1 jaar; 1 dag |
 | `_ALGOLIA` | Algolia | Herkent een bezoeker die zoekt | 6 maanden |
 | `mino_algolia_attribution` | Algolia | Onthoudt welk zoekresultaat je koos | 14 dagen |
+| `AlgoliaObjectQueryCache` | Algolia | Onthoudt bij welk zoekwoord je een zoekresultaat koos. In the browser's store, not a cookie | Tot je statistieken weigert of het zelf wist |
 | `mino_map` | Google Maps | Onthoudt dat je de kaart wilt zien | 1 jaar |
 | None | Google klantbeoordelingen | | |
 | `__Host-staff`, `__Host-medusa` | Alleen voor medewerkers | Houdt een medewerker ingelogd | 10 uur |
@@ -345,7 +347,7 @@ These files are the lead's (L008 to L011):
 | --- | --- |
 | `slots.tsx`, place `early` | `EarlyScript`, the first script in the head. `PageBase` of P05 puts this place in the site and in the checkout, so neither can start Tag Manager without the refused-by-default signals |
 | `slots.tsx`, place `consent` | `ConsentRoot`, for both layouts too. It holds the notice, Tag Manager, page speed and the listener for links, so one place is enough |
-| `proxy.ts` | `Referrer-Policy: strict-origin` for the addresses of `private-address.ts` |
+| `proxy.ts` | `Referrer-Policy: strict-origin` for the addresses of `private-address.ts`. The checkout allows only the hosts in `lib/checkout-policy.ts`: a new tag in Tag Manager that loads from another host needs its host there, or it does not run on the checkout |
 | `medusa-config.ts` | Medusa's analytics module with our provider |
 | `package.json` of the site | `search-insights` 2.17.3, exact |
 

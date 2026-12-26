@@ -15,6 +15,7 @@ import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import {
     BotKey,
     botKeyName,
+    botsOn,
     TelegramSettings,
 } from '@minomarkt/shared/settings/telegram';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -96,17 +97,14 @@ function botsToSetUp({
         return [];
     }
     const wasOn = new Set(
-        TelegramSettings.parse(before)
-            .bots.filter(({ enabled }) => enabled)
-            .map(({ id }) => id),
+        botsOn(TelegramSettings.parse(before)).map(({ id }) => id),
     );
-    return TelegramSettings.parse(after)
-        .bots.filter(
-            ({ enabled, id }) =>
-                enabled &&
-                (!wasOn.has(id) ||
-                    fields.includes(botKeyName(id, BotKey.Token)) ||
-                    secrets.includes(botKeyName(id, BotKey.WebhookSecret))),
+    return botsOn(TelegramSettings.parse(after))
+        .filter(
+            ({ id }) =>
+                !wasOn.has(id) ||
+                fields.includes(botKeyName(id, BotKey.Token)) ||
+                secrets.includes(botKeyName(id, BotKey.WebhookSecret)),
         )
         .map(({ id }) => id);
 }

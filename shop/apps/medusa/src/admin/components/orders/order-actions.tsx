@@ -7,6 +7,7 @@ import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as z from 'zod';
 
 import {
     actionsFor,
@@ -35,6 +36,8 @@ export type WindowAction =
     | typeof OrderAction.RecordRefund
     | typeof OrderAction.Refund
     | typeof OrderAction.RefundAgain;
+
+const DelayedOrder = OrderForStaff.extend({ isTold: z.boolean() });
 
 interface OrderActionsProps {
     readonly onOpen: (action: WindowAction) => void;
@@ -87,6 +90,21 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
         }
     }
 
+    async function delay(seenStart: string): Promise<void> {
+        const asked = await askOrders(ORDER_ADDRESSES.delay(id), DelayedOrder, {
+            body: { key: crypto.randomUUID(), seenStart, seenState: state },
+        });
+        if (asked.outcome === 'refused') {
+            show(asked.refusal);
+        } else if (asked.outcome === 'answered') {
+            const { isTold, ...delayed } = asked.answer;
+            take(delayed);
+            if (!isTold) {
+                toast.warning(t('answers.callCustomer'));
+            }
+        }
+    }
+
     async function cancel(): Promise<void> {
         const cancelled = await run({
             address: ORDER_ADDRESSES.cancel(id),
@@ -120,12 +138,9 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
         switch (action) {
             case OrderAction.Delay:
                 if (pickup !== null) {
-                    await send(ORDER_ADDRESSES.delay(id), {
-                        seenStart: momentOf(
-                            pickup.day,
-                            pickup.start,
-                        ).toISOString(),
-                    });
+                    await delay(
+                        momentOf(pickup.day, pickup.start).toISOString(),
+                    );
                 }
                 return;
             case OrderAction.Cancel:

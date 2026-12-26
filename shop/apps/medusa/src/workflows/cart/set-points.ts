@@ -19,6 +19,7 @@ import type { PointsService } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { calculateCart } from './apply-amounts.ts';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
+import { codeThatStandsAlone, staysOnCart } from './check-coupon.ts';
 import { readOpenCart, type ShopCart } from './read-cart.ts';
 import { notesWithout } from './remove-coupon.ts';
 
@@ -43,10 +44,17 @@ async function requirePoints(
     if (points > free) {
         throwProblem(ProblemCode.PointsTooFew, { balance: free });
     }
-    const { amounts } = await calculateCart(scope, {
+    const { amounts, coupons } = await calculateCart(scope, {
         ...cart,
         notes: { ...cart.notes, pointsWanted: points },
     });
+    const lonely = await codeThatStandsAlone(
+        scope,
+        coupons.filter(staysOnCart).map(({ code }) => code),
+    );
+    if (lonely !== null) {
+        throwProblem(ProblemCode.CouponStandsAlone, { code: lonely });
+    }
     if (points > amounts.pointsSpent) {
         throwProblem(ProblemCode.PointsMaximum, {
             maximum: amounts.pointsSpent,

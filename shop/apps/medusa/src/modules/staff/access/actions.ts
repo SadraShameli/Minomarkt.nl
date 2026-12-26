@@ -123,7 +123,7 @@ export const STAFF_ACTIONS: Readonly<Record<StaffAction, StaffActionRule>> = {
     },
     [StaffAction.OrderCorrectStep]: {
         confirm: Confirm.Always,
-        personalData: false,
+        personalData: true,
         role: Role.Owner,
         telegram: InTelegram.None,
     },

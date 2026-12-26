@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     AlertKind,
+    MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
@@ -10,7 +11,9 @@ import { ALERT_MAILS } from '../../../src/lib/alerts.ts';
 import { messages } from '../../../src/messages/index.ts';
 import { MESSAGES } from '../../../src/registry.ts';
 import { samples } from '../../../src/samples/index.ts';
-import { writtenMail } from '../../written.ts';
+import { renderMail } from '../../../src/render.tsx';
+import { shop } from '../../shop.ts';
+import { sampleValues, writtenMail } from '../../written.ts';
 
 const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNewsletter,
@@ -64,6 +67,27 @@ describe('mails to the shop', () => {
         [MessageKind.ShopEmailByHand, 'Doe dit zelf bij de klant'],
     ])('%s says what to do', async (kind, words) => {
         expect((await writtenMail(kind)).text).toContain(words);
+    });
+
+    it.each([
+        [MessageKind.ShopAccountNew, 'subject', 'account: noor@example.test'],
+        [
+            MessageKind.ShopPasswordChanged,
+            'text',
+            'noor@example.test heeft via een link',
+        ],
+    ] as const)('%s names who has no name yet', async (kind, part, words) => {
+        const message = MESSAGES.find(kind);
+        if (message.channel !== MessageChannel.Email) {
+            throw new Error(`${kind} is not a mail`);
+        }
+        const mail = await renderMail(
+            message,
+            { ...Object(sampleValues(kind)), name: '' },
+            shop,
+        );
+        expect(mail[part]).toContain(words);
+        expect(mail.text).not.toContain('Naam:');
     });
 
     it('warns when the cooling-off period is over', async () => {

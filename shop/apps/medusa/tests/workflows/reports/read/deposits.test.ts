@@ -12,7 +12,7 @@ import {
     type DepositQuestion,
     readDeposits,
 } from '../../../../src/workflows/reports/read/deposits.ts';
-import { figuresOf, rowsOf } from './blocks.ts';
+import { figuresOf, NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
 import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
 
 const { readMedusaPrices, readSettings } = vi.hoisted(() => ({
@@ -184,5 +184,8 @@ describe('the deposits report', () => {
             'Statiegeld teruggegeven': 15,
             'Btw over statiegeld': 0,
         });
+        for (const named of NAMES_WHAT_COUNTS) {
+            expect(today.contents).toMatch(named);
+        }
     });
 });

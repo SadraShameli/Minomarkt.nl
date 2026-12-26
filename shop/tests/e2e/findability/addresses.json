@@ -433,10 +433,19 @@
     },
     {
         "address": "/ingredient/jalapeno-peper/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/ingredient/jalapeno-pepers/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
+        ]
+    },
+    {
+        "address": "/ingredient/jalapeno-pepers/",
+        "answer": "page",
+        "sources": [
+            "redirects"
         ]
     },
     {
@@ -931,6 +940,7 @@
         "address": "/product-category/tonijn-pizza-s/",
         "answer": "page",
         "sources": [
+            "redirects",
             "search_console",
             "sitemap"
         ]
@@ -971,6 +981,7 @@
         "address": "/product-category/wraps-en-broodjes/",
         "answer": "page",
         "sources": [
+            "redirects",
             "search_console",
             "sitemap"
         ]
@@ -1554,9 +1565,11 @@
     },
     {
         "address": "/product/mino-barbecue-speciaal/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/speciale-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1586,9 +1599,11 @@
     },
     {
         "address": "/product/mino-cheese-lovers-special/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product/mino-cheese-lover-special/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1619,14 +1634,17 @@
         "address": "/product/mino-creamy-gyros-special/",
         "answer": "page",
         "sources": [
+            "redirects",
             "sitemap"
         ]
     },
     {
         "address": "/product/mino-feta-delight-special/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/speciale-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1639,9 +1657,11 @@
     },
     {
         "address": "/product/mino-gyros-special/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product/mino-creamy-gyros-special/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1665,9 +1685,11 @@
     },
     {
         "address": "/product/mino-meatlovers-speciaal/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/speciale-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1704,14 +1726,17 @@
         "address": "/product/mino-steak-special/",
         "answer": "page",
         "sources": [
+            "redirects",
             "sitemap"
         ]
     },
     {
         "address": "/product/mino-steek-speciaal/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product/mino-steak-special/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1726,9 +1751,11 @@
     },
     {
         "address": "/product/mino-vegetarian-special/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/speciale-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1883,9 +1910,11 @@
     },
     {
         "address": "/product/pizza-di-papa/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/barbecue-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1967,9 +1996,11 @@
     },
     {
         "address": "/product/pizza-full-of-tuna/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/tonijn-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -1999,9 +2030,11 @@
     },
     {
         "address": "/product/pizza-kalfsdoner-kebab/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/vlees-pizza-s/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -2273,9 +2306,11 @@
     },
     {
         "address": "/product/wrap-roast-beef/",
-        "answer": "gone",
-        "because": "already_gone_in_old_shop",
+        "answer": "moved",
+        "goesTo": "/product-category/wraps-en-broodjes/",
+        "isNewAtSwitch": true,
         "sources": [
+            "redirects",
             "search_console"
         ]
     },
@@ -2321,6 +2356,48 @@
             "links",
             "search_console",
             "sitemap"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=flyer&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=pizzadoos&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=raamposter&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=tas-afhalen&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=tas-thuisbezorgd&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
+        ]
+    },
+    {
+        "address": "/welkom/?utm_source=qr&utm_medium=toonbank&utm_campaign=welkom",
+        "answer": "page",
+        "sources": [
+            "printed_codes"
         ]
     },
     {

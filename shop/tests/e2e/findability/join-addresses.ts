@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export const Source = {
     Links: 'links',
+    PrintedCodes: 'printed_codes',
     Redirects: 'redirects',
     SearchConsole: 'search_console',
     Sitemap: 'sitemap',
@@ -18,18 +19,14 @@ export const Answer = {
 
 export type Answer = (typeof Answer)[keyof typeof Answer];
 
-export const GoneBecause = {
-    AreaPage: 'area_page_removed_by_owner',
-    NoLongerSold: 'already_gone_in_old_shop',
-} as const;
-
-export type GoneBecause = (typeof GoneBecause)[keyof typeof GoneBecause];
+export const REMOVED_BY_OWNER = 'area_page_removed_by_owner';
 
 export interface OldAddress {
     readonly address: string;
     readonly answer: Answer;
-    readonly because?: GoneBecause;
+    readonly because?: typeof REMOVED_BY_OWNER;
     readonly goesTo?: string;
+    readonly isNewAtSwitch?: true;
     readonly sources: readonly Source[];
 }
 
@@ -37,6 +34,12 @@ export type KnownAddresses = Readonly<Record<Source, readonly string[]>>;
 
 const PLAN = fileURLToPath(
     new URL('../../../../specs/025-findability/plan.md', import.meta.url),
+);
+const PRINTED_CODES = fileURLToPath(
+    new URL(
+        '../../../../content/qr-codes/2026-10-27/qr-codes.csv',
+        import.meta.url,
+    ),
 );
 const LIST = fileURLToPath(new URL('addresses.json', import.meta.url));
 
@@ -49,7 +52,15 @@ const LONG_NUMBER = /\d{4,}/;
 const PHOTO = /^\/wp-content\/uploads\//;
 const AREA_PAGE = /^\/afhalen\/[^/]+\/$/;
 const REDIRECT_ROW = /^\| `(\/[^`]+)` \| `(\/[^`]+)` \|$/gm;
-const REDIRECTS_TITLE = '### The 22 redirects of today';
+
+export const RedirectTable = {
+    AtSwitch: '### New redirects at the switch',
+    Today: '### The 22 redirects of today',
+} as const;
+
+export type RedirectTable =
+    (typeof RedirectTable)[keyof typeof RedirectTable];
+
 const LOCATION = /<loc>([^<]+)<\/loc>/g;
 const SITEMAP = /\.xml$/;
 
@@ -76,8 +87,11 @@ export function publicAddress(text: string): string | null {
     return campaign === '' ? pathname : `${pathname}?${campaign}`;
 }
 
-export function redirectsIn(plan: string): ReadonlyMap<string, string> {
-    const [, part = ''] = plan.split(REDIRECTS_TITLE);
+export function redirectsIn(
+    plan: string,
+    title: RedirectTable,
+): ReadonlyMap<string, string> {
+    const [, part = ''] = plan.split(title);
     const [table = ''] = part.split('\n### ');
     return new Map(
         [...table.matchAll(REDIRECT_ROW)].map(([, from = '', to = '']) => [
@@ -85,6 +99,11 @@ export function redirectsIn(plan: string): ReadonlyMap<string, string> {
             to,
         ]),
     );
+}
+
+export function printedCodesIn(table: string): string[] {
+    const [, ...rows] = table.trim().split('\n');
+    return rows.map((row) => row.slice(row.indexOf(',') + 1).trim());
 }
 
 export function locationsIn(sitemap: string): string[] {
@@ -116,18 +135,37 @@ export function describeAnswer(
     goesTo: string | null,
 ): OldAddress {
     if (goesTo === null) {
+        if (!AREA_PAGE.test(address)) {
+            throw new Error(`${address} is gone and has no redirect.`);
+        }
         return {
             address,
             answer: Answer.Gone,
-            because: AREA_PAGE.test(address)
-                ? GoneBecause.AreaPage
-                : GoneBecause.NoLongerSold,
+            because: REMOVED_BY_OWNER,
             sources,
         };
     }
     return goesTo === address
         ? { address, answer: Answer.Page, sources }
         : { address, answer: Answer.Moved, goesTo, sources };
+}
+
+export function newAtSwitch(
+    address: string,
+    sources: readonly Source[],
+    end: string | null,
+    goesTo: string,
+): OldAddress {
+    if (end !== null) {
+        throw new Error(`${address} is not gone in the old shop.`);
+    }
+    return {
+        address,
+        answer: Answer.Moved,
+        goesTo,
+        isNewAtSwitch: true,
+        sources,
+    };
 }
 
 async function read(site: string, address: string): Promise<Response> {
@@ -178,6 +216,7 @@ async function findEnd(site: string, address: string): Promise<string | null> {
 async function askAll(
     site: string,
     known: ReadonlyMap<string, readonly Source[]>,
+    coming: ReadonlyMap<string, string>,
 ): Promise<OldAddress[]> {
     const waiting = [...known];
     const answers = new Map<string, OldAddress>();
@@ -185,7 +224,13 @@ async function askAll(
         for (let next = waiting.shift(); next; next = waiting.shift()) {
             const [address, sources] = next;
             const end = await findEnd(site, address);
-            answers.set(address, describeAnswer(address, sources, end));
+            const goal = coming.get(address);
+            answers.set(
+                address,
+                goal === undefined
+                    ? describeAnswer(address, sources, end)
+                    : newAtSwitch(address, sources, end, goal),
+            );
         }
     }
     await Promise.all(Array.from({ length: AT_ONCE }, work));
@@ -211,17 +256,24 @@ if (import.meta.main) {
             'Give the address of the old shop and the file of Search Console.',
         );
     }
-    const planned = redirectsIn(await readFile(PLAN, 'utf8'));
+    const plan = await readFile(PLAN, 'utf8');
+    const today = redirectsIn(plan, RedirectTable.Today);
+    const coming = redirectsIn(plan, RedirectTable.AtSwitch);
+    const planned = new Map([...today, ...coming]);
     const list = await askAll(
         site,
         joinSources({
             [Source.Links]: LINKS,
+            [Source.PrintedCodes]: printedCodesIn(
+                await readFile(PRINTED_CODES, 'utf8'),
+            ),
             [Source.Redirects]: [...planned].flat(),
             [Source.SearchConsole]: (await readFile(exported, 'utf8'))
                 .split('\n')
                 .filter((line) => line.trim() !== ''),
             [Source.Sitemap]: await readSitemap(site, '/sitemap.xml'),
         }),
+        coming,
     );
     requireSameRedirects(planned, list);
     await writeFile(LIST, `${JSON.stringify(list, null, 4)}\n`);

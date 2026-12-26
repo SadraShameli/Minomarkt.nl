@@ -29,6 +29,7 @@ import { captureException } from '@sentry/bun';
 import { withCartLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { againWhenShort } from '../cart/again-when-short.ts';
 import { answerOnce } from '../cart/change-cart.ts';
 import {
     type AcceptedLine,
@@ -345,9 +346,9 @@ export async function orderAgain(
     }
     const { lines } = await readCustomerOrder(scope, orderId);
     const cartId = await findCart(scope, request);
-    const { result: again } = await addAgain(scope).run({
-        input: { cartId, key: input.key, lines },
-    });
+    const { result: again } = await againWhenShort(() =>
+        addAgain(scope).run({ input: { cartId, key: input.key, lines } }),
+    );
     if (input.fromLink && again.added.length > 0) {
         await rememberLink(scope, cartId);
     }

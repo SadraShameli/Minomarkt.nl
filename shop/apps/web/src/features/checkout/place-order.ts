@@ -1,6 +1,5 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
-import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { WayToPay } from '@minomarkt/shared/values/order';
 
 import { cartProblemText } from '~/components/problem-text/cart';
@@ -13,14 +12,13 @@ import { GENERAL_FAULT } from '~/components/problem-text/general';
 import type { KeptCart } from '~/features/cart/cart-answer';
 
 import type { CheckoutEntry } from './schema';
-import type { SentOrder } from './submit-order';
 
 export interface OrderRefusal {
     readonly kept: KeptCart | null | undefined;
     readonly problem: ShopProblem;
 }
 
-export type OrderAnswer = OrderRefusal | { readonly placed: PlacedOrder };
+export type OrderAnswer = OrderRefusal | { readonly next: string };
 
 export type EntryField = keyof CheckoutEntry;
 
@@ -62,7 +60,11 @@ function rest(milliseconds: number): Promise<void> {
     });
 }
 
-function hasNoAnswer(answer: OrderAnswer): boolean {
+type AnyAnswer =
+    | { readonly kept?: unknown; readonly problem: ShopProblem }
+    | { readonly next: string };
+
+function hasNoAnswer(answer: AnyAnswer): boolean {
     return (
         'problem' in answer &&
         answer.problem.code === ProblemCode.Busy &&
@@ -70,10 +72,10 @@ function hasNoAnswer(answer: OrderAnswer): boolean {
     );
 }
 
-export async function askForOrder(
-    submit: (sent: SentOrder) => Promise<OrderAnswer>,
-    sent: SentOrder,
-): Promise<OrderAnswer | null> {
+export async function askForOrder<Sent, Answer extends AnyAnswer>(
+    submit: (sent: Sent) => Promise<Answer | null>,
+    sent: Sent,
+): Promise<Answer | null> {
     for (let tries = 1; ; tries += 1) {
         const answer = await submit(sent).catch(() => null);
         if (answer !== null && !hasNoAnswer(answer)) {

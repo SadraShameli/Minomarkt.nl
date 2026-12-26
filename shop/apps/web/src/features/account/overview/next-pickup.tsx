@@ -8,7 +8,7 @@ import { Bars } from '~/components/motion/bars';
 import { Digits } from '~/components/motion/digits';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { ButtonLink } from '~/components/page/button-link';
+import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
 import { type OrderAround, orderState } from '~/features/order';
 import { amountText, dateText } from '~/lib/dutch';
@@ -17,7 +17,6 @@ import { cn } from '~/lib/utils';
 import { pickupDayText, pickupTimeText } from '../dates';
 import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
 import { titleOfOrder } from '../frame/order-title';
-import { FOOD_ADDRESS } from '../frame/sections';
 import { OrderAction } from '../orders/order-action';
 import {
     OrderStepToTake,
@@ -177,9 +176,9 @@ function NoOrders({ beat }: FirstCardProps) {
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
                 <h2 className={TITLE}>Nog geen bestellingen</h2>
-                <ButtonLink className={ACTION} href={FOOD_ADDRESS}>
+                <OrderPageLink className={ACTION}>
                     Eten bestellen
-                </ButtonLink>
+                </OrderPageLink>
             </div>
             <AccountDrawing
                 className={BURGER}

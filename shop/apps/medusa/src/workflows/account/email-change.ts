@@ -22,6 +22,10 @@ import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
 import { PEOPLE_MODULE } from '../../modules/people/index.ts';
 import type { PeopleService } from '../../modules/people/service.ts';
 import { queueMessage } from '../messages/queue-message.ts';
+import {
+    moveNewsletter,
+    sendMovedNewsletter,
+} from '../newsletter/move-newsletter.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { noteConfirmedAddress } from './confirmed-address.ts';
 import { readContact } from './contact.ts';
@@ -204,6 +208,7 @@ export function putOnAddress(change: WorkflowData<AddressChange>): void {
         email: change.newEmail,
     });
     copyRefusals(change);
+    moveNewsletter(change);
 }
 
 const confirmChange = createWorkflow(
@@ -238,5 +243,10 @@ export async function confirmEmailChange(
         await confirmChange(scope).run({
             input: { code, customerId: subject, newEmail, oldEmail },
         });
+    });
+    await sendMovedNewsletter(scope, {
+        customerId: subject,
+        newEmail,
+        oldEmail,
     });
 }

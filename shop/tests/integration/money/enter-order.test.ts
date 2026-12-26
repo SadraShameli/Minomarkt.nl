@@ -183,7 +183,7 @@ describe('changing contact details', () => {
     const contact = {
         firstName: 'Bep',
         lastName: '',
-        phone: '0687654321',
+        phone: '0600000021',
         email: null,
     };
 
@@ -203,7 +203,7 @@ describe('changing contact details', () => {
         expect(order.email).toBeNull();
         expect(order.shipping_address).toMatchObject({
             first_name: 'Bep',
-            phone: '0687654321',
+            phone: '0600000021',
             country_code: 'nl',
         });
         const after = await recordOf(orderId);

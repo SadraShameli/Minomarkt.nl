@@ -33,6 +33,7 @@ type Props = {
     readonly deliveryUrl: string;
     readonly mayMeasure: boolean;
     readonly measurementId: string;
+    readonly nonce?: string;
     readonly policyAddress: string;
 };
 
@@ -66,6 +67,7 @@ export function ConsentRoot({
     deliveryUrl,
     mayMeasure,
     measurementId,
+    nonce,
     policyAddress,
 }: Props) {
     const path = usePathname();
@@ -152,6 +154,7 @@ export function ConsentRoot({
                 containerId={containerId}
                 mayLeave={mayMeasure}
                 measurementId={measurementId}
+                nonce={nonce}
             />
             <p className="sr-only" role="status">
                 {status}

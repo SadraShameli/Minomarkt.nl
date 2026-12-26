@@ -41,7 +41,7 @@ const settings = {
             postcode: '1234 AB',
             street: 'Voorbeeldstraat 1',
         },
-        phone: '020 123 4567',
+        phone: '020 000 1234',
     },
     ordering: {
         payMethods: ['ideal', 'creditcard'],
@@ -100,7 +100,7 @@ describe('the text for AI services', () => {
                 '## Praktisch',
                 '',
                 `- Adres: W${place}`,
-                '- Telefoon: 020 123 4567',
+                '- Telefoon: 020 000 1234',
                 '- Eten afhalen: Dagelijks van 12:00 tot 21:00',
                 '- Bestellen: Je kiest bij het afrekenen een afhaalmoment in blokken van 15 minuten, op zijn vroegst 30 minuten na je bestelling en tot 7 dagen vooruit.',
                 '- Betalen: Met iDEAL of Wero, met kaart, of contant bij het ophalen',

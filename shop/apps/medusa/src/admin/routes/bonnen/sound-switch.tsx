@@ -65,11 +65,7 @@ export function SoundSwitch({
                 </Label>
             </div>
             {sound === Sound.Failed && (
-                <Text
-                    className="text-ui-tag-orange-text"
-                    role="alert"
-                    size="small"
-                >
+                <Text role="alert" size="small" weight="plus">
                     {t('sound.unavailable')}
                 </Text>
             )}

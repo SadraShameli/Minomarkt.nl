@@ -11,10 +11,12 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { readDishPhotos } from '../messages/dish-photos.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import type { StockChange } from './stock-levels.ts';
 
@@ -32,6 +34,7 @@ interface StockNotice {
     readonly change: StockChange;
     readonly orderId: string;
     readonly orderNumber: string;
+    readonly photo: Photo | null;
 }
 
 interface SentAlert {
@@ -41,13 +44,13 @@ interface SentAlert {
 
 function valuesOf(
     kind: StockAlert,
-    { change, orderId, orderNumber }: StockNotice,
+    { change, orderId, orderNumber, photo }: StockNotice,
 ): object {
     const dish = {
         choices: [],
         id: change.dishId,
         name: change.name,
-        photo: null,
+        photo,
         priceCents: null,
     };
     switch (kind) {
@@ -168,7 +171,13 @@ export const reportStock = createStep(
         if (alerts.length === 0) {
             return new StepResponse<StockAlert[], SentAlert[]>([], []);
         }
-        const orderNumber = await readOrderNumber(container, orderId);
+        const [orderNumber, photos] = await Promise.all([
+            readOrderNumber(container, orderId),
+            readDishPhotos(
+                container,
+                alerts.map(({ change }) => change.dishId),
+            ),
+        ]);
         const sent: SentAlert[] = [];
         try {
             for (const { change, kind } of alerts) {
@@ -185,7 +194,12 @@ export const reportStock = createStep(
                             change.variantId,
                         ].join(':'),
                     },
-                    input: { change, orderId, orderNumber },
+                    input: {
+                        change,
+                        orderId,
+                        orderNumber,
+                        photo: photos.get(change.dishId) ?? null,
+                    },
                 });
                 sent.push({ kind, transaction });
             }

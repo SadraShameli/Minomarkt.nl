@@ -31,7 +31,11 @@ import {
     readOldChoice,
     runsUntilRefused,
 } from './choice';
-import { cookiesToClear, tabValuesToClear } from './services';
+import {
+    browserValuesToClear,
+    cookiesToClear,
+    tabValuesToClear,
+} from './services';
 import { writeCookie } from './write-cookie';
 
 const DAYS_KEPT = 365;
@@ -106,10 +110,11 @@ function isBlockedStorage(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'SecurityError';
 }
 
-function clearTabValues(kind: AskedKind): void {
+function clearValues(openStore: () => Storage, names: readonly string[]): void {
     try {
-        for (const name of tabValuesToClear(kind)) {
-            window.sessionStorage.removeItem(name);
+        const store = openStore();
+        for (const name of names) {
+            store.removeItem(name);
         }
     } catch (error) {
         if (!isBlockedStorage(error)) {
@@ -120,7 +125,8 @@ function clearTabValues(kind: AskedKind): void {
 
 function clearKind(kind: AskedKind): void {
     eraseCookies(cookiesToClear(kind));
-    clearTabValues(kind);
+    clearValues(() => window.sessionStorage, tabValuesToClear(kind));
+    clearValues(() => window.localStorage, browserValuesToClear(kind));
 }
 
 function clearRefused(consent: Consent): void {

@@ -4,11 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PasswordColumn } from '~/features/account/password/password-column';
 
-const { submitNewPassword, submitPasswordLink } = vi.hoisted(() => ({
+const { showMessage, submitNewPassword, submitPasswordLink } = vi.hoisted(() => ({
+    showMessage: vi.fn(),
     submitNewPassword: vi.fn(),
     submitPasswordLink: vi.fn(),
 }));
 
+vi.mock('~/components/messages', () => ({ showMessage }));
 vi.mock('~/features/account/password/actions', () => ({
     submitNewPassword,
     submitPasswordLink,
@@ -97,6 +99,20 @@ describe('choosing a new password', () => {
         await screen.findByText('Je wachtwoord is gewijzigd.');
         expect(submitNewPassword).toHaveBeenCalledExactlyOnceWith(
             'een lang wachtwoord',
+        );
+    });
+
+    it('says at once what changed in the cart', async () => {
+        const text = 'De korting is vervallen.';
+        submitNewPassword.mockImplementation(async () => {
+            document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([text]))}; Path=/`;
+            return { received: true };
+        });
+        render(<PasswordColumn email={EMAIL} reason={null} undone={null} />);
+        typeTwice('een lang wachtwoord');
+        await screen.findByText('Je wachtwoord is gewijzigd.');
+        expect(showMessage).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ stays: true, text }),
         );
     });
 

@@ -141,7 +141,7 @@ The page Beschikbaarheid shows what is off first, then a search over all dishes 
 
 ### One way to save a dish
 
-P02 gives `requireVatRate`, `writePriceChange` and `writeVersion`; nothing here does that a second time.
+P02 gives `readVatClasses`, `writePriceChange` and `writeVersion`; nothing here does that a second time.
 
 Our widgets save through `save-dish` with only the fields of that widget and the moment at which the dish was read. It writes Medusa's records with Medusa's workflows as steps, then our tables, then the version. Medusa's own screens stay in use, and the hook `products.ts` keeps their versions.
 
@@ -262,6 +262,6 @@ Every form keeps what was typed when saving fails, shows the mistake at its fiel
 | The page Kenmerken | admin-api.md, "Pages in Medusa's dashboard" |
 | Unchecked allergens ask first, a missing VAT rate refuses | workflows.md, `save-dish`; FR-003 |
 | `replace-photo` is made by P06 | workflows.md, "Catalogue" |
-| `requireVatRate`, `writePriceChange`, `writeVersion` | between-parts.md, "From P02" |
+| `readVatClasses`, `writePriceChange`, `writeVersion` | between-parts.md, "From P02" |
 | Medusa's price list screens, and our routes on its addresses | admin-api.md, "Medusa's own addresses" |
 | `json-2-csv` | research.md, section 5; the lead installs it (L008) |

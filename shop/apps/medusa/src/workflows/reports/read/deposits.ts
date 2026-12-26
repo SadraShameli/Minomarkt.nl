@@ -297,8 +297,11 @@ export async function readDeposits(
                 : [dishesTable('Gerechten zonder statiegeld', without)]),
             ...(period === null ? [] : [await bookedBlock(scope, period)]),
         ],
-        contents:
-            'Prijzen en statiegeld van nu. Verkocht statiegeld telt op de boekdag.',
+        contents: [
+            'Prijzen en statiegeld van nu.',
+            'Verkocht statiegeld telt op de boekdag, zonder onbetaalde bestellingen.',
+            'Een geannuleerde bestelling gaat eraf, een terugbetaling staat bij teruggegeven.',
+        ].join(' '),
         date: DateName.Now,
         madeAt: now,
         period: null,

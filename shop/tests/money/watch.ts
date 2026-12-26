@@ -1,5 +1,8 @@
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import type { OrderState } from '@minomarkt/shared/values/order';
+import { expect } from 'vitest';
 
 import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
@@ -104,4 +107,16 @@ export async function readStates({ scope }: MoneyShop, orderId: string) {
             { order: { changed_at: 'ASC', id: 'ASC' } },
         );
     return changes.map(({ to_state }) => to_state);
+}
+
+export function changedMeanwhile(state: OrderState) {
+    return {
+        code: ProblemCode.ChangedMeanwhile,
+        values: {
+            at: expect.any(String),
+            person: null,
+            start: null,
+            state,
+        },
+    };
 }

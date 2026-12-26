@@ -62,7 +62,7 @@ async function fillIn(
         ['Label', label],
         ['Voornaam', label === 'Thuis' ? 'Noor' : 'Bram'],
         ['Achternaam', 'Voorbeeld'],
-        ['Telefoon', '0612345603'],
+        ['Telefoon', '0600000003'],
         ['Postcode', postcode],
         ['Nummer en toevoeging', number],
         ['Straat', street],

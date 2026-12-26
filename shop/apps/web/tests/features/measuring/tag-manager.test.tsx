@@ -2,8 +2,10 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@next/third-parties/google', () => ({
-    GoogleTagManager: ({ gtmId }: { gtmId: string }) => (
-        <i data-testid="tags">{gtmId}</i>
+    GoogleTagManager: ({ gtmId, nonce }: { gtmId: string; nonce?: string }) => (
+        <i data-testid="tags" title={nonce}>
+            {gtmId}
+        </i>
     ),
 }));
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
@@ -48,6 +50,7 @@ async function open({
             containerId={containerId}
             mayLeave={mayLeave}
             measurementId="G-INVENTED1"
+            nonce="invented"
         />,
     );
     act(() => {
@@ -55,6 +58,11 @@ async function open({
     });
     return consent;
 }
+
+it('gives Tag Manager the nonce of the page', async () => {
+    await open();
+    expect(screen.getByTestId('tags').title).toBe('invented');
+});
 
 function isLoaded(): boolean {
     return screen.queryByTestId('tags') !== null;

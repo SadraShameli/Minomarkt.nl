@@ -7,6 +7,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
     PaymentOutcome,
@@ -15,6 +16,7 @@ import {
 import { subDays, subMinutes } from 'date-fns';
 
 import { withOrderLock } from '../../lib/locks.ts';
+import { readProblem } from '../../lib/problem.ts';
 import { isMollieOff } from '../../modules/mollie/client.ts';
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -26,8 +28,8 @@ import type { SystemService } from '../../modules/system/service.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel } from '../refunds/cancel-order.ts';
 import {
-    findReplacedAttempt,
     isOpenAttempt,
+    lookUpAttempt,
     mayStillBePaid,
     OPEN_ATTEMPTS,
     readAttempts,
@@ -35,6 +37,7 @@ import {
 } from './attempts.ts';
 import { handleMessage } from './handle-message.ts';
 import { askMollie } from './settle-payment.ts';
+import { UNPAID_STATES } from './unpaid-order.ts';
 import {
     planChargebacks,
     planOpenChargebacks,
@@ -42,6 +45,7 @@ import {
 } from './sync-outside.ts';
 import {
     planDifferences,
+    planFailedRefunds,
     planRefunds,
     planReturns,
     type SyncWork,
@@ -81,7 +85,7 @@ const resumeAttempts = createStep(
                 mayStillBePaid(attempt),
         );
         for (const attempt of replaced) {
-            await findReplacedAttempt(container, attempt);
+            await lookUpAttempt(container, attempt);
         }
         return new StepResponse(creating.length + replaced.length);
     },
@@ -130,14 +134,54 @@ async function planMessages(scope: MedusaContainer): Promise<SyncWork[]> {
     );
 }
 
+async function readUnfinished(
+    scope: MedusaContainer,
+    before: Date,
+): Promise<string[]> {
+    const unpaid = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            { state: [...UNPAID_STATES] },
+            { select: ['id', 'order_id'] },
+        );
+    const booked = await scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listMolliePayments({
+            created_at: { $lte: before },
+            order_id: unpaid.map((record) => record.order_id),
+            outcome: PaymentOutcome.Booked,
+        });
+    return booked.map((attempt) => attempt.order_id);
+}
+
+async function askAgain(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    await resumePayments(scope).run({ input: { orderId } });
+    try {
+        await askMollie(scope, orderId);
+    } catch (error) {
+        const { state } = await readRecord(
+            scope.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        if (
+            state !== OrderState.WaitingForPayment ||
+            readProblem(error)?.code !== ProblemCode.PaymentUnanswered
+        ) {
+            throw error;
+        }
+    }
+}
+
 async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
     const now = new Date();
+    const before = subMinutes(now, MINUTES_FOR_THE_FIRST_TRY);
     const attempts = await scope
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .listMolliePayments({
-            created_at: {
-                $lte: subMinutes(now, MINUTES_FOR_THE_FIRST_TRY),
-            },
+            created_at: { $lte: before },
             outcome: PaymentOutcome.None,
             $or: [
                 { state: [...OPEN_ATTEMPTS, PaymentState.Paid] },
@@ -147,12 +191,11 @@ async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
                 },
             ],
         });
-    return [...new Set(attempts.map((attempt) => attempt.order_id))].map(
-        (orderId) => async () => {
-            await resumePayments(scope).run({ input: { orderId } });
-            await askMollie(scope, orderId);
-        },
-    );
+    const orderIds = new Set([
+        ...attempts.map((attempt) => attempt.order_id),
+        ...(await readUnfinished(scope, before)),
+    ]);
+    return [...orderIds].map((orderId) => () => askAgain(scope, orderId));
 }
 
 async function goOnWithCancel(
@@ -245,6 +288,7 @@ export async function syncPayments(
             ? [() => planOpenChargebacks(scope)]
             : []),
         () => planRefunds(scope),
+        () => planFailedRefunds(scope),
         () => planReturns(scope),
         () => planDifferences(scope),
         () => planCancels(scope),

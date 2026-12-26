@@ -15,16 +15,23 @@ import {
     ContainerRegistrationKeys,
     MedusaError,
 } from '@medusajs/framework/utils';
+import { sendsPersonalData } from '@minomarkt/observing/sentry';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
+import {
+    captureException,
+    getIsolationScope,
+    setUser,
+    withIsolationScope,
+} from '@sentry/bun';
 
 import { readProblem, throwProblem } from '../lib/problem.ts';
 import { throwUnauthorized } from '../lib/session.ts';
 import {
     readCustomer,
     requireCustomer,
+    type SignedInCustomer,
 } from '../modules/people/access/require-customer.ts';
 import {
     actorOf,
@@ -78,6 +85,8 @@ const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
     [ProblemCode.WrongPassword]: 401,
 };
 
+const SHARED_SCOPE = getIsolationScope();
+
 type Call = MedusaRequest & { auth_context?: AuthContext };
 
 interface Visit {
@@ -85,8 +94,7 @@ interface Visit {
     readonly rule: Rule | null;
 }
 
-interface Caller {
-    readonly customerId?: string;
+interface Caller extends Partial<SignedInCustomer> {
     readonly person?: StaffPerson;
 }
 
@@ -336,6 +344,13 @@ async function logIfView(
     });
 }
 
+function nameInReports({ customerId, email, person }: Caller): void {
+    const id = person?.id ?? customerId;
+    if (id !== undefined && sendsPersonalData()) {
+        setUser({ email: person?.email ?? email ?? undefined, id });
+    }
+}
+
 async function mayPass(
     request: Call,
     response: MedusaResponse,
@@ -351,12 +366,9 @@ async function mayPass(
         response.sendStatus(404);
         return false;
     }
-    const { customerId, person } = await readCaller(
-        request,
-        response,
-        address,
-        rule,
-    );
+    const caller = await readCaller(request, response, address, rule);
+    nameInReports(caller);
+    const { customerId, person } = caller;
     const isWithinLimits = await applyLimits({
         customerId,
         request,
@@ -370,7 +382,7 @@ async function mayPass(
     return isWithinLimits;
 }
 
-export async function guard(
+async function passOn(
     request: Call,
     response: MedusaResponse,
     next: MedusaNextFunction,
@@ -389,6 +401,16 @@ export async function guard(
     if (passes) {
         next();
     }
+}
+
+export function guard(
+    request: Call,
+    response: MedusaResponse,
+    next: MedusaNextFunction,
+): Promise<void> {
+    const isShared = getIsolationScope() === SHARED_SCOPE;
+    const work = () => passOn(request, response, next);
+    return isShared ? withIsolationScope(work) : work();
 }
 
 export function bodyRoutes(rules: readonly Rule[]): MiddlewareRoute[] {

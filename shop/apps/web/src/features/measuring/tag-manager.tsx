@@ -16,6 +16,7 @@ export type TagManagerProps = {
     readonly containerId: string;
     readonly mayLeave: boolean;
     readonly measurementId: string;
+    readonly nonce?: string;
 };
 
 let hasStarted = false;
@@ -27,18 +28,22 @@ function isPrivatePage(): boolean {
     );
 }
 
-function Started({ containerId }: Pick<TagManagerProps, 'containerId'>) {
+function Started({
+    containerId,
+    nonce,
+}: Pick<TagManagerProps, 'containerId' | 'nonce'>) {
     useEffect(() => {
         hasStarted = true;
     }, []);
 
-    return <GoogleTagManager gtmId={containerId} />;
+    return <GoogleTagManager gtmId={containerId} nonce={nonce} />;
 }
 
 export function TagManager({
     containerId,
     mayLeave,
     measurementId,
+    nonce,
 }: TagManagerProps) {
     const consent = useConsent();
     const [isReady, setIsReady] = useState(false);
@@ -68,5 +73,8 @@ export function TagManager({
 
     useEffect(() => followRefusals(), []);
 
-    return isReady && isWanted && <Started containerId={containerId} />;
+    return (
+        isReady &&
+        isWanted && <Started containerId={containerId} nonce={nonce} />
+    );
 }

@@ -270,7 +270,7 @@ export const pages: readonly Page[] = [
         title: 'Contact',
         address: '/contact/',
         blocks: [
-            { block: 'shop-hero', line: '', title: 'Stel je vraag', text: 'Bel, app of mail. We antwoorden zo snel als het kan.', dishes: [], buttons: [{ text: 'Even bellen', look: 'button', to: { kind: 'address', address: 'tel:0201234567' } }, { text: 'Stuur een bericht', look: 'arrow', to: { kind: 'address', address: '#bericht' } }], photo: 'zaak' },
+            { block: 'shop-hero', line: '', title: 'Stel je vraag', text: 'Bel, app of mail. We antwoorden zo snel als het kan.', dishes: [], buttons: [{ text: 'Even bellen', look: 'button', to: { kind: 'address', address: 'tel:0200001234' } }, { text: 'Stuur een bericht', look: 'arrow', to: { kind: 'address', address: '#bericht' } }], photo: 'zaak' },
             { block: 'company-details', title: 'Zo bereik je ons', text: '', button: { text: 'Lees meer over ons', look: 'arrow', to: { kind: 'page', page: 'over-ons' } } },
             { block: 'google-map', anchor: 'bezoek', title: 'Kom langs', text: 'We staan op een plein dat niet bestaat.', showsTitle: true, showsContact: true, showsHours: true, showsMap: true, showsAddress: true, showsPhone: true, showsEmail: true },
             { block: 'form', anchor: 'bericht', title: 'Stuur een bericht', text: 'We lezen alles.', form: 'contact', amounts: null },
@@ -287,7 +287,12 @@ export const pages: readonly Page[] = [
             { block: 'form', title: 'Blijf op de hoogte', text: 'Een paar keer per jaar.', form: 'newsletter', amounts: null },
         ],
     },
-    { ...plainPage, key: 'welkom', title: 'Welkom', address: '/welkom/', blocks: [{ block: 'welcome-offer', title: 'Je eerste bestelling', text: 'Met korting, omdat je er nieuw bent.', benefits: ['Je bestelt direct bij de keuken', 'Je spaart punten', 'Je kiest zelf je afhaaltijd'] }] },
+    { ...plainPage, key: 'welkom', title: 'Welkom', address: '/welkom/', blocks: [
+        { block: 'shop-hero', line: '', title: 'Welkom bij de proefkeuken', text: 'Je eerste online bestelling krijgt korting. Kies je gerechten en haal je eten warm op.', dishes: [], buttons: [], photo: 'zaak' },
+        { block: 'product-selection', title: 'Om te proberen', text: 'Weet je niet wat je moet kiezen? Begin met een van deze gerechten.', dishes: ['pizza-kompas', 'rol-noorderwind', 'bak-driehoog', 'taart-honingraat'], button: orderButton },
+        { block: 'welcome-offer', title: 'Je eerste bestelling', text: 'Met korting, omdat je er nieuw bent.', benefits: ['Geen servicekosten bij de keuken', 'Je spaart punten', 'Je kiest zelf je afhaaltijd'] },
+        { block: 'ordering-facts', title: 'Afhalen in het kort' },
+    ] },
     { ...plainPage, key: 'winkelmandje', title: 'Winkelmandje', address: '/cart/', blocks: [{ block: 'cart', title: 'Je winkelmandje', text: 'Klopt alles?', showsExtras: true }] },
     { ...plainPage, key: 'afrekenen', title: 'Afrekenen', address: '/afrekenen/', blocks: [{ block: 'checkout', title: 'Afrekenen', text: 'Nog even en je bent klaar.' }] },
     { ...plainPage, key: 'account', title: 'Account', address: '/account/', blocks: [{ block: 'account-dashboard', title: 'Je account', text: 'Je bestellingen en je gegevens bij elkaar.' }] },

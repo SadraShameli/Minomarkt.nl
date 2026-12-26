@@ -46,6 +46,7 @@ const DAYS_FROM_MAKING_TO_PAYING = 31;
 const TITLE = 'Vergelijking met Mollie';
 const CONTENTS = [
     'Online betalingen, terugbetalingen en teruggehaalde bedragen.',
+    'Zonder onbetaalde betalingen, met die van geannuleerde bestellingen.',
     'Contant geld staat er niet in.',
 ].join(' ');
 const NO_ANSWER = 'Mollie antwoordt niet. Probeer het zo opnieuw.';
