@@ -71,14 +71,15 @@ The folder tree is in [plan.md](../specs/001-nextjs-shop/plan.md#folder).
 | **Route** `api/store/shop/` (site), `api/admin/shop/` (staff), `api/internal/` | `route.ts` exports `GET`, `POST` or `DELETE` and does four things: who is it, check the input with a shared schema, start one workflow or reading function, answer. No rule of the shop stands in a route |
 | **Rule of a route** `api/rules/<part>.ts` | Every address is closed until its row is here, in the same merge as the route. Limits, roles and body size stand in that row. Never write middleware |
 | **Job** `jobs/<name>.ts` | Made with `defineJob`, also exports Medusa's `config`. Only `worker-state` does without. Safe to run twice |
-| **Subscriber** `subscribers/<service>/<name>.ts` | Wrapped in `listen(event, name, handler, { foundBy })`. `foundBy` names the job that finds lost work. Safe to run twice |
+| **Subscriber** `subscribers/<service>/<name>.ts` | `const listener = listen(event, '<service>/<name>', handler, { foundBy })`, then `export default listener` and `export const config = listener.config`: without `config` Medusa skips the file. `foundBy` names the job that finds lost work. Safe to run twice |
 | **Helper** `lib/` | Never in `jobs/` or `subscribers/`: Medusa loads every file there and stops at one without `config` |
 | **Dashboard** `admin/routes/<dutch-name>/page.tsx`, `admin/widgets/`, `admin/components/<part>/` | Only `@medusajs/ui`, no shadcn or own look. Texts in `admin/i18n/<part>.ts`. Role and confirmation through `useStaff`, `OwnerOnly` and `useConfirmedAction` |
 | **Telegram** `telegram/` | Starts the same workflows and reading functions as the dashboard |
 
 Read "Rules for every workflow" in [workflows.md](../specs/001-nextjs-shop/contracts/workflows.md#rules-for-every-workflow) before you write one. In short:
 
-- The outermost workflow takes the locks, in the fixed order, through `lib/locks.ts`. A Medusa workflow that runs as a step skips its own lock.
+- The outermost workflow takes the locks, in the fixed order, through `lib/locks.ts`. A Medusa workflow that runs as a step skips its own lock. Every step that writes stands inside the lock, no async step does, and the id is checked first: Medusa silently takes no lock for an undefined id.
+- A route calls `readProblem` before Medusa's error handler. The message of a problem holds its values: never log it.
 - What changes money, points, stock or messages has a key: the same key changes nothing the second time.
 - Every start has an actor. A staff action ends with `logAction`, also when it is refused.
 - Events go out after the outermost workflow, with ids and field names only: [events-and-messages.md](../specs/001-nextjs-shop/contracts/events-and-messages.md).

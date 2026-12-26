@@ -44,7 +44,13 @@ module.exports = utils.defineConfig({
         },
         {
             resolve: '@medusajs/medusa/event-bus-redis',
-            options: { redisUrl },
+            options: {
+                redisUrl,
+                jobOptions: {
+                    attempts: 5,
+                    backoff: { type: 'exponential', delay: 5000 },
+                },
+            },
         },
         {
             resolve: '@medusajs/medusa/workflow-engine-redis',

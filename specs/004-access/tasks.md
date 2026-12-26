@@ -33,7 +33,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T001
   - Done when: a part opens an address by changing only its own file, and two rules for one address stop the start with a clear error
-- [ ] **P03-T006** **Medusa's own addresses.** `api/rules/medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `rules.test.ts`. The two tables of the plan and the list "Open, Medusa's own" of store-api.md. Everything else under `/store`, all of `/auth/customer/*`, and Medusa's own exports and imports are in the written closed list.
+- [x] **P03-T006** **Medusa's own addresses.** `api/rules/medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `rules.test.ts`. The two tables of the plan and the list "Open, Medusa's own" of store-api.md. Everything else under `/store`, all of `/auth/customer/*`, and Medusa's own exports and imports are in the written closed list.
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T005
   - Done when: the test walks through every route file of the installed Medusa and fails when an address is in neither the open list nor the written closed list, so an update shows its new addresses
@@ -48,11 +48,11 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
   - Lines: all 40 in the table "The 40 limits" of [plan.md](plan.md): Ajax nonce, Ajax bundle, Ajax coupon, Ajax cart, Checkout submit, Product review, Site form, Form start, Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Login ip, Login user, Lost password ip, Lost password identifier, Register ip, Google sign in ip, Reorder, Reorder click, Magic link ip, Magic link email, Email change, Magic link ip day, Account mail total, Staff password mail, Chat webhook volume, Chat webhook auth fail, Product options, Postcode, Newsletter webhook, Newsletter invite, Newsletter invite total, Pickup slots, Admin interaction, Admin personal data, Measuring refusal, Own search, Menu files, Page password
   - Waits for: nothing
   - Done when: the test compares every number and "without counter" with the inventory
-- [ ] **P03-T009** **Visitor and counter.** `api/limits/visitor.ts`, `visitor.test.ts`, `api/limits/count.ts`, `count.test.ts`. `countAttempt`, `isReached`, hashed subjects, IPv6 by its first 64 bits, Redis away as the column says, one report per limit and minute. Without a trusted visitor address the count of that caller stands apart, never in one shared count.
+- [x] **P03-T009** **Visitor and counter.** `api/limits/visitor.ts`, `visitor.test.ts`, `api/limits/count.ts`, `count.test.ts`. `countAttempt`, `isReached`, hashed subjects, IPv6 by its first 64 bits, Redis away as the column says, one report per limit and minute. Without a trusted visitor address the count of that caller stands apart, never in one shared count.
   - Lines: FR-067
   - Waits for: P03-T008
   - Done when: the tests cover the last allowed try, the first refused one, the end of the period, Redis away for one limit of each kind, an IPv4 address written as IPv6, and ten wrong Telegram secrets from one address that leave another address free
-- [ ] **P03-T010** **Counting by address.** `api/limits/apply.ts`, `apply.test.ts`. Counts every limit that says "By address". `Login ip`, `Login user` and `Chat webhook auth fail` count only wrong tries. `Reorder click` answers with the first answer. Refused is 429 with `too_many_attempts` and the time to wait. A refresh that a dashboard page makes by itself is not counted under `Admin personal data`.
+- [x] **P03-T010** **Counting by address.** `api/limits/apply.ts`, `apply.test.ts`. Counts every limit that says "By address". `Login ip`, `Login user` and `Chat webhook auth fail` count only wrong tries. `Reorder click` answers with the first answer. Refused is 429 with `too_many_attempts` and the time to wait. A refresh that a dashboard page makes by itself is not counted under `Admin personal data`.
   - Lines: FR-067, and the 30 limits with "By address" in the plan's table
   - Waits for: P03-T005, P03-T009
   - Done when: every address in that column is matched in a test, and a made-up `x-visitor-ip` without the site key changes nothing

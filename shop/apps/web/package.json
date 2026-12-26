@@ -7,6 +7,7 @@
     "scripts": {
         "build": "bun --bun next build",
         "dev": "bun --bun next dev",
+        "make-files": "bun src/content/lists/make-lists.ts",
         "start": "bun --bun next start",
         "typecheck": "bun --bun next typegen && bun check"
     },

@@ -16,9 +16,18 @@ export type OutsideSubject = {
     subject: string;
 };
 
+export type SentCopy = {
+    fingerprint: string | null;
+    sentAt?: Date;
+    againAt?: Date | null;
+};
+
 export type OutsideSender = {
     service: OutsideCopyService;
-    send: (scope: MedusaContainer, subject: string) => Promise<void>;
+    send: (
+        scope: MedusaContainer,
+        subject: string,
+    ) => Promise<SentCopy | null>;
     waits: readonly [Duration, ...Duration[]];
     maximumAge: Duration | null;
     findMissing?: (
@@ -106,11 +115,7 @@ export async function noteSent(
         sentAt = new Date(),
         againAt = null,
         ...copy
-    }: OutsideSubject & {
-        fingerprint: string | null;
-        sentAt?: Date;
-        againAt?: Date | null;
-    },
+    }: OutsideSubject & SentCopy,
 ): Promise<void> {
     await saveRow(scope, copy, await readOutsideCopy(scope, copy), {
         fingerprint,
@@ -180,9 +185,9 @@ export async function sendOutsideCopy(
     sender: OutsideSender,
     subject: string,
 ): Promise<SendResult> {
+    let sent: SentCopy | null;
     try {
-        await sender.send(scope, subject);
-        return SendResult.Done;
+        sent = await sender.send(scope, subject);
     } catch (error) {
         const result = await noteFailed(scope, sender, subject, error);
         scope
@@ -193,4 +198,8 @@ export async function sendOutsideCopy(
             );
         return result;
     }
+    if (sent) {
+        await noteSent(scope, { service: sender.service, subject, ...sent });
+    }
+    return SendResult.Done;
 }

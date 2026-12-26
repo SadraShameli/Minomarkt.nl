@@ -26,7 +26,7 @@ const config = defineConfig({
                     include: [
                         '{apps,packages}/*/tests/**/*.test.ts',
                         '{infra,lint}/**/*.test.ts',
-                        'tests/{carts,e2e}/**/*.test.ts',
+                        'tests/{carts,e2e,infra}/**/*.test.ts',
                     ],
                     name: 'unit',
                 },

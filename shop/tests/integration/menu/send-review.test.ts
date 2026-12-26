@@ -1,0 +1,354 @@
+import {
+    generateJwtToken,
+    Modules,
+    ProductStatus,
+} from '@medusajs/framework/utils';
+import { ShopEvent } from '@minomarkt/shared/events';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import {
+    ActorKind,
+    Channel,
+    ReviewState,
+} from '@minomarkt/shared/values/people';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
+import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
+import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
+import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
+import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import { REVIEWS_MODULE } from '../../../apps/medusa/src/modules/reviews/index.ts';
+import type { ReviewsService } from '../../../apps/medusa/src/modules/reviews/service.ts';
+import {
+    type Reviewer,
+    sendReview,
+} from '../../../apps/medusa/src/workflows/menu/send-review.ts';
+import { type StartedShop, startShop } from '../start.ts';
+
+const GUEST: Reviewer = { kind: ActorKind.Guest, name: 'Verzonnen Gast' };
+
+let shop: StartedShop;
+let dishId: string;
+let number = 0;
+
+function reviewsOf(dish: string) {
+    return shop.scope
+        .resolve<ReviewsService>(REVIEWS_MODULE)
+        .listReviews({ dish_id: dish });
+}
+
+async function makeDish(): Promise<string> {
+    number += 1;
+    const product = await shop.scope.resolve(Modules.PRODUCT).createProducts({
+        status: ProductStatus.PUBLISHED,
+        title: `Verzonnen gerecht ${number}`,
+    });
+    await shop.scope
+        .resolve<DishService>(DISH_MODULE)
+        .createDishDetails({ product_id: product.id });
+    return product.id;
+}
+
+async function makeCustomer(): Promise<string> {
+    number += 1;
+    const customer = await shop.scope
+        .resolve(Modules.CUSTOMER)
+        .createCustomers({
+            email: `klant-${number}@example.test`,
+            first_name: 'Noor',
+            last_name: 'Verzonnen',
+        });
+    return customer.id;
+}
+
+async function makeOrder({
+    customerId,
+    dish = dishId,
+    lines = 1,
+    state = OrderState.PickedUp,
+}: {
+    customerId?: string;
+    dish?: string;
+    lines?: number;
+    state?: OrderState;
+} = {}) {
+    number += 1;
+    const key = `invented-key-${number}`;
+    const order = await shop.scope.resolve(Modules.ORDER).createOrders({
+        currency_code: 'eur',
+        customer_id: customerId,
+        items: Array.from({ length: lines }, () => ({
+            product_id: dish,
+            quantity: 1,
+            title: 'Verzonnen gerecht',
+            unit_price: 10,
+        })),
+    });
+    await shop.scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .createOrderRecords({
+            access_key: key,
+            channel: Channel.Site,
+            order_id: order.id,
+            picked_up_at: state === OrderState.PickedUp ? new Date() : null,
+            placed_at: new Date(),
+            state,
+            visible_number: number,
+            way_to_pay: WayToPay.Cash,
+        });
+    return { key, lineIds: (order.items ?? []).map(({ id }) => id) };
+}
+
+async function send(orderKey?: string, actor: Reviewer = GUEST) {
+    const { result } = await sendReview(shop.scope).run({
+        input: {
+            actor,
+            review: { dishId, orderKey, stars: 4, text: 'Lekker en warm.' },
+        },
+    });
+    return result;
+}
+
+async function post(
+    body: Record<string, unknown>,
+    headers: Record<string, string> = {},
+) {
+    number += 1;
+    const response = await shop.ask('/store/shop/reviews', {
+        body: JSON.stringify({
+            dishId,
+            email: 'gast@example.test',
+            name: 'Verzonnen Gast',
+            stars: 5,
+            text: 'Heel lekker.',
+            ...body,
+        }),
+        headers: {
+            'content-type': 'application/json',
+            'x-visitor-ip': `192.0.2.${number}`,
+            ...headers,
+        },
+        method: 'POST',
+    });
+    const answer: unknown = await response.json();
+    return { answer, status: response.status };
+}
+
+beforeAll(async () => {
+    shop = await startShop();
+});
+
+afterAll(async () => {
+    await shop.stop();
+});
+
+beforeEach(async () => {
+    dishId = await makeDish();
+});
+
+describe('send-review', () => {
+    it('saves a review of anyone, unmarked and waiting', async () => {
+        await send();
+        expect(await reviewsOf(dishId)).toEqual([
+            expect.objectContaining({
+                customer_id: null,
+                name: 'Verzonnen Gast',
+                order_line_id: null,
+                stars: 4,
+                state: ReviewState.Waiting,
+                text: 'Lekker en warm.',
+            }),
+        ]);
+    });
+
+    it('marks a review with the key of a picked up order', async () => {
+        const { key, lineIds } = await makeOrder();
+        await send(key);
+        expect(await reviewsOf(dishId)).toEqual([
+            expect.objectContaining({
+                order_line_id: lineIds[0],
+                state: ReviewState.Waiting,
+            }),
+        ]);
+    });
+
+    it('marks a review of the account that picked up the dish', async () => {
+        const customerId = await makeCustomer();
+        const { lineIds } = await makeOrder({ customerId });
+        await send(undefined, { customerId, kind: ActorKind.Customer });
+        expect(await reviewsOf(dishId)).toEqual([
+            expect.objectContaining({
+                customer_id: customerId,
+                name: 'Noor',
+                order_line_id: lineIds[0],
+            }),
+        ]);
+    });
+
+    it('never marks with the order of another account', async () => {
+        await makeOrder({ customerId: await makeCustomer() });
+        await send(undefined, {
+            customerId: await makeCustomer(),
+            kind: ActorKind.Customer,
+        });
+        const [review] = await reviewsOf(dishId);
+        expect(review?.order_line_id).toBeNull();
+    });
+
+    it.each([
+        OrderState.Received,
+        OrderState.Ready,
+        OrderState.NotPickedUp,
+        OrderState.Cancelled,
+    ])('saves a review without mark for an order in %s', async (state) => {
+        const { key } = await makeOrder({ state });
+        await send(key);
+        const [review] = await reviewsOf(dishId);
+        expect(review?.order_line_id).toBeNull();
+    });
+
+    it('never marks a dish that was not in the order', async () => {
+        const { key } = await makeOrder({ dish: await makeDish() });
+        await send(key);
+        const [review] = await reviewsOf(dishId);
+        expect(review?.order_line_id).toBeNull();
+    });
+
+    it('gives each order line one mark and keeps later reviews', async () => {
+        const { key, lineIds } = await makeOrder({ lines: 2 });
+        await send(key);
+        await send(key);
+        await send(key);
+        const marks = (await reviewsOf(dishId)).map(
+            (review) => review.order_line_id,
+        );
+        expect(marks).toHaveLength(3);
+        expect(new Set(marks)).toEqual(new Set([...lineIds, null]));
+    });
+
+    it('gives one mark when two reviews arrive together', async () => {
+        const { key, lineIds } = await makeOrder();
+        await Promise.all([send(key), send(key)]);
+        const marks = (await reviewsOf(dishId)).map(
+            (review) => review.order_line_id,
+        );
+        expect(marks).toHaveLength(2);
+        expect(new Set(marks)).toEqual(new Set([...lineIds, null]));
+    });
+
+    it('tells with only an id that a review arrived', async () => {
+        const emit = vi.spyOn(shop.scope.resolve(Modules.EVENT_BUS), 'emit');
+        const { reviewId } = await send();
+        const messages = emit.mock.calls.flatMap(([message]) => message);
+        emit.mockRestore();
+        expect(messages).toContainEqual(
+            expect.objectContaining({
+                data: { reviewId },
+                name: ShopEvent.ReviewReceived,
+            }),
+        );
+    });
+
+    it('refuses a product that is no dish', async () => {
+        const product = await shop.scope
+            .resolve(Modules.PRODUCT)
+            .createProducts({
+                status: ProductStatus.PUBLISHED,
+                title: 'Verzonnen keuze',
+            });
+        dishId = product.id;
+        const error: unknown = await send().catch(
+            (thrown: unknown) => thrown,
+        );
+        expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
+        expect(await reviewsOf(dishId)).toEqual([]);
+    });
+});
+
+describe('POST /store/shop/reviews', () => {
+    it('answers the same for a right, wrong and unusable key', async () => {
+        const { key } = await makeOrder();
+        const answers = [
+            await post({ orderKey: key }),
+            await post({ orderKey: 'invented-wrong-key' }),
+            await post({ orderKey: 'x'.repeat(500) }),
+            await post({}),
+        ];
+        expect(new Set(answers.map((each) => JSON.stringify(each)))).toEqual(
+            new Set([
+                JSON.stringify({ answer: { received: true }, status: 201 }),
+            ]),
+        );
+        expect(await reviewsOf(dishId)).toHaveLength(4);
+    });
+
+    it('saves nothing when the hidden field is filled', async () => {
+        expect(await post({ trap: 'https://example.test' })).toEqual({
+            answer: { received: true },
+            status: 201,
+        });
+        expect(await reviewsOf(dishId)).toEqual([]);
+    });
+
+    it('names every field that is missing or wrong', async () => {
+        const { answer } = await post({
+            email: 'geen adres',
+            name: ' ',
+            stars: 6,
+            text: 'x'.repeat(2001),
+        });
+        expect(readProblem(answer)).toEqual({
+            code: ProblemCode.DetailsMissing,
+            values: {
+                fields: expect.arrayContaining([
+                    { fault: 'required', field: 'stars' },
+                    { fault: 'too_long', field: 'text', maximum: 2000 },
+                    { fault: 'required', field: 'name' },
+                    { fault: 'invalid', field: 'email' },
+                ]),
+            },
+        });
+        expect(await reviewsOf(dishId)).toEqual([]);
+    });
+
+    it('needs no name or address from a signed-in customer', async () => {
+        const customerId = await makeCustomer();
+        await shop.scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .createCustomerProfiles({
+                customer_id: customerId,
+                display_name: 'Verzonnen Naam',
+            });
+        const token = generateJwtToken(
+            {
+                actor_id: customerId,
+                actor_type: 'customer',
+                app_metadata: { customer_id: customerId },
+                auth_identity_id: 'authid_invented',
+            },
+            { expiresIn: '1h', secret: shop.settings.JWT_SECRET },
+        );
+        const { status } = await post(
+            { email: undefined, name: undefined },
+            { authorization: `Bearer ${token}` },
+        );
+        expect(status).toBe(201);
+        expect(await reviewsOf(dishId)).toEqual([
+            expect.objectContaining({
+                customer_id: customerId,
+                name: 'Verzonnen Naam',
+            }),
+        ]);
+    });
+});

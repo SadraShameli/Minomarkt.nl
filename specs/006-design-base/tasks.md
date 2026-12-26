@@ -27,7 +27,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Theme
 
-- [ ] **P05-T001 [P] Colours, sizes and screens**
+- [x] **P05-T001 [P] Colours, sizes and screens**
   - Files: `packages/theme/package.json`, `packages/theme/src/colors.ts`, `colors.css`, `tokens.css`, `index.css`, `packages/theme/scripts/write-colors.ts`
   - Does: the theme of the plan: colours from `assets/styles/abstracts/_colors.scss`, phone sizes from `_scale.scss`, screens from `_mixins.scss` and `_variables.scss`, corners, shadows, easing, shadcn names with `destructive` 950. Tailwind's own colours, corners, shadows and text sizes are switched off
   - Lines: `SC-013`
@@ -35,14 +35,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: every row of the private theme table that a current screen uses has its class with the value for computer and phone; the names that are left out are the ones of the plan; no red and no colour outside `colors.ts`
   - Tests: `packages/theme/src/colors.test.ts`: `colors.css` equals `colors.ts`, no red hue, and each pair of the table "Colours together" has the contrast written there
 
-- [ ] **P05-T002 [P] Letters, base rules and paper**
+- [x] **P05-T002 [P] Letters, base rules and paper**
   - Files: `packages/theme/fonts/`, `packages/theme/src/fonts.css`, `base.css`, `print.css`
   - Does: Gabarito with its stand-in faces, the halal letters of Vazirmatn, base rules (letter size, line height, balance of titles, focus ring, scroll place under the header, smooth scrolling only with motion) and the print rules
   - Lines: `SC-013`
   - Waits for: P05-T001
   - Done when: a page with plain text looks as today at 390 and 1280 pixels; without the font files the lines break at nearly the same place
 
-- [ ] **P05-T003 [P] Small tools and rich text**
+- [x] **P05-T003 [P] Small tools and rich text**
   - Files: `packages/theme/src/utilities.css`, `typeset.css`, `motion.css`
   - Does: the underline that draws itself (`link-line`, `-strong`, `-always`), `tap-target`, `fit-words`, `field-focus`, the preset `typeset-site` for headings, lists, tables, quotes and pictures in texts, and the 14 shared keyframes
   - Lines: `SC-013`
@@ -266,7 +266,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 ## Looking and checking
 
-- [ ] **P05-T031 [P] Page with all parts**
+- [x] **P05-T031 [P] Page with all parts**
   - Files: `apps/web/src/app/(site)/onderdelen/page.tsx`, `example-list.ts`
   - Does: the page that shows the examples in a fixed order, by the names of the 23 example files that stand in the other tasks. Each file starts empty here and belongs to its own task, which shows its part in all states with invented content. It answers 404 in the mode `live` (`SHOP_MODE` of P01). Kept out of Google and the sitemap
   - Lines: `SC-013`

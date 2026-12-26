@@ -90,7 +90,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 | Function | Path | Signature |
 | --- | --- | --- |
-| `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | Around the steps of a workflow; names from [workflows.md](workflows.md#rules-for-every-workflow) |
+| `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | `withOrderLock(id, steps)` and `withCartLock(id, steps)` around the steps of a workflow; `underSmallLock(scope, SmallLock.<name>(...), work)` in a step. `SmallLock` makes every other name of [workflows.md](workflows.md#rules-for-every-workflow) |
 | `ShopProblem`, `readProblem` | `shop/packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
 | `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
 | `requireVatRate`, `writePriceChange`, `writeVersion` | `workflows/catalogue/require-vat-rate.ts`, `write-price-change.ts`, `write-version.ts` | Steps for P10 |
@@ -130,7 +130,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `listen` | `lib/listen.ts` | `(event, name, handler, { foundBy })` around every subscriber. `foundBy` is the job that finds the work when the listener failed for good, or `none` with the reason |
 | `runJobOnce` | `lib/jobs/run-job.ts` | `(scope, name) => result`: one job once, also while all jobs are stopped. For the command `jobs run` of P28 |
 | Fingerprints | `lib/outside-copy.ts` | Compare, note as sent, note as failed |
-| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge, findMissing? })`; P04 gives the function, the part the file. `findMissing(since)` names the subjects that should have a row and have none |
+| Sender of an outside service | `outside-copies/<service>.ts`, one file per part | `defineOutsideCopy({ service, send, waits, maximumAge, findMissing?, whenClosed? })`; P04 gives the function, the part the file. `send` gives `{ fingerprint, sentAt?, againAt? }`; everybody sends through `sendOutsideCopy(scope, sender, subject)`. `whenClosed(scope, subject)` runs when it is given up. `findMissing(since, scope)` names the subjects that should have a row and have none |
 | `forgetReceiver` | `workflows/messages/forget-receiver.ts` | `({ email?, phone?, before? })`. Also erases at Lettermint, as far as it allows |
 | `useLive` | `admin/lib/live.ts` | `(kinds, keys)`: reads the changed parts again |
 
@@ -150,7 +150,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
 | `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
 | `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart | P11, P12, P14, P15 |
-| `choiceText` | P11 | `features/menu/order-actions.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
+| `choiceText` | P11 | `packages/shared/src/choices/choice-text.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
 | `dish-text.ts` | P11 | `workflows/menu/dish-text.ts` (P11-T002): the text of a card | P27 |
 | `searchSite` | P15 | `shop/apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
 | `PickupStatus`, `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps`, `PayPart` | P13 | `features/pickup-status/index.ts`, `features/order/index.ts` | P11, P14, P23 |

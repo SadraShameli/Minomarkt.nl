@@ -58,7 +58,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
   - Files: `shop/packages/emails/src/chat/texts.ts`, `shop/packages/emails/src/chat/problems.ts`, `shop/packages/emails/src/chat/texts.test.ts`
   - Lines: FR-038
   - Waits for: P02-T001 to T011; P03-T010, T012, T019
-  - Done when: Every code of `ShopProblem` has a text; no text names wp-admin; `bun run mails` shows them
+  - Done when: Every code of `ShopProblem` has a text; no text names wp-admin
 
 - [ ] **P17-T010** Finding a command by its folder: name, old names with their hint, role, usage, nearest command for an unknown one, `/hulp` and `/menu`
   - Files: `shop/apps/medusa/src/telegram/commands/index.ts`, `shop/apps/medusa/src/telegram/commands/menu.ts`, `shop/apps/medusa/src/telegram/commands/hulp.ts`, `shop/apps/medusa/src/telegram/commands/index.test.ts`
