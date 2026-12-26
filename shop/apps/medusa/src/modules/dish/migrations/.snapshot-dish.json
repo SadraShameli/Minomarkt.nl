@@ -183,13 +183,13 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_catalogue_version_deleted_at\" ON \"catalogue_version\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_catalogue_version_product_id_number_unique",
+          "keyName": "IDX_catalogue_version_product_id_saved_at",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_catalogue_version_product_id_number_unique\" ON \"catalogue_version\" (\"product_id\", \"number\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_catalogue_version_product_id_saved_at\" ON \"catalogue_version\" (\"product_id\", \"saved_at\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "catalogue_version_pkey",

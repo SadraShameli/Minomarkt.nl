@@ -6,8 +6,7 @@ export const OrderNote = model
         order_id: model.text(),
         text: model.text(),
         person: model.text().nullable(),
+        from_customer: model.boolean().default(false),
         visible_to_customer: model.boolean().default(false),
     })
-    .indexes([
-        { on: ['order_id'] },
-    ]);
+    .indexes([{ on: ['order_id'] }]);

@@ -7,7 +7,7 @@ export const CashPayment = model
         payment_id: model.text(),
         amount_cents: model.number(),
         received_at: model.dateTime(),
-        person: model.text(),
+        person: model.text().nullable(),
         taken_back_at: model.dateTime().nullable(),
         taken_back_by: model.text().nullable(),
         taken_back_reason: model.text().nullable(),

@@ -12,5 +12,5 @@ export const CatalogueVersion = model
         saved_at: model.dateTime(),
     })
     .indexes([
-        { on: ['product_id', 'number'], unique: true },
+        { on: ['product_id', 'saved_at'] },
     ]);
