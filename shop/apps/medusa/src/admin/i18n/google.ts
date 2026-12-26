@@ -18,7 +18,7 @@ const outcomes = {
         'Je hebt Google geen toestemming gegeven. Er is niets veranderd.',
     [ConnectionOutcome.Connected]: 'Google is verbonden.',
     [ConnectionOutcome.Failed]:
-        'Verbinden met Google is niet gelukt. Controleer de Client ID en het Client secret en probeer het opnieuw.',
+        'Verbinden met Google is niet gelukt. Controleer de OAuth-client-ID en het OAuth-clientgeheim en probeer het opnieuw.',
     [ConnectionOutcome.LinkUnknown]:
         'Deze aanmelding bij Google werkt niet meer. Druk opnieuw op de knop.',
 } as const satisfies Readonly<Record<ConnectionOutcome, string>>;
@@ -61,7 +61,7 @@ export const google = {
             'Google kan nu niet worden geopend. Probeer het zo nog eens.',
         returnAddress: 'Terugkeeradres',
         returnAddressUse:
-            'Vul dit adres bij Google in als omleidings-URI van de Client ID.',
+            'Vul dit adres bij Google in als omleidings-URI van de OAuth-client-ID.',
         title: 'Verbinding',
     },
     diets,
@@ -71,7 +71,7 @@ export const google = {
             'Nog geen toestemming voor: {{names}}. Verbind Google opnieuw en vink alles aan. Wat wel werkt, blijft werken.',
         never: 'Druk op de knop en geef in het venster van Google overal toestemming voor.',
         noClient:
-            'Vul eerst de Client ID en het Client secret in en sla ze op.',
+            'Vul eerst de OAuth-client-ID en het OAuth-clientgeheim in en sla ze op.',
     },
     menu: {
         again: 'Maak het voorbeeld opnieuw',
