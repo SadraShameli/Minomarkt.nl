@@ -457,7 +457,7 @@ async function undoBooking(
     await underSmallLock(scope, lock, async () => {
         const known = new Set(before.map(({ id }) => id));
         const added = (await readEntries(points, owner)).filter(
-            ({ id }) => !known.has(id),
+            ({ id, kind }) => !known.has(id) && kind !== PointsKind.Manual,
         );
         await points.deletePointsEntries(added.map(({ id }) => id));
         await points.updatePointsEntries(

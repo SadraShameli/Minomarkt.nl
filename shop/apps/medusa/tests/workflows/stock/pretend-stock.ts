@@ -78,8 +78,10 @@ export class PretendStock {
             }),
             [Modules.INVENTORY]: asValue(this),
             [Modules.LOCKING]: asValue({
-                execute: async (_keys: string[], work: () => Promise<unknown>) =>
-                    work(),
+                execute: async (
+                    _keys: string[],
+                    work: () => Promise<unknown>,
+                ) => work(),
             }),
         });
     }
@@ -139,7 +141,8 @@ export class PretendStock {
 
     async listReservationItems({ line_item_id }: { line_item_id: string[] }) {
         return this.reservations.filter(
-            (row) => row.line_item_id && line_item_id.includes(row.line_item_id),
+            (row) =>
+                row.line_item_id && line_item_id.includes(row.line_item_id),
         );
     }
 

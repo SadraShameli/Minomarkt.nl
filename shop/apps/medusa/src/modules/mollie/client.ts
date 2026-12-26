@@ -176,11 +176,11 @@ async function ask<Value>(
     schema: z.ZodType<Value>,
     call: (mollie: MollieClient) => Promise<unknown>,
 ): Promise<Answer<Value>> {
-    const mollie = await openMollie();
-    if (mollie.result !== MollieResult.Done) {
-        return mollie;
-    }
     try {
+        const mollie = await openMollie();
+        if (mollie.result !== MollieResult.Done) {
+            return mollie;
+        }
         return done(schema.parse(await withinTime(call(mollie.value))));
     } catch (error) {
         return readFault(error);
