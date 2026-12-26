@@ -35,16 +35,22 @@ export type OpenedRequest = z.infer<typeof OpenedRequest>;
 
 export async function readRequests(
     question: URLSearchParams,
+    isOwnRefresh: boolean,
 ): Promise<FoundRequests> {
-    const asked = await askShop(`${REQUESTS}?${question}`);
+    const asked = await askShop(`${REQUESTS}?${question}`, { isOwnRefresh });
     if (!asked.isDone) {
         throw new Error('The requests could not be read');
     }
     return FoundRequests.parse(asked.answer);
 }
 
-export async function readRequest(id: string): Promise<OpenedRequest | null> {
-    const asked = await askShop(`${REQUESTS}/${encodeURIComponent(id)}`);
+export async function readRequest(
+    id: string,
+    isOwnRefresh: boolean,
+): Promise<OpenedRequest | null> {
+    const asked = await askShop(`${REQUESTS}/${encodeURIComponent(id)}`, {
+        isOwnRefresh,
+    });
     if (asked.isDone) {
         return OpenedRequest.parse(asked.answer);
     }

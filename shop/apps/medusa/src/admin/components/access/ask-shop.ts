@@ -4,17 +4,29 @@ export type ShopAnswer =
     | { readonly answer: unknown; readonly isDone: true }
     | { readonly isDone: false; readonly problem: ShopProblem | null };
 
+const OWN_REFRESH = { 'x-own-refresh': '1' } as const;
+
 export async function askShop(
     address: `/admin/shop/${string}`,
-    { body, method = body === undefined ? 'GET' : 'POST' }: {
+    {
+        body,
+        isOwnRefresh = false,
+        method = body === undefined ? 'GET' : 'POST',
+    }: {
         readonly body?: Readonly<Record<string, unknown>>;
+        readonly isOwnRefresh?: boolean;
         readonly method?: 'DELETE' | 'GET' | 'POST';
     } = {},
 ): Promise<ShopAnswer> {
     const response = await fetch(address, {
         body: body === undefined ? undefined : JSON.stringify(body),
         credentials: 'include',
-        headers: body === undefined ? {} : { 'content-type': 'application/json' },
+        headers: {
+            ...(body === undefined
+                ? {}
+                : { 'content-type': 'application/json' }),
+            ...(isOwnRefresh ? OWN_REFRESH : {}),
+        },
         method,
     });
     const answer: unknown = await response.json().catch(() => null);
