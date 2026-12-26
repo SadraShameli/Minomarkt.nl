@@ -13,10 +13,11 @@ All files are in `shop/apps/medusa/src/workflows/hooks/`. Owner of all: the mone
 | `addToCartWorkflow` `validate`, `updateLineItemInCartWorkflow` `validate` | `cart-lines.ts` | Refuses a line without checked choices |
 | `updateCartWorkflow` `validate`, `createCartWorkflow` `validate` | `cart-lines.ts` | Refuses `promo_codes`, another region or another currency |
 | `refundPaymentWorkflow` `paymentRefunded` | `payment-refunded.ts` | `book-refund` (M8) |
-| `cancelOrderWorkflow` `orderCanceled` | `order-canceled.ts` | Checks that the cancel came from our own workflow |
+| `upsertTaxLinesWorkflow`, `updateTaxLinesWorkflow` and the order's `updateOrderTaxLinesWorkflow`: `setTaxLineContext` | `tax-day.ts` | Passes the tax day to our VAT provider |
+| `createProductsWorkflow` `productsCreated`, `updateProductsWorkflow` `productsUpdated` | `products.ts` | Saves the version. Publishing without a VAT rate is refused earlier, in the route, because a hook comes after the write |
 | `updateProductVariantsWorkflow` `productVariantsUpdated`, `createProductVariantsWorkflow` `productVariantsCreated` | `prices.ts` | Writes `price_change`. Price lists have no hook, so offers go only through `set-offer`. A job compares once an hour, for a price that came in another way |
 
-**Not used, on purpose:** `beforePaymentAuthorization` and `orderCreated` in `completeCartWorkflow`. Medusa marks both `@ignore` and lists only `validate` as usable. What must happen after the order exists is in `place-order`.
+**Not used, on purpose:** `orderCanceled`: it comes after the refunds, so an error there would undo the cancel but not the money. Also `beforePaymentAuthorization` and `orderCreated` in `completeCartWorkflow`. Medusa marks both `@ignore` and lists only `validate` as usable. What must happen after the order exists is in `place-order`.
 
 **Order of things inside Medusa that the handlers rely on:**
 

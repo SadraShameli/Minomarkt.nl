@@ -127,7 +127,7 @@ shop/
 │   │       ├── modules/       dish, choices, packages, pickup, coupons, points, orders, payments,
 │   │       │                  ledger, documents, printing, people, reviews, requests, staff,
 │   │       │                  telegram, system, and the providers mollie, lettermint, bird,
-│   │       │                  telegram-chat, sign-in-link, old-password
+│   │       │                  telegram-chat, vat, sign-in-link, old-password
 │   │       ├── links/
 │   │       ├── workflows/     one folder per group of contracts/workflows.md, and hooks/
 │   │       ├── api/           middlewares.ts, store/shop/, admin/shop/, wp-json/, live/
@@ -240,6 +240,7 @@ What was searched and refused, with numbers, is in [research.md](research.md).
 | Coupon use over account, email and phone | Medusa counts one attribute |
 | Points history | The official example stores one total, without expiry or pending points |
 | Cancel, refund and order steps around Medusa's | Medusa cancels also when the refund failed, and has no kitchen states |
+| VAT provider | Medusa's rates have no start date |
 | Tax report and amount rows | Medusa's refunds have no VAT, and it has no report |
 | Roles and action log | Medusa's own are paid |
 | Dashboard pages | Medusa has no pickup board, printing, reports, requests or points |

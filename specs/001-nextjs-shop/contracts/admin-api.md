@@ -2,7 +2,7 @@
 
 ## Who gets in
 
-- Staff sign in at Medusa's dashboard on its own address, with a password and a second step. From the internet only `/app`, `/admin` and `/auth/user` and what the second step needs are open on that address.
+- Staff sign in at Medusa's dashboard on its own address, with a password and a second step. What is open from the internet on that address is in [machine-addresses.md](machine-addresses.md).
 - **One check for every channel.** `requireStaff(action)` in `modules/staff` reads the person, the role and "on" from the database at every request, never from the token. So a removed person or a changed role counts at the next click. Telegram and Payload use the same function.
 - Without a second step a staff member reaches only the page that sets it up.
 - Payload's admin accepts this sign-in ([content.md](content.md)). Pending trial 17.
@@ -17,13 +17,13 @@ A middleware on `/admin/*` refuses every address that is not in the table `ADMIN
 | Orders: cancel, complete, archive, transfer, credit lines, line items, fulfilments, payment sessions | Replaced or refused | Replaced or refused |
 | Order edits and draft orders | Refused | Refused; the page "Bestelling invoeren" uses our workflows |
 | Payments: capture, refund; payment collections: mark as paid; returns, exchanges, claims | Refused | Refund is replaced, the rest refused |
-| Products, variants, categories, tags, options | Read | Read and write |
+| Products, variants, categories, tags, options | Read | Read and write. The route refuses to publish a dish without a VAT rate (FR-008) |
 | Price lists | Refused | Read; writing through `set-offer` |
 | Stock, reservations | Read | Stock: read and write. Reservations: read |
 | Promotions, campaigns | Refused | Read; writing through our coupon page |
 | Customers, addresses, customer groups | Read | Read and write |
 | Users, invites | Refused, except the own profile | Read and write, together with our role |
-| Regions, tax, sales channels, locations, shipping options, stores, API keys, currencies | Refused | Read. The tax rates change through our tax page |
+| Regions, tax regions and rates, sales channels, locations, shipping options, stores, API keys, currencies | Refused | Read. Percentages change through our tax page |
 | Uploads | Refused | Refused: photos are in Payload |
 | Notifications, workflow runs, search indexes | Refused | Read |
 | Everything else: roles, audit logs, translations, gift cards, store credit, plugins, and what comes later | Refused | Refused |

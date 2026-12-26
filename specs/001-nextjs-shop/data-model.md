@@ -38,7 +38,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Sign-in, second step | Auth identity | |
 | Staff | User | The role is in our own table |
 | Sent mail, SMS and Telegram | Notification, with a unique key | See [contracts/events-and-messages.md](contracts/events-and-messages.md) |
-| VAT | Tax region NL with rates 9% and 21% | Every dish has a rate, or it cannot be published |
+| VAT | Tax region NL with a low and a high rate, and one rule per dish | No rate for "everything else". The percentage comes from `vat_rate`. A dish without a rule cannot be published |
 
 ## Own tables, by module
 
@@ -115,9 +115,12 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 
 | Table | Fields |
 | --- | --- |
-| `amount_row` | order, kind (`sale`, `change`, `refund`, `refund_failed`, `chargeback`, `chargeback_reversed`), source id, VAT rate, part (`goods`, `deposit`), `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `base_cents`, `vat_cents`, booked on (day). Unique per source, kind, rate and part. Never changed or deleted |
+| `amount_row` | order, kind (`sale`, `change`, `refund`, `refund_failed`, `chargeback`, `chargeback_reversed`, `reversed`), source id, VAT rate, part (`goods`, `deposit`), `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `base_cents`, `vat_cents`, booked on (day). Unique per source, kind, rate and part. Never changed or deleted |
+| `vat_rate` | class (`low`, `high`), rate, valid from (day), person. Never changed after its day |
 
-This is the only source for reports, the tax report, receipts of refunds and the comparison with Mollie. `net = gross - package - coupon - points = base + vat`, per row. The sale is written when the order is received; an order change writes the difference; a refund or chargeback writes its share (M8). Orders that never were received write nothing. The report joins the order for the other dates (FR-045, FR-053).
+`amount_row` is the only source for reports, the tax report, receipts of refunds and the comparison with Mollie. `net = gross - package - coupon - points = base + vat`, per row. The sale is written when the order is received; an order change writes the difference; a refund or chargeback writes its share (M8). Orders that never were received write nothing.
+
+`reversed` takes back what is still open in the ledger and was never paid: when an order is cancelled (after its refunds and chargebacks), and when an order that was to be paid in the shop is not picked up. If that one is picked up after all, a new `sale` row follows, with that step as its source. An order that was paid online and not picked up stays a sale: the money stays (FR-015). The report joins the order for the other dates (FR-045, FR-053).
 
 ### `documents`
 

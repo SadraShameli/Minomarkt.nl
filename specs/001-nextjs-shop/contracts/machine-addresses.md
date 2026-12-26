@@ -5,7 +5,7 @@
 | Address | Goes to | Open from the internet |
 | --- | --- | --- |
 | The shop's own address | The site (Next.js with Payload) | Everything below |
-| The staff address | Medusa | Only `/app`, `/admin`, `/auth/user`, and the second-step addresses under `/auth/mfa` |
+| The staff address | Medusa | Only `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`: the ones Medusa's dashboard calls |
 | Inside the server's network | Medusa's `/store` and `/auth/customer`, the render container, PostgreSQL, Redis, the site's `/internal` | Nothing |
 
 The real staff address is not written in this public repository.
@@ -52,4 +52,4 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `mino_auth`, `mino_email_link`, `mino_email_undo`, `mino_nieuwsbrief`, the stop link of review requests | Links in old messages: work until they expire, then explain what to do |
 | The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, permanent, in one step |
 
-Every address keeps its slash at the end. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.
+Every page keeps its slash at the end; an address without it goes there permanently. That is done in `proxy.ts`, for pages only, with Next.js' `skipTrailingSlashRedirect` on. The usual `trailingSlash: true` would also redirect the machine addresses, and the print connector would stop. Being checked in trial 15. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.
