@@ -22,11 +22,13 @@ Tests, lint, format, type check and test builds are blocked by the hook until th
 
 ## The final round
 
-Only after every line of the whole project is written, refactored and merged, and after the owner's word. `bun run final-round` starts everything side by side and gives one report. After fixes only the failed parts run again, then the whole round once more.
+Only after every line of the whole project is written, refactored and merged, and after the owner's word. `bun run final-round` starts everything side by side where it can and gives one report. After fixes only the failed parts run again (`--failed`), then the whole round once more. What a person checks is ticked with `--done <step> "what you saw"`; until then the round is not green.
+
+**Which shop is tested.** GitHub builds the images of the commit. The round starts its own shop from them, with the settings of the local start: `SHOP_MODE=local`, the pretend Mollie, kept messages and the gateway on `localhost`. It has its own compose project and a new database with the invented data, and is removed afterwards. Parts 1, 6, 8 to 12 and 14 run against it. Only the money checks (2) and part 7 need Mollie's real test mode and take their settings from `shop/.env.release`. For part 7 those are the addresses of a shop in the mode `test`, from the same image.
 
 | # | Part | Passes when |
 | --- | --- | --- |
-| 1 | Release image, built once | It starts and becomes healthy. This image goes live |
+| 1 | Release image, built once by GitHub | The four programs start from it, answer, and say the commit of the round. This image goes live |
 | 2 | Money checks 1 to 8 of [technical-direction.md](technical-direction.md), in Mollie's test mode | All as described there |
 | 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the two that the owner approved in writing: carts 84 and 85 |
 | 4 | Bun's own type check, lint and format, Stylelint, Knip | No finding |

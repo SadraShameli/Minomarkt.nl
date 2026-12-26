@@ -6,6 +6,7 @@ import { packageManager } from '../../package.json';
 import { customers, staff } from '../start-data/data/customers.ts';
 import { loadStartData } from '../start-data/run.ts';
 import { Databases } from './databases.ts';
+import { ReleaseImage } from './image.ts';
 import { keptFolder } from './kept.ts';
 import {
     CommandProblem,
@@ -25,9 +26,36 @@ import {
 } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
-const EMPTY_PHOTOS = 'photos-empty';
 const LONGEST_ANSWER = 60_000;
 const WANTED_BUN = packageManager.replace('bun@', '');
+
+const ShopKind = {
+    Filled: 'filled',
+    Empty: 'empty',
+    Image: 'image',
+} as const;
+
+type ShopKind = (typeof ShopKind)[keyof typeof ShopKind];
+
+const HEADLINES = {
+    [ShopKind.Filled]: 'De winkel draait.',
+    [ShopKind.Empty]:
+        'De lege winkel draait. Bij het stoppen wordt hij weggegooid.',
+    [ShopKind.Image]:
+        'De winkel draait. Hij komt uit het release-image en wordt bij het stoppen weggegooid.',
+} as const satisfies Record<ShopKind, string>;
+
+const THROWN_AWAY = {
+    [ShopKind.Filled]: [],
+    [ShopKind.Empty]: ['mollie', 'photos-empty'],
+    [ShopKind.Image]: ['mollie', 'messages', 'photos-image'],
+} as const satisfies Record<ShopKind, readonly string[]>;
+
+interface Choices {
+    readonly commit: string;
+    readonly kind: ShopKind;
+    readonly stop: AbortSignal;
+}
 
 class StartProblem extends Error {}
 
@@ -119,7 +147,7 @@ async function fillShop(
     settings: Settings,
     isEmptyShop: boolean,
     stop: AbortSignal,
-): Promise<void> {
+): Promise<boolean> {
     console.log(
         isEmptyShop ? 'Medewerkers maken...' : 'Voorbeeldgegevens laden...',
     );
@@ -138,9 +166,11 @@ async function fillShop(
                 `  Nog niet gebouwd, dus overgeslagen: ${names.join(', ')}`,
             );
         }
+        return true;
     } catch (error) {
         tellCommandProblem(error);
         console.error('De winkel is niet helemaal gevuld.');
+        return false;
     }
 }
 
@@ -151,24 +181,15 @@ function tellCommandProblem(error: unknown): void {
     tellLastLines(error.message, error.log);
 }
 
-function headline(isEmptyShop: boolean, isWhole: boolean): string {
-    if (!isWhole) {
-        return "Niet alle programma's draaien. Kijk hierboven wat er mis is.";
-    }
-    return isEmptyShop
-        ? 'De lege winkel draait. Bij het stoppen wordt hij weggegooid.'
-        : 'De winkel draait.';
-}
-
 function showAddresses(
     settings: LocalSettings,
-    isEmptyShop: boolean,
+    kind: ShopKind,
     isWhole: boolean,
 ): void {
     const people = [
         ['Eigenaar', staff, 'eigenaar', settings.LOCAL_OWNER_PASSWORD],
         ['Medewerker', staff, 'medewerker', settings.LOCAL_STAFF_PASSWORD],
-        ...(isEmptyShop
+        ...(kind === ShopKind.Empty
             ? []
             : ([
                   [
@@ -186,7 +207,9 @@ function showAddresses(
     console.log(
         [
             '',
-            headline(isEmptyShop, isWhole),
+            isWhole
+                ? HEADLINES[kind]
+                : "Niet alle programma's draaien. Kijk hierboven wat er mis is.",
             '',
             `  Site        ${settings.SITE_ADDRESS}`,
             `  Dashboard   ${settings.DASHBOARD_ADDRESS}/app`,
@@ -206,36 +229,48 @@ function showAddresses(
     );
 }
 
-async function throwEmptyShopAway(empty: Databases): Promise<void> {
-    await empty.remove();
-    for (const name of ['mollie', EMPTY_PHOTOS]) {
+async function throwAway(databases: Databases, kind: ShopKind): Promise<void> {
+    await databases.remove();
+    for (const name of THROWN_AWAY[kind]) {
         await rm(keptFolder(name), { force: true, recursive: true });
     }
 }
 
-async function runShop(
-    isEmptyShop: boolean,
-    stop: AbortSignal,
-): Promise<void> {
+async function runShop({ commit, kind, stop }: Choices): Promise<void> {
     await checkDocker(stop);
     const filledProject = projectName();
-    const emptyProject = `${filledProject}-empty`;
-    await Databases.stopLeftOver(filledProject);
-    await Databases.stopLeftOver(emptyProject);
+    const projects = {
+        [ShopKind.Filled]: filledProject,
+        [ShopKind.Empty]: `${filledProject}-empty`,
+        [ShopKind.Image]: `${filledProject}-image`,
+    };
+    for (const project of Object.values(projects)) {
+        await Databases.stopLeftOver(project);
+    }
     await checkKeptPassword(filledProject);
     const kept = await prepareSettings();
-    const settings = isEmptyShop
-        ? { ...kept, PHOTOS_FOLDER: keptFolder(EMPTY_PHOTOS) }
-        : kept;
-    const filled = new Databases(filledProject, settings);
-    const empty = new Databases(emptyProject, settings);
-    const databases = isEmptyShop ? empty : filled;
+    const isKept = kind === ShopKind.Filled;
+    const isEmptyShop = kind === ShopKind.Empty;
+    const settings = isKept
+        ? kept
+        : { ...kept, PHOTOS_FOLDER: keptFolder(`photos-${kind}`) };
+    const databases = new Databases(projects[kind], settings);
+    const image =
+        kind === ShopKind.Image
+            ? new ReleaseImage(projects[kind], settings, commit)
+            : undefined;
     const programs: RunningProgram[] = [];
     try {
+        if (image) {
+            console.log('Release-image ophalen...');
+            await image.pull(stop);
+        }
         console.log('Databases starten...');
-        if (isEmptyShop) {
-            await throwEmptyShopAway(empty);
-            keptFolder(EMPTY_PHOTOS);
+        if (!isKept) {
+            await throwAway(databases, kind);
+            for (const name of THROWN_AWAY[kind]) {
+                keptFolder(name);
+            }
         }
         await databases.start(stop);
         console.log('Bestanden en tabellen maken...');
@@ -248,16 +283,20 @@ async function runShop(
             },
             stop,
         );
-        const loading = { ...settings, NODE_ENV: 'development', TZ: 'UTC' };
-        await makeTables(loading, stop);
+        const loading = {
+            ...settings,
+            NODE_ENV: image ? 'production' : 'development',
+            TZ: 'UTC',
+        };
+        await (image ? image.makeTables(stop) : makeTables(loading, stop));
         const MEDUSA_PUBLISHABLE_KEY =
             (await databases.publishableKey(stop)) ?? '';
         await keepSettings({ MEDUSA_PUBLISHABLE_KEY });
         console.log("Programma's starten...");
-        for (const program of describePrograms({
-            ...settings,
-            MEDUSA_PUBLISHABLE_KEY,
-        })) {
+        for (const program of describePrograms(
+            { ...settings, MEDUSA_PUBLISHABLE_KEY },
+            image,
+        )) {
             programs.push(
                 await RunningProgram.start(program, settings.SITE_KEY),
             );
@@ -266,27 +305,38 @@ async function runShop(
             programs.map((program) => program.waitUntilUp(stop)),
         );
         await makeContentTables(settings, stop);
+        let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
-            await fillShop(loading, isEmptyShop, stop);
+            isFilled = await fillShop(loading, isEmptyShop, stop);
         } else {
             console.error('Zonder Medusa worden er geen gegevens geladen.');
         }
         showAddresses(
             settings,
-            isEmptyShop,
-            programs.every(({ isUp }) => isUp),
+            kind,
+            programs.every(({ isUp }) => isUp) && (!image || isFilled),
         );
         await Promise.all(programs.map((program) => program.watch(stop)));
     } finally {
         console.log('\nStoppen...');
         await Promise.all(programs.map((program) => program.stop()));
-        await (isEmptyShop ? throwEmptyShopAway(empty) : filled.stop());
+        await (isKept ? databases.stop() : throwAway(databases, kind));
     }
+}
+
+function chooseKind(empty: boolean, image: string | undefined): ShopKind {
+    if (image !== undefined) {
+        return ShopKind.Image;
+    }
+    return empty ? ShopKind.Empty : ShopKind.Filled;
 }
 
 async function main(): Promise<void> {
     const { values } = parseArgs({
-        options: { empty: { default: false, type: 'boolean' } },
+        options: {
+            empty: { default: false, type: 'boolean' },
+            image: { type: 'string' },
+        },
     });
     const stopping = new AbortController();
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
@@ -299,7 +349,11 @@ async function main(): Promise<void> {
         );
     }
     try {
-        await runShop(values.empty, stopping.signal);
+        await runShop({
+            commit: values.image ?? '',
+            kind: chooseKind(values.empty, values.image),
+            stop: stopping.signal,
+        });
     } catch (error) {
         if (!stopping.signal.aborted) {
             throw error;
