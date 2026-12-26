@@ -1,8 +1,8 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { CartAnswer } from '~/features/cart/cart-answer';
 import {
     DetailsSaver,
     forgetDraft,
@@ -14,7 +14,10 @@ import { EXAMPLE_CART as CART } from './example-cart';
 
 const REST_MS = 500;
 const TIME = { day: '2027-01-13', end: '18:15', start: '18:00' };
-const BUSY = { code: ProblemCode.Busy, values: {} };
+const KEPT = { cart: CART, keptUntil: 1 };
+const SAVED: CartAnswer = { kept: KEPT, problem: null };
+const BUSY = { code: ProblemCode.Busy, values: {} } as const;
+const NO_ANSWER: CartAnswer = { kept: undefined, problem: BUSY };
 
 const kept = new Map<string, string>();
 const save = vi.fn();
@@ -24,7 +27,7 @@ function openPage(): DetailsSaver {
     return new DetailsSaver({ onSaved, save });
 }
 
-function afterReload(server: CartView = CART) {
+function afterReload(server = CART) {
     return newestDetails(server, readDraft());
 }
 
@@ -38,7 +41,7 @@ beforeEach(() => {
             setItem: (name: string, value: string) => kept.set(name, value),
         },
     });
-    save.mockReset().mockResolvedValue(CART);
+    save.mockReset().mockResolvedValue(SAVED);
     onSaved.mockReset();
 });
 
@@ -82,7 +85,10 @@ describe('a reload loses nothing', () => {
     });
 
     it('after a refusal or no answer', async () => {
-        save.mockResolvedValue({ code: ProblemCode.NotAllowed, values: {} });
+        save.mockResolvedValue({
+            kept: undefined,
+            problem: { code: ProblemCode.NotAllowed, values: {} },
+        });
         const page = openPage();
         page.type({ firstName: 'Noortje' });
         await page.saveNow();
@@ -111,17 +117,17 @@ describe('DetailsSaver', () => {
             pickup: TIME,
             way: WayToPay.Online,
         });
-        expect(onSaved).toHaveBeenCalledWith(CART);
+        expect(onSaved).toHaveBeenCalledWith(KEPT);
     });
 
     it('keeps what was typed while the same field was saved', async () => {
-        const answer = Promise.withResolvers<CartView>();
+        const answer = Promise.withResolvers<CartAnswer>();
         save.mockReturnValueOnce(answer.promise);
         const page = openPage();
         page.type({ note: 'Zonder ui' });
         const saving = page.saveNow();
         page.type({ note: 'Zonder ui en tomaat' });
-        answer.resolve(CART);
+        answer.resolve(SAVED);
         await saving;
         expect(save).toHaveBeenCalledTimes(2);
         expect(save.mock.calls[1]?.[0].details).toEqual({
@@ -131,7 +137,7 @@ describe('DetailsSaver', () => {
     });
 
     it('asks again with the same key when no answer came', async () => {
-        save.mockResolvedValueOnce(BUSY).mockRejectedValueOnce(
+        save.mockResolvedValueOnce(NO_ANSWER).mockRejectedValueOnce(
             new Error('Offline'),
         );
         const page = openPage();
@@ -145,13 +151,13 @@ describe('DetailsSaver', () => {
     });
 
     it('first settles the old question before it sends newer text', async () => {
-        save.mockResolvedValue(BUSY);
+        save.mockResolvedValue(NO_ANSWER);
         const page = openPage();
         page.type({ note: 'Oud' });
         const saving = page.saveNow();
         await vi.runAllTimersAsync();
         expect(await saving).toEqual(BUSY);
-        save.mockReset().mockResolvedValue(CART);
+        save.mockReset().mockResolvedValue(SAVED);
         page.type({ note: 'Nieuw' });
         await page.saveNow();
         expect(save.mock.calls.map(([sent]) => sent.details.note)).toEqual([
