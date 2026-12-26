@@ -260,7 +260,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Waits for: P23-T008, P23-T010, P23-T012, P24-T002
   - Done when: the page looks as today at 390, 800 and 1280 pixels, with the card of P11 between
 
-- [ ] **P23-T031 [P] Legal texts**
+- [x] **P23-T031 [P] Legal texts**
   - Files: `apps/web/src/views/legal/legal-view.tsx`, `legal-text.tsx`, `legal-print.css`
   - Does: shows the texts that P29 writes: opening with lock or cookie, first slanted sentence as introduction, "Beheer toestemming", contents, entrances per kind of line, the places for the blocks Consent switches and Cookie list, printing as a plain document with all folds open
   - Lines: `FR-057`, `Shop, company, opening hours, services and pages: Cookiebeleid`
