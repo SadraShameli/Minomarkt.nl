@@ -12,6 +12,7 @@ import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { articles } from '~/content/collections/articles';
 import { media } from '~/content/collections/media';
 import { menuDesigns } from '~/content/collections/menu-designs';
+import { menus } from '~/content/collections/menus';
 import { pages } from '~/content/collections/pages';
 import { topics } from '~/content/collections/topics';
 import { unknownAddresses } from '~/content/collections/unknown-addresses';
@@ -63,6 +64,7 @@ export default buildConfig({
         pages,
         articles,
         topics,
+        menus,
         menuDesigns,
         media,
         unknownAddresses,
