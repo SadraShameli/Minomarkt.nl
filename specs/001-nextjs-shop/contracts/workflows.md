@@ -197,12 +197,14 @@ Three steps in one file of P02 are the only ones that touch these reservations: 
 | `copy-dish`, `set-dish-stock`, `save-dish-choices` | Owner | Copy as draft; stock number; choices of one dish | P10 |
 | `save-choice-group`, `save-package`, `save-term`, `join-terms`, `save-category`, `save-order` | Owner | One subject each. `save-term` sends `shop.address.changed` when the address changes | P10 |
 | `set-offer`, `end-offer` | Owner, job | Offer price with dates: Medusa's price list, together with `price_change` | P10 |
-| `save-version`, `restore-version`, `publish-planned` | Owner, job | Versions and planned publishing of dishes and packages | P10 |
+| `save-version`, `restore-version` | Owner | Versions of dishes and packages | P10 |
 | `import-dishes`, `export-dishes` | Owner | All rows or none; the file | P10 |
 | `check-choice-stock` | Job | Compares orders with the reservations of choices and repairs with the three steps above | P10 |
 | `set-vat-rate` | Owner | A percentage from a chosen day (FR-053) | P02 |
 | `replace-photo` | Payload, owner | One new photo everywhere: product images, categories, packages, terms, and the settings `company.logo` and `restaurant.photo` | P06 |
 | `refresh-search`, `count-sales-rank` | Jobs, `shop.settings.changed` with a new search key | A full rebuild through Medusa's own reindex; best-seller order of the last 90 days | P15 |
+
+The job `publish-planned` (P10) has no workflow of its own: its function `publishPlanned` starts `save-dish` and `save-package`, dishes first.
 
 ### Customers and accounts
 
