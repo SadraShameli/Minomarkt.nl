@@ -53,6 +53,8 @@ const LONGEST_KEPT_SECONDS = 60;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
 
+const PAGE_PARTS = { blocks: true, meta: true, photo: true, text: true };
+
 const PUBLISHED: Where = { _status: { equals: 'published' } };
 const BY_HAND = '_order';
 const NEWEST_FIRST = '-date';
@@ -70,6 +72,10 @@ const Rows = z
     .nullish()
     .transform((rows) => rows ?? []);
 const Key = z.number().transform(String);
+const Password = z
+    .string()
+    .nullish()
+    .transform((password) => password || null);
 
 const SearchTexts = z
     .object({ description: Words, title: Words })
@@ -396,29 +402,10 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
         .map((row) => ({ ...row, address: addressOf('page', row.address) }));
 });
 
-async function openPageOf(summary: PageSummary): Promise<PageView | null> {
-    const { id } = summary;
-    const [page] = await keep(`page ${id}`, [pageCacheName(id)], (payload) =>
-        findAll(payload, {
-            collection: 'pages',
-            select: { blocks: true, meta: true, photo: true, text: true },
-            where: {
-                and: [
-                    PUBLISHED,
-                    { id: { equals: id } },
-                    {
-                        or: [
-                            { password: { exists: false } },
-                            { password: { equals: '' } },
-                        ],
-                    },
-                ],
-            },
-        }),
-    );
-    if (page === undefined) {
-        return null;
-    }
+async function openPageOf(
+    summary: PageSummary,
+    page: unknown,
+): Promise<OpenPage> {
     const { blocks: rows, meta, photo, text } = PageDocument.parse(page);
     const views = await Promise.all(
         rows.map((row) => viewOfBlock(row, fieldsOfBlock)),
@@ -434,6 +421,51 @@ async function openPageOf(summary: PageSummary): Promise<PageView | null> {
     };
 }
 
+async function readPublicPage(summary: PageSummary): Promise<OpenPage | null> {
+    const { id } = summary;
+    const [page] = await keep(`page ${id}`, [pageCacheName(id)], (payload) =>
+        findAll(payload, {
+            collection: 'pages',
+            select: PAGE_PARTS,
+            where: {
+                and: [
+                    PUBLISHED,
+                    { id: { equals: id } },
+                    {
+                        or: [
+                            { password: { exists: false } },
+                            { password: { equals: '' } },
+                        ],
+                    },
+                ],
+            },
+        }),
+    );
+    return page === undefined ? null : openPageOf(summary, page);
+}
+
+async function findLivePage(id: Id, select: SelectType) {
+    const payload = await getPayload({ config, cron: true });
+    const [page] = await findAll(payload, {
+        collection: 'pages',
+        select,
+        where: { and: [PUBLISHED, { id: { equals: id } }] },
+    });
+    return page;
+}
+
+export async function readPagePassword(id: Id): Promise<string | null> {
+    const page = await findLivePage(id, { password: true });
+    return Password.parse(page?.password);
+}
+
+export async function readClosedPage(
+    summary: ClosedPage,
+): Promise<OpenPage | null> {
+    const page = await findLivePage(summary.id, PAGE_PARTS);
+    return page === undefined ? null : openPageOf(summary, page);
+}
+
 async function readOnePage(
     isWanted: (page: PageSummary) => boolean,
 ): Promise<PageView | null> {
@@ -443,7 +475,7 @@ async function readOnePage(
     }
     return page.needsPassword
         ? { ...page, needsPassword: true }
-        : openPageOf(page);
+        : readPublicPage(page);
 }
 
 export const readPage = cache((address: string) =>
