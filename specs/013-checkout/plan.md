@@ -72,7 +72,7 @@ Medusa files are under `shop/apps/medusa/src/`, web files under `shop/apps/web/s
 | `blocks/checkout/` | Block with the fields Heading and Intro tekst |
 | `shop/tests/e2e/checkout/` | Browser tests |
 
-Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14, and `OrderSlot` for the sections of P18 (receipt), P11 (review) and P26 (map, Google's question for a review). `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page, and `readOrderingForVisitor` for its order buttons. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
+Doors for other parts: `features/order/index.ts` gives `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps` and `PayPart` to P14. `features/pickup-status/index.ts` gives `PickupStatus` with the hint to P11, for the order page, and `readOrderingForVisitor` for its order buttons. Header, footer, home and contact pages use P05's `OpeningStatus` with the same answer of `GET /status`. `features/checkout/index.ts` gives nothing.
 
 Direction, so no circle: `checkout` uses `cart`, `order`, `account` (sign-in card). `account` uses `order` and `order-again`. `order` uses `order-again`. Nothing uses `checkout`.
 
