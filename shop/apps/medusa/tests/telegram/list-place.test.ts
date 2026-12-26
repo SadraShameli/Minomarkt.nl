@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import type { ShopContext } from '../../src/telegram/context.ts';
 import {
     listButtonOn,
+    listPlaceOn,
     readPlace,
     subjectIn,
     toList,
+    toOrder,
 } from '../../src/telegram/list-place.ts';
 import { orderButton } from '../../src/telegram/order-list.ts';
 
@@ -61,5 +63,28 @@ describe('the way back to a list', () => {
         ).toEqual(button);
         expect(listButtonOn(pressed({ inline_keyboard: [] }))).toBeNull();
         expect(listButtonOn({} as ShopContext)).toBeNull();
+    });
+
+    it('survives the options of an order', () => {
+        const place = { code: ScreenCode.Open, page: 2, subject: 'now' };
+        const back = toOrder('1042', '‹ Terug naar bestelling', place);
+        const context = {
+            callbackQuery: {
+                message: {
+                    reply_markup: {
+                        inline_keyboard: [
+                            [
+                                {
+                                    callback_data:
+                                        'data' in back ? back.data : '',
+                                    text: back.text,
+                                },
+                            ],
+                        ],
+                    },
+                },
+            },
+        } as ShopContext;
+        expect(listPlaceOn(context)).toEqual(place);
     });
 });

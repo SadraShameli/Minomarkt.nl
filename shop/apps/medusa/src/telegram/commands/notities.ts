@@ -38,6 +38,11 @@ import {
 } from '../card-lines.ts';
 import type { ShopContext } from '../context.ts';
 import {
+    type ListPlace,
+    listPlaceOn,
+    toOrder,
+} from '../list-place.ts';
+import {
     orderListLine,
     readNumbered,
     toScreen,
@@ -68,7 +73,10 @@ function recentLines({ history }: OrderForStaff): Line[] {
         ]);
 }
 
-export function notesScreen(order: OrderForStaff): Screen {
+export function notesScreen(
+    order: OrderForStaff,
+    place: ListPlace | null = null,
+): Screen {
     const { number } = order;
     const customer = isFinished(order) ? [] : customerNoteLines(order);
     const recent = recentLines(order);
@@ -82,7 +90,7 @@ export function notesScreen(order: OrderForStaff): Screen {
     ];
     return {
         back: [
-            toScreen(ScreenCode.Order, ButtonText.Back, number),
+            toOrder(number, ButtonText.Back, place),
             toScreen(ScreenCode.Notes, 'Notitielijst'),
             HOME_BUTTON,
         ],
@@ -163,9 +171,10 @@ export function notesListScreen(
 }
 
 async function show(
-    { shop }: ShopContext,
+    context: ShopContext,
     { page, subject }: Pressed,
 ): Promise<Screen> {
+    const { shop } = context;
     if (subject === '') {
         await openPersonal(shop, ScreenCode.Notes, 'notes');
         return notesListScreen(await readFound(shop, ''), page);
@@ -173,7 +182,7 @@ async function show(
     try {
         const order = await readOrder(shop.scope, subject);
         await openPersonal(shop, ScreenCode.Notes, order.id);
-        return notesScreen(order);
+        return notesScreen(order, listPlaceOn(context));
     } catch (error) {
         if (readProblem(error)?.code !== ProblemCode.NotFound) {
             throw error;
